@@ -1,0 +1,37 @@
+# 03 Non-functional requirements
+
+| Field | Value |
+|---|---|
+| Topic | The quality targets the system must meet: performance, availability, recovery, offline, security, privacy, accessibility, compatibility, observability, maintainability |
+| Answers | How fast, how available, how recoverable, how accessible, and how maintainable the system must be, with numbers |
+| Owns IDs | `NFR-PERF-001` to `NFR-RET-001` (25 requirements) |
+| Related | [02-functional-requirements.md](02-functional-requirements.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md), [17-security.md](17-security.md) |
+| Status | Moved from the PRD in TB-2, 2026-10-09. NFR-OFF-001 conflicts with NFR-OFF-002 on iOS (OI-59) |
+
+| ID | Category | Requirement |
+|---|---|---|
+| NFR-PERF-001 | Performance | Volunteer and judge PWA first load under 150 KB gzip JavaScript for the first route. Interactive in under 4 s on a mid-range Android phone on 4G |
+| NFR-PERF-002 | Performance | API p95 under 300 ms for result submission (excluding photo upload) at the peak in [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) |
+| NFR-PERF-003 | Performance | Photo upload target 300 to 500 KB each after client resize. At 1 Mbps that is about 4 s per photo |
+| NFR-PERF-004 | Performance | Filament panel page p95 under 1.5 s at 30 concurrent staff users |
+| NFR-PERF-005 | Performance | Public page initial transfer under 60 KB gzip. Snapshot payload under 8 KB gzip |
+| NFR-PERF-006 | Performance | Realtime event delivered to staff panels in under 2 s at p95 |
+| NFR-AVAIL-001 | Availability | 99.5% during scheduled event hours (about 29 minutes of downtime allowed over 96 hours) |
+| NFR-AVAIL-002 | Availability | The public page serves the cached page shell and the last good snapshot if PHP or the database is down (D27) |
+| NFR-BACK-001 | Recovery | Database backup every 15 minutes during event hours and nightly full backup. RPO 15 minutes |
+| NFR-BACK-002 | Recovery | RTO 30 minutes. A restore is rehearsed before the freeze and the time is recorded |
+| NFR-BACK-003 | Recovery | Score-sheet photos copied off the server daily to a second location ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md)) |
+| NFR-OFF-001 | Offline | Queue holds at least 200 items with up to 3 photos each. This cannot fit the iOS planning figure of NFR-OFF-002, see OI-59 and [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md) |
+| NFR-OFF-002 | Offline | Treat iOS storage as 50 MB for planning. One source reports a 50 MB cap and a 7-day eviction rule, another reports about 1 GB and no 7-day rule for installed PWAs. Keep the app shell under 5 MB, warn the user at 40 MB of queued data, and sync on every foreground event |
+| NFR-OFF-003 | Offline | Background Sync is not supported on Safari or Firefox (caniuse reports 76.66% global support, Chrome and Edge yes). Sync therefore runs on app open, on the `online` event and on a visible timer. Background Sync is an enhancement for Chromium only |
+| NFR-SEC-001 | Security | See [17-security.md](17-security.md) |
+| NFR-PRIV-001 | Privacy | See [18-privacy.md](18-privacy.md) |
+| NFR-A11Y-001 | Accessibility | WCAG 2.2 AA for the public page and both PWAs. Contrast at least 4.5 to 1 for text and 3 to 1 for UI components |
+| NFR-A11Y-002 | Accessibility | Reduced motion respected. Touch targets at least 44 px in PWAs |
+| NFR-BRW-001 | Compatibility | Latest two major versions of Chrome, Edge, Firefox and Safari. iOS 16.4 or newer for web push on installed PWAs |
+| NFR-OBS-001 | Observability | Structured logs, Laravel Pulse (R2), Sentry error tracking, an external uptime check on the public page and the API health route |
+| NFR-MAINT-001 | Maintainability | PHPStan level `max` (level 10) via Larastan on all code in `app/` (D24). `phpstan.neon` is level 7 today |
+| NFR-MAINT-002 | Maintainability | Pest architecture tests enforce feature isolation ([05-feature-map.md](05-feature-map.md)). CI fails on violations |
+| NFR-MAINT-003 | Maintainability | Line coverage target 90% for `Scoring` and `Verification` features, 70% elsewhere |
+| NFR-TIME-001 | Localization | All timestamps stored in UTC and displayed in Asia/Manila |
+| NFR-RET-001 | Retention | Score-sheet photos and audit rows are kept until the edition is archived. Duration is OI-25 |

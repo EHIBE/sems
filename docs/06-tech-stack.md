@@ -1,0 +1,179 @@
+# 06 Tech stack and versions
+
+| Field | Value |
+|---|---|
+| Topic | What is installed, what is planned, what was rejected, and which commands run the toolchain |
+| Answers | Which version of X do we use. Is X installed. Why is the PHP floor 8.4. Which JS toolchain is real. What needs approval before it is added |
+| Owns IDs | none. Decisions are ADR-02, ADR-04 (superseded), ADR-13 (superseded) and ADR-21 to ADR-24 in [25-adrs.md](25-adrs.md) |
+| Related | [04-architecture.md](04-architecture.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [20-testing.md](20-testing.md) |
+| Status | Installed versions read from `composer.lock` and `package-lock.json` on 2026-10-09. Planned-package versions come from the PRD research of 2026-10-07 and are not re-verified in TB-2 |
+
+**Rule.** Do not add or change a dependency without approval (see [../CLAUDE.md](../CLAUDE.md)). Re-verify the version, the support window and the PHP, Node, Laravel, Filament and Vue compatibility at the moment of adding.
+
+## Runtime and platform
+
+| Component | Decision | Detail | Notes |
+|---|---|---|---|
+| PHP | Target 8.5, floor 8.4 | Pest 5.3.1 requires `^8.4`. PHPUnit 13.4.1 requires `>=8.4.1`. The Symfony 8.1 components in the lock need 8.4 too, so `vendor/composer/platform_check.php` requires `>= 8.4.1`. Laravel 13.35.0 alone requires `^8.3`. CI runs 8.5. php.net: 8.4 active support to 2026-12-31 and security to 2028-12-31. 8.5 active to 2027-12-31 and security to 2029-12-31 (PRD research) | `composer.json` still says `^8.3` and must be raised to `^8.4`. Tracked in [../CLAUDE.md](../CLAUDE.md). Herd on the dev machine offers `php84` and `php85` |
+| Laravel | 13.x. Installed 13.35.0 | Released 2026-03-17. Bug fixes to Q3 2027, security to 2028-03-17 (PRD research) | Plan a Laravel 14 upgrade after that ([24-training-and-handover.md](24-training-and-handover.md)) |
+| Livewire, Filament | Livewire 4.4.7, Filament 5.10.1 | Filament 5 requires Livewire 4 and Tailwind 4 | Four panels in one app (ADR-03) |
+| Inertia | `inertia-laravel` 3.5.1, `@inertiajs/vue3` 3.8.0 | Used for the public page (ADR-20) | |
+| Node.js | 22 LTS on build machines and CI (D23). Production needs no Node when assets are built in CI | `vite-plus` declares engines `^20.19.0 \|\| ^22.18.0 \|\| >=24.11.0`, so use 22.18 or newer on the 22 line. CI pins `node-version: 22` | The shell used in TB-2 reported Node 25.9.0 (Current line, not LTS). Select 22 with the Node version manager |
+| Database | MySQL 8.4 LTS in production and local (D19, ADR-21). SQLite in memory for tests | MySQL 8.4 premier support to 2029-04-30 (PRD research). Laravel 13 minimum is MySQL 5.7 | `.env.example` still says `sqlite` and the dev machine PATH has MySQL 8.0.46. Both are drift, see [../CLAUDE.md](../CLAUDE.md). Migrations must run on both engines |
+| Cache, queue, sessions | `database` driver (ADR-05). Matches `.env.example` | Valkey 9.1.x or Redis 8.10 stay an optional upgrade. Horizon needs Redis, so it is not used in MVP | |
+| Web server | nginx 1.30 stable (1.30.5 on 2026-09-15) | Stable branch retires each April. Mainline 1.31.x is not needed | |
+| OS | Ubuntu 24.04 LTS (standard support to 2029-05-31) or 26.04 LTS (released 2026-04-23, to 2031-05-29) | Check the PHP package source on the host | |
+| Process control | supervisor or systemd for queue workers and Reverb. cron for `schedule:run` | | |
+| CI | GitHub Actions, actions pinned by commit SHA, PHP 8.5, Node 22 | `.github/workflows/tests.yml` runs `composer setup` then `composer ci:check` | `composer audit` and `npm audit` are not in CI yet |
+| Hosting | University server, VPS fallback. Laravel Cloud is not the target (D20, ADR-22) | See [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) | `boost.json` has `cloud: true`, see the drift list in [../CLAUDE.md](../CLAUDE.md) |
+
+Rejected for the database: MariaDB 11.8 LTS and 12.3 LTS (replaced by D19), MySQL 9.7 LTS (not chosen, 8.4 is the target), PostgreSQL (host unknown, team stack is MySQL family).
+
+## Backend packages
+
+PHP packages. "Installed" is read from `composer.lock`. Rows with status "Planned" each need approval before they are added.
+
+| Package | Installed (lockfile, 2026-10-09) | PRD research (2026-10-07) | Needs | Role | Decision | Status |
+|---|---|---|---|---|---|---|
+| `inertiajs/inertia-laravel` | 3.5.1 | n/a | PHP ^8.2 | Inertia server adapter for the public page | Use (starter kit) | Installed |
+| `laravel/wayfinder` | 0.1.21 | n/a | PHP ^8.2 | Typed route and action functions for the frontend | Use (starter kit) | Installed |
+| `laravel/tinker` | 3.0.2 | n/a | PHP ^8.1 | REPL | Starter kit. Not used when tests cover the behaviour | Installed |
+| `laravel/boost` | 2.10.3 | n/a | PHP ^8.2 | AI guidelines and MCP server (`boost.json`) | Dev tool | Installed |
+| `laravel/mcp` | 1.0.1 | n/a | n/a | MCP base for Boost | Transitive | Installed |
+| `laravel/pail` | 1.2.7 | n/a | PHP ^8.2 | Log tailing | Dev tool | Installed |
+| `laravel/pao` | 1.1.5 | n/a | PHP ^8.3 | Agent-friendly output for tools | Dev tool | Installed |
+| `laravel/sail` | 1.68.0 | n/a | n/a | Docker dev environment | Starter kit. Not the project's dev path | Installed |
+| `fakerphp/faker`, `mockery/mockery`, `nunomaduro/collision` | 1.24.1, 1.6.15, 8.9.5 | n/a | n/a | Test data, mocks, error output | Dev tools | Installed |
+| `phpunit/phpunit` | 13.4.1 | n/a | PHP >=8.4.1 | Test engine under Pest | Transitive of Pest | Installed |
+| `laravel/framework` | 13.35.0 | 13.34.0 | PHP ^8.3 | Core | Use | Installed |
+| `filament/filament` | 5.10.1 | 5.10.0 | PHP ^8.2, Laravel 11.28+, Livewire 4 | Panels | Use | Installed |
+| `livewire/livewire` | 4.4.7 | 4.4.7 | Laravel 10 to 13 | Filament base | Use | Installed |
+| `laravel/sanctum` | not installed | 4.3.3 | PHP 8.2+, Laravel 11 to 13 | PWA tokens | Use | Planned, needs approval |
+| `laravel/reverb` | not installed | 1.12.0 | PHP ^8.2, Laravel 10.47, 11, 12, 13 | Realtime | Use | Planned, needs approval |
+| `spatie/laravel-permission` | not installed | 8.3.0 | PHP 8.3+, Laravel 12 or 13 | Roles, permissions | Use | Planned, needs approval |
+| `bezhansalleh/filament-shield` | not installed | 4.3.1 | Filament ^4 or ^5 | Policy generator | Optional, not default (ADR-10) | Optional, needs approval |
+| `spatie/laravel-data` | not installed | 4.23.0 | PHP ^8.1, Laravel 10 to 13 | DTOs | Use | Planned, needs approval |
+| `spatie/laravel-activitylog` | not installed | 5.1.1 | PHP ^8.4, Laravel 12 or 13 | Activity log | Not used for the audit trail (ADR-11). Custom table instead | Rejected |
+| `dedoc/scramble` | not installed | 0.13.47 | PHP 8.1+, Laravel 10 to 13 | OpenAPI docs | Use, dev and JPG only | Planned, needs approval |
+| `barryvdh/laravel-dompdf` | not installed | 3.1.2 | PHP 8.1+, Laravel 9 to 13 | PDF | Use (R2). Remote access is off by default in 3.x | Planned, needs approval |
+| `maatwebsite/excel` | not installed | 4.0.3 | PHP ^8.3, Laravel 12 or 13 | Excel export | Use (R2) | Planned, needs approval |
+| `spatie/laravel-pdf` | not installed | 2.14.0 | PHP 8.2+, Laravel 11 to 13 | PDF via Chromium | Rejected for MVP. Needs a browser driver (ADR-14) | Rejected |
+| `intervention/image` | not installed | 4.3.4 | PHP >= 8.3, GD or Imagick or libvips | Thumbnails | Use (server side, small) | Planned, needs approval |
+| `laravel-notification-channels/telegram` | not installed | 8.0.0 | PHP ^8.3, Laravel 12 or 13 | Telegram | Use (R2) | Planned, needs approval |
+| `laravel-notification-channels/webpush` | not installed | 13.0.1 | PHP 8.2+, Laravel 12 or 13.13+ | Web push | Use (R2) | Planned, needs approval |
+| `minishlink/web-push` | not installed | 11.0.0 | PHP 8.2+, curl, mbstring, openssl | Push library (pulled in by the channel) | Transitive of the web push channel | Transitive |
+| `spatie/laravel-backup` | not installed | 10.3.3 | PHP 8.3+, Laravel 12.40+ or 13 | Backups | Use | Planned, needs approval |
+| `laravel/pulse` | not installed | 1.8.1 | PHP ^8.1, Livewire 3.6.4 or 4 | Metrics | Use (R2) | Planned, needs approval |
+| `laravel/horizon` | not installed | 5.50.0 | Redis required | Queue dashboard | Not used in MVP | Not used |
+| `sentry/sentry-laravel` | not installed | 4.28.0 | Laravel 6 to 13 | Error tracking | Use (free tier terms not verified) | Planned, needs approval |
+| `pestphp/pest` | 5.3.1 | 5.3.0 | PHP ^8.4, PHPUnit ^13.4.1 (lockfile) | Tests | Use | Installed |
+| `pestphp/pest-plugin-laravel` | 5.0.1 | 5.0.1 | PHP ^8.4, Laravel ^13.23.0, Pest ^5.0.1 | Laravel helpers | Use | Installed |
+| `pestphp/pest-plugin-browser` | not installed | 5.1.1 | PHP 8.4+, Pest ^5.2.1 | Browser tests | Use for panels | Planned, needs approval |
+| `larastan/larastan` | 3.13.0 | 3.12.3 | PHP 8.2+, Laravel 11.44.2, 12.4.1 or 13+, PHPStan ^2.3.0 (lockfile) | Static analysis | Use | Installed |
+| `phpstan/phpstan` | 2.3.1 | 2.3.0 | PHP ^7.4 or ^8.0 | Static analysis | Use at level `max` (10) | Installed |
+| `laravel/pint` | 1.32.1 | 1.32.1 | PHP ^8.3 | Formatter | Use | Installed |
+| `rector/rector` | not installed | 2.6.7 | PHPStan ^2.2.14 | Refactor | Optional, manual runs | Optional, needs approval |
+| `deptrac/deptrac` | not installed | 4.7.2 | PHP 8.2+ | Layer rules | Fallback to arch tests (ADR-16) | Fallback only, needs approval |
+
+Compatibility resolution: every package above is compatible with Laravel 13.35 and PHP 8.4 or 8.5. The floor is 8.4 because the locked set already requires it: Pest 5.3.1 (`^8.4`), PHPUnit 13.4.1 (`>=8.4.1`) and the Symfony 8.1 components all need PHP 8.4, and Composer's generated `vendor/composer/platform_check.php` enforces `>= 8.4.1`. The committed lockfile cannot install on PHP 8.3. A host that cannot offer PHP 8.4 falls back to the VPS rather than downgrading the test stack ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md)).
+
+## Frontend packages
+
+JavaScript packages. "Installed" is read from `package-lock.json`.
+
+| Package | Installed (lockfile, 2026-10-09) | PRD research (2026-10-07) | Peer or engine | Role | Decision | Status |
+|---|---|---|---|---|---|---|
+| `@inertiajs/vue3`, `@inertiajs/vite`, `@inertiajs/core` | 3.8.0 | n/a | n/a | Inertia 3 client and Vite plugin | Use (starter kit) | Installed |
+| `vite-plus` | 0.3.0 | n/a | Node ^20.19 or ^22.18 or >=24.11 | `vp` CLI for dev, build, check, test. Depends on Vitest 4.1.11, oxlint 1.79.0 and oxfmt 0.64.0, and bundles its own Vite 8.2.2, which is separate from the project's `vite` 8.3.4 | Use (starter kit, D23) | Installed |
+| `@laravel/vite-plugin-wayfinder` | 0.1.10 | n/a | n/a | Generates typed route functions. Option `path` sets the output folder | Use | Installed |
+| `concurrently`, `@types/node` | 10.0.6, 22.20.5 | n/a | n/a | Dev server runner, Node types | Dev tools | Installed |
+| `@laravel/multiplex` | 0.4.5 | n/a | n/a | Optional starter-kit dependency, locked for darwin and linux only | Optional | In the lockfile, not installed on Windows |
+| `vue` | 3.5.43 | 3.5.43 |  | Framework | Use | Installed |
+| `vite` | 8.3.4 | 8.3.3 | Node 20.19+ or 22.12+ | Build | Use | Installed |
+| `@vitejs/plugin-vue` | 6.0.9 | 6.0.9 | Vite 5 to 8 | SFC support | Use | Installed |
+| `vue-router` | not installed | 5.3.1 | Vue 3.5.34+, Vite 7.3 or 8 (for file routing) | Routing | Use | Planned, needs approval |
+| `pinia` | not installed | 4.0.3 | Vue 3.5.11+, TypeScript 5.6+ | State | Use | Planned, needs approval |
+| `@tanstack/vue-query` | not installed | 5.104.1 | Vue 3.3+ | Server state | Use | Planned, needs approval |
+| `typescript` | 5.9.3 | **6.0.3 pinned** |  | Types | Use the installed 5.9.x (D23, ADR-23). The PRD pinned 6.0.3 under ADR-13, which is superseded | Installed |
+| `vue-tsc` | 2.2.12 | 3.3.12 | TypeScript >= 5.0.0 | Type check | Use the installed 2.2.x (D23). Script `npm run types:check` | Installed |
+| `vite-plugin-pwa` | not installed | 2.0.0 | Vite up to 8, workbox 7.4.1, Node 20.19+ | PWA | Use | Planned, needs approval |
+| `workbox-window`, `workbox-build` | not installed | 7.4.1 |  | Service worker | Use | Planned, needs approval |
+| `@vite-pwa/assets-generator` | not installed | 2.0.0 |  | Icon generation | Dev | Planned dev tool, needs approval |
+| `dexie` | not installed | 4.4.6 |  | IndexedDB | Use | Planned, needs approval |
+| `tailwindcss`, `@tailwindcss/vite` | 4.3.3 | 4.3.3 | Vite 5 to 8 | CSS | Use | Installed |
+| `shadcn-vue` | not installed | 2.8.2 | Tailwind 4.3.2+, Reka UI 2.10.1+ | Component source | Use (copied into the repo) | Planned, needs approval |
+| `reka-ui` | not installed | 2.11.0 |  | Accessible primitives | Use | Planned, needs approval |
+| `lucide-vue-next` | not installed | 1.0.0 |  | Icons | Use | Planned, needs approval |
+| `clsx` | 2.1.1 | 2.1.1 |  | Class helper | Use | Installed |
+| `tailwind-merge` | 3.7.0 | 3.7.0 |  | Class merge | Use | Installed |
+| `class-variance-authority` | not installed | 0.7.1 |  | Variants | Use (shadcn-vue standard, not updated since 2024) | Planned, needs approval |
+| `@vueuse/core` | not installed | 15.0.0 |  | Composables | Use | Planned, needs approval |
+| `zod` | not installed | 4.6.5 |  | Validation | Use | Planned, needs approval |
+| `vee-validate`, `@vee-validate/zod` | not installed | 4.15.1 |  | Forms | Optional. `@vee-validate/zod` was last published 2025-06-07, so confirm Zod 4 support in a spike or skip it and use plain Zod | Optional, needs approval |
+| `laravel-echo` | not installed | 2.5.0 | pusher-js | Realtime client | Use | Planned, needs approval |
+| `@laravel/echo-vue` | not installed | 2.5.0 |  | Vue composables | Use | Planned, needs approval |
+| `pusher-js` | not installed | 8.6.0 |  | Protocol client for Reverb | Use | Planned, needs approval |
+| `laravel-vite-plugin` | 3.2.0 | 3.2.0 | Vite ^8 | Panel assets | Use for the Laravel side | Installed |
+| `vitest` | 4.1.11 (dependency of vite-plus) | 5.0.3 | Vite 6.4, 7 or 8 | Unit tests | Available through `vp test` because vite-plus depends on Vitest. A direct dependency still needs approval | Provided by vite-plus, direct add needs approval |
+| `@vue/test-utils` | not installed | 2.5.1 |  | Component tests | Use | Planned, needs approval |
+| `@playwright/test` | not installed | 1.63.0 |  | E2E and PWA offline tests | Use | Planned, needs approval |
+| `@axe-core/playwright` | not installed | 4.13.0 |  | Accessibility checks | Use | Planned, needs approval |
+| `msw` | not installed | 3.0.2 |  | API mocks | Optional | Optional, needs approval |
+| `eslint` | not installed. Replaced by oxlint 1.79.0 through vite-plus | 10.12.0 |  | Lint | Replaced by `vp check` (oxlint and oxfmt through vite-plus) | Superseded by installed toolchain |
+| `chart.js`, `vue-chartjs` | not installed | 4.5.1, 5.3.4 |  | Charts | Stretch. MVP uses CSS bars. Chart.js has not changed since Oct 2025 | Stretch, needs approval |
+| `compressorjs`, `browser-image-compression` | not installed | 1.4.0, 2.0.2 |  | Image resize | Not used. Native canvas instead (ADR-15). `browser-image-compression` is stale since 2023 | Rejected |
+
+Rejected UI libraries (ADR-07): PrimeVue 5.0.2, Nuxt UI 4.11.3 (large peer list aimed at Nuxt), Vuetify 4.2.4. The npm `web-push` 3.6.7 is not used because Laravel sends push from PHP.
+
+## Installed JS toolchain (D23, ADR-23)
+
+| Topic | Fact |
+|---|---|
+| Lint and format | `npm run check` runs `vp check` (oxlint 1.79.0 with type-aware rules, oxfmt 0.64.0). `vite.config.ts` has a `lint` block (`denyWarnings: true`, `typeAware: true`) and a `fmt` block (tab width 4, single quotes, semicolons, Tailwind class sorting). ESLint is not used |
+| Type check | `npm run types:check` runs `vue-tsc --noEmit` (vue-tsc 2.2.12 on TypeScript 5.9.3) |
+| Test runner | `vp test` is available through the Vitest 4.1.11 that vite-plus depends on. Adding `vitest` and `@vue/test-utils` as direct dependencies needs approval. Playwright is planned and not installed |
+| Build | `npm run build` runs `vp build`. `npm run build:ssr` adds the SSR build |
+| Package manager | npm (`package-lock.json`, `.npmrc` has `ignore-scripts=true`). `pnpm-workspace.yaml` is a starter-kit leftover |
+
+## Commands
+
+| Purpose | Command |
+|---|---|
+| Install and set up | `composer setup` |
+| Dev servers | `composer run dev` (runs `php artisan dev`) |
+| All PHP checks | `composer test` (Pint test mode, PHPStan, `artisan test`) |
+| Single test | `php artisan test --compact --filter=Name`, or a file path |
+| PHP static analysis | `composer types:check` |
+| PHP lint check | `composer lint:check` |
+| PHP format | `vendor/bin/pint --dirty --format agent` |
+| JS lint and format check | `npm run check`. Fix with `npm run check:fix` |
+| JS type check | `npm run types:check` |
+| Dependency audit | `composer audit` and `npm audit` |
+| Full CI gate | `composer ci:check` |
+| Frontend build | `npm run build` |
+
+## Sources and verification method
+
+Verification date for installed versions: 2026-10-09, from lockfiles and installed package manifests. Verification date for planned packages and platform facts: 2026-10-07, from Packagist, `npm view`, php.net, Node.js, endoflife.date or vendor pages during the PRD research. Planned versions are a starting point and are re-verified when the package is added.
+
+| Topic | Source |
+|---|---|
+| Laravel 13 release and support table | laravel.com/docs/13.x/releases |
+| Filament 5 requirements and upgrade guide | filamentphp.com/docs/5.x |
+| Filament panels, resource discovery | filamentphp.com/docs/5.x, and the installed `vendor/filament` source (checked 2026-10-09) |
+| Laravel Sanctum token abilities and expiry | laravel.com/docs/13.x/sanctum |
+| Laravel Reverb | laravel.com/docs/13.x/reverb |
+| PHP supported versions | php.net/supported-versions.php |
+| Node.js release schedule | nodejs.org/en/about/previous-releases |
+| MariaDB and MySQL lifecycles | mariadb.org and endoflife.date |
+| Ubuntu lifecycle | ubuntu.com/about/release-cycle |
+| nginx versions | nginx.org |
+| PHP packages | packagist.org package pages |
+| JavaScript packages | npm registry, queried with `npm view` |
+| DigitalOcean droplet prices | digitalocean.com/pricing/droplets |
+| Hetzner plans | hetzner.com/cloud/regular-performance (names and specs only, prices not shown) |
+| Philippine Data Privacy Act and NPC breach rules | privacy.gov.ph, Baker McKenzie and ndvlaw summaries |
+| k6 | npm and GitHub releases |
+| Telegram and Messenger notification channels | Laravel notification channel packages, Meta and Telegram bot documentation |
+
+Research limits from the PRD pass: shell access to Packagist and GitHub APIs returned 403 behind the proxy, so versions were read through page fetches and `npm view`. Some Filament doc pages and NPC pages returned 404 or timed out, so other pages were used. Hetzner prices, Sentry free-tier terms, domain costs and backup storage prices were not verified and are marked so where they appear. In TB-2 the `laravel-boost` MCP (`search-docs`) failed to connect, so no new framework-API claim was added beyond what the installed source confirms.

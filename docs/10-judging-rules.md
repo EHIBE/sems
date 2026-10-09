@@ -1,0 +1,121 @@
+# 10 Judging rules
+
+| Field | Value |
+|---|---|
+| Topic | Judged events: judges, PINs, criteria, blind scoring, lock and unlock, tabulation |
+| Answers | How a judge logs in and scores. What a judge may and may not see. How scores combine into a ranking. What lock and unlock do to stored rows. What is still undecided (formulas, Hiyas) |
+| Owns IDs | Rules `JR-01` to `JR-05`. Requirements are `FR-JDG-*` in [02-functional-requirements.md](02-functional-requirements.md) |
+| Decisions | D8, D15, D26, D28, D32 in [26-decisions.md](26-decisions.md) |
+| Related | [09-scoring-rules.md](09-scoring-rules.md), [08-api.md](08-api.md), [07-data-model.md](07-data-model.md), [11-verification-and-audit.md](11-verification-and-audit.md) |
+| Status | Rewritten in TB-2, 2026-10-09. **The combining formulas are not decided** (OI-01, OI-02). The engine supports several methods and SSG picks per event |
+
+## Model
+
+| Element | Rule |
+|---|---|
+| Judging setup | One per judged event, auto-created when SSG marks the event judged (FR-EVT-017) |
+| Judge | An identity record with a handle (for example `HYS-J03`), name and optional affiliation. Not a login account and not a `Role` |
+| Assignment | Judge to event. A PIN lives on the assignment. SSG may remove an assignment before the round runs ([Edge cases](#edge-cases)) |
+| PIN | 6 random digits, per judge per event (D15). Hashed at rest. Shown once at creation or reset. A printable PIN card is available |
+| Scale | One scale per setup: minimum, maximum and step. The same scale applies to every criterion |
+| Criteria | Name, weight and sequence. Weights total 100. A save that does not total 100 is refused: "Weights total 90, expected 100" |
+| Round | A judging stage with its own entry order. A round-level criteria override is R2 and has no column yet |
+| Score | Judge assignment, round, entry, criterion, value, revision |
+| Lock | A judge locks a round. Locked scores never change. COA can unlock with a reason, which opens the next revision |
+
+## Login (D32)
+
+Handle plus PIN issues a token for the one event whose PIN matches, with ability `judge:event:{id}`. A judge on two events logs in once per event. Five consecutive failures lock the handle for 15 minutes. The lockout response is identical for real and unknown handles. Full flow in [08-api.md](08-api.md).
+
+## Combine methods
+
+All methods end in one ranking per round. Totals are on a 0 to 100 scale (weights total 100).
+
+| Method | Formula | Status |
+|---|---|---|
+| `average` | For each entry and criterion, take the mean across judges. Weighted total = sum over criteria of (mean / scale maximum x weight). Rank by total, higher first | Ships in MVP. SSG still has to pick it (OI-01) |
+| `trimmed_mean` | As `average`, but drop the highest and lowest judge value per entry and criterion when there are 5 or more judges | R2. SSG still has to pick it (OI-01) |
+| `rank_sum` | Each judge ranks entries by that judge's own weighted total. The entry with the lowest sum of ranks wins. A tie falls back to the higher mean total, then to a COA decision | R2. SSG still has to pick it (OI-01) |
+
+**Do not choose for SSG.** Every judged event shows "Method: not set" until SSG picks one (`JudgeMethod::Unset`). The requirement is only that the engine supports all three. Tabulation refuses to run while the method is `unset` (JR-05).
+
+| ID | Engine rule |
+|---|---|
+| JR-01 | Tabulators are pure functions of the locked scores, the scale, the weights and the method. No database, clock or randomness |
+| JR-02 | Totals and means are computed with exact integer arithmetic on thousandths, and entries are compared without rounding. Rounding applies to display only. Rounding of displayed totals follows OI-57 once decided |
+| JR-03 | Tabulation uses the latest locked revision of each active judge for the round |
+| JR-04 | A tie in the tabulated ranking is not broken by row order. It is passed on as tied entries and the event tie policy applies ([09-scoring-rules.md](09-scoring-rules.md)) |
+| JR-05 | Tabulation fails closed. While the event's method is `unset` it does not run, the round stays locked, and SSG and COA are notified. COA can rank by hand and enter the final ranking as the contingency in [22-risks-and-contingencies.md](22-risks-and-contingencies.md) |
+
+## Blind judging rules
+
+1. A judge token can read the judge's own scores and the round's entry list. Nothing else (FR-JDG-006, FR-JDG-014).
+2. Staff views (SSG, COA, TVP) show scores per judge handle. This follows D8. Whether COA wants handles next to scores is OI-20. If not, a setting can mask handles in COA and TVP views.
+3. Judges are never shown ranks or totals before they lock, and never other judges' data at any time.
+4. Progress ("3 of 5 judges locked") is visible to SSG, COA and TVP and never to judges (FR-JDG-013).
+
+## Lock, unlock and revisions
+
+| Step | Rule |
+|---|---|
+| Draft | Scores of the current revision are upserted by (round, entry, criterion) and saved locally and on the server when online |
+| Lock | The judge taps Lock and submit on a review screen. A `judge_round_locks` row for that revision is written. The server rejects later edits with 409 `round-locked` |
+| Unlock | COA only, reason required, audit entry, judge notified. The lock row gets `unlocked_at` once. The judge's next edits insert rows with `revision + 1`. SSG may file an unlock request (OI-27) |
+| Re-lock | A new `judge_round_locks` row for the new revision. Tabulation counts the latest locked revision |
+| Missing judge | COA can enter that judge's scores from the paper tally with a photo, a reason and an audit entry (FR-JDG-016). Where the photo is stored is OI-55 |
+
+D26 requires locked scores never to be updated. Revisions are how an unlock and a re-lock coexist with that rule.
+
+## Tabulation flow
+
+```mermaid
+flowchart LR
+    L[Judge locks a round] --> C{All active judges locked?}
+    C -->|no| P[Progress shown to SSG, COA, TVP]
+    C -->|yes| T[TabulateRoundAction runs the event method]
+    T --> R[Tabulation row stores inputs hash and output]
+    R --> V[Submissions creates a result version, state Submitted]
+    V --> Q[COA queue]
+    Q -->|COA unlock with reason| U[Judge edits as revision + 1 and locks again]
+    U --> C
+```
+
+1. Count locked judges for the round. When all active judges are locked, run the method.
+2. Store a tabulation record with the inputs hash and the output.
+3. Create a result version in Submitted state for COA, through the Submissions public Action with the system as actor ([05-feature-map.md](05-feature-map.md)). It is the event's **final ranking** (`round_id` NULL) when this is the event's only judged round or the last round under `last_round_only`. Otherwise it is a round version with `round_id` set ([09-scoring-rules.md](09-scoring-rules.md), OI-50).
+4. COA verifies it like any other result.
+
+An unlock after a version of the round was tabulated: if that version is still Submitted, the new tabulation after re-lock creates a newer version and the old one becomes Superseded (transition T13). If it is Under review, the claim is dropped and the old version becomes Superseded (T14). If it is already Approved or Locked, COA reopens the round first (T9, all in [11-verification-and-audit.md](11-verification-and-audit.md)). T14 and this reading are TB-2 additions and COA should confirm them.
+
+## Hiyas and multi-stage contests (R2, OI-02)
+
+Hiyas ng NDDU is a pageant with several segments. The FLORA 2026 schedule shows Hiyas Closed-Door Interview (Day 1), Hiyas Talent Show (Day 2) and Hiyas Coronation Night (Day 4). Rules are unknown. The generic model:
+
+| Element | Rule |
+|---|---|
+| Contest | One event with category Hiyas |
+| Stage | Ordered stages (interview, talent, production, Q and A, and so on) |
+| Stage weight | Percent of the final score. Weights total 100 |
+| Criteria per stage | Own criteria and weights |
+| Cut | Optional: top N advance to the next stage |
+| Final score | Weighted sum of stage scores for finalists |
+| Titles | Rank to title mapping (for example 1st = Hiyas ng NDDU) |
+| Points to departments | A contestant belongs to a department. Points per title come from the event points table |
+
+Open: whether contestants are tracked per person, how many per department, and whether special awards carry points. These need SSG answers. Until then Hiyas is configured as one rubric event with one stage.
+
+## Edge cases
+
+| Case | Behaviour |
+|---|---|
+| Judge loses connection mid-score | Draft stays local and resumes |
+| Judge locks, then notices a mistake | Needs a COA unlock |
+| A judge never shows up | SSG removes the assignment (`removed_at`). Tabulation uses the remaining judges. The audit log records the removal. The rule "allowed only before the round opens" cannot be applied until "round opens" is defined (OI-58). Until then COA enters the missing scores from the paper tally (FR-JDG-016) |
+| Even number of judges and a `rank_sum` tie | Fall back to the higher mean total, then to a COA decision |
+| Score outside the scale or off the step | Rejected at entry and at the server |
+| Entry added late | SSG adds the entry before the round opens (OI-58). After that COA must reopen |
+| Conflict of interest | A judge flagged as conflicted for a department does not see that department's entry (FR-JDG-021, Stretch) |
+
+## Wireframe numbers
+
+The score-entry wireframe in [16-ux-and-ui.md](16-ux-and-ui.md) uses a scale of 0 to 10 in steps of 0.5 and weights 30, 40 and 30. With scores 9.0, 8.5 and 8.5 the weighted total is 9.0 / 10 x 30 + 8.5 / 10 x 40 + 8.5 / 10 x 30 = 27 + 34 + 25.5 = 86.5.
