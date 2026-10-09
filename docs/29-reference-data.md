@@ -113,7 +113,7 @@ The import is a Release 2 feature (FR-EVT-015) with a dry-run preview.
 
 ## Transcription of FLORA 2026
 
-Source: `flora-2026.pdf`, 4 pages, as of 2026-03-15. Colours are the legend colours of the row. "Role" is the reading used for the counts above.
+Source: `flora-2026.pdf`, 4 pages, as of 2026-03-15. Colours are the legend colours of the row. "Role" is the reading used for the counts above. Times and venues are copied as printed, with the spacing before AM and PM normalised. The PDF prints 69 schedule rows and this table has the same 69.
 
 | Day | Schedule entry | Time | Venue | Colour | Role | Event in the data model |
 |---|---|---|---|---|---|---|
@@ -189,7 +189,7 @@ Source: `flora-2026.pdf`, 4 pages, as of 2026-03-15. Colours are the legend colo
 
 ## Transcription of SIDHI 2025
 
-Source: `sidhi-2026.pdf`, 3 pages, as of 2025-10-16.
+Source: `sidhi-2026.pdf`, 3 pages, as of 2025-10-16. The PDF prints 54 schedule rows. This table has 58 because it splits the rows that carry several events and marks each derived row.
 
 | Day | Schedule entry | Time | Venue | Colour | Role | Event in the data model |
 |---|---|---|---|---|---|---|
@@ -233,9 +233,9 @@ Source: `sidhi-2026.pdf`, 3 pages, as of 2025-10-16.
 | Day 3 (Oct 29, Wed) | Softball | 08:00 AM - 03:00 PM | Open Field | Sports | session | Softball |
 | Day 3 (Oct 29, Wed) | Soccer | 03:00 PM - 06:00 PM | Open Field | Sports | session | Soccer |
 | Day 3 (Oct 29, Wed) | Academic and Literary Night (header: Dramatic Skit, Campus Patrol, Trailer Making Premiere) | 4:30 PM - 9:30 PM | Covered Area 1 | Academic | group header | none |
-| Day 3 (Oct 29, Wed) | Dramatic Skit | 4:30 PM - 9:30 PM | Covered Area 1 | Academic | event | Dramatic Skit |
-| Day 3 (Oct 29, Wed) | Campus Patrol | 4:30 PM - 9:30 PM | Covered Area 1 | Academic | event | Campus Patrol |
-| Day 3 (Oct 29, Wed) | Trailer Making Premiere | 4:30 PM - 9:30 PM | Covered Area 1 | Academic | session | Trailer Making: Drama Parody |
+| Day 3 (Oct 29, Wed) | Dramatic Skit (derived from the header row above) | 4:30 PM - 9:30 PM | Covered Area 1 | Academic | event | Dramatic Skit |
+| Day 3 (Oct 29, Wed) | Campus Patrol (derived from the header row above) | 4:30 PM - 9:30 PM | Covered Area 1 | Academic | event | Campus Patrol |
+| Day 3 (Oct 29, Wed) | Trailer Making Premiere (derived from the header row above) | 4:30 PM - 9:30 PM | Covered Area 1 | Academic | session | Trailer Making: Drama Parody |
 | Day 4 (Oct 30, Thu) | Extemporaneous Speaking | 7:30 AM - 9:30 AM | Auditorium | Academic | event | Extemporaneous Speaking |
 | Day 4 (Oct 30, Thu) | Basketball | 08:00 AM - 10:00 AM | Covered Area 1 | Sports | session | Basketball |
 | Day 4 (Oct 30, Thu) | Softball | 08:00 AM - 03:00 PM | Open Field | Sports | session | Softball |
@@ -249,5 +249,5 @@ Source: `sidhi-2026.pdf`, 3 pages, as of 2025-10-16.
 | Day 4 (Oct 30, Thu) | Judging for Editorial Writing and Editorial Cartooning | 1:30 PM - 3:30 PM | LS 411 | Academic | judging session | Editorial Writing |
 | Day 4 (Oct 30, Thu) | Judging for Trailer Making: Drama Parody | 1:30 PM - 3:30 PM | LS 409 | Academic | judging session | Trailer Making: Drama Parody |
 | Day 4 (Oct 30, Thu) | Quiz Bowl | 1:30 PM - 5:30 PM | Auditorium | Academic | event | Quiz Bowl |
-| Day 4 (Oct 30, Thu) | Soccer | 03:00 PM - 06:00 PM | Open Field | Sports | session | Soccer |
+| Day 4 (Oct 30, Thu) | Soccer | 03:00 PM - 6:00 PM | Open Field | Sports | session | Soccer |
 | Day 4 (Oct 30, Thu) | Closing Ceremony | 04:30 PM - 09:30 PM | Covered Area 1 | Socio-Cultural | not scored (probable) | none |
