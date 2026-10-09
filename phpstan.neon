@@ -1,6 +1,8 @@
 includes:
     - vendor/larastan/larastan/extension.neon
     - vendor/nesbot/carbon/extension.neon
+    - vendor/phpstan/phpstan-strict-rules/rules.neon
+    - vendor/pestphp/pest/extension.neon
 
 parameters:
     paths:
@@ -9,5 +11,6 @@ parameters:
         - config/
         - database/
         - routes/
+        - tests/
 
-    level: 7
+    level: max
