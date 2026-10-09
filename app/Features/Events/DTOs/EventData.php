@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Features\Events\DTOs;
+
+use App\Features\Events\Enums\ForfeitPolicy;
+use App\Features\Events\Enums\RoundRule;
+use App\Features\Events\Enums\ScoringFormat;
+use App\Features\Events\Enums\TiePolicy;
+use Carbon\CarbonImmutable;
+
+final readonly class EventData
+{
+    public function __construct(
+        public int $id,
+        public int $editionId,
+        public int $categoryId,
+        public string $categoryName,
+        public string $name,
+        public ScoringFormat $scoringFormat,
+        public bool $isScored,
+        public bool $isJudged,
+        public TiePolicy $tiePolicy,
+        public ForfeitPolicy $forfeitPolicy,
+        public RoundRule $roundRule,
+        public ?int $releaseDelayOverride,
+        public ?int $officialVersionId,
+        public ?CarbonImmutable $lockedAt,
+    ) {}
+
+    public function isLocked(): bool
+    {
+        return $this->lockedAt instanceof CarbonImmutable;
+    }
+}

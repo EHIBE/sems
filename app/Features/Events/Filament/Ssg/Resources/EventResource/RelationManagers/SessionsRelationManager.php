@@ -1,0 +1,160 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Features\Events\Filament\Ssg\Resources\EventResource\RelationManagers;
+
+use App\Features\Directory\Contracts\VenueList;
+use App\Features\Events\Actions\DeleteSessionAction;
+use App\Features\Events\Actions\SaveSessionAction;
+use App\Features\Events\DTOs\SaveSessionData;
+use App\Features\Events\Filament\Support\ActionFeedback;
+use App\Features\Events\Filament\Support\DisplayTimezone;
+use App\Features\Events\Filament\Support\PanelActor;
+use App\Features\Events\Models\Event;
+use App\Features\Events\Models\EventSession;
+use App\Shared\Core\Problems\ProblemException;
+use Filament\Actions\CreateAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
+
+final class SessionsRelationManager extends RelationManager
+{
+    protected static string $relationship = 'sessions';
+
+    protected static ?string $title = 'Sessions';
+
+    public function form(Schema $schema): Schema
+    {
+        return $schema->components([
+            Select::make('venue_id')
+                ->label('Venue')
+                ->options(fn (VenueList $venues): array => $this->venueOptions($venues))
+                ->searchable()
+                ->native(false),
+            DateTimePicker::make('starts_at')
+                ->label('Starts')
+                ->required()
+                ->seconds(false)
+                ->timezone(DisplayTimezone::name()),
+            DateTimePicker::make('ends_at')
+                ->label('Ends')
+                ->seconds(false)
+                ->timezone(DisplayTimezone::name())
+                ->after('starts_at'),
+            TextInput::make('label')
+                ->label('Label')
+                ->trim()
+                ->maxLength(255),
+            TextInput::make('day_number')
+                ->label('Day number')
+                ->numeric()
+                ->minValue(0)
+                ->maxValue(99.9)
+                ->step(0.1),
+        ]);
+    }
+
+    public function table(Table $table): Table
+    {
+        $venues = $this->venueOptions(resolve(VenueList::class));
+
+        return $table
+            ->recordTitleAttribute('label')
+            ->columns([
+                TextColumn::make('starts_at')
+                    ->label('Starts')
+                    ->dateTime('D j M Y, H:i', DisplayTimezone::name())
+                    ->sortable(),
+                TextColumn::make('ends_at')
+                    ->label('Ends')
+                    ->dateTime('H:i', DisplayTimezone::name())
+                    ->placeholder('Not set'),
+                TextColumn::make('venue_id')
+                    ->label('Venue')
+                    ->formatStateUsing(fn (?int $state): string => $state === null ? '' : ($venues[$state] ?? ''))
+                    ->placeholder('Not set'),
+                TextColumn::make('label')
+                    ->label('Label')
+                    ->placeholder('None'),
+                TextColumn::make('day_number')
+                    ->label('Day'),
+            ])
+            ->defaultSort('starts_at')
+            ->headerActions([
+                CreateAction::make()
+                    ->using(function (array $data, SaveSessionAction $saveSession): Model {
+                        /** @var array<string, mixed> $data */
+                        try {
+                            $saved = $saveSession->execute(
+                                PanelActor::current(),
+                                SaveSessionData::fromForm($data, $this->ownerEventId()),
+                            );
+                        } catch (ProblemException $problemException) {
+                            ActionFeedback::halt($problemException);
+                        }
+
+                        return EventSession::query()->findOrFail($saved->id);
+                    }),
+            ])
+            ->recordActions([
+                EditAction::make()
+                    ->using(function (EventSession $record, array $data, SaveSessionAction $saveSession): Model {
+                        /** @var array<string, mixed> $data */
+                        try {
+                            $saveSession->execute(
+                                PanelActor::current(),
+                                SaveSessionData::fromForm($data, $record->event_id, $record->id),
+                            );
+                        } catch (ProblemException $problemException) {
+                            ActionFeedback::halt($problemException);
+                        }
+
+                        return $record->refresh();
+                    }),
+                DeleteAction::make()
+                    ->using(function (EventSession $record, DeleteSessionAction $deleteSession): bool {
+                        try {
+                            $deleteSession->execute(PanelActor::current(), $record->id);
+                        } catch (ProblemException $problemException) {
+                            ActionFeedback::halt($problemException);
+                        }
+
+                        return true;
+                    }),
+            ]);
+    }
+
+    private function ownerEventId(): int
+    {
+        $owner = $this->getOwnerRecord();
+
+        if (! $owner instanceof Event) {
+            abort(404);
+        }
+
+        return $owner->id;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function venueOptions(VenueList $venues): array
+    {
+        $options = [];
+
+        foreach ($venues->all() as $venue) {
+            $options[$venue->id] = $venue->name;
+        }
+
+        return $options;
+    }
+}

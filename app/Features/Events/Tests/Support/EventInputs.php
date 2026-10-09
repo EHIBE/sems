@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Features\Events\Tests\Support;
+
+use App\Features\Events\DTOs\SaveEventData;
+use App\Features\Events\Enums\ForfeitPolicy;
+use App\Features\Events\Enums\RoundRule;
+use App\Features\Events\Enums\ScoringFormat;
+use App\Features\Events\Enums\TiePolicy;
+
+final class EventInputs
+{
+    public static function event(
+        int $editionId,
+        int $categoryId,
+        string $name = 'Basketball',
+        ?int $id = null,
+        ScoringFormat $format = ScoringFormat::RankPoints,
+        bool $scored = true,
+        bool $judged = false,
+        ?int $releaseDelay = null,
+        TiePolicy $tiePolicy = TiePolicy::Average,
+    ): SaveEventData {
+        return new SaveEventData(
+            id: $id,
+            editionId: $id === null ? $editionId : null,
+            categoryId: $categoryId,
+            name: $name,
+            scoringFormat: $format,
+            isScored: $scored,
+            isJudged: $judged,
+            tiePolicy: $tiePolicy,
+            forfeitPolicy: ForfeitPolicy::CloseGap,
+            roundRule: RoundRule::None,
+            releaseDelayOverride: $releaseDelay,
+        );
+    }
+}

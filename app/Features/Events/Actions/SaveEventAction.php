@@ -1,0 +1,243 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Features\Events\Actions;
+
+use App\Features\Directory\Contracts\CategoryList;
+use App\Features\Directory\Contracts\DepartmentList;
+use App\Features\Editions\Contracts\CurrentEdition;
+use App\Features\Editions\DTOs\EditionData;
+use App\Features\Events\DTOs\EventData;
+use App\Features\Events\DTOs\SaveEventData;
+use App\Features\Events\Events\JudgedEventSaved;
+use App\Features\Events\Exceptions\DuplicateEventNameException;
+use App\Features\Events\Exceptions\EventValidationException;
+use App\Features\Events\Exceptions\PointsTableLockedException;
+use App\Features\Events\Models\Event;
+use App\Features\Events\Models\EventEntry;
+use App\Features\Events\Support\EventAuthorizer;
+use App\Features\Events\Support\EventSnapshot;
+use App\Shared\Audit\AuditAction;
+use App\Shared\Audit\AuditEntryData;
+use App\Shared\Audit\AuditRecorder;
+use App\Shared\Audit\AuditSubject;
+use App\Shared\Authorization\ActorData;
+use App\Shared\Authorization\RequiresAbility;
+use App\Shared\Support\Clock;
+use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\UniqueConstraintViolationException;
+
+#[RequiresAbility('events.save')]
+final readonly class SaveEventAction
+{
+    private const int MAX_NAME_LENGTH = 255;
+
+    private const int MAX_RELEASE_DELAY = 65535;
+
+    public function __construct(
+        private EventAuthorizer $authorizer,
+        private ConnectionInterface $database,
+        private AuditRecorder $audit,
+        private CategoryList $categories,
+        private DepartmentList $departments,
+        private CurrentEdition $editions,
+        private Dispatcher $dispatcher,
+        private Clock $clock,
+    ) {}
+
+    public function execute(ActorData $actor, SaveEventData $input): EventData
+    {
+        $this->authorizer->authorize(
+            $actor,
+            $input->id === null ? 'create' : 'update',
+            Event::class,
+            AuditSubject::Event,
+            'events.save',
+            $input->id,
+            $input->editionId,
+        );
+
+        $name = trim($input->name);
+        $this->assertValid($input, $name);
+
+        try {
+            return $this->database->transaction(
+                fn (): EventData => $input->id === null
+                    ? $this->create($actor, $input, $name)
+                    : $this->update($actor, $input, $name),
+            );
+        } catch (UniqueConstraintViolationException $uniqueConstraintViolationException) {
+            throw DuplicateEventNameException::inEdition($uniqueConstraintViolationException);
+        }
+    }
+
+    private function assertValid(SaveEventData $input, string $name): void
+    {
+        if ($name === '' || mb_strlen($name) > self::MAX_NAME_LENGTH) {
+            throw EventValidationException::field('name', 'The event name is required and must be at most 255 characters.');
+        }
+
+        if (! $this->categories->exists($input->categoryId)) {
+            throw EventValidationException::field('category_id', 'The selected category does not exist.');
+        }
+
+        if ($input->releaseDelayOverride !== null && ($input->releaseDelayOverride < 0 || $input->releaseDelayOverride > self::MAX_RELEASE_DELAY)) {
+            throw EventValidationException::field('release_delay_override', 'The release delay must be between 0 and 65535 minutes.');
+        }
+
+        if ($input->id === null && ($input->editionId === null || ! $this->editions->find($input->editionId) instanceof EditionData)) {
+            throw EventValidationException::field('edition_id', 'The edition does not exist.');
+        }
+    }
+
+    private function create(ActorData $actor, SaveEventData $input, string $name): EventData
+    {
+        $editionId = $input->editionId ?? 0;
+
+        $deleted = Event::onlyTrashed()
+            ->where('edition_id', $editionId)
+            ->where('name', $name)
+            ->lockForUpdate()
+            ->first();
+
+        if ($deleted instanceof Event) {
+            return $this->restore($actor, $deleted, $input, $name);
+        }
+
+        $event = new Event;
+        $event->fill($this->attributes($input, $name) + ['edition_id' => $editionId]);
+        $event->save();
+
+        $this->seedEntries($event);
+
+        $this->audit->execute(new AuditEntryData(
+            action: AuditAction::EventCreated,
+            actor: $actor,
+            subject: AuditSubject::Event,
+            subjectId: $event->id,
+            editionId: $event->edition_id,
+            after: EventSnapshot::event($event),
+        ));
+
+        $this->announceJudged($event);
+
+        return $event->toData($this->categoryName($event->category_id));
+    }
+
+    private function restore(ActorData $actor, Event $event, SaveEventData $input, string $name): EventData
+    {
+        $event->restore();
+        $event->fill($this->attributes($input, $name));
+        $event->save();
+
+        $this->audit->execute(new AuditEntryData(
+            action: AuditAction::EventCreated,
+            actor: $actor,
+            subject: AuditSubject::Event,
+            subjectId: $event->id,
+            editionId: $event->edition_id,
+            after: [...EventSnapshot::event($event), 'restored' => true],
+        ));
+
+        $this->announceJudged($event);
+
+        return $event->toData($this->categoryName($event->category_id));
+    }
+
+    private function update(ActorData $actor, SaveEventData $input, string $name): EventData
+    {
+        $event = Event::query()->lockForUpdate()->findOrFail($input->id);
+        $before = EventSnapshot::event($event);
+
+        $event->fill($this->attributes($input, $name));
+
+        $this->assertScoringAllowed($event);
+
+        [$changedBefore, $changedAfter] = EventSnapshot::difference($before, EventSnapshot::event($event));
+
+        if ($changedAfter === []) {
+            return $event->toData($this->categoryName($event->category_id));
+        }
+
+        $event->save();
+
+        $this->audit->execute(new AuditEntryData(
+            action: AuditAction::EventUpdated,
+            actor: $actor,
+            subject: AuditSubject::Event,
+            subjectId: $event->id,
+            editionId: $event->edition_id,
+            before: $changedBefore,
+            after: $changedAfter,
+        ));
+
+        $this->announceJudged($event);
+
+        return $event->toData($this->categoryName($event->category_id));
+    }
+
+    private function assertScoringAllowed(Event $event): void
+    {
+        if (($event->isDirty('scoring_format') || $event->isDirty('is_scored')) && $event->hasApprovedResult()) {
+            throw PointsTableLockedException::forEvent($event->id);
+        }
+
+        if (! $event->is_scored && $event->pointsTableRows()->exists()) {
+            throw EventValidationException::field('is_scored', 'Clear the points table before marking this event as not scored.');
+        }
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function attributes(SaveEventData $input, string $name): array
+    {
+        return [
+            'category_id' => $input->categoryId,
+            'name' => $name,
+            'scoring_format' => $input->scoringFormat,
+            'is_scored' => $input->isScored,
+            'is_judged' => $input->isJudged,
+            'tie_policy' => $input->tiePolicy,
+            'forfeit_policy' => $input->forfeitPolicy,
+            'round_rule' => $input->roundRule,
+            'release_delay_override' => $input->releaseDelayOverride,
+        ];
+    }
+
+    private function seedEntries(Event $event): void
+    {
+        $now = $this->clock->now();
+        $rows = [];
+
+        foreach ($this->departments->all() as $department) {
+            $rows[] = [
+                'event_id' => $event->id,
+                'department_id' => $department->id,
+                'label' => null,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }
+
+        if ($rows !== []) {
+            EventEntry::query()->insert($rows);
+        }
+    }
+
+    private function announceJudged(Event $event): void
+    {
+        if (! $event->is_judged) {
+            return;
+        }
+
+        $this->dispatcher->dispatch(new JudgedEventSaved($event->edition_id, $event->id, $event->name));
+    }
+
+    private function categoryName(int $categoryId): string
+    {
+        return $this->categories->find($categoryId)->name ?? '';
+    }
+}
