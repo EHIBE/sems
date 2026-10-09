@@ -14,8 +14,10 @@ return RectorConfig::configure()
     ])
     ->withSkip([
         __DIR__.'/bootstrap/cache',
+        __DIR__.'/database/migrations',
         __DIR__.'/storage',
     ])
+    ->withCache(cacheDirectory: __DIR__.'/storage/framework/cache/rector')
     ->withPhpSets()
     ->withPreparedSets(
         deadCode: true,
