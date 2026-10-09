@@ -4,9 +4,9 @@
 |---|---|
 | Topic | What changed between PRD v0.9 and the current docs, which defects were found, and which findings are still open |
 | Answers | What was wrong in v0.9. What was fixed and where it lives now. What was added. What was left open and why |
-| Owns IDs | `CL-01` to `CL-56` |
+| Owns IDs | `CL-01` to `CL-57` |
 | Related | [01-prd.md](01-prd.md), [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md) |
-| Status | Written in TB-2, 2026-10-09. The original v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`) |
+| Status | Written in TB-2, 2026-10-09. The original v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). Section F records the tooling follow-up of TB-10, 2026-10-09 |
 
 ## Version history
 
@@ -117,7 +117,7 @@ These need an owner's answer. They are recorded and not decided.
 | Device data wipe on sign-out | OI-61 |
 | The module hour estimates themselves are unverified planning numbers | OI-44 |
 | The production password rule's breach check fails open and needs outbound HTTPS | SEC-02 in [17-security.md](17-security.md) |
-| The Dependabot config covers GitHub Actions only, and CI has no `composer audit` or `npm audit` | [17-security.md](17-security.md), [../CLAUDE.md](../CLAUDE.md) |
+| CI has no `composer audit` or `npm audit`. Dependabot covered GitHub Actions only when this was written, and covers Composer and npm since TB-10 (CL-57) | [17-security.md](17-security.md), [../CLAUDE.md](../CLAUDE.md) |
 
 ## E. Corrections after independent review
 
@@ -133,3 +133,11 @@ The three review passes above found the items below. Each was verified against s
 | CL-54 | Referenced but undefined: `client_created_at`, the performance order of entries, the change-password route, the forfeit photo upload, server-side drafts, and the unlock request record. The sample CSV used a `none` format and an `entry_type` column that do not exist | Added to the data model and API, or recorded (OI-27). CSV sample corrected | [07-data-model.md](07-data-model.md), [08-api.md](08-api.md), [11-verification-and-audit.md](11-verification-and-audit.md), [29-reference-data.md](29-reference-data.md) |
 | CL-55 | Standings and release were said to use "Approved only", which drops Locked versions. The audit log readers differed between the matrix and FR-AUD-004. The public page both served only the active edition and showed an archived one. There are 25 NFRs, not 23 (two `A11Y` ids were skipped by a script pattern, since fixed). Volunteer and notification status lists were incomplete. Socket and worker counts, glossary prefixes, ADR-10 status, duplicate paragraphs in the matrix and several wording slips | Reconciled. OI-63 opened for the audit log. Counts and labels corrected | [02-functional-requirements.md](02-functional-requirements.md), [03-non-functional-requirements.md](03-non-functional-requirements.md), [14-public-ranking.md](14-public-ranking.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [25-adrs.md](25-adrs.md), [28-glossary.md](28-glossary.md) |
 | CL-56 | The phase plan disagrees with its own checkpoint, and several modules have no phase row. Stale "Appendix A, C, H" references remained. The SIDHI transcription split two composite rows without saying so, and one printed time was normalised | Recorded as OI-64. References repointed. Derived rows labelled and the time copied as printed | [21-delivery-plan.md](21-delivery-plan.md), [27-open-items.md](27-open-items.md), [29-reference-data.md](29-reference-data.md) |
+
+## F. Tooling follow-up (TB-10)
+
+These are changes to the repository after the TB-2 baseline, not defects in PRD v0.9.
+
+| ID | Finding | Fix | Now in |
+|---|---|---|---|
+| CL-57 | The baseline had no local checks: nothing ran before a commit or a push, so failures were found by CI. `composer.json` allowed PHP `^8.3` while the locked packages need 8.4. PHPStan ran at level 7 without strict rules and without `tests/`. Dependabot covered GitHub Actions only. The workflow had no run cancellation, no job timeout and no dependency caches | Husky 9 hooks (`commit-msg`, `pre-commit`, `pre-push`), Rector 2.7, `phpstan-strict-rules` 2.1 and ide-helper 3.7 added (D37, ADR-32). `composer ci:check` is the one gate, run by the pre-push hook and by CI. PHP floor `^8.4`. PHPStan at level `max` with the strict rules, the Pest extension and `tests/`. The existing code was fixed for Rector and the new level: `declare(strict_types=1)` and closure return types where Rector flagged them, the home route written as `Route::get` with `Inertia::render` (the `Route::inertia` macro is typed `mixed`), `array_filter` calls given a callback in `config/app.php` and `config/database.php`, the `@use HasFactory<UserFactory>` docblock kept on `User` after Rector split the trait imports, and the example feature test calling the typed `get()` function instead of `$this->get()`. The three starter migrations are unchanged, because an applied migration is never edited, so Rector skips `database/migrations`. Rector keeps its cache in `storage/framework/cache/rector`, because the shared temp cache made it fail when another project's Rector had run. Rector adds `declare(strict_types=1)` only where it can prove that safe, so 19 files still lack it (drift 22 in `CLAUDE.md`). Dependabot covers Composer and npm. The workflow cancels superseded runs outside `main`, times out at 20 minutes and caches Composer and npm downloads. Docs-only skipping was considered and not added, because a path filter would leave the required check pending | [06-tech-stack.md](06-tech-stack.md), [20-testing.md](20-testing.md), [25-adrs.md](25-adrs.md), [26-decisions.md](26-decisions.md), [03-non-functional-requirements.md](03-non-functional-requirements.md), [04-architecture.md](04-architecture.md), [17-security.md](17-security.md), [24-training-and-handover.md](24-training-and-handover.md), [../CLAUDE.md](../CLAUDE.md) |

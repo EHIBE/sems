@@ -30,7 +30,7 @@
 | NFR-A11Y-002 | Accessibility | Reduced motion respected. Touch targets at least 44 px in PWAs |
 | NFR-BRW-001 | Compatibility | Latest two major versions of Chrome, Edge, Firefox and Safari. iOS 16.4 or newer for web push on installed PWAs |
 | NFR-OBS-001 | Observability | Structured logs, Laravel Pulse (R2), Sentry error tracking, an external uptime check on the public page and the API health route |
-| NFR-MAINT-001 | Maintainability | PHPStan level `max` (level 10) via Larastan on all code in `app/` (D24). `phpstan.neon` is level 7 today |
+| NFR-MAINT-001 | Maintainability | PHPStan level `max` (level 10) via Larastan with the strict rules on all code in `app/` and the other analysed paths (D24). `phpstan.neon` has been at level `max` since TB-10 |
 | NFR-MAINT-002 | Maintainability | Pest architecture tests enforce feature isolation ([05-feature-map.md](05-feature-map.md)). CI fails on violations |
 | NFR-MAINT-003 | Maintainability | Line coverage target 90% for `Scoring` and `Verification` features, 70% elsewhere |
 | NFR-TIME-001 | Localization | All timestamps stored in UTC and displayed in Asia/Manila |

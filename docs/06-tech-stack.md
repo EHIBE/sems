@@ -4,9 +4,9 @@
 |---|---|
 | Topic | What is installed, what is planned, what was rejected, and which commands run the toolchain |
 | Answers | Which version of X do we use. Is X installed. Why is the PHP floor 8.4. Which JS toolchain is real. What needs approval before it is added |
-| Owns IDs | none. Decisions are ADR-02, ADR-04 (superseded), ADR-13 (superseded) and ADR-21 to ADR-24 in [25-adrs.md](25-adrs.md) |
+| Owns IDs | none. Decisions are ADR-02, ADR-04 (superseded), ADR-13 (superseded), ADR-21 to ADR-24 and ADR-32 in [25-adrs.md](25-adrs.md) |
 | Related | [04-architecture.md](04-architecture.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [20-testing.md](20-testing.md) |
-| Status | Installed versions read from `composer.lock` and `package-lock.json` on 2026-10-09. Planned-package versions come from the PRD research of 2026-10-07 and are not re-verified in TB-2 |
+| Status | Installed versions read from `composer.lock` and `package-lock.json` on 2026-10-09 and updated for the TB-10 tooling packages the same day. Planned-package versions come from the PRD research of 2026-10-07 and are not re-verified in TB-2 |
 
 **Rule.** Do not add or change a dependency without approval (see [../CLAUDE.md](../CLAUDE.md)). Re-verify the version, the support window and the PHP, Node, Laravel, Filament and Vue compatibility at the moment of adding.
 
@@ -14,7 +14,7 @@
 
 | Component | Decision | Detail | Notes |
 |---|---|---|---|
-| PHP | Target 8.5, floor 8.4 | Pest 5.3.1 requires `^8.4`. PHPUnit 13.4.1 requires `>=8.4.1`. The Symfony 8.1 components in the lock need 8.4 too, so `vendor/composer/platform_check.php` requires `>= 8.4.1`. Laravel 13.35.0 alone requires `^8.3`. CI runs 8.5. php.net: 8.4 active support to 2026-12-31 and security to 2028-12-31. 8.5 active to 2027-12-31 and security to 2029-12-31 (PRD research) | `composer.json` still says `^8.3` and must be raised to `^8.4`. Tracked in [../CLAUDE.md](../CLAUDE.md). Herd on the dev machine offers `php84` and `php85` |
+| PHP | Target 8.5, floor 8.4 | Pest 5.3.1 requires `^8.4`. PHPUnit 13.4.1 requires `>=8.4.1`. The Symfony 8.1 components in the lock need 8.4 too, so `vendor/composer/platform_check.php` requires `>= 8.4.1`. Laravel 13.35.0 alone requires `^8.3`. CI runs 8.5. php.net: 8.4 active support to 2026-12-31 and security to 2028-12-31. 8.5 active to 2027-12-31 and security to 2029-12-31 (PRD research) | `composer.json` requires `^8.4` since TB-10. Herd on the dev machine offers `php84` and `php85` |
 | Laravel | 13.x. Installed 13.35.0 | Released 2026-03-17. Bug fixes to Q3 2027, security to 2028-03-17 (PRD research) | Plan a Laravel 14 upgrade after that ([24-training-and-handover.md](24-training-and-handover.md)) |
 | Livewire, Filament | Livewire 4.4.7, Filament 5.10.1 | Filament 5 requires Livewire 4 and Tailwind 4 | Four panels in one app (ADR-03) |
 | Inertia | `inertia-laravel` 3.5.1, `@inertiajs/vue3` 3.8.0 | Used for the public page (ADR-20) | |
@@ -24,7 +24,7 @@
 | Web server | nginx 1.30 stable (1.30.5 on 2026-09-15) | Stable branch retires each April. Mainline 1.31.x is not needed | |
 | OS | Ubuntu 24.04 LTS (standard support to 2029-05-31) or 26.04 LTS (released 2026-04-23, to 2031-05-29) | Check the PHP package source on the host | |
 | Process control | supervisor or systemd for queue workers and Reverb. cron for `schedule:run` | | |
-| CI | GitHub Actions, actions pinned by commit SHA, PHP 8.5, Node 22 | `.github/workflows/tests.yml` runs `composer setup` then `composer ci:check` | `composer audit` and `npm audit` are not in CI yet |
+| CI | GitHub Actions, actions pinned by commit SHA, PHP 8.5, Node 22 | `.github/workflows/tests.yml` runs `composer setup` then `composer ci:check`, the same gate the pre-push hook runs (ADR-32). Superseded runs on a branch are cancelled, the job times out after 20 minutes, and Composer and npm downloads are cached on the lockfiles. Dependabot covers GitHub Actions, Composer and npm weekly | `composer audit` and `npm audit` are not in CI yet |
 | Hosting | University server, VPS fallback. Laravel Cloud is not the target (D20, ADR-22) | See [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) | `boost.json` has `cloud: true`, see the drift list in [../CLAUDE.md](../CLAUDE.md) |
 
 Rejected for the database: MariaDB 11.8 LTS and 12.3 LTS (replaced by D19), MySQL 9.7 LTS (not chosen, 8.4 is the target), PostgreSQL (host unknown, team stack is MySQL family).
@@ -70,9 +70,12 @@ PHP packages. "Installed" is read from `composer.lock`. Rows with status "Planne
 | `pestphp/pest-plugin-laravel` | 5.0.1 | 5.0.1 | PHP ^8.4, Laravel ^13.23.0, Pest ^5.0.1 | Laravel helpers | Use | Installed |
 | `pestphp/pest-plugin-browser` | not installed | 5.1.1 | PHP 8.4+, Pest ^5.2.1 | Browser tests | Use for panels | Planned, needs approval |
 | `larastan/larastan` | 3.13.0 | 3.12.3 | PHP 8.2+, Laravel 11.44.2, 12.4.1 or 13+, PHPStan ^2.3.0 (lockfile) | Static analysis | Use | Installed |
-| `phpstan/phpstan` | 2.3.1 | 2.3.0 | PHP ^7.4 or ^8.0 | Static analysis | Use at level `max` (10) | Installed |
+| `phpstan/phpstan` | 2.3.1 | 2.3.0 | PHP ^7.4 or ^8.0 | Static analysis | Use at level `max` (10). `phpstan.neon` is at `max` since TB-10 | Installed |
+| `phpstan/phpstan-strict-rules` | 2.1.0 | n/a | PHP ^7.4 or ^8.0, PHPStan ^2.3 | Extra strict PHPStan rules, included from `phpstan.neon` | Use (TB-10, ADR-32) | Installed |
 | `laravel/pint` | 1.32.1 | 1.32.1 | PHP ^8.3 | Formatter | Use | Installed |
-| `rector/rector` | not installed | 2.6.7 | PHPStan ^2.2.14 | Refactor | Optional, manual runs | Optional, needs approval |
+| `rector/rector` | 2.7.0 | 2.6.7 | PHP ^7.4 or ^8.0, PHPStan ^2.3.0 | Automated refactor. `rector.php` sets the PHP sets and the dead code, code quality, coding style and type declaration sets. Runs in the pre-commit hook and as a dry run in the gate | Use (TB-10, ADR-32) | Installed |
+| `barryvdh/laravel-ide-helper` | 3.7.0 | n/a | PHP ^8.2, Laravel 11.15 or newer | Generates `_ide_helper.php` and the model docblocks (`ide-helper:models -RW`) in the pre-commit hook. The generated files are git-ignored | Use (TB-10, ADR-32) | Installed |
+| `barryvdh/reflection-docblock` | 2.4.1 | n/a | PHP >=7.1 | Docblock parser for ide-helper | Transitive | Installed |
 | `deptrac/deptrac` | not installed | 4.7.2 | PHP 8.2+ | Layer rules | Fallback to arch tests (ADR-16) | Fallback only, needs approval |
 
 Compatibility resolution: every package above is compatible with Laravel 13.35 and PHP 8.4 or 8.5. The floor is 8.4 because the locked set already requires it: Pest 5.3.1 (`^8.4`), PHPUnit 13.4.1 (`>=8.4.1`) and the Symfony 8.1 components all need PHP 8.4, and Composer's generated `vendor/composer/platform_check.php` enforces `>= 8.4.1`. The committed lockfile cannot install on PHP 8.3. A host that cannot offer PHP 8.4 falls back to the VPS rather than downgrading the test stack ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md)).
@@ -87,6 +90,7 @@ JavaScript packages. "Installed" is read from `package-lock.json`.
 | `vite-plus` | 0.3.0 | n/a | Node ^20.19 or ^22.18 or >=24.11 | `vp` CLI for dev, build, check, test. Depends on Vitest 4.1.11, oxlint 1.79.0 and oxfmt 0.64.0, and bundles its own Vite 8.2.2, which is separate from the project's `vite` 8.3.4 | Use (starter kit, D23) | Installed |
 | `@laravel/vite-plugin-wayfinder` | 0.1.10 | n/a | n/a | Generates typed route functions. Option `path` sets the output folder | Use | Installed |
 | `concurrently`, `@types/node` | 10.0.6, 22.20.5 | n/a | n/a | Dev server runner, Node types | Dev tools | Installed |
+| `husky` | 9.1.7 | n/a | Node >=18 | Git hooks in `.husky/`: `commit-msg`, `pre-commit`, `pre-push` (ADR-32). `npm run prepare` registers them | Use (TB-10) | Installed |
 | `@laravel/multiplex` | 0.4.5 | n/a | n/a | Optional starter-kit dependency, locked for darwin and linux only | Optional | In the lockfile, not installed on Windows |
 | `vue` | 3.5.43 | 3.5.43 |  | Framework | Use | Installed |
 | `vite` | 8.3.4 | 8.3.3 | Node 20.19+ or 22.12+ | Build | Use | Installed |
@@ -133,23 +137,28 @@ Rejected UI libraries (ADR-07): PrimeVue 5.0.2, Nuxt UI 4.11.3 (large peer list 
 | Type check | `npm run types:check` runs `vue-tsc --noEmit` (vue-tsc 2.2.12 on TypeScript 5.9.3) |
 | Test runner | `vp test` is available through the Vitest 4.1.11 that vite-plus depends on. Adding `vitest` and `@vue/test-utils` as direct dependencies needs approval. Playwright is planned and not installed |
 | Build | `npm run build` runs `vp build`. `npm run build:ssr` adds the SSR build |
-| Package manager | npm (`package-lock.json`, `.npmrc` has `ignore-scripts=true`). `pnpm-workspace.yaml` is a starter-kit leftover |
+| Package manager | npm (`package-lock.json`, `.npmrc` has `ignore-scripts=true`, so lifecycle scripts such as `prepare` run only when called by name). `pnpm-workspace.yaml` is a starter-kit leftover |
+| Git hooks | Husky 9.1.7. `.husky/commit-msg`, `.husky/pre-commit` and `.husky/pre-push` are tracked with LF endings. `npm run prepare` runs `husky`, which sets `core.hooksPath` to `.husky/_` (git-ignored). Details in [20-testing.md](20-testing.md) |
 
 ## Commands
 
 | Purpose | Command |
 |---|---|
-| Install and set up | `composer setup` |
+| Install and set up | `composer setup` (also registers the git hooks with `npm run prepare`) |
 | Dev servers | `composer run dev` (runs `php artisan dev`) |
-| All PHP checks | `composer test` (Pint test mode, PHPStan, `artisan test`) |
+| Tests | `composer test` (`config:clear`, then `artisan test`) |
 | Single test | `php artisan test --compact --filter=Name`, or a file path |
+| All static checks | `composer check` |
+| Fix what can be fixed | `composer fix` |
+| Refactor | `composer rector` to apply, `composer refactor:check` for a dry run |
 | PHP static analysis | `composer types:check` |
-| PHP lint check | `composer lint:check` |
+| PHP lint check | `composer lint:check`. Fix with `composer lint` |
 | PHP format | `vendor/bin/pint --dirty --format agent` |
 | JS lint and format check | `npm run check`. Fix with `npm run check:fix` |
 | JS type check | `npm run types:check` |
+| Git hooks | `npm run prepare` registers them. `npm run pre-commit` and `npm run ci:check` are what the hooks call |
 | Dependency audit | `composer audit` and `npm audit` |
-| Full CI gate | `composer ci:check` |
+| Full CI gate | `composer ci:check`. What it runs: [20-testing.md](20-testing.md) |
 | Frontend build | `npm run build` |
 
 ## Sources and verification method

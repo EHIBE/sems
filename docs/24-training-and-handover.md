@@ -52,7 +52,7 @@ Materials: a one-page laminated cheat sheet per role, a short screen recording p
 | Updates | A monthly Composer and npm update window outside event periods. Run the full test suite ([20-testing.md](20-testing.md)) |
 | Version policy | Laravel 13 receives bug fixes to Q3 2027 and security fixes to 2028-03-17. Plan a Laravel 14 upgrade after that. Filament 5 and Livewire 4 follow their own support pages |
 | Docs | These docs, the runbook and the training materials live in the repository |
-| Dependencies | `composer audit` and `npm audit` on every update and in CI (planned). Dependabot covers GitHub Actions today |
+| Dependencies | `composer audit` and `npm audit` on every update and in CI (planned). Dependabot covers GitHub Actions, Composer and npm weekly (TB-10) |
 
 ## Handover
 

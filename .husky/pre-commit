@@ -1,0 +1,17 @@
+#!/bin/sh
+partially_staged=$(git diff --cached --name-only --diff-filter=ACMR -z | xargs -0 -n1 sh -c '[ -z "$1" ] || git diff --quiet -- "$1" || printf "%s\n" "$1"' sh)
+
+if [ -n "$partially_staged" ]; then
+    echo "Commit blocked: these files have both staged and unstaged changes." >&2
+    printf '%s\n' "$partially_staged" | sed 's/^/  /' >&2
+    echo "Stage the rest of each file with git add, or undo the unstaged part, then commit again." >&2
+    exit 1
+fi
+
+npm run pre-commit || exit 1
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+
+if [ -n "$staged" ]; then
+    git diff --cached --name-only --diff-filter=ACMR -z | xargs -0 git add --
+fi
