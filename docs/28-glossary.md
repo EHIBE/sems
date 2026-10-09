@@ -1,0 +1,116 @@
+# 28 Glossary
+
+| Field | Value |
+|---|---|
+| Topic | The meaning of every term, acronym and ID prefix used in these docs and in the code |
+| Answers | What a word means here. Which word to use for a domain concept. What an ID prefix stands for |
+| Owns IDs | none |
+| Related | [README.md](README.md), [05-feature-map.md](05-feature-map.md) |
+| Status | Moved from the PRD and extended in TB-2, 2026-10-09. Code names, variables and UI copy use these domain terms |
+
+## Organisations and people
+
+| Term | Meaning |
+|---|---|
+| NDDU | Notre Dame of Dadiangas University, General Santos City |
+| USS | Unified Scoring System, the product (TrackBase USS) |
+| JPG | Junior Programmers Group, the builder and technical admin |
+| SSG | Supreme Student Government. Owns events, points and settings. Has the Volunteering Committee |
+| COA | Commission on Audit. The sole verifier of results |
+| TVP | The Voice Publication, the official student publication. Read access, posts first |
+| DPO | Data protection officer |
+| NPC | National Privacy Commission of the Philippines |
+| Volunteer | A student from the SSG Volunteering Committee who enters results. Has an account |
+| Judge | A person who scores a judged event. A record with a handle and a per-event PIN, not a user account |
+| Referee, scoring-man | Hired per event to fill in the paper score sheet. Does not use the system |
+| Department | One of the five competing colleges or schools: BC, CEAS, CEAT, CHS, SHS |
+
+## Competition terms
+
+| Term | Meaning |
+|---|---|
+| Intramurals | The university sports and activities festival where the five departments compete. NDDU Intramurals 2026 combines the two events of last year |
+| SIDHI | University Intramurals 2025, schedule file `sidhi-2026.pdf` (the file name carries the academic year end) |
+| FLORA | University Week 2026, schedule file `flora-2026.pdf` |
+| Hiyas ng NDDU | A pageant with several categories and a question and answer portion. Rules are not known (OI-02) |
+| Edition | One run of an event such as NDDU Intramurals 2026, with its own data |
+| Rehearsal edition | A fake edition for training and testing. Never public |
+| Event | A competition that earns points (for example Basketball) |
+| Session, match | A scheduled occurrence of an event (date, time, venue) |
+| Entry | A competing unit in an event, by default one per department |
+| Round | A stage inside an event. Verified and shown to staff, never worth points |
+| Scope | The round, or the final ranking, that a result version belongs to |
+| Final ranking | The ranks in the official version with no round. The only input to standings |
+| Points table | Per event, rank to points. Set by SSG |
+| Standings | Department points derived only from official final rankings |
+| Official, projected, released | The three standings views: approved only, approved plus submitted, and published only (the public page) |
+| Forfeit, disqualified, no show | Entry statuses that earn 0 points and no rank |
+| Tie policy | How points are shared when entries tie: `average`, `share_higher`, `share_lower` |
+| Tie-break rule list | The ordered list SSG sets to separate departments with equal totals |
+| Blind judging | A judge cannot see another judge's scores |
+| Criteria, weight, scale | The scored aspects of a rubric event, their percentages (total 100), and the one score range per event |
+| Tabulation | Combining locked judge scores into one ranking per round |
+
+Filipino terms in the schedules. The readings are plain-language, not official definitions, and SSG confirms them: **Lathalain** is a Filipino feature-article contest listed as an academic event with a judging session. **Tanghal Tula** is a poetry performance. **Sabayang Pagbigkas** is choral recitation. **Talumpati** is a speech. **Tagisan ng Talino** is a quiz contest. **Larong Pinoy** are traditional Filipino games. **Barrio Fiesta** is a village-fiesta style event. The local games **Alotanay, Dampa, Takyan, Labay Tunga and Bagoongay** are named in the schedules, and their rules are not documented here.
+
+## Result lifecycle
+
+| Term | Meaning |
+|---|---|
+| Result version | An immutable record of one ranking for an event or a round, with a lifecycle state |
+| Official version | The version pointed to by `events.official_version_id` (final) or `rounds.official_version_id` (round) |
+| Lifecycle column | The few mutable columns on `result_versions` (`state` and the timestamps). Content never changes |
+| Claim | A soft lock COA takes by opening a result. Expires after 10 minutes |
+| Correction | A COA edit of ranks or scores, stored as a new version with a reason |
+| Reopen | A COA revision of an approved or locked result, with a justification |
+| Lock | Final state of an event's results. A reopen is needed to change it |
+| Supersede | A newer version replaces an older one. The old one stays readable |
+| Revision (judging) | The lock cycle of a judge's scores for a round. An unlock opens the next revision |
+| Release | Making an approved result visible on the public page after the delay |
+| Release delay | Time between approval and release. Default 120 minutes, set by SSG |
+| Snapshot | The static `standings.json` file the public page reads |
+| Idempotency key | A unique key that makes a replayed request safe |
+| Outbox | The offline queue of unsent submissions on a device |
+| Fallback A, B, paper-only | The contingency levels FB-1, FB-2 and FB-3 |
+| Cut line | The Nov 20 checkpoint ladder that decides which fallback runs |
+| Spike | A time-boxed experiment that answers one architecture question (S1 to S8) |
+
+## Architecture terms
+
+| Term | Meaning |
+|---|---|
+| Feature | A vertical slice that owns its actions, models, API, Filament classes, enums, DTOs, events and provider |
+| Feature-Action | The style where each use case is an Action class called by every entry point |
+| Action | A class ending in `Action` with one public `execute`. Holds business logic and one transaction |
+| Contract | An interface or DTO another feature may depend on |
+| DTO | A readonly data object passed between layers |
+| Pure engine | A function of plain data with no database, clock or randomness |
+| Entry point | A controller, Filament class, console command or Inertia route that parses, authorises and delegates |
+| Panel | A Filament admin area with its own provider, path and role |
+| PWA | Progressive Web App. Here the volunteer and judge apps |
+| Inertia | The adapter that renders Vue pages from Laravel routes. Used for the public page |
+| Wayfinder | The generator of typed route and action functions for the frontend |
+| Vite+ (`vite-plus`) | The toolchain package that provides `vp` for dev, build, check and test |
+| Sanctum | Laravel's token authentication package. Planned for the PWAs |
+| Reverb | Laravel's WebSocket server. Planned |
+| Drift | A difference between the docs and the repository, tracked in [../CLAUDE.md](../CLAUDE.md) |
+
+## ID prefixes
+
+| Prefix | Meaning | Defined in |
+|---|---|---|
+| `FR-<MODULE>-nnn` | Functional requirement | [02-functional-requirements.md](02-functional-requirements.md) |
+| `NFR-<AREA>-nnn` | Non-functional requirement | [03-non-functional-requirements.md](03-non-functional-requirements.md) |
+| `MVP-n`, `R2-n`, `S-n` | Scope items: MVP, Release 2, Stretch | [01-prd.md](01-prd.md) |
+| `G`, `NG`, `M` | Goals, non-goals, metrics | [01-prd.md](01-prd.md) |
+| `SC-<SURFACE>-nn` | Screen | [16-ux-and-ui.md](16-ux-and-ui.md) |
+| `D` | Decision | [26-decisions.md](26-decisions.md) |
+| `ADR-nn` | Architecture decision record | [25-adrs.md](25-adrs.md) |
+| `OI-nn`, `A` | Open item, assumption | [27-open-items.md](27-open-items.md) |
+| `T1` to `T13` | State machine transition | [11-verification-and-audit.md](11-verification-and-audit.md) |
+| `EX-A` to `EX-G` | Worked scoring example | [09-scoring-rules.md](09-scoring-rules.md) |
+| `ARC`, `FEA`, `DM`, `API`, `PT` | Architecture, feature, data, API rules and problem types | [04-architecture.md](04-architecture.md), [05-feature-map.md](05-feature-map.md), [07-data-model.md](07-data-model.md), [08-api.md](08-api.md) |
+| `ACL`, `SEC`, `AB`, `PRV` | Access, security, abuse, privacy | [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md), [18-privacy.md](18-privacy.md) |
+| `R`, `FB`, `PH`, `S` | Risks, fallback levels, phases, spikes | [22-risks-and-contingencies.md](22-risks-and-contingencies.md), [21-delivery-plan.md](21-delivery-plan.md) |
+| `INC`, `CHK`, `OPS`, `INF`, `TST` | Incidents, checks, operations, infrastructure and testing rules | [23-runbook.md](23-runbook.md), [24-training-and-handover.md](24-training-and-handover.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [20-testing.md](20-testing.md) |
+| `TB-n` | Ticket id used in branch and commit names | [../CLAUDE.md](../CLAUDE.md) |
