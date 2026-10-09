@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Editions\Providers;
 
+use App\Features\Editions\Console\ResetRehearsalCommand;
 use App\Features\Editions\Contracts\CurrentEdition;
 use App\Features\Editions\Contracts\TieBreakRules;
 use App\Features\Editions\Models\Edition;
@@ -27,5 +28,7 @@ final class EditionsFeatureProvider extends ServiceProvider
     {
         $gate->policy(Edition::class, EditionPolicy::class);
         $gate->policy(TieBreakRule::class, TieBreakRulePolicy::class);
+
+        $this->commands([ResetRehearsalCommand::class]);
     }
 }

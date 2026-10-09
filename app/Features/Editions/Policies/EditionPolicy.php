@@ -6,6 +6,7 @@ namespace App\Features\Editions\Policies;
 
 use App\Shared\Authorization\Actor;
 use App\Shared\Authorization\ActorData;
+use App\Shared\Authorization\ActorKind;
 use App\Shared\Authorization\Role;
 
 final class EditionPolicy
@@ -45,6 +46,11 @@ final class EditionPolicy
     public function close(Actor|ActorData $actor): bool
     {
         return $this->canManage($actor);
+    }
+
+    public function resetRehearsal(Actor|ActorData $actor): bool
+    {
+        return $this->data($actor)->kind === ActorKind::System || $this->canManage($actor);
     }
 
     public function select(Actor|ActorData $actor): bool
