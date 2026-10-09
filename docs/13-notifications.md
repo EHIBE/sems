@@ -5,7 +5,7 @@
 | Topic | Which events notify whom, through which channels, with what payload, retry and fallback |
 | Answers | Who is told when a result changes. Which channels are MVP, R2 or Stretch and what each costs and risks. What happens when a channel fails. Why Telegram and not Messenger |
 | Owns IDs | Rules `NTF-01` to `NTF-08`. Requirements are `FR-NTF-*` in [02-functional-requirements.md](02-functional-requirements.md) |
-| Decisions | D3 (original numbering: notifications through all four channels), ADR-17 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
+| Decisions | D3 (notifications through all four channels), ADR-17 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [05-feature-map.md](05-feature-map.md) (domain events), [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md), [18-privacy.md](18-privacy.md) |
 | Status | Moved from the PRD and extended in TB-2, 2026-10-09. Reverb, web push and Telegram packages are planned and not installed |
 

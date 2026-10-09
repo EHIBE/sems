@@ -5,7 +5,7 @@
 | Topic | Reverb channels, how staff and PWAs stay current, and how the two PWAs queue work offline and sync safely |
 | Answers | Which channels exist and who may join. How a missed message is recovered. How the outbox, photos, retries and conflicts work. What browsers can and cannot do |
 | Owns IDs | Rules `RT-01` to `RT-06`, `OFF-01` to `OFF-12` |
-| Decisions | D5 (PWAs offline-capable), D26, D28, D32, ADR-06, ADR-09, ADR-12 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
+| Decisions | D4 (PWAs offline-capable), D26, D28, D32, ADR-06, ADR-09, ADR-12 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [08-api.md](08-api.md), [11-verification-and-audit.md](11-verification-and-audit.md), [13-notifications.md](13-notifications.md), [03-non-functional-requirements.md](03-non-functional-requirements.md) |
 | Status | Rewritten in TB-2, 2026-10-09. Reverb, Dexie and `vite-plugin-pwa` are planned and not installed |
 
