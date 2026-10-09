@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers\Filament;
 
+use App\Features\Accounts\Filament\Support\RequirePasswordChange;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -46,6 +47,7 @@ abstract class FeaturePanelProvider extends PanelProvider
             ->id($this->panelId())
             ->path($this->panelId())
             ->login()
+            ->strictAuthorization()
             ->brandName('TrackBase USS '.$this->panelLabel())
             ->colors(['primary' => Color::hex(self::PRIMARY_COLOR)])
             ->pages([Dashboard::class])
@@ -67,6 +69,7 @@ abstract class FeaturePanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
+                RequirePasswordChange::class,
             ]);
 
         if ($this->isDefaultPanel()) {
