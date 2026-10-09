@@ -72,7 +72,7 @@ Paths are relative to `/api/v1` unless noted.
 | `PUT /volunteer/results/{version}` | `volunteer`, owner | Edit inside the edit window. Needs `expected_version_number`. It creates a **new** version that supersedes the old Submitted one and returns it (D26) | by `expected_version_number` |
 | `POST /volunteer/results/{version}/attachments` | `volunteer`, owner | Upload one photo | `Idempotency-Key` |
 | `POST /volunteer/events/{event}/forfeit-reports` | `volunteer`, assigned | Report a forfeit | `Idempotency-Key` |
-| `GET /volunteer/results` | `volunteer` | History, cursor paginated, own results only | n/a |
+| `GET /volunteer/results` | `volunteer` | History, cursor paginated, own results only. Optional `since` cursor returns changes after it, used to catch up after a Reverb reconnect | n/a |
 | `GET /judge/assignments` | `judge:event:{id}` | The event bound to the token and its rounds (D32) | n/a |
 | `GET /judge/rounds/{round}` | `judge:event:{id}` | Entries, criteria, scale, lock state | n/a |
 | `PUT /judge/rounds/{round}/scores` | `judge:event:{id}` | Upsert draft scores of the current revision. Idempotent by (round, entry, criterion) | yes |
