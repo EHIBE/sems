@@ -19,7 +19,7 @@ This file is binding. Update it in place after every ticket: state, pending queu
 - Application code: starter kit only. One skeleton Filament panel (`admin`, `app/Providers/Filament/AdminPanelProvider.php`), `app/Models/User.php` without role, username or active, a `Welcome` Inertia page, three starter migrations, example tests. No feature exists yet.
 - Docs: baseline complete in TB-2. 30 numbered topic files, `docs/README.md` map, `docs/reference/` for historical input. Product version 0.10, not yet approved by SSG, COA or TVP.
 - Open items: 64, of which 63 are open and OI-45 is closed (`docs/27-open-items.md`). The P1 ones block build or go-live. Decisions: D1 to D36 (`docs/26-decisions.md`).
-- Baseline gates on 2026-10-09 (TB-2 changed no PHP or config): Pest 2 of 2 pass. PHPStan level 7 passes with `--memory-limit=1G` (crashes at the default 128 MB, drift 16). Pint fails on one file, `bootstrap/providers.php` (drift 15). `npm run types:check` passes. `npm run check` fails only because the formatter also checks Markdown (34 files: every doc and this file, drift 19). It was already red at baseline for the historical prompt.
+- Gates on 2026-10-09 after the CI fix: `composer ci:check` passes locally (formatter, lint, `vue-tsc`, Pint, PHPStan level 7, Pest 2 of 2). `npm audit` still reports advisories in dev tooling (drift 20).
 
 ## Stack (installed, read from lockfiles 2026-10-09)
 
@@ -93,7 +93,7 @@ Ordered. Ticket ids are assigned in the tracker. Phases are in `docs/21-delivery
 
 | # | Item | Notes |
 |---|---|---|
-| 1 | Align tooling with the docs (no feature) | Raise the PHP constraint to `^8.4`. PHPStan level `max` and fix findings. MySQL defaults in `.env.example`. Pest, `phpunit.xml` and PHPStan paths for feature tests. CI: MySQL 8.4 migration job, `composer audit`, `npm audit`. Dependabot for Composer and npm. `boost.json` `cloud` off. Fix `bootstrap/providers.php` for Pint. `--memory-limit` in the `types:check` script. `docs/**` and `CLAUDE.md` in `fmt.ignorePatterns` (drift 19). Upgrade `vite-plus` to 0.3.3 or newer once approved (drift 20). The other items need no dependency change |
+| 1 | Align tooling with the docs (no feature) | Raise the PHP constraint to `^8.4`. PHPStan level `max` and fix findings. MySQL defaults in `.env.example`. Pest, `phpunit.xml` and PHPStan paths for feature tests. CI: MySQL 8.4 migration job, `composer audit`, `npm audit`. Dependabot for Composer and npm. `boost.json` `cloud` off. Upgrade `vite-plus` to 0.3.3 or newer once approved (drift 20). The other items need no dependency change |
 | 2 | Phase 0 spikes S1 to S8 | S4 now, S5 needs the host answer (OI-35, OI-36), S8 before the first migration. Needs approval for Sanctum, Reverb, Playwright, `pest-plugin-browser` |
 | 3 | Accounts and panel foundation | `users` migration (username, role, department, active, must change password, soft deletes), `Role` enum, four panel providers with `FeaturePanelDiscovery`, `canAccessPanel`, security headers, tighten `HandleInertiaRequests` (drift 18), access-matrix test scaffold, remove the skeleton `admin` panel. Settle OI-56 first |
 | 4 | Editions, Directory, Events | Seeders from `docs/29-reference-data.md`, points tables, assignments, sessions with nullable end (OI-52) |
@@ -124,11 +124,10 @@ No functional bug exists because no feature exists. These are differences betwee
 | 12 | `AppServiceProvider` | Password rule applies to staff and volunteers | `AppServiceProvider` sets the production default (12 characters, mixed case, symbols, `uncompromised()`), but nothing calls `Password::default()` yet, so it applies to nothing today. The breach check fails open without egress to `api.pwnedpasswords.com` |
 | 13 | Boost MCP | `search-docs` before ecosystem API work | The MCP failed to connect during TB-2 (`CONNECT_TIMEOUT`). Retry or use the installed source |
 | 14 | `composer.json` | Project identity | Package name `laravel/blank-vue-starter-kit` and the starter description |
-| 15 | `bootstrap/providers.php` | `composer lint:check` and `composer test` green | Pint fails on this file at baseline (`fully_qualified_strict_types`, `line_ending`, `single_line_after_imports`). The working copy has mixed CRLF and LF endings that git normalises, and it uses fully qualified class names. Fix with `vendor/bin/pint` in the ticket that touches it |
-| 16 | `composer.json` script `types:check` | `composer types:check` runs on a developer machine | `phpstan analyse` has no memory flag and the PHP CLI default of 128 MB is exhausted on this machine. Passes with `vendor/bin/phpstan analyse --memory-limit=1G` |
 | 17 | `config/` | CORS disabled, one origin | No `config/cors.php`, so the framework default applies: `HandleCors` is in the global stack and `api/*` allows every origin. Add a `config/cors.php` with no allowed origins when the API is built |
 | 18 | `app/Http/Middleware/HandleInertiaRequests.php` | Share only the needed user fields, none on the public page | `share()` returns `auth.user` as the whole user model (minus hidden attributes) and `name` |
-| 19 | `vite.config.ts` `fmt` block, `npm run check` | `composer ci:check` green with the docs in the repo | `vp check` formats Markdown too. The docs use compact tables and fail it. Formatting them would pad every table (about 66 percent more bytes, measured on `docs/07-data-model.md`) and would alter the byte-identical historical files in `docs/reference/`. Add `docs/**` and `CLAUDE.md` to `fmt.ignorePatterns` in the tooling ticket |
 | 20 | `package.json`, `package-lock.json` | `npm audit` clean (A03) | 3 critical advisories in dev tooling: `vite-plus` 0.3.0 (pinned exactly) depends on `oxfmt`, which depends on `tinypool` 2.1.1 or older (GHSA-5gmw-xhrv-c9v3, GHSA-85c8-ppgw-ccpr). `npm audit --omit=dev` is clean and `composer audit` is clean. Fix: `vite-plus` 0.3.3 or newer, which needs approval |
+
+Row numbers are stable. Fixed on 2026-10-09 by the CI fix: former 15 (Pint failed on `bootstrap/providers.php`, now uses imports), 16 (PHPStan ran out of memory, the `types:check` script now passes `--memory-limit=1G`), 19 (`vp check` formatted Markdown, `docs/**` and `CLAUDE.md` are now in `fmt.ignorePatterns` in `vite.config.ts`).
 
 Generated and gitignored by design: `AGENTS.md`, `boost.json`, `.mcp.json`, `.claude`, `.cursor` (and `.agents` where present).
