@@ -95,6 +95,7 @@ Notes:
 - COA actions that change entries (forfeit confirmation, disqualification, rank or score change) are T5 with a reason (FR-SCR-008, FR-SCR-009, FR-VER-007, FR-VER-008).
 - A Reopened revision is created by T9 as a copy of the official content for COA to edit before T10.
 - A judged result enters at T1 with the system as actor ([10-judging-rules.md](10-judging-rules.md)).
+- Drafts live on the device. The server creates a version only at submit, directly in Submitted, so T1 is the first server-side transition. After a rejection the volunteer's new submission is a new version, and T7 and T1 happen in one step on the server with an audit row `result.submitted`. The `draft` state stays in the state machine for any future server-side draft.
 - Only COA performs T2 to T6 and T8 to T11. A request from any other role returns 403 and writes a denied-access audit row.
 
 ## Volunteer-facing status

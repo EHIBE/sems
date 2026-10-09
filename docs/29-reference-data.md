@@ -99,14 +99,14 @@ SIDHI 2025 (`sidhi-2026.pdf`, file named for the academic year end):
 
 ## Sample event import (CSV)
 
-The `end` column is optional (D33). The `day` column accepts decimals such as 0.5. Times are illustrative and real times come from the schedules.
+The `end` column is optional (D33). The `day` column accepts decimals such as 0.5. The `format` column takes a `ScoringFormat` value and is ignored when `scored` is FALSE, where it is stored as `rank_points` because the column is not null. The sample drops the `entry_type` column of the PRD draft: the data model has no such column and individual versus team entries are open (OI-08). Times are illustrative and real times come from the schedules.
 
 ```csv
-event_name,category,venue,day,start,end,format,entry_type,scored
-Basketball,Sports,Covered Area 1,1,08:00,18:00,rank_points,team,TRUE
-Debate,Academic,Auditorium,1,09:00,17:00,rank_points,team,TRUE
-Eucharistic Celebration,Academic,Covered Area 1,1,08:00,,none,none,FALSE
-Softball,Sports,Open Field,0.5,08:00,15:00,rank_points,team,TRUE
+event_name,category,venue,day,start,end,format,scored
+Basketball,Sports,Covered Area 1,1,08:00,18:00,rank_points,TRUE
+Debate,Academic,Auditorium,1,09:00,17:00,rank_points,TRUE
+Eucharistic Celebration,Academic,Covered Area 1,1,08:00,,rank_points,FALSE
+Softball,Sports,Open Field,0.5,08:00,15:00,rank_points,TRUE
 ```
 
 The import is a Release 2 feature (FR-EVT-015) with a dry-run preview.

@@ -27,9 +27,9 @@
 | DM-12 | Migrations are reversible, live in `database/migrations`, are created with `php artisan make:migration`, and are never edited after they have been applied. They must run on MySQL 8.4 and SQLite without engine-specific SQL, unless wrapped in a driver guard |
 | DM-13 | Inspect the live schema with the Boost `database-schema` tool before writing a migration or model |
 
-## Overview: every table and its relationships
+## Overview: relationships between tables
 
-Attributes are left out here. They are in the cluster diagrams and the dictionary below. Framework tables (`jobs`, `job_batches`, `failed_jobs`, `cache`, `cache_locks`, `sessions`, `password_reset_tokens`) and Laravel's standard `notifications` table are not drawn.
+Attributes are left out here. They are in the cluster diagrams and the dictionary below. Framework tables (`jobs`, `job_batches`, `failed_jobs`, `cache`, `cache_locks`, `sessions`, `password_reset_tokens`) and Laravel's standard `notifications` table are not drawn. `notification_log` and `push_subscriptions` have polymorphic recipients and no foreign keys, so they appear only in the last cluster diagram.
 
 ```mermaid
 erDiagram
@@ -522,6 +522,7 @@ Other starter tables owned by no feature: `password_reset_tokens`, `sessions`, `
 | `sequence` | unsigned smallint | no | UK (`event_id`, `sequence`) |
 | `kind` | string | no | `RoundKind` |
 | `official_version_id` | bigint | yes | FK `result_versions`. The official version of this round. Mutable pointer |
+| `entry_order` | json | yes | Ordered list of `event_entries` ids that sets the performance order (FR-JDG-007). Validated in the Action. If per-entry round state is needed later, a `round_entries` table replaces it |
 
 There is no `round_results` table. Round results are `result_entries` under a `result_versions` row that has a `round_id` (D28). The earlier PRD draft had a separate `round_results` table, which duplicated this.
 
@@ -540,6 +541,7 @@ There is no `round_results` table. Round results are `result_entries` under a `r
 | `client_uuid` | uuid | yes | no | UK. Null for system-made versions (judging tabulation, COA correction) |
 | `created_by` | bigint | yes | no | FK `users`. Null for the system (tabulation) |
 | `remarks` | text | yes | no | |
+| `client_created_at` | timestamp | yes | no | Device clock time of the submission. Display only, never used for ordering or rules ([08-api.md](08-api.md)) |
 | `photos_expected` | unsigned tinyint | no | no | Default 0. COA waits for the photos or records a photo waiver (FR-VER-004, [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md)) |
 | `reopened_from_id` | bigint | yes | no | FK `result_versions`, self reference |
 | `submitted_at` | timestamp | yes | **yes** | Set once on Draft to Submitted |
@@ -731,4 +733,4 @@ How it is enforced:
 
 ## Open items that touch the model
 
-OI-52 (events without an end time), OI-54 (duplicate event names), OI-55 (evidence for forfeit and paper-tally photos), OI-56 (role storage), OI-57 (rounding of average tie points). All are in [27-open-items.md](27-open-items.md).
+OI-27 (SSG's request to unlock a judge has no table yet, and the default design is an insert-only request record that COA answers), OI-52 (events without an end time), OI-54 (duplicate event names), OI-55 (evidence for forfeit and paper-tally photos), OI-56 (role storage), OI-57 (rounding of average tie points). All are in [27-open-items.md](27-open-items.md).

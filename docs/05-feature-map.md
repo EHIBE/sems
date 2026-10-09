@@ -14,11 +14,11 @@ Each feature is a vertical slice with its own actions, models, API, Filament cla
 
 | Feature | Purpose | Owns tables | Panels served | API surface (`/api/v1`) |
 |---|---|---|---|---|
-| Accounts | Staff and volunteer identities, roles, tokens | `users`, `personal_access_tokens`, volunteer profile data in `users` | JPG (users, roles, reset tools), SSG (volunteer accounts) | `auth/volunteer/login`, `auth/logout`, `me` |
+| Accounts | Staff and volunteer identities, roles, tokens | `users`, `personal_access_tokens`, volunteer profile data in `users` | JPG (users, roles, reset tools), SSG (volunteer accounts) | `auth/volunteer/login`, `auth/logout`, `me`, `me/password` |
 | Editions | Editions, tie-break rule list, rehearsal editions | `editions`, `tie_break_rules` | SSG (edition settings, tie rules, rehearsal), JPG | none |
 | Directory | Departments, categories, venues as data | `departments`, `categories`, `venues` | SSG | none |
 | Events | Events, sessions, entries, points tables, volunteer assignments, schedule changes | `events`, `event_sessions`, `event_entries`, `points_table_rows`, `volunteer_assignments`, `schedule_changes` | SSG (full), COA and TVP (read-only) | `volunteer/assignments`, `volunteer/events/{event}` |
-| Submissions | Result versions and entries, photos, forfeit reports, idempotency keys, version lifecycle | `result_versions`, `result_entries`, `attachments`, `forfeit_reports`, `idempotency_keys` | SSG monitor, COA review, TVP feed (read) | `volunteer/events/{event}/results`, `volunteer/results/{version}`, attachments, `forfeit-reports`, history |
+| Submissions | Result versions and entries, photos, forfeit reports, idempotency keys, version lifecycle | `result_versions`, `result_entries`, `attachments`, `forfeit_reports`, `idempotency_keys` | SSG monitor, COA review, TVP feed (read) | `volunteer/events/{event}/results`, `volunteer/results/{version}`, attachments, `forfeit-reports` and their attachments, history |
 | Verification | COA decisions, claims, lock and reopen | `verification_claims`, `verification_decisions` | COA (queue, review, actions) | none in MVP |
 | Scoring | Rounds and the pure points engines | `rounds` | SSG (round setup inside the event form) | none |
 | Judging | Judges, PINs, setups, criteria, scores, locks, tabulations | `judges`, `judging_setups`, `criteria`, `judge_assignments`, `judge_scores`, `judge_round_locks`, `tabulations` | SSG (setup, PIN cards), COA (progress, tabulation, unlock, paper entry) | `auth/judge/login`, `judge/assignments`, `judge/rounds/{round}`, scores, lock, `my-scores` |

@@ -66,12 +66,14 @@ Paths are relative to `/api/v1` unless noted.
 | `POST /auth/judge/login` | None | Handle and PIN. Returns a token for the one matching event | n/a |
 | `POST /auth/logout` | Token | Revoke the current token | yes |
 | `GET /me` | Token | Actor profile and abilities | n/a |
+| `POST /me/password` | `volunteer` | Change the password. It is the only call a user with `must_change_password` may make until it is done (FR-ACC-008). Staff change theirs in the panel | yes |
 | `GET /volunteer/assignments` | `volunteer` | Query `bucket=today\|upcoming\|finished` | n/a |
 | `GET /volunteer/events/{event}` | `volunteer`, assigned | Event, entries, sessions, points table (read-only), latest version state per scope | n/a |
 | `POST /volunteer/events/{event}/results` | `volunteer`, assigned | Create a result version. `round_id` set means a round result, null means the final ranking (D28) | `Idempotency-Key` |
 | `PUT /volunteer/results/{version}` | `volunteer`, owner | Edit inside the edit window. Needs `expected_version_number`. It creates a **new** version that supersedes the old Submitted one and returns it (D26) | by `expected_version_number` |
 | `POST /volunteer/results/{version}/attachments` | `volunteer`, owner | Upload one photo | `Idempotency-Key` |
 | `POST /volunteer/events/{event}/forfeit-reports` | `volunteer`, assigned | Report a forfeit | `Idempotency-Key` |
+| `POST /volunteer/forfeit-reports/{report}/attachments` | `volunteer`, owner | Upload the optional photo of a forfeit report (FR-VOL-013) | `Idempotency-Key` |
 | `GET /volunteer/results` | `volunteer` | History, cursor paginated, own results only. Optional `since` cursor returns changes after it, used to catch up after a Reverb reconnect | n/a |
 | `GET /judge/assignments` | `judge:event:{id}` | The event bound to the token and its rounds (D32) | n/a |
 | `GET /judge/rounds/{round}` | `judge:event:{id}` | Entries, criteria, scale, lock state | n/a |
@@ -82,6 +84,8 @@ Paths are relative to `/api/v1` unless noted.
 | `GET /board/standings.json` (outside `/api/v1`) | None | Static released snapshot served by nginx | n/a |
 | `GET /public/standings` | None | The same payload from the application, fallback | n/a |
 | `GET /health` | None | Minimal status. No versions or secrets | n/a |
+
+Drafts live on the device. The server creates a version only at submit, directly in state Submitted. After a rejection the volunteer's new submission is a new version ([11-verification-and-audit.md](11-verification-and-audit.md)).
 
 Every endpoint that takes an event, round or version id checks assignment or ownership through scoped binding (API-10). Judge endpoints check the judge assignment and return only allow-listed fields.
 

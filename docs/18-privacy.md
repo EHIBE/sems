@@ -42,10 +42,10 @@ This section is engineering guidance, not legal advice. NDDU's data protection o
 | Scores and results | `result_versions`, `result_entries`, `judge_scores` | Departments, judges | Official record | Mostly not personal. Judge scores are tied to a judge handle | Permanent for official results, per SSG policy (OI-25) |
 | Score-sheet photos | `attachments`, private disk | Referees, volunteers, venue heads, and any participant named on the sheet | Audit evidence | Personal (handwriting, signatures, possible names) | Until the edition is archived, then deleted by a scheduled command (OI-25) |
 | Audit log, session and token metadata | `audit_log`, `sessions`, `personal_access_tokens` | Staff, volunteers, judges | Accountability, security | Personal (IP address, user agent) | Same as results |
-| Notification log, push subscriptions, Telegram chat ids | `notification_log`, `push_subscriptions` | Staff | Notifications | Personal | Deleted when the user opts out or the edition closes |
+| Notification log, push subscriptions | `notification_log`, `push_subscriptions` | Staff | Notifications | Personal | Deleted when the user opts out or the edition closes |
 | Device-held copies | Outbox and caches in the PWA (IndexedDB) | Volunteers, judges | Offline work | Personal on the device | Cleared when items sync. Wipe on sign-out or edition close is OI-61 |
 
-OI-39 asked whether "score-sheet or participant photos" are allowed. These docs read it as two cases: participant photos are not collected (PRV-04), and score-sheet photos are part of the MVP and may show names and signatures. The DPO confirms.
+The Telegram group chat id is configuration, not a database column, and is not personal data. OI-39 asked whether "score-sheet or participant photos" are allowed. These docs read it as two cases: participant photos are not collected (PRV-04), and score-sheet photos are part of the MVP and may show names and signatures. The DPO confirms.
 
 ## Principles applied
 
