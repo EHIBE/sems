@@ -1,6 +1,10 @@
 {
     "$schema": "https://www.schemastore.org/package.json",
     "private": true,
+    "workspaces": [
+        "frontend/apps/*",
+        "frontend/packages/*"
+    ],
     "type": "module",
     "scripts": {
         "prepare": "husky",

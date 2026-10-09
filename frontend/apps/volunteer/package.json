@@ -1,0 +1,23 @@
+{
+    "name": "@trackbase/volunteer",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "dependencies": {
+        "@trackbase/api-client": "*",
+        "@trackbase/echo": "*",
+        "@trackbase/offline-queue": "*",
+        "@trackbase/ui": "*",
+        "pinia": "^4.0.3",
+        "vue": "^3.5.13",
+        "vue-router": "^5.4.0",
+        "workbox-window": "^7.4.1",
+        "zod": "^4.6.5"
+    },
+    "devDependencies": {
+        "@vite-pwa/assets-generator": "^2.0.0",
+        "@vue/test-utils": "^2.5.1",
+        "vite-plugin-pwa": "^2.0.0",
+        "workbox-build": "^7.4.1"
+    }
+}
