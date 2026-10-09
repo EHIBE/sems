@@ -13,17 +13,18 @@ This file is binding. Update it in place after every ticket: state, pending queu
 5. Skills in `.claude/skills` (generated): `laravel-best-practices` for backend PHP, `testing-best-practices` for tests, `inertia-vue-development` for Inertia pages, `wayfinder-development` when the frontend calls backend routes, `tailwindcss-development` for Tailwind. `deploying-to-cloud` does not apply (hosting is a university server).
 6. Boost MCP (`.mcp.json`): `search-docs` before using any Laravel ecosystem API, `database-schema` before migrations and models, `database-query` for read-only SQL.
 
-## State (2026-10-09, after TB-2)
+## State (2026-10-09, after TB-10)
 
-- Branch `task/TB-2-finalize-initial-documentations`. Base `main` has one commit (starter kit).
+- Branch `feature/TB-10-add-checks`. `main` has the starter kit, the TB-2 docs and Eloquent strict mode (TB-9).
 - Application code: starter kit only. One skeleton Filament panel (`admin`, `app/Providers/Filament/AdminPanelProvider.php`), `app/Models/User.php` without role, username or active, a `Welcome` Inertia page, three starter migrations, example tests. No feature exists yet.
 - Docs: baseline complete in TB-2. 30 numbered topic files, `docs/README.md` map, `docs/reference/` for historical input. Product version 0.10, not yet approved by SSG, COA or TVP.
-- Open items: 64, of which 63 are open and OI-45 is closed (`docs/27-open-items.md`). The P1 ones block build or go-live. Decisions: D1 to D36 (`docs/26-decisions.md`).
-- Gates on 2026-10-09 after the CI fix: `composer ci:check` passes locally (formatter, lint, `vue-tsc`, Pint, PHPStan level 7, Pest 2 of 2). `npm audit` still reports advisories in dev tooling (drift 20).
+- Open items: 64, of which 63 are open and OI-45 is closed (`docs/27-open-items.md`). The P1 ones block build or go-live. Decisions: D1 to D37 (`docs/26-decisions.md`).
+- Local checks (TB-10, D37, ADR-32): Husky hooks `commit-msg` (subject must be `type: [TB-#] Action item`), `pre-commit` (Rector, ide-helper, Pint, `vp check --fix`, then re-stage only the already staged files, and refuse a partly staged file) and `pre-push` (`composer ci:check`). `composer setup` registers them with `npm run prepare`. Run `npm run prepare` once on a machine that was set up before. `ide-helper:models -RW` rewrites the `@property`, `@method` and `@mixin` tags of model docblocks from the local schema, so migrate before committing a model change (`docs/20-testing.md`).
+- Gates on 2026-10-09 after TB-10: `composer ci:check` passes locally in about 40 seconds (Rector dry run, Pint, PHPStan level `max` with strict rules and no baseline, `vp check`, `vue-tsc`, Pest 2 of 2). `composer audit` is clean. `npm audit` still reports advisories in dev tooling (drift 20).
 
 ## Stack (installed, read from lockfiles 2026-10-09)
 
-PHP 8.5 target, floor 8.4. Laravel 13.35.0, Filament 5.10.1, Livewire 4.4.7, Inertia Laravel 3.5.1, `@inertiajs/vue3` 3.8.0, Wayfinder 0.1.21, Vue 3.5.43, TypeScript 5.9.3, vue-tsc 2.2.12, Vite 8.3.4 with vite-plus 0.3.0 (provides `vp`, and oxlint, oxfmt and Vitest come as its dependencies), Tailwind 4.3.3, Pest 5.3.1, Larastan 3.13.0, PHPStan 2.3.1, Pint 1.32.1, Boost 2.10.3. Node 22. MySQL 8.4 LTS in production and local, SQLite in memory for tests. Queue, cache, sessions on the `database` driver. Host: university server or VPS with nginx, supervisor, cron. Details and the planned-not-installed list: `docs/06-tech-stack.md`.
+PHP 8.5 target, floor 8.4. Laravel 13.35.0, Filament 5.10.1, Livewire 4.4.7, Inertia Laravel 3.5.1, `@inertiajs/vue3` 3.8.0, Wayfinder 0.1.21, Vue 3.5.43, TypeScript 5.9.3, vue-tsc 2.2.12, Vite 8.3.4 with vite-plus 0.3.0 (provides `vp`, and oxlint, oxfmt and Vitest come as its dependencies), Tailwind 4.3.3, Pest 5.3.1, Larastan 3.13.0, PHPStan 2.3.1 with phpstan-strict-rules 2.1.0, Pint 1.32.1, Rector 2.7.0, ide-helper 3.7.0, Husky 9.1.7, Boost 2.10.3. Node 22. MySQL 8.4 LTS in production and local, SQLite in memory for tests. Queue, cache, sessions on the `database` driver. Host: university server or VPS with nginx, supervisor, cron. Details and the planned-not-installed list: `docs/06-tech-stack.md`.
 
 Planned, not installed, each needs approval before adding: `laravel/sanctum`, `laravel/reverb`, `spatie/laravel-permission`, `spatie/laravel-data`, `spatie/laravel-backup`, `vite-plugin-pwa`, `dexie`, a direct `vitest`, `playwright`, and the other packages marked "Planned" in `docs/06-tech-stack.md`.
 
@@ -35,10 +36,15 @@ Planned, not installed, each needs approval before adding: `laravel/sanctum`, `l
 | Single test | `php artisan test --compact --filter=Name` or a file path |
 | Analyse | `composer types:check` and `npm run types:check` |
 | Lint check | `composer lint:check` and `npm run check` |
+| Refactor | `composer rector` to apply, `composer refactor:check` for a dry run |
 | Format | `vendor/bin/pint --dirty --format agent` and `npm run check:fix` |
+| Fix everything fixable | `composer fix` |
+| All static checks | `composer check` |
 | Audit | `composer audit` and `npm audit` |
-| Full CI gate | `composer ci:check` |
+| Full CI gate | `composer ci:check`. The pre-push hook and CI run it. What it runs: `docs/20-testing.md` |
 | Frontend build | `npm run build` (run it, or ask for `composer run dev`, when a frontend change does not show) |
+
+Environment (Windows, Herd): `php` and `composer` were found on the PowerShell PATH and reported `command not found` in the Bash tool on 2026-10-09. The hooks reach them through `npm run`, so commit from PowerShell. Composer commands that run scripts (`setup`, `update`, `dump-autoload`) hung when their output was piped through PowerShell. Start them with their output redirected to a file. Rector keeps its cache in `storage/framework/cache/rector`, because the default is the shared temp folder, where a second project's Rector run made it fail with "Unable to delete directory".
 
 ## Architecture and conventions
 
@@ -81,10 +87,10 @@ Process and hard constraints
 - No assumptions. Flag every ambiguity. Never invent point values, judging formulas, organisation rules, dates or server specs. Record unknowns as open items.
 - No dependency changes and no destructive commands without approval. Local environment only. No new base folders without approval.
 - Zero code comments. PHPDoc only for analyser types (generics, array shapes, `@property`, `@return`).
-- No verification scripts or tinker when tests cover the behaviour. No regressions. Never weaken or delete a test, never suppress an error to pass. PHPStan at level `max`, no baseline growth.
+- No verification scripts or tinker when tests cover the behaviour. No regressions. Never weaken or delete a test, never suppress an error to pass. PHPStan at level `max`, no baseline and no inline ignore. An `ignoreErrors` entry needs an identifier, a path and a written reason (TST-13). Pest closures do not give PHPStan the type of `$this`, so tests use the typed `Pest\Laravel` functions (`get()`, `actingAs()`).
 - Run `vendor/bin/pint --dirty --format agent` after any PHP change. Run the narrowest tests first, then ask for the full suite with `php artisan test --compact`.
 - Build a feature completely. No stubs, TODOs or placeholders. Edit files in place, no parallel copies. Update the owning docs, the `docs/README.md` map and this file in place.
-- Git: commit only when the ticket says so. No push, merge, rebase, stash, reset, checkout, branch creation or amend unless the ticket allows it. Commit message, one line: `type: [TB-#] Action item` with a conventional type. No co-author trailers and no AI attribution unless the ticket says otherwise. Stage only the files that belong to the commit.
+- Git: commit only when the ticket says so. No push, merge, rebase, stash, reset, checkout, branch creation or amend unless the ticket allows it. Commit message, one line: `type: [TB-#] Action item` with a conventional type. No co-author trailers and no AI attribution unless the ticket says otherwise. Stage only the files that belong to the commit, never `git add -A` or `git add .`. Never use `--no-verify` or `HUSKY=0`: fix the cause the hook reports.
 - Agents: Explore for parallel read-only search, one writer per file, verify every agent result against source.
 
 ## Pending queue
@@ -93,7 +99,7 @@ Ordered. Ticket ids are assigned in the tracker. Phases are in `docs/21-delivery
 
 | # | Item | Notes |
 |---|---|---|
-| 1 | Align tooling with the docs (no feature) | Raise the PHP constraint to `^8.4`. PHPStan level `max` and fix findings. MySQL defaults in `.env.example`. Pest, `phpunit.xml` and PHPStan paths for feature tests. CI: MySQL 8.4 migration job, `composer audit`, `npm audit`. Dependabot for Composer and npm. `boost.json` `cloud` off. Upgrade `vite-plus` to 0.3.3 or newer once approved (drift 20). The other items need no dependency change |
+| 1 | Align tooling with the docs (no feature) | Done in TB-10: PHP `^8.4`, PHPStan level `max` with fix of the findings, local hooks, Dependabot for Composer and npm, workflow caches. Left: MySQL defaults in `.env.example`. Pest and `phpunit.xml` paths for feature tests. CI: MySQL 8.4 migration job, `composer audit`, `npm audit`. `boost.json` `cloud` off. Upgrade `vite-plus` to 0.3.3 or newer once approved (drift 20). Make the CI check a required check on `main` in GitHub (repository owner, drift 21). Decide how to enforce `declare(strict_types=1)` everywhere (drift 22). The other items need no dependency change |
 | 2 | Phase 0 spikes S1 to S8 | S4 now, S5 needs the host answer (OI-35, OI-36), S8 before the first migration. Needs approval for Sanctum, Reverb, Playwright, `pest-plugin-browser` |
 | 3 | Accounts and panel foundation | `users` migration (username, role, department, active, must change password, soft deletes), `Role` enum, four panel providers with `FeaturePanelDiscovery`, `canAccessPanel`, security headers, tighten `HandleInertiaRequests` (drift 18), access-matrix test scaffold, remove the skeleton `admin` panel. Settle OI-56 first |
 | 4 | Editions, Directory, Events | Seeders from `docs/29-reference-data.md`, points tables, assignments, sessions with nullable end (OI-52) |
@@ -110,14 +116,12 @@ No functional bug exists because no feature exists. These are differences betwee
 
 | # | Where | Docs say | Repo says |
 |---|---|---|---|
-| 1 | `composer.json` | PHP floor 8.4. The locked packages (Pest 5, PHPUnit 13, Symfony 8.1) already require it | `"php": "^8.3"`, and the lock's platform entry repeats it, while `vendor/composer/platform_check.php` already enforces `>= 8.4.1` |
-| 2 | `phpstan.neon` | Level `max` (D24) | `level: 7` |
 | 3 | `.env.example`, `config/database.php` | MySQL 8.4 in production and local (D19) | `DB_CONNECTION=sqlite`, `APP_NAME=Laravel`, `APP_DEBUG=true` (correct for local, must be false in production) |
 | 4 | Dev machine | MySQL 8.4, Node 22 | MySQL 8.0.46 on PATH, shell Node 25.9.0 (Current line) |
-| 5 | `phpunit.xml`, `tests/Pest.php`, `composer.json` autoload | Tests in `app/Features/<Feature>/Tests` (D21) | Only `tests/Unit` and `tests/Feature`. `RefreshDatabase` bound to `Feature` only |
+| 5 | `phpunit.xml`, `tests/Pest.php`, `composer.json` autoload | Tests in `app/Features/<Feature>/Tests` (D21) | `phpunit.xml` has only `tests/Unit` and `tests/Feature`, and `RefreshDatabase` is bound to `Feature` only. PHPStan already analyses `app/` and `tests/` since TB-10, so feature tests under `app/` are covered without a change |
 | 6 | `boost.json`, `AGENTS.md` | Laravel Cloud is not the target (D20) | `"cloud": true`, the `deploying-to-cloud` skill, and Cloud deployment rules in `AGENTS.md` (generated) |
 | 7 | `pnpm-workspace.yaml`, `package.json` | npm workspaces for the PWAs (ADR-08, ADR-20) | pnpm file left from the starter kit, no `workspaces` field |
-| 8 | `.github` | `composer audit`, `npm audit`, weekly dependency checks | CI has no audits. Dependabot covers GitHub Actions only |
+| 8 | `.github` | `composer audit`, `npm audit`, weekly dependency checks | CI has no audits. Dependabot covers GitHub Actions, Composer and npm since TB-10 |
 | 9 | `bootstrap/app.php`, `routes/web.php` | The public route is session-less so the shell is cacheable (D27) | `/` is a `Welcome` page in the `web` group, which starts sessions and sets cookies. `HandleInertiaRequests` and `AddLinkHeadersForPreloadedAssets` are appended to the `web` group |
 | 10 | `vite.config.ts`, `resources/views/app.blade.php` | System font stack for PWAs, at most one self-hosted font for the public page | Instrument Sans through the `@fonts` directive and the plugin font helper, and `Welcome.vue` loads Inter from `https://rsms.me/inter/inter.css` (a third-party request) |
 | 11 | `app/Models/User.php`, `AdminPanelProvider` | Role, username, active, four panels | Starter user (name, email, password), one `admin` panel with Amber colours |
@@ -127,7 +131,9 @@ No functional bug exists because no feature exists. These are differences betwee
 | 17 | `config/` | CORS disabled, one origin | No `config/cors.php`, so the framework default applies: `HandleCors` is in the global stack and `api/*` allows every origin. Add a `config/cors.php` with no allowed origins when the API is built |
 | 18 | `app/Http/Middleware/HandleInertiaRequests.php` | Share only the needed user fields, none on the public page | `share()` returns `auth.user` as the whole user model (minus hidden attributes) and `name` |
 | 20 | `package.json`, `package-lock.json` | `npm audit` clean (A03) | 3 critical advisories in dev tooling: `vite-plus` 0.3.0 (pinned exactly) depends on `oxfmt`, which depends on `tinypool` 2.1.1 or older (GHSA-5gmw-xhrv-c9v3, GHSA-85c8-ppgw-ccpr). `npm audit --omit=dev` is clean and `composer audit` is clean. Fix: `vite-plus` 0.3.3 or newer, which needs approval |
+| 21 | GitHub branch rules for `main` | The CI check is required, so a skipped local hook cannot merge (TST-11, ADR-32) | Not verifiable from the repository. The repository owner sets it. TB-10 does not change GitHub settings |
+| 22 | PHP files under `app/`, `bootstrap/`, `config/`, `database/`, `routes/`, `tests/` | `declare(strict_types=1)` in every file (conventions above, hygiene arch test planned in `docs/20-testing.md`) | 19 of 29 files lack it: the 11 `config/*.php`, `bootstrap/providers.php`, the three starter migrations (Rector skips migrations), and `HandleInertiaRequests`, `AppServiceProvider`, `UserFactory`, `routes/console.php`, which Rector's `SafeDeclareStrictTypesRector` declined. Rector adds the declaration only where it can prove it safe, so `composer ci:check` does not enforce it |
 
-Row numbers are stable. Fixed on 2026-10-09 by the CI fix: former 15 (Pint failed on `bootstrap/providers.php`, now uses imports), 16 (PHPStan ran out of memory, the `types:check` script now passes `--memory-limit=1G`), 19 (`vp check` formatted Markdown, `docs/**` and `CLAUDE.md` are now in `fmt.ignorePatterns` in `vite.config.ts`).
+Row numbers are stable. Fixed on 2026-10-09 by the CI fix: former 15 (Pint failed on `bootstrap/providers.php`, now uses imports), 16 (PHPStan ran out of memory, the `types:check` script now passes `--memory-limit=1G`), 19 (`vp check` formatted Markdown, `docs/**` and `CLAUDE.md` are now in `fmt.ignorePatterns` in `vite.config.ts`). Fixed in TB-10: former 1 (`composer.json` now requires PHP `^8.4` and the lock platform entry is refreshed), 2 (`phpstan.neon` is level `max` with strict rules and `tests/`).
 
 Generated and gitignored by design: `AGENTS.md`, `boost.json`, `.mcp.json`, `.claude`, `.cursor` (and `.agents` where present).
