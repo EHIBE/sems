@@ -1,0 +1,294 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Features\Standings\Filament\Support;
+
+use App\Features\Editions\Contracts\CurrentEdition;
+use App\Features\Standings\Contracts\StandingsQuery;
+use App\Features\Standings\DTOs\StandingRowData;
+use App\Features\Standings\DTOs\StandingsData;
+use App\Features\Standings\DTOs\TiedGroupData;
+use App\Features\Standings\Enums\StandingView;
+use App\Features\Standings\Models\StandingSnapshot;
+use App\Features\Standings\Support\PointsText;
+use App\Features\Standings\Support\TiedGroups;
+use App\Shared\Authorization\Actor;
+use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Facades\Filament;
+use Filament\Pages\Page;
+use Filament\Schemas\Components\Callout;
+use Filament\Schemas\Components\EmbeddedTable;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Text;
+use Filament\Schemas\Components\UnorderedList;
+use Filament\Schemas\Schema;
+use Filament\Support\Enums\FontWeight;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Concerns\InteractsWithTable;
+use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Table;
+use Illuminate\Support\Facades\Gate;
+use Livewire\Attributes\Locked;
+
+abstract class StandingsPageBase extends Page implements HasTable
+{
+    use InteractsWithTable;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTrophy;
+
+    protected static ?string $navigationLabel = 'Standings';
+
+    protected static ?string $title = 'Standings';
+
+    protected static ?string $slug = 'standings';
+
+    protected static ?int $navigationSort = 30;
+
+    public string $activeTab = 'official';
+
+    #[Locked]
+    public ?int $editionId = null;
+
+    #[Locked]
+    public string $editionName = '';
+
+    private StandingsQuery $standingsQuery;
+
+    private TiedGroups $tiedGroups;
+
+    private bool $standingsLoaded = false;
+
+    private ?StandingsData $loadedStandings = null;
+
+    public static function canAccess(): bool
+    {
+        return static::allows('viewAny');
+    }
+
+    public function boot(StandingsQuery $standingsQuery, TiedGroups $tiedGroups): void
+    {
+        $this->standingsQuery = $standingsQuery;
+        $this->tiedGroups = $tiedGroups;
+        $this->standingsLoaded = false;
+        $this->loadedStandings = null;
+    }
+
+    public function mount(CurrentEdition $currentEdition): void
+    {
+        abort_unless(static::canAccess(), 403);
+
+        $edition = $currentEdition->resolve();
+
+        $this->editionId = $edition?->id;
+        $this->editionName = $edition->name ?? '';
+    }
+
+    public function getSubheading(): ?string
+    {
+        return $this->editionId === null ? null : 'Edition: '.$this->editionName;
+    }
+
+    public function content(Schema $schema): Schema
+    {
+        if ($this->editionId === null) {
+            return $schema->components([
+                Callout::make('There is no active or selected edition')
+                    ->description('Create and activate an edition first.')
+                    ->warning(),
+            ]);
+        }
+
+        return $schema->components([
+            Tabs::make('Standings view')
+                ->livewireProperty('activeTab')
+                ->tabs([
+                    StandingView::Official->value => Tab::make('Official'),
+                    StandingView::Projected->value => Tab::make('Projected'),
+                ]),
+            ...$this->notices(),
+            EmbeddedTable::make(),
+        ]);
+    }
+
+    public function table(Table $table): Table
+    {
+        return $table
+            ->records(fn (): array => $this->records())
+            ->columns([
+                TextColumn::make('rank')->label('Rank'),
+                TextColumn::make('department')->label('Department')->weight(FontWeight::Bold),
+                TextColumn::make('team')->label('Team'),
+                TextColumn::make('points')->label('Points'),
+                TextColumn::make('gold')->label('Gold'),
+                TextColumn::make('silver')->label('Silver'),
+                TextColumn::make('bronze')->label('Bronze'),
+                TextColumn::make('events')->label('Events counted'),
+                TextColumn::make('forfeits')->label('Forfeits'),
+                TextColumn::make('status')->label('Status')->badge()->color('warning'),
+            ])
+            ->recordActions([$this->breakdownAction()])
+            ->paginated(false)
+            ->poll('30s')
+            ->emptyStateHeading('No standings yet')
+            ->emptyStateDescription('Standings appear after the first result is approved or the standings are recomputed.');
+    }
+
+    protected static function allows(string $ability): bool
+    {
+        $user = Filament::auth()->user();
+
+        if (! $user instanceof Actor) {
+            return false;
+        }
+
+        return Gate::forUser($user)->allows($ability, StandingSnapshot::class);
+    }
+
+    protected function selectedView(): StandingView
+    {
+        return $this->activeTab === StandingView::Projected->value ? StandingView::Projected : StandingView::Official;
+    }
+
+    protected function standings(StandingView $view): ?StandingsData
+    {
+        if ($this->editionId === null) {
+            return null;
+        }
+
+        return $this->standingsQuery->latest($this->editionId, $view);
+    }
+
+    protected function selectedStandings(): ?StandingsData
+    {
+        if (! $this->standingsLoaded) {
+            $this->loadedStandings = $this->standings($this->selectedView());
+            $this->standingsLoaded = true;
+        }
+
+        return $this->loadedStandings;
+    }
+
+    /**
+     * @return list<TiedGroupData>
+     */
+    protected function tiedGroupsOf(?StandingsData $standings): array
+    {
+        return $standings instanceof StandingsData ? $this->tiedGroups->of($standings) : [];
+    }
+
+    protected function forgetStandings(): void
+    {
+        $this->standingsLoaded = false;
+        $this->loadedStandings = null;
+    }
+
+    /**
+     * @return list<Callout>
+     */
+    private function notices(): array
+    {
+        return [
+            Callout::make(fn (): string => $this->selectedView() === StandingView::Projected
+                ? 'Includes unverified results'
+                : 'Official standings count approved and locked results only')
+                ->description(fn (): string => $this->viewDescription())
+                ->status(fn (): string => $this->selectedView() === StandingView::Projected ? 'warning' : 'info'),
+            Callout::make('Tied departments')
+                ->description(fn (): string => 'No tie-break rule separates '.implode('; ', array_map(static fn (TiedGroupData $group): string => $group->label(), $this->tiedGroupsOf($this->selectedStandings()))).'. COA records a manual decision before the champion is certified.')
+                ->warning()
+                ->visible(fn (): bool => $this->tiedGroupsOf($this->selectedStandings()) !== []),
+        ];
+    }
+
+    private function viewDescription(): string
+    {
+        $standings = $this->selectedStandings();
+        $computed = $standings instanceof StandingsData
+            ? 'Last computed '.$standings->computedAt->setTimezone(DisplayTimezone::name())->format('j M Y H:i').' Manila time.'
+            : 'Nothing has been computed for this view yet.';
+
+        return $this->selectedView() === StandingView::Projected
+            ? 'Projected standings add results that COA has not approved yet, so they can still change. '.$computed
+            : $computed;
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function records(): array
+    {
+        $standings = $this->selectedStandings();
+
+        if (! $standings instanceof StandingsData) {
+            return [];
+        }
+
+        $records = [];
+
+        foreach ($standings->rows as $row) {
+            $records[$row->departmentId] = [
+                'department_id' => $row->departmentId,
+                'rank' => $row->rank,
+                'department' => $row->departmentCode,
+                'team' => $row->teamName,
+                'points' => PointsText::fromTenths($row->totalPointsTenths),
+                'gold' => $row->gold,
+                'silver' => $row->silver,
+                'bronze' => $row->bronze,
+                'events' => $row->eventsCounted,
+                'forfeits' => $row->forfeitCount,
+                'status' => $row->tied ? 'Tied' : null,
+            ];
+        }
+
+        return $records;
+    }
+
+    private function breakdownAction(): Action
+    {
+        return Action::make('breakdown')
+            ->label('Breakdown')
+            ->icon(Heroicon::OutlinedListBullet)
+            ->modalHeading(fn (mixed $record): string => $this->breakdownHeading($this->rowOf($record)))
+            ->modalSubmitAction(false)
+            ->modalCancelActionLabel('Close')
+            ->schema(fn (mixed $record): array => $this->breakdownComponents($this->rowOf($record)));
+    }
+
+    private function rowOf(mixed $record): ?StandingRowData
+    {
+        $departmentId = is_array($record) ? ($record['department_id'] ?? null) : null;
+        $standings = $this->selectedStandings();
+
+        if (! is_int($departmentId) || ! $standings instanceof StandingsData) {
+            return null;
+        }
+
+        return array_find($standings->rows, static fn (StandingRowData $row): bool => $row->departmentId === $departmentId);
+    }
+
+    private function breakdownHeading(?StandingRowData $row): string
+    {
+        return $row instanceof StandingRowData
+            ? $row->departmentCode.' '.$row->teamName.': '.PointsText::fromTenths($row->totalPointsTenths).' points'
+            : 'Breakdown';
+    }
+
+    /**
+     * @return array<int, Text|UnorderedList>
+     */
+    private function breakdownComponents(?StandingRowData $row): array
+    {
+        if (! $row instanceof StandingRowData || $row->lines === []) {
+            return [Text::make('No counted results for this department yet.')];
+        }
+
+        return [
+            UnorderedList::make(array_map(StandingsLabels::line(...), $row->lines))->columns(1),
+        ];
+    }
+}

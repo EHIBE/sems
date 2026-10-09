@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Features\Standings\Policies;
+
+use App\Shared\Authorization\Actor;
+use App\Shared\Authorization\ActorData;
+
+final readonly class StandingsPolicy
+{
+    public function __construct(private StandingsAccess $access) {}
+
+    public function viewAny(Actor|ActorData $actor): bool
+    {
+        return $this->access->canView($this->access->data($actor));
+    }
+
+    public function view(Actor|ActorData $actor): bool
+    {
+        return $this->access->canView($this->access->data($actor));
+    }
+
+    public function recompute(Actor|ActorData $actor): bool
+    {
+        return $this->access->canRecompute($this->access->data($actor));
+    }
+
+    public function recordTieDecision(Actor|ActorData $actor): bool
+    {
+        return $this->access->canDecideTie($this->access->data($actor));
+    }
+}

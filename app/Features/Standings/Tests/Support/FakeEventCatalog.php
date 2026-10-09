@@ -1,0 +1,86 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Features\Standings\Tests\Support;
+
+use App\Features\Events\Contracts\EventCatalog;
+use App\Features\Events\DTOs\EntryData;
+use App\Features\Events\DTOs\EventData;
+use App\Features\Events\DTOs\PointsTableData;
+
+final class FakeEventCatalog implements EventCatalog
+{
+    /**
+     * @var array<int, EventData>
+     */
+    private array $events = [];
+
+    /**
+     * @var array<int, array<int, EntryData>>
+     */
+    private array $entries = [];
+
+    /**
+     * @var array<int, array<int, int>>
+     */
+    private array $tables = [];
+
+    public int $entryCalls = 0;
+
+    /**
+     * @param  array<int, EntryData>  $entries
+     * @param  array<int, int>  $tenthsByRank
+     */
+    public function add(EventData $event, array $entries, array $tenthsByRank): void
+    {
+        $this->events[$event->id] = $event;
+        $this->entries[$event->id] = $entries;
+        $this->tables[$event->id] = $tenthsByRank;
+    }
+
+    public function find(int $eventId): ?EventData
+    {
+        return $this->events[$eventId] ?? null;
+    }
+
+    public function forEdition(int $editionId): array
+    {
+        return array_values(array_filter(
+            $this->events,
+            static fn (EventData $event): bool => $event->editionId === $editionId,
+        ));
+    }
+
+    public function forCurrentEdition(): array
+    {
+        return [];
+    }
+
+    public function allIdsForEdition(int $editionId): array
+    {
+        return array_keys($this->events);
+    }
+
+    public function search(string $term, int $limit = 25): array
+    {
+        return [];
+    }
+
+    public function entries(int $eventId): array
+    {
+        $this->entryCalls++;
+
+        return $this->entries[$eventId] ?? [];
+    }
+
+    public function sessions(int $eventId): array
+    {
+        return [];
+    }
+
+    public function pointsTable(int $eventId): PointsTableData
+    {
+        return new PointsTableData($eventId, $this->tables[$eventId] ?? []);
+    }
+}

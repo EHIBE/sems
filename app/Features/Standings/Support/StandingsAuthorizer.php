@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Features\Standings\Support;
+
+use App\Features\Editions\Contracts\CurrentEdition;
+use App\Features\Editions\DTOs\EditionData;
+use App\Features\Standings\Exceptions\ForbiddenException;
+use App\Features\Standings\Models\StandingSnapshot;
+use App\Features\Standings\Policies\StandingsAccess;
+use App\Shared\Audit\AuditAction;
+use App\Shared\Audit\AuditEntryData;
+use App\Shared\Audit\AuditRecorder;
+use App\Shared\Audit\AuditSubject;
+use App\Shared\Authorization\ActorData;
+use Illuminate\Contracts\Auth\Access\Gate;
+
+final readonly class StandingsAuthorizer
+{
+    public function __construct(
+        private Gate $gate,
+        private AuditRecorder $audit,
+        private CurrentEdition $editions,
+    ) {}
+
+    public function authorizeRecompute(ActorData $actor, int $editionId): void
+    {
+        if ($this->gate->forUser($actor)->allows('recompute', StandingSnapshot::class)) {
+            return;
+        }
+
+        $this->deny($actor, StandingsAccess::RECOMPUTE_ABILITY, $editionId);
+
+        throw ForbiddenException::forRecompute();
+    }
+
+    public function authorizeTieDecision(ActorData $actor, int $editionId): void
+    {
+        if ($this->gate->forUser($actor)->allows('recordTieDecision', StandingSnapshot::class)) {
+            return;
+        }
+
+        $this->deny($actor, StandingsAccess::DECIDE_TIE_ABILITY, $editionId);
+
+        throw ForbiddenException::forTieDecision();
+    }
+
+    private function deny(ActorData $actor, string $ability, int $editionId): void
+    {
+        $this->audit->execute(new AuditEntryData(
+            action: AuditAction::AuthDenied,
+            actor: $actor,
+            subject: AuditSubject::Standing,
+            editionId: $this->editions->find($editionId) instanceof EditionData ? $editionId : null,
+            reason: $ability,
+        ));
+    }
+}
