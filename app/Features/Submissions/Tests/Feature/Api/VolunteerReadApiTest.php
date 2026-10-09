@@ -1,0 +1,222 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Features\Submissions\Contracts\RejectionReasons;
+use App\Features\Submissions\Tests\Support\Api;
+use App\Features\Submissions\Tests\Support\FakeRejectionReasons;
+use App\Features\Submissions\Tests\Support\Json;
+use App\Features\Submissions\Tests\Support\QueryCounter;
+use App\Features\Submissions\Tests\Support\SubmissionsWorld;
+use App\Shared\Authorization\Role;
+use Carbon\CarbonImmutable;
+use Database\Factories\CategoryFactory;
+use Database\Factories\EventSessionFactory;
+use Database\Factories\PointsTableRowFactory;
+use Database\Factories\ResultVersionFactory;
+use Database\Factories\UserFactory;
+use Database\Factories\VenueFactory;
+
+function historyUrl(string $query = ''): string
+{
+    return route('api.volunteer.results.index', [], false).$query;
+}
+
+function eventDetailUrl(int $eventId): string
+{
+    return route('api.volunteer.events.show', ['event' => $eventId], false);
+}
+
+beforeEach(function (): void {
+    SubmissionsWorld::freezeClock('2026-12-14 06:00:00');
+});
+
+it('lists the history of the volunteer with the result version resource and the paging meta', function (): void {
+    $event = SubmissionsWorld::event(entries: 2);
+    $volunteer = Api::volunteer($event->eventId);
+    $rejected = ResultVersionFactory::new()
+        ->forEvent($event->eventId)
+        ->numbered(1)
+        ->byUser($volunteer->userId)
+        ->rejected()
+        ->withRemarks('First try')
+        ->withPhotosExpected(1)
+        ->submittedAt(CarbonImmutable::parse('2026-12-14 05:30:00', 'UTC'))
+        ->state(['updated_at' => '2026-12-14 05:40:00'])
+        ->withEntries([['event_entry_id' => $event->entryIds[0], 'rank' => 1, 'raw_score' => '71.500'], ['event_entry_id' => $event->entryIds[1], 'rank' => 2]])
+        ->createOne();
+    app()->instance(RejectionReasons::class, new FakeRejectionReasons([$rejected->id => 'Ranks 2 and 3 are swapped versus the sheet photo']));
+
+    Api::get(historyUrl(), $volunteer->token)
+        ->assertOk()
+        ->assertExactJson([
+            'data' => [[
+                'id' => $rejected->id,
+                'event_id' => $event->eventId,
+                'version_number' => 1,
+                'round_id' => null,
+                'state' => 'rejected',
+                'corrected' => false,
+                'entries' => [
+                    ['event_entry_id' => $event->entryIds[0], 'status' => 'competing', 'rank' => 1, 'raw_score' => 71.5],
+                    ['event_entry_id' => $event->entryIds[1], 'status' => 'competing', 'rank' => 2, 'raw_score' => null],
+                ],
+                'remarks' => 'First try',
+                'photos_expected' => 1,
+                'photos_pending' => true,
+                'submitted_at' => '2026-12-14T13:30:00+08:00',
+                'rejection_reason' => 'Ranks 2 and 3 are swapped versus the sheet photo',
+            ]],
+            'meta' => ['next_cursor' => null, 'latest' => '2026-12-14T13:40:00+08:00'],
+        ]);
+});
+
+it('lists only the results of the token holder', function (): void {
+    $event = SubmissionsWorld::event(entries: 2);
+    $vic = Api::volunteer($event->eventId);
+    $dan = Api::volunteer($event->eventId);
+    $mine = ResultVersionFactory::new()->forEvent($event->eventId)->numbered(1)->byUser($vic->userId)->rejected()->createOne();
+    ResultVersionFactory::new()->forEvent($event->eventId)->numbered(2)->byUser($dan->userId)->submitted()->createOne();
+
+    $response = Api::get(historyUrl(), $vic->token)->assertOk();
+
+    expect($response->json('data.*.id'))->toBe([$mine->id]);
+});
+
+it('returns an empty list for a volunteer without results', function (): void {
+    $volunteer = Api::volunteer();
+
+    Api::get(historyUrl(), $volunteer->token)->assertOk()->assertExactJson(['data' => [], 'meta' => ['next_cursor' => null, 'latest' => null]]);
+});
+
+it('pages the history with a cursor of 25 by default and 100 at most', function (): void {
+    $event = SubmissionsWorld::event(entries: 1);
+    $volunteer = Api::volunteer($event->eventId);
+
+    foreach (range(1, 27) as $number) {
+        ResultVersionFactory::new()->forEvent($event->eventId)->numbered($number)->byUser($volunteer->userId)->withClientUuid(null)->superseded()->createOne();
+    }
+
+    $first = Api::get(historyUrl(), $volunteer->token)->assertOk();
+    $second = Api::get(historyUrl('?cursor='.urlencode((string) Json::string($first, 'meta.next_cursor'))), $volunteer->token)->assertOk();
+
+    expect($first->json('data'))->toHaveCount(25)
+        ->and($first->json('meta.next_cursor'))->not->toBeNull()
+        ->and($second->json('data'))->toHaveCount(2)
+        ->and($second->json('meta.next_cursor'))->toBeNull();
+    expect(Api::get(historyUrl('?limit=5'), $volunteer->token)->json('data'))->toHaveCount(5);
+});
+
+it('answers 422 for a limit outside 1 to 100 and for a since that is not a date', function (string $query, string $field): void {
+    $volunteer = Api::volunteer();
+
+    Api::get(historyUrl($query), $volunteer->token)
+        ->assertUnprocessable()
+        ->assertHeader('Content-Type', 'application/problem+json')
+        ->assertJsonValidationErrors([$field]);
+})->with([
+    'zero' => ['?limit=0', 'limit'],
+    'above the maximum' => ['?limit=101', 'limit'],
+    'text' => ['?limit=many', 'limit'],
+    'since not a date' => ['?since=never', 'since'],
+]);
+
+it('returns the changes after a moment, oldest first, for a client that reconnects', function (): void {
+    $event = SubmissionsWorld::event(entries: 1);
+    $volunteer = Api::volunteer($event->eventId);
+
+    foreach ([1 => '2026-12-14 05:00:00', 2 => '2026-12-14 05:10:00', 3 => '2026-12-14 05:20:00'] as $number => $changedAt) {
+        ResultVersionFactory::new()->forEvent($event->eventId)->numbered($number)->byUser($volunteer->userId)->withClientUuid(null)->superseded()->state(['updated_at' => $changedAt])->createOne();
+    }
+
+    $response = Api::get(historyUrl('?since='.urlencode('2026-12-14T13:10:00+08:00')), $volunteer->token)->assertOk();
+
+    expect($response->json('data.*.version_number'))->toBe([2, 3]);
+    expect($response->json('meta.latest'))->toBe('2026-12-14T13:20:00+08:00');
+});
+
+it('reads the history with a fixed number of queries', function (): void {
+    $event = SubmissionsWorld::event(entries: 3);
+    $volunteer = Api::volunteer($event->eventId);
+
+    foreach (range(1, 12) as $number) {
+        ResultVersionFactory::new()->forEvent($event->eventId)->numbered($number)->byUser($volunteer->userId)->withClientUuid(null)->superseded()->withRankedEntries(...$event->entryIds)->createOne();
+    }
+
+    Api::get(historyUrl(), $volunteer->token)->assertOk();
+    $queries = QueryCounter::during(fn () => Api::get(historyUrl(), $volunteer->token)->assertOk());
+
+    expect($queries)->toBeLessThanOrEqual(12);
+});
+
+it('answers 401 for a guest and 403 for a staff account on the history', function (): void {
+    Api::get(historyUrl())->assertUnauthorized()->assertJsonPath('type', 'https://uss.example/problems/unauthenticated');
+    Api::get(historyUrl(), Api::staffToken(Role::CoaMember))->assertForbidden();
+});
+
+it('limits reads per token with a rate limit problem', function (): void {
+    config(['uss.rate_limits.read_per_minute' => 2]);
+    $volunteer = Api::volunteer();
+
+    Api::get(historyUrl(), $volunteer->token)->assertOk();
+    Api::get(historyUrl(), $volunteer->token)->assertOk();
+    Api::get(historyUrl(), $volunteer->token)
+        ->assertStatus(429)
+        ->assertHeader('Retry-After')
+        ->assertJsonPath('type', 'https://uss.example/problems/rate-limited');
+});
+
+it('shows the event with sessions, entries, the points table and the latest version of each scope', function (): void {
+    $event = SubmissionsWorld::event(entries: 2);
+    $volunteer = Api::volunteer($event->eventId);
+    $category = CategoryFactory::new()->createOne(['name' => 'Sports']);
+    DB::table('events')->where('id', $event->eventId)->update(['category_id' => $category->id, 'name' => 'Basketball']);
+    $venue = VenueFactory::new()->createOne(['name' => 'Covered Area 1']);
+    $session = EventSessionFactory::new()->forEvent($event->eventId)->atVenue($venue->id)->startingAt('2026-12-14 06:00:00', '2026-12-14 08:00:00')->createOne();
+    PointsTableRowFactory::new()->forEvent($event->eventId)->ranked(1, '10.0')->createOne();
+    PointsTableRowFactory::new()->forEvent($event->eventId)->ranked(2, '7.5')->createOne();
+    $rejected = ResultVersionFactory::new()->forEvent($event->eventId)->numbered(1)->byUser($volunteer->userId)->rejected()->createOne();
+    app()->instance(RejectionReasons::class, new FakeRejectionReasons([$rejected->id => 'Wrong department on rank 1']));
+
+    $response = Api::get(eventDetailUrl($event->eventId), $volunteer->token)->assertOk();
+
+    expect(Json::keys($response))->toBe(['id', 'name', 'category', 'sessions', 'entries', 'points_table', 'latest']);
+    expect($response->json('id'))->toBe($event->eventId)
+        ->and($response->json('name'))->toBe('Basketball')
+        ->and($response->json('category'))->toBe('Sports')
+        ->and($response->json('sessions'))->toBe([['id' => $session->id, 'starts_at' => '2026-12-14T14:00:00+08:00', 'ends_at' => '2026-12-14T16:00:00+08:00', 'venue' => 'Covered Area 1']])
+        ->and($response->json('points_table'))->toBe([['rank' => 1, 'points' => 10], ['rank' => 2, 'points' => 7.5]])
+        ->and($response->json('latest'))->toBe([['round_id' => null, 'version_number' => 1, 'state' => 'rejected', 'rejection_reason' => 'Wrong department on rank 1']]);
+    expect(Json::keys($response, 'entries.0'))->toBe(['id', 'department_code', 'department_name', 'team_name', 'label']);
+    expect(Json::strings($response, 'entries.*.department_code'))->toBe(['BC', 'CEAT']);
+});
+
+it('shows an empty latest list for an event without results', function (): void {
+    $event = SubmissionsWorld::event(entries: 2);
+    $volunteer = Api::volunteer($event->eventId);
+
+    Api::get(eventDetailUrl($event->eventId), $volunteer->token)->assertOk()->assertJsonPath('latest', []);
+});
+
+it('answers 404 for an event the volunteer is not assigned to and for one that does not exist', function (): void {
+    $event = SubmissionsWorld::event(entries: 2);
+    $stranger = Api::volunteer();
+
+    Api::get(eventDetailUrl($event->eventId), $stranger->token)->assertNotFound()->assertJsonPath('type', 'https://uss.example/problems/not-found');
+    Api::get(eventDetailUrl(987654), $stranger->token)->assertNotFound();
+    Api::get('/api/v1/volunteer/events/abc', $stranger->token)->assertNotFound();
+});
+
+it('answers 401 and 403 on the event detail', function (): void {
+    $event = SubmissionsWorld::event(entries: 2);
+
+    Api::get(eventDetailUrl($event->eventId))->assertUnauthorized();
+    Api::get(eventDetailUrl($event->eventId), Api::staffToken(Role::SsgOfficer))->assertForbidden();
+    Api::get(eventDetailUrl($event->eventId), Api::tokenWithAbilities('judge:event:'.$event->eventId))->assertForbidden();
+});
+
+it('blocks a volunteer who still has to change the password from the reads', function (): void {
+    $user = UserFactory::new()->volunteer()->mustChangePassword()->createOne();
+
+    Api::get(historyUrl(), $user->createToken('t', ['volunteer'])->plainTextToken)->assertForbidden()->assertJsonPath('detail', 'password-change-required');
+});
