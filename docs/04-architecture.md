@@ -13,7 +13,7 @@
 
 One Laravel application, one deployment, one database, organised as a **vertical slice modular monolith in Feature-Action style** (ADR-01). Each business capability is a feature folder that owns its actions, models, API, Filament classes, enums, DTOs, events and provider. There is no global `app/Http/Controllers` or `app/Models` for domain code.
 
-The two skeleton leftovers (`app/Models/User.php`, `app/Providers/Filament/AdminPanelProvider.php`) move into the Accounts feature and the panel providers only when the feature that owns them is built. Until then they stay where they are.
+The starter kit leaves four files in the global folders: `app/Models/User.php`, `app/Providers/Filament/AdminPanelProvider.php`, an empty `app/Http/Controllers/Controller.php` and `app/Http/Middleware/HandleInertiaRequests.php`. `User` moves into the Accounts feature and the panel provider into the four panel providers only when the feature that owns them is built. The empty base controller stays unused. `HandleInertiaRequests` stays, because Inertia needs it, and is tightened (see the frontend table). Until then they stay where they are.
 
 ## Surfaces
 
@@ -29,7 +29,7 @@ The two skeleton leftovers (`app/Models/User.php`, `app/Providers/Filament/Admin
 | API | Laravel routes in `routes/api.php` (file not created yet) | `/api/v1` | Bearer token | Actions |
 | Realtime | Laravel Reverb behind nginx | `/app` over WSS | Channel authorisation | n/a |
 
-Decisions behind this table: D1, D18, D27 (see [26-decisions.md](26-decisions.md)). Everything is on one origin, so CORS stays disabled.
+Decisions behind this table: D1, D18, D27 (see [26-decisions.md](26-decisions.md)). Everything is on one origin, so CORS is disabled by design. This needs a change in the repo: there is no `config/cors.php`, so Laravel's framework default applies, with `HandleCors` in the global middleware and `api/*` allowing every origin. A `config/cors.php` with no allowed origins is added when the API is built (see [../CLAUDE.md](../CLAUDE.md)).
 
 ## Context
 
@@ -198,14 +198,14 @@ Deployment note: because feature tests live under `app/`, release builds must ex
 - Actions inside Filament classes are `Filament\Actions\Action`. Tables register them with `recordActions()`, `toolbarActions()` and `headerActions()` (verified in `filament/tables` and `filament/actions` 5.10.1).
 - Panel entry is blocked by `canAccessPanel(Panel $panel)` on the user model (contract `FilamentUser`, verified), which checks the role against `$panel->getId()`.
 - The skeleton panel is `admin` at `/admin`. It is replaced by the four panels when the Accounts and panel work is built.
-- Filament's published config has a commented `broadcasting.echo` block for Pusher-compatible servers with `authEndpoint` `/broadcasting/auth`. Reverb uses it ([12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md)).
+- Filament's package config (`vendor/filament/support/config/filament.php`, not published in this repo yet) has a commented `broadcasting.echo` block for Pusher-compatible servers with `authEndpoint` `/broadcasting/auth`. Reverb uses it ([12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md)).
 - Filament 5.10.1 ships `multiFactorAuthentication()` on the panel with app-based and email providers. This is the base for FR-ACC-011.
 
 ## Frontend layout
 
 | Area | Location | Notes |
 |---|---|---|
-| Inertia app (public page, any future Inertia page) | `resources/js/pages`, entry `resources/js/app.ts` | Built by `vp build` (vite-plus). `HandleInertiaRequests` shares only the user fields a page needs, and the public page shares no user |
+| Inertia app (public page, any future Inertia page) | `resources/js/pages`, entry `resources/js/app.ts` | Built by `vp build` (vite-plus). `HandleInertiaRequests` must share only the user fields a page needs, and the public page shares no user. Today the starter shares the whole `auth.user` model (minus hidden attributes), which is tracked in [../CLAUDE.md](../CLAUDE.md) |
 | Volunteer PWA | `frontend/apps/volunteer/src/features/{auth,events,results,outbox,history}`, `src/shared` | Standalone build, output `public/volunteer` |
 | Judge PWA | `frontend/apps/judge/src/features/{auth,rounds,scoring}`, `src/shared` | Standalone build, output `public/judge` |
 | Shared packages | `frontend/packages/{api-client,offline-queue,ui,echo}` | `api-client` wraps Wayfinder-generated route functions with problem+json handling and idempotency (D35, ADR-28). `offline-queue` holds the Dexie schema and sync engine |

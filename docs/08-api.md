@@ -30,7 +30,7 @@ The public page does not use the API for its normal path. It reads the static sn
 | API-09 | Concurrency | `expected_version_number` is sent on update calls. A mismatch returns 409 `PT-03` with the current state |
 | API-10 | Scoped binding | Route-model binding is scoped to the actor and to the parent. An id the actor is not assigned to returns 404, not 403, so ids cannot be probed |
 | API-11 | Rate limits | See the table below |
-| API-12 | CORS | Not needed, everything is one origin. Disabled |
+| API-12 | CORS | Not needed, everything is one origin. Disabled. Laravel's default `HandleCors` and framework `config/cors.php` allow every origin on `api/*`, so a `config/cors.php` with no allowed origins is required |
 
 Rate limits (named limiters keyed by token, IP or handle):
 
