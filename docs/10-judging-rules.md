@@ -4,7 +4,7 @@
 |---|---|
 | Topic | Judged events: judges, PINs, criteria, blind scoring, lock and unlock, tabulation |
 | Answers | How a judge logs in and scores. What a judge may and may not see. How scores combine into a ranking. What lock and unlock do to stored rows. What is still undecided (formulas, Hiyas) |
-| Owns IDs | Rules `JR-01` to `JR-04`. Requirements are `FR-JDG-*` in [02-functional-requirements.md](02-functional-requirements.md) |
+| Owns IDs | Rules `JR-01` to `JR-05`. Requirements are `FR-JDG-*` in [02-functional-requirements.md](02-functional-requirements.md) |
 | Decisions | D8, D15, D26, D28, D32 in [26-decisions.md](26-decisions.md) |
 | Related | [09-scoring-rules.md](09-scoring-rules.md), [08-api.md](08-api.md), [07-data-model.md](07-data-model.md), [11-verification-and-audit.md](11-verification-and-audit.md) |
 | Status | Rewritten in TB-2, 2026-10-09. **The combining formulas are not decided** (OI-01, OI-02). The engine supports several methods and SSG picks per event |
@@ -33,11 +33,11 @@ All methods end in one ranking per round. Totals are on a 0 to 100 scale (weight
 
 | Method | Formula | Status |
 |---|---|---|
-| `average` | For each entry and criterion, take the mean across judges. Weighted total = sum over criteria of (mean / scale maximum x weight). Rank by total, higher first | MVP default, still TBD by SSG |
-| `trimmed_mean` | As `average`, but drop the highest and lowest judge value per entry and criterion when there are 5 or more judges | R2, TBD |
-| `rank_sum` | Each judge ranks entries by that judge's own weighted total. The entry with the lowest sum of ranks wins. A tie falls back to the higher mean total, then to a COA decision | R2, TBD |
+| `average` | For each entry and criterion, take the mean across judges. Weighted total = sum over criteria of (mean / scale maximum x weight). Rank by total, higher first | Ships in MVP. SSG still has to pick it (OI-01) |
+| `trimmed_mean` | As `average`, but drop the highest and lowest judge value per entry and criterion when there are 5 or more judges | R2. SSG still has to pick it (OI-01) |
+| `rank_sum` | Each judge ranks entries by that judge's own weighted total. The entry with the lowest sum of ranks wins. A tie falls back to the higher mean total, then to a COA decision | R2. SSG still has to pick it (OI-01) |
 
-**Do not choose for SSG.** Every judged event shows "Method: not set" until SSG picks one (`JudgeMethod::Unset`). The requirement is only that the engine supports all three.
+**Do not choose for SSG.** Every judged event shows "Method: not set" until SSG picks one (`JudgeMethod::Unset`). The requirement is only that the engine supports all three. Tabulation refuses to run while the method is `unset` (JR-05).
 
 | ID | Engine rule |
 |---|---|
@@ -45,6 +45,7 @@ All methods end in one ranking per round. Totals are on a 0 to 100 scale (weight
 | JR-02 | Totals and means are computed with exact integer arithmetic on thousandths, and entries are compared without rounding. Rounding applies to display only. Rounding of displayed totals follows OI-57 once decided |
 | JR-03 | Tabulation uses the latest locked revision of each active judge for the round |
 | JR-04 | A tie in the tabulated ranking is not broken by row order. It is passed on as tied entries and the event tie policy applies ([09-scoring-rules.md](09-scoring-rules.md)) |
+| JR-05 | Tabulation fails closed. While the event's method is `unset` it does not run, the round stays locked, and SSG and COA are notified. COA can rank by hand and enter the final ranking as the contingency in [22-risks-and-contingencies.md](22-risks-and-contingencies.md) |
 
 ## Blind judging rules
 
@@ -73,7 +74,7 @@ flowchart LR
     C -->|no| P[Progress shown to SSG, COA, TVP]
     C -->|yes| T[TabulateRoundAction runs the event method]
     T --> R[Tabulation row stores inputs hash and output]
-    R --> V[Submissions creates a result version, state Submitted, round_id set]
+    R --> V[Submissions creates a result version, state Submitted]
     V --> Q[COA queue]
     Q -->|COA unlock with reason| U[Judge edits as revision + 1 and locks again]
     U --> C
@@ -81,10 +82,10 @@ flowchart LR
 
 1. Count locked judges for the round. When all active judges are locked, run the method.
 2. Store a tabulation record with the inputs hash and the output.
-3. Create a result version in Submitted state for COA, through the Submissions public Action with the system as actor ([05-feature-map.md](05-feature-map.md)).
+3. Create a result version in Submitted state for COA, through the Submissions public Action with the system as actor ([05-feature-map.md](05-feature-map.md)). It is the event's **final ranking** (`round_id` NULL) when this is the event's only judged round or the last round under `last_round_only`. Otherwise it is a round version with `round_id` set ([09-scoring-rules.md](09-scoring-rules.md), OI-50).
 4. COA verifies it like any other result.
 
-An unlock after a version of the round was tabulated: if that version is still Submitted or Under review, the new tabulation after re-lock creates a newer version that supersedes it. If it is already Approved or Locked, COA reopens the round first (transition T9 in [11-verification-and-audit.md](11-verification-and-audit.md)). This is the TB-2 reading of the state machine and COA should confirm it.
+An unlock after a version of the round was tabulated: if that version is still Submitted, the new tabulation after re-lock creates a newer version and the old one becomes Superseded (transition T13). If it is Under review, the claim is dropped and the old version becomes Superseded (T14). If it is already Approved or Locked, COA reopens the round first (T9, all in [11-verification-and-audit.md](11-verification-and-audit.md)). T14 and this reading are TB-2 additions and COA should confirm them.
 
 ## Hiyas and multi-stage contests (R2, OI-02)
 

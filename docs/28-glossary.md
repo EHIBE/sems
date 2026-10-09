@@ -107,7 +107,7 @@ Filipino terms in the schedules. The readings are plain-language, not official d
 | `D` | Decision | [26-decisions.md](26-decisions.md) |
 | `ADR-nn` | Architecture decision record | [25-adrs.md](25-adrs.md) |
 | `OI-nn`, `A` | Open item, assumption | [27-open-items.md](27-open-items.md) |
-| `T1` to `T13` | State machine transition | [11-verification-and-audit.md](11-verification-and-audit.md) |
+| `T1` to `T14` | State machine transition | [11-verification-and-audit.md](11-verification-and-audit.md) |
 | `EX-A` to `EX-G` | Worked scoring example | [09-scoring-rules.md](09-scoring-rules.md) |
 | `ARC`, `FEA`, `DM`, `API`, `PT` | Architecture, feature, data, API rules and problem types | [04-architecture.md](04-architecture.md), [05-feature-map.md](05-feature-map.md), [07-data-model.md](07-data-model.md), [08-api.md](08-api.md) |
 | `ACL`, `SEC`, `AB`, `PRV` | Access, security, abuse, privacy | [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md), [18-privacy.md](18-privacy.md) |

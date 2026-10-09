@@ -67,7 +67,7 @@ Fractions are stored as `decimal(6,1)`. A mean that is not a multiple of 0.1 nee
 - Each round has its own result versions with entries (rank or score), verified through the same COA state machine as the final ranking (D28).
 - Round results appear in the volunteer app, the COA queue and the staff panels for context. The public page and the public snapshot show final rankings only.
 - Round results never change standings (D12).
-- Some events derive the final ranking from rounds. A per-event **round combination rule** says how: `last_round_only`, `sum_of_round_scores`, `weighted_rounds`. This does not contradict D12, because it still produces one final ranking per event. Which events need it is OI-50. Default: the volunteer or the judging tabulation enters the final ranking directly, and rounds are informational.
+- Some events derive the final ranking from rounds. A per-event **round combination rule** says how: `last_round_only`, `sum_of_round_scores`, `weighted_rounds`. This does not contradict D12, because it still produces one final ranking per event. Which events need it is OI-50. Default: the final ranking is entered directly by the volunteer, or for a judged event it is the tabulated ranking of its judging round, and the other rounds are informational. A judged event with exactly one judged round, which is how Hiyas is configured until OI-02 is answered, gets its final ranking from that round's tabulation. Events with several judged rounds need OI-50.
 
 ## Round-robin events (R2)
 
@@ -81,7 +81,7 @@ Fractions are stored as `decimal(6,1)`. A mean that is not a multiple of 0.1 nee
 
 ## Rubric events
 
-Judge scores are tabulated into one ranking per round ([10-judging-rules.md](10-judging-rules.md)). The ranking then follows the same steps as a rank-based event: points table, ties, forfeits.
+Judge scores are tabulated into one ranking per round ([10-judging-rules.md](10-judging-rules.md)). The ranking then follows the same steps as a rank-based event: points table, ties, forfeits. When the judged round is the event's only judged round, or the last round under `last_round_only`, its tabulated version is the **final ranking** (`round_id` NULL). Otherwise it is a round version.
 
 ## Overall standings
 

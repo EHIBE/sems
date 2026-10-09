@@ -4,7 +4,7 @@
 |---|---|
 | Topic | The lifecycle of a result version, who may move it, and the append-only audit trail |
 | Answers | Which states exist. Which transitions are allowed, for whom, with which guards and side effects. Which transitions create a new row. How concurrency and claims work. What the audit log records |
-| Owns IDs | Transitions `T1` to `T13`, audit rules `AUD-01` to `AUD-08` |
+| Owns IDs | Transitions `T1` to `T14`, audit rules `AUD-01` to `AUD-08` |
 | Decisions | D6, D10, D11, D26, D28 in [26-decisions.md](26-decisions.md) |
 | Related | [07-data-model.md](07-data-model.md), [09-scoring-rules.md](09-scoring-rules.md), [10-judging-rules.md](10-judging-rules.md), [15-roles-and-permissions.md](15-roles-and-permissions.md) |
 | Status | Rewritten in TB-2, 2026-10-09. Only COA can approve, reject, correct, lock, reopen or unlock |
@@ -62,7 +62,8 @@ stateDiagram-v2
     Reopened --> Discarded: T11 COA cancels the reopen
     Approved --> Superseded: T12 a newer version is approved
     Locked --> Superseded: T12 a newer version is approved
-    Submitted --> Superseded: T13 volunteer edit inside the window
+    Submitted --> Superseded: T13 volunteer edit or judging re-tabulation
+    UnderReview --> Superseded: T14 judging re-tabulation
 ```
 
 The arrows into Draft (T7), into Approved by correction (T5) and into Reopened (T9) create a new row. Every other arrow changes `state` on the same row.
@@ -73,7 +74,7 @@ Every transition has an actor. Guards are checked inside the Action, after the p
 
 | # | From | To | Actor | Guard | Side effects | Decision |
 |---|---|---|---|---|---|---|
-| T1 | Draft | Submitted | Volunteer, or the system for judging | Validation passes. Event is scored. No newer version exists in the scope. Entries match the event's entries | Set `submitted_at`. Audit. Notify SSG, COA, TVP | none (audit only) |
+| T1 | Draft | Submitted | Volunteer, or the system for judging | Validation passes. Event is scored. No newer version exists in the scope, except one that supersedes a Submitted (T13) or Under review (T14) version. Entries match the event's entries | Set `submitted_at`. Audit. Notify SSG, COA, TVP | none (audit only) |
 | T2 | Submitted | Under review | COA member | Not claimed by another member | Claim row, timer starts. Audit | `opened` |
 | T3 | Under review | Submitted | COA claimant, or the timer | Claim expired or released | Delete claim. Audit | `claim_expired` |
 | T4 | Under review | Approved | COA member | Claimant, or anyone after expiry. Photos have arrived or a photo waiver exists | Set `approved_at` and `release_at`. Update `events.official_version_id` (final) or `rounds.official_version_id` (round). Recompute standings. Audit. Notify | `approved` |
@@ -85,11 +86,12 @@ Every transition has an actor. Guards are checked inside the Action, after the p
 | T10 | Reopened | Approved | COA member | Revision valid | The old official version becomes Superseded. Pointer update, recompute. **Corrected** tag on the next public release. Audit | `reopen_approved` |
 | T11 | Reopened | Discarded | COA member | Reason | The event returns to its previous state. Audit | `reopen_discarded` |
 | T12 | Approved or Locked | Superseded | System | A newer version reached Approved | None beyond T5 or T10 | `superseded` |
-| T13 | Submitted | Superseded | System, on a volunteer edit | Same volunteer, inside the edit window (default 10 minutes, ASSUMED, OI-14), not Under review. `expected_version_number` matches | The edit is a **new row** created by T1. The old Submitted row becomes Superseded. Audit | `superseded` |
+| T13 | Submitted | Superseded | System, on a volunteer edit or a judging re-tabulation | Either the same volunteer inside the edit window (default 10 minutes, ASSUMED, OI-14), not Under review, with a matching `expected_version_number`, or a judged round re-tabulated after a COA unlock and re-lock | The newer version is a **new row** created by T1. The old Submitted row becomes Superseded. Audit | `superseded` |
+| T14 | Under review | Superseded | System, on a judging re-tabulation | A judged round was re-tabulated after a COA unlock and re-lock. Applies only to judged versions | A **new row** from the re-tabulation. The claim is deleted. COA is notified. Audit | `superseded` |
 
 Notes:
 
-- T13 is new in the TB-2 rewrite. FR-VOL-012 allows an edit inside a window and the API has `PUT /volunteer/results/{version}`. Under D26 that edit cannot update a submitted row, so it creates a new version. No new rule is introduced.
+- T13 is new in the TB-2 rewrite. FR-VOL-012 allows an edit inside a window and the API has `PUT /volunteer/results/{version}`. Under D26 that edit cannot update a submitted row, so it creates a new version. No new rule is introduced. T14 and the judging case of T13 cover a re-tabulation after a COA unlock ([10-judging-rules.md](10-judging-rules.md)).
 - COA actions that change entries (forfeit confirmation, disqualification, rank or score change) are T5 with a reason (FR-SCR-008, FR-SCR-009, FR-VER-007, FR-VER-008).
 - A Reopened revision is created by T9 as a copy of the official content for COA to edit before T10.
 - A judged result enters at T1 with the system as actor ([10-judging-rules.md](10-judging-rules.md)).

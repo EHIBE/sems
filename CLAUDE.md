@@ -98,7 +98,7 @@ Ordered. Ticket ids are assigned in the tracker. Phases are in `docs/21-delivery
 | 3 | Accounts and panel foundation | `users` migration (username, role, department, active, must change password, soft deletes), `Role` enum, four panel providers with `FeaturePanelDiscovery`, `canAccessPanel`, security headers, tighten `HandleInertiaRequests` (drift 18), access-matrix test scaffold, remove the skeleton `admin` panel. Settle OI-56 first |
 | 4 | Editions, Directory, Events | Seeders from `docs/29-reference-data.md`, points tables, assignments, sessions with nullable end (OI-52) |
 | 5 | Scoring and Standings engines | Pure engines with the golden fixtures EX-A to EX-G. Settle OI-57 and OI-06 |
-| 6 | Submissions, Verification, Audit | Result versions and the state machine T1 to T13, audit in the same transaction |
+| 6 | Submissions, Verification, Audit | Result versions and the state machine T1 to T14, audit in the same transaction |
 | 7 | PublicRanking and the Inertia page | Release command, atomic snapshot, session-less route group, nginx stale cache (S5) |
 | 8 | Sanctum, volunteer API and volunteer PWA | Idempotency, outbox, S3 on real devices, OI-59. Add `config/cors.php` with no allowed origins (drift 17) |
 | 9 | Judging and the judge PWA | First item cut at the Nov 20 checkpoint. Settle OI-01, OI-02, OI-58 |

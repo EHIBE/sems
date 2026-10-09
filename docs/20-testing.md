@@ -62,7 +62,7 @@ One dataset built from the matrix in [15-roles-and-permissions.md](15-roles-and-
 
 ## State machine tests
 
-Table-driven from the transition table T1 to T13 in [11-verification-and-audit.md](11-verification-and-audit.md):
+Table-driven from the transition table T1 to T14 in [11-verification-and-audit.md](11-verification-and-audit.md):
 
 1. Each transition succeeds for its allowed actor with its guard satisfied, and writes the expected `verification_decisions` row, audit row, pointer update, standings recompute and notification.
 2. Each transition is refused for every other role (403) and every invalid source state (409).

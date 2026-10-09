@@ -40,7 +40,7 @@ Scale: likelihood and impact L, M, H. Risks R1 to R15 are from the PRD. R16 and 
 | ID | Risk | L | I | Mitigation | Contingency | Owner |
 |---|---|---|---|---|---|---|
 | R1 | Solo capacity is too small for scope. Even the core loop needs 279 h against about 160 h ([21-delivery-plan.md](21-delivery-plan.md)) | H | H | Second developer, the cut-line ladder, weekly burn-down, Nov 20 checkpoint | Fallback A (core loop only), then Fallback B | JPG |
-| R2 | Judging formula never decided | H | M | Method is configurable (average, trimmed mean, rank sum). Flagged per event as TBD | COA ranks by hand and enters final ranking | SSG |
+| R2 | Judging formula never decided | H | M | Method is configurable (average, trimmed mean, rank sum). Flagged per event as not set | COA ranks by hand and enters final ranking | SSG |
 | R3 | University host lacks PHP 8.4 or processes | M | H | S5 early, fallback VPS | Rent a VPS ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md)) | JPG |
 | R4 | Wi-Fi is bad at venues | H | H | Offline PWAs, manual sync, small payloads | Paper sheets entered later by COA | Volunteers |
 | R5 | iOS PWA offline quirks | M | M | S3 on real iPhones, sync button | Android devices for volunteers | JPG |
