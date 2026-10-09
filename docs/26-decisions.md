@@ -4,9 +4,9 @@
 |---|---|
 | Topic | Product and process decisions that are made and binding, with where each came from |
 | Answers | What was decided and by whom. Which ID a decision has. Which decisions were added after the PRD draft |
-| Owns IDs | `D1` to `D36` |
+| Owns IDs | `D1` to `D37` |
 | Related | [25-adrs.md](25-adrs.md) (architecture decisions), [27-open-items.md](27-open-items.md) (what is not decided) |
-| Status | D1 to D17 are the confirmed decisions of the PRD interview, renumbered to the source numbering. D18 to D36 were made for TB-2 on 2026-10-09 |
+| Status | D1 to D17 are the confirmed decisions of the PRD interview, renumbered to the source numbering. D18 to D36 were made for TB-2 on 2026-10-09. D37 was made for TB-10 on 2026-10-09 |
 
 A decision is changed only by a new decision that names the one it replaces. Unknowns are open items, not decisions.
 
@@ -61,3 +61,9 @@ Not decisions: the judging combination formula ("I'm not sure in this part. No g
 | D34 | Two-factor sign-in applies to `jpg_admin`, `ssg_officer` and `coa_member`, at Release 2 | TB-2 clarification, 2026-10-09 |
 | D35 | The PWAs call routes through Wayfinder output shared by a `frontend/packages/api-client` package | TB-2 clarification, 2026-10-09 |
 | D36 | Docs live in numbered topic files `docs/NN-topic.md` with `docs/README.md` as the map. The PRD is `01-prd.md`. Historical inputs live in `docs/reference/` and never override the numbered docs | TB-2 clarification and feature details |
+
+## From TB-10 (D37)
+
+| ID | Decision | Source |
+|---|---|---|
+| D37 | Every code check runs locally before each commit and before each push, through Husky git hooks, so bad code does not reach GitHub and CI minutes are not spent on what a hook can catch. The hooks call project scripts for every code check, and hold only the commit message check and the staging guard. `composer ci:check` is the one gate, and it runs unchanged in the pre-push hook and in CI. A hook is never skipped and a check is never weakened to pass. The commit subject must be `type: [TB-#] Action item` | TB-10 feature details and clarification, 2026-10-09 |
