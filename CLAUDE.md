@@ -19,11 +19,11 @@ This file is binding. Update it in place after every ticket: state, pending queu
 - Application code: starter kit only. One skeleton Filament panel (`admin`, `app/Providers/Filament/AdminPanelProvider.php`), `app/Models/User.php` without role, username or active, a `Welcome` Inertia page, three starter migrations, example tests. No feature exists yet.
 - Docs: baseline complete in TB-2. 30 numbered topic files, `docs/README.md` map, `docs/reference/` for historical input. Product version 0.10, not yet approved by SSG, COA or TVP.
 - Open items: 62 (`docs/27-open-items.md`), the P1 ones block build or go-live. Decisions: D1 to D36 (`docs/26-decisions.md`).
-- Baseline gates on 2026-10-09 (TB-2 changed no PHP or config): Pest 2 of 2 pass. PHPStan level 7 passes with `--memory-limit=1G` (crashes at the default 128 MB, drift 16). Pint fails on one file, `bootstrap/providers.php` (drift 15). `npm run check` and `npm run types:check` were not run in TB-2.
+- Baseline gates on 2026-10-09 (TB-2 changed no PHP or config): Pest 2 of 2 pass. PHPStan level 7 passes with `--memory-limit=1G` (crashes at the default 128 MB, drift 16). Pint fails on one file, `bootstrap/providers.php` (drift 15). `npm run types:check` passes. `npm run check` fails only because the formatter also checks Markdown (34 files: every doc and this file, drift 19). It was already red at baseline for the historical prompt.
 
 ## Stack (installed, read from lockfiles 2026-10-09)
 
-PHP 8.5 target, floor 8.4. Laravel 13.35.0, Filament 5.10.1, Livewire 4.4.7, Inertia Laravel 3.5.1, `@inertiajs/vue3` 3.8.0, Wayfinder 0.1.21, Vue 3.5.43, TypeScript 5.9.3, vue-tsc 2.2.12, Vite 8.3.4 through vite-plus 0.3.0 (oxlint, oxfmt, Vitest bundled), Tailwind 4.3.3, Pest 5.3.1, Larastan 3.13.0, PHPStan 2.3.1, Pint 1.32.1, Boost 2.10.3. Node 22. MySQL 8.4 LTS in production and local, SQLite in memory for tests. Queue, cache, sessions on the `database` driver. Host: university server or VPS with nginx, supervisor, cron. Details and the planned-not-installed list: `docs/06-tech-stack.md`.
+PHP 8.5 target, floor 8.4. Laravel 13.35.0, Filament 5.10.1, Livewire 4.4.7, Inertia Laravel 3.5.1, `@inertiajs/vue3` 3.8.0, Wayfinder 0.1.21, Vue 3.5.43, TypeScript 5.9.3, vue-tsc 2.2.12, Vite 8.3.4 with vite-plus 0.3.0 (provides `vp`, and oxlint, oxfmt and Vitest come as its dependencies), Tailwind 4.3.3, Pest 5.3.1, Larastan 3.13.0, PHPStan 2.3.1, Pint 1.32.1, Boost 2.10.3. Node 22. MySQL 8.4 LTS in production and local, SQLite in memory for tests. Queue, cache, sessions on the `database` driver. Host: university server or VPS with nginx, supervisor, cron. Details and the planned-not-installed list: `docs/06-tech-stack.md`.
 
 Planned, not installed, each needs approval before adding: `laravel/sanctum`, `laravel/reverb`, `spatie/laravel-permission`, `spatie/laravel-data`, `spatie/laravel-backup`, `vite-plugin-pwa`, `dexie`, a direct `vitest`, `playwright`, and the other packages marked "Planned" in `docs/06-tech-stack.md`.
 
@@ -93,14 +93,14 @@ Ordered. Ticket ids are assigned in the tracker. Phases are in `docs/21-delivery
 
 | # | Item | Notes |
 |---|---|---|
-| 1 | Align tooling with the docs (no feature) | Raise the PHP constraint to `^8.4`. PHPStan level `max` and fix findings. MySQL defaults in `.env.example`. Pest, `phpunit.xml` and PHPStan paths for feature tests. CI: MySQL 8.4 migration job, `composer audit`, `npm audit`. Dependabot for Composer and npm. `boost.json` `cloud` off. Needs no new dependency |
+| 1 | Align tooling with the docs (no feature) | Raise the PHP constraint to `^8.4`. PHPStan level `max` and fix findings. MySQL defaults in `.env.example`. Pest, `phpunit.xml` and PHPStan paths for feature tests. CI: MySQL 8.4 migration job, `composer audit`, `npm audit`. Dependabot for Composer and npm. `boost.json` `cloud` off. Fix `bootstrap/providers.php` for Pint. `--memory-limit` in the `types:check` script. `docs/**` and `CLAUDE.md` in `fmt.ignorePatterns` (drift 19). Needs no new dependency |
 | 2 | Phase 0 spikes S1 to S8 | S4 now, S5 needs the host answer (OI-35, OI-36), S8 before the first migration. Needs approval for Sanctum, Reverb, Playwright, `pest-plugin-browser` |
-| 3 | Accounts and panel foundation | `users` migration (username, role, department, active, must change password, soft deletes), `Role` enum, four panel providers with `FeaturePanelDiscovery`, `canAccessPanel`, security headers, access-matrix test scaffold, remove the skeleton `admin` panel. Settle OI-56 first |
+| 3 | Accounts and panel foundation | `users` migration (username, role, department, active, must change password, soft deletes), `Role` enum, four panel providers with `FeaturePanelDiscovery`, `canAccessPanel`, security headers, tighten `HandleInertiaRequests` (drift 18), access-matrix test scaffold, remove the skeleton `admin` panel. Settle OI-56 first |
 | 4 | Editions, Directory, Events | Seeders from `docs/29-reference-data.md`, points tables, assignments, sessions with nullable end (OI-52) |
 | 5 | Scoring and Standings engines | Pure engines with the golden fixtures EX-A to EX-G. Settle OI-57 and OI-06 |
 | 6 | Submissions, Verification, Audit | Result versions and the state machine T1 to T13, audit in the same transaction |
 | 7 | PublicRanking and the Inertia page | Release command, atomic snapshot, session-less route group, nginx stale cache (S5) |
-| 8 | Sanctum, volunteer API and volunteer PWA | Idempotency, outbox, S3 on real devices, OI-59 |
+| 8 | Sanctum, volunteer API and volunteer PWA | Idempotency, outbox, S3 on real devices, OI-59. Add `config/cors.php` with no allowed origins (drift 17) |
 | 9 | Judging and the judge PWA | First item cut at the Nov 20 checkpoint. Settle OI-01, OI-02, OI-58 |
 | 10 | Notifications, Health, Settings, backups, load test | Reverb, delivery log, `spatie/laravel-backup`, k6 plan |
 
@@ -110,7 +110,7 @@ No functional bug exists because no feature exists. These are differences betwee
 
 | # | Where | Docs say | Repo says |
 |---|---|---|---|
-| 1 | `composer.json` | PHP floor 8.4 (Pest 5 and PHPUnit 13 require it) | `"php": "^8.3"` and the platform check says `^8.3` |
+| 1 | `composer.json` | PHP floor 8.4. The locked packages (Pest 5, PHPUnit 13, Symfony 8.1) already require it | `"php": "^8.3"`, and the lock's platform entry repeats it, while `vendor/composer/platform_check.php` already enforces `>= 8.4.1` |
 | 2 | `phpstan.neon` | Level `max` (D24) | `level: 7` |
 | 3 | `.env.example`, `config/database.php` | MySQL 8.4 in production and local (D19) | `DB_CONNECTION=sqlite`, `APP_NAME=Laravel`, `APP_DEBUG=true` (correct for local, must be false in production) |
 | 4 | Dev machine | MySQL 8.4, Node 22 | MySQL 8.0.46 on PATH, shell Node 25.9.0 (Current line) |
@@ -118,13 +118,16 @@ No functional bug exists because no feature exists. These are differences betwee
 | 6 | `boost.json`, `AGENTS.md` | Laravel Cloud is not the target (D20) | `"cloud": true`, the `deploying-to-cloud` skill, and Cloud deployment rules in `AGENTS.md` (generated) |
 | 7 | `pnpm-workspace.yaml`, `package.json` | npm workspaces for the PWAs (ADR-08, ADR-20) | pnpm file left from the starter kit, no `workspaces` field |
 | 8 | `.github` | `composer audit`, `npm audit`, weekly dependency checks | CI has no audits. Dependabot covers GitHub Actions only |
-| 9 | `bootstrap/app.php`, `routes/web.php` | The public route is session-less so the shell is cacheable (D27) | `/` is a `Welcome` page in the `web` group, which starts sessions and sets cookies. `HandleInertiaRequests` is appended to the `web` group |
-| 10 | `vite.config.ts`, `resources/views/app.blade.php` | System font stack for PWAs, at most one self-hosted font for the public page | Instrument Sans through the `@fonts` directive and the plugin font helper |
+| 9 | `bootstrap/app.php`, `routes/web.php` | The public route is session-less so the shell is cacheable (D27) | `/` is a `Welcome` page in the `web` group, which starts sessions and sets cookies. `HandleInertiaRequests` and `AddLinkHeadersForPreloadedAssets` are appended to the `web` group |
+| 10 | `vite.config.ts`, `resources/views/app.blade.php` | System font stack for PWAs, at most one self-hosted font for the public page | Instrument Sans through the `@fonts` directive and the plugin font helper, and `Welcome.vue` loads Inter from `https://rsms.me/inter/inter.css` (a third-party request) |
 | 11 | `app/Models/User.php`, `AdminPanelProvider` | Role, username, active, four panels | Starter user (name, email, password), one `admin` panel with Amber colours |
-| 12 | `AppServiceProvider` | Password rule applies to staff and volunteers | The production rule (12 characters, mixed case, symbols, `uncompromised()`) applies to everyone, and the breach check fails open without egress to `api.pwnedpasswords.com` |
+| 12 | `AppServiceProvider` | Password rule applies to staff and volunteers | `AppServiceProvider` sets the production default (12 characters, mixed case, symbols, `uncompromised()`), but nothing calls `Password::default()` yet, so it applies to nothing today. The breach check fails open without egress to `api.pwnedpasswords.com` |
 | 13 | Boost MCP | `search-docs` before ecosystem API work | The MCP failed to connect during TB-2 (`CONNECT_TIMEOUT`). Retry or use the installed source |
 | 14 | `composer.json` | Project identity | Package name `laravel/blank-vue-starter-kit` and the starter description |
 | 15 | `bootstrap/providers.php` | `composer lint:check` and `composer test` green | Pint fails on this file at baseline (`fully_qualified_strict_types`, `line_ending`, `single_line_after_imports`). The working copy has mixed CRLF and LF endings that git normalises, and it uses fully qualified class names. Fix with `vendor/bin/pint` in the ticket that touches it |
 | 16 | `composer.json` script `types:check` | `composer types:check` runs on a developer machine | `phpstan analyse` has no memory flag and the PHP CLI default of 128 MB is exhausted on this machine. Passes with `vendor/bin/phpstan analyse --memory-limit=1G` |
+| 17 | `config/` | CORS disabled, one origin | No `config/cors.php`, so the framework default applies: `HandleCors` is in the global stack and `api/*` allows every origin. Add a `config/cors.php` with no allowed origins when the API is built |
+| 18 | `app/Http/Middleware/HandleInertiaRequests.php` | Share only the needed user fields, none on the public page | `share()` returns `auth.user` as the whole user model (minus hidden attributes) and `name` |
+| 19 | `vite.config.ts` `fmt` block, `npm run check` | `composer ci:check` green with the docs in the repo | `vp check` formats Markdown too. The docs use compact tables and fail it. Formatting them would pad every table (about 66 percent more bytes, measured on `docs/07-data-model.md`) and would alter the byte-identical historical files in `docs/reference/`. Add `docs/**` and `CLAUDE.md` to `fmt.ignorePatterns` in the tooling ticket |
 
-Generated and gitignored by design: `AGENTS.md`, `boost.json`, `.mcp.json`, `.claude`, `.cursor`, `.agents`.
+Generated and gitignored by design: `AGENTS.md`, `boost.json`, `.mcp.json`, `.claude`, `.cursor` (and `.agents` where present).
