@@ -716,7 +716,7 @@ How it is enforced:
 - `edition_id` is carried directly by `events`, `tie_break_rules`, `settings` (optional), `standing_snapshots`, `published_snapshots`, `tie_decisions` and `audit_log` (optional). Everything else reaches an edition through its event.
 - Global tables are `departments`, `categories` and `venues`. Per-edition overrides, such as a changed department colour, would go in an `edition_departments` table. They are not needed in MVP because departments are fixed (D2).
 - A scope applies the current edition to every edition-specific query. Rehearsal editions use the same code path with `kind = rehearsal`. Rehearsal data never reaches the public snapshot or external channels.
-- The public page reads only the single active real edition.
+- The public page serves the single active real edition. A closed real edition keeps its last snapshot and shows a Final badge, and no new release runs ([14-public-ranking.md](14-public-ranking.md)).
 - Next year: clone events (R2) and start a new edition. Old editions stay readable and archived.
 
 ## Migration notes

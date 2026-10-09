@@ -35,7 +35,7 @@ The target is a **university server** with a **VPS fallback** (D20, ADR-22). Lar
 | Staff panel users online at peak | 30 | JPG 3, SSG 12, COA 5, TVP 10 (assumption) |
 | Volunteers online at peak | 60 | Roughly one per active venue and a few floaters (assumption) |
 | Judges online at peak | 30 | A few events judged at once (assumption) |
-| Reverb sockets (staff and volunteers) | 120 | Sum with margin for second devices |
+| Reverb sockets (staff, volunteers and judges) | 120 | Sum of 30 staff, 60 volunteers and 30 judges, with margin for second devices |
 | Public viewers at peak | 1,500 | Assumption. The real number is unknown (OI-37) |
 | Public snapshot size | About 20 KB uncompressed, about 5 KB gzip | Upper bound, sized for 50 recent results. The snapshot carries 20 ([14-public-ranking.md](14-public-ranking.md)) |
 | Public polling interval | 30 s baseline. 15 s as the stress case | D29 |
@@ -56,7 +56,7 @@ The target is a **university server** with a **VPS fallback** (D20, ADR-22). Lar
 | Database writes | (2 + 15) per minute plus audit rows | Under 1 write per second | same |
 | Reverb messages | Each result event goes to 120 sockets | Under 5 messages per second | same |
 
-The public page has the most requests and costs the least to serve. The expensive part is the Filament pages, and 24 req/s is modest for 4 workers.
+The public page has the most requests and costs the least to serve. The expensive part is the Filament pages, and 24 req/s is modest for the 8 to 12 workers in the server specs.
 
 ## Memory budget
 

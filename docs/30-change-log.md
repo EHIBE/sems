@@ -13,7 +13,7 @@
 | Version | Date | Change |
 |---|---|---|
 | 0.9 | 2026-10-07 | First full draft, one 3,347-line file, produced from four interview rounds, the information file, both schedules, the five logos and live version research |
-| 0.10 | 2026-10-09 | TB-2. Split into 30 numbered topic files with a map, mechanical defects fixed, decisions already made applied, planning figures re-derived, the data model rebuilt, and open items extended from 49 to 62. Not yet approved by SSG, COA or TVP |
+| 0.10 | 2026-10-09 | TB-2. Split into 30 numbered topic files with a map, mechanical defects fixed, decisions already made applied, planning figures re-derived, the data model rebuilt, and open items extended from 49 to 64. Not yet approved by SSG, COA or TVP |
 
 ## How the critique was done
 
@@ -93,7 +93,7 @@ Details the PRD left thin or implicit, written down so a builder does not guess.
 | CL-47 | An Inertia shell behind a stale cache needs a cookie-free route, which the `web` group does not give | A session-less middleware group for the public route, proven by spike S5 | [14-public-ranking.md](14-public-ranking.md) |
 | CL-48 | Cross-feature writes ("COA approves" touches four features) were undefined under the isolation rule | Public Actions called inside the caller's transaction (FEA-04, ADR-31). Layering of features | [05-feature-map.md](05-feature-map.md) |
 
-Also added without an ID: ADR status column and ADR-20 to ADR-31 ([25-adrs.md](25-adrs.md)), decisions D18 to D36 ([26-decisions.md](26-decisions.md)), open items OI-50 to OI-62 ([27-open-items.md](27-open-items.md)), spike S8, risks R16 and R17, the OWASP Top 10:2025 control map ([17-security.md](17-security.md)), the audit action catalogue, the problem-type catalogue, the engine algorithm and integer arithmetic rule, the offline capacity arithmetic, the runbook procedures, the retrospective plan, the glossary additions, and the full schedule transcriptions.
+Also added without an ID: ADR status column and ADR-20 to ADR-31 ([25-adrs.md](25-adrs.md)), decisions D18 to D36 ([26-decisions.md](26-decisions.md)), open items OI-50 to OI-64 ([27-open-items.md](27-open-items.md)), spike S8, risks R16 and R17, the OWASP Top 10:2025 control map ([17-security.md](17-security.md)), the audit action catalogue, the problem-type catalogue, the engine algorithm and integer arithmetic rule, the offline capacity arithmetic, the runbook procedures, the retrospective plan, the glossary additions, and the full schedule transcriptions.
 
 ## D. Findings left open
 

@@ -15,7 +15,7 @@
 |---|---|---|---|
 | Four Filament 5 panels in one Laravel 13 app | Feasible | Panel providers and `discoverResources` verified in Filament docs and in the installed 5.10.1 source | Spike S6 |
 | Feature-Action layout with Filament | Feasible with changes | The source sample needed corrections ([04-architecture.md](04-architecture.md)) | Spike S2 |
-| Reverb for 120 staff sockets | Feasible | Within a small server per [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) | Open file limit in S5 |
+| Reverb for 120 sockets (staff, volunteers and judges) | Feasible | Within a small server per [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) | Open file limit in S5 |
 | Offline PWAs with an outbox | Feasible, highest technical risk | Safari storage limits and eviction. Background sync is not on iOS. 200 items with 3 photos do not fit the 50 MB iOS planning figure (OI-59) | S3 on real devices. A manual sync button is always present |
 | Judge blind scoring | Feasible | Per-judge scoping, no joins in judge endpoints | Access test |
 | Public page with static JSON | Feasible, low risk for the data path | nginx file cache and polling | None |
@@ -27,7 +27,7 @@
 | Web push | Feasible with limits | iOS needs the PWA installed to the Home Screen | Document for volunteers |
 | PHP 8.4 and MySQL 8.4 on the university host | Unknown | Host unknown | S5 and the fallback VPS |
 | Core loop by Nov 27, solo | **Not feasible** | 279 h needed against about 160 h available. MVP only is 334 h, and the sum of all modules is 346 h | A second developer, or an early Fallback B |
-| Core loop by Nov 27, pair | Feasible with effort | 167 h each for MVP only is about 23 h per week each | Roles per [21-delivery-plan.md](21-delivery-plan.md) |
+| MVP only by Nov 27, pair | Feasible with effort | 167 h each is about 23 h per week each | Roles per [21-delivery-plan.md](21-delivery-plan.md) |
 | Team of 3 to 4 | Feasible | 111 h or 87 h each | Roles per [21-delivery-plan.md](21-delivery-plan.md) |
 | Paper-only fallback | Always feasible | Printed score sheets and a spreadsheet | FB-3 below |
 

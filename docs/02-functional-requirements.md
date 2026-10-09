@@ -23,7 +23,7 @@ Priority labels: **M** = MVP, **R2** = Release 2, **S** = Stretch. Detail for da
 | FR-ACC-004 | Panel access is decided by role in `canAccessPanel`. Roles: `jpg_admin`, `ssg_officer`, `coa_member`, `tvp_staff` | M |
 | FR-ACC-005 | Volunteers authenticate to the volunteer PWA and receive a Sanctum token with ability `volunteer` and expiry of 14 days | M |
 | FR-ACC-006 | Judges authenticate with handle + PIN and receive a token for the one event whose PIN matches, with ability `judge:event:{id}` and expiry at event end plus 6 hours (D32) | M |
-| FR-ACC-007 | 5 consecutive failed PIN attempts per judge handle lock the handle for 15 minutes. The response is the same for real and unknown handles. SSG can unlock and reset (D32) | M |
+| FR-ACC-007 | 5 consecutive failed PIN attempts per judge handle lock the handle for 15 minutes. The response is the same for real and unknown handles. SSG or JPG can unlock and reset (D32) | M |
 | FR-ACC-008 | Initial passwords are generated, shown once, and must be changed at first login | M |
 | FR-ACC-009 | SSG and JPG can reset volunteer passwords without email. COA and TVP staff reset through JPG | M |
 | FR-ACC-010 | Deactivating an account revokes all its tokens and ends its sessions | M |
@@ -67,7 +67,7 @@ Scenario: Judge PIN lockout
 | FR-EVT-011 | Assign one or more volunteers per event, one marked primary | M |
 | FR-EVT-012 | Assign judges and set criteria for judged events ([judging rules](10-judging-rules.md)) | M |
 | FR-EVT-013 | Marking an event `is_scored = false` keeps it on the schedule without result entry (ceremonies, masses) | M |
-| FR-EVT-014 | Reschedule a session. Writes a change-log row and notifies assigned volunteers, COA and TVP | M |
+| FR-EVT-014 | Reschedule a session. Writes a change-log row and notifies the SSG officers, the assigned volunteers and judges, COA and TVP | M |
 | FR-EVT-015 | Schedule CSV import with a dry-run preview (format in Appendix C) | R2 |
 | FR-EVT-016 | Clone events from a previous edition | R2 |
 | FR-EVT-017 | A judged event automatically creates its judging setup record (decision from the information file) | M |
@@ -107,8 +107,8 @@ Full rules are in [scoring rules](09-scoring-rules.md).
 | FR-SCR-007 | A volunteer can report a forfeit. The status becomes official only when COA approves (D10) | M |
 | FR-SCR-008 | COA can set `disqualified` with a required reason | M |
 | FR-SCR-009 | COA can change rank or score of a submitted result with a required reason (D11) | M |
-| FR-SCR-010 | Standings are a pure function of Approved result versions. Recomputing twice gives the same output | M |
-| FR-SCR-011 | Two standings views: official (Approved only) and projected (Approved plus Submitted, labeled) | M |
+| FR-SCR-010 | Standings are a pure function of the official result versions (state Approved or Locked). Recomputing twice gives the same output | M |
+| FR-SCR-011 | Two staff standings views: official (Approved or Locked) and projected (adds Submitted and Under review, labeled). The public page uses a third, released view | M |
 | FR-SCR-012 | Tie-break rule list per edition, ordered, set by SSG (D14). Rule types in [scoring rules](09-scoring-rules.md) | M |
 | FR-SCR-013 | Unresolved tie after the rule list is shown as "Tied" and flagged to COA for a manual decision | M |
 | FR-SCR-014 | Round-robin: matches, W/D/L, league points, in-event tie-breakers, conversion to final ranks | R2 |
@@ -133,7 +133,7 @@ Full rules are in [scoring rules](09-scoring-rules.md).
 | FR-VOL-007 | Review screen before submit. The volunteer must tick "I checked the names and ranks against the sheet" | M |
 | FR-VOL-008 | Submit works offline. The item enters a local queue with a UUID and shows a **Queued** badge | M |
 | FR-VOL-009 | Queue auto-syncs on reconnect and on app open. A manual **Sync now** button exists | M |
-| FR-VOL-010 | Statuses shown: Draft, Queued, Sent, Under review, Approved, Rejected (with reason), Corrected | M |
+| FR-VOL-010 | Statuses shown: Draft, Queued, Sent, Under review, Approved, Rejected (with reason), Corrected, and the device-only Needs fix and Failed (retrying) | M |
 | FR-VOL-011 | A rejected result returns to the volunteer with COA's reason. The volunteer edits and resubmits as a new version | M |
 | FR-VOL-012 | After submit, the volunteer can edit within a window (default 10 minutes, ASSUMED, OI-14) unless COA opened it. An edit creates a new version that supersedes the old one (D26) | M |
 | FR-VOL-013 | Forfeit report: choose the department, reason, optional photo | M |
@@ -321,7 +321,7 @@ Detail in [notifications](13-notifications.md).
 
 | ID | Requirement | Pri |
 |---|---|---|
-| FR-NTF-001 | Events: result submitted, result rejected, result approved, result corrected, forfeit reported, judge locked, round tabulated, public release done, schedule changed, SLA breach | M |
+| FR-NTF-001 | Events: result submitted, result under review, result rejected, result approved, result corrected, forfeit reported, judge locked, judge unlocked, round tabulated, public release done, schedule changed, SLA breach | M |
 | FR-NTF-002 | Routing per role ([notifications](13-notifications.md)) | M |
 | FR-NTF-003 | In-app realtime through Reverb and Filament notifications in all four panels | M |
 | FR-NTF-004 | Web push to PWAs, COA and TVP | R2 |
@@ -364,7 +364,7 @@ Detail in [notifications](13-notifications.md).
 | ID | Requirement | Pri |
 |---|---|---|
 | FR-AUD-001 | Append-only audit table. Application code has no update or delete path. The database user for the app has no UPDATE or DELETE grant on it where hosting allows | M |
-| FR-AUD-002 | Fields: id, edition, actor type and id, action, subject type and id, before, after, reason, ip, user agent, created at | M |
+| FR-AUD-002 | Fields: id, edition, actor type and id, action, subject type and id, before, after, reason, ip, user agent, occurred at | M |
 | FR-AUD-003 | Hash chain: each row stores a hash of its content plus the previous row's hash. A nightly check command verifies the chain | S |
 | FR-AUD-004 | Filterable audit viewer for COA and JPG, export for COA | M for viewer, R2 for export |
 | FR-AUD-005 | Audit entries are written inside the same transaction as the change they describe | M |

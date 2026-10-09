@@ -15,11 +15,11 @@ Show verified department standings to anyone, after the release delay, with no l
 
 | ID | Rule |
 |---|---|
-| PUB-01 | Only data from Approved versions of a **final ranking** with `release_at` in the past (D28). Round results are not public |
+| PUB-01 | Only data from official versions (state Approved or Locked) of a **final ranking** with `release_at` in the past (D28). Round results are not public |
 | PUB-02 | The snapshot is built on the server. The browser never receives unreleased data, not even hidden |
 | PUB-03 | No volunteer names, judge handles, photos or audit data. Departments only (OI-15) |
 | PUB-04 | The release delay default is 120 minutes. SSG can change it, globally and per event (D7) |
-| PUB-05 | Only the single active real edition is public. Rehearsal editions never reach the snapshot |
+| PUB-05 | Only the single active real edition is released. After it is closed its last snapshot stays and the page shows it with a Final badge, and no new release runs. Rehearsal editions never reach the snapshot |
 | PUB-06 | Fail closed. If the scheduler stops, the page freezes at the last release. It never leaks and never releases early |
 | PUB-07 | The page shell is the same for everyone and carries no user data. `HandleInertiaRequests` shares no user on this route |
 | PUB-08 | A correction after release is visible: a **Corrected** tag, the time, and the previous rank as a note for 24 hours. Public numbers never change silently |

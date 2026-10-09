@@ -68,7 +68,7 @@ Always:
 |---|---|---|---|
 | Spoofing | A volunteer shares a token or a judge shares a PIN | Per-user tokens, token expiry, PIN lockout after 5 failures (value is a default, OI-41), SSG can reset and revoke | Feature test on lockout and revoke |
 | Spoofing | Panel login brute force | Laravel rate limiter on login, strong password rule (SEC-01), two-factor for `jpg_admin`, `ssg_officer`, `coa_member` at R2 | Throttle test |
-| Tampering | A volunteer edits a result after approval | Approved and Locked versions are immutable. Changes only create a new version through COA ([11-verification-and-audit.md](11-verification-and-audit.md)) | State machine tests T1 to T13 |
+| Tampering | A volunteer edits a result after approval | The content of Approved and Locked versions is immutable. Changes only create a new version through COA ([11-verification-and-audit.md](11-verification-and-audit.md)) | State machine tests T1 to T13 |
 | Tampering | A replayed offline request creates a duplicate | Idempotency key per submission with a unique index | Duplicate replay test |
 | Tampering | Two COA members act at once | Optimistic concurrency with `expected_version_number`. The loser sees a conflict message | Concurrent approval test |
 | Repudiation | COA denies a correction | Append-only audit rows with actor, reason, before and after, optional hash chain | Audit completeness test |

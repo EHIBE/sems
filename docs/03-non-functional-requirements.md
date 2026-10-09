@@ -4,7 +4,7 @@
 |---|---|
 | Topic | The quality targets the system must meet: performance, availability, recovery, offline, security, privacy, accessibility, compatibility, observability, maintainability |
 | Answers | How fast, how available, how recoverable, how accessible, and how maintainable the system must be, with numbers |
-| Owns IDs | `NFR-PERF-001` to `NFR-RET-001` (23 requirements) |
+| Owns IDs | `NFR-PERF-001` to `NFR-RET-001` (25 requirements) |
 | Related | [02-functional-requirements.md](02-functional-requirements.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md), [17-security.md](17-security.md) |
 | Status | Moved from the PRD in TB-2, 2026-10-09. NFR-OFF-001 conflicts with NFR-OFF-002 on iOS (OI-59) |
 

@@ -42,11 +42,9 @@ Whether `jpg_admin` should also enter the other panels read-only is not stated i
 | Who sees overall standings with unverified totals | Information file: "only COA and TVP can see" | Interview answer: "TVP can see all unverified and verified scores, same as SSG" | JPG, SSG, COA and TVP see the projected view, labelled. Volunteers, judges and the public do not. **ASSUMED, confirm as OI-16** |
 | Who can verify | Information file: COA verifies | Interview: COA is the only verifier | COA only. Enforced server-side (below) |
 | Panel count | Information file guessed 4 | Interview confirmed 4 Filament panels, 2 PWAs and 1 public page | D1 |
-| Two-factor roles | FR-ACC-011: JPG, SSG, COA (R2). OI-41 default: COA and JPG. STRIDE row: "optional" | | `jpg_admin`, `ssg_officer`, `coa_member`, R2 (D34). `tvp_staff` is read-only and excluded |
+| Two-factor roles | PRD draft FR-ACC-011: JPG, SSG, COA (R2). PRD draft OI-41 default: COA and JPG. PRD draft STRIDE row: "optional" | | `jpg_admin`, `ssg_officer`, `coa_member`, R2 (D34). `tvp_staff` is read-only and excluded |
 
 ## Matrix by resource and action
-
-Legend: C create, R read, U update, D delete (soft), X execute a named action, `-` none. "own" means only records assigned to or created by the actor.
 
 Legend: C create, R read, U update, D delete (soft), X execute a named action, `-` none. "own" means only records assigned to or created by the actor.
 
@@ -61,7 +59,7 @@ Legend: C create, R read, U update, D delete (soft), X execute a named action, `
 | Release delay setting | U | U | R | R | - | - | - |
 | Tie-break rule list | R | CRUD | R | R | - | - | - |
 | Departments, categories, venues | CRUD | CRUD | R | R | R | R | R (departments only) |
-| Events, sessions, entries, rounds | CRU (support, audited) | CRUD (until a result is Approved) | R | R | own R | own R | - |
+| Events, sessions, entries, rounds | CRU (support, audited) | CRUD (the points table and scoring format lock once a result is Approved, FR-EVT-019) | R | R | own R | own R | - |
 | Points tables | R | CRU (until Approved) | R | R | own R | - | - |
 | Volunteer assignments | R | CRUD | R | R | own R | - | - |
 | Judging setup, criteria | R | CRUD (until a round is locked) | R | R | - | own R | - |
@@ -70,19 +68,17 @@ Legend: C create, R read, U update, D delete (soft), X execute a named action, `
 | Verify actions: approve, reject, correct, lock, reopen | - | - | X | - | - | - | - |
 | Photo waiver (approve without photos) | - | - | X | - | - | - | - |
 | Forfeit report | - | X (report) | X (official) | - | X (report) | - | - |
-| Judge scores | R | R | R, plus U via FR-JDG-016 | R (ASSUMED, OI-20) | - | own CRU until lock | - |
+| Judge scores | R | R | R, plus U via FR-JDG-016 | R (D8) | - | own CRU until lock | - |
 | Judge unlock | - | request | X | - | - | - | - |
 | Standings, official | R | R | R | R | - | - | R (released only) |
 | Standings, projected | R | R | R | R | - | - | - |
 | Public snapshot (released data) | R | R | R | R | R | R | R |
 | TVP posted marker | R | R | R | CRU | - | - | - |
-| Audit log | R | R | R, export | - | - | - | - |
+| Audit log | R | - (OI-63) | R, export | - | - | - | - |
 | Reports and exports | - | R | R | R (standings) | - | - | - |
 | Rehearsal edition | CRUD | CRUD | R | R | - | - | - |
 | System health, jobs, logs | R, X | - | - | - | - | - | - |
 | Notification preferences | own | own | own (SLA alerts fixed) | own | own | - | - |
-
-JPG is read-only on scoring data and has write access only to support data. **ASSUMED**: developers may read pre-release scores because they operate the system. If SSG or COA object, the alternative is to hide result detail from JPG and give JPG only counts.
 
 JPG is read-only on scoring data and has write access only to support data. **ASSUMED**: developers may read pre-release scores because they operate the system. If SSG or COA object, the alternative is to hide result detail from JPG and give JPG only counts.
 

@@ -37,7 +37,7 @@ Rate limits (named limiters keyed by token, IP or handle):
 | Surface | Limit |
 |---|---|
 | Login | 5 per minute per IP and per username |
-| Judge PIN | 5 consecutive failures per handle, then locked for 15 minutes. SSG can unlock and reset |
+| Judge PIN | 5 consecutive failures per handle, then locked for 15 minutes. SSG or JPG can unlock and reset |
 | Writes | 60 per minute per token |
 | Reads | 240 per minute per token |
 
@@ -54,7 +54,7 @@ Lockout and enumeration:
 3. A wrong credential always returns the same `401` message, whatever the cause.
 4. A successful login resets the counter. An audit row is written for each lockout.
 
-A lockout can be triggered by someone who knows a handle. SSG can unlock a judge, and the limiter also throttles per IP. This is recorded as abuse case AB7 in [17-security.md](17-security.md).
+A lockout can be triggered by someone who knows a handle. SSG or JPG can unlock a judge, and the limiter also throttles per IP. This is recorded as abuse case AB7 in [17-security.md](17-security.md).
 
 ## Endpoints
 

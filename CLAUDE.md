@@ -18,7 +18,7 @@ This file is binding. Update it in place after every ticket: state, pending queu
 - Branch `task/TB-2-finalize-initial-documentations`. Base `main` has one commit (starter kit).
 - Application code: starter kit only. One skeleton Filament panel (`admin`, `app/Providers/Filament/AdminPanelProvider.php`), `app/Models/User.php` without role, username or active, a `Welcome` Inertia page, three starter migrations, example tests. No feature exists yet.
 - Docs: baseline complete in TB-2. 30 numbered topic files, `docs/README.md` map, `docs/reference/` for historical input. Product version 0.10, not yet approved by SSG, COA or TVP.
-- Open items: 62 (`docs/27-open-items.md`), the P1 ones block build or go-live. Decisions: D1 to D36 (`docs/26-decisions.md`).
+- Open items: 64, of which 63 are open and OI-45 is closed (`docs/27-open-items.md`). The P1 ones block build or go-live. Decisions: D1 to D36 (`docs/26-decisions.md`).
 - Baseline gates on 2026-10-09 (TB-2 changed no PHP or config): Pest 2 of 2 pass. PHPStan level 7 passes with `--memory-limit=1G` (crashes at the default 128 MB, drift 16). Pint fails on one file, `bootstrap/providers.php` (drift 15). `npm run types:check` passes. `npm run check` fails only because the formatter also checks Markdown (34 files: every doc and this file, drift 19). It was already red at baseline for the historical prompt.
 
 ## Stack (installed, read from lockfiles 2026-10-09)
@@ -64,7 +64,7 @@ Data
 - Back every validation rule with a storage constraint. Index lookups and joins. No per-item queries in loops. Paginate every list (cursor pagination for feeds, 25 default, 100 max).
 - One `DB::transaction` per multi-step write, with the audit row in it. Events dispatch after commit.
 - Content of result versions, result entries, verification decisions, locked judge scores, tie decisions and audit rows is append-only. Only the lifecycle columns of `result_versions` move (D26). Standings are never edited, only recomputed.
-- Idempotency-Key header and unique `client_uuid` on every PWA create. `expected_version_number` on updates, 409 on mismatch.
+- Idempotency-Key header on every PWA create (stored in `idempotency_keys`), and a unique `client_uuid` on result versions. `expected_version_number` on updates, 409 on mismatch.
 - Scope edition queries by edition. Rehearsal editions never reach the public snapshot or external channels. The public snapshot is rebuilt only by the release command and written atomically.
 
 Security (OWASP Top 10:2025, controls in `docs/17-security.md`)

@@ -43,7 +43,10 @@
 | Final ranking | The ranks in the official version with no round. The only input to standings |
 | Points table | Per event, rank to points. Set by SSG |
 | Standings | Department points derived only from official final rankings |
-| Official, projected, released | The three standings views: approved only, approved plus submitted, and published only (the public page) |
+| Official, projected, released | The three standings views: approved or locked only, plus submitted and under review, and published only (the public page) |
+| Verified | The label TVP and the notifications use for a result in state Approved or Locked. The state name is Approved |
+| Unlock (round) | COA reopens a judge's locked round, with a reason. The judge's next edits become the next revision |
+| Unlock (handle) | SSG or JPG clears a PIN lockout on a judge handle |
 | Forfeit, disqualified, no show | Entry statuses that earn 0 points and no rank |
 | Tie policy | How points are shared when entries tie: `average`, `share_higher`, `share_lower` |
 | Tie-break rule list | The ordered list SSG sets to separate departments with equal totals |
@@ -101,7 +104,7 @@ Filipino terms in the schedules. The readings are plain-language, not official d
 |---|---|---|
 | `FR-<MODULE>-nnn` | Functional requirement | [02-functional-requirements.md](02-functional-requirements.md) |
 | `NFR-<AREA>-nnn` | Non-functional requirement | [03-non-functional-requirements.md](03-non-functional-requirements.md) |
-| `MVP-n`, `R2-n`, `S-n` | Scope items: MVP, Release 2, Stretch | [01-prd.md](01-prd.md) |
+| `MVP-n`, `R2-n`, `S-n` | Scope items: MVP, Release 2, Stretch. Not to be confused with the spikes `S1` to `S8` | [01-prd.md](01-prd.md) |
 | `G`, `NG`, `M` | Goals, non-goals, metrics | [01-prd.md](01-prd.md) |
 | `SC-<SURFACE>-nn` | Screen | [16-ux-and-ui.md](16-ux-and-ui.md) |
 | `D` | Decision | [26-decisions.md](26-decisions.md) |
@@ -110,6 +113,8 @@ Filipino terms in the schedules. The readings are plain-language, not official d
 | `T1` to `T14` | State machine transition | [11-verification-and-audit.md](11-verification-and-audit.md) |
 | `EX-A` to `EX-G` | Worked scoring example | [09-scoring-rules.md](09-scoring-rules.md) |
 | `ARC`, `FEA`, `DM`, `API`, `PT` | Architecture, feature, data, API rules and problem types | [04-architecture.md](04-architecture.md), [05-feature-map.md](05-feature-map.md), [07-data-model.md](07-data-model.md), [08-api.md](08-api.md) |
+| `JR`, `AUD`, `RT`, `OFF`, `NTF`, `PUB`, `UX` | Judging engine, audit, realtime, offline, notification, public page and UX rules | [10-judging-rules.md](10-judging-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md), [13-notifications.md](13-notifications.md), [14-public-ranking.md](14-public-ranking.md), [16-ux-and-ui.md](16-ux-and-ui.md) |
+| `DQ`, `CL` | Schedule data quality issues, change log entries | [29-reference-data.md](29-reference-data.md), [30-change-log.md](30-change-log.md) |
 | `ACL`, `SEC`, `AB`, `PRV` | Access, security, abuse, privacy | [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md), [18-privacy.md](18-privacy.md) |
 | `R`, `FB`, `PH`, `S` | Risks, fallback levels, phases, spikes | [22-risks-and-contingencies.md](22-risks-and-contingencies.md), [21-delivery-plan.md](21-delivery-plan.md) |
 | `INC`, `CHK`, `OPS`, `INF`, `TST` | Incidents, checks, operations, infrastructure and testing rules | [23-runbook.md](23-runbook.md), [24-training-and-handover.md](24-training-and-handover.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [20-testing.md](20-testing.md) |

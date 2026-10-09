@@ -32,8 +32,8 @@ Each spike has a time box, a pass condition and a decision date. They are the Ph
 | S1 | Can `/broadcasting/auth` serve both panel sessions and PWA tokens? | One test per guard passes. Otherwise two routes are used | 4 h | 0 | Oct 11 |
 | S2 | Do Filament 5 action closures inject our Action classes from the container? | A table action calls `ApproveResultAction` with no manual `app()` call, or the fallback is documented | 3 h | 0 | Oct 11 |
 | S3 | Does the offline outbox survive an app kill and airplane mode on a real iPhone and a low-end Android? How many items fit on iOS (OI-59)? | 20 queued items sync once each with no duplicates. The iOS capacity is measured | 8 h, repeated in PH-3 | 0 and 3 | Oct 18 |
-| S4 | Does `npm run types:check` pass for the Inertia app and both PWAs on the installed toolchain (vue-tsc 2.2.12, TypeScript 5.9.3)? | Clean type check | 1 h | 0 | Oct 9 |
-| S5 | Does the target host run PHP 8.4 or 8.5 with the extensions, allow queue workers, Reverb, cron and the websocket proxy, and does the cached public shell survive a stopped PHP-FPM? | The checklist in [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) is answered. The stale shell test passes. Egress to `api.pwnedpasswords.com` is known | 2 h plus waiting | 0 | Oct 14 |
+| S4 | Does `npm run types:check` pass for the Inertia app now, and for each PWA once its app exists, on the installed toolchain (vue-tsc 2.2.12, TypeScript 5.9.3)? | Clean type check | 1 h | 0 | Oct 9 |
+| S5 | Does the target host run PHP 8.4 or 8.5 with the extensions, allow queue workers, Reverb, cron and the websocket proxy, and does the cached public shell survive a stopped PHP-FPM? | The checklist in [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) is answered. The stale shell test passes. The Reverb open-file limit is raised and checked. Egress to `api.pwnedpasswords.com` is known | 2 h plus waiting | 0 | Oct 14 |
 | S6 | Does Filament 5 `discoverResources` work with the feature-per-panel folders and Livewire component discovery? Does `multiFactorAuthentication()` work for the three 2FA roles? | Each panel loads only its own resources. The factor can be set up | 4 h | 0 | Oct 14 |
 | S7 | Do Pest 5 and `pest-plugin-browser` run on the dev machines and the CI image? | A green sample test | 2 h | 0 | Oct 11 |
 | S8 | Do stored generated columns and the circular foreign keys create identically on MySQL 8.4 and SQLite through Laravel's schema builder? | The first migration set runs on both and a test proves the unique keys and pointers | 2 h | 0 | Oct 18 |
@@ -94,9 +94,9 @@ Weekly load is the scope hours divided by the number of people and by 7.3 weeks.
 | Milestone | Exit |
 |---|---|
 | End of PH-0 | All spikes answered, host decided |
-| End of PH-1 | All worked examples in [09-scoring-rules.md](09-scoring-rules.md) pass |
+| End of PH-1 | Worked examples EX-A to EX-F in [09-scoring-rules.md](09-scoring-rules.md) pass. EX-G waits for OI-57 |
 | End of PH-2 | COA can approve and the public page updates after the delay |
-| Nov 20 checkpoint | The core loop works end to end on staging. Go, cut or fallback decision by the ladder |
+| Nov 20 checkpoint | The ladder decides go, cut or fallback (D30). The earlier exit "core loop works end to end on staging" conflicts with the volunteer PWA starting on Nov 16 and is open item OI-64 |
 | Nov 27 freeze | Load test passes, restore tested, no open critical defects |
 | Dec 5 | Clean rehearsal |
 

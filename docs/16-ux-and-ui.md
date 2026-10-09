@@ -146,7 +146,7 @@ Brand gold on white as text is 2.52, so gold is never used as text on white. Bra
 | SSG | `#348BCD` | Logo blue | 3.67 (passes 3:1 for UI) |
 | COA | `#243E64` | Logo navy | 10.78 |
 | TVP | `#63041C` | Logo maroon | 13.42 |
-| JPG | `#6E0201` | Logo dark red | 12.56 |
+| JPG | `#6E0201` | Proposal based on the logo dark red (extracted mean `#4F0202`), OI-23 | 12.56 |
 
 **Department colors (data only).** The hex values below are a proposal derived from the colour names given (red, black, orange, white, yellow). Official values are OI-23.
 

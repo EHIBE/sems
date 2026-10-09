@@ -324,7 +324,7 @@ The stages a result moves through, and the formal state machine of result versio
 
 ### Reschedule flow
 
-SSG changes a session time or venue, the system writes a change-log entry, notifies the assigned volunteers, COA and TVP, and the volunteer app shows a "changed" badge. Last year's schedules both state that a new file is issued after abrupt changes, so this flow replaces the new-file broadcast.
+SSG changes a session time or venue, the system writes a change-log entry, notifies the SSG officers, the assigned volunteers and judges, COA and TVP, and the volunteer app shows a "changed" badge. Last year's schedules both state that a new file is issued after abrupt changes, so this flow replaces the new-file broadcast.
 
 ### Offline flow
 

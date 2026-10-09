@@ -30,7 +30,7 @@
 | RT-05 | Staff panels use Filament's built-in Echo support. Filament's package config (not published in this repo yet) has a commented `broadcasting.echo` block for Pusher-compatible servers with `authEndpoint` `/broadcasting/auth`. Database notification polling stays on as a fallback |
 | RT-06 | The public page opens no sockets. Polling a cached snapshot avoids holding thousands of open sockets ([14-public-ranking.md](14-public-ranking.md)) |
 
-Client libraries: `laravel-echo` 2.5.0, `@laravel/echo-vue` 2.5.0 (composables `useEcho`, `useConnectionStatus`) and `pusher-js` 8.6.0 (Reverb speaks the Pusher protocol). Versions are from the PRD research and are re-verified when added. Sockets total about 120 (staff and volunteers), so the default event loop is enough. Over 1,000 connections would need the `ext-uv` loop. Reverb runs on port 8080 behind nginx at `/app` over WSS ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md)).
+Client libraries: `laravel-echo` 2.5.0, `@laravel/echo-vue` 2.5.0 (composables `useEcho`, `useConnectionStatus`) and `pusher-js` 8.6.0 (Reverb speaks the Pusher protocol). Versions are from the PRD research and are re-verified when added. Sockets total about 120 (staff, volunteers and judges), so the default event loop is enough. Over 1,000 connections would need the `ext-uv` loop. Reverb runs on port 8080 behind nginx at `/app` over WSS ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md)).
 
 ## Offline model for the PWAs
 

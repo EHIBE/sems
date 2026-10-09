@@ -4,9 +4,9 @@
 |---|---|
 | Topic | Everything that is not decided, with a default, an owner and a date, plus the assumptions the docs rely on |
 | Answers | What is still unknown. What default the docs use meanwhile. Who must answer and by when. Which unknowns of the original brief map to which item |
-| Owns IDs | `OI-01` to `OI-62`, assumptions `A1` to `A10` |
+| Owns IDs | `OI-01` to `OI-64`, assumptions `A1` to `A10` |
 | Related | [26-decisions.md](26-decisions.md), [21-delivery-plan.md](21-delivery-plan.md) |
-| Status | OI-01 to OI-49 moved from the PRD with corrections. OI-50 to OI-62 added in TB-2, 2026-10-09 |
+| Status | OI-01 to OI-49 moved from the PRD with corrections. OI-50 to OI-64 added in TB-2, 2026-10-09 |
 
 Priority: **P1** blocks build or go-live. **P2** is needed before the freeze. **P3** can wait. Status is Open unless stated. An open item is never closed by guessing. It is closed by an answer from its owner, which then becomes a decision in [26-decisions.md](26-decisions.md).
 
@@ -76,6 +76,8 @@ Priority: **P1** blocks build or go-live. **P2** is needed before the freeze. **
 | OI-60 | Which panels `jpg_admin` may enter. The matrix gives JPG read and support access on many resources | The JPG panel only, with support and read screens inside it | JPG, SSG | Nov 1 | P3 | Open |
 | OI-61 | Whether the PWA wipes its outbox and caches on sign-out or when the edition closes | Items stay until synced. No wipe beyond sync | JPG, DPO | Nov 17 | P3 | Open |
 | OI-62 | How "percent of MVP-1 to MVP-8 complete" is measured at the Nov 20 checkpoint | Completed estimate hours over 284 h, counting a module only when it meets the definition of done | JPG | Nov 13 | P2 | Open |
+| OI-63 | Who may read the audit log. The PRD access matrix gave SSG read access while FR-AUD-004 and the screen inventory give the viewer to COA and JPG only | COA and JPG only (FR-AUD-004). The matrix row now shows SSG as none | SSG, COA | Nov 10 | P3 | Open |
+| OI-64 | The phase plan disagrees with its own checkpoint: the Nov 20 exit expects the core loop end to end while the volunteer PWA starts on Nov 16, the judge PWA, notifications and the TVP, SSG and JPG panels have no phase row, and OI-05, OI-06 and OI-57 are due Nov 10 after the PH-1 exit on Nov 1 that expects the golden examples | The Nov 20 decision uses the ladder percentage only (D30). Engines are built on the assumed defaults in PH-1 and re-run when the open items close. The plan is re-baselined once the team size is known (OI-44) | JPG | Oct 14 | P2 | Open |
 
 ## Traceability from the unknowns of the original brief
 
@@ -105,7 +107,7 @@ The unknowns U1 to U12 were flagged in the source prompt (`docs/reference/trackb
 | 3 | Points, tie-breaks, judging, PINs, branding | Answered, judging formula open |
 | 4 | Timeline | Answered with "not sure" |
 | Remaining | Most of the 40 questions in section 14 of the source prompt, such as event counts, gender splits, rosters, venues, attendance, accessibility | Not asked. Each has a default and an open item above |
-| TB-2 clarification | Documentation layout, data-model and planning conflicts, judge login, session end times, two-factor scope, PWA route calls, "round opens" | Answered 2026-10-09, recorded as D26 to D36 and OI-50 to OI-62 |
+| TB-2 clarification | Documentation layout, data-model and planning conflicts, judge login, session end times, two-factor scope, PWA route calls, "round opens" | Answered 2026-10-09, recorded as D26 to D36 and OI-50 to OI-64 |
 
 ## Assumptions
 

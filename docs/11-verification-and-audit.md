@@ -108,6 +108,8 @@ Notes:
 | Under review | `under_review` |
 | Approved | `approved` or `locked`. With `corrected = true` it reads "Corrected" |
 | Rejected | `rejected`, with COA's reason |
+| Needs fix | Device-only outbox state after a 409 or 422. The item is kept for the volunteer to correct |
+| Failed (retrying) | Device-only outbox state while the sync retries with backoff |
 
 ## Versioning, claims and concurrency
 
