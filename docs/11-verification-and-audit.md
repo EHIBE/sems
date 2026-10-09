@@ -1,0 +1,155 @@
+# 11 Verification state machine and audit
+
+| Field | Value |
+|---|---|
+| Topic | The lifecycle of a result version, who may move it, and the append-only audit trail |
+| Answers | Which states exist. Which transitions are allowed, for whom, with which guards and side effects. Which transitions create a new row. How concurrency and claims work. What the audit log records |
+| Owns IDs | Transitions `T1` to `T13`, audit rules `AUD-01` to `AUD-08` |
+| Decisions | D6, D10, D11, D26, D28 in [26-decisions.md](26-decisions.md) |
+| Related | [07-data-model.md](07-data-model.md), [09-scoring-rules.md](09-scoring-rules.md), [10-judging-rules.md](10-judging-rules.md), [15-roles-and-permissions.md](15-roles-and-permissions.md) |
+| Status | Rewritten in TB-2, 2026-10-09. Only COA can approve, reject, correct, lock, reopen or unlock |
+
+## Event result lifecycle (what staff see)
+
+A per-event view built from version states and timestamps. It is not a column.
+
+| Stage | Meaning | Derived from |
+|---|---|---|
+| Scheduled | Event and sessions exist, volunteers assigned | Event and sessions |
+| Awaiting result | The last session ended (or started, if it has no end time, D33) and nothing is submitted | Session times, no version in scope |
+| Submitted | A volunteer or judging result is in the queue | A version in `submitted` |
+| Under review | COA opened it (soft claim to prevent double work) | `under_review` and a claim |
+| Approved | Counted in official standings, release timer running | `approved`, `release_at` in the future |
+| Published | Visible on the public page | `published_at` set |
+| Locked | Final. A justified reopen is needed to change it | `locked` |
+
+## States of a result version
+
+A version belongs to one scope: a round (`round_id` set) or the final ranking (`round_id` NULL). The state machine runs per version row and the sequence of versions is per scope (D28).
+
+| State | Meaning | Editable by |
+|---|---|---|
+| Draft | A volunteer is composing a new version after a rejection. Exists on the device and, once synced, on the server | Volunteer |
+| Submitted | In the COA queue | Nobody (COA acts on it) |
+| Under review | A COA member opened it. The claim expires in 10 minutes | COA claimant |
+| Rejected | Sent back with a reason | Nobody. The volunteer starts a new version |
+| Approved | Counts in official standings. May carry `corrected = true`, shown as "Corrected and approved" | Nobody |
+| Locked | Final. Counts in standings | Nobody until a reopen |
+| Reopened | A revision opened by COA with a justification. The previous Approved or Locked version stays official | COA |
+| Superseded | History. Replaced by a newer version | Nobody |
+| Discarded | History. A reopen that COA cancelled | Nobody |
+
+Superseded and Discarded are intentional history states, not dead ends.
+
+**What "immutable" means (D26).** The content of a version (`event_id`, `round_id`, `version_number`, `corrected`, `client_uuid`, `created_by`, `remarks`, `photos_expected`, `reopened_from_id`) and all of its `result_entries` never change once the version leaves Draft. Only the lifecycle columns change: `state`, `submitted_at`, `approved_at`, `release_at`, `published_at`, `locked_at`. Every lifecycle change is paired with an `audit_log` row in the same transaction. Every change from T2 onward is also paired with a `verification_decisions` row. T1 and T7 are volunteer or system actions and are recorded in the audit log only ([07-data-model.md](07-data-model.md)).
+
+Transitions marked "new row" insert a new version instead of changing the state of an existing one.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Draft
+    Draft --> Submitted: T1 volunteer submits, or judging tabulation completes
+    Submitted --> UnderReview: T2 COA opens
+    UnderReview --> Submitted: T3 claim expires or is released
+    UnderReview --> Approved: T4 COA approves, T5 corrects and approves
+    Submitted --> Rejected: T6 COA rejects
+    UnderReview --> Rejected: T6 COA rejects
+    Rejected --> Draft: T7 volunteer starts a new version
+    Approved --> Locked: T8 COA locks the event
+    Approved --> Reopened: T9 COA reopens with justification
+    Locked --> Reopened: T9 COA reopens with justification
+    Reopened --> Approved: T10 COA approves the revision
+    Reopened --> Discarded: T11 COA cancels the reopen
+    Approved --> Superseded: T12 a newer version is approved
+    Locked --> Superseded: T12 a newer version is approved
+    Submitted --> Superseded: T13 volunteer edit inside the window
+```
+
+The arrows into Draft (T7), into Approved by correction (T5) and into Reopened (T9) create a new row. Every other arrow changes `state` on the same row.
+
+## Transition table
+
+Every transition has an actor. Guards are checked inside the Action, after the policy check, in one transaction. "Decision" is the `verification_decisions.decision` value written with it.
+
+| # | From | To | Actor | Guard | Side effects | Decision |
+|---|---|---|---|---|---|---|
+| T1 | Draft | Submitted | Volunteer, or the system for judging | Validation passes. Event is scored. No newer version exists in the scope. Entries match the event's entries | Set `submitted_at`. Audit. Notify SSG, COA, TVP | none (audit only) |
+| T2 | Submitted | Under review | COA member | Not claimed by another member | Claim row, timer starts. Audit | `opened` |
+| T3 | Under review | Submitted | COA claimant, or the timer | Claim expired or released | Delete claim. Audit | `claim_expired` |
+| T4 | Under review | Approved | COA member | Claimant, or anyone after expiry. Photos have arrived or a photo waiver exists | Set `approved_at` and `release_at`. Update `events.official_version_id` (final) or `rounds.official_version_id` (round). Recompute standings. Audit. Notify | `approved` |
+| T5 | Under review | Approved (corrected) | COA member | Reason of at least 10 characters. Diff saved | **New row** with `corrected = true`, state Approved. The old row becomes Superseded. Pointer update, recompute, audit, notify the volunteer | `corrected_approved` |
+| T6 | Submitted or Under review | Rejected | COA member | Reason of at least 10 characters | Notify the volunteer. Audit | `rejected` |
+| T7 | Rejected | Draft | Volunteer | Assigned to the event | **New row**, next version number. Audit | none |
+| T8 | Approved | Locked | COA member | The final ranking is Approved and every round of the event is Approved | Set `locked_at` on the version and `events.locked_at`. Audit. Notify | `locked` |
+| T9 | Approved or Locked | Reopened | COA member | Justification of at least 20 characters | **New row** in Reopened with `reopened_from_id`. Event shows "under review" to staff. The previous version stays official. Audit | `reopened` |
+| T10 | Reopened | Approved | COA member | Revision valid | The old official version becomes Superseded. Pointer update, recompute. **Corrected** tag on the next public release. Audit | `reopen_approved` |
+| T11 | Reopened | Discarded | COA member | Reason | The event returns to its previous state. Audit | `reopen_discarded` |
+| T12 | Approved or Locked | Superseded | System | A newer version reached Approved | None beyond T5 or T10 | `superseded` |
+| T13 | Submitted | Superseded | System, on a volunteer edit | Same volunteer, inside the edit window (default 10 minutes, ASSUMED, OI-14), not Under review. `expected_version_number` matches | The edit is a **new row** created by T1. The old Submitted row becomes Superseded. Audit | `superseded` |
+
+Notes:
+
+- T13 is new in the TB-2 rewrite. FR-VOL-012 allows an edit inside a window and the API has `PUT /volunteer/results/{version}`. Under D26 that edit cannot update a submitted row, so it creates a new version. No new rule is introduced.
+- COA actions that change entries (forfeit confirmation, disqualification, rank or score change) are T5 with a reason (FR-SCR-008, FR-SCR-009, FR-VER-007, FR-VER-008).
+- A Reopened revision is created by T9 as a copy of the official content for COA to edit before T10.
+- A judged result enters at T1 with the system as actor ([10-judging-rules.md](10-judging-rules.md)).
+- Only COA performs T2 to T6 and T8 to T11. A request from any other role returns 403 and writes a denied-access audit row.
+
+## Volunteer-facing status
+
+| Status shown in the PWA | Source |
+|---|---|
+| Draft | A version in `draft` (device or server) |
+| Queued | An item in the device outbox, not yet sent ([12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md)) |
+| Sent | Accepted by the server, `submitted` |
+| Under review | `under_review` |
+| Approved | `approved` or `locked`. With `corrected = true` it reads "Corrected" |
+| Rejected | `rejected`, with COA's reason |
+
+## Versioning, claims and concurrency
+
+- `version_number` increases monotonically per event and scope (`UK (event_id, scope_key, version_number)`).
+- `events.official_version_id` points to the single final-ranking version used by standings. `rounds.official_version_id` does the same for a round. T4, T5 and T10 update them inside the transaction.
+- `release_at` lives on the version: approval time plus the release delay (event override or edition default). The public page shows what was official at the time of the last release run ([14-public-ranking.md](14-public-ranking.md)).
+- Every mutating call carries `expected_version_number`. A mismatch returns 409 `version-conflict` ([08-api.md](08-api.md)).
+- A claim (`verification_claims`) is a soft lock that prevents double work. It expires after 10 minutes without action. A second COA member who acts at the same moment sees "already handled" and the current state (FR-VER-012).
+- Optimistic concurrency, not row locks, decides a race. The Action loads the version inside the transaction and compares the expected number.
+- There is no bulk approve (FR-VER-013).
+- Before approval, COA waits for the photos named by `photos_expected`, or records a photo waiver with a reason (`photo_waived`).
+
+## Audit specification
+
+| Field | Type | Note |
+|---|---|---|
+| `id` | bigint | Auto-increment |
+| `edition_id` | FK, nullable | Scope. Null before an edition is resolved |
+| `occurred_at` | timestamp, UTC | Server time |
+| `actor_type`, `actor_id` | string, bigint | `user`, `judge` or `system` |
+| `action` | string | For example `result.approved`, `judge.unlocked`, `auth.denied` |
+| `subject_type`, `subject_id` | string, bigint | Result version, event, judge, setting |
+| `before`, `after` | json | Changed fields only |
+| `reason` | text, nullable | Required for reject, correct, reopen, discard, unlock, disqualify and photo waiver |
+| `ip`, `user_agent` | string | For staff and token requests |
+| `prev_hash`, `hash` | char(64) | Stretch S-6. SHA-256 of `prev_hash` plus the canonical JSON of the row |
+
+| ID | Rule |
+|---|---|
+| AUD-01 | A row is inserted in the same database transaction as the change it describes (FR-AUD-005) |
+| AUD-02 | The application has no code path that updates or deletes audit rows (FR-AUD-001) |
+| AUD-03 | Where the host allows separate database users, the application user gets `INSERT` and `SELECT` only on `audit_log` |
+| AUD-04 | Every state change and every denied privileged attempt is audited: actor, action, subject, before, after, reason, IP, user agent |
+| AUD-05 | Secrets, tokens, PINs and passwords are never written to the audit log or to any log |
+| AUD-06 | Nightly `uss:audit:verify` walks the hash chain when S-6 is enabled and alerts JPG on a break |
+| AUD-07 | COA can export the audit log for a date range as CSV (R2, FR-AUD-004) |
+| AUD-08 | The audit viewer is filterable and visible to COA and JPG (FR-AUD-004) |
+
+Audit action catalogue. Names marked `*` are proposals made in TB-2.
+
+| Group | Actions |
+|---|---|
+| Results | `result.submitted`, `result.opened`, `result.claim_expired`*, `result.approved`, `result.corrected`, `result.rejected`, `result.locked`, `result.reopened`, `result.reopen_approved`*, `result.reopen_discarded`*, `result.superseded`*, `result.photo_waived`* |
+| Entries | `forfeit.reported`, `forfeit.confirmed`*, `entry.disqualified` |
+| Judging | `judge.locked`, `judge.unlocked`, `judge.assignment_removed`*, `judge.scores_entered_by_coa`*, `judge.pin_reset`, `judge.lockout` |
+| Auth | `auth.login_failed`*, `auth.lockout`, `auth.denied`, `account.created`*, `account.deactivated`*, `account.password_reset` |
+| Setup | `event.created`*, `event.updated`*, `event.rescheduled`, `points_table.updated`*, `settings.updated`*, `edition.updated`* |
+| Standings and release | `standings.recomputed`*, `tie.decided`*, `release.run`* |
