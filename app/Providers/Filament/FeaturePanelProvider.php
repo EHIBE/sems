@@ -12,37 +12,48 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
-use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
-class AdminPanelProvider extends PanelProvider
+abstract class FeaturePanelProvider extends PanelProvider
 {
+    private const string PRIMARY_COLOR = '#0B5D33';
+
+    abstract protected function panelId(): string;
+
+    abstract protected function panelLabel(): string;
+
+    abstract protected function accentColor(): string;
+
+    protected function isDefaultPanel(): bool
+    {
+        return false;
+    }
+
     public function panel(Panel $panel): Panel
     {
-        return $panel
-            ->default()
-            ->id('admin')
-            ->path('admin')
+        $accentColor = $this->accentColor();
+
+        $panel
+            ->id($this->panelId())
+            ->path($this->panelId())
             ->login()
-            ->colors([
-                'primary' => Color::Amber,
-            ])
-            ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
-            ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
-            ->pages([
-                Dashboard::class,
-            ])
-            ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
-            ->widgets([
-                AccountWidget::class,
-                FilamentInfoWidget::class,
-            ])
+            ->brandName('TrackBase USS '.$this->panelLabel())
+            ->colors(['primary' => Color::hex(self::PRIMARY_COLOR)])
+            ->pages([Dashboard::class])
+            ->widgets([AccountWidget::class])
+            ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn (): HtmlString => new HtmlString('<style>body{border-top:4px solid '.$accentColor.'}</style>'),
+            )
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
@@ -57,5 +68,11 @@ class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ]);
+
+        if ($this->isDefaultPanel()) {
+            $panel->default();
+        }
+
+        return FeaturePanelDiscovery::register($panel, Str::studly($this->panelId()));
     }
 }
