@@ -68,7 +68,7 @@ Scenario: Judge PIN lockout
 | FR-EVT-012 | Assign judges and set criteria for judged events ([judging rules](10-judging-rules.md)) | M |
 | FR-EVT-013 | Marking an event `is_scored = false` keeps it on the schedule without result entry (ceremonies, masses) | M |
 | FR-EVT-014 | Reschedule a session. Writes a change-log row and notifies the SSG officers, the assigned volunteers and judges, COA and TVP | M |
-| FR-EVT-015 | Schedule CSV import with a dry-run preview (format in Appendix C) | R2 |
+| FR-EVT-015 | Schedule CSV import with a dry-run preview (format in [29-reference-data.md](29-reference-data.md)) | R2 |
 | FR-EVT-016 | Clone events from a previous edition | R2 |
 | FR-EVT-017 | A judged event automatically creates its judging setup record (decision from the information file) | M |
 | FR-EVT-018 | Warn on duplicate event names within an edition. The data model has a unique constraint on (`edition_id`, `name`), so the warning is the validation message (OI-54) | M |
@@ -356,7 +356,7 @@ Detail in [notifications](13-notifications.md).
 | FR-SET-005 | `uss:rehearsal:reset` command wipes rehearsal results and restarts the scenario | M |
 | FR-SET-006 | Time zone Asia/Manila. Storage in UTC | M |
 | FR-SET-007 | Privacy notice text editable by SSG and shown on volunteer and judge first login | M |
-| FR-SET-008 | Seed data: departments, categories, venues, sample events from the reference schedules (Appendix A) | M |
+| FR-SET-008 | Seed data: departments, categories, venues, sample events from the reference schedules ([29-reference-data.md](29-reference-data.md)) | M |
 | FR-SET-009 | English UI. Filipino labels are not planned (OI-22) | M |
 
 ## Audit (FR-AUD)

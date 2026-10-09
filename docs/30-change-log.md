@@ -4,7 +4,7 @@
 |---|---|
 | Topic | What changed between PRD v0.9 and the current docs, which defects were found, and which findings are still open |
 | Answers | What was wrong in v0.9. What was fixed and where it lives now. What was added. What was left open and why |
-| Owns IDs | `CL-01` to `CL-48` |
+| Owns IDs | `CL-01` to `CL-56` |
 | Related | [01-prd.md](01-prd.md), [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md) |
 | Status | Written in TB-2, 2026-10-09. The original v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`) |
 
@@ -27,6 +27,8 @@
 | Hours and weekly load recomputed | The module table sums to 346. The per-plan figures were not derivable |
 | Installed versions read from `composer.lock`, `package-lock.json` and installed manifests | Several PRD versions and the TypeScript pin differ from what is installed |
 | Filament and Laravel claims checked against installed source | `discoverResources`, `recordActions`, `ShouldDispatchAfterCommit`, `canAccessPanel`, `multiFactorAuthentication()`, the `broadcasting.echo` config and `NotPwnedVerifier` behaviour confirmed |
+| Three independent read-only reviews | Repository facts: 5 wrong and 8 imprecise claims, all confirmed against source and fixed. Cross-document consistency: 14 substantive findings and a list of smaller ones, each checked against the text and fixed or recorded as an open item. Schedule transcription: FLORA 69 of 69 rows exact, SIDHI one cosmetic nit, and 4 derived rows now labelled |
+| Project gates on the unchanged baseline | Pest 2 of 2. PHPStan level 7 passes with a larger memory limit. Pint fails on one pre-existing file. `vp check` fails on Markdown formatting (docs and `CLAUDE.md`, and the historical prompt was already failing). `npm run types:check` and `composer audit` pass. `npm audit` reports 3 critical advisories in dev tooling only |
 
 ## A. Mechanical defects fixed directly
 
@@ -116,3 +118,18 @@ These need an owner's answer. They are recorded and not decided.
 | The module hour estimates themselves are unverified planning numbers | OI-44 |
 | The production password rule's breach check fails open and needs outbound HTTPS | SEC-02 in [17-security.md](17-security.md) |
 | The Dependabot config covers GitHub Actions only, and CI has no `composer audit` or `npm audit` | [17-security.md](17-security.md), [../CLAUDE.md](../CLAUDE.md) |
+
+## E. Corrections after independent review
+
+The three review passes above found the items below. Each was verified against source before it was changed.
+
+| ID | Finding | Fix | Now in |
+|---|---|---|---|
+| CL-49 | `vite-plus` was described as bundling Vitest, oxlint and oxfmt. They are its dependencies, and it bundles its own Vite 8.2.2, separate from the project's 8.3.4. The PHP floor reason named only Pest and PHPUnit, but the locked Symfony 8.1 components and Composer's platform check already require PHP 8.4.1 | Wording corrected. Both reasons stated | [06-tech-stack.md](06-tech-stack.md), [20-testing.md](20-testing.md), [25-adrs.md](25-adrs.md), [../CLAUDE.md](../CLAUDE.md) |
+| CL-50 | "Needs" cells for installed packages did not match the lock (`laravel/tinker` `^8.1`, PHPUnit `^13.4.1`, PHPStan `^2.3.0`), and `@laravel/multiplex` is in the lock but not installed on Windows | Corrected from the lockfiles | [06-tech-stack.md](06-tech-stack.md) |
+| CL-51 | The docs said CORS was disabled, but with no `config/cors.php` the framework default allows every origin on `api/*`. `HandleInertiaRequests` shares the whole user today. Filament's config is not published. The production password rule applies to nothing yet because no form calls it | Stated as design with the repo gap recorded | [04-architecture.md](04-architecture.md), [08-api.md](08-api.md), [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md), [17-security.md](17-security.md), [../CLAUDE.md](../CLAUDE.md) |
+| CL-52 | A judged event had no path to a final ranking, because tabulation was said to create a round version that carries no points. "Method: not set" had no defined behaviour. A re-tabulation after an unlock had no transition. FR-JDG-003 gave a scale per criterion while the model has one per event | The only judged round yields the final ranking. Tabulation refuses to run while the method is unset (JR-05). T13 widened and T14 added. FR-JDG-003 and FR-JDG-004 corrected | [09-scoring-rules.md](09-scoring-rules.md), [10-judging-rules.md](10-judging-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [02-functional-requirements.md](02-functional-requirements.md) |
+| CL-53 | The approve sequence wrote other features' tables directly, against FEA-04. The round pointer, the event lock and the release delay had no owning Action or contract. Health was said to depend on nothing but listens to events | The sequence uses public Actions. Scoring, Events and Editions contracts named. Health dependency stated | [04-architecture.md](04-architecture.md), [05-feature-map.md](05-feature-map.md), [11-verification-and-audit.md](11-verification-and-audit.md) |
+| CL-54 | Referenced but undefined: `client_created_at`, the performance order of entries, the change-password route, the forfeit photo upload, server-side drafts, and the unlock request record. The sample CSV used a `none` format and an `entry_type` column that do not exist | Added to the data model and API, or recorded (OI-27). CSV sample corrected | [07-data-model.md](07-data-model.md), [08-api.md](08-api.md), [11-verification-and-audit.md](11-verification-and-audit.md), [29-reference-data.md](29-reference-data.md) |
+| CL-55 | Standings and release were said to use "Approved only", which drops Locked versions. The audit log readers differed between the matrix and FR-AUD-004. The public page both served only the active edition and showed an archived one. There are 25 NFRs, not 23 (two `A11Y` ids were skipped by a script pattern, since fixed). Volunteer and notification status lists were incomplete. Socket and worker counts, glossary prefixes, ADR-10 status, duplicate paragraphs in the matrix and several wording slips | Reconciled. OI-63 opened for the audit log. Counts and labels corrected | [02-functional-requirements.md](02-functional-requirements.md), [03-non-functional-requirements.md](03-non-functional-requirements.md), [14-public-ranking.md](14-public-ranking.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [25-adrs.md](25-adrs.md), [28-glossary.md](28-glossary.md) |
+| CL-56 | The phase plan disagrees with its own checkpoint, and several modules have no phase row. Stale "Appendix A, C, H" references remained. The SIDHI transcription split two composite rows without saying so, and one printed time was normalised | Recorded as OI-64. References repointed. Derived rows labelled and the time copied as printed | [21-delivery-plan.md](21-delivery-plan.md), [27-open-items.md](27-open-items.md), [29-reference-data.md](29-reference-data.md) |

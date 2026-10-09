@@ -21,7 +21,7 @@ Priority: **P1** blocks build or go-live. **P2** is needed before the freeze. **
 | OI-05 | Tie policy for points (average, share_higher, share_lower) | `average` (ASSUMED) | SSG | Nov 10 | P1 | Open |
 | OI-06 | Forfeit ranking (contiguous or leaving gaps) | Contiguous (ASSUMED) | SSG, COA | Nov 10 | P1 | Open |
 | OI-07 | Per-event points tables | None defined. SSG enters them | SSG | Nov 17 | P1 | Open |
-| OI-08 | Number of scoreable events and gender splits (individual or team, men or women categories) | Count in Appendix H is an upper bound | SSG | Oct 25 | P2 | Open |
+| OI-08 | Number of scoreable events and gender splits (individual or team, men or women categories) | Count in the reference data is an upper bound | SSG | Oct 25 | P2 | Open |
 | OI-09 | Does JPG or any role need a read-only audit view for department representatives | No | SSG | Nov 10 | P3 | Open |
 | OI-10 | Export formats beyond PDF and Excel | PDF and Excel only | SSG | R2 | P3 | Open |
 | OI-11 | Should departments have a logged-in representative role | No, departments are data only | SSG | Nov 10 | P3 | Open |
