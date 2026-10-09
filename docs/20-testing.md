@@ -35,7 +35,7 @@ Pending repo changes, tracked in [../CLAUDE.md](../CLAUDE.md): `phpunit.xml` has
 | Architecture | Pest `arch()` | Installed with Pest | Feature isolation, no cross-feature model imports, Actions as the only entry into business logic, readonly DTOs, no `env()` outside `config/` | All rules in [05-feature-map.md](05-feature-map.md) enforced |
 | Static | Larastan 3.13.0 on PHPStan 2.3.1 | Installed | Types | Level `max`, zero errors, no baseline growth |
 | Browser (panels) | `pest-plugin-browser` 5.1.1 | Planned, needs approval | Filament panels: COA approve, reject, correct | 5 key flows |
-| Frontend unit | Vitest through `vp test` (bundled 4.1.11) with Vue Test Utils 2.5.1 | Vitest bundled, Vue Test Utils planned | Outbox logic, stores, formatters | The outbox state machine fully covered |
+| Frontend unit | Vitest through `vp test` (4.1.11, a dependency of vite-plus) with Vue Test Utils 2.5.1 | Vitest provided by vite-plus, Vue Test Utils planned | Outbox logic, stores, formatters | The outbox state machine fully covered |
 | E2E and offline | Playwright 1.63.0 | Planned, needs approval | Volunteer and judge PWAs: offline submit, reconnect sync | Spike S3 scenarios, also on real devices |
 | Accessibility | axe-core with Playwright 4.13.0 | Planned, needs approval | Contrast, labels, focus | No serious or critical issues |
 | Load | k6 2.3.0 | Planned, needs approval | [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) | Pass criteria met |

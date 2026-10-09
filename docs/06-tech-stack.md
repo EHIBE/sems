@@ -14,7 +14,7 @@
 
 | Component | Decision | Detail | Notes |
 |---|---|---|---|
-| PHP | Target 8.5, floor 8.4 | Pest 5.3.1 requires `^8.4`. PHPUnit 13.4.1 requires `>=8.4.1`. Laravel 13.35.0 requires `^8.3`. CI runs 8.5. php.net: 8.4 active support to 2026-12-31 and security to 2028-12-31. 8.5 active to 2027-12-31 and security to 2029-12-31 (PRD research) | `composer.json` still says `^8.3` and must be raised to `^8.4`. Tracked in [../CLAUDE.md](../CLAUDE.md). Herd on the dev machine offers `php84` and `php85` |
+| PHP | Target 8.5, floor 8.4 | Pest 5.3.1 requires `^8.4`. PHPUnit 13.4.1 requires `>=8.4.1`. The Symfony 8.1 components in the lock need 8.4 too, so `vendor/composer/platform_check.php` requires `>= 8.4.1`. Laravel 13.35.0 alone requires `^8.3`. CI runs 8.5. php.net: 8.4 active support to 2026-12-31 and security to 2028-12-31. 8.5 active to 2027-12-31 and security to 2029-12-31 (PRD research) | `composer.json` still says `^8.3` and must be raised to `^8.4`. Tracked in [../CLAUDE.md](../CLAUDE.md). Herd on the dev machine offers `php84` and `php85` |
 | Laravel | 13.x. Installed 13.35.0 | Released 2026-03-17. Bug fixes to Q3 2027, security to 2028-03-17 (PRD research) | Plan a Laravel 14 upgrade after that ([24-training-and-handover.md](24-training-and-handover.md)) |
 | Livewire, Filament | Livewire 4.4.7, Filament 5.10.1 | Filament 5 requires Livewire 4 and Tailwind 4 | Four panels in one app (ADR-03) |
 | Inertia | `inertia-laravel` 3.5.1, `@inertiajs/vue3` 3.8.0 | Used for the public page (ADR-20) | |
@@ -37,7 +37,7 @@ PHP packages. "Installed" is read from `composer.lock`. Rows with status "Planne
 |---|---|---|---|---|---|---|
 | `inertiajs/inertia-laravel` | 3.5.1 | n/a | PHP ^8.2 | Inertia server adapter for the public page | Use (starter kit) | Installed |
 | `laravel/wayfinder` | 0.1.21 | n/a | PHP ^8.2 | Typed route and action functions for the frontend | Use (starter kit) | Installed |
-| `laravel/tinker` | 3.0.2 | n/a | PHP ^8.2 | REPL | Starter kit. Not used when tests cover the behaviour | Installed |
+| `laravel/tinker` | 3.0.2 | n/a | PHP ^8.1 | REPL | Starter kit. Not used when tests cover the behaviour | Installed |
 | `laravel/boost` | 2.10.3 | n/a | PHP ^8.2 | AI guidelines and MCP server (`boost.json`) | Dev tool | Installed |
 | `laravel/mcp` | 1.0.1 | n/a | n/a | MCP base for Boost | Transitive | Installed |
 | `laravel/pail` | 1.2.7 | n/a | PHP ^8.2 | Log tailing | Dev tool | Installed |
@@ -66,16 +66,16 @@ PHP packages. "Installed" is read from `composer.lock`. Rows with status "Planne
 | `laravel/pulse` | not installed | 1.8.1 | PHP ^8.1, Livewire 3.6.4 or 4 | Metrics | Use (R2) | Planned, needs approval |
 | `laravel/horizon` | not installed | 5.50.0 | Redis required | Queue dashboard | Not used in MVP | Not used |
 | `sentry/sentry-laravel` | not installed | 4.28.0 | Laravel 6 to 13 | Error tracking | Use (free tier terms not verified) | Planned, needs approval |
-| `pestphp/pest` | 5.3.1 | 5.3.0 | PHP 8.4+, PHPUnit 13.3.6 | Tests | Use | Installed |
+| `pestphp/pest` | 5.3.1 | 5.3.0 | PHP ^8.4, PHPUnit ^13.4.1 (lockfile) | Tests | Use | Installed |
 | `pestphp/pest-plugin-laravel` | 5.0.1 | 5.0.1 | PHP ^8.4, Laravel ^13.23.0, Pest ^5.0.1 | Laravel helpers | Use | Installed |
 | `pestphp/pest-plugin-browser` | not installed | 5.1.1 | PHP 8.4+, Pest ^5.2.1 | Browser tests | Use for panels | Planned, needs approval |
-| `larastan/larastan` | 3.13.0 | 3.12.3 | PHP 8.2+, Laravel 11.44.2, 12.4.1 or 13+, PHPStan 2.2.14+ | Static analysis | Use | Installed |
+| `larastan/larastan` | 3.13.0 | 3.12.3 | PHP 8.2+, Laravel 11.44.2, 12.4.1 or 13+, PHPStan ^2.3.0 (lockfile) | Static analysis | Use | Installed |
 | `phpstan/phpstan` | 2.3.1 | 2.3.0 | PHP ^7.4 or ^8.0 | Static analysis | Use at level `max` (10) | Installed |
 | `laravel/pint` | 1.32.1 | 1.32.1 | PHP ^8.3 | Formatter | Use | Installed |
 | `rector/rector` | not installed | 2.6.7 | PHPStan ^2.2.14 | Refactor | Optional, manual runs | Optional, needs approval |
 | `deptrac/deptrac` | not installed | 4.7.2 | PHP 8.2+ | Layer rules | Fallback to arch tests (ADR-16) | Fallback only, needs approval |
 
-Compatibility resolution: every package above is compatible with Laravel 13.35 and PHP 8.4 or 8.5. The only constraint that pushes the floor to 8.4 is the Pest 5 and PHPUnit 13 line, which the project already uses. A host that cannot offer PHP 8.4 falls back to the VPS rather than downgrading the test stack ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md)).
+Compatibility resolution: every package above is compatible with Laravel 13.35 and PHP 8.4 or 8.5. The floor is 8.4 because the locked set already requires it: Pest 5.3.1 (`^8.4`), PHPUnit 13.4.1 (`>=8.4.1`) and the Symfony 8.1 components all need PHP 8.4, and Composer's generated `vendor/composer/platform_check.php` enforces `>= 8.4.1`. The committed lockfile cannot install on PHP 8.3. A host that cannot offer PHP 8.4 falls back to the VPS rather than downgrading the test stack ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md)).
 
 ## Frontend packages
 
@@ -84,10 +84,10 @@ JavaScript packages. "Installed" is read from `package-lock.json`.
 | Package | Installed (lockfile, 2026-10-09) | PRD research (2026-10-07) | Peer or engine | Role | Decision | Status |
 |---|---|---|---|---|---|---|
 | `@inertiajs/vue3`, `@inertiajs/vite`, `@inertiajs/core` | 3.8.0 | n/a | n/a | Inertia 3 client and Vite plugin | Use (starter kit) | Installed |
-| `vite-plus` | 0.3.0 | n/a | Node ^20.19 or ^22.18 or >=24.11 | `vp` CLI for dev, build, check, test. Bundles Vitest 4.1.11, oxlint 1.79.0, oxfmt 0.64.0 | Use (starter kit, D23) | Installed |
+| `vite-plus` | 0.3.0 | n/a | Node ^20.19 or ^22.18 or >=24.11 | `vp` CLI for dev, build, check, test. Depends on Vitest 4.1.11, oxlint 1.79.0 and oxfmt 0.64.0, and bundles its own Vite 8.2.2, which is separate from the project's `vite` 8.3.4 | Use (starter kit, D23) | Installed |
 | `@laravel/vite-plugin-wayfinder` | 0.1.10 | n/a | n/a | Generates typed route functions. Option `path` sets the output folder | Use | Installed |
 | `concurrently`, `@types/node` | 10.0.6, 22.20.5 | n/a | n/a | Dev server runner, Node types | Dev tools | Installed |
-| `@laravel/multiplex` | 0.4.5 | n/a | n/a | Optional starter-kit dependency | Optional | Installed (optional) |
+| `@laravel/multiplex` | 0.4.5 | n/a | n/a | Optional starter-kit dependency, locked for darwin and linux only | Optional | In the lockfile, not installed on Windows |
 | `vue` | 3.5.43 | 3.5.43 |  | Framework | Use | Installed |
 | `vite` | 8.3.4 | 8.3.3 | Node 20.19+ or 22.12+ | Build | Use | Installed |
 | `@vitejs/plugin-vue` | 6.0.9 | 6.0.9 | Vite 5 to 8 | SFC support | Use | Installed |
@@ -114,7 +114,7 @@ JavaScript packages. "Installed" is read from `package-lock.json`.
 | `@laravel/echo-vue` | not installed | 2.5.0 |  | Vue composables | Use | Planned, needs approval |
 | `pusher-js` | not installed | 8.6.0 |  | Protocol client for Reverb | Use | Planned, needs approval |
 | `laravel-vite-plugin` | 3.2.0 | 3.2.0 | Vite ^8 | Panel assets | Use for the Laravel side | Installed |
-| `vitest` | 4.1.11 (bundled in vite-plus) | 5.0.3 | Vite 6.4, 7 or 8 | Unit tests | Available through `vp test` because vite-plus bundles Vitest. A direct dependency still needs approval | Bundled, direct add needs approval |
+| `vitest` | 4.1.11 (dependency of vite-plus) | 5.0.3 | Vite 6.4, 7 or 8 | Unit tests | Available through `vp test` because vite-plus depends on Vitest. A direct dependency still needs approval | Provided by vite-plus, direct add needs approval |
 | `@vue/test-utils` | not installed | 2.5.1 |  | Component tests | Use | Planned, needs approval |
 | `@playwright/test` | not installed | 1.63.0 |  | E2E and PWA offline tests | Use | Planned, needs approval |
 | `@axe-core/playwright` | not installed | 4.13.0 |  | Accessibility checks | Use | Planned, needs approval |
@@ -131,7 +131,7 @@ Rejected UI libraries (ADR-07): PrimeVue 5.0.2, Nuxt UI 4.11.3 (large peer list 
 |---|---|
 | Lint and format | `npm run check` runs `vp check` (oxlint 1.79.0 with type-aware rules, oxfmt 0.64.0). `vite.config.ts` has a `lint` block (`denyWarnings: true`, `typeAware: true`) and a `fmt` block (tab width 4, single quotes, semicolons, Tailwind class sorting). ESLint is not used |
 | Type check | `npm run types:check` runs `vue-tsc --noEmit` (vue-tsc 2.2.12 on TypeScript 5.9.3) |
-| Test runner | `vp test` is available through the bundled Vitest 4.1.11. Adding `vitest` and `@vue/test-utils` as direct dependencies needs approval. Playwright is planned and not installed |
+| Test runner | `vp test` is available through the Vitest 4.1.11 that vite-plus depends on. Adding `vitest` and `@vue/test-utils` as direct dependencies needs approval. Playwright is planned and not installed |
 | Build | `npm run build` runs `vp build`. `npm run build:ssr` adds the SSR build |
 | Package manager | npm (`package-lock.json`, `.npmrc` has `ignore-scripts=true`). `pnpm-workspace.yaml` is a starter-kit leftover |
 

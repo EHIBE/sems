@@ -70,7 +70,7 @@
 | ID | v0.9 said | Decision | Now |
 |---|---|---|---|
 | CL-33 | MariaDB 11.8 in the container diagram, memory budget, server specs and ADR-04 | D19 MySQL 8.4 LTS, SQLite in memory for tests | [04-architecture.md](04-architecture.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [25-adrs.md](25-adrs.md) |
-| CL-34 | TypeScript 6.0.3 pinned, vue-tsc 3.3.12, Vitest 5.0.3, ESLint 10, Node 24 preferred, spike S4 about the pin | D23 installed toolchain (TypeScript 5.9.3, vue-tsc 2.2.12, vite-plus 0.3.0 with oxlint, oxfmt and Vitest 4.1.11 bundled), Node 22 | [06-tech-stack.md](06-tech-stack.md), [21-delivery-plan.md](21-delivery-plan.md) |
+| CL-34 | TypeScript 6.0.3 pinned, vue-tsc 3.3.12, Vitest 5.0.3, ESLint 10, Node 24 preferred, spike S4 about the pin | D23 installed toolchain (TypeScript 5.9.3, vue-tsc 2.2.12, vite-plus 0.3.0 with oxlint, oxfmt and Vitest 4.1.11 as its dependencies), Node 22 | [06-tech-stack.md](06-tech-stack.md), [21-delivery-plan.md](21-delivery-plan.md) |
 | CL-35 | A static Vue public app in the workspace, a `/board` build, and FR-PUB-013 resting on a static page | D18 Inertia public page, D27 nginx stale cache of the shell plus static JSON | [04-architecture.md](04-architecture.md), [14-public-ranking.md](14-public-ranking.md) |
 | CL-36 | Per-feature `Database/Migrations` and `Factories` folders in the feature layout | D21 central migrations and factories, tests inside features | [04-architecture.md](04-architecture.md) |
 | CL-37 | Laravel 13.34.0, Filament 5.10.0, Pest 5.3.0, Larastan 3.12.3 and others | Installed versions from the lockfiles are listed beside the research versions | [06-tech-stack.md](06-tech-stack.md) |
