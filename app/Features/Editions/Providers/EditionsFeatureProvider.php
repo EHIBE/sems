@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Features\Editions\Providers;
+
+use App\Features\Editions\Contracts\CurrentEdition;
+use App\Features\Editions\Contracts\TieBreakRules;
+use App\Features\Editions\Models\Edition;
+use App\Features\Editions\Models\Queries\EloquentCurrentEdition;
+use App\Features\Editions\Models\Queries\EloquentTieBreakRules;
+use App\Features\Editions\Models\TieBreakRule;
+use App\Features\Editions\Policies\EditionPolicy;
+use App\Features\Editions\Policies\TieBreakRulePolicy;
+use Illuminate\Contracts\Auth\Access\Gate;
+use Illuminate\Support\ServiceProvider;
+
+final class EditionsFeatureProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->bind(CurrentEdition::class, EloquentCurrentEdition::class);
+        $this->app->bind(TieBreakRules::class, EloquentTieBreakRules::class);
+    }
+
+    public function boot(Gate $gate): void
+    {
+        $gate->policy(Edition::class, EditionPolicy::class);
+        $gate->policy(TieBreakRule::class, TieBreakRulePolicy::class);
+    }
+}

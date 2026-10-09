@@ -1,0 +1,106 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Features\Editions\Actions\SelectEditionAction;
+use App\Features\Editions\Exceptions\EditionNotFoundException;
+use App\Features\Editions\Exceptions\ForbiddenException;
+use App\Features\Editions\Models\Edition;
+use App\Features\Editions\Tests\Support\AuditLogReader;
+use App\Features\Editions\Tests\Support\Users;
+use App\Shared\Authorization\ActorData;
+use App\Shared\Authorization\Role;
+use App\Shared\Core\Problems\ProblemType;
+use Illuminate\Contracts\Session\Session;
+use Tests\Support\Thrown;
+
+it('stores the selected edition id in the session', function (Role $role): void {
+    $edition = Edition::factory()->rehearsal()->createOne();
+
+    app(SelectEditionAction::class)->execute(Users::actor($role), $edition->id);
+
+    expect(app(Session::class)->get('uss.edition_id'))->toBe($edition->id);
+})->with([
+    'ssg_officer' => Role::SsgOfficer,
+    'jpg_admin' => Role::JpgAdmin,
+]);
+
+it('replaces an earlier selection and clears it when given no edition', function (): void {
+    $actor = Users::actor(Role::SsgOfficer);
+    $first = Edition::factory()->rehearsal()->createOne();
+    $second = Edition::factory()->rehearsal()->createOne();
+    $action = app(SelectEditionAction::class);
+
+    $action->execute($actor, $first->id);
+    $action->execute($actor, $second->id);
+
+    expect(app(Session::class)->get('uss.edition_id'))->toBe($second->id);
+
+    $action->execute($actor, null);
+
+    expect(app(Session::class)->has('uss.edition_id'))->toBeFalse();
+});
+
+it('does not audit a selection, because it changes no stored data', function (): void {
+    $edition = Edition::factory()->createOne();
+
+    app(SelectEditionAction::class)->execute(Users::actor(Role::SsgOfficer), $edition->id);
+
+    expect(AuditLogReader::all())->toBe([]);
+});
+
+it('refuses an edition that does not exist and keeps the earlier selection', function (): void {
+    $actor = Users::actor(Role::SsgOfficer);
+    $edition = Edition::factory()->createOne();
+    $action = app(SelectEditionAction::class);
+    $action->execute($actor, $edition->id);
+
+    $attempt = function () use ($action, $actor): void {
+        $action->execute($actor, 999);
+    };
+
+    $exception = Thrown::by($attempt, EditionNotFoundException::class);
+
+    expect($exception->problemType())->toBe(ProblemType::NotFound)
+        ->and(app(Session::class)->get('uss.edition_id'))->toBe($edition->id);
+});
+
+it('refuses anyone but an SSG officer or a JPG admin, audits the denial and leaves the session alone', function (ActorData $actor): void {
+    $edition = Edition::factory()->createOne();
+
+    $attempt = function () use ($actor, $edition): void {
+        app(SelectEditionAction::class)->execute($actor, $edition->id);
+    };
+
+    expect($attempt)->toThrow(ForbiddenException::class)
+        ->and(app(Session::class)->has('uss.edition_id'))->toBeFalse();
+    expect(AuditLogReader::all())->toBe([[
+        'action' => 'auth.denied',
+        'actor_type' => $actor->kind->value,
+        'actor_id' => $actor->id,
+        'subject_type' => 'edition',
+        'subject_id' => $edition->id,
+        'edition_id' => null,
+        'before' => null,
+        'after' => null,
+        'reason' => 'editions.manage: select',
+    ]]);
+})->with([
+    'coa_member' => fn (): ActorData => Users::actor(Role::CoaMember),
+    'tvp_staff' => fn (): ActorData => Users::actor(Role::TvpStaff),
+    'volunteer' => fn (): ActorData => Users::actor(Role::Volunteer),
+    'judge' => fn (): ActorData => Users::judge(),
+    'system' => ActorData::system(),
+]);
+
+it('refuses to clear the selection for a role outside the policy', function (): void {
+    $edition = Edition::factory()->createOne();
+    app(SelectEditionAction::class)->execute(Users::actor(Role::SsgOfficer), $edition->id);
+
+    $attempt = function (): void {
+        app(SelectEditionAction::class)->execute(Users::actor(Role::CoaMember), null);
+    };
+
+    expect($attempt)->toThrow(ForbiddenException::class)
+        ->and(app(Session::class)->get('uss.edition_id'))->toBe($edition->id);
+});

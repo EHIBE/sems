@@ -1,0 +1,127 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Features\Editions\Actions\ActivateEditionAction;
+use App\Features\Editions\Actions\CloseEditionAction;
+use App\Features\Editions\Enums\EditionStatus;
+use App\Features\Editions\Exceptions\EditionNotFoundException;
+use App\Features\Editions\Exceptions\ForbiddenException;
+use App\Features\Editions\Models\Edition;
+use App\Features\Editions\Tests\Support\AuditLogReader;
+use App\Features\Editions\Tests\Support\FailingAuditRecorder;
+use App\Features\Editions\Tests\Support\Users;
+use App\Shared\Audit\AuditRecorder;
+use App\Shared\Authorization\ActorData;
+use App\Shared\Authorization\Role;
+use App\Shared\Core\Problems\ProblemType;
+use Tests\Support\Thrown;
+
+use function Pest\Laravel\assertDatabaseHas;
+
+it('closes an active edition and audits the status change', function (): void {
+    $actor = Users::actor(Role::SsgOfficer);
+    $edition = Edition::factory()->real()->active()->createOne();
+
+    $closed = app(CloseEditionAction::class)->execute($actor, $edition->id);
+
+    expect($closed->status)->toBe(EditionStatus::Closed);
+    assertDatabaseHas('editions', ['id' => $edition->id, 'status' => 'closed']);
+    expect(AuditLogReader::all())->toBe([[
+        'action' => 'edition.updated',
+        'actor_type' => 'user',
+        'actor_id' => $actor->id,
+        'subject_type' => 'edition',
+        'subject_id' => $edition->id,
+        'edition_id' => $edition->id,
+        'before' => ['status' => 'active'],
+        'after' => ['status' => 'closed'],
+        'reason' => 'closed',
+    ]]);
+});
+
+it('lets an SSG officer and a JPG admin close an edition', function (Role $role): void {
+    $edition = Edition::factory()->active()->createOne();
+
+    $closed = app(CloseEditionAction::class)->execute(Users::actor($role), $edition->id);
+
+    expect($closed->status)->toBe(EditionStatus::Closed);
+})->with([
+    'ssg_officer' => Role::SsgOfficer,
+    'jpg_admin' => Role::JpgAdmin,
+]);
+
+it('closes a draft edition that was never used', function (): void {
+    $edition = Edition::factory()->draft()->createOne();
+
+    app(CloseEditionAction::class)->execute(Users::actor(Role::SsgOfficer), $edition->id);
+
+    expect(AuditLogReader::all()[0]['before'])->toBe(['status' => 'draft']);
+});
+
+it('answers an edition that is already closed without a second audit row', function (): void {
+    $edition = Edition::factory()->closed()->createOne();
+
+    $closed = app(CloseEditionAction::class)->execute(Users::actor(Role::SsgOfficer), $edition->id);
+
+    expect($closed->status)->toBe(EditionStatus::Closed)
+        ->and(AuditLogReader::all())->toBe([]);
+});
+
+it('frees the active real edition slot so the next edition can start', function (): void {
+    $actor = Users::actor(Role::SsgOfficer);
+    $running = Edition::factory()->real()->active()->createOne();
+    $next = Edition::factory()->real()->draft()->createOne();
+
+    app(CloseEditionAction::class)->execute($actor, $running->id);
+    $activated = app(ActivateEditionAction::class)->execute($actor, $next->id);
+
+    expect($activated->status)->toBe(EditionStatus::Active);
+    assertDatabaseHas('editions', ['id' => $running->id, 'status' => 'closed', 'active_real_slot' => null]);
+});
+
+it('reports an unknown edition as not found without auditing', function (): void {
+    $attempt = fn (): mixed => app(CloseEditionAction::class)->execute(Users::actor(Role::SsgOfficer), 999);
+
+    $exception = Thrown::by($attempt, EditionNotFoundException::class);
+
+    expect($exception->problemType())->toBe(ProblemType::NotFound);
+    expect(AuditLogReader::all())->toBe([]);
+});
+
+it('refuses roles that may not manage editions and audits the denied attempt against the edition', function (ActorData $actor): void {
+    $edition = Edition::factory()->active()->createOne();
+
+    $attempt = fn (): mixed => app(CloseEditionAction::class)->execute($actor, $edition->id);
+
+    expect($attempt)->toThrow(ForbiddenException::class);
+    assertDatabaseHas('editions', ['id' => $edition->id, 'status' => 'active']);
+    expect(AuditLogReader::all())->toBe([[
+        'action' => 'auth.denied',
+        'actor_type' => $actor->kind->value,
+        'actor_id' => $actor->id,
+        'subject_type' => 'edition',
+        'subject_id' => $edition->id,
+        'edition_id' => null,
+        'before' => null,
+        'after' => null,
+        'reason' => 'editions.manage: close',
+    ]]);
+})->with([
+    'coa_member' => fn (): ActorData => Users::actor(Role::CoaMember),
+    'tvp_staff' => fn (): ActorData => Users::actor(Role::TvpStaff),
+    'volunteer' => fn (): ActorData => Users::actor(Role::Volunteer),
+    'judge' => fn (): ActorData => Users::judge(),
+    'system' => ActorData::system(),
+]);
+
+it('rolls the close back when the audit row cannot be written', function (): void {
+    $edition = Edition::factory()->active()->createOne();
+    $actor = Users::actor(Role::SsgOfficer);
+    app()->instance(AuditRecorder::class, new FailingAuditRecorder);
+
+    $attempt = fn (): mixed => app(CloseEditionAction::class)->execute($actor, $edition->id);
+
+    expect($attempt)->toThrow(RuntimeException::class, 'The audit log is unavailable.');
+    assertDatabaseHas('editions', ['id' => $edition->id, 'status' => 'active']);
+});
