@@ -6,6 +6,7 @@ namespace App\Features\Events\Providers;
 
 use App\Features\Editions\Contracts\TieBreakParameterOptions;
 use App\Features\Events\Actions\PurgeEventPointersAction;
+use App\Features\Events\Contracts\EventAvailability;
 use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\Contracts\EventResultGuard;
 use App\Features\Events\Contracts\EventsForVolunteer;
@@ -13,6 +14,7 @@ use App\Features\Events\Models\Event;
 use App\Features\Events\Models\EventEntry;
 use App\Features\Events\Models\EventSession;
 use App\Features\Events\Models\PointsTableRow;
+use App\Features\Events\Models\Queries\EloquentEventAvailability;
 use App\Features\Events\Models\Queries\EloquentEventCatalog;
 use App\Features\Events\Models\Queries\EloquentEventsForVolunteer;
 use App\Features\Events\Models\Queries\EloquentTieBreakParameterOptions;
@@ -34,6 +36,7 @@ final class EventsFeatureProvider extends ServiceProvider
     {
         $this->app->bind(EventCatalog::class, EloquentEventCatalog::class);
         $this->app->bind(EventsForVolunteer::class, EloquentEventsForVolunteer::class);
+        $this->app->bind(EventAvailability::class, EloquentEventAvailability::class);
         $this->app->bind(EventResultGuard::class, NoEventResults::class);
         $this->app->bind(TieBreakParameterOptions::class, EloquentTieBreakParameterOptions::class);
 

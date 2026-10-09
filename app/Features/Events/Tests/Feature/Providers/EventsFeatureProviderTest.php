@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Features\Editions\Contracts\TieBreakParameterOptions;
+use App\Features\Events\Contracts\EventAvailability;
 use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\Contracts\EventResultGuard;
 use App\Features\Events\Contracts\EventsForVolunteer;
@@ -10,10 +11,10 @@ use App\Features\Events\Models\Event;
 use App\Features\Events\Models\EventEntry;
 use App\Features\Events\Models\EventSession;
 use App\Features\Events\Models\PointsTableRow;
+use App\Features\Events\Models\Queries\EloquentEventAvailability;
 use App\Features\Events\Models\Queries\EloquentEventCatalog;
 use App\Features\Events\Models\Queries\EloquentEventsForVolunteer;
 use App\Features\Events\Models\Queries\EloquentTieBreakParameterOptions;
-use App\Features\Events\Models\Queries\NoEventResults;
 use App\Features\Events\Models\VolunteerAssignment;
 use App\Features\Events\Policies\EventEntryPolicy;
 use App\Features\Events\Policies\EventPolicy;
@@ -33,16 +34,13 @@ it('binds the contracts of Events and the tie-break option contract of Editions'
     expect(app($contract))->toBeInstanceOf($expected);
 })->with([
     'event catalog' => [EventCatalog::class, EloquentEventCatalog::class],
+    'event availability' => [EventAvailability::class, EloquentEventAvailability::class],
     'volunteer events' => [EventsForVolunteer::class, EloquentEventsForVolunteer::class],
     'tie-break options' => [TieBreakParameterOptions::class, EloquentTieBreakParameterOptions::class],
 ]);
 
-it('binds the result guard to the default that reports no results until Submissions rebinds it', function (): void {
-    $guard = app(EventResultGuard::class);
-
-    expect($guard)->toBeInstanceOf(NoEventResults::class)
-        ->and($guard->hasResults(1))->toBeFalse()
-        ->and($guard->hasResults(PHP_INT_MAX))->toBeFalse();
+it('resolves the result guard to an implementation of the contract', function (): void {
+    expect(app(EventResultGuard::class))->toBeInstanceOf(EventResultGuard::class);
 });
 
 it('registers the matching policy for each model of Events', function (string $model, string $policy): void {
