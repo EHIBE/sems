@@ -54,7 +54,8 @@
             "@php artisan migrate --force",
             "npm install",
             "npm run prepare",
-            "npm run build"
+            "npm run build",
+            "npm run build:pwa"
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",

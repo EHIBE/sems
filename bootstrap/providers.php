@@ -9,6 +9,8 @@ use App\Features\Editions\Providers\EditionsFeatureProvider;
 use App\Features\Events\Providers\EventsFeatureProvider;
 use App\Features\Scoring\Providers\ScoringFeatureProvider;
 use App\Features\Settings\Providers\SettingsFeatureProvider;
+use App\Features\Standings\Providers\StandingsFeatureProvider;
+use App\Features\Submissions\Providers\SubmissionsFeatureProvider;
 use App\Providers\AppServiceProvider;
 use App\Providers\Filament\CoaPanelProvider;
 use App\Providers\Filament\JpgPanelProvider;
@@ -24,6 +26,8 @@ return [
     EventsFeatureProvider::class,
     ScoringFeatureProvider::class,
     SettingsFeatureProvider::class,
+    SubmissionsFeatureProvider::class,
+    StandingsFeatureProvider::class,
     JpgPanelProvider::class,
     SsgPanelProvider::class,
     CoaPanelProvider::class,
