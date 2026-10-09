@@ -7,6 +7,15 @@ namespace Tests\AccessMatrix;
 use App\Features\Accounts\Models\User;
 use App\Features\Audit\Models\AuditLogEntry;
 use App\Features\Directory\Policies\DirectoryAccess;
+use App\Features\Editions\Models\Edition;
+use App\Features\Editions\Models\TieBreakRule;
+use App\Features\Events\Models\Event;
+use App\Features\Events\Models\EventEntry;
+use App\Features\Events\Models\EventSession;
+use App\Features\Events\Models\PointsTableRow;
+use App\Features\Events\Models\VolunteerAssignment;
+use App\Features\Scoring\Models\Round;
+use App\Features\Scoring\Policies\RoundAccess;
 use App\Features\Settings\Enums\SettingGroup;
 use App\Features\Settings\Models\Setting;
 use Illuminate\Auth\AuthManager;
@@ -102,6 +111,91 @@ final class AccessMatrix
                 'accounts.change_password.other',
                 [],
                 fn (User $actor): bool => Gate::forUser($actor->toActorData())->allows('changePassword', User::factory()->volunteer()->create()),
+            ),
+            MatrixRow::ability(
+                'editions.manage',
+                ['jpg_admin', 'ssg_officer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('update', Edition::class),
+            ),
+            MatrixRow::ability(
+                'editions.tie_break.manage',
+                ['ssg_officer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('update', TieBreakRule::class),
+            ),
+            MatrixRow::ability(
+                'events.save',
+                ['jpg_admin', 'ssg_officer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('create', Event::class),
+            ),
+            MatrixRow::ability(
+                'events.delete',
+                ['ssg_officer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('delete', Event::class),
+            ),
+            MatrixRow::ability(
+                'events.sessions.save',
+                ['jpg_admin', 'ssg_officer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('create', EventSession::class),
+            ),
+            MatrixRow::ability(
+                'events.sessions.reschedule',
+                ['jpg_admin', 'ssg_officer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('update', EventSession::class),
+            ),
+            MatrixRow::ability(
+                'events.sessions.delete',
+                ['ssg_officer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('delete', EventSession::class),
+            ),
+            MatrixRow::ability(
+                'events.entries.save',
+                ['jpg_admin', 'ssg_officer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('update', EventEntry::class),
+            ),
+            MatrixRow::ability(
+                'events.points_table.save',
+                ['ssg_officer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('update', PointsTableRow::class),
+            ),
+            MatrixRow::ability(
+                'events.assignments.save',
+                ['ssg_officer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('update', VolunteerAssignment::class),
+            ),
+            MatrixRow::ability(
+                'events.assignments.view_own',
+                ['volunteer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('viewOwn', VolunteerAssignment::class),
+            ),
+            MatrixRow::ability(
+                'events.official_version.set',
+                ['coa_member'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('setOfficialVersion', Event::class),
+            ),
+            MatrixRow::ability(
+                'events.lock.mark',
+                ['coa_member'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('markLocked', Event::class),
+            ),
+            MatrixRow::ability(
+                'scoring.manage_rounds',
+                ['jpg_admin', 'ssg_officer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('create', Round::class),
+            ),
+            MatrixRow::ability(
+                'scoring.delete_rounds',
+                ['ssg_officer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('deleteAny', Round::class),
+            ),
+            MatrixRow::ability(
+                'scoring.set_official_round_version',
+                ['coa_member'],
+                fn (User $actor): bool => resolve(RoundAccess::class)->canSetOfficialVersion($actor->toActorData()),
+            ),
+            MatrixRow::route(
+                'api.volunteer.assignments',
+                ['volunteer'],
+                fn (User $actor): bool => self::apiAllows($actor, 'getJson', 'api.volunteer.assignments'),
             ),
             MatrixRow::route(
                 'api.auth.logout',

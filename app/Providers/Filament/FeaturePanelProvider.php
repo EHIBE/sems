@@ -20,6 +20,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
@@ -33,6 +34,11 @@ abstract class FeaturePanelProvider extends PanelProvider
     abstract protected function panelLabel(): string;
 
     abstract protected function accentColor(): string;
+
+    protected function topbarComponent(): ?string
+    {
+        return null;
+    }
 
     protected function isDefaultPanel(): bool
     {
@@ -71,6 +77,15 @@ abstract class FeaturePanelProvider extends PanelProvider
                 Authenticate::class,
                 RequirePasswordChange::class,
             ]);
+
+        $topbarComponent = $this->topbarComponent();
+
+        if ($topbarComponent !== null) {
+            $panel->renderHook(
+                PanelsRenderHook::USER_MENU_BEFORE,
+                fn (): string => Blade::render('@livewire($component)', ['component' => $topbarComponent]),
+            );
+        }
 
         if ($this->isDefaultPanel()) {
             $panel->default();

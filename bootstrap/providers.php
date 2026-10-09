@@ -5,6 +5,9 @@ declare(strict_types=1);
 use App\Features\Accounts\Providers\AccountsFeatureProvider;
 use App\Features\Audit\Providers\AuditFeatureProvider;
 use App\Features\Directory\Providers\DirectoryFeatureProvider;
+use App\Features\Editions\Providers\EditionsFeatureProvider;
+use App\Features\Events\Providers\EventsFeatureProvider;
+use App\Features\Scoring\Providers\ScoringFeatureProvider;
 use App\Features\Settings\Providers\SettingsFeatureProvider;
 use App\Providers\AppServiceProvider;
 use App\Providers\Filament\CoaPanelProvider;
@@ -17,6 +20,9 @@ return [
     AccountsFeatureProvider::class,
     AuditFeatureProvider::class,
     DirectoryFeatureProvider::class,
+    EditionsFeatureProvider::class,
+    EventsFeatureProvider::class,
+    ScoringFeatureProvider::class,
     SettingsFeatureProvider::class,
     JpgPanelProvider::class,
     SsgPanelProvider::class,
