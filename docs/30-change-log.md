@@ -1,0 +1,118 @@
+# 30 Change log and PRD critique
+
+| Field | Value |
+|---|---|
+| Topic | What changed between PRD v0.9 and the current docs, which defects were found, and which findings are still open |
+| Answers | What was wrong in v0.9. What was fixed and where it lives now. What was added. What was left open and why |
+| Owns IDs | `CL-01` to `CL-48` |
+| Related | [01-prd.md](01-prd.md), [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md) |
+| Status | Written in TB-2, 2026-10-09. The original v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`) |
+
+## Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.9 | 2026-10-07 | First full draft, one 3,347-line file, produced from four interview rounds, the information file, both schedules, the five logos and live version research |
+| 0.10 | 2026-10-09 | TB-2. Split into 30 numbered topic files with a map, mechanical defects fixed, decisions already made applied, planning figures re-derived, the data model rebuilt, and open items extended from 49 to 62. Not yet approved by SSG, COA or TVP |
+
+## How the critique was done
+
+| Check | Result |
+|---|---|
+| Every file of `docs/` read in full | PRD, information file, prompt, the two PDFs (7 pages rendered as images, legend colours included), five logos, the older `.fuse_hidden` copy (a truncated earlier draft, nothing unique) |
+| Every `Section N` reference checked against the real headings | No `Section N` reference to a missing section except 20.7. 5 pointed at the wrong section |
+| Every `FR`, `NFR`, `ADR`, `OI`, `SC` reference checked against its definition | No undefined IDs. Two wrong `OI` citations (OI-29, OI-21), one duplicate `OI` (OI-45) |
+| All 34 contrast ratios in the design tokens recomputed with the WCAG formula | 33 match to two decimals. One was off by 0.01 |
+| Event counts recomputed from the transcribed schedules | The totals in the PRD were inconsistent with each other and with the schedules |
+| Hours and weekly load recomputed | The module table sums to 346. The per-plan figures were not derivable |
+| Installed versions read from `composer.lock`, `package-lock.json` and installed manifests | Several PRD versions and the TypeScript pin differ from what is installed |
+| Filament and Laravel claims checked against installed source | `discoverResources`, `recordActions`, `ShouldDispatchAfterCommit`, `canAccessPanel`, `multiFactorAuthentication()`, the `broadcasting.echo` config and `NotPwnedVerifier` behaviour confirmed |
+
+## A. Mechanical defects fixed directly
+
+| ID | Defect in v0.9 | Fix | Now in |
+|---|---|---|---|
+| CL-01 | Executive summary said 345 hours. The estimate table and the feasibility table said 346, and the table sums to 346 | 346 everywhere. Also stated that 346 includes R2 reports, so the MVP is 334 | [01-prd.md](01-prd.md), [21-delivery-plan.md](21-delivery-plan.md) |
+| CL-02 | Decision ids D3, D4 and D5 were shuffled against the source prompt (hosting, notifications, offline) | Restored to notifications, offline, hosting. Nothing else cited them | [26-decisions.md](26-decisions.md) |
+| CL-03 | Appendix A role names `ssg_admin`, `coa_verifier`, `tvp_viewer` and `judge` contradicted FR-ACC-004 and the enum | `jpg_admin`, `ssg_officer`, `coa_member`, `tvp_staff`, `volunteer`. A judge is a record | [15-roles-and-permissions.md](15-roles-and-permissions.md), [29-reference-data.md](29-reference-data.md) |
+| CL-04 | Public poll interval was 30 s (FR-PUB-006, public page spec) and 15 s (sizing, load test) | 30 s baseline, 15 s as the stress case, sizing recomputed, release criterion 120 s (D29) | [14-public-ranking.md](14-public-ranking.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) |
+| CL-05 | The judge PWA was MVP-8 and also listed among R2 items in the phase table and left out of the solo plans | MVP-8, and the first item cut at the checkpoint | [21-delivery-plan.md](21-delivery-plan.md) |
+| CL-06 | Appendix B payloads contradicted the API spec: idempotency key in the body (a ULID) instead of the header (UUID v4), `event_id` instead of the path, `department_code` instead of `event_entry_id`, `base_version` instead of `expected_version_number`, `note` instead of `remarks`. The snapshot sample used other field names than the snapshot spec. The create payload had both `kind` and `round_id` | One canonical sample set. `kind` dropped because `round_id` carries it (D28) | [08-api.md](08-api.md), [14-public-ranking.md](14-public-ranking.md) |
+| CL-07 | Cut-line thresholds: under 60 percent drops judging and under 40 percent is Fallback B (scope section), against under 70 percent of the "core loop" is Fallback A and Fallback B at the freeze (risk section) | One ladder (D30) | [22-risks-and-contingencies.md](22-risks-and-contingencies.md) |
+| CL-08 | The executive summary said "Section 31 gives a cut line" | The cut line is in the risk file and the team plan is in the delivery plan | [01-prd.md](01-prd.md) |
+| CL-09 | FR-SCR-012 pointed to section 12.7 for tie-break rule types. They are in 12.9 | Pointer to the scoring rules | [02-functional-requirements.md](02-functional-requirements.md) |
+| CL-10 | NFR-BACK-003 pointed to 27.7 (load tests) for backups, which are in 27.9 | Pointer to the infrastructure file | [03-non-functional-requirements.md](03-non-functional-requirements.md) |
+| CL-11 | Spike S5 pointed to 27.6 (what breaks first) for the host checklist, which is 27.8 | Checklist in the infrastructure file | [21-delivery-plan.md](21-delivery-plan.md) |
+| CL-12 | Section 28.2 said the scoring fixtures are stored in Appendix H, which is the event dataset. It also pointed to 19.5 for arch rules, which are in 19.4 | Fixtures sit next to the engine tests. Rules point to the feature map | [20-testing.md](20-testing.md) |
+| CL-13 | Section 28.4 pointed to a non-existent section 20.7 | Pointer to FR-SET-004 and the data model | [20-testing.md](20-testing.md) |
+| CL-14 | Section 12.6 cited OI-29 for the round combination rule. OI-29 is the venue-clash item | New OI-50 | [27-open-items.md](27-open-items.md) |
+| CL-15 | Section 18.2 cited OI-21 (COA quorum) for official hex values and logo permission | OI-23 for colours, new OI-51 for logo permission | [16-ux-and-ui.md](16-ux-and-ui.md) |
+| CL-16 | OI-45 duplicated OI-15 (placement names on the public page) | OI-45 closed as a duplicate. The id is kept | [27-open-items.md](27-open-items.md) |
+| CL-17 | About 80 `Section N` cross-references pointed at section numbers that no longer exist after the split | Replaced with links to the owning file. IDs are the stable references | all files |
+| CL-18 | The PRD cited "Section 15.3 of the source prompt" without naming the file | Reworded. The source prompt is a reference file | [07-data-model.md](07-data-model.md) |
+| CL-19 | Event counts: section 3.4 said 24 (SIDHI) and 42 (FLORA). Appendix H said about 22 and about 40, with "about 11" SIDHI sports. The schedule has 14 SIDHI sports | Recomputed from the transcription: SIDHI 24, FLORA 40 (42 counting the three Hiyas segments) | [29-reference-data.md](29-reference-data.md), [01-prd.md](01-prd.md) |
+| CL-20 | Public snapshot `recent[]` was 20 results in the spec and 50 in the sizing | 20. The 50-result size stays as a conservative upper bound | [14-public-ranking.md](14-public-ranking.md) |
+| CL-21 | The judge scenario called `GET /api/v1/judging/rounds/{round}/scores`, which is not an endpoint | `GET /api/v1/judge/rounds/{round}/my-scores` | [02-functional-requirements.md](02-functional-requirements.md) |
+| CL-22 | The lockout scenario said "5 failed attempts in 10 minutes". FR-ACC-007 and the API rule said 5 per handle with no window | 5 consecutive failures | [02-functional-requirements.md](02-functional-requirements.md) |
+| CL-23 | Spike S6 was defined without the two-factor part in one place and with it in another | One spike | [21-delivery-plan.md](21-delivery-plan.md) |
+| CL-24 | FR-JDG-004 said "Method: TBD by SSG" and the judging spec said "Method: not set" | "Method: not set" | [02-functional-requirements.md](02-functional-requirements.md) |
+| CL-25 | Wireframes: the judge screen showed scores up to each criterion's weight with a total of 88.0, which fits no single scale. The public screen showed medals that disagree with worked example D | Scale 0 to 10 with total 86.5. Medals match EX-D | [16-ux-and-ui.md](16-ux-and-ui.md), [10-judging-rules.md](10-judging-rules.md) |
+| CL-26 | One design-token contrast ratio was 1.01. The computed value is 1.02 | Corrected | [16-ux-and-ui.md](16-ux-and-ui.md) |
+| CL-27 | First and second person ("my estimate", "your usual stack", "the user's assumption") in a shared document | Neutral voice | all files |
+| CL-28 | The workload model said 2 submissions per minute, based on "10 events finishing across an hour", which is 0.17 per minute | Basis restated as a burst. The number is unchanged and still an assumption | [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) |
+| CL-29 | NFR-PERF-002 (300 ms for submission) and the load test (800 ms API p95) looked contradictory | Scopes stated: 300 ms for submission without the photo, 800 ms across the mixed scenario | [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) |
+| CL-30 | The rehearsal was due "one week before the freeze (Nov 20)" in the test section and on Dec 5 in the plan | One week before the event, Dec 5 | [20-testing.md](20-testing.md) |
+| CL-31 | FR-SCR-006 said a forfeit is "ranked last" while example C shows no rank | No rank, listed after the competing entries | [02-functional-requirements.md](02-functional-requirements.md) |
+| CL-32 | The soft-delete list in the dictionary (users, events) differed from the deletion policy (events, sessions, entries, departments, users) | The policy list (DM-04) | [07-data-model.md](07-data-model.md) |
+
+## B. Fixes that apply a decision already made
+
+| ID | v0.9 said | Decision | Now |
+|---|---|---|---|
+| CL-33 | MariaDB 11.8 in the container diagram, memory budget, server specs and ADR-04 | D19 MySQL 8.4 LTS, SQLite in memory for tests | [04-architecture.md](04-architecture.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [25-adrs.md](25-adrs.md) |
+| CL-34 | TypeScript 6.0.3 pinned, vue-tsc 3.3.12, Vitest 5.0.3, ESLint 10, Node 24 preferred, spike S4 about the pin | D23 installed toolchain (TypeScript 5.9.3, vue-tsc 2.2.12, vite-plus 0.3.0 with oxlint, oxfmt and Vitest 4.1.11 bundled), Node 22 | [06-tech-stack.md](06-tech-stack.md), [21-delivery-plan.md](21-delivery-plan.md) |
+| CL-35 | A static Vue public app in the workspace, a `/board` build, and FR-PUB-013 resting on a static page | D18 Inertia public page, D27 nginx stale cache of the shell plus static JSON | [04-architecture.md](04-architecture.md), [14-public-ranking.md](14-public-ranking.md) |
+| CL-36 | Per-feature `Database/Migrations` and `Factories` folders in the feature layout | D21 central migrations and factories, tests inside features | [04-architecture.md](04-architecture.md) |
+| CL-37 | Laravel 13.34.0, Filament 5.10.0, Pest 5.3.0, Larastan 3.12.3 and others | Installed versions from the lockfiles are listed beside the research versions | [06-tech-stack.md](06-tech-stack.md) |
+| CL-38 | Roles and panel access as in the PRD | D22 roles, D34 two-factor scope | [15-roles-and-permissions.md](15-roles-and-permissions.md) |
+| CL-39 | Hosting "university server" only | D20 with VPS fallback, Laravel Cloud not the target | [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) |
+| CL-40 | "Append-only" result versions with mutable `state`, `approved_at` and `published_at` | D26 immutable content, mutable lifecycle | [07-data-model.md](07-data-model.md), [11-verification-and-audit.md](11-verification-and-audit.md) |
+| CL-41 | Rounds in the queue but no round scope on versions, and public visibility undefined | D28 | [07-data-model.md](07-data-model.md), [09-scoring-rules.md](09-scoring-rules.md) |
+| CL-42 | Judge token `judge:event:{id}` but plural assignments endpoint, and lockout counters per assignment | D32 | [08-api.md](08-api.md), [10-judging-rules.md](10-judging-rules.md) |
+
+## C. Gaps filled while rebuilding
+
+Details the PRD left thin or implicit, written down so a builder does not guess. Each is flagged in the file where it lives.
+
+| ID | Gap | What was added | Where |
+|---|---|---|---|
+| CL-43 | The ERD covered 8 entities and the dictionary 40 rows | A full ERD (overview plus 5 clusters, 37 tables) and a full typed dictionary. `round_results` and `result_entries.points_awarded` removed. Columns added for `must_change_password`, `removed_at`, `revision`, `round_id`, `scope_key`, `photos_expected`, `official_version_id` on rounds, `forfeit_report_id` on attachments, request and response storage for idempotency, a `released` standings view. Stored generated keys for NULL-aware uniqueness. Circular foreign key and engine parity notes. `day_number` made decimal for Day 0.5, `venue_id` nullable | [07-data-model.md](07-data-model.md) |
+| CL-44 | `idempotency_keys.response_hash` cannot be replayed | `request_hash`, `response_status`, `response_body` | [07-data-model.md](07-data-model.md) |
+| CL-45 | FR-VOL-012 allowed an edit in a window, but the state machine had no transition for it | T13: an edit creates a new version and supersedes the old one | [11-verification-and-audit.md](11-verification-and-audit.md) |
+| CL-46 | A lockout message reveals that a handle exists, against the rule that login failures never reveal it | Identical lockout response for real and unknown handles. Abuse case AB7 | [08-api.md](08-api.md), [17-security.md](17-security.md) |
+| CL-47 | An Inertia shell behind a stale cache needs a cookie-free route, which the `web` group does not give | A session-less middleware group for the public route, proven by spike S5 | [14-public-ranking.md](14-public-ranking.md) |
+| CL-48 | Cross-feature writes ("COA approves" touches four features) were undefined under the isolation rule | Public Actions called inside the caller's transaction (FEA-04, ADR-31). Layering of features | [05-feature-map.md](05-feature-map.md) |
+
+Also added without an ID: ADR status column and ADR-20 to ADR-31 ([25-adrs.md](25-adrs.md)), decisions D18 to D36 ([26-decisions.md](26-decisions.md)), open items OI-50 to OI-62 ([27-open-items.md](27-open-items.md)), spike S8, risks R16 and R17, the OWASP Top 10:2025 control map ([17-security.md](17-security.md)), the audit action catalogue, the problem-type catalogue, the engine algorithm and integer arithmetic rule, the offline capacity arithmetic, the runbook procedures, the retrospective plan, the glossary additions, and the full schedule transcriptions.
+
+## D. Findings left open
+
+These need an owner's answer. They are recorded and not decided.
+
+| Finding | Open item |
+|---|---|
+| `average` tie points cannot be stored exactly in `decimal(6,1)` for three-way ties, so the conservation invariant fails | OI-57 |
+| NFR-OFF-001 (200 items with 3 photos) cannot fit NFR-OFF-002 (50 MB on iOS) | OI-59 |
+| FR-EVT-018 says warn on duplicate event names but the data model has a unique constraint | OI-54 |
+| Roles are stored in `users.role` and, if the permission package is approved, in its tables | OI-56 |
+| The PRD never says which panels `jpg_admin` may enter | OI-60 |
+| "Round opens" is used as a rule boundary and never defined | OI-58 |
+| Where the paper-tally and forfeit photos are stored | OI-55 |
+| Which events derive a final ranking from rounds | OI-50 |
+| How completion is measured for the Nov 20 ladder | OI-62 |
+| Logo usage permission, official brand colours, and the SSG panel colour (the SSG logo is blue, red and yellow while the schedule header is yellow and black) | OI-51, OI-23 |
+| End times and venues missing from the source schedules | OI-52 |
+| Device data wipe on sign-out | OI-61 |
+| The module hour estimates themselves are unverified planning numbers | OI-44 |
+| The production password rule's breach check fails open and needs outbound HTTPS | SEC-02 in [17-security.md](17-security.md) |
+| The Dependabot config covers GitHub Actions only, and CI has no `composer audit` or `npm audit` | [17-security.md](17-security.md), [../CLAUDE.md](../CLAUDE.md) |
