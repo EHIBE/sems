@@ -219,21 +219,23 @@ Repository drift to resolve when the PWA work starts: the root `package.json` ha
 ```mermaid
 sequenceDiagram
     participant UI as Filament COA queue page
-    participant A as ApproveResultAction
+    participant A as ApproveResultAction, Verification
     participant G as Gate and policies
-    participant DB as MySQL, one transaction
-    participant E as ComputeStandings, pure
+    participant SUB as Submissions public Action
+    participant EVT as Events public Action
+    participant STD as Standings public Action
+    participant AUD as Audit public Action
     participant L as Listeners, queued
     UI->>A: execute(actor, versionId, expectedVersionNumber)
     A->>G: Gate::forUser(actor) authorize approve
     G-->>A: allowed, or AuthorizationException and audit of the denial
-    A->>DB: begin, load version, guard state and expected version
-    A->>DB: set state, approved_at, release_at, events.official_version_id
-    A->>E: official versions, points tables, policies, tie rules
-    E-->>A: standings rows as plain data
-    A->>DB: store standing snapshot, verification decision, audit row
-    A->>DB: commit
-    DB-->>L: after commit, ResultApproved dispatches
+    A->>A: begin one DB transaction, append the verification decision
+    A->>SUB: TransitionResultVersionAction, guard state and expected version, set approved_at and release_at
+    A->>EVT: SetOfficialVersionAction, point the event at the version
+    A->>STD: RecomputeStandingsAction, pure ComputeStandings, store the snapshot
+    A->>AUD: RecordAuditAction
+    A->>A: commit
+    A-->>L: after commit, ResultApproved dispatches
     L-->>UI: notifications queued, Reverb and database
     Note over A,L: The public snapshot changes only when uss:release-due runs after release_at
 ```

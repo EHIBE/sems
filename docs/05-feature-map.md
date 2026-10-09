@@ -32,6 +32,8 @@ Each feature is a vertical slice with its own actions, models, API, Filament cla
 
 Framework tables (`jobs`, `failed_jobs`, `cache`, `sessions`) belong to no feature. The column-level dictionary is in [07-data-model.md](07-data-model.md).
 
+The `FR-SET` requirements in [02-functional-requirements.md](02-functional-requirements.md) are spread across features and are not all the Settings feature. The edition name, the release delay and the tie-break list belong to Editions. The per-event delay override belongs to Events. Rehearsal editions belong to Editions. The Settings feature owns only the `settings` table (feature flags and system thresholds such as the SLA minutes).
+
 ## Public contracts
 
 What other features may import. Everything else in a feature is private to it.
@@ -39,12 +41,12 @@ What other features may import. Everything else in a feature is private to it.
 | Feature | Exposes |
 |---|---|
 | Accounts | `Role` enum, `ActorData` DTO, `CreateVolunteerAction`, `RecipientsForRole` query* |
-| Editions | `EditionData`, `CurrentEdition` query, `TieBreakRules` query* |
+| Editions | `EditionData` (includes the release delay), `CurrentEdition` query, `TieBreakRules` query* |
 | Directory | `DepartmentData`, `DepartmentList` query |
-| Events | `EventData`, `EntryData`*, `PointsTableData`*, `EventsForVolunteer` query, `SetOfficialVersionAction`*, event `ScheduleChanged` |
+| Events | `EventData` (includes the release delay override), `EntryData`*, `PointsTableData`*, `EventsForVolunteer` query, `SetOfficialVersionAction`*, `MarkEventLockedAction`*, event `ScheduleChanged` |
 | Submissions | `ResultVersionData`, `SubmitResultAction`, `TransitionResultVersionAction`*, `OfficialResults` query contract, `ReleasableResults` query*, event `ResultSubmitted`, event `ForfeitReported`* |
 | Verification | `ApproveResultAction`, `RejectResultAction`, `CorrectResultAction`, `ReopenResultAction`, `LockEventAction`, events `ResultApproved`, `ResultRejected`, `ResultCorrected`, `ResultReopened`*, `ResultLocked`* |
-| Scoring | `ComputeEventPoints` (pure), `RoundData` |
+| Scoring | `ComputeEventPoints` (pure), `RoundData`, `SetOfficialRoundVersionAction`* |
 | Judging | `TabulateRoundAction`, events `JudgeRoundLocked`*, `RoundTabulated`, `JudgeUnlocked`* |
 | Standings | `ComputeStandings` (pure), `RecomputeStandingsAction`*, `StandingsData`, event `StandingsRecomputed`* |
 | PublicRanking | `ReleaseDueAction`, event `ReleaseCompleted`*, the snapshot file |
@@ -94,12 +96,12 @@ flowchart TB
 | Scoring | Events (round belongs to an event, by id only) |
 | Submissions | Events, Accounts, Audit |
 | Judging | Events, Scoring, Submissions (`SubmitResultAction` for the tabulated result), Accounts, Audit |
-| Verification | Submissions, Events, Standings, Settings, Audit |
+| Verification | Submissions, Events, Scoring (round pointer), Editions (release delay), Standings, Settings (SLA thresholds), Audit |
 | Standings | Submissions (`OfficialResults`), Events (`PointsTableData`), Editions (`TieBreakRules`), Scoring (pure engine) |
 | PublicRanking | Standings, Submissions (`ReleasableResults`), Editions, Settings, Audit |
 | Notifications | Listens to events from every feature. Accounts (`RecipientsForRole`), Settings (feature flags) |
 | Reporting | Reads many features, only through contracts |
-| Health | Nothing in the domain. Reads framework state |
+| Health | Nothing in the domain. Reads framework state, and listens to `StandingsRecomputed` and `ReleaseCompleted` for the lag metrics |
 
 Verification depends on Standings and Standings does not depend on Verification, so there is no cycle. Judging depends on Submissions to create the tabulated result version, and Submissions never depends on Judging.
 
@@ -126,8 +128,8 @@ The rule set above has a consequence. `ApproveResultAction` (Verification) must 
 |---|---|---|
 | 1. Authorise the actor | `Gate::forUser($actor)->authorize(...)` | Verification policy |
 | 2. Load and guard the version | `Submissions` query returning `ResultVersionData` | Submissions |
-| 3. Move the version to Approved, set `release_at` | `TransitionResultVersionAction`* (it enforces the state machine in [11-verification-and-audit.md](11-verification-and-audit.md)) | Submissions |
-| 4. Point the event at the new official version | `SetOfficialVersionAction`* | Events |
+| 3. Move the version to Approved, set `release_at` from the release delay read through the Editions and Events contracts | `TransitionResultVersionAction`* (it enforces the state machine in [11-verification-and-audit.md](11-verification-and-audit.md)) | Submissions |
+| 4. Point the event (final ranking) or the round at the new official version | `SetOfficialVersionAction`* (Events) or `SetOfficialRoundVersionAction`* (Scoring) | Events or Scoring |
 | 5. Recompute standings | `RecomputeStandingsAction`* wrapping the pure `ComputeStandings` | Standings |
 | 6. Append the decision | Verification's own model `verification_decisions` | Verification |
 | 7. Write the audit row | `RecordAuditAction` | Audit |
