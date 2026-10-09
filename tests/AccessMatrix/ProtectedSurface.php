@@ -31,7 +31,13 @@ final class ProtectedSurface
                 continue;
             }
 
-            $class = $namespace.'\\'.str_replace('/', '\\', substr(str_replace('\\', '/', substr($file->getPathname(), strlen($directory) + 1)), 0, -4));
+            $relative = str_replace('\\', '/', substr($file->getPathname(), strlen($directory) + 1));
+
+            if (str_contains($relative, '/Tests/') || preg_match('/^[A-Z][A-Za-z0-9]*\.php$/', basename($relative)) !== 1) {
+                continue;
+            }
+
+            $class = $namespace.'\\'.str_replace('/', '\\', substr($relative, 0, -4));
 
             if (! class_exists($class)) {
                 continue;

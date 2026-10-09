@@ -33,3 +33,10 @@ parameters:
             paths:
                 - tests/Feature/*
                 - tests/Spikes/*
+                - tests/AccessMatrix/*
+        # Reason: Larastan resolves the forwarded Query Builder methods of an Eloquent Builder (whereIn, orderBy, the soft-delete restore and others) as static calls.
+        -
+            identifier: staticMethod.dynamicCall
+            paths:
+                - app/*
+                - database/seeders/*

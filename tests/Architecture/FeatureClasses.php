@@ -72,7 +72,7 @@ final class FeatureClasses
 
             $relative = str_replace('\\', '/', substr($file->getPathname(), strlen($root) + 1));
 
-            if (preg_match($pattern, $relative) !== 1) {
+            if (preg_match($pattern, $relative) !== 1 || ! self::isClassFile($relative)) {
                 continue;
             }
 
@@ -84,5 +84,11 @@ final class FeatureClasses
         }
 
         return $classes;
+    }
+
+    private static function isClassFile(string $relative): bool
+    {
+        return ! str_contains($relative, '/Tests/')
+            && preg_match('/^[A-Z][A-Za-z0-9]*\.php$/', basename($relative)) === 1;
     }
 }
