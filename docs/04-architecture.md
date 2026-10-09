@@ -254,7 +254,7 @@ The Gemini sample in `docs/reference/trackbase-information.txt` was verified aga
 | 4 | Provider referenced a `Database/Migrations` folder missing from its own tree | Migrations, factories and seeders are central in `database/` (ADR-25). The earlier PRD draft that showed per-feature `Database/` folders is corrected | Applied |
 | 5 | Events fired inside a transaction | `ShouldDispatchAfterCommit` | Applied, interface verified |
 | 6 | Sanctum cookie SPA auth for the PWAs | Tokens, because cookie SPA auth needs the same top-level domain and a CSRF handshake that is awkward offline (ADR-09) | Applied |
-| 7 | PHPStan "level 10" | `max` is the level name. Valid since PHPStan 2.0 (ADR-24) | Applied. `phpstan.neon` is still level 7, see [../CLAUDE.md](../CLAUDE.md) |
+| 7 | PHPStan "level 10" | `max` is the level name. Valid since PHPStan 2.0 (ADR-24) | Applied. `phpstan.neon` is level `max` since TB-10 |
 | 8 | Filament closure injection of Action classes | Not assumed. Spike S2 proves it or documents the fallback | Open, spike S2 |
 | 9 | Isolation by convention only | Pest `arch()` tests, Deptrac as fallback (ADR-16) | Applied in design, tests not written yet |
 | 10 | Feature providers not registered | List them in `bootstrap/providers.php` | Applied in design |
@@ -268,6 +268,6 @@ The Gemini sample in `docs/reference/trackbase-information.txt` was verified aga
 | Naming | Actions end in `Action` with one public `execute`. Enum cases TitleCase, string values snake_case. Booleans read as questions (`is`, `has`, `can`). Domain terms from [28-glossary.md](28-glossary.md) |
 | Files | Create with `php artisan make:` commands and `--no-interaction` |
 | Git | Short-lived task branches, one logical change per commit, message `type: [TB-#] Action item`, conventional types only |
-| CI gates today | `composer ci:check` runs `npm run check` (vite-plus `vp check`), `npm run types:check` (`vue-tsc --noEmit`), then `composer test` (Pint test mode, PHPStan, `artisan test`). Planned gates are in [20-testing.md](20-testing.md) |
+| Checks | `composer ci:check` is the one gate, and the pre-push hook and the CI workflow both run it. `commit-msg` enforces the message format and `pre-commit` fixes and formats (D37). The parts of the gate, the hooks and the planned gates are in [20-testing.md](20-testing.md) |
 | Releases | Tag per deployable build. Release notes in the repo |
 | Secrets | `.env` only on the server. Nothing in the repo |

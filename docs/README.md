@@ -33,7 +33,7 @@ Status: baseline written in TB-2 on 2026-10-09. Product version 0.10, not yet ap
 | What are the threats and controls | [17-security.md](17-security.md) |
 | Which personal data is held and for how long | [18-privacy.md](18-privacy.md) |
 | What server, processes, backups, deploys and costs | [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) |
-| How is it tested, what are the CI gates | [20-testing.md](20-testing.md) |
+| How is it tested, what runs before each commit and push, what are the CI gates | [20-testing.md](20-testing.md) |
 | What is built when, how many hours, which spikes | [21-delivery-plan.md](21-delivery-plan.md) |
 | What can go wrong, which fallback runs | [22-risks-and-contingencies.md](22-risks-and-contingencies.md) |
 | What to do on event day and during an incident | [23-runbook.md](23-runbook.md) |

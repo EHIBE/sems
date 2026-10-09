@@ -2,12 +2,12 @@
 
 | Field | Value |
 |---|---|
-| Topic | How the system is verified: test layers, golden scoring tests, access-matrix and state-machine tests, CI gates, rehearsal and the hand checks before an event |
-| Answers | Which tool tests what. Where tests live. What must pass before a change merges. Which flows are checked by hand before the event. When the rehearsal happens |
-| Owns IDs | Rules `TST-01` to `TST-10` |
-| Decisions | D21, D24, ADR-16, ADR-19 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
+| Topic | How the system is verified: test layers, golden scoring tests, access-matrix and state-machine tests, local git hooks, CI gates, rehearsal and the hand checks before an event |
+| Answers | Which tool tests what. Where tests live. What runs before each commit and push. What must pass before a change merges. Which flows are checked by hand before the event. When the rehearsal happens |
+| Owns IDs | Rules `TST-01` to `TST-13` |
+| Decisions | D21, D24, D37, ADR-16, ADR-19, ADR-32 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [05-feature-map.md](05-feature-map.md), [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md) |
-| Status | Rewritten in TB-2, 2026-10-09. Only the starter example tests exist today |
+| Status | Rewritten in TB-2, 2026-10-09. Local hooks, the single gate and PHPStan level `max` added in TB-10, 2026-10-09. Only the starter example tests exist today |
 
 ## Rules
 
@@ -22,9 +22,14 @@
 | TST-07 | A test is never weakened, skipped or deleted to make a change pass. Deleting a test needs approval |
 | TST-08 | Each Gherkin scenario in [02-functional-requirements.md](02-functional-requirements.md) has one named Pest test. Test names say the behaviour |
 | TST-09 | Each protected route, Action or Filament action is in the access-matrix dataset (ACL-12) |
-| TST-10 | PHPStan runs at level `max` on all of `app/`, including feature tests. There is no baseline growth |
+| TST-10 | PHPStan runs at level `max` with `phpstan-strict-rules` and the Pest extension on `app/`, `bootstrap/app.php`, `config/`, `database/`, `routes/` and `tests/`, which includes feature tests. There is no baseline |
+| TST-11 | Three git hooks run through Husky: `commit-msg` checks the subject, `pre-commit` fixes and formats, `pre-push` runs the full gate. They call project scripts for every code check. Apart from that the hooks hold only the commit message pattern (`commit-msg`) and the staging guard (`pre-commit`). They are never skipped (`--no-verify`, `HUSKY=0`) |
+| TST-12 | `composer ci:check` is the one gate. The pre-push hook and the CI workflow run the same command, so the two cannot drift |
+| TST-13 | A PHPStan error is fixed in the code. There is no baseline and no inline `@phpstan-ignore`. An `ignoreErrors` entry in `phpstan.neon` is allowed only with an identifier, a path and a written reason, and is removed when the cause goes away |
 
-Pending repo changes, tracked in [../CLAUDE.md](../CLAUDE.md): `phpunit.xml` has testsuites for `tests/Unit` and `tests/Feature` only. `tests/Pest.php` binds `Tests\TestCase` and `RefreshDatabase` to `Feature` only. `phpstan.neon` is level 7. The PHP test paths, the Pest binding and the level change when the first feature is built.
+Pending repo changes, tracked in [../CLAUDE.md](../CLAUDE.md): `phpunit.xml` has testsuites for `tests/Unit` and `tests/Feature` only. `tests/Pest.php` binds `Tests\TestCase` and `RefreshDatabase` to `Feature` only. The PHP test paths and the Pest binding change when the first feature is built. `phpstan.neon` already covers `app/`, so feature tests under `app/Features/<Feature>/Tests` are analysed without a change.
+
+Pest closures do not give PHPStan the type of `$this`. Tests therefore call the typed functions of `pest-plugin-laravel` (`get()`, `actingAs()` and the rest of `Pest\Laravel`) and avoid `$this->` helpers where a function exists.
 
 ## Test layers
 
@@ -33,7 +38,8 @@ Pending repo changes, tracked in [../CLAUDE.md](../CLAUDE.md): `phpunit.xml` has
 | Unit | Pest 5.3.1 | Installed | Standings function, tie policies, forfeit, judging methods, state machine guards | 100 percent of the worked examples in [09-scoring-rules.md](09-scoring-rules.md) and [10-judging-rules.md](10-judging-rules.md) |
 | Feature | Pest with `pest-plugin-laravel` 5.0.1 | Installed | Actions, policies, API endpoints, idempotency, release scheduler | Every FR with a Gherkin example |
 | Architecture | Pest `arch()` | Installed with Pest | Feature isolation, no cross-feature model imports, Actions as the only entry into business logic, readonly DTOs, no `env()` outside `config/` | All rules in [05-feature-map.md](05-feature-map.md) enforced |
-| Static | Larastan 3.13.0 on PHPStan 2.3.1 | Installed | Types | Level `max`, zero errors, no baseline growth |
+| Static | Larastan 3.13.0 on PHPStan 2.3.1, with `phpstan-strict-rules` 2.1.0 and the Pest extension | Installed, level `max` | Types and strict rules | Zero errors, no baseline |
+| Refactor | Rector 2.7.0 (PHP sets, dead code, code quality, coding style, type declarations) | Installed | Missing types, dead code, and `declare(strict_types=1)` where Rector can prove it safe (see drift 22 in [../CLAUDE.md](../CLAUDE.md)). Applied migrations (`database/migrations`) are skipped. `composer refactor:check` is a dry run that fails on any pending change | Zero pending changes |
 | Browser (panels) | `pest-plugin-browser` 5.1.1 | Planned, needs approval | Filament panels: COA approve, reject, correct | 5 key flows |
 | Frontend unit | Vitest through `vp test` (4.1.11, a dependency of vite-plus) with Vue Test Utils 2.5.1 | Vitest provided by vite-plus, Vue Test Utils planned | Outbox logic, stores, formatters | The outbox state machine fully covered |
 | E2E and offline | Playwright 1.63.0 | Planned, needs approval | Volunteer and judge PWAs: offline submit, reconnect sync | Spike S3 scenarios, also on real devices |
@@ -89,15 +95,48 @@ Listed in [08-api.md](08-api.md) and [17-security.md](17-security.md): idempoten
 | Config | No `env()` outside `config/` |
 | Hygiene | `declare(strict_types=1)` in every file. No `dd`, `dump` or `var_dump` |
 
+## Local checks
+
+Husky 9.1.7 installs the hooks in `.husky/`. `composer setup` runs `npm run prepare` to register them, because `.npmrc` sets `ignore-scripts=true` and `npm install` alone would not (TST-11, ADR-32).
+
+| Hook | Runs | Blocks when |
+|---|---|---|
+| `commit-msg` | A pattern check on the first line that is not a comment | The subject is not `type: [TB-#] Action item` with a conventional type and a ticket. `Merge `, `Revert "`, `fixup!` and `squash!` subjects are exempt |
+| `pre-commit` | `npm run pre-commit`: Rector, `ide-helper:generate`, `ide-helper:models -RW`, Pint, then `vp check --fix` | A staged file also has unstaged changes (checked first), or a tool fails |
+| `pre-push` | `npm run ci:check`, which is `composer ci:check` | Any gate fails |
+
+How `pre-commit` treats the working tree:
+
+| Situation | Behaviour |
+|---|---|
+| Tools run on the whole project | Rector, Pint and `vp check --fix` rewrite files in place |
+| After the tools | Only the paths that were already staged are staged again, so their fixes join the commit. Nothing else is staged |
+| Untracked and unstaged files | Stay out of the commit. A tool may still rewrite them in the working tree, and they stay unstaged |
+| A file that is partly staged | The commit is refused before any tool runs, with the file names. Stage the rest of the file or undo the unstaged part |
+| Generated ide-helper output | `_ide_helper.php` and `.phpstorm.meta.php` are git-ignored, and so is `_ide_helper_models.php`, which `-W` does not write. The model docblocks that `-RW` writes are part of the model file and are committed with it |
+| Model docblocks | `ide-helper:models -RW` removes every `@property`, `@property-read`, `@property-write`, `@method` and `@mixin` tag from a model class docblock, hand-written ones included, and writes them again from the local database schema. A model whose table is missing gets no property tags, and a failing model is reported and skipped while the command still exits 0. Run the migrations before committing a model or migration change. Do not hand-edit those tags |
+
+The gate is one command. Its parts are defined here, and other files link to this section instead of repeating them:
+
+| Command | What it runs |
+|---|---|
+| `composer ci:check` | `composer check`, then `composer test` |
+| `composer check` | `refactor:check` (Rector dry run), `lint:check` (Pint test mode), `types:check` (PHPStan), `npm run check` (`vp check`), `npm run types:check` (`vue-tsc`) |
+| `composer test` | `artisan config:clear`, then `artisan test` |
+| `composer fix` | Rector, Pint, then `npm run check:fix` |
+
 ## CI gates
+
+The workflow `.github/workflows/tests.yml` runs `composer setup` and then `composer ci:check` (TST-12). A new run on the same branch cancels the older one, except on `main`. The job times out after 20 minutes. Composer downloads are cached on `composer.lock` and npm downloads on `package-lock.json`. A local hook can be skipped, so the CI check is the backstop. It must be made a required check on `main` in the GitHub branch rules. That is a repository setting for the owner and is not done by the code (tracked in [../CLAUDE.md](../CLAUDE.md)).
 
 | Gate | Command | Status |
 |---|---|---|
-| JS lint and format | `npm run check` | Wired in `composer ci:check` |
-| JS types | `npm run types:check` | Wired |
-| PHP style | `composer lint:check` (Pint test mode, inside `composer test`) | Wired |
-| PHP types | `composer types:check` (PHPStan, inside `composer test`) | Wired at level 7. Target `max` |
-| PHP tests | `php artisan test` (inside `composer test`) | Wired |
+| Refactor | `composer refactor:check` (Rector dry run) | Wired in `composer check` |
+| PHP style | `composer lint:check` (Pint test mode) | Wired in `composer check` |
+| PHP types | `composer types:check` (PHPStan) | Wired in `composer check`, level `max` |
+| JS lint and format | `npm run check` | Wired in `composer check` |
+| JS types | `npm run types:check` | Wired in `composer check` |
+| PHP tests | `php artisan test` | Wired in `composer test` |
 | MySQL 8.4 migration job | New CI job | Planned |
 | Dependency audits | `composer audit`, `npm audit` | Planned |
 | Frontend unit | `vp test` | Planned |
@@ -126,7 +165,7 @@ The Rehearsal edition kind (FR-SET-004, [07-data-model.md](07-data-model.md)) ru
 A story is done when:
 
 1. Its FR has passing feature tests, and its Gherkin scenarios have named tests.
-2. Pint and Larastan are clean, and no baseline was added.
+2. Rector, Pint and Larastan (level `max` with the strict rules) are clean, and no baseline or inline ignore was added.
 3. The access-matrix test covers any new route, Action or panel action.
 4. Audit rows exist for state changes.
 5. The UI passes axe on the new screen.
