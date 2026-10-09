@@ -1,0 +1,359 @@
+INFORMATION ABOUT TRACKBASE.
+
+NAME: TrackBase: Unified Scoring System (USS)
+
+FOR CONTEXT, IN DECEMBER 12 - 19, 2026 (THIS TIME IS NOT YET FINAL), WE WILL HAVE OUR INTRAMURALS 2026 FOR NOTRE DAME OF DADIANGAS UNIVERSITY (NDDU).
+
+INTRAMURALS IS LIKE A SPORTS FEST WHERE 5 DIFFERENT DEPARTMENTS WILL COMPETE IN VARIOUS ACTIVITIES SUCH AS SPORTS, ACADEMIC, SOCIO-CULTURAL, AND HIYAS (HIYAS NG NDDU IS LIKE A PAGEANT WITH DIFFERENT CATEGORIES, ETC., AND A Q/A PORTION).
+
+THESE 5 DEPARTMENTS ARE THE FOLLOWING:
+1. Business College (BC) Red Lions
+2. College of Education, Arts, and Sciences (CEAS) Black Manta Rays
+3. College of Engineering, Architecture, and Technology (CEAT) Orange Foxes
+4. College of Health Sciences (CHS)
+5. Senior High School (SHS) Yellow Tamaraws
+
+IN TERMS OF THE EVENTS, I CAN'T SAY FOR CERTAIN RIGHT NOW.
+
+BUT IN THE WORKING FOLDER, THERE IS TWO FILES NAMED:
+1. flora-2026.pdf
+2. sidhi-2026.pdf
+
+THESE WERE THE EVENTS THAT WE HAD LAST ACADEMIC YEAR. INTRAMURALS AND UNIVERSITY WEEK.
+
+SO FOR THIS CURRENT ACADEMIC YEAR, UNIVERSITY WEEK WAS REMOVED AND NOW IT'S JUST INTRAMURALS COMBINING EVERYTHING.
+
+---
+
+I HOPE I GAVE YOU ENOUGH CONTEXT. NOW, I WANT TO GO BACK TO TO TRACKBASE.
+
+BEFORE WE PROCEED I WOULD LIKE TO GIVE YOU THE RELATED ORGANIZATIONS TO THE WORKFLOW.
+
+THERE ARE 3 PRIMARY INSITUTIONAL STUDENT ORGANIZATIONS INVOLVED:
+1. Supreme Student Government (SSG) - THEY ARE THE ONE WHO FACILIATE EVERYTHING. THEY ARE THE ONE WHO MAKES THE EVENTS, FUND THE EVENTS, BASICALLY THE MAIN FACILITATOR AND ORGANIZER OF THE ENTIRE INTRAMURALS.
+2. Commission on Audit (COA) - THEY MAKE SURE THE SCORING AND SUCH OF THE INTRAMURALS AND EVENTS ARE CORRECT. THEY VERIFY WHO WILL BECOME CHAMPION BASED ON THE DIFFERENT POINTS.
+3. The Voice Publication (TVP) - THE OFFICIAL STUDENT PUBLICATION OF NDDU, THEY WILL POST ABOUT THE RESULTS AND SUCH.
+
+SO THE FLOW IS BASICALLY:
+1. SSG HAS STUDENT VOLUNTEERS IN THEIR VOLUNTEERING COMMITTEE. THESE VOLUNTEERS ARE ASSIGNED DUTIES DURING INTRAMURALS AND THEIR JOB IS TO BASICALLY TO GATHER SCORING SHEET FROM THE ORGANIZERS OF EACH GAME/EVENT. BASICALLY FOR EACH EVENT, THEY HIRE LIKE A PROFESSIONAL REFERREE OR SCORING-MAN SO THEY HAVE A FORM FOR THE SPECIFICS OF THE GAME LIKE WHO WON WHO LOST, THE RANKINGS, THE SCORES, ETC.
+2. SO BASICALLY THE STUDENT VOLUNTEERS JOB IS TO GET THAT.
+3. THEN I BELIEVE THERE ARE 2 COPIES OF THAT SCORING SHEET. ONE SCORE SHEET WILL GO TO COA SINCE COA WILL TABULATE EVERYTHING AND ANOTHER SCORE SHEET WILL GO TO SSG JUST FOR KEEPSAKE JUST IN CASE.
+4. THEN AFTER COA VERIFIES THE SCORES AND SUCH, THEY WILL SEND THE RESULTS IN A GROUP CHAT WITH TVP IN IT SO THEY WILL SEND THE SCORES.
+5. THEN THE TVP RECEIVES THE RESULTS, TVP MAKES THE NECESSARY PUBMATS THEN POSTS THE RESULTS IN THE PAGE.
+
+---
+
+NOW THE MAIN PROBLEM THE WORKFLOW IS ENCOUNTERING IS THAT WHEN TIMES GET HECTIC AND PEOPLE GET LAZY, THE DISSEMATION OF INFORMATION BECOMES TOO HARD AND SLOW.
+
+SOMETIMES WHEN AN EVENT FINISH, IT COULD TAKE 1-2 HOUR BEFORE IT REACHES THE COA AND WOULD TAKE COA ANOTHER 30 MINUTES TO VERIFY BEFORE SENDING TO TVP AND BY THAT TIME THE NEWS OF THE EVENT COULD BE EXPIRED OR NOT VERY VIABLE ANYMORE.
+
+SO, IT'S VERY SLOW. COULD BE NEGLECTED. HARD TO TRACK ESPECIALLY IF WE JUST TYPE IN GROUP CHAT. AND GENERALLY IT'S A HASSLE.
+
+---
+
+THAT'S WHY WE PLAN TO COMBAT THIS THROUGH MAKING A WEB APPLICATION TO BE DEVELOPED BY THE JUNIOR PROGRAMMERS GROUP (JPG).
+
+USING LARAVEL, LARAVEL FILAMENT AND VUE 3 PWA AS THE FRONTEND. (USE THE LATEST VERSIONS)
+
+WE'RE BASICALLY TRYING TO COMBAT THIS. AND FIX THIS PROBLEM.
+
+I BELIEVE THERE IS 4 DIFFERENT PANEL PROVIDERS (I THINK. YOU CAN REFUTE THIS IF IT'S WRONG.)
+1. JPG'S PANEL PROVIDER (FOR TECH / ADMIN / INCLUDE LIKE THE DIFFERENT ACCOUNTS AND SUCH IN CASE MISSING PASSWORDS, ETC.)
+2. SSG'S PANEL PROVIDER (FOR ORGANIZING THE EVENT. THEY CAN CHANGE THE INTRAMURALS NAME ON THE SETTINGS, THEY CAN CREATE EVENTS, WHAT POINTS FOR EACH EVENT RANKINGS, CREATE HOW THE SCORING WORKS, IF IT'S ROUND-ROBIN TOURNA STYLE, ETC. ETC. THEY CAN ALSO ADD THE DIFFERENT DEPARTMENTS, THEY CAN ALSO LIKE ASSIGN EVENTS TO A VOLUNTEER ETC. CREATE ACCOUNTS FOR VOLUNTEERS ETC.)
+3. COA'S PANEL PROVIDER (FOR VERIFYING THE SCORES SENT BY THE VOLUNTEERS. THEY CAN TABULATE EVERYTHING, SEE THE ENTIRE SCORE UPFRONT.)
+4. TVP'S PANEL PROVIDER (WE CAN SEE ALL THE EVENTS SCORES AND SEE IF IT'S VERIFIED OR NOT. SO AT LEAST EVEN IF IT'S NOT VERIFIED, WE CAN MAKE ARTICLES.)
+
+ADDITIONAL PANEL: THE VUE 3 PWA FRONTEND FOR THE VOLUNTEERS. IN THEIR PANEL, THEY JHAVE AUTH OF COURSE THEN THEY CAN LOGIN AND SEE THEIR ASSIGNED EVENTS. THEN THEY CAN INPUT THE SCORE, THE WINNERS ETC. ETC. IN THEIR PANEL. THEN WHEN THEY SUBMIT, IT WILL IMMEDIAELYT SEND TO SSG, COA AND TVP'S CHANNEL. THEN IT'S FOR COA TO VERIFY.
+
+ADDITIONAL SYSTEM: A DEDICATED JUDGING SYSTEM. SO FOR EVENTS LIKE SOCIO-CULTURAL, HIYAS AND OTHER EVENTS THAT REQUIRE JUDGING, HAVE A DEDICATED USE FOR THAT USING VUE 3 PWA, SO IF SSG MAKES A EVENT WITH A JUDGING SYSTEM, SO IT WILL AUTOMATICALLYT CREATE THAT JUDGING EVENT, SO SSG CAN SET HOW MANY JUDGES, WHO ARE THE JUDGES, JUDGES PIN CODE. SO THE JUDGING SYSTEM WILL HAVE A AUTH ALSO FOR THE JUDGE TO GO. THEN AFTER THE JUDGES JUDGE AN EVENT, IT WILL ALSO SEND TO THE SSG, COA, AND TVP CHANNEL, THEN COA WILL HAVE TO TABULATE AND VERIFY IF THE SCORES ARE CORRECT. SAME THING SAME THING.
+
+NOW, IN TERMS OF THE OVERALL RANKINGS, ONLY THE COA AND TVP CAN SEE. IT STILL NEED TO BE VERIFIED BY COA.
+
+ADDITIONAL PAGE: A PUBLICALLY-ACCESSIBLE LIVE RANKING PAGE. (VUE 3, NOT NECESSARILY A PWA)
+- SO HERE, ORG CAN ACTUALLY SEE THE RANKING OF THEM, BUT IT IS ALWAYS 2 HOURS LATE. THEY WILL ONLY ACCOUNT FOR THE EVENTS THAT THE COA VERIFIED. SO AFTER COA VERIFIED, THE POINTS WILL ADD OF THAT SPECIFIC EVENT.
+- THE REASON FOR THIS IS FOR TVP TO HAVE AMPLE ENOUGH TIME TO POST, SO TVP MUST ALWAYS BE THE FIRST TO POST THEN IT'LL JUST REFLECT ON THE PAGE LATER ON.
+
+---
+
+SO THE MAIN FEATURES WOULD BE OF COURSE THE BACKEND WHICH WILL BE LARAVEL FILAMENT.
+FRONTEND: VUE 3 AND VUE 3 PWA.
+MAIN BACKEND: LARAVEL
+
+PEST FOR TESTING
+
+AND YEAH BASED ON THE DIFFERENT PARTS OF THE PROJECT, ADD MORE PACKAGES AND LIBRARIES TO MAKE THIS COME INTRO FRUITION.
+
+MAKE SURE TO ALWAYS USE THE LATEST VERSIONS.
+
+---
+
+AND YEAH FOR THE ENTIRE PROJECT, WE WILL BE USING A VERTICAL SLICE (MODULAR MONOLITH) PROJECT USING FEATURES-ACTION ARCHIUTECTURE.
+
+THIS IS JUST AN EXAMPLE FROM GEMINI BUT YOU MAY VERIFY THIS:
+
+The Feature-Action architecture within a Modular Monolith groups all layers of a business capability into a single, highly cohesive boundary. By replacing standard technical layers with a `Features` directory, you create self-contained micro-applications within a single Laravel codebase.
+
+This structure perfectly supports a Vue 3 PWA via API and a Filament Admin panel by centralizing the business logic into reusable Action classes.
+
+## 1. The Directory Structure
+
+### Backend (Laravel + Filament)
+
+Everything related to a domain concept lives entirely within its Feature directory. The global `app/Http/Controllers` and `app/Models` directories are abandoned.
+
+```text
+app/
+├── Features/
+│   ├── Orders/
+│   │   ├── Actions/                 
+│   │   │   ├── PlaceOrderAction.php
+│   │   │   └── FulfillOrderAction.php
+│   │   ├── Api/                     
+│   │   │   ├── Controllers/
+│   │   │   │   └── StoreOrderController.php
+│   │   │   ├── Requests/
+│   │   │   │   └── StoreOrderRequest.php
+│   │   │   └── Resources/           
+│   │   │       └── OrderResource.php
+│   │   ├── Filament/                
+│   │   │   ├── Resources/
+│   │   │   │   ├── OrderResource.php
+│   │   │   │   └── OrderResource/Pages/
+│   │   │   └── Widgets/
+│   │   ├── Models/
+│   │   │   └── Order.php
+│   │   ├── Enums/                   
+│   │   │   └── OrderStatus.php
+│   │   ├── DTOs/                    
+│   │   │   └── OrderData.php
+│   │   ├── Events/                  
+│   │   │   └── OrderPlaced.php
+│   │   └── Providers/
+│   │       └── OrderFeatureProvider.php
+│   └── Inventory/
+│       └── ...
+├── Shared/                          
+│   └── Core/
+│       └── BaseAction.php
+└── Providers/
+    └── AppServiceProvider.php
+
+```
+
+### Frontend (Vue 3 PWA)
+
+The frontend mirrors the backend boundaries. UI components, state management, and API calls are grouped by feature.
+
+```text
+src/
+├── features/
+│   ├── orders/
+│   │   ├── api/
+│   │   │   └── orderApi.js
+│   │   ├── components/
+│   │   │   ├── OrderSummaryCard.vue
+│   │   │   └── CheckoutForm.vue
+│   │   ├── composables/
+│   │   │   └── useOrderPlacement.js
+│   │   ├── stores/
+│   │   │   └── orderStore.js
+│   │   └── types/
+│   │       └── orderStatus.js
+│   └── inventory/
+├── shared/                          
+│   ├── components/                  
+│   └── utils/
+└── App.vue
+
+```
+
+---
+
+## 2. Architectural Boundaries & Rules
+
+To maintain high cohesion and prevent "spaghetti code", you must enforce strict architectural rules across features:
+
+1. **Strict Feature Isolation:** The `Orders` feature cannot directly query the `Inventory` tables using Eloquent. Cross-feature communication must happen via public DTOs, public Actions, or domain Events.
+2. **Action-Driven Logic:** Controllers (API) and Filament Resources handle only HTTP and UI concerns. They instantly delegate execution to an Action class.
+3. **No Nested Ifs / YAGNI:** Actions use early returns (guard clauses) to handle invalid states. Abstractions (interfaces/repositories) are omitted unless multiple implementations of a specific service are actively required.
+4. **PHPStan Level 10 Compliance:** Enums enforce strict state definitions, and DTOs replace associative arrays for internal data passing.
+
+---
+
+## 3. Production Implementation Details
+
+### The Enum (State Control)
+
+Defines exact, type-safe states for the feature.
+
+```php
+declare(strict_types=1);
+
+namespace App\Features\Orders\Enums;
+
+enum OrderStatus: string
+{
+    case PENDING = 'pending';
+    case FULFILLED = 'fulfilled';
+    case CANCELLED = 'cancelled';
+}
+
+```
+
+### The Action (Core Business Logic)
+
+This class executes the exact business requirements. It utilizes guard clauses and database transactions to guarantee data integrity. It has zero knowledge of where the request came from.
+
+```php
+declare(strict_types=1);
+
+namespace App\Features\Orders\Actions;
+
+use App\Features\Orders\Models\Order;
+use App\Features\Orders\Enums\OrderStatus;
+use App\Features\Orders\Events\OrderFulfilled;
+use Illuminate\Support\Facades\DB;
+use RuntimeException;
+
+final class FulfillOrderAction
+{
+    public function execute(Order $order): void
+    {
+        // guard against invalid order states
+        if ($order->status !== OrderStatus::PENDING) {
+            throw new RuntimeException('only pending orders can be fulfilled');
+        }
+
+        // guard against empty orders
+        if ($order->items()->doesntExist()) {
+            throw new RuntimeException('cannot fulfill an empty order');
+        }
+
+        // execute transaction safely
+        DB::transaction(function () use ($order): void {
+            $order->update(['status' => OrderStatus::FULFILLED]);
+            
+            // dispatch event for other features (e.g., inventory) to react to
+            event(new OrderFulfilled($order->id));
+        });
+    }
+}
+
+```
+
+### The API Controller (Vue PWA Consumer)
+
+This class routes the HTTP request from the Vue 3 app to the Action.
+
+```php
+declare(strict_types=1);
+
+namespace App\Features\Orders\Api\Controllers;
+
+use App\Features\Orders\Actions\FulfillOrderAction;
+use App\Features\Orders\Models\Order;
+use Illuminate\Http\JsonResponse;
+
+final class FulfillOrderController
+{
+    public function __invoke(Order $order, FulfillOrderAction $action): JsonResponse
+    {
+        $action->execute($order);
+
+        return response()->json([
+            'message' => 'order fulfilled successfully',
+            'status' => $order->status->value,
+        ]);
+    }
+}
+
+```
+
+### The Filament Resource (Back-Office Admin)
+
+Filament components sit parallel to the API. They inject the exact same Action to ensure business logic is perfectly consistent across both user interfaces.
+
+```php
+declare(strict_types=1);
+
+namespace App\Features\Orders\Filament\Resources;
+
+use App\Features\Orders\Models\Order;
+use App\Features\Orders\Enums\OrderStatus;
+use App\Features\Orders\Actions\FulfillOrderAction;
+use Filament\Resources\Resource;
+use Filament\Tables;
+use Filament\Tables\Table;
+
+final class OrderResource extends Resource
+{
+    protected static ?string $model = Order::class;
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->columns([
+                Tables\Columns\TextColumn::make('id'),
+                Tables\Columns\TextColumn::make('status')
+                    ->badge(),
+            ])
+            ->actions([
+                Tables\Actions\Action::make('fulfill')
+                    ->requiresConfirmation()
+                    ->hidden(fn (Order $record): bool => $record->status !== OrderStatus::PENDING)
+                    ->action(fn (Order $record, FulfillOrderAction $action) => $action->execute($record))
+                    ->successNotificationTitle('order fulfilled'),
+            ]);
+    }
+}
+
+```
+
+### The Feature Service Provider (The Glue)
+
+Each feature manages its own infrastructure registration. This completely decouples it from global Laravel route or migration files, making the feature portable and easily testable.
+
+```php
+declare(strict_types=1);
+
+namespace App\Features\Orders\Providers;
+
+use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\Route;
+use Filament\Facades\Filament;
+use App\Features\Orders\Filament\Resources\OrderResource;
+
+final class OrderFeatureProvider extends ServiceProvider
+{
+    public function boot(): void
+    {
+        // load feature-specific migrations
+        $this->loadMigrationsFrom(__DIR__ . '/../Database/Migrations');
+
+        // register feature-specific api routes
+        Route::prefix('api/orders')
+            ->middleware(['api', 'auth:sanctum'])
+            ->group(__DIR__ . '/../Api/Routes/api.php');
+
+        // register filament resources specific to this feature
+        Filament::serving(function (): void {
+            Filament::registerResources([
+                OrderResource::class,
+            ]);
+        });
+    }
+}
+
+```
+
+---
+
+THEN YEAH. JUST AN EXAMPLE BUT THAT;'S BASICALLY THE ARCHITECTURE WE TRYING TO MAKE.
+
+---
+
+IN TERMS OF THE COLOR PALETTE AND DESIGN, LET'S GO WITH THE COLOR OF NOTRE DAME OF DADIANGAS UNVIERSITY. INSIDE THE FOLDER, THERE ARE ALSO LOGO IMAGES FOR YOUR REFERENCE FOR ALL ORGS.
+
+---
+
+THEN YEAH. THIS IS JUST FOR INFORMATION. IF YOU HAVE ANY QUESTIONS, PLEASE DO NOT HESITATE TO ASK ME IN A INTERACTIVE WAY.
