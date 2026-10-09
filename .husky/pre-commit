@@ -1,7 +1,5 @@
 #!/bin/sh
-partially_staged=$(git diff --cached --name-only --diff-filter=ACMR | while IFS= read -r path; do
-    git diff --quiet -- "$path" || printf '%s\n' "$path"
-done)
+partially_staged=$(git diff --cached --name-only --diff-filter=ACMR -z | xargs -0 -n1 sh -c '[ -z "$1" ] || git diff --quiet -- "$1" || printf "%s\n" "$1"' sh)
 
 if [ -n "$partially_staged" ]; then
     echo "Commit blocked: these files have both staged and unstaged changes." >&2
