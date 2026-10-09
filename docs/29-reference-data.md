@@ -1,0 +1,253 @@
+# 29 Reference data
+
+| Field | Value |
+|---|---|
+| Topic | The seed data and the reference schedules (SIDHI 2025 and FLORA 2026) that the system is sized and seeded from, with their data quality issues |
+| Answers | Which departments, categories and venues are seeded. What the two reference schedules contain. How many scoreable events there are and on what basis. Which problems the source schedules have |
+| Owns IDs | Data quality issues `DQ-F1` to `DQ-F10`, `DQ-S1` to `DQ-S10` |
+| Related | [07-data-model.md](07-data-model.md), [21-delivery-plan.md](21-delivery-plan.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [27-open-items.md](27-open-items.md) |
+| Status | Rebuilt in TB-2, 2026-10-09, from the two PDFs read page by page (7 pages, legends included). The PDFs in `docs/reference/` are the source. The 2026 event list is not known (OI-49), so events stay fully data-driven |
+
+## Seed data
+
+Departments (fixed, D2). Colours are a proposal (OI-23).
+
+| Code | Name | Team | Colour |
+|---|---|---|---|
+| BC | Business College | Red Lions | `#C8102E` |
+| CEAS | College of Education, Arts, and Sciences | Black Manta Rays | `#111111` |
+| CEAT | College of Engineering, Architecture, and Technology | Orange Foxes | `#F26B0F` |
+| CHS | College of Health Sciences | White Wolves | `#FFFFFF` with outline |
+| SHS | Senior High School | Yellow Tamaraws | `#FFD400` |
+
+The information file lists CHS without a team name. The team name White Wolves comes from the source prompt.
+
+Categories are data, not an enum. FLORA 2026 used Academic (blue), Sports (green), Socio-Cultural (pink), Hiyas (red) and Partner Clubs (orange). SIDHI 2025 used Academic, Sports and Socio-Cultural. Seeded: Sports, Academic, Socio-Cultural, Hiyas, Partner Clubs.
+
+Venues (15, FR-EVT-004): Covered Area 1, Covered Area 2, Open Field, Takraw Court, Tennis Court, Fitness Center, Library, Auditorium, Conference Room C, NDDU Grounds, HRM Building, LS 409, LS 411, AVR 1, RB. AVR 1 appears only in SIDHI. "LS 409 & 411" in SIDHI is two venues, and "Field" in one SIDHI row is Open Field.
+
+Roles: `jpg_admin`, `ssg_officer`, `coa_member`, `tvp_staff`, `volunteer` (D22). A judge is a handle and PIN, not a role.
+
+## Scoreable events by schedule
+
+Counts are computed from the transcription below. A "scoreable candidate" is a competition that may earn points. Ceremonies, services, masses and the awarding are excluded (OI-46). Each named competition is one event, and its rounds, shooting, editing, judging and repeat days are sessions. Gender splits are unknown (OI-08), so the real count may be higher.
+
+| Edition | Academic | Sports | Socio-Cultural | Hiyas | Partner Clubs or no colour | Total |
+|---|---|---|---|---|---|---|
+| FLORA 2026 | 8 | 21 | 9 | 1 contest (3 segments) | 1 | 40 counting Hiyas as one contest, 42 counting its 3 segments |
+| SIDHI 2025 | 8 | 14 (4 of them esports) | 1 (Socio Night) | 0 | 1 (Likas Teatro Play, no colour) | 24 |
+
+The earlier PRD draft gave SIDHI as "about 22" with "about 11" sports. The schedule shows 14 sports, so the total is 24. The 40 and 42 for FLORA are both right and differ only in how Hiyas is counted. The planning figures for sizing are 60 events and a 100-event stress case ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md)).
+
+FLORA 2026 distinct candidates:
+
+- Sports (21): Alotanay, Badminton, Bagoongay, Basketball, Chess, Chinese Garter, Dampa, Darts, Futsal, Labay Tunga, Lato-Lato, Luksong Tinik, Patintero, Pickleball, Sepak Takraw, Soccer, Softball, Table Tennis, Takyan, Tug of War, Volleyball.
+- Academic (8): Campus Patrol, Debate, Lathalain, Sabayang Pagbigkas, Short Film Making, Tagisan ng Talino, Talumpati, Tanghal Tula.
+- Socio-Cultural (9): Barrio Fiesta, Battle of the Bands, Dance Battle Rumble, Departmental Parade, Larong Pinoy Competition, Marista Superstar, Narrative Duet, Pas de Deux, Vocal Solo.
+- Hiyas: Closed-Door Interview, Talent Show and Coronation Night as one multi-stage contest.
+- Partner Clubs: Likas Teatro Play.
+
+SIDHI 2025 distinct candidates:
+
+- Sports (14): Badminton, Basketball, Chess, Darts, Futsal, Mobile Legends, Sepak Takraw, Soccer, Softball, Stumble Guys, Table Tennis, Tekken 8, Valorant, Volleyball.
+- Academic (8): Campus Patrol, Debate, Dramatic Skit, Editorial Cartooning, Editorial Writing, Extemporaneous Speaking, Quiz Bowl, Trailer Making: Drama Parody.
+- Socio-Cultural: Socio Night.
+- No colour: Likas Teatro Play.
+
+## What the schedules show about the data model
+
+- Many events repeat across days as one tournament with one final rank. The model separates **event** (the competition that earns points) from **session** (a scheduled occurrence).
+- The two years use different category sets, so categories are data.
+- Gaming events (Tekken 8, Stumble Guys, Mobile Legends, Valorant) existed in 2025 and are coloured as Sports.
+- FLORA lists one time per row and no end time. SIDHI lists a time range. The session end time is therefore optional (D33).
+- Day numbers include 0.5, so `day_number` is a decimal.
+- A row can carry two events (Editorial Writing and Editorial Cartooning), a header with sub-events (Night of Songs and Dances), or a judging session of an earlier event.
+- Gender splits and individual versus team entries are not visible in either schedule (OI-08).
+- Both schedules end with the note that a new file is sent if there are abrupt changes. The reschedule flow replaces that broadcast ([01-prd.md](01-prd.md)).
+
+## Data quality issues
+
+FLORA 2026 (`flora-2026.pdf`):
+
+| ID | Issue |
+|---|---|
+| DQ-F1 | The page header says University Week 2026 while the table title says University Week 2025 |
+| DQ-F2 | The title reads "T1FLORA", likely a typo |
+| DQ-F3 | Luksong Tinik on Day 3 is printed at 2:00 AM, likely PM |
+| DQ-F4 | On Day 1, Short Film Making shooting (7:00 AM) is listed after the Eucharistic Celebration (8:00 AM), so the list is not chronological |
+| DQ-F5 | Likas Teatro Play on Day 4 has no time |
+| DQ-F6 | On Day 2, Debate Rounds 3 and 4 and Short Film Making Editing share one merged 7:00 AM cell with two venues |
+| DQ-F7 | Every row has one time and no end time |
+| DQ-F8 | Multi-day tournaments (Basketball, Volleyball, Softball, Futsal, Soccer, Badminton) repeat across days |
+| DQ-F9 | The Eucharistic Celebration is Academic blue but is not a competition |
+| DQ-F10 | Closing Ceremony, Battle of the Bands and Awarding share one merged 5:30 PM cell and one venue |
+
+SIDHI 2025 (`sidhi-2026.pdf`, file named for the academic year end):
+
+| ID | Issue |
+|---|---|
+| DQ-S1 | Darts on Day 3 is printed as 08:00 AM to 12:00 AM |
+| DQ-S2 | Likas Teatro Play on Day 3 has no category colour and no venue |
+| DQ-S3 | The footer date "08 October 2025" differs from the header "As of October 16, 2025" |
+| DQ-S4 | The venue is printed "Field" for the Opening Ceremony and "Open Field" elsewhere, and "LS 409 & 411" combines two venues |
+| DQ-S5 | AVR 1 and RB appear as venues and AVR 1 is not in the FLORA schedule |
+| DQ-S6 | Esports (Tekken 8, Stumble Guys, Mobile Legends, Valorant) are coloured as Sports |
+| DQ-S7 | One row names two events (Editorial Writing and Editorial Cartooning), and their judging is one row |
+| DQ-S8 | Day 0.5 is not an integer day |
+| DQ-S9 | The Eucharistic Mass, Evangelical Service and Islamic Service are Academic blue but are not scored |
+| DQ-S10 | Multi-day tournaments repeat across days, as in FLORA |
+
+## Sample event import (CSV)
+
+The `end` column is optional (D33). The `day` column accepts decimals such as 0.5. Times are illustrative and real times come from the schedules.
+
+```csv
+event_name,category,venue,day,start,end,format,entry_type,scored
+Basketball,Sports,Covered Area 1,1,08:00,18:00,rank_points,team,TRUE
+Debate,Academic,Auditorium,1,09:00,17:00,rank_points,team,TRUE
+Eucharistic Celebration,Academic,Covered Area 1,1,08:00,,none,none,FALSE
+Softball,Sports,Open Field,0.5,08:00,15:00,rank_points,team,TRUE
+```
+
+The import is a Release 2 feature (FR-EVT-015) with a dry-run preview.
+
+## Transcription of FLORA 2026
+
+Source: `flora-2026.pdf`, 4 pages, as of 2026-03-15. Colours are the legend colours of the row. "Role" is the reading used for the counts above.
+
+| Day | Schedule entry | Time | Venue | Colour | Role | Event in the data model |
+|---|---|---|---|---|---|---|
+| Day 0 (Mar 22, Sun) | Alotanay | 4:00 PM | Open Field | Sports | event | Alotanay |
+| Day 1 (Mar 23, Mon) | Eucharistic Celebration | 8:00 AM | Covered Area 1 | Academic | not scored (probable) | none |
+| Day 1 (Mar 23, Mon) | Short Film Making Shooting | 7:00 AM | NDDU Grounds | Academic | session | Short Film Making |
+| Day 1 (Mar 23, Mon) | Basketball | 10:00 AM | Covered Area 1 | Sports | session | Basketball |
+| Day 1 (Mar 23, Mon) | Pickleball | 10:00 AM | Takraw Court | Sports | session | Pickleball |
+| Day 1 (Mar 23, Mon) | Debate Rounds 1 & 2 | 1:00 PM | Auditorium | Academic | session | Debate |
+| Day 1 (Mar 23, Mon) | Hiyas Closed-Door Interview | 1:00 PM | Conference Room C | Hiyas | session | Hiyas ng NDDU |
+| Day 1 (Mar 23, Mon) | Opening Ceremony | 3:00 PM | Open Field | Socio-Cultural | not scored (probable) | none |
+| Day 1 (Mar 23, Mon) | Departmental Parade | 3:00 PM | Open Field | Socio-Cultural | event | Departmental Parade |
+| Day 1 (Mar 23, Mon) | Larong Pinoy Competition | 3:00 PM | Open Field | Socio-Cultural | event | Larong Pinoy Competition |
+| Day 1 (Mar 23, Mon) | Barrio Fiesta | 3:00 PM | Open Field | Socio-Cultural | event | Barrio Fiesta |
+| Day 2 (Mar 24, Tue) | Debate Rounds 3 & 4 | 7:00 AM | Auditorium | Academic | session | Debate |
+| Day 2 (Mar 24, Tue) | Short Film Making Editing | 7:00 AM | LS 409 | Academic | session | Short Film Making |
+| Day 2 (Mar 24, Tue) | Basketball | 8:00 AM | Covered Area 1 | Sports | session | Basketball |
+| Day 2 (Mar 24, Tue) | Table Tennis | 8:00 AM | Fitness Center | Sports | session | Table Tennis |
+| Day 2 (Mar 24, Tue) | Darts | 8:00 AM | RB | Sports | session | Darts |
+| Day 2 (Mar 24, Tue) | Pickleball | 8:00 AM | Takraw Court | Sports | session | Pickleball |
+| Day 2 (Mar 24, Tue) | Softball | 8:00 AM | Open Field | Sports | session | Softball |
+| Day 2 (Mar 24, Tue) | Volleyball | 9:00 AM | Covered Area 2 | Sports | session | Volleyball |
+| Day 2 (Mar 24, Tue) | Lathalain | 9:00 AM | LS 411 | Academic | session | Lathalain |
+| Day 2 (Mar 24, Tue) | Dampa | 10:00 AM | Tennis Court | Sports | event | Dampa |
+| Day 2 (Mar 24, Tue) | Futsal | 11:00 AM | Covered Area 1 | Sports | session | Futsal |
+| Day 2 (Mar 24, Tue) | Hiyas Talent Show | 1:00 PM | Auditorium | Hiyas | session | Hiyas ng NDDU |
+| Day 2 (Mar 24, Tue) | Takyan | 2:00 PM | Tennis Court | Sports | event | Takyan |
+| Day 2 (Mar 24, Tue) | Soccer | 3:00 PM | Open Field | Sports | session | Soccer |
+| Day 2 (Mar 24, Tue) | Night of Songs and Dances | 5:30 PM | Covered Area 1 | Socio-Cultural | group header | none |
+| Day 2 (Mar 24, Tue) | Vocal Solo | 5:30 PM | Covered Area 1 | Socio-Cultural | event | Vocal Solo |
+| Day 2 (Mar 24, Tue) | Narrative Duet | 5:30 PM | Covered Area 1 | Socio-Cultural | event | Narrative Duet |
+| Day 2 (Mar 24, Tue) | Marista Superstar | 5:30 PM | Covered Area 1 | Socio-Cultural | event | Marista Superstar |
+| Day 2 (Mar 24, Tue) | Pas de Deux | 5:30 PM | Covered Area 1 | Socio-Cultural | event | Pas de Deux |
+| Day 2 (Mar 24, Tue) | Dance Battle Rumble | 5:30 PM | Covered Area 1 | Socio-Cultural | event | Dance Battle Rumble |
+| Day 3 (Mar 25, Wed) | Basketball | 8:00 AM | Covered Area 1 | Sports | session | Basketball |
+| Day 3 (Mar 25, Wed) | Badminton | 8:00 AM | Takraw Court | Sports | session | Badminton |
+| Day 3 (Mar 25, Wed) | Softball | 8:00 AM | Open Field | Sports | session | Softball |
+| Day 3 (Mar 25, Wed) | Volleyball | 9:00 AM | Covered Area 2 | Sports | session | Volleyball |
+| Day 3 (Mar 25, Wed) | Labay Tunga | 9:00 AM | Tennis Court | Sports | event | Labay Tunga |
+| Day 3 (Mar 25, Wed) | Futsal | 11:00 AM | Covered Area 1 | Sports | session | Futsal |
+| Day 3 (Mar 25, Wed) | Luksong Tinik | 2:00 AM (as printed) | Tennis Court | Sports | event | Luksong Tinik |
+| Day 3 (Mar 25, Wed) | Soccer | 3:00 PM | Open Field | Sports | session | Soccer |
+| Day 3 (Mar 25, Wed) | Academic and Literary Night | 4:30 PM | Covered Area 1 | Academic | group header | none |
+| Day 3 (Mar 25, Wed) | Campus Patrol | 5:10 PM | Covered Area 1 | Academic | event | Campus Patrol |
+| Day 3 (Mar 25, Wed) | Tanghal Tula | 6:20 PM | Covered Area 1 | Academic | event | Tanghal Tula |
+| Day 3 (Mar 25, Wed) | Sabayang Pagbigkas | 7:00 PM | Covered Area 1 | Academic | event | Sabayang Pagbigkas |
+| Day 4 (Mar 26, Thu) | Likas Teatro Play | (blank) | Auditorium | Partner Clubs | event | Likas Teatro Play |
+| Day 4 (Mar 26, Thu) | Chess | 8:00 AM | Library | Sports | event | Chess |
+| Day 4 (Mar 26, Thu) | Badminton | 8:00 AM | Takraw Court | Sports | session | Badminton |
+| Day 4 (Mar 26, Thu) | Softball | 8:00 AM | Open Field | Sports | session | Softball |
+| Day 4 (Mar 26, Thu) | Volleyball | 9:00 AM | Covered Area 2 | Sports | session | Volleyball |
+| Day 4 (Mar 26, Thu) | Lato-Lato | 9:00 AM | Tennis Court | Sports | event | Lato-Lato |
+| Day 4 (Mar 26, Thu) | Patintero | 10:00 AM | Tennis Court | Sports | event | Patintero |
+| Day 4 (Mar 26, Thu) | Debate Semi-Finals | 10:00 AM | HRM Building | Academic | session | Debate |
+| Day 4 (Mar 26, Thu) | Judging for Short Film Making | 1:00 PM | LS 411 | Academic | judging session | Short Film Making |
+| Day 4 (Mar 26, Thu) | Judging for Lathalain | 1:00 PM | LS 409 | Academic | judging session | Lathalain |
+| Day 4 (Mar 26, Thu) | Tug of War | 2:00 PM | Open Field | Sports | event | Tug of War |
+| Day 4 (Mar 26, Thu) | Soccer | 3:00 PM | Open Field | Sports | session | Soccer |
+| Day 4 (Mar 26, Thu) | Hiyas Coronation Night | 4:30 PM | Covered Area 1 | Hiyas | session | Hiyas ng NDDU |
+| Day 5 (Mar 27, Fri) | Basketball | 8:00 AM | Covered Area 1 | Sports | session | Basketball |
+| Day 5 (Mar 27, Fri) | Sepak Takraw | 8:00 AM | Takraw Court | Sports | event | Sepak Takraw |
+| Day 5 (Mar 27, Fri) | Softball | 8:00 AM | Open Field | Sports | session | Softball |
+| Day 5 (Mar 27, Fri) | Volleyball | 9:00 AM | Covered Area 2 | Sports | session | Volleyball |
+| Day 5 (Mar 27, Fri) | Debate Championship | 10:00 AM | Auditorium | Academic | session | Debate |
+| Day 5 (Mar 27, Fri) | Talumpati | 1:00 PM | Auditorium | Academic | event | Talumpati |
+| Day 5 (Mar 27, Fri) | Chinese Garter | 1:00 PM | Open Field | Sports | event | Chinese Garter |
+| Day 5 (Mar 27, Fri) | Bagoongay | 1:30 PM | Open Field | Sports | event | Bagoongay |
+| Day 5 (Mar 27, Fri) | Soccer | 3:00 PM | Open Field | Sports | session | Soccer |
+| Day 5 (Mar 27, Fri) | Tagisan ng Talino | 3:00 PM | Auditorium | Academic | event | Tagisan ng Talino |
+| Day 5 (Mar 27, Fri) | Closing Ceremony | 5:30 PM | Covered Area 1 | Socio-Cultural | not scored (probable) | none |
+| Day 5 (Mar 27, Fri) | Battle of the Bands | 5:30 PM | Covered Area 1 | Socio-Cultural | event | Battle of the Bands |
+| Day 5 (Mar 27, Fri) | Awarding | 5:30 PM | Covered Area 1 | Socio-Cultural | not scored (probable) | none |
+
+## Transcription of SIDHI 2025
+
+Source: `sidhi-2026.pdf`, 3 pages, as of 2025-10-16.
+
+| Day | Schedule entry | Time | Venue | Colour | Role | Event in the data model |
+|---|---|---|---|---|---|---|
+| Day 0 (Oct 25, Sat) | Softball | 08:00 AM - 03:00 PM | Open Field | Sports | session | Softball |
+| Day 0.5 (Oct 26, Sun) | Basketball | 08:00 AM - 05:00 PM | Covered Area 1 | Sports | session | Basketball |
+| Day 0.5 (Oct 26, Sun) | Badminton | 08:00 AM - 05:00 PM | Takraw Court | Sports | session | Badminton |
+| Day 0.5 (Oct 26, Sun) | Darts | 08:00 AM - 05:00 PM | RB | Sports | session | Darts |
+| Day 0.5 (Oct 26, Sun) | Volleyball | 09:00 AM - 01:00 PM | Covered Area 2 | Sports | session | Volleyball |
+| Day 0.5 (Oct 26, Sun) | Softball | 08:00 AM - 03:00 PM | Open Field | Sports | session | Softball |
+| Day 0.5 (Oct 26, Sun) | Tekken 8 | 08:00 AM - 05:00 PM | Fitness Center | Sports | event | Tekken 8 |
+| Day 0.5 (Oct 26, Sun) | Stumble Guys | 08:00 AM - 05:00 PM | Fitness Center | Sports | event | Stumble Guys |
+| Day 1 (Oct 27, Mon) | Eucharistic Mass | 07:00 AM - 9:30 AM | Covered Area 1 | Academic | not scored (probable) | none |
+| Day 1 (Oct 27, Mon) | Evangelical Service | 07:00 AM - 9:30 AM | Auditorium | Academic | not scored (probable) | none |
+| Day 1 (Oct 27, Mon) | Islamic Service | 07:00 AM - 9:30 AM | AVR 1 | Academic | not scored (probable) | none |
+| Day 1 (Oct 27, Mon) | Basketball | 11:00 AM - 02:00 PM | Covered Area 1 | Sports | session | Basketball |
+| Day 1 (Oct 27, Mon) | Volleyball | 11:00 AM - 02:00 PM | Covered Area 2 | Sports | session | Volleyball |
+| Day 1 (Oct 27, Mon) | Badminton | 11:00 AM - 02:00 PM | Takraw Court | Sports | session | Badminton |
+| Day 1 (Oct 27, Mon) | Debate Round 1 & 2 | 1:30 PM - 5:30 PM | Auditorium | Academic | session | Debate |
+| Day 1 (Oct 27, Mon) | Opening Ceremony | 03:00 PM - 08:00 PM | Field (as printed) | Socio-Cultural | not scored (probable) | none |
+| Day 2 (Oct 28, Tue) | Debate Round 3 & 4 | 8:00 AM - 12:00 PM | Auditorium | Academic | session | Debate |
+| Day 2 (Oct 28, Tue) | Basketball | 08:00 AM - 11:00 AM | Covered Area 1 | Sports | session | Basketball |
+| Day 2 (Oct 28, Tue) | Badminton | 08:00 AM - 05:00 PM | Takraw Court | Sports | session | Badminton |
+| Day 2 (Oct 28, Tue) | Volleyball | 09:00 AM - 02:00 PM | Covered Area 2 | Sports | session | Volleyball |
+| Day 2 (Oct 28, Tue) | Mobile Legends | 09:00 AM - 04:00 PM | Library | Sports | event | Mobile Legends |
+| Day 2 (Oct 28, Tue) | Futsal | 11:00 AM - 02:00 PM | Covered Area 1 | Sports | session | Futsal |
+| Day 2 (Oct 28, Tue) | Softball | 08:00 AM - 03:00 PM | Open Field | Sports | session | Softball |
+| Day 2 (Oct 28, Tue) | Soccer | 03:00 PM - 06:00 PM | Open Field | Sports | session | Soccer |
+| Day 2 (Oct 28, Tue) | Debate Round 5 & 6 | 1:30 PM - 5:30 PM | Auditorium | Academic | session | Debate |
+| Day 2 (Oct 28, Tue) | Trailer Making: Drama Parody, Shooting | 7:30 AM - 1:30 PM | NDDU Grounds | Academic | session | Trailer Making: Drama Parody |
+| Day 2 (Oct 28, Tue) | Trailer Making: Drama Parody, Editing | 2:30 PM - 7:30 PM | LS 409 & 411 | Academic | session | Trailer Making: Drama Parody |
+| Day 2 (Oct 28, Tue) | Socio Night | 05:30 PM - 08:00 PM | Covered Area 1 | Socio-Cultural | event | Socio Night |
+| Day 3 (Oct 29, Wed) | Likas Teatro Play | 08:00 AM - 5:00 PM | (blank) | No colour | event | Likas Teatro Play |
+| Day 3 (Oct 29, Wed) | Basketball | 08:00 AM - 10:00 AM | Covered Area 1 | Sports | session | Basketball |
+| Day 3 (Oct 29, Wed) | Debate Semi-Finals | 8:00 AM - 10:00 AM | AVR 1 | Academic | session | Debate |
+| Day 3 (Oct 29, Wed) | Table Tennis | 08:00 AM - 05:00 PM | Fitness Center | Sports | event | Table Tennis |
+| Day 3 (Oct 29, Wed) | Chess | 08:00 AM - 05:00 PM | Library | Sports | event | Chess |
+| Day 3 (Oct 29, Wed) | Darts | 08:00 AM - 12:00 AM (as printed) | RB | Sports | session | Darts |
+| Day 3 (Oct 29, Wed) | Volleyball | 09:00 AM - 02:00 PM | Covered Area 2 | Sports | session | Volleyball |
+| Day 3 (Oct 29, Wed) | Sepak Takraw | 09:00 AM - 02:00 PM | Takraw Court | Sports | event | Sepak Takraw |
+| Day 3 (Oct 29, Wed) | Futsal | 10:00 AM - 01:00 PM | Covered Area 1 | Sports | session | Futsal |
+| Day 3 (Oct 29, Wed) | Softball | 08:00 AM - 03:00 PM | Open Field | Sports | session | Softball |
+| Day 3 (Oct 29, Wed) | Soccer | 03:00 PM - 06:00 PM | Open Field | Sports | session | Soccer |
+| Day 3 (Oct 29, Wed) | Academic and Literary Night (header: Dramatic Skit, Campus Patrol, Trailer Making Premiere) | 4:30 PM - 9:30 PM | Covered Area 1 | Academic | group header | none |
+| Day 3 (Oct 29, Wed) | Dramatic Skit | 4:30 PM - 9:30 PM | Covered Area 1 | Academic | event | Dramatic Skit |
+| Day 3 (Oct 29, Wed) | Campus Patrol | 4:30 PM - 9:30 PM | Covered Area 1 | Academic | event | Campus Patrol |
+| Day 3 (Oct 29, Wed) | Trailer Making Premiere | 4:30 PM - 9:30 PM | Covered Area 1 | Academic | session | Trailer Making: Drama Parody |
+| Day 4 (Oct 30, Thu) | Extemporaneous Speaking | 7:30 AM - 9:30 AM | Auditorium | Academic | event | Extemporaneous Speaking |
+| Day 4 (Oct 30, Thu) | Basketball | 08:00 AM - 10:00 AM | Covered Area 1 | Sports | session | Basketball |
+| Day 4 (Oct 30, Thu) | Softball | 08:00 AM - 03:00 PM | Open Field | Sports | session | Softball |
+| Day 4 (Oct 30, Thu) | Sepak Takraw | 09:00 AM - 12:00 NN | Takraw Court | Sports | session | Sepak Takraw |
+| Day 4 (Oct 30, Thu) | Volleyball | 09:00 AM - 02:00 PM | Covered Area 2 | Sports | session | Volleyball |
+| Day 4 (Oct 30, Thu) | Valorant | 09:00 AM - 04:00 PM | Fitness Center | Sports | event | Valorant |
+| Day 4 (Oct 30, Thu) | Editorial Writing and Editorial Cartooning (one row, two events) | 9:30 AM - 11:30 AM | LS 409 & 411 | Academic | event | Editorial Writing |
+| Day 4 (Oct 30, Thu) | Editorial Cartooning (second event of the row above) | 9:30 AM - 11:30 AM | LS 409 & 411 | Academic | event | Editorial Cartooning |
+| Day 4 (Oct 30, Thu) | Futsal | 10:00 AM - 01:00 PM | Covered Area 1 | Sports | session | Futsal |
+| Day 4 (Oct 30, Thu) | Debate Championship | 10:30 AM - 12:30 PM | Auditorium | Academic | session | Debate |
+| Day 4 (Oct 30, Thu) | Judging for Editorial Writing and Editorial Cartooning | 1:30 PM - 3:30 PM | LS 411 | Academic | judging session | Editorial Writing |
+| Day 4 (Oct 30, Thu) | Judging for Trailer Making: Drama Parody | 1:30 PM - 3:30 PM | LS 409 | Academic | judging session | Trailer Making: Drama Parody |
+| Day 4 (Oct 30, Thu) | Quiz Bowl | 1:30 PM - 5:30 PM | Auditorium | Academic | event | Quiz Bowl |
+| Day 4 (Oct 30, Thu) | Soccer | 03:00 PM - 06:00 PM | Open Field | Sports | session | Soccer |
+| Day 4 (Oct 30, Thu) | Closing Ceremony | 04:30 PM - 09:30 PM | Covered Area 1 | Socio-Cultural | not scored (probable) | none |
