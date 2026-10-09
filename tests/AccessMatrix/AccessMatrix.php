@@ -18,9 +18,16 @@ use App\Features\Scoring\Models\Round;
 use App\Features\Scoring\Policies\RoundAccess;
 use App\Features\Settings\Enums\SettingGroup;
 use App\Features\Settings\Models\Setting;
+use App\Features\Standings\Models\StandingSnapshot;
+use App\Features\Submissions\Models\Attachment;
+use App\Features\Submissions\Models\ForfeitReport;
+use App\Features\Submissions\Models\IdempotencyKey;
+use App\Features\Submissions\Models\ResultVersion;
 use Illuminate\Auth\AuthManager;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route as RouteFacade;
 
+use function Pest\Laravel\actingAs;
 use function Pest\Laravel\postJson;
 use function Pest\Laravel\withToken;
 
@@ -192,25 +199,150 @@ final class AccessMatrix
                 ['coa_member'],
                 fn (User $actor): bool => resolve(RoundAccess::class)->canSetOfficialVersion($actor->toActorData()),
             ),
+            MatrixRow::ability(
+                'submissions.submit',
+                ['volunteer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('submit', ResultVersion::class),
+            ),
+            MatrixRow::ability(
+                'submissions.edit',
+                ['volunteer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('edit', ResultVersion::class),
+            ),
+            MatrixRow::ability(
+                'submissions.transition',
+                ['coa_member'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('transition', ResultVersion::class),
+            ),
+            MatrixRow::ability(
+                'submissions.revise',
+                ['coa_member'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('revise', ResultVersion::class),
+            ),
+            MatrixRow::ability(
+                'submissions.mark_published',
+                [],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('markPublished', ResultVersion::class),
+            ),
+            MatrixRow::ability(
+                'submissions.attach_photo',
+                ['volunteer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('attach', Attachment::class),
+            ),
+            MatrixRow::ability(
+                'submissions.report_forfeit',
+                ['volunteer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('report', ForfeitReport::class),
+            ),
+            MatrixRow::ability(
+                'submissions.attach_forfeit_photo',
+                ['volunteer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('attach', ForfeitReport::class),
+            ),
+            MatrixRow::ability(
+                'submissions.resolve_forfeit',
+                ['coa_member'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('resolve', ForfeitReport::class),
+            ),
+            MatrixRow::ability(
+                'submissions.prune_idempotency_keys',
+                [],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('prune', IdempotencyKey::class),
+            ),
+            MatrixRow::ability(
+                'submissions.view_own_results',
+                ['volunteer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('viewOwn', ResultVersion::class),
+            ),
+            MatrixRow::ability(
+                'submissions.view_event',
+                ['volunteer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('viewEvent', ResultVersion::class),
+            ),
+            MatrixRow::ability(
+                'submissions.view_attachment',
+                ['jpg_admin', 'ssg_officer', 'coa_member', 'tvp_staff', 'volunteer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('view', Attachment::class),
+            ),
+            MatrixRow::ability(
+                'standings.recompute',
+                ['coa_member'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('recompute', StandingSnapshot::class),
+            ),
+            MatrixRow::ability(
+                'standings.decide_tie',
+                ['coa_member'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('recordTieDecision', StandingSnapshot::class),
+            ),
+            MatrixRow::ability(
+                'standings.view',
+                ['jpg_admin', 'ssg_officer', 'coa_member', 'tvp_staff'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('viewAny', StandingSnapshot::class),
+            ),
+            MatrixRow::route(
+                'api.volunteer.results.index',
+                ['volunteer'],
+                fn (User $actor): bool => self::apiAllows($actor, 'api.volunteer.results.index'),
+            ),
+            MatrixRow::route(
+                'api.volunteer.events.show',
+                ['volunteer'],
+                fn (User $actor): bool => self::apiAllows($actor, 'api.volunteer.events.show'),
+            ),
+            MatrixRow::route(
+                'api.attachments.show',
+                ['volunteer'],
+                fn (User $actor): bool => self::apiAllows($actor, 'api.attachments.show'),
+            ),
+            MatrixRow::route(
+                'api.volunteer.results.update',
+                ['volunteer'],
+                fn (User $actor): bool => self::apiAllows($actor, 'api.volunteer.results.update'),
+            ),
+            MatrixRow::route(
+                'api.volunteer.results.store',
+                ['volunteer'],
+                fn (User $actor): bool => self::apiAllows($actor, 'api.volunteer.results.store'),
+            ),
+            MatrixRow::route(
+                'api.volunteer.results.attachments.store',
+                ['volunteer'],
+                fn (User $actor): bool => self::apiAllows($actor, 'api.volunteer.results.attachments.store'),
+            ),
+            MatrixRow::route(
+                'api.volunteer.forfeit-reports.store',
+                ['volunteer'],
+                fn (User $actor): bool => self::apiAllows($actor, 'api.volunteer.forfeit-reports.store'),
+            ),
+            MatrixRow::route(
+                'api.volunteer.forfeit-reports.attachments.store',
+                ['volunteer'],
+                fn (User $actor): bool => self::apiAllows($actor, 'api.volunteer.forfeit-reports.attachments.store'),
+            ),
+            MatrixRow::route(
+                'staff.attachments.show',
+                ['jpg_admin', 'ssg_officer', 'coa_member', 'tvp_staff', 'volunteer'],
+                fn (User $actor): bool => self::staffAllows($actor, 'staff.attachments.show'),
+            ),
             MatrixRow::route(
                 'api.volunteer.assignments',
                 ['volunteer'],
-                fn (User $actor): bool => self::apiAllows($actor, 'getJson', 'api.volunteer.assignments'),
+                fn (User $actor): bool => self::apiAllows($actor, 'api.volunteer.assignments'),
             ),
             MatrixRow::route(
                 'api.auth.logout',
                 ['volunteer'],
-                fn (User $actor): bool => self::apiAllows($actor, 'postJson', 'api.auth.logout'),
+                fn (User $actor): bool => self::apiAllows($actor, 'api.auth.logout'),
             ),
             MatrixRow::route(
                 'api.me',
                 ['volunteer'],
-                fn (User $actor): bool => self::apiAllows($actor, 'getJson', 'api.me'),
+                fn (User $actor): bool => self::apiAllows($actor, 'api.me'),
             ),
             MatrixRow::route(
                 'api.me.password',
                 ['volunteer'],
-                fn (User $actor): bool => self::apiAllows($actor, 'postJson', 'api.me.password'),
+                fn (User $actor): bool => self::apiAllows($actor, 'api.me.password'),
             ),
         ];
     }
@@ -231,7 +363,29 @@ final class AccessMatrix
         return self::keys('route');
     }
 
-    public static function apiAllows(User $actor, string $verb, string $routeName): bool
+    public static function routeUrl(string $routeName): string
+    {
+        $route = RouteFacade::getRoutes()->getByName($routeName);
+
+        $parameters = [];
+
+        foreach ($route?->parameterNames() ?? [] as $name) {
+            if (is_string($name)) {
+                $parameters[$name] = 1;
+            }
+        }
+
+        return route($routeName, $parameters);
+    }
+
+    public static function routeMethod(string $routeName): string
+    {
+        $route = RouteFacade::getRoutes()->getByName($routeName);
+
+        return $route === null ? 'GET' : $route->methods()[0];
+    }
+
+    public static function apiAllows(User $actor, string $routeName): bool
     {
         resolve(AuthManager::class)->forgetGuards();
 
@@ -244,9 +398,16 @@ final class AccessMatrix
 
         resolve(AuthManager::class)->forgetGuards();
 
-        $response = $verb === 'getJson'
-            ? withToken($token)->getJson(route($routeName))
-            : withToken($token)->postJson(route($routeName), []);
+        $response = withToken($token)->json(self::routeMethod($routeName), self::routeUrl($routeName), []);
+
+        return ! in_array($response->status(), [401, 403], true);
+    }
+
+    public static function staffAllows(User $actor, string $routeName): bool
+    {
+        resolve(AuthManager::class)->forgetGuards();
+
+        $response = actingAs($actor)->get(self::routeUrl($routeName));
 
         return ! in_array($response->status(), [401, 403], true);
     }

@@ -35,5 +35,5 @@ it('answers a guest with 401 on every authenticated route', function (string $ro
 
     expect($route)->not->toBeNull();
 
-    json($route?->methods()[0] ?? 'GET', route($routeName))->assertUnauthorized();
+    json($route?->methods()[0] ?? 'GET', AccessMatrix::routeUrl($routeName))->assertUnauthorized();
 })->with(fn (): array => array_combine(AccessMatrix::routes(), array_map(fn (string $name): array => [$name], AccessMatrix::routes())));
