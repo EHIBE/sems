@@ -4,7 +4,7 @@
 |---|---|
 | Topic | Judged events: judges, PINs, criteria, blind scoring, lock and unlock, tabulation |
 | Answers | How a judge logs in and scores. What a judge may and may not see. How scores combine into a ranking. What lock and unlock do to stored rows. What is still undecided (formulas, Hiyas) |
-| Owns IDs | Rules `JR-01` to `JR-06`. Requirements are `FR-JDG-*` in [02-functional-requirements.md](02-functional-requirements.md) |
+| Owns IDs | Rules `JR-01` to `JR-04`. Requirements are `FR-JDG-*` in [02-functional-requirements.md](02-functional-requirements.md) |
 | Decisions | D8, D15, D26, D28, D32 in [26-decisions.md](26-decisions.md) |
 | Related | [09-scoring-rules.md](09-scoring-rules.md), [08-api.md](08-api.md), [07-data-model.md](07-data-model.md), [11-verification-and-audit.md](11-verification-and-audit.md) |
 | Status | Rewritten in TB-2, 2026-10-09. **The combining formulas are not decided** (OI-01, OI-02). The engine supports several methods and SSG picks per event |
