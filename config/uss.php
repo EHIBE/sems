@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'problem_base_url' => env('USS_PROBLEM_BASE_URL', 'https://uss.example/problems'),
+
+    'display_timezone' => 'Asia/Manila',
+
+    'security' => [
+        'csp_report_only' => true,
+        'hsts_max_age' => 15552000,
+    ],
+
+    'rate_limits' => [
+        'login_per_minute' => 5,
+        'write_per_minute' => 60,
+        'read_per_minute' => 240,
+    ],
+
+    'backup' => [
+        'offsite_disk' => env('USS_BACKUP_OFFSITE_DISK'),
+        'archive_password' => env('USS_BACKUP_ARCHIVE_PASSWORD'),
+    ],
+];
