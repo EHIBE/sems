@@ -1,0 +1,70 @@
+# 18 Privacy and compliance
+
+| Field | Value |
+|---|---|
+| Topic | Which personal data the system holds, why, for how long, who processes it, and what to do after a breach |
+| Answers | What law applies. Which columns and files are personal data. What the public page may show. Who the processors are. What the breach clock is |
+| Owns IDs | Rules `PRV-01` to `PRV-08` |
+| Related | [07-data-model.md](07-data-model.md), [17-security.md](17-security.md), [14-public-ranking.md](14-public-ranking.md), [27-open-items.md](27-open-items.md) |
+| Status | Moved from the PRD and extended in TB-2, 2026-10-09 |
+
+This section is engineering guidance, not legal advice. NDDU's data protection officer or legal office decides (OI-38).
+
+## Applicable law
+
+| Item | Finding | Source |
+|---|---|---|
+| Statute | Republic Act 10173, Data Privacy Act of 2012 | Official Gazette, NPC site |
+| Regulator | National Privacy Commission (NPC) | privacy.gov.ph |
+| Breach notification | Notify the NPC and affected people within 72 hours of knowledge of a breach involving sensitive or likely harmful personal data (NPC Circular 16-03 as found in research, verify the current circular with the DPO) | PRD research, 2026-10-07 |
+| Penalties | Criminal and civil liability exists in the Act. Details are for the DPO | PRD research, 2026-10-07 |
+
+## Rules
+
+| ID | Rule |
+|---|---|
+| PRV-01 | Collect only what a feature needs. No birth dates, addresses or contact numbers for participants. No grades, health or government ID numbers |
+| PRV-02 | The public page shows department standings only. No personal data, no judge identities, no volunteer names, no photos (FR-PUB-012). Whether placement names may ever appear is OI-15 |
+| PRV-03 | Participant rosters are not collected unless SSG supplies them (OI-40). `event_entries.participant_names` exists but stays empty by default |
+| PRV-04 | Participant photos (faces) are not collected. Score-sheet photos are collected because they are the audit evidence (FR-VOL-006, FR-VER-004) |
+| PRV-05 | Judge PINs and passwords are hashed. Secrets, tokens and PINs are never logged ([17-security.md](17-security.md)) |
+| PRV-06 | A privacy notice is shown on the staff login page, on first login of a volunteer and a judge (FR-SET-007), and in the public page footer. SSG edits the text |
+| PRV-07 | Access and correction requests are processed by JPG through SSG. COA corrections follow [11-verification-and-audit.md](11-verification-and-audit.md) |
+| PRV-08 | Rehearsal editions use fake accounts and fake data. They never contain real personal data |
+
+## Data inventory
+
+| Data | Where it lives | Subject | Purpose | Sensitivity | Retention (proposed) |
+|---|---|---|---|---|---|
+| Staff and volunteer name, username, email, role, department | `users` | Staff and volunteers | Login, audit, assignment | Personal | Until the edition is archived plus the period set by OI-25 |
+| Judge name, handle, affiliation, PIN hash | `judges`, `judge_assignments` | Judges | Scoring access | Personal | Same |
+| Participant name, department, category | `event_entries.participant_names` (empty by default) | Participants | Results and standings | Personal | Same |
+| Scores and results | `result_versions`, `result_entries`, `judge_scores` | Departments, judges | Official record | Mostly not personal. Judge scores are tied to a judge handle | Permanent for official results, per SSG policy (OI-25) |
+| Score-sheet photos | `attachments`, private disk | Referees, volunteers, venue heads, and any participant named on the sheet | Audit evidence | Personal (handwriting, signatures, possible names) | Until the edition is archived, then deleted by a scheduled command (OI-25) |
+| Audit log, session and token metadata | `audit_log`, `sessions`, `personal_access_tokens` | Staff, volunteers, judges | Accountability, security | Personal (IP address, user agent) | Same as results |
+| Notification log, push subscriptions, Telegram chat ids | `notification_log`, `push_subscriptions` | Staff | Notifications | Personal | Deleted when the user opts out or the edition closes |
+| Device-held copies | Outbox and caches in the PWA (IndexedDB) | Volunteers, judges | Offline work | Personal on the device | Cleared when items sync. Wipe on sign-out or edition close is OI-61 |
+
+OI-39 asked whether "score-sheet or participant photos" are allowed. These docs read it as two cases: participant photos are not collected (PRV-04), and score-sheet photos are part of the MVP and may show names and signatures. The DPO confirms.
+
+## Principles applied
+
+| Principle | Design response |
+|---|---|
+| Transparency | A short privacy notice on the staff login page, on first login of volunteers and judges, and in the public page footer (PRV-06) |
+| Legitimate purpose | Data is used for scoring and standings only |
+| Proportionality | Participants are stored by name and department only, and by default by department only. The public page shows department standings and, if SSG approves, placement names (OI-15) |
+| Minimisation | No birth dates, addresses or contact numbers for participants |
+| Security | The controls in [17-security.md](17-security.md) |
+| Access and correction | JPG processes requests through SSG (PRV-07) |
+| Processors | The university server or VPS provider, and Sentry if enabled. Telegram and web push services receive only result summaries and push endpoints. A data-sharing note is needed if a VPS abroad is used (OI-38) |
+
+## Breach response
+
+| Step | Owner | Time |
+|---|---|---|
+| Detect and contain (revoke tokens, rotate secrets, take the site offline if needed) | JPG | Immediately |
+| Assess scope from the audit log and server logs | JPG, COA | Within 24 hours |
+| Inform the DPO | SSG | Within 24 hours |
+| NPC and data subject notice if required | DPO | Within 72 hours of knowledge |
+| Post-incident review | All | Within one week |
