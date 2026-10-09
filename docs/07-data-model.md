@@ -662,7 +662,7 @@ Five tables use a stored generated column to give NULL-aware uniqueness or a one
 | `volunteer_assignments` | `primary_slot` | `CASE WHEN is_primary THEN 1 END` | UK, one primary per event |
 | `result_versions` | `scope_key` | `COALESCE(round_id, 0)` | UK, version numbers per event and scope |
 
-Both MySQL 8.4 and SQLite support stored generated columns. Laravel's `storedAs()` is the schema method. The first migration that uses one runs on both engines in the test suite, and the expressions are kept to functions both engines share. If a generated column cannot be created identically on SQLite, the fallback is an Action-level uniqueness check plus a MySQL-only guarded unique index.
+Both MySQL 8.4 and SQLite support stored generated columns. Laravel's `storedAs()` is the schema method. Spike S8 ([21-delivery-plan.md](21-delivery-plan.md)) proves it first: the first migration that uses one runs on both engines in the test suite, and the expressions are kept to functions both engines share. If a generated column cannot be created identically on SQLite, the fallback is an Action-level uniqueness check plus a MySQL-only guarded unique index.
 
 ## Enums
 
@@ -723,7 +723,7 @@ How it is enforced:
 |---|---|
 | Starter migrations | `0001_01_01_000000_create_users_table`, `..._create_cache_table`, `..._create_jobs_table` are applied. They are never edited. The Accounts feature adds a new migration that changes `users` |
 | Order | Create `editions`, `departments`, `categories`, `venues`, `users` changes, `events`, `event_sessions`, `event_entries`, `points_table_rows`, `volunteer_assignments`, `rounds`, `result_versions`, then add the circular foreign keys `events.official_version_id` and `rounds.official_version_id` in a later migration |
-| Circular foreign key | `events` and `rounds` point at `result_versions` and `result_versions` points back at them. Add the pointer foreign keys after both tables exist. If the SQLite grammar cannot add a foreign key to an existing table, leave the pointer unenforced on SQLite and cover it with a test. MySQL enforces it |
+| Circular foreign key | `events` and `rounds` point at `result_versions` and `result_versions` points back at them. Add the pointer foreign keys after both tables exist. If the SQLite grammar cannot add a foreign key to an existing table, leave the pointer unenforced on SQLite and cover it with a test. MySQL enforces it. Spike S8 settles this |
 | JSON | `json` columns work on both engines. SQLite stores them as text |
 | Decimals | SQLite has no true decimal type. Engines compute with integer tenths and thousandths internally and convert at the boundary, and tests assert exact values ([09-scoring-rules.md](09-scoring-rules.md)) |
 | Indexes on foreign keys | Laravel `foreignId()->constrained()` creates the index on MySQL. Add explicit composite indexes where the dictionary lists them |
