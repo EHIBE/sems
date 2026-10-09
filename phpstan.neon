@@ -14,3 +14,22 @@ parameters:
         - tests/
 
     level: max
+
+    tmpDir: storage/framework/cache/phpstan
+
+    ignoreErrors:
+        # Reason: pest-plugin-arch registers the arch() expectations at runtime, so the analyser cannot see the chain.
+        -
+            identifiers:
+                - method.notFound
+                - method.nonObject
+                - property.nonObject
+            paths:
+                - tests/Architecture/FeatureIsolationTest.php
+                - tests/Architecture/HygieneTest.php
+        # Reason: Laravel's TestResponse and Livewire's Testable forward macro calls through __call, which the analyser reads as static calls.
+        -
+            identifier: staticMethod.dynamicCall
+            paths:
+                - tests/Feature/*
+                - tests/Spikes/*

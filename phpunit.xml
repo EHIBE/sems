@@ -7,9 +7,20 @@
     <testsuites>
         <testsuite name="Unit">
             <directory>tests/Unit</directory>
+            <directory>app/Features/*/Tests/Unit</directory>
         </testsuite>
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
+            <directory>app/Features/*/Tests/Feature</directory>
+        </testsuite>
+        <testsuite name="Architecture">
+            <directory>tests/Architecture</directory>
+        </testsuite>
+        <testsuite name="AccessMatrix">
+            <directory>tests/AccessMatrix</directory>
+        </testsuite>
+        <testsuite name="Spikes">
+            <directory>tests/Spikes</directory>
         </testsuite>
     </testsuites>
     <source>
