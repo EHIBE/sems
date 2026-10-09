@@ -19,6 +19,7 @@ This file is binding. Update it in place after every ticket: state, pending queu
 - Application code: starter kit only. One skeleton Filament panel (`admin`, `app/Providers/Filament/AdminPanelProvider.php`), `app/Models/User.php` without role, username or active, a `Welcome` Inertia page, three starter migrations, example tests. No feature exists yet.
 - Docs: baseline complete in TB-2. 30 numbered topic files, `docs/README.md` map, `docs/reference/` for historical input. Product version 0.10, not yet approved by SSG, COA or TVP.
 - Open items: 62 (`docs/27-open-items.md`), the P1 ones block build or go-live. Decisions: D1 to D36 (`docs/26-decisions.md`).
+- Baseline gates on 2026-10-09 (TB-2 changed no PHP or config): Pest 2 of 2 pass. PHPStan level 7 passes with `--memory-limit=1G` (crashes at the default 128 MB, drift 16). Pint fails on one file, `bootstrap/providers.php` (drift 15). `npm run check` and `npm run types:check` were not run in TB-2.
 
 ## Stack (installed, read from lockfiles 2026-10-09)
 
@@ -123,5 +124,7 @@ No functional bug exists because no feature exists. These are differences betwee
 | 12 | `AppServiceProvider` | Password rule applies to staff and volunteers | The production rule (12 characters, mixed case, symbols, `uncompromised()`) applies to everyone, and the breach check fails open without egress to `api.pwnedpasswords.com` |
 | 13 | Boost MCP | `search-docs` before ecosystem API work | The MCP failed to connect during TB-2 (`CONNECT_TIMEOUT`). Retry or use the installed source |
 | 14 | `composer.json` | Project identity | Package name `laravel/blank-vue-starter-kit` and the starter description |
+| 15 | `bootstrap/providers.php` | `composer lint:check` and `composer test` green | Pint fails on this file at baseline (`fully_qualified_strict_types`, `line_ending`, `single_line_after_imports`). The working copy has mixed CRLF and LF endings that git normalises, and it uses fully qualified class names. Fix with `vendor/bin/pint` in the ticket that touches it |
+| 16 | `composer.json` script `types:check` | `composer types:check` runs on a developer machine | `phpstan analyse` has no memory flag and the PHP CLI default of 128 MB is exhausted on this machine. Passes with `vendor/bin/phpstan analyse --memory-limit=1G` |
 
 Generated and gitignored by design: `AGENTS.md`, `boost.json`, `.mcp.json`, `.claude`, `.cursor`, `.agents`.
