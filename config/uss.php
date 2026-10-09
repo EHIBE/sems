@@ -7,6 +7,16 @@ return [
 
     'display_timezone' => 'Asia/Manila',
 
+    'photos' => [
+        'disk' => 'local',
+    ],
+
+    'public_snapshot' => [
+        'path' => storage_path('app/board/standings.json'),
+        'recent_limit' => 20,
+        'correction_note_hours' => 24,
+    ],
+
     'security' => [
         'csp_report_only' => true,
         'hsts_max_age' => 15552000,

@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Shared\Http\RateLimiters;
+use App\Shared\Media\PhotoStore;
 use App\Shared\Support\Clock;
 use App\Shared\Support\SystemClock;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Filesystem\Factory as Filesystems;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +22,12 @@ final class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(Clock::class, SystemClock::class);
+
+        $this->app->bind(PhotoStore::class, function (Application $app): PhotoStore {
+            $disk = config('uss.photos.disk');
+
+            return new PhotoStore($app->make(Filesystems::class), is_string($disk) ? $disk : 'local');
+        });
     }
 
     public function boot(): void

@@ -18,9 +18,12 @@ enum AuditAction: string
     case ResultReopenDiscarded = 'result.reopen_discarded';
     case ResultSuperseded = 'result.superseded';
     case ResultPhotoWaived = 'result.photo_waived';
+    case ResultPhotoAttached = 'result.photo_attached';
+    case ResultPublished = 'result.published';
     case ForfeitReported = 'forfeit.reported';
     case ForfeitConfirmed = 'forfeit.confirmed';
     case ForfeitDismissed = 'forfeit.dismissed';
+    case ForfeitPhotoAttached = 'forfeit.photo_attached';
     case EntryDisqualified = 'entry.disqualified';
     case JudgeLocked = 'judge.locked';
     case JudgeUnlocked = 'judge.unlocked';
@@ -50,4 +53,5 @@ enum AuditAction: string
     case ReleaseRun = 'release.run';
     case RehearsalReset = 'rehearsal.reset';
     case BackupTriggered = 'backup.triggered';
+    case JobRetried = 'job.retried';
 }
