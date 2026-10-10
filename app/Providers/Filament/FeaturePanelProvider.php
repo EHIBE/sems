@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace App\Providers\Filament;
 
 use App\Features\Accounts\Filament\Support\RequirePasswordChange;
+use App\Shared\Filament\PanelNavigationGroup;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Pages\Dashboard;
+use Filament\Navigation\NavigationGroup;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
@@ -33,7 +34,7 @@ abstract class FeaturePanelProvider extends PanelProvider
 
     abstract protected function panelLabel(): string;
 
-    abstract protected function accentColor(): string;
+    abstract protected function accent(): PanelAccent;
 
     protected function topbarComponent(): ?string
     {
@@ -47,7 +48,7 @@ abstract class FeaturePanelProvider extends PanelProvider
 
     public function panel(Panel $panel): Panel
     {
-        $accentColor = $this->accentColor();
+        $accent = $this->accent();
 
         $panel
             ->id($this->panelId())
@@ -58,11 +59,18 @@ abstract class FeaturePanelProvider extends PanelProvider
             ->strictAuthorization()
             ->brandName('TrackBase USS '.$this->panelLabel())
             ->colors(['primary' => Color::hex(self::PRIMARY_COLOR)])
-            ->pages([Dashboard::class])
+            ->viteTheme('resources/css/filament/panel/theme.css')
+            ->navigationGroups(array_map(NavigationGroup::fromEnum(...), PanelNavigationGroup::cases()))
+            ->sidebarCollapsibleOnDesktop()
+            ->pages([PanelDashboard::class])
             ->widgets([AccountWidget::class])
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
-                fn (): HtmlString => new HtmlString('<style>body{border-top:4px solid '.$accentColor.'}</style>'),
+                fn (): HtmlString => new HtmlString('<style>'.$accent->variables().'</style>'),
+            )
+            ->renderHook(
+                PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE,
+                fn (): HtmlString => new HtmlString('<p class="uss-auth-caption">'.e($accent->caption).'</p>'),
             )
             ->middleware([
                 EncryptCookies::class,

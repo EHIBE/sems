@@ -51,6 +51,15 @@ final class ResultListingContext
         return array_keys($this->events());
     }
 
+    public function editionIsRehearsal(): bool
+    {
+        foreach ($this->events() as $event) {
+            return $event->editionIsRehearsal;
+        }
+
+        return false;
+    }
+
     /**
      * @return array<int, string>
      */

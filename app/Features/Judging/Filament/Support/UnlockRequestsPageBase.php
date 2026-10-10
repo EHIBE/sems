@@ -10,6 +10,7 @@ use App\Features\Judging\Models\UnlockRequest;
 use App\Features\Judging\Support\DisplayTime;
 use App\Features\Judging\Support\UnlockRequestBoard;
 use App\Shared\Authorization\Actor;
+use App\Shared\Filament\PanelNavigationGroup;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
@@ -32,7 +33,7 @@ abstract class UnlockRequestsPageBase extends Page implements HasTable
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedInboxArrowDown;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Judging';
+    protected static string|UnitEnum|null $navigationGroup = PanelNavigationGroup::Judging;
 
     protected static ?string $navigationLabel = 'Unlock requests';
 
@@ -47,6 +48,30 @@ abstract class UnlockRequestsPageBase extends Page implements HasTable
     public static function canAccess(): bool
     {
         return static::allows('viewAny');
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        if (! static::canAccess()) {
+            return null;
+        }
+
+        $pending = count(array_filter(
+            resolve(UnlockRequestBoard::class)->rows(),
+            static fn (UnlockRequestRow $row): bool => $row->status === UnlockRequestStatus::Pending,
+        ));
+
+        return $pending === 0 ? null : (string) $pending;
+    }
+
+    public static function getNavigationBadgeColor(): string
+    {
+        return 'warning';
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'Unlock requests waiting for COA';
     }
 
     public function boot(UnlockRequestBoard $board): void
@@ -71,22 +96,40 @@ abstract class UnlockRequestsPageBase extends Page implements HasTable
         return $table
             ->records(fn (int|string $page, int|string $recordsPerPage): LengthAwarePaginator => $this->paginated((int) $page, (int) $recordsPerPage))
             ->columns([
-                TextColumn::make('requested_at')->label('Requested'),
-                TextColumn::make('event')->label('Event')->weight(FontWeight::Bold),
-                TextColumn::make('round')->label('Round'),
-                TextColumn::make('judge')->label('Judge'),
-                TextColumn::make('requested_by')->label('Requested by'),
+                TextColumn::make('requested_at')
+                    ->label('Requested')
+                    ->icon(Heroicon::OutlinedClock)
+                    ->iconColor('gray'),
+                TextColumn::make('event')
+                    ->label('Event')
+                    ->weight(FontWeight::Bold)
+                    ->description(fn (mixed $record): string => is_array($record) && is_string($record['round'] ?? null) ? $record['round'] : ''),
+                TextColumn::make('judge')
+                    ->label('Judge')
+                    ->icon(Heroicon::OutlinedKey)
+                    ->iconColor('gray'),
+                TextColumn::make('requested_by')
+                    ->label('Requested by')
+                    ->icon(Heroicon::OutlinedUserCircle)
+                    ->iconColor('gray')
+                    ->toggleable(),
                 TextColumn::make('reason')->label('Reason')->wrap(),
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
-                    ->color(fn (mixed $record): string => is_array($record) && ($record['is_pending'] ?? false) === true ? 'warning' : 'gray'),
-                TextColumn::make('answer')->label('Answer')->wrap()->placeholder('Not answered'),
+                    ->icon(fn (mixed $record): ?Heroicon => $this->statusOf($record)?->getIcon())
+                    ->color(fn (mixed $record): string => $this->statusOf($record)?->getColor() ?? 'gray'),
+                TextColumn::make('answer')
+                    ->label('Answer')
+                    ->wrap()
+                    ->placeholder('Not answered')
+                    ->toggleable(),
             ])
             ->recordActions($this->answerActions())
             ->paginated([25, 50, 100])
             ->defaultPaginationPageOption(25)
             ->poll('30s')
+            ->emptyStateIcon(Heroicon::OutlinedInboxArrowDown)
             ->emptyStateHeading('No unlock requests')
             ->emptyStateDescription('A request from SSG to unlock a judge appears here until COA answers it.');
     }
@@ -115,6 +158,13 @@ abstract class UnlockRequestsPageBase extends Page implements HasTable
         $id = is_array($record) ? ($record['request_id'] ?? null) : null;
 
         return is_int($id) ? $id : 0;
+    }
+
+    protected function statusOf(mixed $record): ?UnlockRequestStatus
+    {
+        $value = is_array($record) ? ($record['status_value'] ?? null) : null;
+
+        return is_string($value) ? UnlockRequestStatus::tryFrom($value) : null;
     }
 
     protected function labelOf(mixed $record): string
@@ -157,6 +207,7 @@ abstract class UnlockRequestsPageBase extends Page implements HasTable
             'requested_by' => $row->requestedBy,
             'reason' => $row->reason,
             'status' => $row->status->label(),
+            'status_value' => $row->status->value,
             'is_pending' => $row->status === UnlockRequestStatus::Pending,
             'answer' => $row->answeredBy === null ? null : $row->answeredBy.' ('.($row->answeredAt?->setTimezone($timezone)->format('j M Y H:i') ?? '').'): '.($row->answerReason ?? ''),
         ];

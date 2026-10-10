@@ -9,43 +9,28 @@ use App\Features\Events\Enums\RoundRule;
 use App\Features\Events\Enums\ScoringFormat;
 use App\Features\Events\Enums\TiePolicy;
 use BackedEnum;
+use Filament\Support\Contracts\HasLabel;
 
 final class EventLabels
 {
     public static function scoringFormat(ScoringFormat $format): string
     {
-        return match ($format) {
-            ScoringFormat::RankPoints => 'Rank points',
-            ScoringFormat::RoundRobin => 'Round robin',
-            ScoringFormat::Rubric => 'Rubric',
-        };
+        return $format->getLabel();
     }
 
     public static function tiePolicy(TiePolicy $policy): string
     {
-        return match ($policy) {
-            TiePolicy::Average => 'Average (tied entries share the mean)',
-            TiePolicy::ShareHigher => 'Share higher (best rank points)',
-            TiePolicy::ShareLower => 'Share lower (worst rank points)',
-        };
+        return $policy->getLabel();
     }
 
     public static function forfeitPolicy(ForfeitPolicy $policy): string
     {
-        return match ($policy) {
-            ForfeitPolicy::CloseGap => 'Close the gap',
-            ForfeitPolicy::KeepRank => 'Keep the entered ranks',
-        };
+        return $policy->getLabel();
     }
 
     public static function roundRule(RoundRule $rule): string
     {
-        return match ($rule) {
-            RoundRule::None => 'None (final ranking entered directly)',
-            RoundRule::LastRoundOnly => 'Last round only',
-            RoundRule::SumOfRoundScores => 'Sum of round scores',
-            RoundRule::WeightedRounds => 'Weighted rounds',
-        };
+        return $rule->getLabel();
     }
 
     /**
@@ -53,7 +38,7 @@ final class EventLabels
      */
     public static function scoringFormatOptions(): array
     {
-        return self::options(ScoringFormat::cases(), self::scoringFormat(...));
+        return self::options(ScoringFormat::cases());
     }
 
     /**
@@ -61,7 +46,7 @@ final class EventLabels
      */
     public static function tiePolicyOptions(): array
     {
-        return self::options(TiePolicy::cases(), self::tiePolicy(...));
+        return self::options(TiePolicy::cases());
     }
 
     /**
@@ -69,7 +54,7 @@ final class EventLabels
      */
     public static function forfeitPolicyOptions(): array
     {
-        return self::options(ForfeitPolicy::cases(), self::forfeitPolicy(...));
+        return self::options(ForfeitPolicy::cases());
     }
 
     /**
@@ -77,22 +62,22 @@ final class EventLabels
      */
     public static function roundRuleOptions(): array
     {
-        return self::options(RoundRule::cases(), self::roundRule(...));
+        return self::options(RoundRule::cases());
     }
 
     /**
-     * @template T of BackedEnum
+     * @template T of BackedEnum&HasLabel
      *
      * @param  array<int, T>  $cases
-     * @param  callable(T): string  $label
      * @return array<string, string>
      */
-    private static function options(array $cases, callable $label): array
+    private static function options(array $cases): array
     {
         $options = [];
 
         foreach ($cases as $case) {
-            $options[(string) $case->value] = $label($case);
+            $label = $case->getLabel();
+            $options[(string) $case->value] = is_string($label) ? $label : '';
         }
 
         return $options;

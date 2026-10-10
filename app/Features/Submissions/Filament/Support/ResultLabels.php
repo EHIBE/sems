@@ -11,13 +11,7 @@ final class ResultLabels
 {
     public static function stateColor(VersionState $state): string
     {
-        return match ($state) {
-            VersionState::Submitted => 'info',
-            VersionState::UnderReview, VersionState::Reopened => 'warning',
-            VersionState::Rejected => 'danger',
-            VersionState::Approved, VersionState::Locked => 'success',
-            VersionState::Draft, VersionState::Superseded, VersionState::Discarded => 'gray',
-        };
+        return $state->getColor();
     }
 
     public static function tagColor(SummaryTag $tag): string

@@ -6,10 +6,12 @@ namespace App\Features\Settings\Filament\Jpg\Pages;
 
 use App\Features\Settings\Enums\SettingGroup;
 use App\Features\Settings\Filament\Concerns\EditsSettingGroups;
+use App\Shared\Filament\PanelNavigationGroup;
 use BackedEnum;
 use Filament\Pages\Page;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use UnitEnum;
 
 /**
  * @property-read Schema $form
@@ -19,6 +21,10 @@ final class SystemSettingsPage extends Page
     use EditsSettingGroups;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
+
+    protected static string|UnitEnum|null $navigationGroup = PanelNavigationGroup::System;
+
+    protected static ?int $navigationSort = 10;
 
     protected static ?string $navigationLabel = 'System settings';
 

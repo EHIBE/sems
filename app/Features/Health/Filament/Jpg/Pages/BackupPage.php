@@ -14,6 +14,7 @@ use App\Features\Health\Models\Queries\BackupDestinationsQuery;
 use App\Features\Health\Support\BackupQueueMarker;
 use App\Features\Health\Support\DisplayTime;
 use App\Shared\Core\Problems\ProblemException;
+use App\Shared\Filament\PanelNavigationGroup;
 use App\Shared\Settings\SettingKey;
 use App\Shared\Settings\SettingsReader;
 use BackedEnum;
@@ -39,7 +40,7 @@ final class BackupPage extends Page implements HasTable
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCloudArrowUp;
 
-    protected static string|UnitEnum|null $navigationGroup = 'System';
+    protected static string|UnitEnum|null $navigationGroup = PanelNavigationGroup::System;
 
     protected static ?string $navigationLabel = 'Backups';
 
@@ -83,10 +84,20 @@ final class BackupPage extends Page implements HasTable
     {
         return $schema->components([
             Section::make('Schedule')
+                ->icon(Heroicon::OutlinedCalendarDays)
                 ->description(fn (): string => $this->scheduleText())
-                ->schema([Text::make(fn (): string => $this->pendingText())]),
+                ->schema([
+                    Text::make(fn (): string => $this->pendingText())
+                        ->icon(Heroicon::OutlinedClock)
+                        ->color('gray'),
+                ]),
             EmbeddedTable::make(),
         ]);
+    }
+
+    public function getSubheading(): string
+    {
+        return 'Nightly full backups and the optional 15 minute database backups. A backup runs on the queue.';
     }
 
     public function table(Table $table): Table
@@ -94,16 +105,31 @@ final class BackupPage extends Page implements HasTable
         return $table
             ->records(fn (): array => $this->records())
             ->columns([
-                TextColumn::make('disk')->label('Disk')->weight(FontWeight::Bold),
+                TextColumn::make('disk')
+                    ->label('Disk')
+                    ->weight(FontWeight::Bold)
+                    ->icon(Heroicon::OutlinedServerStack)
+                    ->description('Backup destination'),
                 TextColumn::make('state')
                     ->label('State')
                     ->badge()
-                    ->color(static fn (string $state): string => $state === 'Reachable' ? 'success' : 'danger'),
-                TextColumn::make('newest')->label('Newest backup'),
-                TextColumn::make('count')->label('Backups kept'),
+                    ->color(static fn (string $state): string => $state === 'Reachable' ? 'success' : 'danger')
+                    ->icon(static fn (string $state): Heroicon => $state === 'Reachable' ? Heroicon::OutlinedCheckCircle : Heroicon::OutlinedXCircle),
+                TextColumn::make('newest')
+                    ->label('Newest backup')
+                    ->icon(Heroicon::OutlinedClock)
+                    ->tooltip('Shown in Asia/Manila time'),
+                TextColumn::make('count')
+                    ->label('Backups kept')
+                    ->suffix(' archives')
+                    ->toggleable(),
             ])
+            ->heading('Backup disks')
+            ->description('Every disk the backups are written to, with its newest archive and how many are kept.')
+            ->defaultSort('disk')
             ->paginated(false)
             ->poll('30s')
+            ->emptyStateIcon(Heroicon::OutlinedCloudArrowUp)
             ->emptyStateHeading('No backup disk')
             ->emptyStateDescription('No backup disk is configured.');
     }

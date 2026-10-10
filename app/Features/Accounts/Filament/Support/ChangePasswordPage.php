@@ -7,6 +7,7 @@ namespace App\Features\Accounts\Filament\Support;
 use App\Features\Accounts\Actions\ChangePasswordAction;
 use App\Features\Accounts\DTOs\ChangePasswordData;
 use App\Features\Accounts\Models\User;
+use App\Shared\Filament\PanelNavigationGroup;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
@@ -16,9 +17,11 @@ use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Form;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Validation\ValidationException;
+use UnitEnum;
 
 /**
  * @property Schema $form
@@ -26,6 +29,8 @@ use Illuminate\Validation\ValidationException;
 abstract class ChangePasswordPage extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedKey;
+
+    protected static string|UnitEnum|null $navigationGroup = PanelNavigationGroup::Accounts;
 
     protected static ?string $navigationLabel = 'Change password';
 
@@ -53,30 +58,50 @@ abstract class ChangePasswordPage extends Page
     public function form(Schema $schema): Schema
     {
         return $schema->components([
-            TextInput::make('current_password')
-                ->label('Current password')
-                ->password()
-                ->revealable()
-                ->autocomplete('current-password')
-                ->required()
-                ->maxLength(255)
-                ->dehydrated(),
-            TextInput::make('password')
-                ->label('New password')
-                ->password()
-                ->revealable()
-                ->autocomplete('new-password')
-                ->required()
-                ->maxLength(255)
-                ->same('password_confirmation'),
-            TextInput::make('password_confirmation')
-                ->label('Confirm the new password')
-                ->password()
-                ->revealable()
-                ->autocomplete('new-password')
-                ->required()
-                ->maxLength(255)
-                ->dehydrated(false),
+            Section::make('Your password')
+                ->description('Confirm who you are with the current password before choosing a new one.')
+                ->icon(Heroicon::OutlinedLockClosed)
+                ->columns(2)
+                ->schema([
+                    TextInput::make('current_password')
+                        ->label('Current password')
+                        ->prefixIcon(Heroicon::OutlinedKey)
+                        ->password()
+                        ->revealable()
+                        ->autocomplete('current-password')
+                        ->required()
+                        ->maxLength(255)
+                        ->dehydrated()
+                        ->columnSpanFull(),
+                ]),
+            Section::make('New password')
+                ->description('Use a long phrase that mixes upper and lower case letters, numbers and symbols. It must differ from the current password and from passwords known to be leaked.')
+                ->icon(Heroicon::OutlinedShieldCheck)
+                ->columns(2)
+                ->schema([
+                    TextInput::make('password')
+                        ->label('New password')
+                        ->prefixIcon(Heroicon::OutlinedLockClosed)
+                        ->helperText('Other sessions sign out when the password changes.')
+                        ->password()
+                        ->revealable()
+                        ->autocomplete('new-password')
+                        ->required()
+                        ->maxLength(255)
+                        ->same('password_confirmation')
+                        ->columnSpan(['default' => 2, 'md' => 1]),
+                    TextInput::make('password_confirmation')
+                        ->label('Confirm the new password')
+                        ->prefixIcon(Heroicon::OutlinedLockClosed)
+                        ->helperText('Type the new password again.')
+                        ->password()
+                        ->revealable()
+                        ->autocomplete('new-password')
+                        ->required()
+                        ->maxLength(255)
+                        ->dehydrated(false)
+                        ->columnSpan(['default' => 2, 'md' => 1]),
+                ]),
         ]);
     }
 

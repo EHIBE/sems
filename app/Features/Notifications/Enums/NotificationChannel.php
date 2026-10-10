@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace App\Features\Notifications\Enums;
 
-enum NotificationChannel: string
+use Filament\Support\Contracts\HasColor;
+use Filament\Support\Contracts\HasIcon;
+use Filament\Support\Contracts\HasLabel;
+use Filament\Support\Icons\Heroicon;
+
+enum NotificationChannel: string implements HasColor, HasIcon, HasLabel
 {
     case Database = 'database';
     case Reverb = 'reverb';
@@ -30,6 +35,32 @@ enum NotificationChannel: string
             self::Telegram => 'Telegram',
             self::Messenger => 'Messenger',
             self::Email => 'Email',
+        };
+    }
+
+    public function getLabel(): string
+    {
+        return $this->label();
+    }
+
+    public function getColor(): string
+    {
+        return match ($this) {
+            self::Database => 'gray',
+            self::Reverb => 'primary',
+            self::WebPush, self::Telegram, self::Messenger, self::Email => 'info',
+        };
+    }
+
+    public function getIcon(): Heroicon
+    {
+        return match ($this) {
+            self::Database => Heroicon::OutlinedCircleStack,
+            self::Reverb => Heroicon::OutlinedSignal,
+            self::WebPush => Heroicon::OutlinedBell,
+            self::Telegram => Heroicon::OutlinedPaperAirplane,
+            self::Messenger => Heroicon::OutlinedChatBubbleLeftRight,
+            self::Email => Heroicon::OutlinedEnvelope,
         };
     }
 }

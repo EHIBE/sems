@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace App\Features\Submissions\Filament\Ssg\Resources;
 
-use App\Features\Submissions\Enums\VersionState;
 use App\Features\Submissions\Filament\Ssg\Resources\ResultMonitorResource\Pages\ListResultMonitor;
+use App\Features\Submissions\Filament\Support\LatestVersionPerScope;
 use App\Features\Submissions\Filament\Support\ResultLabels;
 use App\Features\Submissions\Filament\Support\ResultListingContext;
 use App\Features\Submissions\Models\ResultVersion;
 use App\Features\Submissions\Support\DisplayTime;
+use App\Shared\Filament\PanelNavigationGroup;
 use App\Shared\Support\Clock;
 use BackedEnum;
 use Carbon\CarbonInterface;
@@ -27,8 +28,6 @@ use UnitEnum;
  */
 final class ResultMonitorResource extends Resource
 {
-    private const string LATEST_PER_SCOPE = 'version_number = (select max(newer.version_number) from result_versions as newer where newer.event_id = result_versions.event_id and newer.scope_key = result_versions.scope_key)';
-
     protected static ?string $model = ResultVersion::class;
 
     protected static ?string $slug = 'result-monitor';
@@ -41,7 +40,7 @@ final class ResultMonitorResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Results';
+    protected static string|UnitEnum|null $navigationGroup = PanelNavigationGroup::Results;
 
     protected static ?int $navigationSort = 10;
 
@@ -50,10 +49,9 @@ final class ResultMonitorResource extends Resource
      */
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()
-            ->whereIn('event_id', resolve(ResultListingContext::class)->eventIds())
-            ->whereRaw(self::LATEST_PER_SCOPE)
-            ->withCount('attachments');
+        return LatestVersionPerScope::apply(
+            parent::getEloquentQuery()->whereIn('event_id', resolve(ResultListingContext::class)->eventIds()),
+        )->withCount('attachments');
     }
 
     public static function canCreate(): bool
@@ -67,18 +65,19 @@ final class ResultMonitorResource extends Resource
             ->columns([
                 TextColumn::make('event_name')
                     ->label('Event')
+                    ->description(fn (ResultVersion $record, ResultListingContext $context): string => $context->categoryName($record->event_id))
                     ->state(fn (ResultVersion $record, ResultListingContext $context): string => $context->eventName($record->event_id)),
                 TextColumn::make('scope')
                     ->label('Scope')
                     ->state(fn (ResultVersion $record, ResultListingContext $context): string => $context->scopeLabel($record->event_id, $record->round_id)),
                 TextColumn::make('version_number')
                     ->label('Version')
-                    ->sortable(),
+                    ->prefix('v')
+                    ->sortable()
+                    ->toggleable(),
                 TextColumn::make('state')
                     ->label('State')
                     ->badge()
-                    ->formatStateUsing(fn (mixed $state): string => $state instanceof VersionState ? $state->label() : '')
-                    ->color(fn (mixed $state): string => $state instanceof VersionState ? ResultLabels::stateColor($state) : 'gray')
                     ->sortable(),
                 TextColumn::make('submitted_at')
                     ->label('Age')
@@ -89,7 +88,9 @@ final class ResultMonitorResource extends Resource
                     ->state(fn (ResultVersion $record, ResultListingContext $context): string => $context->actorName($record->created_by)),
                 TextColumn::make('photos')
                     ->label('Photos')
-                    ->state(fn (ResultVersion $record): string => $record->attachments_count.' of '.$record->photos_expected),
+                    ->icon(Heroicon::OutlinedPhoto)
+                    ->state(fn (ResultVersion $record): string => $record->attachments_count.' of '.$record->photos_expected)
+                    ->toggleable(),
                 TextColumn::make('updated_at')
                     ->label('Last change ('.DisplayTime::timezone().')')
                     ->dateTime('Y-m-d H:i', DisplayTime::timezone())
@@ -108,6 +109,8 @@ final class ResultMonitorResource extends Resource
             ->defaultPaginationPageOption(ListResultMonitor::DEFAULT_PER_PAGE)
             ->paginationPageOptions([ListResultMonitor::DEFAULT_PER_PAGE, 50, ListResultMonitor::MAX_PER_PAGE])
             ->emptyStateHeading('No results have been submitted yet')
+            ->emptyStateDescription('Results entered by volunteers for the current edition appear here, with the latest version of each.')
+            ->emptyStateIcon(Heroicon::OutlinedClipboardDocumentList)
             ->striped();
     }
 

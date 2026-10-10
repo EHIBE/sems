@@ -295,3 +295,29 @@ Recent results
 - Numeric inputs use `inputmode="numeric"`.
 - Photo capture has a keyboard-accessible file input fallback.
 - Automated checks with axe via Playwright (`@axe-core/playwright` 4.13.0, planned, needs approval) on every PWA and public route in CI.
+
+## Staff panel polish (TB-11)
+
+The four Filament panels share one theme, `resources/css/filament/panel/theme.css`, registered with `viteTheme()` in `FeaturePanelProvider`. Each panel provider passes only a `PanelAccent` (accent, ink for text in light mode, a lighter shade for dark mode, and the login caption). The provider injects those values as CSS variables and nothing from a request reaches a style.
+
+| Panel | Accent (kept from the providers) | Ink in light | Dark mode | Login caption |
+|---|---|---|---|---|
+| jpg | `#6E0201` | `#6E0201` | `#E05A5A` | JPG administration |
+| ssg | `#FFC000` | `#8A5A0B` (amber is never used as text on white) | `#FFC000` | SSG operations |
+| coa | `#243E64` | `#243E64` | `#7FA6DB` | COA verification |
+| tvp | `#63041C` | `#63041C` | `#E0708A` | TVP display desk |
+
+The accent is applied to the page top bar, the active sidebar item (left border and tint), section headers (top border), the table container (left border), stat tiles, input focus rings and the auth screen (gradients, dot pattern, glass card, accent caption, button hover lift). Hover motion is switched off under `prefers-reduced-motion`. The docs value for the SSG bar (`#348BCD`) is superseded by the provider value, as the owner decided. The organisation logo in the sidebar (UX-06) is still not built.
+
+**Navigation.** Groups are the cases of `App\Shared\Filament\PanelNavigationGroup`, registered once in the shared provider in this order: Verification, Results, Events, Judging, Directory, Edition, Accounts, System. Live count badges: review queue (waiting results) and unlock requests (pending).
+
+**Dashboards.** Every panel uses `PanelDashboard` (grid 1, 2 and 4 columns). Widgets live in the feature that owns the data, in `Filament/<Panel>/Widgets`, and are discovered per panel. Edition-scoped widgets resolve the current edition and carry the label "(Rehearsal)" when it is a rehearsal edition. Queues and standings poll every 15 to 30 s, the rest load once. A widget re-checks its policy in `canView()` and when loading data and fails to an empty state.
+
+| Panel | Widgets |
+|---|---|
+| jpg | Edition overview, users by role, health summary, submissions over time (line), release status, recent audit activity |
+| ssg | Edition overview, event status overview, results by state (bar), standings by department (bar), upcoming releases |
+| coa | Queue overview (poll 15 s), recent decisions, decisions over time (bar), judged events awaiting lock |
+| tvp | Release status, upcoming releases, standings preview, recent results |
+
+**Form and table rules.** Forms are titled Sections with an icon and a description, two columns with explicit spans, no orphan cell, helper text, placeholders and units. Tables use enum-backed badges with colour and icon (`HasColor`, `HasIcon`, `HasLabel` on the enum), a description under the primary column, toggleable secondary columns, a deliberate default sort and an empty state with an icon.

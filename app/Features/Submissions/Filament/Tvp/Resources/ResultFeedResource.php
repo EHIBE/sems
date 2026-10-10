@@ -14,6 +14,7 @@ use App\Features\Submissions\Support\SummaryInput;
 use App\Features\Submissions\Support\SummaryLine;
 use App\Features\Submissions\Support\SummaryTag;
 use App\Features\Submissions\Support\SummaryText;
+use App\Shared\Filament\PanelNavigationGroup;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Forms\Components\DatePicker;
@@ -47,7 +48,7 @@ final class ResultFeedResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSignal;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Results';
+    protected static string|UnitEnum|null $navigationGroup = PanelNavigationGroup::Results;
 
     protected static ?int $navigationSort = 10;
 
@@ -75,13 +76,16 @@ final class ResultFeedResource extends Resource
                     ->label('Status')
                     ->badge()
                     ->state(fn (ResultVersion $record): string => self::tag($record)?->label() ?? '')
+                    ->icon(fn (ResultVersion $record): ?Heroicon => self::tagIcon($record))
                     ->color(fn (ResultVersion $record): string => self::tagColor($record)),
                 TextColumn::make('event_name')
                     ->label('Event')
+                    ->description(fn (ResultVersion $record, ResultListingContext $context): string => $context->categoryName($record->event_id))
                     ->state(fn (ResultVersion $record, ResultListingContext $context): string => $context->eventName($record->event_id)),
                 TextColumn::make('category')
                     ->label('Category')
-                    ->state(fn (ResultVersion $record, ResultListingContext $context): string => $context->categoryName($record->event_id)),
+                    ->state(fn (ResultVersion $record, ResultListingContext $context): string => $context->categoryName($record->event_id))
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('scope')
                     ->label('Scope')
                     ->state(fn (ResultVersion $record, ResultListingContext $context): string => $context->scopeLabel($record->event_id, $record->round_id)),
@@ -120,6 +124,8 @@ final class ResultFeedResource extends Resource
             ->defaultPaginationPageOption(ListResultFeed::DEFAULT_PER_PAGE)
             ->paginationPageOptions([ListResultFeed::DEFAULT_PER_PAGE, 50, ListResultFeed::MAX_PER_PAGE])
             ->emptyStateHeading('Nothing has been submitted yet')
+            ->emptyStateDescription('Results appear here as soon as volunteers submit them, newest first. Unverified results are marked.')
+            ->emptyStateIcon(Heroicon::OutlinedSignal)
             ->poll('30s')
             ->striped();
     }
@@ -172,6 +178,18 @@ final class ResultFeedResource extends Resource
         $tag = self::tag($record);
 
         return $tag instanceof SummaryTag ? ResultLabels::tagColor($tag) : 'gray';
+    }
+
+    private static function tagIcon(ResultVersion $record): ?Heroicon
+    {
+        return match (self::tag($record)) {
+            SummaryTag::Submitted => Heroicon::OutlinedPaperAirplane,
+            SummaryTag::UnderReview => Heroicon::OutlinedMagnifyingGlass,
+            SummaryTag::Verified => Heroicon::OutlinedCheckCircle,
+            SummaryTag::Corrected => Heroicon::OutlinedPencilSquare,
+            SummaryTag::Rejected => Heroicon::OutlinedXCircle,
+            null => null,
+        };
     }
 
     private static function ranks(ResultVersion $record, ResultListingContext $context): string

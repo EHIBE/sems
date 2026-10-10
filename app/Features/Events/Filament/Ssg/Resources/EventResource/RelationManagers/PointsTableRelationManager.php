@@ -23,6 +23,7 @@ use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\Number;
 
 final class PointsTableRelationManager extends RelationManager
 {
@@ -37,11 +38,21 @@ final class PointsTableRelationManager extends RelationManager
             ->columns([
                 TextColumn::make('rank')
                     ->label('Rank')
+                    ->icon(Heroicon::OutlinedTrophy)
+                    ->formatStateUsing(function (int $state): string {
+                        $ordinal = Number::ordinal($state);
+
+                        return $ordinal === false ? (string) $state : $ordinal;
+                    })
                     ->sortable(),
                 TextColumn::make('points')
-                    ->label('Points'),
+                    ->label('Points')
+                    ->suffix(' points'),
             ])
             ->defaultSort('rank')
+            ->emptyStateHeading('No points table yet')
+            ->emptyStateDescription('Use Edit points table to set the points of each rank, or copy the table of another event.')
+            ->emptyStateIcon(Heroicon::OutlinedTableCells)
             ->defaultPaginationPageOption(25)
             ->paginationPageOptions([25, 50, 100])
             ->headerActions([
@@ -69,13 +80,17 @@ final class PointsTableRelationManager extends RelationManager
                             ->numeric()
                             ->integer()
                             ->minValue(1)
-                            ->required(),
+                            ->required()
+                            ->prefix('#')
+                            ->placeholder('1'),
                         TextInput::make('points')
                             ->label('Points')
                             ->numeric()
                             ->minValue(0)
                             ->step(0.1)
-                            ->required(),
+                            ->required()
+                            ->suffix('points')
+                            ->placeholder('10.0'),
                     ]),
             ])
             ->action(function (array $data, SavePointsTableAction $savePointsTable): void {

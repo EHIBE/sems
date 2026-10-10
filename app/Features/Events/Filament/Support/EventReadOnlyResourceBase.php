@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Features\Events\Filament\Support;
 
 use App\Features\Directory\Contracts\CategoryList;
-use App\Features\Events\Enums\ScoringFormat;
 use App\Features\Events\Models\Event;
+use App\Shared\Filament\PanelNavigationGroup;
 use BackedEnum;
 use Filament\Actions\ViewAction;
 use Filament\Resources\Resource;
@@ -17,6 +17,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use UnitEnum;
 
 /**
  * @extends resource<Event>
@@ -32,6 +33,10 @@ abstract class EventReadOnlyResourceBase extends Resource
     protected static ?string $navigationLabel = 'Events';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTrophy;
+
+    protected static string|UnitEnum|null $navigationGroup = PanelNavigationGroup::Events;
+
+    protected static ?int $navigationSort = 10;
 
     protected static ?string $recordTitleAttribute = 'name';
 
@@ -65,23 +70,37 @@ abstract class EventReadOnlyResourceBase extends Resource
             ->columns([
                 TextColumn::make('name')
                     ->label('Name')
+                    ->description(fn (Event $record): string => $categories[$record->category_id] ?? '')
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('category_id')
                     ->label('Category')
-                    ->formatStateUsing(fn (int $state): string => $categories[$state] ?? ''),
+                    ->badge()
+                    ->color('gray')
+                    ->icon(Heroicon::OutlinedTag)
+                    ->formatStateUsing(fn (int $state): string => $categories[$state] ?? '')
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('scoring_format')
                     ->label('Format')
-                    ->formatStateUsing(fn (mixed $state): string => $state instanceof ScoringFormat ? EventLabels::scoringFormat($state) : ''),
+                    ->badge(),
                 IconColumn::make('is_scored')
                     ->label('Scored')
-                    ->boolean(),
+                    ->boolean()
+                    ->tooltip(fn (Event $record): string => $record->is_scored ? 'Adds points to the standings' : 'Does not add points')
+                    ->toggleable(),
                 IconColumn::make('is_judged')
                     ->label('Judged')
-                    ->boolean(),
+                    ->boolean()
+                    ->tooltip(fn (Event $record): string => $record->is_judged ? 'Scored by judges' : 'Result entered by a volunteer')
+                    ->toggleable(),
                 IconColumn::make('locked')
                     ->label('Result approved')
                     ->boolean()
+                    ->trueIcon(Heroicon::OutlinedLockClosed)
+                    ->falseIcon(Heroicon::OutlinedLockOpen)
+                    ->trueColor('success')
+                    ->falseColor('gray')
+                    ->tooltip(fn (Event $record): string => $record->hasApprovedResult() ? 'A result is approved' : 'No approved result yet')
                     ->state(fn (Event $record): bool => $record->hasApprovedResult()),
             ])
             ->filters([
@@ -92,6 +111,9 @@ abstract class EventReadOnlyResourceBase extends Resource
             ->defaultSort('name')
             ->defaultPaginationPageOption(25)
             ->paginationPageOptions([25, 50, 100])
+            ->emptyStateHeading('No events yet')
+            ->emptyStateDescription('Events of the current edition appear here once the SSG has created them.')
+            ->emptyStateIcon(Heroicon::OutlinedTrophy)
             ->recordActions([
                 ViewAction::make(),
             ]);

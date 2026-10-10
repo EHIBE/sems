@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace App\Features\Submissions\Enums;
 
-enum VersionState: string
+use Filament\Support\Contracts\HasColor;
+use Filament\Support\Contracts\HasIcon;
+use Filament\Support\Contracts\HasLabel;
+use Filament\Support\Icons\Heroicon;
+
+enum VersionState: string implements HasColor, HasIcon, HasLabel
 {
     case Draft = 'draft';
     case Submitted = 'submitted';
@@ -43,6 +48,37 @@ enum VersionState: string
             self::Reopened => 'Reopened',
             self::Superseded => 'Superseded',
             self::Discarded => 'Discarded',
+        };
+    }
+
+    public function getLabel(): string
+    {
+        return $this->label();
+    }
+
+    public function getColor(): string
+    {
+        return match ($this) {
+            self::Submitted => 'info',
+            self::UnderReview, self::Reopened => 'warning',
+            self::Rejected => 'danger',
+            self::Approved, self::Locked => 'success',
+            self::Draft, self::Superseded, self::Discarded => 'gray',
+        };
+    }
+
+    public function getIcon(): Heroicon
+    {
+        return match ($this) {
+            self::Draft => Heroicon::OutlinedPencilSquare,
+            self::Submitted => Heroicon::OutlinedPaperAirplane,
+            self::UnderReview => Heroicon::OutlinedMagnifyingGlass,
+            self::Rejected => Heroicon::OutlinedXCircle,
+            self::Approved => Heroicon::OutlinedCheckCircle,
+            self::Locked => Heroicon::OutlinedLockClosed,
+            self::Reopened => Heroicon::OutlinedLockOpen,
+            self::Superseded => Heroicon::OutlinedArchiveBox,
+            self::Discarded => Heroicon::OutlinedTrash,
         };
     }
 }

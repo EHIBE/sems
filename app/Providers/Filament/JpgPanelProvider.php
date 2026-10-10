@@ -23,9 +23,9 @@ final class JpgPanelProvider extends FeaturePanelProvider
         return EditionSwitcher::class;
     }
 
-    protected function accentColor(): string
+    protected function accent(): PanelAccent
     {
-        return '#6E0201';
+        return new PanelAccent('#6E0201', '#6E0201', '#E05A5A', 'JPG administration');
     }
 
     protected function isDefaultPanel(): bool

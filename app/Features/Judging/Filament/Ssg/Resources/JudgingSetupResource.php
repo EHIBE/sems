@@ -12,6 +12,7 @@ use App\Features\Judging\Filament\Ssg\Resources\JudgingSetupResource\RelationMan
 use App\Features\Judging\Filament\Support\JudgedEventNames;
 use App\Features\Judging\Models\JudgingSetup;
 use App\Features\Judging\Support\FixedPoint;
+use App\Shared\Filament\PanelNavigationGroup;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Hidden;
@@ -41,7 +42,7 @@ final class JudgingSetupResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedStar;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Judging';
+    protected static string|UnitEnum|null $navigationGroup = PanelNavigationGroup::Judging;
 
     protected static ?string $navigationLabel = 'Judging setup';
 
@@ -64,27 +65,27 @@ final class JudgingSetupResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Method')
-                ->description('Every judged event shows "Method: not set" until SSG picks one. Tabulation does not run before that.')
+            Section::make('Method and scale')
+                ->description('Pick how the judges are combined and set one scale for every criterion. Tabulation does not run until a method is set.')
+                ->icon(Heroicon::OutlinedCalculator)
+                ->columns(2)
                 ->schema([
                     Select::make('method')
                         ->label('Combine method')
                         ->required()
                         ->native(false)
                         ->options(self::methodOptions())
+                        ->prefixIcon(Heroicon::OutlinedCalculator)
                         ->disableOptionWhen(static fn (string $value): bool => $value !== JudgeMethod::Unset->value && ! (JudgeMethod::tryFrom($value)?->isImplemented() ?? false))
-                        ->helperText('Only the average method is available in this version.'),
-                ]),
-            Section::make('Scale')
-                ->description('One scale for every criterion. Scores are entered on this scale and compared exactly.')
-                ->columns(3)
-                ->schema([
+                        ->helperText('Only the average method is available in this version. Every judged event shows "Method: not set" until SSG picks one.')
+                        ->columnSpan(['default' => 1, 'md' => 2]),
                     TextInput::make('scale_min')
                         ->label('Minimum')
                         ->required()
                         ->numeric()
                         ->readOnly()
                         ->default('0')
+                        ->suffix('points')
                         ->helperText('The scale starts at 0.'),
                     TextInput::make('scale_max')
                         ->label('Maximum')
@@ -92,16 +93,24 @@ final class JudgingSetupResource extends Resource
                         ->numeric()
                         ->minValue(0.001)
                         ->maxValue(99999.999)
-                        ->step(0.001),
+                        ->step(0.001)
+                        ->suffix('points')
+                        ->placeholder('For example 10')
+                        ->helperText('The highest score a judge can give.'),
                     TextInput::make('scale_step')
                         ->label('Step')
                         ->required()
                         ->numeric()
                         ->minValue(0.001)
-                        ->step(0.001),
+                        ->step(0.001)
+                        ->suffix('points')
+                        ->placeholder('For example 0.5')
+                        ->helperText('Scores are entered in multiples of the step.')
+                        ->columnSpan(['default' => 1, 'md' => 2]),
                 ]),
             Section::make('Criteria')
                 ->description('Weights must total 100. Once a judge has saved a score, the scale and the criteria are frozen.')
+                ->icon(Heroicon::OutlinedListBullet)
                 ->schema([
                     Repeater::make('criteria')
                         ->hiddenLabel()
@@ -111,21 +120,27 @@ final class JudgingSetupResource extends Resource
                         ->addActionLabel('Add criterion')
                         ->itemLabel(static fn (array $state): ?string => is_string($state['name'] ?? null) ? $state['name'] : null)
                         ->columns(2)
+                        ->columnSpanFull()
                         ->schema([
                             Hidden::make('id'),
                             TextInput::make('name')
                                 ->label('Name')
                                 ->required()
-                                ->maxLength(255),
+                                ->maxLength(255)
+                                ->placeholder('For example Technique')
+                                ->prefixIcon(Heroicon::OutlinedTag),
                             TextInput::make('weight')
                                 ->label('Weight')
                                 ->required()
                                 ->numeric()
                                 ->minValue(0.01)
                                 ->maxValue(100)
-                                ->step(0.01),
+                                ->step(0.01)
+                                ->suffix('%')
+                                ->placeholder('For example 25'),
                         ]),
                     Text::make(static fn (Get $get): string => self::weightsText($get('criteria')))
+                        ->icon(static fn (Get $get): Heroicon => self::weightsTotal($get('criteria')) === 10000 ? Heroicon::OutlinedCheckCircle : Heroicon::OutlinedExclamationTriangle)
                         ->color(static fn (Get $get): string => self::weightsTotal($get('criteria')) === 10000 ? 'success' : 'danger'),
                 ]),
         ]);
@@ -138,23 +153,39 @@ final class JudgingSetupResource extends Resource
                 TextColumn::make('event_id')
                     ->label('Event')
                     ->weight(FontWeight::Bold)
+                    ->icon(Heroicon::OutlinedStar)
+                    ->iconColor('gray')
                     ->formatStateUsing(fn (mixed $state, JudgedEventNames $names): string => is_int($state) ? $names->name($state) : ''),
                 TextColumn::make('method')
                     ->label('Method')
                     ->badge()
                     ->formatStateUsing(static fn (mixed $state): string => self::methodLabel($state))
+                    ->icon(static fn (mixed $state): Heroicon => $state === JudgeMethod::Average ? Heroicon::OutlinedCalculator : Heroicon::OutlinedExclamationTriangle)
                     ->color(static fn (mixed $state): string => $state === JudgeMethod::Unset ? 'warning' : 'success'),
                 TextColumn::make('scale')
                     ->label('Scale')
+                    ->icon(Heroicon::OutlinedAdjustmentsHorizontal)
+                    ->iconColor('gray')
+                    ->tooltip('Minimum to maximum and the step, in points')
                     ->state(static fn (JudgingSetup $record): string => self::scaleText($record)),
                 TextColumn::make('criteria_count')
-                    ->label('Criteria'),
+                    ->label('Criteria')
+                    ->badge()
+                    ->color('gray')
+                    ->tooltip('Number of judging criteria'),
                 TextColumn::make('active_judges_count')
-                    ->label('Judges'),
+                    ->label('Judges')
+                    ->badge()
+                    ->icon(Heroicon::OutlinedUserGroup)
+                    ->color(static fn (mixed $state): string => $state === 0 ? 'warning' : 'success')
+                    ->tooltip('Judges assigned to this event'),
             ])
             ->defaultSort('id')
             ->defaultPaginationPageOption(25)
             ->paginationPageOptions([25, 50, 100])
+            ->emptyStateIcon(Heroicon::OutlinedStar)
+            ->emptyStateHeading('No judged events')
+            ->emptyStateDescription('A judged event of the current edition appears here once SSG sets it up in the events list.')
             ->recordActions([
                 EditAction::make()->label('Set up'),
             ]);

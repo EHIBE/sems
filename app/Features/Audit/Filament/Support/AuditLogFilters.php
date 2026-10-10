@@ -12,6 +12,7 @@ use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\TextInput;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Filters\BaseFilter;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
@@ -54,6 +55,7 @@ final class AuditLogFilters
     {
         return SelectFilter::make('action')
             ->label('Action')
+            ->placeholder('All actions')
             ->options(self::actionOptions())
             ->searchable();
     }
@@ -62,6 +64,7 @@ final class AuditLogFilters
     {
         return SelectFilter::make('actor_type')
             ->label('Actor kind')
+            ->placeholder('All actor kinds')
             ->options(self::enumOptions(ActorKind::cases()));
     }
 
@@ -69,6 +72,7 @@ final class AuditLogFilters
     {
         return SelectFilter::make('subject_type')
             ->label('Subject type')
+            ->placeholder('All subject types')
             ->options(self::enumOptions(AuditSubject::cases()));
     }
 
@@ -76,6 +80,7 @@ final class AuditLogFilters
     {
         return SelectFilter::make('edition')
             ->label('Edition')
+            ->placeholder('All editions')
             ->options(self::editionOptions(...))
             ->query(self::applyEdition(...));
     }
@@ -85,7 +90,7 @@ final class AuditLogFilters
         return Filter::make('subject_id')
             ->label('Subject id')
             ->schema([
-                TextInput::make('subject_id')->label('Subject id')->numeric()->integer()->minValue(1),
+                TextInput::make('subject_id')->label('Subject id')->placeholder('For example 41')->prefixIcon(Heroicon::OutlinedHashtag)->numeric()->integer()->minValue(1),
             ])
             ->query(self::applySubjectId(...))
             ->indicateUsing(self::subjectIdIndicators(...));
@@ -210,7 +215,7 @@ final class AuditLogFilters
 
         foreach (AuditAction::cases() as $action) {
             $group = Str::headline(Str::before($action->value, '.'));
-            $groups[$group][$action->value] = $action->value;
+            $groups[$group][$action->value] = AuditLogLabels::action($action);
         }
 
         return $groups;

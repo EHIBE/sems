@@ -36,13 +36,20 @@ final class EntriesRelationManager extends RelationManager
             ->columns([
                 TextColumn::make('department_id')
                     ->label('Department')
+                    ->icon(Heroicon::OutlinedBuildingOffice2)
                     ->formatStateUsing(fn (int $state): string => $departments[$state] ?? '')
                     ->sortable(),
                 TextColumn::make('label')
                     ->label('Label')
-                    ->placeholder('None'),
+                    ->placeholder('None')
+                    ->toggleable(),
             ])
             ->defaultSort('department_id')
+            ->emptyStateHeading('No entries yet')
+            ->emptyStateDescription('Use Edit entries to choose which departments take part in this event.')
+            ->emptyStateIcon(Heroicon::OutlinedUserGroup)
+            ->defaultPaginationPageOption(25)
+            ->paginationPageOptions([25, 50, 100])
             ->headerActions([
                 Action::make('editEntries')
                     ->label('Edit entries')
@@ -60,11 +67,15 @@ final class EntriesRelationManager extends RelationManager
                                     ->label('Department')
                                     ->options($departments)
                                     ->required()
-                                    ->native(false),
+                                    ->native(false)
+                                    ->prefixIcon(Heroicon::OutlinedBuildingOffice2)
+                                    ->placeholder('Choose a department'),
                                 TextInput::make('label')
                                     ->label('Label')
                                     ->trim()
-                                    ->maxLength(255),
+                                    ->maxLength(255)
+                                    ->placeholder('For example, Women')
+                                    ->helperText('Optional. Tells apart several entries of one department.'),
                             ]),
                     ])
                     ->action(function (array $data, SaveEntriesAction $saveEntries): void {

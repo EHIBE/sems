@@ -6,10 +6,13 @@ namespace App\Features\Judging\Filament\Support;
 
 use App\Features\Judging\DTOs\JudgeSheetData;
 use App\Features\Judging\DTOs\RoundProgressRow;
+use App\Features\Judging\Enums\JudgeMethod;
+use App\Features\Judging\Enums\RoundStatus;
 use App\Features\Judging\Models\JudgeScore;
 use App\Features\Judging\Models\JudgingSetup;
 use App\Features\Judging\Support\ProgressBoard;
 use App\Shared\Authorization\Actor;
+use App\Shared\Filament\PanelNavigationGroup;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
@@ -34,7 +37,7 @@ abstract class JudgingProgressPageBase extends Page implements HasTable
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentCheck;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Judging';
+    protected static string|UnitEnum|null $navigationGroup = PanelNavigationGroup::Judging;
 
     protected static ?string $navigationLabel = 'Judging progress';
 
@@ -73,18 +76,31 @@ abstract class JudgingProgressPageBase extends Page implements HasTable
         return $table
             ->records(fn (): array => $this->records())
             ->columns([
-                TextColumn::make('event')->label('Event')->weight(FontWeight::Bold),
-                TextColumn::make('round')->label('Round'),
+                TextColumn::make('event')
+                    ->label('Event')
+                    ->weight(FontWeight::Bold)
+                    ->description(fn (mixed $record): string => is_array($record) && is_string($record['round'] ?? null) ? $record['round'] : ''),
                 TextColumn::make('method')
                     ->label('Method')
                     ->badge()
-                    ->color(fn (mixed $record): string => is_array($record) && ($record['method_is_set'] ?? false) === true ? 'success' : 'warning'),
-                TextColumn::make('progress')->label('Progress'),
-                TextColumn::make('status')->label('Status')->badge()->color('gray'),
+                    ->icon(fn (mixed $record): Heroicon => is_array($record) && ($record['method_is_set'] ?? false) === true ? Heroicon::OutlinedCalculator : Heroicon::OutlinedExclamationTriangle)
+                    ->color(fn (mixed $record): string => is_array($record) && ($record['method_is_set'] ?? false) === true ? JudgeMethod::Average->getColor() : JudgeMethod::Unset->getColor())
+                    ->tooltip("How the judges' scores are combined. Tabulation does not run until a method is set."),
+                TextColumn::make('progress')
+                    ->label('Progress')
+                    ->icon(Heroicon::OutlinedUserGroup)
+                    ->iconColor('gray')
+                    ->tooltip('Judges who locked their scores of this round'),
+                TextColumn::make('status')
+                    ->label('Status')
+                    ->badge()
+                    ->icon(fn (mixed $record): ?Heroicon => $this->statusOf($record)?->getIcon())
+                    ->color(fn (mixed $record): string => $this->statusOf($record)?->getColor() ?? 'gray'),
             ])
             ->recordActions([$this->scoresAction(), ...$this->extraRecordActions()])
             ->paginated(false)
             ->poll('30s')
+            ->emptyStateIcon(Heroicon::OutlinedClipboardDocumentCheck)
             ->emptyStateHeading('No judged rounds yet')
             ->emptyStateDescription('Judged events of the current edition and their judged rounds appear here.');
     }
@@ -118,6 +134,13 @@ abstract class JudgingProgressPageBase extends Page implements HasTable
         $eventId = is_array($record) ? ($record['event_id'] ?? null) : null;
 
         return is_int($eventId) ? $eventId : 0;
+    }
+
+    protected function statusOf(mixed $record): ?RoundStatus
+    {
+        $value = is_array($record) ? ($record['status_value'] ?? null) : null;
+
+        return is_string($value) ? RoundStatus::tryFrom($value) : null;
     }
 
     protected function roundIdOf(mixed $record): int
@@ -162,6 +185,7 @@ abstract class JudgingProgressPageBase extends Page implements HasTable
             'method_is_set' => $row->method->isImplemented(),
             'progress' => $row->progressText(),
             'status' => $row->statusText(),
+            'status_value' => $row->status()->value,
         ];
     }
 

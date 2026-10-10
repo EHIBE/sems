@@ -16,6 +16,16 @@ final readonly class PublishedSnapshotPolicy
         return $this->access->canRelease($this->access->data($actor));
     }
 
+    public function viewReleaseStatus(Actor|ActorData $actor): bool
+    {
+        return $this->access->canViewReleaseStatus($this->access->data($actor));
+    }
+
+    public function viewUpcomingReleases(Actor|ActorData $actor): bool
+    {
+        return $this->access->canViewUpcomingReleases($this->access->data($actor));
+    }
+
     public function create(): bool
     {
         return false;

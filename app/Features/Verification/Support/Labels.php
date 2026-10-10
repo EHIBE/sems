@@ -21,32 +21,11 @@ final class Labels
 
     public static function decision(VerificationDecision $decision): string
     {
-        return match ($decision) {
-            VerificationDecision::Opened => 'Opened for review',
-            VerificationDecision::ClaimExpired => 'Claim released',
-            VerificationDecision::Approved => 'Approved',
-            VerificationDecision::CorrectedApproved => 'Corrected and approved',
-            VerificationDecision::Rejected => 'Rejected',
-            VerificationDecision::Locked => 'Locked',
-            VerificationDecision::Reopened => 'Reopened',
-            VerificationDecision::ReopenApproved => 'Reopen approved',
-            VerificationDecision::ReopenDiscarded => 'Reopen discarded',
-            VerificationDecision::Superseded => 'Superseded',
-            VerificationDecision::ForfeitConfirmed => 'Forfeit confirmed',
-            VerificationDecision::Disqualified => 'Disqualified',
-            VerificationDecision::PhotoWaived => 'Photos waived',
-            VerificationDecision::Note => 'Note',
-        };
+        return $decision->getLabel();
     }
 
     public static function decisionColor(VerificationDecision $decision): string
     {
-        return match ($decision) {
-            VerificationDecision::Approved, VerificationDecision::CorrectedApproved, VerificationDecision::ReopenApproved, VerificationDecision::Locked => 'success',
-            VerificationDecision::Rejected, VerificationDecision::Disqualified => 'danger',
-            VerificationDecision::Opened, VerificationDecision::Reopened, VerificationDecision::PhotoWaived, VerificationDecision::ForfeitConfirmed => 'warning',
-            VerificationDecision::ClaimExpired, VerificationDecision::ReopenDiscarded, VerificationDecision::Superseded => 'gray',
-            VerificationDecision::Note => 'info',
-        };
+        return $decision->colorName();
     }
 }

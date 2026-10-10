@@ -10,6 +10,7 @@ use App\Features\Verification\DTOs\DecisionData;
 use App\Features\Verification\DTOs\DecisionFeedRowData;
 use App\Features\Verification\Enums\VerificationDecision;
 use App\Features\Verification\Models\Decision;
+use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 final readonly class Decisions
@@ -19,6 +20,8 @@ final readonly class Decisions
     public const int MAX_PER_PAGE = 100;
 
     private const int HISTORY_LIMIT = 200;
+
+    private const int TREND_LIMIT = 5000;
 
     public function __construct(private ResultVersions $versions) {}
 
@@ -39,6 +42,35 @@ final readonly class Decisions
         }
 
         return array_reverse($decisions);
+    }
+
+    /**
+     * @param  array<int, int>  $eventIds
+     * @param  list<VerificationDecision>  $kinds
+     * @return list<DecisionData> The decisions of those kinds made at or after the moment, oldest first, at most TREND_LIMIT
+     */
+    public function since(array $eventIds, CarbonImmutable $from, array $kinds): array
+    {
+        $versionIds = $eventIds === [] || $kinds === [] ? [] : $this->versions->idsForEvents($eventIds);
+
+        if ($versionIds === []) {
+            return [];
+        }
+
+        $decisions = [];
+
+        $query = Decision::query()
+            ->whereIn('result_version_id', array_values($versionIds))
+            ->whereIn('decision', array_map(static fn (VerificationDecision $kind): string => $kind->value, $kinds))
+            ->where('created_at', '>=', $from)
+            ->orderBy('id')
+            ->limit(self::TREND_LIMIT);
+
+        foreach ($query->get() as $decision) {
+            $decisions[] = $decision->toData();
+        }
+
+        return $decisions;
     }
 
     /**

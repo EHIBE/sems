@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Features\Audit\Filament\Support;
 
 use App\Features\Audit\Models\AuditLogEntry;
+use App\Shared\Filament\PanelNavigationGroup;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
+use UnitEnum;
 
 /**
  * @extends \Filament\Resources\Resource<AuditLogEntry>
@@ -28,6 +30,10 @@ abstract class AuditLogResourceBase extends Resource
     protected static ?string $navigationLabel = 'Audit log';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
+
+    protected static string|UnitEnum|null $navigationGroup = PanelNavigationGroup::System;
+
+    protected static ?int $navigationSort = 80;
 
     protected static bool $isGloballySearchable = false;
 

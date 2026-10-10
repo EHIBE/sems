@@ -14,6 +14,7 @@ use App\Features\Standings\Models\StandingSnapshot;
 use App\Features\Standings\Support\PointsText;
 use App\Features\Standings\Support\TiedGroups;
 use App\Shared\Authorization\Actor;
+use App\Shared\Filament\PanelNavigationGroup;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
@@ -33,6 +34,7 @@ use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Locked;
+use UnitEnum;
 
 abstract class StandingsPageBase extends Page implements HasTable
 {
@@ -40,13 +42,15 @@ abstract class StandingsPageBase extends Page implements HasTable
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTrophy;
 
+    protected static string|UnitEnum|null $navigationGroup = PanelNavigationGroup::Results;
+
     protected static ?string $navigationLabel = 'Standings';
 
     protected static ?string $title = 'Standings';
 
     protected static ?string $slug = 'standings';
 
-    protected static ?int $navigationSort = 30;
+    protected static ?int $navigationSort = 1;
 
     public string $activeTab = 'official';
 
@@ -106,8 +110,8 @@ abstract class StandingsPageBase extends Page implements HasTable
             Tabs::make('Standings view')
                 ->livewireProperty('activeTab')
                 ->tabs([
-                    StandingView::Official->value => Tab::make('Official'),
-                    StandingView::Projected->value => Tab::make('Projected'),
+                    StandingView::Official->value => Tab::make('Official')->icon(Heroicon::OutlinedCheckBadge),
+                    StandingView::Projected->value => Tab::make('Projected')->icon(Heroicon::OutlinedChartBar),
                 ]),
             ...$this->notices(),
             EmbeddedTable::make(),
@@ -119,20 +123,36 @@ abstract class StandingsPageBase extends Page implements HasTable
         return $table
             ->records(fn (): array => $this->records())
             ->columns([
-                TextColumn::make('rank')->label('Rank'),
-                TextColumn::make('department')->label('Department')->weight(FontWeight::Bold),
-                TextColumn::make('team')->label('Team'),
-                TextColumn::make('points')->label('Points'),
-                TextColumn::make('gold')->label('Gold'),
-                TextColumn::make('silver')->label('Silver'),
-                TextColumn::make('bronze')->label('Bronze'),
-                TextColumn::make('events')->label('Events counted'),
-                TextColumn::make('forfeits')->label('Forfeits'),
-                TextColumn::make('status')->label('Status')->badge()->color('warning'),
+                TextColumn::make('rank')
+                    ->label('Rank')
+                    ->badge()
+                    ->icon(fn (mixed $record): ?Heroicon => $this->rankOf($record) === 1 ? Heroicon::OutlinedTrophy : null)
+                    ->color(fn (mixed $record): string => $this->rankOf($record) === 1 ? 'success' : 'gray'),
+                TextColumn::make('department')
+                    ->label('Department')
+                    ->weight(FontWeight::Bold)
+                    ->description(fn (mixed $record): string => is_array($record) && is_string($record['team'] ?? null) ? $record['team'] : ''),
+                TextColumn::make('points')
+                    ->label('Points')
+                    ->weight(FontWeight::Bold)
+                    ->tooltip('Total points of the counted events'),
+                TextColumn::make('gold')->label('Gold')->tooltip('First places'),
+                TextColumn::make('silver')->label('Silver')->tooltip('Second places'),
+                TextColumn::make('bronze')->label('Bronze')->tooltip('Third places'),
+                TextColumn::make('events')->label('Events counted')->toggleable(),
+                TextColumn::make('forfeits')->label('Forfeits')->toggleable(),
+                TextColumn::make('status')
+                    ->label('Status')
+                    ->badge()
+                    ->placeholder('-')
+                    ->icon(fn (mixed $record): ?Heroicon => is_array($record) && ($record['status'] ?? null) !== null ? Heroicon::OutlinedScale : null)
+                    ->color('warning')
+                    ->tooltip('Tied departments wait for a COA tie decision'),
             ])
             ->recordActions([$this->breakdownAction()])
             ->paginated(false)
             ->poll('30s')
+            ->emptyStateIcon(Heroicon::OutlinedTrophy)
             ->emptyStateHeading('No standings yet')
             ->emptyStateDescription('Standings appear after the first result is approved or the standings are recomputed.');
     }
@@ -196,9 +216,11 @@ abstract class StandingsPageBase extends Page implements HasTable
                 ? 'Includes unverified results'
                 : 'Official standings count approved and locked results only')
                 ->description(fn (): string => $this->viewDescription())
+                ->icon(fn (): Heroicon => $this->selectedView() === StandingView::Projected ? Heroicon::OutlinedExclamationTriangle : Heroicon::OutlinedCheckBadge)
                 ->status(fn (): string => $this->selectedView() === StandingView::Projected ? 'warning' : 'info'),
             Callout::make('Tied departments')
                 ->description(fn (): string => 'No tie-break rule separates '.implode('; ', array_map(static fn (TiedGroupData $group): string => $group->label(), $this->tiedGroupsOf($this->selectedStandings()))).'. COA records a manual decision before the champion is certified.')
+                ->icon(Heroicon::OutlinedScale)
                 ->warning()
                 ->visible(fn (): bool => $this->tiedGroupsOf($this->selectedStandings()) !== []),
         ];
@@ -257,6 +279,13 @@ abstract class StandingsPageBase extends Page implements HasTable
             ->modalSubmitAction(false)
             ->modalCancelActionLabel('Close')
             ->schema(fn (mixed $record): array => $this->breakdownComponents($this->rowOf($record)));
+    }
+
+    private function rankOf(mixed $record): ?int
+    {
+        $rank = is_array($record) ? ($record['rank'] ?? null) : null;
+
+        return is_int($rank) ? $rank : null;
     }
 
     private function rowOf(mixed $record): ?StandingRowData

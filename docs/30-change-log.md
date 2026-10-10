@@ -227,3 +227,11 @@ Findings left open by the review pass. Each is recorded and not decided.
 | Three frontend stores have no generation guard | OI-85 |
 | Nothing lifts the scoring lock of an event after a reopen, against FR-EVT-019 | OI-86 |
 | Three reads query inside a loop | OI-69 |
+
+## I. Panel polish and dashboards (TB-11)
+
+| ID | Change | Where |
+|---|---|---|
+| CL-87 | Shared Filament theme with per-panel accent variables, registered navigation groups with fixed order, one shared dashboard class | `resources/css/filament/panel/theme.css`, `app/Providers/Filament`, `app/Shared/Filament` |
+| CL-88 | Role dashboards with stat, line and bar widgets and tables, live count badges on the review queue and unlock requests | feature `Filament/<Panel>/Widgets` |
+| CL-89 | Forms regrouped in titled two-column Sections, enum-backed badges and icons, default sorts and empty states on every list | feature `Filament` folders |

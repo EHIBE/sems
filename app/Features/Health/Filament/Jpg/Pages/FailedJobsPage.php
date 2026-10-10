@@ -12,6 +12,7 @@ use App\Features\Health\Filament\Support\ProblemNotification;
 use App\Features\Health\Models\Queries\FailedJobList;
 use App\Features\Health\Support\DisplayTime;
 use App\Shared\Core\Problems\ProblemException;
+use App\Shared\Filament\PanelNavigationGroup;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -33,7 +34,7 @@ final class FailedJobsPage extends Page implements HasTable
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedExclamationTriangle;
 
-    protected static string|UnitEnum|null $navigationGroup = 'System';
+    protected static string|UnitEnum|null $navigationGroup = PanelNavigationGroup::System;
 
     protected static ?string $navigationLabel = 'Failed jobs';
 
@@ -75,18 +76,40 @@ final class FailedJobsPage extends Page implements HasTable
         return $table
             ->records(fn (int|string $page, int|string $recordsPerPage): LengthAwarePaginator => $this->paginated((int) $page, (int) $recordsPerPage))
             ->columns([
-                TextColumn::make('id')->label('ID'),
-                TextColumn::make('name')->label('Job')->weight(FontWeight::Bold),
-                TextColumn::make('queue')->label('Queue'),
-                TextColumn::make('failed_at')->label('Failed at'),
-                TextColumn::make('summary')->label('Error')->wrap(),
+                TextColumn::make('name')
+                    ->label('Job')
+                    ->weight(FontWeight::Bold)
+                    ->icon(Heroicon::OutlinedExclamationTriangle)
+                    ->iconColor('danger')
+                    ->description(static fn (mixed $record): string => is_array($record) && is_string($record['summary'] ?? null) ? $record['summary'] : '')
+                    ->wrap(),
+                TextColumn::make('queue')
+                    ->label('Queue')
+                    ->badge()
+                    ->color('gray')
+                    ->icon(Heroicon::OutlinedQueueList),
+                TextColumn::make('failed_at')
+                    ->label('Failed at')
+                    ->icon(Heroicon::OutlinedClock)
+                    ->tooltip('Shown in Asia/Manila time'),
+                TextColumn::make('id')
+                    ->label('ID')
+                    ->prefix('#')
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->defaultSort('failed_at', 'desc')
             ->recordActions([$this->retryAction()])
             ->paginated([25, 50, 100])
             ->defaultPaginationPageOption(25)
             ->poll('30s')
+            ->emptyStateIcon(Heroicon::OutlinedCheckCircle)
             ->emptyStateHeading('No failed jobs')
             ->emptyStateDescription('A job that fails on the queue appears here, and can be put back on the queue.');
+    }
+
+    public function getSubheading(): string
+    {
+        return 'Jobs the queue worker gave up on, newest first. A retry puts the job back on the queue and is audited.';
     }
 
     private function retryAction(): Action

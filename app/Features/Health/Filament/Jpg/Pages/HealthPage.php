@@ -6,12 +6,21 @@ namespace App\Features\Health\Filament\Jpg\Pages;
 
 use App\Features\Health\Actions\RefreshReverbCheckAction;
 use App\Features\Health\DTOs\HealthCardData;
-use App\Features\Health\Enums\HealthStatus;
 use App\Features\Health\Filament\Support\HealthPageAccess;
 use App\Features\Health\Filament\Support\PanelActor;
 use App\Features\Health\Filament\Support\ProblemNotification;
+use App\Features\Health\Models\Queries\DiskFreeQuery;
+use App\Features\Health\Models\Queries\FailedJobsQuery;
 use App\Features\Health\Models\Queries\HealthReport;
+use App\Features\Health\Models\Queries\LastBackupQuery;
+use App\Features\Health\Models\Queries\LastReleaseRunQuery;
+use App\Features\Health\Models\Queries\QueueDepthQuery;
+use App\Features\Health\Models\Queries\ReleaseLagQuery;
+use App\Features\Health\Models\Queries\ReverbConnectionQuery;
+use App\Features\Health\Models\Queries\SchedulerHeartbeatQuery;
+use App\Features\Health\Models\Queries\VersionsQuery;
 use App\Shared\Core\Problems\ProblemException;
+use App\Shared\Filament\PanelNavigationGroup;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -29,7 +38,7 @@ final class HealthPage extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHeart;
 
-    protected static string|UnitEnum|null $navigationGroup = 'System';
+    protected static string|UnitEnum|null $navigationGroup = PanelNavigationGroup::System;
 
     protected static ?string $navigationLabel = 'Health';
 
@@ -56,10 +65,15 @@ final class HealthPage extends Page
         abort_unless(self::canAccess(), 403);
     }
 
+    public function getSubheading(): string
+    {
+        return 'Queue, scheduler, release, realtime, backup and disk readings. The cards refresh every 30 seconds.';
+    }
+
     public function content(Schema $schema): Schema
     {
         return $schema->components([
-            Grid::make(['default' => 1, 'md' => 2, 'xl' => 3])
+            Grid::make(['default' => 1, 'xl' => 3])
                 ->key('cards')
                 ->poll('30s')
                 ->schema(fn (): array => array_map($this->section(...), $this->report->cards())),
@@ -104,19 +118,31 @@ final class HealthPage extends Page
     private function section(HealthCardData $card): Section
     {
         return Section::make($card->name)
+            ->icon($this->icon($card->name))
+            ->iconColor($card->status->getColor())
             ->description($card->detail)
             ->schema([
                 Text::make($card->value)->size(TextSize::Large)->weight(FontWeight::Bold),
-                Text::make($card->status->label())->badge()->color($this->color($card->status)),
+                Text::make($card->status->label())
+                    ->badge()
+                    ->color($card->status->getColor())
+                    ->icon($card->status->getIcon()),
             ]);
     }
 
-    private function color(HealthStatus $status): string
+    private function icon(string $cardName): Heroicon
     {
-        return match ($status) {
-            HealthStatus::Ok => 'success',
-            HealthStatus::Warning => 'warning',
-            HealthStatus::Critical => 'danger',
+        return match ($cardName) {
+            QueueDepthQuery::NAME => Heroicon::OutlinedQueueList,
+            FailedJobsQuery::NAME => Heroicon::OutlinedExclamationTriangle,
+            SchedulerHeartbeatQuery::NAME => Heroicon::OutlinedClock,
+            ReleaseLagQuery::NAME => Heroicon::OutlinedRocketLaunch,
+            LastReleaseRunQuery::NAME => Heroicon::OutlinedMegaphone,
+            ReverbConnectionQuery::NAME => Heroicon::OutlinedSignal,
+            LastBackupQuery::NAME => Heroicon::OutlinedCloudArrowUp,
+            DiskFreeQuery::NAME => Heroicon::OutlinedServerStack,
+            VersionsQuery::NAME => Heroicon::OutlinedCpuChip,
+            default => Heroicon::OutlinedHeart,
         };
     }
 }

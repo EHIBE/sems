@@ -43,24 +43,41 @@ final class JudgesRelationManager extends RelationManager
             ->modifyQueryUsing(static fn (Builder $query): Builder => $query->with('judge'))
             ->recordTitleAttribute('id')
             ->columns([
-                TextColumn::make('judge.handle')->label('Handle')->weight(FontWeight::Bold),
-                TextColumn::make('judge.name')->label('Name'),
-                TextColumn::make('judge.affiliation')->label('Affiliation')->placeholder('None'),
-                TextColumn::make('pin_issued_at')->label('PIN issued')->dateTime('j M Y H:i', DisplayTime::timezone()),
+                TextColumn::make('judge.handle')
+                    ->label('Handle')
+                    ->weight(FontWeight::Bold)
+                    ->description(static fn (JudgeAssignment $record): string => $record->judge->name),
+                TextColumn::make('judge.affiliation')
+                    ->label('Affiliation')
+                    ->placeholder('None')
+                    ->toggleable(),
+                TextColumn::make('pin_issued_at')
+                    ->label('PIN issued')
+                    ->icon(Heroicon::OutlinedKey)
+                    ->iconColor('gray')
+                    ->tooltip('When the current PIN was created (Asia/Manila)')
+                    ->dateTime('j M Y H:i', DisplayTime::timezone())
+                    ->toggleable(),
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
                     ->state(static fn (JudgeAssignment $record): string => $record->isActive() ? 'Active' : 'Removed')
+                    ->icon(static fn (string $state): Heroicon => $state === 'Active' ? Heroicon::OutlinedCheckCircle : Heroicon::OutlinedUserMinus)
                     ->color(static fn (string $state): string => $state === 'Active' ? 'success' : 'gray'),
                 TextColumn::make('account')
                     ->label('Account')
                     ->state(fn (JudgeAssignment $record): string => $this->accountState($record))
                     ->badge()
+                    ->icon(static fn (string $state): Heroicon => $state === 'Open' ? Heroicon::OutlinedLockOpen : Heroicon::OutlinedLockClosed)
+                    ->tooltip('Locked out after too many wrong PINs')
                     ->color(static fn (string $state): string => $state === 'Open' ? 'gray' : 'danger'),
             ])
             ->defaultSort('id')
             ->defaultPaginationPageOption(25)
             ->paginationPageOptions([25, 50, 100])
+            ->emptyStateIcon(Heroicon::OutlinedUserGroup)
+            ->emptyStateHeading('No judges assigned')
+            ->emptyStateDescription('Assign a judge to give this event a PIN-protected seat.')
             ->headerActions([$this->assignAction()])
             ->recordActions([$this->resetPinTableAction(), $this->unlockAccountTableAction(), $this->removeTableAction()]);
     }
@@ -84,14 +101,20 @@ final class JudgesRelationManager extends RelationManager
                     ->label('Handle')
                     ->required()
                     ->maxLength(AssignJudgeData::HANDLE_MAX_LENGTH)
+                    ->placeholder('HYS-J03')
+                    ->prefixIcon(Heroicon::OutlinedKey)
                     ->helperText('For example HYS-J03.'),
                 TextInput::make('name')
                     ->label('Name')
                     ->maxLength(AssignJudgeData::NAME_MAX_LENGTH)
+                    ->placeholder('Full name of the judge')
+                    ->prefixIcon(Heroicon::OutlinedUserCircle)
                     ->helperText('Required for a new judge.'),
                 TextInput::make('affiliation')
                     ->label('Affiliation')
-                    ->maxLength(AssignJudgeData::NAME_MAX_LENGTH),
+                    ->maxLength(AssignJudgeData::NAME_MAX_LENGTH)
+                    ->placeholder('School or organisation')
+                    ->prefixIcon(Heroicon::OutlinedBuildingOffice2),
             ])
             ->action(function (array $data, AssignJudgeAction $assign): void {
                 /** @var array<string, mixed> $data */

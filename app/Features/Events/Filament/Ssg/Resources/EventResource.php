@@ -7,7 +7,6 @@ namespace App\Features\Events\Filament\Ssg\Resources;
 use App\Features\Directory\Contracts\CategoryList;
 use App\Features\Events\Actions\DeleteEventAction;
 use App\Features\Events\Contracts\EventResultGuard;
-use App\Features\Events\Enums\ScoringFormat;
 use App\Features\Events\Filament\Ssg\Resources\EventResource\Pages\CreateEvent;
 use App\Features\Events\Filament\Ssg\Resources\EventResource\Pages\EditEvent;
 use App\Features\Events\Filament\Ssg\Resources\EventResource\Pages\ListEvents;
@@ -21,7 +20,9 @@ use App\Features\Events\Filament\Support\EventLabels;
 use App\Features\Events\Filament\Support\PanelActor;
 use App\Features\Events\Models\Event;
 use App\Shared\Core\Problems\ProblemException;
+use App\Shared\Filament\PanelNavigationGroup;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
@@ -40,6 +41,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use UnitEnum;
 
 /**
  * @extends resource<Event>
@@ -50,9 +52,11 @@ final class EventResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTrophy;
 
+    protected static string|UnitEnum|null $navigationGroup = PanelNavigationGroup::Events;
+
     protected static ?string $navigationLabel = 'Events';
 
-    protected static ?int $navigationSort = 40;
+    protected static ?int $navigationSort = 10;
 
     protected static ?string $recordTitleAttribute = 'name';
 
@@ -67,7 +71,9 @@ final class EventResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Event')
+            Section::make('Identity')
+                ->description('What the event is called and which category it belongs to.')
+                ->icon(Heroicon::OutlinedTag)
                 ->columns(2)
                 ->schema([
                     Select::make('category_id')
@@ -75,12 +81,38 @@ final class EventResource extends Resource
                         ->options(fn (CategoryList $categories): array => self::categoryOptions($categories))
                         ->required()
                         ->searchable()
-                        ->native(false),
+                        ->native(false)
+                        ->prefixIcon(Heroicon::OutlinedTag)
+                        ->placeholder('Choose a category')
+                        ->columnSpan(['default' => 2, 'md' => 1]),
                     TextInput::make('name')
                         ->label('Name')
                         ->required()
                         ->trim()
-                        ->maxLength(255),
+                        ->maxLength(255)
+                        ->prefixIcon(Heroicon::OutlinedTrophy)
+                        ->placeholder('For example, Basketball Men')
+                        ->columnSpan(['default' => 2, 'md' => 1]),
+                ]),
+            Section::make('Scoring policy')
+                ->description('How the result of this event turns into points. These lock once a result is approved.')
+                ->icon(Heroicon::OutlinedScale)
+                ->columns(2)
+                ->schema([
+                    Toggle::make('is_scored')
+                        ->label('Scored')
+                        ->default(true)
+                        ->disabled(fn (?Event $record): bool => self::isLocked($record))
+                        ->dehydrated()
+                        ->helperText('Scored events add points to the standings.')
+                        ->columnSpan(['default' => 2, 'md' => 1]),
+                    Toggle::make('is_judged')
+                        ->label('Judged')
+                        ->default(false)
+                        ->disabled(fn (?Event $record, EventResultGuard $results): bool => self::isLocked($record) || self::hasResults($record, $results))
+                        ->dehydrated()
+                        ->helperText(fn (?Event $record, EventResultGuard $results): string => self::lockedHint($record) ?? (self::hasResults($record, $results) ? 'Locked: this event already has results.' : 'Judged events collect scores from judges.'))
+                        ->columnSpan(['default' => 2, 'md' => 1]),
                     Select::make('scoring_format')
                         ->label('Scoring format')
                         ->options(EventLabels::scoringFormatOptions())
@@ -89,36 +121,9 @@ final class EventResource extends Resource
                         ->native(false)
                         ->disabled(fn (?Event $record): bool => self::isLocked($record))
                         ->dehydrated()
-                        ->helperText(fn (?Event $record): ?string => self::lockedHint($record)),
-                    Toggle::make('is_scored')
-                        ->label('Scored')
-                        ->default(true)
-                        ->disabled(fn (?Event $record): bool => self::isLocked($record))
-                        ->dehydrated(),
-                    Toggle::make('is_judged')
-                        ->label('Judged')
-                        ->default(false)
-                        ->disabled(fn (?Event $record, EventResultGuard $results): bool => self::isLocked($record) || self::hasResults($record, $results))
-                        ->dehydrated()
-                        ->helperText(fn (?Event $record, EventResultGuard $results): ?string => self::lockedHint($record) ?? (self::hasResults($record, $results) ? 'Locked: this event already has results.' : null)),
-                    Select::make('tie_policy')
-                        ->label('Tie policy')
-                        ->options(EventLabels::tiePolicyOptions())
-                        ->default('average')
-                        ->required()
-                        ->native(false)
-                        ->disabled(fn (?Event $record): bool => self::isLocked($record))
-                        ->dehydrated()
-                        ->helperText(fn (?Event $record): ?string => self::lockedHint($record)),
-                    Select::make('forfeit_policy')
-                        ->label('Forfeit policy')
-                        ->options(EventLabels::forfeitPolicyOptions())
-                        ->default('close_gap')
-                        ->required()
-                        ->native(false)
-                        ->disabled(fn (?Event $record): bool => self::isLocked($record))
-                        ->dehydrated()
-                        ->helperText(fn (?Event $record): ?string => self::lockedHint($record)),
+                        ->prefixIcon(Heroicon::OutlinedTrophy)
+                        ->helperText(fn (?Event $record): ?string => self::lockedHint($record))
+                        ->columnSpan(['default' => 2, 'md' => 1]),
                     Select::make('round_rule')
                         ->label('Round combination rule')
                         ->options(EventLabels::roundRuleOptions())
@@ -127,14 +132,47 @@ final class EventResource extends Resource
                         ->native(false)
                         ->disabled(fn (?Event $record): bool => self::isLocked($record))
                         ->dehydrated()
-                        ->helperText(fn (?Event $record): ?string => self::lockedHint($record)),
+                        ->prefixIcon(Heroicon::OutlinedCalculator)
+                        ->helperText(fn (?Event $record): ?string => self::lockedHint($record))
+                        ->columnSpan(['default' => 2, 'md' => 1]),
+                    Select::make('tie_policy')
+                        ->label('Tie policy')
+                        ->options(EventLabels::tiePolicyOptions())
+                        ->default('average')
+                        ->required()
+                        ->native(false)
+                        ->disabled(fn (?Event $record): bool => self::isLocked($record))
+                        ->dehydrated()
+                        ->prefixIcon(Heroicon::OutlinedScale)
+                        ->helperText(fn (?Event $record): ?string => self::lockedHint($record))
+                        ->columnSpan(['default' => 2, 'md' => 1]),
+                    Select::make('forfeit_policy')
+                        ->label('Forfeit policy')
+                        ->options(EventLabels::forfeitPolicyOptions())
+                        ->default('close_gap')
+                        ->required()
+                        ->native(false)
+                        ->disabled(fn (?Event $record): bool => self::isLocked($record))
+                        ->dehydrated()
+                        ->prefixIcon(Heroicon::OutlinedArrowsUpDown)
+                        ->helperText(fn (?Event $record): ?string => self::lockedHint($record))
+                        ->columnSpan(['default' => 2, 'md' => 1]),
+                ]),
+            Section::make('Release')
+                ->description('When approved results of this event reach the public page.')
+                ->icon(Heroicon::OutlinedClock)
+                ->columns(2)
+                ->schema([
                     TextInput::make('release_delay_override')
-                        ->label('Release delay override (minutes)')
+                        ->label('Release delay override')
                         ->numeric()
                         ->integer()
                         ->minValue(0)
                         ->maxValue(65535)
-                        ->helperText('Leave empty to use the delay of the edition.'),
+                        ->suffix('minutes')
+                        ->placeholder('Edition default')
+                        ->helperText('Leave empty to use the delay of the edition.')
+                        ->columnSpanFull(),
                 ]),
         ]);
     }
@@ -148,26 +186,42 @@ final class EventResource extends Resource
             ->columns([
                 TextColumn::make('name')
                     ->label('Name')
+                    ->description(fn (Event $record): string => $categories[$record->category_id] ?? '')
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('category_id')
                     ->label('Category')
-                    ->formatStateUsing(fn (int $state): string => $categories[$state] ?? ''),
+                    ->badge()
+                    ->color('gray')
+                    ->icon(Heroicon::OutlinedTag)
+                    ->formatStateUsing(fn (int $state): string => $categories[$state] ?? '')
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('scoring_format')
                     ->label('Format')
-                    ->formatStateUsing(fn (mixed $state): string => $state instanceof ScoringFormat ? EventLabels::scoringFormat($state) : ''),
+                    ->badge(),
                 IconColumn::make('is_scored')
                     ->label('Scored')
-                    ->boolean(),
+                    ->boolean()
+                    ->tooltip(fn (Event $record): string => $record->is_scored ? 'Adds points to the standings' : 'Does not add points')
+                    ->toggleable(),
                 IconColumn::make('is_judged')
                     ->label('Judged')
-                    ->boolean(),
+                    ->boolean()
+                    ->tooltip(fn (Event $record): string => $record->is_judged ? 'Scored by judges' : 'Result entered by a volunteer')
+                    ->toggleable(),
                 TextColumn::make('sessions_count')
                     ->label('Sessions')
-                    ->sortable(),
+                    ->icon(Heroicon::OutlinedCalendarDays)
+                    ->sortable()
+                    ->toggleable(),
                 IconColumn::make('locked')
                     ->label('Locked')
                     ->boolean()
+                    ->trueIcon(Heroicon::OutlinedLockClosed)
+                    ->falseIcon(Heroicon::OutlinedLockOpen)
+                    ->trueColor('success')
+                    ->falseColor('gray')
+                    ->tooltip(fn (Event $record): string => $record->hasApprovedResult() ? 'A result is approved' : 'No approved result yet')
                     ->state(fn (Event $record): bool => $record->hasApprovedResult()),
             ])
             ->filters([
@@ -178,6 +232,16 @@ final class EventResource extends Resource
             ->defaultSort('name')
             ->defaultPaginationPageOption(25)
             ->paginationPageOptions([25, 50, 100])
+            ->emptyStateHeading('No events yet')
+            ->emptyStateDescription('Events of the current edition appear here. Create the first one to start scheduling and scoring.')
+            ->emptyStateIcon(Heroicon::OutlinedTrophy)
+            ->emptyStateActions([
+                Action::make('createEvent')
+                    ->label('New event')
+                    ->icon(Heroicon::OutlinedPlus)
+                    ->url(fn (): string => self::getUrl('create'))
+                    ->visible(fn (): bool => self::canCreate()),
+            ])
             ->recordActions([
                 EditAction::make(),
                 self::makeDeleteAction(),

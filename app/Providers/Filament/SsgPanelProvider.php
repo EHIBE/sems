@@ -23,8 +23,8 @@ final class SsgPanelProvider extends FeaturePanelProvider
         return EditionSwitcher::class;
     }
 
-    protected function accentColor(): string
+    protected function accent(): PanelAccent
     {
-        return '#FFC000';
+        return new PanelAccent('#FFC000', '#8A5A0B', '#FFC000', 'SSG operations');
     }
 }

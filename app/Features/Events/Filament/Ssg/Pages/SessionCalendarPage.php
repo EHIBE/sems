@@ -17,6 +17,7 @@ use App\Features\Events\Models\Event;
 use App\Features\Events\Models\EventSession;
 use App\Shared\Authorization\Actor;
 use App\Shared\Core\Problems\ProblemException;
+use App\Shared\Filament\PanelNavigationGroup;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -28,6 +29,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\EmbeddedTable;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -39,6 +41,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
 use Throwable;
+use UnitEnum;
 
 final class SessionCalendarPage extends Page implements HasTable
 {
@@ -52,7 +55,9 @@ final class SessionCalendarPage extends Page implements HasTable
 
     protected static ?string $slug = 'sessions-calendar';
 
-    protected static ?int $navigationSort = 45;
+    protected static string|UnitEnum|null $navigationGroup = PanelNavigationGroup::Events;
+
+    protected static ?int $navigationSort = 30;
 
     public static function canAccess(): bool
     {
@@ -86,12 +91,15 @@ final class SessionCalendarPage extends Page implements HasTable
                         .($record->ends_at instanceof CarbonImmutable ? ' - '.$record->ends_at->setTimezone($timezone)->format('H:i') : '')),
                 TextColumn::make('event.name')
                     ->label('Event')
+                    ->description(fn (EventSession $record): ?string => $record->label)
                     ->searchable(),
                 TextColumn::make('label')
                     ->label('Round')
-                    ->placeholder('None'),
+                    ->placeholder('None')
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('venue_id')
                     ->label('Venue')
+                    ->icon(Heroicon::OutlinedMapPin)
                     ->formatStateUsing(fn (?int $state): string => $state === null ? '' : ($venues[$state] ?? ''))
                     ->placeholder('Not set'),
             ])
@@ -116,6 +124,9 @@ final class SessionCalendarPage extends Page implements HasTable
             ->defaultSort('starts_at')
             ->defaultPaginationPageOption(25)
             ->paginationPageOptions([25, 50, 100])
+            ->emptyStateHeading('No sessions scheduled')
+            ->emptyStateDescription('Sessions of the events of the current edition appear here once they are added to an event.')
+            ->emptyStateIcon(Heroicon::OutlinedCalendarDays)
             ->recordActions([
                 $this->rescheduleAction($venues, $timezone),
             ]);
@@ -137,24 +148,45 @@ final class SessionCalendarPage extends Page implements HasTable
                 'ends_at' => $record->ends_at?->utc()->format('Y-m-d H:i:s'),
             ])
             ->schema([
-                Select::make('venue_id')
-                    ->label('Venue')
-                    ->options($venues)
-                    ->searchable()
-                    ->native(false),
-                DateTimePicker::make('starts_at')
-                    ->label('Starts')
-                    ->required()
-                    ->seconds(false)
-                    ->timezone($timezone),
-                DateTimePicker::make('ends_at')
-                    ->label('Ends')
-                    ->seconds(false)
-                    ->timezone($timezone)
-                    ->after('starts_at'),
-                Textarea::make('reason')
-                    ->label('Reason')
-                    ->maxLength(500),
+                Section::make('New time')
+                    ->description('Times are in '.$timezone.' time.')
+                    ->icon(Heroicon::OutlinedClock)
+                    ->columns(2)
+                    ->schema([
+                        DateTimePicker::make('starts_at')
+                            ->label('Starts')
+                            ->required()
+                            ->seconds(false)
+                            ->timezone($timezone)
+                            ->prefixIcon(Heroicon::OutlinedCalendarDays)
+                            ->columnSpan(['default' => 2, 'md' => 1]),
+                        DateTimePicker::make('ends_at')
+                            ->label('Ends')
+                            ->seconds(false)
+                            ->timezone($timezone)
+                            ->after('starts_at')
+                            ->prefixIcon(Heroicon::OutlinedCalendarDays)
+                            ->columnSpan(['default' => 2, 'md' => 1]),
+                    ]),
+                Section::make('Venue and reason')
+                    ->icon(Heroicon::OutlinedMapPin)
+                    ->columns(2)
+                    ->schema([
+                        Select::make('venue_id')
+                            ->label('Venue')
+                            ->options($venues)
+                            ->searchable()
+                            ->native(false)
+                            ->prefixIcon(Heroicon::OutlinedMapPin)
+                            ->placeholder('Not set')
+                            ->columnSpanFull(),
+                        Textarea::make('reason')
+                            ->label('Reason')
+                            ->maxLength(500)
+                            ->placeholder('Why the session moves')
+                            ->helperText('Shown to the people who are notified.')
+                            ->columnSpanFull(),
+                    ]),
             ])
             ->action(function (EventSession $record, array $data, RescheduleSessionAction $reschedule): void {
                 /** @var array<string, mixed> $data */

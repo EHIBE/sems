@@ -17,7 +17,9 @@ use App\Features\Verification\Filament\Support\PanelActor;
 use App\Features\Verification\Filament\Support\QueueFilters;
 use App\Features\Verification\Filament\Support\StateColors;
 use App\Features\Verification\Models\Queries\ReviewQueue;
+use App\Features\Verification\Support\QueueAge;
 use App\Shared\Core\Problems\ProblemException;
+use App\Shared\Filament\PanelNavigationGroup;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Pages\Page;
@@ -32,6 +34,7 @@ use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Pagination\LengthAwarePaginator;
+use UnitEnum;
 
 final class ReviewQueuePage extends Page implements HasTable
 {
@@ -42,6 +45,8 @@ final class ReviewQueuePage extends Page implements HasTable
     private const int MAX_PER_PAGE = 100;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedInboxStack;
+
+    protected static string|UnitEnum|null $navigationGroup = PanelNavigationGroup::Verification;
 
     protected static ?string $navigationLabel = 'Verification queue';
 
@@ -58,21 +63,33 @@ final class ReviewQueuePage extends Page implements HasTable
 
     public static function getNavigationBadge(): ?string
     {
-        $oldest = self::oldestWaiting();
+        $waiting = self::waiting();
 
-        return $oldest instanceof ReviewQueueRowData ? count(resolve(ReviewQueue::class)->rows(new ReviewQueueFilter)).' / '.$oldest->ageMinutes.' min' : null;
+        if ($waiting === []) {
+            return null;
+        }
+
+        return count($waiting) >= ReviewQueue::MAX_ROWS ? ReviewQueue::MAX_ROWS.'+' : (string) count($waiting);
     }
 
     public static function getNavigationBadgeColor(): string
     {
-        $oldest = self::oldestWaiting();
+        return array_any(self::waiting(), static fn (ReviewQueueRowData $row): bool => $row->ageBand === QueueAge::OVERDUE) ? 'warning' : 'primary';
+    }
 
-        return $oldest instanceof ReviewQueueRowData ? $oldest->ageBand : 'gray';
+    public static function getNavigationBadgeTooltip(): string
+    {
+        return 'Results waiting for review';
     }
 
     public function mount(): void
     {
         abort_unless(self::canAccess(), 403);
+    }
+
+    public function getSubheading(): string
+    {
+        return 'Oldest results first. Open a result to claim it, then approve, correct or reject it.';
     }
 
     public function content(Schema $schema): Schema
@@ -96,18 +113,37 @@ final class ReviewQueuePage extends Page implements HasTable
                 TextColumn::make('age')
                     ->label('Waiting')
                     ->badge()
-                    ->color(fn (mixed $record): string => $this->text($record, 'age_band', 'gray')),
-                TextColumn::make('event')->label('Event')->weight(FontWeight::Bold),
-                TextColumn::make('category')->label('Category'),
-                TextColumn::make('scope')->label('Result'),
-                TextColumn::make('version')->label('Version'),
+                    ->icon(fn (mixed $record): Heroicon => StateColors::ageBandIcon($this->text($record, 'age_band', 'success')))
+                    ->color(fn (mixed $record): string => $this->text($record, 'age_band', 'gray'))
+                    ->tooltip(fn (mixed $record): string => 'Submitted '.$this->text($record, 'submitted_at', '-').' ('.DisplayTimezone::name().')'),
+                TextColumn::make('event')
+                    ->label('Event')
+                    ->weight(FontWeight::Bold)
+                    ->description(fn (mixed $record): string => $this->text($record, 'category', '')),
+                TextColumn::make('scope')->label('Result')->icon(Heroicon::OutlinedTrophy)->iconColor('gray'),
+                TextColumn::make('version')->label('Version')->badge()->color('gray'),
                 TextColumn::make('state')
                     ->label('State')
                     ->badge()
+                    ->icon(fn (mixed $record): ?Heroicon => VersionState::tryFrom($this->text($record, 'state_value', ''))?->getIcon())
                     ->color(fn (mixed $record): string => $this->text($record, 'state_color', 'gray')),
-                TextColumn::make('volunteer')->label('Entered by'),
-                TextColumn::make('claimed_by')->label('Reviewing'),
-                TextColumn::make('photos')->label('Photos'),
+                TextColumn::make('volunteer')
+                    ->label('Entered by')
+                    ->icon(Heroicon::OutlinedUserCircle)
+                    ->iconColor('gray')
+                    ->toggleable(),
+                TextColumn::make('claimed_by')
+                    ->label('Reviewing')
+                    ->icon(Heroicon::OutlinedEye)
+                    ->iconColor('gray')
+                    ->tooltip('The COA member who holds the claim and when it runs out')
+                    ->toggleable(),
+                TextColumn::make('photos')
+                    ->label('Photos')
+                    ->icon(Heroicon::OutlinedPhoto)
+                    ->color(fn (mixed $record): string => $this->flag($record, 'photos_complete') ? 'success' : 'warning')
+                    ->tooltip('Score-sheet photos received of expected')
+                    ->toggleable(),
             ])
             ->filters([
                 SelectFilter::make('category_id')
@@ -132,17 +168,21 @@ final class ReviewQueuePage extends Page implements HasTable
             ->defaultPaginationPageOption(self::DEFAULT_PER_PAGE)
             ->paginationPageOptions([self::DEFAULT_PER_PAGE, 50, self::MAX_PER_PAGE])
             ->poll('15s')
+            ->emptyStateIcon(Heroicon::OutlinedInboxStack)
             ->emptyStateHeading('Nothing is waiting for review')
             ->emptyStateDescription('Results appear here, oldest first, as soon as a volunteer submits them.');
     }
 
-    private static function oldestWaiting(): ?ReviewQueueRowData
+    /**
+     * @return list<ReviewQueueRowData>
+     */
+    private static function waiting(): array
     {
         if (! self::canAccess()) {
-            return null;
+            return [];
         }
 
-        return resolve(ReviewQueue::class)->rows(new ReviewQueueFilter)[0] ?? null;
+        return resolve(ReviewQueue::class)->rows(new ReviewQueueFilter);
     }
 
     /**
@@ -175,6 +215,8 @@ final class ReviewQueuePage extends Page implements HasTable
             'state_color' => StateColors::version($row->state),
             'age' => $row->ageMinutes.' min',
             'age_band' => $row->ageBand,
+            'submitted_at' => DisplayTimezone::format($row->submittedAt),
+            'photos_complete' => $row->photosReceived >= $row->photosExpected,
             'event' => $row->eventName,
             'category' => $row->categoryName,
             'scope' => $row->scopeLabel,
@@ -228,6 +270,11 @@ final class ReviewQueuePage extends Page implements HasTable
         $value = is_array($record) ? ($record[$key] ?? null) : null;
 
         return is_string($value) ? $value : $fallback;
+    }
+
+    private function flag(mixed $record, string $key): bool
+    {
+        return is_array($record) && ($record[$key] ?? false) === true;
     }
 
     private function number(mixed $record, string $key): ?int

@@ -18,6 +18,7 @@ use App\Features\Editions\Models\TieBreakRule;
 use App\Features\Editions\Support\TieBreakRulesValidator;
 use App\Shared\Authorization\Actor;
 use App\Shared\Core\Problems\ProblemException;
+use App\Shared\Filament\PanelNavigationGroup;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
@@ -28,6 +29,7 @@ use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Form;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
@@ -43,7 +45,7 @@ final class TieBreakRulesPage extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedQueueList;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Edition';
+    protected static string|UnitEnum|null $navigationGroup = PanelNavigationGroup::Edition;
 
     protected static ?int $navigationSort = 20;
 
@@ -114,37 +116,54 @@ final class TieBreakRulesPage extends Page
     {
         return $schema
             ->components([
-                Text::make('1. Total points. This rule is always first and cannot be moved or removed.'),
-                Repeater::make('rules')
-                    ->label('When departments are still tied, rank by')
+                Section::make('Always first')
+                    ->description('Points decide the ranking before any tie-break rule is looked at.')
+                    ->icon(Heroicon::OutlinedTrophy)
                     ->schema([
-                        Select::make('type')
-                            ->label('Rule')
-                            ->options(TieRuleLabels::options())
-                            ->required()
-                            ->native(false)
-                            ->live(),
-                        Select::make('event_id')
-                            ->label('Event')
-                            ->options(fn (): array => $this->eventOptions())
-                            ->visible(fn (Get $get): bool => $this->typeOf($get('type'))?->needsEvent() === true)
-                            ->required()
-                            ->searchable()
-                            ->native(false),
-                        Select::make('category_id')
-                            ->label('Category')
-                            ->options(fn (): array => $this->categoryOptions())
-                            ->visible(fn (Get $get): bool => $this->typeOf($get('type'))?->needsCategory() === true)
-                            ->required()
-                            ->searchable()
-                            ->native(false),
-                    ])
-                    ->itemLabel(fn (array $state): ?string => $this->labelFor($state['type'] ?? null))
-                    ->addActionLabel('Add rule')
-                    ->reorderable()
-                    ->defaultItems(0)
-                    ->maxItems(TieBreakRulesValidator::MAX_RULES - 1)
-                    ->disabled(fn (): bool => ! self::canUpdate()),
+                        Text::make('1. Total points. This rule is always first and cannot be moved or removed.'),
+                    ]),
+                Section::make('Tie-break order')
+                    ->description('Rules are tried from the top. The first rule that separates the tied departments decides the order.')
+                    ->icon(Heroicon::OutlinedQueueList)
+                    ->schema([
+                        Repeater::make('rules')
+                            ->label('When departments are still tied, rank by')
+                            ->columns(2)
+                            ->schema([
+                                Select::make('type')
+                                    ->label('Rule')
+                                    ->placeholder('Choose a rule')
+                                    ->options(TieRuleLabels::options())
+                                    ->required()
+                                    ->native(false)
+                                    ->live()
+                                    ->columnSpan(fn (Get $get): int => $this->typeNeedsParameter($get('type')) ? 1 : 2),
+                                Select::make('event_id')
+                                    ->label('Event')
+                                    ->placeholder('Choose an event')
+                                    ->options(fn (): array => $this->eventOptions())
+                                    ->visible(fn (Get $get): bool => $this->typeOf($get('type'))?->needsEvent() === true)
+                                    ->required()
+                                    ->searchable()
+                                    ->native(false)
+                                    ->columnSpan(1),
+                                Select::make('category_id')
+                                    ->label('Category')
+                                    ->placeholder('Choose a category')
+                                    ->options(fn (): array => $this->categoryOptions())
+                                    ->visible(fn (Get $get): bool => $this->typeOf($get('type'))?->needsCategory() === true)
+                                    ->required()
+                                    ->searchable()
+                                    ->native(false)
+                                    ->columnSpan(1),
+                            ])
+                            ->itemLabel(fn (array $state): ?string => $this->labelFor($state['type'] ?? null))
+                            ->addActionLabel('Add rule')
+                            ->reorderable()
+                            ->defaultItems(0)
+                            ->maxItems(TieBreakRulesValidator::MAX_RULES - 1)
+                            ->disabled(fn (): bool => ! self::canUpdate()),
+                    ]),
             ])
             ->statePath('data');
     }
@@ -153,7 +172,12 @@ final class TieBreakRulesPage extends Page
     {
         if ($this->editionId === null) {
             return $schema->components([
-                Text::make('There is no active or selected edition. Create and activate an edition first.'),
+                Section::make('No edition')
+                    ->description('Tie-break rules belong to an edition.')
+                    ->icon(Heroicon::OutlinedExclamationTriangle)
+                    ->schema([
+                        Text::make('There is no active or selected edition. Create and activate an edition first.'),
+                    ]),
             ]);
         }
 
@@ -213,6 +237,13 @@ final class TieBreakRulesPage extends Page
     private function categoryOptions(): array
     {
         return $this->categories ??= $this->parameterOptions->categories();
+    }
+
+    private function typeNeedsParameter(mixed $value): bool
+    {
+        $type = $this->typeOf($value);
+
+        return $type instanceof TieRuleType && ($type->needsEvent() || $type->needsCategory());
     }
 
     private function typeOf(mixed $value): ?TieRuleType

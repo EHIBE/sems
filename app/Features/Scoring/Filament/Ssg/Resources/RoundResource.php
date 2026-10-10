@@ -16,13 +16,16 @@ use App\Features\Scoring\Filament\Ssg\Support\PanelActor;
 use App\Features\Scoring\Filament\Ssg\Support\ProblemNotification;
 use App\Features\Scoring\Models\Round;
 use App\Shared\Core\Problems\ProblemException;
+use App\Shared\Filament\PanelNavigationGroup;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Pages\PageRegistration;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
@@ -31,7 +34,6 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Str;
 use UnitEnum;
 
 /**
@@ -43,9 +45,9 @@ final class RoundResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedQueueList;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Events';
+    protected static string|UnitEnum|null $navigationGroup = PanelNavigationGroup::Events;
 
-    protected static ?int $navigationSort = 30;
+    protected static ?int $navigationSort = 20;
 
     protected static ?string $recordTitleAttribute = 'name';
 
@@ -60,44 +62,70 @@ final class RoundResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Select::make('event_id')
-                ->label('Event')
-                ->required()
-                ->searchable()
-                ->native(false)
-                ->live()
-                ->disabledOn('edit')
-                ->getSearchResultsUsing(fn (string $search, EventCatalog $events): array => $events->search($search))
-                ->getOptionLabelUsing(fn (mixed $value, EventCatalog $events): ?string => self::eventName($value, $events))
-                ->afterStateUpdated(function (Set $set): void {
-                    $set('entry_order', []);
-                }),
-            TextInput::make('name')
-                ->label('Round name')
-                ->required()
-                ->trim()
-                ->maxLength(255),
-            TextInput::make('sequence')
-                ->label('Sequence')
-                ->required()
-                ->numeric()
-                ->integer()
-                ->minValue(1)
-                ->maxValue(65535),
-            Select::make('kind')
-                ->label('Kind')
-                ->required()
-                ->native(false)
-                ->options(self::kindOptions())
-                ->disabled(fn (?Round $record, EventResultGuard $results): bool => self::eventHasResults($record, $results))
-                ->dehydrated()
-                ->helperText(fn (?Round $record, EventResultGuard $results): ?string => self::eventHasResults($record, $results) ? 'Locked: the event of this round already has results.' : null),
-            Select::make('entry_order')
-                ->label('Performance order')
-                ->multiple()
-                ->reorderable()
-                ->native(false)
-                ->options(fn (Get $get, EventCatalog $events): array => self::entryOptions($get('event_id'), $events)),
+            Section::make('Round')
+                ->description('Which event the round belongs to and where it sits in the running order.')
+                ->icon(Heroicon::OutlinedQueueList)
+                ->columns(2)
+                ->schema([
+                    Select::make('event_id')
+                        ->label('Event')
+                        ->required()
+                        ->searchable()
+                        ->native(false)
+                        ->live()
+                        ->disabledOn('edit')
+                        ->prefixIcon(Heroicon::OutlinedTrophy)
+                        ->placeholder('Search for an event')
+                        ->getSearchResultsUsing(fn (string $search, EventCatalog $events): array => $events->search($search))
+                        ->getOptionLabelUsing(fn (mixed $value, EventCatalog $events): ?string => self::eventName($value, $events))
+                        ->afterStateUpdated(function (Set $set): void {
+                            $set('entry_order', []);
+                        })
+                        ->columnSpanFull(),
+                    TextInput::make('name')
+                        ->label('Round name')
+                        ->required()
+                        ->trim()
+                        ->maxLength(255)
+                        ->placeholder('For example, Semi final')
+                        ->columnSpan(['default' => 2, 'md' => 1]),
+                    TextInput::make('sequence')
+                        ->label('Sequence')
+                        ->required()
+                        ->numeric()
+                        ->integer()
+                        ->minValue(1)
+                        ->maxValue(65535)
+                        ->prefix('#')
+                        ->placeholder('1')
+                        ->helperText('Position of the round within the event.')
+                        ->columnSpan(['default' => 2, 'md' => 1]),
+                ]),
+            Section::make('Judging and order')
+                ->description('Whether judges score the round and the order the entries perform in.')
+                ->icon(Heroicon::OutlinedStar)
+                ->columns(2)
+                ->schema([
+                    Select::make('kind')
+                        ->label('Kind')
+                        ->required()
+                        ->native(false)
+                        ->options(self::kindOptions())
+                        ->disabled(fn (?Round $record, EventResultGuard $results): bool => self::eventHasResults($record, $results))
+                        ->dehydrated()
+                        ->prefixIcon(Heroicon::OutlinedStar)
+                        ->helperText(fn (?Round $record, EventResultGuard $results): string => self::eventHasResults($record, $results) ? 'Locked: the event of this round already has results.' : 'Judged rounds collect scores from judges. Informational rounds only record the order.')
+                        ->columnSpanFull(),
+                    Select::make('entry_order')
+                        ->label('Performance order')
+                        ->multiple()
+                        ->reorderable()
+                        ->native(false)
+                        ->placeholder('Choose the entries in the order they perform')
+                        ->helperText('Pick an event first. Drag to reorder.')
+                        ->options(fn (Get $get, EventCatalog $events): array => self::entryOptions($get('event_id'), $events))
+                        ->columnSpanFull(),
+                ]),
         ]);
     }
 
@@ -105,23 +133,29 @@ final class RoundResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('event_id')
-                    ->label('Event')
-                    ->formatStateUsing(fn (mixed $state, CurrentEditionEvents $names): string => is_int($state) ? $names->name($state) : ''),
-                TextColumn::make('sequence')
-                    ->label('Sequence')
-                    ->sortable(),
                 TextColumn::make('name')
                     ->label('Round')
+                    ->description(fn (Round $record, CurrentEditionEvents $names): string => $names->name($record->event_id))
                     ->searchable()
+                    ->sortable(),
+                TextColumn::make('event_id')
+                    ->label('Event')
+                    ->icon(Heroicon::OutlinedTrophy)
+                    ->formatStateUsing(fn (mixed $state, CurrentEditionEvents $names): string => is_int($state) ? $names->name($state) : '')
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('sequence')
+                    ->label('Sequence')
+                    ->prefix('#')
                     ->sortable(),
                 TextColumn::make('kind')
                     ->label('Kind')
-                    ->badge()
-                    ->formatStateUsing(fn (mixed $state): string => $state instanceof RoundKind ? Str::headline($state->value) : ''),
+                    ->badge(),
                 TextColumn::make('entries')
                     ->label('Entries')
-                    ->state(fn (Round $record): int => count($record->entryOrder())),
+                    ->icon(Heroicon::OutlinedUserGroup)
+                    ->tooltip('Entries in the performance order')
+                    ->state(fn (Round $record): int => count($record->entryOrder()))
+                    ->toggleable(),
             ])
             ->filters([
                 SelectFilter::make('event_id')
@@ -135,6 +169,16 @@ final class RoundResource extends Resource
             ->defaultSort(self::orderByEventThenSequence(...))
             ->defaultPaginationPageOption(25)
             ->paginationPageOptions([25, 50, 100])
+            ->emptyStateHeading('No rounds yet')
+            ->emptyStateDescription('Rounds split an event into heats or stages, each with its own result. Add one to an event of the current edition.')
+            ->emptyStateIcon(Heroicon::OutlinedQueueList)
+            ->emptyStateActions([
+                Action::make('createRound')
+                    ->label('New round')
+                    ->icon(Heroicon::OutlinedPlus)
+                    ->url(fn (): string => self::getUrl('create'))
+                    ->visible(fn (): bool => self::canCreate()),
+            ])
             ->recordActions([
                 EditAction::make(),
                 self::makeDeleteAction(),
@@ -177,7 +221,7 @@ final class RoundResource extends Resource
         $options = [];
 
         foreach (RoundKind::cases() as $kind) {
-            $options[$kind->value] = Str::headline($kind->value);
+            $options[$kind->value] = $kind->getLabel();
         }
 
         return $options;

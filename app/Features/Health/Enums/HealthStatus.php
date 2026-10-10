@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace App\Features\Health\Enums;
 
-enum HealthStatus: string
+use Filament\Support\Contracts\HasColor;
+use Filament\Support\Contracts\HasIcon;
+use Filament\Support\Contracts\HasLabel;
+use Filament\Support\Icons\Heroicon;
+
+enum HealthStatus: string implements HasColor, HasIcon, HasLabel
 {
     case Ok = 'ok';
     case Warning = 'warning';
@@ -16,6 +21,29 @@ enum HealthStatus: string
             self::Ok => 'OK',
             self::Warning => 'Warning',
             self::Critical => 'Critical',
+        };
+    }
+
+    public function getLabel(): string
+    {
+        return $this->label();
+    }
+
+    public function getColor(): string
+    {
+        return match ($this) {
+            self::Ok => 'success',
+            self::Warning => 'warning',
+            self::Critical => 'danger',
+        };
+    }
+
+    public function getIcon(): Heroicon
+    {
+        return match ($this) {
+            self::Ok => Heroicon::OutlinedCheckCircle,
+            self::Warning => Heroicon::OutlinedExclamationTriangle,
+            self::Critical => Heroicon::OutlinedXCircle,
         };
     }
 

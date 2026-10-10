@@ -27,6 +27,7 @@ use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Form;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -126,10 +127,53 @@ trait EditsSettingGroups
         return array_map(
             fn (SettingGroup $group): Section => Section::make($group->label())
                 ->description($group->description())
+                ->icon($this->groupIcon($group))
                 ->columns(2)
-                ->schema(array_map($this->field(...), $group->keys())),
+                ->schema($this->fieldsOf($group)),
             static::groups(),
         );
+    }
+
+    /**
+     * @return array<int, Field>
+     */
+    private function fieldsOf(SettingGroup $group): array
+    {
+        $fields = [];
+        $unpaired = null;
+
+        foreach ($group->keys() as $key) {
+            $field = $this->field($key);
+
+            if ($key->type() === SettingType::String) {
+                if ($unpaired instanceof Field) {
+                    $unpaired->columnSpanFull();
+                }
+
+                $unpaired = null;
+                $fields[] = $field;
+
+                continue;
+            }
+
+            $unpaired = $unpaired instanceof Field ? null : $field;
+            $fields[] = $field;
+        }
+
+        if ($unpaired instanceof Field) {
+            $unpaired->columnSpanFull();
+        }
+
+        return $fields;
+    }
+
+    private function groupIcon(SettingGroup $group): Heroicon
+    {
+        return match ($group) {
+            SettingGroup::Thresholds => Heroicon::OutlinedClock,
+            SettingGroup::Flags => Heroicon::OutlinedFlag,
+            SettingGroup::Privacy => Heroicon::OutlinedShieldCheck,
+        };
     }
 
     private function field(SettingKey $key): Field
@@ -145,12 +189,14 @@ trait EditsSettingGroups
                 ->minValue(0)
                 ->maxValue(UpdateSettingData::MAX_INTEGER)
                 ->placeholder((string) $key->defaultValue())
+                ->suffix($key === SettingKey::HealthFailedJobsThreshold ? 'jobs' : 'minutes')
                 ->helperText($hint),
             SettingType::Boolean => Toggle::make($name)
                 ->label($key->label())
                 ->helperText($hint),
             SettingType::String => Textarea::make($name)
                 ->label($key->label())
+                ->placeholder($key === SettingKey::PrivacyNotice ? 'Write the notice people see before they sign in.' : 'Text shown in the banner.')
                 ->rows(6)
                 ->columnSpanFull()
                 ->maxLength(UpdateSettingData::MAX_STRING_LENGTH)

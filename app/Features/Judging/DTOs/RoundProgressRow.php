@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Judging\DTOs;
 
 use App\Features\Judging\Enums\JudgeMethod;
+use App\Features\Judging\Enums\RoundStatus;
 
 final readonly class RoundProgressRow
 {
@@ -28,16 +29,26 @@ final readonly class RoundProgressRow
         return "{$this->lockedJudges} of {$this->activeJudges} judges locked";
     }
 
-    public function statusText(): string
+    public function status(): RoundStatus
     {
         return match (true) {
-            ! $this->isConfigured => 'Setup incomplete',
-            $this->activeJudges === 0 => 'No judges assigned',
-            $this->lockedJudges === $this->activeJudges && $this->isTabulated => 'Tabulated',
-            $this->lockedJudges === $this->activeJudges && ! $this->method->isImplemented() => 'All locked, waiting for a method',
-            $this->lockedJudges === $this->activeJudges => 'All locked, not tabulated',
-            ! $this->hasScores => 'Not started',
-            default => 'In progress',
+            ! $this->isConfigured => RoundStatus::SetupIncomplete,
+            $this->activeJudges === 0 => RoundStatus::NoJudges,
+            $this->lockedJudges === $this->activeJudges && $this->isTabulated => RoundStatus::Tabulated,
+            $this->lockedJudges === $this->activeJudges && ! $this->method->isImplemented() => RoundStatus::AllLockedWaitingForMethod,
+            $this->lockedJudges === $this->activeJudges => RoundStatus::AllLockedNotTabulated,
+            ! $this->hasScores => RoundStatus::NotStarted,
+            default => RoundStatus::InProgress,
         };
+    }
+
+    public function statusText(): string
+    {
+        return $this->status()->getLabel();
+    }
+
+    public function isAwaitingTabulation(): bool
+    {
+        return $this->status() === RoundStatus::AllLockedNotTabulated;
     }
 }

@@ -15,6 +15,7 @@ use App\Features\Judging\Support\DisplayTime;
 use App\Features\Judging\Support\JudgeDirectory;
 use App\Shared\Authorization\Actor;
 use App\Shared\Core\Problems\ProblemException;
+use App\Shared\Filament\PanelNavigationGroup;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -39,7 +40,7 @@ final class JudgeResetToolsPage extends Page implements HasTable
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedKey;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Judging';
+    protected static string|UnitEnum|null $navigationGroup = PanelNavigationGroup::Judging;
 
     protected static ?string $navigationLabel = 'Judge reset tools';
 
@@ -80,23 +81,40 @@ final class JudgeResetToolsPage extends Page implements HasTable
         return $table
             ->records(fn (int|string $page, int|string $recordsPerPage, ?string $search): LengthAwarePaginator => $this->paginated((int) $page, (int) $recordsPerPage, $search ?? ''))
             ->columns([
-                TextColumn::make('handle')->label('Handle')->weight(FontWeight::Bold)->searchable(),
-                TextColumn::make('name')->label('Name'),
-                TextColumn::make('affiliation')->label('Affiliation')->placeholder('None'),
-                TextColumn::make('event')->label('Event'),
-                TextColumn::make('pin_issued_at')->label('PIN issued'),
+                TextColumn::make('handle')
+                    ->label('Handle')
+                    ->weight(FontWeight::Bold)
+                    ->description(fn (mixed $record): string => $this->textOf($record, 'name'))
+                    ->searchable(),
+                TextColumn::make('affiliation')
+                    ->label('Affiliation')
+                    ->placeholder('None')
+                    ->toggleable(),
+                TextColumn::make('event')
+                    ->label('Event')
+                    ->icon(Heroicon::OutlinedCalendarDays)
+                    ->iconColor('gray'),
+                TextColumn::make('pin_issued_at')
+                    ->label('PIN issued')
+                    ->icon(Heroicon::OutlinedKey)
+                    ->iconColor('gray')
+                    ->toggleable(),
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
+                    ->icon(static fn (string $state): Heroicon => $state === 'Active' ? Heroicon::OutlinedCheckCircle : Heroicon::OutlinedUserMinus)
                     ->color(static fn (string $state): string => $state === 'Active' ? 'success' : 'gray'),
                 TextColumn::make('account')
                     ->label('Account')
                     ->badge()
-                    ->color(static fn (string $state): string => $state === 'Open' ? 'gray' : 'danger'),
+                    ->icon(static fn (string $state): Heroicon => $state === 'Open' ? Heroicon::OutlinedLockOpen : Heroicon::OutlinedLockClosed)
+                    ->color(static fn (string $state): string => $state === 'Open' ? 'gray' : 'danger')
+                    ->tooltip('Locked out after too many wrong PINs. Unlock it here or reset the PIN.'),
             ])
             ->recordActions([$this->resetPinAction(), $this->unlockAccountAction()])
             ->paginated([25, 50, 100])
             ->defaultPaginationPageOption(25)
+            ->emptyStateIcon(Heroicon::OutlinedKey)
             ->emptyStateHeading('No judges')
             ->emptyStateDescription('A judge appears here once SSG assigns the judge to a judged event of the current edition.');
     }
@@ -207,6 +225,13 @@ final class JudgeResetToolsPage extends Page implements HasTable
     private function flag(mixed $record, string $key): bool
     {
         return is_array($record) && ($record[$key] ?? false) === true;
+    }
+
+    private function textOf(mixed $record, string $key): string
+    {
+        $value = is_array($record) ? ($record[$key] ?? null) : null;
+
+        return is_string($value) ? $value : '';
     }
 
     private function labelOf(mixed $record): string

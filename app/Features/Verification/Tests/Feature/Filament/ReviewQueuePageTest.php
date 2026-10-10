@@ -144,15 +144,24 @@ it('tells the second member that the result was already opened', function (): vo
     expect(Claim::query()->count())->toBe(1);
 });
 
-it('shows a badge with the number of waiting results and the age of the oldest', function (): void {
+it('shows a badge with the number of waiting results and warns when the oldest is overdue', function (): void {
     VerificationWorld::freezeClock('2026-12-14 06:00:00');
     $event = VerificationWorld::event();
     VerificationWorld::version($event, submittedAt: CarbonImmutable::parse('2026-12-14 05:15:00', 'UTC'));
     VerificationWorld::version($event, number: 2, submittedAt: CarbonImmutable::parse('2026-12-14 05:55:00', 'UTC'));
     verificationQueueFor();
 
-    expect(ReviewQueuePage::getNavigationBadge())->toBe('2 / 45 min');
-    expect(ReviewQueuePage::getNavigationBadgeColor())->toBe('danger');
+    expect(ReviewQueuePage::getNavigationBadge())->toBe('2');
+    expect(ReviewQueuePage::getNavigationBadgeColor())->toBe('warning');
+});
+
+it('keeps the badge calm while every waiting result is younger than the queue age threshold', function (): void {
+    VerificationWorld::freezeClock('2026-12-14 06:00:00');
+    VerificationWorld::version(VerificationWorld::event(), submittedAt: CarbonImmutable::parse('2026-12-14 05:55:00', 'UTC'));
+    verificationQueueFor();
+
+    expect(ReviewQueuePage::getNavigationBadge())->toBe('1');
+    expect(ReviewQueuePage::getNavigationBadgeColor())->toBe('primary');
 });
 
 it('shows no badge when nothing waits or the member is not COA', function (): void {

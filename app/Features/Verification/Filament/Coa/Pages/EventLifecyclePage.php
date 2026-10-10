@@ -21,6 +21,7 @@ use App\Features\Verification\Filament\Support\StateColors;
 use App\Features\Verification\Models\Queries\EventLifecycle;
 use App\Features\Verification\Support\ReasonRule;
 use App\Shared\Core\Problems\ProblemException;
+use App\Shared\Filament\PanelNavigationGroup;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
@@ -37,12 +38,15 @@ use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Pagination\LengthAwarePaginator;
+use UnitEnum;
 
 final class EventLifecyclePage extends Page implements HasTable
 {
     use InteractsWithTable;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedFlag;
+
+    protected static string|UnitEnum|null $navigationGroup = PanelNavigationGroup::Verification;
 
     protected static ?string $navigationLabel = 'Event lifecycle';
 
@@ -60,6 +64,11 @@ final class EventLifecyclePage extends Page implements HasTable
     public function mount(): void
     {
         abort_unless(self::canAccess(), 403);
+    }
+
+    public function getSubheading(): string
+    {
+        return 'Every event of the edition and how far its result has come. Lock an approved result or reopen it from here.';
     }
 
     public function content(Schema $schema): Schema
@@ -80,15 +89,33 @@ final class EventLifecyclePage extends Page implements HasTable
         return $table
             ->records(fn (?array $filters, int|string $page, int|string $recordsPerPage, ?string $search): LengthAwarePaginator => $this->page($filters, $page, $recordsPerPage, $search))
             ->columns([
-                TextColumn::make('event')->label('Event')->weight(FontWeight::Bold)->searchable(),
-                TextColumn::make('category')->label('Category'),
+                TextColumn::make('event')
+                    ->label('Event')
+                    ->weight(FontWeight::Bold)
+                    ->description(fn (mixed $record): string => $this->text($record, 'category', ''))
+                    ->searchable(),
                 TextColumn::make('stage')
                     ->label('Stage')
                     ->badge()
-                    ->color(fn (mixed $record): string => $this->text($record, 'stage_color', 'gray')),
-                TextColumn::make('release')->label('Public release'),
-                TextColumn::make('published')->label('Published'),
-                TextColumn::make('locked')->label('Locked'),
+                    ->icon(fn (mixed $record): ?Heroicon => $this->stageOf($record)?->getIcon())
+                    ->color(fn (mixed $record): string => $this->text($record, 'stage_color', 'gray'))
+                    ->tooltip('Where the result of this event stands, from scheduled to locked'),
+                TextColumn::make('release')
+                    ->label('Public release')
+                    ->icon(Heroicon::OutlinedMegaphone)
+                    ->iconColor('gray')
+                    ->tooltip('When the approved result becomes visible on the public page (Asia/Manila)')
+                    ->toggleable(),
+                TextColumn::make('published')
+                    ->label('Published')
+                    ->icon(Heroicon::OutlinedGlobeAlt)
+                    ->iconColor('gray')
+                    ->toggleable(),
+                TextColumn::make('locked')
+                    ->label('Locked')
+                    ->icon(Heroicon::OutlinedLockClosed)
+                    ->iconColor('gray')
+                    ->toggleable(),
             ])
             ->filters([
                 SelectFilter::make('category_id')
@@ -102,6 +129,7 @@ final class EventLifecyclePage extends Page implements HasTable
             ])
             ->defaultPaginationPageOption(EventLifecycle::DEFAULT_PER_PAGE)
             ->paginationPageOptions([EventLifecycle::DEFAULT_PER_PAGE, 50, EventLifecycle::MAX_PER_PAGE])
+            ->emptyStateIcon(Heroicon::OutlinedCalendarDays)
             ->emptyStateHeading('No events in this edition')
             ->emptyStateDescription('SSG sets the events up before results can come in.');
     }

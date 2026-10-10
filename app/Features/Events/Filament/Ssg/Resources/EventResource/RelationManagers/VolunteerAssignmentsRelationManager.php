@@ -41,9 +41,17 @@ final class VolunteerAssignmentsRelationManager extends RelationManager
                     ->formatStateUsing(fn (int $state): string => $names[$state] ?? 'Unknown volunteer'),
                 IconColumn::make('is_primary')
                     ->label('Primary')
-                    ->boolean(),
+                    ->boolean()
+                    ->trueIcon(Heroicon::OutlinedStar)
+                    ->falseIcon(Heroicon::OutlinedMinus)
+                    ->trueColor('warning')
+                    ->falseColor('gray')
+                    ->tooltip(fn (VolunteerAssignment $record): string => $record->is_primary ? 'Primary volunteer of this event' : 'Supporting volunteer'),
             ])
             ->defaultSort('is_primary', 'desc')
+            ->emptyStateHeading('No volunteers assigned')
+            ->emptyStateDescription('Use Assign volunteers to choose who enters the results of this event.')
+            ->emptyStateIcon(Heroicon::OutlinedUserPlus)
             ->defaultPaginationPageOption(25)
             ->paginationPageOptions([25, 50, 100])
             ->headerActions([
@@ -64,10 +72,14 @@ final class VolunteerAssignmentsRelationManager extends RelationManager
                                     ->options(fn (VolunteerList $volunteers): array => $this->volunteerOptions($volunteers))
                                     ->required()
                                     ->searchable()
-                                    ->native(false),
+                                    ->native(false)
+                                    ->prefixIcon(Heroicon::OutlinedUser)
+                                    ->placeholder('Choose a volunteer'),
                                 Toggle::make('is_primary')
                                     ->label('Primary')
-                                    ->default(false),
+                                    ->default(false)
+                                    ->inline(false)
+                                    ->helperText('At most one per event.'),
                             ]),
                     ])
                     ->action(function (array $data, AssignVolunteersAction $assignVolunteers): void {

@@ -43,6 +43,7 @@ use App\Features\Verification\Support\RankAdjuster;
 use App\Features\Verification\Support\ReasonRule;
 use App\Features\Verification\Support\ScoreText;
 use App\Shared\Core\Problems\ProblemException;
+use App\Shared\Filament\PanelNavigationGroup;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
@@ -61,12 +62,15 @@ use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
 use Livewire\Attributes\Locked;
+use UnitEnum;
 
 final class ReviewPage extends Page
 {
     private const array ZOOM_HEIGHTS = [1 => '16rem', 2 => '28rem', 3 => '42rem'];
 
     protected static bool $shouldRegisterNavigation = false;
+
+    protected static string|UnitEnum|null $navigationGroup = PanelNavigationGroup::Verification;
 
     protected static ?string $slug = 'review';
 
@@ -268,37 +272,46 @@ final class ReviewPage extends Page
     {
         $version = $detail->version;
 
-        return Section::make('Result')->schema([
-            Grid::make(['default' => 1, 'md' => 3])->schema([
-                $this->fact('Event', $detail->event->name),
-                $this->fact('Category', $detail->event->categoryName),
-                $this->fact('Result', $detail->scopeLabel),
-                $this->fact('Version', $version->versionNumber.($version->corrected ? ' (corrected)' : '')),
-                Group::make([
-                    Text::make('State')->size('sm')->color('gray'),
-                    Text::make($version->state->label())->badge()->color(StateColors::version($version->state)),
+        return Section::make('Result')
+            ->description('What was submitted, by whom and when it goes public.')
+            ->icon(Heroicon::OutlinedClipboardDocumentCheck)
+            ->schema([
+                Grid::make(['default' => 1, 'md' => 3])->schema([
+                    $this->fact('Event', $detail->event->name, Heroicon::OutlinedCalendarDays),
+                    $this->fact('Category', $detail->event->categoryName, Heroicon::OutlinedTag),
+                    $this->fact('Result', $detail->scopeLabel, Heroicon::OutlinedTrophy),
+                    $this->fact('Version', $version->versionNumber.($version->corrected ? ' (corrected)' : ''), Heroicon::OutlinedRectangleStack),
+                    Group::make([
+                        Text::make('State')->size('sm')->color('gray'),
+                        Text::make($version->state->label())
+                            ->badge()
+                            ->icon($version->state->getIcon())
+                            ->color(StateColors::version($version->state)),
+                    ]),
+                    $this->fact('Entered by', $detail->volunteerName, Heroicon::OutlinedUserCircle),
+                    $this->fact('Submitted', DisplayTimezone::format($version->submittedAt).' ('.DisplayTimezone::name().')', Heroicon::OutlinedPaperAirplane),
+                    $this->fact('Release', DisplayTimezone::format($version->releaseAt).' ('.DisplayTimezone::name().')', Heroicon::OutlinedMegaphone),
+                    $this->fact('Remarks', $version->remarks ?? 'No remarks', Heroicon::OutlinedChatBubbleLeftEllipsis),
                 ]),
-                $this->fact('Entered by', $detail->volunteerName),
-                $this->fact('Submitted', DisplayTimezone::format($version->submittedAt)),
-                $this->fact('Release', DisplayTimezone::format($version->releaseAt)),
-                $this->fact('Remarks', $version->remarks ?? '-'),
-            ]),
-        ]);
+            ]);
     }
 
-    private function fact(string $label, string $value): Group
+    private function fact(string $label, string $value, Heroicon $icon): Group
     {
         return Group::make([
             Text::make($label)->size('sm')->color('gray'),
-            Text::make($value)->weight(FontWeight::SemiBold),
+            Text::make($value)->weight(FontWeight::SemiBold)->icon($icon),
         ]);
     }
 
     private function rankingSection(ReviewDetailData $detail): Section
     {
-        return Section::make('Submitted ranking')->schema([
-            UnorderedList::make(array_map($this->entryLine(...), $detail->entries))->columns(1),
-        ]);
+        return Section::make('Submitted ranking')
+            ->description('The order the volunteer entered, with any change COA made.')
+            ->icon(Heroicon::OutlinedTrophy)
+            ->schema([
+                UnorderedList::make(array_map($this->entryLine(...), $detail->entries))->columns(1),
+            ]);
     }
 
     private function entryLine(ReviewEntryLineData $line): string
@@ -326,6 +339,7 @@ final class ReviewPage extends Page
         }
 
         return Section::make('Score-sheet photos')
+            ->icon(Heroicon::OutlinedPhoto)
             ->description($detail->version->photosReceived.' of '.$detail->version->photosExpected.' expected photos arrived on this version')
             ->schema($images === [] ? [Text::make('No photos have arrived yet.')] : $images);
     }
@@ -337,14 +351,18 @@ final class ReviewPage extends Page
 
     private function historySection(ReviewDetailData $detail): Section
     {
-        return Section::make('History')->schema([
-            Text::make('Versions')->weight(FontWeight::SemiBold),
-            UnorderedList::make(array_map($this->versionLine(...), $detail->versions))->columns(1),
-            Text::make('Decisions and notes')->weight(FontWeight::SemiBold),
-            $detail->decisions === []
-                ? Text::make('Nobody has decided anything about this result yet.')
-                : UnorderedList::make(array_map(fn (DecisionData $decision): string => $this->decisionLine($decision, $detail), $detail->decisions))->columns(1),
-        ])->collapsible();
+        return Section::make('History')
+            ->description('Every version of this result and every decision about it.')
+            ->icon(Heroicon::OutlinedClock)
+            ->schema([
+                Text::make('Versions')->weight(FontWeight::SemiBold),
+                UnorderedList::make(array_map($this->versionLine(...), $detail->versions))->columns(1),
+                Text::make('Decisions and notes')->weight(FontWeight::SemiBold),
+                $detail->decisions === []
+                    ? Text::make('Nobody has decided anything about this result yet.')
+                    : UnorderedList::make(array_map(fn (DecisionData $decision): string => $this->decisionLine($decision, $detail), $detail->decisions))->columns(1),
+            ])
+            ->collapsible();
     }
 
     private function versionLine(ReviewVersionLineData $line): string

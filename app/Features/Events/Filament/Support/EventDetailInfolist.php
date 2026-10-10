@@ -15,6 +15,8 @@ use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\FontWeight;
+use Filament\Support\Icons\Heroicon;
 
 final class EventDetailInfolist
 {
@@ -22,35 +24,60 @@ final class EventDetailInfolist
     {
         return $schema->components([
             Section::make('Event')
+                ->description('What the event is and how it is scored.')
+                ->icon(Heroicon::OutlinedTrophy)
                 ->columns(3)
                 ->schema([
-                    TextEntry::make('name')->label('Name'),
+                    TextEntry::make('name')
+                        ->label('Name')
+                        ->weight(FontWeight::SemiBold)
+                        ->copyable(),
                     TextEntry::make('category')
                         ->label('Category')
+                        ->badge()
+                        ->color('gray')
+                        ->icon(Heroicon::OutlinedTag)
+                        ->placeholder('No category')
                         ->state(fn (Event $record, CategoryList $categories): string => $categories->find($record->category_id)->name ?? ''),
                     TextEntry::make('scoring_format')
                         ->label('Scoring format')
-                        ->state(fn (Event $record): string => EventLabels::scoringFormat($record->scoring_format)),
-                    IconEntry::make('is_scored')->label('Scored')->boolean(),
-                    IconEntry::make('is_judged')->label('Judged')->boolean(),
+                        ->badge(),
+                ]),
+            Section::make('Scoring policy')
+                ->description('How ties, forfeits and several rounds are turned into points.')
+                ->icon(Heroicon::OutlinedScale)
+                ->columns(3)
+                ->schema([
                     TextEntry::make('tie_policy')
                         ->label('Tie policy')
-                        ->state(fn (Event $record): string => EventLabels::tiePolicy($record->tie_policy)),
+                        ->badge(),
                     TextEntry::make('forfeit_policy')
                         ->label('Forfeit policy')
-                        ->state(fn (Event $record): string => EventLabels::forfeitPolicy($record->forfeit_policy)),
+                        ->badge(),
                     TextEntry::make('round_rule')
                         ->label('Round combination rule')
-                        ->state(fn (Event $record): string => EventLabels::roundRule($record->round_rule)),
-                    TextEntry::make('release_delay_override')
-                        ->label('Release delay override (minutes)')
-                        ->placeholder('Edition default'),
+                        ->badge(),
+                ]),
+            Section::make('Status')
+                ->description('Whether the event counts, who scores it and when its result is released.')
+                ->icon(Heroicon::OutlinedFlag)
+                ->columns(['default' => 2, 'md' => 4])
+                ->schema([
+                    IconEntry::make('is_scored')->label('Scored')->boolean(),
+                    IconEntry::make('is_judged')->label('Judged')->boolean(),
                     IconEntry::make('locked')
                         ->label('Result approved')
                         ->boolean()
+                        ->trueIcon(Heroicon::OutlinedLockClosed)
+                        ->falseIcon(Heroicon::OutlinedLockOpen)
                         ->state(fn (Event $record): bool => $record->hasApprovedResult()),
+                    TextEntry::make('release_delay_override')
+                        ->label('Release delay (minutes)')
+                        ->placeholder('Edition default'),
                 ]),
             Section::make('Schedule')
+                ->description('Sessions of this event in Asia/Manila time.')
+                ->icon(Heroicon::OutlinedCalendarDays)
                 ->schema([
                     TextEntry::make('sessions')
                         ->hiddenLabel()
@@ -59,6 +86,8 @@ final class EventDetailInfolist
                         ->placeholder('No sessions scheduled'),
                 ]),
             Section::make('Entries')
+                ->description('Departments and teams that take part.')
+                ->icon(Heroicon::OutlinedUserGroup)
                 ->schema([
                     TextEntry::make('entries')
                         ->hiddenLabel()
@@ -67,6 +96,8 @@ final class EventDetailInfolist
                         ->placeholder('No entries'),
                 ]),
             Section::make('Points table')
+                ->description('Points awarded to each rank.')
+                ->icon(Heroicon::OutlinedTableCells)
                 ->schema([
                     TextEntry::make('points_table')
                         ->hiddenLabel()
@@ -75,6 +106,8 @@ final class EventDetailInfolist
                         ->placeholder('No points table'),
                 ]),
             Section::make('Volunteers')
+                ->description('Volunteers who enter the result of this event.')
+                ->icon(Heroicon::OutlinedUserGroup)
                 ->schema([
                     TextEntry::make('volunteers')
                         ->hiddenLabel()
