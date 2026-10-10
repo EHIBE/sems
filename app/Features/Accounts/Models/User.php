@@ -9,6 +9,7 @@ use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\ActorKind;
 use App\Shared\Authorization\PasswordChangeAware;
 use App\Shared\Authorization\Role;
+use App\Shared\Authorization\TokenBearer;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
@@ -54,7 +55,7 @@ use Laravel\Sanctum\PersonalAccessToken;
  */
 #[Fillable(['name', 'username', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
-final class User extends Authenticatable implements Actor, FilamentUser, PasswordChangeAware
+final class User extends Authenticatable implements Actor, FilamentUser, PasswordChangeAware, TokenBearer
 {
     use HasApiTokens;
 

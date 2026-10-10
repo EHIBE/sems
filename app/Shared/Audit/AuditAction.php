@@ -17,6 +17,7 @@ enum AuditAction: string
     case ResultReopenApproved = 'result.reopen_approved';
     case ResultReopenDiscarded = 'result.reopen_discarded';
     case ResultSuperseded = 'result.superseded';
+    case ResultNoteAdded = 'result.note_added';
     case ResultPhotoWaived = 'result.photo_waived';
     case ResultPhotoAttached = 'result.photo_attached';
     case ResultPublished = 'result.published';
@@ -32,6 +33,8 @@ enum AuditAction: string
     case JudgeScoresEnteredByCoa = 'judge.scores_entered_by_coa';
     case JudgePinReset = 'judge.pin_reset';
     case JudgeLockout = 'judge.lockout';
+    case JudgeUnlockRequested = 'judge.unlock_requested';
+    case JudgeUnlockRequestAnswered = 'judge.unlock_request_answered';
     case JudgingSetupUpdated = 'judging.setup_updated';
     case AuthLoginFailed = 'auth.login_failed';
     case AuthLockout = 'auth.lockout';

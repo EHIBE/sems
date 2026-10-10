@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Features\Accounts\Api\Requests;
 
-use App\Features\Accounts\Models\User;
 use App\Shared\Authorization\Actor;
 use App\Shared\Authorization\ActorData;
+use App\Shared\Authorization\TokenBearer;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Http\FormRequest;
 use Laravel\Sanctum\PersonalAccessToken;
@@ -32,7 +32,7 @@ abstract class AuthenticatedRequest extends FormRequest
     public function accessToken(): PersonalAccessToken
     {
         $user = $this->user();
-        $token = $user instanceof User ? $user->currentAccessToken() : null;
+        $token = $user instanceof TokenBearer ? $user->currentAccessToken() : null;
 
         if (! $token instanceof PersonalAccessToken) {
             throw new AuthenticationException;
