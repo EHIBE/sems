@@ -59,6 +59,8 @@ abstract class FeaturePanelProvider extends PanelProvider
             ->strictAuthorization()
             ->brandName('TrackBase USS '.$this->panelLabel())
             ->colors(['primary' => Color::hex(self::PRIMARY_COLOR)])
+            ->brandLogo(fn (): string => asset('images/brand/'.$accent->logo))
+            ->brandLogoHeight('3rem')
             ->viteTheme('resources/css/filament/panel/theme.css')
             ->navigationGroups(array_map(NavigationGroup::fromEnum(...), PanelNavigationGroup::cases()))
             ->sidebarCollapsibleOnDesktop()

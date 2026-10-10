@@ -224,3 +224,9 @@
         transform: none;
     }
 }
+
+.fi-logo img,
+.fi-simple-layout-header img {
+    border-radius: 0.5rem;
+    object-fit: contain;
+}

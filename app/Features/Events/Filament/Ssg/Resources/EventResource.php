@@ -72,6 +72,7 @@ final class EventResource extends Resource
     {
         return $schema->components([
             Section::make('Identity')
+                ->columnSpanFull()
                 ->description('What the event is called and which category it belongs to.')
                 ->icon(Heroicon::OutlinedTag)
                 ->columns(2)
@@ -95,6 +96,7 @@ final class EventResource extends Resource
                         ->columnSpan(['default' => 2, 'md' => 1]),
                 ]),
             Section::make('Scoring policy')
+                ->columnSpanFull()
                 ->description('How the result of this event turns into points. These lock once a result is approved.')
                 ->icon(Heroicon::OutlinedScale)
                 ->columns(2)
@@ -159,6 +161,7 @@ final class EventResource extends Resource
                         ->columnSpan(['default' => 2, 'md' => 1]),
                 ]),
             Section::make('Release')
+                ->columnSpanFull()
                 ->description('When approved results of this event reach the public page.')
                 ->icon(Heroicon::OutlinedClock)
                 ->columns(2)

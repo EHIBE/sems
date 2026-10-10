@@ -11,6 +11,7 @@ final readonly class PanelAccent
         public string $ink,
         public string $onDark,
         public string $caption,
+        public string $logo,
     ) {}
 
     public function variables(): string

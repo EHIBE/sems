@@ -159,3 +159,27 @@ html {
         transition-duration: 0.01ms !important;
     }
 }
+
+.pub-nav {
+    background-color: var(--pub-bg);
+    border-color: var(--pub-hairline);
+}
+
+.pub-hero {
+    background-color: var(--pub-surface);
+    border-color: var(--pub-hairline);
+    border-top: 6px solid #d99625;
+}
+
+.pub-cta {
+    background-color: var(--pub-brand);
+    color: var(--pub-on-brand);
+}
+
+.pub-step-number {
+    color: var(--pub-brand);
+}
+
+.pub-root {
+    scroll-behavior: smooth;
+}

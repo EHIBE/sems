@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 import { computed } from 'vue';
-import RankingBoard from '@/components/public/RankingBoard.vue';
+import LandingPage from '@/components/landing/LandingPage.vue';
 import { parseSnapshot } from '@/components/public/snapshot';
 import { standings } from '@/routes/board';
 
@@ -44,5 +44,5 @@ const description = computed(
             :content="description"
         />
     </Head>
-    <RankingBoard :initial="initial" :endpoint="endpoint" />
+    <LandingPage :initial="initial" :endpoint="endpoint" />
 </template>

@@ -18,6 +18,6 @@ final class TvpPanelProvider extends FeaturePanelProvider
 
     protected function accent(): PanelAccent
     {
-        return new PanelAccent('#63041C', '#63041C', '#E0708A', 'TVP display desk');
+        return new PanelAccent('#63041C', '#63041C', '#E0708A', 'TVP display desk', 'tvp.jpg');
     }
 }
