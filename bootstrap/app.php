@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Shared\Core\Problems\ProblemJsonRenderer;
 use App\Shared\Http\Middleware\AssignRequestId;
+use App\Shared\Http\Middleware\EnsureUsableStaffAccount;
 use App\Shared\Http\Middleware\SecurityHeaders;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
@@ -21,13 +22,17 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+    ->withBroadcasting(
+        __DIR__.'/../routes/channels.php',
+        ['middleware' => ['web', 'auth:web,sanctum', EnsureUsableStaffAccount::class]],
+    )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append([
             AssignRequestId::class,
             SecurityHeaders::class,
         ]);
 
-        $middleware->redirectGuestsTo(fn (Request $request): ?string => $request->is('staff/*') ? null : route('login'));
+        $middleware->redirectGuestsTo(fn (Request $request): ?string => $request->is('staff/*', 'broadcasting/*', 'api/*') ? null : route('login'));
 
         $middleware->web(append: [
             HandleInertiaRequests::class,
@@ -40,7 +45,7 @@ return Application::configure(basePath: dirname(__DIR__))
         );
 
         $exceptions->render(
-            fn (AuthenticationException $exception, Request $request): ?Response => $request->is('staff/*')
+            fn (AuthenticationException $exception, Request $request): ?Response => $request->is('staff/*', 'broadcasting/*')
                 ? response('Unauthenticated.', 401)
                 : null,
         );

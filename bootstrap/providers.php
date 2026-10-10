@@ -7,7 +7,10 @@ use App\Features\Audit\Providers\AuditFeatureProvider;
 use App\Features\Directory\Providers\DirectoryFeatureProvider;
 use App\Features\Editions\Providers\EditionsFeatureProvider;
 use App\Features\Events\Providers\EventsFeatureProvider;
+use App\Features\Health\Providers\HealthFeatureProvider;
 use App\Features\Judging\Providers\JudgingFeatureProvider;
+use App\Features\Notifications\Providers\NotificationsFeatureProvider;
+use App\Features\PublicRanking\Providers\PublicRankingFeatureProvider;
 use App\Features\Scoring\Providers\ScoringFeatureProvider;
 use App\Features\Settings\Providers\SettingsFeatureProvider;
 use App\Features\Standings\Providers\StandingsFeatureProvider;
@@ -32,6 +35,9 @@ return [
     StandingsFeatureProvider::class,
     VerificationFeatureProvider::class,
     JudgingFeatureProvider::class,
+    PublicRankingFeatureProvider::class,
+    NotificationsFeatureProvider::class,
+    HealthFeatureProvider::class,
     JpgPanelProvider::class,
     SsgPanelProvider::class,
     CoaPanelProvider::class,

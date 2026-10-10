@@ -53,6 +53,8 @@ abstract class FeaturePanelProvider extends PanelProvider
             ->id($this->panelId())
             ->path($this->panelId())
             ->login()
+            ->databaseNotifications()
+            ->databaseNotificationsPolling('30s')
             ->strictAuthorization()
             ->brandName('TrackBase USS '.$this->panelLabel())
             ->colors(['primary' => Color::hex(self::PRIMARY_COLOR)])

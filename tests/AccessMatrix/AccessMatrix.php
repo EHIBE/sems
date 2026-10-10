@@ -14,7 +14,10 @@ use App\Features\Events\Models\EventEntry;
 use App\Features\Events\Models\EventSession;
 use App\Features\Events\Models\PointsTableRow;
 use App\Features\Events\Models\VolunteerAssignment;
+use App\Features\Health\DTOs\HealthCardData;
 use App\Features\Judging\Models\JudgingSetup;
+use App\Features\Notifications\Models\NotificationLogEntry;
+use App\Features\PublicRanking\Models\PublishedSnapshot;
 use App\Features\Scoring\Models\Round;
 use App\Features\Scoring\Policies\RoundAccess;
 use App\Features\Settings\Enums\SettingGroup;
@@ -470,6 +473,41 @@ final class AccessMatrix
                 'api.judge.rounds.lock',
                 [],
                 fn (User $actor): bool => self::apiAllows($actor, 'api.judge.rounds.lock'),
+            ),
+            MatrixRow::ability(
+                'health.view',
+                ['jpg_admin'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('view', HealthCardData::class),
+            ),
+            MatrixRow::ability(
+                'health.retry_job',
+                ['jpg_admin'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('retryJob', HealthCardData::class),
+            ),
+            MatrixRow::ability(
+                'health.trigger_backup',
+                ['jpg_admin'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('triggerBackup', HealthCardData::class),
+            ),
+            MatrixRow::ability(
+                'health.run_scheduled',
+                [],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('runScheduled', HealthCardData::class),
+            ),
+            MatrixRow::ability(
+                'publicranking.release',
+                [],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('release', PublishedSnapshot::class),
+            ),
+            MatrixRow::ability(
+                'notifications.log.view',
+                ['jpg_admin'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('viewAny', NotificationLogEntry::class),
+            ),
+            MatrixRow::ability(
+                'notifications.log.modify',
+                [],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('update', NotificationLogEntry::class) || Gate::forUser($actor)->allows('delete', NotificationLogEntry::class),
             ),
             MatrixRow::route(
                 'api.volunteer.assignments',
