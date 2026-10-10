@@ -6,6 +6,7 @@ namespace App\Features\Events\Filament\Ssg\Resources;
 
 use App\Features\Directory\Contracts\CategoryList;
 use App\Features\Events\Actions\DeleteEventAction;
+use App\Features\Events\Contracts\EventResultGuard;
 use App\Features\Events\Enums\ScoringFormat;
 use App\Features\Events\Filament\Ssg\Resources\EventResource\Pages\CreateEvent;
 use App\Features\Events\Filament\Ssg\Resources\EventResource\Pages\EditEvent;
@@ -88,7 +89,7 @@ final class EventResource extends Resource
                         ->native(false)
                         ->disabled(fn (?Event $record): bool => self::isLocked($record))
                         ->dehydrated()
-                        ->helperText(fn (?Event $record): ?string => self::isLocked($record) ? 'Locked: a result is already approved. Request a reopen from COA to change it.' : null),
+                        ->helperText(fn (?Event $record): ?string => self::lockedHint($record)),
                     Toggle::make('is_scored')
                         ->label('Scored')
                         ->default(true)
@@ -96,25 +97,37 @@ final class EventResource extends Resource
                         ->dehydrated(),
                     Toggle::make('is_judged')
                         ->label('Judged')
-                        ->default(false),
+                        ->default(false)
+                        ->disabled(fn (?Event $record, EventResultGuard $results): bool => self::isLocked($record) || self::hasResults($record, $results))
+                        ->dehydrated()
+                        ->helperText(fn (?Event $record, EventResultGuard $results): ?string => self::lockedHint($record) ?? (self::hasResults($record, $results) ? 'Locked: this event already has results.' : null)),
                     Select::make('tie_policy')
                         ->label('Tie policy')
                         ->options(EventLabels::tiePolicyOptions())
                         ->default('average')
                         ->required()
-                        ->native(false),
+                        ->native(false)
+                        ->disabled(fn (?Event $record): bool => self::isLocked($record))
+                        ->dehydrated()
+                        ->helperText(fn (?Event $record): ?string => self::lockedHint($record)),
                     Select::make('forfeit_policy')
                         ->label('Forfeit policy')
                         ->options(EventLabels::forfeitPolicyOptions())
                         ->default('close_gap')
                         ->required()
-                        ->native(false),
+                        ->native(false)
+                        ->disabled(fn (?Event $record): bool => self::isLocked($record))
+                        ->dehydrated()
+                        ->helperText(fn (?Event $record): ?string => self::lockedHint($record)),
                     Select::make('round_rule')
                         ->label('Round combination rule')
                         ->options(EventLabels::roundRuleOptions())
                         ->default('none')
                         ->required()
-                        ->native(false),
+                        ->native(false)
+                        ->disabled(fn (?Event $record): bool => self::isLocked($record))
+                        ->dehydrated()
+                        ->helperText(fn (?Event $record): ?string => self::lockedHint($record)),
                     TextInput::make('release_delay_override')
                         ->label('Release delay override (minutes)')
                         ->numeric()
@@ -227,5 +240,15 @@ final class EventResource extends Resource
     private static function isLocked(?Event $record): bool
     {
         return $record instanceof Event && $record->hasApprovedResult();
+    }
+
+    private static function hasResults(?Event $record, EventResultGuard $results): bool
+    {
+        return $record instanceof Event && $results->hasResults($record->id);
+    }
+
+    private static function lockedHint(?Event $record): ?string
+    {
+        return self::isLocked($record) ? 'Locked: a result is already approved. Request a reopen from COA to change it.' : null;
     }
 }

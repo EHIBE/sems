@@ -118,6 +118,7 @@ it('clears the choice when the default option is picked', function (string $comp
 
 it('refuses an edition that does not exist, keeps the earlier choice and resets the list', function (string $component, string $panel, Role $role): void {
     Filament::setCurrentPanel($panel);
+    Edition::factory()->real()->active()->createOne();
     $rehearsal = Edition::factory()->rehearsal()->createOne();
     actingAs(Users::with($role));
     $switcher = Livewire::test($component)->set('selected', (string) $rehearsal->id);

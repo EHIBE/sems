@@ -18,4 +18,9 @@ interface EventsForVolunteer
     public function find(int $userId, int $eventId): ?VolunteerEventData;
 
     public function isAssigned(int $userId, int $eventId): bool;
+
+    /**
+     * @return list<int> Ids of the volunteer accounts assigned to the event, lowest first (activity is the caller's concern)
+     */
+    public function assignedUserIds(int $eventId): array;
 }

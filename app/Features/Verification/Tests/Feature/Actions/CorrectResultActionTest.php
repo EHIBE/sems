@@ -29,6 +29,7 @@ use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditRecorder;
 use Database\Factories\DecisionFactory;
 use Database\Factories\ForfeitReportFactory;
+use Database\Factories\UserFactory;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Thrown;
 
@@ -77,6 +78,77 @@ it('approves a corrected copy, supersedes the original and makes the copy offici
             && $dispatched->volunteerUserId === $volunteerId
             && $dispatched->reason === VERIFICATION_CORRECTION_REASON
             && $dispatched->eventId === $event->eventId,
+    );
+});
+
+it('lists what the correction changed, by department code and without any volunteer name', function (): void {
+    Event::fake([ResultCorrected::class]);
+    $event = VerificationWorld::event();
+    [$bc, $ceat, $ceas] = $event->entryIds;
+    $volunteer = UserFactory::new()->volunteer()->createOne(['name' => 'Vic Volunteer']);
+    $original = VerificationWorld::version($event, createdBy: $volunteer->id);
+    $coa = Users::coa();
+    VerificationWorld::open($coa, $original);
+
+    verificationCorrectAction()->execute($coa, new CorrectResultData($original, 1, VerificationWorld::ranking($ceat, $bc, $ceas), VERIFICATION_CORRECTION_REASON));
+
+    Event::assertDispatched(
+        ResultCorrected::class,
+        static fn (ResultCorrected $dispatched): bool => $dispatched->changes === ['BC: rank 1 -> 2', 'CEAT: rank 2 -> 1']
+            && ! str_contains(implode(' ', $dispatched->changes), 'Vic'),
+    );
+});
+
+it('describes a forfeit, a disqualification, a no show and a score change', function (): void {
+    Event::fake([ResultCorrected::class]);
+    $event = VerificationWorld::event(entries: 5);
+    [$bc, $ceat, $ceas, $shs, $chs] = $event->entryIds;
+    $original = VerificationWorld::version($event, entries: [
+        ['event_entry_id' => $bc, 'rank' => 1, 'raw_score' => '78.000'],
+        ['event_entry_id' => $ceat, 'rank' => 2],
+        ['event_entry_id' => $ceas, 'rank' => 3],
+        ['event_entry_id' => $shs, 'rank' => 4],
+        ['event_entry_id' => $chs, 'rank' => 5],
+    ]);
+    $coa = Users::coa();
+    VerificationWorld::open($coa, $original);
+    $entries = [
+        new ResultEntryData($bc, EntryStatus::Competing, 1, 80500),
+        new ResultEntryData($ceat, EntryStatus::Forfeit, null, null),
+        new ResultEntryData($ceas, EntryStatus::Disqualified, null, null),
+        new ResultEntryData($shs, EntryStatus::NoShow, null, null),
+        new ResultEntryData($chs, EntryStatus::Competing, 2, null),
+    ];
+
+    verificationCorrectAction()->execute($coa, new CorrectResultData($original, 1, $entries, VERIFICATION_CORRECTION_REASON));
+
+    Event::assertDispatched(
+        ResultCorrected::class,
+        static fn (ResultCorrected $dispatched): bool => $dispatched->changes === [
+            'BC: score 78.000 -> 80.500',
+            'CEAT: marked forfeit',
+            'CEAS: marked disqualified',
+            'SHS: marked no show',
+            'CHS: rank 5 -> 2',
+        ],
+    );
+});
+
+it('keeps at most ten lines of changes and counts the rest', function (): void {
+    Event::fake([ResultCorrected::class]);
+    $event = VerificationWorld::event(entries: 12);
+    $original = VerificationWorld::version($event);
+    $coa = Users::coa();
+    VerificationWorld::open($coa, $original);
+
+    verificationCorrectAction()->execute($coa, new CorrectResultData($original, 1, VerificationWorld::ranking(...array_reverse($event->entryIds)), VERIFICATION_CORRECTION_REASON));
+
+    Event::assertDispatched(
+        ResultCorrected::class,
+        static fn (ResultCorrected $dispatched): bool => count($dispatched->changes) === 11
+            && $dispatched->changes[0] === 'BC: rank 1 -> 12'
+            && $dispatched->changes[9] === 'XE: rank 10 -> 3'
+            && $dispatched->changes[10] === 'and 2 more',
     );
 });
 

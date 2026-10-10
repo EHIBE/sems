@@ -17,5 +17,7 @@ final readonly class ResultCorrected implements ShouldDispatchAfterCommit
         public int $correctedByUserId,
         public ?int $volunteerUserId,
         public string $reason,
+        /** @var list<string> */
+        public array $changes = [],
     ) {}
 }

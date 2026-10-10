@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Scoring\Actions;
 
 use App\Features\Events\Contracts\EventCatalog;
+use App\Features\Events\Contracts\EventResultGuard;
 use App\Features\Events\DTOs\EventData;
 use App\Features\Scoring\DTOs\RoundData;
 use App\Features\Scoring\DTOs\SaveRoundData;
@@ -29,6 +30,7 @@ final readonly class SaveRoundAction
         private RoundAccess $access,
         private CurrentEditionGuard $currentEdition,
         private EventCatalog $events,
+        private EventResultGuard $results,
         private AuditRecorder $audit,
         private ConnectionInterface $database,
     ) {}
@@ -109,6 +111,10 @@ final readonly class SaveRoundAction
 
         if (! $isNew && $before === $after) {
             return $round->toData();
+        }
+
+        if (! $isNew && $round->isDirty('kind') && $this->results->hasResults($round->event_id)) {
+            throw InvalidRoundException::kindLocked($round->id);
         }
 
         $round->save();

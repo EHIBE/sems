@@ -184,8 +184,10 @@ final readonly class SaveEntriesAction
             throw PointsTableLockedException::forEvent($event->id);
         }
 
-        if ($removed !== [] && $this->results->hasResults($event->id)) {
-            throw EventHasResultsException::forEntries($event->id);
+        if ($this->results->hasResults($event->id)) {
+            throw $removed !== []
+                ? EventHasResultsException::forEntries($event->id)
+                : EventHasResultsException::forAddedEntries($event->id);
         }
 
         $before = $this->describe(array_filter($existing, static fn (EventEntry $entry): bool => ! $entry->trashed()));

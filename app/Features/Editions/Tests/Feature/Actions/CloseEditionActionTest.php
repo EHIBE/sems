@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 use App\Features\Editions\Actions\ActivateEditionAction;
 use App\Features\Editions\Actions\CloseEditionAction;
+use App\Features\Editions\Contracts\EditionCloseGuard;
 use App\Features\Editions\Enums\EditionStatus;
 use App\Features\Editions\Exceptions\EditionNotFoundException;
 use App\Features\Editions\Exceptions\ForbiddenException;
+use App\Features\Editions\Exceptions\ResultsWaitingForReleaseException;
 use App\Features\Editions\Models\Edition;
 use App\Features\Editions\Tests\Support\AuditLogReader;
 use App\Features\Editions\Tests\Support\FailingAuditRecorder;
+use App\Features\Editions\Tests\Support\FixedCloseGuard;
 use App\Features\Editions\Tests\Support\Users;
 use App\Shared\Audit\AuditRecorder;
 use App\Shared\Authorization\ActorData;
@@ -124,4 +127,68 @@ it('rolls the close back when the audit row cannot be written', function (): voi
 
     expect($attempt)->toThrow(RuntimeException::class, 'The audit log is unavailable.');
     assertDatabaseHas('editions', ['id' => $edition->id, 'status' => 'active']);
+});
+
+it('refuses to close a real edition while approved results wait for release and changes nothing', function (int $waiting, string $message): void {
+    $guard = new FixedCloseGuard($waiting);
+    app()->instance(EditionCloseGuard::class, $guard);
+    $edition = Edition::factory()->real()->active()->createOne();
+
+    $attempt = fn (): mixed => app(CloseEditionAction::class)->execute(Users::actor(Role::SsgOfficer), $edition->id);
+
+    $exception = Thrown::by($attempt, ResultsWaitingForReleaseException::class);
+
+    expect($exception->problemType())->toBe(ProblemType::VersionConflict)
+        ->and($exception->problemDetail())->toBe($message)
+        ->and($exception->problemExtensions())->toBe(['edition_id' => $edition->id, 'waiting_results' => $waiting])
+        ->and($guard->asked)->toBe([$edition->id]);
+    assertDatabaseHas('editions', ['id' => $edition->id, 'status' => 'active']);
+    expect(AuditLogReader::all())->toBe([]);
+})->with([
+    'one result' => [1, '1 approved result is waiting for release, close the edition after it is published.'],
+    'three results' => [3, '3 approved results are waiting for release, close the edition after they are published.'],
+]);
+
+it('closes a real edition once nothing waits for release', function (): void {
+    $guard = new FixedCloseGuard(0);
+    app()->instance(EditionCloseGuard::class, $guard);
+    $edition = Edition::factory()->real()->active()->createOne();
+
+    $closed = app(CloseEditionAction::class)->execute(Users::actor(Role::SsgOfficer), $edition->id);
+
+    expect($closed->status)->toBe(EditionStatus::Closed)
+        ->and($guard->asked)->toBe([$edition->id]);
+});
+
+it('closes a rehearsal edition whatever the guard reports because a rehearsal never publishes', function (): void {
+    $guard = new FixedCloseGuard(5);
+    app()->instance(EditionCloseGuard::class, $guard);
+    $edition = Edition::factory()->rehearsal()->active()->createOne();
+
+    $closed = app(CloseEditionAction::class)->execute(Users::actor(Role::SsgOfficer), $edition->id);
+
+    expect($closed->status)->toBe(EditionStatus::Closed)
+        ->and($guard->asked)->toBe([]);
+});
+
+it('answers an edition that is already closed without asking the guard', function (): void {
+    $guard = new FixedCloseGuard(5);
+    app()->instance(EditionCloseGuard::class, $guard);
+    $edition = Edition::factory()->real()->closed()->createOne();
+
+    $closed = app(CloseEditionAction::class)->execute(Users::actor(Role::SsgOfficer), $edition->id);
+
+    expect($closed->status)->toBe(EditionStatus::Closed)
+        ->and($guard->asked)->toBe([]);
+});
+
+it('does not ask the guard for an actor that may not close editions', function (): void {
+    $guard = new FixedCloseGuard(5);
+    app()->instance(EditionCloseGuard::class, $guard);
+    $edition = Edition::factory()->real()->active()->createOne();
+
+    $attempt = fn (): mixed => app(CloseEditionAction::class)->execute(Users::actor(Role::CoaMember), $edition->id);
+
+    expect($attempt)->toThrow(ForbiddenException::class);
+    expect($guard->asked)->toBe([]);
 });

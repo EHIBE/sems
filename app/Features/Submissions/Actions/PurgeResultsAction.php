@@ -12,6 +12,7 @@ use App\Features\Submissions\Models\ResultVersion;
 use App\Shared\Media\PhotoStore;
 use App\Shared\Rehearsal\PurgeOrder;
 use App\Shared\Rehearsal\RehearsalPurger;
+use Illuminate\Database\Connection;
 
 #[PurgeOrder(20)]
 final readonly class PurgeResultsAction implements RehearsalPurger
@@ -21,6 +22,7 @@ final readonly class PurgeResultsAction implements RehearsalPurger
     public function __construct(
         private EventCatalog $events,
         private PhotoStore $photos,
+        private Connection $database,
     ) {}
 
     public function execute(int $editionId): void
@@ -49,9 +51,11 @@ final readonly class PurgeResultsAction implements RehearsalPurger
         ForfeitReport::query()->whereIn('event_id', $eventIds)->delete();
         ResultVersion::query()->whereIn('event_id', $eventIds)->delete();
 
-        foreach ($files as [$disk, $path]) {
-            $this->photos->delete($disk, $path);
-        }
+        $this->database->afterCommit(function () use ($files): void {
+            foreach ($files as [$disk, $path]) {
+                $this->photos->delete($disk, $path);
+            }
+        });
     }
 
     /**

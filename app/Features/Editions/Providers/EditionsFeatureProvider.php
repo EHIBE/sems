@@ -6,10 +6,12 @@ namespace App\Features\Editions\Providers;
 
 use App\Features\Editions\Console\ResetRehearsalCommand;
 use App\Features\Editions\Contracts\CurrentEdition;
+use App\Features\Editions\Contracts\EditionCloseGuard;
 use App\Features\Editions\Contracts\TieBreakRules;
 use App\Features\Editions\Models\Edition;
 use App\Features\Editions\Models\Queries\EloquentCurrentEdition;
 use App\Features\Editions\Models\Queries\EloquentTieBreakRules;
+use App\Features\Editions\Models\Queries\NoUnpublishedResults;
 use App\Features\Editions\Models\TieBreakRule;
 use App\Features\Editions\Policies\EditionPolicy;
 use App\Features\Editions\Policies\TieBreakRulePolicy;
@@ -22,6 +24,7 @@ final class EditionsFeatureProvider extends ServiceProvider
     {
         $this->app->bind(CurrentEdition::class, EloquentCurrentEdition::class);
         $this->app->bind(TieBreakRules::class, EloquentTieBreakRules::class);
+        $this->app->bind(EditionCloseGuard::class, NoUnpublishedResults::class);
     }
 
     public function boot(Gate $gate): void

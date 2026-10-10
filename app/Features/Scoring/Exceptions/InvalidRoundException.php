@@ -30,6 +30,11 @@ final class InvalidRoundException extends ProblemException
         return new self('A round cannot be moved to another event.', ['field' => 'event_id']);
     }
 
+    public static function kindLocked(int $roundId): self
+    {
+        return new self('The kind of a round cannot change once its event has results.', ['field' => 'kind', 'round_id' => $roundId]);
+    }
+
     public static function nameRequired(): self
     {
         return new self('The round needs a name.', ['field' => 'name']);

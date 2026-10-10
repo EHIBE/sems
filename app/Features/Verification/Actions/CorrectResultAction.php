@@ -20,6 +20,7 @@ use App\Features\Verification\Exceptions\InvalidDecisionException;
 use App\Features\Verification\Policies\VerificationAbilities;
 use App\Features\Verification\Support\Claims;
 use App\Features\Verification\Support\ConcurrencyGuard;
+use App\Features\Verification\Support\CorrectionSummary;
 use App\Features\Verification\Support\DecisionRecorder;
 use App\Features\Verification\Support\DisqualificationAudit;
 use App\Features\Verification\Support\EntryChanges;
@@ -50,6 +51,7 @@ final readonly class CorrectResultAction
         private ResolveForfeitReportAction $forfeits,
         private PendingForfeitReports $pendingForfeits,
         private DisqualificationAudit $disqualifications,
+        private CorrectionSummary $summary,
         private DecisionRecorder $decisions,
         private Dispatcher $dispatcher,
         private ConnectionInterface $database,
@@ -65,7 +67,7 @@ final readonly class CorrectResultAction
 
     private function correct(ActorData $actor, int $userId, CorrectResultData $input, string $reason): ResultVersionData
     {
-        $source = $this->subjects->version($input->versionId);
+        $source = $this->subjects->lockedVersion($input->versionId);
         $event = $this->subjects->event($source->eventId);
 
         $this->concurrency->ensure($source, $input->expectedVersionNumber, [VersionState::UnderReview]);
@@ -101,6 +103,7 @@ final readonly class CorrectResultAction
             correctedByUserId: $userId,
             volunteerUserId: $source->createdBy,
             reason: $reason,
+            changes: $this->summary->lines($event->id, $source->entries, $corrected->entries),
         ));
 
         return $corrected;

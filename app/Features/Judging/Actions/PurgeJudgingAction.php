@@ -16,6 +16,7 @@ use App\Features\Submissions\Contracts\ResultVersions;
 use App\Shared\Media\PhotoStore;
 use App\Shared\Rehearsal\PurgeOrder;
 use App\Shared\Rehearsal\RehearsalPurger;
+use Illuminate\Database\Connection;
 
 #[PurgeOrder(16)]
 final readonly class PurgeJudgingAction implements RehearsalPurger
@@ -26,6 +27,7 @@ final readonly class PurgeJudgingAction implements RehearsalPurger
         private EventCatalog $events,
         private ResultVersions $versions,
         private PhotoStore $photos,
+        private Connection $database,
     ) {}
 
     public function execute(int $editionId): void
@@ -65,9 +67,11 @@ final readonly class PurgeJudgingAction implements RehearsalPurger
         JudgeRoundLock::query()->whereIn('judge_assignment_id', $assignmentIds)->delete();
         JudgeScore::query()->whereIn('judge_assignment_id', $assignmentIds)->delete();
 
-        foreach ($files as [$disk, $path]) {
-            $this->photos->delete($disk, $path);
-        }
+        $this->database->afterCommit(function () use ($files): void {
+            foreach ($files as [$disk, $path]) {
+                $this->photos->delete($disk, $path);
+            }
+        });
     }
 
     /**

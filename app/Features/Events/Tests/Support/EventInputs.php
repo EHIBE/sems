@@ -22,6 +22,8 @@ final class EventInputs
         bool $judged = false,
         ?int $releaseDelay = null,
         TiePolicy $tiePolicy = TiePolicy::Average,
+        ForfeitPolicy $forfeitPolicy = ForfeitPolicy::CloseGap,
+        RoundRule $roundRule = RoundRule::None,
     ): SaveEventData {
         return new SaveEventData(
             id: $id,
@@ -32,8 +34,8 @@ final class EventInputs
             isScored: $scored,
             isJudged: $judged,
             tiePolicy: $tiePolicy,
-            forfeitPolicy: ForfeitPolicy::CloseGap,
-            roundRule: RoundRule::None,
+            forfeitPolicy: $forfeitPolicy,
+            roundRule: $roundRule,
             releaseDelayOverride: $releaseDelay,
         );
     }

@@ -57,7 +57,7 @@ final readonly class ApproveResultAction
 
     private function approve(ActorData $actor, int $userId, ApproveResultData $input): ResultVersionData
     {
-        $version = $this->subjects->version($input->versionId);
+        $version = $this->subjects->lockedVersion($input->versionId);
         $event = $this->subjects->event($version->eventId);
 
         if ($version->state === VersionState::Reopened) {

@@ -19,6 +19,11 @@ final readonly class Claims
         return Claim::query()->where('result_version_id', $versionId)->first();
     }
 
+    public function findForUpdate(int $versionId): ?Claim
+    {
+        return Claim::query()->where('result_version_id', $versionId)->lockForUpdate()->first();
+    }
+
     public function isActive(Claim $claim): bool
     {
         return ! $claim->hasExpiredAt($this->clock->now());
@@ -30,7 +35,7 @@ final readonly class Claims
             return;
         }
 
-        $claim = $this->find($version->id);
+        $claim = $this->findForUpdate($version->id);
 
         if (! $claim instanceof Claim || $claim->isHeldBy($userId) || ! $this->isActive($claim)) {
             return;

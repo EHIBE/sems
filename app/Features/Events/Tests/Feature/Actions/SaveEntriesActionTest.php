@@ -212,8 +212,69 @@ it('refuses to remove an entry from an event the result guard reports results fo
     expect(Support::audit())->toBe([]);
 });
 
-it('still adds entries and keeps the existing ones when the guard reports results', function (): void {
+it('refuses to add an entry to an event the result guard reports results for', function (): void {
     app()->instance(EventResultGuard::class, new FakeEventResultGuard(true));
+    $event = Event::factory()->create();
+    $first = DepartmentFactory::new()->createOne();
+    $second = DepartmentFactory::new()->createOne();
+    EventEntry::factory()->forEvent($event->id)->forDepartment($first->id)->create();
+
+    $attempt = fn (): mixed => app(SaveEntriesAction::class)->execute(Support::actor(Role::SsgOfficer), entriesInput($event->id, [[$first->id, null], [$second->id, 'Women']]));
+
+    $exception = Thrown::by($attempt, EventHasResultsException::class);
+
+    expect($exception->problemType())->toBe(ProblemType::ValidationFailed)
+        ->and($exception->problemDetail())->toBe('This event has results, so entries cannot be added or restored.')
+        ->and($exception->problemExtensions())->toBe(['event_id' => $event->id]);
+    expect(EventEntry::query()->where('event_id', $event->id)->count())->toBe(1);
+    expect(Support::audit())->toBe([]);
+});
+
+it('refuses to restore a removed entry while a result is in flight', function (): void {
+    $event = Event::factory()->create();
+    $kept = DepartmentFactory::new()->createOne();
+    $removed = DepartmentFactory::new()->createOne();
+    EventEntry::factory()->forEvent($event->id)->forDepartment($kept->id)->create();
+    $entry = EventEntry::factory()->forEvent($event->id)->forDepartment($removed->id)->create();
+    $entry->delete();
+    Support::resultVersion($event->id);
+
+    $attempt = fn (): mixed => app(SaveEntriesAction::class)->execute(Support::actor(Role::SsgOfficer), entriesInput($event->id, [[$kept->id, null], [$removed->id, null]]));
+
+    $exception = Thrown::by($attempt, EventHasResultsException::class);
+
+    expect($exception->problemDetail())->toBe('This event has results, so entries cannot be added or restored.');
+    expect(EventEntry::query()->where('event_id', $event->id)->count())->toBe(1)
+        ->and(EventEntry::onlyTrashed()->where('event_id', $event->id)->count())->toBe(1);
+    expect(Support::audit())->toBe([]);
+});
+
+it('refuses to relabel an entry while a result is in flight because the relabel adds an entry', function (): void {
+    $event = Event::factory()->create();
+    $department = DepartmentFactory::new()->createOne();
+    EventEntry::factory()->forEvent($event->id)->forDepartment($department->id)->create();
+    Support::resultVersion($event->id);
+
+    $attempt = fn (): mixed => app(SaveEntriesAction::class)->execute(Support::actor(Role::SsgOfficer), entriesInput($event->id, [[$department->id, 'Men']]));
+
+    expect($attempt)->toThrow(EventHasResultsException::class);
+    expect(EventEntry::query()->where('event_id', $event->id)->pluck('label')->all())->toBe([null]);
+});
+
+it('saves the entries it already has again while a result is in flight', function (): void {
+    $event = Event::factory()->create();
+    $department = DepartmentFactory::new()->createOne();
+    EventEntry::factory()->forEvent($event->id)->forDepartment($department->id)->create();
+    Support::resultVersion($event->id);
+
+    $entries = app(SaveEntriesAction::class)->execute(Support::actor(Role::SsgOfficer), entriesInput($event->id, [[$department->id, null]]));
+
+    expect($entries)->toHaveCount(1);
+    expect(Support::audit())->toBe([]);
+});
+
+it('adds an entry again once the event has no result', function (): void {
+    app()->instance(EventResultGuard::class, new FakeEventResultGuard(false));
     $event = Event::factory()->create();
     $first = DepartmentFactory::new()->createOne();
     $second = DepartmentFactory::new()->createOne();

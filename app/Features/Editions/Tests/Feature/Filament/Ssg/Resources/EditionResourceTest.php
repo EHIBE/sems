@@ -2,16 +2,19 @@
 
 declare(strict_types=1);
 
+use App\Features\Editions\Contracts\EditionCloseGuard;
 use App\Features\Editions\Filament\Ssg\Resources\EditionResource;
 use App\Features\Editions\Filament\Ssg\Resources\EditionResource\Pages\CreateEdition;
 use App\Features\Editions\Filament\Ssg\Resources\EditionResource\Pages\EditEdition;
 use App\Features\Editions\Filament\Ssg\Resources\EditionResource\Pages\ListEditions;
 use App\Features\Editions\Models\Edition;
 use App\Features\Editions\Tests\Support\AuditLogReader;
+use App\Features\Editions\Tests\Support\FixedCloseGuard;
 use App\Features\Editions\Tests\Support\Users;
 use App\Shared\Authorization\Role;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
+use Filament\Notifications\Notification;
 use Livewire\Livewire;
 
 use function Pest\Laravel\actingAs;
@@ -314,6 +317,45 @@ it('closes an active edition from the table and audits it', function (): void {
 
     assertDatabaseHas('editions', ['id' => $edition->id, 'status' => 'closed']);
     expect(AuditLogReader::all()[0]['reason'])->toBe('closed');
+});
+
+it('tells the officer a real edition with approved results waiting for release cannot be closed and keeps it active', function (): void {
+    actingAs(Users::with(Role::SsgOfficer));
+    app()->instance(EditionCloseGuard::class, new FixedCloseGuard(2));
+    $edition = Edition::factory()->real()->active()->createOne();
+
+    Livewire::test(ListEditions::class)
+        ->callTableAction('close', $edition)
+        ->assertNotified(Notification::make()
+            ->danger()
+            ->title('Version conflict')
+            ->body('2 approved results are waiting for release, close the edition after they are published.'));
+
+    assertDatabaseHas('editions', ['id' => $edition->id, 'status' => 'active']);
+    expect(AuditLogReader::all())->toBe([]);
+});
+
+it('shows the waiting results in the close confirmation of a real edition and nothing for a rehearsal edition', function (): void {
+    actingAs(Users::with(Role::SsgOfficer));
+    app()->instance(EditionCloseGuard::class, new FixedCloseGuard(2));
+    $real = Edition::factory()->real()->active()->createOne();
+    $rehearsal = Edition::factory()->rehearsal()->active()->createOne();
+
+    $realDescription = EditionResource::makeCloseAction()->record($real)->getModalDescription();
+    $rehearsalDescription = EditionResource::makeCloseAction()->record($rehearsal)->getModalDescription();
+
+    expect($realDescription)->toBe('Closing an edition stops new releases. Its last published standings stay visible. 2 approved results are waiting for release, close the edition after they are published.')
+        ->and($rehearsalDescription)->toBe('Closing an edition stops new releases. Its last published standings stay visible.');
+});
+
+it('keeps the plain close confirmation of a real edition when nothing waits for release', function (): void {
+    actingAs(Users::with(Role::SsgOfficer));
+    app()->instance(EditionCloseGuard::class, new FixedCloseGuard(0));
+    $real = Edition::factory()->real()->active()->createOne();
+
+    $description = EditionResource::makeCloseAction()->record($real)->getModalDescription();
+
+    expect($description)->toBe('Closing an edition stops new releases. Its last published standings stay visible.');
 });
 
 it('offers activate only for editions that are not active and close only for editions that are not closed', function (): void {

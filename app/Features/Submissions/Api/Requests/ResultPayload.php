@@ -6,6 +6,7 @@ namespace App\Features\Submissions\Api\Requests;
 
 use App\Features\Scoring\Enums\EntryStatus;
 use App\Features\Submissions\DTOs\ResultEntryData;
+use App\Features\Submissions\Exceptions\InvalidResultException;
 use App\Features\Submissions\Support\RawScore;
 use Carbon\CarbonImmutable;
 use Illuminate\Validation\Rule;
@@ -32,7 +33,7 @@ final class ResultPayload
             'entries.*.event_entry_id' => ['required', 'integer', 'min:1'],
             'entries.*.status' => ['required', 'string', Rule::enum(EntryStatus::class)],
             'entries.*.rank' => ['nullable', 'integer', 'min:1', 'max:'.self::MAX_RANK],
-            'entries.*.raw_score' => ['nullable', 'numeric', 'min:0', 'max:99999.999', 'decimal:0,3'],
+            'entries.*.raw_score' => ['nullable', 'regex:'.RawScore::INPUT_PATTERN],
             'remarks' => ['nullable', 'string', 'max:'.self::MAX_REMARKS],
             'photos_expected' => ['sometimes', 'integer', 'between:0,'.self::MAX_PHOTOS],
         ];
@@ -49,9 +50,9 @@ final class ResultPayload
 
         $entries = [];
 
-        foreach ($raw as $entry) {
+        foreach (array_values($raw) as $index => $entry) {
             if (is_array($entry)) {
-                $entries[] = self::entry($entry);
+                $entries[] = self::entry($entry, $index);
             }
         }
 
@@ -82,16 +83,29 @@ final class ResultPayload
     /**
      * @param  array<array-key, mixed>  $entry
      */
-    private static function entry(array $entry): ResultEntryData
+    private static function entry(array $entry, int $index): ResultEntryData
     {
         $status = $entry['status'] ?? null;
-        $score = $entry['raw_score'] ?? null;
 
         return new ResultEntryData(
             eventEntryId: self::integer($entry['event_entry_id'] ?? null, 0) ?? 0,
             status: is_string($status) ? (EntryStatus::tryFrom($status) ?? EntryStatus::Competing) : EntryStatus::Competing,
             rank: self::integer($entry['rank'] ?? null),
-            rawScoreThousandths: is_int($score) || is_float($score) || (is_string($score) && $score !== '') ? RawScore::fromInput($score) : null,
+            rawScoreThousandths: self::score($entry['raw_score'] ?? null, $index),
+        );
+    }
+
+    private static function score(mixed $score, int $index): ?int
+    {
+        if ($score === null || $score === '') {
+            return null;
+        }
+
+        $thousandths = is_int($score) || is_float($score) || is_string($score) ? RawScore::fromInput($score) : null;
+
+        return $thousandths ?? throw InvalidResultException::forField(
+            "entries.{$index}.raw_score",
+            'The raw score must be a number from 0 to 99999.999 with at most three decimals.',
         );
     }
 }

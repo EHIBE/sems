@@ -19,6 +19,16 @@ final class EventHasResultsException extends ProblemException
         return new self('This event has results, so its entries cannot be removed.', ['event_id' => $eventId]);
     }
 
+    public static function forAddedEntries(int $eventId): self
+    {
+        return new self('This event has results, so entries cannot be added or restored.', ['event_id' => $eventId]);
+    }
+
+    public static function forJudgedFlag(int $eventId): self
+    {
+        return new self('This event has results, so it can no longer be switched between judged and not judged.', ['event_id' => $eventId]);
+    }
+
     public static function forSession(int $eventId): self
     {
         return new self('This event has results, so its sessions cannot be deleted.', ['event_id' => $eventId]);

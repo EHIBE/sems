@@ -18,6 +18,7 @@ use App\Features\Submissions\Tests\Support\Problems;
 use App\Features\Submissions\Tests\Support\SubmissionsWorld;
 use App\Shared\Audit\AuditRecorder;
 use App\Shared\Authorization\Role;
+use Database\Factories\EditionFactory;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Thrown;
 
@@ -123,6 +124,24 @@ it('refuses a report for an event that takes no scores or is locked', function (
     $exception = Thrown::by(fn () => $action->execute($volunteer, new ReportForfeitData($locked->eventId, $locked->entryIds[0], 'No show')), VersionConflictException::class);
 
     expect($exception->problemType()->status())->toBe(409);
+});
+
+it('refuses a forfeit report when the edition of the event is closed', function (): void {
+    Event::fake([ForfeitReported::class]);
+    $closed = SubmissionsWorld::event(EditionFactory::new()->real()->closed()->createOne()->id, entries: 2);
+    $volunteer = SubmissionsWorld::volunteer($closed->eventId);
+
+    $exception = Thrown::by(
+        fn () => app(ReportForfeitAction::class)->execute($volunteer, new ReportForfeitData($closed->eventId, $closed->entryIds[0], 'No show at the court')),
+        VersionConflictException::class,
+    );
+
+    expect($exception->problemType()->status())->toBe(409)
+        ->and($exception->problemDetail())->toBe('This edition is closed.')
+        ->and($exception->problemExtensions())->toBe(['retryable' => false]);
+    expect(ForfeitReport::query()->count())->toBe(0)
+        ->and(AuditRows::all('forfeit.reported'))->toBe([]);
+    Event::assertNotDispatched(ForfeitReported::class);
 });
 
 it('refuses the staff roles and audits the denied attempt', function (Role $role): void {

@@ -26,7 +26,7 @@ function submitUrl(int $eventId): string
 /**
  * @param  array<string, mixed>  $overrides
  * @param  array<int, int>  $ranks  Rank of each entry by position, defaults to 1, 2, 3
- * @param  array<int, int|float|null>  $scores  Raw score of each entry by position, defaults to 78 for the first
+ * @param  array<int, int|float|string|null>  $scores  Raw score of each entry by position, defaults to 78 for the first
  * @return array<string, mixed>
  */
 function submitPayload(EventFixture $event, array $overrides = [], array $ranks = [], array $scores = []): array
@@ -100,6 +100,30 @@ it('keeps a fractional raw score exact', function (): void {
         ->assertJsonPath('entries.1.raw_score', 0.125);
     expect(ResultEntry::query()->orderBy('id')->pluck('raw_score')->all())->toBe(['71.500', '0.125']);
 });
+
+it('stores a raw score sent as a plain decimal string exactly', function (): void {
+    $event = SubmissionsWorld::event(entries: 2);
+    $volunteer = Api::volunteer($event->eventId);
+    $payload = submitPayload($event, scores: ['71.5', '0.125']);
+
+    Api::json('POST', submitUrl($event->eventId), $volunteer->token, $payload, ['Idempotency-Key' => API_SUBMIT_KEY])
+        ->assertCreated()
+        ->assertJsonPath('entries.0.raw_score', 71.5)
+        ->assertJsonPath('entries.1.raw_score', 0.125);
+    expect(ResultEntry::query()->orderBy('id')->pluck('raw_score')->all())->toBe(['71.500', '0.125']);
+});
+
+it('never stores a score the request rule refuses as zero', function (string $score): void {
+    $event = SubmissionsWorld::event(entries: 2);
+    $volunteer = Api::volunteer($event->eventId);
+    $payload = submitPayload($event, scores: [$score]);
+
+    Api::json('POST', submitUrl($event->eventId), $volunteer->token, $payload, ['Idempotency-Key' => API_SUBMIT_KEY])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['entries.0.raw_score']);
+    expect(ResultEntry::query()->count())->toBe(0)
+        ->and(ResultVersion::query()->count())->toBe(0);
+})->with(['.5', '+5', '5.']);
 
 it('audits the submission with the request metadata of the actor', function (): void {
     $event = SubmissionsWorld::event(entries: 2);
@@ -246,6 +270,13 @@ it('answers 422 for input the request cannot even parse', function (string $fiel
     'negative score' => ['entries.0.raw_score', -1],
     'score with four decimals' => ['entries.0.raw_score', 1.2345],
     'score above the column' => ['entries.0.raw_score', 100000],
+    'score with a leading dot' => ['entries.0.raw_score', '.5'],
+    'score with a leading plus' => ['entries.0.raw_score', '+5'],
+    'score with a trailing dot' => ['entries.0.raw_score', '5.'],
+    'score in exponent notation' => ['entries.0.raw_score', '1e2'],
+    'score as text' => ['entries.0.raw_score', 'high'],
+    'score as a boolean' => ['entries.0.raw_score', true],
+    'score as a list' => ['entries.0.raw_score', [1]],
     'entry id not a number' => ['entries.0.event_entry_id', 'x'],
     'remarks not a string' => ['remarks', ['a']],
     'remarks too long' => ['remarks', str_repeat('a', 2001)],

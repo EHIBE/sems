@@ -24,6 +24,11 @@ final readonly class EloquentResultVersions implements ResultVersions
         return $this->reader->find($versionId);
     }
 
+    public function findForUpdate(int $versionId): ?ResultVersionData
+    {
+        return $this->reader->findForUpdate($versionId);
+    }
+
     public function latestInScope(int $eventId, ?int $roundId): ?ResultVersionData
     {
         $version = $this->scoped($eventId, $roundId)->orderByDesc('version_number')->first();

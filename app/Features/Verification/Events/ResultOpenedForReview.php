@@ -15,5 +15,6 @@ final readonly class ResultOpenedForReview implements ShouldDispatchAfterCommit
         public int $versionId,
         public int $versionNumber,
         public int $claimedByUserId,
+        public ?int $volunteerUserId = null,
     ) {}
 }

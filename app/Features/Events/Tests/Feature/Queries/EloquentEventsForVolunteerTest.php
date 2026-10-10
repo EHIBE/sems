@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Features\Accounts\Models\User;
 use App\Features\Editions\Enums\EditionKind;
 use App\Features\Editions\Enums\EditionStatus;
 use App\Features\Events\Contracts\EventsForVolunteer;
@@ -293,6 +294,137 @@ it('tells whether a volunteer is assigned to an event', function (): void {
         ->and($contract->isAssigned($other->id, $event->id))->toBeFalse()
         ->and($contract->isAssigned($volunteer->id, $deleted->id))->toBeFalse()
         ->and($contract->isAssigned($volunteer->id, 999))->toBeFalse();
+});
+
+it('lists the volunteers assigned to an event, lowest user id first', function (): void {
+    Support::useEdition(Support::edition());
+    $event = Event::factory()->create();
+    $users = UserFactory::new()->volunteer()->createMany(4)->all();
+    $ids = array_map(fn (User $user): int => $user->id, $users);
+    sort($ids);
+
+    foreach ([$ids[2], $ids[0], $ids[3], $ids[1]] as $userId) {
+        VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($userId)->create();
+    }
+
+    $assigned = app(EventsForVolunteer::class)->assignedUserIds($event->id);
+
+    expect($assigned)->toBe($ids);
+});
+
+it('lists the primary and the other volunteers and leaves out nobody who is assigned', function (): void {
+    Support::useEdition(Support::edition());
+    $event = Event::factory()->create();
+    $primary = UserFactory::new()->volunteer()->createOne();
+    $regular = UserFactory::new()->volunteer()->createOne();
+    $inactive = UserFactory::new()->volunteer()->inactive()->createOne();
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($primary->id)->primary()->create();
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($regular->id)->create();
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($inactive->id)->create();
+
+    expect(app(EventsForVolunteer::class)->assignedUserIds($event->id))->toBe([$primary->id, $regular->id, $inactive->id]);
+});
+
+it('leaves out the volunteers of other events', function (): void {
+    Support::useEdition(Support::edition());
+    $event = Event::factory()->create();
+    $other = Event::factory()->create();
+    $mine = UserFactory::new()->volunteer()->createOne();
+    $theirs = UserFactory::new()->volunteer()->createOne();
+    $both = UserFactory::new()->volunteer()->createOne();
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($mine->id)->create();
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($both->id)->create();
+    VolunteerAssignment::factory()->forEvent($other->id)->forVolunteer($theirs->id)->create();
+    VolunteerAssignment::factory()->forEvent($other->id)->forVolunteer($both->id)->create();
+
+    $contract = app(EventsForVolunteer::class);
+
+    expect($contract->assignedUserIds($event->id))->toBe([$mine->id, $both->id])
+        ->and($contract->assignedUserIds($other->id))->toBe([$theirs->id, $both->id]);
+});
+
+it('returns an empty list for an event without volunteers or an unknown id', function (int $offset): void {
+    Support::useEdition(Support::edition());
+    $event = Event::factory()->create();
+    $contract = app(EventsForVolunteer::class);
+
+    expect($contract->assignedUserIds($event->id))->toBe([])
+        ->and($contract->assignedUserIds($event->id + $offset))->toBe([]);
+})->with([
+    'the next id' => 1,
+    'a far id' => 9999,
+]);
+
+it('returns an empty list for zero and a negative id', function (int $eventId): void {
+    Support::useEdition(Support::edition());
+    $volunteer = UserFactory::new()->volunteer()->createOne();
+    assignedEvent($volunteer->id, 'Basketball');
+
+    expect(app(EventsForVolunteer::class)->assignedUserIds($eventId))->toBe([]);
+})->with([
+    'zero' => 0,
+    'negative' => -1,
+]);
+
+it('no longer lists a volunteer whose assignment was removed', function (): void {
+    Support::useEdition(Support::edition());
+    $event = Event::factory()->create();
+    $kept = UserFactory::new()->volunteer()->createOne();
+    $removed = UserFactory::new()->volunteer()->createOne();
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($kept->id)->create();
+    $assignment = VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($removed->id)->create();
+
+    expect(app(EventsForVolunteer::class)->assignedUserIds($event->id))->toBe([$kept->id, $removed->id]);
+
+    $assignment->delete();
+
+    expect(app(EventsForVolunteer::class)->assignedUserIds($event->id))->toBe([$kept->id]);
+});
+
+it('lists no volunteers for a deleted event, matching who counts as assigned', function (): void {
+    Support::useEdition(Support::edition());
+    $volunteer = UserFactory::new()->volunteer()->createOne();
+    $event = assignedEvent($volunteer->id, 'Basketball');
+    $contract = app(EventsForVolunteer::class);
+
+    expect($contract->assignedUserIds($event->id))->toBe([$volunteer->id])
+        ->and($contract->isAssigned($volunteer->id, $event->id))->toBeTrue();
+
+    $event->delete();
+
+    expect($contract->assignedUserIds($event->id))->toBe([])
+        ->and($contract->isAssigned($volunteer->id, $event->id))->toBeFalse();
+});
+
+it('lists the volunteers of an event with a single query', function (): void {
+    Support::useEdition(Support::edition());
+    $event = Event::factory()->create();
+
+    foreach (UserFactory::new()->volunteer()->createMany(3) as $volunteer) {
+        VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->create();
+    }
+
+    $contract = app(EventsForVolunteer::class);
+
+    DB::enableQueryLog();
+    $assigned = $contract->assignedUserIds($event->id);
+    $queries = DB::getQueryLog();
+    DB::disableQueryLog();
+
+    expect($assigned)->toHaveCount(3)
+        ->and($queries)->toHaveCount(1);
+});
+
+it('returns whole numbers for the ids', function (): void {
+    Support::useEdition(Support::edition());
+    $event = Event::factory()->create();
+    $volunteer = UserFactory::new()->volunteer()->createOne();
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->create();
+
+    $assigned = app(EventsForVolunteer::class)->assignedUserIds($event->id);
+
+    expect($assigned)->toBe([$volunteer->id])
+        ->and($assigned[0])->toBeInt();
 });
 
 it('returns the full event detail of an assigned event only', function (): void {

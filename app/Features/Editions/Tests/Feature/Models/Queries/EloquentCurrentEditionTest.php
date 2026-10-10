@@ -108,12 +108,96 @@ it('ignores a session value that is not a whole number', function (): void {
     expect(resolvedOnWeb())->toBe($active->id);
 });
 
-it('returns nothing when no edition is active and none is selected', function (): void {
+it('returns nothing when no edition is active, none is selected and no rehearsal edition is open', function (): void {
     Edition::factory()->real()->draft()->createOne();
-    Edition::factory()->rehearsal()->active()->createOne();
+    Edition::factory()->real()->closed()->createOne();
+    Edition::factory()->rehearsal()->closed()->createOne();
     actingAs(Users::with(Role::SsgOfficer));
 
     expect(resolvedOnWeb())->toBeNull();
+});
+
+function disableRehearsalVisibility(): void
+{
+    DB::table('settings')->insert([
+        'key' => 'flags.rehearsal_visible',
+        'value' => json_encode(false),
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+}
+
+it('falls back to the only open rehearsal edition for every role when no real edition is active and nothing is selected', function (Role $role, string $status): void {
+    $rehearsal = $status === 'draft' ? Edition::factory()->rehearsal()->draft()->createOne() : Edition::factory()->rehearsal()->active()->createOne();
+    Edition::factory()->rehearsal()->closed()->createOne();
+    Edition::factory()->real()->draft()->createOne();
+    actingAs(Users::with($role));
+
+    expect(resolvedOnWeb())->toBe($rehearsal->id);
+})->with([
+    'jpg_admin' => Role::JpgAdmin,
+    'ssg_officer' => Role::SsgOfficer,
+    'coa_member' => Role::CoaMember,
+    'tvp_staff' => Role::TvpStaff,
+])->with([
+    'draft, which is what a new rehearsal edition is' => 'draft',
+    'active' => 'active',
+]);
+
+it('does not fall back to the rehearsal edition while the rehearsal visibility flag is off', function (): void {
+    Edition::factory()->rehearsal()->draft()->createOne();
+    disableRehearsalVisibility();
+    actingAs(Users::with(Role::CoaMember));
+
+    expect(resolvedOnWeb())->toBeNull();
+});
+
+it('does not guess between two open rehearsal editions', function (): void {
+    Edition::factory()->rehearsal()->draft()->createOne();
+    Edition::factory()->rehearsal()->active()->createOne();
+    actingAs(Users::with(Role::CoaMember));
+
+    expect(resolvedOnWeb())->toBeNull();
+});
+
+it('does not fall back to a closed rehearsal edition', function (): void {
+    Edition::factory()->rehearsal()->closed()->createOne();
+    actingAs(Users::with(Role::TvpStaff));
+
+    expect(resolvedOnWeb())->toBeNull();
+});
+
+it('lets the active real edition win over the only open rehearsal edition', function (): void {
+    $real = Edition::factory()->real()->active()->createOne();
+    Edition::factory()->rehearsal()->draft()->createOne();
+    actingAs(Users::with(Role::CoaMember));
+
+    expect(resolvedOnWeb())->toBe($real->id);
+});
+
+it('lets a selection of an SSG officer win over the rehearsal fallback', function (): void {
+    $draft = Edition::factory()->real()->draft()->createOne();
+    Edition::factory()->rehearsal()->draft()->createOne();
+    actingAs(Users::with(Role::SsgOfficer));
+    withSession(['uss.edition_id' => $draft->id]);
+
+    expect(resolvedOnWeb())->toBe($draft->id);
+});
+
+it('hands API requests and console code the only open rehearsal edition as well', function (): void {
+    $rehearsal = Edition::factory()->rehearsal()->draft()->createOne();
+    actingAs(Users::with(Role::CoaMember));
+
+    expect(resolvedOnApi())->toBe($rehearsal->id)
+        ->and(app(CurrentEdition::class)->resolve()?->id)->toBe($rehearsal->id);
+});
+
+it('never offers a rehearsal edition as the active real edition', function (): void {
+    Edition::factory()->rehearsal()->draft()->createOne();
+    Edition::factory()->rehearsal()->active()->createOne();
+    actingAs(Users::with(Role::CoaMember));
+
+    expect(app(CurrentEdition::class)->activeReal())->toBeNull();
 });
 
 it('hands API requests the active real edition because they carry no session selection', function (): void {

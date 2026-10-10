@@ -5,10 +5,15 @@ declare(strict_types=1);
 use App\Features\Editions\Enums\EditionKind;
 use App\Features\Editions\Enums\EditionStatus;
 use App\Features\Events\Actions\SaveEventAction;
+use App\Features\Events\Contracts\EventResultGuard;
 use App\Features\Events\DTOs\SaveEventData;
+use App\Features\Events\Enums\ForfeitPolicy;
+use App\Features\Events\Enums\RoundRule;
 use App\Features\Events\Enums\ScoringFormat;
+use App\Features\Events\Enums\TiePolicy;
 use App\Features\Events\Events\JudgedEventSaved;
 use App\Features\Events\Exceptions\DuplicateEventNameException;
+use App\Features\Events\Exceptions\EventHasResultsException;
 use App\Features\Events\Exceptions\EventValidationException;
 use App\Features\Events\Exceptions\ForbiddenException;
 use App\Features\Events\Exceptions\PointsTableLockedException;
@@ -18,6 +23,8 @@ use App\Features\Events\Models\PointsTableRow;
 use App\Features\Events\Tests\Support\EventInputs;
 use App\Features\Events\Tests\Support\EventsTestSupport as Support;
 use App\Features\Events\Tests\Support\FailingAuditRecorder;
+use App\Features\Events\Tests\Support\FakeEventResultGuard;
+use App\Features\Events\Tests\Support\RecordingEventResultGuard;
 use App\Shared\Audit\AuditRecorder;
 use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\ActorKind;
@@ -320,6 +327,114 @@ it('still lets an approved event change fields other than the scoring format', f
     );
 
     expect($saved->releaseDelayOverride)->toBe(15);
+});
+
+it('refuses to change a scoring policy field once a result is approved', function (string $field, string $lock): void {
+    $edition = Support::edition();
+    Support::useEdition($edition);
+    $category = CategoryFactory::new()->createOne();
+    $factory = Event::factory()->forEdition($edition->id)->inCategory($category->id);
+    $event = ($lock === 'locked' ? $factory->locked() : $factory)->createOne(['name' => 'Basketball']);
+
+    if ($lock === 'official') {
+        $event->forceFill(['official_version_id' => Support::resultVersion($event->id)])->save();
+    }
+
+    $input = match ($field) {
+        'tie_policy' => EventInputs::event($edition->id, $category->id, 'Basketball', $event->id, tiePolicy: TiePolicy::ShareHigher),
+        'forfeit_policy' => EventInputs::event($edition->id, $category->id, 'Basketball', $event->id, forfeitPolicy: ForfeitPolicy::KeepRank),
+        'round_rule' => EventInputs::event($edition->id, $category->id, 'Basketball', $event->id, roundRule: RoundRule::LastRoundOnly),
+        default => EventInputs::event($edition->id, $category->id, 'Basketball', $event->id, judged: true),
+    };
+
+    $attempt = fn (): mixed => app(SaveEventAction::class)->execute(Support::actor(Role::SsgOfficer), $input);
+
+    $exception = Thrown::by($attempt, PointsTableLockedException::class);
+
+    expect($exception->problemDetail())->toBe('Result already approved')
+        ->and($exception->problemType())->toBe(ProblemType::Forbidden);
+
+    $stored = Event::query()->findOrFail($event->id);
+
+    expect($stored->tie_policy)->toBe(TiePolicy::Average)
+        ->and($stored->forfeit_policy)->toBe(ForfeitPolicy::CloseGap)
+        ->and($stored->round_rule)->toBe(RoundRule::None)
+        ->and($stored->is_judged)->toBeFalse();
+    expect(Support::audit())->toBe([]);
+})->with([
+    'tie policy of a locked event' => ['tie_policy', 'locked'],
+    'forfeit policy of a locked event' => ['forfeit_policy', 'locked'],
+    'round rule of a locked event' => ['round_rule', 'locked'],
+    'judged flag of a locked event' => ['is_judged', 'locked'],
+    'tie policy of an event with an official version' => ['tie_policy', 'official'],
+    'judged flag of an event with an official version' => ['is_judged', 'official'],
+]);
+
+it('lets the policy fields change while no result is approved yet', function (): void {
+    $edition = Support::edition();
+    Support::useEdition($edition);
+    $category = CategoryFactory::new()->createOne();
+    $event = Event::factory()->forEdition($edition->id)->inCategory($category->id)->create(['name' => 'Basketball']);
+    Support::resultVersion($event->id);
+
+    $saved = app(SaveEventAction::class)->execute(
+        Support::actor(Role::SsgOfficer),
+        EventInputs::event($edition->id, $category->id, 'Basketball', $event->id, tiePolicy: TiePolicy::ShareLower, forfeitPolicy: ForfeitPolicy::KeepRank, roundRule: RoundRule::SumOfRoundScores),
+    );
+
+    expect($saved->tiePolicy)->toBe(TiePolicy::ShareLower)
+        ->and($saved->forfeitPolicy)->toBe(ForfeitPolicy::KeepRank)
+        ->and($saved->roundRule)->toBe(RoundRule::SumOfRoundScores);
+});
+
+it('refuses to switch an event between judged and not judged once it has a result version', function (bool $storedJudged): void {
+    $edition = Support::edition();
+    Support::useEdition($edition);
+    $category = CategoryFactory::new()->createOne();
+    $event = Event::factory()->forEdition($edition->id)->inCategory($category->id)->create(['name' => 'Dance', 'is_judged' => $storedJudged]);
+    Support::resultVersion($event->id);
+
+    $attempt = fn (): mixed => app(SaveEventAction::class)->execute(
+        Support::actor(Role::SsgOfficer),
+        EventInputs::event($edition->id, $category->id, 'Dance', $event->id, judged: ! $storedJudged),
+    );
+
+    $exception = Thrown::by($attempt, EventHasResultsException::class);
+
+    expect($exception->problemType())->toBe(ProblemType::ValidationFailed)
+        ->and($exception->problemDetail())->toBe('This event has results, so it can no longer be switched between judged and not judged.')
+        ->and($exception->problemExtensions())->toBe(['event_id' => $event->id]);
+    expect(Event::query()->findOrFail($event->id)->is_judged)->toBe($storedJudged);
+    expect(Support::audit())->toBe([]);
+})->with([true, false]);
+
+it('refuses the judged switch when the result guard reports a result and saves it when none exists', function (): void {
+    $edition = Support::edition();
+    Support::useEdition($edition);
+    $category = CategoryFactory::new()->createOne();
+    $event = Event::factory()->forEdition($edition->id)->inCategory($category->id)->create(['name' => 'Dance']);
+    $input = EventInputs::event($edition->id, $category->id, 'Dance', $event->id, judged: true);
+
+    app()->instance(EventResultGuard::class, new FakeEventResultGuard(true));
+    expect(fn (): mixed => app(SaveEventAction::class)->execute(Support::actor(Role::SsgOfficer), $input))->toThrow(EventHasResultsException::class);
+
+    app()->instance(EventResultGuard::class, new FakeEventResultGuard(false));
+    $saved = app(SaveEventAction::class)->execute(Support::actor(Role::SsgOfficer), $input);
+
+    expect($saved->isJudged)->toBeTrue();
+});
+
+it('does not ask the result guard when the judged flag stays as it is', function (): void {
+    $edition = Support::edition();
+    Support::useEdition($edition);
+    $category = CategoryFactory::new()->createOne();
+    $event = Event::factory()->forEdition($edition->id)->inCategory($category->id)->create(['name' => 'Dance']);
+    $guard = new RecordingEventResultGuard;
+    app()->instance(EventResultGuard::class, $guard);
+
+    app(SaveEventAction::class)->execute(Support::actor(Role::SsgOfficer), EventInputs::event($edition->id, $category->id, 'Dance', $event->id, releaseDelay: 20));
+
+    expect($guard->asked)->toBe([]);
 });
 
 it('refuses to mark an event as not scored while it has a points table', function (): void {

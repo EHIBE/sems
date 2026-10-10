@@ -56,7 +56,7 @@ final readonly class OpenResultAction
 
     private function open(ActorData $actor, int $userId, OpenResultData $input): ResultVersionData
     {
-        $version = $this->subjects->version($input->versionId);
+        $version = $this->subjects->lockedVersion($input->versionId);
 
         if ($version->state !== VersionState::UnderReview) {
             return $this->start($actor, $userId, $input, $version);
@@ -64,7 +64,7 @@ final readonly class OpenResultAction
 
         $this->concurrency->ensure($version, $input->expectedVersionNumber, [VersionState::UnderReview]);
 
-        $claim = $this->claims->find($version->id);
+        $claim = $this->claims->findForUpdate($version->id);
 
         if ($claim instanceof Claim && $this->claims->isActive($claim)) {
             return $this->alreadyHeld($claim, $userId, $version);
@@ -101,6 +101,7 @@ final readonly class OpenResultAction
             versionId: $opened->id,
             versionNumber: $opened->versionNumber,
             claimedByUserId: $userId,
+            volunteerUserId: $opened->createdBy,
         ));
 
         return $opened;

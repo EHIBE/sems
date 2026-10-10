@@ -27,7 +27,7 @@ final readonly class EloquentCurrentEdition implements CurrentEdition
 
     public function resolve(): ?EditionData
     {
-        return $this->selected() ?? $this->activeReal();
+        return $this->selected() ?? $this->activeReal() ?? $this->soleRehearsal();
     }
 
     public function find(int $editionId): ?EditionData
@@ -53,6 +53,21 @@ final readonly class EloquentCurrentEdition implements CurrentEdition
             ->get(self::COLUMNS)
             ->map(fn (Edition $edition): EditionData => $edition->toData())
             ->all();
+    }
+
+    private function soleRehearsal(): ?EditionData
+    {
+        if (! $this->settings->boolean(SettingKey::FlagRehearsalVisible)) {
+            return null;
+        }
+
+        $open = Edition::query()
+            ->where('kind', EditionKind::Rehearsal)
+            ->where('status', '<>', EditionStatus::Closed)
+            ->limit(2)
+            ->get(self::COLUMNS);
+
+        return $open->count() === 1 ? $open->first()?->toData() : null;
     }
 
     private function selected(): ?EditionData

@@ -18,6 +18,7 @@ use App\Features\Submissions\Models\ResultVersion;
 use App\Features\Submissions\Policies\SubmissionAbilities;
 use App\Features\Submissions\Support\PhotoUploader;
 use App\Features\Submissions\Support\SubmissionAuthorizer;
+use App\Features\Submissions\Support\SubmissionPreconditions;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditEntryData;
 use App\Shared\Audit\AuditRecorder;
@@ -35,6 +36,7 @@ final readonly class AttachPhotoAction
 
     public function __construct(
         private SubmissionAuthorizer $authorizer,
+        private SubmissionPreconditions $preconditions,
         private PhotoUploader $uploader,
         private EventCatalog $events,
         private AuditRecorder $audit,
@@ -48,6 +50,7 @@ final readonly class AttachPhotoAction
 
         $version = $this->ownedVersion($actor, $input->versionId);
 
+        $this->preconditions->attachable($actor, $version->event_id);
         $this->guardAcceptsPhotos($version);
 
         $attachment = $this->uploader->upload(

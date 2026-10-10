@@ -11,6 +11,8 @@ interface ResultVersions
 {
     public function find(int $versionId): ?ResultVersionData;
 
+    public function findForUpdate(int $versionId): ?ResultVersionData;
+
     public function latestInScope(int $eventId, ?int $roundId): ?ResultVersionData;
 
     /**

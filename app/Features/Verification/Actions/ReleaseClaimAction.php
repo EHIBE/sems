@@ -45,11 +45,11 @@ final readonly class ReleaseClaimAction
 
     private function release(ActorData $actor, int $userId, ReleaseClaimData $input): ResultVersionData
     {
-        $version = $this->subjects->version($input->versionId);
+        $version = $this->subjects->lockedVersion($input->versionId);
 
         $this->concurrency->ensure($version, $input->expectedVersionNumber, VersionTransition::Release->allowedFrom());
 
-        $claim = $this->claims->find($version->id);
+        $claim = $this->claims->findForUpdate($version->id);
         $isHolder = $claim instanceof Claim && $claim->isHeldBy($userId);
 
         if ($claim instanceof Claim && ! $isHolder && $this->claims->isActive($claim)) {

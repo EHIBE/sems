@@ -8,10 +8,12 @@ use App\Features\Directory\Contracts\CategoryList;
 use App\Features\Directory\Contracts\DepartmentList;
 use App\Features\Editions\Contracts\CurrentEdition;
 use App\Features\Editions\DTOs\EditionData;
+use App\Features\Events\Contracts\EventResultGuard;
 use App\Features\Events\DTOs\EventData;
 use App\Features\Events\DTOs\SaveEventData;
 use App\Features\Events\Events\JudgedEventSaved;
 use App\Features\Events\Exceptions\DuplicateEventNameException;
+use App\Features\Events\Exceptions\EventHasResultsException;
 use App\Features\Events\Exceptions\EventValidationException;
 use App\Features\Events\Exceptions\PointsTableLockedException;
 use App\Features\Events\Models\Event;
@@ -36,6 +38,8 @@ final readonly class SaveEventAction
 
     private const int MAX_RELEASE_DELAY = 65535;
 
+    private const array LOCKED_AFTER_APPROVAL = ['scoring_format', 'is_scored', 'is_judged', 'tie_policy', 'forfeit_policy', 'round_rule'];
+
     public function __construct(
         private EventAuthorizer $authorizer,
         private ConnectionInterface $database,
@@ -45,6 +49,7 @@ final readonly class SaveEventAction
         private CurrentEdition $editions,
         private Dispatcher $dispatcher,
         private Clock $clock,
+        private EventResultGuard $results,
     ) {}
 
     public function execute(ActorData $actor, SaveEventData $input): EventData
@@ -180,8 +185,12 @@ final readonly class SaveEventAction
 
     private function assertScoringAllowed(Event $event): void
     {
-        if (($event->isDirty('scoring_format') || $event->isDirty('is_scored')) && $event->hasApprovedResult()) {
+        if ($event->isDirty(self::LOCKED_AFTER_APPROVAL) && $event->hasApprovedResult()) {
             throw PointsTableLockedException::forEvent($event->id);
+        }
+
+        if ($event->isDirty('is_judged') && $this->results->hasResults($event->id)) {
+            throw EventHasResultsException::forJudgedFlag($event->id);
         }
 
         if (! $event->is_scored && $event->pointsTableRows()->exists()) {

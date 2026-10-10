@@ -10,12 +10,14 @@ use App\Features\Editions\Models\Edition;
 use App\Features\Editions\Support\EditionAuthorizer;
 use App\Features\Editions\Tests\Support\AuditLogReader;
 use App\Features\Editions\Tests\Support\PurgeLog;
+use App\Features\Editions\Tests\Support\PurgerDeferredCleanup;
 use App\Features\Editions\Tests\Support\PurgerFailing;
 use App\Features\Editions\Tests\Support\Users;
 use App\Shared\Audit\AuditRecorder;
 use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\Role;
 use App\Shared\Rehearsal\RehearsalPurger;
+use Illuminate\Database\Connection;
 use Illuminate\Database\ConnectionInterface;
 use Tests\Support\Thrown;
 
@@ -144,4 +146,36 @@ it('resolves the tagged purgers of the application from the container', function
     $purged = resolve(ResetRehearsalEditionAction::class)->execute(ActorData::system(), $edition->id);
 
     expect($purged)->toBeGreaterThanOrEqual(2);
+});
+
+it('runs what a purger deferred until the commit only after every purger finished', function (): void {
+    $edition = Edition::factory()->rehearsal()->createOne();
+    $log = new PurgeLog;
+    $purgers = [...$log->inRegistrationOrder(), new PurgerDeferredCleanup($log, resolve(Connection::class))];
+
+    resetRehearsalAction($purgers)->execute(ActorData::system(), $edition->id);
+
+    expect($log->calls)->toBe([
+        'ten:'.$edition->id,
+        'deferred:registered:'.$edition->id,
+        'twenty:'.$edition->id,
+        'thirty:'.$edition->id,
+        'unordered:'.$edition->id,
+        'deferred:ran:'.$edition->id,
+    ]);
+});
+
+it('never runs what a purger deferred when a later purger fails and the reset rolls back', function (): void {
+    $edition = Edition::factory()->rehearsal()->createOne();
+    $log = new PurgeLog;
+    $purgers = [new PurgerDeferredCleanup($log, resolve(Connection::class)), new PurgerFailing];
+
+    $attempt = function () use ($purgers, $edition): void {
+        resetRehearsalAction($purgers)->execute(ActorData::system(), $edition->id);
+    };
+
+    Thrown::by($attempt, RuntimeException::class);
+
+    expect($log->calls)->toBe(['deferred:registered:'.$edition->id])
+        ->and(AuditLogReader::all())->toBe([]);
 });

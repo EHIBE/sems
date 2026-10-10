@@ -49,7 +49,7 @@ final readonly class RejectResultAction
 
     private function reject(ActorData $actor, int $userId, RejectResultData $input, string $reason): ResultVersionData
     {
-        $version = $this->subjects->version($input->versionId);
+        $version = $this->subjects->lockedVersion($input->versionId);
         $event = $this->subjects->event($version->eventId);
 
         $this->concurrency->ensure($version, $input->expectedVersionNumber, VersionTransition::Reject->allowedFrom());

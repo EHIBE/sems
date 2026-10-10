@@ -13,6 +13,7 @@ use App\Features\Submissions\Tests\Support\SubmissionsWorld;
 use Carbon\CarbonImmutable;
 use Database\Factories\AttachmentFactory;
 use Database\Factories\ResultVersionFactory;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @param  array<int, ResultVersionData>  $versions
@@ -58,6 +59,32 @@ it('reads a version with its entries in the order they were stored and its recei
 
 it('returns null for a version that does not exist', function (): void {
     expect(resolve(ResultVersions::class)->find(987654))->toBeNull();
+});
+
+it('reads a version for update exactly as it reads it for display and returns null for an unknown one', function (): void {
+    $event = SubmissionsWorld::event(entries: 2);
+    $version = ResultVersionFactory::new()->forEvent($event->eventId)->withPhotosExpected(1)->withRankedEntries(...$event->entryIds)->createOne();
+    AttachmentFactory::new()->forVersion($version->id)->createOne();
+    $versions = resolve(ResultVersions::class);
+
+    $locked = $versions->findForUpdate($version->id);
+
+    expect($locked)->toEqual($versions->find($version->id))
+        ->and($locked?->photosReceived)->toBe(1)
+        ->and($locked?->entries)->toHaveCount(2)
+        ->and($versions->findForUpdate(987654))->toBeNull();
+});
+
+it('sees the state a concurrent change left behind when it reads for update', function (): void {
+    $event = SubmissionsWorld::event(entries: 2);
+    $version = ResultVersionFactory::new()->forEvent($event->eventId)->submitted()->createOne();
+    $versions = resolve(ResultVersions::class);
+    $first = $versions->find($version->id);
+
+    DB::table('result_versions')->where('id', $version->id)->update(['state' => VersionState::UnderReview->value]);
+
+    expect($first?->state)->toBe(VersionState::Submitted)
+        ->and($versions->findForUpdate($version->id)?->state)->toBe(VersionState::UnderReview);
 });
 
 it('finds the newest version of a scope and keeps the scopes apart', function (): void {

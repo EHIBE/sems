@@ -125,6 +125,21 @@ it('tells the officer an entry cannot be removed once the event has results and 
     expect(EventEntry::query()->where('event_id', $event->id)->count())->toBe(2);
 });
 
+it('tells the officer an entry cannot be added once the event has results and keeps the entries', function (): void {
+    actingAs(Support::user(Role::SsgOfficer));
+    app()->instance(EventResultGuard::class, new FakeEventResultGuard(true));
+    $event = Event::factory()->create();
+    $first = DepartmentFactory::new()->createOne();
+    $second = DepartmentFactory::new()->createOne();
+    EventEntry::factory()->forEvent($event->id)->forDepartment($first->id)->create();
+
+    Livewire::test(EntriesRelationManager::class, ['ownerRecord' => $event, 'pageClass' => EditEvent::class])
+        ->callAction(TestAction::make('editEntries')->table(), ['entries' => [['department_id' => $first->id, 'label' => ''], ['department_id' => $second->id, 'label' => '']]])
+        ->assertNotified('Validation failed');
+
+    expect(EventEntry::query()->where('event_id', $event->id)->count())->toBe(1);
+});
+
 it('keeps the entries when a read-only role forges the action', function (Role $role): void {
     actingAs(Support::user($role));
     $event = Event::factory()->create();

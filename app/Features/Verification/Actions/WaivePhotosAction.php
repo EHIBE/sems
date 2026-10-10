@@ -49,7 +49,7 @@ final readonly class WaivePhotosAction
 
     private function waive(ActorData $actor, int $userId, WaivePhotosData $input, string $reason): ResultVersionData
     {
-        $version = $this->subjects->version($input->versionId);
+        $version = $this->subjects->lockedVersion($input->versionId);
         $event = $this->subjects->event($version->eventId);
 
         $this->concurrency->ensure($version, $input->expectedVersionNumber, [VersionState::Submitted, VersionState::UnderReview]);

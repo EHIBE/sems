@@ -82,6 +82,16 @@ it('answers 422 when the expected version number is missing or the content is no
     expect(ResultVersion::query()->count())->toBe(1);
 });
 
+it('answers 422 for a raw score the parser would have read as zero', function (string $score): void {
+    [$event, $volunteer, $first] = editApiWorld();
+    $payload = editPayload($event, ['entries' => [['event_entry_id' => $event->entryIds[0], 'status' => 'competing', 'rank' => 1, 'raw_score' => $score]]]);
+
+    Api::json('PUT', editUrl($first->id), $volunteer->token, $payload)
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['entries.0.raw_score']);
+    expect(ResultVersion::query()->count())->toBe(1);
+})->with(['.5', '+5', '5.']);
+
 it('answers 409 with the current state when the expected number is stale', function (): void {
     [$event, $volunteer, $first] = editApiWorld();
 

@@ -22,6 +22,11 @@ final readonly class Subjects
         return $this->versions->find($versionId) ?? throw NotFoundException::for('result');
     }
 
+    public function lockedVersion(int $versionId): ResultVersionData
+    {
+        return $this->versions->findForUpdate($versionId) ?? throw NotFoundException::for('result');
+    }
+
     public function event(int $eventId): EventData
     {
         return $this->events->find($eventId) ?? throw NotFoundException::for('event');

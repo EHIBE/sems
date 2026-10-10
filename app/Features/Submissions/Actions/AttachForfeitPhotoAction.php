@@ -17,6 +17,7 @@ use App\Features\Submissions\Models\ForfeitReport;
 use App\Features\Submissions\Policies\SubmissionAbilities;
 use App\Features\Submissions\Support\PhotoUploader;
 use App\Features\Submissions\Support\SubmissionAuthorizer;
+use App\Features\Submissions\Support\SubmissionPreconditions;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditEntryData;
 use App\Shared\Audit\AuditRecorder;
@@ -33,6 +34,7 @@ final readonly class AttachForfeitPhotoAction
 
     public function __construct(
         private SubmissionAuthorizer $authorizer,
+        private SubmissionPreconditions $preconditions,
         private PhotoUploader $uploader,
         private EventCatalog $events,
         private AuditRecorder $audit,
@@ -45,6 +47,7 @@ final readonly class AttachForfeitPhotoAction
 
         $report = $this->ownedReport($actor, $input->reportId);
 
+        $this->preconditions->attachable($actor, $report->event_id);
         $this->guardAcceptsPhotos($report);
 
         $attachment = $this->uploader->upload(

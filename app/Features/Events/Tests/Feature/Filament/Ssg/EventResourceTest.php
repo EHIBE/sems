@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 use App\Features\Editions\Contracts\CurrentEdition;
 use App\Features\Events\Contracts\EventResultGuard;
+use App\Features\Events\Enums\ForfeitPolicy;
+use App\Features\Events\Enums\RoundRule;
 use App\Features\Events\Enums\ScoringFormat;
+use App\Features\Events\Enums\TiePolicy;
 use App\Features\Events\Filament\Ssg\Resources\EventResource;
 use App\Features\Events\Filament\Ssg\Resources\EventResource\Pages\CreateEvent;
 use App\Features\Events\Filament\Ssg\Resources\EventResource\Pages\EditEvent;
@@ -201,6 +204,82 @@ it('disables the scoring format and the scored switch of an event with an approv
         ->assertFormFieldIsDisabled('scoring_format')
         ->assertFormFieldIsDisabled('is_scored')
         ->assertFormFieldIsEnabled('name');
+});
+
+it('disables every scoring policy field of an event with an approved result and keeps the release delay editable', function (): void {
+    $edition = Support::edition();
+    Support::useEdition($edition);
+    actingAs(Support::user(Role::SsgOfficer));
+    $event = Event::factory()->forEdition($edition->id)->locked()->create();
+
+    Livewire::test(EditEvent::class, ['record' => $event->getRouteKey()])
+        ->assertFormFieldIsDisabled('is_judged')
+        ->assertFormFieldIsDisabled('tie_policy')
+        ->assertFormFieldIsDisabled('forfeit_policy')
+        ->assertFormFieldIsDisabled('round_rule')
+        ->assertFormFieldIsEnabled('release_delay_override');
+});
+
+it('disables the judged switch once the event has a result but keeps the other policy fields open', function (): void {
+    $edition = Support::edition();
+    Support::useEdition($edition);
+    actingAs(Support::user(Role::SsgOfficer));
+    $event = Event::factory()->forEdition($edition->id)->create();
+    Support::resultVersion($event->id);
+
+    Livewire::test(EditEvent::class, ['record' => $event->getRouteKey()])
+        ->assertFormFieldIsDisabled('is_judged')
+        ->assertFormFieldIsEnabled('tie_policy')
+        ->assertFormFieldIsEnabled('forfeit_policy')
+        ->assertFormFieldIsEnabled('round_rule');
+});
+
+it('keeps the judged switch open while the event has no result', function (): void {
+    $edition = Support::edition();
+    Support::useEdition($edition);
+    actingAs(Support::user(Role::SsgOfficer));
+    $event = Event::factory()->forEdition($edition->id)->create();
+
+    Livewire::test(EditEvent::class, ['record' => $event->getRouteKey()])
+        ->assertFormFieldIsEnabled('is_judged');
+});
+
+it('refuses a forged policy change on an approved event and keeps the stored policy', function (string $field, string $value): void {
+    $edition = Support::edition();
+    Support::useEdition($edition);
+    actingAs(Support::user(Role::SsgOfficer));
+    $event = Event::factory()->forEdition($edition->id)->locked()->create();
+
+    Livewire::test(EditEvent::class, ['record' => $event->getRouteKey()])
+        ->fillForm([$field => $value])
+        ->call('save')
+        ->assertNotified('Locked by an approved result');
+
+    $stored = Event::query()->findOrFail($event->id);
+
+    expect($stored->tie_policy)->toBe(TiePolicy::Average)
+        ->and($stored->forfeit_policy)->toBe(ForfeitPolicy::CloseGap)
+        ->and($stored->round_rule)->toBe(RoundRule::None);
+    expect(Support::audit())->toBe([]);
+})->with([
+    'tie policy' => ['tie_policy', 'share_higher'],
+    'forfeit policy' => ['forfeit_policy', 'keep_rank'],
+    'round rule' => ['round_rule', 'last_round_only'],
+]);
+
+it('refuses a forged judged switch on an event that has a result and keeps the flag', function (): void {
+    $edition = Support::edition();
+    Support::useEdition($edition);
+    actingAs(Support::user(Role::SsgOfficer));
+    $event = Event::factory()->forEdition($edition->id)->create();
+    Support::resultVersion($event->id);
+
+    Livewire::test(EditEvent::class, ['record' => $event->getRouteKey()])
+        ->fillForm(['is_judged' => true])
+        ->call('save')
+        ->assertNotified('Validation failed');
+
+    expect(Event::query()->findOrFail($event->id)->is_judged)->toBeFalse();
 });
 
 it('refuses a forged scoring format change on an approved event and keeps the format', function (): void {

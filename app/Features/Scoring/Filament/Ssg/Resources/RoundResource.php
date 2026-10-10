@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Scoring\Filament\Ssg\Resources;
 
 use App\Features\Events\Contracts\EventCatalog;
+use App\Features\Events\Contracts\EventResultGuard;
 use App\Features\Scoring\Actions\DeleteRoundAction;
 use App\Features\Scoring\Enums\RoundKind;
 use App\Features\Scoring\Filament\Ssg\Resources\RoundResource\Pages\CreateRound;
@@ -87,7 +88,10 @@ final class RoundResource extends Resource
                 ->label('Kind')
                 ->required()
                 ->native(false)
-                ->options(self::kindOptions()),
+                ->options(self::kindOptions())
+                ->disabled(fn (?Round $record, EventResultGuard $results): bool => self::eventHasResults($record, $results))
+                ->dehydrated()
+                ->helperText(fn (?Round $record, EventResultGuard $results): ?string => self::eventHasResults($record, $results) ? 'Locked: the event of this round already has results.' : null),
             Select::make('entry_order')
                 ->label('Performance order')
                 ->multiple()
@@ -195,6 +199,11 @@ final class RoundResource extends Resource
         }
 
         return $options;
+    }
+
+    private static function eventHasResults(?Round $record, EventResultGuard $results): bool
+    {
+        return $record instanceof Round && $results->hasResults($record->event_id);
     }
 
     private static function eventName(mixed $value, EventCatalog $events): ?string

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Features\Accounts\Models\User;
+use App\Features\Events\Contracts\EventResultGuard;
 use App\Features\Scoring\Actions\SaveRoundAction;
 use App\Features\Scoring\DTOs\SaveRoundData;
 use App\Features\Scoring\Enums\RoundKind;
@@ -368,4 +369,79 @@ it('declares the ability the access matrix lists for it', function (): void {
 
     expect($attributes)->toHaveCount(1)
         ->and($attributes[0]->newInstance()->ability)->toBe('scoring.manage_rounds');
+});
+
+it('refuses to change the kind of a round once its event has a result version and keeps the round', function (RoundKind $stored, RoundKind $requested): void {
+    $user = User::factory()->ssgOfficer()->create();
+    ScoringWorld::event(ScoringWorld::catalog(), 7);
+    $round = Round::factory()->forEvent(7)->inSequence(1)->createOne(['name' => 'Heat 1', 'kind' => $stored]);
+    ScoringWorld::resultVersion(7);
+
+    $exception = Thrown::by(
+        fn (): mixed => app(SaveRoundAction::class)->execute($user->toActorData(), RoundInputs::make(kind: $requested, id: $round->id)),
+        InvalidRoundException::class,
+    );
+
+    expect($exception->problemType())->toBe(ProblemType::ValidationFailed)
+        ->and($exception->problemDetail())->toBe('The kind of a round cannot change once its event has results.')
+        ->and($exception->problemExtensions())->toBe(['field' => 'kind', 'round_id' => $round->id]);
+    assertDatabaseHas('rounds', ['id' => $round->id, 'kind' => $stored->value]);
+    expect(AuditLogReader::all())->toBe([]);
+})->with([
+    'judged to informational' => [RoundKind::Judged, RoundKind::Informational],
+    'informational to judged' => [RoundKind::Informational, RoundKind::Judged],
+]);
+
+it('refuses the kind change when the result guard reports a result for the event', function (): void {
+    $user = User::factory()->ssgOfficer()->create();
+    ScoringWorld::event(ScoringWorld::catalog(), 7);
+    $round = Round::factory()->forEvent(7)->inSequence(1)->createOne(['name' => 'Heat 1']);
+    app()->instance(EventResultGuard::class, new class implements EventResultGuard
+    {
+        public function hasResults(int $eventId): bool
+        {
+            return true;
+        }
+    });
+
+    $attempt = fn (): mixed => app(SaveRoundAction::class)->execute($user->toActorData(), RoundInputs::make(kind: RoundKind::Judged, id: $round->id));
+
+    expect($attempt)->toThrow(InvalidRoundException::class);
+});
+
+it('lets a round change its kind while its event has no result', function (): void {
+    $user = User::factory()->ssgOfficer()->create();
+    $catalog = ScoringWorld::catalog();
+    ScoringWorld::event($catalog, 7);
+    ScoringWorld::event($catalog, 8);
+    $round = Round::factory()->forEvent(7)->inSequence(1)->createOne(['name' => 'Heat 1']);
+    ScoringWorld::resultVersion(8);
+
+    $saved = app(SaveRoundAction::class)->execute($user->toActorData(), RoundInputs::make(kind: RoundKind::Judged, id: $round->id));
+
+    expect($saved->kind)->toBe(RoundKind::Judged);
+    assertDatabaseHas('rounds', ['id' => $round->id, 'kind' => 'judged']);
+});
+
+it('still lets a round with results rename and reorder while its kind stays', function (): void {
+    $user = User::factory()->ssgOfficer()->create();
+    ScoringWorld::event(ScoringWorld::catalog(), 7, [11, 12]);
+    $round = Round::factory()->forEvent(7)->inSequence(1)->createOne(['name' => 'Heat 1']);
+    ScoringWorld::resultVersion(7, $round->id);
+
+    $saved = app(SaveRoundAction::class)->execute($user->toActorData(), RoundInputs::make(name: 'Semifinal', entryOrder: [12, 11], id: $round->id));
+
+    expect($saved->name)->toBe('Semifinal')
+        ->and($saved->entryOrder)->toBe([12, 11])
+        ->and($saved->kind)->toBe(RoundKind::Informational);
+});
+
+it('creates a round with any kind even when the event already has results', function (): void {
+    $user = User::factory()->ssgOfficer()->create();
+    ScoringWorld::event(ScoringWorld::catalog(), 7);
+    ScoringWorld::resultVersion(7);
+
+    $saved = app(SaveRoundAction::class)->execute($user->toActorData(), RoundInputs::make(name: 'Extra', sequence: 2, kind: RoundKind::Judged));
+
+    expect($saved->kind)->toBe(RoundKind::Judged);
 });

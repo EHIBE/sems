@@ -25,7 +25,9 @@ use App\Shared\Authorization\Role;
 use App\Shared\Media\PhotoTooLargeException;
 use App\Shared\Media\UnsupportedPhotoException;
 use Database\Factories\AttachmentFactory;
+use Database\Factories\EditionFactory;
 use Database\Factories\ResultVersionFactory;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\Thrown;
@@ -37,9 +39,9 @@ beforeEach(function (): void {
 /**
  * @return array{0: EventFixture, 1: ActorData, 2: int}
  */
-function photoWorld(VersionState $state = VersionState::Submitted): array
+function photoWorld(VersionState $state = VersionState::Submitted, ?int $editionId = null): array
 {
-    $event = SubmissionsWorld::event(entries: 2);
+    $event = SubmissionsWorld::event($editionId, entries: 2);
     $volunteer = SubmissionsWorld::volunteer($event->eventId);
     $version = ResultVersionFactory::new()->forEvent($event->eventId)->byUser((int) $volunteer->id)->state(['state' => $state])->withPhotosExpected(2)->createOne();
 
@@ -199,6 +201,45 @@ it('refuses a photo for a version that is closed to evidence', function (Version
     expect(Problems::current($exception))->toBe(['version_number' => 1, 'state' => $state->value]);
     expect(Storage::disk('local')->allFiles())->toBe([]);
 })->with([VersionState::Rejected, VersionState::Superseded, VersionState::Discarded, VersionState::Draft]);
+
+it('refuses a photo for a result of a closed edition and keeps no file', function (VersionState $state): void {
+    [, $volunteer, $versionId] = photoWorld($state, EditionFactory::new()->real()->closed()->createOne()->id);
+
+    $exception = Thrown::by(fn () => app(AttachPhotoAction::class)->execute($volunteer, new AttachPhotoData($versionId, PhotoFiles::jpeg())), VersionConflictException::class);
+
+    expect($exception->problemType()->status())->toBe(409)
+        ->and($exception->problemDetail())->toBe('This edition is closed.')
+        ->and($exception->problemExtensions())->toBe(['retryable' => false]);
+    expect(Attachment::query()->count())->toBe(0)
+        ->and(Storage::disk('local')->allFiles())->toBe([])
+        ->and(AuditRows::all('result.photo_attached'))->toBe([]);
+})->with([VersionState::Submitted, VersionState::UnderReview, VersionState::Approved, VersionState::Locked]);
+
+it('answers 404 and audits when the volunteer is no longer assigned to the event', function (): void {
+    [$event, $volunteer, $versionId] = photoWorld();
+    DB::table('volunteer_assignments')->where('event_id', $event->eventId)->where('user_id', $volunteer->id)->delete();
+
+    Thrown::by(fn () => app(AttachPhotoAction::class)->execute($volunteer, new AttachPhotoData($versionId, PhotoFiles::jpeg())), NotFoundException::class);
+
+    $audit = AuditRows::all('auth.denied');
+
+    expect($audit)->toHaveCount(1)
+        ->and($audit[0]['actor_id'])->toBe($volunteer->id)
+        ->and($audit[0]['subject_type'])->toBe('event')
+        ->and($audit[0]['subject_id'])->toBe($event->eventId)
+        ->and($audit[0]['reason'])->toBe('submissions.not_assigned');
+    expect(Attachment::query()->count())->toBe(0)
+        ->and(Storage::disk('local')->allFiles())->toBe([]);
+});
+
+it('still takes late evidence for a locked result of an event that is locked', function (): void {
+    [$event, $volunteer, $versionId] = photoWorld(VersionState::Locked);
+    DB::table('events')->where('id', $event->eventId)->update(['locked_at' => '2026-12-14 06:00:00']);
+
+    $attachment = app(AttachPhotoAction::class)->execute($volunteer, new AttachPhotoData($versionId, PhotoFiles::jpeg()));
+
+    expect($attachment->kind)->toBe(AttachmentKind::LateEvidence);
+});
 
 it('answers 404 and audits when the version belongs to another volunteer', function (): void {
     [$event, , $versionId] = photoWorld();

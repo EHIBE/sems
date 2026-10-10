@@ -7,8 +7,10 @@ namespace App\Features\Editions\Filament\Ssg\Resources;
 use App\Features\Editions\Actions\ActivateEditionAction;
 use App\Features\Editions\Actions\CloseEditionAction;
 use App\Features\Editions\Actions\CreateRehearsalEditionAction;
+use App\Features\Editions\Contracts\EditionCloseGuard;
 use App\Features\Editions\Enums\EditionKind;
 use App\Features\Editions\Enums\EditionStatus;
+use App\Features\Editions\Exceptions\ResultsWaitingForReleaseException;
 use App\Features\Editions\Filament\Ssg\Resources\EditionResource\Pages\CreateEdition;
 use App\Features\Editions\Filament\Ssg\Resources\EditionResource\Pages\EditEdition;
 use App\Features\Editions\Filament\Ssg\Resources\EditionResource\Pages\ListEditions;
@@ -198,7 +200,7 @@ final class EditionResource extends Resource
             ->icon(Heroicon::OutlinedLockClosed)
             ->color('danger')
             ->requiresConfirmation()
-            ->modalDescription('Closing an edition stops new releases. Its last published standings stay visible.')
+            ->modalDescription(fn (Edition $record, EditionCloseGuard $guard): string => self::closeDescription($record, $guard))
             ->authorize('close')
             ->visible(fn (Edition $record): bool => $record->status !== EditionStatus::Closed)
             ->action(function (Edition $record, CloseEditionAction $close): void {
@@ -235,6 +237,19 @@ final class EditionResource extends Resource
 
                 Notification::make()->success()->title('Rehearsal edition created')->send();
             });
+    }
+
+    private static function closeDescription(Edition $edition, EditionCloseGuard $guard): string
+    {
+        $description = 'Closing an edition stops new releases. Its last published standings stay visible.';
+
+        if ($edition->kind !== EditionKind::Real) {
+            return $description;
+        }
+
+        $waiting = $guard->unpublishedResults($edition->id);
+
+        return $waiting > 0 ? $description.' '.ResultsWaitingForReleaseException::describe($waiting) : $description;
     }
 
     private static function describe(Edition $edition): string

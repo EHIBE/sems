@@ -123,6 +123,17 @@ final readonly class EloquentEventsForVolunteer implements EventsForVolunteer
             ->exists();
     }
 
+    public function assignedUserIds(int $eventId): array
+    {
+        return array_values(VolunteerAssignment::query()
+            ->where('event_id', $eventId)
+            ->whereHas('event')
+            ->orderBy('user_id')
+            ->get(['user_id'])
+            ->map(fn (VolunteerAssignment $assignment): int => $assignment->user_id)
+            ->all());
+    }
+
     /**
      * @return array<int, true>
      */

@@ -20,6 +20,7 @@ use App\Features\Judging\Tests\Support\Scene;
 use App\Features\Judging\Tests\Support\TallyPhotos;
 use Database\Factories\EditionFactory;
 use Database\Factories\UnlockRequestFactory;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function (): void {
@@ -87,4 +88,37 @@ it('does nothing for an edition without judged events', function (): void {
     resolve(PurgeJudgingAction::class)->execute($empty);
 
     expect(JudgeScore::query()->count())->toBe(27);
+});
+
+it('removes the tally photos only after the surrounding transaction commits', function (): void {
+    $rehearsal = EditionFactory::new()->rehearsal()->draft()->createOne()->id;
+    judgingFullScene($rehearsal, 'REH');
+    $photoPath = JudgeTallyPhoto::query()->sole()->path;
+
+    DB::transaction(function () use ($rehearsal, $photoPath): void {
+        resolve(PurgeJudgingAction::class)->execute($rehearsal);
+
+        expect(JudgeTallyPhoto::query()->count())->toBe(0);
+        Storage::disk('local')->assertExists($photoPath);
+    });
+
+    Storage::disk('local')->assertMissing($photoPath);
+});
+
+it('keeps the tally photos when a later step rolls the purge back with the rows', function (): void {
+    $rehearsal = EditionFactory::new()->rehearsal()->draft()->createOne()->id;
+    judgingFullScene($rehearsal, 'REH');
+    $photoPath = JudgeTallyPhoto::query()->sole()->path;
+
+    $attempt = fn (): mixed => DB::transaction(function () use ($rehearsal): void {
+        resolve(PurgeJudgingAction::class)->execute($rehearsal);
+
+        throw new RuntimeException('A later purger failed.');
+    });
+
+    expect($attempt)->toThrow(RuntimeException::class, 'A later purger failed.');
+    expect(JudgeTallyPhoto::query()->count())->toBe(1)
+        ->and(JudgeScore::query()->count())->toBe(27)
+        ->and(Tabulation::query()->count())->toBe(1);
+    Storage::disk('local')->assertExists($photoPath);
 });

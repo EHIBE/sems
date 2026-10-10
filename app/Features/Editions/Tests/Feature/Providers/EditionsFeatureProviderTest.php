@@ -3,10 +3,12 @@
 declare(strict_types=1);
 
 use App\Features\Editions\Contracts\CurrentEdition;
+use App\Features\Editions\Contracts\EditionCloseGuard;
 use App\Features\Editions\Contracts\TieBreakRules;
 use App\Features\Editions\Models\Edition;
 use App\Features\Editions\Models\Queries\EloquentCurrentEdition;
 use App\Features\Editions\Models\Queries\EloquentTieBreakRules;
+use App\Features\Editions\Models\Queries\NoUnpublishedResults;
 use App\Features\Editions\Models\TieBreakRule;
 use App\Features\Editions\Policies\EditionPolicy;
 use App\Features\Editions\Policies\TieBreakRulePolicy;
@@ -84,3 +86,9 @@ it('denies guests every edition and tie-break ability through the gate', functio
     'view tie-break rules' => ['viewAny', TieBreakRule::class],
     'update tie-break rules' => ['update', TieBreakRule::class],
 ]);
+
+it('resolves the close guard and keeps a null default that reports nothing waiting', function (): void {
+    expect(app(EditionCloseGuard::class))->toBeInstanceOf(EditionCloseGuard::class)
+        ->and(new NoUnpublishedResults)->toBeInstanceOf(EditionCloseGuard::class)
+        ->and(new NoUnpublishedResults()->unpublishedResults(7))->toBe(0);
+});

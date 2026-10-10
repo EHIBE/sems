@@ -27,9 +27,7 @@ final readonly class LockReadiness
         $outcomes = [$final];
 
         foreach ($this->rounds->forEvent($event->id) as $round) {
-            if (isset($latest[$round->id])) {
-                $outcomes[] = $this->check('Round '.$round->name, $round->officialVersionId, $latest[$round->id]);
-            }
+            $outcomes[] = $this->check('Round '.$round->name, $round->officialVersionId, $latest[$round->id] ?? null);
         }
 
         $official = [];

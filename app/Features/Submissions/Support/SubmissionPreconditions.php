@@ -39,13 +39,31 @@ final readonly class SubmissionPreconditions
     {
         $event = $this->event($actor, $eventId);
 
-        $this->guardEditionOpen($event);
         $this->guardScope($actor, $event, $roundId);
 
         return $event;
     }
 
     public function event(ActorData $actor, int $eventId): EventData
+    {
+        $event = $this->known($actor, $eventId);
+
+        $this->guardAcceptsResults($event);
+        $this->guardEditionOpen($event);
+
+        return $event;
+    }
+
+    public function attachable(ActorData $actor, int $eventId): EventData
+    {
+        $event = $this->known($actor, $eventId);
+
+        $this->guardEditionOpen($event);
+
+        return $event;
+    }
+
+    private function known(ActorData $actor, int $eventId): EventData
     {
         $event = $this->events->find($eventId);
 
@@ -54,7 +72,6 @@ final readonly class SubmissionPreconditions
         }
 
         $this->guardAssignment($actor, $event);
-        $this->guardAcceptsResults($event);
 
         return $event;
     }

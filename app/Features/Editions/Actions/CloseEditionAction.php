@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Features\Editions\Actions;
 
+use App\Features\Editions\Contracts\EditionCloseGuard;
 use App\Features\Editions\DTOs\EditionData;
+use App\Features\Editions\Enums\EditionKind;
 use App\Features\Editions\Enums\EditionStatus;
 use App\Features\Editions\Exceptions\EditionNotFoundException;
+use App\Features\Editions\Exceptions\ResultsWaitingForReleaseException;
 use App\Features\Editions\Models\Edition;
 use App\Features\Editions\Policies\EditionPolicy;
 use App\Features\Editions\Support\EditionAuthorizer;
@@ -24,6 +27,7 @@ final readonly class CloseEditionAction
     public function __construct(
         private EditionAuthorizer $authorizer,
         private AuditRecorder $audit,
+        private EditionCloseGuard $guard,
         private ConnectionInterface $database,
     ) {}
 
@@ -46,6 +50,8 @@ final readonly class CloseEditionAction
             return $edition->toData();
         }
 
+        $this->assertNothingWaitsForRelease($edition);
+
         $previous = $edition->status;
         $edition->status = EditionStatus::Closed;
         $edition->save();
@@ -62,5 +68,18 @@ final readonly class CloseEditionAction
         ));
 
         return $edition->toData();
+    }
+
+    private function assertNothingWaitsForRelease(Edition $edition): void
+    {
+        if ($edition->kind !== EditionKind::Real) {
+            return;
+        }
+
+        $waiting = $this->guard->unpublishedResults($edition->id);
+
+        if ($waiting > 0) {
+            throw ResultsWaitingForReleaseException::waiting($edition->id, $waiting);
+        }
     }
 }

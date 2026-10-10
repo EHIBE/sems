@@ -133,3 +133,42 @@ it('keeps a second event of the same edition intact until its own pass', functio
     expect(ResultVersion::query()->count())->toBe(0)
         ->and(Storage::disk('local')->allFiles())->toBe([]);
 });
+
+it('removes the photo files only after the surrounding transaction commits', function (): void {
+    $rehearsal = SubmissionsWorld::rehearsalEdition();
+    $event = SubmissionsWorld::event($rehearsal, entries: 2);
+    $scenario = purgeScenario($event->eventId, $event->entryIds);
+
+    DB::transaction(function () use ($rehearsal, $scenario): void {
+        app(PurgeResultsAction::class)->execute($rehearsal);
+
+        expect(Attachment::query()->count())->toBe(0);
+
+        foreach ($scenario['files'] as $path) {
+            Storage::disk('local')->assertExists($path);
+        }
+    });
+
+    expect(Storage::disk('local')->allFiles())->toBe([]);
+});
+
+it('keeps the photo files when a later step rolls the purge back with the rows', function (): void {
+    $rehearsal = SubmissionsWorld::rehearsalEdition();
+    $event = SubmissionsWorld::event($rehearsal, entries: 2);
+    $scenario = purgeScenario($event->eventId, $event->entryIds);
+
+    $attempt = fn (): mixed => DB::transaction(function () use ($rehearsal): void {
+        app(PurgeResultsAction::class)->execute($rehearsal);
+
+        throw new RuntimeException('A later purger failed.');
+    });
+
+    expect($attempt)->toThrow(RuntimeException::class, 'A later purger failed.');
+    expect(ResultVersion::query()->count())->toBe(3)
+        ->and(Attachment::query()->count())->toBe(3)
+        ->and(ForfeitReport::query()->count())->toBe(1);
+
+    foreach ($scenario['files'] as $path) {
+        Storage::disk('local')->assertExists($path);
+    }
+});

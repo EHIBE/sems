@@ -58,21 +58,57 @@ it('locks the final ranking and the event', function (): void {
     );
 });
 
-it('locks every approved round result with the final ranking and ignores rounds without results', function (): void {
+it('locks every approved round result with the final ranking', function (): void {
     $event = VerificationWorld::event();
     $roundOne = VerificationWorld::round($event->eventId, 1);
-    VerificationWorld::round($event->eventId, 2);
+    $roundTwo = VerificationWorld::round($event->eventId, 2);
     $final = VerificationWorld::version($event, VersionState::Approved);
-    $roundResult = VerificationWorld::version($event, VersionState::Approved, roundId: $roundOne);
+    $firstResult = VerificationWorld::version($event, VersionState::Approved, roundId: $roundOne);
+    $secondResult = VerificationWorld::version($event, VersionState::Approved, roundId: $roundTwo);
     VerificationWorld::point($event->eventId, $final);
-    VerificationWorld::pointRound($roundOne, $roundResult);
+    VerificationWorld::pointRound($roundOne, $firstResult);
+    VerificationWorld::pointRound($roundTwo, $secondResult);
 
     $locked = verificationLockAction()->execute(Users::coa(), $event->eventId);
 
-    expect(array_map(static fn (ResultVersionData $version): int => $version->id, $locked))->toBe([$final, $roundResult]);
+    expect(array_map(static fn (ResultVersionData $version): int => $version->id, $locked))->toBe([$final, $firstResult, $secondResult]);
     expect(VerificationWorld::stateOf($final))->toBe('locked');
-    expect(VerificationWorld::stateOf($roundResult))->toBe('locked');
-    expect(Decision::query()->count())->toBe(2);
+    expect(VerificationWorld::stateOf($firstResult))->toBe('locked');
+    expect(VerificationWorld::stateOf($secondResult))->toBe('locked');
+    expect(Decision::query()->count())->toBe(3);
+});
+
+it('refuses to lock while a defined round has no result at all and locks nothing', function (): void {
+    $event = VerificationWorld::event();
+    $roundOne = VerificationWorld::round($event->eventId, 1, name: 'Heat 1');
+    VerificationWorld::round($event->eventId, 2, name: 'Heat 2');
+    $final = VerificationWorld::version($event, VersionState::Approved);
+    $firstResult = VerificationWorld::version($event, VersionState::Approved, roundId: $roundOne);
+    VerificationWorld::point($event->eventId, $final);
+    VerificationWorld::pointRound($roundOne, $firstResult);
+
+    $exception = Thrown::by(fn (): array => verificationLockAction()->execute(Users::coa(), $event->eventId), LockBlockedException::class);
+
+    expect($exception->problemExtensions()['blocking'] ?? null)->toBe(['Round Heat 2 has no approved result']);
+    expect($exception->problemType()->status())->toBe(409);
+    expect(VerificationWorld::stateOf($final))->toBe('approved');
+    expect(VerificationWorld::stateOf($firstResult))->toBe('approved');
+    expect(VerificationWorld::lockedAt($event->eventId))->toBeNull();
+    expect(Decision::query()->count())->toBe(0);
+});
+
+it('names every blocking round and the missing final ranking together', function (): void {
+    $event = VerificationWorld::event();
+    VerificationWorld::round($event->eventId, 1, name: 'Heat 1');
+    VerificationWorld::round($event->eventId, 2, name: 'Heat 2');
+
+    $exception = Thrown::by(fn (): array => verificationLockAction()->execute(Users::coa(), $event->eventId), LockBlockedException::class);
+
+    expect($exception->problemExtensions()['blocking'] ?? null)->toBe([
+        'The final ranking has no approved result',
+        'Round Heat 1 has no approved result',
+        'Round Heat 2 has no approved result',
+    ]);
 });
 
 it('refuses to lock an event without a final ranking', function (): void {

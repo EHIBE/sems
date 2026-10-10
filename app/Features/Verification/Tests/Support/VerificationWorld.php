@@ -39,9 +39,9 @@ use Database\Factories\UserFactory;
 
 final class VerificationWorld
 {
-    private const array CODES = ['BC', 'CEAT', 'CEAS', 'SHS', 'CHS'];
+    private const array CODES = ['BC', 'CEAT', 'CEAS', 'SHS', 'CHS', 'XA', 'XB', 'XC', 'XD', 'XE', 'XF', 'XG', 'XH', 'XI'];
 
-    private const array POINTS = ['10.0', '8.0', '6.0', '4.0', '2.0'];
+    private const array POINTS = ['10.0', '8.0', '6.0', '4.0', '2.0', '1.0', '1.0', '1.0', '1.0', '1.0', '1.0', '1.0', '1.0', '1.0'];
 
     private const string DEPARTMENTS_KEY = 'verification.test.departments';
 

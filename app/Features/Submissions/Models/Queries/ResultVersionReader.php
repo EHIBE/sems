@@ -24,6 +24,13 @@ final readonly class ResultVersionReader
         return $version instanceof ResultVersion ? $this->map($version) : null;
     }
 
+    public function findForUpdate(int $versionId): ?ResultVersionData
+    {
+        $version = $this->query()->whereKey($versionId)->lockForUpdate()->first();
+
+        return $version instanceof ResultVersion ? $this->map($version) : null;
+    }
+
     public function findByClientUuid(string $clientUuid): ?ResultVersionData
     {
         $version = $this->query()->where('client_uuid', $clientUuid)->first();

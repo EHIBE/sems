@@ -67,6 +67,27 @@ it('opens a submitted result, claims it for the member and records the decision'
     );
 });
 
+it('names the volunteer who entered the result in the event and none for a system made result', function (): void {
+    Event::fake([ResultOpenedForReview::class]);
+    $event = VerificationWorld::event();
+    $volunteerId = VerificationWorld::volunteerId();
+    $byVolunteer = VerificationWorld::version($event, createdBy: $volunteerId);
+    $bySystem = VerificationWorld::version(VerificationWorld::event(), bySystem: true);
+    $coa = Users::coa();
+
+    verificationOpenAction()->execute($coa, new OpenResultData($byVolunteer, 1));
+    verificationOpenAction()->execute($coa, new OpenResultData($bySystem, 1));
+
+    Event::assertDispatched(
+        ResultOpenedForReview::class,
+        static fn (ResultOpenedForReview $dispatched): bool => $dispatched->versionId === $byVolunteer && $dispatched->volunteerUserId === $volunteerId,
+    );
+    Event::assertDispatched(
+        ResultOpenedForReview::class,
+        static fn (ResultOpenedForReview $dispatched): bool => $dispatched->versionId === $bySystem && $dispatched->volunteerUserId === null,
+    );
+});
+
 it('sets the claim expiry from the claim minutes setting', function (): void {
     VerificationWorld::freezeClock('2026-12-14 06:00:00');
     app()->instance(SettingsReader::class, FixedSettings::claimMinutes(25));

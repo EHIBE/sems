@@ -287,6 +287,34 @@ it('shows the event of a stored round by name and locks the field', function ():
         ->assertFormFieldExists('event_id', fn (Select $field): bool => $field->getOptionLabel() === 'Basketball');
 });
 
+it('locks the kind of a round once its event has a result and keeps it open before', function (): void {
+    actingAs(User::factory()->ssgOfficer()->create());
+    $catalog = ScoringWorld::catalog();
+    ScoringWorld::event($catalog, 7);
+    ScoringWorld::event($catalog, 8);
+    $open = Round::factory()->forEvent(7)->inSequence(1)->createOne();
+    $withResults = Round::factory()->forEvent(8)->inSequence(1)->createOne();
+    ScoringWorld::resultVersion(8);
+
+    Livewire::test(EditRound::class, ['record' => $open->getRouteKey()])->assertFormFieldEnabled('kind');
+    Livewire::test(EditRound::class, ['record' => $withResults->getRouteKey()])->assertFormFieldDisabled('kind');
+});
+
+it('tells the officer a forged kind change is refused once the event has a result and keeps the kind', function (): void {
+    actingAs(User::factory()->ssgOfficer()->create());
+    ScoringWorld::event(ScoringWorld::catalog(), 7);
+    $round = Round::factory()->forEvent(7)->inSequence(1)->createOne(['name' => 'Heat 1']);
+    ScoringWorld::resultVersion(7);
+
+    Livewire::test(EditRound::class, ['record' => $round->getRouteKey()])
+        ->fillForm(['kind' => 'judged'])
+        ->call('save')
+        ->assertNotified('Validation failed');
+
+    assertDatabaseHas('rounds', ['id' => $round->id, 'kind' => 'informational']);
+    expect(AuditLogReader::all())->toBe([]);
+});
+
 it('keeps the event of a round whatever the form sends', function (): void {
     actingAs(User::factory()->ssgOfficer()->create());
     $catalog = ScoringWorld::catalog();
