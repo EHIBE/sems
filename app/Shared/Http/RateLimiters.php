@@ -50,7 +50,11 @@ final readonly class RateLimiters
     {
         $token = $request->bearerToken();
 
-        return $token === null ? 'ip:'.$request->ip() : 'token:'.hash('sha256', $token);
+        if ($token === null || $request->user() === null) {
+            return 'ip:'.$request->ip();
+        }
+
+        return 'token:'.hash('sha256', $token);
     }
 
     private function loginIdentifier(Request $request): string
