@@ -14,5 +14,6 @@ final readonly class ChangePasswordData
         #[SensitiveParameter]
         public string $newPassword,
         public ?int $keepTokenId = null,
+        public ?string $keepSessionId = null,
     ) {}
 }

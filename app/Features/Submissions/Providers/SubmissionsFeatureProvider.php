@@ -30,6 +30,7 @@ use App\Features\Submissions\Policies\ForfeitReportPolicy;
 use App\Features\Submissions\Policies\IdempotencyKeyPolicy;
 use App\Features\Submissions\Policies\ResultVersionPolicy;
 use App\Shared\Http\ApiRouteGroup;
+use App\Shared\Http\Middleware\EnsureUsableStaffAccount;
 use App\Shared\Rehearsal\RehearsalPurger;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Support\Facades\Route;
@@ -61,7 +62,7 @@ final class SubmissionsFeatureProvider extends ServiceProvider
 
         ApiRouteGroup::register(__DIR__.'/../Api/routes.php');
 
-        Route::middleware(['web', 'auth'])->group(__DIR__.'/../Api/staff-routes.php');
+        Route::middleware(['web', 'auth', EnsureUsableStaffAccount::class])->group(__DIR__.'/../Api/staff-routes.php');
 
         $this->commands([PruneIdempotencyKeysCommand::class]);
     }

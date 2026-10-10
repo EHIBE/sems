@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Accounts\Models;
 
+use App\Shared\Authorization\ActivityAware;
 use App\Shared\Authorization\Actor;
 use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\ActorKind;
@@ -55,7 +56,7 @@ use Laravel\Sanctum\PersonalAccessToken;
  */
 #[Fillable(['name', 'username', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
-final class User extends Authenticatable implements Actor, FilamentUser, PasswordChangeAware, TokenBearer
+final class User extends Authenticatable implements ActivityAware, Actor, FilamentUser, PasswordChangeAware, TokenBearer
 {
     use HasApiTokens;
 
@@ -68,6 +69,11 @@ final class User extends Authenticatable implements Actor, FilamentUser, Passwor
     protected static function newFactory(): UserFactory
     {
         return UserFactory::new();
+    }
+
+    public function receivesBroadcastNotificationsOn(): string
+    {
+        return 'user.'.$this->id;
     }
 
     public function canAccessPanel(Panel $panel): bool
@@ -83,6 +89,11 @@ final class User extends Authenticatable implements Actor, FilamentUser, Passwor
     public function mustChangePassword(): bool
     {
         return $this->must_change_password;
+    }
+
+    public function isActive(): bool
+    {
+        return $this->active;
     }
 
     /**

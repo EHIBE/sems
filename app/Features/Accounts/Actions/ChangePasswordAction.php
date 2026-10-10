@@ -65,6 +65,9 @@ final readonly class ChangePasswordAction
             $user->save();
 
             $this->revoker->revoke($user, endSessions: false, keepTokenId: $data->keepTokenId);
+            if ($data->keepSessionId !== null) {
+                $this->revoker->endOtherSessions($user, $data->keepSessionId);
+            }
 
             $this->audit->execute(new AuditEntryData(
                 action: AuditAction::AccountUpdated,

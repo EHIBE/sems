@@ -105,6 +105,7 @@ abstract class ChangePasswordPage extends Page
             app(ChangePasswordAction::class)->execute(CurrentActor::data(), new ChangePasswordData(
                 is_string($data['current_password'] ?? null) ? $data['current_password'] : '',
                 is_string($data['password'] ?? null) ? $data['password'] : '',
+                keepSessionId: session()->getId(),
             ));
         } catch (ValidationException $validationException) {
             throw AccountFeedback::formErrors($validationException);
