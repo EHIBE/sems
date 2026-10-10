@@ -8,8 +8,10 @@ use App\Features\Submissions\Models\ResultVersion;
 use App\Features\Submissions\Tests\Support\Api;
 use App\Features\Submissions\Tests\Support\AuditRows;
 use App\Features\Submissions\Tests\Support\EventFixture;
+use App\Features\Submissions\Tests\Support\Json;
 use App\Features\Submissions\Tests\Support\SubmissionsWorld;
 use App\Shared\Authorization\Role;
+use Database\Factories\EditionFactory;
 use Database\Factories\ResultVersionFactory;
 use Database\Factories\UserFactory;
 use Illuminate\Support\Arr;
@@ -273,14 +275,45 @@ it('answers 409 with the current state when the scope is already taken', functio
             'type' => 'https://uss.example/problems/version-conflict',
             'status' => 409,
             'current' => ['version_number' => 1, 'state' => 'approved'],
+            'retryable' => false,
         ]);
 });
 
-it('answers 409 for a locked event', function (): void {
+it('says a scope conflict is not retryable whichever version holds the scope', function (string $state): void {
+    $event = SubmissionsWorld::event(entries: 2);
+    $volunteer = Api::volunteer($event->eventId);
+    ResultVersionFactory::new()->forEvent($event->eventId)->numbered(1)->state(['state' => $state])->createOne();
+
+    Api::json('POST', submitUrl($event->eventId), $volunteer->token, submitPayload($event), ['Idempotency-Key' => API_SUBMIT_KEY])
+        ->assertConflict()
+        ->assertJsonPath('current.state', $state)
+        ->assertJsonPath('retryable', false);
+})->with(['submitted', 'under_review', 'approved', 'locked']);
+
+it('answers 409 for a locked event and says it is not retryable', function (): void {
     $event = SubmissionsWorld::event(entries: 2, locked: true);
     $volunteer = Api::volunteer($event->eventId);
 
-    Api::json('POST', submitUrl($event->eventId), $volunteer->token, submitPayload($event), ['Idempotency-Key' => API_SUBMIT_KEY])->assertConflict();
+    Api::json('POST', submitUrl($event->eventId), $volunteer->token, submitPayload($event), ['Idempotency-Key' => API_SUBMIT_KEY])
+        ->assertConflict()
+        ->assertHeader('Content-Type', 'application/problem+json')
+        ->assertJsonPath('detail', 'The event is locked and takes no new results.')
+        ->assertJsonPath('retryable', false);
+});
+
+it('answers 409 for a closed edition and says it is not retryable', function (): void {
+    $event = SubmissionsWorld::event(EditionFactory::new()->real()->closed()->createOne()->id, entries: 2);
+    $volunteer = Api::volunteer($event->eventId);
+
+    $response = Api::json('POST', submitUrl($event->eventId), $volunteer->token, submitPayload($event), ['Idempotency-Key' => API_SUBMIT_KEY])
+        ->assertConflict()
+        ->assertHeader('Content-Type', 'application/problem+json')
+        ->assertJsonPath('type', 'https://uss.example/problems/version-conflict')
+        ->assertJsonPath('detail', 'This edition is closed.')
+        ->assertJsonPath('retryable', false);
+
+    expect(Json::keys($response))->not->toContain('current');
+    expect(ResultVersion::query()->count())->toBe(0);
 });
 
 it('answers 404 and audits when the volunteer is not assigned, and never confirms that the event exists', function (): void {

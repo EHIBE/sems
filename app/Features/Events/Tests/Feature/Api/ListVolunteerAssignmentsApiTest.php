@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Features\Accounts\Models\User;
+use App\Features\Editions\Enums\EditionKind;
+use App\Features\Editions\Enums\EditionStatus;
 use App\Features\Events\Models\Event;
 use App\Features\Events\Models\EventSession;
 use App\Features\Events\Models\VolunteerAssignment;
@@ -47,9 +49,11 @@ beforeEach(function (): void {
 
 it('lists the assignments of the signed-in volunteer with an allow-listed shape', function (): void {
     [$volunteer, $token] = volunteerWithToken();
+    $edition = Support::edition(EditionKind::Real, EditionStatus::Active);
+    Support::useEdition($edition);
     $category = CategoryFactory::new()->createOne(['name' => 'Sports']);
     $venue = VenueFactory::new()->createOne(['name' => 'Covered Area 1']);
-    $event = Event::factory()->inCategory($category->id)->create(['name' => 'Basketball']);
+    $event = Event::factory()->forEdition($edition->id)->inCategory($category->id)->create(['name' => 'Basketball']);
     VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->primary()->create();
     EventSession::factory()->forEvent($event->id)->startingAt('2026-12-14 06:00:00')->atVenue($venue->id)->create();
 
@@ -63,7 +67,53 @@ it('lists the assignments of the signed-in volunteer with an allow-listed shape'
             'next_starts_at' => '2026-12-14T14:00:00+08:00',
             'venue' => 'Covered Area 1',
             'locked' => false,
+            'rehearsal' => false,
         ]]]);
+});
+
+it('marks an assignment of a rehearsal edition as rehearsal and a real one as not', function (): void {
+    [$volunteer, $token] = volunteerWithToken();
+    $real = Support::edition(EditionKind::Real, EditionStatus::Active, 'Real');
+    $rehearsal = Support::edition(EditionKind::Rehearsal, EditionStatus::Draft, 'Rehearsal');
+    Support::useEdition($real, $rehearsal);
+    $official = Event::factory()->forEdition($real->id)->create(['name' => 'Official event']);
+    $practice = Event::factory()->forEdition($rehearsal->id)->create(['name' => 'Practice event']);
+    VolunteerAssignment::factory()->forEvent($official->id)->forVolunteer($volunteer->id)->create();
+    VolunteerAssignment::factory()->forEvent($practice->id)->forVolunteer($volunteer->id)->create();
+
+    $response = assignmentsRequest($token)->assertOk();
+
+    expect($response->json('data.*.name'))->toBe(['Official event', 'Practice event'])
+        ->and($response->json('data.*.rehearsal'))->toBe([false, true]);
+});
+
+it('marks the rehearsal flag on a bucket filtered list too', function (): void {
+    [$volunteer, $token] = volunteerWithToken();
+    $rehearsal = Support::edition(EditionKind::Rehearsal, EditionStatus::Active, 'Rehearsal');
+    Support::useEdition($rehearsal);
+    $practice = Event::factory()->forEdition($rehearsal->id)->create(['name' => 'Practice event']);
+    VolunteerAssignment::factory()->forEvent($practice->id)->forVolunteer($volunteer->id)->create();
+    EventSession::factory()->forEvent($practice->id)->startingAt('2026-12-14 06:00:00')->create();
+
+    assignmentsRequest($token, '?bucket=today')
+        ->assertOk()
+        ->assertJsonPath('data.0.name', 'Practice event')
+        ->assertJsonPath('data.0.rehearsal', true);
+});
+
+it('returns the rehearsal flag as a boolean on every item', function (): void {
+    [$volunteer, $token] = volunteerWithToken();
+    $real = Support::edition(EditionKind::Real, EditionStatus::Draft, 'Real');
+    Support::useEdition($real);
+
+    foreach (['One', 'Two', 'Three'] as $name) {
+        $event = Event::factory()->forEdition($real->id)->create(['name' => $name]);
+        VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->create();
+    }
+
+    $response = assignmentsRequest($token)->assertOk();
+
+    expect($response->json('data.*.rehearsal'))->toBe([false, false, false]);
 });
 
 it('returns an empty list for a volunteer without assignments', function (): void {

@@ -151,7 +151,10 @@ it('accepts a photo for an approved result as late evidence', function (): void 
 it('answers 409 for a rejected result', function (): void {
     [, $volunteer, $versionId] = attachApiWorld(VersionState::Rejected);
 
-    Api::upload(attachUrl($versionId), $volunteer->token, PhotoFiles::jpeg(), ['Idempotency-Key' => ATTACHMENT_KEY])->assertConflict();
+    Api::upload(attachUrl($versionId), $volunteer->token, PhotoFiles::jpeg(), ['Idempotency-Key' => ATTACHMENT_KEY])
+        ->assertConflict()
+        ->assertJsonPath('current.state', 'rejected')
+        ->assertJsonPath('retryable', false);
 });
 
 it('answers 404 to another volunteer, for an unknown version and for a non numeric id', function (): void {

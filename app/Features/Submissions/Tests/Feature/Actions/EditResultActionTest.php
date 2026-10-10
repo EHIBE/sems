@@ -230,7 +230,7 @@ it('refuses an edit when the edition was closed after the submission', function 
 
     expect($exception->problemType()->status())->toBe(409)
         ->and($exception->problemDetail())->toBe('This edition is closed.')
-        ->and($exception->problemExtensions())->toBe([])
+        ->and($exception->problemExtensions())->toBe(['retryable' => false])
         ->and($availability->asked)->toBe([$event->eventId]);
     expect(ResultVersion::query()->count())->toBe(1);
     expect(ResultVersion::query()->findOrFail($first->id)->state)->toBe(VersionState::Submitted);

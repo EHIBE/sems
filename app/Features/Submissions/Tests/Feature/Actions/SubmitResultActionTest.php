@@ -357,7 +357,7 @@ it('refuses a result when the edition of the event is closed', function (string 
 
     expect($exception->problemType()->status())->toBe(409)
         ->and($exception->problemDetail())->toBe('This edition is closed.')
-        ->and($exception->problemExtensions())->toBe([])
+        ->and($exception->problemExtensions())->toBe(['retryable' => false])
         ->and($availability->asked)->toBe([$event->eventId]);
     expect(ResultVersion::query()->count())->toBe(0);
     expect(ResultEntry::query()->count())->toBe(0);

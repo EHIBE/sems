@@ -6,6 +6,7 @@ namespace App\Features\Submissions\Api\Resources;
 
 use App\Features\Events\DTOs\EntryData;
 use App\Features\Events\DTOs\SessionData;
+use App\Features\Scoring\DTOs\RoundData;
 use App\Features\Submissions\DTOs\VolunteerEventDetailData;
 use App\Features\Submissions\DTOs\VolunteerLatestData;
 use App\Features\Submissions\Support\DisplayTime;
@@ -32,10 +33,25 @@ final class VolunteerEventResource extends JsonResource
             'id' => $event->event->id,
             'name' => $event->event->name,
             'category' => $event->event->categoryName,
+            'rehearsal' => $event->event->editionIsRehearsal,
             'sessions' => array_map($this->session(...), $event->sessions),
             'entries' => array_map($this->entry(...), $event->entries),
             'points_table' => $this->pointsTable($event->pointsTable->tenthsByRank),
+            'rounds' => array_map($this->round(...), $this->detail->rounds),
             'latest' => array_map($this->latest(...), $this->detail->latest),
+        ];
+    }
+
+    /**
+     * @return array{id: int, name: string, sequence: int, kind: string}
+     */
+    private function round(RoundData $round): array
+    {
+        return [
+            'id' => $round->id,
+            'name' => $round->name,
+            'sequence' => $round->sequence,
+            'kind' => $round->kind->value,
         ];
     }
 

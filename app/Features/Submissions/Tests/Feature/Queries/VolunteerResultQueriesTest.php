@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Features\Scoring\Contracts\RoundCatalog;
+use App\Features\Scoring\DTOs\RoundData;
 use App\Features\Submissions\Actions\ListVolunteerResultsAction;
 use App\Features\Submissions\Actions\ShowVolunteerEventAction;
 use App\Features\Submissions\Contracts\RejectionReasons;
@@ -15,11 +17,13 @@ use App\Features\Submissions\Exceptions\NotFoundException;
 use App\Features\Submissions\Tests\Support\AuditRows;
 use App\Features\Submissions\Tests\Support\FakeRejectionReasons;
 use App\Features\Submissions\Tests\Support\QueryCounter;
+use App\Features\Submissions\Tests\Support\RecordingRoundCatalog;
 use App\Features\Submissions\Tests\Support\SubmissionsWorld;
 use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\Role;
 use Carbon\CarbonImmutable;
 use Database\Factories\ResultVersionFactory;
+use Database\Factories\RoundFactory;
 use Tests\Support\Thrown;
 
 /**
@@ -198,6 +202,39 @@ it('shows the latest version of each scope of an event to an assigned volunteer'
     expect($detail->event->event->id)->toBe($event->eventId);
     expect(array_map(fn (VolunteerLatestData $latest): array => [$latest->roundId, $latest->versionNumber, $latest->state->value], $detail->latest))
         ->toBe([[null, $newest->version_number, 'under_review'], [$roundId, 1, 'approved']]);
+});
+
+it('hands the rounds of the event over in sequence order and never those of another event', function (): void {
+    $event = SubmissionsWorld::event(entries: 2);
+    $other = SubmissionsWorld::event(entries: 2);
+    $vic = SubmissionsWorld::volunteer($event->eventId);
+    $late = RoundFactory::new()->forEvent($event->eventId)->inSequence(2)->judged()->createOne();
+    $early = RoundFactory::new()->forEvent($event->eventId)->inSequence(1)->informational()->createOne();
+    RoundFactory::new()->forEvent($other->eventId)->inSequence(1)->createOne();
+
+    $detail = app(ShowVolunteerEventAction::class)->execute($vic, $event->eventId);
+
+    expect(array_map(fn (RoundData $round): array => [$round->id, $round->eventId, $round->sequence, $round->kind->value], $detail->rounds))
+        ->toBe([[$early->id, $event->eventId, 1, 'informational'], [$late->id, $event->eventId, 2, 'judged']]);
+});
+
+it('hands over no rounds for an event without any', function (): void {
+    $event = SubmissionsWorld::event(entries: 2);
+    $vic = SubmissionsWorld::volunteer($event->eventId);
+
+    expect(app(ShowVolunteerEventAction::class)->execute($vic, $event->eventId)->rounds)->toBe([]);
+});
+
+it('reads no round when the volunteer is not assigned to the event', function (): void {
+    $event = SubmissionsWorld::event(entries: 2);
+    $stranger = SubmissionsWorld::volunteer();
+    RoundFactory::new()->forEvent($event->eventId)->inSequence(1)->createOne();
+    $catalog = new RecordingRoundCatalog(resolve(RoundCatalog::class));
+    app()->instance(RoundCatalog::class, $catalog);
+
+    Thrown::by(fn (): VolunteerEventDetailData => app(ShowVolunteerEventAction::class)->execute($stranger, $event->eventId), NotFoundException::class);
+
+    expect($catalog->askedForEvents)->toBe([]);
 });
 
 it('hides a reopened copy from the volunteer and keeps showing the approved version', function (): void {

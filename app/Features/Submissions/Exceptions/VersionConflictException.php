@@ -32,27 +32,27 @@ final class VersionConflictException extends ProblemException
 
     public static function eventLocked(): self
     {
-        return new self('The event is locked and takes no new results.');
+        return self::notRetryable('The event is locked and takes no new results.');
     }
 
     public static function editionClosed(): self
     {
-        return new self('This edition is closed.');
+        return self::notRetryable('This edition is closed.');
     }
 
     public static function alreadyResolved(): self
     {
-        return new self('The forfeit report was already resolved.');
+        return self::notRetryable('The forfeit report was already resolved.');
     }
 
     public static function reportClosed(): self
     {
-        return new self('The forfeit report no longer takes photos.');
+        return self::notRetryable('The forfeit report no longer takes photos.');
     }
 
     public static function inProgress(): self
     {
-        return new self('The same request is still being processed. Retry shortly.');
+        return new self('The same request is still being processed. Retry shortly.', ['retryable' => true]);
     }
 
     public function problemType(): ProblemType
@@ -60,8 +60,13 @@ final class VersionConflictException extends ProblemException
         return ProblemType::VersionConflict;
     }
 
+    private static function notRetryable(string $detail): self
+    {
+        return new self($detail, ['retryable' => false]);
+    }
+
     private static function withCurrent(string $detail, int $versionNumber, VersionState $state): self
     {
-        return new self($detail, ['current' => ['version_number' => $versionNumber, 'state' => $state->value]]);
+        return new self($detail, ['current' => ['version_number' => $versionNumber, 'state' => $state->value], 'retryable' => false]);
     }
 }

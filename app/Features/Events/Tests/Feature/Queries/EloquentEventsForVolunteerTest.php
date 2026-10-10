@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Features\Editions\Enums\EditionKind;
+use App\Features\Editions\Enums\EditionStatus;
 use App\Features\Events\Contracts\EventsForVolunteer;
 use App\Features\Events\DTOs\VolunteerAssignmentData;
 use App\Features\Events\DTOs\VolunteerEventData;
@@ -17,6 +19,7 @@ use Database\Factories\CategoryFactory;
 use Database\Factories\DepartmentFactory;
 use Database\Factories\UserFactory;
 use Database\Factories\VenueFactory;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @param  array<int, array{0: string, 1?: string|null}>  $sessions
@@ -45,6 +48,21 @@ function namesIn(VolunteerBucket $bucket, int $userId): array
         fn (VolunteerAssignmentData $assignment): string => $assignment->eventName,
         app(EventsForVolunteer::class)->assignments($userId, $bucket),
     );
+}
+
+function editionQueryCount(): int
+{
+    $count = 0;
+
+    foreach (DB::getQueryLog() as $entry) {
+        $sql = $entry['query'];
+
+        if (str_contains($sql, '"editions"') || str_contains($sql, '`editions`')) {
+            $count++;
+        }
+    }
+
+    return $count;
 }
 
 beforeEach(function (): void {
@@ -166,6 +184,59 @@ it('describes each assignment with category, primary flag, next session, venue a
         ->and($assignments[0]->nextStartsAt?->utc()->format('Y-m-d H:i'))->toBe('2026-12-14 00:00')
         ->and($assignments[0]->venueName)->toBeNull()
         ->and($assignments[0]->isLocked)->toBeFalse();
+});
+
+it('flags the assignments of a rehearsal edition and leaves the real ones unflagged', function (): void {
+    $real = Support::edition(EditionKind::Real, EditionStatus::Active, 'Real');
+    $rehearsal = Support::edition(EditionKind::Rehearsal, EditionStatus::Draft, 'Rehearsal');
+    Support::useEdition($real, $rehearsal);
+    $volunteer = UserFactory::new()->volunteer()->createOne();
+
+    foreach ([[$real->id, 'Official event'], [$rehearsal->id, 'Practice event']] as [$editionId, $name]) {
+        $event = Event::factory()->forEdition($editionId)->create(['name' => $name]);
+        VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->create();
+    }
+
+    $flags = [];
+
+    foreach (app(EventsForVolunteer::class)->assignments($volunteer->id) as $assignment) {
+        $flags[$assignment->eventName] = $assignment->editionIsRehearsal;
+    }
+
+    expect($flags)->toBe(['Official event' => false, 'Practice event' => true]);
+});
+
+it('keeps the rehearsal flag when a bucket is asked for', function (): void {
+    $rehearsal = Support::edition(EditionKind::Rehearsal, EditionStatus::Active, 'Rehearsal');
+    Support::useEdition($rehearsal);
+    $volunteer = UserFactory::new()->volunteer()->createOne();
+    $event = Event::factory()->forEdition($rehearsal->id)->create(['name' => 'Practice event']);
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->create();
+    EventSession::factory()->forEvent($event->id)->startingAt('2026-12-14 06:00:00')->create();
+
+    $assignments = app(EventsForVolunteer::class)->assignments($volunteer->id, VolunteerBucket::Today);
+
+    expect($assignments)->toHaveCount(1)
+        ->and($assignments[0]->editionIsRehearsal)->toBeTrue();
+});
+
+it('reads the editions once however many events the volunteer has', function (): void {
+    $rehearsal = Support::edition(EditionKind::Rehearsal, EditionStatus::Draft, 'Rehearsal');
+    $volunteer = UserFactory::new()->volunteer()->createOne();
+
+    foreach (['Chess', 'Darts', 'Futsal', 'Soccer'] as $name) {
+        $event = Event::factory()->forEdition($rehearsal->id)->create(['name' => $name]);
+        VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->create();
+    }
+
+    DB::enableQueryLog();
+    $assignments = app(EventsForVolunteer::class)->assignments($volunteer->id);
+    $editionQueries = editionQueryCount();
+    DB::disableQueryLog();
+
+    expect($assignments)->toHaveCount(4)
+        ->and(array_map(fn (VolunteerAssignmentData $assignment): bool => $assignment->editionIsRehearsal, $assignments))->toBe([true, true, true, true])
+        ->and($editionQueries)->toBe(1);
 });
 
 it('uses the venue of the next session', function (): void {

@@ -123,7 +123,7 @@ final readonly class SaveEventAction
 
         $this->announceJudged($event);
 
-        return $event->toData($this->categoryName($event->category_id));
+        return $this->present($event);
     }
 
     private function restore(ActorData $actor, Event $event, SaveEventData $input, string $name): EventData
@@ -143,7 +143,7 @@ final readonly class SaveEventAction
 
         $this->announceJudged($event);
 
-        return $event->toData($this->categoryName($event->category_id));
+        return $this->present($event);
     }
 
     private function update(ActorData $actor, SaveEventData $input, string $name): EventData
@@ -158,7 +158,7 @@ final readonly class SaveEventAction
         [$changedBefore, $changedAfter] = EventSnapshot::difference($before, EventSnapshot::event($event));
 
         if ($changedAfter === []) {
-            return $event->toData($this->categoryName($event->category_id));
+            return $this->present($event);
         }
 
         $event->save();
@@ -175,7 +175,7 @@ final readonly class SaveEventAction
 
         $this->announceJudged($event);
 
-        return $event->toData($this->categoryName($event->category_id));
+        return $this->present($event);
     }
 
     private function assertScoringAllowed(Event $event): void
@@ -234,6 +234,14 @@ final readonly class SaveEventAction
         }
 
         $this->dispatcher->dispatch(new JudgedEventSaved($event->edition_id, $event->id, $event->name));
+    }
+
+    private function present(Event $event): EventData
+    {
+        return $event->toData(
+            $this->categoryName($event->category_id),
+            $this->editions->find($event->edition_id)?->isRehearsal() ?? false,
+        );
     }
 
     private function categoryName(int $categoryId): string

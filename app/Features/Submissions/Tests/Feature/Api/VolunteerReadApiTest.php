@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
+use App\Features\Scoring\Contracts\RoundCatalog;
 use App\Features\Submissions\Contracts\RejectionReasons;
 use App\Features\Submissions\Tests\Support\Api;
 use App\Features\Submissions\Tests\Support\FakeRejectionReasons;
 use App\Features\Submissions\Tests\Support\Json;
 use App\Features\Submissions\Tests\Support\QueryCounter;
+use App\Features\Submissions\Tests\Support\RecordingRoundCatalog;
 use App\Features\Submissions\Tests\Support\SubmissionsWorld;
 use App\Shared\Authorization\Role;
 use Carbon\CarbonImmutable;
@@ -14,6 +16,7 @@ use Database\Factories\CategoryFactory;
 use Database\Factories\EventSessionFactory;
 use Database\Factories\PointsTableRowFactory;
 use Database\Factories\ResultVersionFactory;
+use Database\Factories\RoundFactory;
 use Database\Factories\UserFactory;
 use Database\Factories\VenueFactory;
 
@@ -180,7 +183,7 @@ it('shows the event with sessions, entries, the points table and the latest vers
 
     $response = Api::get(eventDetailUrl($event->eventId), $volunteer->token)->assertOk();
 
-    expect(Json::keys($response))->toBe(['id', 'name', 'category', 'sessions', 'entries', 'points_table', 'latest']);
+    expect(Json::keys($response))->toBe(['id', 'name', 'category', 'rehearsal', 'sessions', 'entries', 'points_table', 'rounds', 'latest']);
     expect($response->json('id'))->toBe($event->eventId)
         ->and($response->json('name'))->toBe('Basketball')
         ->and($response->json('category'))->toBe('Sports')
@@ -196,6 +199,82 @@ it('shows an empty latest list for an event without results', function (): void 
     $volunteer = Api::volunteer($event->eventId);
 
     Api::get(eventDetailUrl($event->eventId), $volunteer->token)->assertOk()->assertJsonPath('latest', []);
+});
+
+it('lists the rounds of the event in sequence order with the fields the app needs to enter a round result', function (): void {
+    $event = SubmissionsWorld::event(entries: 2);
+    $volunteer = Api::volunteer($event->eventId);
+    $final = RoundFactory::new()->forEvent($event->eventId)->inSequence(3)->judged()->createOne(['name' => 'Final']);
+    $first = RoundFactory::new()->forEvent($event->eventId)->inSequence(1)->informational()->createOne(['name' => 'Elimination']);
+    $second = RoundFactory::new()->forEvent($event->eventId)->inSequence(2)->informational()->createOne(['name' => 'Semifinal']);
+
+    $response = Api::get(eventDetailUrl($event->eventId), $volunteer->token)->assertOk();
+
+    expect($response->json('rounds'))->toBe([
+        ['id' => $first->id, 'name' => 'Elimination', 'sequence' => 1, 'kind' => 'informational'],
+        ['id' => $second->id, 'name' => 'Semifinal', 'sequence' => 2, 'kind' => 'informational'],
+        ['id' => $final->id, 'name' => 'Final', 'sequence' => 3, 'kind' => 'judged'],
+    ]);
+    expect(Json::keys($response, 'rounds.0'))->toBe(['id', 'name', 'sequence', 'kind']);
+});
+
+it('shows no rounds for an event that has none', function (): void {
+    $event = SubmissionsWorld::event(entries: 2);
+    $volunteer = Api::volunteer($event->eventId);
+
+    Api::get(eventDetailUrl($event->eventId), $volunteer->token)->assertOk()->assertJsonPath('rounds', []);
+});
+
+it('never shows a round of another event, not even one the volunteer is assigned to', function (): void {
+    $event = SubmissionsWorld::event(entries: 2);
+    $other = SubmissionsWorld::event(entries: 2);
+    $volunteer = Api::volunteer($event->eventId);
+    SubmissionsWorld::assign($other->eventId, $volunteer->userId);
+    $mine = RoundFactory::new()->forEvent($event->eventId)->inSequence(1)->createOne(['name' => 'Elimination']);
+    $theirs = RoundFactory::new()->forEvent($other->eventId)->inSequence(1)->createOne(['name' => 'Secret round']);
+
+    $first = Api::get(eventDetailUrl($event->eventId), $volunteer->token)->assertOk();
+    $second = Api::get(eventDetailUrl($other->eventId), $volunteer->token)->assertOk();
+
+    expect(Json::strings($first, 'rounds.*.name'))->toBe(['Elimination'])
+        ->and(Json::strings($second, 'rounds.*.name'))->toBe(['Secret round'])
+        ->and($first->json('rounds.0.id'))->toBe($mine->id)
+        ->and($second->json('rounds.0.id'))->toBe($theirs->id);
+    expect(str_contains((string) $first->getContent(), 'Secret round'))->toBeFalse();
+});
+
+it('does not read or reveal any round for an event the volunteer is not assigned to', function (): void {
+    $event = SubmissionsWorld::event(entries: 2);
+    $stranger = Api::volunteer();
+    RoundFactory::new()->forEvent($event->eventId)->inSequence(1)->createOne(['name' => 'Elimination']);
+    $catalog = new RecordingRoundCatalog(resolve(RoundCatalog::class));
+    app()->instance(RoundCatalog::class, $catalog);
+
+    $response = Api::get(eventDetailUrl($event->eventId), $stranger->token)->assertNotFound();
+
+    expect($catalog->askedForEvents)->toBe([]);
+    expect(str_contains((string) $response->getContent(), 'Elimination'))->toBeFalse();
+});
+
+it('asks the round catalog once, for the event that was requested', function (): void {
+    $event = SubmissionsWorld::event(entries: 2);
+    $volunteer = Api::volunteer($event->eventId);
+    $catalog = new RecordingRoundCatalog(resolve(RoundCatalog::class));
+    app()->instance(RoundCatalog::class, $catalog);
+
+    Api::get(eventDetailUrl($event->eventId), $volunteer->token)->assertOk();
+
+    expect($catalog->askedForEvents)->toBe([$event->eventId]);
+});
+
+it('flags an event of a rehearsal edition and not one of a real edition', function (): void {
+    $real = SubmissionsWorld::event(entries: 2);
+    $rehearsal = SubmissionsWorld::event(SubmissionsWorld::rehearsalEdition(), entries: 2);
+    $volunteer = Api::volunteer($real->eventId);
+    SubmissionsWorld::assign($rehearsal->eventId, $volunteer->userId);
+
+    Api::get(eventDetailUrl($real->eventId), $volunteer->token)->assertOk()->assertJsonPath('rehearsal', false);
+    Api::get(eventDetailUrl($rehearsal->eventId), $volunteer->token)->assertOk()->assertJsonPath('rehearsal', true);
 });
 
 it('answers 404 for an event the volunteer is not assigned to and for one that does not exist', function (): void {

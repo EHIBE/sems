@@ -91,6 +91,7 @@ it('answers 409 with the current state when the expected number is stale', funct
         ->assertJson([
             'type' => 'https://uss.example/problems/version-conflict',
             'current' => ['version_number' => 1, 'state' => 'submitted'],
+            'retryable' => false,
         ]);
 });
 
@@ -100,8 +101,19 @@ it('answers 409 once COA took the result in review', function (): void {
 
     Api::json('PUT', editUrl($first->id), $volunteer->token, editPayload($event))
         ->assertConflict()
-        ->assertJsonPath('current.state', 'under_review');
+        ->assertJsonPath('current.state', 'under_review')
+        ->assertJsonPath('retryable', false);
 });
+
+it('answers 409 and says it is not retryable for a result that was already decided', function (string $state): void {
+    [$event, $volunteer, $first] = editApiWorld();
+    ResultVersion::query()->whereKey($first->id)->update(['state' => $state]);
+
+    Api::json('PUT', editUrl($first->id), $volunteer->token, editPayload($event))
+        ->assertConflict()
+        ->assertJsonPath('current.state', $state)
+        ->assertJsonPath('retryable', false);
+})->with(['approved', 'locked', 'rejected']);
 
 it('answers 403 with the reason once the edit window is closed', function (): void {
     [$event, $volunteer, $first, $clock] = editApiWorld();

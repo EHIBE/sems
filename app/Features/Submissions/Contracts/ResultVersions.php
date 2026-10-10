@@ -27,4 +27,10 @@ interface ResultVersions
      * @return array<int, ResultVersionData> Oldest submission first
      */
     public function queue(ReviewQueueFilterData $filter, int $limit = 25): array;
+
+    /**
+     * @param  array<int, int>  $eventIds
+     * @return array<int, int> The id of every result version of those events in any state, lowest id first, without a limit
+     */
+    public function idsForEvents(array $eventIds): array;
 }

@@ -159,7 +159,8 @@ it('answers 409 while the same key is still being processed by another request',
     Api::json('POST', $url, $volunteer->token, middlewarePayload(...$event->entryIds), ['Idempotency-Key' => MIDDLEWARE_KEY])
         ->assertConflict()
         ->assertHeader('Content-Type', 'application/problem+json')
-        ->assertJsonPath('type', 'https://uss.example/problems/version-conflict');
+        ->assertJsonPath('type', 'https://uss.example/problems/version-conflict')
+        ->assertJsonPath('retryable', true);
     expect(ResultVersion::query()->count())->toBe(0);
 
     $lock->release();

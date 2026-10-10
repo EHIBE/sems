@@ -40,19 +40,15 @@ final readonly class EloquentEventCatalog implements EventCatalog
             return null;
         }
 
-        return $event->toData($this->categoryNames()[$event->category_id] ?? '');
+        return $event->toData(
+            $this->categoryNames()[$event->category_id] ?? '',
+            $this->editions->find($event->edition_id)?->isRehearsal() ?? false,
+        );
     }
 
     public function forEdition(int $editionId): array
     {
-        $categoryNames = $this->categoryNames();
-        $events = [];
-
-        foreach (Event::query()->where('edition_id', $editionId)->orderBy('name')->orderBy('id')->get() as $event) {
-            $events[] = $event->toData($categoryNames[$event->category_id] ?? '');
-        }
-
-        return $events;
+        return $this->eventsOf($editionId, $this->editions->find($editionId)?->isRehearsal() ?? false);
     }
 
     public function forCurrentEdition(): array
@@ -63,7 +59,7 @@ final readonly class EloquentEventCatalog implements EventCatalog
             return [];
         }
 
-        return $this->forEdition($edition->id);
+        return $this->eventsOf($edition->id, $edition->isRehearsal());
     }
 
     public function allIdsForEdition(int $editionId): array
@@ -167,6 +163,21 @@ final readonly class EloquentEventCatalog implements EventCatalog
         }
 
         return new PointsTableData($eventId, $tenthsByRank);
+    }
+
+    /**
+     * @return array<int, EventData>
+     */
+    private function eventsOf(int $editionId, bool $editionIsRehearsal): array
+    {
+        $categoryNames = $this->categoryNames();
+        $events = [];
+
+        foreach (Event::query()->where('edition_id', $editionId)->orderBy('name')->orderBy('id')->get() as $event) {
+            $events[] = $event->toData($categoryNames[$event->category_id] ?? '', $editionIsRehearsal);
+        }
+
+        return $events;
     }
 
     /**

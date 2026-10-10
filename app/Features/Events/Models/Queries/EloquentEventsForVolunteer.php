@@ -6,6 +6,7 @@ namespace App\Features\Events\Models\Queries;
 
 use App\Features\Directory\Contracts\CategoryList;
 use App\Features\Directory\Contracts\VenueList;
+use App\Features\Editions\Contracts\CurrentEdition;
 use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\Contracts\EventsForVolunteer;
 use App\Features\Events\DTOs\EventData;
@@ -29,6 +30,7 @@ final readonly class EloquentEventsForVolunteer implements EventsForVolunteer
         private VenueList $venues,
         private Clock $clock,
         private Repository $config,
+        private CurrentEdition $editions,
     ) {}
 
     public function assignments(int $userId, ?VolunteerBucket $bucket = null): array
@@ -41,9 +43,10 @@ final readonly class EloquentEventsForVolunteer implements EventsForVolunteer
 
         $events = Event::query()
             ->whereIn('id', array_keys($primaryByEvent))
-            ->get(['id', 'category_id', 'name', 'locked_at']);
+            ->get(['id', 'edition_id', 'category_id', 'name', 'locked_at']);
 
         $sessionsByEvent = $this->sessionsByEvent(array_keys($primaryByEvent));
+        $rehearsalEditions = $this->rehearsalEditionIds();
 
         $categoryNames = $this->categoryNames();
         $venueNames = $this->venueNames();
@@ -71,6 +74,7 @@ final readonly class EloquentEventsForVolunteer implements EventsForVolunteer
                 nextStartsAt: $next?->starts_at,
                 venueName: $next?->venue_id === null ? null : ($venueNames[$next->venue_id] ?? null),
                 isLocked: $event->isLocked(),
+                editionIsRehearsal: isset($rehearsalEditions[$event->edition_id]),
             );
         }
 
@@ -117,6 +121,22 @@ final readonly class EloquentEventsForVolunteer implements EventsForVolunteer
             ->where('event_id', $eventId)
             ->whereHas('event')
             ->exists();
+    }
+
+    /**
+     * @return array<int, true>
+     */
+    private function rehearsalEditionIds(): array
+    {
+        $ids = [];
+
+        foreach ($this->editions->all() as $edition) {
+            if ($edition->isRehearsal()) {
+                $ids[$edition->id] = true;
+            }
+        }
+
+        return $ids;
     }
 
     /**

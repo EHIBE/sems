@@ -27,6 +27,7 @@ final readonly class EventData
         public ?int $releaseDelayOverride,
         public ?int $officialVersionId,
         public ?CarbonImmutable $lockedAt,
+        public bool $editionIsRehearsal = false,
     ) {}
 
     public function isLocked(): bool

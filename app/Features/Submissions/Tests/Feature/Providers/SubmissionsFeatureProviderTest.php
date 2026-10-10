@@ -6,22 +6,27 @@ use App\Features\Events\Contracts\EventResultGuard;
 use App\Features\Submissions\Actions\PurgeResultsAction;
 use App\Features\Submissions\Api\Middleware\EnforceIdempotency;
 use App\Features\Submissions\Contracts\OfficialResults;
+use App\Features\Submissions\Contracts\PendingForfeitReports;
 use App\Features\Submissions\Contracts\RejectionReasons;
 use App\Features\Submissions\Contracts\ReleasableResults;
 use App\Features\Submissions\Contracts\ResultVersions;
+use App\Features\Submissions\Contracts\VersionAttachments;
 use App\Features\Submissions\Models\Attachment;
 use App\Features\Submissions\Models\ForfeitReport;
 use App\Features\Submissions\Models\IdempotencyKey;
 use App\Features\Submissions\Models\Queries\EloquentEventResultGuard;
 use App\Features\Submissions\Models\Queries\EloquentOfficialResults;
+use App\Features\Submissions\Models\Queries\EloquentPendingForfeitReports;
 use App\Features\Submissions\Models\Queries\EloquentReleasableResults;
 use App\Features\Submissions\Models\Queries\EloquentResultVersions;
+use App\Features\Submissions\Models\Queries\EloquentVersionAttachments;
 use App\Features\Submissions\Models\Queries\NoRejectionReasons;
 use App\Features\Submissions\Models\ResultVersion;
 use App\Features\Submissions\Policies\AttachmentPolicy;
 use App\Features\Submissions\Policies\ForfeitReportPolicy;
 use App\Features\Submissions\Policies\IdempotencyKeyPolicy;
 use App\Features\Submissions\Policies\ResultVersionPolicy;
+use App\Features\Submissions\Providers\SubmissionsFeatureProvider;
 use App\Shared\Rehearsal\PurgeOrder;
 use App\Shared\Rehearsal\RehearsalPurger;
 use Illuminate\Container\Container;
@@ -37,9 +42,23 @@ it('binds the public contracts to their query implementations', function (string
     'result versions' => [ResultVersions::class, EloquentResultVersions::class],
     'official results' => [OfficialResults::class, EloquentOfficialResults::class],
     'releasable results' => [ReleasableResults::class, EloquentReleasableResults::class],
-    'rejection reasons default' => [RejectionReasons::class, NoRejectionReasons::class],
+    'version attachments' => [VersionAttachments::class, EloquentVersionAttachments::class],
+    'pending forfeit reports' => [PendingForfeitReports::class, EloquentPendingForfeitReports::class],
     'event result guard' => [EventResultGuard::class, EloquentEventResultGuard::class],
 ]);
+
+it('registers the no-reasons default for the rejection reasons that Verification replaces', function (): void {
+    new SubmissionsFeatureProvider(app())->register();
+
+    $default = resolve(RejectionReasons::class);
+
+    expect($default)->toBeInstanceOf(NoRejectionReasons::class);
+    expect($default->forVersions([1, 2, 3]))->toBe([]);
+});
+
+it('resolves the rejection reasons to an implementation of the contract in the application', function (): void {
+    expect(resolve(RejectionReasons::class))->toBeInstanceOf(RejectionReasons::class);
+});
 
 it('registers the policies of its models', function (string $model, string $policy): void {
     $registered = Gate::getPolicyFor($model);

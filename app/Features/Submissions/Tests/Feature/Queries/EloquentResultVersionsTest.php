@@ -168,3 +168,75 @@ it('reads the review queue with a fixed number of queries', function (): void {
 
     expect($queries)->toBeLessThanOrEqual(2);
 });
+
+it('lists the ids of every version of the asked events in any state and any scope', function (): void {
+    $one = SubmissionsWorld::event(entries: 2);
+    $two = SubmissionsWorld::event(entries: 2);
+    $untouched = SubmissionsWorld::event(entries: 2);
+    $roundId = SubmissionsWorld::round($one->eventId);
+    $expected = [];
+
+    foreach (VersionState::cases() as $position => $state) {
+        $expected[] = ResultVersionFactory::new()->forEvent($one->eventId)->numbered($position + 1)->state(['state' => $state])->createOne()->id;
+    }
+
+    $expected[] = ResultVersionFactory::new()->forEvent($one->eventId)->forRound($roundId)->numbered(1)->submitted()->createOne()->id;
+    $expected[] = ResultVersionFactory::new()->forEvent($two->eventId)->numbered(1)->approved()->createOne()->id;
+    ResultVersionFactory::new()->forEvent($untouched->eventId)->numbered(1)->approved()->createOne();
+
+    $ids = resolve(ResultVersions::class)->idsForEvents([$two->eventId, $one->eventId]);
+
+    expect($ids)->toBe($expected);
+    expect($ids)->toBe(array_values($ids));
+});
+
+it('leaves out the versions of events that were not asked for and answers an unknown event with nothing', function (): void {
+    $asked = SubmissionsWorld::event(entries: 2);
+    $other = SubmissionsWorld::event(entries: 2);
+    $mine = ResultVersionFactory::new()->forEvent($asked->eventId)->createOne();
+    ResultVersionFactory::new()->forEvent($other->eventId)->createOne();
+    $versions = resolve(ResultVersions::class);
+
+    expect($versions->idsForEvents([$asked->eventId]))->toBe([$mine->id]);
+    expect($versions->idsForEvents([987654]))->toBe([]);
+    expect($versions->idsForEvents([]))->toBe([]);
+});
+
+it('lists the ids of the events once however often an event is repeated', function (): void {
+    $event = SubmissionsWorld::event(entries: 2);
+    $version = ResultVersionFactory::new()->forEvent($event->eventId)->createOne();
+
+    expect(resolve(ResultVersions::class)->idsForEvents([$event->eventId, $event->eventId]))->toBe([$version->id]);
+});
+
+it('lists the ids of more than 100 versions without a limit', function (): void {
+    $event = SubmissionsWorld::event(entries: 1);
+    $volunteer = SubmissionsWorld::volunteer();
+    $expected = [];
+
+    foreach (range(1, 130) as $number) {
+        $expected[] = ResultVersionFactory::new()->forEvent($event->eventId)->byUser((int) $volunteer->id)->numbered($number)->withClientUuid(null)->createOne()->id;
+    }
+
+    expect(resolve(ResultVersions::class)->idsForEvents([$event->eventId]))->toBe($expected);
+});
+
+it('lists the ids of many events with a single query and none for an empty request', function (): void {
+    $eventIds = [];
+
+    foreach (range(1, 5) as $ignored) {
+        $event = SubmissionsWorld::event(entries: 2);
+        ResultVersionFactory::new()->forEvent($event->eventId)->numbered(1)->superseded()->createOne();
+        ResultVersionFactory::new()->forEvent($event->eventId)->numbered(2)->approved()->createOne();
+        $eventIds[] = $event->eventId;
+    }
+
+    $versions = resolve(ResultVersions::class);
+    $ids = [];
+
+    expect(QueryCounter::during(function () use ($versions, $eventIds, &$ids): void {
+        $ids = $versions->idsForEvents($eventIds);
+    }))->toBe(1);
+    expect($ids)->toHaveCount(10);
+    expect(QueryCounter::during(fn () => $versions->idsForEvents([])))->toBe(0);
+});

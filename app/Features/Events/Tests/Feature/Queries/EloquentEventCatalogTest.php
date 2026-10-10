@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Features\Editions\Contracts\CurrentEdition;
+use App\Features\Editions\Enums\EditionKind;
+use App\Features\Editions\Enums\EditionStatus;
 use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\DTOs\EntryData;
 use App\Features\Events\DTOs\EventData;
@@ -19,6 +21,7 @@ use App\Features\Events\Tests\Support\FakeCurrentEdition;
 use Database\Factories\CategoryFactory;
 use Database\Factories\DepartmentFactory;
 use Database\Factories\VenueFactory;
+use Illuminate\Support\Facades\DB;
 
 it('binds the event catalog contract to the Eloquent implementation', function (): void {
     Support::useEdition(Support::edition());
@@ -122,6 +125,75 @@ it('lists the ids of every event of an edition including deleted ones', function
 
     expect(app(EventCatalog::class)->allIdsForEdition($edition->id))->toBe([$first->id, $deleted->id, $last->id])
         ->and(app(EventCatalog::class)->allIdsForEdition(999))->toBe([]);
+});
+
+it('flags an event of a rehearsal edition and not one of a real edition when it finds an event', function (): void {
+    $real = Support::edition(EditionKind::Real, EditionStatus::Active, 'Real');
+    $rehearsal = Support::edition(EditionKind::Rehearsal, EditionStatus::Draft, 'Rehearsal');
+    $official = Event::factory()->forEdition($real->id)->create();
+    $practice = Event::factory()->forEdition($rehearsal->id)->create();
+    $catalog = app(EventCatalog::class);
+
+    expect($catalog->find($official->id)?->editionIsRehearsal)->toBeFalse()
+        ->and($catalog->find($practice->id)?->editionIsRehearsal)->toBeTrue();
+});
+
+it('flags every event of an edition by the kind of that edition', function (EditionKind $kind, bool $expected): void {
+    $edition = Support::edition($kind, EditionStatus::Draft);
+    Event::factory()->forEdition($edition->id)->create(['name' => 'Chess']);
+    Event::factory()->forEdition($edition->id)->create(['name' => 'Darts']);
+
+    $events = app(EventCatalog::class)->forEdition($edition->id);
+
+    expect(array_map(fn (EventData $event): bool => $event->editionIsRehearsal, $events))->toBe([$expected, $expected]);
+})->with([
+    'a real edition' => [EditionKind::Real, false],
+    'a rehearsal edition' => [EditionKind::Rehearsal, true],
+]);
+
+it('flags the events of the current edition by its kind', function (EditionKind $kind, bool $expected): void {
+    $current = Support::edition($kind, EditionStatus::Active, 'Current');
+    $other = Support::edition($kind === EditionKind::Real ? EditionKind::Rehearsal : EditionKind::Real, EditionStatus::Draft, 'Other');
+    Support::useEdition($current, $other);
+    Event::factory()->forEdition($current->id)->create(['name' => 'Chess']);
+
+    $events = app(EventCatalog::class)->forCurrentEdition();
+
+    expect($events)->toHaveCount(1)
+        ->and($events[0]->editionIsRehearsal)->toBe($expected);
+})->with([
+    'a real edition' => [EditionKind::Real, false],
+    'a rehearsal edition' => [EditionKind::Rehearsal, true],
+]);
+
+it('reads the edition once for a whole list and not once per event', function (): void {
+    $edition = Support::edition(EditionKind::Rehearsal, EditionStatus::Draft);
+    $catalog = app(EventCatalog::class);
+
+    Event::factory()->forEdition($edition->id)->create(['name' => 'Chess']);
+    DB::enableQueryLog();
+    $catalog->forEdition($edition->id);
+    $withOne = count(DB::getQueryLog());
+    DB::flushQueryLog();
+
+    foreach (['Darts', 'Futsal', 'Soccer', 'Tennis'] as $name) {
+        Event::factory()->forEdition($edition->id)->create(['name' => $name]);
+    }
+
+    DB::flushQueryLog();
+    $events = $catalog->forEdition($edition->id);
+    $withFive = count(DB::getQueryLog());
+    DB::disableQueryLog();
+
+    expect($events)->toHaveCount(5)
+        ->and($withFive)->toBe($withOne);
+});
+
+it('does not flag an event whose edition is unknown to the edition contract', function (): void {
+    $event = Event::factory()->create();
+    app()->instance(CurrentEdition::class, new FakeCurrentEdition([]));
+
+    expect(app(EventCatalog::class)->find($event->id)?->editionIsRehearsal)->toBeFalse();
 });
 
 it('searches the events of the current edition by part of the name', function (): void {

@@ -83,6 +83,20 @@ final readonly class EloquentResultVersions implements ResultVersions
         return array_values($this->reader->mapAll($versions->all()));
     }
 
+    public function idsForEvents(array $eventIds): array
+    {
+        if ($eventIds === []) {
+            return [];
+        }
+
+        return ResultVersion::query()
+            ->whereIn('event_id', array_values(array_unique($eventIds)))
+            ->orderBy('id')
+            ->get(['id'])
+            ->map(static fn (ResultVersion $version): int => $version->id)
+            ->all();
+    }
+
     /**
      * @return Builder<ResultVersion>
      */

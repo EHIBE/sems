@@ -117,7 +117,7 @@ final class Event extends Model
         return $this->official_version_id !== null || $this->locked_at !== null;
     }
 
-    public function toData(string $categoryName): EventData
+    public function toData(string $categoryName, bool $editionIsRehearsal): EventData
     {
         return new EventData(
             id: $this->id,
@@ -134,6 +134,7 @@ final class Event extends Model
             releaseDelayOverride: $this->release_delay_override,
             officialVersionId: $this->official_version_id,
             lockedAt: $this->locked_at,
+            editionIsRehearsal: $editionIsRehearsal,
         );
     }
 

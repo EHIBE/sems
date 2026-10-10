@@ -151,7 +151,7 @@ it('answers 404 to another volunteer, 415 for a script and 409 once resolved', f
 
     Api::upload(forfeitPhotoUrl($report->id), $other->token, PhotoFiles::jpeg(), ['Idempotency-Key' => FORFEIT_KEY])->assertNotFound();
     Api::upload(forfeitPhotoUrl($report->id), $volunteer->token, PhotoFiles::phpScript(), ['Idempotency-Key' => 'd1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d'])->assertStatus(415);
-    Api::upload(forfeitPhotoUrl($resolved->id), $volunteer->token, PhotoFiles::jpeg(), ['Idempotency-Key' => 'e1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d'])->assertConflict();
+    Api::upload(forfeitPhotoUrl($resolved->id), $volunteer->token, PhotoFiles::jpeg(), ['Idempotency-Key' => 'e1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d'])->assertConflict()->assertJsonPath('retryable', false);
     expect(Attachment::query()->count())->toBe(0);
 });
 

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Features\Editions\Enums\EditionKind;
+use App\Features\Editions\Enums\EditionStatus;
 use App\Features\Events\Actions\SaveEventAction;
 use App\Features\Events\DTOs\SaveEventData;
 use App\Features\Events\Enums\ScoringFormat;
@@ -63,6 +65,27 @@ it('creates an event in the edition with one entry per department and audits it'
         ->and($audit[0]['before'])->toBeNull()
         ->and($audit[0]['after'])->toMatchArray(['name' => 'Basketball', 'scoring_format' => 'rank_points', 'is_scored' => true, 'release_delay_override' => 30]);
 });
+
+it('flags the saved event by the kind of its edition when it creates, updates and restores', function (EditionKind $kind, bool $expected): void {
+    $edition = Support::edition($kind, EditionStatus::Draft);
+    Support::useEdition($edition);
+    $actor = Support::actor(Role::SsgOfficer);
+    $category = CategoryFactory::new()->createOne();
+
+    $created = app(SaveEventAction::class)->execute($actor, EventInputs::event($edition->id, $category->id));
+    $updated = app(SaveEventAction::class)->execute($actor, EventInputs::event($edition->id, $category->id, 'Basketball', $created->id, releaseDelay: 10));
+    $unchanged = app(SaveEventAction::class)->execute($actor, EventInputs::event($edition->id, $category->id, 'Basketball', $created->id, releaseDelay: 10));
+    Event::query()->findOrFail($created->id)->delete();
+    $restored = app(SaveEventAction::class)->execute($actor, EventInputs::event($edition->id, $category->id));
+
+    expect($created->editionIsRehearsal)->toBe($expected)
+        ->and($updated->editionIsRehearsal)->toBe($expected)
+        ->and($unchanged->editionIsRehearsal)->toBe($expected)
+        ->and($restored->editionIsRehearsal)->toBe($expected);
+})->with([
+    'a real edition' => [EditionKind::Real, false],
+    'a rehearsal edition' => [EditionKind::Rehearsal, true],
+]);
 
 it('lets an SSG officer and a JPG admin create an event', function (Role $role): void {
     $edition = Support::edition();

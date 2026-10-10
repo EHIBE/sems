@@ -28,6 +28,7 @@ final class VolunteerAssignmentResource extends JsonResource
             'next_starts_at' => $this->assignment->nextStartsAt?->setTimezone($this->timezone())->toIso8601String(),
             'venue' => $this->assignment->venueName,
             'locked' => $this->assignment->isLocked,
+            'rehearsal' => $this->assignment->editionIsRehearsal,
         ];
     }
 

@@ -16,5 +16,6 @@ final readonly class VolunteerAssignmentData
         public ?CarbonImmutable $nextStartsAt,
         public ?string $venueName,
         public bool $isLocked,
+        public bool $editionIsRehearsal = false,
     ) {}
 }
