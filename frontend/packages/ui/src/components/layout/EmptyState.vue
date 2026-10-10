@@ -1,0 +1,48 @@
+<script setup lang="ts">
+import { Inbox } from 'lucide-vue-next';
+import type { Component, HTMLAttributes } from 'vue';
+import { cn } from '../../lib/cn';
+
+interface Props {
+    title: string;
+    description?: string;
+    icon?: Component;
+    class?: HTMLAttributes['class'];
+}
+
+const props = withDefaults(defineProps<Props>(), {
+    description: undefined,
+    icon: () => Inbox,
+    class: undefined,
+});
+</script>
+
+<template>
+    <div
+        :class="
+            cn(
+                'rounded-card border-border flex flex-col items-center gap-3 border border-dashed px-6 py-10 text-center',
+                props.class,
+            )
+        "
+    >
+        <component
+            :is="icon"
+            aria-hidden="true"
+            class="text-fg-muted size-10"
+        />
+        <p class="text-fg text-lg font-semibold">{{ title }}</p>
+        <p
+            v-if="description !== undefined"
+            class="text-fg-muted max-w-sm text-base"
+        >
+            {{ description }}
+        </p>
+        <div
+            v-if="$slots.default"
+            class="mt-2 flex flex-wrap justify-center gap-2"
+        >
+            <slot />
+        </div>
+    </div>
+</template>
