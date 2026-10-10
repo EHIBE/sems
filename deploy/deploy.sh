@@ -36,7 +36,7 @@ rm -rf app/Features/*/Tests
 
 echo "Taking a database restore point"
 if [ -L "${CURRENT_LINK}" ]; then
-    php "${CURRENT_LINK}/artisan" backup:run --only-db --disable-notifications
+    php "${CURRENT_LINK}/artisan" backup:run --only-db --disable-notifications --isolated
 fi
 
 echo "Running migrations"

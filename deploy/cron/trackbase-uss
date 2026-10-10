@@ -1,1 +1,2 @@
 * * * * * www-data cd /var/www/trackbase-uss/current && php artisan schedule:run >> /dev/null 2>&1
+*/5 * * * * www-data cd /var/www/trackbase-uss/current && php artisan uss:health:check >> /dev/null 2>&1

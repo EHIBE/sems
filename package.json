@@ -8,10 +8,10 @@
     "type": "module",
     "scripts": {
         "prepare": "husky",
-        "build": "vp build",
-        "build:ssr": "vp build && vp build --ssr",
+        "build": "vp build .",
+        "build:ssr": "vp build . && vp build . --ssr",
         "build:pwa": "npm run wayfinder:pwa && npm run build --workspaces --if-present",
-        "dev": "vp dev",
+        "dev": "vp dev .",
         "check": "vp check",
         "check:fix": "vp check --fix",
         "types:check": "npm run wayfinder:pwa && vue-tsc --noEmit && npm run types:check --workspaces --if-present",
