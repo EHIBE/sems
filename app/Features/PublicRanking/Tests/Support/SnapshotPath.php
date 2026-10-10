@@ -46,13 +46,18 @@ final class SnapshotPath
         return $found === false ? [] : $found;
     }
 
-    public static function file(string $path, ?Closure $mover = null): SnapshotFile
+    public static function file(string $path, ?Closure $mover = null, ?Closure $remover = null): SnapshotFile
     {
-        return new SnapshotFile(new PublicSnapshotSettings($path), new SnapshotJson, $mover);
+        return new SnapshotFile(new PublicSnapshotSettings($path), new SnapshotJson, $mover, $remover);
     }
 
     public static function refusingMover(): Closure
     {
         return static fn (string $from, string $to): bool => false;
+    }
+
+    public static function refusingRemover(): Closure
+    {
+        return static fn (string $path): bool => false;
     }
 }

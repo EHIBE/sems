@@ -10,4 +10,5 @@ enum ReleaseOutcome: string
     case Released = 'released';
     case Rewritten = 'rewritten';
     case Finalized = 'finalized';
+    case Cleared = 'cleared';
 }

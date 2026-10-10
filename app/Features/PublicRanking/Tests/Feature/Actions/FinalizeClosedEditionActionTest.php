@@ -47,7 +47,7 @@ it('marks the last snapshot as final once the edition is closed, without releasi
     expect(data_get($payload, 'standings'))->toEqual($standings);
     expect(Releases::fileDocument($path)['final'])->toBeTrue();
     expect(Releases::fileDocument($path)['version'])->toBe(2);
-    Event::assertDispatched(ReleaseCompleted::class, static fn (ReleaseCompleted $event): bool => $event->version === 2 && $event->versionsReleased === 0);
+    Event::assertNotDispatched(ReleaseCompleted::class);
 
     $runs = AuditRows::all('release.run');
 
@@ -103,6 +103,40 @@ it('leaves the snapshot of an edition that is still active alone', function (): 
     expect($result->outcome)->toBe(ReleaseOutcome::Idle);
     expect(Releases::snapshotCount())->toBe(1);
     expect(file_get_contents($path))->toBe($contents);
+});
+
+it('writes the final snapshot again when the file holds the document of another edition', function (): void {
+    $path = SnapshotPath::fresh();
+    FrozenClock::at('2026-12-14 08:00:00');
+    $earlier = EditionFactory::new()->real()->closed()->createOne(['year' => 2025]);
+    $edition = EditionFactory::new()->real()->closed()->createOne(['year' => 2026]);
+    PublishedSnapshotFactory::new()->forEdition($edition->id)->versioned(3, true)->createOne();
+    mkdir(dirname($path), 0755, true);
+    file_put_contents($path, json_encode([
+        'edition' => ['id' => $earlier->id, 'name' => 'NDDU Intramurals 2025', 'year' => 2025],
+        'generated_at' => '2026-12-14T16:05:00+08:00',
+        'version' => 3,
+        'final' => true,
+    ], JSON_THROW_ON_ERROR));
+
+    $result = resolve(FinalizeClosedEditionAction::class)->execute(ActorData::system());
+
+    expect($result->outcome)->toBe(ReleaseOutcome::Rewritten);
+    expect($result->editionId)->toBe($edition->id);
+    expect(data_get(Releases::fileDocument($path), 'edition.id'))->toBe($edition->id);
+});
+
+it('removes a stray file when no closed edition has a snapshot', function (): void {
+    $path = SnapshotPath::fresh();
+    FrozenClock::at('2026-12-14 08:00:00');
+    PublicRankingWorld::closedReal();
+    mkdir(dirname($path), 0755, true);
+    file_put_contents($path, '{"edition":{"id":9,"name":"NDDU","year":2025},"version":4,"generated_at":"2025-12-14T16:05:00+08:00"}');
+
+    $result = resolve(FinalizeClosedEditionAction::class)->execute(ActorData::system());
+
+    expect($result->outcome)->toBe(ReleaseOutcome::Cleared);
+    expect(file_exists($path))->toBeFalse();
 });
 
 it('has nothing to finalize when a closed edition never released anything', function (): void {

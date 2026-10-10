@@ -40,7 +40,11 @@ final readonly class RewriteSnapshotFileAction
 
         $latest = $this->snapshots->latest();
 
-        if (! $latest instanceof PublishedSnapshotData || $this->isCurrent($latest)) {
+        if (! $latest instanceof PublishedSnapshotData) {
+            return $this->withdraw($actor);
+        }
+
+        if ($this->isCurrent($latest)) {
             return ReleaseResultData::idle();
         }
 
@@ -60,10 +64,31 @@ final readonly class RewriteSnapshotFileAction
         return new ReleaseResultData(ReleaseOutcome::Rewritten, $latest->editionId, $latest->version, 0);
     }
 
+    private function withdraw(ActorData $actor): ReleaseResultData
+    {
+        if (! $this->file->exists()) {
+            return ReleaseResultData::idle();
+        }
+
+        $this->database->transaction(function () use ($actor): void {
+            $this->audit->execute(new AuditEntryData(
+                action: AuditAction::ReleaseRun,
+                actor: $actor,
+                subject: AuditSubject::Release,
+                before: ['edition_id' => $this->file->currentEditionId(), 'version' => $this->file->currentVersion()],
+                reason: 'snapshot_file_removed',
+            ));
+
+            $this->file->remove();
+        });
+
+        return new ReleaseResultData(ReleaseOutcome::Cleared, null, null, 0);
+    }
+
     private function isCurrent(PublishedSnapshotData $snapshot): bool
     {
         $generatedAt = $snapshot->payload['generated_at'] ?? null;
 
-        return is_string($generatedAt) && $this->file->matches($snapshot->version, $generatedAt);
+        return is_string($generatedAt) && $this->file->matches($snapshot->editionId, $snapshot->version, $generatedAt);
     }
 }

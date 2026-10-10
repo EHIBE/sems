@@ -20,10 +20,16 @@ final readonly class ServeBoardSnapshotAction
 
     public function execute(): ?SnapshotDocument
     {
-        return $this->fromFile() ?? $this->fromDatabase();
+        $latest = $this->snapshots->latest();
+
+        if (! $latest instanceof PublishedSnapshotData) {
+            return null;
+        }
+
+        return $this->fromFile($latest->editionId) ?? $this->fromDatabase($latest);
     }
 
-    private function fromFile(): ?SnapshotDocument
+    private function fromFile(int $editionId): ?SnapshotDocument
     {
         $contents = $this->file->contents();
 
@@ -31,17 +37,19 @@ final readonly class ServeBoardSnapshotAction
             return null;
         }
 
-        $version = $this->json->decode($contents)['version'] ?? null;
+        $document = $this->json->decode($contents);
+
+        if ($document === null || $this->json->editionId($document) !== $editionId) {
+            return null;
+        }
+
+        $version = $document['version'] ?? null;
 
         return is_int($version) ? new SnapshotDocument($version, $contents) : null;
     }
 
-    private function fromDatabase(): ?SnapshotDocument
+    private function fromDatabase(PublishedSnapshotData $latest): SnapshotDocument
     {
-        $latest = $this->snapshots->latest();
-
-        return $latest instanceof PublishedSnapshotData
-            ? new SnapshotDocument($latest->version, $this->json->encode($latest->payload))
-            : null;
+        return new SnapshotDocument($latest->version, $this->json->encode($latest->payload));
     }
 }

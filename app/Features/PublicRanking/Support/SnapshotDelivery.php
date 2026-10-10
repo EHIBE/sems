@@ -21,6 +21,10 @@ final readonly class SnapshotDelivery
     {
         $this->file->write($snapshot->version, $this->json->encode($snapshot->payload));
 
+        if ($versionsReleased < 1) {
+            return;
+        }
+
         $this->dispatcher->dispatch(new ReleaseCompleted(
             editionId: $snapshot->editionId,
             version: $snapshot->version,

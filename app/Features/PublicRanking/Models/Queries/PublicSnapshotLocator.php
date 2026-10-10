@@ -68,6 +68,10 @@ final readonly class PublicSnapshotLocator
             $payload[(string) $key] = $value;
         }
 
+        $edition = is_array($payload['edition'] ?? null) ? $payload['edition'] : [];
+        unset($edition['id']);
+        $payload['edition'] = ['id' => $snapshot->edition_id, ...$edition];
+
         return new PublishedSnapshotData($snapshot->edition_id, $snapshot->version, $payload);
     }
 }

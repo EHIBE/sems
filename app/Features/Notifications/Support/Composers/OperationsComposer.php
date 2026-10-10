@@ -63,6 +63,10 @@ final readonly class OperationsComposer
      */
     public function releaseCompleted(ReleaseCompleted $event): array
     {
+        if ($event->versionsReleased < 1) {
+            return [];
+        }
+
         $context = $this->contexts->forEdition($event->editionId);
 
         if (! $context instanceof ComposerContext) {

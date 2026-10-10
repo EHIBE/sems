@@ -46,6 +46,17 @@ final readonly class SnapshotJson
         return $payload;
     }
 
+    /**
+     * @param  array<string, mixed>  $document
+     */
+    public function editionId(array $document): ?int
+    {
+        $edition = $document['edition'] ?? null;
+        $id = is_array($edition) ? ($edition['id'] ?? null) : null;
+
+        return is_int($id) ? $id : null;
+    }
+
     public function etag(int $version, string $json): string
     {
         return '"v'.$version.'-'.substr(hash('sha256', $json), 0, 12).'"';

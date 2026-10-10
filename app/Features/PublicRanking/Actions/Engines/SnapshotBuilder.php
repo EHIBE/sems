@@ -14,7 +14,7 @@ use App\Features\Standings\DTOs\StandingRowData;
  * @phpstan-type DepartmentLine array{code: string, name: string, team_name: string, colors: array{fill: string|null, text: string|null, outline: string|null}}
  * @phpstan-type StandingLine array{rank: int, department: DepartmentLine, points: float, gold: int, silver: int, bronze: int, events_counted: int, tied: bool}
  * @phpstan-type RecentLine array{event: string, category: string, ranks: list<RankLine>, released_at: string, corrected: bool, previous_ranks: list<RankLine>}
- * @phpstan-type SnapshotPayload array{edition: array{name: string, year: int}, generated_at: string, version: int, final: bool, standings: list<StandingLine>, recent: list<RecentLine>, notes: list<string>}
+ * @phpstan-type SnapshotPayload array{edition: array{id: int, name: string, year: int}, generated_at: string, version: int, final: bool, standings: list<StandingLine>, recent: list<RecentLine>, notes: list<string>}
  */
 final readonly class SnapshotBuilder
 {
@@ -26,7 +26,7 @@ final readonly class SnapshotBuilder
     public function execute(SnapshotInput $input): array
     {
         return [
-            'edition' => ['name' => $input->edition->name, 'year' => $input->edition->year],
+            'edition' => ['id' => $input->edition->id, 'name' => $input->edition->name, 'year' => $input->edition->year],
             'generated_at' => $input->generatedAt->setTimezone($input->timezone)->toIso8601String(),
             'version' => $input->version,
             'final' => $input->final,

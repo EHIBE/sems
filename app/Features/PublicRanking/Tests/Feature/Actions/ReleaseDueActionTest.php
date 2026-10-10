@@ -20,6 +20,7 @@ use App\Shared\Audit\AuditRecorder;
 use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\ActorKind;
 use Database\Factories\EditionFactory;
+use Database\Factories\PublishedSnapshotFactory;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Thrown;
 
@@ -364,8 +365,217 @@ it('keeps the committed snapshot and the old file when the file cannot be replac
     expect(Releases::fileDocument($path)['version'])->toBe(2);
     expect(data_get(Releases::fileDocument($path), 'recent.*.event'))->toBe(['Chess', 'Basketball']);
     expect(Releases::snapshotCount())->toBe(2);
-    Event::assertDispatched(ReleaseCompleted::class, static fn (ReleaseCompleted $event): bool => $event->version === 2 && $event->versionsReleased === 0);
+    Event::assertNotDispatched(ReleaseCompleted::class);
     expect(Releases::run()->outcome)->toBe(ReleaseOutcome::Idle);
+});
+
+it('does not announce a release when the file is only written again', function (string $damage): void {
+    $path = SnapshotPath::fresh();
+    FrozenClock::at('2026-12-14 08:00:00');
+    $world = PublicRankingWorld::activeReal();
+    Releases::afterReleasing($world);
+    Event::fake([ReleaseCompleted::class]);
+
+    if ($damage === 'removed') {
+        unlink($path);
+    } else {
+        file_put_contents($path, '{"version":');
+    }
+
+    $result = Releases::run();
+
+    expect($result->outcome)->toBe(ReleaseOutcome::Rewritten);
+    expect($result->versionsReleased)->toBe(0);
+    expect(Releases::fileDocument($path)['version'])->toBe(1);
+    Event::assertNotDispatched(ReleaseCompleted::class);
+})->with(['removed', 'damaged']);
+
+it('removes the file of the earlier edition when a new edition is active and has no snapshot yet', function (): void {
+    $path = SnapshotPath::fresh();
+    FrozenClock::at('2026-12-14 08:00:00');
+    $earlier = PublicRankingWorld::activeReal();
+    Releases::afterReleasing($earlier);
+    Releases::close($earlier->editionId);
+    Releases::run();
+    EditionFactory::new()->real()->active()->createOne(['year' => 2027]);
+    Event::fake([ReleaseCompleted::class]);
+
+    expect(Releases::fileDocument($path)['final'])->toBeTrue();
+
+    $result = Releases::run();
+
+    expect($result->outcome)->toBe(ReleaseOutcome::Cleared);
+    expect($result->editionId)->toBeNull();
+    expect($result->versionsReleased)->toBe(0);
+    expect(file_exists($path))->toBeFalse();
+    expect(SnapshotPath::leftovers($path))->toBe([]);
+    expect(Releases::snapshotCount())->toBe(2);
+    Event::assertNotDispatched(ReleaseCompleted::class);
+
+    $runs = AuditRows::all('release.run');
+
+    expect($runs)->toHaveCount(3);
+    expect($runs[2]['reason'])->toBe('snapshot_file_removed');
+    expect($runs[2]['edition_id'])->toBeNull();
+    expect($runs[2]['before'])->toBe(['edition_id' => $earlier->editionId, 'version' => 2]);
+    expect($runs[2]['after'])->toBeNull();
+    expect($runs[2]['actor_type'])->toBe('system');
+});
+
+it('has nothing left to remove on the next run', function (): void {
+    $path = SnapshotPath::fresh();
+    FrozenClock::at('2026-12-14 08:00:00');
+    $earlier = PublicRankingWorld::activeReal();
+    Releases::afterReleasing($earlier);
+    Releases::close($earlier->editionId);
+    Releases::run();
+    EditionFactory::new()->real()->active()->createOne(['year' => 2027]);
+    Releases::run();
+    $audit = count(AuditRows::all());
+
+    $again = Releases::run();
+
+    expect($again->outcome)->toBe(ReleaseOutcome::Idle);
+    expect(file_exists($path))->toBeFalse();
+    expect(count(AuditRows::all()))->toBe($audit);
+});
+
+it('releases the first result of the new edition after the file of the earlier edition was removed', function (): void {
+    $path = SnapshotPath::fresh();
+    $clock = FrozenClock::at('2026-12-14 08:00:00');
+    $earlier = PublicRankingWorld::activeReal();
+    Releases::afterReleasing($earlier);
+    Releases::close($earlier->editionId);
+    Releases::run();
+    $newEdition = EditionFactory::new()->real()->active()->createOne(['year' => 2027]);
+    Releases::run();
+    $current = $earlier->alongside($newEdition->id);
+    $current->approve($current->event('Basketball'), ['CEAT', 'BC', 'CEAS', 'SHS', 'CHS'], FixtureStandings::at('2026-12-14 08:30:00'));
+
+    $clock->advanceSeconds(3600);
+
+    $result = Releases::run();
+    $document = Releases::fileDocument($path);
+
+    expect($result->outcome)->toBe(ReleaseOutcome::Released);
+    expect($result->editionId)->toBe($newEdition->id);
+    expect($result->version)->toBe(1);
+    expect(data_get($document, 'edition.id'))->toBe($newEdition->id);
+    expect($document['final'])->toBeFalse();
+    expect(data_get($document, 'standings.0.department.code'))->toBe('CEAT');
+});
+
+it('replaces the file of the earlier edition when the new edition releases before it was removed', function (): void {
+    $path = SnapshotPath::fresh();
+    $clock = FrozenClock::at('2026-12-14 08:00:00');
+    $earlier = PublicRankingWorld::activeReal();
+    Releases::afterReleasing($earlier);
+    Releases::close($earlier->editionId);
+    Releases::run();
+    $newEdition = EditionFactory::new()->real()->active()->createOne(['year' => 2027]);
+    $current = $earlier->alongside($newEdition->id);
+    $current->approve($current->event('Chess'), ['CEAT', 'BC', 'CEAS', 'SHS', 'CHS'], FixtureStandings::at('2026-12-14 08:30:00'));
+
+    $clock->advanceSeconds(3600);
+
+    $result = Releases::run();
+
+    expect($result->outcome)->toBe(ReleaseOutcome::Released);
+    expect(data_get(Releases::fileDocument($path), 'edition.id'))->toBe($newEdition->id);
+    expect(data_get(Releases::fileDocument($path), 'version'))->toBe(1);
+    expect(SnapshotPath::leftovers($path))->toBe([]);
+});
+
+it('removes a damaged file when no snapshot belongs to the current edition', function (): void {
+    $path = SnapshotPath::fresh();
+    FrozenClock::at('2026-12-14 08:00:00');
+    PublicRankingWorld::activeReal();
+    mkdir(dirname($path), 0755, true);
+    file_put_contents($path, '{"version":');
+
+    $result = Releases::run();
+
+    expect($result->outcome)->toBe(ReleaseOutcome::Cleared);
+    expect(file_exists($path))->toBeFalse();
+});
+
+it('removes a stray file when no edition has a snapshot at all', function (): void {
+    $path = SnapshotPath::fresh();
+    FrozenClock::at('2026-12-14 08:00:00');
+    mkdir(dirname($path), 0755, true);
+    file_put_contents($path, '{"edition":{"id":9,"name":"NDDU","year":2025},"version":4,"generated_at":"2025-12-14T16:05:00+08:00"}');
+
+    $result = Releases::run();
+
+    expect($result->outcome)->toBe(ReleaseOutcome::Cleared);
+    expect(file_exists($path))->toBeFalse();
+    expect(Releases::snapshotCount())->toBe(0);
+});
+
+it('removes the file left by an earlier edition while only a rehearsal is active', function (): void {
+    $path = SnapshotPath::fresh();
+    FrozenClock::at('2026-12-14 08:00:00');
+    PublicRankingWorld::activeRehearsal();
+    mkdir(dirname($path), 0755, true);
+    file_put_contents($path, '{"edition":{"id":9,"name":"NDDU","year":2025},"version":4,"generated_at":"2025-12-14T16:05:00+08:00"}');
+
+    expect(Releases::run()->outcome)->toBe(ReleaseOutcome::Cleared);
+    expect(file_exists($path))->toBeFalse();
+});
+
+it('writes the file again when it holds another edition with the same version and time', function (): void {
+    $path = SnapshotPath::fresh();
+    FrozenClock::at('2026-12-14 08:00:00');
+    $earlier = EditionFactory::new()->real()->closed()->createOne(['year' => 2025]);
+    $edition = EditionFactory::new()->real()->active()->createOne(['year' => 2026]);
+    PublishedSnapshotFactory::new()->forEdition($edition->id)->versioned(1)->createOne();
+    mkdir(dirname($path), 0755, true);
+    file_put_contents($path, json_encode([
+        'edition' => ['id' => $earlier->id, 'name' => 'NDDU Intramurals 2025', 'year' => 2025],
+        'generated_at' => '2026-12-14T16:05:00+08:00',
+        'version' => 1,
+        'final' => true,
+    ], JSON_THROW_ON_ERROR));
+
+    $result = Releases::run();
+    $document = Releases::fileDocument($path);
+
+    expect($result->outcome)->toBe(ReleaseOutcome::Rewritten);
+    expect($result->editionId)->toBe($edition->id);
+    expect(data_get($document, 'edition.id'))->toBe($edition->id);
+    expect($document['final'])->toBeFalse();
+    expect(Releases::run()->outcome)->toBe(ReleaseOutcome::Idle);
+});
+
+it('writes the file again when it carries no edition at all', function (): void {
+    $path = SnapshotPath::fresh();
+    FrozenClock::at('2026-12-14 08:00:00');
+    $edition = EditionFactory::new()->real()->active()->createOne();
+    PublishedSnapshotFactory::new()->forEdition($edition->id)->versioned(1)->createOne();
+    mkdir(dirname($path), 0755, true);
+    file_put_contents($path, '{"version":1,"generated_at":"2026-12-14T16:05:00+08:00"}');
+
+    expect(Releases::run()->outcome)->toBe(ReleaseOutcome::Rewritten);
+    expect(data_get(Releases::fileDocument($path), 'edition.id'))->toBe($edition->id);
+});
+
+it('keeps the file and fails the run when it cannot be removed, and removes it once it can', function (): void {
+    $path = SnapshotPath::fresh();
+    FrozenClock::at('2026-12-14 08:00:00');
+    PublicRankingWorld::activeReal();
+    mkdir(dirname($path), 0755, true);
+    file_put_contents($path, '{"edition":{"id":9,"name":"NDDU","year":2025},"version":4,"generated_at":"2025-12-14T16:05:00+08:00"}');
+    Releases::undeletableFile();
+
+    Thrown::by(static fn (): mixed => Releases::run(), SnapshotWriteException::class);
+
+    expect(file_exists($path))->toBeTrue();
+    expect(AuditRows::all('release.run'))->toBe([]);
+
+    Releases::workingFile();
+
+    expect(Releases::run()->outcome)->toBe(ReleaseOutcome::Cleared);
+    expect(file_exists($path))->toBeFalse();
 });
 
 it('writes the file again when it was removed or holds another version', function (string $damage): void {

@@ -20,7 +20,7 @@ it('builds the public document of docs/14 from released standings', function ():
     $payload = new SnapshotBuilder()->execute(FixtureStandings::input($standings));
 
     expect($payload)->toBe([
-        'edition' => ['name' => 'NDDU Intramurals 2026', 'year' => 2026],
+        'edition' => ['id' => 1, 'name' => 'NDDU Intramurals 2026', 'year' => 2026],
         'generated_at' => '2026-12-14T16:05:00+08:00',
         'version' => 17,
         'final' => false,
@@ -272,17 +272,20 @@ it('puts only allow listed keys in the document', function (): void {
     expect(array_keys($payload))->toBe(['edition', 'generated_at', 'version', 'final', 'standings', 'recent', 'notes']);
 });
 
-it('leaves every internal id out of the document', function (): void {
+it('leaves every internal id out of the document except the id of the edition', function (): void {
     $events = [FixtureStandings::event('Basketball', 'Sports', ['BC' => 1, 'CEAT' => 2], FixtureStandings::at('2026-12-14 08:00:00'), eventId: 4242)];
     $standings = FixtureStandings::standings([FixtureStandings::row('BC', 1, 270)], $events);
 
-    $json = new SnapshotJson()->encode(new SnapshotBuilder()->execute(FixtureStandings::input($standings)));
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input($standings));
+    $json = new SnapshotJson()->encode($payload);
 
+    expect($payload['edition']['id'])->toBe(FixtureStandings::edition()->id);
     expect($json)->not->toContain('4242');
     expect($json)->not->toContain('department_id');
     expect($json)->not->toContain('event_id');
     expect($json)->not->toContain('version_id');
     expect($json)->not->toContain('inputs_hash');
+    expect(PayloadKeys::violations($payload))->toBe([]);
 });
 
 it('does not touch the events it is given', function (): void {

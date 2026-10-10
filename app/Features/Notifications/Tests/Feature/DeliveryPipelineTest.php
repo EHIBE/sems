@@ -15,7 +15,9 @@ use App\Features\Notifications\Models\NotificationLogEntry;
 use App\Features\Notifications\Tests\Support\MatrixWorld;
 use App\Features\Notifications\Tests\Support\NotificationWorld;
 use App\Features\Notifications\Tests\Support\Plans;
+use App\Features\PublicRanking\Events\ReleaseCompleted;
 use App\Features\Verification\Events\QueueAgeExceeded;
+use Carbon\CarbonImmutable;
 use Illuminate\Broadcasting\BroadcastException;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Queue\Jobs\FakeJob;
@@ -98,6 +100,36 @@ it('delivers a system alert to JPG only', function (): void {
     expect(notificationsNotifiedUsers())->toBe(notificationsSorted([$world->jpg]));
     expect($broadcaster->channelNames())->toContain('private-role.jpg');
     expect($broadcaster->channelNames())->not->toContain('private-role.coa.'.$world->editionId);
+});
+
+it('delivers a late backup or a full disk to JPG like every other system alert', function (string $kind, string $message): void {
+    $world = MatrixWorld::create();
+    $broadcaster = NotificationWorld::recordBroadcasts();
+
+    event(new JpgAlertRaised($kind, 'critical', $message));
+
+    $notification = DatabaseNotification::query()->firstOrFail();
+
+    expect(notificationsNotifiedUsers())->toBe(notificationsSorted([$world->jpg]));
+    expect($broadcaster->channelNames())->toContain('private-role.jpg');
+    expect($broadcaster->channelNames())->not->toContain('private-role.coa.'.$world->editionId);
+    expect($notification->type)->toBe('health.alert');
+    expect(data_get($notification->data, 'title'))->toBe('System alert');
+    expect(data_get($notification->data, 'body'))->toBe($message);
+})->with([
+    'late backup' => ['backup_late', 'Last backup: 4 days ago. backups: 4 days ago (3 kept). Expected every night.'],
+    'full disk' => ['disk_space_low', 'Disk free: 2.1 GB free (93% used). Storage: 2.1 GB free of 30 GB (93% used).'],
+]);
+
+it('tells nobody about a release that released no result', function (): void {
+    $world = MatrixWorld::create();
+    $broadcaster = NotificationWorld::recordBroadcasts();
+
+    event(new ReleaseCompleted($world->editionId, 5, 0, CarbonImmutable::parse('2026-12-14 08:05:00', 'UTC')));
+
+    expect(notificationsNotifiedUsers())->toBe([]);
+    expect($broadcaster->channelNames())->toBe([]);
+    expect(NotificationLogEntry::query()->count())->toBe(0);
 });
 
 it('logs every attempt of the pipeline with its channel, recipient and status', function (): void {

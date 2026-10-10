@@ -163,3 +163,76 @@ it('accepts reads only', function (): void {
     post(route('board.standings'))->assertStatus(405);
     delete(route('board.standings'))->assertStatus(405);
 });
+
+it('does not serve the file of an earlier edition once a new edition is active', function (): void {
+    $path = SnapshotPath::fresh();
+    FrozenClock::at('2026-12-14 08:00:00');
+    $earlier = PublicRankingWorld::activeReal();
+    Releases::afterReleasing($earlier);
+    Releases::close($earlier->editionId);
+    Releases::run();
+    EditionFactory::new()->real()->active()->createOne(['year' => 2027]);
+
+    expect(file_exists($path))->toBeTrue();
+
+    $response = get(route('board.standings'));
+
+    $response->assertNotFound();
+    $response->assertJson(['message' => 'Standings will appear after the first verified result is released.']);
+});
+
+it('serves the snapshot of the current edition when the file holds another edition', function (): void {
+    $path = SnapshotPath::fresh();
+    FrozenClock::at('2026-12-14 08:00:00');
+    $earlier = PublicRankingWorld::activeReal();
+    Releases::afterReleasing($earlier);
+    Releases::close($earlier->editionId);
+    Releases::run();
+    $current = EditionFactory::new()->real()->active()->createOne(['year' => 2027]);
+    PublishedSnapshotFactory::new()->forEdition($current->id)->versioned(1)->createOne();
+
+    $response = get(route('board.standings'));
+    $document = Releases::decode($response->getContent());
+
+    $response->assertOk();
+
+    expect(data_get($document, 'edition.id'))->toBe($current->id);
+    expect($document['final'])->toBeFalse();
+    expect($response->getContent())->not->toBe(file_get_contents($path));
+});
+
+it('does not serve a stray file while no edition has a snapshot', function (): void {
+    $path = SnapshotPath::fresh();
+    mkdir(dirname($path), 0755, true);
+    file_put_contents($path, '{"edition":{"id":9,"name":"NDDU","year":2025},"version":4,"generated_at":"2025-12-14T16:05:00+08:00","final":true}');
+
+    get(route('board.standings'))->assertNotFound();
+});
+
+it('does not serve a file that carries no edition', function (): void {
+    $path = SnapshotPath::fresh();
+    $edition = EditionFactory::new()->real()->active()->createOne();
+    PublishedSnapshotFactory::new()->forEdition($edition->id)->versioned(1)->createOne();
+    mkdir(dirname($path), 0755, true);
+    file_put_contents($path, '{"version":9,"generated_at":"2020-01-01T00:00:00+08:00"}');
+
+    $response = get(route('board.standings'));
+
+    $response->assertOk();
+
+    expect(Releases::decode($response->getContent())['version'])->toBe(1);
+});
+
+it('carries the edition id only at the edition of the document', function (): void {
+    SnapshotPath::fresh();
+    FrozenClock::at('2026-12-14 08:00:00');
+    $world = PublicRankingWorld::activeReal();
+    Releases::afterReleasing($world);
+
+    $document = Releases::decode(get(route('board.standings'))->getContent());
+
+    expect(data_get($document, 'edition.id'))->toBe($world->editionId);
+    expect(PayloadKeys::violations($document))->toBe([]);
+    expect(PayloadKeys::violations(['standings' => [['department' => ['id' => 5]]]]))->toBe(['standings.0.department.id']);
+    expect(PayloadKeys::violations(['user' => ['id' => 5]]))->toBe(['user', 'user.id']);
+});

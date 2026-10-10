@@ -14,6 +14,8 @@ final class PayloadKeys
         'notes',
     ];
 
+    public const array ALLOWED_PATHS = ['edition.id'];
+
     /**
      * @param  array<array-key, mixed>  $payload
      * @return list<string> Every key path that is not on the allow list
@@ -25,7 +27,7 @@ final class PayloadKeys
         foreach ($payload as $key => $value) {
             $here = $path === '' ? (string) $key : $path.'.'.$key;
 
-            if (is_string($key) && ! in_array($key, self::ALLOWED, true)) {
+            if (is_string($key) && ! in_array($key, self::ALLOWED, true) && ! in_array($here, self::ALLOWED_PATHS, true)) {
                 $violations[] = $here;
             }
 

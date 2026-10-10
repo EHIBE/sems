@@ -24,6 +24,11 @@ final class SnapshotWriteException extends RuntimeException
         return new self("The snapshot file {$path} could not be replaced. The previous file is unchanged.", 0, $previous);
     }
 
+    public static function remove(string $path, ?Throwable $previous = null): self
+    {
+        return new self("The snapshot file {$path} could not be removed.", 0, $previous);
+    }
+
     public static function versionMismatch(int $version): self
     {
         return new self("The snapshot document does not carry version {$version}, so it is not written.");

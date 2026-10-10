@@ -14,6 +14,7 @@ final readonly class SnapshotFile
         private PublicSnapshotSettings $settings,
         private SnapshotJson $json,
         private ?Closure $mover = null,
+        private ?Closure $remover = null,
     ) {}
 
     public function write(int $version, string $json): void
@@ -44,6 +45,32 @@ final readonly class SnapshotFile
         }
     }
 
+    public function exists(): bool
+    {
+        return is_file($this->settings->path);
+    }
+
+    public function remove(): void
+    {
+        $path = $this->settings->path;
+
+        if (! is_file($path)) {
+            return;
+        }
+
+        $remover = $this->remover ?? unlink(...);
+
+        try {
+            $removed = $remover($path);
+        } catch (ErrorException $errorException) {
+            throw SnapshotWriteException::remove($path, $errorException);
+        }
+
+        if ($removed !== true) {
+            throw SnapshotWriteException::remove($path);
+        }
+    }
+
     public function currentVersion(): ?int
     {
         $version = $this->document()['version'] ?? null;
@@ -51,11 +78,18 @@ final readonly class SnapshotFile
         return is_int($version) ? $version : null;
     }
 
-    public function matches(int $version, string $generatedAt): bool
+    public function currentEditionId(): ?int
+    {
+        return $this->json->editionId($this->document());
+    }
+
+    public function matches(int $editionId, int $version, string $generatedAt): bool
     {
         $document = $this->document();
 
-        return ($document['version'] ?? null) === $version && ($document['generated_at'] ?? null) === $generatedAt;
+        return $this->json->editionId($document) === $editionId
+            && ($document['version'] ?? null) === $version
+            && ($document['generated_at'] ?? null) === $generatedAt;
     }
 
     public function contents(): ?string

@@ -262,6 +262,13 @@ it('words a public release and counts the results', function (): void {
     expect(Plans::message(Plans::compose($single), 'ssg')->summary)->toBe('Public ranking updated: 1 result released.');
 });
 
+it('sends nothing for a release that released no result', function (): void {
+    $world = MatrixWorld::create();
+    $nothing = new ReleaseCompleted($world->editionId, 5, 0, CarbonImmutable::parse('2026-12-14 08:05:00', 'UTC'));
+
+    expect(Plans::compose($nothing))->toBe([]);
+});
+
 it('words the queue age alert for SSG and COA', function (): void {
     $world = MatrixWorld::create();
 

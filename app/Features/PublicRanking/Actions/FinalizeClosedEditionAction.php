@@ -43,9 +43,14 @@ final readonly class FinalizeClosedEditionAction
         $this->authorizer->authorizeRelease($actor);
 
         $latest = $this->snapshots->latest();
-        $edition = $latest instanceof PublishedSnapshotData ? $this->editions->find($latest->editionId) : null;
 
-        if (! $latest instanceof PublishedSnapshotData || ! $edition instanceof EditionData || ! $this->isClosedReal($edition)) {
+        if (! $latest instanceof PublishedSnapshotData) {
+            return $this->rewrite->execute($actor);
+        }
+
+        $edition = $this->editions->find($latest->editionId);
+
+        if (! $edition instanceof EditionData || ! $this->isClosedReal($edition)) {
             return ReleaseResultData::idle();
         }
 

@@ -8,6 +8,7 @@ use App\Features\PublicRanking\Tests\Support\FrozenClock;
 use App\Features\PublicRanking\Tests\Support\PublicRankingWorld;
 use App\Features\PublicRanking\Tests\Support\Releases;
 use App\Features\PublicRanking\Tests\Support\SnapshotPath;
+use Database\Factories\EditionFactory;
 use Illuminate\Support\Facades\Artisan;
 
 afterEach(function (): void {
@@ -93,4 +94,39 @@ it('marks the snapshot as final after the edition closed', function (): void {
 
 it('is registered with the console kernel', function (): void {
     expect(array_key_exists('uss:release-due', Artisan::all()))->toBeTrue();
+});
+
+it('removes the file of an earlier edition and says so when a new edition has nothing released yet', function (): void {
+    $path = SnapshotPath::fresh();
+    FrozenClock::at('2026-12-14 08:00:00');
+    $earlier = PublicRankingWorld::activeReal();
+    Releases::afterReleasing($earlier);
+    Releases::close($earlier->editionId);
+    Releases::run();
+    EditionFactory::new()->real()->active()->createOne(['year' => 2027]);
+
+    Artisans::run('uss:release-due')
+        ->expectsOutputToContain('Removed the snapshot file because no snapshot belongs to the current edition.')
+        ->assertExitCode(0);
+
+    expect(file_exists($path))->toBeFalse();
+
+    Artisans::run('uss:release-due')
+        ->expectsOutputToContain('Nothing to release.')
+        ->assertExitCode(0);
+});
+
+it('fails with a message when the file of an earlier edition cannot be removed', function (): void {
+    $path = SnapshotPath::fresh();
+    FrozenClock::at('2026-12-14 08:00:00');
+    PublicRankingWorld::activeReal();
+    mkdir(dirname($path), 0755, true);
+    file_put_contents($path, '{"edition":{"id":9,"name":"NDDU","year":2025},"version":4,"generated_at":"2025-12-14T16:05:00+08:00"}');
+    Releases::undeletableFile();
+
+    Artisans::run('uss:release-due')
+        ->expectsOutputToContain('could not be removed')
+        ->assertExitCode(1);
+
+    expect(file_exists($path))->toBeTrue();
 });

@@ -44,6 +44,16 @@ final class Releases
         ));
     }
 
+    public static function undeletableFile(): void
+    {
+        app()->instance(SnapshotFile::class, new SnapshotFile(
+            resolve(PublicSnapshotSettings::class),
+            new SnapshotJson,
+            null,
+            SnapshotPath::refusingRemover(),
+        ));
+    }
+
     public static function workingFile(): void
     {
         app()->forgetInstance(SnapshotFile::class);
