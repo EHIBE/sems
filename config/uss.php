@@ -32,4 +32,8 @@ return [
         'offsite_disk' => env('USS_BACKUP_OFFSITE_DISK'),
         'archive_password' => env('USS_BACKUP_ARCHIVE_PASSWORD'),
     ],
+
+    'local_accounts' => [
+        'password' => env('USS_LOCAL_ACCOUNTS_PASSWORD'),
+    ],
 ];

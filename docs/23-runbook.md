@@ -58,6 +58,8 @@ The password and the PINs that these commands and the seeder print are shown onc
 
 `php artisan db:seed` loads the reference data (departments, categories, venues). `php artisan db:seed --class=DemoRehearsalSeeder` then builds the demo day through the same Actions the panels use. It needs the reference data first and refuses to run when a rehearsal edition already exists (use `uss:rehearsal:reset`). The whole seeding runs in one database transaction, so a failure leaves nothing half-built, and it creates the judged round with `Round::query()->create` and not a factory, so it also runs after `composer install --no-dev`.
 
+`php artisan db:seed --class=LocalAccountsSeeder` creates fixed local logins for the four staff roles and four volunteers (emails `aa@aa.com` to `hh@hh.com`, usernames `jpg`, `ssg`, `coa`, `tvp`, `volunteer1` to `volunteer4`). The password is read from `USS_LOCAL_ACCOUNTS_PASSWORD` in `.env`, never from the repository, and the seeder refuses to run unless `APP_ENV` is `local` or `testing`. Staff sign in to the panels with the email, volunteers to the app with the username. It skips an account whose username or email already exists.
+
 | Created | Detail |
 |---|---|
 | Edition | `TrackBase rehearsal`, kind rehearsal, three days from today, release delay 2 minutes |

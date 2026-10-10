@@ -11,6 +11,7 @@ final class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
+            LocalAccountsSeeder::class,
             DepartmentSeeder::class,
             CategorySeeder::class,
             VenueSeeder::class,
