@@ -16,12 +16,12 @@ final class FeatureMap
         'Scoring' => ['Events'],
         'Submissions' => ['Events', 'Accounts', 'Audit', 'Scoring'],
         'Judging' => ['Events', 'Scoring', 'Submissions', 'Accounts', 'Audit'],
-        'Verification' => ['Submissions', 'Events', 'Scoring', 'Editions', 'Standings', 'Settings', 'Audit'],
+        'Verification' => ['Submissions', 'Events', 'Scoring', 'Editions', 'Standings', 'Settings', 'Audit', 'Accounts'],
         'Standings' => ['Submissions', 'Events', 'Editions', 'Scoring'],
         'PublicRanking' => ['Standings', 'Submissions', 'Editions', 'Settings', 'Audit'],
-        'Notifications' => ['Accounts', 'Settings'],
+        'Notifications' => ['Accounts', 'Settings', 'Editions', 'Events'],
         'Reporting' => [],
-        'Health' => [],
+        'Health' => ['Submissions', 'Editions'],
     ];
 
     private const array EVENT_LISTENERS = ['Notifications', 'Health'];

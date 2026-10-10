@@ -14,6 +14,7 @@ use App\Features\Events\Models\EventEntry;
 use App\Features\Events\Models\EventSession;
 use App\Features\Events\Models\PointsTableRow;
 use App\Features\Events\Models\VolunteerAssignment;
+use App\Features\Judging\Models\JudgingSetup;
 use App\Features\Scoring\Models\Round;
 use App\Features\Scoring\Policies\RoundAccess;
 use App\Features\Settings\Enums\SettingGroup;
@@ -23,6 +24,7 @@ use App\Features\Submissions\Models\Attachment;
 use App\Features\Submissions\Models\ForfeitReport;
 use App\Features\Submissions\Models\IdempotencyKey;
 use App\Features\Submissions\Models\ResultVersion;
+use App\Features\Verification\Models\Decision;
 use Illuminate\Auth\AuthManager;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route as RouteFacade;
@@ -323,6 +325,151 @@ final class AccessMatrix
                 'staff.attachments.show',
                 ['jpg_admin', 'ssg_officer', 'coa_member', 'tvp_staff', 'volunteer'],
                 fn (User $actor): bool => self::staffAllows($actor, 'staff.attachments.show'),
+            ),
+            MatrixRow::ability(
+                'verification.open',
+                ['coa_member'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('open', Decision::class),
+            ),
+            MatrixRow::ability(
+                'verification.release',
+                ['coa_member'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('release', Decision::class),
+            ),
+            MatrixRow::ability(
+                'verification.approve',
+                ['coa_member'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('approve', Decision::class),
+            ),
+            MatrixRow::ability(
+                'verification.correct',
+                ['coa_member'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('correct', Decision::class),
+            ),
+            MatrixRow::ability(
+                'verification.reject',
+                ['coa_member'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('reject', Decision::class),
+            ),
+            MatrixRow::ability(
+                'verification.lock',
+                ['coa_member'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('lock', Decision::class),
+            ),
+            MatrixRow::ability(
+                'verification.reopen',
+                ['coa_member'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('reopen', Decision::class),
+            ),
+            MatrixRow::ability(
+                'verification.discard',
+                ['coa_member'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('discard', Decision::class),
+            ),
+            MatrixRow::ability(
+                'verification.waive_photos',
+                ['coa_member'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('waivePhotos', Decision::class),
+            ),
+            MatrixRow::ability(
+                'verification.note',
+                ['coa_member'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('note', Decision::class),
+            ),
+            MatrixRow::ability(
+                'verification.expire_claims',
+                [],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('expireClaims', Decision::class),
+            ),
+            MatrixRow::ability(
+                'verification.record_superseded',
+                [],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('recordSuperseded', Decision::class),
+            ),
+            MatrixRow::ability(
+                'verification.check_queue_age',
+                [],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('checkQueueAge', Decision::class),
+            ),
+            MatrixRow::ability(
+                'verification.review',
+                ['coa_member'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('review', Decision::class),
+            ),
+            MatrixRow::ability(
+                'verification.view',
+                ['jpg_admin', 'ssg_officer', 'coa_member', 'tvp_staff'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('viewAny', Decision::class),
+            ),
+            MatrixRow::ability(
+                'judging.manage_setup',
+                ['jpg_admin', 'ssg_officer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('manageSetup', JudgingSetup::class),
+            ),
+            MatrixRow::ability(
+                'judging.request_unlock',
+                ['ssg_officer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('requestUnlock', JudgingSetup::class),
+            ),
+            MatrixRow::ability(
+                'judging.unlock',
+                ['coa_member'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('unlock', JudgingSetup::class),
+            ),
+            MatrixRow::ability(
+                'judging.enter_scores',
+                ['coa_member'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('enterScores', JudgingSetup::class),
+            ),
+            MatrixRow::ability(
+                'judging.answer_request',
+                ['coa_member'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('answerRequest', JudgingSetup::class),
+            ),
+            MatrixRow::ability(
+                'judging.reset_tools',
+                ['jpg_admin'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('resetTools', JudgingSetup::class),
+            ),
+            MatrixRow::ability(
+                'judging.score',
+                [],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('score', JudgingSetup::class),
+            ),
+            MatrixRow::ability(
+                'judging.tabulate',
+                [],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('tabulate', JudgingSetup::class),
+            ),
+            MatrixRow::ability(
+                'judging.create_setup',
+                [],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('createSetup', JudgingSetup::class),
+            ),
+            MatrixRow::route(
+                'api.judge.assignments',
+                [],
+                fn (User $actor): bool => self::apiAllows($actor, 'api.judge.assignments'),
+            ),
+            MatrixRow::route(
+                'api.judge.rounds.show',
+                [],
+                fn (User $actor): bool => self::apiAllows($actor, 'api.judge.rounds.show'),
+            ),
+            MatrixRow::route(
+                'api.judge.rounds.my-scores',
+                [],
+                fn (User $actor): bool => self::apiAllows($actor, 'api.judge.rounds.my-scores'),
+            ),
+            MatrixRow::route(
+                'api.judge.rounds.scores.update',
+                [],
+                fn (User $actor): bool => self::apiAllows($actor, 'api.judge.rounds.scores.update'),
+            ),
+            MatrixRow::route(
+                'api.judge.rounds.lock',
+                [],
+                fn (User $actor): bool => self::apiAllows($actor, 'api.judge.rounds.lock'),
             ),
             MatrixRow::route(
                 'api.volunteer.assignments',

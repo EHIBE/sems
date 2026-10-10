@@ -11,3 +11,5 @@ Artisan::command('inspire', function (): void {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('uss:idempotency:prune')->daily()->withoutOverlapping();
+Schedule::command('uss:verification:expire-claims')->everyMinute()->withoutOverlapping();
+Schedule::command('uss:verification:check-queue-age')->everyFiveMinutes()->withoutOverlapping();
