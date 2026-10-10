@@ -1,0 +1,36 @@
+import { initTheme } from '@trackbase/ui';
+import { createApp } from 'vue';
+import { createWebHistory } from 'vue-router';
+import App from './App.vue';
+import { installApp } from './app';
+import { createBrowserServices, type BrowserHooks } from './bootstrap';
+import { useSessionStore } from './features/auth/useSessionStore';
+import './styles.css';
+
+async function start(): Promise<void> {
+    initTheme();
+
+    const hooks: BrowserHooks = { onUnauthorized: () => undefined };
+    const { services, updates } = createBrowserServices(hooks);
+    const app = createApp(App);
+    const { router } = await installApp(
+        app,
+        services,
+        createWebHistory(import.meta.env.BASE_URL),
+        async (pinia) => {
+            const session = useSessionStore(pinia);
+
+            hooks.onUnauthorized = () => {
+                void session.expire();
+            };
+
+            await session.restore();
+        },
+    );
+
+    await router.isReady();
+    app.mount('#app');
+    updates.register();
+}
+
+void start();
