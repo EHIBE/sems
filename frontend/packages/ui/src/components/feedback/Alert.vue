@@ -38,7 +38,7 @@ const role = computed(() =>
         :data-tone="tone"
         :class="
             cn(
-                'rounded-card flex items-start gap-3 border border-current/40 p-4 text-base',
+                'rounded-control flex items-start gap-3 border-2 border-l-8 border-current/60 p-4 text-base',
                 toneSoftClasses[tone],
                 props.class,
             )
@@ -50,7 +50,9 @@ const role = computed(() =>
             class="mt-0.5 size-6 shrink-0"
         />
         <div class="grid min-w-0 flex-1 gap-1">
-            <p v-if="title !== undefined" class="font-semibold">{{ title }}</p>
+            <p v-if="title !== undefined" class="text-lg font-bold">
+                {{ title }}
+            </p>
             <div><slot /></div>
             <div v-if="$slots.action" class="mt-2 flex flex-wrap gap-2">
                 <slot name="action" />

@@ -3,14 +3,16 @@ import {
     Alert,
     Button,
     buttonVariants,
-    Card,
+    ConfirmDialog,
+    ErrorState,
     FormField,
     Select,
-    Skeleton,
+    SkeletonRows,
+    SyncPill,
     Textarea,
 } from '@trackbase/ui';
-import { CircleCheck } from 'lucide-vue-next';
-import { computed, onBeforeUnmount, onMounted, watch } from 'vue';
+import { CircleCheck, WifiOff } from 'lucide-vue-next';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import AppFrame from '../../shared/chrome/AppFrame.vue';
 import { MAX_FORFEIT_REASON_LENGTH } from '../../shared/config';
@@ -64,7 +66,37 @@ function preview(): Promise<string | null> {
     return forfeit.previewPhoto();
 }
 
+const confirming = ref(false);
+const chosenDepartment = computed(
+    () =>
+        forfeit.options.find(
+            (option) => option.value === String(draft.value?.entryId ?? ''),
+        )?.label ?? 'the team',
+);
+const consequences = computed(() => [
+    `Tell COA that ${chosenDepartment.value} did not play.`,
+    'Leave the decision about the result to COA.',
+    sync.online
+        ? 'Send the report now.'
+        : 'Save the report on this phone and send it when the connection is back.',
+]);
+
+function ask(): void {
+    if (forfeit.busy) {
+        return;
+    }
+
+    if (forfeit.isValid) {
+        confirming.value = true;
+
+        return;
+    }
+
+    void forfeit.send();
+}
+
 function send(): void {
+    confirming.value = false;
     void forfeit.send();
 }
 
@@ -82,29 +114,37 @@ onBeforeUnmount(() => {
         :back="backTarget"
         :nav="false"
     >
-        <div class="grid gap-4">
-            <div
+        <div class="grid gap-5">
+            <SkeletonRows
                 v-if="forfeit.load === 'loading' || forfeit.load === 'idle'"
-                aria-busy="true"
-            >
-                <Skeleton :lines="4" class="h-6" />
-            </div>
+                :rows="3"
+                label="Opening the forfeit form"
+            />
 
-            <Alert
+            <ErrorState
                 v-else-if="forfeit.load === 'error'"
-                tone="warning"
                 data-testid="forfeit-error"
+                :title="
+                    sync.online
+                        ? 'This form cannot be opened'
+                        : 'You are offline'
+                "
+                :description="forfeit.message ?? undefined"
+                :icon="sync.online ? undefined : WifiOff"
             >
-                {{ forfeit.message }}
-                <template #action>
-                    <RouterLink
-                        :to="backTarget"
-                        :class="buttonVariants({ variant: 'secondary' })"
-                    >
-                        Back to the event
-                    </RouterLink>
-                </template>
-            </Alert>
+                <RouterLink
+                    :to="backTarget"
+                    :class="
+                        buttonVariants({
+                            variant: 'primary',
+                            size: 'lg',
+                            class: 'w-full max-w-xs',
+                        })
+                    "
+                >
+                    Back to the event
+                </RouterLink>
+            </ErrorState>
 
             <template v-else-if="draft !== null">
                 <div
@@ -112,17 +152,30 @@ onBeforeUnmount(() => {
                     class="grid gap-4"
                     data-testid="forfeit-sent"
                 >
-                    <Card>
+                    <section
+                        class="border-lane grid gap-3 border-y-2 py-5"
+                        aria-live="polite"
+                    >
                         <div class="flex items-start gap-3">
                             <CircleCheck
                                 aria-hidden="true"
-                                class="text-success-ink mt-1 size-8 shrink-0"
+                                class="text-success-ink mt-1 size-9 shrink-0"
                             />
-                            <div class="grid gap-1">
-                                <h2 class="text-xl font-semibold">
+                            <div class="grid gap-2">
+                                <h2
+                                    class="text-2xl font-extrabold tracking-tight"
+                                >
                                     Forfeit report saved
                                 </h2>
-                                <p class="text-base">
+                                <SyncPill
+                                    :state="sync.online ? 'sending' : 'queued'"
+                                    :label="
+                                        sync.online
+                                            ? 'Sending'
+                                            : 'Saved, offline'
+                                    "
+                                />
+                                <p class="text-lg">
                                     {{
                                         sync.online
                                             ? 'It is being sent now.'
@@ -131,7 +184,7 @@ onBeforeUnmount(() => {
                                 </p>
                             </div>
                         </div>
-                    </Card>
+                    </section>
                     <RouterLink
                         :to="backTarget"
                         :class="
@@ -150,7 +203,7 @@ onBeforeUnmount(() => {
                     v-else
                     class="grid gap-6"
                     novalidate
-                    @submit.prevent="send"
+                    @submit.prevent="ask"
                 >
                     <p class="text-base">
                         Tell COA which team did not play. COA decides what
@@ -193,7 +246,7 @@ onBeforeUnmount(() => {
                     >
                         <h2
                             id="forfeit-photo-heading"
-                            class="text-xl font-semibold"
+                            class="text-xl font-extrabold tracking-tight"
                         >
                             Photo (optional)
                         </h2>
@@ -221,6 +274,16 @@ onBeforeUnmount(() => {
                     >
                         Send forfeit report
                     </Button>
+
+                    <ConfirmDialog
+                        v-model:open="confirming"
+                        title="Send this forfeit report?"
+                        :consequences="consequences"
+                        confirm-label="Send forfeit report"
+                        cancel-label="Keep editing"
+                        :busy="forfeit.busy"
+                        @confirm="send"
+                    />
                 </form>
             </template>
         </div>

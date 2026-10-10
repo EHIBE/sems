@@ -5,7 +5,8 @@ import {
     Button,
     buttonVariants,
     Card,
-    Dialog,
+    ConfirmDialog,
+    InstallPrompt,
     ThemeToggle,
 } from '@trackbase/ui';
 import { LogOut } from 'lucide-vue-next';
@@ -13,6 +14,7 @@ import { computed, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import AppFrame from '../../shared/chrome/AppFrame.vue';
 import { formatWhen, plural } from '../../shared/format';
+import { useInstallPrompt } from '../../shared/install';
 import { useSyncStore } from '../outbox/useSyncStore';
 import { useRoundsStore } from '../rounds/useRoundsStore';
 import { useSessionStore } from './useSessionStore';
@@ -23,6 +25,7 @@ const rounds = useRoundsStore();
 const router = useRouter();
 
 const confirmOpen = ref(false);
+const installPrompt = useInstallPrompt();
 
 const expiresAt = computed(() => {
     const raw = session.session?.expiresAt ?? null;
@@ -30,6 +33,14 @@ const expiresAt = computed(() => {
     return raw === null ? null : parseApiTimestamp(raw);
 });
 const unsent = computed(() => sync.unsentRows.length);
+const consequences = computed(() =>
+    unsent.value > 0
+        ? [
+              'Sign you out on this device.',
+              `Keep ${plural(unsent.value, 'unsent item', 'unsent items')} on this device. They are sent after you sign in again.`,
+          ]
+        : ['Sign you out on this device.'],
+);
 
 async function signOut(): Promise<void> {
     confirmOpen.value = false;
@@ -40,29 +51,37 @@ async function signOut(): Promise<void> {
 
 <template>
     <AppFrame title="Account" subtitle="Your sign-in on this device">
-        <div class="grid gap-4">
+        <div class="grid gap-5">
+            <InstallPrompt
+                :can-install="installPrompt.canInstall.value"
+                title="Install TrackBase Judge"
+                description="It opens faster and keeps working without a signal."
+                @install="installPrompt.install()"
+                @dismiss="installPrompt.dismiss()"
+            />
+
             <Card title="You" :title-level="2">
                 <dl class="grid gap-3 text-base">
                     <div>
-                        <dt class="text-fg-muted text-sm">Name</dt>
+                        <dt class="text-fg-muted text-base">Name</dt>
                         <dd class="font-semibold" data-testid="judge-name">
                             {{ session.judgeName }}
                         </dd>
                     </div>
                     <div>
-                        <dt class="text-fg-muted text-sm">Handle</dt>
+                        <dt class="text-fg-muted text-base">Handle</dt>
                         <dd class="font-semibold" data-testid="judge-handle">
                             {{ session.handle }}
                         </dd>
                     </div>
                     <div v-if="rounds.event !== null">
-                        <dt class="text-fg-muted text-sm">Event</dt>
+                        <dt class="text-fg-muted text-base">Event</dt>
                         <dd class="font-semibold" data-testid="event-name">
                             {{ rounds.event.name }}
                         </dd>
                     </div>
                     <div v-if="expiresAt !== null">
-                        <dt class="text-fg-muted text-sm">Signed in until</dt>
+                        <dt class="text-fg-muted text-base">Signed in until</dt>
                         <dd>{{ formatWhen(expiresAt) }}</dd>
                     </div>
                 </dl>
@@ -98,23 +117,16 @@ async function signOut(): Promise<void> {
             </Button>
         </div>
 
-        <Dialog
+        <ConfirmDialog
             v-model:open="confirmOpen"
             title="Sign out?"
             description="Your saved scores stay on this device. You will need your PIN to sign in again."
-        >
-            <template #footer>
-                <Button variant="secondary" @click="confirmOpen = false">
-                    Stay signed in
-                </Button>
-                <Button
-                    variant="danger"
-                    :loading="session.busy"
-                    @click="signOut"
-                >
-                    Sign out
-                </Button>
-            </template>
-        </Dialog>
+            :consequences="consequences"
+            confirm-label="Sign out"
+            cancel-label="Stay signed in"
+            destructive
+            :busy="session.busy"
+            @confirm="signOut"
+        />
     </AppFrame>
 </template>

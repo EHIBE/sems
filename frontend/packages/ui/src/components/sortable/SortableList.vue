@@ -153,7 +153,7 @@ function endDrag(): void {
                         dragFrom === index && 'opacity-60',
                         dragFrom !== null &&
                             dragOver === index &&
-                            'border-primary border-2',
+                            'border-app-accent-edge border-2',
                     )
                 "
             >
@@ -171,7 +171,7 @@ function endDrag(): void {
                 <span
                     v-if="showRank"
                     aria-hidden="true"
-                    class="bg-primary text-primary-fg flex size-9 shrink-0 items-center justify-center rounded-full text-lg font-bold"
+                    class="bg-app-accent text-app-accent-ink flex size-9 shrink-0 items-center justify-center rounded-full text-lg font-bold"
                     >{{ index + 1 }}</span
                 >
                 <div class="min-w-0 flex-1 text-base">

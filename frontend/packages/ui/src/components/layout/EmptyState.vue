@@ -21,7 +21,7 @@ const props = withDefaults(defineProps<Props>(), {
     <div
         :class="
             cn(
-                'rounded-card border-border flex flex-col items-center gap-3 border border-dashed px-6 py-10 text-center',
+                'border-lane flex flex-col items-center gap-3 border-y-2 border-dashed px-6 py-10 text-center',
                 props.class,
             )
         "
@@ -31,10 +31,18 @@ const props = withDefaults(defineProps<Props>(), {
             aria-hidden="true"
             class="text-fg-muted size-10"
         />
-        <p class="text-fg text-lg font-semibold">{{ title }}</p>
+        <p class="text-fg text-xl font-extrabold tracking-tight">
+            {{ title }}
+        </p>
+        <p
+            v-if="$slots.instruction"
+            class="text-fg max-w-sm text-lg font-semibold"
+        >
+            <slot name="instruction" />
+        </p>
         <p
             v-if="description !== undefined"
-            class="text-fg-muted max-w-sm text-base"
+            class="text-fg-muted max-w-sm text-lg"
         >
             {{ description }}
         </p>

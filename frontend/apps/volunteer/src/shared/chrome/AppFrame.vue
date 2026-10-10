@@ -1,13 +1,11 @@
 <script setup lang="ts">
-import { AppShell, buttonVariants, SyncIndicator } from '@trackbase/ui';
+import { AppShell, buttonVariants, PageHeader } from '@trackbase/ui';
 import { ArrowLeft } from 'lucide-vue-next';
 import type { RouteLocationRaw } from 'vue-router';
 import { RouterLink } from 'vue-router';
-import { useStatusStore } from '../../features/events/useStatusStore';
-import { useSyncStore } from '../../features/outbox/useSyncStore';
-import ConnectionBadge from './ConnectionBadge.vue';
 import GlobalBanners from './GlobalBanners.vue';
 import MainNav from './MainNav.vue';
+import SyncStatus from './SyncStatus.vue';
 
 withDefaults(
     defineProps<{
@@ -18,17 +16,31 @@ withDefaults(
     }>(),
     { subtitle: undefined, back: null, nav: true },
 );
-
-const sync = useSyncStore();
-const status = useStatusStore();
 </script>
 
 <template>
-    <AppShell :title="title" :subtitle="subtitle" nav-label="Main">
+    <AppShell
+        :title="title"
+        :subtitle="subtitle"
+        :brand="back === null"
+        app-label="Volunteer"
+        nav-label="Main"
+        :class="
+            back === null
+                ? '[&_header_h1]:sr-only [&_header_h1~p]:sr-only'
+                : undefined
+        "
+    >
         <template v-if="back !== null" #leading>
             <RouterLink
                 :to="back"
-                :class="buttonVariants({ variant: 'ghost', size: 'icon' })"
+                :class="
+                    buttonVariants({
+                        variant: 'ghost',
+                        size: 'icon',
+                        class: '-ml-2',
+                    })
+                "
                 data-testid="back"
             >
                 <ArrowLeft aria-hidden="true" class="size-6" />
@@ -36,11 +48,7 @@ const status = useStatusStore();
             </RouterLink>
         </template>
         <template #actions>
-            <ConnectionBadge :state="status.link" />
-            <SyncIndicator
-                :state="sync.syncState"
-                :pending="sync.unsentRows.length"
-            />
+            <SyncStatus />
         </template>
         <template #banners>
             <GlobalBanners />
@@ -48,6 +56,13 @@ const status = useStatusStore();
         <template v-if="nav" #nav>
             <MainNav />
         </template>
+        <PageHeader
+            v-if="back === null"
+            :title="title"
+            :subtitle="subtitle"
+            aria-hidden="true"
+            class="mb-4"
+        />
         <slot />
     </AppShell>
 </template>

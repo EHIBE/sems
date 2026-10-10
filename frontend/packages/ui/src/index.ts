@@ -27,6 +27,7 @@ export type {
     FormFieldContext,
 } from './components/form/field-context';
 
+export { default as ConfirmDialog } from './components/overlay/ConfirmDialog.vue';
 export { default as Dialog } from './components/overlay/Dialog.vue';
 export { default as Sheet } from './components/overlay/Sheet.vue';
 export type { OverlayPlacement } from './components/overlay/overlay.variants';
@@ -40,6 +41,19 @@ export { default as Badge } from './components/status/Badge.vue';
 export { default as StatusBadge } from './components/status/StatusBadge.vue';
 export { default as DepartmentChip } from './components/status/DepartmentChip.vue';
 export { default as SyncIndicator } from './components/status/SyncIndicator.vue';
+export { default as SyncPill } from './components/status/SyncPill.vue';
+export {
+    syncPillDefinitions,
+    syncPillLabel,
+    syncPillStates,
+} from './components/status/syncPill';
+export type {
+    SyncPillDefinition,
+    SyncPillState,
+} from './components/status/syncPill';
+export { default as Wordmark } from './components/brand/Wordmark.vue';
+export { default as ScoreNumeral } from './components/scoreboard/ScoreNumeral.vue';
+export { default as RankPlate } from './components/scoreboard/RankPlate.vue';
 export { badgeVariants } from './components/status/badge.variants';
 export type { BadgeSize } from './components/status/badge.variants';
 export {
@@ -55,6 +69,11 @@ export { syncDefinitions, syncLabel } from './components/status/sync';
 export type { SyncDefinition, SyncState } from './components/status/sync';
 
 export { default as Alert } from './components/feedback/Alert.vue';
+export { default as OfflineBanner } from './components/feedback/OfflineBanner.vue';
+export { default as InstallPrompt } from './components/feedback/InstallPrompt.vue';
+export { default as ErrorState } from './components/feedback/ErrorState.vue';
+export { default as OfflinePage } from './components/feedback/OfflinePage.vue';
+export { default as SkeletonRows } from './components/feedback/SkeletonRows.vue';
 export { default as Banner } from './components/feedback/Banner.vue';
 export { default as Skeleton } from './components/feedback/Skeleton.vue';
 export { default as Spinner } from './components/feedback/Spinner.vue';
@@ -64,6 +83,14 @@ export type { BannerKind, BannerPreset } from './components/feedback/banner';
 
 export { default as AppShell } from './components/layout/AppShell.vue';
 export { default as BottomNavItem } from './components/layout/BottomNavItem.vue';
+export { default as LaneList } from './components/layout/LaneList.vue';
+export { default as LaneRow } from './components/layout/LaneRow.vue';
+export { default as PageHeader } from './components/layout/PageHeader.vue';
+export {
+    laneListClasses,
+    laneRowClasses,
+    laneRowInteractiveClasses,
+} from './components/layout/lane';
 export { default as Card } from './components/layout/Card.vue';
 export { default as EmptyState } from './components/layout/EmptyState.vue';
 export { default as List } from './components/layout/List.vue';

@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import type { EventEntry } from '@trackbase/api-client';
-import { Button, Checkbox, DepartmentChip, SortableList } from '@trackbase/ui';
+import {
+    Button,
+    Checkbox,
+    DepartmentChip,
+    RankPlate,
+    SortableList,
+} from '@trackbase/ui';
 import { computed } from 'vue';
 import type { EntryDraft } from './draft';
 import { hasUnranked, sortedByRank, tiedWithAbove } from './ranking';
@@ -40,6 +46,21 @@ const rows = computed<Row[]>(() => {
 });
 const tied = computed(() => tiedWithAbove(rows.value.map((row) => row.draft)));
 const unranked = computed(() => hasUnranked(props.drafts));
+const sharedRanks = computed(() => {
+    const counts = new Map<number, number>();
+
+    for (const row of rows.value) {
+        if (row.draft.rank !== null) {
+            counts.set(row.draft.rank, (counts.get(row.draft.rank) ?? 0) + 1);
+        }
+    }
+
+    return new Set(
+        [...counts.entries()]
+            .filter(([, count]) => count > 1)
+            .map(([rank]) => rank),
+    );
+});
 
 function onOrder(next: Row[]): void {
     emit(
@@ -79,21 +100,24 @@ function messageOf(entryId: number): string | null {
             <template #item="{ item, index }">
                 <div class="grid gap-2" :data-entry="item.entry.id">
                     <div class="flex flex-wrap items-center gap-2">
-                        <span
-                            class="bg-primary text-primary-fg inline-flex size-9 shrink-0 items-center justify-center rounded-full text-lg font-bold"
+                        <RankPlate
+                            :rank="item.draft.rank ?? '-'"
+                            :variant="
+                                item.draft.rank !== null &&
+                                sharedRanks.has(item.draft.rank)
+                                    ? 'tie'
+                                    : 'default'
+                            "
+                            :label="
+                                item.draft.rank === null
+                                    ? 'No rank yet'
+                                    : undefined
+                            "
                             :data-rank="item.draft.rank ?? 'none'"
+                        />
+                        <span v-if="item.draft.rank === null" class="sr-only"
+                            >No rank yet</span
                         >
-                            <span aria-hidden="true">{{
-                                item.draft.rank ?? '-'
-                            }}</span>
-                            <span class="sr-only">
-                                {{
-                                    item.draft.rank === null
-                                        ? 'No rank yet'
-                                        : `Rank ${item.draft.rank}`
-                                }}
-                            </span>
-                        </span>
                         <DepartmentChip
                             :code="item.entry.department_code"
                             :name="item.entry.team_name"
@@ -109,7 +133,7 @@ function messageOf(entryId: number): string | null {
                     />
                     <p
                         v-if="messageOf(item.entry.id) !== null"
-                        class="text-danger text-sm font-medium"
+                        class="text-danger text-base font-semibold"
                         role="alert"
                     >
                         {{ messageOf(item.entry.id) }}

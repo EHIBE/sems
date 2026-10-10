@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Badge } from '@trackbase/ui';
 import { LoaderCircle, Radio, RadioTower, WifiOff } from 'lucide-vue-next';
 import { computed } from 'vue';
 import type { LinkState } from '../../features/realtime/types';
@@ -10,29 +9,29 @@ const view = computed(() => {
     switch (props.state) {
         case 'connected':
             return {
-                tone: 'success' as const,
                 icon: Radio,
+                tone: 'text-success-ink',
                 text: 'Live',
                 hint: 'You are told as soon as COA reopens a round.',
             };
         case 'connecting':
             return {
-                tone: 'info' as const,
                 icon: LoaderCircle,
+                tone: 'text-info-ink',
                 text: 'Connecting',
                 hint: 'Connecting for live updates. Checking every 30 seconds meanwhile.',
             };
         case 'disconnected':
             return {
-                tone: 'warning' as const,
                 icon: WifiOff,
+                tone: 'text-warning-ink',
                 text: 'Not live',
                 hint: 'Live updates are down. Checking every 30 seconds instead.',
             };
         case 'unavailable':
             return {
-                tone: 'neutral' as const,
                 icon: RadioTower,
+                tone: 'text-fg-muted',
                 text: 'Checking often',
                 hint: 'Live updates are not set up. Checking every 30 seconds instead.',
             };
@@ -41,10 +40,22 @@ const view = computed(() => {
 </script>
 
 <template>
-    <span :title="view.hint" :data-link="state" class="inline-flex">
-        <Badge :tone="view.tone" :icon="view.icon" size="sm">
-            {{ view.text }}
-            <span class="sr-only">. {{ view.hint }}</span>
-        </Badge>
+    <span
+        :title="view.hint"
+        :data-link="state"
+        class="text-fg-muted inline-flex items-center gap-1.5 text-base font-semibold"
+    >
+        <component
+            :is="view.icon"
+            aria-hidden="true"
+            :class="[
+                'size-4 shrink-0',
+                view.tone,
+                state === 'connecting' &&
+                    'animate-spin motion-reduce:animate-none',
+            ]"
+        />
+        <span>{{ view.text }}</span>
+        <span class="sr-only">. {{ view.hint }}</span>
     </span>
 </template>

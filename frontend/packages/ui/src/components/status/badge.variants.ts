@@ -4,7 +4,7 @@ import { toneSoftClasses } from '../../lib/tone';
 export type BadgeSize = 'sm' | 'md' | 'lg';
 
 export const badgeVariants = cva(
-    'inline-flex max-w-full items-center gap-1.5 rounded-full border border-current/40 font-semibold whitespace-nowrap',
+    'inline-flex max-w-full items-center gap-1.5 rounded-sm border-2 border-current/40 font-bold whitespace-nowrap',
     {
         variants: {
             tone: toneSoftClasses,

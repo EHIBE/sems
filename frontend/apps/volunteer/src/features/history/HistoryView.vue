@@ -2,18 +2,23 @@
 import {
     Alert,
     Button,
-    Card,
     EmptyState,
-    Skeleton,
+    ErrorState,
+    LaneList,
+    LaneRow,
+    SkeletonRows,
     StatusBadge,
 } from '@trackbase/ui';
+import { History, WifiOff } from 'lucide-vue-next';
 import { onMounted } from 'vue';
 import { RouterLink } from 'vue-router';
 import AppFrame from '../../shared/chrome/AppFrame.vue';
 import { formatWhen } from '../../shared/format';
+import { useSyncStore } from '../outbox/useSyncStore';
 import { useHistoryStore } from './useHistoryStore';
 
 const history = useHistoryStore();
+const sync = useSyncStore();
 
 function reload(): void {
     void history.load();
@@ -38,80 +43,100 @@ onMounted(reload);
                 online.
             </Alert>
 
-            <div
+            <SkeletonRows
                 v-if="history.status === 'loading' || history.status === 'idle'"
-                aria-busy="true"
-            >
-                <Skeleton :lines="4" class="h-6" />
-            </div>
+                :rows="4"
+                label="Loading your results"
+            />
 
-            <Alert
+            <ErrorState
                 v-else-if="history.status === 'error'"
-                tone="danger"
                 data-testid="history-error"
-            >
-                {{ history.message }}
-                <template #action>
-                    <Button variant="secondary" @click="reload"
-                        >Try again</Button
-                    >
-                </template>
-            </Alert>
+                :title="
+                    sync.online
+                        ? 'Could not load your results'
+                        : 'You are offline'
+                "
+                :description="history.message ?? undefined"
+                :icon="sync.online ? undefined : WifiOff"
+                action-label="Try again"
+                @action="reload"
+            />
 
-            <ul
+            <LaneList
                 v-else-if="history.rows.length > 0"
-                class="grid gap-3"
-                aria-label="Finished results"
+                label="Finished results"
             >
-                <Card
+                <LaneRow
                     v-for="row in history.rows"
                     :key="row.id"
-                    as="li"
-                    class="list-none"
                     :data-version="row.id"
+                    :active="
+                        row.status === 'rejected' || row.status === 'needs_fix'
+                    "
+                    class="items-start"
                 >
-                    <div
-                        class="flex flex-wrap items-start justify-between gap-2"
-                    >
-                        <div class="grid min-w-0 gap-1">
-                            <h3 class="text-lg font-semibold">
-                                <RouterLink
-                                    :to="{
-                                        name: 'event',
-                                        params: { eventId: row.eventId },
-                                    }"
-                                    class="underline-offset-4 hover:underline"
+                    <span class="grid gap-2 py-1">
+                        <span
+                            class="flex flex-wrap items-start justify-between gap-2"
+                        >
+                            <span class="grid min-w-0 gap-1">
+                                <h3
+                                    class="text-lg leading-tight font-extrabold"
                                 >
-                                    {{ row.title }}
-                                </RouterLink>
-                            </h3>
-                            <p class="text-fg-muted text-base">
-                                {{ row.scope }}, version {{ row.versionNumber }}
-                            </p>
-                        </div>
-                        <StatusBadge :status="row.status" />
-                    </div>
-                    <p v-if="row.summary !== ''" class="text-base">
-                        {{ row.summary }}
-                    </p>
-                    <p v-if="row.reason !== null" class="text-base">
-                        <span class="font-semibold">COA's reason:</span>
-                        {{ row.reason }}
-                    </p>
-                    <p v-if="row.photosPending" class="text-fg-muted text-sm">
-                        Some photos have not reached COA yet.
-                    </p>
-                    <p class="text-fg-muted text-sm">
-                        Sent {{ formatWhen(row.submittedAt) }}
-                    </p>
-                </Card>
-            </ul>
+                                    <RouterLink
+                                        :to="{
+                                            name: 'event',
+                                            params: { eventId: row.eventId },
+                                        }"
+                                        class="underline-offset-4 hover:underline"
+                                    >
+                                        {{ row.title }}
+                                    </RouterLink>
+                                </h3>
+                                <p class="text-fg-muted text-base">
+                                    {{ row.scope }}, version
+                                    {{ row.versionNumber }}
+                                </p>
+                            </span>
+                            <StatusBadge :status="row.status" />
+                        </span>
+                        <p
+                            v-if="row.summary !== ''"
+                            class="text-base font-semibold"
+                        >
+                            {{ row.summary }}
+                        </p>
+                        <p
+                            v-if="row.reason !== null"
+                            class="border-danger border-l-4 pl-3 text-base"
+                        >
+                            <span class="font-bold">COA's reason:</span>
+                            {{ row.reason }}
+                        </p>
+                        <p
+                            v-if="row.photosPending"
+                            class="text-fg-muted text-base"
+                        >
+                            Some photos have not reached COA yet.
+                        </p>
+                        <p class="text-fg-muted text-base">
+                            Sent {{ formatWhen(row.submittedAt) }}
+                        </p>
+                    </span>
+                </LaneRow>
+            </LaneList>
 
             <EmptyState
                 v-else
                 title="No results yet"
                 description="Results you send show up here, with COA's decision."
-            />
+                :icon="History"
+            >
+                <template #instruction>
+                    Open an event and tap Enter result.
+                </template>
+            </EmptyState>
 
             <Button
                 v-if="history.nextCursor !== null"

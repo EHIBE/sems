@@ -26,10 +26,10 @@ const props = withDefaults(defineProps<Props>(), {
         :aria-current="active ? 'page' : undefined"
         :class="
             cn(
-                'min-w-tap relative flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 border-t-4 px-2 py-1 text-sm font-medium',
+                'min-w-tap ease-tb relative flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 border-t-4 px-2 py-1 text-sm font-medium transition-colors duration-120',
                 active
-                    ? 'border-primary text-primary font-semibold'
-                    : 'text-fg-muted hover:text-fg border-transparent',
+                    ? 'border-app-accent bg-app-accent-soft text-app-accent-text font-bold'
+                    : 'text-fg-muted hover:text-fg hover:bg-sunken border-transparent',
                 props.class,
             )
         "

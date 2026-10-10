@@ -83,7 +83,7 @@ describe('rounds screen (SC-JDG-02)', () => {
 
         expect(html).toContain('data-link="unavailable"');
         expect(html).toMatch(
-            /role="status" data-state="(synced|syncing|pending)"/,
+            /role="status" data-state="(synced|sending|queued)"/,
         );
     });
 
@@ -298,7 +298,9 @@ describe('score entry (SC-JDG-04)', () => {
         expect(html).toContain('aria-valuetext="9.0"');
         expect(html).toContain('aria-valuetext="8.5"');
         expect(html).toContain('inputmode="decimal"');
-        expect(clean(html)).toMatch(/data-testid="total-value">86\.5</);
+        expect(clean(html)).toMatch(
+            /data-testid="total-value"[^>]*><span>86\.5</,
+        );
         expect(text).toContain('/ 100');
         expect(text).toContain('All criteria scored');
         expect(html).toContain('role="meter"');
@@ -319,7 +321,9 @@ describe('score entry (SC-JDG-04)', () => {
             },
         );
 
-        expect(clean(html)).toMatch(/data-testid="total-value">61\.0</);
+        expect(clean(html)).toMatch(
+            /data-testid="total-value"[^>]*><span>61\.0</,
+        );
         expect(text).toContain('2 of 3 criteria scored');
     });
 
@@ -503,7 +507,7 @@ describe('review and lock (SC-JDG-05, SC-JDG-06)', () => {
 
         expect(overlays).toContain('Lock this round?');
         expect(overlays).toContain(
-            'After you lock, you cannot change your scores. Only COA can unlock the round.',
+            'After you lock, you cannot change these scores. Only COA can reopen a round.',
         );
         expect(overlays).toContain('Keep editing');
     });

@@ -363,3 +363,70 @@ export function plural(
 ): string {
     return `${count} ${count === 1 ? singular : pluralForm}`;
 }
+
+export const STALE_AFTER_MS = 120_000;
+
+export function formatAgo(thenMs: number, nowMs: number): string {
+    const seconds = Math.max(0, Math.round((nowMs - thenMs) / 1000));
+
+    if (seconds < 60) {
+        return `${seconds} s ago`;
+    }
+
+    if (seconds < 3600) {
+        return `${Math.floor(seconds / 60)} min ago`;
+    }
+
+    return `${Math.floor(seconds / 3600)} h ago`;
+}
+
+export function staleMinutes(
+    nowMs: number,
+    lastCheckedMs: number | null,
+    thresholdMs: number = STALE_AFTER_MS,
+): number | null {
+    if (lastCheckedMs === null || nowMs - lastCheckedMs < thresholdMs) {
+        return null;
+    }
+
+    return Math.floor((nowMs - lastCheckedMs) / 60_000);
+}
+
+export function movementFor(
+    previous: Snapshot | null,
+    current: Snapshot,
+): Record<string, number> {
+    const moved: Record<string, number> = {};
+
+    if (previous === null || previous.edition.year !== current.edition.year) {
+        return moved;
+    }
+
+    const before: Record<string, number> = {};
+
+    for (const row of previous.standings) {
+        before[row.department.code] = row.rank;
+    }
+
+    for (const row of current.standings) {
+        const was = before[row.department.code];
+
+        if (was !== undefined && was !== row.rank) {
+            moved[row.department.code] = was - row.rank;
+        }
+    }
+
+    return moved;
+}
+
+export function ordinal(rank: number): string {
+    const tens = rank % 100;
+
+    if (tens >= 11 && tens <= 13) {
+        return `${rank}th`;
+    }
+
+    const suffix = { 1: 'st', 2: 'nd', 3: 'rd' }[rank % 10] ?? 'th';
+
+    return `${rank}${suffix}`;
+}

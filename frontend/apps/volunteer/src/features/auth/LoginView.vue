@@ -6,11 +6,13 @@ import AuthFrame from '../../shared/chrome/AuthFrame.vue';
 import { formatDuration } from '../../shared/format';
 import { useServices } from '../../shared/services';
 import { useCountdown } from '../../shared/useCountdown';
+import { useSyncStore } from '../outbox/useSyncStore';
 import { safeRedirectTarget } from './guards';
 import { useSessionStore } from './useSessionStore';
 
 const services = useServices();
 const session = useSessionStore();
+const sync = useSyncStore();
 const route = useRoute();
 const router = useRouter();
 
@@ -56,6 +58,16 @@ async function submit(): Promise<void> {
             <Alert v-if="returning" tone="info" title="Sign in again">
                 Your session ended. Work saved on this device stays here and is
                 sent after you sign in.
+            </Alert>
+
+            <Alert
+                v-if="!sync.online"
+                tone="warning"
+                title="You are offline"
+                data-testid="login-offline"
+            >
+                Signing in needs a connection. Work saved on this device is
+                safe.
             </Alert>
 
             <FormField label="Username" required>

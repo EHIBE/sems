@@ -1,26 +1,43 @@
 <script setup lang="ts">
 import type { VolunteerBucket } from '@trackbase/api-client';
 import {
-    Alert,
-    Button,
     EmptyState,
+    ErrorState,
     IconButton,
-    Skeleton,
+    InstallPrompt,
+    LaneList,
+    SkeletonRows,
     Tabs,
     TabsContent,
     TabsList,
     TabsTrigger,
 } from '@trackbase/ui';
-import { RefreshCw } from 'lucide-vue-next';
-import { onMounted, watch } from 'vue';
+import {
+    CalendarCheck,
+    CalendarDays,
+    RefreshCw,
+    WifiOff,
+} from 'lucide-vue-next';
+import { computed, onMounted, shallowRef, watch } from 'vue';
 import AppFrame from '../../shared/chrome/AppFrame.vue';
+import ConnectionBadge from '../../shared/chrome/ConnectionBadge.vue';
 import { formatWhen } from '../../shared/format';
+import {
+    useInstallPrompt,
+    type InstallPrompt as InstallControl,
+} from '../../shared/installPrompt';
 import { useSyncStore } from '../outbox/useSyncStore';
 import EventCard from './EventCard.vue';
+import { useStatusStore } from './useStatusStore';
 import { BUCKETS, useHomeStore } from './useHomeStore';
 
 const home = useHomeStore();
 const sync = useSyncStore();
+const statuses = useStatusStore();
+const installControl = shallowRef<InstallControl | null>(null);
+const canInstall = computed(
+    () => installControl.value?.canInstall.value ?? false,
+);
 
 const LABELS: Record<VolunteerBucket, string> = {
     today: 'Today',
@@ -28,18 +45,24 @@ const LABELS: Record<VolunteerBucket, string> = {
     finished: 'Finished',
 };
 
-const EMPTY: Record<VolunteerBucket, { title: string; text: string }> = {
+const EMPTY: Record<
+    VolunteerBucket,
+    { title: string; text: string; next: string }
+> = {
     today: {
         title: 'No events today',
         text: 'Events assigned to you for today show up here.',
+        next: 'Check Upcoming for your next event.',
     },
     upcoming: {
         title: 'Nothing coming up',
         text: 'Your later events show up here once they are scheduled.',
+        next: 'Ask JPG if you expected an event here.',
     },
     finished: {
         title: 'Nothing finished yet',
         text: 'Events that are over show up here.',
+        next: 'Results you sent are in History.',
     },
 };
 
@@ -55,6 +78,14 @@ function refresh(): void {
     void home.refreshAll();
 }
 
+function install(): void {
+    void installControl.value?.install();
+}
+
+function dismissInstall(): void {
+    installControl.value?.dismiss();
+}
+
 watch(
     () => home.active,
     (bucket) => {
@@ -65,6 +96,7 @@ watch(
 );
 
 onMounted(() => {
+    installControl.value = useInstallPrompt();
     void home.load(home.active);
 });
 </script>
@@ -72,25 +104,34 @@ onMounted(() => {
 <template>
     <AppFrame title="My events">
         <div class="grid gap-4">
+            <InstallPrompt
+                :can-install="canInstall"
+                @install="install"
+                @dismiss="dismissInstall"
+            />
+
             <div class="flex items-center justify-between gap-2">
-                <p class="text-fg-muted text-base" data-testid="updated">
-                    <template
-                        v-if="home.buckets[home.active].storedAt !== null"
-                    >
-                        {{
-                            home.buckets[home.active].source === 'cache'
-                                ? 'Saved copy from'
-                                : 'Updated'
-                        }}
-                        {{
-                            formatWhen(
-                                new Date(
-                                    home.buckets[home.active].storedAt ?? 0,
-                                ),
-                            )
-                        }}
-                    </template>
-                </p>
+                <div class="grid gap-1">
+                    <ConnectionBadge :state="statuses.link" />
+                    <p class="text-fg-muted text-base" data-testid="updated">
+                        <template
+                            v-if="home.buckets[home.active].storedAt !== null"
+                        >
+                            {{
+                                home.buckets[home.active].source === 'cache'
+                                    ? 'Saved copy from'
+                                    : 'Updated'
+                            }}
+                            {{
+                                formatWhen(
+                                    new Date(
+                                        home.buckets[home.active].storedAt ?? 0,
+                                    ),
+                                )
+                            }}
+                        </template>
+                    </p>
+                </div>
                 <IconButton
                     :icon="RefreshCw"
                     label="Refresh the lists"
@@ -118,37 +159,34 @@ onMounted(() => {
                     :value="bucket"
                 >
                     <div class="grid gap-3">
-                        <Alert
+                        <ErrorState
                             v-if="home.buckets[bucket].status === 'error'"
-                            tone="danger"
                             data-testid="list-error"
-                        >
-                            {{ home.buckets[bucket].message }}
-                            <template #action>
-                                <Button
-                                    variant="secondary"
-                                    @click="home.load(bucket)"
-                                >
-                                    Try again
-                                </Button>
-                            </template>
-                        </Alert>
+                            :title="
+                                sync.online
+                                    ? 'Could not load your events'
+                                    : 'You are offline'
+                            "
+                            :description="
+                                home.buckets[bucket].message ?? undefined
+                            "
+                            :icon="sync.online ? undefined : WifiOff"
+                            action-label="Try again"
+                            @action="home.load(bucket)"
+                        />
 
-                        <div
-                            v-if="
+                        <SkeletonRows
+                            v-else-if="
                                 home.buckets[bucket].status === 'loading' ||
                                 home.buckets[bucket].status === 'idle'
                             "
-                            aria-busy="true"
-                            class="grid gap-3"
-                        >
-                            <Skeleton :lines="3" class="h-20" />
-                        </div>
+                            :rows="3"
+                            label="Loading your events"
+                        />
 
-                        <ul
+                        <LaneList
                             v-else-if="home.buckets[bucket].items.length > 0"
-                            class="grid gap-3"
-                            :aria-label="`${LABELS[bucket]} events`"
+                            :label="`${LABELS[bucket]} events`"
                         >
                             <EventCard
                                 v-for="item in home.buckets[bucket].items"
@@ -158,13 +196,22 @@ onMounted(() => {
                                     home.changed.includes(item.id)
                                 "
                             />
-                        </ul>
+                        </LaneList>
 
                         <EmptyState
                             v-else-if="home.buckets[bucket].status === 'ready'"
                             :title="EMPTY[bucket].title"
                             :description="EMPTY[bucket].text"
-                        />
+                            :icon="
+                                bucket === 'finished'
+                                    ? CalendarCheck
+                                    : CalendarDays
+                            "
+                        >
+                            <template #instruction>{{
+                                EMPTY[bucket].next
+                            }}</template>
+                        </EmptyState>
                     </div>
                 </TabsContent>
             </Tabs>

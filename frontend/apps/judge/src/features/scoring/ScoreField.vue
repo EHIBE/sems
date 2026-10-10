@@ -3,7 +3,12 @@ import { FormField, Stepper } from '@trackbase/ui';
 import { computed } from 'vue';
 import type { CriterionModel } from '../rounds/model';
 import { formatWeight } from '../rounds/present';
-import { exactThousandths, stepperRulesOf, type Scale } from './scale';
+import {
+    describeScale,
+    exactThousandths,
+    stepperRulesOf,
+    type Scale,
+} from './scale';
 
 const props = defineProps<{
     criterion: CriterionModel;
@@ -21,6 +26,10 @@ const rules = computed(() => stepperRulesOf(props.scale));
 const label = computed(
     () =>
         `${props.criterion.name} (${formatWeight(props.criterion.weightHundredths)}%)`,
+);
+const hint = computed(
+    () =>
+        `Counts for ${formatWeight(props.criterion.weightHundredths)}% of the total. Allowed: ${describeScale(props.scale)}.`,
 );
 
 const model = computed<number | null>({
@@ -41,7 +50,12 @@ const model = computed<number | null>({
 </script>
 
 <template>
-    <FormField :label="label" :data-criterion="criterion.id">
+    <FormField
+        :label="label"
+        :hint="hint"
+        :data-criterion="criterion.id"
+        class="border-lane border-t-2 pt-4"
+    >
         <Stepper
             v-model="model"
             :min="rules.min"

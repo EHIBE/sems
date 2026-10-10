@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { snapshotFixture } from './fixtures';
 import {
     describeRanks,
+    formatAgo,
+    movementFor,
+    ordinal,
+    staleMinutes,
     formatClock,
     formatPoints,
     formatStamp,
@@ -212,5 +216,49 @@ describe('previousRanksFor', () => {
         expect(
             previousRanksFor({ ...corrected, released_at: 'soon' }, releasedMs),
         ).toEqual([]);
+    });
+});
+
+describe('live helpers', () => {
+    it('words the age of the last check', () => {
+        expect(formatAgo(0, 12_000)).toBe('12 s ago');
+        expect(formatAgo(0, 180_000)).toBe('3 min ago');
+        expect(formatAgo(0, 7_300_000)).toBe('2 h ago');
+        expect(formatAgo(5_000, 1_000)).toBe('0 s ago');
+    });
+
+    it('reports staleness only past the threshold', () => {
+        expect(staleMinutes(100_000, null)).toBeNull();
+        expect(staleMinutes(100_000, 0)).toBeNull();
+        expect(staleMinutes(300_000, 0)).toBe(5);
+    });
+
+    it('computes movement between two snapshots', () => {
+        const before = snapshotFixture();
+        const after = snapshotFixture({
+            standings: [
+                { ...before.standings[1], rank: 1 },
+                { ...before.standings[0], rank: 2 },
+                ...before.standings.slice(2),
+            ],
+        });
+
+        expect(movementFor(before, after)).toEqual({ CEAT: 1, BC: -1 });
+        expect(movementFor(null, after)).toEqual({});
+        expect(movementFor(before, before)).toEqual({});
+    });
+
+    it('writes ordinals', () => {
+        expect([1, 2, 3, 4, 11, 12, 13, 21, 22].map(ordinal)).toEqual([
+            '1st',
+            '2nd',
+            '3rd',
+            '4th',
+            '11th',
+            '12th',
+            '13th',
+            '21st',
+            '22nd',
+        ]);
     });
 });

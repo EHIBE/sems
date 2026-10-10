@@ -4,6 +4,7 @@ import type { PrimitiveProps } from 'reka-ui';
 import { computed } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { cn } from '../../lib/cn';
+import { laneRowClasses, laneRowInteractiveClasses } from './lane';
 
 defineOptions({ inheritAttrs: false });
 
@@ -28,11 +29,7 @@ const isInteractive = computed(
             :as="as"
             :as-child="asChild"
             :class="
-                cn(
-                    'min-h-tap flex w-full items-center gap-3 px-4 py-3 text-left text-base',
-                    isInteractive &&
-                        'hover:bg-sunken cursor-pointer focus-visible:outline-offset-[-3px]',
-                )
+                cn(laneRowClasses, isInteractive && laneRowInteractiveClasses)
             "
         >
             <slot />

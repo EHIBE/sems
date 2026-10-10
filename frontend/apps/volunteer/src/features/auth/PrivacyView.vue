@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { Alert, Button, buttonVariants, Card, Skeleton } from '@trackbase/ui';
+import {
+    Alert,
+    Button,
+    buttonVariants,
+    ErrorState,
+    SkeletonRows,
+} from '@trackbase/ui';
 import { onMounted } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import AuthFrame from '../../shared/chrome/AuthFrame.vue';
@@ -32,33 +38,32 @@ onMounted(load);
         "
     >
         <div class="grid gap-4">
-            <Card
+            <SkeletonRows
                 v-if="privacy.status === 'loading' || privacy.status === 'idle'"
-                aria-busy="true"
-            >
-                <Skeleton :lines="5" />
-            </Card>
+                :rows="4"
+                :plates="false"
+                label="Loading the privacy notice"
+            />
 
             <template v-else-if="privacy.status === 'ready'">
                 <Alert v-if="privacy.fromCache" tone="info">
                     This is the copy saved on your device.
                 </Alert>
-                <Card>
-                    <p
-                        class="text-base whitespace-pre-line"
-                        data-testid="notice"
-                    >
-                        {{ privacy.text }}
-                    </p>
-                </Card>
+                <p
+                    class="border-lane border-y-2 py-4 text-lg whitespace-pre-line"
+                    data-testid="notice"
+                >
+                    {{ privacy.text }}
+                </p>
             </template>
 
-            <Alert v-else tone="danger">
-                {{ privacy.message }}
-                <template #action>
-                    <Button variant="secondary" @click="load">Try again</Button>
-                </template>
-            </Alert>
+            <ErrorState
+                v-else
+                title="The notice could not be loaded"
+                :description="privacy.message ?? undefined"
+                action-label="Try again"
+                @action="load"
+            />
 
             <Button
                 v-if="!session.privacyAcknowledged"

@@ -116,7 +116,7 @@ function onUpdate(value: unknown): void {
                         >
                             <Check
                                 aria-hidden="true"
-                                class="text-primary size-5"
+                                class="text-app-accent-text size-5"
                             />
                         </SelectItemIndicator>
                         <SelectItemText>{{ option.label }}</SelectItemText>

@@ -7,6 +7,7 @@ import {
 } from 'vue-router';
 import { guardRedirect, isRouteName } from './features/auth/guards';
 import { useSessionStore } from './features/auth/useSessionStore';
+import { lazyView } from './shared/lazyView';
 
 function numberParam(route: RouteLocationNormalized): number {
     return Number(route.params['eventId']);
@@ -25,36 +26,45 @@ export function createAppRouter(history: RouterHistory, pinia: Pinia): Router {
             {
                 path: '/login',
                 name: 'login',
-                component: () => import('./features/auth/LoginView.vue'),
+                component: lazyView(
+                    () => import('./features/auth/LoginView.vue'),
+                ),
             },
             {
                 path: '/change-password',
                 name: 'change-password',
-                component: () =>
-                    import('./features/auth/ChangePasswordView.vue'),
+                component: lazyView(
+                    () => import('./features/auth/ChangePasswordView.vue'),
+                ),
             },
             {
                 path: '/privacy',
                 name: 'privacy',
-                component: () => import('./features/auth/PrivacyView.vue'),
+                component: lazyView(
+                    () => import('./features/auth/PrivacyView.vue'),
+                ),
             },
             {
                 path: '/',
                 name: 'home',
-                component: () => import('./features/events/HomeView.vue'),
+                component: lazyView(
+                    () => import('./features/events/HomeView.vue'),
+                ),
             },
             {
                 path: '/events/:eventId(\\d+)',
                 name: 'event',
-                component: () =>
-                    import('./features/events/EventDetailView.vue'),
+                component: lazyView(
+                    () => import('./features/events/EventDetailView.vue'),
+                ),
                 props: (route) => ({ eventId: numberParam(route) }),
             },
             {
                 path: '/events/:eventId(\\d+)/result/:scope',
                 name: 'result',
-                component: () =>
-                    import('./features/results/ResultFormView.vue'),
+                component: lazyView(
+                    () => import('./features/results/ResultFormView.vue'),
+                ),
                 props: (route) => ({
                     eventId: numberParam(route),
                     scope: String(route.params['scope']),
@@ -66,28 +76,38 @@ export function createAppRouter(history: RouterHistory, pinia: Pinia): Router {
             {
                 path: '/events/:eventId(\\d+)/forfeit',
                 name: 'forfeit',
-                component: () => import('./features/results/ForfeitView.vue'),
+                component: lazyView(
+                    () => import('./features/results/ForfeitView.vue'),
+                ),
                 props: (route) => ({ eventId: numberParam(route) }),
             },
             {
                 path: '/queue',
                 name: 'outbox',
-                component: () => import('./features/outbox/OutboxView.vue'),
+                component: lazyView(
+                    () => import('./features/outbox/OutboxView.vue'),
+                ),
             },
             {
                 path: '/history',
                 name: 'history',
-                component: () => import('./features/history/HistoryView.vue'),
+                component: lazyView(
+                    () => import('./features/history/HistoryView.vue'),
+                ),
             },
             {
                 path: '/account',
                 name: 'account',
-                component: () => import('./features/auth/AccountView.vue'),
+                component: lazyView(
+                    () => import('./features/auth/AccountView.vue'),
+                ),
             },
             {
                 path: '/:pathMatch(.*)*',
                 name: 'not-found',
-                component: () => import('./shared/chrome/NotFoundView.vue'),
+                component: lazyView(
+                    () => import('./shared/chrome/NotFoundView.vue'),
+                ),
             },
         ],
         scrollBehavior: () => ({ top: 0 }),

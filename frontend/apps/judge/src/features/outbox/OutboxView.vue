@@ -1,12 +1,19 @@
 <script setup lang="ts">
-import { Alert, Button, Dialog, EmptyState, useToasts } from '@trackbase/ui';
+import {
+    Alert,
+    Button,
+    ConfirmDialog,
+    EmptyState,
+    LaneList,
+    useToasts,
+} from '@trackbase/ui';
 import { computed, onMounted, ref } from 'vue';
 import AppFrame from '../../shared/chrome/AppFrame.vue';
 import { formatBytes, formatWhen } from '../../shared/format';
 import { describeFailure } from '../../shared/problems';
 import { useServices } from '../../shared/services';
 import { useNow } from '../../shared/useNow';
-import QueueRowCard from './QueueRowCard.vue';
+import QueueRow from './QueueRow.vue';
 import { useSyncStore } from './useSyncStore';
 
 const services = useServices();
@@ -110,9 +117,11 @@ onMounted(() => {
 
 <template>
     <AppFrame title="Queue" subtitle="Scores saved on this device">
-        <div class="grid gap-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <p class="text-base" data-testid="last-sync">
+        <div class="grid gap-5">
+            <div
+                class="border-lane flex flex-wrap items-center justify-between gap-3 border-b-2 pb-4"
+            >
+                <p class="text-fg text-base" data-testid="last-sync">
                     <template v-if="sync.lastSyncedAt !== null">
                         Last synced
                         {{ formatWhen(new Date(sync.lastSyncedAt)) }}
@@ -120,6 +129,7 @@ onMounted(() => {
                     <template v-else>Nothing has been synced yet.</template>
                 </p>
                 <Button
+                    size="lg"
                     :loading="syncing"
                     loading-label="Syncing"
                     :disabled="!sync.online || sync.syncState === 'paused'"
@@ -157,18 +167,21 @@ onMounted(() => {
 
             <p
                 v-if="storage !== null && storage.persisted === false"
-                class="text-fg-muted text-sm"
+                class="text-fg-muted text-base"
             >
                 This browser may clear saved scores if the device runs low on
                 space. Add the app to your home screen to keep them safer.
             </p>
 
             <section aria-labelledby="unsent-heading" class="grid gap-3">
-                <h2 id="unsent-heading" class="text-xl font-semibold">
+                <h2
+                    id="unsent-heading"
+                    class="text-xl font-extrabold tracking-tight"
+                >
                     Waiting to be sent
                 </h2>
-                <ul v-if="unsent.length > 0" class="grid gap-3">
-                    <QueueRowCard
+                <LaneList v-if="unsent.length > 0" label="Waiting to be sent">
+                    <QueueRow
                         v-for="row in unsent"
                         :key="row.uuid"
                         :row="row"
@@ -176,12 +189,16 @@ onMounted(() => {
                         @discard="askDiscard"
                         @retry="retry"
                     />
-                </ul>
+                </LaneList>
                 <EmptyState
                     v-else
                     title="Nothing is waiting"
                     description="Everything you scored has been sent."
-                />
+                >
+                    <template #instruction>
+                        New scores appear here until they are sent.
+                    </template>
+                </EmptyState>
             </section>
 
             <section
@@ -189,11 +206,14 @@ onMounted(() => {
                 aria-labelledby="sent-heading"
                 class="grid gap-3"
             >
-                <h2 id="sent-heading" class="text-xl font-semibold">
+                <h2
+                    id="sent-heading"
+                    class="text-xl font-extrabold tracking-tight"
+                >
                     Sent recently
                 </h2>
-                <ul class="grid gap-3">
-                    <QueueRowCard
+                <LaneList label="Sent recently">
+                    <QueueRow
                         v-for="row in sent"
                         :key="row.uuid"
                         :row="row"
@@ -201,23 +221,19 @@ onMounted(() => {
                         @discard="askDiscard"
                         @retry="retry"
                     />
-                </ul>
+                </LaneList>
             </section>
         </div>
 
-        <Dialog
+        <ConfirmDialog
             v-model:open="confirmOpen"
             title="Discard this item?"
             description="It will not be sent. This cannot be undone."
-        >
-            <template #footer>
-                <Button variant="secondary" @click="confirmOpen = false"
-                    >Keep it</Button
-                >
-                <Button variant="danger" @click="confirmDiscard"
-                    >Discard</Button
-                >
-            </template>
-        </Dialog>
+            :consequences="['Remove it from this device.', 'Not send it.']"
+            confirm-label="Discard"
+            cancel-label="Keep it"
+            destructive
+            @confirm="confirmDiscard"
+        />
     </AppFrame>
 </template>

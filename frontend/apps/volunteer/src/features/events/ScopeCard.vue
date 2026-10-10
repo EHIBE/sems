@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Badge, buttonVariants, Card, StatusBadge } from '@trackbase/ui';
+import { Badge, buttonVariants, LaneRow, StatusBadge } from '@trackbase/ui';
 import {
     CircleDashed,
     Gavel,
@@ -45,112 +45,130 @@ const reasonLabel = computed(() =>
           ? 'What went wrong'
           : null,
 );
+
+const attention = computed(
+    () =>
+        props.state.status === 'rejected' ||
+        props.state.status === 'needs_fix' ||
+        props.state.status === 'failed_retrying',
+);
 </script>
 
 <template>
-    <Card as="li" class="list-none" :data-scope="state.key">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-lg font-semibold">{{ state.label }}</h3>
-            <StatusBadge
-                v-if="
-                    state.status !== 'not_submitted' &&
-                    state.status !== 'sending' &&
-                    state.status !== 'automatic' &&
-                    state.status !== 'event_locked'
-                "
-                :status="state.status"
-            />
-            <Badge
-                v-else-if="state.status === 'sending'"
-                tone="info"
-                :icon="RefreshCw"
-            >
-                Sending
-            </Badge>
-            <Badge
-                v-else-if="state.status === 'automatic'"
-                tone="neutral"
-                :icon="Gavel"
-            >
-                Scored by the judges
-            </Badge>
-            <Badge
-                v-else-if="state.status === 'event_locked'"
-                tone="neutral"
-                :icon="Lock"
-            >
-                Event locked
-            </Badge>
-            <Badge v-else tone="neutral" :icon="CircleDashed"
-                >Not sent yet</Badge
-            >
-        </div>
-
-        <p v-if="state.versionNumber !== null" class="text-fg-muted text-sm">
-            Version {{ state.versionNumber }}
-            <span v-if="state.source === 'device'">, on this device</span>
-        </p>
-
-        <p
-            v-if="state.reason !== null && reasonLabel !== null"
-            class="text-base"
-        >
-            <span class="font-semibold">{{ reasonLabel }}:</span>
-            {{ state.reason }}
-        </p>
-
-        <p
-            v-if="state.submittedByOther"
-            class="text-warning-ink bg-warning-bg rounded-control flex items-start gap-2 p-3 text-base"
-            data-testid="other-volunteer"
-        >
-            <TriangleAlert aria-hidden="true" class="mt-0.5 size-5 shrink-0" />
-            <span>
-                Someone else already sent a result for this. If yours is
-                different, tell COA.
+    <LaneRow :data-scope="state.key" :active="attention" class="items-start">
+        <span class="grid gap-2 py-1">
+            <span class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-lg font-extrabold">{{ state.label }}</h3>
+                <StatusBadge
+                    v-if="
+                        state.status !== 'not_submitted' &&
+                        state.status !== 'sending' &&
+                        state.status !== 'automatic' &&
+                        state.status !== 'event_locked'
+                    "
+                    :status="state.status"
+                />
+                <Badge
+                    v-else-if="state.status === 'sending'"
+                    tone="info"
+                    :icon="RefreshCw"
+                >
+                    Sending
+                </Badge>
+                <Badge
+                    v-else-if="state.status === 'automatic'"
+                    tone="neutral"
+                    :icon="Gavel"
+                >
+                    Scored by the judges
+                </Badge>
+                <Badge
+                    v-else-if="state.status === 'event_locked'"
+                    tone="neutral"
+                    :icon="Lock"
+                >
+                    Event locked
+                </Badge>
+                <Badge v-else tone="neutral" :icon="CircleDashed"
+                    >Not sent yet</Badge
+                >
             </span>
-        </p>
 
-        <p v-if="editHint !== null" class="text-fg-muted text-base">
-            {{ editHint }}
-        </p>
+            <p
+                v-if="state.versionNumber !== null"
+                class="text-fg-muted text-base"
+            >
+                Version {{ state.versionNumber }}
+                <span v-if="state.source === 'device'">, on this device</span>
+            </p>
 
-        <template v-if="hasActions" #footer>
-            <RouterLink
-                v-if="state.canEnter"
-                :to="resultRoute"
-                :class="buttonVariants({ variant: 'primary' })"
+            <p
+                v-if="state.reason !== null && reasonLabel !== null"
+                class="border-danger text-fg border-l-4 pl-3 text-base"
             >
-                Enter result
-            </RouterLink>
-            <RouterLink
-                v-if="state.canResubmit"
-                :to="{ ...resultRoute, query: { resubmit: '1' } }"
-                :class="buttonVariants({ variant: 'primary' })"
+                <span class="font-bold">{{ reasonLabel }}:</span>
+                {{ state.reason }}
+            </p>
+
+            <p
+                v-if="state.submittedByOther"
+                class="text-warning-ink bg-warning-bg rounded-control flex items-start gap-2 p-3 text-base"
+                data-testid="other-volunteer"
             >
-                Send a new version
-            </RouterLink>
-            <RouterLink
-                v-if="state.edit !== null"
-                :to="{ ...resultRoute, query: { edit: '1' } }"
-                :class="buttonVariants({ variant: 'outline' })"
-            >
-                Edit
-            </RouterLink>
-            <RouterLink
-                v-if="state.queuedUuid !== null && state.status === 'needs_fix'"
-                :to="{ ...resultRoute, query: { fix: state.queuedUuid } }"
-                :class="buttonVariants({ variant: 'primary' })"
-            >
-                Fix and resend
-            </RouterLink>
-            <RouterLink
-                v-if="state.queuedUuid !== null"
-                :to="{ name: 'outbox' }"
-                :class="buttonVariants({ variant: 'ghost' })"
-            >
-                Open the queue
-            </RouterLink>
-        </template>
-    </Card>
+                <TriangleAlert
+                    aria-hidden="true"
+                    class="mt-0.5 size-5 shrink-0"
+                />
+                <span>
+                    Someone else already sent a result for this. If yours is
+                    different, tell COA.
+                </span>
+            </p>
+
+            <p v-if="editHint !== null" class="text-fg-muted text-base">
+                {{ editHint }}
+            </p>
+
+            <span v-if="hasActions" class="flex flex-wrap gap-2 pt-1">
+                <RouterLink
+                    v-if="state.canEnter"
+                    :to="resultRoute"
+                    :class="buttonVariants({ variant: 'primary', size: 'lg' })"
+                >
+                    Enter result
+                </RouterLink>
+                <RouterLink
+                    v-if="state.canResubmit"
+                    :to="{ ...resultRoute, query: { resubmit: '1' } }"
+                    :class="buttonVariants({ variant: 'primary', size: 'lg' })"
+                >
+                    Send a new version
+                </RouterLink>
+                <RouterLink
+                    v-if="state.edit !== null"
+                    :to="{ ...resultRoute, query: { edit: '1' } }"
+                    :class="buttonVariants({ variant: 'outline' })"
+                >
+                    Edit
+                </RouterLink>
+                <RouterLink
+                    v-if="
+                        state.queuedUuid !== null &&
+                        state.status === 'needs_fix'
+                    "
+                    :to="{ ...resultRoute, query: { fix: state.queuedUuid } }"
+                    :class="buttonVariants({ variant: 'primary', size: 'lg' })"
+                >
+                    Fix and resend
+                </RouterLink>
+                <RouterLink
+                    v-if="state.queuedUuid !== null"
+                    :to="{ name: 'outbox' }"
+                    :class="buttonVariants({ variant: 'ghost' })"
+                >
+                    Open the queue
+                </RouterLink>
+            </span>
+        </span>
+    </LaneRow>
 </template>

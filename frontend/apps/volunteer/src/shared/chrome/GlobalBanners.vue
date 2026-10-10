@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Banner, Button, buttonVariants } from '@trackbase/ui';
+import { Banner, Button, buttonVariants, OfflineBanner } from '@trackbase/ui';
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useSessionStore } from '../../features/auth/useSessionStore';
@@ -36,40 +36,46 @@ function applyUpdate(): void {
 
 <template>
     <div v-if="banners.length > 0" class="grid">
-        <Banner
-            v-for="banner in banners"
-            :key="banner.id"
-            :kind="banner.kind ?? undefined"
-            :tone="banner.tone"
-            :message="banner.message"
-            :data-banner="banner.id"
-        >
-            <template v-if="banner.action !== null" #action>
-                <RouterLink
-                    v-if="banner.action.type === 'sign-in'"
-                    :to="{ name: 'login', query: { reauth: '1' } }"
-                    :class="buttonVariants({ variant: 'primary' })"
-                >
-                    {{ banner.action.label }}
-                </RouterLink>
-                <RouterLink
-                    v-else-if="banner.action.type === 'queue'"
-                    :to="{ name: 'outbox' }"
-                    :class="buttonVariants({ variant: 'secondary' })"
-                >
-                    {{ banner.action.label }}
-                </RouterLink>
-                <Button
-                    v-else-if="banner.action.type === 'sync'"
-                    variant="secondary"
-                    @click="runSync"
-                >
-                    {{ banner.action.label }}
-                </Button>
-                <Button v-else variant="primary" @click="applyUpdate">
-                    {{ banner.action.label }}
-                </Button>
-            </template>
-        </Banner>
+        <template v-for="banner in banners" :key="banner.id">
+            <OfflineBanner
+                v-if="banner.kind === 'offline'"
+                :message="banner.message"
+                :data-banner="banner.id"
+            />
+            <Banner
+                v-else
+                :kind="banner.kind ?? undefined"
+                :tone="banner.tone"
+                :message="banner.message"
+                :data-banner="banner.id"
+            >
+                <template v-if="banner.action !== null" #action>
+                    <RouterLink
+                        v-if="banner.action.type === 'sign-in'"
+                        :to="{ name: 'login', query: { reauth: '1' } }"
+                        :class="buttonVariants({ variant: 'primary' })"
+                    >
+                        {{ banner.action.label }}
+                    </RouterLink>
+                    <RouterLink
+                        v-else-if="banner.action.type === 'queue'"
+                        :to="{ name: 'outbox' }"
+                        :class="buttonVariants({ variant: 'secondary' })"
+                    >
+                        {{ banner.action.label }}
+                    </RouterLink>
+                    <Button
+                        v-else-if="banner.action.type === 'sync'"
+                        variant="secondary"
+                        @click="runSync"
+                    >
+                        {{ banner.action.label }}
+                    </Button>
+                    <Button v-else variant="primary" @click="applyUpdate">
+                        {{ banner.action.label }}
+                    </Button>
+                </template>
+            </Banner>
+        </template>
     </div>
 </template>

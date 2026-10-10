@@ -6,7 +6,7 @@ defineProps<{ title: string; subtitle?: string }>();
 </script>
 
 <template>
-    <AppShell :title="title" :subtitle="subtitle">
+    <AppShell :title="title" :subtitle="subtitle" brand app-label="Judge">
         <template #banners>
             <GlobalBanners />
         </template>

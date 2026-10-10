@@ -154,8 +154,8 @@ describe('BottomNavItem', () => {
         const link = elementsOf(html, 'a')[0];
 
         expect(link?.get('aria-current')).toBe('page');
-        expect(classesOf(link)).toContain('border-primary');
-        expect(classesOf(link)).toContain('font-semibold');
+        expect(classesOf(link)).toContain('border-app-accent');
+        expect(classesOf(link)).toContain('font-bold');
     });
 
     it('shows a count badge such as the outbox size', async () => {
@@ -190,6 +190,7 @@ describe('Card', () => {
                 title: 'Basketball',
                 description: 'Final ranking',
                 titleLevel: 2,
+                variant: 'raised',
             },
             {
                 default: () => 'Body',
@@ -206,6 +207,15 @@ describe('Card', () => {
         expect(html).toContain('<button>Edit</button>');
         expect(html).toContain('shadow-card');
         expect(html).toContain('rounded-card');
+    });
+
+    it('defaults to the lane look without a shadow or rounded box', async () => {
+        const { html } = await render(Card, { title: 'Status' });
+
+        expect(html).toContain('border-y-2');
+        expect(html).toContain('border-lane');
+        expect(html).not.toContain('shadow-card');
+        expect(html).not.toContain('rounded-card');
     });
 
     it('defaults to an h3 inside a div and omits empty regions', async () => {

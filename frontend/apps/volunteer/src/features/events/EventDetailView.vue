@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import {
     Alert,
-    Button,
     buttonVariants,
     Card,
     DepartmentChip,
-    Skeleton,
+    ErrorState,
+    LaneList,
+    LaneRow,
+    SkeletonRows,
 } from '@trackbase/ui';
-import { CalendarClock, FlaskConical } from 'lucide-vue-next';
+import { CalendarClock, FlaskConical, WifiOff } from 'lucide-vue-next';
 import { computed, onMounted, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import AppFrame from '../../shared/chrome/AppFrame.vue';
@@ -81,30 +83,33 @@ watch(
         :subtitle="event?.category"
         :back="{ name: 'home' }"
     >
-        <div class="grid gap-4">
-            <div
+        <div class="grid gap-6">
+            <SkeletonRows
                 v-if="state.status === 'loading' || state.status === 'idle'"
-                aria-busy="true"
-            >
-                <Skeleton :lines="4" class="h-6" />
-            </div>
+                :rows="4"
+                label="Loading the event"
+            />
 
-            <Alert
+            <ErrorState
                 v-if="state.status === 'error'"
-                tone="danger"
                 data-testid="event-error"
+                :title="
+                    sync.online
+                        ? 'Could not open this event'
+                        : 'This event is not saved on your phone'
+                "
+                :description="state.message ?? undefined"
+                :icon="sync.online ? undefined : WifiOff"
+                action-label="Try again"
+                @action="load"
             >
-                {{ state.message }}
-                <template #action>
-                    <Button variant="secondary" @click="load">Try again</Button>
-                    <RouterLink
-                        :to="{ name: 'home' }"
-                        :class="buttonVariants({ variant: 'ghost' })"
-                    >
-                        Back to my events
-                    </RouterLink>
-                </template>
-            </Alert>
+                <RouterLink
+                    :to="{ name: 'home' }"
+                    :class="buttonVariants({ variant: 'ghost' })"
+                >
+                    Back to my events
+                </RouterLink>
+            </ErrorState>
 
             <template v-if="event !== null">
                 <Alert v-if="state.source === 'cache'" tone="info">
@@ -140,10 +145,13 @@ watch(
                 </Alert>
 
                 <section aria-labelledby="results-heading" class="grid gap-3">
-                    <h2 id="results-heading" class="text-xl font-semibold">
+                    <h2
+                        id="results-heading"
+                        class="text-xl font-extrabold tracking-tight"
+                    >
                         Results
                     </h2>
-                    <ul class="grid gap-3">
+                    <LaneList label="Results to send">
                         <ScopeCard
                             v-for="scope in scopes"
                             :key="scope.key"
@@ -151,7 +159,7 @@ watch(
                             :state="scope"
                             :now="now"
                         />
-                    </ul>
+                    </LaneList>
                     <RouterLink
                         :to="{ name: 'forfeit', params: { eventId: event.id } }"
                         :class="
@@ -162,77 +170,87 @@ watch(
                     </RouterLink>
                 </section>
 
-                <section aria-labelledby="when-heading" class="grid gap-2">
-                    <h2 id="when-heading" class="text-xl font-semibold">
+                <section aria-labelledby="when-heading" class="grid gap-3">
+                    <h2
+                        id="when-heading"
+                        class="text-xl font-extrabold tracking-tight"
+                    >
                         When and where
                     </h2>
-                    <Card v-if="event.sessions.length === 0">
-                        <p class="text-fg-muted text-base">
-                            No time has been set yet.
-                        </p>
-                    </Card>
-                    <Card
-                        v-for="session in event.sessions"
-                        v-else
-                        :key="session.id"
+                    <p
+                        v-if="event.sessions.length === 0"
+                        class="text-fg-muted border-lane border-y-2 py-4 text-base"
                     >
-                        <p class="text-base font-semibold">
-                            {{
-                                formatSessionRange(
-                                    session.starts_at,
-                                    session.ends_at,
-                                )
-                            }}
-                        </p>
-                        <p
-                            v-if="session.venue !== null"
-                            class="text-fg-muted text-base"
+                        No time has been set yet.
+                    </p>
+                    <LaneList v-else label="Sessions">
+                        <LaneRow
+                            v-for="session in event.sessions"
+                            :key="session.id"
                         >
-                            {{ session.venue }}
-                        </p>
-                    </Card>
+                            <span class="block text-base font-bold">
+                                {{
+                                    formatSessionRange(
+                                        session.starts_at,
+                                        session.ends_at,
+                                    )
+                                }}
+                            </span>
+                            <span
+                                v-if="session.venue !== null"
+                                class="text-fg-muted block text-base"
+                            >
+                                {{ session.venue }}
+                            </span>
+                        </LaneRow>
+                    </LaneList>
                 </section>
 
-                <section aria-labelledby="entries-heading" class="grid gap-2">
-                    <h2 id="entries-heading" class="text-xl font-semibold">
+                <section aria-labelledby="entries-heading" class="grid gap-3">
+                    <h2
+                        id="entries-heading"
+                        class="text-xl font-extrabold tracking-tight"
+                    >
                         Entries
                     </h2>
-                    <ul class="grid gap-2">
-                        <li
-                            v-for="entry in event.entries"
-                            :key="entry.id"
-                            class="flex flex-wrap items-center gap-2"
-                        >
-                            <DepartmentChip
-                                :code="entry.department_code"
-                                :name="entry.team_name"
-                            />
-                            <span
-                                v-if="entry.label !== null"
-                                class="text-fg-muted text-base"
-                            >
-                                {{ entry.label }}
+                    <LaneList label="Entries">
+                        <LaneRow v-for="entry in event.entries" :key="entry.id">
+                            <span class="flex flex-wrap items-center gap-2">
+                                <DepartmentChip
+                                    :code="entry.department_code"
+                                    :name="entry.team_name"
+                                />
+                                <span
+                                    v-if="entry.label !== null"
+                                    class="text-fg-muted text-base"
+                                >
+                                    {{ entry.label }}
+                                </span>
                             </span>
-                        </li>
-                    </ul>
+                        </LaneRow>
+                    </LaneList>
                 </section>
 
-                <section aria-labelledby="points-heading" class="grid gap-2">
-                    <h2 id="points-heading" class="text-xl font-semibold">
+                <section aria-labelledby="points-heading" class="grid gap-3">
+                    <h2
+                        id="points-heading"
+                        class="text-xl font-extrabold tracking-tight"
+                    >
                         Points
                     </h2>
-                    <Card v-if="ranks.length === 0">
-                        <p class="text-fg-muted text-base">
-                            No points table yet.
-                        </p>
-                    </Card>
+                    <p
+                        v-if="ranks.length === 0"
+                        class="text-fg-muted border-lane border-y-2 py-4 text-base"
+                    >
+                        No points table yet.
+                    </p>
                     <Card v-else>
                         <table class="w-full text-base">
                             <caption class="sr-only">
                                 Points for each rank
                             </caption>
                             <thead>
-                                <tr class="text-fg-muted text-left text-sm">
+                                <tr class="text-fg-muted text-left text-base">
                                     <th scope="col" class="py-1 font-semibold">
                                         Rank
                                     </th>

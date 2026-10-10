@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Alert, Button, Card, Skeleton } from '@trackbase/ui';
+import { ErrorState, SkeletonRows } from '@trackbase/ui';
 import { computed, onMounted, watch } from 'vue';
 import { useRoundStore } from './useRoundStore';
 
@@ -28,13 +28,17 @@ watch(() => props.roundId, open);
 
 <template>
     <div v-if="ready"><slot /></div>
-    <Alert v-else-if="round.status === 'error'" tone="danger">
-        {{ round.message }}
-        <template #action>
-            <Button variant="secondary" @click="retry">Try again</Button>
-        </template>
-    </Alert>
-    <Card v-else aria-busy="true" data-testid="round-loading">
-        <Skeleton :lines="4" />
-    </Card>
+    <ErrorState
+        v-else-if="round.status === 'error'"
+        title="This round did not load"
+        :description="round.message ?? undefined"
+        action-label="Try again"
+        @action="retry"
+    />
+    <SkeletonRows
+        v-else
+        :rows="4"
+        label="Loading the round"
+        data-testid="round-loading"
+    />
 </template>

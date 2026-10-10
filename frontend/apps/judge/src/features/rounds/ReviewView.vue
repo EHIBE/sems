@@ -4,9 +4,11 @@ import {
     Alert,
     Button,
     buttonVariants,
-    Card,
+    ConfirmDialog,
     DepartmentChip,
-    Dialog,
+    LaneList,
+    LaneRow,
+    ScoreNumeral,
 } from '@trackbase/ui';
 import { Lock } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
@@ -47,6 +49,11 @@ const canAsk = computed(
 );
 const editable = computed(() => round.editable);
 const locking = computed(() => flow.value.state === 'locking');
+const consequences = computed(() => [
+    `Lock all ${progress.value?.entries.length ?? 0} entries in ${round.round?.name ?? 'this round'}.`,
+    'Make every score read-only.',
+    'Need COA to reopen the round if you must change anything.',
+]);
 
 function scoreOf(entryId: number, criterionId: number): number | null {
     return round.values[cellKey(entryId, criterionId)] ?? null;
@@ -78,7 +85,7 @@ async function confirm(): Promise<void> {
         <RoundGate :round-id="roundId">
             <div
                 v-if="round.round !== null && progress !== null"
-                class="grid gap-4"
+                class="grid gap-5"
             >
                 <PhaseNotice />
 
@@ -119,13 +126,14 @@ async function confirm(): Promise<void> {
                     {{ round.lockError }}
                 </Alert>
 
-                <ol class="grid gap-3" aria-label="Your scores">
-                    <li
+                <LaneList as="ol" label="Your scores">
+                    <LaneRow
                         v-for="item in progress.entries"
                         :key="item.entry.id"
+                        class="items-start"
                         :data-entry="item.entry.id"
                     >
-                        <Card as="article" :padded="true">
+                        <div class="grid gap-3 py-1">
                             <div
                                 class="flex flex-wrap items-center justify-between gap-2"
                             >
@@ -133,16 +141,13 @@ async function confirm(): Promise<void> {
                                     :code="item.entry.code"
                                     :name="item.entry.name"
                                 />
-                                <p class="text-xl font-bold tabular-nums">
-                                    <span data-testid="entry-total">{{
-                                        formatTotal(item.total)
-                                    }}</span>
-                                    <span
-                                        class="text-fg-muted text-base font-semibold"
-                                    >
-                                        / 100</span
-                                    >
-                                </p>
+                                <ScoreNumeral
+                                    :value="formatTotal(item.total)"
+                                    unit="/ 100"
+                                    size="md"
+                                    :tone="item.complete ? 'accent' : 'muted'"
+                                    data-testid="entry-total"
+                                />
                             </div>
                             <dl class="grid gap-2">
                                 <div
@@ -150,7 +155,7 @@ async function confirm(): Promise<void> {
                                     :key="criterion.id"
                                     class="flex items-baseline justify-between gap-3 text-base"
                                 >
-                                    <dt class="text-fg-muted">
+                                    <dt class="text-fg">
                                         {{ criterion.name }}
                                         ({{
                                             formatWeight(
@@ -165,7 +170,7 @@ async function confirm(): Promise<void> {
                                                 criterion.id,
                                             ) !== null
                                         "
-                                        class="font-semibold tabular-nums"
+                                        class="text-lg font-extrabold tabular-nums"
                                         :data-score="`${item.entry.id}:${criterion.id}`"
                                     >
                                         {{
@@ -180,14 +185,14 @@ async function confirm(): Promise<void> {
                                     </dd>
                                     <dd
                                         v-else
-                                        class="text-warning-ink bg-warning-bg rounded-control px-2 py-1 font-semibold"
+                                        class="text-warning-ink bg-warning-bg rounded-control px-2 py-1 font-bold"
                                         :data-missing="`${item.entry.id}:${criterion.id}`"
                                     >
                                         Not scored
                                     </dd>
                                 </div>
                             </dl>
-                            <template v-if="editable" #footer>
+                            <div v-if="editable">
                                 <RouterLink
                                     :to="{
                                         name: 'entry',
@@ -202,10 +207,10 @@ async function confirm(): Promise<void> {
                                 >
                                     Change scores
                                 </RouterLink>
-                            </template>
-                        </Card>
-                    </li>
-                </ol>
+                            </div>
+                        </div>
+                    </LaneRow>
+                </LaneList>
 
                 <Button
                     v-if="flow.state !== 'locked'"
@@ -227,27 +232,15 @@ async function confirm(): Promise<void> {
             </div>
         </RoundGate>
 
-        <Dialog
+        <ConfirmDialog
             v-model:open="dialogOpen"
             title="Lock this round?"
-            description="After you lock, you cannot change your scores. Only COA can unlock the round."
-        >
-            <p class="text-base">
-                You are locking {{ round.round?.name }} with every entry scored.
-            </p>
-            <template #footer>
-                <Button variant="secondary" @click="round.cancelLock()">
-                    Keep editing
-                </Button>
-                <Button
-                    data-testid="confirm-lock"
-                    :loading="submitting"
-                    loading-label="Locking"
-                    @click="confirm"
-                >
-                    Lock and submit
-                </Button>
-            </template>
-        </Dialog>
+            description="After you lock, you cannot change these scores. Only COA can reopen a round."
+            :consequences="consequences"
+            confirm-label="Lock and submit"
+            cancel-label="Keep editing"
+            :busy="submitting"
+            @confirm="confirm"
+        />
     </AppFrame>
 </template>

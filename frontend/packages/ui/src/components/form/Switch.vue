@@ -61,14 +61,14 @@ const describedBy = computed(() =>
             class="group/box h-tap flex min-w-16 shrink-0 cursor-pointer items-center justify-center disabled:cursor-not-allowed disabled:opacity-60"
         >
             <span
-                class="border-border bg-page group-data-[state=checked]/box:border-primary group-data-[state=checked]/box:bg-primary group-aria-invalid/box:border-danger flex h-8 w-14 items-center rounded-full border-2 p-0.5 transition-colors duration-150"
+                class="border-border bg-page group-data-[state=checked]/box:border-app-accent-edge group-data-[state=checked]/box:bg-app-accent group-aria-invalid/box:border-danger flex h-8 w-14 items-center rounded-full border-2 p-0.5 transition-colors duration-120"
             >
                 <SwitchThumb
-                    class="bg-fg-muted data-[state=checked]:bg-primary-fg flex size-6 items-center justify-center rounded-full transition-transform duration-150 data-[state=checked]:translate-x-6"
+                    class="bg-fg-muted data-[state=checked]:bg-app-accent-ink flex size-6 items-center justify-center rounded-full transition-transform duration-120 data-[state=checked]:translate-x-6"
                 >
                     <Check
                         aria-hidden="true"
-                        class="text-primary size-4 opacity-0 group-data-[state=checked]/box:opacity-100"
+                        class="text-app-accent size-4 opacity-0 group-data-[state=checked]/box:opacity-100"
                     />
                 </SwitchThumb>
             </span>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Alert, Button, FormField, Input } from '@trackbase/ui';
+import { LogIn } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AuthFrame from '../../shared/chrome/AuthFrame.vue';
@@ -80,7 +81,11 @@ async function submit(): Promise<void> {
 
 <template>
     <AuthFrame title="Sign in" subtitle="TrackBase Judge">
-        <form class="grid gap-4" novalidate @submit.prevent="submit">
+        <form class="grid gap-5" novalidate @submit.prevent="submit">
+            <p class="text-fg text-lg">
+                Use the handle and PIN printed on your judge card.
+            </p>
+
             <Alert v-if="returning" tone="info" title="Sign in again">
                 Your session ended. Scores saved on this device stay here and
                 are sent after you sign in.
@@ -97,7 +102,7 @@ async function submit(): Promise<void> {
                     inputmode="text"
                     enterkeyhint="next"
                     required
-                    class="min-h-14 text-xl font-semibold uppercase"
+                    class="min-h-16 text-2xl font-extrabold uppercase"
                 />
             </FormField>
 
@@ -109,7 +114,12 @@ async function submit(): Promise<void> {
                 <PinInput v-model="pin" />
             </FormField>
 
-            <Alert v-if="lockMessage !== null" tone="warning">
+            <Alert
+                v-if="lockMessage !== null"
+                tone="warning"
+                title="Sign-in is paused"
+                data-testid="sign-in-locked"
+            >
                 {{ lockMessage }}
             </Alert>
             <Alert
@@ -128,6 +138,7 @@ async function submit(): Promise<void> {
                 loading-label="Signing in"
                 :disabled="locked"
             >
+                <LogIn aria-hidden="true" class="size-5" />
                 Sign in
             </Button>
         </form>

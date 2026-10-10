@@ -72,7 +72,7 @@ const describedBy = computed(() =>
                 :class="
                     cn(
                         choiceBoxClasses,
-                        'group-data-[state=indeterminate]/box:border-primary group-data-[state=indeterminate]/box:bg-primary rounded-sm',
+                        'group-data-[state=indeterminate]/box:border-app-accent-edge group-data-[state=indeterminate]/box:bg-app-accent rounded-sm',
                     )
                 "
             >

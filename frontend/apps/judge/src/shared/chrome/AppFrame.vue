@@ -1,13 +1,11 @@
 <script setup lang="ts">
-import { AppShell, buttonVariants, SyncIndicator } from '@trackbase/ui';
+import { AppShell, buttonVariants } from '@trackbase/ui';
 import { ArrowLeft } from 'lucide-vue-next';
 import type { RouteLocationRaw } from 'vue-router';
 import { RouterLink } from 'vue-router';
-import { useSyncStore } from '../../features/outbox/useSyncStore';
-import { useRoundsStore } from '../../features/rounds/useRoundsStore';
-import ConnectionBadge from './ConnectionBadge.vue';
 import GlobalBanners from './GlobalBanners.vue';
 import MainNav from './MainNav.vue';
+import StatusStrip from './StatusStrip.vue';
 
 withDefaults(
     defineProps<{
@@ -18,13 +16,16 @@ withDefaults(
     }>(),
     { subtitle: undefined, back: null, nav: true },
 );
-
-const sync = useSyncStore();
-const rounds = useRoundsStore();
 </script>
 
 <template>
-    <AppShell :title="title" :subtitle="subtitle" nav-label="Main">
+    <AppShell
+        :title="title"
+        :subtitle="subtitle"
+        nav-label="Main"
+        :brand="back === null"
+        app-label="Judge"
+    >
         <template v-if="back !== null" #leading>
             <RouterLink
                 :to="back"
@@ -35,14 +36,8 @@ const rounds = useRoundsStore();
                 <span class="sr-only">Back</span>
             </RouterLink>
         </template>
-        <template #actions>
-            <ConnectionBadge :state="rounds.link" />
-            <SyncIndicator
-                :state="sync.syncState"
-                :pending="sync.unsentRows.length"
-            />
-        </template>
         <template #banners>
+            <StatusStrip />
             <GlobalBanners />
         </template>
         <template v-if="nav" #nav>

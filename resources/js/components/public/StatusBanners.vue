@@ -7,6 +7,7 @@ const props = defineProps<{
     status: PollStatus;
     updatedAt: string;
     hasSnapshot: boolean;
+    staleMinutes?: number | null;
 }>();
 
 const offlineText = computed(() =>
@@ -19,21 +20,27 @@ const errorText = computed(() =>
         ? `Could not refresh the standings. Showing the last update at ${props.updatedAt}. Trying again shortly.`
         : 'Could not load the standings. Trying again shortly.',
 );
+const showStale = computed(
+    () =>
+        props.hasSnapshot &&
+        props.online &&
+        props.status !== 'error' &&
+        props.staleMinutes !== null &&
+        props.staleMinutes !== undefined,
+);
 </script>
 
 <template>
-    <div class="flex flex-col gap-2" role="status" aria-live="polite">
-        <p
-            v-if="!online"
-            class="pub-banner-offline rounded-lg px-4 py-3 text-sm font-medium"
-        >
+    <div role="status" aria-live="polite">
+        <p v-if="!online" class="pub-banner pub-banner-offline">
             {{ offlineText }}
         </p>
-        <p
-            v-else-if="status === 'error'"
-            class="pub-banner-error rounded-lg px-4 py-2 text-sm"
-        >
+        <p v-else-if="status === 'error'" class="pub-banner pub-banner-error">
             {{ errorText }}
+        </p>
+        <p v-else-if="showStale" class="pub-banner pub-banner-stale">
+            Not refreshed for {{ staleMinutes }} min. These numbers may be
+            behind.
         </p>
     </div>
 </template>

@@ -47,7 +47,7 @@ describe('Alert', () => {
         );
 
         expect(textOf(html)).toBe('Could not send Check your connection Retry');
-        expect(html).toContain('font-semibold');
+        expect(html).toContain('font-bold');
     });
 
     it('defaults to an informational status', async () => {

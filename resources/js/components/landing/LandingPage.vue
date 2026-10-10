@@ -1,24 +1,35 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import EventResults from '@/components/public/EventResults.vue';
+import Leaderboard from '@/components/public/Leaderboard.vue';
+import LeaderboardSkeleton from '@/components/public/LeaderboardSkeleton.vue';
 import '@/components/public/public-theme.css';
 import RecentResults from '@/components/public/RecentResults.vue';
-import { formatStamp } from '@/components/public/snapshot';
-import StandingCard from '@/components/public/StandingCard.vue';
+import {
+    formatAgo,
+    formatClock,
+    formatStamp,
+    movementFor,
+    staleMinutes,
+} from '@/components/public/snapshot';
 import StatusBanners from '@/components/public/StatusBanners.vue';
-import type { ColorTokens, Snapshot } from '@/components/public/types';
+import type { Department, Snapshot } from '@/components/public/types';
 import { useSnapshotPolling } from '@/components/public/useSnapshotPolling';
 import { useTheme } from '@/components/public/useTheme';
-import DepartmentsSection from './DepartmentsSection.vue';
+import Wordmark from '@/components/public/Wordmark.vue';
 import FaqSection from './FaqSection.vue';
 import HowItWorks from './HowItWorks.vue';
 import LandingFooter from './LandingFooter.vue';
 import LandingNav from './LandingNav.vue';
 import PartnersSection from './PartnersSection.vue';
 
+type BoardView = 'overall' | 'events';
+
 const props = defineProps<{
     initial: Snapshot | null;
     endpoint: string;
     now?: number;
+    tv?: boolean;
 }>();
 
 const polling = useSnapshotPolling({
@@ -27,6 +38,12 @@ const polling = useSnapshotPolling({
 });
 const theme = useTheme();
 const nowMs = ref(props.now ?? Date.now());
+const mounted = ref(false);
+const mountedAt = ref<number | null>(null);
+const tv = ref(props.tv ?? false);
+const view = ref<BoardView>('overall');
+const movement = ref<Record<string, number>>({});
+let ticker: ReturnType<typeof setInterval> | null = null;
 
 const snapshot = polling.snapshot;
 const online = polling.online;
@@ -41,183 +58,262 @@ const updatedAt = computed(() =>
         ? ''
         : formatStamp(snapshot.value.generated_at, nowMs.value),
 );
-const colorsByCode = computed(() => {
-    const colors: Record<string, ColorTokens> = {};
+const checkedAgo = computed(() =>
+    polling.lastCheckedAt.value === null
+        ? ''
+        : formatAgo(polling.lastCheckedAt.value, nowMs.value),
+);
+const stale = computed(() =>
+    staleMinutes(nowMs.value, polling.lastCheckedAt.value ?? mountedAt.value),
+);
+const clock = computed(() => formatClock(new Date(nowMs.value).toISOString()));
+const loading = computed(
+    () => mounted.value && snapshot.value === null && status.value === 'idle',
+);
+const loadFailed = computed(
+    () =>
+        snapshot.value === null &&
+        (status.value === 'error' || status.value === 'offline'),
+);
+const departments = computed(() => {
+    const byCode: Record<string, Department> = {};
 
     for (const row of snapshot.value?.standings ?? []) {
-        colors[row.department.code] = row.department.colors;
+        byCode[row.department.code] = row.department;
     }
 
-    return colors;
+    return byCode;
 });
 
-watch([polling.snapshot, polling.lastCheckedAt], () => {
-    nowMs.value = Date.now();
+watch(polling.snapshot, (next, previous) => {
+    if (next !== null) {
+        movement.value = movementFor(previous, next);
+    }
 });
+
+function tick(): void {
+    nowMs.value = Date.now();
+}
+
+function setTv(value: boolean): void {
+    tv.value = value;
+
+    try {
+        const url = new URL(window.location.href);
+
+        if (value) {
+            url.searchParams.set('tv', '1');
+        } else {
+            url.searchParams.delete('tv');
+        }
+
+        window.history.replaceState(window.history.state, '', url);
+    } catch {
+        return;
+    }
+}
 
 onMounted(() => {
     theme.restore();
+    mounted.value = true;
+    mountedAt.value = Date.now();
+    tick();
+
+    try {
+        if (new URLSearchParams(window.location.search).get('tv') === '1') {
+            tv.value = true;
+        }
+    } catch {
+        tv.value = props.tv ?? false;
+    }
+
+    ticker = setInterval(tick, 1000);
     polling.start();
 });
 
 onBeforeUnmount(() => {
     polling.stop();
+
+    if (ticker !== null) {
+        clearInterval(ticker);
+    }
 });
 </script>
 
 <template>
-    <div id="top" class="pub-root min-h-dvh">
+    <div id="top" class="pub-root min-h-dvh" :class="{ 'pub-tv': tv }">
         <a
             href="#content"
-            class="pub-skip sr-only rounded-lg px-4 py-2 focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-30 focus:inline-flex focus:min-h-11 focus:items-center"
+            class="pub-skip sr-only rounded px-4 py-2 focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-30 focus:inline-flex focus:min-h-11 focus:items-center"
             >Skip to the standings</a
         >
         <LandingNav
+            v-if="!tv"
             :is-dark="isDark"
             :title="title"
             @toggle-theme="theme.toggle"
+            @toggle-tv="setTv(true)"
         />
-
-        <div class="pub-hero border-b">
-            <div
-                class="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-10 sm:px-6 sm:py-16"
-            >
-                <p
-                    class="pub-muted text-sm font-semibold tracking-wide uppercase"
-                >
-                    Notre Dame of Dadiangas University
-                </p>
-                <h1
-                    class="max-w-3xl text-3xl leading-tight font-bold sm:text-5xl"
-                >
-                    {{ title }}
-                </h1>
-                <p class="pub-muted max-w-2xl text-lg">
-                    Department standings and results, released after COA has
-                    verified them.
-                </p>
-                <p
-                    v-if="snapshot?.final"
-                    class="pub-tag pub-tag-final inline-block w-fit rounded-full px-3 py-0.5 text-sm font-semibold"
-                >
-                    Final
-                </p>
-                <div class="flex flex-wrap gap-3">
-                    <a
-                        href="#standings"
-                        class="pub-cta inline-flex min-h-11 items-center rounded-lg px-5 font-semibold"
-                        >See the standings</a
+        <header v-else class="pub-nav">
+            <div class="pub-wrap pub-bar">
+                <span class="pub-brand">
+                    <Wordmark />
+                    <span class="pub-edition">{{ title }}</span>
+                </span>
+                <div class="pub-actions">
+                    <span class="pub-clock" data-clock>{{ clock }}</span>
+                    <button
+                        type="button"
+                        class="pub-button"
+                        aria-pressed="true"
+                        @click="setTv(false)"
                     >
-                    <a
-                        href="#how-it-works"
-                        class="pub-button inline-flex min-h-11 items-center rounded-lg px-5 font-semibold"
-                        >How results are verified</a
-                    >
+                        Exit TV mode
+                    </button>
                 </div>
             </div>
-        </div>
+        </header>
 
-        <main
-            id="content"
-            class="mx-auto flex w-full max-w-6xl flex-col gap-14 px-4 py-10 sm:px-6"
-            tabindex="-1"
-        >
+        <main id="content" class="pub-wrap" tabindex="-1">
+            <div class="pub-head">
+                <h1 class="pub-h1">
+                    {{ title }}
+                    <span
+                        v-if="snapshot?.final"
+                        class="pub-tag pub-tag-final ml-2 align-middle"
+                        >Final</span
+                    >
+                </h1>
+                <p v-if="snapshot !== null" class="pub-stamp">
+                    <span aria-live="polite"
+                        >Updated
+                        <strong
+                            ><time :datetime="snapshot.generated_at">{{
+                                updatedAt
+                            }}</time></strong
+                        ></span
+                    >
+                    Manila time<template v-if="checkedAgo !== ''">
+                        , checked {{ checkedAgo }}</template
+                    >
+                </p>
+            </div>
+
             <StatusBanners
                 :online="online"
                 :status="status"
                 :updated-at="updatedAt"
                 :has-snapshot="snapshot !== null"
+                :stale-minutes="stale"
             />
 
             <section
-                v-if="snapshot === null"
                 id="standings"
-                aria-labelledby="empty-heading"
-                class="pub-surface scroll-mt-20 rounded-xl p-6"
+                aria-labelledby="standings-heading"
+                class="pub-section"
+                style="margin-top: 1em"
+                :aria-busy="loading"
             >
-                <h2 id="empty-heading" class="text-xl font-semibold">
-                    No standings yet
-                </h2>
-                <p class="pub-muted mt-1">
-                    Standings will appear after the first verified result is
-                    released
-                </p>
-            </section>
-
-            <template v-else>
-                <section
-                    id="standings"
-                    aria-labelledby="standings-heading"
-                    class="flex scroll-mt-20 flex-col gap-3"
-                >
+                <div class="pub-section-head">
+                    <h2 id="standings-heading" class="pub-h2">
+                        {{ view === 'events' ? 'Event results' : 'Standings' }}
+                    </h2>
                     <div
-                        class="flex flex-wrap items-baseline justify-between gap-x-4"
+                        v-if="snapshot !== null && snapshot.recent.length > 0"
+                        class="pub-switch"
+                        role="group"
+                        aria-label="Show"
                     >
-                        <h2 id="standings-heading" class="text-2xl font-bold">
-                            Standings
-                        </h2>
-                        <p class="pub-muted text-sm">
-                            Last updated
-                            <time :datetime="snapshot.generated_at">{{
-                                updatedAt
-                            }}</time>
-                            Manila time
+                        <button
+                            type="button"
+                            class="pub-button"
+                            :aria-pressed="view === 'overall'"
+                            @click="view = 'overall'"
+                        >
+                            Overall
+                        </button>
+                        <button
+                            type="button"
+                            class="pub-button"
+                            :aria-pressed="view === 'events'"
+                            @click="view = 'events'"
+                        >
+                            By event
+                        </button>
+                    </div>
+                </div>
+
+                <template v-if="snapshot === null">
+                    <div v-if="!loadFailed" class="pub-empty">
+                        <p class="pub-team">No standings yet</p>
+                        <p class="pub-dept">
+                            Standings will appear after the first verified
+                            result is released
                         </p>
                     </div>
-                    <ol
-                        v-if="snapshot.standings.length > 0"
-                        class="grid grid-cols-1 gap-3 md:grid-cols-2"
+                    <LeaderboardSkeleton v-if="loading" />
+                </template>
+                <template v-else>
+                    <Leaderboard
+                        v-if="
+                            view === 'overall' && snapshot.standings.length > 0
+                        "
+                        :rows="snapshot.standings"
+                        :movement="movement"
+                    />
+                    <p
+                        v-else-if="
+                            view === 'overall' &&
+                            snapshot.standings.length === 0
+                        "
+                        class="pub-empty pub-dept"
                     >
-                        <StandingCard
-                            v-for="row in snapshot.standings"
-                            :key="row.department.code"
-                            :row="row"
-                        />
-                    </ol>
-                    <p v-else class="pub-muted">
                         No department has points yet.
                     </p>
+                    <EventResults
+                        v-else
+                        :results="snapshot.recent"
+                        :departments="departments"
+                        :now-ms="nowMs"
+                    />
                     <ul
                         v-if="snapshot.notes.length > 0"
-                        class="flex flex-col gap-2"
+                        class="m-0 list-none p-0"
                     >
                         <li
                             v-for="note in snapshot.notes"
                             :key="note"
-                            class="pub-note rounded-lg px-3 py-2 text-sm"
+                            class="pub-note"
                         >
                             {{ note }}
                         </li>
                     </ul>
-                </section>
+                </template>
+            </section>
 
-                <section
-                    id="results"
-                    aria-labelledby="recent-heading"
-                    class="flex scroll-mt-20 flex-col gap-3"
-                >
-                    <h2 id="recent-heading" class="text-2xl font-bold">
-                        Recent results
-                    </h2>
-                    <RecentResults
-                        v-if="snapshot.recent.length > 0"
-                        :results="snapshot.recent"
-                        :colors="colorsByCode"
-                        :now-ms="nowMs"
-                    />
-                    <p v-else class="pub-muted">
-                        No result has been released yet.
-                    </p>
-                </section>
+            <section
+                v-if="snapshot !== null"
+                id="results"
+                aria-labelledby="recent-heading"
+                class="pub-section"
+            >
+                <h2 id="recent-heading" class="pub-h2">Recent results</h2>
+                <RecentResults
+                    v-if="snapshot.recent.length > 0"
+                    :results="snapshot.recent"
+                    :departments="departments"
+                    :now-ms="nowMs"
+                />
+                <p v-else class="pub-dept">No result has been released yet.</p>
+            </section>
 
-                <DepartmentsSection :rows="snapshot.standings" />
+            <template v-if="!tv">
+                <HowItWorks />
+                <PartnersSection />
+                <FaqSection />
             </template>
-
-            <HowItWorks />
-            <PartnersSection />
-            <FaqSection />
         </main>
 
-        <LandingFooter :title="title" />
+        <LandingFooter v-if="!tv" :title="title" />
     </div>
 </template>

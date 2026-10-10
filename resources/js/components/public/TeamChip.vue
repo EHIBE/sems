@@ -24,9 +24,5 @@ const paint = computed(() => {
 </script>
 
 <template>
-    <span
-        class="pub-chip inline-flex min-w-12 items-center justify-center rounded-lg px-2 py-0.5 text-sm font-bold tracking-wide"
-        :style="paint"
-        >{{ code }}</span
-    >
+    <span class="pub-bib" :style="paint">{{ code }}</span>
 </template>

@@ -3,26 +3,32 @@ import {
     minimal2023Preset,
 } from '@vite-pwa/assets-generator/config';
 
+const BACKGROUND = '#0B5D33';
+
 export default defineConfig({
     headLinkOptions: {
         preset: '2023',
     },
     preset: {
-        ...minimal2023Preset,
+        transparent: {
+            sizes: [64, 192, 512],
+            padding: 0.05,
+            resizeOptions: { background: BACKGROUND, fit: 'contain' },
+        },
         maskable: {
             ...minimal2023Preset.maskable,
             resizeOptions: {
                 ...minimal2023Preset.maskable.resizeOptions,
-                background: '#0B5D33',
+                background: BACKGROUND,
             },
         },
         apple: {
             ...minimal2023Preset.apple,
             resizeOptions: {
                 ...minimal2023Preset.apple.resizeOptions,
-                background: '#0B5D33',
+                background: BACKGROUND,
             },
         },
     },
-    images: ['public/icon.png'],
+    images: ['public/icon.svg'],
 });

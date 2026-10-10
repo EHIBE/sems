@@ -67,7 +67,9 @@ function guardDismiss(event: Event): void {
             >
                 <div class="flex items-start justify-between gap-3">
                     <div class="grid gap-1">
-                        <DialogTitle class="text-fg text-xl font-semibold">
+                        <DialogTitle
+                            class="text-fg text-2xl font-extrabold tracking-tight"
+                        >
                             {{ title }}
                         </DialogTitle>
                         <DialogDescription

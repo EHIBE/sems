@@ -9,14 +9,11 @@ defineEmits<{
 </script>
 
 <template>
-    <button
-        type="button"
-        class="pub-button inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium"
-        @click="$emit('toggle')"
-    >
+    <button type="button" class="pub-button" @click="$emit('toggle')">
         <svg
             v-if="isDark"
-            class="size-5"
+            width="20"
+            height="20"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -31,7 +28,8 @@ defineEmits<{
         </svg>
         <svg
             v-else
-            class="size-5"
+            width="20"
+            height="20"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -42,6 +40,8 @@ defineEmits<{
         >
             <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
         </svg>
-        <span>{{ isDark ? 'Light theme' : 'Dark theme' }}</span>
+        <span class="sr-only sm:not-sr-only">{{
+            isDark ? 'Light theme' : 'Dark theme'
+        }}</span>
     </button>
 </template>

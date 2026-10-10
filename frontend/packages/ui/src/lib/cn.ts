@@ -8,7 +8,9 @@ const mergeClasses = extendTailwindMerge({
             spacing: ['tap'],
             radius: ['control', 'card'],
             shadow: ['card', 'dialog'],
-            animate: ['fade-in'],
+            animate: ['fade-in', 'rise-in', 'sheet-in'],
+            text: ['score-md', 'score-lg', 'score-xl'],
+            ease: ['tb'],
         },
     },
 });

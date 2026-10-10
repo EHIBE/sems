@@ -5,7 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
 const BASE = '/judge/';
-const THEME_COLOUR = '#0B5D33';
+const THEME_COLOUR = '#D99625';
 const apiTarget = process.env['VITE_API_PROXY'] ?? 'http://127.0.0.1:8000';
 
 export default defineConfig({
@@ -24,7 +24,7 @@ export default defineConfig({
             scope: BASE,
             manifest: {
                 id: BASE,
-                name: 'TrackBase Judge',
+                name: 'TB Judge',
                 short_name: 'TB Judge',
                 description:
                     'Score intramurals entries and lock your rounds, online or offline.',
@@ -41,6 +41,7 @@ export default defineConfig({
             },
             pwaAssets: {
                 config: true,
+                includeHtmlHeadLinks: false,
             },
             devOptions: {
                 enabled: false,
@@ -54,6 +55,18 @@ export default defineConfig({
         emptyOutDir: true,
         sourcemap: false,
         target: 'es2022',
+        rolldownOptions: {
+            output: {
+                codeSplitting: {
+                    groups: [
+                        {
+                            name: 'main',
+                            tags: ['$initial'],
+                        },
+                    ],
+                },
+            },
+        },
     },
     server: {
         proxy: {

@@ -1,0 +1,117 @@
+<script setup lang="ts">
+import { Button, buttonVariants, LaneRow, SyncPill } from '@trackbase/ui';
+import { computed } from 'vue';
+import { RouterLink } from 'vue-router';
+import { formatAge, formatWhen } from '../../shared/format';
+import type { QueueRow } from './queueRows';
+import { rowPillOf } from './rowPill';
+
+const props = defineProps<{ row: QueueRow; now: number }>();
+
+const emit = defineEmits<{
+    discard: [uuid: string];
+    retry: [uuid: string];
+}>();
+
+const pill = computed(() => rowPillOf(props.row.state));
+const roundRoute = computed(() =>
+    props.row.roundId === null
+        ? null
+        : {
+              name:
+                  props.row.kind === 'lock'
+                      ? ('review' as const)
+                      : ('round' as const),
+              params: { roundId: props.row.roundId },
+          },
+);
+
+const hint = computed(() => {
+    switch (props.row.category) {
+        case 'round-locked':
+            return 'This round is locked, so these changes cannot be saved. Discard them. Ask COA to unlock the round if you must change your scores.';
+        case 'validation':
+            return props.row.kind === 'lock'
+                ? 'Finish scoring every entry, then lock the round again.'
+                : 'Open the round and correct the scores. They are sent again when you change them.';
+        case 'forbidden':
+        case 'not-found':
+            return 'This can no longer be sent from your sign-in.';
+        default:
+            return null;
+    }
+});
+</script>
+
+<template>
+    <LaneRow
+        class="items-start"
+        :data-row="row.uuid"
+        :data-state="row.state"
+        :active="row.state === 'needs_fix'"
+    >
+        <div class="grid gap-2 py-1">
+            <SyncPill :state="pill.state" :label="pill.label" class="w-fit" />
+            <div class="grid gap-1">
+                <h3 class="text-lg font-bold">{{ row.title }}</h3>
+                <p v-if="row.subtitle !== ''" class="text-fg-muted text-base">
+                    {{ row.subtitle }}
+                </p>
+            </div>
+
+            <p class="text-fg-muted text-base">
+                Saved {{ formatAge(row.createdAt, now) }}
+                <template v-if="row.sentAt !== null">
+                    , sent {{ formatWhen(new Date(row.sentAt)) }}
+                </template>
+                <template
+                    v-if="row.state === 'failed' && row.nextAttemptAt !== null"
+                >
+                    , next try {{ formatWhen(new Date(row.nextAttemptAt)) }}
+                </template>
+            </p>
+
+            <p
+                v-if="row.reason !== null"
+                class="text-base"
+                data-testid="reason"
+            >
+                <span class="font-bold">What went wrong:</span>
+                {{ row.reason }}
+            </p>
+            <p
+                v-if="hint !== null"
+                class="text-warning-ink bg-warning-bg rounded-control p-3 text-base"
+            >
+                {{ hint }}
+            </p>
+
+            <div
+                v-if="row.canRetry || row.canDiscard || roundRoute !== null"
+                class="flex flex-wrap gap-2 pt-1"
+            >
+                <Button
+                    v-if="row.canRetry"
+                    variant="secondary"
+                    @click="emit('retry', row.uuid)"
+                >
+                    Try again
+                </Button>
+                <RouterLink
+                    v-if="roundRoute !== null && row.state === 'needs_fix'"
+                    :to="roundRoute"
+                    :class="buttonVariants({ variant: 'primary' })"
+                >
+                    Open the round
+                </RouterLink>
+                <Button
+                    v-if="row.canDiscard"
+                    variant="ghost"
+                    @click="emit('discard', row.uuid)"
+                >
+                    Discard
+                </Button>
+            </div>
+        </div>
+    </LaneRow>
+</template>

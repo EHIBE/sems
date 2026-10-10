@@ -11,23 +11,23 @@ export type ButtonVariant =
 export type ButtonSize = 'md' | 'lg' | 'icon' | 'icon-lg';
 
 export const buttonVariants = cva(
-    'rounded-control inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 border border-transparent font-semibold whitespace-nowrap transition-colors duration-150 select-none disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60 [&_svg]:pointer-events-none [&_svg]:shrink-0',
+    'rounded-control ease-tb inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 border-2 border-transparent font-bold whitespace-nowrap transition-[transform,background-color,color] duration-120 select-none active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 aria-busy:cursor-progress aria-disabled:cursor-not-allowed aria-disabled:opacity-60 motion-reduce:active:scale-100 [&_svg]:pointer-events-none [&_svg]:shrink-0',
     {
         variants: {
             variant: {
                 primary:
-                    'bg-primary text-primary-fg hover:bg-primary-hover disabled:hover:bg-primary',
+                    'bg-app-accent text-app-accent-ink border-app-accent-edge hover:bg-app-accent-hover disabled:hover:bg-app-accent',
                 secondary:
                     'border-border bg-surface-raised text-fg hover:bg-sunken',
                 outline:
-                    'border-primary text-primary hover:bg-sunken bg-transparent',
+                    'border-app-accent-edge text-app-accent-text hover:bg-sunken bg-transparent',
                 ghost: 'text-fg hover:bg-sunken bg-transparent',
-                danger: 'bg-danger text-danger-fg hover:bg-danger-hover',
-                link: 'text-primary bg-transparent px-2 underline underline-offset-4 hover:no-underline',
+                danger: 'border-danger bg-danger text-danger-fg hover:bg-danger-hover',
+                link: 'text-app-accent-text bg-transparent px-2 underline underline-offset-4 hover:no-underline',
             },
             size: {
                 md: 'min-h-tap min-w-tap px-4 text-base',
-                lg: 'min-h-14 min-w-14 px-6 text-lg',
+                lg: 'min-h-14 min-w-14 px-6 text-lg tracking-tight',
                 icon: 'size-tap p-0',
                 'icon-lg': 'size-14 p-0',
             },

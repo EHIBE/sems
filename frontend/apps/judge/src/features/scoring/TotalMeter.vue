@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ScoreNumeral } from '@trackbase/ui';
 import { computed } from 'vue';
 import { formatTotal, type WeightedTotal } from './weighted';
 
@@ -15,15 +16,17 @@ const caption = computed(() =>
 
 <template>
     <section
-        class="rounded-card border-border-subtle bg-surface grid gap-2 border p-4"
+        class="border-app-accent-edge bg-app-accent-soft grid gap-2 border-y-4 px-1 py-4"
         aria-live="polite"
         data-testid="weighted-total"
     >
-        <h2 class="text-fg-muted text-base font-semibold">{{ heading }}</h2>
-        <p class="text-3xl font-bold tabular-nums">
-            <span data-testid="total-value">{{ text }}</span>
-            <span class="text-fg-muted text-xl font-semibold"> / 100</span>
-        </p>
+        <h2 class="text-fg text-lg font-bold">{{ heading }}</h2>
+        <ScoreNumeral
+            :value="text"
+            unit="/ 100"
+            size="xl"
+            data-testid="total-value"
+        />
         <div
             role="meter"
             aria-label="Weighted total"
@@ -31,13 +34,13 @@ const caption = computed(() =>
             aria-valuemax="100"
             :aria-valuenow="total.tenths / 10"
             :aria-valuetext="`${text} out of 100`"
-            class="bg-sunken h-3 overflow-hidden rounded-full"
+            class="bg-surface-raised border-lane h-4 overflow-hidden rounded-sm border-2"
         >
             <div
-                class="bg-primary h-full rounded-full"
+                class="bg-app-accent h-full"
                 :style="{ width: `${percent}%` }"
             />
         </div>
-        <p class="text-fg-muted text-sm">{{ caption }}</p>
+        <p class="text-fg text-base">{{ caption }}</p>
     </section>
 </template>

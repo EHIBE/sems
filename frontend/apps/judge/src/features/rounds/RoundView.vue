@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import {
     buttonVariants,
-    Card,
     DepartmentChip,
     EmptyState,
+    LaneList,
+    LaneRow,
     StatusBadge,
 } from '@trackbase/ui';
-import { ChevronRight } from 'lucide-vue-next';
+import { ChevronRight, ClipboardCheck } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import AppFrame from '../../shared/chrome/AppFrame.vue';
@@ -41,12 +42,15 @@ const locked = computed(() => round.phase === 'locked');
         <RoundGate :round-id="roundId">
             <div
                 v-if="progress !== null && round.round !== null"
-                class="grid gap-4"
+                class="grid gap-5"
             >
                 <PhaseNotice />
 
                 <section class="grid gap-2" aria-labelledby="progress-heading">
-                    <h2 id="progress-heading" class="text-xl font-semibold">
+                    <h2
+                        id="progress-heading"
+                        class="text-xl font-extrabold tracking-tight"
+                    >
                         Your progress
                     </h2>
                     <div
@@ -56,66 +60,70 @@ const locked = computed(() => round.phase === 'locked');
                         :aria-valuemax="progress.entries.length"
                         :aria-valuenow="progress.completeEntries"
                         :aria-valuetext="`${progress.completeEntries} of ${progress.entries.length} entries scored`"
-                        class="bg-sunken h-3 overflow-hidden rounded-full"
+                        class="bg-sunken border-lane h-4 overflow-hidden rounded-sm border-2"
                     >
                         <div
-                            class="bg-primary h-full rounded-full"
+                            class="bg-app-accent h-full"
                             :style="{ width: `${percent}%` }"
                         />
                     </div>
-                    <p class="text-base" data-testid="progress-text">
+                    <p class="text-lg font-bold" data-testid="progress-text">
                         {{ progress.completeEntries }} of
                         {{ progress.entries.length }} entries scored
                     </p>
                 </section>
 
                 <section class="grid gap-2" aria-labelledby="entries-heading">
-                    <h2 id="entries-heading" class="text-xl font-semibold">
+                    <h2
+                        id="entries-heading"
+                        class="text-xl font-extrabold tracking-tight"
+                    >
                         Entries in order of performance
                     </h2>
-                    <ol
+                    <LaneList
                         v-if="progress.entries.length > 0"
-                        class="grid gap-3"
-                        aria-label="Entries"
+                        as="ol"
+                        label="Entries"
                     >
-                        <li
+                        <LaneRow
                             v-for="item in progress.entries"
                             :key="item.entry.id"
+                            :as="RouterLink"
+                            :to="{
+                                name: 'entry',
+                                params: {
+                                    roundId: round.round.id,
+                                    entryId: item.entry.id,
+                                },
+                            }"
+                            :active="item.complete"
+                            class="min-h-16"
                             :data-entry="item.entry.id"
                         >
-                            <RouterLink
-                                :to="{
-                                    name: 'entry',
-                                    params: {
-                                        roundId: round.round.id,
-                                        entryId: item.entry.id,
-                                    },
-                                }"
-                                class="rounded-card border-border-subtle bg-surface-raised text-fg shadow-card hover:bg-sunken flex min-h-16 items-center gap-3 border p-4"
-                            >
+                            <template #leading>
                                 <span
-                                    class="bg-sunken text-fg-muted flex size-10 shrink-0 items-center justify-center rounded-full text-lg font-bold"
+                                    class="bg-plate text-plate-ink flex size-11 items-center justify-center rounded-sm text-xl font-extrabold tabular-nums"
                                     aria-hidden="true"
                                     >{{ item.position }}</span
                                 >
-                                <span class="grid min-w-0 flex-1 gap-1">
-                                    <DepartmentChip
-                                        :code="item.entry.code"
-                                        :name="item.entry.name"
-                                    />
-                                    <span
-                                        class="text-fg-muted text-base"
-                                        data-testid="entry-state"
-                                        >{{ entryStateLabel(item) }}</span
-                                    >
-                                </span>
+                            </template>
+                            <DepartmentChip
+                                :code="item.entry.code"
+                                :name="item.entry.name"
+                            />
+                            <span
+                                class="text-fg-muted block text-base"
+                                data-testid="entry-state"
+                                >{{ entryStateLabel(item) }}</span
+                            >
+                            <template #trailing>
                                 <ChevronRight
                                     aria-hidden="true"
                                     class="text-fg-muted size-6 shrink-0"
                                 />
-                            </RouterLink>
-                        </li>
-                    </ol>
+                            </template>
+                        </LaneRow>
+                    </LaneList>
                     <EmptyState
                         v-else
                         title="No entries yet"
@@ -123,27 +131,26 @@ const locked = computed(() => round.phase === 'locked');
                     />
                 </section>
 
-                <Card>
-                    <div class="flex flex-wrap items-center gap-3">
-                        <StatusBadge v-if="locked" status="locked" />
-                        <RouterLink
-                            :to="{
-                                name: 'review',
-                                params: { roundId: round.round.id },
-                            }"
-                            :class="
-                                buttonVariants({
-                                    variant: 'primary',
-                                    size: 'lg',
-                                    block: true,
-                                })
-                            "
-                            data-testid="to-review"
-                        >
-                            {{ flowHeading(round.flow) }}
-                        </RouterLink>
-                    </div>
-                </Card>
+                <div class="grid gap-3">
+                    <StatusBadge v-if="locked" status="locked" class="w-fit" />
+                    <RouterLink
+                        :to="{
+                            name: 'review',
+                            params: { roundId: round.round.id },
+                        }"
+                        :class="
+                            buttonVariants({
+                                variant: locked ? 'secondary' : 'primary',
+                                size: 'lg',
+                                block: true,
+                            })
+                        "
+                        data-testid="to-review"
+                    >
+                        <ClipboardCheck aria-hidden="true" class="size-5" />
+                        {{ flowHeading(round.flow) }}
+                    </RouterLink>
+                </div>
             </div>
         </RoundGate>
     </AppFrame>

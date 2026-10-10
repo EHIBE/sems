@@ -2,6 +2,7 @@
 import { useTemplateRef } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { cn } from '../../lib/cn';
+import Wordmark from '../brand/Wordmark.vue';
 import ToastRegion from '../feedback/ToastRegion.vue';
 
 interface Props {
@@ -10,6 +11,8 @@ interface Props {
     skipLabel?: string;
     navLabel?: string;
     toasts?: boolean;
+    brand?: boolean;
+    appLabel?: string;
     class?: HTMLAttributes['class'];
 }
 
@@ -18,6 +21,8 @@ const props = withDefaults(defineProps<Props>(), {
     skipLabel: 'Skip to content',
     navLabel: 'Primary',
     toasts: true,
+    brand: false,
+    appLabel: undefined,
     class: undefined,
 });
 
@@ -39,14 +44,23 @@ function focusMain(): void {
         </a>
         <div class="sticky top-0 z-30">
             <header
-                class="border-border-subtle bg-surface-raised border-b pt-[env(safe-area-inset-top)]"
+                class="border-lane bg-surface-raised border-b-2 pt-[env(safe-area-inset-top)]"
             >
                 <div
                     class="mx-auto flex min-h-14 w-full max-w-3xl items-center gap-2 px-4"
                 >
                     <slot name="leading" />
+                    <slot v-if="brand || $slots.brand" name="brand">
+                        <Wordmark
+                            :label="appLabel"
+                            size="sm"
+                            class="shrink-0"
+                        />
+                    </slot>
                     <div class="min-w-0 flex-1 py-2">
-                        <h1 class="truncate text-lg font-semibold">
+                        <h1
+                            class="truncate text-lg font-extrabold tracking-tight"
+                        >
                             {{ title }}
                         </h1>
                         <p

@@ -25,7 +25,7 @@ export default defineConfig({
             manifest: {
                 id: BASE,
                 name: 'TrackBase Volunteer',
-                short_name: 'TrackBase',
+                short_name: 'TB Volunteer',
                 description:
                     'Enter and send intramurals results from the venue, online or offline.',
                 lang: 'en',
@@ -38,9 +38,11 @@ export default defineConfig({
             },
             injectManifest: {
                 globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
+                globIgnores: ['icon.png'],
             },
             pwaAssets: {
                 config: true,
+                includeHtmlHeadLinks: false,
             },
             devOptions: {
                 enabled: false,

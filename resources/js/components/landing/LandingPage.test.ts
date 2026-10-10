@@ -29,7 +29,6 @@ describe('LandingPage', () => {
             expect(markup).toContain(`href="#${id}"`);
             expect(markup).toContain(`id="${id}"`);
         }
-        expect(markup).toContain('id="departments"');
         expect(markup).toContain('aria-expanded="false"');
     });
 
@@ -64,7 +63,6 @@ describe('LandingPage', () => {
 
         expect(markup).toContain('No standings yet');
         expect(markup).toContain('How results are verified and released');
-        expect(markup).not.toContain('id="departments"');
     });
 
     it('carries no manifest or service worker reference', async () => {

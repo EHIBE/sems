@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { Alert, Button, Dialog, EmptyState, useToasts } from '@trackbase/ui';
+import {
+    Alert,
+    Button,
+    ConfirmDialog,
+    EmptyState,
+    LaneList,
+    useToasts,
+} from '@trackbase/ui';
+import { CircleCheck } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 import AppFrame from '../../shared/chrome/AppFrame.vue';
 import { formatBytes, formatWhen } from '../../shared/format';
@@ -157,17 +165,20 @@ onMounted(() => {
 
             <p
                 v-if="storage !== null && storage.persisted === false"
-                class="text-fg-muted text-sm"
+                class="text-fg-muted text-base"
             >
                 This browser may clear saved work if the device runs low on
                 space. Add the app to your home screen to keep it safer.
             </p>
 
             <section aria-labelledby="unsent-heading" class="grid gap-3">
-                <h2 id="unsent-heading" class="text-xl font-semibold">
+                <h2
+                    id="unsent-heading"
+                    class="text-xl font-extrabold tracking-tight"
+                >
                     Waiting to be sent
                 </h2>
-                <ul v-if="unsent.length > 0" class="grid gap-3">
+                <LaneList v-if="unsent.length > 0" label="Waiting to be sent">
                     <QueueRowCard
                         v-for="row in unsent"
                         :key="row.uuid"
@@ -176,12 +187,15 @@ onMounted(() => {
                         @discard="askDiscard"
                         @retry="retry"
                     />
-                </ul>
+                </LaneList>
                 <EmptyState
                     v-else
                     title="Nothing is waiting"
                     description="Everything you entered has been sent."
-                />
+                    :icon="CircleCheck"
+                >
+                    <template #instruction>You are all caught up.</template>
+                </EmptyState>
             </section>
 
             <section
@@ -189,10 +203,13 @@ onMounted(() => {
                 aria-labelledby="sent-heading"
                 class="grid gap-3"
             >
-                <h2 id="sent-heading" class="text-xl font-semibold">
+                <h2
+                    id="sent-heading"
+                    class="text-xl font-extrabold tracking-tight"
+                >
                     Sent recently
                 </h2>
-                <ul class="grid gap-3">
+                <LaneList label="Sent recently">
                     <QueueRowCard
                         v-for="row in sent"
                         :key="row.uuid"
@@ -201,23 +218,22 @@ onMounted(() => {
                         @discard="askDiscard"
                         @retry="retry"
                     />
-                </ul>
+                </LaneList>
             </section>
         </div>
 
-        <Dialog
+        <ConfirmDialog
             v-model:open="confirmOpen"
             title="Discard this item?"
-            description="It will not be sent. This cannot be undone."
-        >
-            <template #footer>
-                <Button variant="secondary" @click="confirmOpen = false"
-                    >Keep it</Button
-                >
-                <Button variant="danger" @click="confirmDiscard"
-                    >Discard</Button
-                >
-            </template>
-        </Dialog>
+            description="It will not be sent."
+            :consequences="[
+                'Remove it from this device for good',
+                'Never send it to COA',
+            ]"
+            confirm-label="Discard"
+            cancel-label="Keep it"
+            destructive
+            @confirm="confirmDiscard"
+        />
     </AppFrame>
 </template>

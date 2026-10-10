@@ -5,10 +5,12 @@ import App from './App.vue';
 import { installApp } from './app';
 import { createBrowserServices, type BrowserHooks } from './bootstrap';
 import { useSessionStore } from './features/auth/useSessionStore';
+import { captureInstallPrompt } from './shared/install';
 import './styles.css';
 
 async function start(): Promise<void> {
     initTheme();
+    captureInstallPrompt(window);
 
     const hooks: BrowserHooks = { onUnauthorized: () => undefined };
     const { services, updates } = createBrowserServices(hooks);

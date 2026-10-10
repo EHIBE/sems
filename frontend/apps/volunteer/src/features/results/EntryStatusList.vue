@@ -3,6 +3,8 @@ import type { EntryStatus, EventEntry } from '@trackbase/api-client';
 import {
     DepartmentChip,
     FormField,
+    LaneList,
+    LaneRow,
     Select,
     type SelectOption,
 } from '@trackbase/ui';
@@ -38,27 +40,29 @@ function update(entryId: number, value: string | undefined): void {
 </script>
 
 <template>
-    <ul class="grid gap-4" aria-label="Status of each entry">
-        <li
+    <LaneList label="Status of each entry">
+        <LaneRow
             v-for="entry in entries"
             :key="entry.id"
-            class="grid gap-2"
             :data-entry="entry.id"
+            class="items-start"
         >
-            <DepartmentChip
-                :code="entry.department_code"
-                :name="entry.team_name"
-            />
-            <FormField
-                :label="`Status of ${entry.department_code} ${entry.team_name}`"
-                hide-label
-            >
-                <Select
-                    :model-value="statusOf(drafts, entry.id)"
-                    :options="options"
-                    @update:model-value="update(entry.id, $event)"
+            <span class="grid gap-2 py-1">
+                <DepartmentChip
+                    :code="entry.department_code"
+                    :name="entry.team_name"
                 />
-            </FormField>
-        </li>
-    </ul>
+                <FormField
+                    :label="`Status of ${entry.department_code} ${entry.team_name}`"
+                    hide-label
+                >
+                    <Select
+                        :model-value="statusOf(drafts, entry.id)"
+                        :options="options"
+                        @update:model-value="update(entry.id, $event)"
+                    />
+                </FormField>
+            </span>
+        </LaneRow>
+    </LaneList>
 </template>

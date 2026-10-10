@@ -92,7 +92,7 @@ describe('Tabs', () => {
 
         expect(classes).toContain('min-h-tap');
         expect(classes).toContain('min-w-tap');
-        expect(classes).toContain('data-[state=active]:border-primary');
+        expect(classes).toContain('data-[state=active]:border-app-accent');
         expect(classes).toContain('data-[state=active]:font-semibold');
         expect(classes).toContain('border-b-4');
     });

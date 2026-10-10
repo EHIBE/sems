@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Alert } from '@trackbase/ui';
+import { Alert, SyncPill } from '@trackbase/ui';
 import { computed } from 'vue';
 import { plural } from '../../shared/format';
 import { useRoundStore } from './useRoundStore';
@@ -7,6 +7,9 @@ import { useRoundStore } from './useRoundStore';
 const round = useRoundStore();
 
 const waiting = computed(() => round.scoresQueue.waiting);
+const anyScored = computed(
+    () => round.progress?.entries.some((item) => item.scored > 0) ?? false,
+);
 </script>
 
 <template>
@@ -22,7 +25,7 @@ const waiting = computed(() => round.scoresQueue.waiting);
             data-testid="phase-locked"
         >
             Your scores for this round are locked and cannot be changed. Only
-            COA can unlock the round.
+            COA can reopen a round.
         </Alert>
         <Alert
             v-else-if="round.phase === 'locking'"
@@ -58,20 +61,31 @@ const waiting = computed(() => round.scoresQueue.waiting);
             Open the queue to see them.
         </Alert>
 
-        <p
-            v-if="round.phase !== 'locked' && waiting > 0"
-            class="text-fg-muted text-base"
-            data-testid="save-state"
+        <div
+            v-if="round.phase !== 'locked'"
+            class="border-lane flex flex-wrap items-center gap-x-3 gap-y-2 border-y-2 py-3"
         >
-            {{ plural(waiting, 'change is', 'changes are') }} saved on this
-            device and waiting to be sent.
-        </p>
-        <p
-            v-else-if="round.phase !== 'locked'"
-            class="text-fg-muted text-base"
-            data-testid="save-state"
-        >
-            Your scores are saved.
-        </p>
+            <SyncPill
+                v-if="waiting > 0"
+                state="queued"
+                label="Saved on this device"
+            />
+            <SyncPill v-else-if="anyScored" state="synced" label="Sent" />
+            <p
+                v-if="waiting > 0"
+                class="text-fg min-w-0 flex-1 text-base"
+                data-testid="save-state"
+            >
+                {{ plural(waiting, 'change is', 'changes are') }} saved on this
+                device and waiting to be sent.
+            </p>
+            <p
+                v-else
+                class="text-fg min-w-0 flex-1 text-base"
+                data-testid="save-state"
+            >
+                Your scores are saved.
+            </p>
+        </div>
     </div>
 </template>

@@ -80,25 +80,35 @@ onBeforeUnmount(() => {
                 </Alert>
 
                 <template v-else>
-                    <header class="grid gap-2">
-                        <p
-                            class="text-fg-muted text-base font-semibold"
-                            data-testid="entry-position"
+                    <header
+                        class="border-lane flex items-center gap-3 border-b-2 pb-4"
+                    >
+                        <span
+                            class="bg-plate text-plate-ink flex size-14 shrink-0 items-center justify-center rounded-sm text-2xl font-extrabold tabular-nums"
+                            aria-hidden="true"
+                            >{{ current.position }}</span
                         >
-                            Entry {{ current.position }} of {{ entries.length }}
-                        </p>
-                        <DepartmentChip
-                            :code="current.entry.code"
-                            :name="current.entry.name"
-                        />
-                        <p class="text-fg-muted text-base">
-                            Score {{ describeScale(round.round.scale) }}.
-                        </p>
+                        <div class="grid min-w-0 gap-1">
+                            <p
+                                class="text-fg text-lg font-bold"
+                                data-testid="entry-position"
+                            >
+                                Entry {{ current.position }} of
+                                {{ entries.length }}
+                            </p>
+                            <DepartmentChip
+                                :code="current.entry.code"
+                                :name="current.entry.name"
+                            />
+                            <p class="text-fg-muted text-base">
+                                Score {{ describeScale(round.round.scale) }}.
+                            </p>
+                        </div>
                     </header>
 
                     <PhaseNotice />
 
-                    <div class="grid gap-5" data-testid="criteria">
+                    <div class="grid gap-4" data-testid="criteria">
                         <ScoreField
                             v-for="criterion in round.round.criteria"
                             :key="`${entryId}:${criterion.id}`"
@@ -177,7 +187,7 @@ onBeforeUnmount(() => {
 
                     <RouterLink
                         :to="{ name: 'review', params: { roundId } }"
-                        :class="buttonVariants({ variant: 'link' })"
+                        :class="buttonVariants({ variant: 'link', size: 'md' })"
                     >
                         Review and lock the round
                     </RouterLink>

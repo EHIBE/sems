@@ -117,6 +117,13 @@ const textPairs: Pair[] = [
     ['info-ink', 'info-bg', 4.5],
     ['neutral-ink', 'neutral-bg', 4.5],
     ['accent-soft-ink', 'accent-bg', 4.5],
+    ['app-accent-ink', 'app-accent', 7],
+    ['app-accent-ink', 'app-accent-hover', 4.5],
+    ['app-accent-text', 'page', 7],
+    ['app-accent-text', 'surface-raised', 7],
+    ['app-accent-text', 'app-accent-soft', 7],
+    ['fg', 'app-accent-soft', 4.5],
+    ['plate-ink', 'plate', 7],
 ];
 
 const componentPairs: Pair[] = [
@@ -130,6 +137,10 @@ const componentPairs: Pair[] = [
     ['primary', 'page', 3],
     ['danger', 'page', 3],
     ['danger', 'surface-raised', 3],
+    ['app-accent-edge', 'page', 3],
+    ['app-accent-edge', 'surface-raised', 3],
+    ['lane', 'page', 3],
+    ['lane', 'surface-raised', 3],
 ];
 
 const themes: [string, Map<string, string>][] = [
@@ -309,5 +320,117 @@ describe('component sources', () => {
 
     it('carries no code comments', () => {
         expect(offendersOf(/(?<![:"'\w])\/\/\s|\/\*|<!--/g)).toEqual([]);
+    });
+});
+
+const mediaBlock = blockAfter(
+    css.slice(css.indexOf("[data-app='judge'] {")),
+    '@media (prefers-color-scheme: dark)',
+);
+
+function appTokens(app: string): [string, Map<string, string>][] {
+    return [
+        [
+            `${app} light`,
+            new Map([
+                ...light,
+                ...declarations(blockAfter(css, `[data-app='${app}'] {`)),
+            ]),
+        ],
+        [
+            `${app} dark (system preference)`,
+            new Map([
+                ...darkByMedia,
+                ...declarations(
+                    blockAfter(
+                        mediaBlock,
+                        `:root:not([data-theme='light']) [data-app='${app}']`,
+                    ),
+                ),
+            ]),
+        ],
+        [
+            `${app} dark (manual)`,
+            new Map([
+                ...darkByAttribute,
+                ...declarations(
+                    blockAfter(
+                        css,
+                        `:root[data-theme='dark'] [data-app='${app}']`,
+                    ),
+                ),
+            ]),
+        ],
+    ];
+}
+
+const appPairs: Pair[] = [
+    ['app-accent-ink', 'app-accent', 7],
+    ['app-accent-ink', 'app-accent-hover', 4.5],
+    ['app-accent-text', 'page', 7],
+    ['app-accent-text', 'surface-raised', 7],
+    ['app-accent-text', 'app-accent-soft', 7],
+    ['fg', 'app-accent-soft', 4.5],
+    ['app-accent-edge', 'page', 3],
+    ['app-accent-edge', 'surface-raised', 3],
+];
+
+describe.each([...appTokens('volunteer'), ...appTokens('judge')])(
+    'per-app accent hooks in %s',
+    (_name, tokens) => {
+        it.each(appPairs)(
+            '%s on %s reaches %s:1',
+            (foreground, background, minimum) => {
+                expect(
+                    contrast(
+                        colour(tokens, foreground),
+                        colour(tokens, background),
+                    ),
+                ).toBeGreaterThanOrEqual(minimum);
+            },
+        );
+    },
+);
+
+describe('app accent identity', () => {
+    it('defaults to the NDDU green and leads with gold in the judge app', () => {
+        expect(colour(light, 'app-accent')).toBe(colour(light, 'primary'));
+        expect(colour(darkByAttribute, 'app-accent')).toBe(
+            colour(darkByAttribute, 'primary'),
+        );
+
+        const judgeLight = appTokens('judge')[0]?.[1];
+
+        expect(judgeLight?.get('--tb-app-accent')).toBe(
+            colour(light, 'accent'),
+        );
+    });
+
+    it('declares the numeral scale, easing and radii', () => {
+        const theme = blockAfter(css, '@theme inline');
+
+        expect(theme).toContain('--text-score-md: 1.75rem');
+        expect(theme).toContain('--text-score-lg: 2.5rem');
+        expect(theme).toContain('--text-score-xl: 4rem');
+        expect(theme).toContain('--ease-tb: cubic-bezier(0.16, 1, 0.3, 1)');
+        expect(theme).toContain('--radius-control: 0.5rem');
+        expect(theme).toContain('--radius-card: 0.75rem');
+    });
+
+    it('animates only transform and opacity', () => {
+        const theme = blockAfter(css, '@theme inline');
+        const risen = blockAfter(theme, '@keyframes tb-rise-in');
+        const sheet = blockAfter(theme, '@keyframes tb-sheet-in');
+
+        for (const frames of [risen, sheet]) {
+            const properties = Array.from(
+                frames.matchAll(/^\s*([a-z-]+):/gm),
+                (match) => match[1],
+            );
+
+            expect(new Set(properties)).toEqual(
+                new Set(['opacity', 'transform']),
+            );
+        }
     });
 });

@@ -9,6 +9,7 @@ interface Props {
     titleLevel?: 2 | 3 | 4;
     description?: string;
     padded?: boolean;
+    variant?: 'lane' | 'raised';
     class?: HTMLAttributes['class'];
 }
 
@@ -18,6 +19,7 @@ const props = withDefaults(defineProps<Props>(), {
     titleLevel: 3,
     description: undefined,
     padded: true,
+    variant: 'lane',
     class: undefined,
 });
 
@@ -32,8 +34,11 @@ const hasHeader = computed(
         :is="as"
         :class="
             cn(
-                'rounded-card border-border-subtle bg-surface-raised text-fg shadow-card grid gap-3 border',
-                padded && 'p-4',
+                'text-fg grid gap-3',
+                variant === 'raised'
+                    ? 'rounded-card border-border-subtle bg-surface-raised shadow-card border'
+                    : 'border-lane border-y-2',
+                padded && (variant === 'raised' ? 'p-4' : 'px-1 py-4'),
                 props.class,
             )
         "
@@ -43,7 +48,7 @@ const hasHeader = computed(
                 <component
                     :is="heading"
                     v-if="title !== undefined"
-                    class="text-lg font-semibold"
+                    class="text-xl font-extrabold tracking-tight"
                 >
                     {{ title }}
                 </component>
