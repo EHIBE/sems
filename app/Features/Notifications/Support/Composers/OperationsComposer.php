@@ -1,0 +1,163 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Features\Notifications\Support\Composers;
+
+use App\Features\Events\Events\ScheduleChanged;
+use App\Features\Health\Events\JpgAlertRaised;
+use App\Features\Notifications\DTOs\LinkTarget;
+use App\Features\Notifications\DTOs\PlannedNotification;
+use App\Features\Notifications\Enums\NotificationType;
+use App\Features\Notifications\Enums\RecipientGroup;
+use App\Features\Notifications\Support\ComposerContext;
+use App\Features\Notifications\Support\ContextLoader;
+use App\Features\Notifications\Support\DisplayTime;
+use App\Features\Notifications\Support\PlanFactory;
+use App\Features\Notifications\Support\RecipientResolver;
+use App\Features\Notifications\Support\SummaryText;
+use App\Features\PublicRanking\Events\ReleaseCompleted;
+use App\Features\Verification\Events\QueueAgeExceeded;
+use Carbon\CarbonImmutable;
+use Carbon\Exceptions\InvalidFormatException;
+
+final readonly class OperationsComposer
+{
+    private const array STAFF = [RecipientGroup::Ssg, RecipientGroup::Coa, RecipientGroup::Tvp];
+
+    private const string PLACEMENT_FORMAT = 'D j M, H:i';
+
+    private const int ALERT_STATUS_LIMIT = 32;
+
+    public function __construct(
+        private ContextLoader $contexts,
+        private PlanFactory $plans,
+        private RecipientResolver $recipients,
+        private DisplayTime $time,
+    ) {}
+
+    /**
+     * @return list<PlannedNotification>
+     */
+    public function scheduleChanged(ScheduleChanged $event): array
+    {
+        $context = $this->contexts->forEvent($event->editionId, $event->eventId);
+
+        if (! $context instanceof ComposerContext) {
+            return [];
+        }
+
+        $summary = $this->rescheduled($context->eventLabel(), $event->before, $event->after);
+        $target = new LinkTarget(null, $event->eventId);
+        $type = NotificationType::ScheduleChanged;
+
+        return [
+            ...$this->plans->staff($context, $type, self::STAFF, $summary, $target),
+            ...$this->plans->plan($context, $type, $this->recipients->assignedVolunteers($event->eventId), $summary, $target),
+            ...$this->plans->plan($context, $type, $this->recipients->assignedJudges($event->eventId), $summary, $target),
+        ];
+    }
+
+    /**
+     * @return list<PlannedNotification>
+     */
+    public function releaseCompleted(ReleaseCompleted $event): array
+    {
+        $context = $this->contexts->forEdition($event->editionId);
+
+        if (! $context instanceof ComposerContext) {
+            return [];
+        }
+
+        $released = SummaryText::count($event->versionsReleased, 'result', 'results');
+
+        return $this->plans->staff(
+            $context,
+            NotificationType::ReleaseCompleted,
+            self::STAFF,
+            "Public ranking updated: {$released} released.",
+            new LinkTarget(subjectId: $event->version),
+            $event->releasedAt,
+        );
+    }
+
+    /**
+     * @return list<PlannedNotification>
+     */
+    public function queueAgeExceeded(QueueAgeExceeded $event): array
+    {
+        $context = $this->contexts->forEdition($event->editionId);
+
+        if (! $context instanceof ComposerContext) {
+            return [];
+        }
+
+        return $this->plans->staff(
+            $context,
+            NotificationType::QueueAgeExceeded,
+            [RecipientGroup::Ssg, RecipientGroup::Coa],
+            "Verification queue: the oldest result has waited {$event->ageMinutes} minutes (limit {$event->thresholdMinutes}).",
+            new LinkTarget($event->oldestVersionId),
+        );
+    }
+
+    /**
+     * @return list<PlannedNotification>
+     */
+    public function healthAlert(JpgAlertRaised $event): array
+    {
+        $severity = SummaryText::excerpt(ucfirst(strtolower($event->severity)), self::ALERT_STATUS_LIMIT);
+
+        return $this->plans->staff(
+            $this->contexts->system(),
+            NotificationType::HealthAlert,
+            [RecipientGroup::Jpg],
+            SummaryText::excerpt($event->message, SummaryText::ALERT_LIMIT),
+            new LinkTarget,
+            null,
+            $severity === '' ? null : $severity,
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $before
+     * @param  array<string, mixed>  $after
+     */
+    private function rescheduled(string $label, array $before, array $after): string
+    {
+        $now = $this->placement($after);
+
+        if ($now === null) {
+            return "{$label} schedule changed.";
+        }
+
+        $was = $this->placement($before);
+
+        return $was === null
+            ? "{$label} was rescheduled to {$now}."
+            : "{$label} was rescheduled to {$now}. It was {$was}.";
+    }
+
+    /**
+     * @param  array<string, mixed>  $placement
+     */
+    private function placement(array $placement): ?string
+    {
+        $startsAt = $placement['starts_at'] ?? null;
+
+        if (! is_string($startsAt)) {
+            return null;
+        }
+
+        try {
+            $moment = CarbonImmutable::parse($startsAt);
+        } catch (InvalidFormatException) {
+            return null;
+        }
+
+        $when = $this->time->format($moment, self::PLACEMENT_FORMAT);
+        $venue = $placement['venue'] ?? null;
+
+        return is_string($venue) && $venue !== '' ? "{$when} at {$venue}" : $when;
+    }
+}
