@@ -227,6 +227,9 @@
 
 .fi-logo img,
 .fi-simple-layout-header img {
-    border-radius: 0.5rem;
-    object-fit: contain;
+    aspect-ratio: 1 / 1;
+    width: auto;
+    border-radius: 9999px;
+    object-fit: cover;
+    box-shadow: 0 0 0 2px var(--uss-accent-tint-strong);
 }

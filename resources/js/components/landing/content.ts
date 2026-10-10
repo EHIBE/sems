@@ -51,31 +51,31 @@ export const PARTNERS: Partner[] = [
     {
         code: 'nddu',
         name: 'Notre Dame of Dadiangas University',
-        logo: '/images/brand/nddu.jpg',
+        logo: '/images/brand/nddu.png',
         role: 'The university in General Santos City that hosts the Intramurals, where five departments compete.',
     },
     {
         code: 'ssg',
         name: 'Supreme Student Government',
-        logo: '/images/brand/ssg.jpg',
+        logo: '/images/brand/ssg.png',
         role: 'Owns the events, the points and the settings. Its Volunteering Committee enters results from the venues.',
     },
     {
         code: 'coa',
         name: 'Commission on Audit',
-        logo: '/images/brand/coa.jpg',
+        logo: '/images/brand/coa.png',
         role: 'The sole verifier of results. Only COA approves, rejects or corrects an official result.',
     },
     {
         code: 'tvp',
         name: 'The Voice Publication',
-        logo: '/images/brand/tvp.jpg',
+        logo: '/images/brand/tvp.png',
         role: 'The official student publication. It sees results first and posts them.',
     },
     {
         code: 'jpg',
         name: 'Junior Programmers Group',
-        logo: '/images/brand/jpg.jpg',
+        logo: '/images/brand/jpg.png',
         role: 'Builds and operates TrackBase USS, the Unified Scoring System behind this page.',
     },
 ];

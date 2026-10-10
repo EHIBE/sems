@@ -37,7 +37,7 @@ describe('LandingPage', () => {
         const markup = await render(snapshotFixture());
 
         for (const code of ['nddu', 'ssg', 'coa', 'tvp', 'jpg']) {
-            expect(markup).toContain(`/images/brand/${code}.jpg`);
+            expect(markup).toContain(`/images/brand/${code}.png`);
         }
         expect(markup).toContain('width="64"');
         expect(markup).toContain('loading="lazy"');

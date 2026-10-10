@@ -18,6 +18,6 @@ final class CoaPanelProvider extends FeaturePanelProvider
 
     protected function accent(): PanelAccent
     {
-        return new PanelAccent('#243E64', '#243E64', '#7FA6DB', 'COA verification', 'coa.jpg');
+        return new PanelAccent('#243E64', '#243E64', '#7FA6DB', 'COA verification', 'coa.png');
     }
 }

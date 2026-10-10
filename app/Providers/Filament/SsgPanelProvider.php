@@ -25,6 +25,6 @@ final class SsgPanelProvider extends FeaturePanelProvider
 
     protected function accent(): PanelAccent
     {
-        return new PanelAccent('#FFC000', '#8A5A0B', '#FFC000', 'SSG operations', 'ssg.jpg');
+        return new PanelAccent('#FFC000', '#8A5A0B', '#FFC000', 'SSG operations', 'ssg.png');
     }
 }

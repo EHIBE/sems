@@ -61,6 +61,7 @@ abstract class FeaturePanelProvider extends PanelProvider
             ->colors(['primary' => Color::hex(self::PRIMARY_COLOR)])
             ->brandLogo(fn (): string => asset('images/brand/'.$accent->logo))
             ->brandLogoHeight('3rem')
+            ->favicon(fn (): string => asset('favicon.ico').'?v=2')
             ->viteTheme('resources/css/filament/panel/theme.css')
             ->navigationGroups(array_map(NavigationGroup::fromEnum(...), PanelNavigationGroup::cases()))
             ->sidebarCollapsibleOnDesktop()
