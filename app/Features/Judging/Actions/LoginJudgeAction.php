@@ -30,6 +30,8 @@ final readonly class LoginJudgeAction
 
     public const int LOCK_SECONDS = 900;
 
+    private const int FAILURE_MEMORY_SECONDS = 2_592_000;
+
     private const int HANDLE_LOG_LENGTH = 64;
 
     public function __construct(
@@ -87,11 +89,11 @@ final readonly class LoginJudgeAction
         $ability = TokenAbilities::judgeEvent($match['event_id']);
         $token = $judge->createToken('judge-pwa', [$ability], $match['expires_at']);
 
-        return new IssuedJudgeTokenData($token->plainTextToken, $match['expires_at'], [$ability], $judge->handle, $judge->name);
+        return new IssuedJudgeTokenData($token->plainTextToken, $match['expires_at'], [$ability], $judge->handle, $judge->name, $match['assignment_id']);
     }
 
     /**
-     * @return array{event_id: int, expires_at: CarbonImmutable}|null
+     * @return array{event_id: int, assignment_id: int, expires_at: CarbonImmutable}|null
      */
     private function matchingEvent(Judge $judge, string $pin, CarbonImmutable $now): ?array
     {
@@ -123,7 +125,7 @@ final readonly class LoginJudgeAction
             $expiresAt = $this->expiry->forEvent($eventId);
 
             if ($expiresAt->greaterThan($now)) {
-                return ['event_id' => $eventId, 'expires_at' => $expiresAt];
+                return ['event_id' => $eventId, 'assignment_id' => $assignment->id, 'expires_at' => $expiresAt];
             }
         }
 
@@ -176,7 +178,7 @@ final readonly class LoginJudgeAction
             reason: 'unknown_handle',
         ));
 
-        if ($this->limiter->hit($failureKey, self::LOCK_SECONDS) < self::MAX_FAILURES) {
+        if ($this->limiter->hit($failureKey, self::FAILURE_MEMORY_SECONDS) < self::MAX_FAILURES) {
             return new InvalidCredentialsException;
         }
 

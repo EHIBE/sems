@@ -13,5 +13,6 @@ final readonly class JudgeEventData
         public int $eventId,
         public string $eventName,
         public array $rounds,
+        public int $assignmentId,
     ) {}
 }

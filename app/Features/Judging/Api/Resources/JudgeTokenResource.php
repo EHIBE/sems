@@ -30,6 +30,7 @@ final class JudgeTokenResource extends JsonResource
             'judge' => [
                 'handle' => $this->token->handle,
                 'name' => $this->token->name,
+                'assignment_id' => $this->token->assignmentId,
             ],
         ];
     }

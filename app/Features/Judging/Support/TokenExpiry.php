@@ -33,7 +33,7 @@ final readonly class TokenExpiry
             default => $this->clock->now()->setTimezone($timezone)->setTime(23, 59, 59),
         };
 
-        return $base->addHours(self::GRACE_HOURS);
+        return $base->utc()->addHours(self::GRACE_HOURS);
     }
 
     /**

@@ -79,6 +79,32 @@ final class JudgeApi
     }
 
     /**
+     * @return list<string> The dotted path of every string key, list positions left out
+     */
+    public static function keyPaths(mixed $value, string $prefix = ''): array
+    {
+        if (! is_array($value)) {
+            return [];
+        }
+
+        $paths = [];
+
+        foreach ($value as $key => $child) {
+            if (! is_string($key)) {
+                $paths = [...$paths, ...self::keyPaths($child, $prefix)];
+
+                continue;
+            }
+
+            $path = $prefix === '' ? $key : $prefix.'.'.$key;
+            $paths[] = $path;
+            $paths = [...$paths, ...self::keyPaths($child, $path)];
+        }
+
+        return $paths;
+    }
+
+    /**
      * @return list<string>
      */
     public static function keys(mixed $value): array

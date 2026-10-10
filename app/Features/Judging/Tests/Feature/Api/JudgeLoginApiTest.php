@@ -32,7 +32,7 @@ it('answers a correct login with the token, its expiry in Manila time and the ju
     expect($body['token'])->toMatch('/^\d+\|uss_/');
     expect($body['expires_at'])->toBe('2026-12-15T00:00:00+08:00');
     expect($body['abilities'])->toBe(["judge:event:{$scene->eventId}"]);
-    expect($body['judge'])->toBe(['handle' => $seat->handle, 'name' => 'Judge 1']);
+    expect($body['judge'])->toBe(['handle' => $seat->handle, 'name' => 'Judge 1', 'assignment_id' => $seat->assignmentId]);
     expect(PersonalAccessToken::query()->count())->toBe(1);
 });
 
@@ -46,6 +46,7 @@ it('gives a token that works on the judge endpoints', function (): void {
     $response->assertOk();
 
     expect(JudgeApi::body($response)['event'])->toBe(['id' => $scene->eventId, 'name' => JudgingWorld::eventName($scene)]);
+    expect(JudgeApi::body($response)['assignment_id'])->toBe($seat->assignmentId);
 });
 
 it('answers a wrong pin and an unknown handle with the same 401 problem', function (): void {

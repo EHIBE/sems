@@ -54,7 +54,8 @@ it('lists the event of the token with its judged rounds and the lock state of ea
     $body = JudgeApi::body($response);
     $rounds = JudgeApi::arrayOf($body['rounds']);
 
-    expect(array_keys($body))->toBe(['event', 'rounds']);
+    expect(array_keys($body))->toBe(['assignment_id', 'event', 'rounds']);
+    expect($body['assignment_id'])->toBe($seat->assignmentId);
     expect($body['event'])->toBe(['id' => $scene->eventId, 'name' => JudgingWorld::eventName($scene)]);
     expect($rounds)->toHaveCount(2);
     expect($rounds[0])->toBe(['id' => $scene->roundId(0), 'name' => JudgingWorld::roundName($scene->roundId(0)), 'sequence' => 1, 'locked' => true]);

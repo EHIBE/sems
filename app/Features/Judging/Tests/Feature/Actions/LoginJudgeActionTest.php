@@ -56,6 +56,7 @@ it('issues a token for the one event whose pin matches, expiring six hours after
     expect($issued->abilities)->toBe(["judge:event:{$scene->eventId}"]);
     expect($issued->handle)->toBe($seat->handle);
     expect($issued->name)->toBe('Judge 1');
+    expect($issued->assignmentId)->toBe($seat->assignmentId);
     expect($issued->expiresAt->utc()->toIso8601String())->toBe('2026-12-14T16:00:00+00:00');
 
     $token = PersonalAccessToken::findToken($issued->plainTextToken);

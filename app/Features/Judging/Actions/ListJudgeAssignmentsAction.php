@@ -62,6 +62,7 @@ final readonly class ListJudgeAssignmentsAction
                 ),
                 $judged,
             ),
+            $seat->id,
         );
     }
 }

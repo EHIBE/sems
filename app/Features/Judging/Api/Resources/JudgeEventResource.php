@@ -24,6 +24,7 @@ final class JudgeEventResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
+            'assignment_id' => $this->judgeEvent->assignmentId,
             'event' => [
                 'id' => $this->judgeEvent->eventId,
                 'name' => $this->judgeEvent->eventName,

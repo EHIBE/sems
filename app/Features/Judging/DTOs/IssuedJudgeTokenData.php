@@ -19,5 +19,6 @@ final readonly class IssuedJudgeTokenData
         public array $abilities,
         public string $handle,
         public string $name,
+        public int $assignmentId,
     ) {}
 }
