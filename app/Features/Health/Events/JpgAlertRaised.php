@@ -1,0 +1,16 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Features\Health\Events;
+
+use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
+
+final readonly class JpgAlertRaised implements ShouldDispatchAfterCommit
+{
+    public function __construct(
+        public string $kind,
+        public string $severity,
+        public string $message,
+    ) {}
+}
