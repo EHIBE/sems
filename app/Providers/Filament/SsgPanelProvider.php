@@ -25,6 +25,6 @@ final class SsgPanelProvider extends FeaturePanelProvider
 
     protected function accentColor(): string
     {
-        return '#348BCD';
+        return '#FFC000';
     }
 }
