@@ -1,4 +1,7 @@
-import { createMemoryTokenProvider } from '@trackbase/api-client';
+import {
+    BROADCASTING_AUTH_PATH,
+    createMemoryTokenProvider,
+} from '@trackbase/api-client';
 import {
     browserLocks,
     browserOnlineSource,
@@ -15,7 +18,7 @@ import { createPrivacyService } from './features/auth/privacy';
 import { createSessionController } from './features/auth/session';
 import { createSessionVault } from './features/auth/vault';
 import { createLazyConnector } from './features/realtime/lazy';
-import { BROADCAST_AUTH_ENDPOINT, DATABASE_NAME } from './shared/config';
+import { DATABASE_NAME } from './shared/config';
 import { createOwnerRuntime, type RuntimeEnv } from './shared/runtime';
 import type { Services } from './shared/services';
 import { createUpdateControl, type RegisteringUpdates } from './updates';
@@ -93,7 +96,7 @@ export function createBrowserServices(hooks: BrowserHooks): BrowserServices {
                             import.meta.env.VITE_REVERB_SCHEME,
                         ),
                     },
-                    authEndpoint: BROADCAST_AUTH_ENDPOINT,
+                    authEndpoint: BROADCASTING_AUTH_PATH,
                     tokens,
                     onUnauthenticated: notify,
                 });

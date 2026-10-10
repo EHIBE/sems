@@ -38,6 +38,7 @@ export type RequestSpec = {
     json?: unknown;
     form?: FormData;
     idempotencyKey?: string;
+    acceptStatuses?: readonly number[];
     signal?: AbortSignal;
     timeoutMs?: number;
 };
@@ -71,6 +72,25 @@ function parseJson(text: string): { ok: true; value: unknown } | { ok: false } {
     } catch {
         return { ok: false };
     }
+}
+
+async function acceptedBody<Schema extends z.ZodType>(
+    response: Response,
+    schema: Schema,
+): Promise<{ ok: true; value: z.output<Schema> } | { ok: false }> {
+    if (!isJsonContentType(response.headers.get('Content-Type'))) {
+        return { ok: false };
+    }
+
+    const parsed = parseJson(await response.text());
+
+    if (!parsed.ok) {
+        return { ok: false };
+    }
+
+    const result = schema.safeParse(parsed.value);
+
+    return result.success ? { ok: true, value: result.data } : { ok: false };
 }
 
 function issuesOf(error: z.ZodError): ShapeIssue[] {
@@ -209,6 +229,19 @@ export function createHttp(options: HttpOptions): Http {
         ): Promise<z.output<Schema>> =>
             run(spec, async (response, token) => {
                 if (!response.ok) {
+                    if (
+                        spec.acceptStatuses?.includes(response.status) === true
+                    ) {
+                        const accepted = await acceptedBody(
+                            response.clone(),
+                            schema,
+                        );
+
+                        if (accepted.ok) {
+                            return accepted.value;
+                        }
+                    }
+
                     return failure(spec, response, token);
                 }
 

@@ -8,7 +8,7 @@ export const CLOCK_TICK_MS = 30_000;
 
 export const HISTORY_SEED_PAGES = 4;
 
-export const BROADCAST_AUTH_ENDPOINT = '/broadcasting/auth';
+export const VOLUNTEER_DATABASE_NAME = 'trackbase-volunteer';
 
 export const DEVICE_OWNER = 'device';
 

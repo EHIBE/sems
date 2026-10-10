@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vite-plus/test';
 import { useRoundStore } from './features/rounds/useRoundStore';
 import { useRoundsStore } from './features/rounds/useRoundsStore';
 import { cachedDraftSchema } from './shared/cacheSchemas';
-import { FakeBackend, type Wire } from './testing/backend';
+import { FakeBackend, HANDLE, PIN, type Wire } from './testing/backend';
 import {
     boot,
     createWorld,
@@ -50,6 +50,14 @@ const GUARDED_KEYS = [...FORBIDDEN_JUDGE_KEYS].filter(
 
 type World = ReturnType<typeof createWorld>;
 
+const OWNER = 'judge:42:hys-j03';
+
+async function forgetServerCopies(world: World): Promise<void> {
+    await world.cache.remove('events', OWNER, 'assignments');
+    await world.cache.remove('events', OWNER, 'round:7');
+    await world.cache.remove('results', OWNER, 'scores:7');
+}
+
 describe('the forbidden keys', () => {
     it('cover ranks, totals, other judges, progress and verification state', () => {
         for (const key of [
@@ -77,6 +85,10 @@ describe('a judge response that carries a forbidden key', () => {
     const endpoints: ReadonlyArray<
         readonly [string, (world: World) => Promise<unknown>]
     > = [
+        [
+            'the login',
+            (world) => world.api.auth.loginJudge({ handle: HANDLE, pin: PIN }),
+        ],
         ['assignments', (world) => world.api.judge.assignments()],
         ['a round', (world) => world.api.judge.round(7)],
         ['my scores', (world) => world.api.judge.myScores(7)],
@@ -101,7 +113,7 @@ describe('a judge response that carries a forbidden key', () => {
     async function signedIn(): Promise<World> {
         const world = createWorld();
 
-        await world.services.session.signIn('HYS-J03', '482913');
+        await world.services.session.signIn(HANDLE, PIN);
 
         return world;
     }
@@ -160,7 +172,14 @@ describe('what reaches the stores, the device and the screen', () => {
 
     it('is nothing from a leaking server, whichever store asks', async () => {
         const backend = new FakeBackend();
+        const world = createWorld(backend);
+        const { pinia } = await boot(world);
+        const rounds = useRoundsStore(pinia);
+        const round = useRoundStore(pinia);
 
+        await forgetServerCopies(world);
+        rounds.reset();
+        round.reset();
         backend.leak = (_path, body) =>
             asWire(
                 injectEverywhere(
@@ -169,11 +188,6 @@ describe('what reaches the stores, the device and the screen', () => {
                 ),
                 body,
             );
-
-        const world = createWorld(backend);
-        const { pinia } = await boot(world);
-        const rounds = useRoundsStore(pinia);
-        const round = useRoundStore(pinia);
 
         await rounds.load();
         await round.load(7);
@@ -191,14 +205,6 @@ describe('what reaches the stores, the device and the screen', () => {
     });
 
     it('is nothing on the screen either', async () => {
-        const backend = new FakeBackend();
-
-        backend.leak = (_path, body) => ({
-            ...asWire(injectEverywhere(body, 'total'), body),
-            name: `${SENTINEL} round`,
-            rank: 1,
-        });
-
         for (const path of [
             '/?list=1',
             '/rounds/7',
@@ -207,9 +213,19 @@ describe('what reaches the stores, the device and the screen', () => {
             '/queue',
             '/account',
         ]) {
+            const backend = new FakeBackend();
             const world = createWorld(backend);
             const { html, text } = await renderPath(world, path, {
                 prepare: async (pinia) => {
+                    await forgetServerCopies(world);
+                    useRoundsStore(pinia).reset();
+                    useRoundStore(pinia).reset();
+                    backend.leak = (_path, body) => ({
+                        ...asWire(injectEverywhere(body, 'total'), body),
+                        name: `${SENTINEL} round`,
+                        rank: 1,
+                    });
+                    await useRoundsStore(pinia).load();
                     await useRoundStore(pinia).load(7);
                 },
             });

@@ -74,7 +74,11 @@ export function createRepository(deps: RepositoryDeps): Repository {
 
             if (parsed.success) {
                 values.push(parsed.data);
+
+                continue;
             }
+
+            await cache.remove(table, owner, record.key).catch(() => false);
         }
 
         return values;

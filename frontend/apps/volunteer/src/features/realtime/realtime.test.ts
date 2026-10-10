@@ -1,6 +1,9 @@
 import { disposeEcho } from '@trackbase/echo';
 import { FakeRealtimeClient } from '@trackbase/echo/testing';
-import { createMemoryTokenProvider } from '@trackbase/api-client';
+import {
+    BROADCASTING_AUTH_PATH,
+    createMemoryTokenProvider,
+} from '@trackbase/api-client';
 import { FakeScheduler, ManualClock } from '@trackbase/offline-queue/testing';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { isScheduleMessage, startStatusFeed, type FeedSignal } from './feed';
@@ -36,7 +39,7 @@ describe('the Echo connector', () => {
         };
         const connector = createEchoConnector({
             environment,
-            authEndpoint: '/broadcasting/auth',
+            authEndpoint: BROADCASTING_AUTH_PATH,
             tokens: createMemoryTokenProvider('tok'),
             onUnauthenticated: () => {
                 log.unauthenticated += 1;

@@ -78,8 +78,25 @@ export const useSessionStore = defineStore('session', () => {
         }
 
         void sync.requestPersistence();
-        rounds.start(next.session.assignmentId);
+        rounds.start(next.session.assignmentId, (assignmentId) => {
+            void rememberAssignment(assignmentId);
+        });
         void round.refreshServer();
+    }
+
+    async function rememberAssignment(assignmentId: number): Promise<void> {
+        const current = snapshot.value;
+
+        if (current.session === null) {
+            return;
+        }
+
+        const updated = await services.session.rememberAssignment(
+            current.session,
+            assignmentId,
+        );
+
+        snapshot.value = { status: snapshot.value.status, session: updated };
     }
 
     async function restore(): Promise<void> {

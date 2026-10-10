@@ -39,6 +39,7 @@ export interface RoundSummary {
 }
 
 export interface AssignmentsModel {
+    readonly assignmentId: number;
     readonly event: { readonly id: number; readonly name: string };
     readonly rounds: readonly RoundSummary[];
 }
@@ -108,6 +109,7 @@ export function toAssignmentsModel(
     assignments: JudgeAssignments,
 ): AssignmentsModel {
     return {
+        assignmentId: assignments.assignment_id,
         event: { id: assignments.event.id, name: assignments.event.name },
         rounds: assignments.rounds
             .map((round) => ({

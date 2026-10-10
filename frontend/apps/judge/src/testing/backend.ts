@@ -51,6 +51,7 @@ export const PROBLEM_BASE = 'https://uss.example/problems';
 export const PIN = '482913';
 export const HANDLE = 'HYS-J03';
 export const EVENT_ID = 42;
+export const ASSIGNMENT_ID = 5;
 export const LOCK_SECONDS = 900;
 
 export const ENTRIES: EntrySeed[] = [
@@ -124,14 +125,18 @@ export class FakeBackend {
     now = '2026-12-14T14:00:00+08:00';
     notice = 'We collect only what the event needs.';
     eventName = 'Talent Show';
+    assignmentId = ASSIGNMENT_ID;
     readonly requests: RecordedRequest[] = [];
     readonly rounds = new Map<number, RoundState>();
     readonly validTokens = new Set<string>();
+    handle = HANDLE;
     leak: ((path: string, body: Wire) => Wire) | null = null;
+    hold:
+        | ((method: string, path: string) => Promise<Response | null> | null)
+        | null = null;
     private failures: Array<() => Response> = [];
     private failedPins = new Map<string, number>();
     private pin = PIN;
-    private extraLogin: Wire = {};
 
     constructor(seeds: RoundSeed[] = [seedRound()]) {
         for (const seed of seeds) {
@@ -143,10 +148,6 @@ export class FakeBackend {
                 scores: new Map([[1, new Map()]]),
             });
         }
-    }
-
-    loginExtras(extra: Wire): void {
-        this.extraLogin = extra;
     }
 
     failNext(...responses: Array<() => Response>): void {
@@ -233,19 +234,18 @@ export class FakeBackend {
         }
 
         const failure = this.failures.shift();
+        const response =
+            failure === undefined
+                ? this.route(method, path, body, headers.get('Authorization'))
+                : failure();
+        const release = this.hold === null ? null : this.hold(method, path);
+        const replacement = release === null ? null : await release;
 
-        if (failure !== undefined) {
-            return failure();
+        if (replacement !== null) {
+            return replacement;
         }
 
-        const response = this.route(
-            method,
-            path,
-            body,
-            headers.get('Authorization'),
-        );
-
-        return this.leaked(path, response);
+        return failure === undefined ? this.leaked(path, response) : response;
     };
 
     private async leaked(path: string, response: Response): Promise<Response> {
@@ -366,7 +366,7 @@ export class FakeBackend {
             return this.lockedOut();
         }
 
-        if (handle !== HANDLE || pin !== this.pin) {
+        if (handle !== this.handle.toUpperCase() || pin !== this.pin) {
             this.failedPins.set(handle, failures + 1);
 
             return failures + 1 >= 5
@@ -389,7 +389,11 @@ export class FakeBackend {
             token,
             expires_at: '2026-12-15T05:59:59+08:00',
             abilities: [`judge:event:${EVENT_ID}`],
-            judge: { handle: HANDLE, name: 'Judge Reyes', ...this.extraLogin },
+            judge: {
+                handle: this.handle,
+                name: 'Judge Reyes',
+                assignment_id: this.assignmentId,
+            },
         });
     }
 
@@ -405,6 +409,7 @@ export class FakeBackend {
 
     private assignments(): Response {
         return json({
+            assignment_id: this.assignmentId,
             event: { id: EVENT_ID, name: this.eventName },
             rounds: [...this.rounds.values()]
                 .map((state) => ({

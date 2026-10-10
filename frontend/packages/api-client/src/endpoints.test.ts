@@ -119,7 +119,11 @@ const cases: Case[] = [
         check: (result) => {
             expect(result).toMatchObject({
                 abilities: ['judge:event:42'],
-                judge: { handle: 'HYS-J03', name: 'Judge Reyes' },
+                judge: {
+                    handle: 'HYS-J03',
+                    name: 'Judge Reyes',
+                    assignment_id: 12,
+                },
             });
         },
     },
@@ -378,6 +382,7 @@ const cases: Case[] = [
         call: (client, options) => client.judge.assignments(options),
         check: (result) => {
             expect(result).toMatchObject({
+                assignment_id: 12,
                 event: { id: 42, name: 'Talent Show' },
                 rounds: [
                     { id: 7, sequence: 1, locked: true },
@@ -491,6 +496,7 @@ const cases: Case[] = [
         check: (result) => {
             expect(result).toMatchObject({
                 version: 17,
+                final: false,
                 standings: [{ rank: 1 }],
             });
         },
@@ -511,7 +517,7 @@ const cases: Case[] = [
     {
         name: 'broadcasting.authorize',
         method: 'POST',
-        path: '/api/v1/broadcasting/auth',
+        path: '/broadcasting/auth',
         auth: true,
         creates: false,
         body: 'json',

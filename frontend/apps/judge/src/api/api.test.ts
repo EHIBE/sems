@@ -5,7 +5,7 @@ import {
     type FetchLike,
 } from '@trackbase/api-client';
 import { describe, expect, it } from 'vite-plus/test';
-import { FakeBackend, HANDLE, PIN } from '../testing/backend';
+import { ASSIGNMENT_ID, HANDLE, PIN } from '../testing/backend';
 import { createWorld } from '../testing/world';
 import { bearerTokenOf, withUnauthorizedHook } from './authFetch';
 import { createApiGateway } from './gateway';
@@ -161,30 +161,92 @@ describe('the judge gateway', () => {
         expect(world.backend.requests).toHaveLength(0);
     });
 
-    it('reads the assignment id from the login when the server sends it, and rejects a bad one', async () => {
-        const backend = new FakeBackend();
-
-        backend.loginExtras({ assignment_id: 5 });
-
-        const world = createWorld(backend);
+    it('reads the handle, the name and the assignment id from the login', async () => {
+        const world = createWorld();
         const login = await world.api.auth.loginJudge({
             handle: HANDLE,
             pin: PIN,
         });
 
-        expect(login.judge.assignment_id).toBe(5);
-        expect(login.judge).toMatchObject({
+        expect(login.judge).toEqual({
             handle: HANDLE,
             name: 'Judge Reyes',
+            assignment_id: ASSIGNMENT_ID,
         });
+        expect(login.abilities).toEqual(['judge:event:42']);
+    });
 
-        const bad = new FakeBackend();
+    it('refuses a login without a usable assignment id', async () => {
+        for (const judge of [
+            { handle: HANDLE, name: 'Judge Reyes' },
+            { handle: HANDLE, name: 'Judge Reyes', assignment_id: -1 },
+            { handle: HANDLE, name: 'Judge Reyes', assignment_id: 'five' },
+        ]) {
+            const world = createWorld();
 
-        bad.loginExtras({ assignment_id: -1 });
+            world.backend.leak = (_path, body) => ({ ...body, judge });
 
-        await expect(
-            createWorld(bad).api.auth.loginJudge({ handle: HANDLE, pin: PIN }),
-        ).rejects.toBeInstanceOf(ResponseShapeError);
+            await expect(
+                world.api.auth.loginJudge({ handle: HANDLE, pin: PIN }),
+            ).rejects.toBeInstanceOf(ResponseShapeError);
+        }
+    });
+
+    it('refuses a login that carries anything beyond the handle and the assignment id', async () => {
+        const leaks: Array<
+            (body: Record<string, unknown>) => Record<string, unknown>
+        > = [
+            (body) => ({ ...body, total: 86.5 }),
+            (body) => ({ ...body, rank: 1 }),
+            (body) => ({
+                ...body,
+                judge: {
+                    handle: HANDLE,
+                    name: 'Judge Reyes',
+                    assignment_id: 5,
+                    rank: 1,
+                },
+            }),
+            (body) => ({
+                ...body,
+                judge: {
+                    handle: HANDLE,
+                    name: 'Judge Reyes',
+                    assignment_id: 5,
+                    other_judges: ['HYS-J04'],
+                },
+            }),
+            (body) => ({
+                ...body,
+                judge: {
+                    handle: HANDLE,
+                    name: 'Judge Reyes',
+                    assignment_id: 5,
+                    judge_id: 9,
+                },
+            }),
+        ];
+
+        for (const leak of leaks) {
+            const world = createWorld();
+
+            world.backend.leak = (_path, body) => leak(body);
+
+            await expect(
+                world.api.auth.loginJudge({ handle: HANDLE, pin: PIN }),
+            ).rejects.toBeInstanceOf(ResponseShapeError);
+        }
+    });
+
+    it('reads the assignment id from the assignments too', async () => {
+        const world = await signedIn();
+
+        world.backend.assignmentId = 8;
+
+        const assignments = await world.api.judge.assignments();
+
+        expect(assignments.assignment_id).toBe(8);
+        expect(assignments.event).toEqual({ id: 42, name: 'Talent Show' });
     });
 
     it('turns a lock-out into a rate-limit problem with the wait', async () => {
@@ -236,10 +298,15 @@ describe('the judge gateway', () => {
         const gateway = createApiGateway({
             tokens,
             fetch: async () =>
-                json({ event: { id: 1, name: 'E' }, rounds: [] }),
+                json({
+                    assignment_id: 3,
+                    event: { id: 1, name: 'E' },
+                    rounds: [],
+                }),
         });
 
         await expect(gateway.judge.assignments()).resolves.toEqual({
+            assignment_id: 3,
             event: { id: 1, name: 'E' },
             rounds: [],
         });

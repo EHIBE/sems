@@ -1,6 +1,7 @@
 import { isProblemError } from '@trackbase/api-client';
 import {
     readThrough,
+    readValid,
     type CacheStore,
     type Clock,
     type ReadSource,
@@ -107,23 +108,21 @@ export function createRepository(deps: RepositoryDeps): Repository {
             ),
 
         async cachedScores(roundId) {
-            const record = await cache.get(
+            const record = await readValid(
+                cache,
                 'results',
                 owner,
                 `scores:${roundId}`,
+                (value) => cachedServerScoresSchema.parse(value),
             );
-            const parsed =
-                record === null
-                    ? null
-                    : cachedServerScoresSchema.safeParse(record.value);
 
-            return record !== null && parsed !== null && parsed.success
-                ? {
-                      value: parsed.data,
+            return record === null
+                ? null
+                : {
+                      value: record.value,
                       source: 'cache',
                       storedAt: record.storedAt,
-                  }
-                : null;
+                  };
         },
     };
 }

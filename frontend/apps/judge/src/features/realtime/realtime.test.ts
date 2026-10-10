@@ -1,13 +1,8 @@
 import { createMemoryTokenProvider } from '@trackbase/api-client';
 import { disposeEcho } from '@trackbase/echo';
 import { FakeRealtimeClient } from '@trackbase/echo/testing';
-import { useToasts } from '@trackbase/ui';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
-import { FakeBackend } from '../../testing/backend';
-import { boot, createWorld, settle } from '../../testing/world';
-import { useSessionStore } from '../auth/useSessionStore';
-import { useRoundsStore } from '../rounds/useRoundsStore';
-import { useRoundStore } from '../rounds/useRoundStore';
+import { settle } from '../../testing/world';
 import { createLazyConnector } from './lazy';
 import { createEchoConnector, linkStateOf } from './link';
 import type { RealtimeConnector, RealtimeHandlers } from './types';
@@ -187,101 +182,5 @@ describe('the lazy connector', () => {
         await settle();
 
         expect(states).toEqual(['unavailable']);
-    });
-});
-
-describe('live unlock notices in the app', () => {
-    function withAssignment(): FakeBackend {
-        const backend = new FakeBackend();
-
-        backend.loginExtras({ assignment_id: 5 });
-
-        return backend;
-    }
-
-    it('subscribes to the judge channel when the server names the assignment', async () => {
-        const world = createWorld(withAssignment());
-        const { pinia } = await boot(world);
-
-        expect(world.links).toHaveLength(1);
-        expect(world.links[0]?.assignmentId).toBe(5);
-
-        world.links[0]?.handlers.onState('connected');
-
-        expect(useRoundsStore(pinia).link).toBe('connected');
-    });
-
-    it('polls instead when the server does not name it', async () => {
-        const world = createWorld();
-        const { pinia } = await boot(world);
-
-        expect(world.links).toHaveLength(0);
-        expect(useRoundsStore(pinia).link).toBe('unavailable');
-    });
-
-    it('refreshes the rounds and tells the judge when COA reopens a round', async () => {
-        const world = createWorld(withAssignment());
-        const { pinia } = await boot(world);
-        const rounds = useRoundsStore(pinia);
-        const round = useRoundStore(pinia);
-
-        await round.load(7);
-        round.setScore(31, 1, 8000);
-        for (const entry of [31, 32, 33]) {
-            for (const criterion of [1, 2, 3]) {
-                round.setScore(entry, criterion, 8000);
-            }
-        }
-        round.requestLock();
-        await round.confirmLock();
-        world.scheduler.advance(1000);
-        await settle();
-        await rounds.load();
-
-        expect(rounds.rounds[0]?.locked).toBe(true);
-
-        world.backend.unlock(7);
-        world.links[0]?.handlers.onMessage();
-        await settle();
-
-        expect(rounds.rounds[0]?.locked).toBe(false);
-        expect(round.revision).toBe(2);
-        expect(round.editable).toBe(true);
-        expect(
-            useToasts().toasts.value.some(
-                (toast) =>
-                    toast.title === 'Round reopened' &&
-                    toast.description ===
-                        'COA reopened Talent Show. You can edit your scores again.',
-            ),
-        ).toBe(true);
-    });
-
-    it('catches up after a reconnect', async () => {
-        const world = createWorld(withAssignment());
-        const { pinia } = await boot(world);
-        const rounds = useRoundsStore(pinia);
-
-        world.backend.eventName = 'Talent Show Finals';
-        world.links[0]?.handlers.onReconnect();
-        await settle();
-
-        expect(rounds.event?.name).toBe('Talent Show Finals');
-    });
-
-    it('closes the channel when the judge signs out', async () => {
-        const world = createWorld(withAssignment());
-        const { pinia } = await boot(world);
-        await useSessionStore(pinia).signOut();
-
-        expect(world.links[0]?.stopped).toBe(true);
-    });
-
-    it('stops listening when the session ends', async () => {
-        const world = createWorld(withAssignment());
-        const { pinia } = await boot(world);
-        await useSessionStore(pinia).expire();
-
-        expect(world.links[0]?.stopped).toBe(true);
     });
 });

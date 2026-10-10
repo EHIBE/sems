@@ -1,10 +1,12 @@
-import { createMemoryTokenProvider } from '@trackbase/api-client';
+import {
+    BROADCASTING_AUTH_PATH,
+    createMemoryTokenProvider,
+} from '@trackbase/api-client';
 import {
     browserLocks,
     browserOnlineSource,
     browserStorage,
     browserVisibilitySource,
-    createOfflineStorage,
     newUuid,
     systemClock,
     systemScheduler,
@@ -16,8 +18,9 @@ import { createSessionController } from './features/auth/session';
 import { createSessionVault } from './features/auth/vault';
 import { createLazyConnector } from './features/realtime/lazy';
 import { createCanvasPhotoProcessor } from './features/results/photos';
-import { BROADCAST_AUTH_ENDPOINT } from './shared/config';
+import { VOLUNTEER_DATABASE_NAME } from './shared/config';
 import { createOwnerRuntime, type RuntimeEnv } from './shared/runtime';
+import { openVolunteerStorage } from './shared/storage';
 import type { Services } from './shared/services';
 import { createUpdateControl, type RegisteringUpdates } from './updates';
 
@@ -35,7 +38,7 @@ export interface BrowserServices {
 }
 
 export function createBrowserServices(hooks: BrowserHooks): BrowserServices {
-    const storage = createOfflineStorage();
+    const storage = openVolunteerStorage(VOLUNTEER_DATABASE_NAME);
     const tokens = createMemoryTokenProvider();
     const notify = (): void => {
         hooks.onUnauthorized();
@@ -95,7 +98,7 @@ export function createBrowserServices(hooks: BrowserHooks): BrowserServices {
                             import.meta.env.VITE_REVERB_SCHEME,
                         ),
                     },
-                    authEndpoint: BROADCAST_AUTH_ENDPOINT,
+                    authEndpoint: BROADCASTING_AUTH_PATH,
                     tokens,
                     onUnauthenticated: notify,
                 });

@@ -61,8 +61,11 @@ export const FORBIDDEN_JUDGE_KEYS: ReadonlySet<string> = new Set([
 
 const MAX_SCAN_DEPTH = 8;
 
+const NO_PATHS: ReadonlySet<string> = new Set();
+
 export function findForbiddenJudgeKey(
     value: unknown,
+    allowed: ReadonlySet<string> = NO_PATHS,
     path = '',
     depth = 0,
 ): string | null {
@@ -74,6 +77,7 @@ export function findForbiddenJudgeKey(
         for (const [index, item] of value.entries()) {
             const found = findForbiddenJudgeKey(
                 item,
+                allowed,
                 `${path}[${String(index)}]`,
                 depth + 1,
             );
@@ -89,11 +93,16 @@ export function findForbiddenJudgeKey(
     for (const [key, child] of Object.entries(value)) {
         const childPath = path === '' ? key : `${path}.${key}`;
 
-        if (FORBIDDEN_JUDGE_KEYS.has(key)) {
+        if (FORBIDDEN_JUDGE_KEYS.has(key) && !allowed.has(childPath)) {
             return childPath;
         }
 
-        const found = findForbiddenJudgeKey(child, childPath, depth + 1);
+        const found = findForbiddenJudgeKey(
+            child,
+            allowed,
+            childPath,
+            depth + 1,
+        );
 
         if (found !== null) {
             return found;
@@ -103,11 +112,16 @@ export function findForbiddenJudgeKey(
     return null;
 }
 
-function blind<Schema extends z.ZodType>(schema: Schema) {
+export function blind<Schema extends z.ZodType>(
+    schema: Schema,
+    allowedPaths: readonly string[] = [],
+) {
+    const allowed: ReadonlySet<string> = new Set(allowedPaths);
+
     return z
         .unknown()
         .superRefine((value, ctx) => {
-            const path = findForbiddenJudgeKey(value);
+            const path = findForbiddenJudgeKey(value, allowed);
 
             if (path !== null) {
                 ctx.addIssue({
@@ -133,11 +147,15 @@ export const judgeRoundSummarySchema = z.object({
     locked: z.boolean(),
 });
 
+export const ASSIGNMENT_ID_PATH = 'assignment_id';
+
 export const judgeAssignmentsSchema = blind(
     z.object({
+        assignment_id: idSchema,
         event: judgeEventSchema,
         rounds: z.array(judgeRoundSummarySchema),
     }),
+    [ASSIGNMENT_ID_PATH],
 );
 
 export const judgeRoundEntrySchema = z.object({

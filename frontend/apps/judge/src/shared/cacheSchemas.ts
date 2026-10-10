@@ -9,6 +9,7 @@ const id = z.number().int().positive();
 const count = z.number().int().min(0);
 
 export const cachedAssignmentsSchema = z.strictObject({
+    assignmentId: id,
     event: z.strictObject({ id, name: z.string() }),
     rounds: z.array(
         z.strictObject({

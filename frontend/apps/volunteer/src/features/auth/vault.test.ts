@@ -53,6 +53,42 @@ describe('session vault', () => {
         ).not.toBeNull();
     });
 
+    it('treats a record of the wrong shape as signed out, and removes it', async () => {
+        const cache = new InMemoryCacheStore();
+        const vault = createSessionVault(cache, new ManualClock());
+
+        await vault.save(session);
+        await cache.put(
+            'meta',
+            'volunteer:7',
+            'session',
+            { ...session, profile: { id: 7 } },
+            1,
+        );
+
+        expect(await vault.load()).toBeNull();
+        expect(await cache.get('meta', 'volunteer:7', 'session')).toBeNull();
+        expect(await vault.load()).toBeNull();
+    });
+
+    it('removes a record that names another owner than the slot it sits in', async () => {
+        const cache = new InMemoryCacheStore();
+        const vault = createSessionVault(cache, new ManualClock());
+
+        await vault.save(session);
+        await cache.put(
+            'meta',
+            'volunteer:7',
+            'session',
+            { ...session, owner: 'volunteer:8' },
+            1,
+        );
+
+        expect(await vault.load()).toBeNull();
+        expect(await cache.get('meta', 'volunteer:7', 'session')).toBeNull();
+        expect(await cache.get('meta', 'device', 'active_owner')).toBeNull();
+    });
+
     it('follows the last person who signed in', async () => {
         const cache = new InMemoryCacheStore();
         const vault = createSessionVault(cache, new ManualClock());
@@ -112,6 +148,25 @@ describe('privacy notice (FR-SET-007)', () => {
             text: 'Saved text',
             source: 'cache',
         });
+    });
+
+    it('ignores a saved copy of the wrong shape and removes it', async () => {
+        const cache = new InMemoryCacheStore();
+
+        await cache.put('meta', 'device', 'privacy_notice', { body: 1 }, 1);
+
+        const service = createPrivacyService(
+            fakeGateway({
+                privacyNotice: async () => {
+                    throw new Error('offline');
+                },
+            }),
+            cache,
+            new ManualClock(),
+        );
+
+        await expect(service.load()).rejects.toThrow('offline');
+        expect(await cache.get('meta', 'device', 'privacy_notice')).toBeNull();
     });
 
     it('fails when there is no copy and no connection', async () => {

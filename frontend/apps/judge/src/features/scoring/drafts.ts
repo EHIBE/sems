@@ -1,4 +1,8 @@
-import type { CacheStore, Clock } from '@trackbase/offline-queue';
+import {
+    readValid,
+    type CacheStore,
+    type Clock,
+} from '@trackbase/offline-queue';
 import { cachedDraftSchema } from '../../shared/cacheSchemas';
 
 export interface RoundDraft {
@@ -24,15 +28,15 @@ export function createDraftStore(
 ): DraftStore {
     return {
         async load(roundId) {
-            const record = await cache.get('results', owner, keyOf(roundId));
+            const record = await readValid(
+                cache,
+                'results',
+                owner,
+                keyOf(roundId),
+                (value) => cachedDraftSchema.parse(value),
+            );
 
-            if (record === null) {
-                return null;
-            }
-
-            const parsed = cachedDraftSchema.safeParse(record.value);
-
-            return parsed.success ? parsed.data : null;
+            return record === null ? null : record.value;
         },
 
         async save(roundId, draft) {

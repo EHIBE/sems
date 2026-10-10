@@ -4,6 +4,7 @@ import { defineStore } from 'pinia';
 import { computed, ref, shallowRef } from 'vue';
 import { ROUND_POLL_MS } from '../../shared/config';
 import { describeFailure } from '../../shared/problems';
+import type { OwnerRuntime } from '../../shared/runtime';
 import { useServices } from '../../shared/services';
 import { useSyncStore } from '../outbox/useSyncStore';
 import { NO_LINK, type LinkState, type RealtimeLink } from '../realtime/types';
@@ -41,6 +42,9 @@ export const useRoundsStore = defineStore('rounds', () => {
     const link = ref<LinkState>('unavailable');
     let stopPolling: Unsubscribe | null = null;
     let realtime: RealtimeLink = NO_LINK;
+    let listening: number | null = null;
+    let remember: ((assignmentId: number) => void) | null = null;
+    let generation = 0;
 
     const event = computed(() => model.value?.event ?? null);
     const rounds = computed(() => model.value?.rounds ?? []);
@@ -54,6 +58,10 @@ export const useRoundsStore = defineStore('rounds', () => {
         void useRoundStore().onReopened(round.id);
     }
 
+    function isCurrent(runtime: OwnerRuntime, mine: number): boolean {
+        return mine === generation && sync.runtime === runtime;
+    }
+
     async function load(): Promise<void> {
         const runtime = sync.runtime;
 
@@ -61,12 +69,19 @@ export const useRoundsStore = defineStore('rounds', () => {
             return;
         }
 
+        const mine = generation;
+
         if (model.value === null) {
             status.value = 'loading';
         }
 
         try {
             const loaded = await runtime.repo.assignments();
+
+            if (!isCurrent(runtime, mine)) {
+                return;
+            }
+
             const reopened =
                 loaded.source === 'network'
                     ? reopenedRounds(model.value, loaded.value)
@@ -77,10 +92,23 @@ export const useRoundsStore = defineStore('rounds', () => {
             message.value = null;
             status.value = 'ready';
 
+            if (
+                loaded.source === 'network' &&
+                listening !== null &&
+                loaded.value.assignmentId !== listening
+            ) {
+                listen(loaded.value.assignmentId);
+                remember?.(loaded.value.assignmentId);
+            }
+
             for (const round of reopened) {
                 announce(round);
             }
         } catch (error) {
+            if (!isCurrent(runtime, mine)) {
+                return;
+            }
+
             message.value = describeFailure(error).message;
 
             if (model.value === null) {
@@ -89,37 +117,16 @@ export const useRoundsStore = defineStore('rounds', () => {
         }
     }
 
-    function stop(): void {
-        stopPolling?.();
-        stopPolling = null;
+    function hangUp(): void {
         realtime.stop();
         realtime = NO_LINK;
+        listening = null;
         link.value = 'unavailable';
     }
 
-    function start(assignmentId: number | null): void {
-        stop();
-
-        const runtime = sync.runtime;
-
-        if (runtime === null) {
-            return;
-        }
-
-        void load();
-
-        stopPolling = services.env.scheduler.every(ROUND_POLL_MS, () => {
-            if (services.env.visibility.isVisible() && runtime.canFetch()) {
-                void load();
-            }
-        });
-
-        if (assignmentId === null) {
-            link.value = 'unavailable';
-
-            return;
-        }
-
+    function listen(assignmentId: number): void {
+        hangUp();
+        listening = assignmentId;
         realtime = services.connector(assignmentId, {
             onMessage: () => {
                 void load();
@@ -133,7 +140,38 @@ export const useRoundsStore = defineStore('rounds', () => {
         });
     }
 
+    function stop(): void {
+        stopPolling?.();
+        stopPolling = null;
+        remember = null;
+        hangUp();
+    }
+
+    function start(
+        assignmentId: number,
+        onAssignment: (assignmentId: number) => void,
+    ): void {
+        stop();
+
+        const runtime = sync.runtime;
+
+        if (runtime === null) {
+            return;
+        }
+
+        remember = onAssignment;
+        listen(assignmentId);
+        void load();
+
+        stopPolling = services.env.scheduler.every(ROUND_POLL_MS, () => {
+            if (services.env.visibility.isVisible() && runtime.canFetch()) {
+                void load();
+            }
+        });
+    }
+
     function reset(): void {
+        generation += 1;
         stop();
         status.value = 'idle';
         model.value = null;

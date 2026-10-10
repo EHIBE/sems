@@ -136,5 +136,8 @@ describe('draft store', () => {
         );
 
         expect(await drafts.loadResult(42, null)).toBeNull();
+        expect(
+            await cache.get('meta', 'volunteer:7', 'draft:42:final'),
+        ).toBeNull();
     });
 });

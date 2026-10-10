@@ -1,4 +1,9 @@
-import type { CacheStore, Clock, ReadSource } from '@trackbase/offline-queue';
+import {
+    readValid,
+    type CacheStore,
+    type Clock,
+    type ReadSource,
+} from '@trackbase/offline-queue';
 import type { ApiGateway } from '../../api/gateway';
 import { cachedNoticeSchema } from '../../shared/cacheSchemas';
 import { DEVICE_OWNER } from '../../shared/config';
@@ -23,11 +28,15 @@ export function createPrivacyService(
     clock: Clock,
 ): PrivacyService {
     async function cached(): Promise<string | null> {
-        const record = await cache.get('meta', DEVICE_OWNER, NOTICE_KEY);
-        const parsed =
-            record === null ? null : cachedNoticeSchema.safeParse(record.value);
+        const record = await readValid(
+            cache,
+            'meta',
+            DEVICE_OWNER,
+            NOTICE_KEY,
+            (value) => cachedNoticeSchema.parse(value),
+        );
 
-        return parsed !== null && parsed.success ? parsed.data.text : null;
+        return record === null ? null : record.value.text;
     }
 
     return {

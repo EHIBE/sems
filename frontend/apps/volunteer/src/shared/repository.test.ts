@@ -89,6 +89,54 @@ describe('repository reads', () => {
         await expect(repo.event(42)).rejects.toBeInstanceOf(CacheMissError);
     });
 
+    it('treats a saved copy of an older shape as nothing saved, and removes it', async () => {
+        const { repo, state, cache } = setup();
+
+        await repo.event(42);
+        await repo.assignments('today');
+
+        state.online = false;
+
+        await cache.put(
+            'events',
+            OWNER,
+            'event:42',
+            { id: 42, name: 'Old' },
+            1,
+        );
+
+        await expect(repo.event(42)).rejects.toBeInstanceOf(CacheMissError);
+        expect(await cache.get('events', OWNER, 'event:42')).toBeNull();
+
+        const today = await repo.assignments('today');
+
+        expect(today.source).toBe('cache');
+        expect(today.value[0]?.name).toBe('Basketball');
+    });
+
+    it('lists only the saved copies that still match their shape, and removes the others', async () => {
+        const { repo, cache } = setup();
+
+        await repo.event(42);
+        await repo.storeVersions([version({ id: 1 })]);
+        await cache.put('events', OWNER, 'event:43', { id: 43 }, 1);
+        await cache.put('events', OWNER, 'assignments:today', 'garbage', 1);
+        await cache.put('results', OWNER, 'version:2', { id: 2 }, 1);
+
+        expect((await repo.cachedEvents()).map((event) => event.id)).toEqual([
+            42,
+        ]);
+        expect(await repo.cachedAssignments()).toEqual([]);
+        expect((await repo.versions()).map((item) => item.id)).toEqual([1]);
+        expect(await cache.get('events', OWNER, 'event:43')).toBeNull();
+        expect(
+            await cache.get('events', OWNER, 'assignments:today'),
+        ).toBeNull();
+        expect(await cache.get('results', OWNER, 'version:2')).toBeNull();
+        expect(await cache.get('events', OWNER, 'event:42')).not.toBeNull();
+        expect(await cache.get('results', OWNER, 'version:1')).not.toBeNull();
+    });
+
     it('falls back to the saved copy when the network fails', async () => {
         const { repo, state } = setup();
 

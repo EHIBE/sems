@@ -123,6 +123,7 @@ describe('the saved scores model', () => {
 describe('the rounds model', () => {
     it('orders rounds by sequence', () => {
         const model = toAssignmentsModel({
+            assignment_id: 5,
             event: { id: 42, name: 'Talent Show' },
             rounds: [
                 { id: 8, name: 'Final', sequence: 2, locked: false },
@@ -132,6 +133,7 @@ describe('the rounds model', () => {
 
         expect(model.rounds.map((item) => item.id)).toEqual([7, 8]);
         expect(model.event).toEqual({ id: 42, name: 'Talent Show' });
+        expect(model.assignmentId).toBe(5);
     });
 });
 

@@ -3,6 +3,7 @@ import { useToasts } from '@trackbase/ui';
 import { defineStore } from 'pinia';
 import { ref, shallowRef } from 'vue';
 import { STATUS_POLL_MS } from '../../shared/config';
+import type { OwnerRuntime } from '../../shared/runtime';
 import { useServices } from '../../shared/services';
 import { useSyncStore } from '../outbox/useSyncStore';
 import {
@@ -28,6 +29,25 @@ export const useStatusStore = defineStore('status', () => {
     const refreshFailed = ref(false);
     let feed: StatusFeed | null = null;
     let again = false;
+    let generation = 0;
+
+    function isCurrent(runtime: OwnerRuntime, mine: number): boolean {
+        return mine === generation && sync.runtime === runtime;
+    }
+
+    async function readVersions(
+        runtime: OwnerRuntime,
+        mine: number,
+    ): Promise<void> {
+        const stored = await runtime.repo.versions();
+
+        if (!isCurrent(runtime, mine)) {
+            return;
+        }
+
+        versions.value = stored;
+        versionsLoaded.value = true;
+    }
 
     async function loadVersions(): Promise<void> {
         const runtime = sync.runtime;
@@ -36,21 +56,26 @@ export const useStatusStore = defineStore('status', () => {
             return;
         }
 
-        versions.value = await runtime.repo.versions();
-        versionsLoaded.value = true;
+        await readVersions(runtime, generation);
     }
 
-    async function notify(changes: readonly StatusChange[]): Promise<void> {
-        const runtime = sync.runtime;
-
-        if (runtime === null || changes.length === 0) {
+    async function notify(
+        runtime: OwnerRuntime,
+        mine: number,
+        changes: readonly StatusChange[],
+    ): Promise<void> {
+        if (changes.length === 0) {
             return;
         }
 
-        const lookup = createChangeLookup(
-            await runtime.repo.cachedEvents(),
-            await runtime.repo.cachedAssignments(),
-        );
+        const events = await runtime.repo.cachedEvents();
+        const assignments = await runtime.repo.cachedAssignments();
+
+        if (!isCurrent(runtime, mine)) {
+            return;
+        }
+
+        const lookup = createChangeLookup(events, assignments);
 
         for (const change of changes) {
             const toast = toastForChange(change, lookup);
@@ -74,22 +99,31 @@ export const useStatusStore = defineStore('status', () => {
             return;
         }
 
+        const mine = generation;
+
         refreshing.value = true;
 
         try {
             const result = await runtime.statusSync.refresh();
 
-            await notify(result.changes);
-            await loadVersions();
-            lastRefreshedAt.value = services.env.clock.now();
-            refreshFailed.value = false;
+            await notify(runtime, mine, result.changes);
+            await readVersions(runtime, mine);
+
+            if (isCurrent(runtime, mine)) {
+                lastRefreshedAt.value = services.env.clock.now();
+                refreshFailed.value = false;
+            }
         } catch {
-            refreshFailed.value = true;
+            if (isCurrent(runtime, mine)) {
+                refreshFailed.value = true;
+            }
         } finally {
-            refreshing.value = false;
+            if (mine === generation) {
+                refreshing.value = false;
+            }
         }
 
-        if (again) {
+        if (again && mine === generation) {
             again = false;
             await refresh();
         }
@@ -122,10 +156,14 @@ export const useStatusStore = defineStore('status', () => {
     }
 
     function reset(): void {
+        generation += 1;
+        again = false;
         stop();
         versions.value = [];
         versionsLoaded.value = false;
         lastRefreshedAt.value = null;
+        refreshing.value = false;
+        refreshFailed.value = false;
     }
 
     return {

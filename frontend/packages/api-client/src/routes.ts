@@ -1,10 +1,12 @@
 import { logout } from './generated/routes/api/auth';
 import { login as judgeLogin } from './generated/routes/api/auth/judge';
 import { login as volunteerLogin } from './generated/routes/api/auth/volunteer';
-import { me } from './generated/routes/api';
+import { health, me } from './generated/routes/api';
 import { password as changePassword } from './generated/routes/api/me';
 import { show as showAttachment } from './generated/routes/api/attachments';
 import { assignments as judgeAssignments } from './generated/routes/api/judge';
+import { standings as publicStandings } from './generated/routes/api/public';
+import { standings as boardStandings } from './generated/routes/board';
 import {
     lock as judgeLockRound,
     myScores as judgeMyScores,
@@ -22,7 +24,6 @@ import {
 } from './generated/routes/api/volunteer/results';
 import { store as attachResultPhoto } from './generated/routes/api/volunteer/results/attachments';
 import { show as showPrivacyNotice } from './generated/routes/privacy-notice';
-import { broadcastingAuth, health, publicStandings } from './pendingRoutes';
 
 export const routes = {
     volunteerLogin,
@@ -46,8 +47,8 @@ export const routes = {
     judgeLockRound,
     judgeMyScores,
     publicStandings,
+    boardStandings,
     health,
-    broadcastingAuth,
 } as const;
 
 export type Routes = typeof routes;

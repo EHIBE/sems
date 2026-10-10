@@ -48,6 +48,7 @@ export const publicStandingsSchema = z.object({
     edition: z.object({ name: z.string(), year: countSchema }),
     generated_at: apiTimestampSchema,
     version: countSchema,
+    final: z.boolean(),
     standings: z.array(publicStandingSchema),
     recent: z.array(publicRecentResultSchema),
     notes: z.array(z.string()),

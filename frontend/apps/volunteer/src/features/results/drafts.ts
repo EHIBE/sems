@@ -1,5 +1,9 @@
 import { entryStatusSchema, idSchema } from '@trackbase/api-client';
-import type { CacheStore, Clock } from '@trackbase/offline-queue';
+import {
+    readValid,
+    type CacheStore,
+    type Clock,
+} from '@trackbase/offline-queue';
 import { z } from 'zod';
 import type { ResultDraft } from './draft';
 import type { PhotoDraft } from './draft';
@@ -78,17 +82,13 @@ export function createDraftStore(
         key: string,
         schema: z.ZodType<T>,
     ): Promise<SavedDraft<T> | null> {
-        const record = await cache.get('meta', owner, key);
+        const record = await readValid(cache, 'meta', owner, key, (value) =>
+            schema.parse(value),
+        );
 
-        if (record === null) {
-            return null;
-        }
-
-        const parsed = schema.safeParse(record.value);
-
-        return parsed.success
-            ? { draft: parsed.data, savedAt: record.storedAt }
-            : null;
+        return record === null
+            ? null
+            : { draft: record.value, savedAt: record.storedAt };
     }
 
     async function save(key: string, value: unknown): Promise<void> {

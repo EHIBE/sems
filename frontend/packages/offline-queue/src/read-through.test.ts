@@ -3,7 +3,7 @@ import { InMemoryCacheStore } from './cache-store';
 import type { CacheStore } from './cache-store';
 import { CacheMissError } from './errors';
 import { META_KEYS, createMetaAccessor } from './meta';
-import { listCached, readThrough } from './read-through';
+import { listCached, readThrough, readValid } from './read-through';
 import type { ReadThroughOptions } from './read-through';
 import { ManualClock } from './testing';
 
@@ -123,6 +123,63 @@ describe('readThrough', () => {
         ).rejects.toThrow('offline');
     });
 
+    it('removes a stored copy that no longer parses instead of keeping it', async () => {
+        const cache = new InMemoryCacheStore();
+        await cache.put('events', 'volunteer:1', 'today', { nope: true }, 1);
+
+        await expect(
+            readThrough(
+                options(cache, {
+                    fetch: () => Promise.reject(new Error('offline')),
+                }),
+            ),
+        ).rejects.toThrow('offline');
+        expect(await cache.get('events', 'volunteer:1', 'today')).toBeNull();
+    });
+
+    it('treats a stored copy of an older shape as a cache miss while offline, and removes it', async () => {
+        const cache = new InMemoryCacheStore();
+        await cache.put('events', 'volunteer:1', 'today', { nope: true }, 1);
+        await cache.put('events', 'volunteer:1', 'other', { ids: [4] }, 1);
+
+        await expect(
+            readThrough(options(cache, { isOnline: () => false })),
+        ).rejects.toBeInstanceOf(CacheMissError);
+        expect(await cache.get('events', 'volunteer:1', 'today')).toBeNull();
+        expect(
+            await cache.get('events', 'volunteer:1', 'other'),
+        ).not.toBeNull();
+    });
+
+    it('still serves a stored copy that parses while offline', async () => {
+        const cache = new InMemoryCacheStore();
+        await cache.put('events', 'volunteer:1', 'today', { ids: [3] }, 77);
+
+        const result = await readThrough(
+            options(cache, { isOnline: () => false }),
+        );
+
+        expect(result).toMatchObject({ source: 'cache', value: { ids: [3] } });
+        expect(
+            await cache.get('events', 'volunteer:1', 'today'),
+        ).not.toBeNull();
+    });
+
+    it('still reports a cache miss when the broken copy cannot be removed', async () => {
+        class StuckCache extends InMemoryCacheStore {
+            override remove(): never {
+                throw new Error('locked');
+            }
+        }
+
+        const cache = new StuckCache();
+        await cache.put('events', 'volunteer:1', 'today', { nope: true }, 1);
+
+        await expect(
+            readThrough(options(cache, { isOnline: () => false })),
+        ).rejects.toBeInstanceOf(CacheMissError);
+    });
+
     it('reads the stored copy without calling the network while offline', async () => {
         const cache = new InMemoryCacheStore();
         await cache.put('events', 'volunteer:1', 'today', { ids: [3] }, 77);
@@ -197,6 +254,55 @@ describe('listCached', () => {
 
         expect(listed.values).toEqual([{ ids: [1] }, { ids: [3] }]);
         expect(listed.invalid).toBe(1);
+    });
+});
+
+describe('readValid', () => {
+    it('returns a stored record that parses, with its time', async () => {
+        const cache = new InMemoryCacheStore();
+        await cache.put('meta', 'judge:1', 'session', { ids: [1] }, 42);
+
+        expect(
+            await readValid(
+                cache,
+                'meta',
+                'judge:1',
+                'session',
+                parseAssignments,
+            ),
+        ).toEqual({ value: { ids: [1] }, storedAt: 42 });
+    });
+
+    it('is a miss when nothing is stored', async () => {
+        expect(
+            await readValid(
+                new InMemoryCacheStore(),
+                'meta',
+                'judge:1',
+                'session',
+                parseAssignments,
+            ),
+        ).toBeNull();
+    });
+
+    it('is a miss and removes the record when it does not parse', async () => {
+        const cache = new InMemoryCacheStore();
+        await cache.put('meta', 'judge:1', 'session', { ids: 'x' }, 42);
+        await cache.put('meta', 'judge:1', 'kept', { ids: [2] }, 42);
+        await cache.put('meta', 'judge:2', 'session', { ids: 'x' }, 42);
+
+        expect(
+            await readValid(
+                cache,
+                'meta',
+                'judge:1',
+                'session',
+                parseAssignments,
+            ),
+        ).toBeNull();
+        expect(await cache.get('meta', 'judge:1', 'session')).toBeNull();
+        expect(await cache.get('meta', 'judge:1', 'kept')).not.toBeNull();
+        expect(await cache.get('meta', 'judge:2', 'session')).not.toBeNull();
     });
 });
 

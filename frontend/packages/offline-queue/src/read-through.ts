@@ -1,8 +1,48 @@
-import type { CacheStore } from './cache-store';
+import type { CacheStore, CacheTable } from './cache-store';
 import type { Clock } from './clock';
 import { CacheMissError } from './errors';
 
 export type ReadThroughTable = 'events' | 'results';
+
+export interface ValidRecord<T> {
+    readonly value: T;
+    readonly storedAt: number;
+}
+
+async function discard(
+    cache: CacheStore,
+    table: CacheTable,
+    owner: string,
+    key: string,
+): Promise<void> {
+    try {
+        await cache.remove(table, owner, key);
+    } catch {
+        return;
+    }
+}
+
+export async function readValid<T>(
+    cache: CacheStore,
+    table: CacheTable,
+    owner: string,
+    key: string,
+    parse: (value: unknown) => T,
+): Promise<ValidRecord<T> | null> {
+    const record = await cache.get(table, owner, key);
+
+    if (record === null) {
+        return null;
+    }
+
+    try {
+        return { value: parse(record.value), storedAt: record.storedAt };
+    } catch {
+        await discard(cache, table, owner, key);
+
+        return null;
+    }
+}
 
 export type ReadSource = 'network' | 'cache';
 
@@ -28,10 +68,12 @@ export interface ReadThroughOptions<T> {
 async function readCached<T>(
     options: ReadThroughOptions<T>,
 ): Promise<ReadThroughResult<T> | null> {
-    const record = await options.cache.get(
+    const record = await readValid(
+        options.cache,
         options.table,
         options.owner,
         options.key,
+        options.parse,
     );
 
     if (record === null) {
@@ -39,7 +81,7 @@ async function readCached<T>(
     }
 
     return {
-        value: options.parse(record.value),
+        value: record.value,
         source: 'cache',
         storedAt: record.storedAt,
         cacheWriteFailed: false,

@@ -1,3 +1,4 @@
+import { BROADCASTING_AUTH_PATH } from './broadcasting';
 import { parsePayload } from './builders';
 import { PayloadBuildError } from './errors';
 import {
@@ -18,7 +19,7 @@ import { photoForm } from './photo';
 import { routes } from './routes';
 import {
     healthSchema,
-    judgeLoginResponseSchema,
+    guardedJudgeLoginResponseSchema,
     privacyNoticeSchema,
     profileSchema,
     volunteerLoginResponseSchema,
@@ -338,7 +339,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
                             ),
                         },
                     ),
-                    judgeLoginResponseSchema,
+                    guardedJudgeLoginResponseSchema,
                 ),
 
             logout: async (call) =>
@@ -611,7 +612,9 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
 
         health: async (call) =>
             http.json(
-                request('api.health', routes.health(), false, call),
+                request('api.health', routes.health(), false, call, {
+                    acceptStatuses: [503],
+                }),
                 healthSchema,
             ),
 
@@ -619,8 +622,8 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
             authorize: async (payload, call) =>
                 http.json(
                     request(
-                        'api.broadcasting.auth',
-                        routes.broadcastingAuth(),
+                        'broadcasting.auth',
+                        { url: BROADCASTING_AUTH_PATH, method: 'post' },
                         true,
                         call,
                         {

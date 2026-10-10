@@ -6,6 +6,8 @@ export {
     type HistoryQuery,
     type ResultChanges,
 } from './client';
+export { BROADCASTING_AUTH_PATH } from './broadcasting';
+export { routes, type Routes } from './routes';
 export {
     createHttp,
     DEFAULT_TIMEOUT_MS,

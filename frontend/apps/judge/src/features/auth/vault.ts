@@ -1,4 +1,8 @@
-import type { CacheStore, Clock } from '@trackbase/offline-queue';
+import {
+    readValid,
+    type CacheStore,
+    type Clock,
+} from '@trackbase/offline-queue';
 import { z } from 'zod';
 import { DEVICE_OWNER } from '../../shared/config';
 
@@ -10,7 +14,7 @@ const storedSessionSchema = z.strictObject({
     handle: z.string().min(1),
     name: z.string(),
     eventId: z.number().int().positive(),
-    assignmentId: z.number().int().positive().nullable(),
+    assignmentId: z.number().int().positive(),
     token: z.string().min(1).nullable(),
     expiresAt: z.string().nullable(),
 });
@@ -35,6 +39,15 @@ export function createSessionVault(
             : null;
     }
 
+    async function forget(owner: string): Promise<void> {
+        try {
+            await cache.remove('meta', owner, SESSION_KEY);
+            await cache.remove('meta', DEVICE_OWNER, ACTIVE_OWNER_KEY);
+        } catch {
+            return;
+        }
+    }
+
     return {
         async load() {
             const owner = await activeOwner();
@@ -43,17 +56,25 @@ export function createSessionVault(
                 return null;
             }
 
-            const record = await cache.get('meta', owner, SESSION_KEY);
+            const record = await readValid(
+                cache,
+                'meta',
+                owner,
+                SESSION_KEY,
+                (value) => storedSessionSchema.parse(value),
+            );
 
             if (record === null) {
                 return null;
             }
 
-            const parsed = storedSessionSchema.safeParse(record.value);
+            if (record.value.owner !== owner) {
+                await forget(owner);
 
-            return parsed.success && parsed.data.owner === owner
-                ? parsed.data
-                : null;
+                return null;
+            }
+
+            return record.value;
         },
 
         async save(session) {

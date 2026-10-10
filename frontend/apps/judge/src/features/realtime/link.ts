@@ -15,6 +15,7 @@ export interface ConnectorOptions {
     authEndpoint: string;
     tokens: TokenProvider;
     onUnauthenticated: () => void;
+    fetcher?: typeof fetch;
     createClient?: CreateEchoOptions['createClient'];
 }
 
@@ -50,6 +51,7 @@ export function createEchoConnector(
             authEndpoint: options.authEndpoint,
             getToken: () => options.tokens.get(),
             onUnauthenticated: options.onUnauthenticated,
+            fetcher: options.fetcher,
             onError: () => undefined,
             createClient: options.createClient,
         });

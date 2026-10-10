@@ -5,6 +5,7 @@ import {
     idSchema,
     roleSchema,
 } from './common';
+import { blind } from './judge';
 
 export const departmentSchema = z.object({
     id: idSchema,
@@ -40,7 +41,14 @@ export const volunteerLoginResponseSchema = z.object({
 export const judgeIdentitySchema = z.object({
     handle: z.string(),
     name: z.string(),
+    assignment_id: idSchema,
 });
+
+export const JUDGE_LOGIN_ALLOWED_PATHS = [
+    'judge',
+    'judge.handle',
+    'judge.assignment_id',
+] as const;
 
 export const judgeLoginResponseSchema = z.object({
     token: z.string().min(1),
@@ -49,12 +57,19 @@ export const judgeLoginResponseSchema = z.object({
     judge: judgeIdentitySchema,
 });
 
+export const guardedJudgeLoginResponseSchema = blind(
+    judgeLoginResponseSchema,
+    JUDGE_LOGIN_ALLOWED_PATHS,
+);
+
 export const privacyNoticeSchema = z.object({
     notice: z.string(),
 });
 
+export const healthStatusSchema = z.enum(['ok', 'degraded']);
+
 export const healthSchema = z.object({
-    status: z.string(),
+    status: healthStatusSchema,
 });
 
 export type Department = z.output<typeof departmentSchema>;
@@ -66,4 +81,5 @@ export type VolunteerLoginResponse = z.output<
 export type JudgeIdentity = z.output<typeof judgeIdentitySchema>;
 export type JudgeLoginResponse = z.output<typeof judgeLoginResponseSchema>;
 export type PrivacyNotice = z.output<typeof privacyNoticeSchema>;
+export type HealthStatus = z.output<typeof healthStatusSchema>;
 export type Health = z.output<typeof healthSchema>;

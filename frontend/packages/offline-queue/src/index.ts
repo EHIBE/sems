@@ -75,13 +75,14 @@ export {
     planResize,
 } from './photos';
 export type { PhotoCheck, ResizePlan } from './photos';
-export { listCached, readThrough } from './read-through';
+export { listCached, readThrough, readValid } from './read-through';
 export type {
     CachedList,
     ReadSource,
     ReadThroughOptions,
     ReadThroughResult,
     ReadThroughTable,
+    ValidRecord,
 } from './read-through';
 export {
     browserLocks,

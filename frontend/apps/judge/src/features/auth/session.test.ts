@@ -1,6 +1,6 @@
 import { isRateLimited, ProblemError } from '@trackbase/api-client';
 import { describe, expect, it } from 'vite-plus/test';
-import { FakeBackend, HANDLE, PIN } from '../../testing/backend';
+import { ASSIGNMENT_ID, FakeBackend, HANDLE, PIN } from '../../testing/backend';
 import { boot, createWorld, settle } from '../../testing/world';
 import {
     describeLoginFailure,
@@ -17,7 +17,7 @@ function stored(overrides: Partial<StoredSession> = {}): StoredSession {
         handle: HANDLE,
         name: 'Judge Reyes',
         eventId: 42,
-        assignmentId: null,
+        assignmentId: ASSIGNMENT_ID,
         token: 'token-1',
         expiresAt: '2026-12-15T05:59:59+08:00',
         ...overrides,
@@ -66,7 +66,7 @@ describe('signing in', () => {
             handle: HANDLE,
             name: 'Judge Reyes',
             eventId: 42,
-            assignmentId: null,
+            assignmentId: ASSIGNMENT_ID,
             expiresAt: '2026-12-15T05:59:59+08:00',
         });
         expect(world.tokens.get()).toBe(snapshot.session?.token);
@@ -94,17 +94,43 @@ describe('signing in', () => {
         expect(JSON.stringify(records)).not.toContain(PIN);
     });
 
-    it('reads the assignment id when the server provides it', async () => {
+    it('keeps the assignment id of the login with the session', async () => {
         const backend = new FakeBackend();
 
-        backend.loginExtras({ assignment_id: 5 });
+        backend.assignmentId = 9;
 
-        const snapshot = await createWorld(backend).services.session.signIn(
-            HANDLE,
-            PIN,
+        const world = createWorld(backend);
+        const snapshot = await world.services.session.signIn(HANDLE, PIN);
+
+        expect(snapshot.session?.assignmentId).toBe(9);
+
+        world.tokens.clear();
+
+        const restored = await world.services.session.restore();
+
+        expect(restored.session?.assignmentId).toBe(9);
+    });
+
+    it('remembers a new assignment id when the server names another', async () => {
+        const world = createWorld();
+        const { session } = await world.services.session.signIn(HANDLE, PIN);
+
+        expect(session).not.toBeNull();
+
+        const same = await world.services.session.rememberAssignment(
+            session ?? stored(),
+            ASSIGNMENT_ID,
+        );
+        const changed = await world.services.session.rememberAssignment(
+            session ?? stored(),
+            11,
         );
 
-        expect(snapshot.session?.assignmentId).toBe(5);
+        expect(same.assignmentId).toBe(ASSIGNMENT_ID);
+        expect(changed.assignmentId).toBe(11);
+        expect(
+            (await world.services.session.restore()).session?.assignmentId,
+        ).toBe(11);
     });
 
     it('refuses a token that names no event', async () => {

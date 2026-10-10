@@ -80,6 +80,78 @@ describe('reading through the cache', () => {
         expect(await repo.cachedScores(7)).toBeNull();
     });
 
+    it('treats a copy saved by an older build as nothing saved, and removes it', async () => {
+        const { world, repo } = await repositoryOf();
+
+        await prime(repo, world);
+        await world.cache.put(
+            'events',
+            OWNER,
+            'assignments',
+            {
+                event: { id: 42, name: 'Talent Show' },
+                rounds: [
+                    { id: 7, name: 'Talent Show', sequence: 1, locked: false },
+                ],
+            },
+            1,
+        );
+
+        await expect(repo.assignments()).rejects.toBeInstanceOf(CacheMissError);
+        expect(
+            await world.cache.get('events', OWNER, 'assignments'),
+        ).toBeNull();
+
+        const round = await repo.round(7);
+
+        expect(round.source).toBe('cache');
+        expect(round.value.name).toBe('Talent Show');
+    });
+
+    it('removes an older copy of the assignments when the server cannot be reached either', async () => {
+        const { world, repo } = await repositoryOf();
+
+        await world.cache.put(
+            'events',
+            OWNER,
+            'assignments',
+            { event: { id: 42, name: 'Talent Show' }, rounds: [] },
+            1,
+        );
+        world.backend.failNext(
+            () =>
+                new Response('Bad gateway', {
+                    status: 502,
+                    headers: { 'Content-Type': 'text/html' },
+                }),
+        );
+
+        const failure = await repo.assignments().then(
+            () => null,
+            (error: unknown) => error,
+        );
+
+        expect(failure).not.toBeNull();
+        expect(failure).not.toBeInstanceOf(CacheMissError);
+        expect(
+            await world.cache.get('events', OWNER, 'assignments'),
+        ).toBeNull();
+        expect((await repo.assignments()).source).toBe('network');
+    });
+
+    it('drops scores and round copies that no longer match their shape', async () => {
+        const { world, repo } = await repositoryOf();
+
+        await world.cache.put('results', OWNER, 'scores:7', { revision: 0 }, 1);
+        await world.cache.put('events', OWNER, 'round:7', { id: 7 }, 1);
+        world.setOnline(false);
+
+        expect(await repo.cachedScores(7)).toBeNull();
+        expect(await world.cache.get('results', OWNER, 'scores:7')).toBeNull();
+        await expect(repo.round(7)).rejects.toBeInstanceOf(CacheMissError);
+        expect(await world.cache.get('events', OWNER, 'round:7')).toBeNull();
+    });
+
     it('uses the copy when the server is down, but not when the round is gone or forbidden', async () => {
         const { world, repo } = await repositoryOf();
 
@@ -176,6 +248,7 @@ describe('the draft store', () => {
 
         await cache.put('results', OWNER, 'draft:7', 'nonsense', 1);
         expect(await drafts.load(7)).toBeNull();
+        expect(await cache.get('results', OWNER, 'draft:7')).toBeNull();
     });
 
     it('starts an empty draft at the revision the server names', () => {

@@ -8,8 +8,6 @@ export const CLOCK_TICK_MS = 30_000;
 
 export const SAVE_DEBOUNCE_MS = 800;
 
-export const BROADCAST_AUTH_ENDPOINT = '/broadcasting/auth';
-
 export const DEVICE_OWNER = 'device';
 
 export const DATABASE_NAME = 'trackbase-judge-offline';

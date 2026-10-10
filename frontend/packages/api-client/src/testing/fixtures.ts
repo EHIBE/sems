@@ -46,7 +46,7 @@ export function judgeLoginJson(overrides: Wire = {}): Wire {
         token: TOKEN,
         expires_at: '2026-12-14T23:59:00+08:00',
         abilities: ['judge:event:42'],
-        judge: { handle: 'HYS-J03', name: 'Judge Reyes' },
+        judge: { handle: 'HYS-J03', name: 'Judge Reyes', assignment_id: 12 },
         ...overrides,
     };
 }
@@ -186,6 +186,7 @@ export function privacyNoticeJson(): Wire {
 
 export function judgeAssignmentsJson(overrides: Wire = {}): Wire {
     return {
+        assignment_id: 12,
         event: { id: 42, name: 'Talent Show' },
         rounds: [
             { id: 7, name: 'Semi-final', sequence: 1, locked: true },
@@ -254,6 +255,7 @@ export function publicStandingsJson(overrides: Wire = {}): Wire {
         edition: { name: 'NDDU Intramurals 2026', year: 2026 },
         generated_at: '2026-12-14T16:05:00+08:00',
         version: 17,
+        final: false,
         standings: [
             {
                 rank: 1,

@@ -70,6 +70,10 @@ export interface SessionController {
     signIn(handle: string, pin: string): Promise<SessionSnapshot>;
     signOut(): Promise<SessionSnapshot>;
     expire(session: StoredSession | null): Promise<SessionSnapshot>;
+    rememberAssignment(
+        session: StoredSession,
+        assignmentId: number,
+    ): Promise<StoredSession>;
 }
 
 const SIGNED_OUT: SessionSnapshot = { status: 'signed_out', session: null };
@@ -125,7 +129,7 @@ export function createSessionController(deps: SessionDeps): SessionController {
                 handle: response.judge.handle,
                 name: response.judge.name,
                 eventId,
-                assignmentId: response.judge.assignment_id ?? null,
+                assignmentId: response.judge.assignment_id,
                 token: response.token,
                 expiresAt: toManilaIso(response.expires_at),
             };
@@ -150,5 +154,17 @@ export function createSessionController(deps: SessionDeps): SessionController {
         },
 
         expire,
+
+        async rememberAssignment(session, assignmentId) {
+            if (session.assignmentId === assignmentId) {
+                return session;
+            }
+
+            const updated: StoredSession = { ...session, assignmentId };
+
+            await deps.vault.save(updated);
+
+            return updated;
+        },
     };
 }
