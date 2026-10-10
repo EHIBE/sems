@@ -7,7 +7,7 @@
 | Owns IDs | Rules `INF-01` to `INF-10` |
 | Decisions | D19, D20, D29, ADR-05, ADR-21, ADR-22, ADR-27 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [06-tech-stack.md](06-tech-stack.md), [14-public-ranking.md](14-public-ranking.md), [17-security.md](17-security.md), [23-runbook.md](23-runbook.md) |
-| Status | Rewritten in TB-2, 2026-10-09. The host is unknown (OI-35). Every figure below is an estimate from a stated workload model and has not been measured |
+| Status | Rewritten in TB-2, 2026-10-09. Updated in TB-11, 2026-10-10 with the files under `deploy/`, the scheduler, the supervisor programs, the backup configuration and the health checks as they exist in the repository. Corrected after the TB-11 review pass, 2026-10-10 (nginx headers and cache rules, backup timezone, isolation and encryption, queue retry, health alerts). **None of the deploy files has been run against a host**, the backup restore has never been rehearsed, and the host is unknown (OI-35). Every capacity figure below is an estimate from a stated workload model and has not been measured |
 
 ## Hosting decision
 
@@ -21,11 +21,11 @@ The target is a **university server** with a **VPS fallback** (D20, ADR-22). Lar
 | INF-02 | Public traffic does not reach PHP while the cached shell and the snapshot file are valid |
 | INF-03 | Queue, cache and sessions use the `database` driver until the load test shows a need for Valkey or Redis (ADR-05) |
 | INF-04 | The open-file limit for Reverb is raised and checked in spike S5 |
-| INF-05 | Database backups run every 15 minutes on event days and nightly before them, off the server and encrypted. A restore is rehearsed |
+| INF-05 | Database backups run every 15 minutes on event days and nightly before them, off the server and encrypted. A restore is rehearsed. As built: nightly `backup:run` is scheduled, the 15-minute database backup is gated by the setting `flags.backup.frequent` (off by default), the archive is encrypted when `USS_BACKUP_ARCHIVE_PASSWORD` is set (an empty value in production is flagged and refused where the application starts the run, OI-83), and the only destination that exists without more work is a folder on the same server. See [Backups and restore](#backups-and-restore) |
 | INF-06 | Secrets live only in the server `.env` and are rotated after the event |
-| INF-07 | A database restore point is taken before every migration on a deploy |
-| INF-08 | The release artefact excludes dev dependencies and `app/Features/*/Tests` |
-| INF-09 | Production sets `APP_DEBUG=false` and `SESSION_SECURE_COOKIE=true` |
+| INF-07 | A database restore point is taken before every migration on a deploy. `deploy.sh` runs `backup:run --only-db --disable-notifications --isolated` from the currently live release before it migrates, so the very first deploy has none |
+| INF-08 | The release artefact excludes dev dependencies and `app/Features/*/Tests`. `deploy.sh` runs `composer install --no-dev` and then removes the feature test folders |
+| INF-09 | Production sets `APP_DEBUG=false`. The session cookie is Secure by default when `APP_ENV` is `production` (`config/session.php`), and `SESSION_SECURE_COOKIE=true` in the server `.env` says it outright |
 | INF-10 | No deploys from the code freeze (Nov 27) except fixes approved by COA and the SSG liaison |
 
 ## Workload model
@@ -82,30 +82,62 @@ The public page has the most requests and costs the least to serve. The expensiv
 
 A 2 GB machine is not recommended. It may survive with swap, but swapping during the event is a failure mode.
 
-Software needs: PHP 8.4 or 8.5 with extensions (`bcmath`, `ctype`, `curl`, `dom`, `fileinfo`, `gd`, `intl`, `mbstring`, `openssl`, `pdo_mysql`, `tokenizer`, `xml`, `zip`, `pcntl` for Reverb), MySQL 8.4 LTS, nginx, supervisor or systemd for the queue worker and Reverb, cron for the scheduler, outbound HTTPS for Telegram, push and the password breach check ([17-security.md](17-security.md)), and the `mysqldump` client for backups.
+Software needs: PHP 8.4 or 8.5 with extensions (`bcmath`, `ctype`, `curl`, `dom`, `fileinfo`, `gd` for photo re-encoding, `exif` for photo orientation when present, `intl`, `mbstring`, `openssl`, `pdo_mysql`, `tokenizer`, `xml`, `zip` for the backup archive, `pcntl` for Reverb), MySQL 8.4 LTS, nginx, supervisor or systemd for the queue worker and Reverb, cron for the scheduler, outbound HTTPS for Telegram, push and the password breach check ([17-security.md](17-security.md)), and the `mysqldump` client for backups (`DB_DUMP_BINARY_PATH` names its folder when it is not on the PATH).
 
 ## Processes
 
 | Process | Run by | Notes |
 |---|---|---|
-| nginx | systemd | TLS, static files, page cache, WebSocket proxy, rate-limit zones |
-| PHP-FPM | systemd | `pm.max_children` sized to RAM |
-| Queue worker x2 | supervisor | `database` driver. Restarted on deploy |
-| Reverb | supervisor | Port 8080 behind nginx at `/app`. Open-file limit raised |
-| Scheduler | cron, every minute | `schedule:run`, which runs `uss:release-due`, the SLA check and the nightly checks |
+| nginx | systemd | TLS, static files, page cache, WebSocket proxy, rate-limit zones (`deploy/nginx/trackbase-uss.conf`) |
+| PHP-FPM | systemd | `pm.max_children` sized to RAM. The nginx file names the socket `/run/php/php8.5-fpm.sock`, which must be changed if the host runs 8.4 |
+| Queue worker x2 | supervisor, program `uss-queue` with `numprocs=2` | `queue:work database --sleep=1 --tries=3 --backoff=5 --max-time=3600`, stops after 3600 s so it picks up new code, `stopwaitsecs=3600`. Restarted on deploy |
+| Reverb | supervisor, program `uss-reverb` | `reverb:start --host=127.0.0.1 --port=8080`, behind nginx at `/app`. The command is `/bin/sh -c "ulimit -n 10000 && exec php ... reverb:start ..."`, because `minfds` is an option of the supervisord section and a program section does not take it. The hard limit of the OS still has to allow 10,000 (spike S5) |
+| Scheduler | cron, every minute | `schedule:run`, which runs the entries below |
+| Health check | cron, every 5 minutes | `uss:health:check`, outside the scheduler on purpose, so a stopped scheduler is still noticed |
+
+The cron file is `deploy/cron/trackbase-uss` (user `www-data`, for `/etc/cron.d`). The supervisor file is `deploy/supervisor/trackbase-uss.conf`. Both assume the layout `/var/www/trackbase-uss/{current,shared}`.
+
+### Scheduler entries
+
+Defined in `routes/console.php`. Times are in the application timezone, which is UTC (DM-02), except the two backup entries, which set the timezone to `uss.display_timezone` (Asia/Manila) so that they run at night on campus. `tests/Feature/Shared/ScheduleTest.php` holds that.
+
+| Command | When | Purpose |
+|---|---|---|
+| `uss:release-due` | every minute, without overlap | Publish due final rankings and rewrite the snapshot file ([14-public-ranking.md](14-public-ranking.md)) |
+| `uss:verification:expire-claims` | every minute, without overlap | Send results whose COA claim expired back to the queue |
+| `uss:verification:check-queue-age` | every 5 minutes, without overlap | Raise the queue age alert to SSG and COA |
+| `uss:idempotency:prune` | daily, without overlap | Delete idempotency keys older than 7 days |
+| `uss:health:heartbeat` | every minute | Record that the scheduler ticked, for the Scheduler health card |
+| `uss:health:backup-frequent` | every 15 minutes, without overlap | Queue a database-only backup when `flags.backup.frequent` is on |
+| `backup:run --isolated` | daily at 02:00 Manila, without overlap | Full backup (database and `storage/app/private`). `--isolated` makes it take the package's command lock, so it does not run beside a backup that JPG started or that the deploy script took |
+| `backup:clean` | daily at 02:30 Manila, without overlap | Apply the retention rules |
 
 ## nginx responsibilities
 
-| Concern | Requirement |
+| Concern | Requirement | In `deploy/nginx/trackbase-uss.conf` |
+|---|---|---|
+| TLS and HSTS | HTTPS only | Port 80 redirects to 443. TLS 1.2 and 1.3. `Strict-Transport-Security: max-age=15552000`. Certificate paths `/etc/ssl/trackbase-uss/*.pem` are placeholders |
+| Unknown host names | Only the event's host reaches the application | Two catch-all `default_server` blocks come first: port 80 answers `444` (closes the connection) and port 443 refuses the TLS handshake (`ssl_reject_handshake on`) for any other host name. The host name `uss.example.edu.ph` is a placeholder (OI-26) |
+| Snapshot | Serve `/board/standings.json` from disk with `Cache-Control: public, max-age=15, stale-while-revalidate=60` and an ETag | An `alias` to `shared/storage/app/board/standings.json`, `etag on`, the header above, zone `uss_public` (30 r/s, burst 60). A missing file falls to PHP |
+| Page shell | Cache `/` and serve it stale when PHP-FPM or MySQL errors (D27). Prove it with spike S5 | `fastcgi_cache uss_shell`, `fastcgi_cache_valid 200 60s`, `fastcgi_cache_use_stale error timeout invalid_header updating http_500 http_502 http_503 http_504`, lock and background update, and an `X-Cache-Status` header. A request that carries an Inertia header (`X-Inertia` or an `X-Inertia-Partial-*` header) bypasses the cache and is not stored (`fastcgi_cache_bypass` and `fastcgi_no_cache`), so a JSON visit never fills the slot that a browser navigation reads. `HTTP_HOST` is passed as the normalised `$host`, not the client's header. The `Cache-Control: max-age=15` that the application sends is expected to take precedence over the 60 s value in nginx, which S5 should confirm |
+| Static builds | `/volunteer` and `/judge` PWA builds and hashed assets with a one-year cache | `assets/` is `immutable` for one year. The worker, its registration script, the Workbox files and the manifest are `no-cache`. Other paths fall back to the app's `index.html`. **The Inertia build under `/build/` has no cache rule in the file** |
+| WebSocket | Proxy `/app` to Reverb over WSS | `location /app` with the upgrade headers to `127.0.0.1:8080`, `proxy_read_timeout 120s` |
+| Headers | Security headers set here and in Laravel middleware ([17-security.md](17-security.md)) | `server_tokens off`, and `nosniff`, `Referrer-Policy` and HSTS at server level. nginx serves the PWA shells and the snapshot file itself, so Laravel's `SecurityHeaders` never runs for them. Every location that sets its own `add_header` repeats HSTS and `Referrer-Policy`, because a location's `add_header` replaces the server-level ones. The `/volunteer` and `/judge` shell location also sends `X-Frame-Options: DENY`, `Permissions-Policy` and a `Content-Security-Policy-Report-Only` policy. The headers of the public page, the panels and the API (CSP, frame and permissions) come from `SecurityHeaders` in Laravel (`Content-Security-Policy-Report-Only` while `uss.security.csp_report_only` is true) |
+| Rate limits | Zones for the API and the public snapshot | `uss_api` 10 r/s burst 40 on `/api/`, `uss_login` 5 r/min burst 5 on the two login routes, `uss_public` on `/` and the snapshot |
+| Compression | gzip on JSON, HTML, JS, CSS | gzip level 5 for JSON, the manifest, CSS, JS and SVG. HTML is covered by the nginx default |
+| Upload size | Photos are at most 1.5 MB | `client_max_body_size 6m` |
+
+## Health and monitoring
+
+Built in TB-11 (`app/Features/Health`). Nothing is sent to an outside monitor.
+
+| Surface | What it does |
 |---|---|
-| TLS and HSTS | HTTPS only |
-| Snapshot | Serve `/board/standings.json` from disk with `Cache-Control: public, max-age=15, stale-while-revalidate=60` and an ETag |
-| Page shell | Cache `/` and serve it stale when PHP-FPM or MySQL errors (D27). Prove it with spike S5 |
-| Static builds | `/volunteer` and `/judge` PWA builds and hashed assets with a one-year cache |
-| WebSocket | Proxy `/app` to Reverb over WSS |
-| Headers | Security headers set here and in Laravel middleware ([17-security.md](17-security.md)) |
-| Rate limits | Zones for the API and the public snapshot |
-| Compression | gzip on JSON, HTML, JS, CSS |
+| `GET /api/v1/health` | Public, minimal. `{ "status": "ok" }` with 200 when the database answers `select 1` and the cache returns what was written under a key unique to the request (`HealthCacheKeys::serviceProbe`), otherwise `{ "status": "degraded" }` with 503. No versions or secrets. The deploy script and an uptime monitor can poll it. `GET /up` is Laravel's own liveness route |
+| JPG panel, Health page | Nine cards: queue depth (warning after 5 minutes of waiting, critical after 15), failed jobs (critical at the `health.failed_jobs_threshold` setting), scheduler (critical after `health.scheduler_stale_minutes` without a heartbeat), release lag (critical past `health.release_lag_minutes`), last release run (the time of the last run that released a result, not of a file repair), Reverb reachability (a TCP probe of the loopback address, reused for 30 s), last backup (Critical when the newest archive is more than three intervals old, a disk is unreachable, or in production the archive has no password: "Not encrypted"), disk free (warning at 80 percent used, critical at 90, for the application and storage paths), and the PHP, Laravel and application versions |
+| JPG panel, Backups and Failed jobs pages | Start a backup, and list and retry failed jobs. Both write an audit row |
+| JPG panel, Notification log | The delivery log ([13-notifications.md](13-notifications.md)) |
+| `uss:health:check` | Every 5 minutes from cron. Raises a `health.alert` to the JPG channel and bell for a critical release lag, failed jobs, a stale scheduler, a late or unencrypted backup (`backup_late`, from the Critical state of the Last backup card) or low disk space (`disk_space_low`, from the Critical state of the Disk free card), at most once every 30 minutes per kind |
 
 ## What breaks first
 
@@ -115,7 +147,7 @@ Software needs: PHP 8.4 or 8.5 with extensions (`bcmath`, `ctype`, `curl`, `dom`
 | 2 | PHP-FPM workers | Panel pages slow | Raise `pm.max_children` within RAM |
 | 3 | Database connections | Errors under many workers | Keep workers under the connection limit |
 | 4 | Upload bandwidth | Public page slow on a shared campus link | File cache, gzip, 304s, a longer public poll interval |
-| 5 | Scheduler stops | The board freezes | Alert on last run time |
+| 5 | Scheduler stops | The board freezes | Alert on last run time (built: the heartbeat card and the `scheduler_stale` alert) |
 | 6 | Disk full | Writes fail | Log rotation, alerts at 80 percent |
 
 ## Load test plan
@@ -162,16 +194,18 @@ DigitalOcean lists Singapore among its data centres (the pricing page does not s
 
 ## Backups and restore
 
-| Item | Rule |
-|---|---|
-| Tool | `spatie/laravel-backup` 10.3.3 (planned, needs approval) |
-| Frequency | Nightly before the event. Every 15 minutes on event days (database only) |
-| Destination | Off-server (campus storage or object storage) |
-| Photos | Copied off the server daily to a second location (NFR-BACK-003) |
-| Restore test | A full restore on staging in Phase 3 and again before the freeze, with the time recorded |
-| Targets | RPO 15 minutes and RTO 30 minutes on event days (proposal, OI-42) |
-| Encryption | Encrypted archive. The key is held by JPG and SSG |
-| Retention | Of backups and photos is OI-25 |
+| Item | Rule | As built |
+|---|---|---|
+| Tool | `spatie/laravel-backup` 10.3.3 | Installed. `config/backup.php`, backup name `trackbase-uss` |
+| Content | The database and the photos (NFR-BACK-003) | The database connection of `DB_CONNECTION` (a `mysqldump` dump) and the folder `storage/app/private`, which holds the photos. The folders `storage/app/private/backups` and `storage/app/backup-temp` are excluded. The snapshot file under `storage/app/board` is not included, and it is rebuilt from `published_snapshots` |
+| Frequency | Nightly before the event. Every 15 minutes on event days (database only) | `backup:run --isolated` daily at 02:00 Manila (18:00 UTC the day before). `uss:health:backup-frequent` every 15 minutes queues `RunBackupJob` (`--only-db`) only while `flags.backup.frequent` is on. One backup job may be queued at a time (a 15-minute marker), the job runs at most 600 s with one try, and `DB_QUEUE_RETRY_AFTER` (660 s, in `.env.example` and as the default in `config/queue.php`) keeps the queue from handing it to a second worker. The job calls `backup:run --isolated=75`: exit code 75 means another backup holds the command lock, which is logged as a warning, releases the marker and is not a failure. That lock expires after Laravel's default of 1 hour, so a run that is killed hard can block backups for up to an hour (OI-84) |
+| Manual | JPG can start a backup | The JPG panel Backups page starts a full or a database-only backup through `TriggerBackupAction`, with an audit row |
+| Destination | Off-server (campus storage or object storage) | The disk `backups`, a local folder at `storage/app/private/backups` **on the same server**. A second, off-server disk is added when `USS_BACKUP_OFFSITE_DISK` names a disk that exists in `config/filesystems.php`. The only extra disk defined there is `s3`, and no Flysystem adapter package (S3 or SFTP) is installed, so no off-server destination works yet |
+| Encryption | Encrypted archive. The key is held by JPG and SSG | `USS_BACKUP_ARCHIVE_PASSWORD` sets the archive password with the package's default encryption. An empty value writes an unencrypted archive. In production with an empty value the Last backup card is Critical ("Not encrypted") and `TriggerBackupAction`, `RunBackupJob` and `RunFrequentBackupAction` refuse to run (`BackupArchiveData`). The nightly `backup:run` of the scheduler and the restore point of `deploy.sh` do not go through them and still write an unencrypted archive in that case (OI-83) |
+| Retention | Of backups and photos is OI-25 | Backups: keep all for 7 days, then one per day to 16 days, one per week to 8 weeks, one per month to 4 months, one per year to 2 years, and delete the oldest above 5,000 MB (`backup:clean`). Photos have no retention job. The numbers are package settings that nobody has approved as the retention policy |
+| Monitoring | An alert when a backup is late | The Health page card "Last backup" compares the newest archive on each destination with the expected interval (a day, or 15 minutes when the flag is on) and shows Warning or Critical. A Critical card raises a `backup_late` alert to JPG through `uss:health:check`, at most once every 30 minutes. The package's own notifications are switched off (`notifications` is empty), so no email or chat message is sent |
+| Restore test | A full restore on staging in Phase 3 and again before the freeze, with the time recorded | **Never done.** No restore command or script exists in the repository. See [23-runbook.md](23-runbook.md) |
+| Targets | RPO 15 minutes and RTO 30 minutes on event days (proposal, OI-42) | Not measured |
 
 ## Environments and deployment
 
@@ -181,34 +215,43 @@ DigitalOcean lists Singapore among its data centres (the pricing page does not s
 | Staging | Mirror of production, used for the Rehearsal edition and the load tests |
 | Production | Event use |
 
-Local drift as of 2026-10-09: `.env.example` uses sqlite, the dev PATH has MySQL 8.0.46, and the shell had Node 25.9.0. These are tracked in [../CLAUDE.md](../CLAUDE.md).
+Local drift: `.env.example` uses `mysql` since TB-11, so the sqlite default is gone. The dev PATH had MySQL 8.0.46 and the shell Node 25.9.0 when TB-2 looked, and neither was re-checked. These are tracked in [../CLAUDE.md](../CLAUDE.md).
+
+`deploy/deploy.sh <unpacked release directory>` does the following, in this order. It stops at the first failing step (`set -euo pipefail`). `APP_ROOT` (default `/var/www/trackbase-uss`) and `SMOKE_URL` (default `https://uss.example.edu.ph`, a placeholder for OI-26) can be overridden.
 
 | Step | Detail |
 |---|---|
-| 1 | Build in CI: `npm run build` for the Inertia app, the two PWA builds, `wayfinder:generate` first. Publish the build as an artifact |
-| 2 | On the host, check out the tagged release |
-| 3 | `composer install --no-dev --optimize-autoloader` |
-| 4 | Exclude `app/Features/*/Tests` from the release artefact |
-| 5 | Take a database restore point, then run migrations |
-| 6 | `php artisan optimize` |
-| 7 | Restart the queue and Reverb through supervisor |
-| 8 | Swap the frontend builds from the CI artefact |
-| 9 | Run the smoke test of the seven critical flows ([20-testing.md](20-testing.md)) |
+| 0 | Build the frontends outside the script: `npm run build` for the Inertia app and `npm run build:pwa` for the two PWAs, then unpack the tagged release with `public/build`, `public/volunteer` and `public/judge` in it. **CI does not package or publish this artefact yet**: `.github/workflows/tests.yml` runs `composer setup`, which does build the three folders inside the CI workspace, and then `composer ci:check`, and nothing uploads the result |
+| 1 | Check that the release has `artisan`, that `shared/.env` exists, and that the three build folders exist |
+| 2 | Link `shared/.env` and `shared/storage` into the release |
+| 3 | `composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist` |
+| 4 | Remove `app/Features/*/Tests` |
+| 5 | If a `current` release exists, take a database restore point with `backup:run --only-db --disable-notifications --isolated` from it |
+| 6 | `php artisan migrate --force` |
+| 7 | `php artisan optimize` and `php artisan filament:optimize` |
+| 8 | Switch `current` to the new release with an atomic symlink rename |
+| 9 | `php artisan queue:restart`, then `sudo supervisorctl restart "uss-queue:*" uss-reverb` |
+| 10 | Smoke checks with `curl --fail`: `/up`, `/api/v1/health` and `/` |
+| 11 | Print the previous release path, which is the argument of the rollback script |
 
-Rollback is the previous tag plus the database restore point taken before the migration. There are no deploys from the freeze (Nov 27) except fixes approved by COA and the SSG liaison. The starter `composer.json` runs `filament:upgrade` after autoload dump and `boost:update` after update. Production installs use `--no-dev`, so confirm the hooks do not require dev packages when the deploy is built.
+`deploy/rollback.sh <previous release directory>` switches `current` back, restarts the workers and Reverb, and probes `/up` and `/api/v1/health`. **It does not restore the database.** The restore point taken in step 5 is restored by hand ([23-runbook.md](23-runbook.md)), and the script says so when it ends. Both scripts are executable in git and have never been run. There are no deploys from the freeze (Nov 27) except fixes approved by COA and the SSG liaison. The starter `composer.json` runs `filament:upgrade` after autoload dump and `boost:update` after update. Production installs use `--no-dev`, and `composer install --no-dev` was not run with these hooks in TB-11, so confirm they do not need dev packages when the first deploy is built. The seven critical flows ([20-testing.md](20-testing.md)) are still a manual smoke test that the script does not perform.
 
-## Planned configuration keys
+## Configuration keys
 
-Placeholders only. None of these is in `.env.example` yet. Names are the packages' typical names and are confirmed when each package is added. Values are never committed, and `env()` is read only inside `config/` files.
+Placeholders only. Values are never committed, and `env()` is read only inside `config/` files. The upper rows are in `.env.example` today. The lower rows are planned and not added.
 
-| Area | Keys (typical) |
-|---|---|
-| Reverb (MVP) | `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET`, `REVERB_HOST`, `REVERB_PORT`, `REVERB_SCHEME`, and the `VITE_REVERB_*` copies |
-| Session | `SESSION_SECURE_COOKIE=true` in production |
-| Telegram (R2) | `TELEGRAM_BOT_TOKEN`, group chat id |
-| Web push (R2) | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` |
-| Error tracking | Sentry DSN |
-| Backups | Destination disk and encryption key |
+| Area | Keys | Status |
+|---|---|---|
+| Reverb (MVP) | `BROADCAST_CONNECTION=reverb`, `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET`, `REVERB_HOST`, `REVERB_PORT`, `REVERB_SCHEME`, `REVERB_SERVER_HOST`, `REVERB_SERVER_PORT`, and the `VITE_REVERB_*` copies | In `.env.example`. The id, key and secret are empty placeholders. Local values are `localhost`, `8080` and `http`. Production uses the site host, 443 and `https` behind nginx |
+| Queue | `QUEUE_CONNECTION=database`, `DB_QUEUE_RETRY_AFTER=660` | In `.env.example`. 660 is also the default in `config/queue.php`, so a server `.env` without the key still keeps a 600 s backup job from being retried |
+| Backups | `USS_BACKUP_OFFSITE_DISK`, `USS_BACKUP_ARCHIVE_PASSWORD`, `USS_BACKUP_NOTIFY_TO`, `DB_DUMP_BINARY_PATH` | In `.env.example`, empty. `USS_BACKUP_NOTIFY_TO` is read by `config/backup.php` and no notification currently uses it |
+| Problem types | `USS_PROBLEM_BASE_URL` | In `.env.example`, a placeholder URL (OI-26) |
+| Database | `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | In `.env.example` |
+| Session | `SESSION_SECURE_COOKIE=true` in production, `APP_DEBUG=false` | `.env.example` carries the local values (`false` for the cookie flag, `true` for debug). `config/session.php` defaults the cookie to Secure when `APP_ENV` is `production`. Production sets both (INF-09) |
+| Telegram (R2) | `TELEGRAM_BOT_TOKEN`, group chat id | Planned, not added |
+| Web push (R2) | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Planned, not added |
+| Error tracking | Sentry DSN | Planned, not added |
+| Off-server backup | The keys of the chosen disk (for `s3`: `AWS_*`) and its Flysystem adapter package | Not added. The `s3` disk in `config/filesystems.php` reads `AWS_*` values that `.env.example` does not list |
 
 ## Cost estimate
 

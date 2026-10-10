@@ -7,7 +7,7 @@
 | Owns IDs | Rules `DM-01` to `DM-13` |
 | Decisions | D19, D21, D26, D28, D32, D33 in [26-decisions.md](26-decisions.md) |
 | Related | [05-feature-map.md](05-feature-map.md) (table ownership), [11-verification-and-audit.md](11-verification-and-audit.md), [08-api.md](08-api.md) |
-| Status | Rebuilt in TB-2, 2026-10-09. No migration exists yet except the three starter migrations (`users`, `cache`, `jobs`) |
+| Status | Rebuilt in TB-2, 2026-10-09. Reconciled with the migrations and models in TB-11, 2026-10-10. `database/migrations` holds 43 files: the three starter migrations and 40 TB-11 migrations: 36 each create one table, and four alter existing tables (`users`, the edition foreign keys of `settings` and `audit_log`, the official-version pointers of `events` and `rounds`, and `notification_log`). Differences from the TB-2 design are called out where they occur. `notification_preferences` and `push_subscriptions` are Release 2 and have no migration |
 
 ## Rules
 
@@ -20,7 +20,7 @@
 | DM-05 | Every validation rule is backed by a storage constraint where the engine allows it: unique, foreign key, not null, check |
 | DM-06 | Index every column used in lookups, joins and sorting. Edition-scoped lists index `edition_id` first |
 | DM-07 | A unique key over a nullable column does not stop duplicates (NULLs are distinct in MySQL and SQLite). Where uniqueness must hold for NULL, a stored generated key column carries it. See the generated columns section |
-| DM-08 | Check constraints exist on MySQL 8.4 and are guarded by driver. SQLite cannot add them after table creation, so the same rule is also validated in the Action and covered by a test |
+| DM-08 | Check constraints are created on MySQL 8.4 only, through `DB::statement` behind a `DB::getDriverName() === 'mysql'` guard, because SQLite cannot add them after table creation. The same rule is also validated in the Action and covered by a test. Seven tables carry them, listed under [Check constraints](#check-constraints) |
 | DM-09 | Content of result versions, result entries, verification decisions, locked judge scores, tie decisions and audit rows is append-only. Lifecycle columns on `result_versions` are the only mutable columns on those tables. New rows supersede (D26) |
 | DM-10 | Edition-specific tables carry `edition_id` directly or through a parent. Every edition-specific query is scoped to an edition |
 | DM-11 | Foreign keys across features are allowed. Eloquent relations across features are not ([05-feature-map.md](05-feature-map.md)) |
@@ -29,13 +29,12 @@
 
 ## Overview: relationships between tables
 
-Attributes are left out here. They are in the cluster diagrams and the dictionary below. Framework tables (`jobs`, `job_batches`, `failed_jobs`, `cache`, `cache_locks`, `sessions`, `password_reset_tokens`) and Laravel's standard `notifications` table are not drawn. `notification_log` and `push_subscriptions` have polymorphic recipients and no foreign keys, so they appear only in the last cluster diagram.
+Attributes are left out here. They are in the cluster diagrams and the dictionary below. Framework tables (`jobs`, `job_batches`, `failed_jobs`, `cache`, `cache_locks`, `sessions`, `password_reset_tokens`) and Laravel's standard `notifications` table are not drawn. `notification_log` has polymorphic recipients, so its only foreign key is the optional edition. `notification_preferences` and `push_subscriptions` are Release 2, are not built and are not drawn.
 
 ```mermaid
 erDiagram
     DEPARTMENTS |o--o{ USERS : "optional department"
     USERS ||--o{ PERSONAL_ACCESS_TOKENS : tokenable
-    USERS ||--o{ NOTIFICATION_PREFERENCES : sets
     EDITIONS ||--o{ EVENTS : has
     EDITIONS ||--o{ TIE_BREAK_RULES : orders
     EDITIONS |o--o{ SETTINGS : scopes
@@ -43,6 +42,8 @@ erDiagram
     EDITIONS ||--o{ PUBLISHED_SNAPSHOTS : publishes
     EDITIONS ||--o{ TIE_DECISIONS : records
     EDITIONS |o--o{ AUDIT_LOG : scopes
+    EDITIONS |o--o{ NOTIFICATION_LOG : scopes
+    USERS ||--o{ TIE_DECISIONS : decided_by
     CATEGORIES ||--o{ EVENTS : classifies
     CATEGORIES |o--o{ TIE_BREAK_RULES : "param"
     EVENTS |o--o{ TIE_BREAK_RULES : "param"
@@ -86,6 +87,14 @@ erDiagram
     ROUNDS ||--o{ JUDGE_ROUND_LOCKS : locked
     ROUNDS ||--o{ TABULATIONS : tabulated
     RESULT_VERSIONS ||--o| TABULATIONS : produces
+    USERS |o--o{ JUDGE_ROUND_LOCKS : unlocked_by
+    JUDGE_ASSIGNMENTS ||--o{ JUDGE_TALLY_PHOTOS : evidence
+    ROUNDS ||--o{ JUDGE_TALLY_PHOTOS : for_round
+    USERS ||--o{ JUDGE_TALLY_PHOTOS : entered_by
+    JUDGE_ASSIGNMENTS ||--o{ UNLOCK_REQUESTS : asks
+    ROUNDS ||--o{ UNLOCK_REQUESTS : for_round
+    USERS ||--o{ UNLOCK_REQUESTS : requested_by
+    USERS |o--o{ UNLOCK_REQUESTS : answered_by
 ```
 
 ## Cluster diagrams with keys
@@ -328,6 +337,21 @@ erDiagram
         bigint result_version_id FK
         char inputs_hash
     }
+    JUDGE_TALLY_PHOTOS {
+        bigint id PK
+        bigint judge_assignment_id FK
+        bigint round_id FK
+        bigint entered_by FK
+        char sha256
+    }
+    UNLOCK_REQUESTS {
+        bigint id PK
+        bigint judge_assignment_id FK
+        bigint round_id FK
+        bigint requested_by FK
+        bigint answered_by FK "nullable"
+        string status "pending, approved, declined"
+    }
     EVENTS ||--o| JUDGING_SETUPS : judged_by
     JUDGING_SETUPS ||--o{ CRITERIA : defines
     JUDGING_SETUPS ||--o{ JUDGE_ASSIGNMENTS : uses
@@ -340,6 +364,10 @@ erDiagram
     ROUNDS ||--o{ JUDGE_ROUND_LOCKS : locked
     ROUNDS ||--o{ TABULATIONS : tabulated
     RESULT_VERSIONS ||--o| TABULATIONS : produces
+    JUDGE_ASSIGNMENTS ||--o{ JUDGE_TALLY_PHOTOS : evidence
+    ROUNDS ||--o{ JUDGE_TALLY_PHOTOS : for_round
+    JUDGE_ASSIGNMENTS ||--o{ UNLOCK_REQUESTS : asks
+    ROUNDS ||--o{ UNLOCK_REQUESTS : for_round
 ```
 
 ### Standings, publication, audit and notifications
@@ -372,62 +400,52 @@ erDiagram
     }
     NOTIFICATION_LOG {
         bigint id PK
+        bigint edition_id FK "nullable"
         string channel
         string recipient_type
-        bigint recipient_id
-    }
-    NOTIFICATION_PREFERENCES {
-        bigint id PK
-        bigint user_id FK
-        string channel
-        string notification_type
-    }
-    PUSH_SUBSCRIPTIONS {
-        bigint id PK
-        string subscribable_type
-        bigint subscribable_id
-        string endpoint UK
+        bigint recipient_id "nullable"
+        bigint subject_id "nullable"
     }
     EDITIONS ||--o{ STANDING_SNAPSHOTS : computes
     EDITIONS ||--o{ TIE_DECISIONS : records
     EDITIONS ||--o{ PUBLISHED_SNAPSHOTS : publishes
     EDITIONS |o--o{ AUDIT_LOG : scopes
+    EDITIONS |o--o{ NOTIFICATION_LOG : scopes
     USERS ||--o{ TIE_DECISIONS : decided_by
-    USERS ||--o{ NOTIFICATION_PREFERENCES : sets
 ```
 
 ## Data dictionary
 
-`PK` primary key, `FK` foreign key, `UK` unique. "Null" is `yes` when the column accepts NULL. Standard columns (`id`, `created_at`, `updated_at`) are implied unless the table is marked insert-only. Types are Laravel schema types. Values for enum columns are in the enums section.
+`PK` primary key, `FK` foreign key, `UK` unique. "Null" is `yes` when the column accepts NULL. Standard columns (`id`, `created_at`, `updated_at`) are implied unless the table is marked insert-only. Types are Laravel schema types. Values for enum columns are in the enums section. Every foreign key is a plain `references` constraint with no cascade, so a parent row with children cannot be deleted. Insert-only tables have `created_at` only (set by the database), except `audit_log`, which has `occurred_at`, and `verification_claims` and `judge_round_locks`, which have their own time columns and no standard timestamps.
 
 ### Accounts
 
-**`users`** (starter table changed by the Accounts migration)
+**`users`** (starter table, changed by migration `000200_add_accounts_columns_to_users_table`)
 
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | `name` | string | no | |
-| `username` | string | no | UK. Login name for volunteers |
-| `email` | string | yes | UK. Required for staff roles by validation. Volunteers have none by default. The starter column is `not null` and must be relaxed |
+| `username` | string | no | UK. Login name. Stored lowercase, 3 to 64 characters of `a-z 0-9 . _ -`, enforced by the Accounts Actions. The migration adds the column nullable, fills existing rows with `user{id}`, then makes it `not null` |
+| `email` | string | yes | UK. Relaxed from `not null` by the migration. Required for staff roles by validation. Volunteers have none by default |
 | `email_verified_at` | timestamp | yes | Starter column, unused |
 | `password` | string | no | `hashed` cast. Initial passwords are generated and shown once |
 | `remember_token` | string | yes | Starter column |
-| `role` | string | no | `Role` enum, exactly one per user (FR-ACC-001). Index. See OI-56 |
+| `role` | string | no | `Role` enum, exactly one per user (FR-ACC-001). Default `volunteer`. Index. A `users.role` column was built, not `spatie/laravel-permission` (OI-56 stays open) |
 | `department_id` | bigint | yes | FK `departments`. Optional department for volunteers (FR-ACC-002) |
 | `active` | boolean | no | Default true. Deactivation revokes all tokens and ends sessions (FR-ACC-010) |
-| `must_change_password` | boolean | no | Default true for generated passwords (FR-ACC-008). Column added in TB-2 |
+| `must_change_password` | boolean | no | Default true for generated passwords (FR-ACC-008) |
 | `deleted_at` | timestamp | yes | Soft delete, blocked when results exist |
 
-**`personal_access_tokens`** (Sanctum standard columns, not installed yet)
+**`personal_access_tokens`** (Sanctum standard columns, migration `000210`)
 
 | Column | Type | Null | Notes |
 |---|---|---|---|
-| `tokenable_type`, `tokenable_id` | string, bigint | no | Morph to `User` (volunteers) or `Judge` (judge tokens) |
-| `name` | string | no | |
-| `token` | string(64) | no | UK, hashed by Sanctum |
+| `tokenable_type`, `tokenable_id` | string, bigint | no | Morph to `User` (volunteers) or `Judge` (judge tokens). Indexed together |
+| `name` | text | no | `volunteer-pwa` or `judge-pwa` |
+| `token` | string(64) | no | UK, hashed by Sanctum. The plain text carries the prefix `uss_` and is shown once |
 | `abilities` | text | yes | `volunteer`, or `judge:event:{id}` |
 | `last_used_at` | timestamp | yes | |
-| `expires_at` | timestamp | yes | 14 days for volunteers, event end plus 6 hours for judges (FR-ACC-005, FR-ACC-006) |
+| `expires_at` | timestamp | yes | Index. Volunteer tokens: login time plus 14 days. Judge tokens: the end of the event's latest session plus 6 hours (FR-ACC-005, FR-ACC-006). When that session has no end time the base is 23:59:59 on its start day in Asia/Manila, and an event with no session uses the current day. The base is worked out in Asia/Manila and the stored value is UTC like every timestamp (D42). A judge login whose computed expiry is already past is answered like a wrong PIN |
 
 Other starter tables owned by no feature: `password_reset_tokens`, `sessions`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`.
 
@@ -443,7 +461,7 @@ Other starter tables owned by no feature: `password_reset_tokens`, `sessions`, `
 | `status` | string | no | `EditionStatus` |
 | `kind` | string | no | `EditionKind` |
 | `release_delay_minutes` | unsigned smallint | no | Default 120 |
-| `active_real_slot` | tinyint | yes | Stored generated: 1 when `kind = real` and `status = active`, else NULL. Unique, so at most one active real edition exists (FR-EVT-002). Index (`kind`, `status`) |
+| `active_real_slot` | unsigned tinyint | yes | Stored generated: 1 when `kind = real` and `status = active`, else NULL. Unique, so at most one active real edition exists (FR-EVT-002). Index (`kind`, `status`) |
 
 **`tie_break_rules`**
 
@@ -453,7 +471,7 @@ Other starter tables owned by no feature: `password_reset_tokens`, `sessions`, `
 | `position` | unsigned smallint | no | UK (`edition_id`, `position`). `total_points` is always position 1 |
 | `rule_type` | string | no | `TieRuleType` |
 | `param_event_id` | bigint | yes | FK `events`. Set only for `event_rank` |
-| `param_category_id` | bigint | yes | FK `categories`. Set only for `category_points`. Check: the parameter that matches `rule_type` is the only one set |
+| `param_category_id` | bigint | yes | FK `categories`. Set only for `category_points`. MySQL check `tie_break_rules_single_parameter`: the parameter that matches `rule_type` is the only one set, and neither is set for the other rule types |
 
 ### Directory
 
@@ -505,11 +523,11 @@ Other starter tables owned by no feature: `password_reset_tokens`, `sessions`, `
 | `participant_names` | text | yes | Not used unless SSG supplies rosters (OI-40). Personal data, see [18-privacy.md](18-privacy.md) |
 | `deleted_at` | timestamp | yes | Soft delete |
 
-**`points_table_rows`**: `event_id` FK, `rank` unsigned smallint, `points` decimal(6,1). UK (`event_id`, `rank`). Check `points >= 0`. Contiguity from 1 and non-increasing order are validated in the Action (they span rows).
+**`points_table_rows`**: `event_id` FK, `rank` unsigned smallint, `points` decimal(6,1). UK (`event_id`, `rank`). MySQL check `points_table_rows_points_non_negative` (`points >= 0`). Contiguity from 1 and non-increasing order are validated in the Action (they span rows).
 
 **`volunteer_assignments`**: `event_id` FK, `user_id` FK, `is_primary` boolean, `primary_slot` tinyint stored generated (1 when `is_primary`, else NULL). UK (`event_id`, `user_id`) and UK (`event_id`, `primary_slot`), so an event has at most one primary volunteer.
 
-**`schedule_changes`** (insert-only): `event_session_id` FK, `changed_by` FK `users`, `before` json, `after` json. Index (`event_session_id`).
+**`schedule_changes`** (insert-only): `event_session_id` FK, `changed_by` FK `users`, `before` json, `after` json (both not null). Index (`event_session_id`).
 
 ### Scoring
 
@@ -524,7 +542,7 @@ Other starter tables owned by no feature: `password_reset_tokens`, `sessions`, `
 | `official_version_id` | bigint | yes | FK `result_versions`. The official version of this round. Mutable pointer |
 | `entry_order` | json | yes | Ordered list of `event_entries` ids that sets the performance order (FR-JDG-007). Validated in the Action. If per-entry round state is needed later, a `round_entries` table replaces it |
 
-There is no `round_results` table. Round results are `result_entries` under a `result_versions` row that has a `round_id` (D28). The earlier PRD draft had a separate `round_results` table, which duplicated this.
+There is no `round_results` table. Round results are `result_entries` under a `result_versions` row that has a `round_id` (D28). The earlier PRD draft had a separate `round_results` table, which duplicated this. A judged round gets its `result_versions` row from the tabulation (`tabulations.result_version_id`), with `created_by` null.
 
 ### Submissions
 
@@ -536,9 +554,9 @@ There is no `round_results` table. Round results are `result_entries` under a `r
 | `round_id` | bigint | yes | no | FK `rounds`. NULL means the final ranking of the event (D28) |
 | `scope_key` | bigint | no | n/a | Stored generated `COALESCE(round_id, 0)` |
 | `version_number` | unsigned int | no | no | UK (`event_id`, `scope_key`, `version_number`). Monotonic per event and scope |
-| `state` | string | no | **yes** | `VersionState`. Lifecycle ([11-verification-and-audit.md](11-verification-and-audit.md)). Index (`state`, `submitted_at`) |
+| `state` | string | no | **yes** | `VersionState`. Lifecycle ([11-verification-and-audit.md](11-verification-and-audit.md)). Index (`state`, `submitted_at`). Also indexed: (`created_by`, `submitted_at`) for the volunteer history |
 | `corrected` | boolean | no | no | True on a version created by a COA correction |
-| `client_uuid` | uuid | yes | no | UK. Null for system-made versions (judging tabulation, COA correction) |
+| `client_uuid` | uuid | yes | no | UK. Null for system-made versions (judging tabulation, COA correction). The same value sent with different content is refused with `idempotency-key-reused` ([08-api.md](08-api.md)) |
 | `created_by` | bigint | yes | no | FK `users`. Null for the system (tabulation) |
 | `remarks` | text | yes | no | |
 | `client_created_at` | timestamp | yes | no | Device clock time of the submission. Display only, never used for ordering or rules ([08-api.md](08-api.md)) |
@@ -550,21 +568,21 @@ There is no `round_results` table. Round results are `result_entries` under a `r
 | `published_at` | timestamp | yes | **yes** | Set once by the release command |
 | `locked_at` | timestamp | yes | **yes** | Set once on lock |
 
-**`result_entries`** (insert-only, children of a version): `result_version_id` FK, `event_entry_id` FK, `status` (`EntryStatus`), `rank` unsigned smallint nullable (null for forfeit, disqualified, no show), `raw_score` decimal(8,3) nullable. UK (`result_version_id`, `event_entry_id`). There is no `points_awarded` column: points are derived by the pure engine (FR-SCR-010), and a stored value on an immutable row would go stale if COA reopens and unlocks the points table. The per-event points breakdown is stored in `standing_snapshots.rows`.
+**`result_entries`** (insert-only, children of a version): `result_version_id` FK, `event_entry_id` FK, `status` (`EntryStatus`), `rank` unsigned smallint nullable (null for forfeit, disqualified, no show), `raw_score` decimal(8,3) nullable. UK (`result_version_id`, `event_entry_id`). MySQL check `result_entries_rank_matches_status`: a `competing` entry has a rank of 1 or more and every other status has none. There is no `points_awarded` column: points are derived by the pure engine (FR-SCR-010), and a stored value on an immutable row would go stale if COA reopens and unlocks the points table. The per-event points breakdown is stored in `standing_snapshots.rows`.
 
 **`attachments`** (insert-only)
 
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | `result_version_id` | bigint | yes | FK. Index |
-| `forfeit_report_id` | bigint | yes | FK `forfeit_reports`. Check: exactly one of the two foreign keys is set. See OI-55 for paper-tally photos |
+| `forfeit_report_id` | bigint | yes | FK `forfeit_reports`. MySQL check `attachments_exactly_one_parent`: exactly one of the two foreign keys is set. Paper-tally photos are not stored here, see `judge_tally_photos` (OI-55) |
 | `kind` | string | no | `AttachmentKind` |
 | `disk`, `path` | string | no | Private disk only. Served through an authorised route |
 | `mime` | string | no | `image/jpeg` or `image/webp` |
-| `size` | unsigned int | no | Bytes, at most 1.5 MB |
+| `size` | unsigned int | no | Bytes. MySQL check `attachments_size_limit` (at most 1,572,864) |
 | `sha256` | char(64) | no | |
 
-**`forfeit_reports`**: `event_id` FK, `event_entry_id` FK, `reported_by` FK `users`, `reason` text, `status` (`ForfeitReportStatus`). Index (`event_id`).
+**`forfeit_reports`**: `event_id` FK, `event_entry_id` FK, `reported_by` FK `users`, `reason` text, `status` (`ForfeitReportStatus`). Index (`event_id`) and (`status`, `created_at`). `status` is the only column that changes (reported, then confirmed or dismissed).
 
 **`idempotency_keys`**
 
@@ -572,17 +590,17 @@ There is no `round_results` table. Round results are `result_entries` under a `r
 |---|---|---|---|
 | `key` | uuid | no | UK. The client's `Idempotency-Key` |
 | `actor_id` | bigint | no | FK `users` |
-| `route` | string | no | |
-| `request_hash` | char(64) | no | Detects the same key with a different payload (422) |
-| `response_status` | unsigned smallint | no | |
+| `route` | string | no | Route name |
+| `request_hash` | char(64) | no | SHA-256 over the route name, route parameters and the canonical input (uploaded files by content hash). Detects the same key with a different payload (422) |
+| `response_status` | unsigned smallint | no | The status of the first answer. A replay answers 200 |
 | `response_body` | json | no | Replayed on a retry with the same key and payload |
-| `expires_at` | timestamp | no | Pruned after 7 days |
+| `expires_at` | timestamp | no | Seven days after creation. Index. Removed by `uss:idempotency:prune`, daily |
 
 The earlier PRD draft stored a `response_hash`. A hash cannot be replayed, so `request_hash`, `response_status` and `response_body` replace it.
 
 ### Verification
 
-**`verification_claims`**: `result_version_id` FK UK, `claimed_by` FK `users`, `claimed_at`, `expires_at` (claim expires after 10 minutes without action). Claims are ephemeral and are deleted on release or expiry. They are not part of the append-only set.
+**`verification_claims`**: `result_version_id` FK UK, `claimed_by` FK `users`, `claimed_at`, `expires_at` (index). The claim lasts `verification.claim_minutes` (default 10) without action, and `uss:verification:expire-claims` runs every minute. Claims are ephemeral and are deleted on release or expiry. They have no standard timestamps and are not part of the append-only set.
 
 **`verification_decisions`** (insert-only)
 
@@ -598,9 +616,9 @@ The earlier PRD draft stored a `response_hash`. A hash cannot be replayed, so `r
 
 **`judges`**: `name`, `handle` string UK (for example `HYS-J03`), `affiliation` nullable, `failed_attempts` unsigned tinyint default 0, `locked_until` timestamp nullable. The lockout counters are per handle, as FR-ACC-007 says (D32).
 
-**`judging_setups`**: `event_id` FK UK, `method` (`JudgeMethod`, default `unset`), `scale_min`, `scale_max`, `scale_step` decimal(8,3). Round-level criteria overrides are R2 ([10-judging-rules.md](10-judging-rules.md)) and have no column yet.
+**`judging_setups`**: `event_id` FK UK, `method` (`JudgeMethod`, default `unset`), `scale_min`, `scale_max`, `scale_step` decimal(8,3), all three nullable. MySQL check `judging_setups_scale_valid`: either all three are null, or all are set with `scale_max > scale_min` and `scale_step > 0`. Round-level criteria overrides are R2 ([10-judging-rules.md](10-judging-rules.md)) and have no column yet.
 
-**`criteria`**: `judging_setup_id` FK, `name`, `weight` decimal(5,2), `sequence` unsigned smallint. UK (`judging_setup_id`, `sequence`). Weights total 100 by validation in the Action.
+**`criteria`**: `judging_setup_id` FK, `name`, `weight` decimal(5,2), `sequence` unsigned smallint. UK (`judging_setup_id`, `sequence`). MySQL check `criteria_weight_range` (`weight > 0` and `weight <= 100`). Weights total 100 by validation in the Action.
 
 **`judge_assignments`**
 
@@ -608,15 +626,43 @@ The earlier PRD draft stored a `response_hash`. A hash cannot be replayed, so `r
 |---|---|---|---|
 | `judging_setup_id` | bigint | no | FK. UK (`judging_setup_id`, `judge_id`) |
 | `judge_id` | bigint | no | FK `judges` |
-| `pin_hash` | string | no | Hashed. Shown once at creation or reset |
+| `pin_hash` | string | no | Hashed with the framework hasher. The PIN is generated, shown once at assignment or reset, and never stored in clear text |
 | `pin_issued_at` | timestamp | no | |
 | `removed_at` | timestamp | yes | SSG removal of a judge who does not show. Audited ([10-judging-rules.md](10-judging-rules.md)) |
 
-**`judge_scores`**: `judge_assignment_id` FK, `round_id` FK, `event_entry_id` FK, `criterion_id` FK, `revision` unsigned smallint (default 1), `value` decimal(8,3). UK (`judge_assignment_id`, `round_id`, `event_entry_id`, `criterion_id`, `revision`). Rows of the current unlocked revision are draft and upserted. Once the revision is locked the rows never change. After a COA unlock the judge's edits insert rows with `revision + 1`.
+**`judge_scores`**: `judge_assignment_id` FK, `round_id` FK, `event_entry_id` FK, `criterion_id` FK, `revision` unsigned smallint (default 1), `value` decimal(8,3). UK `judge_scores_natural_key` (`judge_assignment_id`, `round_id`, `event_entry_id`, `criterion_id`, `revision`). Index (`round_id`, `revision`). Rows of the current unlocked revision are draft and upserted. Once the revision is locked the rows never change. After a COA unlock the judge's edits insert rows with `revision + 1`, copied from the locked revision first.
 
-**`judge_round_locks`**: `judge_assignment_id` FK, `round_id` FK, `revision` unsigned smallint, `locked_at`, `unlocked_at` nullable (set once), `unlocked_by` FK `users` nullable, `unlock_reason` text nullable. UK (`judge_assignment_id`, `round_id`, `revision`).
+**`judge_round_locks`**: `judge_assignment_id` FK, `round_id` FK, `revision` unsigned smallint, `locked_at`, `unlocked_at` nullable (set once), `unlocked_by` FK `users` nullable, `unlock_reason` text nullable. UK `judge_round_locks_natural_key` (`judge_assignment_id`, `round_id`, `revision`). Index (`round_id`). No standard timestamps.
 
 **`tabulations`** (insert-only): `round_id` FK, `method`, `inputs_hash` char(64), `output` json, `result_version_id` FK. Index (`round_id`).
+
+**`judge_tally_photos`** (insert-only). The photo of the paper tally that COA attaches when it enters the scores of an absent judge (FR-JDG-016). It is not in `attachments` (OI-55).
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| `judge_assignment_id` | bigint | no | FK `judge_assignments`. Index (`judge_assignment_id`, `round_id`) |
+| `round_id` | bigint | no | FK `rounds` |
+| `revision` | unsigned smallint | no | The score revision the tally belongs to |
+| `entered_by` | bigint | no | FK `users`. The COA member who entered the scores |
+| `disk`, `path` | string | no | Private disk only |
+| `mime` | string | no | |
+| `size` | unsigned int | no | MySQL check `judge_tally_photos_size_limit` (at most 1,572,864) |
+| `sha256` | char(64) | no | |
+
+**`unlock_requests`**: the SSG request that COA unlocks a judge's locked round. The design is the default one named in OI-27: a record that COA answers.
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| `judge_assignment_id` | bigint | no | FK `judge_assignments` |
+| `round_id` | bigint | no | FK `rounds` |
+| `requested_by` | bigint | no | FK `users` |
+| `reason` | text | no | |
+| `status` | string | no | `UnlockRequestStatus`: `pending`, `approved`, `declined`. Index (`status`, `created_at`) |
+| `answered_by` | bigint | yes | FK `users`. Set with `answered_at` and `answer_reason` when COA answers |
+| `answered_at` | timestamp | yes | |
+| `answer_reason` | text | yes | |
+
+A request changes once, from `pending` to an answer. An answered request cannot change and no request can be deleted.
 
 ### Standings and publication
 
@@ -624,7 +670,7 @@ The earlier PRD draft stored a `response_hash`. A hash cannot be replayed, so `r
 
 **`tie_decisions`** (insert-only): `edition_id` FK, `department_ids` json, `decided_order` json, `decided_by` FK `users`, `reason` text.
 
-**`published_snapshots`** (insert-only): `edition_id` FK, `version` unsigned int, `payload` json. UK (`edition_id`, `version`).
+**`published_snapshots`** (insert-only): `edition_id` FK, `version` unsigned int, `payload` json (the document in [14-public-ranking.md](14-public-ranking.md)). UK (`edition_id`, `version`). The version is the previous maximum plus one, and the same document is written to `storage/app/board/standings.json`.
 
 ### Audit, notifications, settings
 
@@ -632,25 +678,70 @@ The earlier PRD draft stored a `response_hash`. A hash cannot be replayed, so `r
 
 | Column | Type | Null | Notes |
 |---|---|---|---|
-| `edition_id` | bigint | yes | FK. Null for events before an edition is resolved, such as a failed login. Index (`edition_id`, `occurred_at`) |
+| `edition_id` | bigint | yes | FK `editions` (added by migration `000410` once `editions` exists). Null for events before an edition is resolved, such as a failed login. Index (`edition_id`, `occurred_at`) |
 | `occurred_at` | timestamp | no | Server time, UTC |
-| `actor_type`, `actor_id` | string, bigint | no | `user`, `judge` or `system` |
-| `action` | string | no | For example `result.approved`, `auth.denied` |
-| `subject_type`, `subject_id` | string, bigint | yes | Index |
+| `actor_type` | string | no | `ActorKind`: `user`, `judge` or `system` |
+| `actor_id` | bigint | yes | Null for `system` |
+| `action` | string | no | `AuditAction`, a dotted name such as `result.approved` or `auth.denied`. Index |
+| `subject_type`, `subject_id` | string, bigint | yes | `AuditSubject` and the record id. Index (`subject_type`, `subject_id`) |
 | `before`, `after` | json | yes | Changed fields only |
 | `reason` | text | yes | |
-| `ip`, `user_agent` | string | yes | Staff and token requests |
-| `prev_hash`, `hash` | char(64) | yes | Stretch S-6 hash chain |
+| `ip` | string(45) | yes | Staff and token requests |
+| `user_agent` | string(512) | yes | Staff and token requests |
 
-**`notification_log`** (insert-only, one row per channel attempt): `notification_type`, `channel`, `recipient_type`, `recipient_id`, `status`, `attempts`, `error` text nullable. Index (`status`, `created_at`).
+The `prev_hash` and `hash` columns of the stretch hash chain (S-6) are not built, and `uss:audit:verify` does not exist.
 
-**`notification_preferences`**: `user_id` FK, `channel`, `notification_type`, `enabled` boolean. UK (`user_id`, `channel`, `notification_type`).
+**`notification_log`** (insert-only, `created_at` only). One row per target and channel attempt ([13-notifications.md](13-notifications.md)). Migration `001200` created it and `001220` added `edition_id` and `subject_id`.
 
-**`push_subscriptions`**: package standard (R2), `subscribable_type`, `subscribable_id`, `endpoint` UK, keys.
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| `edition_id` | bigint | yes | FK `editions`. Null for alerts that belong to no edition (JPG health alerts). Index (`edition_id`, `created_at`). Rehearsal reset deletes the rows of its edition |
+| `notification_type` | string | no | `NotificationType` value, for example `result.approved`. Index (`notification_type`, `created_at`) |
+| `channel` | string | no | `NotificationChannel`: `database` and `reverb` are used. The other cases name the channels of Release 2 and Stretch |
+| `recipient_type` | string | no | `user`, `judge`, or `role.ssg`, `role.coa`, `role.tvp`, `role.jpg` for a role channel |
+| `recipient_id` | bigint | yes | The user id, the judge assignment id, or the edition id for a role channel (null for `role.jpg`) |
+| `subject_id` | bigint | yes | The record the message is about, for example the result version id |
+| `status` | string | no | `DeliveryStatus`: `sent`, `failed`, `skipped`. Index (`status`, `created_at`) |
+| `attempts` | unsigned smallint | no | Default 1. The queue attempt number that produced the row |
+| `error` | text | yes | The exception class and message with links replaced by `[url]`, cut at 500 characters. For `skipped` it holds the reason (rehearsal edition on an external channel, or the channel flag is off). Never a message body or a secret |
 
-**`notifications`**: Laravel database notification table, standard.
+**`notifications`**: Laravel's database notification table (uuid `id`, `type`, morph `notifiable`, `data` text, `read_at`, timestamps), created by migration `001210`. The Filament bell reads it. `id` is a UUID v5 of the delivery key and the user id, and rows are written with `insertOrIgnore`, so a retried job cannot duplicate a notification.
 
-**`settings`**: `edition_id` FK nullable, `edition_scope` bigint stored generated `COALESCE(edition_id, 0)`, `key` string, `value` json. UK (`edition_scope`, `key`).
+**`notification_preferences`** and **`push_subscriptions`**: Release 2. No migration exists. The planned shape stays as designed: `notification_preferences` has `user_id` FK, `channel`, `notification_type`, `enabled` boolean with UK (`user_id`, `channel`, `notification_type`), and `push_subscriptions` is the web push package's standard table (`subscribable_type`, `subscribable_id`, `endpoint` UK, keys).
+
+**`settings`**: `edition_id` FK nullable (added by migration `000410`), `edition_scope` bigint stored generated `COALESCE(edition_id, 0)`, `key` string, `value` json. UK (`edition_scope`, `key`). The keys are the cases of the `SettingKey` enum, with the defaults in code:
+
+| Key | Type | Default | Used for |
+|---|---|---|---|
+| `verification.sla_minutes` | integer | 30 | Queue age alert threshold |
+| `verification.claim_minutes` | integer | 10 | COA claim expiry |
+| `submissions.edit_window_minutes` | integer | 10 | Volunteer edit window |
+| `accounts.idle_timeout_minutes` | integer | 120 | Panel idle timeout |
+| `health.failed_jobs_threshold` | integer | 1 | Failed jobs alert |
+| `health.release_lag_minutes` | integer | 5 | Release lag alert |
+| `health.scheduler_stale_minutes` | integer | 3 | Scheduler stale alert |
+| `flags.notifications.reverb` | boolean | true | Realtime notifications |
+| `flags.notifications.database` | boolean | true | Database notifications |
+| `flags.rehearsal_visible` | boolean | true | Show rehearsal editions |
+| `flags.maintenance_banner` | boolean | false | Maintenance banner |
+| `flags.backup.frequent` | boolean | false | Backup every 15 minutes |
+| `privacy.notice` | string | empty | Privacy notice text |
+| `maintenance.banner_text` | string | empty | Maintenance banner text |
+
+## Check constraints
+
+Created on MySQL 8.4 only (DM-08). On SQLite the Action enforces the same rule and a test covers it. The MySQL-only constraint test is skipped on SQLite.
+
+| Table | Constraint | Rule |
+|---|---|---|
+| `points_table_rows` | `points_table_rows_points_non_negative` | `points >= 0` |
+| `tie_break_rules` | `tie_break_rules_single_parameter` | `event_rank` sets `param_event_id` only, `category_points` sets `param_category_id` only, the other types set neither |
+| `result_entries` | `result_entries_rank_matches_status` | `competing` has a rank of 1 or more. Any other status has no rank |
+| `attachments` | `attachments_exactly_one_parent` | Exactly one of `result_version_id` and `forfeit_report_id` is set |
+| `attachments` | `attachments_size_limit` | `size <= 1572864` |
+| `judging_setups` | `judging_setups_scale_valid` | The three scale columns are all null, or all set with `scale_max > scale_min` and `scale_step > 0` |
+| `criteria` | `criteria_weight_range` | `weight > 0` and `weight <= 100` |
+| `judge_tally_photos` | `judge_tally_photos_size_limit` | `size <= 1572864` |
 
 ## Generated columns
 
@@ -658,17 +749,17 @@ Five tables use a stored generated column to give NULL-aware uniqueness or a one
 
 | Table | Generated column | Expression | Constraint it carries |
 |---|---|---|---|
-| `editions` | `active_real_slot` | `CASE WHEN kind = 'real' AND status = 'active' THEN 1 END` | UK, at most one active real edition |
-| `settings` | `edition_scope` | `COALESCE(edition_id, 0)` | UK (`edition_scope`, `key`), global keys stay unique |
-| `event_entries` | `label_key` | `COALESCE(label, '')` | UK with event and department |
-| `volunteer_assignments` | `primary_slot` | `CASE WHEN is_primary THEN 1 END` | UK, one primary per event |
-| `result_versions` | `scope_key` | `COALESCE(round_id, 0)` | UK, version numbers per event and scope |
+| `editions` | `active_real_slot` | `case when kind = 'real' and status = 'active' then 1 else null end` | UK, at most one active real edition |
+| `settings` | `edition_scope` | `coalesce(edition_id, 0)` | UK (`edition_scope`, `key`), global keys stay unique |
+| `event_entries` | `label_key` | `coalesce(label, '')` | UK (`event_id`, `department_id`, `label_key`) |
+| `volunteer_assignments` | `primary_slot` | `case when is_primary then 1 else null end` | UK (`event_id`, `primary_slot`), one primary per event |
+| `result_versions` | `scope_key` | `coalesce(round_id, 0)` | UK (`event_id`, `scope_key`, `version_number`), version numbers per event and scope |
 
-Both MySQL 8.4 and SQLite support stored generated columns. Laravel's `storedAs()` is the schema method. Spike S8 ([21-delivery-plan.md](21-delivery-plan.md)) proves it first: the first migration that uses one runs on both engines in the test suite, and the expressions are kept to functions both engines share. If a generated column cannot be created identically on SQLite, the fallback is an Action-level uniqueness check plus a MySQL-only guarded unique index.
+Both MySQL 8.4 and SQLite support stored generated columns. Laravel's `storedAs()` is the schema method, and the migrations use it with expressions both engines share. Spike S8 ([21-delivery-plan.md](21-delivery-plan.md)) is covered by `tests/Spikes/SchemaPortabilityTest.php`, which runs on SQLite in the suite. The fallback that was designed for a generated column that SQLite cannot create (an Action-level uniqueness check plus a MySQL-only unique index) was not needed. Whether all 40 TB-11 migrations create identically on a MySQL 8.4 server was not verified in TB-11: MySQL was exercised for the early migrations only ([20-testing.md](20-testing.md)).
 
 ## Enums
 
-Backed string enums, cases in TitleCase, values in snake_case ([04-architecture.md](04-architecture.md)). Values marked `*` are proposals made in TB-2 because the PRD named the column but not the values.
+Backed string enums, cases in TitleCase, values in snake_case ([04-architecture.md](04-architecture.md)). The values below are the ones in code. Those marked `*` were proposals in TB-2 because the PRD named the column but not the values, and they are now the implemented values. Each enum lives in its feature's `Enums` folder, except `Role`, `ActorKind` and the audit enums, which are shared (`app/Shared`).
 
 | Enum | Values |
 |---|---|
@@ -688,6 +779,13 @@ Backed string enums, cases in TitleCase, values in snake_case ([04-architecture.
 | `JudgeMethod` | `average`, `trimmed_mean`, `rank_sum`, `unset` |
 | `StandingView`* | `official`, `projected`, `released` |
 | `TieRuleType` | `total_points`, `gold_count`, `silver_count`, `bronze_count`, `event_rank`, `category_points`, `fewer_forfeits`, `manual`. The parameter of `event_rank` and `category_points` is stored in `param_event_id` and `param_category_id`, not in the value |
+| `UnlockRequestStatus` | `pending`, `approved`, `declined` |
+| `ActorKind` | `user`, `judge`, `system`. Stored in `audit_log.actor_type` |
+| `AuditAction` | Dotted names that group by subject: `result.submitted`, `result.opened`, `result.claim_expired`, `result.approved`, `result.corrected`, `result.rejected`, `result.locked`, `result.reopened`, `result.reopen_approved`, `result.reopen_discarded`, `result.superseded`, `result.note_added`, `result.photo_waived`, `result.photo_attached`, `result.published`, `forfeit.reported`, `forfeit.confirmed`, `forfeit.dismissed`, `forfeit.photo_attached`, `entry.disqualified`, `judge.locked`, `judge.unlocked`, `judge.assigned`, `judge.assignment_removed`, `judge.scores_entered_by_coa`, `judge.pin_reset`, `judge.lockout`, `judge.unlock_requested`, `judge.unlock_request_answered`, `judging.setup_updated`, `auth.login_failed`, `auth.lockout`, `auth.denied`, `account.created`, `account.updated`, `account.deactivated`, `account.password_reset`, `event.created`, `event.updated`, `event.rescheduled`, `points_table.updated`, `round.updated`, `settings.updated`, `edition.updated`, `directory.updated`, `standings.recomputed`, `tie.decided`, `release.run`, `rehearsal.reset`, `backup.triggered`, `job.retried` |
+| `AuditSubject` | `user`, `judge`, `judge_assignment`, `judging_setup`, `edition`, `event`, `event_session`, `points_table`, `round`, `result_version`, `result_entry`, `forfeit_report`, `setting`, `department`, `category`, `venue`, `standing`, `release`, `backup`, `failed_job` |
+| `NotificationType` | `result.submitted`, `result.under_review`, `result.approved`, `result.corrected`, `result.rejected`, `result.reopened`, `result.locked`, `result.late_evidence`, `forfeit.reported`, `judging.round_locked`, `judging.round_tabulated`, `judging.tabulation_blocked`, `judging.unlocked`, `schedule.changed`, `release.completed`, `verification.queue_age_exceeded`, `health.alert` |
+| `NotificationChannel` | `database`, `reverb`, `web_push`, `telegram`, `messenger`, `email`. Only the first two are used. The rest are the planned channels, and `isExternal()` is true for them (NTF-04) |
+| `DeliveryStatus` | `sent`, `failed`, `skipped` |
 
 ## History, immutability and deletion policy
 
@@ -698,24 +796,27 @@ D26: **content is append-only, lifecycle is a projection.** The rule that was wr
 | `result_versions` content columns, `result_entries`, `attachments` | Never updated after the version leaves Draft. A volunteer edit inside the edit window, a COA correction and a reopen each insert a **new** version row. The previous Submitted or Approved version becomes Superseded (lifecycle change) |
 | `result_versions` lifecycle columns (`state`, `submitted_at`, `approved_at`, `release_at`, `published_at`, `locked_at`) | The only mutable columns. Each is written once or moves forward along the state machine. Every change is paired with an `audit_log` row in the same transaction, and every change from the first COA action onward also with an append-only `verification_decisions` row (T1 and T7 are volunteer or system actions, audited only) |
 | `events.official_version_id`, `rounds.official_version_id` | Mutable pointers. Updated inside the same transaction as the approval, correction or reopen that moves them |
-| `verification_decisions`, `tie_decisions`, `audit_log`, `schedule_changes`, `tabulations`, `standing_snapshots`, `published_snapshots`, `notification_log` | Insert-only. No update or delete path |
-| `judge_scores`, `judge_round_locks` | Draft scores of an unlocked revision are mutable. A locked revision never changes. Unlock sets `unlocked_at` once, and later edits create a new revision |
-| `verification_claims`, `idempotency_keys` | Ephemeral. Deleted on release, expiry or after 7 days |
+| `verification_decisions`, `tie_decisions`, `audit_log`, `schedule_changes`, `tabulations`, `standing_snapshots`, `published_snapshots`, `notification_log`, `judge_tally_photos` | Insert-only. No update or delete path, and the model refuses both |
+| `forfeit_reports` | Only `status` (and `updated_at`) may change. The model refuses any other update and every delete |
+| `unlock_requests` | One update only, while `pending`: the answer columns (`status`, `answered_by`, `answered_at`, `answer_reason`). The model refuses anything after that and every delete |
+| `judge_scores`, `judge_round_locks` | Draft scores of an unlocked revision are mutable. A locked revision never changes (the model refuses an update or delete of a score whose revision has a lock row, also after that lock was unlocked). Unlock sets `unlocked_at`, `unlocked_by` and `unlock_reason` once, and later edits create a new revision |
+| `verification_claims`, `idempotency_keys` | Ephemeral. Claims are deleted on release or expiry (`uss:verification:expire-claims`). Keys expire after 7 days (`uss:idempotency:prune`) |
 | `events`, `event_sessions`, `event_entries`, `departments`, `users` | Soft delete. Blocked when results exist |
-| Rehearsal edition data | Deleted by `uss:rehearsal:reset` |
-| Photos | Kept for the retention period (OI-25), then deleted by a scheduled command for archived editions |
+| Rehearsal edition data | Deleted by `uss:rehearsal:reset`: the results, verification claims and decisions, judge scores, locks, tally photos, unlock requests, tabulations, standing snapshots, tie decisions, the notification log of the edition, the photo files (deleted after the transaction commits) and the official pointers. The scenario (events, entries, points tables, assignments, rounds, judges) stays, and so does the audit log, which gets one `rehearsal.reset` row |
+| Photos | Kept for the retention period (OI-25), then deleted by a scheduled command for archived editions. That command is not built. The rehearsal reset is the only job that deletes photo files |
 
 How it is enforced:
 
-1. The model for `ResultVersion` rejects updates to content columns once `state` is not `draft`, and `ResultEntry` rejects any update or delete. A Pest test proves it.
-2. Application code has no update or delete path for the insert-only tables.
+1. The model for `ResultVersion` throws `ImmutableRecordException` for an update of any column outside `state`, `submitted_at`, `approved_at`, `release_at`, `published_at`, `locked_at` and `updated_at` once the stored `state` is not `draft`, and for every delete. `ResultEntry`, `Attachment`, `AuditLogEntry`, `NotificationLogEntry` and the other insert-only models throw for any update or delete. Pest tests prove it (`app/Features/*/Tests/Feature/Models`).
+2. Application code has no update or delete path for the insert-only tables. The model guards fire on Eloquent saves and deletes only. A query-builder mass update or delete does not fire them, and the rehearsal purge uses exactly that, so the guards are a code-level control and not a database one.
 3. Where the host allows separate database users, the application user gets `INSERT` and `SELECT` only on the insert-only tables. MySQL also supports column-level `UPDATE` grants, so the same user can be limited to the lifecycle columns of `result_versions`. This is optional hardening, not required for MVP.
 
 ## Edition scoping and multi-edition design
 
-- `edition_id` is carried directly by `events`, `tie_break_rules`, `settings` (optional), `standing_snapshots`, `published_snapshots`, `tie_decisions` and `audit_log` (optional). Everything else reaches an edition through its event.
+- `edition_id` is carried directly by `events`, `tie_break_rules`, `settings` (optional), `standing_snapshots`, `published_snapshots`, `tie_decisions`, `audit_log` (optional) and `notification_log` (optional). Everything else reaches an edition through its event.
 - Global tables are `departments`, `categories` and `venues`. Per-edition overrides, such as a changed department colour, would go in an `edition_departments` table. They are not needed in MVP because departments are fixed (D2).
 - A scope applies the current edition to every edition-specific query. Rehearsal editions use the same code path with `kind = rehearsal`. Rehearsal data never reaches the public snapshot or external channels.
+- The current edition is `CurrentEdition::resolve()`: the edition a JPG or SSG user selected in the switcher, else the active real edition, else the only rehearsal edition that is not closed while `flags.rehearsal_visible` is on (D45, ASSUMED). `activeReal()` is real-only and is what the public page, the release run and Health use.
 - The public page serves the single active real edition. A closed real edition keeps its last snapshot and shows a Final badge, and no new release runs ([14-public-ranking.md](14-public-ranking.md)).
 - Next year: clone events (R2) and start a new edition. Old editions stay readable and archived.
 
@@ -723,14 +824,16 @@ How it is enforced:
 
 | Topic | Note |
 |---|---|
-| Starter migrations | `0001_01_01_000000_create_users_table`, `..._create_cache_table`, `..._create_jobs_table` are applied. They are never edited. The Accounts feature adds a new migration that changes `users` |
-| Order | Create `editions`, `departments`, `categories`, `venues`, `users` changes, `events`, `event_sessions`, `event_entries`, `points_table_rows`, `volunteer_assignments`, `rounds`, `result_versions`, then add the circular foreign keys `events.official_version_id` and `rounds.official_version_id` in a later migration |
-| Circular foreign key | `events` and `rounds` point at `result_versions` and `result_versions` points back at them. Add the pointer foreign keys after both tables exist. If the SQLite grammar cannot add a foreign key to an existing table, leave the pointer unenforced on SQLite and cover it with a test. MySQL enforces it. Spike S8 settles this |
+| Starter migrations | `0001_01_01_000000_create_users_table` (also `password_reset_tokens` and `sessions`), `..._create_cache_table` and `..._create_jobs_table` are applied. They are never edited. Migration `000200` changes `users` |
+| Order as built | `2026_10_10_0001xx` directory tables, `000200` and `000210` accounts and tokens, `000300` and `000310` settings and audit log, `000400` editions, `000410` the edition foreign keys of settings and audit log, `0005xx` events, sessions, entries, points table, volunteer assignments, schedule changes and tie-break rules, `000600` rounds, `0007xx` result versions, entries, forfeit reports, attachments and idempotency keys, `000750` the circular pointers, `0008xx` verification, `0009xx` judging, `0010xx` standing snapshots and tie decisions, `0011xx` published snapshots, `0012xx` the notification log and the notifications table |
+| Circular foreign key | `events` and `rounds` point at `result_versions` and `result_versions` points back at them. Migration `000750` adds both pointer foreign keys with `Schema::table` after the three tables exist. It runs on both engines and the S8 test proves the pointer is enforced |
+| Check constraints | `DB::statement` behind a MySQL driver guard, see [Check constraints](#check-constraints). Applied migrations are not edited, so a new rule is a new migration |
 | JSON | `json` columns work on both engines. SQLite stores them as text |
 | Decimals | SQLite has no true decimal type. Engines compute with integer tenths and thousandths internally and convert at the boundary, and tests assert exact values ([09-scoring-rules.md](09-scoring-rules.md)) |
 | Indexes on foreign keys | Laravel `foreignId()->constrained()` creates the index on MySQL. Add explicit composite indexes where the dictionary lists them |
-| Seeders | `DepartmentSeeder`, `CategorySeeder`, `VenueSeeder` and a sample event seeder ([29-reference-data.md](29-reference-data.md)) |
+| Seeders | `DatabaseSeeder` calls `DepartmentSeeder`, `CategorySeeder` and `VenueSeeder`, which load the reference data of [29-reference-data.md](29-reference-data.md) idempotently (`updateOrCreate` and `firstOrCreate`). `DemoRehearsalSeeder` is not called by `DatabaseSeeder`. It creates one rehearsal edition with its scenario, four staff accounts, volunteers, judges and a judged event, through the same Actions the panels use, prints the generated passwords and PINs once and stores no secret ([23-runbook.md](23-runbook.md)). It refuses to run when a rehearsal edition exists |
+| Factories | One per model in `database/factories`, used by the tests (TST-04) |
 
 ## Open items that touch the model
 
-OI-27 (SSG's request to unlock a judge has no table yet, and the default design is an insert-only request record that COA answers), OI-52 (events without an end time), OI-54 (duplicate event names), OI-55 (evidence for forfeit and paper-tally photos), OI-56 (role storage), OI-57 (rounding of average tie points). All are in [27-open-items.md](27-open-items.md).
+OI-27 (SSG's request to unlock a judge: `unlock_requests` was built on the default design, a request record that COA answers, so the item now awaits confirmation of that design), OI-52 (events without an end time: `ends_at` is nullable as built), OI-54 (duplicate event names: the unique key is built), OI-55 (evidence for forfeit and paper-tally photos: forfeit photos use `attachments.forfeit_report_id` and tally photos use `judge_tally_photos`, as built), OI-56 (role storage: the `users.role` column is built), OI-57 (rounding of average tie points). All are in [27-open-items.md](27-open-items.md).

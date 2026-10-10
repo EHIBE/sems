@@ -7,124 +7,169 @@
 | Owns IDs | Rules `API-01` to `API-12`, problem types `PT-01` to `PT-11` |
 | Decisions | D18, D28, D32, D35 in [26-decisions.md](26-decisions.md) |
 | Related | [07-data-model.md](07-data-model.md), [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md) |
-| Status | Rewritten in TB-2, 2026-10-09. `routes/api.php` does not exist yet |
+| Status | Rewritten in TB-2, 2026-10-09. Reconciled with the routes, requests, resources and exceptions as built in TB-11, 2026-10-10. The endpoint tables are read from `php artisan route:list` and the controllers. The API is not served from `routes/api.php`: each feature registers its own route file under the `api/v1` prefix (`app/Features/*/Api/routes.php`, through `App\Shared\Http\ApiRouteGroup`). Corrected after the TB-11 review pass, 2026-10-10 (token expiry in UTC, lockout memory, guest 401, usable-account check, `raw_score` input, closed-edition guard, snapshot edition) |
 
 ## Scope
 
-REST over JSON at `/api/v1`, used by the volunteer PWA and the judge PWA. Staff actions run through Filament (Livewire), not this API, which keeps the attack surface small. If a staff REST route is added later (for example for verification), it must live in a COA-only group behind session authentication and call the same Action classes. Verification routes are never reachable with a PWA token.
+REST over JSON at `/api/v1`, used by the volunteer PWA and the judge PWA. Staff actions run through Filament (Livewire), not this API, which keeps the attack surface small. There is no verification route in the API at all, so verification is never reachable with a PWA token. If a staff REST route is added later (for example for verification), it must live in a COA-only group behind session authentication and call the same Action classes.
 
-The public page does not use the API for its normal path. It reads the static snapshot (see [14-public-ranking.md](14-public-ranking.md)). `GET /api/v1/public/standings` serves the same payload from the application as a fallback.
+The public page does not use the API for its normal path. It reads the static snapshot at `/board/standings.json` (see [14-public-ranking.md](14-public-ranking.md)). `GET /api/v1/public/standings` serves the same payload from the application as a fallback.
+
+Two routes sit outside `/api/v1` by design: `/broadcasting/auth`, which Echo calls, and the staff photo route `GET /staff/attachments/{attachment}`, which uses the panel session. The `api/*` paths render exceptions as problem+json, and a guest on a protected one gets `401` problem+json even when the request has no `Accept` header (the guest redirect is off for `api/*`, `staff/*` and `broadcasting/*`). The `staff/*` and `broadcasting/*` paths answer a guest with a plain `401`. Both outside routes also run `EnsureUsableStaffAccount`: an account that is deactivated, or that must change its password, gets `403` there even while its web session or remember cookie still answers (ADR-41).
 
 ## Conventions
 
 | ID | Topic | Rule |
 |---|---|---|
-| API-01 | Auth | `Authorization: Bearer <Sanctum token>`. Tokens carry abilities and an expiry (volunteer 14 days, judge event end plus 6 hours) |
-| API-02 | Content type | `application/json`. Photos use `multipart/form-data` |
-| API-03 | Time | ISO 8601 with offset `+08:00` in responses. Requests accept any offset. Storage is UTC |
-| API-04 | Ids | Numeric ids in URLs. Client-generated UUID v4 for `client_uuid` and `Idempotency-Key` |
-| API-05 | Errors | RFC 9457 problem details, `application/problem+json`, with `type`, `title`, `status`, `detail`, and `errors` for validation. Full detail goes to logs, never to the client |
-| API-06 | Pagination | Cursor pagination for lists that grow (history, feeds). Page size 25 default, 100 maximum |
+| API-01 | Auth | `Authorization: Bearer <Sanctum token>`. Tokens carry abilities and an expiry (volunteer 14 days, judge the end of the event's last session plus 6 hours, D42). The expiry is worked out in Asia/Manila and persisted in UTC, so the server ends a judge token at the instant D42 names. The token text starts with `uss_` |
+| API-02 | Content type | `application/json`. Photos use `multipart/form-data` with the file in the field `photo` |
+| API-03 | Time | ISO 8601 with offset `+08:00` in responses (Asia/Manila). Requests accept any offset (`client_created_at`, `since`). Storage is UTC |
+| API-04 | Ids | Numeric ids in URLs (the route patterns accept digits only). Client-generated UUID v4 for `client_uuid` and `Idempotency-Key` |
+| API-05 | Errors | RFC 9457 problem details, `application/problem+json`, with `type`, `title`, `status`, `detail`, and the extensions listed under [Problem types](#problem-types). Full detail goes to logs, never to the client. Every response carries an `X-Request-Id` header, and a 500 body repeats it as `request_id` |
+| API-06 | Pagination | Cursor pagination for lists that grow (the volunteer result history). `limit` defaults to 25 and is at most 100. The page carries `meta.next_cursor`. Short lists (assignments, rounds) are not paginated |
 | API-07 | Versioning | Path version. A breaking change needs `/v2` and is never made without asking |
-| API-08 | Idempotency | `Idempotency-Key` header is required on every POST that creates a result, a forfeit report or an attachment. Same key and same payload returns the stored response with 200. Same key with a different payload returns 422 `PT-04` |
-| API-09 | Concurrency | `expected_version_number` is sent on update calls. A mismatch returns 409 `PT-03` with the current state |
-| API-10 | Scoped binding | Route-model binding is scoped to the actor and to the parent. An id the actor is not assigned to returns 404, not 403, so ids cannot be probed |
-| API-11 | Rate limits | See the table below |
-| API-12 | CORS | Not needed, everything is one origin. Disabled. Laravel's default `HandleCors` and framework `config/cors.php` allow every origin on `api/*`, so a `config/cors.php` with no allowed origins is required |
+| API-08 | Idempotency | `Idempotency-Key` header (UUID v4) is required on every POST that creates a result, a forfeit report or an attachment. A missing or malformed key is `422` `PT-05` with the error on `Idempotency-Key`. Same key, same actor, same route and same payload returns the stored response with `200` and the header `Idempotency-Replayed: true`. Same key with a different payload, actor or route returns `422` `PT-04`. Only successful JSON responses are stored, so a failed request can be retried with the same key. Two requests with the same key at the same moment queue on a lock for up to 5 seconds, then the second gets `409` `PT-03` with `retryable: true`. Keys are kept 7 days |
+| API-09 | Concurrency | `expected_version_number` is sent on `PUT /volunteer/results/{version}`. A mismatch returns `409` `PT-03` with `current` (`version_number`, `state`). Judge scores carry a `revision` that must equal the server's current revision |
+| API-10 | Scoped binding | Records are looked up through the actor. An event the volunteer is not assigned to, a result version or attachment that is not theirs, and a round that is not in the judge's event return `404`, not `403`, so ids cannot be probed. The denied attempt is written to the audit log |
+| API-11 | Rate limits | See the table below. A limited request returns `429` `PT-08` with `Retry-After` and `retry_after` |
+| API-12 | CORS | Not needed, everything is one origin. `config/cors.php` covers `api/*` with no allowed origins, methods or headers, and `supports_credentials` off |
 
-Rate limits (named limiters keyed by token, IP or handle):
+Rate limits (named limiters in `App\Shared\Http\RateLimiters`, values in `config/uss.php`):
 
-| Surface | Limit |
-|---|---|
-| Login | 5 per minute per IP and per username |
-| Judge PIN | 5 consecutive failures per handle, then locked for 15 minutes. SSG or JPG can unlock and reset |
-| Writes | 60 per minute per token |
-| Reads | 240 per minute per token |
+| Surface | Limiter | Limit |
+|---|---|---|
+| Login (volunteer and judge) | `uss-login` | 5 per minute per IP and 5 per minute per lowercase username or handle |
+| Judge PIN | `LoginJudgeAction` | 5 consecutive failures per handle, then locked for 15 minutes (900 s). SSG or JPG can unlock and reset |
+| Writes | `uss-api-write` | 60 per minute per token hash once the request is authenticated, per IP otherwise (a bearer string that does not authenticate gets no bucket of its own) |
+| Reads | `uss-api-read` | 240 per minute per token hash once the request is authenticated, per IP otherwise |
+
+nginx adds its own request-rate zones in front ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md)).
 
 ## Authentication flows
 
-**Volunteer.** `POST /auth/volunteer/login` with username and password returns a token with ability `volunteer`, its expiry and the profile. A user with `must_change_password` can call only the change-password route until it is done (FR-ACC-008). Deactivation revokes all tokens (FR-ACC-010).
+**Volunteer.** `POST /auth/volunteer/login` with `username` and `password` returns a token with ability `volunteer`, its expiry, its abilities and the profile (`user`). The username is lower-cased before the lookup. An unknown username, a wrong password, an inactive account and a non-volunteer role all give the same `401` and the same message, and each writes a failed-login audit row. A user with `must_change_password` can call only `GET /me`, `POST /me/password` and `POST /auth/logout`. Every other volunteer route answers `403` with the detail `password-change-required` until the password is changed (FR-ACC-008). Changing the password revokes the user's other tokens and keeps the current one, and leaves web sessions alone because the API path carries no session id (a panel password change ends the other web sessions, ADR-43). Deactivation revokes all tokens and ends the web sessions (FR-ACC-010).
 
-**Judge (D32).** `POST /auth/judge/login` with handle and PIN. The server finds the judge by handle, checks the PIN against each of that judge's active assignments, and on a match issues a token with ability `judge:event:{id}` for that one event. A judge assigned to two events logs in once per event with each event's PIN. There is no event picker on the login screen, so the login reveals nothing about events.
+**Judge (D32).** `POST /auth/judge/login` with `handle` and `pin`. The handle is upper-cased. The server finds the judge by handle, checks the PIN against each of that judge's active assignments, and on a match issues a token with ability `judge:event:{id}` for that one event. A judge assigned to two events logs in once per event with each event's PIN. There is no event picker on the login screen, so the login reveals nothing about events. The response carries the `assignment_id` of the seat, which the judge app needs for its realtime channel (`judge.{assignment}`).
 
 Lockout and enumeration:
 
-1. Failed attempts are counted per handle. For a real handle the counter is persisted in `judges.failed_attempts` and `locked_until`. For an unknown handle the same count is kept by a rate limiter keyed on the handle.
+1. Failed attempts are counted per handle. For a real handle the counter is persisted in `judges.failed_attempts` and `locked_until`, under a row lock. For an unknown handle the same count is kept in the cache, keyed on a hash of the handle and remembered for 30 days, so it does not decay sooner than the persisted counter of a real handle, which never decays on its own.
 2. After 5 failures the response is the same for real and unknown handles: `429` with `Retry-After` and one generic message. This satisfies FR-ACC-007 (a lockout and an unlock time) and the rule that login failures never reveal whether a handle exists.
-3. A wrong credential always returns the same `401` message, whatever the cause.
-4. A successful login resets the counter. An audit row is written for each lockout.
+3. A wrong credential always returns the same `401` message, whatever the cause. A handle with no active assignment, and a PIN whose event has already ended, are answered like a wrong PIN.
+4. A successful login resets the counter. An audit row is written for each failure and for each lockout.
 
 A lockout can be triggered by someone who knows a handle. SSG or JPG can unlock a judge, and the limiter also throttles per IP. This is recorded as abuse case AB7 in [17-security.md](17-security.md).
 
 ## Endpoints
 
-Paths are relative to `/api/v1` unless noted.
+Paths are relative to `/api/v1` unless noted. "Password changed" means the `EnsurePasswordChanged` middleware (`403` `password-change-required` otherwise). Every route is behind the `api` middleware group and a named rate limiter. All endpoints in the tables exist.
 
-| Method and path | Auth | Purpose | Idempotent |
+### Authentication and profile
+
+| Method and path | Route name | Auth | Success | Purpose |
+|---|---|---|---|---|
+| `POST /auth/volunteer/login` | `api.auth.volunteer.login` | None | `200` | Username and password. Returns token, expiry, abilities and profile |
+| `POST /auth/judge/login` | `api.auth.judge.login` | None | `200` | Handle and PIN. Returns a token for the one matching event |
+| `POST /auth/logout` | `api.auth.logout` | Any valid token | `204` | Delete the current token. `403` if the token belongs to another actor |
+| `GET /me` | `api.me` | Any valid token | `200` | Actor profile and the abilities of the token. A judge token returns `kind: judge` |
+| `POST /me/password` | `api.me.password` | `volunteer` | `204` | Body `current_password` and `password`. The only call besides `/me` and logout that a user with `must_change_password` may make (FR-ACC-008). Staff change theirs in the panel |
+
+### Volunteer
+
+All need the `volunteer` ability and a changed password.
+
+| Method and path | Route name | Success | Purpose | Idempotency |
+|---|---|---|---|---|
+| `GET /volunteer/assignments` | `api.volunteer.assignments` | `200` | Assigned events. Optional `bucket=today\|upcoming\|finished`. Body `{ "data": [...] }` | n/a |
+| `GET /volunteer/events/{event}` | `api.volunteer.events.show` | `200` | Event, entries, sessions, rounds, points table (read-only), latest version state per scope. `404` when not assigned | n/a |
+| `POST /volunteer/events/{event}/results` | `api.volunteer.results.store` | `201` | Create a result version directly in state Submitted. `round_id` set means a round result, null means the final ranking (D28) | `Idempotency-Key`, plus the unique `client_uuid` |
+| `PUT /volunteer/results/{version}` | `api.volunteer.results.update` | `200` | Edit inside the edit window. Needs `expected_version_number`. It creates a **new** version that supersedes the old Submitted one and returns it (D26) | `expected_version_number`, and `client_uuid` when sent |
+| `POST /volunteer/results/{version}/attachments` | `api.volunteer.results.attachments.store` | `201` | Upload one photo (`photo`). Owner only | `Idempotency-Key` |
+| `POST /volunteer/events/{event}/forfeit-reports` | `api.volunteer.forfeit-reports.store` | `201` | Report a forfeit (`event_entry_id`, `reason`) | `Idempotency-Key` |
+| `POST /volunteer/forfeit-reports/{report}/attachments` | `api.volunteer.forfeit-reports.attachments.store` | `201` | Upload the optional photo of a forfeit report (FR-VOL-013). Owner only | `Idempotency-Key` |
+| `GET /volunteer/results` | `api.volunteer.results.index` | `200` | History, cursor paginated, own results only, newest change first. With `since` (a date) it lists the versions changed at or after that moment, oldest first, which the app uses to catch up after a Reverb reconnect. `limit` defaults to 25 and is at most 100. Versions in staff-only states (draft, reopened, discarded) are never listed. Body `{ "data": [...], "meta": { "next_cursor", "latest" } }` | n/a |
+| `GET /attachments/{attachment}` | `api.attachments.show` | `200` | Stream the photo (`Cache-Control: private, no-store`, `nosniff`). The owner only, `404` otherwise | n/a |
+
+Rules the create call enforces, in this order: the event exists and the volunteer is assigned (`404`), the event is scored (`422` on `event_id`), the event is not locked and the edition is not closed (`409`, `retryable: false`), a round belongs to the event (`422` on `round_id`), judged events and judged rounds are refused (`403`, they are produced by the tabulation), the content validates (`422`), and no other version holds the scope (`409` with `current`). A repeat of the same `client_uuid` and content returns the existing version. The forfeit report call runs the first three checks of that list (`SubmissionPreconditions::event`), so a closed edition refuses it with `409` like a result. A photo upload for a result or for a forfeit report (`SubmissionPreconditions::attachable`) checks the assignment again (`404`) and then that the edition is open (`409`, `retryable: false`). It does not check the event lock, so late evidence for a locked event still arrives.
+
+### Judge
+
+All need `Authenticate:sanctum` and a token whose ability matches `judge:event:{id}` (`EnsureJudgeToken`). A volunteer token on these routes is refused and the attempt is audited. Judge tokens on volunteer routes fail the `volunteer` ability check.
+
+| Method and path | Route name | Success | Purpose | Idempotent |
+|---|---|---|---|---|
+| `GET /judge/assignments` | `api.judge.assignments` | `200` | The seat, the event bound to the token and its rounds (`id`, `name`, `sequence`, `locked`) (D32) | n/a |
+| `GET /judge/rounds/{round}` | `api.judge.rounds.show` | `200` | Entries, criteria, scale, lock state | n/a |
+| `PUT /judge/rounds/{round}/scores` | `api.judge.rounds.scores.update` | `200` | Upsert draft scores of the current revision. Body `revision` and `scores[]`, at most 500. Idempotent by (round, entry, criterion, revision) | yes |
+| `POST /judge/rounds/{round}/lock` | `api.judge.rounds.lock` | `200` | Lock the round for this judge. `422` while a score is missing. A repeat on a locked round returns the same lock. When the last active judge locks, the round is tabulated | yes |
+| `GET /judge/rounds/{round}/my-scores` | `api.judge.rounds.my-scores` | `200` | Own scores only | n/a |
+
+### Public and operations
+
+| Method and path | Route name | Auth | Success | Purpose |
+|---|---|---|---|---|
+| `GET /privacy-notice` | `privacy-notice.show` | None | `200` | `{ "notice": "..." }`, the text SSG maintains |
+| `GET /public/standings` | `api.public.standings` | None | `200` | The released snapshot, with `ETag` and `Cache-Control: public, max-age=15, stale-while-revalidate=60`. `404` `PT-07` before the first release. Fallback for the static file |
+| `GET /health` | `api.health` | None | `200` or `503` | `{ "status": "ok" }` or `{ "status": "degraded" }`. Checks the database and the cache, and the cache check uses a key that is unique to the request (`HealthCacheKeys::serviceProbe`), so two probes never share one. No versions or secrets. `Cache-Control: no-store` |
+
+### Outside `/api/v1`
+
+| Method and path | Route name | Auth | Purpose |
 |---|---|---|---|
-| `POST /auth/volunteer/login` | None | Username and password. Returns token, expiry, profile | n/a |
-| `POST /auth/judge/login` | None | Handle and PIN. Returns a token for the one matching event | n/a |
-| `POST /auth/logout` | Token | Revoke the current token | yes |
-| `GET /me` | Token | Actor profile and abilities | n/a |
-| `POST /me/password` | `volunteer` | Change the password. It is the only call a user with `must_change_password` may make until it is done (FR-ACC-008). Staff change theirs in the panel | yes |
-| `GET /volunteer/assignments` | `volunteer` | Query `bucket=today\|upcoming\|finished` | n/a |
-| `GET /volunteer/events/{event}` | `volunteer`, assigned | Event, entries, sessions, points table (read-only), latest version state per scope | n/a |
-| `POST /volunteer/events/{event}/results` | `volunteer`, assigned | Create a result version. `round_id` set means a round result, null means the final ranking (D28) | `Idempotency-Key` |
-| `PUT /volunteer/results/{version}` | `volunteer`, owner | Edit inside the edit window. Needs `expected_version_number`. It creates a **new** version that supersedes the old Submitted one and returns it (D26) | by `expected_version_number` |
-| `POST /volunteer/results/{version}/attachments` | `volunteer`, owner | Upload one photo | `Idempotency-Key` |
-| `POST /volunteer/events/{event}/forfeit-reports` | `volunteer`, assigned | Report a forfeit | `Idempotency-Key` |
-| `POST /volunteer/forfeit-reports/{report}/attachments` | `volunteer`, owner | Upload the optional photo of a forfeit report (FR-VOL-013) | `Idempotency-Key` |
-| `GET /volunteer/results` | `volunteer` | History, cursor paginated, own results only. Optional `since` cursor returns changes after it, used to catch up after a Reverb reconnect | n/a |
-| `GET /judge/assignments` | `judge:event:{id}` | The event bound to the token and its rounds (D32) | n/a |
-| `GET /judge/rounds/{round}` | `judge:event:{id}` | Entries, criteria, scale, lock state | n/a |
-| `PUT /judge/rounds/{round}/scores` | `judge:event:{id}` | Upsert draft scores of the current revision. Idempotent by (round, entry, criterion) | yes |
-| `POST /judge/rounds/{round}/lock` | `judge:event:{id}` | Lock the round for this judge | yes |
-| `GET /judge/rounds/{round}/my-scores` | `judge:event:{id}` | Own scores only | n/a |
-| `POST /broadcasting/auth` (outside `/api/v1`) | Session or token | Channel authorisation for Echo | n/a |
-| `GET /board/standings.json` (outside `/api/v1`) | None | Static released snapshot served by nginx | n/a |
-| `GET /public/standings` | None | The same payload from the application, fallback | n/a |
-| `GET /health` | None | Minimal status. No versions or secrets | n/a |
+| `GET /` | `home` | None | The Inertia page `Ranking`, session-less and cacheable ([14-public-ranking.md](14-public-ranking.md)) |
+| `GET /board/standings.json` | `board.standings` | None | The released snapshot. nginx serves the file from disk, and the application answers when the file is missing. The application serves the file only when its `edition.id` is the current public edition's, and otherwise answers from the newest `published_snapshots` row. `404` with a JSON message when no snapshot belongs to the current edition. nginx can still serve an old file for up to one scheduler tick (60 s) until the release run removes it ([14-public-ranking.md](14-public-ranking.md)) |
+| `GET\|POST /broadcasting/auth` | none | Session or bearer token (`auth:web,sanctum`), then `EnsureUsableStaffAccount` | Channel authorisation for Echo ([12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md)). One route serves panel sessions and PWA tokens, so spike S1 resolved to a single route. The apps call it through the literal `BROADCASTING_AUTH_PATH` of `@trackbase/api-client`, because the framework route is unnamed and Wayfinder cannot generate it. `BroadcastingAuthPathTest` compares the literal with the registered route |
+| `GET /staff/attachments/{attachment}` | `staff.attachments.show` | Staff panel session (`web`, `auth`), then `EnsureUsableStaffAccount` | The same photo stream for COA and the other panels. `403` for a deactivated account or one that must change its password |
+| `GET /up` | none | None | Laravel's framework health route. nginx and the deploy script probe it |
 
 Drafts live on the device. The server creates a version only at submit, directly in state Submitted. After a rejection the volunteer's new submission is a new version ([11-verification-and-audit.md](11-verification-and-audit.md)).
 
-Every endpoint that takes an event, round or version id checks assignment or ownership through scoped binding (API-10). Judge endpoints check the judge assignment and return only allow-listed fields.
+Every endpoint that takes an event, round, version or attachment id checks assignment or ownership (API-10). Judge endpoints check the judge assignment and return only allow-listed fields.
 
 ## Problem types
 
-The `type` URI is a stable identifier. `https://uss.example/problems/...` is a placeholder until the domain is known (OI-26).
+The `type` URI is `{base}/{slug}`. The base is `config('uss.problem_base_url')`, from `USS_PROBLEM_BASE_URL`, and defaults to the placeholder `https://uss.example/problems` until the domain is known (OI-26). The slugs are the cases of `App\Shared\Core\Problems\ProblemType`.
 
-| ID | `type` slug | Status | When |
-|---|---|---|---|
-| PT-01 | `unauthenticated` | 401 | Missing, invalid or expired token. The PWA pauses its queue and asks the owner to sign in again. Idempotency keys stay valid |
-| PT-02 | `forbidden` | 403 | Missing ability, wrong role, or the edit window is closed (`edit-window-closed` as a `detail`) |
-| PT-03 | `version-conflict` | 409 | `expected_version_number` mismatch, or a version for the event is already Submitted, Under review or Approved by someone else. Body has `current` with `version_number` and `state` |
-| PT-04 | `idempotency-key-reused` | 422 | Same key, different payload |
-| PT-05 | `validation-failed` | 422 | Field errors in `errors`. Also invalid rank order, score out of range, weights not 100 |
-| PT-06 | `round-locked` | 409 | Judge scores sent to a locked round |
-| PT-07 | `not-found` | 404 | Unknown id, or an id outside the actor's scope (API-10) |
-| PT-08 | `rate-limited` | 429 | Limiter hit. `Retry-After` is set. Lockout of a judge handle uses the same type |
-| PT-09 | `payload-too-large` | 413 | Photo above 1.5 MB |
-| PT-10 | `unsupported-media-type` | 415 | Photo is not `image/jpeg` or `image/webp` after real content-type detection |
-| PT-11 | `server-error` | 500, 503 | Generic body with a request id. 503 carries `Retry-After` during maintenance |
+| ID | `type` slug | Status | When | Extensions |
+|---|---|---|---|---|
+| PT-01 | `unauthenticated` | 401 | Missing, invalid or expired token, or wrong credentials at login. The PWA pauses its queue and asks the owner to sign in again. Idempotency keys stay valid | none |
+| PT-02 | `forbidden` | 403 | Missing ability, wrong role, or a rule refusal. The `detail` is a stable code in these cases: `edit-window-closed`, `password-change-required`. Judged results are refused with a sentence | none |
+| PT-03 | `version-conflict` | 409 | `expected_version_number` mismatch, a version already holds the scope, the result is not in a state that allows the change, the event is locked, the edition is closed, a forfeit report is already resolved, or a duplicate request is still in progress | `current` (`version_number`, `state`) when a version is involved, and `retryable` (`false` when retrying cannot help, `true` for an in-progress duplicate) |
+| PT-04 | `idempotency-key-reused` | 422 | Same key with a different payload, actor or route, or the same `client_uuid` with different content | none |
+| PT-05 | `validation-failed` | 422 | Field errors. Also invalid rank order, score out of range, weights not 100, a missing or malformed `Idempotency-Key`, a round that is not ready to lock. The framework's own HTTP exceptions with another 4xx status are rendered here with that status | `errors`, a map of field to messages |
+| PT-06 | `round-locked` | 409 | Judge scores sent to a locked round, or with a revision older than the server's | `revision` |
+| PT-07 | `not-found` | 404 | Unknown id, or an id outside the actor's scope (API-10) | none |
+| PT-08 | `rate-limited` | 429 | Limiter hit. `Retry-After` is set. Lockout of a judge handle uses the same type | `retry_after` (seconds) |
+| PT-09 | `payload-too-large` | 413 | Photo above 1.5 MB (1,572,864 bytes), or a body above the server limit | `limit_bytes` for a photo |
+| PT-10 | `unsupported-media-type` | 415 | Photo is not `image/jpeg` or `image/webp` after real content-type detection | none |
+| PT-11 | `server-error` | 500, 503 | Generic body with a request id. 503 carries `Retry-After` during maintenance | `request_id` |
 
-`bootstrap/app.php` already renders JSON for `api/*` requests. Rendering exceptions as problem+json is added when the API is built.
+`bootstrap/app.php` renders every exception on `api/*` through `ProblemJsonRenderer`. Domain exceptions implement `ProvidesProblem` and carry their own type, detail and extensions. The health endpoint is the one exception that returns a non-problem 503.
 
 ## Photos
 
-At most 3 per result, each at most 1.5 MB, `image/jpeg` or `image/webp`. The server detects the real content type, re-encodes, strips metadata, renames on save and stores on the private disk. Files are served only through an authorised route. A photo for an already Approved result is accepted as late evidence and COA is notified.
+At most 3 per result, each at most 1.5 MB, `image/jpeg` or `image/webp`. The server detects the real content type, rejects images above 25 million pixels, applies the EXIF orientation, re-encodes with GD at quality 85, then 70, then 55 until it fits, which drops all metadata, renames to a random name, and stores on the private disk (`config/uss.php` `photos.disk`, which is `local`, rooted at `storage/app/private`). Files are served only through an authorised route. A photo for an already Approved or Locked result is accepted as late evidence (`kind: late_evidence`) and COA is notified. A result in any other state refuses photos with `409`. A forfeit report takes photos while it is still `reported`. An upload for an event of a closed edition is refused with `409`, late evidence included.
 
 ## Resource shapes and allow lists
 
-API Resources are explicit allow lists. They never serialise a model or a relation that was not named.
+API Resources are explicit allow lists. They never serialise a model or a relation that was not named. Single resources are not wrapped. A collection is wrapped in `data`.
 
 | Resource | Fields |
 |---|---|
-| Volunteer event | `id`, `name`, `category`, `sessions[]` (`id`, `starts_at`, `ends_at`, `venue`), `entries[]` (`id`, `department_code`, `department_name`, `team_name`, `label`), `points_table[]` (`rank`, `points`), `latest[]` (`round_id`, `version_number`, `state`, `rejection_reason`) |
-| Result version (volunteer) | `id`, `version_number`, `round_id`, `state`, `corrected`, `entries[]` (`event_entry_id`, `status`, `rank`, `raw_score`), `remarks`, `photos_expected`, `photos_pending`, `submitted_at`, `rejection_reason` |
+| Token (volunteer) | `token`, `expires_at`, `abilities[]`, `user` (profile without abilities) |
+| Token (judge) | `token`, `expires_at`, `abilities[]`, `judge` (`handle`, `name`, `assignment_id`) |
+| Profile | `kind` (`user` or `judge`), `id`, `name`, `username`, `role`, `department` (`id`, `code`, `name`, `team_name`) or null, `must_change_password`, and on `GET /me` the `abilities[]` |
+| Volunteer assignment | `id` (the event id), `name`, `category`, `is_primary`, `next_starts_at`, `venue`, `locked`, `rehearsal` |
+| Volunteer event | `id`, `name`, `category`, `rehearsal`, `sessions[]` (`id`, `starts_at`, `ends_at`, `venue`), `entries[]` (`id`, `department_code`, `department_name`, `team_name`, `label`), `points_table[]` (`rank`, `points`), `rounds[]` (`id`, `name`, `sequence`, `kind`), `latest[]` (`round_id`, `version_number`, `state`, `rejection_reason`) |
+| Result version (volunteer) | `id`, `event_id`, `version_number`, `round_id`, `state`, `corrected`, `entries[]` (`event_entry_id`, `status`, `rank`, `raw_score`), `remarks`, `photos_expected`, `photos_pending` (boolean), `submitted_at`, `rejection_reason` |
+| Attachment | `id`, `result_version_id`, `forfeit_report_id`, `kind`, `mime`, `size`, `created_at` |
+| Forfeit report | `id`, `event_id`, `event_entry_id`, `reason`, `status`, `created_at` |
+| Judge event | `assignment_id`, `event` (`id`, `name`), `rounds[]` (`id`, `name`, `sequence`, `locked`) |
 | Judge round | `id`, `name`, `entries[]` (`id`, `department_code`, `department_name`, `order`), `criteria[]` (`id`, `name`, `weight`), `scale` (`min`, `max`, `step`), `lock` (`locked`, `locked_at`) |
 | Judge own scores | `scores[]` (`event_entry_id`, `criterion_id`, `value`), `revision`, `locked` |
+| Judge lock | `locked` (always true), `revision`, `locked_at` |
 
-A judge token never receives: another judge's id, handle, scores, totals or progress, any rank or tabulated total, or any verification state. A Pest test serialises every judge resource and fails if a forbidden key appears.
+A judge token never receives: another judge's id, handle, scores, totals or progress, any rank or tabulated total, or any verification state. A Pest test serialises every judge resource and fails if a forbidden key appears (`app/Features/Judging/Tests/Feature/Api/JudgeResourcesTest.php`), and the judge app checks login and round responses against an allow list of paths (`frontend/apps/judge/src/blind.test.ts`).
 
 ## Sample payloads
 
@@ -152,15 +197,25 @@ Response `201`:
 ```json
 {
   "id": 502,
+  "event_id": 42,
   "version_number": 1,
   "round_id": null,
   "state": "submitted",
+  "corrected": false,
+  "entries": [
+    { "event_entry_id": 11, "status": "competing", "rank": 1, "raw_score": 78 },
+    { "event_entry_id": 12, "status": "competing", "rank": 2, "raw_score": 71 },
+    { "event_entry_id": 13, "status": "forfeit", "rank": null, "raw_score": null }
+  ],
+  "remarks": "Match ended on time",
+  "photos_expected": 2,
   "photos_pending": true,
-  "submitted_at": "2026-12-14T14:02:14+08:00"
+  "submitted_at": "2026-12-14T14:02:14+08:00",
+  "rejection_reason": null
 }
 ```
 
-A retry with the same key and payload returns `200` with this same body. `client_created_at` is display only. The server stamps `submitted_at`.
+A retry with the same key and payload returns `200` with this same body and the header `Idempotency-Replayed: true`. `client_created_at` is display only. The server stamps `submitted_at`. `raw_score` is returned as a number with at most three decimals and is stored as `decimal(8,3)`. It is sent as a JSON number or a string and must be a plain non-negative decimal that matches `^(\d{1,5})(\.\d{1,3})?$` (`RawScore::INPUT_PATTERN`, shared by the request rule and the parser). Anything else, such as `-1`, `12.3456`, `abc`, `"1e3"` or a value above 99999.999, is `422` on `entries.N.raw_score` and is never stored as 0. An empty string or `null` means no score.
 
 **Version conflict** (`409`)
 
@@ -169,8 +224,9 @@ A retry with the same key and payload returns `200` with this same body. `client
   "type": "https://uss.example/problems/version-conflict",
   "title": "Version conflict",
   "status": 409,
-  "detail": "The result was already reviewed.",
-  "current": { "version_number": 2, "state": "approved" }
+  "detail": "The result was already changed.",
+  "current": { "version_number": 2, "state": "approved" },
+  "retryable": false
 }
 ```
 
@@ -188,6 +244,31 @@ A retry with the same key and payload returns `200` with this same body. `client
 }
 ```
 
+**Volunteer login** (`POST /auth/volunteer/login`)
+
+```json
+{ "username": "bc.volunteer", "password": "<password>" }
+```
+
+Response `200`:
+
+```json
+{
+  "token": "<plain text token, shown once>",
+  "expires_at": "2026-12-28T14:00:00+08:00",
+  "abilities": ["volunteer"],
+  "user": {
+    "kind": "user",
+    "id": 17,
+    "name": "Volunteer Name",
+    "username": "bc.volunteer",
+    "role": "volunteer",
+    "department": { "id": 1, "code": "BC", "name": "Business College", "team_name": "Red Lions" },
+    "must_change_password": false
+  }
+}
+```
+
 **Judge login** (`POST /auth/judge/login`)
 
 ```json
@@ -201,7 +282,7 @@ Response `200`:
   "token": "<plain text token, shown once>",
   "expires_at": "2026-12-14T23:59:00+08:00",
   "abilities": ["judge:event:42"],
-  "judge": { "handle": "HYS-J03", "name": "Judge Reyes" }
+  "judge": { "handle": "HYS-J03", "name": "Judge Reyes", "assignment_id": 9 }
 }
 ```
 
@@ -217,12 +298,26 @@ Response `200`:
 }
 ```
 
+Response `200`:
+
+```json
+{
+  "scores": [
+    { "event_entry_id": 31, "criterion_id": 1, "value": 27 },
+    { "event_entry_id": 31, "criterion_id": 2, "value": 35 }
+  ],
+  "revision": 1,
+  "locked": false
+}
+```
+
 The public snapshot payload is specified in [14-public-ranking.md](14-public-ranking.md).
 
 ## Authorization notes
 
-- Volunteer endpoints check the assignment (`volunteer_assignments`) for every event id and the ownership of every version.
-- Judge endpoints check the judge assignment and return only allow-listed fields.
+- Volunteer endpoints check the assignment (`volunteer_assignments`) for every event id and the ownership of every version, attachment and forfeit report.
+- Judge endpoints check the judge assignment and the event of the token, and return only allow-listed fields.
 - Judge serialisers never include the `judge_id` of other judges, other scores or partial totals.
-- API documentation is generated with Scramble 0.13.47 (planned, needs approval) and exposed only to JPG in production.
+- Every authenticated route and every privileged ability is a row of the access matrix test (`tests/AccessMatrix`, [20-testing.md](20-testing.md)), and a guest gets `401` on each.
+- API documentation generated with Scramble 0.13.47 is planned and not installed (needs approval). This file is the contract until then.
 - Policies are shared with Filament. The API controller calls the same Action and the same policy as the panel ([04-architecture.md](04-architecture.md)).

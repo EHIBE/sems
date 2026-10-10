@@ -4,32 +4,35 @@
 |---|---|
 | Topic | How the system is built: style, surfaces, layers, rules, folder layout |
 | Answers | Which surfaces exist and how they connect. Where a responsibility lives. What an Action may and may not do. Where files go. How Filament, API and Inertia share logic |
-| Owns IDs | Rules `ARC-01` to `ARC-14` |
-| Decisions | ADR-01, ADR-03, ADR-08, ADR-09, ADR-16, ADR-20, ADR-25, ADR-27, ADR-28 in [25-adrs.md](25-adrs.md) |
+| Owns IDs | Rules `ARC-01` to `ARC-19` |
+| Decisions | ADR-01, ADR-03, ADR-08, ADR-09, ADR-16, ADR-20, ADR-25, ADR-27, ADR-28, ADR-33 to ADR-43 in [25-adrs.md](25-adrs.md). D38, D39, D43 in [26-decisions.md](26-decisions.md) |
 | Related | [05-feature-map.md](05-feature-map.md) (features and contracts), [07-data-model.md](07-data-model.md), [08-api.md](08-api.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) |
-| Status | Baseline written in TB-2, 2026-10-09 |
+| Status | Baseline written in TB-2, 2026-10-09. Updated to the structure that TB-11 built, 2026-10-10, and corrected after the TB-11 review pass the same day (guest 401, usable-account middleware, nginx rules, the gate). Where this file and the code differ, the code wins and the difference is listed in [30-change-log.md](30-change-log.md) |
 
 ## Style
 
-One Laravel application, one deployment, one database, organised as a **vertical slice modular monolith in Feature-Action style** (ADR-01). Each business capability is a feature folder that owns its actions, models, API, Filament classes, enums, DTOs, events and provider. There is no global `app/Http/Controllers` or `app/Models` for domain code.
+One Laravel application, one deployment, one database, organised as a **vertical slice modular monolith in Feature-Action style** (ADR-01). Each business capability is a feature folder that owns its actions, models, API, Filament classes, enums, DTOs, events and provider. There is no global `app/Http/Controllers` or `app/Models` for domain code, and a Pest `arch()` test fails the build if one appears.
 
-The starter kit leaves four files in the global folders: `app/Models/User.php`, `app/Providers/Filament/AdminPanelProvider.php`, an empty `app/Http/Controllers/Controller.php` and `app/Http/Middleware/HandleInertiaRequests.php`. `User` moves into the Accounts feature and the panel provider into the four panel providers only when the feature that owns them is built. The empty base controller stays unused. `HandleInertiaRequests` stays, because Inertia needs it, and is tightened (see the frontend table). Until then they stay where they are.
+Fourteen of the fifteen features exist. Reporting is Release 2 and has no folder. What every feature needs and none owns (actors and roles, audit entry types, settings keys, the clock, problem+json, the photo store) lives in the shared kernel `app/Shared` (ADR-33).
+
+The starter kit's global files are resolved. `User` moved into Accounts, `AdminPanelProvider` was replaced by four panel providers, the empty base controller was deleted, and `app/Http/Middleware/HandleInertiaRequests.php` stays because Inertia needs it. It shares only the application name. The public page shares no user.
 
 ## Surfaces
 
 | Surface | Technology | Path | Authentication | Calls |
 |---|---|---|---|---|
-| JPG panel | Filament 5 on Livewire 4. Panel id `jpg` | `/jpg` | Session, `web` guard, `canAccessPanel` | Actions in process |
+| JPG panel | Filament 5 on Livewire 4. Panel id `jpg`, the default panel | `/jpg` | Session, `web` guard, `canAccessPanel` | Actions in process |
 | SSG panel | Filament panel id `ssg` | `/ssg` | Same | Actions in process |
 | COA panel | Filament panel id `coa` | `/coa` | Same | Actions in process |
 | TVP panel | Filament panel id `tvp` | `/tvp` | Same | Actions in process |
-| Volunteer app | Vue 3 PWA, standalone, `frontend/apps/volunteer` | `/volunteer` | Sanctum token, ability `volunteer` | `/api/v1` |
-| Judge app | Vue 3 PWA, standalone, `frontend/apps/judge` | `/judge` | Sanctum token, ability `judge:event:{id}` | `/api/v1` |
-| Public ranking page | Inertia (Vue 3) page under `resources/js/pages`, route in `routes/web.php` | `/` | None | Static snapshot `/board/standings.json` |
-| API | Laravel routes in `routes/api.php` (file not created yet) | `/api/v1` | Bearer token | Actions |
-| Realtime | Laravel Reverb behind nginx | `/app` over WSS | Channel authorisation | n/a |
+| Volunteer app | Vue 3 PWA, standalone, `frontend/apps/volunteer`, built to `public/volunteer` | `/volunteer/` | Sanctum token, ability `volunteer` | `/api/v1` |
+| Judge app | Vue 3 PWA, standalone, `frontend/apps/judge`, built to `public/judge` | `/judge/` | Sanctum token, ability `judge:event:{id}` | `/api/v1` |
+| Public ranking page | Inertia (Vue 3) page `resources/js/pages/Ranking.vue`. The route is registered by the PublicRanking provider, because `routes/web.php` is empty | `/` | None. No session, cookies or user | Static snapshot `/board/standings.json` |
+| API | Each feature's `Api/routes.php`, registered by its provider through `ApiRouteGroup` (prefix `api/v1`, middleware group `api`). There is no `routes/api.php` | `/api/v1` | Bearer token, except login, `public/standings`, `privacy-notice` and `health`. A guest on a protected route gets 401 problem+json even without an `Accept` header | Actions |
+| Private files | Score-sheet photos on a private disk, served by an authorised route | `/staff/attachments/{attachment}` (staff session), `/api/v1/attachments/{attachment}` (volunteer token) | Session or token, ownership checked. The staff route also refuses a deactivated account or one that must change its password (`EnsureUsableStaffAccount`) | `ShowAttachmentAction` |
+| Realtime | Laravel Reverb behind nginx | `/app` over WSS. Channel authorisation at `/broadcasting/auth` | Panel session or Sanctum token (`auth:web,sanctum`), then `EnsureUsableStaffAccount` | n/a |
 
-Decisions behind this table: D1, D18, D27 (see [26-decisions.md](26-decisions.md)). Everything is on one origin, so CORS is disabled by design. This needs a change in the repo: there is no `config/cors.php`, so Laravel's framework default applies, with `HandleCors` in the global middleware and `api/*` allowing every origin. A `config/cors.php` with no allowed origins is added when the API is built (see [../CLAUDE.md](../CLAUDE.md)).
+Decisions behind this table: D1, D18, D27, D43 (see [26-decisions.md](26-decisions.md)). Everything is on one origin, so CORS is disabled by design. `config/cors.php` exists since TB-11 with `paths` set to `api/*` and no allowed origins, so a browser on another origin gets no cross-origin access.
 
 ## Context
 
@@ -75,8 +78,8 @@ flowchart TB
     NGX[nginx 1.30: TLS, static files, page cache, WebSocket proxy]
     FPM[PHP-FPM 8.4 or 8.5: Laravel 13, Filament 5, API, Inertia]
     Q[Queue worker x2, database driver]
-    CRON[cron: schedule:run every minute]
-    RVB[Reverb on :8080]
+    CRON[cron: schedule:run every minute, uss:health:check every 5 minutes]
+    RVB[Reverb on 127.0.0.1:8080]
     DB[(MySQL 8.4 LTS)]
     CS[(Cache and sessions: database driver)]
     BUILD[Static PWA builds: public/volunteer, public/judge]
@@ -92,9 +95,9 @@ flowchart TB
     FPM -->|broadcast| RVB
 ```
 
-Sizing and process limits are in [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md).
+Sizing and process limits are in [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md). The process layout above is the template in `deploy/` (ADR-36): supervisor runs two queue workers and one Reverb process, cron runs the scheduler. The template carries placeholder host values (OI-26, OI-35, OI-36) and was not run on a host in TB-11 (OI-70).
 
-## Public page resilience (D27, ADR-27)
+## Public page resilience (D27, ADR-27, ADR-39)
 
 The public page is Inertia, so PHP renders the shell at `/`. To keep FR-PUB-013 and NFR-AVAIL-002 true when PHP or MySQL is down, nginx caches the shell and serves it stale on upstream errors. The page then polls the static JSON with a plain `fetch`, not an Inertia visit.
 
@@ -111,17 +114,26 @@ flowchart LR
     end
 ```
 
-What differs between the two cases: only the first arrow. The poll path never depended on PHP. The exact nginx directives are part of the deployment spike S5 and the sample config under `deploy/` (not created yet).
+What differs between the two cases: only the first arrow. The poll path never depended on PHP. The directives are in `deploy/nginx/trackbase-uss.conf`:
+
+| Path | As built |
+|---|---|
+| `/` | FastCGI cache zone `uss_shell`, 200 responses valid 60 s, `fastcgi_cache_use_stale error timeout invalid_header updating http_500 http_502 http_503 http_504`, `fastcgi_cache_lock` and background update on. A request with an Inertia header bypasses the cache and is not stored in it. `HTTP_HOST` is the normalised `$host` |
+| `/board/standings.json` | `alias` of the snapshot file under the shared storage, `etag on`, `Cache-Control: public, max-age=15, stale-while-revalidate=60`. A 404 from the file system falls through to PHP, which answers from the file, then from the newest `published_snapshots` row, then with a 404 and a plain message |
+| `/volunteer/` and `/judge/` | Static builds. `assets/` immutable for a year. `sw.js`, `registerSW.js`, `workbox-*.js` and the manifest `no-cache`. Every other path falls back to the app's `index.html`. nginx serves them, so `SecurityHeaders` never runs for them. These locations send HSTS and Referrer-Policy themselves, and the shell location also sends `X-Frame-Options`, `Permissions-Policy` and a report-only CSP |
+| Any other host name | Two catch-all `default_server` blocks: port 80 answers 444 and port 443 refuses the TLS handshake |
+
+The stale shell was not tested against a stopped PHP-FPM on a host, so spike S5 is still open (OI-70).
 
 ## Layers and where responsibilities live
 
 | Responsibility | Lives in | Never in |
 |---|---|---|
-| Entry point (parse, authorise, delegate, respond) | Invokable controllers in `Api/Controllers`. Filament resources, pages and actions in `Filament/<Panel>`. Console commands. Inertia routes in `routes/web.php` | Business rules |
+| Entry point (parse, authorise, delegate, respond) | Invokable controllers in `Api/Controllers`. Filament resources, pages and actions in `Filament/<Panel>`. Console commands. The Inertia route of the public page (`RankingPageController`, registered by the PublicRanking provider) | Business rules |
 | Validation | Form Requests in `Api/Requests`. Filament form rules. DTO construction | Models, Actions (Actions receive already valid DTOs and still guard state) |
-| Authorisation | Policies in `Policies`. `User::canAccessPanel` per panel id. Sanctum abilities. `Gate::forUser($actor)->authorize(...)` inside every privileged Action | Hidden buttons as the only control |
-| Business logic | Action classes in `Actions`. Pure engines (`ComputeEventPoints`, `ComputeStandings`, judging tabulators) | Controllers, Filament classes, Vue components, Eloquent models |
-| Persistence | Eloquent models in `Models`. Migrations, factories and seeders in central `database/` | Cross-feature relations (see [05-feature-map.md](05-feature-map.md)) |
+| Authorisation | Policies and access classes in `Policies`. `User::canAccessPanel` per panel id. Sanctum abilities. Every privileged Action carries `#[RequiresAbility]` and calls its feature authorizer (`Support/<Feature>Authorizer`), which uses `Gate::forUser($actor)` and writes an `auth.denied` audit row before it throws | Hidden buttons as the only control |
+| Business logic | Action classes in `Actions`. Pure engines in `Actions/Engines` (`ComputeEventPoints`, `ValidateRanking`, `ComputeStandings`, `TabulateAverage`, `SnapshotBuilder`) | Controllers, Filament classes, Vue components, Eloquent models |
+| Persistence | Eloquent models in `Models`. Contract implementations and read-side query objects in `Models/Queries`. Migrations, factories and seeders in central `database/` | Cross-feature relations (see [05-feature-map.md](05-feature-map.md)) |
 | Presentation | API Resources (allow-list serialisers) in `Api/Resources`. Filament tables and forms. Vue pages and components | Raw model serialisation |
 
 ## Rules
@@ -142,6 +154,11 @@ What differs between the two cases: only the first arrow. The poll path never de
 | ARC-12 | Result versions, result entries, verification decisions, locked judge scores, tie decisions and audit rows are append-only in content. See D26 and [07-data-model.md](07-data-model.md) |
 | ARC-13 | Public Livewire and Filament properties are untrusted input. Ids that must not change are locked |
 | ARC-14 | New config keys go in `.env.example` with placeholder values, are read through a `config/` file, and `env()` is never called outside `config/` |
+| ARC-15 | `app/Shared` is the shared kernel. It holds only types that every feature needs and none owns: actors and roles, audit entry types and the recorder contract, settings keys and the reader contract, the clock, problem+json, HTTP middleware and limiters, the photo store and the rehearsal purge contract. It never imports a feature, and a Pest `arch()` test fails the build if it does (ADR-33, D38) |
+| ARC-16 | An Action receives the actor as `ActorData`: a user, a judge or the system. Console commands call Actions as `ActorData::system()`, and the scheduler only runs those commands. The one exception is the scheduler heartbeat, which has no privilege and takes no actor. Authorisation goes through the feature's authorizer, so every denial is audited before the exception |
+| ARC-17 | A pure engine lives in `Actions/Engines`, is `final`, and has one public `execute`. The hygiene test rejects facades, `Illuminate\Database`, `Str`, Carbon, the clock, `config()`, `app()`, time functions and random functions in `Engines` folders |
+| ARC-18 | API routes are declared in the feature's `Api/routes.php` and registered by its provider through `ApiRouteGroup::register`, with the named throttles `uss-login`, `uss-api-write` and `uss-api-read`. Apart from the Filament panels and the framework's own routes (`/up`, `/broadcasting/auth`, Livewire), the only routes outside that group are the public ranking routes `/` and `/board/standings.json` and the staff attachment route `/staff/attachments/{attachment}`, which the PublicRanking and Submissions providers load |
+| ARC-19 | A contract in `Contracts` is implemented in `Models/Queries` by an `Eloquent<Name>` class and bound in the feature provider. A feature that needs a fact only a higher feature knows declares the contract with a null default, and the higher feature rebinds it (FEA-12) |
 
 SOLID mapped to this codebase:
 
@@ -157,88 +174,114 @@ SOLID mapped to this codebase:
 
 ```text
 app/
-  Features/<Feature>/
-    Actions/              <Verb><Noun>Action.php, one public execute()
+  Features/<Feature>/                 14 features. Reporting has no folder yet
+    Actions/                          <Verb><Noun>Action.php, one public execute()
+      Engines/                        pure engines, final, one public execute()
     Api/
-      Controllers/        invokable, one per endpoint
+      Controllers/                    invokable, one per endpoint
+      Middleware/                     EnforceIdempotency (Submissions), EnsureJudgeToken (Judging)
       Requests/
-      Resources/          allow-list serialisers
-    Contracts/            interfaces other features may use
-    DTOs/                 readonly
-    Enums/                TitleCase cases, snake_case string values
-    Events/               past tense, ShouldDispatchAfterCommit
-    Exceptions/           typed domain exceptions (created on first use)
-    Filament/<Panel>/     Resources, Pages, Widgets for that panel only
-    Listeners/
+      Resources/                      allow-list serialisers
+      routes.php                      registered by the provider through ApiRouteGroup
+    Broadcasting/                     channel authorisers (Notifications)
+    Console/                          thin artisan commands that call an Action as the system actor
+    Contracts/                        interfaces other features may use
+    DTOs/                             readonly
+    Enums/                            TitleCase cases, snake_case string values
+    Events/                           past tense, ShouldDispatchAfterCommit
+    Exceptions/                       typed domain exceptions
+    Filament/<Panel>/                 Resources, Pages, Widgets, Livewire for that panel only
+    Filament/Support/, Actions/       helpers shared by the panels of one feature
+    Jobs/                             queued jobs (Health)
+    Listeners/                        queued listeners
     Models/
-    Policies/
-    Providers/            <Feature>FeatureProvider.php
-    Tests/                Pest tests for this feature
-  Shared/
-    Core/                 only if a real shared concern appears
-    Support/              Clock contract and similar (YAGNI until used)
+      Queries/                        Eloquent<Name> contract implementations, read-side query objects
+    Policies/                         policies and access classes
+    Providers/                        <Feature>FeatureProvider.php
+    Support/                          feature-private collaborators: authorizers, writers, guards
+    Tests/                            Pest tests for this feature (Feature, Unit, Support)
+  Shared/                             shared kernel, never imports a feature (ADR-33)
+    Audit/                            AuditAction, AuditSubject, AuditEntryData, AuditRecorder
+    Authorization/                    Role, ActorKind, ActorData, Actor, TokenBearer, PasswordChangeAware, ActivityAware, TokenAbilities, RequiresAbility
+    Core/                             Problems (RFC 9457), Exceptions
+    Http/                             ApiRouteGroup, RateLimiters, Middleware (AssignRequestId, SecurityHeaders, EnsurePasswordChanged, EnsureUsableStaffAccount)
+    Media/                            PhotoStore, StoredPhoto
+    Rehearsal/                        RehearsalPurger, PurgeOrder
+    Settings/                         SettingKey, SettingType, SettingsReader
+    Support/                          Clock, SystemClock
   Providers/
     AppServiceProvider.php
-    Filament/             JpgPanelProvider, SsgPanelProvider, CoaPanelProvider, TvpPanelProvider
-bootstrap/providers.php   app, panel and feature providers
-database/                 migrations, factories, seeders (central)
-routes/                   web.php, api.php, channels.php, console.php
+    Filament/                         FeaturePanelProvider (abstract), FeaturePanelDiscovery, Jpg, Ssg, Coa and Tvp panel providers
+  Http/Middleware/HandleInertiaRequests.php
+bootstrap/providers.php               app, feature and panel providers
+config/                               uss.php, backup.php, broadcasting.php, reverb.php, filament.php, sanctum.php, cors.php and the framework files
+database/                             migrations, factories, seeders (central)
+deploy/                               nginx, supervisor, cron, deploy.sh, rollback.sh (ADR-36)
+frontend/                             npm workspaces: apps/{volunteer,judge}, packages/{api-client,offline-queue,echo,ui} (ADR-36)
+resources/js/                         Inertia app: pages/Ranking.vue, components/public
+routes/                               web.php (empty), channels.php, console.php. No api.php
+tests/                                Architecture, AccessMatrix, Feature, Unit, Spikes, Fixtures, Support
 ```
 
-Decisions: migrations, factories and seeders stay central in `database/` so ordering is simple (ADR-25). Tests live inside each feature in `Tests/`. Cross-feature tests (architecture rules, the access-matrix dataset, browser tests) stay under root `tests/` by default (OI-53).
+Decisions: migrations, factories and seeders stay central in `database/` so ordering is simple (ADR-25). Tests live inside each feature in `Tests/`. Cross-feature tests stay under root `tests/` (OI-53, default applied): `tests/Architecture` (isolation, class rules, hygiene), `tests/AccessMatrix` (every `#[RequiresAbility]` class and every authenticated API route must be in the matrix), `tests/Feature` (end-to-end paths and shared HTTP behaviour) and `tests/Spikes`. Browser tests do not exist yet (OI-71).
 
-Deployment note: because feature tests live under `app/`, release builds must exclude `app/Features/*/Tests` from the production artefact ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md)).
+Deployment note: because feature tests live under `app/`, `deploy/deploy.sh` removes `app/Features/*/Tests` from the release before it optimises (`rm -rf app/Features/*/Tests`).
 
 ## Panels and Filament placement
 
-- Provider files live in `app/Providers/Filament/` and are listed in `bootstrap/providers.php`. Each sets a unique `id`, `path`, the shared `web` auth guard, and discovers only its own components.
+- Provider files live in `app/Providers/Filament/` and are listed in `bootstrap/providers.php`. The abstract `FeaturePanelProvider` sets what the four panels share: `id` and `path` from the panel id, the login page, database notifications with 30 s polling, `strictAuthorization()`, the NDDU green primary colour, a per-panel accent border, the session middleware stack, and `RequirePasswordChange` as auth middleware. A panel provider only names its id, label, accent colour and an optional top bar component (the edition switcher in JPG and SSG).
 - Verified in the installed Filament 5.10.1 source (`Panel/Concerns/HasComponents.php`): `discoverResources(string $in, string $for)`, `discoverPages(string $in, string $for)`, `discoverWidgets(string $in, string $for)`.
-- A small helper `FeaturePanelDiscovery::register($panel, 'Coa')` loops over `app/Features/*/Filament/Coa/` and calls the three discover methods per match. Spike S6 proves Livewire component discovery works with this layout.
+- `FeaturePanelDiscovery::register($panel, 'Coa')` loops over `app/Features/*/Filament/Coa/` and calls the discover methods for `Resources`, `Pages`, `Widgets` and `Livewire` where the folder exists. `tests/Spikes/FeaturePanelDiscoveryTest.php` proves each panel loads only its own folder, and that each of the four panels boots at its path and sends a guest to its login.
 - A feature that serves two panels keeps one subfolder per panel, for example `app/Features/Events/Filament/Ssg/Resources/EventResource.php` and `app/Features/Events/Filament/Coa/Resources/EventReadOnlyResource.php`.
-- Actions inside Filament classes are `Filament\Actions\Action`. Tables register them with `recordActions()`, `toolbarActions()` and `headerActions()` (verified in `filament/tables` and `filament/actions` 5.10.1).
-- Panel entry is blocked by `canAccessPanel(Panel $panel)` on the user model (contract `FilamentUser`, verified), which checks the role against `$panel->getId()`.
-- The skeleton panel is `admin` at `/admin`. It is replaced by the four panels when the Accounts and panel work is built.
-- Filament's package config (`vendor/filament/support/config/filament.php`, not published in this repo yet) has a commented `broadcasting.echo` block for Pusher-compatible servers with `authEndpoint` `/broadcasting/auth`. Reverb uses it ([12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md)).
-- Filament 5.10.1 ships `multiFactorAuthentication()` on the panel with app-based and email providers. This is the base for FR-ACC-011.
+- Actions inside Filament classes are `Filament\Actions\Action`. Tables register them with `recordActions()`, `toolbarActions()` and `headerActions()` (verified in `filament/tables` and `filament/actions` 5.10.1). Action closures receive container classes by type-hint: `tests/Spikes/FilamentActionInjectionTest.php` proves it (spike S2).
+- Panel entry is blocked by `canAccessPanel(Panel $panel)` on `Accounts\Models\User` (contract `FilamentUser`), which admits an active user whose role maps to `$panel->getId()` through `Role::panelId()`.
+- The skeleton `admin` panel is gone. The four panels are `jpg` (default), `ssg`, `coa` and `tvp`.
+- `config/filament.php` is published with only a `broadcasting.echo` block. It configures Echo for Reverb with `authEndpoint` `/broadcasting/auth` when `REVERB_APP_KEY` is set, and is `null` otherwise ([12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md)).
+- Filament 5.10.1 ships `multiFactorAuthentication()` on the panel with app-based and email providers. It is not enabled in TB-11 because FR-ACC-011 is Release 2 (D34, OI-76).
 
 ## Frontend layout
 
 | Area | Location | Notes |
 |---|---|---|
-| Inertia app (public page, any future Inertia page) | `resources/js/pages`, entry `resources/js/app.ts` | Built by `vp build` (vite-plus). `HandleInertiaRequests` must share only the user fields a page needs, and the public page shares no user. Today the starter shares the whole `auth.user` model (minus hidden attributes), which is tracked in [../CLAUDE.md](../CLAUDE.md) |
-| Volunteer PWA | `frontend/apps/volunteer/src/features/{auth,events,results,outbox,history}`, `src/shared` | Standalone build, output `public/volunteer` |
-| Judge PWA | `frontend/apps/judge/src/features/{auth,rounds,scoring}`, `src/shared` | Standalone build, output `public/judge` |
-| Shared packages | `frontend/packages/{api-client,offline-queue,ui,echo}` | `api-client` wraps Wayfinder-generated route functions with problem+json handling and idempotency (D35, ADR-28). `offline-queue` holds the Dexie schema and sync engine |
+| Inertia app (the public page) | `resources/js/pages/Ranking.vue`, components in `resources/js/components/public`, entry `resources/js/app.ts` | Built by `vp build` (vite-plus) into `public/build`. `HandleInertiaRequests` shares only the application name, and the page needs no user. The page polls `/board/standings.json` with a plain `fetch` every 30 s, backs off to 300 s on failures and pauses while the tab is hidden |
+| Volunteer PWA | `frontend/apps/volunteer/src/features/{auth,events,history,outbox,realtime,results}`, `src/api`, `src/shared` | Standalone build, base `/volunteer/`, output `public/volunteer` |
+| Judge PWA | `frontend/apps/judge/src/features/{auth,outbox,realtime,rounds,scoring}`, `src/api`, `src/shared` | Standalone build, base `/judge/`, output `public/judge` |
+| Shared packages | `frontend/packages/{api-client,offline-queue,echo,ui}` | `api-client`: Wayfinder route functions generated into `src/generated`, Zod response schemas, problem+json errors, idempotency (D35, ADR-28). `offline-queue`: Dexie schema, blob store, outbox, sync engine, storage guard. `echo`: the Reverb client and the channel authoriser. `ui`: the shared component kit and design tokens, written by hand on Reka UI |
 
-Each PWA feature follows the backend pattern: `api/`, `components/`, `composables/`, `stores/`, `types/`. Cross-feature imports go through the feature's `index.ts` only. Calls to Laravel routes use Wayfinder imports, never hard-coded URLs. The Wayfinder plugin has a configurable `path` option, so the PWA builds can read the generated output; CI runs `wayfinder:generate` before PWA type-check and build.
+A PWA feature folder is flat: views (`*View.vue`), components, Pinia stores (`use*Store.ts`) and plain model modules, each with its test beside it. `src/api` holds the app's gateway to `@trackbase/api-client` and `src/shared` holds the app frame (`chrome`), the runtime wiring (`runtime.ts`, `services.ts`), the local read-through cache and the config. There is no `index.ts` barrel per feature, and no test enforces a boundary between PWA features. Calls to Laravel routes use Wayfinder imports, never hard-coded URLs: `npm run wayfinder:pwa` writes the generated functions before `npm run types:check` and the PWA builds. The one exception is `/broadcasting/auth`: the framework route has no name, so `@trackbase/api-client` holds it as the literal `BROADCASTING_AUTH_PATH`, and `tests/Feature/Shared/BroadcastingAuthPathTest.php` compares it with the registered route.
 
-Repository drift to resolve when the PWA work starts: the root `package.json` has no `workspaces` field, and `pnpm-workspace.yaml` is a starter-kit leftover. The decided package manager is npm with workspaces (ADR-08, amended by ADR-20).
+The root `package.json` declares the npm workspaces `frontend/apps/*` and `frontend/packages/*` (ADR-08, amended by ADR-20, ADR-36). The starter kit's `pnpm-workspace.yaml` was removed.
 
 ## Request flow: COA approves
 
 ```mermaid
 sequenceDiagram
-    participant UI as Filament COA queue page
+    participant UI as Filament COA review page
     participant A as ApproveResultAction, Verification
-    participant G as Gate and policies
-    participant SUB as Submissions public Action
-    participant EVT as Events public Action
-    participant STD as Standings public Action
-    participant AUD as Audit public Action
+    participant G as VerificationAuthorizer and Gate
+    participant SUB as Submissions TransitionResultVersionAction
+    participant EVT as Events SetOfficialVersionAction or Scoring SetOfficialRoundVersionAction
+    participant STD as Standings RecomputeStandingsAction
+    participant AUD as AuditRecorder, shared contract
     participant L as Listeners, queued
-    UI->>A: execute(actor, versionId, expectedVersionNumber)
-    A->>G: Gate::forUser(actor) authorize approve
-    G-->>A: allowed, or AuthorizationException and audit of the denial
-    A->>A: begin one DB transaction, append the verification decision
-    A->>SUB: TransitionResultVersionAction, guard state and expected version, set approved_at and release_at
-    A->>EVT: SetOfficialVersionAction, point the event at the version
-    A->>STD: RecomputeStandingsAction, pure ComputeStandings, store the snapshot
-    A->>AUD: RecordAuditAction
+    UI->>A: execute(actor, ApproveResultData with version id and expected version number)
+    A->>G: authorise approve
+    G-->>A: allowed, or an auth.denied audit row and a refusal
+    A->>A: begin one DB transaction, guard the version number, the claim and the photos
+    A->>SUB: transition Approve, set approved_at and release_at from the release delay
+    SUB->>AUD: result.approved row
+    A->>EVT: point the event (final ranking) or the round at the version
+    EVT->>AUD: event.updated row
+    A->>STD: recompute the official and projected standings, final rankings only
+    STD->>AUD: standings.recomputed row
+    A->>A: append the verification decision
     A->>A: commit
     A-->>L: after commit, ResultApproved dispatches
     L-->>UI: notifications queued, Reverb and database
     Note over A,L: The public snapshot changes only when uss:release-due runs after release_at
 ```
+
+Each called Action authorises, guards and writes its own audit row inside the shared transaction (FEA-04), so Verification does not write a lifecycle audit row itself. It writes its own rows only for the decision (`verification_decisions`), notes, photo waivers, disqualifications and denials.
 
 The same Action is called by an API controller if a staff REST route is ever added. That route would live in a COA-only group behind session authentication, never behind a PWA token ([15-roles-and-permissions.md](15-roles-and-permissions.md)).
 
@@ -255,9 +298,9 @@ The Gemini sample in `docs/reference/trackbase-information.txt` was verified aga
 | 5 | Events fired inside a transaction | `ShouldDispatchAfterCommit` | Applied, interface verified |
 | 6 | Sanctum cookie SPA auth for the PWAs | Tokens, because cookie SPA auth needs the same top-level domain and a CSRF handshake that is awkward offline (ADR-09) | Applied |
 | 7 | PHPStan "level 10" | `max` is the level name. Valid since PHPStan 2.0 (ADR-24) | Applied. `phpstan.neon` is level `max` since TB-10 |
-| 8 | Filament closure injection of Action classes | Not assumed. Spike S2 proves it or documents the fallback | Open, spike S2 |
-| 9 | Isolation by convention only | Pest `arch()` tests, Deptrac as fallback (ADR-16) | Applied in design, tests not written yet |
-| 10 | Feature providers not registered | List them in `bootstrap/providers.php` | Applied in design |
+| 8 | Filament closure injection of Action classes | Not assumed. Spike S2 proves it or documents the fallback | Resolved in TB-11: a table action closure receives a container class by type-hint, no fallback needed (`tests/Spikes/FilamentActionInjectionTest.php`) |
+| 9 | Isolation by convention only | Pest `arch()` tests, Deptrac as fallback (ADR-16) | Applied in TB-11: `tests/Architecture` (isolation per feature against `FeatureMap.php`, class rules, hygiene). Deptrac was not needed |
+| 10 | Feature providers not registered | List them in `bootstrap/providers.php` | Applied, and a test fails the build when a `Providers` class is missing from the list |
 
 ## Conventions
 
@@ -268,6 +311,7 @@ The Gemini sample in `docs/reference/trackbase-information.txt` was verified aga
 | Naming | Actions end in `Action` with one public `execute`. Enum cases TitleCase, string values snake_case. Booleans read as questions (`is`, `has`, `can`). Domain terms from [28-glossary.md](28-glossary.md) |
 | Files | Create with `php artisan make:` commands and `--no-interaction` |
 | Git | Short-lived task branches, one logical change per commit, message `type: [TB-#] Action item`, conventional types only |
-| Checks | `composer ci:check` is the one gate, and the pre-push hook and the CI workflow both run it. `commit-msg` enforces the message format and `pre-commit` fixes and formats (D37). The parts of the gate, the hooks and the planned gates are in [20-testing.md](20-testing.md) |
+| Checks | `composer ci:check` is the one gate, and the pre-push hook and the CI workflow both run it. `commit-msg` enforces the message format and `pre-commit` fixes and formats (D37). The gate is `composer check`, then `npm test` (the frontend Vitest suites), then `composer test`. The parts of the gate, the hooks and the planned gates are in [20-testing.md](20-testing.md). The Vitest suites run without a DOM (OI-74) |
+| Architecture tests | `tests/Architecture`: `StructureTest` (actions, engines, controllers, events, listeners, DTOs, `final`, provider registration, no horizontal folders), `FeatureIsolationTest` (one test per feature against the map, and shared never imports a feature), `HygieneTest` (no debug helpers, no `env()` in `app`, strict types, pure engines) |
 | Releases | Tag per deployable build. Release notes in the repo |
 | Secrets | `.env` only on the server. Nothing in the repo |

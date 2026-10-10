@@ -7,7 +7,7 @@
 | Owns IDs | Transitions `T1` to `T14`, audit rules `AUD-01` to `AUD-08` |
 | Decisions | D6, D10, D11, D26, D28 in [26-decisions.md](26-decisions.md) |
 | Related | [07-data-model.md](07-data-model.md), [09-scoring-rules.md](09-scoring-rules.md), [10-judging-rules.md](10-judging-rules.md), [15-roles-and-permissions.md](15-roles-and-permissions.md) |
-| Status | Rewritten in TB-2, 2026-10-09. Only COA can approve, reject, correct, lock, reopen or unlock |
+| Status | Rewritten in TB-2, 2026-10-09. Only COA can approve, reject, correct, lock, reopen or unlock. Corrected after the TB-11 review pass, 2026-10-10: the lock readiness check (T8) and the row lock that every COA Action takes first (ADR-42) |
 
 ## Event result lifecycle (what staff see)
 
@@ -70,7 +70,7 @@ The arrows into Draft (T7), into Approved by correction (T5) and into Reopened (
 
 ## Transition table
 
-Every transition has an actor. Guards are checked inside the Action, after the policy check, in one transaction. "Decision" is the `verification_decisions.decision` value written with it.
+Every transition has an actor. Guards are checked inside the Action, after the policy check, in one transaction and, for the COA Actions, under the row lock of the version (ADR-42). "Decision" is the `verification_decisions.decision` value written with it.
 
 | # | From | To | Actor | Guard | Side effects | Decision |
 |---|---|---|---|---|---|---|
@@ -81,7 +81,7 @@ Every transition has an actor. Guards are checked inside the Action, after the p
 | T5 | Under review | Approved (corrected) | COA member | Reason of at least 10 characters. Diff saved | **New row** with `corrected = true`, state Approved. The old row becomes Superseded. Pointer update, recompute, audit, notify the volunteer | `corrected_approved` |
 | T6 | Submitted or Under review | Rejected | COA member | Reason of at least 10 characters | Notify the volunteer. Audit | `rejected` |
 | T7 | Rejected | Draft | Volunteer | Assigned to the event | **New row**, next version number. Audit | none |
-| T8 | Approved | Locked | COA member | The final ranking is Approved and every round of the event is Approved | Set `locked_at` on the version and, through Events' `MarkEventLockedAction`, `events.locked_at`. Audit. Notify | `locked` |
+| T8 | Approved | Locked | COA member | The final ranking has an official version (Approved or Locked), and so does every round the event defines, and no newer version of any of them is waiting. A defined round that has no result at all blocks the lock with "Round X has no approved result" (`LockReadiness`) | Set `locked_at` on the version and, through Events' `MarkEventLockedAction`, `events.locked_at`. Audit. Notify | `locked` |
 | T9 | Approved or Locked | Reopened | COA member | Justification of at least 20 characters | **New row** in Reopened with `reopened_from_id`. Event shows "under review" to staff. The previous version stays official. Audit | `reopened` |
 | T10 | Reopened | Approved | COA member | Revision valid | The old official version becomes Superseded. Pointer update, recompute. **Corrected** tag on the next public release. Audit | `reopen_approved` |
 | T11 | Reopened | Discarded | COA member | Reason | The event returns to its previous state. Audit | `reopen_discarded` |
@@ -97,6 +97,8 @@ Notes:
 - A judged result enters at T1 with the system as actor ([10-judging-rules.md](10-judging-rules.md)).
 - Drafts live on the device. The server creates a version only at submit, directly in Submitted, so T1 is the first server-side transition. After a rejection the volunteer's new submission is a new version, and T7 and T1 happen in one step on the server with an audit row `result.submitted`. The `draft` state stays in the state machine for any future server-side draft.
 - Only COA performs T2 to T6 and T8 to T11. A request from any other role returns 403 and writes a denied-access audit row.
+- The approval of an event's final ranking (the `events.official_version_id` pointer) is also what locks its scoring policy, points table and entries, and a lock (T8) is a second flag on the event. A reopen of a locked result clears the event lock and leaves the official pointer until the revision is approved, so the points table stays locked through a reopen (D44, [09-scoring-rules.md](09-scoring-rules.md), OI-86).
+- A real edition cannot be closed while an approved final ranking has no `published_at` (D46). The release run publishes it after `release_at`, and the close is possible after that ([14-public-ranking.md](14-public-ranking.md)).
 
 ## Volunteer-facing status
 
@@ -118,7 +120,7 @@ Notes:
 - `release_at` lives on the version: approval time plus the release delay (event override or edition default). The public page shows what was official at the time of the last release run ([14-public-ranking.md](14-public-ranking.md)).
 - Every mutating call carries `expected_version_number`. A mismatch returns 409 `version-conflict` ([08-api.md](08-api.md)).
 - A claim (`verification_claims`) is a soft lock that prevents double work. It expires after 10 minutes without action. A second COA member who acts at the same moment sees "already handled" and the current state (FR-VER-012).
-- Optimistic concurrency, not row locks, decides a race. The Action loads the version inside the transaction and compares the expected number.
+- A race is decided under a row lock (ADR-42). Approve, correct, reject, waive photos, open and release claim take the lock of the result version first (`Subjects::lockedVersion`, which calls `ResultVersions::findForUpdate`), and the claim row with it (`Claims::findForUpdate`). Only then do they check the state, `expected_version_number` and who holds the claim. Two COA members who act at once queue on the row. The second one sees the state the first left, or the claim the first took, and gets 409. `expected_version_number` stays as the check the client sees.
 - There is no bulk approve (FR-VER-013).
 - Before approval, COA waits for the photos named by `photos_expected`, or records a photo waiver with a reason (`photo_waived`).
 
