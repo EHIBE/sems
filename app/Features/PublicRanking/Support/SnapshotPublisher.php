@@ -1,0 +1,83 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Features\PublicRanking\Support;
+
+use App\Features\Editions\DTOs\EditionData;
+use App\Features\PublicRanking\Actions\Engines\SnapshotBuilder;
+use App\Features\PublicRanking\DTOs\PublishedSnapshotData;
+use App\Features\PublicRanking\DTOs\SnapshotInput;
+use App\Features\PublicRanking\Models\PublishedSnapshot;
+use App\Features\Standings\DTOs\StandingsData;
+use App\Shared\Audit\AuditAction;
+use App\Shared\Audit\AuditEntryData;
+use App\Shared\Audit\AuditRecorder;
+use App\Shared\Audit\AuditSubject;
+use App\Shared\Authorization\ActorData;
+use Carbon\CarbonImmutable;
+
+final readonly class SnapshotPublisher
+{
+    public function __construct(
+        private SnapshotBuilder $builder,
+        private PublicSnapshotSettings $settings,
+        private AuditRecorder $audit,
+    ) {}
+
+    public function store(
+        ActorData $actor,
+        EditionData $edition,
+        StandingsData $standings,
+        CarbonImmutable $generatedAt,
+        bool $final,
+        int $versionsReleased,
+        ?string $reason = null,
+    ): PublishedSnapshotData {
+        $previous = $this->previousVersion($edition->id);
+        $version = $previous + 1;
+
+        $payload = $this->builder->execute(new SnapshotInput(
+            standings: $standings,
+            edition: $edition,
+            version: $version,
+            generatedAt: $generatedAt,
+            final: $final,
+            recentLimit: $this->settings->recentLimit,
+            noteHours: $this->settings->correctionNoteHours,
+            timezone: $this->settings->timezone,
+        ));
+
+        $snapshot = PublishedSnapshot::query()->create([
+            'edition_id' => $edition->id,
+            'version' => $version,
+            'payload' => $payload,
+        ]);
+
+        $this->audit->execute(new AuditEntryData(
+            action: AuditAction::ReleaseRun,
+            actor: $actor,
+            subject: AuditSubject::Release,
+            subjectId: $snapshot->id,
+            editionId: $edition->id,
+            before: $previous === 0 ? null : ['version' => $previous],
+            after: [
+                'version' => $version,
+                'versions_released' => $versionsReleased,
+                'departments' => count($payload['standings']),
+                'events_listed' => count($payload['recent']),
+                'final' => $final,
+            ],
+            reason: $reason,
+        ));
+
+        return new PublishedSnapshotData($edition->id, $version, $payload);
+    }
+
+    private function previousVersion(int $editionId): int
+    {
+        $maximum = PublishedSnapshot::query()->where('edition_id', $editionId)->max('version');
+
+        return is_numeric($maximum) ? (int) $maximum : 0;
+    }
+}

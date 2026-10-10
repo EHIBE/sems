@@ -11,7 +11,7 @@ it('renders the public page without a session, cookies or a user', function (): 
         ->assertOk()
         ->assertHeaderMissing('Set-Cookie')
         ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
-            ->component('Welcome')
+            ->component('Ranking')
             ->where('name', config('app.name'))
             ->missing('auth'));
 });

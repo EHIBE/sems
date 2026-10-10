@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Features\PublicRanking\Tests\Support;
+
+final class PayloadKeys
+{
+    public const array ALLOWED = [
+        'edition', 'name', 'year', 'generated_at', 'version', 'final',
+        'standings', 'rank', 'department', 'code', 'team_name', 'colors', 'fill', 'text', 'outline',
+        'points', 'gold', 'silver', 'bronze', 'events_counted', 'tied',
+        'recent', 'event', 'category', 'ranks', 'released_at', 'corrected', 'previous_ranks',
+        'notes',
+    ];
+
+    /**
+     * @param  array<array-key, mixed>  $payload
+     * @return list<string> Every key path that is not on the allow list
+     */
+    public static function violations(array $payload, string $path = ''): array
+    {
+        $violations = [];
+
+        foreach ($payload as $key => $value) {
+            $here = $path === '' ? (string) $key : $path.'.'.$key;
+
+            if (is_string($key) && ! in_array($key, self::ALLOWED, true)) {
+                $violations[] = $here;
+            }
+
+            if (is_array($value)) {
+                $violations = [...$violations, ...self::violations($value, $here)];
+            }
+        }
+
+        return $violations;
+    }
+}

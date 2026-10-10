@@ -1,0 +1,365 @@
+import type {
+    ColorTokens,
+    Department,
+    RankLine,
+    RecentResult,
+    Snapshot,
+    StandingRow,
+} from './types';
+
+export const CORRECTION_NOTE_HOURS = 24;
+
+const MANILA = 'Asia/Manila';
+
+type UnknownRecord = Record<string, unknown>;
+
+function isRecord(value: unknown): value is UnknownRecord {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function text(record: UnknownRecord, key: string): string | null {
+    const value = record[key];
+
+    return typeof value === 'string' ? value : null;
+}
+
+function whole(record: UnknownRecord, key: string): number | null {
+    const value = record[key];
+
+    return typeof value === 'number' && Number.isInteger(value) ? value : null;
+}
+
+function finite(record: UnknownRecord, key: string): number | null {
+    const value = record[key];
+
+    return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
+
+function flag(record: UnknownRecord, key: string): boolean | null {
+    const value = record[key];
+
+    return typeof value === 'boolean' ? value : null;
+}
+
+function nullableText(
+    record: UnknownRecord,
+    key: string,
+): string | null | undefined {
+    const value = record[key];
+
+    if (value === null) {
+        return null;
+    }
+
+    return typeof value === 'string' ? value : undefined;
+}
+
+function isMoment(value: string): boolean {
+    return !Number.isNaN(Date.parse(value));
+}
+
+function parseColors(value: unknown): ColorTokens | null {
+    if (!isRecord(value)) {
+        return null;
+    }
+
+    const fill = nullableText(value, 'fill');
+    const textColor = nullableText(value, 'text');
+    const outline = nullableText(value, 'outline');
+
+    if (
+        fill === undefined ||
+        textColor === undefined ||
+        outline === undefined
+    ) {
+        return null;
+    }
+
+    return { fill, text: textColor, outline };
+}
+
+function parseDepartment(value: unknown): Department | null {
+    if (!isRecord(value)) {
+        return null;
+    }
+
+    const code = text(value, 'code');
+    const name = text(value, 'name');
+    const teamName = text(value, 'team_name');
+    const colors = parseColors(value.colors);
+
+    if (
+        code === null ||
+        name === null ||
+        teamName === null ||
+        colors === null
+    ) {
+        return null;
+    }
+
+    return { code, name, team_name: teamName, colors };
+}
+
+function parseRow(value: unknown): StandingRow | null {
+    if (!isRecord(value)) {
+        return null;
+    }
+
+    const department = parseDepartment(value.department);
+    const rank = whole(value, 'rank');
+    const points = finite(value, 'points');
+    const gold = whole(value, 'gold');
+    const silver = whole(value, 'silver');
+    const bronze = whole(value, 'bronze');
+    const events = whole(value, 'events_counted');
+    const tied = flag(value, 'tied');
+
+    if (
+        department === null ||
+        rank === null ||
+        points === null ||
+        gold === null ||
+        silver === null ||
+        bronze === null ||
+        events === null ||
+        tied === null
+    ) {
+        return null;
+    }
+
+    return {
+        rank,
+        department,
+        points,
+        gold,
+        silver,
+        bronze,
+        events_counted: events,
+        tied,
+    };
+}
+
+function parseRanks(value: unknown): RankLine[] | null {
+    if (!Array.isArray(value)) {
+        return null;
+    }
+
+    const ranks: RankLine[] = [];
+
+    for (const item of value) {
+        if (!isRecord(item)) {
+            return null;
+        }
+
+        const rank = whole(item, 'rank');
+        const code = text(item, 'code');
+
+        if (rank === null || code === null) {
+            return null;
+        }
+
+        ranks.push({ rank, code });
+    }
+
+    return ranks;
+}
+
+function parseRecent(value: unknown): RecentResult | null {
+    if (!isRecord(value)) {
+        return null;
+    }
+
+    const event = text(value, 'event');
+    const category = text(value, 'category');
+    const releasedAt = text(value, 'released_at');
+    const corrected = flag(value, 'corrected');
+    const ranks = parseRanks(value.ranks);
+    const previous = parseRanks(value.previous_ranks);
+
+    if (
+        event === null ||
+        category === null ||
+        releasedAt === null ||
+        !isMoment(releasedAt) ||
+        corrected === null ||
+        ranks === null ||
+        previous === null
+    ) {
+        return null;
+    }
+
+    return {
+        event,
+        category,
+        ranks,
+        released_at: releasedAt,
+        corrected,
+        previous_ranks: previous,
+    };
+}
+
+function parseList<T>(
+    value: unknown,
+    parse: (item: unknown) => T | null,
+): T[] | null {
+    if (!Array.isArray(value)) {
+        return null;
+    }
+
+    const items: T[] = [];
+
+    for (const item of value) {
+        const parsed = parse(item);
+
+        if (parsed === null) {
+            return null;
+        }
+
+        items.push(parsed);
+    }
+
+    return items;
+}
+
+function parseNotes(value: unknown): string[] | null {
+    return parseList(value, (item) => (typeof item === 'string' ? item : null));
+}
+
+export function parseSnapshot(value: unknown): Snapshot | null {
+    if (!isRecord(value) || !isRecord(value.edition)) {
+        return null;
+    }
+
+    const editionName = text(value.edition, 'name');
+    const editionYear = whole(value.edition, 'year');
+    const generatedAt = text(value, 'generated_at');
+    const version = whole(value, 'version');
+    const final = flag(value, 'final');
+    const standings = parseList(value.standings, parseRow);
+    const recent = parseList(value.recent, parseRecent);
+    const notes = parseNotes(value.notes);
+
+    if (
+        editionName === null ||
+        editionYear === null ||
+        generatedAt === null ||
+        !isMoment(generatedAt) ||
+        version === null ||
+        final === null ||
+        standings === null ||
+        recent === null ||
+        notes === null
+    ) {
+        return null;
+    }
+
+    return {
+        edition: { name: editionName, year: editionYear },
+        generated_at: generatedAt,
+        version,
+        final,
+        standings,
+        recent,
+        notes,
+    };
+}
+
+export function isNewer(
+    candidate: Snapshot,
+    current: Snapshot | null,
+): boolean {
+    if (current === null) {
+        return true;
+    }
+
+    if (
+        candidate.edition.year !== current.edition.year ||
+        candidate.edition.name !== current.edition.name
+    ) {
+        return true;
+    }
+
+    return candidate.version >= current.version;
+}
+
+export function formatPoints(points: number): string {
+    return points.toFixed(1);
+}
+
+function manilaDay(date: Date): string {
+    return new Intl.DateTimeFormat('en-CA', {
+        timeZone: MANILA,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+    }).format(date);
+}
+
+function manilaClock(date: Date): string {
+    return new Intl.DateTimeFormat('en-GB', {
+        timeZone: MANILA,
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+    }).format(date);
+}
+
+function manilaDate(date: Date): string {
+    return new Intl.DateTimeFormat('en-US', {
+        timeZone: MANILA,
+        month: 'short',
+        day: 'numeric',
+    }).format(date);
+}
+
+export function formatClock(iso: string): string {
+    const date = new Date(iso);
+
+    return Number.isNaN(date.getTime()) ? '' : manilaClock(date);
+}
+
+export function formatStamp(iso: string, nowMs: number): string {
+    const date = new Date(iso);
+
+    if (Number.isNaN(date.getTime())) {
+        return '';
+    }
+
+    if (manilaDay(date) === manilaDay(new Date(nowMs))) {
+        return manilaClock(date);
+    }
+
+    return `${manilaDate(date)}, ${manilaClock(date)}`;
+}
+
+export function previousRanksFor(
+    result: RecentResult,
+    nowMs: number,
+    windowHours: number = CORRECTION_NOTE_HOURS,
+): RankLine[] {
+    if (!result.corrected || result.previous_ranks.length === 0) {
+        return [];
+    }
+
+    const releasedMs = Date.parse(result.released_at);
+
+    if (Number.isNaN(releasedMs)) {
+        return [];
+    }
+
+    return nowMs - releasedMs < windowHours * 3_600_000
+        ? result.previous_ranks
+        : [];
+}
+
+export function describeRanks(ranks: RankLine[]): string {
+    return ranks.map((line) => `${line.rank} ${line.code}`).join(', ');
+}
+
+export function plural(
+    count: number,
+    singular: string,
+    pluralForm: string = `${singular}s`,
+): string {
+    return `${count} ${count === 1 ? singular : pluralForm}`;
+}

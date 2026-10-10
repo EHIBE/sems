@@ -23,6 +23,7 @@ arch('pure engines use no database, clock or randomness')
         'App\\Features\\Scoring\\Actions\\Engines',
         'App\\Features\\Standings\\Actions\\Engines',
         'App\\Features\\Judging\\Actions\\Engines',
+        'App\\Features\\PublicRanking\\Actions\\Engines',
     ])
     ->not->toUse([
         'Illuminate\\Support\\Facades',

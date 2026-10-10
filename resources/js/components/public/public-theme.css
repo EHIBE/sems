@@ -1,0 +1,161 @@
+:root {
+    --pub-bg: #ffffff;
+    --pub-surface: #f4f7f5;
+    --pub-text: #111827;
+    --pub-muted: #4b5563;
+    --pub-border: #6b7280;
+    --pub-hairline: #d1d5db;
+    --pub-brand: #0b5d33;
+    --pub-brand-fill: #029347;
+    --pub-on-brand: #ffffff;
+    --pub-focus: #029347;
+    --pub-chip-edge: rgb(17 24 39 / 0.3);
+    --pub-warning-bg: #fff4db;
+    --pub-warning-text: #8a5a0b;
+    --pub-danger-bg: #fdeceb;
+    --pub-danger-text: #b42318;
+    --pub-success-bg: #e6f4ec;
+    --pub-success-text: #0b5d33;
+    --pub-info-bg: #e8eef7;
+    --pub-info-text: #243e64;
+    color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+        --pub-bg: #0f1511;
+        --pub-surface: #18211b;
+        --pub-text: #e8ede9;
+        --pub-muted: #a7b3ab;
+        --pub-border: #8a988f;
+        --pub-hairline: #2f3d34;
+        --pub-brand: #3dbe7a;
+        --pub-brand-fill: #3dbe7a;
+        --pub-on-brand: #0f1511;
+        --pub-focus: #3dbe7a;
+        --pub-chip-edge: #d4d4d4;
+        --pub-warning-bg: #3a2a08;
+        --pub-warning-text: #f2c46d;
+        --pub-danger-bg: #3d1411;
+        --pub-danger-text: #ffa39b;
+        --pub-success-bg: #12301f;
+        --pub-success-text: #8fe0b2;
+        --pub-info-bg: #16263d;
+        --pub-info-text: #a9c4ea;
+        color-scheme: dark;
+    }
+}
+
+:root[data-theme='dark'] {
+    --pub-bg: #0f1511;
+    --pub-surface: #18211b;
+    --pub-text: #e8ede9;
+    --pub-muted: #a7b3ab;
+    --pub-border: #8a988f;
+    --pub-hairline: #2f3d34;
+    --pub-brand: #3dbe7a;
+    --pub-brand-fill: #3dbe7a;
+    --pub-on-brand: #0f1511;
+    --pub-focus: #3dbe7a;
+    --pub-chip-edge: #d4d4d4;
+    --pub-warning-bg: #3a2a08;
+    --pub-warning-text: #f2c46d;
+    --pub-danger-bg: #3d1411;
+    --pub-danger-text: #ffa39b;
+    --pub-success-bg: #12301f;
+    --pub-success-text: #8fe0b2;
+    --pub-info-bg: #16263d;
+    --pub-info-text: #a9c4ea;
+    color-scheme: dark;
+}
+
+html {
+    background-color: var(--pub-bg);
+}
+
+.pub-root {
+    background-color: var(--pub-bg);
+    color: var(--pub-text);
+}
+
+.pub-surface {
+    background-color: var(--pub-surface);
+    border: 1px solid var(--pub-hairline);
+}
+
+.pub-muted {
+    color: var(--pub-muted);
+}
+
+.pub-rule {
+    border-color: var(--pub-hairline);
+}
+
+.pub-chip {
+    border: 2px solid var(--pub-chip-edge);
+}
+
+.pub-tag {
+    border: 1px solid currentColor;
+}
+
+.pub-tag-final {
+    background-color: var(--pub-success-bg);
+    color: var(--pub-success-text);
+}
+
+.pub-tag-tied {
+    background-color: var(--pub-info-bg);
+    color: var(--pub-info-text);
+}
+
+.pub-tag-corrected {
+    background-color: var(--pub-warning-bg);
+    color: var(--pub-warning-text);
+}
+
+.pub-banner-offline {
+    background-color: var(--pub-warning-bg);
+    color: var(--pub-warning-text);
+}
+
+.pub-banner-error {
+    background-color: var(--pub-danger-bg);
+    color: var(--pub-danger-text);
+}
+
+.pub-note {
+    background-color: var(--pub-info-bg);
+    color: var(--pub-info-text);
+}
+
+.pub-button {
+    background-color: var(--pub-surface);
+    border: 1px solid var(--pub-border);
+    color: var(--pub-text);
+}
+
+.pub-link {
+    color: var(--pub-brand);
+}
+
+.pub-root :focus-visible {
+    outline: 3px solid var(--pub-focus);
+    outline-offset: 2px;
+}
+
+.pub-skip {
+    background-color: var(--pub-brand);
+    color: var(--pub-on-brand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pub-root *,
+    .pub-root *::before,
+    .pub-root *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}
