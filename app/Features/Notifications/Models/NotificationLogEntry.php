@@ -15,16 +15,16 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * @property int $id
+ * @property int|null $edition_id
  * @property string $notification_type
  * @property NotificationChannel $channel
  * @property string $recipient_type
  * @property int|null $recipient_id
+ * @property int|null $subject_id
  * @property DeliveryStatus $status
  * @property int $attempts
  * @property string|null $error
  * @property CarbonImmutable $created_at
- * @property int|null $edition_id
- * @property int|null $subject_id
  *
  * @method static \Database\Factories\NotificationLogEntryFactory factory($count = null, $state = [])
  *

@@ -49,7 +49,7 @@ final readonly class QueueDepthQuery
         $row = $this->database->table($this->tables->jobs)->selectRaw(
             'count(case when reserved_at is null and available_at <= ? then 1 end) as ready, '
             .'count(case when reserved_at is not null then 1 end) as running, '
-            .'count(case when reserved_at is null and available_at > ? then 1 end) as delayed, '
+            .'count(case when reserved_at is null and available_at > ? then 1 end) as delayed_jobs, '
             .'min(case when reserved_at is null and available_at <= ? then available_at end) as oldest',
             [$now, $now, $now],
         )->first();
@@ -69,7 +69,7 @@ final readonly class QueueDepthQuery
     private function detail(stdClass $row, int $ready, int $waitingSeconds): string
     {
         $running = Row::integer($row, 'running');
-        $delayed = Row::integer($row, 'delayed');
+        $delayed = Row::integer($row, 'delayed_jobs');
         $oldest = $ready > 0 ? ' Oldest waiting job: '.intdiv($waitingSeconds, 60).' min.' : '';
 
         return "{$running} running, {$delayed} delayed.{$oldest} Warning after {$this->warningAfterMinutes} min of waiting, critical after {$this->criticalAfterMinutes} min.";

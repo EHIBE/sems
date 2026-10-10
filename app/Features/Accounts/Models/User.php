@@ -30,17 +30,17 @@ use Laravel\Sanctum\PersonalAccessToken;
 /**
  * @property int $id
  * @property string $name
+ * @property string $username
  * @property string|null $email
  * @property CarbonImmutable|null $email_verified_at
  * @property string $password
- * @property string|null $remember_token
- * @property CarbonImmutable|null $created_at
- * @property CarbonImmutable|null $updated_at
- * @property string $username
  * @property Role $role
  * @property int|null $department_id
  * @property bool $active
  * @property bool $must_change_password
+ * @property string|null $remember_token
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
  * @property CarbonImmutable|null $deleted_at
  * @property-read DatabaseNotificationCollection<int, DatabaseNotification> $notifications
  * @property-read int|null $notifications_count

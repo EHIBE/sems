@@ -35,7 +35,7 @@
 |---|---|---|
 | Unit | `tests/Unit`, `app/Features/*/Tests/Unit` | Pure engines, DTOs, value objects, policies without a database. 71 files in the features |
 | Feature | `tests/Feature`, `app/Features/*/Tests/Feature` | Actions, models and constraints, policies, API endpoints, console commands, providers, Filament pages. 240 files in the features. `tests/Feature` holds the end-to-end flows and the shared kernel tests (below) |
-| Architecture | `tests/Architecture` | `arch()` rules and the feature dependency map, no database |
+| Architecture | `tests/Architecture` | `arch()` rules, the feature dependency map and a scan that no raw SQL string aliases a column to a MySQL reserved word (`RawSqlTest`), no database |
 | AccessMatrix | `tests/AccessMatrix` | The role by ability and role by route matrix |
 | Spikes | `tests/Spikes` | The Phase 0 spikes kept as tests: S2 (Filament action closure injection), S6 (panel discovery per feature folder) and S8 (generated columns and circular foreign keys) |
 
