@@ -2,7 +2,25 @@
 
 declare(strict_types=1);
 
+use App\Shared\Http\PwaShellController;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
-Route::get('/', fn () => Inertia::render('Welcome'))->name('home');
+Route::withoutMiddleware([
+    EncryptCookies::class,
+    AddQueuedCookiesToResponse::class,
+    StartSession::class,
+    ShareErrorsFromSession::class,
+    PreventRequestForgery::class,
+])->group(function (): void {
+    foreach (['volunteer', 'judge'] as $app) {
+        Route::get('/'.$app.'/{path?}', PwaShellController::class)
+            ->where('path', '.*')
+            ->defaults('app', $app)
+            ->name('pwa.'.$app);
+    }
+});

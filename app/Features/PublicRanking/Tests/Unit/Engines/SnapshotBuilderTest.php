@@ -1,0 +1,307 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Features\PublicRanking\Actions\Engines\SnapshotBuilder;
+use App\Features\PublicRanking\Support\SnapshotJson;
+use App\Features\PublicRanking\Tests\Support\FixtureStandings;
+use App\Features\PublicRanking\Tests\Support\PayloadKeys;
+use App\Features\Standings\DTOs\StandingEventData;
+
+it('builds the public document of docs/14 from released standings', function (): void {
+    $standings = FixtureStandings::standings(
+        [
+            FixtureStandings::row('BC', 1, 270, gold: 2, silver: 1, events: 3),
+            FixtureStandings::row('CEAT', 2, 263, gold: 1, silver: 2, events: 3),
+        ],
+        [FixtureStandings::event('Basketball', 'Sports', ['BC' => 1, 'CEAT' => 2, 'CEAS' => 3, 'SHS' => 4, 'CHS' => 5], FixtureStandings::at('2026-12-14 08:05:00'))],
+    );
+
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input($standings));
+
+    expect($payload)->toBe([
+        'edition' => ['id' => 1, 'name' => 'NDDU Intramurals 2026', 'year' => 2026],
+        'generated_at' => '2026-12-14T16:05:00+08:00',
+        'version' => 17,
+        'final' => false,
+        'standings' => [
+            [
+                'rank' => 1,
+                'department' => [
+                    'code' => 'BC',
+                    'name' => 'Business College',
+                    'team_name' => 'Red Lions',
+                    'colors' => ['fill' => '#C8102E', 'text' => '#FFFFFF', 'outline' => null],
+                ],
+                'points' => 27.0,
+                'gold' => 2,
+                'silver' => 1,
+                'bronze' => 0,
+                'events_counted' => 3,
+                'tied' => false,
+            ],
+            [
+                'rank' => 2,
+                'department' => [
+                    'code' => 'CEAT',
+                    'name' => 'College of Engineering, Architecture, and Technology',
+                    'team_name' => 'Orange Foxes',
+                    'colors' => ['fill' => '#F26B0F', 'text' => '#000000', 'outline' => null],
+                ],
+                'points' => 26.3,
+                'gold' => 1,
+                'silver' => 2,
+                'bronze' => 0,
+                'events_counted' => 3,
+                'tied' => false,
+            ],
+        ],
+        'recent' => [
+            [
+                'event' => 'Basketball',
+                'category' => 'Sports',
+                'ranks' => [
+                    ['rank' => 1, 'code' => 'BC'],
+                    ['rank' => 2, 'code' => 'CEAT'],
+                    ['rank' => 3, 'code' => 'CEAS'],
+                    ['rank' => 4, 'code' => 'SHS'],
+                    ['rank' => 5, 'code' => 'CHS'],
+                ],
+                'released_at' => '2026-12-14T16:05:00+08:00',
+                'corrected' => false,
+                'previous_ranks' => [],
+            ],
+        ],
+        'notes' => [],
+    ]);
+});
+
+it('writes points as a one decimal number taken from integer tenths', function (): void {
+    $standings = FixtureStandings::standings([
+        FixtureStandings::row('BC', 1, 270),
+        FixtureStandings::row('CEAT', 2, 263),
+        FixtureStandings::row('CEAS', 3, 5),
+        FixtureStandings::row('SHS', 4, 0),
+    ]);
+
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input($standings));
+    $json = new SnapshotJson()->encode($payload);
+
+    expect(array_column($payload['standings'], 'points'))->toBe([27.0, 26.3, 0.5, 0.0]);
+    expect($json)->toContain('"points":27.0');
+    expect($json)->toContain('"points":26.3');
+    expect($json)->toContain('"points":0.5');
+    expect($json)->toContain('"points":0.0');
+});
+
+it('keeps the standing rows in the order the standings gave them', function (): void {
+    $standings = FixtureStandings::standings([
+        FixtureStandings::row('CEAT', 1, 100),
+        FixtureStandings::row('BC', 2, 80),
+        FixtureStandings::row('CHS', 3, 60),
+    ]);
+
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input($standings));
+
+    expect(array_map(static fn (array $row): string => $row['department']['code'], $payload['standings']))->toBe(['CEAT', 'BC', 'CHS']);
+});
+
+it('lists at most the recent limit, the most recently released first', function (): void {
+    $events = [];
+
+    foreach (range(1, 5) as $number) {
+        $events[] = FixtureStandings::event('Event '.$number, 'Sports', ['BC' => 1, 'CEAT' => 2], FixtureStandings::at('2026-12-14 0'.$number.':00:00'), eventId: $number);
+    }
+
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input(FixtureStandings::standings([], $events), generatedAt: '2026-12-14 09:00:00', recentLimit: 3));
+
+    expect(array_column($payload['recent'], 'event'))->toBe(['Event 5', 'Event 4', 'Event 3']);
+});
+
+it('lists nothing when the recent limit is zero', function (): void {
+    $events = [FixtureStandings::event('Basketball', 'Sports', ['BC' => 1], FixtureStandings::at('2026-12-14 08:00:00'))];
+
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input(FixtureStandings::standings([], $events), recentLimit: 0));
+
+    expect($payload['recent'])->toBe([]);
+});
+
+it('leaves out a ranking without a release time or released after the generation time', function (): void {
+    $events = [
+        FixtureStandings::event('Released', 'Sports', ['BC' => 1], FixtureStandings::at('2026-12-14 08:00:00'), eventId: 1),
+        FixtureStandings::event('Not released', 'Sports', ['BC' => 1], null, eventId: 2),
+        FixtureStandings::event('Future', 'Sports', ['BC' => 1], FixtureStandings::at('2026-12-14 08:05:01'), eventId: 3),
+        FixtureStandings::event('On time', 'Sports', ['BC' => 1], FixtureStandings::at('2026-12-14 08:05:00'), eventId: 4),
+    ];
+
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input(FixtureStandings::standings([], $events), generatedAt: '2026-12-14 08:05:00'));
+
+    expect(array_column($payload['recent'], 'event'))->toBe(['On time', 'Released']);
+});
+
+it('keeps the previous ranks of a correction only while it is less than the note window old', function (int $ageSeconds, bool $shown): void {
+    $generatedAt = FixtureStandings::at('2026-12-15 08:00:00');
+    $events = [
+        FixtureStandings::event('Basketball', 'Sports', ['CEAT' => 1, 'BC' => 2], $generatedAt->subSeconds($ageSeconds), corrected: true, previous: ['BC' => 1, 'CEAT' => 2]),
+    ];
+
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input(FixtureStandings::standings([], $events), generatedAt: '2026-12-15 08:00:00'));
+
+    expect($payload['recent'][0]['corrected'])->toBeTrue();
+    expect($payload['recent'][0]['previous_ranks'])->toBe($shown ? [['rank' => 1, 'code' => 'BC'], ['rank' => 2, 'code' => 'CEAT']] : []);
+})->with([
+    'just released' => [0, true],
+    'a second short of the window' => [86399, true],
+    'exactly the window' => [86400, false],
+    'a day and a half' => [129600, false],
+]);
+
+it('honours a different note window', function (): void {
+    $events = [
+        FixtureStandings::event('Basketball', 'Sports', ['CEAT' => 1, 'BC' => 2], FixtureStandings::at('2026-12-14 08:00:00'), corrected: true, previous: ['BC' => 1, 'CEAT' => 2]),
+    ];
+
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input(FixtureStandings::standings([], $events), generatedAt: '2026-12-14 09:00:00', noteHours: 1));
+
+    expect($payload['recent'][0]['previous_ranks'])->toBe([]);
+});
+
+it('does not show previous ranks for a ranking that is not a correction', function (): void {
+    $events = [
+        FixtureStandings::event('Basketball', 'Sports', ['BC' => 1, 'CEAT' => 2], FixtureStandings::at('2026-12-14 08:00:00'), corrected: false, previous: ['CEAT' => 1, 'BC' => 2]),
+    ];
+
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input(FixtureStandings::standings([], $events)));
+
+    expect($payload['recent'][0]['corrected'])->toBeFalse();
+    expect($payload['recent'][0]['previous_ranks'])->toBe([]);
+});
+
+it('shows a correction without previous ranks as corrected with an empty note', function (): void {
+    $events = [
+        FixtureStandings::event('Basketball', 'Sports', ['BC' => 1, 'CEAT' => 2], FixtureStandings::at('2026-12-14 08:00:00'), corrected: true),
+    ];
+
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input(FixtureStandings::standings([], $events)));
+
+    expect($payload['recent'][0]['corrected'])->toBeTrue();
+    expect($payload['recent'][0]['previous_ranks'])->toBe([]);
+});
+
+it('adds one note for each tied group and none when nothing is tied', function (): void {
+    $tied = FixtureStandings::standings([
+        FixtureStandings::row('CEAS', 1, 300),
+        FixtureStandings::row('BC', 2, 200, tied: true),
+        FixtureStandings::row('CEAT', 2, 200, tied: true),
+        FixtureStandings::row('SHS', 4, 100, tied: true),
+        FixtureStandings::row('CHS', 4, 100, tied: true),
+    ]);
+    $clear = FixtureStandings::standings([FixtureStandings::row('BC', 1, 300), FixtureStandings::row('CEAT', 2, 200)]);
+
+    $builder = new SnapshotBuilder;
+
+    expect($builder->execute(FixtureStandings::input($tied))['notes'])->toBe([
+        'BC and CEAT are tied on points and every tie-break rule. COA will decide.',
+        'SHS and CHS are tied on points and every tie-break rule. COA will decide.',
+    ]);
+    expect($builder->execute(FixtureStandings::input($clear))['notes'])->toBe([]);
+});
+
+it('names three tied departments with a comma and an and', function (): void {
+    $standings = FixtureStandings::standings([
+        FixtureStandings::row('BC', 1, 200, tied: true),
+        FixtureStandings::row('CEAT', 1, 200, tied: true),
+        FixtureStandings::row('CEAS', 1, 200, tied: true),
+    ]);
+
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input($standings));
+
+    expect($payload['notes'])->toBe(['BC, CEAT and CEAS are tied on points and every tie-break rule. COA will decide.']);
+});
+
+it('marks tied rows in the standings', function (): void {
+    $standings = FixtureStandings::standings([
+        FixtureStandings::row('BC', 1, 200, tied: true),
+        FixtureStandings::row('CEAT', 1, 200, tied: true),
+        FixtureStandings::row('CHS', 3, 100),
+    ]);
+
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input($standings));
+
+    expect(array_column($payload['standings'], 'tied'))->toBe([true, true, false]);
+});
+
+it('builds an empty document before anything counts', function (): void {
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input(FixtureStandings::standings([]), version: 1));
+
+    expect($payload['standings'])->toBe([]);
+    expect($payload['recent'])->toBe([]);
+    expect($payload['notes'])->toBe([]);
+    expect($payload['version'])->toBe(1);
+});
+
+it('carries the final flag of a closed edition', function (): void {
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input(FixtureStandings::standings([]), final: true));
+
+    expect($payload['final'])->toBeTrue();
+});
+
+it('gives the same document for the same input', function (): void {
+    $input = FixtureStandings::input(FixtureStandings::standings(
+        [FixtureStandings::row('BC', 1, 270, tied: true), FixtureStandings::row('CEAT', 1, 270, tied: true)],
+        [FixtureStandings::event('Basketball', 'Sports', ['BC' => 1, 'CEAT' => 2], FixtureStandings::at('2026-12-14 08:00:00'))],
+    ));
+
+    $builder = new SnapshotBuilder;
+
+    expect($builder->execute($input))->toBe($builder->execute($input));
+});
+
+it('puts only allow listed keys in the document', function (): void {
+    $events = [
+        FixtureStandings::event('Basketball', 'Sports', ['CEAT' => 1, 'BC' => 2], FixtureStandings::at('2026-12-14 08:00:00'), corrected: true, previous: ['BC' => 1, 'CEAT' => 2]),
+    ];
+    $standings = FixtureStandings::standings([
+        FixtureStandings::row('BC', 1, 270, gold: 1, tied: true),
+        FixtureStandings::row('CEAT', 1, 270, silver: 1, tied: true),
+    ], $events);
+
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input($standings));
+
+    expect(PayloadKeys::violations($payload))->toBe([]);
+    expect(array_keys($payload))->toBe(['edition', 'generated_at', 'version', 'final', 'standings', 'recent', 'notes']);
+});
+
+it('leaves every internal id out of the document except the id of the edition', function (): void {
+    $events = [FixtureStandings::event('Basketball', 'Sports', ['BC' => 1, 'CEAT' => 2], FixtureStandings::at('2026-12-14 08:00:00'), eventId: 4242)];
+    $standings = FixtureStandings::standings([FixtureStandings::row('BC', 1, 270)], $events);
+
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input($standings));
+    $json = new SnapshotJson()->encode($payload);
+
+    expect($payload['edition']['id'])->toBe(FixtureStandings::edition()->id);
+    expect($json)->not->toContain('4242');
+    expect($json)->not->toContain('department_id');
+    expect($json)->not->toContain('event_id');
+    expect($json)->not->toContain('version_id');
+    expect($json)->not->toContain('inputs_hash');
+    expect(PayloadKeys::violations($payload))->toBe([]);
+});
+
+it('does not touch the events it is given', function (): void {
+    $event = FixtureStandings::event('Basketball', 'Sports', ['BC' => 1], FixtureStandings::at('2026-12-14 08:00:00'));
+    $input = FixtureStandings::input(FixtureStandings::standings([], [$event]));
+
+    new SnapshotBuilder()->execute($input);
+
+    expect($input->standings->events[0])->toBeInstanceOf(StandingEventData::class);
+    expect($input->standings->events[0]->eventName)->toBe('Basketball');
+});
+
+it('is a pure function: no clock, randomness, facade, container or database in its source', function (): void {
+    $source = file_get_contents(dirname(__DIR__, 3).'/Actions/Engines/SnapshotBuilder.php');
+
+    expect($source)->toBeString();
+    expect(preg_match('/\b(now|today|time|microtime|date|rand|mt_rand|random_int|shuffle|array_rand|str_shuffle|uniqid|app|resolve|config|env)\s*\(/', (string) $source))->toBe(0);
+    expect(preg_match('/Illuminate\\\\|Carbon\\\\|Facades|DB::|Clock/', (string) $source))->toBe(0);
+});

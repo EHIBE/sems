@@ -6,7 +6,7 @@
 | Answers | What a feature must do and at which priority. Which scenario proves it. Which decision or open item shapes it |
 | Owns IDs | `FR-ACC-001` to `FR-AUD-005` (172 requirements across 13 modules) |
 | Related | [01-prd.md](01-prd.md) (scope), [03-non-functional-requirements.md](03-non-functional-requirements.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [20-testing.md](20-testing.md) |
-| Status | Moved from the PRD in TB-2, 2026-10-09, with corrections listed in [30-change-log.md](30-change-log.md) |
+| Status | Moved from the PRD in TB-2, 2026-10-09, with corrections listed in [30-change-log.md](30-change-log.md). FR-ACC-006, FR-ACC-010, FR-EVT-002, FR-EVT-008 and FR-EVT-019 were extended after the TB-11 review pass, 2026-10-10 (CL-59, CL-62, CL-69, CL-76) |
 
 Priority labels: **M** = MVP, **R2** = Release 2, **S** = Stretch. Detail for data fields lives in [07-data-model.md](07-data-model.md). IDs follow `FR-<MODULE>-<number>` and are stable. Each Gherkin scenario has one named Pest test ([20-testing.md](20-testing.md)).
 
@@ -22,11 +22,11 @@ Priority labels: **M** = MVP, **R2** = Release 2, **S** = Stretch. Detail for da
 | FR-ACC-003 | Judges are identity records, not user accounts. Each judge has a handle (for example `HYS-J03`) and a PIN per event | M |
 | FR-ACC-004 | Panel access is decided by role in `canAccessPanel`. Roles: `jpg_admin`, `ssg_officer`, `coa_member`, `tvp_staff` | M |
 | FR-ACC-005 | Volunteers authenticate to the volunteer PWA and receive a Sanctum token with ability `volunteer` and expiry of 14 days | M |
-| FR-ACC-006 | Judges authenticate with handle + PIN and receive a token for the one event whose PIN matches, with ability `judge:event:{id}` and expiry at event end plus 6 hours (D32) | M |
+| FR-ACC-006 | Judges authenticate with handle + PIN and receive a token for the one event whose PIN matches, with ability `judge:event:{id}` and expiry at event end plus 6 hours, stored in UTC (D32, D42) | M |
 | FR-ACC-007 | 5 consecutive failed PIN attempts per judge handle lock the handle for 15 minutes. The response is the same for real and unknown handles. SSG or JPG can unlock and reset (D32) | M |
 | FR-ACC-008 | Initial passwords are generated, shown once, and must be changed at first login | M |
 | FR-ACC-009 | SSG and JPG can reset volunteer passwords without email. COA and TVP staff reset through JPG | M |
-| FR-ACC-010 | Deactivating an account revokes all its tokens and ends its sessions | M |
+| FR-ACC-010 | Deactivating an account revokes all its tokens, ends its sessions and rotates its remember token. The routes that sit outside the panels and use a web session or staff token (`/broadcasting/auth`, `/staff/attachments/{attachment}`) refuse a deactivated account, or one that must change its password, with 403 (ADR-41, ADR-43) | M |
 | FR-ACC-011 | Filament's built-in two-factor sign-in is enabled for `jpg_admin`, `ssg_officer` and `coa_member` (D34). Filament 5.10.1 ships `multiFactorAuthentication()` with app and email providers. Spike S6 confirms the setup | R2 |
 | FR-ACC-012 | Idle session timeout for panels: 120 minutes | M |
 | FR-ACC-013 | Bulk volunteer import from CSV | R2 |
@@ -55,13 +55,13 @@ Scenario: Judge PIN lockout
 | ID | Requirement | Pri |
 |---|---|---|
 | FR-EVT-001 | Edition record: name (editable), year, start date, end date, status (`draft`, `active`, `closed`), kind (`real`, `rehearsal`). Decision D17 | M |
-| FR-EVT-002 | Only one `real` edition can be `active`. Any number of `rehearsal` editions can exist | M |
+| FR-EVT-002 | Only one `real` edition can be `active`. Any number of `rehearsal` editions can exist. A `real` edition cannot be closed while an approved final ranking of it has not been published (409, D46) | M |
 | FR-EVT-003 | Categories as data (name, slug, color token). Seeded: Sports, Academic, Socio-Cultural, Hiyas, Partner Clubs | M |
 | FR-EVT-004 | Venues as data. Seeded from both schedules: Covered Area 1, Covered Area 2, Open Field, Takraw Court, Tennis Court, Fitness Center, Library, Auditorium, Conference Room C, NDDU Grounds, HRM Building, LS 409, LS 411, AVR 1, RB | M |
 | FR-EVT-005 | Departments as data: code, name, team name, color tokens, logo. Seeded with the 5 departments | M |
 | FR-EVT-006 | Event record: name, category, scoring format (`rank_points`, `round_robin`, `rubric`), is_scored, is_judged, points table, tie policy, forfeit policy, status | M |
 | FR-EVT-007 | Event sessions: one event has many scheduled sessions (date, start, venue, label such as "Round 1"). End time and venue are optional because the source schedules lack them (D33, OI-52). A tournament across days is one event with many sessions | M |
-| FR-EVT-008 | Event entries: by default one entry per department. SSG can exclude a department (no participant) or add several entries for one department | M |
+| FR-EVT-008 | Event entries: by default one entry per department. SSG can exclude a department (no participant) or add several entries for one department. Once the event has any result version or forfeit report, entries cannot be added, restored, relabelled or removed (422), and once its final ranking is approved they cannot change at all (403, FR-EVT-019) | M |
 | FR-EVT-009 | Points table per event: rank number to points. Validation: ranks contiguous from 1, points non-negative, non-increasing | M |
 | FR-EVT-010 | Copy points table from another event | M |
 | FR-EVT-011 | Assign one or more volunteers per event, one marked primary | M |
@@ -72,7 +72,7 @@ Scenario: Judge PIN lockout
 | FR-EVT-016 | Clone events from a previous edition | R2 |
 | FR-EVT-017 | A judged event automatically creates its judging setup record (decision from the information file) | M |
 | FR-EVT-018 | Warn on duplicate event names within an edition. The data model has a unique constraint on (`edition_id`, `name`), so the warning is the validation message (OI-54) | M |
-| FR-EVT-019 | Once any result is Approved for an event, SSG cannot change its points table or scoring format. Only COA reopen ([verification and audit](11-verification-and-audit.md)) can unlock, and a recalculation follows | M |
+| FR-EVT-019 | Once the final ranking of an event is Approved, SSG cannot change its points table, scoring format, scored or judged flag, tie policy, forfeit policy or round combination rule, or its entries (D44). Once the event has any result version, the judged flag and the kind of a round cannot change either. The release delay override stays editable. Only COA reopen ([verification and audit](11-verification-and-audit.md)) can unlock, and a recalculation follows. As built nothing lifts the lock (OI-86, [09-scoring-rules.md](09-scoring-rules.md)) | M |
 
 **Acceptance criteria**
 

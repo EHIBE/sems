@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Shared\Audit;
+
+enum AuditAction: string
+{
+    case ResultSubmitted = 'result.submitted';
+    case ResultOpened = 'result.opened';
+    case ResultClaimExpired = 'result.claim_expired';
+    case ResultApproved = 'result.approved';
+    case ResultCorrected = 'result.corrected';
+    case ResultRejected = 'result.rejected';
+    case ResultLocked = 'result.locked';
+    case ResultReopened = 'result.reopened';
+    case ResultReopenApproved = 'result.reopen_approved';
+    case ResultReopenDiscarded = 'result.reopen_discarded';
+    case ResultSuperseded = 'result.superseded';
+    case ResultNoteAdded = 'result.note_added';
+    case ResultPhotoWaived = 'result.photo_waived';
+    case ResultPhotoAttached = 'result.photo_attached';
+    case ResultPublished = 'result.published';
+    case ForfeitReported = 'forfeit.reported';
+    case ForfeitConfirmed = 'forfeit.confirmed';
+    case ForfeitDismissed = 'forfeit.dismissed';
+    case ForfeitPhotoAttached = 'forfeit.photo_attached';
+    case EntryDisqualified = 'entry.disqualified';
+    case JudgeLocked = 'judge.locked';
+    case JudgeUnlocked = 'judge.unlocked';
+    case JudgeAssigned = 'judge.assigned';
+    case JudgeAssignmentRemoved = 'judge.assignment_removed';
+    case JudgeScoresEnteredByCoa = 'judge.scores_entered_by_coa';
+    case JudgePinReset = 'judge.pin_reset';
+    case JudgeLockout = 'judge.lockout';
+    case JudgeUnlockRequested = 'judge.unlock_requested';
+    case JudgeUnlockRequestAnswered = 'judge.unlock_request_answered';
+    case JudgingSetupUpdated = 'judging.setup_updated';
+    case AuthLoginFailed = 'auth.login_failed';
+    case AuthLockout = 'auth.lockout';
+    case AuthDenied = 'auth.denied';
+    case AccountCreated = 'account.created';
+    case AccountUpdated = 'account.updated';
+    case AccountDeactivated = 'account.deactivated';
+    case AccountPasswordReset = 'account.password_reset';
+    case EventCreated = 'event.created';
+    case EventUpdated = 'event.updated';
+    case EventRescheduled = 'event.rescheduled';
+    case PointsTableUpdated = 'points_table.updated';
+    case RoundUpdated = 'round.updated';
+    case SettingsUpdated = 'settings.updated';
+    case EditionUpdated = 'edition.updated';
+    case DirectoryUpdated = 'directory.updated';
+    case StandingsRecomputed = 'standings.recomputed';
+    case TieDecided = 'tie.decided';
+    case ReleaseRun = 'release.run';
+    case RehearsalReset = 'rehearsal.reset';
+    case BackupTriggered = 'backup.triggered';
+    case JobRetried = 'job.retried';
+}

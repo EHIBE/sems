@@ -7,7 +7,7 @@
 | Owns IDs | Rules `PUB-01` to `PUB-08`. Requirements are `FR-PUB-*` in [02-functional-requirements.md](02-functional-requirements.md) |
 | Decisions | D7, D18, D27, D29, ADR-18, ADR-20, ADR-27 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [04-architecture.md](04-architecture.md) |
-| Status | Rewritten in TB-2, 2026-10-09 |
+| Status | Rewritten in TB-2, 2026-10-09. Updated to the as-built feature in TB-11, 2026-10-10 (`app/Features/PublicRanking`, `resources/js/pages/Ranking.vue`, `resources/js/components/public`). The nginx behaviour (stale shell, snapshot file, caching) is written in `deploy/nginx/trackbase-uss.conf` and has never run on a host: spike S5 is open. The 105 second timing is arithmetic, not a measurement. Corrected after the TB-11 review pass, 2026-10-10: the payload carries `edition.id`, the file is served and removed by edition, a release run that released nothing sends no `ReleaseCompleted`, and a close is refused while approved results wait for release |
 
 ## Purpose and rules
 
@@ -15,13 +15,13 @@ Show verified department standings to anyone, after the release delay, with no l
 
 | ID | Rule |
 |---|---|
-| PUB-01 | Only data from official versions (state Approved or Locked) of a **final ranking** with `release_at` in the past (D28). Round results are not public |
-| PUB-02 | The snapshot is built on the server. The browser never receives unreleased data, not even hidden |
-| PUB-03 | No volunteer names, judge handles, photos or audit data. Departments only (OI-15) |
-| PUB-04 | The release delay default is 120 minutes. SSG can change it, globally and per event (D7) |
-| PUB-05 | Only the single active real edition is released. After it is closed its last snapshot stays and the page shows it with a Final badge, and no new release runs. Rehearsal editions never reach the snapshot |
+| PUB-01 | Only data from official versions (state Approved or Locked) of a **final ranking** (`round_id` null) with `release_at` in the past and no `published_at` (D28). Round results are not public. This is the query `EloquentReleasableResults` |
+| PUB-02 | The snapshot is built on the server. The browser never receives unreleased data, not even hidden. The snapshot is built from the **released** standings view, which counts published versions only |
+| PUB-03 | No volunteer names, judge handles, photos or audit data. Departments only (OI-15). The snapshot has no user ids, and the page is rendered without any user |
+| PUB-04 | The release delay default is 120 minutes (`editions.release_delay_minutes`). SSG can change it, globally and per event (`events.release_delay_override`) (D7). The delay is applied when a result is approved: it sets `release_at` |
+| PUB-05 | Only the single active real edition is released. After it is closed its last snapshot stays and the page shows it with a Final badge, and no new release runs. A real edition cannot be closed while an approved final ranking has not been published (D46), so the last snapshot holds every approved result. Rehearsal editions never reach the snapshot (`PublicSnapshotLocator` skips them) |
 | PUB-06 | Fail closed. If the scheduler stops, the page freezes at the last release. It never leaks and never releases early |
-| PUB-07 | The page shell is the same for everyone and carries no user data. `HandleInertiaRequests` shares no user on this route |
+| PUB-07 | The page shell is the same for everyone and carries no user data. The route has no session, no cookie encryption and no CSRF cookie. `HandleInertiaRequests` shares only the application name on it |
 | PUB-08 | A correction after release is visible: a **Corrected** tag, the time, and the previous rank as a note for 24 hours. Public numbers never change silently |
 
 ## Release process
@@ -36,49 +36,52 @@ sequenceDiagram
     participant B as Browser, polls every 30 s
     S->>R: uss:release-due, withoutOverlapping
     R->>DB: find official final versions, release_at passed, published_at empty, active real edition
-    R->>DB: mark published, compute released standings, store standing snapshot and published snapshot version n
+    R->>DB: mark published, compute released standings, store standing snapshot and published snapshot version n, audit row
     DB-->>R: commit
-    R->>F: write temp file, atomic rename
-    R-->>R: broadcast ReleaseCompleted after commit
+    R->>F: write temp file, fsync, atomic rename
+    R-->>R: dispatch ReleaseCompleted after commit
     B->>N: GET /board/standings.json with If-None-Match
     N->>F: serve file from disk, no PHP
     N-->>B: 200 with new ETag, or 304 if unchanged
 ```
 
-1. A scheduler entry runs `uss:release-due` every minute with `withoutOverlapping`.
-2. It finds official versions of final rankings with `release_at <= now` and no `published_at`, in the active real edition.
-3. In one transaction it marks them published (through the Submissions public Action), recomputes the **released** standings from published versions only (through the Standings public Action), and stores a `standing_snapshots` row and a `published_snapshots` row with the next `version`.
-4. After the commit it writes `standings.json` with a temporary file and an atomic rename, and broadcasts `ReleaseCompleted`.
-5. The command is idempotent. If the file write fails after the commit, the next run compares the newest `published_snapshots.version` with the file's `version` and rewrites the file.
-6. Failure handling: if it fails it runs again the next minute. If release lag passes 5 minutes, JPG gets an alert. A health check also alerts JPG when the last scheduler run is older than 3 minutes. These are two different measures: lag of a due release, and age of the last run.
+1. A scheduler entry runs `uss:release-due` every minute with `withoutOverlapping` (`routes/console.php`).
+2. `ReleaseDueAction` finds official versions of final rankings with `release_at <= now` and no `published_at`, in the active real edition.
+3. In one transaction it marks them published (`MarkVersionsPublishedAction`, the Submissions public Action), recomputes the **released** standings from published versions only (`RecomputeStandingsAction`, the Standings public Action, which stores the `standing_snapshots` row), builds the document with the pure `SnapshotBuilder`, and stores a `published_snapshots` row with the next `version` and a `release.run` audit row.
+4. After the commit it writes `storage/app/board/standings.json` with a temporary file in the same folder, `fsync`, mode 0644 and an atomic rename, then dispatches `ReleaseCompleted` (which Notifications and Health listen to) **only when the run released at least one version**. A repair of the file, or the final snapshot of a closed edition, dispatches nothing, so Health's last release time and the "Public release done" notification follow real releases only. The write refuses a document whose `version` differs from the version being written. Known limitation: when a release commits and the file write then fails, the next run repairs the file as a rewrite, and no `ReleaseCompleted` is sent for that release.
+5. The command is idempotent. When nothing is due it compares the newest `published_snapshots` row with the file (its `edition.id`, `version` and `generated_at`) and rewrites the file when they differ, with an audit row `release.run` and the reason `snapshot_file_rewritten`. When no snapshot belongs to the current public edition (for example the active real edition has not released yet) and a file exists, the run removes the file with an audit row `release.run`, the reason `snapshot_file_removed` and the outcome `Cleared`, and prints `Removed the snapshot file because no snapshot belongs to the current edition.` nginx serves the file directly, so it can still serve an old file for up to one scheduler tick (60 s) before the removal. If the file write fails after the commit, the command prints the error and exits with failure, and the next run rewrites the file.
+6. Closing an edition: when no real edition is active and the newest snapshot belongs to a closed real edition that is not yet final, the next run stores one more snapshot version with `final: true` (reason `edition_closed`) and writes it. After that nothing new is released.
+7. Failure handling: if it fails it runs again the next minute. The Health feature raises a `health.alert` to JPG when the release lag passes the `health.release_lag_minutes` setting (5 minutes by default) and when the scheduler has not ticked for `health.scheduler_stale_minutes` (3 by default). Both alerts are evaluated by `uss:health:check` from its own cron line every 5 minutes, so a dead scheduler is still noticed ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md)). These are two different measures: lag of a due release, and age of the last run.
 
 Why a scheduled command and not a delayed queue job (ADR-18): the queue docs note delayed dispatch is supported, but a two-hour delay held in the database queue is fragile across restarts and cache loss. A timestamp plus a minute scheduler is simpler and recoverable.
 
-**Release timing (D29).** After `release_at`, the worst case until a viewer sees the change is the scheduler tick (60 s) plus the nginx file cache (15 s) plus the browser poll (30 s), which is 105 s. The pass criterion for the load test is under 120 s.
+**Release timing (D29).** After `release_at`, the worst case until a viewer sees the change is the scheduler tick (60 s) plus the nginx file cache (15 s) plus the browser poll (30 s), which is 105 s. The pass criterion for the load test is under 120 s. The load test has not run.
 
 ## Snapshot content
 
-Target: under 8 KB gzip (NFR-PERF-005). The earlier estimate of about 20 KB uncompressed and about 5 KB gzip was made for 50 recent results. The snapshot now carries 20, so it is smaller. The load test replaces the estimate with a measurement.
+Target: under 8 KB gzip (NFR-PERF-005). The earlier estimate of about 20 KB uncompressed and about 5 KB gzip was made for 50 recent results. The snapshot now carries 20 (`uss.public_snapshot.recent_limit`), so it is smaller. The load test replaces the estimate with a measurement.
 
 | Field | Content |
 |---|---|
-| `edition` | `name`, `year` |
+| `edition` | `id`, `name`, `year`. The `id` ties the file to its edition: the board route serves the file only when this id is the current public edition's, and a snapshot read from the database always gets its row's `edition_id` here, also a row stored before the field existed |
 | `generated_at` | ISO 8601 with `+08:00`. The "Last updated" time shown to viewers is this value |
-| `version` | Integer counter, equal to `published_snapshots.version`. The HTTP `ETag` is derived from it |
-| `standings[]` | `rank`, `department` (`code`, `name`, `team_name`, colour tokens), `points`, `gold`, `silver`, `bronze`, `events_counted`, `tied` |
-| `recent[]` | Last 20 released final rankings: `event`, `category`, `ranks[]` (`rank`, `code`), `released_at`, `corrected`, `previous_ranks[]` when corrected within 24 hours |
-| `categories[]` | R2 per-category standings |
-| `notes[]` | Tie explanations or correction notices |
+| `version` | Integer counter, equal to `published_snapshots.version`. Each edition counts from 1 |
+| `final` | Boolean. True only for the snapshot stored when the edition was closed |
+| `standings[]` | `rank`, `department` (`code`, `name`, `team_name`, `colors` with `fill`, `text`, `outline`), `points` (a number with one decimal), `gold`, `silver`, `bronze`, `events_counted`, `tied` |
+| `recent[]` | Last 20 released final rankings, newest first: `event`, `category`, `ranks[]` (`rank`, `code`), `released_at`, `corrected`, `previous_ranks[]` while the correction is less than 24 hours old (`uss.public_snapshot.correction_note_hours`) |
+| `categories[]` | R2 per-category standings. Not built |
+| `notes[]` | One sentence per group of tied departments: "BC and CEAT are tied on points and every tie-break rule. COA will decide." |
 
-The earlier PRD draft named the time field `updated_at` in one place and `generated_at` plus a body `etag` in another. `generated_at` and `version` are the canonical names. The `etag` is an HTTP header only.
+The HTTP `ETag` is `"v{version}-{first 12 hex characters of the SHA-256 of the body}"`. The earlier PRD draft named the time field `updated_at` in one place and `generated_at` plus a body `etag` in another. `generated_at` and `version` are the canonical names. The `etag` is an HTTP header only.
 
 Example (illustrative numbers consistent with EX-A to EX-D in [09-scoring-rules.md](09-scoring-rules.md), not official points):
 
 ```json
 {
-  "edition": { "name": "NDDU Intramurals 2026", "year": 2026 },
+  "edition": { "id": 3, "name": "NDDU Intramurals 2026", "year": 2026 },
   "generated_at": "2026-12-14T16:05:00+08:00",
   "version": 17,
+  "final": false,
   "standings": [
     {
       "rank": 1,
@@ -116,38 +119,51 @@ Example (illustrative numbers consistent with EX-A to EX-D in [09-scoring-rules.
 }
 ```
 
+## Routes
+
+| Route | Name | What it serves |
+|---|---|---|
+| `GET /` | `home` | The Inertia page `Ranking` with the newest snapshot as a prop (or null before the first release). No session, no cookies. `Cache-Control: public, max-age=15, stale-while-revalidate=60` |
+| `GET /board/standings.json` | `board.standings` | The file `storage/app/board/standings.json` as written when its `edition.id` is the current public edition's, otherwise the newest `published_snapshots` row of that edition. `404` with `{"message": "Standings will appear after the first verified result is released."}` when no snapshot belongs to the current edition. `ETag`, and `304` on `If-None-Match`. Same cache header |
+| `GET /api/v1/public/standings` | `api.public.standings` | The newest `published_snapshots` payload from the database, with the same ETag and cache headers. `404` problem+json before the first release ([08-api.md](08-api.md)) |
+
+The document the page shows, the file and the API all come from the same `published_snapshots` payload, so they never disagree. Which edition is served: the active real edition, else the closed real editions. Rehearsal editions are skipped. The edition is chosen by `PublicSnapshotLocator`, which does not follow the edition switcher or the rehearsal fallback of D45.
+
 ## Caching and spike control
 
 | Layer | Setting |
 |---|---|
-| Browser | Poll every 30 s with `If-None-Match`. A 304 costs almost nothing. Pause when the tab is hidden |
-| nginx, snapshot | Serve `standings.json` from disk with `Cache-Control: public, max-age=15, stale-while-revalidate=60` and an ETag. The PHP app is not involved |
-| nginx, page shell | Cache the HTML of `/` and serve it stale when PHP or MySQL errors (D27). The shell is identical for everyone |
-| Static assets | Hashed filenames with a one-year cache |
+| Browser | Poll every 30 s (plus or minus 10 percent) with `If-None-Match`. A 304 costs almost nothing. Pause when the tab is hidden and poll at once when it is shown again. A failure backs off to at most 5 minutes. A request times out at 10 s. The request omits credentials |
+| nginx, snapshot | `deploy/nginx/trackbase-uss.conf` serves `/board/standings.json` from `shared/storage/app/board/standings.json` with `Cache-Control: public, max-age=15, stale-while-revalidate=60` and an ETag, behind a request-rate zone, and passes to PHP only when the file is missing. The PHP app is not involved while the file exists, so nginx cannot check the edition of the file: an old file is served until the release run removes it, which is at most one scheduler tick (60 s) |
+| nginx, page shell | Caches the HTML of `/` for 60 s in a FastCGI cache and serves it stale when PHP or MySQL errors, with a lock and a background update (D27). The shell is identical for everyone. A request with an Inertia header bypasses the cache and is not stored in it, so an Inertia JSON visit cannot replace the HTML a browser navigation reads |
+| Static assets | The PWA assets under `/volunteer/assets/` and `/judge/assets/` have hashed filenames and a one-year `immutable` cache. The file has no cache rule for the Inertia build assets under `/build/` |
 | Optional CDN | A free CDN in front, if NDDU IT allows DNS changes (OI-26). Not required |
 | Fallback | If PHP or the database is down, nginx still serves the cached shell and the last snapshot file |
 
-**The shell must be cacheable.** Laravel's `web` middleware group starts a session and queues cookies, and a response with `Set-Cookie` is not cached by nginx's FastCGI cache by default. The public route therefore uses its own middleware group with no session, no cookie encryption and no CSRF cookie. The page has no form, so none is needed. The `HandleInertiaRequests` middleware stays, shares no user, and only the Inertia asset version and page component are in the response. Spike S5 proves the cached shell survives a stopped `php-fpm` and records the nginx settings. Today `bootstrap/app.php` appends `HandleInertiaRequests` to the `web` group and `routes/web.php` serves `/` as a `Welcome` page. Both change when this feature is built.
+**The shell is cacheable.** Laravel's `web` middleware group starts a session and queues cookies, and a response with `Set-Cookie` is not cached by nginx's FastCGI cache by default. `app/Features/PublicRanking/Api/public-routes.php` therefore puts `/` in the `web` group and removes `EncryptCookies`, `AddQueuedCookiesToResponse`, `StartSession`, `ShareErrorsFromSession` and the request-forgery middleware from it. The page has no form, so none is needed. `HandleInertiaRequests` stays, shares only the application name, and only the Inertia asset version and the page component are in the response. A test (`tests/Feature/Shared/PublicPageTest.php`) asserts that the response has no cookie. Spike S5 must still prove on the real host that the cached shell survives a stopped `php-fpm` and records the nginx settings.
 
 Load arithmetic is in [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md).
 
 ## Page behaviour
 
+The component tree is `resources/js/components/public` (`RankingBoard`, `StandingCard`, `RecentResults`, `StatusBanners`, `ThemeToggle`) and the page is `resources/js/pages/Ranking.vue`. The snapshot is validated on arrival, and an older `version` never replaces a newer one.
+
 | State | Display |
 |---|---|
-| Before the first release | "Standings will appear after the first verified result is released" |
-| Normal | Five department cards ordered by rank, a recent results list, a last updated line |
-| Tie | Cards show "Tied" with a short explanation (FR-PUB-009) |
-| Corrected | Tag "Corrected 15:20" on the event and a note about the previous ranks |
+| Before the first release | "No standings yet. Standings will appear after the first verified result is released" |
+| Normal | Department cards ordered by rank (one column under 768 px, two above), a recent results list, a "Last updated ... Manila time" line |
+| Tie | Cards show "Tied", and a note under the cards says which departments are tied (FR-PUB-009) |
+| Corrected | Tag "Corrected" on the event and a line "Previous ranks: ..." while it is less than 24 hours old |
 | Offline browser | Banner "You are offline. Showing last update 15:20" |
-| Fetch error | Keep the last data, show a small error line, retry with backoff |
-| Archived edition | Final standings with a "Final" badge |
+| Fetch error | Keep the last data, show "Could not refresh the standings. Showing the last update at 15:20. Trying again shortly.", retry with backoff |
+| Closed edition | Final standings with a "Final" badge |
 
 ## Layout and sharing
 
-- Mobile first, single column under 640 px.
+- Mobile first, single column on a narrow screen.
 - Team colours only on small badges and bars, never as text on white without the accessible variant ([16-ux-and-ui.md](16-ux-and-ui.md)).
-- Open Graph title, description and a static image so chat apps preview the link (FR-PUB-011).
-- No analytics scripts. If SSG wants counts, use server access logs only.
-- Dark mode and WCAG 2.2 AA (FR-PUB-010).
+- The page sets a title (`{edition name} standings`), a description, `og:type`, `og:title`, `og:description` and the Twitter `summary` card. **No `og:image` is set**: a static image needs the logo permission of OI-51, so FR-PUB-011 is met without the image until that is answered.
+- No analytics scripts and no cookies. The only browser storage is the light or dark choice in `localStorage` (`uss.public.theme`). If SSG wants counts, use server access logs only.
+- Dark mode (follows the system setting, with a toggle) and WCAG 2.2 AA (FR-PUB-010) by design. No accessibility tool has been run against the page (axe is not installed, [20-testing.md](20-testing.md)).
 - English only (OI-18).
+- The page footer states that it shows department standings only, sets no cookies and collects no personal data.

@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Shared\Audit;
+
+enum AuditSubject: string
+{
+    case User = 'user';
+    case Judge = 'judge';
+    case JudgeAssignment = 'judge_assignment';
+    case JudgingSetup = 'judging_setup';
+    case Edition = 'edition';
+    case Event = 'event';
+    case EventSession = 'event_session';
+    case PointsTable = 'points_table';
+    case Round = 'round';
+    case ResultVersion = 'result_version';
+    case ResultEntry = 'result_entry';
+    case ForfeitReport = 'forfeit_report';
+    case Setting = 'setting';
+    case Department = 'department';
+    case Category = 'category';
+    case Venue = 'venue';
+    case Standing = 'standing';
+    case Release = 'release';
+    case Backup = 'backup';
+    case FailedJob = 'failed_job';
+}

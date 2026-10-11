@@ -1,0 +1,45 @@
+import { cva } from 'class-variance-authority';
+
+export type ButtonVariant =
+    | 'primary'
+    | 'secondary'
+    | 'outline'
+    | 'ghost'
+    | 'danger'
+    | 'link';
+
+export type ButtonSize = 'md' | 'lg' | 'icon' | 'icon-lg';
+
+export const buttonVariants = cva(
+    'rounded-control ease-tb inline-flex max-w-full min-w-0 cursor-pointer touch-manipulation items-center justify-center gap-2 border-2 border-transparent text-center font-bold break-words transition-[transform,background-color,color] duration-120 select-none active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 aria-busy:cursor-progress aria-disabled:cursor-not-allowed aria-disabled:opacity-60 motion-reduce:active:scale-100 [&_svg]:pointer-events-none [&_svg]:shrink-0',
+    {
+        variants: {
+            variant: {
+                primary:
+                    'bg-app-accent text-app-accent-ink border-app-accent-edge hover:bg-app-accent-hover disabled:hover:bg-app-accent',
+                secondary:
+                    'border-border bg-surface-raised text-fg hover:bg-sunken',
+                outline:
+                    'border-app-accent-edge text-app-accent-text hover:bg-sunken bg-transparent',
+                ghost: 'text-fg hover:bg-sunken bg-transparent',
+                danger: 'border-danger bg-danger text-danger-fg hover:bg-danger-hover',
+                link: 'text-app-accent-text bg-transparent px-2 underline underline-offset-4 hover:no-underline',
+            },
+            size: {
+                md: 'min-h-tap min-w-tap px-4 py-2 text-base',
+                lg: 'min-h-14 min-w-14 px-6 py-3 text-lg tracking-tight',
+                icon: 'size-tap p-0',
+                'icon-lg': 'size-14 p-0',
+            },
+            block: {
+                true: 'w-full',
+                false: '',
+            },
+        },
+        defaultVariants: {
+            variant: 'primary',
+            size: 'md',
+            block: false,
+        },
+    },
+);

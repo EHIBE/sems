@@ -1,0 +1,63 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Features\Verification\Support;
+
+use App\Features\Events\DTOs\EventData;
+use App\Features\Scoring\Contracts\RoundCatalog;
+use App\Features\Submissions\Contracts\ResultVersions;
+use App\Features\Submissions\DTOs\ResultVersionData;
+use App\Features\Submissions\Enums\VersionState;
+use App\Features\Verification\DTOs\LockPlanData;
+
+final readonly class LockReadiness
+{
+    private const string FINAL_RANKING = 'The final ranking';
+
+    public function __construct(
+        private ResultVersions $versions,
+        private RoundCatalog $rounds,
+    ) {}
+
+    public function plan(EventData $event): LockPlanData
+    {
+        $latest = $this->versions->latestPerScope($event->id);
+        $final = $this->check(self::FINAL_RANKING, $event->officialVersionId, $latest[0] ?? null);
+        $outcomes = [$final];
+
+        foreach ($this->rounds->forEvent($event->id) as $round) {
+            $outcomes[] = $this->check('Round '.$round->name, $round->officialVersionId, $latest[$round->id] ?? null);
+        }
+
+        $official = [];
+        $blocking = [];
+
+        foreach ($outcomes as $outcome) {
+            if ($outcome instanceof ResultVersionData) {
+                $official[] = $outcome;
+
+                continue;
+            }
+
+            $blocking[] = $outcome;
+        }
+
+        return new LockPlanData($official, $blocking, $final instanceof ResultVersionData ? $final : null);
+    }
+
+    private function check(string $label, ?int $pointerId, ?ResultVersionData $newest): ResultVersionData|string
+    {
+        $current = $pointerId === null ? null : $this->versions->find($pointerId);
+
+        if (! $current instanceof ResultVersionData || ! $current->state->isOfficial()) {
+            return "{$label} has no approved result";
+        }
+
+        if ($newest instanceof ResultVersionData && $newest->id !== $current->id && $newest->state !== VersionState::Discarded) {
+            return "{$label} has a newer result that is {$newest->state->label()}";
+        }
+
+        return $current;
+    }
+}

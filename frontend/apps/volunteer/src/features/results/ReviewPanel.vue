@@ -1,0 +1,185 @@
+<script setup lang="ts">
+import {
+    Alert,
+    Button,
+    Checkbox,
+    ConfirmDialog,
+    DepartmentChip,
+    LaneList,
+    LaneRow,
+    RankPlate,
+    ScoreNumeral,
+} from '@trackbase/ui';
+import { TriangleAlert } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
+import { EDIT_WINDOW_MINUTES } from '../../shared/config';
+import type { ReviewRow } from './review';
+
+const props = defineProps<{
+    rows: readonly ReviewRow[];
+    remarks: string;
+    photoCount: number;
+    warnings: readonly string[];
+    checked: boolean;
+    busy: boolean;
+    error: string | null;
+    offline: boolean;
+    verb: string;
+    editing?: boolean;
+}>();
+
+const emit = defineEmits<{
+    check: [checked: boolean];
+    back: [];
+    send: [];
+}>();
+
+const confirming = ref(false);
+
+const consequences = computed<string[]>(() => {
+    const list: string[] = [];
+
+    list.push(
+        props.offline
+            ? 'Save this result on this phone and send it when the connection is back.'
+            : 'Send this result to COA now.',
+    );
+
+    if (props.editing === true) {
+        list.push('Replace the version you sent a moment ago.');
+    }
+
+    list.push(
+        `Let you change it for ${EDIT_WINDOW_MINUTES} minutes. After that only COA can correct it.`,
+    );
+
+    if (props.photoCount === 0) {
+        list.push('Go without a photo of the score sheet.');
+    }
+
+    return list;
+});
+
+function ask(): void {
+    if (props.busy || !props.checked) {
+        return;
+    }
+
+    confirming.value = true;
+}
+
+function confirm(): void {
+    confirming.value = false;
+    emit('send');
+}
+</script>
+
+<template>
+    <div class="grid gap-5">
+        <section class="grid gap-3" aria-labelledby="review-heading">
+            <h2
+                id="review-heading"
+                class="text-xl font-extrabold tracking-tight"
+            >
+                Check before you send
+            </h2>
+            <LaneList label="Result to send">
+                <LaneRow
+                    v-for="row in rows"
+                    :key="row.entryId"
+                    :data-row="row.entryId"
+                    :active="!row.competing"
+                >
+                    <template #leading>
+                        <RankPlate :rank="row.rank" size="lg" />
+                    </template>
+                    <span class="flex flex-wrap items-center gap-2">
+                        <DepartmentChip :code="row.code" :name="row.name" />
+                        <span
+                            v-if="!row.competing"
+                            class="text-fg text-base font-bold"
+                        >
+                            {{ row.status }}
+                        </span>
+                    </span>
+                    <template v-if="row.rawScore !== null" #trailing>
+                        <ScoreNumeral :value="row.rawScore" size="md" />
+                    </template>
+                </LaneRow>
+            </LaneList>
+            <p v-if="remarks !== ''" class="text-base">
+                <span class="font-bold">Remarks:</span> {{ remarks }}
+            </p>
+            <p class="text-base">
+                <span class="font-bold">Photos:</span> {{ photoCount }}
+            </p>
+        </section>
+
+        <ul v-if="warnings.length > 0" class="grid gap-2" aria-label="Warnings">
+            <li
+                v-for="warning in warnings"
+                :key="warning"
+                class="text-warning-ink bg-warning-bg rounded-control flex items-start gap-2 p-3 text-base"
+            >
+                <TriangleAlert
+                    aria-hidden="true"
+                    class="mt-0.5 size-5 shrink-0"
+                />
+                <span>{{ warning }}</span>
+            </li>
+        </ul>
+
+        <Alert tone="info" data-testid="edit-window-note">
+            After you send, you can change this for
+            {{ EDIT_WINDOW_MINUTES }} minutes. After that only COA can correct
+            it.
+        </Alert>
+
+        <Checkbox
+            :model-value="checked"
+            label="I checked the names and ranks against the sheet"
+            @update:model-value="emit('check', $event === true)"
+        />
+
+        <Alert v-if="error !== null" tone="danger" data-testid="send-error">
+            {{ error }}
+        </Alert>
+        <Alert v-if="offline" tone="info">
+            You are offline. This is saved on your device and sent when the
+            connection is back.
+        </Alert>
+
+        <div class="grid gap-2">
+            <Button
+                size="lg"
+                block
+                :disabled="!checked"
+                :loading="busy"
+                loading-label="Saving"
+                @click="ask"
+            >
+                {{ verb }}
+            </Button>
+            <Button
+                variant="secondary"
+                size="lg"
+                block
+                :disabled="busy"
+                @click="emit('back')"
+            >
+                Back to the form
+            </Button>
+        </div>
+
+        <ConfirmDialog
+            v-model:open="confirming"
+            title="Send this result?"
+            description="Check the ranks once more. You cannot take a sent result back."
+            :consequences="consequences"
+            :confirm-label="verb"
+            cancel-label="Keep checking"
+            :busy="busy"
+            @confirm="confirm"
+        />
+    </div>
+</template>

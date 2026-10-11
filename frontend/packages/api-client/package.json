@@ -1,0 +1,16 @@
+{
+    "name": "@trackbase/api-client",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "sideEffects": false,
+    "exports": {
+        ".": "./src/index.ts"
+    },
+    "scripts": {
+        "types:check": "vue-tsc --noEmit"
+    },
+    "dependencies": {
+        "zod": "^4.6.5"
+    }
+}

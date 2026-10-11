@@ -295,3 +295,41 @@ Recent results
 - Numeric inputs use `inputmode="numeric"`.
 - Photo capture has a keyboard-accessible file input fallback.
 - Automated checks with axe via Playwright (`@axe-core/playwright` 4.13.0, planned, needs approval) on every PWA and public route in CI.
+
+## Staff panel polish (TB-11)
+
+The four Filament panels share one theme, `resources/css/filament/panel/theme.css`, registered with `viteTheme()` in `FeaturePanelProvider`. Each panel provider passes only a `PanelAccent` (accent, ink for text in light mode, a lighter shade for dark mode, and the login caption). The provider injects those values as CSS variables and nothing from a request reaches a style.
+
+| Panel | Accent (kept from the providers) | Ink in light | Dark mode | Login caption |
+|---|---|---|---|---|
+| jpg | `#6E0201` | `#6E0201` | `#E05A5A` | JPG administration |
+| ssg | `#FFC000` | `#8A5A0B` (amber is never used as text on white) | `#FFC000` | SSG operations |
+| coa | `#243E64` | `#243E64` | `#7FA6DB` | COA verification |
+| tvp | `#63041C` | `#63041C` | `#E0708A` | TVP display desk |
+
+The accent is applied to the page top bar, the active sidebar item (left border and tint), section headers (top border), the table container (left border), stat tiles, input focus rings and the auth screen (gradients, dot pattern, glass card, accent caption, button hover lift). Hover motion is switched off under `prefers-reduced-motion`. The docs value for the SSG bar (`#348BCD`) is superseded by the provider value, as the owner decided. The organisation logo in the sidebar (UX-06) is still not built.
+
+**Navigation.** Groups are the cases of `App\Shared\Filament\PanelNavigationGroup`, registered once in the shared provider in this order: Verification, Results, Events, Judging, Directory, Edition, Accounts, System. Live count badges: review queue (waiting results) and unlock requests (pending).
+
+**Dashboards.** Every panel uses `PanelDashboard` (grid 1, 2 and 4 columns). Widgets live in the feature that owns the data, in `Filament/<Panel>/Widgets`, and are discovered per panel. Edition-scoped widgets resolve the current edition and carry the label "(Rehearsal)" when it is a rehearsal edition. Queues and standings poll every 15 to 30 s, the rest load once. A widget re-checks its policy in `canView()` and when loading data and fails to an empty state.
+
+| Panel | Widgets |
+|---|---|
+| jpg | Edition overview, users by role, health summary, submissions over time (line), release status, recent audit activity |
+| ssg | Edition overview, event status overview, results by state (bar), standings by department (bar), upcoming releases |
+| coa | Queue overview (poll 15 s), recent decisions, decisions over time (bar), judged events awaiting lock |
+| tvp | Release status, upcoming releases, standings preview, recent results |
+
+**Form and table rules.** Forms are titled Sections with an icon and a description, two columns with explicit spans, no orphan cell, helper text, placeholders and units. Tables use enum-backed badges with colour and icon (`HasColor`, `HasIcon`, `HasLabel` on the enum), a description under the primary column, toggleable secondary columns, a deliberate default sort and an empty state with an icon.
+
+## Scoreboard redesign of the public page and the PWAs (TB-11)
+
+**Brief.** Sports scoreboard feel for the public page (bold tabular numerals, rank first, lane-line rules, bib plates, a live "updated" stamp) and the same language, calm and plain, in the two PWAs. English only, plain direct copy. It must never feel like a generic card dashboard.
+
+**One token source for the PWAs.** `frontend/packages/ui/src/tokens.css`. Per-app accent through `data-app="volunteer"` (green-led) or `data-app="judge"` (gold-led) on `<html>`, hooks `--tb-app-accent`, `-ink`, `-soft`, `-hover`, `-edge`, `-text`. Added tokens: lane rule `--tb-lane`, plate `--tb-plate` and `--tb-plate-ink`, numeral scale `text-score-md|lg|xl` (28, 40, 64 px, tabular), motion `ease-tb` and 120, 180, 240 ms. All new pairs are asserted in `tokens.test.ts` (accent ink on accent 7.5 to 9.7, plate ink 15.6 to 17.7). The weakest point is the gold fill on white (2.52:1), identified by its label (7.5:1) and dark edge. The public page keeps its own `--pub-*` set in `public-theme.css` with the same hex values and the added `--pub-gold`, `--pub-lane`, `--pub-plate`, `--pub-numeral`, `--pub-ease`.
+
+**Component vocabulary** (`@trackbase/ui`): `Wordmark`, `ScoreNumeral`, `RankPlate` (leader, tie), `LaneList` and `LaneRow` (rows separated by lane rules instead of cards), `PageHeader`, `SyncPill` (queued, sending, synced, failed, conflict; icon, words and colour), `OfflineBanner`, `InstallPrompt`, `ErrorState`, `OfflinePage`, `SkeletonRows`, `ConfirmDialog` (states the consequences, double-tap guard). `Card` defaults to the lane look.
+
+**Public page** (`/`, Inertia `Ranking`): header with wordmark and theme toggle, the leaderboard first (rank plate, department bib plate, points, movement in words, leader on the gold lane, explicit tie notes), a By event view from the per-event ranks in the recent results, a timeline of recent results, how results are verified and released, partners, FAQ, footer. TV mode (`?tv=1` or the toggle): large type, clock and updated stamp, no navigation. Subtle motion (row reorder 240 ms, points tick 120 ms, transform and opacity only, off under reduced motion). States: not released, loading, stale, offline, fetch error, single department, ties, long names, very large numbers, final. The snapshot has no movement or per-event standings field: movement is derived in the client from consecutive snapshots.
+
+**PWAs.** Wordmark header with an app label and one persistent sync pill; Volunteer: error prevention first (live ranking sentence, 56 px rank controls, review step, `ConfirmDialog` on send, photo size feedback); Judge: blind scoring first (range, step and weight visible, running total of the judge's own scores only, lock dialog that states the consequences). Both have a route-level offline page, a presentational install prompt (`beforeinstallprompt`), distinct manifest names ("TB Volunteer", "TB Judge") and distinct install icons; the browser favicon stays the NDDU seal.

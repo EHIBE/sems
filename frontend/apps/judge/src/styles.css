@@ -1,0 +1,14 @@
+@import 'tailwindcss';
+@import '@trackbase/ui/tokens.css';
+
+@layer base {
+    html,
+    body,
+    #app {
+        min-height: 100dvh;
+    }
+
+    body {
+        overscroll-behavior-y: none;
+    }
+}

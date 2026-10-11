@@ -1,0 +1,159 @@
+<script setup lang="ts">
+import {
+    Alert,
+    Button,
+    EmptyState,
+    ErrorState,
+    LaneList,
+    LaneRow,
+    SkeletonRows,
+    StatusBadge,
+} from '@trackbase/ui';
+import { History, WifiOff } from 'lucide-vue-next';
+import { onMounted } from 'vue';
+import { RouterLink } from 'vue-router';
+import AppFrame from '../../shared/chrome/AppFrame.vue';
+import { formatWhen } from '../../shared/format';
+import { useSyncStore } from '../outbox/useSyncStore';
+import { useHistoryStore } from './useHistoryStore';
+
+const history = useHistoryStore();
+const sync = useSyncStore();
+
+function reload(): void {
+    void history.load();
+}
+
+function more(): void {
+    void history.loadMore();
+}
+
+onMounted(reload);
+</script>
+
+<template>
+    <AppFrame title="History" subtitle="Results you sent">
+        <div class="grid gap-4">
+            <Alert
+                v-if="history.source === 'cache'"
+                tone="info"
+                data-testid="history-cache"
+            >
+                Showing the copy saved on this device. It updates when you are
+                online.
+            </Alert>
+
+            <SkeletonRows
+                v-if="history.status === 'loading' || history.status === 'idle'"
+                :rows="4"
+                label="Loading your results"
+            />
+
+            <ErrorState
+                v-else-if="history.status === 'error'"
+                data-testid="history-error"
+                :title="
+                    sync.online
+                        ? 'Could not load your results'
+                        : 'You are offline'
+                "
+                :description="history.message ?? undefined"
+                :icon="sync.online ? undefined : WifiOff"
+                action-label="Try again"
+                @action="reload"
+            />
+
+            <LaneList
+                v-else-if="history.rows.length > 0"
+                label="Finished results"
+            >
+                <LaneRow
+                    v-for="row in history.rows"
+                    :key="row.id"
+                    :data-version="row.id"
+                    :active="
+                        row.status === 'rejected' || row.status === 'needs_fix'
+                    "
+                    class="items-start"
+                >
+                    <span class="grid gap-2 py-1">
+                        <span
+                            class="flex flex-wrap items-start justify-between gap-2"
+                        >
+                            <span class="grid min-w-0 gap-1">
+                                <h3
+                                    class="text-lg leading-tight font-extrabold"
+                                >
+                                    <RouterLink
+                                        :to="{
+                                            name: 'event',
+                                            params: { eventId: row.eventId },
+                                        }"
+                                        class="underline-offset-4 hover:underline"
+                                    >
+                                        {{ row.title }}
+                                    </RouterLink>
+                                </h3>
+                                <p class="text-fg-muted text-base">
+                                    {{ row.scope }}, version
+                                    {{ row.versionNumber }}
+                                </p>
+                            </span>
+                            <StatusBadge :status="row.status" />
+                        </span>
+                        <p
+                            v-if="row.summary !== ''"
+                            class="text-base font-semibold"
+                        >
+                            {{ row.summary }}
+                        </p>
+                        <p
+                            v-if="row.reason !== null"
+                            class="border-danger border-l-4 pl-3 text-base"
+                        >
+                            <span class="font-bold">COA's reason:</span>
+                            {{ row.reason }}
+                        </p>
+                        <p
+                            v-if="row.photosPending"
+                            class="text-fg-muted text-base"
+                        >
+                            Some photos have not reached COA yet.
+                        </p>
+                        <p class="text-fg-muted text-base">
+                            Sent {{ formatWhen(row.submittedAt) }}
+                        </p>
+                    </span>
+                </LaneRow>
+            </LaneList>
+
+            <EmptyState
+                v-else
+                title="No results yet"
+                description="Results you send show up here, with COA's decision."
+                :icon="History"
+            >
+                <template #instruction>
+                    Open an event and tap Enter result.
+                </template>
+            </EmptyState>
+
+            <Button
+                v-if="history.nextCursor !== null"
+                variant="secondary"
+                block
+                :loading="history.loadingMore"
+                loading-label="Loading more"
+                @click="more"
+            >
+                Show older results
+            </Button>
+            <Alert
+                v-if="history.status === 'ready' && history.message !== null"
+                tone="danger"
+            >
+                {{ history.message }}
+            </Alert>
+        </div>
+    </AppFrame>
+</template>

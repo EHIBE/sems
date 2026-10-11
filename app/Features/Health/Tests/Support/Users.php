@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Features\Health\Tests\Support;
+
+use App\Shared\Authorization\Actor;
+use App\Shared\Authorization\ActorData;
+use App\Shared\Authorization\ActorKind;
+use App\Shared\Authorization\Role;
+use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\Authenticatable;
+
+final class Users
+{
+    public static function with(Role $role): Authenticatable&Actor
+    {
+        $factory = UserFactory::new();
+
+        return match ($role) {
+            Role::JpgAdmin => $factory->jpgAdmin()->createOne(),
+            Role::SsgOfficer => $factory->ssgOfficer()->createOne(),
+            Role::CoaMember => $factory->coaMember()->createOne(),
+            Role::TvpStaff => $factory->tvpStaff()->createOne(),
+            Role::Volunteer => $factory->volunteer()->createOne(),
+        };
+    }
+
+    public static function actor(Role $role): ActorData
+    {
+        return self::with($role)->toActorData();
+    }
+
+    public static function named(string $name): ActorData
+    {
+        return match ($name) {
+            'system' => ActorData::system(),
+            'judge' => new ActorData(ActorKind::Judge, 9, null, 'HYS-J03'),
+            default => self::actor(Role::from($name)),
+        };
+    }
+}

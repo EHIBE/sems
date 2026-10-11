@@ -46,3 +46,7 @@ yarn-error.log
 /boost.json
 /opencode.json
 /opencode.jsonc
+
+/frontend/packages/api-client/src/generated
+/public/volunteer
+/public/judge

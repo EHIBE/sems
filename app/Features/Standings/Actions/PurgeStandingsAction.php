@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Features\Standings\Actions;
+
+use App\Features\Standings\Models\StandingSnapshot;
+use App\Features\Standings\Models\TieDecision;
+use App\Shared\Rehearsal\PurgeOrder;
+use App\Shared\Rehearsal\RehearsalPurger;
+
+#[PurgeOrder(30)]
+final readonly class PurgeStandingsAction implements RehearsalPurger
+{
+    public function execute(int $editionId): void
+    {
+        StandingSnapshot::query()->where('edition_id', $editionId)->delete();
+        TieDecision::query()->where('edition_id', $editionId)->delete();
+    }
+}

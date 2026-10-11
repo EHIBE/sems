@@ -7,7 +7,7 @@
 | Owns IDs | Rules `ACL-01` to `ACL-12` |
 | Decisions | D1, D6, D8, D22, D34, ADR-09, ADR-10 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [11-verification-and-audit.md](11-verification-and-audit.md), [17-security.md](17-security.md), [08-api.md](08-api.md), [20-testing.md](20-testing.md) |
-| Status | Moved from the PRD and extended in TB-2, 2026-10-09. The `users` table has no `role` column yet |
+| Status | Moved from the PRD and extended in TB-2, 2026-10-09. Built in TB-11: the `users.role` column cast to the shared `Role` enum (OI-56) and the access-matrix tests ([20-testing.md](20-testing.md)). The forfeit report row and the lock row below were checked against the code on 2026-10-10 (OI-82, D44) |
 
 ## Roles (D22)
 
@@ -107,14 +107,14 @@ Only `coa_member` can approve, reject, correct, lock, reopen or unlock. Verifica
 |---|---|
 | Approve, reject, correct, lock, reopen a result, waive photos, unlock a judge, enter a judge's scores from a paper tally | `coa_member` |
 | Confirm a forfeit or no show as official | `coa_member` |
-| Report a forfeit | `volunteer`, `ssg_officer` |
+| Report a forfeit | `volunteer`, `ssg_officer`. As built only `volunteer` can: `ForfeitReportPolicy::report` and the only entry point, the volunteer API, admit volunteers (OI-82) |
 | Disqualify an entry | `coa_member` |
 | Create or deactivate staff accounts | `jpg_admin` |
 | Create or deactivate volunteer accounts, reset volunteer passwords | `ssg_officer`, `jpg_admin` |
 | Generate or reset a judge PIN, unlock a judge handle after lockout | `ssg_officer`, `jpg_admin` |
 | Request a judge unlock | `ssg_officer` (a request record, COA acts) |
-| Change the points table or scoring format before any approval | `ssg_officer` |
-| Change either after an approval | nobody, until `coa_member` reopens |
+| Change the points table, scoring format or the rest of the scoring policy before any approval | `ssg_officer` |
+| Change any of them after an approval | nobody. The intent is "until `coa_member` reopens", and as built nothing unlocks (OI-86, D44) |
 | Set the release delay, tie-break list, rehearsal editions | `ssg_officer` (JPG may update the delay as support) |
 | Run `uss:rehearsal:reset` (Rehearsal edition row: CRUD) | `jpg_admin`, `ssg_officer` |
 | Run `uss:release-due` by hand during an incident | `jpg_admin` (operator) |

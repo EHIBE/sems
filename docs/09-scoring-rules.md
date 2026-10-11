@@ -7,7 +7,7 @@
 | Owns IDs | Worked examples `EX-A` to `EX-G`. Requirements are `FR-SCR-*` in [02-functional-requirements.md](02-functional-requirements.md) |
 | Decisions | D9 to D14, D28, D29 in [26-decisions.md](26-decisions.md) |
 | Related | [10-judging-rules.md](10-judging-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [07-data-model.md](07-data-model.md), [14-public-ranking.md](14-public-ranking.md) |
-| Status | Rewritten in TB-2, 2026-10-09. **No point values are defined anywhere in these docs** (D13, OI-07). All numbers below are illustrative |
+| Status | Rewritten in TB-2, 2026-10-09. **No point values are defined anywhere in these docs** (D13, OI-07). All numbers below are illustrative. The lock rules and the recompute triggers were corrected to the code after the TB-11 review pass, 2026-10-10 |
 
 ## Concepts
 
@@ -33,7 +33,7 @@ Rank validity (FR-SCR-017): competing entries use standard competition ranking, 
 
 ## Points for a rank with no ties
 
-`points = table[rank]` where the table row exists, otherwise 0. If an event has more entries than table rows, the extra ranks score 0. SSG sets the table. Validation: ranks contiguous from 1, points non-negative and non-increasing. Once any result of the event is Approved the table and the scoring format are locked (FR-EVT-019).
+`points = table[rank]` where the table row exists, otherwise 0. If an event has more entries than table rows, the extra ranks score 0. SSG sets the table. Validation: ranks contiguous from 1, points non-negative and non-increasing. Once the final ranking of the event has been approved the table and the scoring format are locked (FR-EVT-019), and so is the rest of its scoring policy (see [Locks](#locks)).
 
 ## Forfeit, disqualification and no show
 
@@ -62,11 +62,25 @@ Policy per event, default `average` (ASSUMED, OI-05).
 
 Fractions are stored as `decimal(6,1)`. A mean that is not a multiple of 0.1 needs a rounding rule that is not decided (OI-57). See Example G.
 
+## Locks
+
+Published numbers never change silently, so the inputs of a points calculation lock as results arrive (D44). The checks run inside the Actions that save an event, its entries, its points table and its rounds, and the SSG forms disable the same fields.
+
+| When | What cannot change | Refusal |
+|---|---|---|
+| The final ranking of the event has been approved (`events.official_version_id` is set, or the event is locked) | `scoring_format`, `is_scored`, `is_judged`, `tie_policy`, `forfeit_policy` and `round_rule`. The points table, also by copying one into the event. The entries, in any way | 403 `Result already approved` (`PointsTableLockedException`) |
+| The same | Deleting one of its sessions | 422 (`EventHasResultsException`) |
+| The event has any result version or forfeit report | `is_judged`. The `kind` of any of its rounds. Adding, restoring, relabelling or removing an entry. Deleting the event | 422 (`EventHasResultsException`, `InvalidRoundException::kindLocked`) |
+| Not locked | `release_delay_override`, the name and the category | none |
+
+The lock does not lift by itself. A reopen of a locked result clears the event lock (`locked_at`), and the official version stays until the revision is approved, so the points table stays locked through a reopen. FR-EVT-019 says a reopen unlocks it, and nothing in the code does (OI-86).
+
 ## Rounds
 
 - Each round has its own result versions with entries (rank or score), verified through the same COA state machine as the final ranking (D28).
 - Round results appear in the volunteer app, the COA queue and the staff panels for context. The public page and the public snapshot show final rankings only.
 - Round results never change standings (D12).
+- A round the event defines still needs an approved result before the event can be locked: the lock (T8) is refused with "Round X has no approved result" ([11-verification-and-audit.md](11-verification-and-audit.md)).
 - Some events derive the final ranking from rounds. A per-event **round combination rule** says how: `last_round_only`, `sum_of_round_scores`, `weighted_rounds`. This does not contradict D12, because it still produces one final ranking per event. Which events need it is OI-50. Default: the final ranking is entered directly by the volunteer, or for a judged event it is the tabulated ranking of its judging round, and the other rounds are informational. A judged event with exactly one judged round, which is how Hiyas is configured until OI-02 is answered, gets its final ranking from that round's tabulation. Events with several judged rounds need OI-50.
 
 ## Round-robin events (R2)
@@ -134,8 +148,8 @@ Algorithm of `ComputeEventPoints`:
 ## Determinism and recalculation
 
 - Standings are never edited. They are recomputed from result versions by `ComputeStandings`.
-- Recompute runs after each approval, correction, reopen and lock, inside the same transaction as the state change ([11-verification-and-audit.md](11-verification-and-audit.md)). The result is a new `standing_snapshots` row.
-- A nightly command recomputes and compares with the stored snapshot. A mismatch alerts JPG.
+- Recompute runs after each approval of a final ranking, including the approval of a corrected or reopened revision, and after each tie decision, inside the same transaction ([11-verification-and-audit.md](11-verification-and-audit.md)). The release run recomputes the released view, and COA has a recompute button. A lock or a reopen does not change the official versions, so it recomputes nothing. A recompute whose inputs are unchanged writes no new `standing_snapshots` row (`inputs_hash`).
+- A nightly command that recomputes and compares with the stored snapshot, and alerts JPG on a mismatch, is designed and not built (OI-66).
 - If COA reopens a result and the points table is unlocked and changed, standings are recomputed from the official versions with the new table. Points are derived, never stored on result entries ([07-data-model.md](07-data-model.md)).
 
 ## Corrections after publication
@@ -145,6 +159,7 @@ Algorithm of `ComputeEventPoints`:
 | COA corrects a result before release | The new version replaces it. The public page never saw the old one |
 | COA corrects or reopens after release | The new Approved version becomes official. The public snapshot changes at the next release run, with a **Corrected** tag, the correction time and the previous rank as a small note for 24 hours. History stays in the audit log. Public numbers never change silently |
 | Reopen not yet re-approved | The previous Approved version stays official and public. The event shows "Under review" to staff only |
+| SSG changes the scoring policy, the points table or the entries of an event that has an approved result | Refused. The numbers behind a published rank cannot move without a COA decision and an audit row ([Locks](#locks), D44) |
 
 ## Worked examples
 

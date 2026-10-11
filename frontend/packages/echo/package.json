@@ -1,0 +1,20 @@
+{
+    "name": "@trackbase/echo",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "sideEffects": false,
+    "exports": {
+        ".": "./src/index.ts",
+        "./testing": "./src/testing/index.ts"
+    },
+    "scripts": {
+        "types:check": "vue-tsc --noEmit"
+    },
+    "dependencies": {
+        "@laravel/echo-vue": "^2.6.1",
+        "laravel-echo": "^2.6.1",
+        "pusher-js": "^8.6.0",
+        "vue": "^3.5.13"
+    }
+}

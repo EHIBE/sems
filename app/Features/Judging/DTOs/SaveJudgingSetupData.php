@@ -1,0 +1,100 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Features\Judging\DTOs;
+
+use App\Features\Judging\Enums\JudgeMethod;
+use App\Features\Judging\Support\FixedPoint;
+
+final readonly class SaveJudgingSetupData
+{
+    public const int NAME_MAX_LENGTH = 255;
+
+    public const int INVALID_WEIGHT = -1;
+
+    /**
+     * @param  list<CriterionInputData>  $criteria  In sequence order
+     */
+    public function __construct(
+        public int $eventId,
+        public JudgeMethod $method,
+        public ?ScaleData $scale,
+        public array $criteria,
+    ) {}
+
+    /**
+     * @param  array<string, mixed>  $form
+     */
+    public static function fromForm(int $eventId, array $form): self
+    {
+        return new self(
+            $eventId,
+            self::method($form['method'] ?? null),
+            self::scale($form['scale_min'] ?? null, $form['scale_max'] ?? null, $form['scale_step'] ?? null),
+            self::criteria($form['criteria'] ?? []),
+        );
+    }
+
+    private static function method(mixed $value): JudgeMethod
+    {
+        if ($value instanceof JudgeMethod) {
+            return $value;
+        }
+
+        return is_string($value) ? (JudgeMethod::tryFrom($value) ?? JudgeMethod::Unset) : JudgeMethod::Unset;
+    }
+
+    private static function scale(mixed $min, mixed $max, mixed $step): ?ScaleData
+    {
+        $minThousandths = self::decimal($min, FixedPoint::THOUSANDTHS);
+        $maxThousandths = self::decimal($max, FixedPoint::THOUSANDTHS);
+        $stepThousandths = self::decimal($step, FixedPoint::THOUSANDTHS);
+
+        if ($minThousandths === null || $maxThousandths === null || $stepThousandths === null) {
+            return null;
+        }
+
+        return new ScaleData($minThousandths, $maxThousandths, $stepThousandths);
+    }
+
+    private static function decimal(mixed $value, int $decimals): ?int
+    {
+        if (! is_string($value) && ! is_int($value) && ! is_float($value)) {
+            return null;
+        }
+
+        return FixedPoint::parse((string) $value, $decimals);
+    }
+
+    /**
+     * @return list<CriterionInputData>
+     */
+    private static function criteria(mixed $rows): array
+    {
+        $criteria = [];
+
+        foreach (is_array($rows) ? $rows : [] as $row) {
+            if (is_array($row)) {
+                $criteria[] = self::criterion($row);
+            }
+        }
+
+        return $criteria;
+    }
+
+    /**
+     * @param  array<mixed>  $row
+     */
+    private static function criterion(array $row): CriterionInputData
+    {
+        $id = $row['id'] ?? null;
+        $name = $row['name'] ?? '';
+
+        return new CriterionInputData(
+            is_numeric($id) ? (int) $id : null,
+            is_string($name) ? trim($name) : '',
+            self::decimal($row['weight'] ?? null, FixedPoint::HUNDREDTHS) ?? self::INVALID_WEIGHT,
+        );
+    }
+}

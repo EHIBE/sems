@@ -7,14 +7,14 @@
 | Owns IDs | Rules `TST-01` to `TST-13` |
 | Decisions | D21, D24, D37, ADR-16, ADR-19, ADR-32 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [05-feature-map.md](05-feature-map.md), [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md) |
-| Status | Rewritten in TB-2, 2026-10-09. Local hooks, the single gate and PHPStan level `max` added in TB-10, 2026-10-09. Only the starter example tests exist today |
+| Status | Rewritten in TB-2, 2026-10-09. Local hooks, the single gate and PHPStan level `max` added in TB-10, 2026-10-09. Updated in TB-11, 2026-10-10 with the test layout, the architecture and access-matrix suites and the counts as they stand. The test totals are the ticket's gate reports and were not re-run for this document. After the TB-11 review pass (2026-10-10) the test files were listed and counted with `find`, and the new suites are named below. No new total of passing tests is quoted, because the gate was not re-run for this update |
 
 ## Rules
 
 | ID | Rule |
 |---|---|
 | TST-01 | Pest 5 is the PHP test runner. Most tests are feature tests. Create them with `php artisan make:test --pest` |
-| TST-02 | Feature tests live in `app/Features/<Feature>/Tests`. Cross-feature tests (architecture, access matrix, browser) stay in root `tests/` by default (OI-53) |
+| TST-02 | Feature tests live in `app/Features/<Feature>/Tests`, with `Feature`, `Unit` and `Support` folders. Cross-feature tests (architecture, access matrix, spikes, end to end, browser) stay in root `tests/` by default (OI-53) |
 | TST-03 | Tests use SQLite in memory (`phpunit.xml`: `DB_DATABASE=:memory:`, array cache and session, sync queue, array mail, null broadcast). A CI job also runs the migrations on MySQL 8.4 to catch engine differences such as generated columns (planned) |
 | TST-04 | Models in tests come from the central factories in `database/factories`. Use a factory's custom states before setting attributes by hand. Faker is `fake()`, which is the existing convention |
 | TST-05 | A behaviour covered by a test is not re-checked with a verification script or tinker |
@@ -27,21 +27,57 @@
 | TST-12 | `composer ci:check` is the one gate. The pre-push hook and the CI workflow run the same command, so the two cannot drift |
 | TST-13 | A PHPStan error is fixed in the code. There is no baseline and no inline `@phpstan-ignore`. An `ignoreErrors` entry in `phpstan.neon` is allowed only with an identifier, a path and a written reason, and is removed when the cause goes away |
 
-Pending repo changes, tracked in [../CLAUDE.md](../CLAUDE.md): `phpunit.xml` has testsuites for `tests/Unit` and `tests/Feature` only. `tests/Pest.php` binds `Tests\TestCase` and `RefreshDatabase` to `Feature` only. The PHP test paths and the Pest binding change when the first feature is built. `phpstan.neon` already covers `app/`, so feature tests under `app/Features/<Feature>/Tests` are analysed without a change.
+## Test layout
 
-Pest closures do not give PHPStan the type of `$this`. Tests therefore call the typed functions of `pest-plugin-laravel` (`get()`, `actingAs()` and the rest of `Pest\Laravel`) and avoid `$this->` helpers where a function exists.
+`phpunit.xml` defines five suites, and `tests/Pest.php` binds `Tests\TestCase` and `RefreshDatabase` to the folders that need a database.
+
+| Suite | Folders | Contents |
+|---|---|---|
+| Unit | `tests/Unit`, `app/Features/*/Tests/Unit` | Pure engines, DTOs, value objects, policies without a database. 71 files in the features |
+| Feature | `tests/Feature`, `app/Features/*/Tests/Feature` | Actions, models and constraints, policies, API endpoints, console commands, providers, Filament pages. 240 files in the features. `tests/Feature` holds the end-to-end flows and the shared kernel tests (below) |
+| Architecture | `tests/Architecture` | `arch()` rules, the feature dependency map and a scan that no raw SQL string aliases a column to a MySQL reserved word (`RawSqlTest`), no database |
+| AccessMatrix | `tests/AccessMatrix` | The role by ability and role by route matrix |
+| Spikes | `tests/Spikes` | The Phase 0 spikes kept as tests: S2 (Filament action closure injection), S6 (panel discovery per feature folder) and S8 (generated columns and circular foreign keys) |
+
+The Pest binding covers `Feature`, `AccessMatrix`, `Spikes` and `../app/Features/*/Tests/Feature`, so the unit and architecture suites run without a database. Root `tests/` also has `Fixtures` (a fake feature and a fake protected action used to prove the arch and matrix tests detect violations), `Support` and the base `TestCase`. On 2026-10-10, after the review pass, the repository had 311 `*Test.php` files under `app/Features` (71 unit, 240 feature) and 24 under `tests/` (3 architecture, 3 access matrix, 3 spikes, 13 feature, 2 unit). At the end of the TB-11 build the counts were 303 and 20.
+
+Each feature keeps its own `Tests/Support` folder with a "world" builder (for example `VerificationWorld`, `JudgeApi`, `PublicRankingWorld`) so a test states only what differs. Models come from the factories in `database/factories`.
+
+`tests/Feature` end-to-end tests:
+
+| File | Flow |
+|---|---|
+| `EndToEndTest.php` | A rank result goes from the volunteer API through COA approval and the release delay to the public snapshot and page, and a result nobody approved never reaches the snapshot |
+| `JudgedPathTest.php` | A judged event goes from PIN login through blind scoring and lock to a COA decision. Judge tokens stay off the volunteer and review surfaces. A wrong PIN and an unknown handle answer alike. No clear-text PIN is stored. Scores outside the scale write nothing |
+| `DemoRehearsalSeederTest.php` | The demo seeder builds one rehearsal edition, stores no clear-text secret, leaves the reference data alone, and `uss:rehearsal:reset` clears the results and keeps the scenario |
+| `Shared/ScheduleTest.php` | The nightly `backup:run` (with `--isolated`) and `backup:clean` run at 02:00 and 02:30 in Asia/Manila and never overlap. The release and the claim expiry run every minute without overlap |
+| `Shared/EnsureUsableStaffAccountTest.php` | An active account that has changed its password gets a channel signature. A deactivated account, or one with `must_change_password`, gets 403 on `/broadcasting/auth`, and a guest gets 401 (ADR-41). The staff attachment route has the same cases in `StaffAttachmentAccountStateTest` |
+| `Shared/GuestApiResponseTest.php` | A guest on a protected `api/*` route gets 401 without an `Accept: application/json` header, for a `GET` and for a form `POST` |
+| `Shared/BroadcastingAuthPathTest.php` | The literal `BROADCASTING_AUTH_PATH` of `@trackbase/api-client` is a registered `POST` route |
+| `Shared/*` (the rest) | Photo store, problem+json renderer, public page without cookies, rate limiters, security headers |
+
+Conventions that cost time in TB-11 and are binding for new tests:
+
+1. Use the typed functions of `Pest\Laravel` (`get()`, `postJson()`, `actingAs()`, `artisan()`), not `$this->`. Pest closures do not give PHPStan the type of `$this`.
+2. `artisan()` returns a `PendingCommand` that executes only when it is run or destroyed. Call `->run()` (or assert on it) before reading the state the command changes.
+3. `withToken()` keeps the bearer header for the rest of the test, and the framework caches the resolved guard. Make guest requests first, or call `AuthManager::forgetGuards()` between actors.
+4. Datasets are built before the application boots. They hold plain values and small value objects, never models, factories or anything that needs the container. The matrix tests build the actor inside the test body.
+5. A MySQL-only behaviour is a test skipped on other engines with the reason in the skip message. The Action must enforce the same rule on SQLite and have its own test.
+6. A pure engine never reads a clock, a random source or the database. The arch test enforces it, and tests pass a fixed clock and seeded input.
+
+`phpstan.neon` covers `app/`, `bootstrap/app.php`, `config/`, `database/`, `routes/` and `tests/`, so every test file above is analysed at level `max`.
 
 ## Test layers
 
 | Layer | Tool | Status | What it covers | Target |
 |---|---|---|---|---|
-| Unit | Pest 5.3.1 | Installed | Standings function, tie policies, forfeit, judging methods, state machine guards | 100 percent of the worked examples in [09-scoring-rules.md](09-scoring-rules.md) and [10-judging-rules.md](10-judging-rules.md) |
-| Feature | Pest with `pest-plugin-laravel` 5.0.1 | Installed | Actions, policies, API endpoints, idempotency, release scheduler | Every FR with a Gherkin example |
-| Architecture | Pest `arch()` | Installed with Pest | Feature isolation, no cross-feature model imports, Actions as the only entry into business logic, readonly DTOs, no `env()` outside `config/` | All rules in [05-feature-map.md](05-feature-map.md) enforced |
+| Unit | Pest 5.3.1 | Installed, in use | Standings function, tie policies, forfeit, judging methods, state machine guards | 100 percent of the worked examples in [09-scoring-rules.md](09-scoring-rules.md) and [10-judging-rules.md](10-judging-rules.md). EX-A to EX-G have golden tests, EX-G as a placeholder bound that waits for OI-57 |
+| Feature | Pest with `pest-plugin-laravel` 5.0.1 | Installed, in use | Actions, policies, API endpoints, idempotency, release scheduler | Every FR with a Gherkin example (TST-08 is not yet checked mechanically) |
+| Architecture | Pest `arch()` and reflection rules | Installed, in use | Feature isolation, no cross-feature model imports, Actions as the only entry into business logic, readonly DTOs, no `env()` outside `config/` | All rules in [05-feature-map.md](05-feature-map.md) enforced. See the table below |
 | Static | Larastan 3.13.0 on PHPStan 2.3.1, with `phpstan-strict-rules` 2.1.0 and the Pest extension | Installed, level `max` | Types and strict rules | Zero errors, no baseline |
 | Refactor | Rector 2.7.0 (PHP sets, dead code, code quality, coding style, type declarations) | Installed | Missing types, dead code, and `declare(strict_types=1)` where Rector can prove it safe (see drift 22 in [../CLAUDE.md](../CLAUDE.md)). Applied migrations (`database/migrations`) are skipped. `composer refactor:check` is a dry run that fails on any pending change | Zero pending changes |
-| Browser (panels) | `pest-plugin-browser` 5.1.1 | Planned, needs approval | Filament panels: COA approve, reject, correct | 5 key flows |
-| Frontend unit | Vitest through `vp test` (4.1.11, a dependency of vite-plus) with Vue Test Utils 2.5.1 | Vitest provided by vite-plus, Vue Test Utils planned | Outbox logic, stores, formatters | The outbox state machine fully covered |
+| Browser (panels) | `pest-plugin-browser` 5.1.1 | Planned, needs approval. Spike S7 not run | Filament panels: COA approve, reject, correct | 5 key flows. The panels are tested through Livewire component tests instead |
+| Frontend unit | Vitest through `vp test` (4.1.11, a dependency of vite-plus), run as `npm test` | Installed, in use. 110 test files on 2026-10-10 (6 for the Inertia page and its components, 13 `api-client`, 5 `echo`, 15 `offline-queue`, 17 `ui`, 31 volunteer app, 23 judge app). At the end of the TB-11 build the report was 2,489 tests passing in 106 files. Part of `composer ci:check` since the end of TB-11 | Outbox logic, stores, formatters, sync engine, API schemas, PWA stores and views, the public page | The outbox state machine fully covered. No DOM: components render to a string, and the Dexie stores are not run against IndexedDB |
 | E2E and offline | Playwright 1.63.0 | Planned, needs approval | Volunteer and judge PWAs: offline submit, reconnect sync | Spike S3 scenarios, also on real devices |
 | Accessibility | axe-core with Playwright 4.13.0 | Planned, needs approval | Contrast, labels, focus | No serious or critical issues |
 | Load | k6 2.3.0 | Planned, needs approval | [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) | Pass criteria met |
@@ -64,7 +100,19 @@ The worked examples EX-A to EX-G in [09-scoring-rules.md](09-scoring-rules.md) a
 
 ## Access-matrix test
 
-One dataset built from the matrix in [15-roles-and-permissions.md](15-roles-and-permissions.md) runs every role against every protected action and asserts allow or deny (ACL-12). A coverage test enumerates the application's routes, Actions and Filament actions that need authorisation and fails if one is missing from the dataset. It also covers every panel for every role, the verification routes with PWA tokens, and denied attempts writing an audit row.
+One dataset built from the matrix in [15-roles-and-permissions.md](15-roles-and-permissions.md) runs every role against every protected action and asserts allow or deny (ACL-12). A coverage test enumerates the application's routes and Actions that need authorisation and fails if one is missing from the dataset.
+
+As built (`tests/AccessMatrix`):
+
+| File | What it does |
+|---|---|
+| `AccessMatrix.php` | The data: a `MatrixRow` per ability (77 rows at the time of TB-11) and per authenticated API route (18 rows), each with the actors allowed (`jpg_admin`, `ssg_officer`, `coa_member`, `tvp_staff`, `volunteer`, `judge`, `guest`) and a probe closure that exercises the real policy or route |
+| `AbilityMatrixTest.php` | Every ability row against every `Role`: allowed exactly as listed, denied otherwise |
+| `RouteMatrixTest.php` | Every authenticated route against every `Role` with a bearer token, allowed exactly as listed, and every route answers a guest with 401. The positive judge case is covered by the judge API tests (`JudgeTokenScopingApiTest` and the others in `app/Features/Judging/Tests/Feature/Api`), because a judge is not a `Role` |
+| `AccessMatrixCoverageTest.php` | Scans `app/Features` for every `#[RequiresAbility]` and the route table for every `auth:sanctum` route and fails on any that has no row. Two self-tests prove a missing ability and a missing route are caught |
+| `ProtectedSurface.php` | The scanner the coverage test uses |
+
+Still outside the matrix: Filament table and page actions (the panels have their own Livewire tests per feature), and a check that every denied privileged attempt writes an audit row (each Action test asserts its own audit row).
 
 ## State machine tests
 
@@ -78,22 +126,43 @@ Table-driven from the transition table T1 to T14 in [11-verification-and-audit.m
 6. Approval is refused while photos are pending unless a photo waiver exists.
 7. A volunteer edit inside the window creates a new version and supersedes the old one (T13). After the window it is refused.
 
+As built, these checks are one Action test per transition under `app/Features/Verification/Tests/Feature/Actions` and `app/Features/Submissions/Tests/Feature/Actions` (open, claim and expiry, approve, correct, reject, lock, reopen and its two outcomes, supersede, photo waiver, note, edit and submit), the model immutability tests, and `LifecycleIntegrationTest.php`, which walks one result through the lifecycle. There is no single table-driven test over T1 to T14.
+
 ## API and security tests
 
 Listed in [08-api.md](08-api.md) and [17-security.md](17-security.md): idempotency replay (same key and payload, same key and different payload), problem+json shape, version conflicts, rate limits, the judge allow-list serialiser test, upload validation, the lockout response being identical for real and unknown handles, and the release boundary (nothing before `release_at`, rehearsal editions never released, a stopped scheduler never leaks).
+
+Suites added by the TB-11 review pass, each named for the defect it keeps fixed (CL-59 to CL-85):
+
+| File | Covers |
+|---|---|
+| `app/Features/Judging/Tests/Feature/Actions/LoginJudgeTokenLifetimeTest.php` | A judge token for a session with no end, or an event with no session, is stored with the UTC instant of D42. The failures of an unknown handle are counted as long as those of a real handle |
+| `app/Features/Accounts/Tests/Feature/AccountAccessRevokerTest.php` | Ending sessions rotates the remember token, and leaving sessions alone keeps it |
+| `app/Features/Accounts/Tests/Feature/ChangePasswordSessionsTest.php` | A panel password change ends the account's other web sessions and keeps the current one. A change that did not come from a web session leaves them |
+| `app/Features/Submissions/Tests/Feature/Api/StaffAttachmentAccountStateTest.php` | The staff photo route serves an active account that changed its password, refuses a deactivated one and one that must change it, and answers a guest 401 |
+| `app/Features/Verification/Tests/Feature/Actions/ClaimRaceTest.php` | A claim taken between the first read and the lock is honoured by approve, reject, correct, waive photos and open (ADR-42). Its helpers are `Tests/Support/ClaimRace.php` and `RacingResultVersions.php` |
+| `app/Features/Verification/Tests/Feature/Queries/UnpublishedApprovedResultsTest.php` | The close guard counts approved final rankings with no release, not rounds, not other editions, and a rehearsal edition closes anyway (D46) |
+| `app/Features/PublicRanking/Tests/Feature/Models/PublicSnapshotLocatorTest.php` | The payload carries the `edition.id` of its row, also for a stored payload without one |
+| `app/Features/Submissions/Tests/Unit/ResultPayloadTest.php` and `RawScoreTest.php` | A raw score that is not a plain decimal is refused and never stored as 0 |
+| `app/Features/Verification/Tests/Feature/Support/CorrectionSummaryTest.php` | The changed-fields summary that a correction sends to the volunteer |
+| `tests/Feature/Shared/ScheduleTest.php`, `EnsureUsableStaffAccountTest.php`, `GuestApiResponseTest.php`, `BroadcastingAuthPathTest.php` | See the table of `tests/Feature` above |
 
 ## Architecture tests
 
 | Test | Rule |
 |---|---|
-| No cross-feature models | One test per feature against every other feature's `Models` namespace (FEA-01) |
-| Actions | `final`, name ends in `Action`, one public method `execute` |
-| Controllers | Invokable |
+| Feature isolation | One `arch()` expectation per feature. `tests/Architecture/FeatureMap.php` holds the allowed dependencies. The internal namespaces of any other feature (`Api`, `Filament`, `Listeners`, `Models`, `Policies`, `Providers`) are never usable. The public namespaces (`Actions`, `Contracts`, `DTOs`, `Enums`, `Events`, `Exceptions`) are usable only for a declared dependency, and `Notifications` and `Health` may use the `Events` of any feature. `App\Shared` never depends on a feature (FEA-01) |
+| Actions | `final`, name ends in `Action`, exactly one public method `execute` |
+| Engines | `final`, exactly one public method `execute`. The classes in `Actions/Engines` of Scoring, Standings, Judging and PublicRanking use no facade, database, clock, `Str`, `now()`, `time()`, `date()` or random function |
+| Controllers | `final`, invokable, no other public method |
 | Events | Implement `ShouldDispatchAfterCommit` |
-| DTOs | `readonly` |
-| Engines | No `DB`, no `Date`, no `now()`, no random functions |
-| Config | No `env()` outside `config/` |
-| Hygiene | `declare(strict_types=1)` in every file. No `dd`, `dump` or `var_dump` |
+| Listeners | Implement `ShouldQueue` |
+| DTOs | `final` and `readonly` (or every property readonly) |
+| Classes | Concrete feature and shared classes are `final`. Every feature provider is in `bootstrap/providers.php`. The horizontal layer folders (`app/Models`, `app/Services` and similar) stay empty |
+| Config | No `env()` in `App` |
+| Hygiene | `App` declares `strict_types`. No `dd`, `ddd`, `dump`, `var_dump` or `ray` |
+
+The rules are enforced with `FeatureClasses` and `ClassRules` helpers that list the classes and return violation messages, so a failure names the class. A fixture feature under `tests/Fixtures/Features` proves that panel discovery loads only the resources a feature keeps in the folder of that panel.
 
 ## Local checks
 
@@ -120,14 +189,14 @@ The gate is one command. Its parts are defined here, and other files link to thi
 
 | Command | What it runs |
 |---|---|
-| `composer ci:check` | `composer check`, then `composer test` |
+| `composer ci:check` | `composer check`, then `npm test` (Vitest), then `composer test` |
 | `composer check` | `refactor:check` (Rector dry run), `lint:check` (Pint test mode), `types:check` (PHPStan), `npm run check` (`vp check`), `npm run types:check` (`vue-tsc`) |
 | `composer test` | `artisan config:clear`, then `artisan test` |
 | `composer fix` | Rector, Pint, then `npm run check:fix` |
 
 ## CI gates
 
-The workflow `.github/workflows/tests.yml` runs `composer setup` and then `composer ci:check` (TST-12). A new run on the same branch cancels the older one, except on `main`. The job times out after 20 minutes. Composer downloads are cached on `composer.lock` and npm downloads on `package-lock.json`. A local hook can be skipped, so the CI check is the backstop. It must be made a required check on `main` in the GitHub branch rules. That is a repository setting for the owner and is not done by the code (tracked in [../CLAUDE.md](../CLAUDE.md)).
+The workflow `.github/workflows/tests.yml` runs `composer setup` and then `composer ci:check` (TST-12). The runner has no MySQL, so the job creates `database/database.sqlite` and sets `DB_CONNECTION=sqlite` and `DB_DATABASE` for both steps, because `.env.example` points at MySQL. A second job, `mysql`, runs `migrate:fresh --seed` and the whole suite on a MySQL 8.4 service (`DB_CONNECTION=mysql` overrides the SQLite value of `phpunit.xml`). Tests compare JSON columns through `TestsSupportCanonicalJson`, because MySQL returns object keys in a different order than SQLite. A new run on the same branch cancels the older one, except on `main`. The job times out after 45 minutes (the Pest stage alone took 12 to 22 minutes locally at the end of TB-11). Composer downloads are cached on `composer.lock` and npm downloads on `package-lock.json`. A local hook can be skipped, so the CI check is the backstop. It must be made a required check on `main` in the GitHub branch rules. That is a repository setting for the owner and is not done by the code (tracked in [../CLAUDE.md](../CLAUDE.md)).
 
 | Gate | Command | Status |
 |---|---|---|
@@ -139,7 +208,7 @@ The workflow `.github/workflows/tests.yml` runs `composer setup` and then `compo
 | PHP tests | `php artisan test` | Wired in `composer test` |
 | MySQL 8.4 migration job | New CI job | Planned |
 | Dependency audits | `composer audit`, `npm audit` | Planned |
-| Frontend unit | `vp test` | Planned |
+| Frontend unit | `npm test` (`vp test run`) | Wired in `composer ci:check`, after `composer check` and before `composer test`, so the pre-push hook and CI run it. 110 files, no DOM (OI-74) |
 | Browser, E2E, axe | Pest browser, Playwright | Planned, needs approval |
 
 After feature tests pass, ask for the full suite to be run with `php artisan test --compact`.
@@ -155,6 +224,8 @@ After feature tests pass, ask for the full suite to be run with `php artisan tes
 | 5 | SSG resets a judge PIN and the old token fails | Yes |
 | 6 | The scheduler is stopped for 5 minutes, the page does not leak, and it recovers | Yes |
 | 7 | Restore from backup on staging | Yes |
+
+Automated coverage of these flows at the time of TB-11: flow 1 by the frontend sync engine tests (in-memory stores) and the API idempotency tests (`IdempotencyMiddlewareTest`), flow 2 by `tests/Feature/EndToEndTest.php`, flow 3 by the correction Action test (before and after in the audit row), flow 4 by `tests/Feature/JudgedPathTest.php` and the judge token scoping tests, and flow 5 by the PIN reset test that revokes the judge's tokens. Flows 6 and 7 are not automated and have never been done. None of the seven has been done by hand on a device or a real host.
 
 ## Rehearsal edition
 

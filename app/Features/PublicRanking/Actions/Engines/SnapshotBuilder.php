@@ -1,0 +1,157 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Features\PublicRanking\Actions\Engines;
+
+use App\Features\PublicRanking\DTOs\SnapshotInput;
+use App\Features\Standings\DTOs\EventRankData;
+use App\Features\Standings\DTOs\StandingEventData;
+use App\Features\Standings\DTOs\StandingRowData;
+
+/**
+ * @phpstan-type RankLine array{rank: int, code: string}
+ * @phpstan-type DepartmentLine array{code: string, name: string, team_name: string, colors: array{fill: string|null, text: string|null, outline: string|null}}
+ * @phpstan-type StandingLine array{rank: int, department: DepartmentLine, points: float, gold: int, silver: int, bronze: int, events_counted: int, tied: bool}
+ * @phpstan-type RecentLine array{event: string, category: string, ranks: list<RankLine>, released_at: string, corrected: bool, previous_ranks: list<RankLine>}
+ * @phpstan-type SnapshotPayload array{edition: array{id: int, name: string, year: int}, generated_at: string, version: int, final: bool, standings: list<StandingLine>, recent: list<RecentLine>, notes: list<string>}
+ */
+final readonly class SnapshotBuilder
+{
+    private const string TIE_NOTE = '%s are tied on points and every tie-break rule. COA will decide.';
+
+    /**
+     * @return SnapshotPayload
+     */
+    public function execute(SnapshotInput $input): array
+    {
+        return [
+            'edition' => ['id' => $input->edition->id, 'name' => $input->edition->name, 'year' => $input->edition->year],
+            'generated_at' => $input->generatedAt->setTimezone($input->timezone)->toIso8601String(),
+            'version' => $input->version,
+            'final' => $input->final,
+            'standings' => array_values(array_map($this->standing(...), $input->standings->rows)),
+            'recent' => $this->recent($input),
+            'notes' => $this->notes($input->standings->rows),
+        ];
+    }
+
+    /**
+     * @return StandingLine
+     */
+    private function standing(StandingRowData $row): array
+    {
+        return [
+            'rank' => $row->rank,
+            'department' => [
+                'code' => $row->departmentCode,
+                'name' => $row->departmentName,
+                'team_name' => $row->teamName,
+                'colors' => [
+                    'fill' => $row->colorFill,
+                    'text' => $row->colorText,
+                    'outline' => $row->colorOutline,
+                ],
+            ],
+            'points' => $row->totalPointsTenths / 10.0,
+            'gold' => $row->gold,
+            'silver' => $row->silver,
+            'bronze' => $row->bronze,
+            'events_counted' => $row->eventsCounted,
+            'tied' => $row->tied,
+        ];
+    }
+
+    /**
+     * @return list<RecentLine>
+     */
+    private function recent(SnapshotInput $input): array
+    {
+        $released = [];
+
+        foreach ($input->standings->events as $event) {
+            if ($event->releasedAt !== null && ! $event->releasedAt->greaterThan($input->generatedAt)) {
+                $released[] = $event;
+            }
+        }
+
+        usort(
+            $released,
+            static fn (StandingEventData $left, StandingEventData $right): int => ($right->releasedAt?->getTimestamp() ?? 0) <=> ($left->releasedAt?->getTimestamp() ?? 0),
+        );
+
+        return array_map(
+            fn (StandingEventData $event): array => $this->recentLine($event, $input),
+            array_slice($released, 0, max(0, $input->recentLimit)),
+        );
+    }
+
+    /**
+     * @return RecentLine
+     */
+    private function recentLine(StandingEventData $event, SnapshotInput $input): array
+    {
+        $releasedAt = $event->releasedAt ?? $input->generatedAt;
+
+        return [
+            'event' => $event->eventName,
+            'category' => $event->categoryName,
+            'ranks' => $this->ranks($event->ranks),
+            'released_at' => $releasedAt->setTimezone($input->timezone)->toIso8601String(),
+            'corrected' => $event->corrected,
+            'previous_ranks' => $event->corrected && $releasedAt->addHours($input->noteHours)->greaterThan($input->generatedAt)
+                ? $this->ranks($event->previousRanks)
+                : [],
+        ];
+    }
+
+    /**
+     * @param  array<int, EventRankData>  $ranks
+     * @return list<RankLine>
+     */
+    private function ranks(array $ranks): array
+    {
+        return array_values(array_map(
+            static fn (EventRankData $rank): array => ['rank' => $rank->rank, 'code' => $rank->departmentCode],
+            $ranks,
+        ));
+    }
+
+    /**
+     * @param  array<int, StandingRowData>  $rows
+     * @return list<string>
+     */
+    private function notes(array $rows): array
+    {
+        /** @var array<int, list<string>> $groups */
+        $groups = [];
+
+        foreach ($rows as $row) {
+            if ($row->tied) {
+                $groups[$row->rank][] = $row->departmentCode;
+            }
+        }
+
+        ksort($groups);
+
+        $notes = [];
+
+        foreach ($groups as $codes) {
+            if (count($codes) > 1) {
+                $notes[] = sprintf(self::TIE_NOTE, $this->joined($codes));
+            }
+        }
+
+        return $notes;
+    }
+
+    /**
+     * @param  list<string>  $codes
+     */
+    private function joined(array $codes): string
+    {
+        $last = array_pop($codes) ?? '';
+
+        return $codes === [] ? $last : implode(', ', $codes).' and '.$last;
+    }
+}

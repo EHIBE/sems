@@ -1,15 +1,22 @@
 {
     "$schema": "https://www.schemastore.org/package.json",
     "private": true,
+    "workspaces": [
+        "frontend/apps/*",
+        "frontend/packages/*"
+    ],
     "type": "module",
     "scripts": {
         "prepare": "husky",
-        "build": "vp build",
-        "build:ssr": "vp build && vp build --ssr",
-        "dev": "vp dev",
+        "build": "vp build .",
+        "build:ssr": "vp build . && vp build . --ssr",
+        "build:pwa": "npm run wayfinder:pwa && npm run build --workspaces --if-present",
+        "dev": "vp dev .",
         "check": "vp check",
         "check:fix": "vp check --fix",
-        "types:check": "vue-tsc --noEmit",
+        "types:check": "npm run wayfinder:pwa && vue-tsc --noEmit && npm run types:check --workspaces --if-present",
+        "wayfinder:pwa": "php artisan wayfinder:generate --path=frontend/packages/api-client/src/generated --skip-actions",
+        "test": "vp test run",
         "pre-commit": "composer rector && php artisan ide-helper:generate && php artisan ide-helper:models -RW && composer lint && npm run check:fix",
         "ci:check": "composer ci:check"
     },

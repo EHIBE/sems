@@ -25,7 +25,7 @@
 
 ## Login (D32)
 
-Handle plus PIN issues a token for the one event whose PIN matches, with ability `judge:event:{id}`. A judge on two events logs in once per event. Five consecutive failures lock the handle for 15 minutes. The lockout response is identical for real and unknown handles. Full flow in [08-api.md](08-api.md).
+Handle plus PIN issues a token for the one event whose PIN matches, with ability `judge:event:{id}`. A judge on two events logs in once per event. Five consecutive failures lock the handle for 15 minutes. The lockout response is identical for real and unknown handles, because the failure count of an unknown handle is remembered for 30 days like the persisted count of a real one (ADR-29). The token expires six hours after the end of the event's last session (D42), stored in UTC. Full flow in [08-api.md](08-api.md).
 
 ## Combine methods
 

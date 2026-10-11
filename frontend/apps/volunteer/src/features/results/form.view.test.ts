@@ -1,0 +1,610 @@
+import type { VolunteerEvent } from '@trackbase/api-client';
+import type { Pinia } from 'pinia';
+import { describe, expect, it } from 'vite-plus/test';
+import {
+    assignment,
+    at,
+    eventDetail,
+    latest,
+    version,
+} from '../../testing/fixtures';
+import {
+    clean,
+    createWorld,
+    isDisabled,
+    renderPath,
+    runtimeOf,
+    settle,
+    signedInGateway,
+    type RenderOptions,
+    type Rendered,
+    type World,
+} from '../../testing/world';
+import { useEventStore } from '../events/useEventStore';
+import { useStatusStore } from '../events/useStatusStore';
+import { buildQueuedCreate } from './payload';
+import { emptyDraft, setRank } from './draft';
+import { useResultFormStore, type OpenParams } from './useResultFormStore';
+
+interface Setup {
+    event?: VolunteerEvent;
+    versions?: ReturnType<typeof version>[];
+    locked?: boolean;
+}
+
+function worldWith(setup: Setup = {}): World {
+    return createWorld(
+        signedInGateway({
+            volunteer: {
+                assignments: async (query) =>
+                    query?.bucket === 'today'
+                        ? [assignment({ locked: setup.locked ?? false })]
+                        : [],
+                event: async () => setup.event ?? eventDetail(),
+                history: async () => ({
+                    items: setup.versions ?? [],
+                    nextCursor: null,
+                    latest: at('2026-12-14T13:59:00+08:00'),
+                }),
+                changesSince: async () => ({
+                    items: [],
+                    latest: null,
+                    complete: true,
+                }),
+                submitResult: async () => version({ id: 700 }),
+            },
+        }),
+    );
+}
+
+function params(overrides: Partial<OpenParams> = {}): OpenParams {
+    return {
+        eventId: 42,
+        scope: 'final',
+        fix: null,
+        edit: false,
+        resubmit: false,
+        ...overrides,
+    };
+}
+
+async function openForm(
+    world: World,
+    open: OpenParams,
+    act: (
+        form: ReturnType<typeof useResultFormStore>,
+        pinia: Pinia,
+    ) => Promise<void> | void = () => undefined,
+    options: RenderOptions = {},
+): Promise<Rendered> {
+    const path = `/events/${open.eventId}/result/${open.scope}`;
+
+    return renderPath(world, path, {
+        ...options,
+        prepare: async (pinia) => {
+            await useEventStore(pinia).load(open.eventId);
+            await useStatusStore(pinia).loadVersions();
+
+            const form = useResultFormStore(pinia);
+
+            await form.open(open);
+            await act(form, pinia);
+        },
+    });
+}
+
+function rankAll(form: ReturnType<typeof useResultFormStore>): void {
+    form.updateRank(11, 1);
+    form.updateRank(12, 2);
+    form.updateRank(13, 3);
+}
+
+describe('result form (SC-VOL-04)', () => {
+    it('adapts to the event: one status and one rank pick per entry', async () => {
+        const { html, text } = await openForm(worldWith(), params());
+
+        expect(text).toContain('Final ranking');
+        expect(text).toContain('Who competed');
+        expect(text).toContain('Ranking');
+        expect(text).toContain('Remarks');
+        expect(text).toContain('Score sheet photos');
+        expect(html.match(/data-entry="11"/g)).toHaveLength(2);
+        expect(html).toContain('Rank for BC Red Lions');
+        expect(html).toContain('Status of CEAT Orange Foxes');
+        expect(html).toContain('Pick a rank');
+        expect(html).toContain('0 of 2000 characters');
+    });
+
+    it('has no bottom navigation, a back link and one h1', async () => {
+        const { html } = await openForm(worldWith(), params());
+
+        expect(html).not.toContain('aria-label="Main"');
+        expect(html).toContain('data-testid="back"');
+        expect(clean(html).match(/<h1/g)).toHaveLength(1);
+    });
+
+    it('offers camera and gallery pickers with a keyboard-reachable fallback', async () => {
+        const { html, text } = await openForm(worldWith(), params());
+
+        expect(html).toContain('capture="environment"');
+        expect(html).toContain('accept="image/*"');
+        expect(text).toContain('Take a photo');
+        expect(text).toContain('Choose a photo');
+        expect(text).toContain('Up to 3 photos.');
+    });
+
+    it('uses the round when the URL names one', async () => {
+        const world = worldWith({
+            event: eventDetail({
+                rounds: [
+                    {
+                        id: 8,
+                        name: 'Group stage',
+                        sequence: 1,
+                        kind: 'informational',
+                    },
+                ],
+            }),
+        });
+        const { text } = await openForm(world, params({ scope: 'round-8' }));
+
+        expect(text).toContain('Group stage');
+    });
+
+    it('marks every problem after a failed review, in words', async () => {
+        const { html, text } = await openForm(worldWith(), params(), (form) => {
+            form.review();
+        });
+
+        expect(text).toContain(
+            'Some entries need attention. They are marked below.',
+        );
+        expect(text).toContain('Pick a rank for this entry.');
+        expect(html).toContain('aria-live="polite"');
+    });
+
+    it('marks a gap that nothing explains', async () => {
+        const { text } = await openForm(worldWith(), params(), (form) => {
+            form.updateRank(11, 1);
+            form.updateRank(12, 2);
+            form.updateRank(13, 5);
+            form.review();
+        });
+
+        expect(text).toContain('These ranks leave a gap.');
+    });
+
+    it('accepts ties written 1, 2, 2', async () => {
+        const { text } = await openForm(worldWith(), params(), (form) => {
+            form.updateRank(11, 1);
+            form.updateRank(12, 2);
+            form.updateRank(13, 2);
+            form.review();
+        });
+
+        expect(text).toContain('Check before you send');
+    });
+
+    it('moves an entry that did not compete out of the ranking', async () => {
+        const { html } = await openForm(worldWith(), params(), (form) => {
+            form.updateStatus(13, 'forfeit');
+        });
+
+        expect(html).toContain('Rank for BC Red Lions');
+        expect(html).not.toContain('Rank for CEAS Black Manta Rays');
+    });
+
+    it('offers dragging with arrow buttons and a tie box in reorder mode', async () => {
+        const { html, text } = await openForm(worldWith(), params(), (form) => {
+            form.updateRankMode('reorder');
+            rankAll(form);
+        });
+
+        expect(html).toContain('aria-label="Reorderable list"');
+        expect(html).toContain('aria-label="Move BC Red Lions down"');
+        expect(html).toContain('aria-label="Move CEAT Orange Foxes up"');
+        expect(text.match(/Tied with the entry above/g)).toHaveLength(2);
+        expect(html).toContain('data-rank="1"');
+    });
+
+    it('shows a tie as the same rank on both rows', async () => {
+        const { html } = await openForm(worldWith(), params(), (form) => {
+            form.updateRankMode('reorder');
+            rankAll(form);
+            form.updateTie(13, true);
+        });
+
+        expect(html.match(/data-rank="2"/g)).toHaveLength(2);
+        expect(html).toContain('data-rank="1"');
+    });
+
+    it('offers to rank in the shown order while entries have no rank', async () => {
+        const { text } = await openForm(worldWith(), params(), (form) => {
+            form.updateRankMode('reorder');
+        });
+
+        expect(text).toContain('Rank in this order');
+        expect(text).toContain('No rank yet');
+    });
+
+    it('keeps optional scores inside a disclosure', async () => {
+        const { html, text } = await openForm(worldWith(), params());
+
+        expect(html).toContain('<details');
+        expect(text).toContain('Scores (optional)');
+        expect(html).toContain('inputmode="decimal"');
+    });
+
+    it('shows photos that were added, with their size', async () => {
+        const file = new File([new Uint8Array(10)], 'sheet.jpg', {
+            type: 'image/jpeg',
+        });
+        const { text, html } = await openForm(
+            worldWith(),
+            params(),
+            async (form) => {
+                await form.addPhotos([file]);
+            },
+        );
+
+        expect(text).toContain('Photo 1');
+        expect(text).toContain('293 KB');
+        expect(html).toContain('aria-label="Remove photo 1"');
+    });
+
+    it('stops at three photos', async () => {
+        const file = new File([new Uint8Array(10)], 'sheet.jpg', {
+            type: 'image/jpeg',
+        });
+        const { text } = await openForm(worldWith(), params(), async (form) => {
+            await form.addPhotos([file, file, file, file]);
+        });
+
+        expect(text).toContain('You can attach at most 3 photos.');
+    });
+});
+
+describe('review before sending (SC-VOL-06, FR-VOL-007)', () => {
+    async function review(
+        world: World = worldWith(),
+        options: RenderOptions = {},
+    ) {
+        return openForm(
+            world,
+            params(),
+            (form) => {
+                rankAll(form);
+                form.updateRawScore(11, '78');
+                form.updateRemarks('Match ended on time');
+                form.review();
+            },
+            options,
+        );
+    }
+
+    it('lists what will be sent and needs the confirmation before Send', async () => {
+        const { html, text } = await review();
+
+        expect(text).toContain('Check before you send');
+        expect(text).toContain('1 BC Red Lions');
+        expect(text).toContain('78');
+        expect(text).toContain('Remarks: Match ended on time');
+        expect(text).toContain(
+            'I checked the names and ranks against the sheet',
+        );
+        expect(isDisabled(html, 'Send result')).toBe(true);
+        expect(text).toContain('No photo of the score sheet is attached.');
+    });
+
+    it('enables Send once the box is ticked', async () => {
+        const world = worldWith();
+        const { html } = await openForm(world, params(), (form) => {
+            rankAll(form);
+            form.review();
+            form.updateChecked(true);
+        });
+
+        expect(isDisabled(html, 'Send result')).toBe(false);
+    });
+
+    it('refuses to send without the confirmation', async () => {
+        const world = worldWith();
+        const { pinia } = await openForm(world, params(), (form) => {
+            rankAll(form);
+            form.review();
+        });
+        const form = useResultFormStore(pinia);
+
+        expect(await form.send()).toBe(false);
+        expect(form.submitError).toContain('Tick the box');
+        expect(await runtimeOf(pinia).outbox.list()).toEqual([]);
+    });
+
+    it('says the work is saved when offline', async () => {
+        const world = worldWith();
+
+        await openForm(world, params());
+
+        world.online.set(false);
+
+        const { text } = await review(world, { signedIn: false });
+
+        expect(text).toContain('You are offline. This is saved on your device');
+    });
+
+    it('queues the result and shows it as saved (FR-VOL-008)', async () => {
+        const world = worldWith();
+        const { pinia } = await openForm(world, params(), async (form) => {
+            rankAll(form);
+            form.review();
+            form.updateChecked(true);
+            expect(await form.send()).toBe(true);
+        });
+        const items = await runtimeOf(pinia).outbox.list();
+
+        expect(items.map((item) => item.kind)).toEqual(['result']);
+        expect(items[0]?.eventId).toBe(42);
+    });
+
+    it('shows the saved screen after sending', async () => {
+        const world = worldWith();
+        const { text } = await openForm(world, params(), async (form) => {
+            rankAll(form);
+            form.review();
+            form.updateChecked(true);
+            await form.send();
+        });
+
+        expect(text).toContain('Saved on this device');
+        expect(text).toContain('Back to the event');
+        expect(text).toContain('Open the queue');
+    });
+
+    it('keeps the work and says why when queuing fails', async () => {
+        const world = worldWith();
+        const { pinia, text } = await openForm(
+            world,
+            params(),
+            async (form, created) => {
+                rankAll(form);
+                form.review();
+                form.updateChecked(true);
+                runtimeOf(created).submitDeps.outbox.enqueue = () =>
+                    Promise.reject(new Error('disk is full'));
+                await form.send();
+            },
+        );
+
+        expect(text).toContain(
+            'This could not be saved on the device. Try again.',
+        );
+        expect(useResultFormStore(pinia).draft?.entries).toHaveLength(3);
+    });
+});
+
+describe('never losing work (UX-02)', () => {
+    it('restores an unsent form when it is opened again', async () => {
+        const world = worldWith();
+
+        await openForm(world, params(), async (form) => {
+            form.updateRank(11, 1);
+            form.updateRemarks('Half done');
+            form.flush();
+            await settle();
+        });
+
+        const { text } = await openForm(world, params());
+
+        expect(text).toContain('Your unsent entries from');
+        expect(text).toContain('were restored');
+    });
+});
+
+describe('opening the form from other places', () => {
+    it('refuses to start a second result for something already on its way', async () => {
+        const world = worldWith();
+        const { html, text } = await openForm(
+            world,
+            params(),
+            async (_form, pinia) => {
+                const base = emptyDraft(42, null, eventDetail().entries);
+                const entries = setRank(
+                    setRank(setRank(base.entries, 11, 1), 12, 2),
+                    13,
+                    3,
+                );
+
+                await runtimeOf(pinia).outbox.enqueue({
+                    kind: 'result',
+                    eventId: 42,
+                    payload: buildQueuedCreate({
+                        uuid: '0f8fad5b-d9cb-469f-a165-70867728950e',
+                        draft: { ...base, entries },
+                        clientCreatedAt: new Date(),
+                        photosExpected: 0,
+                        display: {
+                            event: 'Basketball',
+                            scope: 'Final ranking',
+                            summary: '',
+                        },
+                    }),
+                });
+                await useResultFormStore(pinia).open(params());
+            },
+        );
+
+        expect(html).toContain('data-testid="form-error"');
+        expect(text).toContain('A result is already on its way for this.');
+    });
+
+    it('does not open a judged round', async () => {
+        const world = worldWith({
+            event: eventDetail({
+                rounds: [
+                    { id: 8, name: 'Talent', sequence: 1, kind: 'judged' },
+                ],
+            }),
+        });
+        const { text } = await openForm(world, params({ scope: 'round-8' }));
+
+        expect(text).toContain('The judges score this round.');
+    });
+
+    it('does not open a round of another event or an unknown scope', async () => {
+        const world = worldWith();
+        const round = await openForm(world, params({ scope: 'round-99' }));
+        const nonsense = await openForm(
+            worldWith(),
+            params({ scope: 'banana' }),
+        );
+
+        expect(round.text).toContain(
+            'This round does not belong to the event.',
+        );
+        expect(nonsense.text).toContain('This result form does not exist.');
+    });
+
+    it("starts a new version from a rejected result, with COA's reason", async () => {
+        const world = worldWith({
+            event: eventDetail({
+                latest: [
+                    latest({
+                        state: 'rejected',
+                        rejection_reason: 'Swap rank 2 and 3',
+                    }),
+                ],
+            }),
+            versions: [
+                version({
+                    state: 'rejected',
+                    rejection_reason: 'Swap rank 2 and 3',
+                }),
+            ],
+        });
+        const { html, text } = await openForm(
+            world,
+            params({ resubmit: true }),
+        );
+
+        expect(html).toContain('data-testid="rejection"');
+        expect(text).toContain('COA sent this back');
+        expect(text).toContain('Swap rank 2 and 3');
+        expect(text).toContain('Rank for BC Red Lions');
+    });
+
+    it('will not resend something that was not sent back', async () => {
+        const { text } = await openForm(
+            worldWith(),
+            params({ resubmit: true }),
+        );
+
+        expect(text).toContain('This result was not sent back');
+    });
+
+    it('edits a result that is still inside the edit window', async () => {
+        const world = worldWith({
+            event: eventDetail({ latest: [latest()] }),
+            versions: [
+                version({ submitted_at: at('2026-12-14T13:55:00+08:00') }),
+            ],
+        });
+        const { text } = await openForm(world, params({ edit: true }));
+
+        expect(text).toContain('Editing a sent result');
+    });
+
+    it('says the edit window has closed once it has', async () => {
+        const world = worldWith({
+            event: eventDetail({ latest: [latest()] }),
+            versions: [
+                version({ submitted_at: at('2026-12-14T13:30:00+08:00') }),
+            ],
+        });
+        const { text } = await openForm(world, params({ edit: true }));
+
+        expect(text).toContain(
+            'The edit window has closed. Ask COA to correct the result.',
+        );
+    });
+
+    it("opens an item that needs a fix with the server's words next to the entry", async () => {
+        const world = worldWith();
+        const queued = async (pinia: Pinia) => {
+            const base = emptyDraft(42, null, eventDetail().entries);
+            const entries = setRank(
+                setRank(setRank(base.entries, 11, 1), 12, 2),
+                13,
+                5,
+            );
+            const runtime = runtimeOf(pinia);
+            const item = await runtime.outbox.enqueue({
+                uuid: '1b4e28ba-2fa1-41d2-883f-0016d3cca427',
+                kind: 'result',
+                eventId: 42,
+                payload: buildQueuedCreate({
+                    uuid: '1b4e28ba-2fa1-41d2-883f-0016d3cca427',
+                    draft: { ...base, entries },
+                    clientCreatedAt: new Date(),
+                    photosExpected: 0,
+                    display: {
+                        event: 'Basketball',
+                        scope: 'Final ranking',
+                        summary: '',
+                    },
+                }),
+            });
+
+            await world.outboxStore.update(runtime.owner, item.uuid, {
+                state: 'needs_fix',
+                attempts: 1,
+                lastError: 'Ranks must be a valid ordering with no gaps.',
+                lastErrorDetails: {
+                    category: 'validation',
+                    status: 422,
+                    errors: {
+                        'entries.2.rank': [
+                            'Ranks must be a valid ordering with no gaps.',
+                        ],
+                    },
+                },
+            });
+        };
+        const { html, text } = await openForm(
+            world,
+            params(),
+            async (_form, pinia) => {
+                await queued(pinia);
+                await useResultFormStore(pinia).open(
+                    params({ fix: '1b4e28ba-2fa1-41d2-883f-0016d3cca427' }),
+                );
+            },
+        );
+
+        expect(text).toContain('This needs a fix');
+        expect(
+            text.match(/Ranks must be a valid ordering with no gaps\./g)
+                ?.length,
+        ).toBeGreaterThanOrEqual(2);
+        expect(html).toContain('role="alert"');
+    });
+
+    it('says when the queued item is gone', async () => {
+        const { text } = await openForm(
+            worldWith(),
+            params({ fix: '1b4e28ba-2fa1-41d2-883f-0016d3cca427' }),
+        );
+
+        expect(text).toContain(
+            'This queued result is no longer on the device.',
+        );
+    });
+
+    it('shows a loading state before the event is here', async () => {
+        const { html } = await renderPath(
+            worldWith(),
+            '/events/42/result/final',
+        );
+
+        expect(html).toContain('aria-busy="true"');
+    });
+});

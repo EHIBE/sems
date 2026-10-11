@@ -6,7 +6,7 @@
 | Answers | Which version of X do we use. Is X installed. Why is the PHP floor 8.4. Which JS toolchain is real. What needs approval before it is added |
 | Owns IDs | none. Decisions are ADR-02, ADR-04 (superseded), ADR-13 (superseded), ADR-21 to ADR-24 and ADR-32 in [25-adrs.md](25-adrs.md) |
 | Related | [04-architecture.md](04-architecture.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [20-testing.md](20-testing.md) |
-| Status | Installed versions read from `composer.lock` and `package-lock.json` on 2026-10-09 and updated for the TB-10 tooling packages the same day. Planned-package versions come from the PRD research of 2026-10-07 and are not re-verified in TB-2 |
+| Status | Installed versions read from `composer.lock` and `package-lock.json` on 2026-10-09 and updated for the TB-10 tooling packages the same day. Re-read from both lockfiles and from `composer.json` and `package.json` on 2026-10-10 for the packages TB-11 added (Sanctum, Reverb, backup, PWA and realtime client packages). Versions of packages that are still planned come from the PRD research of 2026-10-07 and are not re-verified |
 
 **Rule.** Do not add or change a dependency without approval (see [../CLAUDE.md](../CLAUDE.md)). Re-verify the version, the support window and the PHP, Node, Laravel, Filament and Vue compatibility at the moment of adding.
 
@@ -19,8 +19,9 @@
 | Livewire, Filament | Livewire 4.4.7, Filament 5.10.1 | Filament 5 requires Livewire 4 and Tailwind 4 | Four panels in one app (ADR-03) |
 | Inertia | `inertia-laravel` 3.5.1, `@inertiajs/vue3` 3.8.0 | Used for the public page (ADR-20) | |
 | Node.js | 22 LTS on build machines and CI (D23). Production needs no Node when assets are built in CI | `vite-plus` declares engines `^20.19.0 \|\| ^22.18.0 \|\| >=24.11.0`, so use 22.18 or newer on the 22 line. CI pins `node-version: 22` | The shell used in TB-2 reported Node 25.9.0 (Current line, not LTS). Select 22 with the Node version manager |
-| Database | MySQL 8.4 LTS in production and local (D19, ADR-21). SQLite in memory for tests | MySQL 8.4 premier support to 2029-04-30 (PRD research). Laravel 13 minimum is MySQL 5.7 | `.env.example` still says `sqlite` and the dev machine PATH has MySQL 8.0.46. Both are drift, see [../CLAUDE.md](../CLAUDE.md). Migrations must run on both engines |
-| Cache, queue, sessions | `database` driver (ADR-05). Matches `.env.example` | Valkey 9.1.x or Redis 8.10 stay an optional upgrade. Horizon needs Redis, so it is not used in MVP | |
+| Database | MySQL 8.4 LTS in production and local (D19, ADR-21). SQLite in memory for tests | MySQL 8.4 premier support to 2029-04-30 (PRD research). Laravel 13 minimum is MySQL 5.7 | `.env.example` says `mysql` (database `trackbase_uss`) since TB-11. The MySQL 8.0.46 on the dev machine PATH was reported in TB-2 and is not re-checked, see [../CLAUDE.md](../CLAUDE.md). Migrations run on both engines. CHECK constraints are created on MySQL only, behind a driver guard ([07-data-model.md](07-data-model.md)) |
+| Cache, queue, sessions | `database` driver (ADR-05). Matches `.env.example` | Valkey 9.1.x or Redis 8.10 stay an optional upgrade. Horizon needs Redis, so it is not used in MVP | `DB_QUEUE_RETRY_AFTER=660` in `.env.example` and as the default in `config/queue.php`, because the backup job may run 600 s and a shorter value would let a second worker take it |
+| Realtime | Laravel Reverb 1.12.0 behind nginx at `/app`, Pusher protocol (ADR-06) | Installed in TB-11. Needs `pcntl`. Port 8080 on the loopback interface | Details in [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md) and [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) |
 | Web server | nginx 1.30 stable (1.30.5 on 2026-09-15) | Stable branch retires each April. Mainline 1.31.x is not needed | |
 | OS | Ubuntu 24.04 LTS (standard support to 2029-05-31) or 26.04 LTS (released 2026-04-23, to 2031-05-29) | Check the PHP package source on the host | |
 | Process control | supervisor or systemd for queue workers and Reverb. cron for `schedule:run` | | |
@@ -33,7 +34,7 @@ Rejected for the database: MariaDB 11.8 LTS and 12.3 LTS (replaced by D19), MySQ
 
 PHP packages. "Installed" is read from `composer.lock`. Rows with status "Planned" each need approval before they are added.
 
-| Package | Installed (lockfile, 2026-10-09) | PRD research (2026-10-07) | Needs | Role | Decision | Status |
+| Package | Installed (lockfile, 2026-10-10) | PRD research (2026-10-07) | Needs | Role | Decision | Status |
 |---|---|---|---|---|---|---|
 | `inertiajs/inertia-laravel` | 3.5.1 | n/a | PHP ^8.2 | Inertia server adapter for the public page | Use (starter kit) | Installed |
 | `laravel/wayfinder` | 0.1.21 | n/a | PHP ^8.2 | Typed route and action functions for the frontend | Use (starter kit) | Installed |
@@ -48,21 +49,23 @@ PHP packages. "Installed" is read from `composer.lock`. Rows with status "Planne
 | `laravel/framework` | 13.35.0 | 13.34.0 | PHP ^8.3 | Core | Use | Installed |
 | `filament/filament` | 5.10.1 | 5.10.0 | PHP ^8.2, Laravel 11.28+, Livewire 4 | Panels | Use | Installed |
 | `livewire/livewire` | 4.4.7 | 4.4.7 | Laravel 10 to 13 | Filament base | Use | Installed |
-| `laravel/sanctum` | not installed | 4.3.3 | PHP 8.2+, Laravel 11 to 13 | PWA tokens | Use | Planned, needs approval |
-| `laravel/reverb` | not installed | 1.12.0 | PHP ^8.2, Laravel 10.47, 11, 12, 13 | Realtime | Use | Planned, needs approval |
+| `laravel/sanctum` | 4.3.3 | 4.3.3 | PHP 8.2+, Laravel 11 to 13 | PWA tokens. Volunteer tokens carry ability `volunteer`, judge tokens `judge:event:{id}`. Token prefix `uss_`, expiry set per token (`config/sanctum.php` `expiration` is null) | Use | Installed (TB-11) |
+| `laravel/reverb` | 1.12.0 | 1.12.0 | PHP ^8.2, Laravel 10.47, 11, 12, 13 | Realtime | Use | Installed (TB-11) |
+| `pusher/pusher-php-server` | 7.3.0 | n/a | PHP ^7.3 or ^8.0, `ext-curl`, Guzzle ^7.8.2 or ^8 | Publishing client the `reverb` broadcast driver uses | Transitive of Reverb | Installed |
+| `guzzlehttp/guzzle` | 7.15.5, with `guzzlehttp/psr7` 2.13.1 and `guzzlehttp/promises` 2.5.3 | n/a | PHP ^7.2.5 or ^8.0 | HTTP client of the framework and Boost | Resolved by Composer. The starter lock had Guzzle 8.2.0 (psr7 3.1.0). Reverb 1.12.0 requires `guzzlehttp/psr7` ^2.6 and Guzzle 8 requires psr7 ^3.1, so the two cannot be installed together and Composer kept Reverb and moved Guzzle to 7.15.5 | Installed, downgraded in TB-11 (`composer.lock`) |
 | `spatie/laravel-permission` | not installed | 8.3.0 | PHP 8.3+, Laravel 12 or 13 | Roles, permissions | Use | Planned, needs approval |
 | `bezhansalleh/filament-shield` | not installed | 4.3.1 | Filament ^4 or ^5 | Policy generator | Optional, not default (ADR-10) | Optional, needs approval |
-| `spatie/laravel-data` | not installed | 4.23.0 | PHP ^8.1, Laravel 10 to 13 | DTOs | Use | Planned, needs approval |
+| `spatie/laravel-data` | 4.23.0 | 4.23.0 | PHP ^8.1, Laravel 10 to 13 | DTOs | Use | Installed (TB-11). No application class uses it yet: the DTOs in `app/Features/*/DTOs` are plain `final readonly` classes |
 | `spatie/laravel-activitylog` | not installed | 5.1.1 | PHP ^8.4, Laravel 12 or 13 | Activity log | Not used for the audit trail (ADR-11). Custom table instead | Rejected |
 | `dedoc/scramble` | not installed | 0.13.47 | PHP 8.1+, Laravel 10 to 13 | OpenAPI docs | Use, dev and JPG only | Planned, needs approval |
 | `barryvdh/laravel-dompdf` | not installed | 3.1.2 | PHP 8.1+, Laravel 9 to 13 | PDF | Use (R2). Remote access is off by default in 3.x | Planned, needs approval |
 | `maatwebsite/excel` | not installed | 4.0.3 | PHP ^8.3, Laravel 12 or 13 | Excel export | Use (R2) | Planned, needs approval |
 | `spatie/laravel-pdf` | not installed | 2.14.0 | PHP 8.2+, Laravel 11 to 13 | PDF via Chromium | Rejected for MVP. Needs a browser driver (ADR-14) | Rejected |
-| `intervention/image` | not installed | 4.3.4 | PHP >= 8.3, GD or Imagick or libvips | Thumbnails | Use (server side, small) | Planned, needs approval |
+| `intervention/image` | 4.3.4 (with `intervention/gif` 5.0.1) | 4.3.4 | PHP >= 8.3, GD or Imagick or libvips | Thumbnails | Use (server side, small) | Installed (TB-11). No application class uses it yet: `PhotoStore` decodes, re-orients and re-encodes with the GD extension directly |
 | `laravel-notification-channels/telegram` | not installed | 8.0.0 | PHP ^8.3, Laravel 12 or 13 | Telegram | Use (R2) | Planned, needs approval |
 | `laravel-notification-channels/webpush` | not installed | 13.0.1 | PHP 8.2+, Laravel 12 or 13.13+ | Web push | Use (R2) | Planned, needs approval |
 | `minishlink/web-push` | not installed | 11.0.0 | PHP 8.2+, curl, mbstring, openssl | Push library (pulled in by the channel) | Transitive of the web push channel | Transitive |
-| `spatie/laravel-backup` | not installed | 10.3.3 | PHP 8.3+, Laravel 12.40+ or 13 | Backups | Use | Planned, needs approval |
+| `spatie/laravel-backup` | 10.3.3 (with `spatie/db-dumper` 4.1.1, `spatie/laravel-package-tools` 1.93.3, `spatie/laravel-signal-aware-command` 2.1.2, `spatie/temporary-directory` 2.4.0) | 10.3.3 | PHP 8.3+, Laravel 12.40+ or 13, `ext-zip` | Backups. `config/backup.php`, disk `backups`, scheduled in `routes/console.php` | Use | Installed (TB-11) |
 | `laravel/pulse` | not installed | 1.8.1 | PHP ^8.1, Livewire 3.6.4 or 4 | Metrics | Use (R2) | Planned, needs approval |
 | `laravel/horizon` | not installed | 5.50.0 | Redis required | Queue dashboard | Not used in MVP | Not used |
 | `sentry/sentry-laravel` | not installed | 4.28.0 | Laravel 6 to 13 | Error tracking | Use (free tier terms not verified) | Planned, needs approval |
@@ -82,9 +85,9 @@ Compatibility resolution: every package above is compatible with Laravel 13.35 a
 
 ## Frontend packages
 
-JavaScript packages. "Installed" is read from `package-lock.json`.
+JavaScript packages. "Installed" is read from `package-lock.json`. The root `package.json` declares npm workspaces `frontend/apps/*` and `frontend/packages/*` (ADR-08, ADR-20), so one lockfile covers the Inertia app, the two PWAs and the shared packages listed below.
 
-| Package | Installed (lockfile, 2026-10-09) | PRD research (2026-10-07) | Peer or engine | Role | Decision | Status |
+| Package | Installed (lockfile, 2026-10-10) | PRD research (2026-10-07) | Peer or engine | Role | Decision | Status |
 |---|---|---|---|---|---|---|
 | `@inertiajs/vue3`, `@inertiajs/vite`, `@inertiajs/core` | 3.8.0 | n/a | n/a | Inertia 3 client and Vite plugin | Use (starter kit) | Installed |
 | `vite-plus` | 0.3.0 | n/a | Node ^20.19 or ^22.18 or >=24.11 | `vp` CLI for dev, build, check, test. Depends on Vitest 4.1.11, oxlint 1.79.0 and oxfmt 0.64.0, and bundles its own Vite 8.2.2, which is separate from the project's `vite` 8.3.4 | Use (starter kit, D23) | Installed |
@@ -95,31 +98,31 @@ JavaScript packages. "Installed" is read from `package-lock.json`.
 | `vue` | 3.5.43 | 3.5.43 |  | Framework | Use | Installed |
 | `vite` | 8.3.4 | 8.3.3 | Node 20.19+ or 22.12+ | Build | Use | Installed |
 | `@vitejs/plugin-vue` | 6.0.9 | 6.0.9 | Vite 5 to 8 | SFC support | Use | Installed |
-| `vue-router` | not installed | 5.3.1 | Vue 3.5.34+, Vite 7.3 or 8 (for file routing) | Routing | Use | Planned, needs approval |
-| `pinia` | not installed | 4.0.3 | Vue 3.5.11+, TypeScript 5.6+ | State | Use | Planned, needs approval |
-| `@tanstack/vue-query` | not installed | 5.104.1 | Vue 3.3+ | Server state | Use | Planned, needs approval |
+| `vue-router` | 5.4.0 | 5.3.1 | Vue 3.5.34+, Vite 7.3 or 8 (for file routing) | Routing in both PWAs | Use | Installed (TB-11, `frontend/apps/*`) |
+| `pinia` | 4.0.3 | 4.0.3 | Vue 3.5.11+, TypeScript 5.6+ | State in both PWAs | Use | Installed (TB-11) |
+| `@tanstack/vue-query` | not installed | 5.104.1 | Vue 3.3+ | Server state | Not used. The offline queue package and the Pinia stores hold server state | Not installed, dropped in practice. Needs approval if wanted |
 | `typescript` | 5.9.3 | **6.0.3 pinned** |  | Types | Use the installed 5.9.x (D23, ADR-23). The PRD pinned 6.0.3 under ADR-13, which is superseded | Installed |
 | `vue-tsc` | 2.2.12 | 3.3.12 | TypeScript >= 5.0.0 | Type check | Use the installed 2.2.x (D23). Script `npm run types:check` | Installed |
-| `vite-plugin-pwa` | not installed | 2.0.0 | Vite up to 8, workbox 7.4.1, Node 20.19+ | PWA | Use | Planned, needs approval |
-| `workbox-window`, `workbox-build` | not installed | 7.4.1 |  | Service worker | Use | Planned, needs approval |
-| `@vite-pwa/assets-generator` | not installed | 2.0.0 |  | Icon generation | Dev | Planned dev tool, needs approval |
-| `dexie` | not installed | 4.4.6 |  | IndexedDB | Use | Planned, needs approval |
+| `vite-plugin-pwa` | 2.0.0 | 2.0.0 | Vite up to 8, workbox 7.4.1, Node 20.19+ | PWA manifest and service worker build (`injectManifest`, `registerType: 'prompt'`) | Use | Installed (TB-11, dev dependency of each PWA) |
+| `workbox-window`, `workbox-build` | 7.4.1 | 7.4.1 |  | Service worker registration and update prompt (`workbox-window`), manifest injection (`workbox-build`). The worker itself is hand-written and precaches the shell only | Use | Installed (TB-11). `workbox-build` pulls `glob` 11.1.0, which npm marks deprecated |
+| `@vite-pwa/assets-generator` | 2.0.0 | 2.0.0 |  | Icon generation (`pwa-assets.config.ts`) | Dev | Installed (TB-11, dev dependency) |
+| `dexie` | 4.4.6 | 4.4.6 |  | IndexedDB behind the offline queue (`frontend/packages/offline-queue`) | Use | Installed (TB-11) |
 | `tailwindcss`, `@tailwindcss/vite` | 4.3.3 | 4.3.3 | Vite 5 to 8 | CSS | Use | Installed |
-| `shadcn-vue` | not installed | 2.8.2 | Tailwind 4.3.2+, Reka UI 2.10.1+ | Component source | Use (copied into the repo) | Planned, needs approval |
-| `reka-ui` | not installed | 2.11.0 |  | Accessible primitives | Use | Planned, needs approval |
-| `lucide-vue-next` | not installed | 1.0.0 |  | Icons | Use | Planned, needs approval |
+| `shadcn-vue` | not installed | 2.8.2 | Tailwind 4.3.2+, Reka UI 2.10.1+ | Component source | Not used. The shared UI kit `frontend/packages/ui` is written by hand on Reka UI, `class-variance-authority` and `tailwind-merge` | Not installed. Needs approval if wanted |
+| `reka-ui` | 2.11.0 | 2.11.0 |  | Accessible primitives for `@trackbase/ui` (dialog, tabs, switch and others) | Use | Installed (TB-11) |
+| `lucide-vue-next` | 1.0.0 | 1.0.0 |  | Icons in `@trackbase/ui` | Use | Installed (TB-11). **Deprecated on npm**: the lockfile carries the message "Package deprecated. Please use @lucide/vue instead." `@lucide/vue` is not installed and the swap needs approval |
 | `clsx` | 2.1.1 | 2.1.1 |  | Class helper | Use | Installed |
 | `tailwind-merge` | 3.7.0 | 3.7.0 |  | Class merge | Use | Installed |
-| `class-variance-authority` | not installed | 0.7.1 |  | Variants | Use (shadcn-vue standard, not updated since 2024) | Planned, needs approval |
-| `@vueuse/core` | not installed | 15.0.0 |  | Composables | Use | Planned, needs approval |
-| `zod` | not installed | 4.6.5 |  | Validation | Use | Planned, needs approval |
+| `class-variance-authority` | 0.7.1 | 0.7.1 |  | Variants in `@trackbase/ui` | Use (not updated since 2024) | Installed (TB-11) |
+| `@vueuse/core` | 15.0.0 | 15.0.0 |  | Composables in `@trackbase/ui` | Use | Installed (TB-11). `reka-ui` brings its own 14.4.0 |
+| `zod` | 4.6.5 | 4.6.5 |  | Runtime validation of every API response and of the offline queue records | Use | Installed (TB-11) |
 | `vee-validate`, `@vee-validate/zod` | not installed | 4.15.1 |  | Forms | Optional. `@vee-validate/zod` was last published 2025-06-07, so confirm Zod 4 support in a spike or skip it and use plain Zod | Optional, needs approval |
-| `laravel-echo` | not installed | 2.5.0 | pusher-js | Realtime client | Use | Planned, needs approval |
-| `@laravel/echo-vue` | not installed | 2.5.0 |  | Vue composables | Use | Planned, needs approval |
-| `pusher-js` | not installed | 8.6.0 |  | Protocol client for Reverb | Use | Planned, needs approval |
+| `laravel-echo` | 2.6.1 | 2.5.0 | pusher-js | Realtime client behind `@trackbase/echo` | Use | Installed (TB-11) |
+| `@laravel/echo-vue` | 2.6.1 | 2.5.0 |  | Vue composables (a dependency of `@trackbase/echo`, which wraps Echo in its own client) | Use | Installed (TB-11) |
+| `pusher-js` | 8.6.0 | 8.6.0 |  | Protocol client for Reverb | Use | Installed (TB-11) |
 | `laravel-vite-plugin` | 3.2.0 | 3.2.0 | Vite ^8 | Panel assets | Use for the Laravel side | Installed |
 | `vitest` | 4.1.11 (dependency of vite-plus) | 5.0.3 | Vite 6.4, 7 or 8 | Unit tests | Available through `vp test` because vite-plus depends on Vitest. A direct dependency still needs approval | Provided by vite-plus, direct add needs approval |
-| `@vue/test-utils` | not installed | 2.5.1 |  | Component tests | Use | Planned, needs approval |
+| `@vue/test-utils` | 2.5.1 | 2.5.1 |  | Component tests, declared as a dev dependency of each PWA | Use | Installed (TB-11) but not imported by any test file. No DOM environment package (`jsdom`, `happy-dom`) is installed. Component tests render to a string with `vue/server-renderer` (`frontend/packages/ui/src/testing/render.ts`) |
 | `@playwright/test` | not installed | 1.63.0 |  | E2E and PWA offline tests | Use | Planned, needs approval |
 | `@axe-core/playwright` | not installed | 4.13.0 |  | Accessibility checks | Use | Planned, needs approval |
 | `msw` | not installed | 3.0.2 |  | API mocks | Optional | Optional, needs approval |
@@ -135,16 +138,18 @@ Rejected UI libraries (ADR-07): PrimeVue 5.0.2, Nuxt UI 4.11.3 (large peer list 
 |---|---|
 | Lint and format | `npm run check` runs `vp check` (oxlint 1.79.0 with type-aware rules, oxfmt 0.64.0). `vite.config.ts` has a `lint` block (`denyWarnings: true`, `typeAware: true`) and a `fmt` block (tab width 4, single quotes, semicolons, Tailwind class sorting). ESLint is not used |
 | Type check | `npm run types:check` runs `vue-tsc --noEmit` (vue-tsc 2.2.12 on TypeScript 5.9.3) |
-| Test runner | `vp test` is available through the Vitest 4.1.11 that vite-plus depends on. Adding `vitest` and `@vue/test-utils` as direct dependencies needs approval. Playwright is planned and not installed |
-| Build | `npm run build` runs `vp build`. `npm run build:ssr` adds the SSR build |
-| Package manager | npm (`package-lock.json`, `.npmrc` has `ignore-scripts=true`, so lifecycle scripts such as `prepare` run only when called by name). `pnpm-workspace.yaml` is a starter-kit leftover |
+| Test runner | `npm test` runs `vp test run`, which uses the Vitest 4.1.11 that vite-plus depends on and finds the test files of the Inertia app and of every workspace. `vitest` itself is not a direct dependency (that needs approval). Playwright is planned and not installed. `npm test` runs inside `composer ci:check`, between `composer check` and `composer test` ([20-testing.md](20-testing.md)) |
+| Build | `npm run build` runs `vp build` for the Inertia app. `npm run build:pwa` runs `wayfinder:pwa` and then the `build` script of each workspace, which writes `public/volunteer` and `public/judge` (both git-ignored). `npm run build:ssr` adds the SSR build |
+| Package manager | npm with workspaces (`package-lock.json`, `.npmrc` has `ignore-scripts=true`, so lifecycle scripts such as `prepare` run only when called by name). The starter-kit `pnpm-workspace.yaml` was removed in TB-11 |
+| Route functions for the PWAs | `npm run wayfinder:pwa` runs `php artisan wayfinder:generate --path=frontend/packages/api-client/src/generated --skip-actions`. The output folder is git-ignored and `npm run types:check` regenerates it first (D35) |
+| Workspace packages | `@trackbase/api-client` (typed routes, Zod schemas, problem+json errors, idempotency), `@trackbase/offline-queue` (Dexie outbox and sync engine), `@trackbase/echo` (Reverb client), `@trackbase/ui` (the shared UI kit). Apps: `@trackbase/volunteer` (base `/volunteer/`), `@trackbase/judge` (base `/judge/`) |
 | Git hooks | Husky 9.1.7. `.husky/commit-msg`, `.husky/pre-commit` and `.husky/pre-push` are tracked with LF endings. `npm run prepare` runs `husky`, which sets `core.hooksPath` to `.husky/_` (git-ignored). Details in [20-testing.md](20-testing.md) |
 
 ## Commands
 
 | Purpose | Command |
 |---|---|
-| Install and set up | `composer setup` (also registers the git hooks with `npm run prepare`) |
+| Install and set up | `composer setup`: `composer install`, `.env` from `.env.example`, `key:generate`, `migrate --force`, `npm install`, `npm run prepare` (registers the git hooks), `npm run build`, `npm run build:pwa` |
 | Dev servers | `composer run dev` (runs `php artisan dev`) |
 | Tests | `composer test` (`config:clear`, then `artisan test`) |
 | Single test | `php artisan test --compact --filter=Name`, or a file path |
@@ -155,7 +160,9 @@ Rejected UI libraries (ADR-07): PrimeVue 5.0.2, Nuxt UI 4.11.3 (large peer list 
 | PHP lint check | `composer lint:check`. Fix with `composer lint` |
 | PHP format | `vendor/bin/pint --dirty --format agent` |
 | JS lint and format check | `npm run check`. Fix with `npm run check:fix` |
-| JS type check | `npm run types:check` |
+| JS type check | `npm run types:check` (regenerates the PWA route functions, then `vue-tsc` for the Inertia app and for each workspace) |
+| JS tests | `npm test` (`vp test run`) |
+| PWA builds | `npm run build:pwa` |
 | Git hooks | `npm run prepare` registers them. `npm run pre-commit` and `npm run ci:check` are what the hooks call |
 | Dependency audit | `composer audit` and `npm audit` |
 | Full CI gate | `composer ci:check`. What it runs: [20-testing.md](20-testing.md) |
@@ -163,7 +170,7 @@ Rejected UI libraries (ADR-07): PrimeVue 5.0.2, Nuxt UI 4.11.3 (large peer list 
 
 ## Sources and verification method
 
-Verification date for installed versions: 2026-10-09, from lockfiles and installed package manifests. Verification date for planned packages and platform facts: 2026-10-07, from Packagist, `npm view`, php.net, Node.js, endoflife.date or vendor pages during the PRD research. Planned versions are a starting point and are re-verified when the package is added.
+Verification date for installed versions: 2026-10-10, from `composer.lock`, `package-lock.json`, `composer.json` and the `package.json` of each workspace (2026-10-09 for the rows TB-11 did not touch). Verification date for planned packages and platform facts: 2026-10-07, from Packagist, `npm view`, php.net, Node.js, endoflife.date or vendor pages during the PRD research. Planned versions are a starting point and are re-verified when the package is added.
 
 | Topic | Source |
 |---|---|

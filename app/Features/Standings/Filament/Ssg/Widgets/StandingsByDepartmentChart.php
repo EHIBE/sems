@@ -1,0 +1,125 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Features\Standings\Filament\Ssg\Widgets;
+
+use App\Features\Standings\DTOs\StandingRowData;
+use App\Features\Standings\DTOs\StandingsData;
+use App\Features\Standings\Filament\Support\CurrentStandings;
+use App\Shared\Authorization\Role;
+use App\Shared\Filament\EditionLabel;
+use BackedEnum;
+use Filament\Support\Icons\Heroicon;
+use Filament\Widgets\ChartWidget;
+
+final class StandingsByDepartmentChart extends ChartWidget
+{
+    private const string FALLBACK_COLOR = '#0B5D33';
+
+    protected static ?int $sort = 20;
+
+    protected static bool $isLazy = false;
+
+    protected ?string $pollingInterval = '30s';
+
+    protected int|string|array $columnSpan = 'full';
+
+    protected ?string $maxHeight = '280px';
+
+    protected ?string $emptyStateHeading = 'No official standings yet';
+
+    protected ?string $emptyStateDescription = 'Points per department appear after the first result is approved.';
+
+    protected string|BackedEnum|null $emptyStateIcon = Heroicon::OutlinedTrophy;
+
+    public static function canView(): bool
+    {
+        return CurrentStandings::allows(Role::SsgOfficer);
+    }
+
+    public function getHeading(): string
+    {
+        return EditionLabel::heading('Official points by department', resolve(CurrentStandings::class)->isRehearsal());
+    }
+
+    public function getDescription(): string
+    {
+        return EditionLabel::description('Approved and locked results only. Refreshes every 30 seconds.', resolve(CurrentStandings::class)->isRehearsal());
+    }
+
+    public function getChartAssistiveContent(): ?string
+    {
+        $standings = $this->standings();
+
+        if (! $standings instanceof StandingsData) {
+            return null;
+        }
+
+        return implode('. ', array_map(
+            static fn (StandingRowData $row): string => $row->departmentCode.' '.self::points($row),
+            array_values($standings->rows),
+        )).'.';
+    }
+
+    protected function getType(): string
+    {
+        return 'bar';
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function getData(): array
+    {
+        $standings = $this->standings();
+
+        if (! $standings instanceof StandingsData || $standings->rows === []) {
+            return [];
+        }
+
+        $rows = array_values($standings->rows);
+
+        return [
+            'datasets' => [
+                [
+                    'label' => 'Official points',
+                    'data' => array_map(static fn (StandingRowData $row): float => $row->totalPointsTenths / 10, $rows),
+                    'backgroundColor' => array_map($this->color(...), $rows),
+                    'borderColor' => array_map($this->color(...), $rows),
+                ],
+            ],
+            'labels' => array_map(static fn (StandingRowData $row): string => $row->departmentCode, $rows),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function getOptions(): array
+    {
+        return [
+            'scales' => [
+                'y' => ['beginAtZero' => true],
+            ],
+            'plugins' => [
+                'legend' => ['display' => false],
+            ],
+        ];
+    }
+
+    private function color(StandingRowData $row): string
+    {
+        return $row->colorFill !== null && preg_match('/^#[0-9A-Fa-f]{6}$/', $row->colorFill) === 1 ? $row->colorFill : self::FALLBACK_COLOR;
+    }
+
+    private static function points(StandingRowData $row): string
+    {
+        return number_format($row->totalPointsTenths / 10, 1, '.', '').' points';
+    }
+
+    private function standings(): ?StandingsData
+    {
+        return resolve(CurrentStandings::class)->official(Role::SsgOfficer);
+    }
+}

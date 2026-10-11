@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Features\Events\Providers;
+
+use App\Features\Editions\Contracts\TieBreakParameterOptions;
+use App\Features\Events\Actions\PurgeEventPointersAction;
+use App\Features\Events\Contracts\EventAvailability;
+use App\Features\Events\Contracts\EventCatalog;
+use App\Features\Events\Contracts\EventResultGuard;
+use App\Features\Events\Contracts\EventsForVolunteer;
+use App\Features\Events\Models\Event;
+use App\Features\Events\Models\EventEntry;
+use App\Features\Events\Models\EventSession;
+use App\Features\Events\Models\PointsTableRow;
+use App\Features\Events\Models\Queries\EloquentEventAvailability;
+use App\Features\Events\Models\Queries\EloquentEventCatalog;
+use App\Features\Events\Models\Queries\EloquentEventsForVolunteer;
+use App\Features\Events\Models\Queries\EloquentTieBreakParameterOptions;
+use App\Features\Events\Models\Queries\NoEventResults;
+use App\Features\Events\Models\VolunteerAssignment;
+use App\Features\Events\Policies\EventEntryPolicy;
+use App\Features\Events\Policies\EventPolicy;
+use App\Features\Events\Policies\EventSessionPolicy;
+use App\Features\Events\Policies\PointsTablePolicy;
+use App\Features\Events\Policies\VolunteerAssignmentPolicy;
+use App\Shared\Http\ApiRouteGroup;
+use App\Shared\Rehearsal\RehearsalPurger;
+use Illuminate\Contracts\Auth\Access\Gate;
+use Illuminate\Support\ServiceProvider;
+
+final class EventsFeatureProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->bind(EventCatalog::class, EloquentEventCatalog::class);
+        $this->app->bind(EventsForVolunteer::class, EloquentEventsForVolunteer::class);
+        $this->app->bind(EventAvailability::class, EloquentEventAvailability::class);
+        $this->app->bind(EventResultGuard::class, NoEventResults::class);
+        $this->app->bind(TieBreakParameterOptions::class, EloquentTieBreakParameterOptions::class);
+
+        $this->app->tag([PurgeEventPointersAction::class], RehearsalPurger::class);
+    }
+
+    public function boot(Gate $gate): void
+    {
+        $gate->policy(Event::class, EventPolicy::class);
+        $gate->policy(EventSession::class, EventSessionPolicy::class);
+        $gate->policy(EventEntry::class, EventEntryPolicy::class);
+        $gate->policy(PointsTableRow::class, PointsTablePolicy::class);
+        $gate->policy(VolunteerAssignment::class, VolunteerAssignmentPolicy::class);
+
+        ApiRouteGroup::register(__DIR__.'/../Api/routes.php');
+    }
+}
