@@ -210,9 +210,11 @@ A feature does not reach into another feature's models. If it needs something, i
 
 ### Branches and commits
 
-1. Create a branch from `main` named after your ticket, for example `feature/TB-14-short-name`.
+Every task has a number. We write it as `TB-##`, where `TB` stands for TrackBase and `##` is the number of the task. Task 14 is `TB-14`, task 7 is `TB-7`. You will see it in your branch name, your commits and your pull request title, so the work can always be traced back to its task.
+
+1. Create a branch from `main` named after your task, for example `feature/TB-##-short-name`.
 2. Make small commits. Commit only the files that belong together.
-3. Write the commit message as `type: [TB-14] What you did`.
+3. Write the commit message as `type: [TB-##] What you did`, with your task number in place of `##`.
 
 Allowed types are `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `chore`, `build` and `ci`.
 
@@ -234,6 +236,41 @@ Running `npm install` sets up the git hooks. Before each commit they tidy and ch
 - You did not leave debug code, commented-out blocks or `TODO`s behind
 - You added or updated tests for what you changed
 - You updated the docs if you changed behaviour
+
+### Pull requests
+
+**Title.** Use `[TB-##] Type: Short title`, where `##` is the number of the task and `Type` is what kind of work it is.
+
+| Type       | Use it for                          |
+| ---------- | ----------------------------------- |
+| `Feature`  | Something new users or staff can do |
+| `Fix`      | A bug that is now gone              |
+| `Refactor` | Cleaner code, same behaviour        |
+| `Docs`     | Documentation only                  |
+| `Test`     | Tests only                          |
+| `Chore`    | Tooling, config, dependencies       |
+
+```
+[TB-14] Feature: Forfeit report screen
+[TB-15] Fix: Round list overflowing on small phones
+[TB-13] Docs: Beginner friendly README
+```
+
+Keep the title short and say what changed, not how.
+
+**Description.** When you open a pull request, GitHub fills the description with a template from `.github/pull_request_template.md`. Fill it in. It asks for:
+
+- **What and why**: what this changes and the reason, in your own words
+- **Task**: the task number, so it is linked
+- **Type of change**: tick the one that fits
+- **How I tested it**: the steps you took, so a reviewer can repeat them
+- **Screenshots**: for anything people can see, before and after
+- **Checklist**: the same list as above
+- **Notes for the reviewer**: anything risky, unfinished or worth a closer look
+
+Delete a section if it truly does not apply, but do not leave it half empty. A short, honest description is better than a long one that repeats the diff.
+
+Small pull requests get reviewed faster. If yours touches more than one task, split it.
 
 ### House rules
 
