@@ -196,7 +196,7 @@ The gate is one command. Its parts are defined here, and other files link to thi
 
 ## CI gates
 
-The workflow `.github/workflows/tests.yml` runs `composer setup` and then `composer ci:check` (TST-12). A new run on the same branch cancels the older one, except on `main`. The job times out after 45 minutes (the Pest stage alone took 12 to 22 minutes locally at the end of TB-11). Composer downloads are cached on `composer.lock` and npm downloads on `package-lock.json`. A local hook can be skipped, so the CI check is the backstop. It must be made a required check on `main` in the GitHub branch rules. That is a repository setting for the owner and is not done by the code (tracked in [../CLAUDE.md](../CLAUDE.md)).
+The workflow `.github/workflows/tests.yml` runs `composer setup` and then `composer ci:check` (TST-12). The runner has no MySQL, so the job creates `database/database.sqlite` and sets `DB_CONNECTION=sqlite` and `DB_DATABASE` for both steps, because `.env.example` points at MySQL. A new run on the same branch cancels the older one, except on `main`. The job times out after 45 minutes (the Pest stage alone took 12 to 22 minutes locally at the end of TB-11). Composer downloads are cached on `composer.lock` and npm downloads on `package-lock.json`. A local hook can be skipped, so the CI check is the backstop. It must be made a required check on `main` in the GitHub branch rules. That is a repository setting for the owner and is not done by the code (tracked in [../CLAUDE.md](../CLAUDE.md)).
 
 | Gate | Command | Status |
 |---|---|---|
