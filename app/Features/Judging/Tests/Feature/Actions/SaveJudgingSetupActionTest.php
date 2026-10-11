@@ -24,6 +24,7 @@ use App\Shared\Core\Problems\ProblemType;
 use Database\Factories\EventFactory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Tests\Support\CanonicalJson;
 use Tests\Support\Thrown;
 
 beforeEach(function (): void {
@@ -86,9 +87,12 @@ it('saves the method, the scale and the criteria of a judged event and audits th
     expect($rows[0]['subject_type'])->toBe('judging_setup');
     expect($rows[0]['subject_id'])->toBe($scene->setupId);
     expect($rows[0]['edition_id'])->toBe($scene->editionId);
-    expect(array_keys($rows[0]['before'] ?? []))->toBe(['method', 'scale', 'criteria']);
+
+    $beforeKeys = array_keys($rows[0]['before'] ?? []);
+    sort($beforeKeys);
+    expect($beforeKeys)->toBe(['criteria', 'method', 'scale']);
     expect($rows[0]['after']['method'] ?? null)->toBe('average');
-    expect($rows[0]['after']['scale'] ?? null)->toBe(['min' => '0', 'max' => '10', 'step' => '0.5']);
+    expect(CanonicalJson::of($rows[0]['after']['scale'] ?? null))->toBe(CanonicalJson::of(['min' => '0', 'max' => '10', 'step' => '0.5']));
 });
 
 it('refuses weights that do not total 100 with the documented message', function (string $weights, string $message): void {

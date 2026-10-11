@@ -13,6 +13,7 @@ use App\Features\Editions\Tests\Support\Users;
 use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\Role;
 use App\Shared\Core\Problems\ProblemType;
+use Tests\Support\CanonicalJson;
 use Tests\Support\Thrown;
 
 use function Pest\Laravel\assertDatabaseCount;
@@ -36,7 +37,7 @@ it('creates a draft rehearsal edition and audits it', function (): void {
         'ends_on' => '2026-12-05',
         'active_real_slot' => null,
     ]);
-    expect(AuditLogReader::all())->toBe([[
+    expect(CanonicalJson::of(AuditLogReader::all()))->toBe(CanonicalJson::of([[
         'action' => 'edition.updated',
         'actor_type' => 'user',
         'actor_id' => $actor->id,
@@ -54,7 +55,7 @@ it('creates a draft rehearsal edition and audits it', function (): void {
             'release_delay_minutes' => 0,
         ],
         'reason' => 'created',
-    ]]);
+    ]]));
 });
 
 it('lets an SSG officer and a JPG admin create a rehearsal edition', function (Role $role): void {
@@ -94,7 +95,7 @@ it('refuses roles that may not manage editions and audits exactly one denied att
 
     expect($attempt)->toThrow(ForbiddenException::class);
     assertDatabaseCount('editions', 0);
-    expect(AuditLogReader::all())->toBe([[
+    expect(CanonicalJson::of(AuditLogReader::all()))->toBe(CanonicalJson::of([[
         'action' => 'auth.denied',
         'actor_type' => $actor->kind->value,
         'actor_id' => $actor->id,
@@ -104,7 +105,7 @@ it('refuses roles that may not manage editions and audits exactly one denied att
         'before' => null,
         'after' => null,
         'reason' => 'editions.manage: createRehearsal',
-    ]]);
+    ]]));
 })->with([
     'coa_member' => fn (): ActorData => Users::actor(Role::CoaMember),
     'tvp_staff' => fn (): ActorData => Users::actor(Role::TvpStaff),

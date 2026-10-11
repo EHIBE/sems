@@ -14,6 +14,7 @@ use App\Shared\Authorization\Role;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
+use Tests\Support\CanonicalJson;
 
 use function Pest\Laravel\assertDatabaseCount;
 use function Pest\Laravel\assertDatabaseHas;
@@ -173,7 +174,7 @@ it('writes one audit row without any password and links it to the new account', 
         ->and($rows[0]['actor_id'])->toBe($admin->id)
         ->and($rows[0]['subject_type'])->toBe('user')
         ->and($rows[0]['subject_id'])->toBe($created->userId)
-        ->and($rows[0]['after'])->toBe(['username' => 'coa.one', 'role' => 'coa_member', 'active' => true])
+        ->and(CanonicalJson::of($rows[0]['after']))->toBe(CanonicalJson::of(['username' => 'coa.one', 'role' => 'coa_member', 'active' => true]))
         ->and(Support::everythingAudited())->not->toContain($created->initialPassword);
 });
 

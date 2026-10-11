@@ -32,6 +32,7 @@ use App\Shared\Settings\SettingsReader;
 use Database\Factories\AttachmentFactory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Tests\Support\CanonicalJson;
 use Tests\Support\Thrown;
 
 const EDIT_UUID = '6c84fb90-12c4-41d4-a8e5-1f0b8b3a9a11';
@@ -86,8 +87,8 @@ it('audits the supersession of the old version and the submission of the new one
 
     expect(array_map(fn (array $row): string => $row['action'], $audit))->toBe(['result.superseded', 'result.submitted']);
     expect($audit[0]['subject_id'])->toBe($first->id);
-    expect($audit[0]['before'])->toBe(['version_number' => 1, 'state' => 'submitted']);
-    expect($audit[0]['after'])->toBe(['version_number' => 1, 'state' => 'superseded', 'superseded_by_version_number' => 2]);
+    expect(CanonicalJson::of($audit[0]['before']))->toBe(CanonicalJson::of(['version_number' => 1, 'state' => 'submitted']));
+    expect(CanonicalJson::of($audit[0]['after']))->toBe(CanonicalJson::of(['version_number' => 1, 'state' => 'superseded', 'superseded_by_version_number' => 2]));
     expect($audit[1]['subject_id'])->toBe($second->id);
     expect($audit[1]['actor_id'])->toBe($volunteer->id);
 });

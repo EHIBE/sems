@@ -20,6 +20,7 @@ use App\Shared\Audit\AuditRecorder;
 use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\Role;
 use App\Shared\Core\Problems\ProblemType;
+use Tests\Support\CanonicalJson;
 use Tests\Support\Thrown;
 
 use function Pest\Laravel\assertDatabaseCount;
@@ -64,8 +65,8 @@ it('stores a full ordered list with its event and category parameters and audits
         ->and($audit[0]['subject_id'])->toBe($scene->editionId)
         ->and($audit[0]['edition_id'])->toBe($scene->editionId)
         ->and($audit[0]['reason'])->toBe('tie-break rules replaced')
-        ->and($audit[0]['before'])->toBe(['tie_break_rules' => []])
-        ->and($audit[0]['after'])->toBe(['tie_break_rules' => [
+        ->and(CanonicalJson::of($audit[0]['before']))->toBe(CanonicalJson::of(['tie_break_rules' => []]))
+        ->and(CanonicalJson::of($audit[0]['after']))->toBe(CanonicalJson::of(['tie_break_rules' => [
             ['position' => 1, 'type' => 'total_points', 'event_id' => null, 'category_id' => null],
             ['position' => 2, 'type' => 'gold_count', 'event_id' => null, 'category_id' => null],
             ['position' => 3, 'type' => 'silver_count', 'event_id' => null, 'category_id' => null],
@@ -74,7 +75,7 @@ it('stores a full ordered list with its event and category parameters and audits
             ['position' => 6, 'type' => 'category_points', 'event_id' => null, 'category_id' => $scene->categoryId],
             ['position' => 7, 'type' => 'fewer_forfeits', 'event_id' => null, 'category_id' => null],
             ['position' => 8, 'type' => 'manual', 'event_id' => null, 'category_id' => null],
-        ]]);
+        ]]));
 });
 
 it('accepts a list that holds only total points', function (): void {
@@ -124,15 +125,15 @@ it('replaces the whole stored list and keeps the rules of other editions', funct
     $audit = AuditLogReader::all();
 
     expect($audit)->toHaveCount(1)
-        ->and($audit[0]['before'])->toBe(['tie_break_rules' => [
+        ->and(CanonicalJson::of($audit[0]['before']))->toBe(CanonicalJson::of(['tie_break_rules' => [
             ['position' => 1, 'type' => 'total_points', 'event_id' => null, 'category_id' => null],
             ['position' => 2, 'type' => 'gold_count', 'event_id' => null, 'category_id' => null],
             ['position' => 3, 'type' => 'event_rank', 'event_id' => $scene->eventId, 'category_id' => null],
-        ]])
-        ->and($audit[0]['after'])->toBe(['tie_break_rules' => [
+        ]]))
+        ->and(CanonicalJson::of($audit[0]['after']))->toBe(CanonicalJson::of(['tie_break_rules' => [
             ['position' => 1, 'type' => 'total_points', 'event_id' => null, 'category_id' => null],
             ['position' => 2, 'type' => 'bronze_count', 'event_id' => null, 'category_id' => null],
-        ]]);
+        ]]));
 });
 
 it('writes and audits nothing when the list equals the stored one', function (): void {
@@ -233,7 +234,7 @@ it('refuses every role outside the tie-break policy, including the JPG admin, an
 
     expect($exception->problemType())->toBe(ProblemType::Forbidden);
     assertDatabaseCount('tie_break_rules', 1);
-    expect(AuditLogReader::all())->toBe([[
+    expect(CanonicalJson::of(AuditLogReader::all()))->toBe(CanonicalJson::of([[
         'action' => 'auth.denied',
         'actor_type' => $actor->kind->value,
         'actor_id' => $actor->id,
@@ -243,7 +244,7 @@ it('refuses every role outside the tie-break policy, including the JPG admin, an
         'before' => null,
         'after' => null,
         'reason' => 'editions.tie_break.manage',
-    ]]);
+    ]]));
 })->with([
     'jpg_admin' => fn (): ActorData => Users::actor(Role::JpgAdmin),
     'coa_member' => fn (): ActorData => Users::actor(Role::CoaMember),

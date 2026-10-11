@@ -30,6 +30,7 @@ use Database\Factories\EditionFactory;
 use Database\Factories\StandingSnapshotFactory;
 use Database\Factories\TieDecisionFactory;
 use Illuminate\Support\Facades\Event;
+use Tests\Support\CanonicalJson;
 use Tests\Support\Thrown;
 
 use function Pest\Laravel\assertDatabaseCount;
@@ -295,13 +296,13 @@ it('writes one standings.recomputed audit row for each snapshot it stores and no
     expect($audit[0]['edition_id'])->toBe($world->editionId);
     expect($audit[0]['before'])->toBeNull();
     expect($audit[0]['subject_id'])->toBe($snapshot?->id);
-    expect($audit[0]['after'])->toBe([
+    expect(CanonicalJson::of($audit[0]['after']))->toBe(CanonicalJson::of([
         'view' => 'official',
         'snapshot_id' => $snapshot?->id,
         'inputs_hash' => $snapshot?->inputs_hash,
         'departments' => 5,
         'events_counted' => 3,
-    ]);
+    ]));
     expect($audit[1]['after']['view'] ?? null)->toBe('projected');
 });
 
@@ -321,7 +322,7 @@ it('names the snapshot it replaces in the audit row of the next one', function (
     $audit = AuditLogReader::all('standings.recomputed');
 
     expect($audit)->toHaveCount(2);
-    expect($audit[1]['before'])->toBe(['snapshot_id' => $earlier?->id, 'inputs_hash' => $earlier?->inputs_hash]);
+    expect(CanonicalJson::of($audit[1]['before']))->toBe(CanonicalJson::of(['snapshot_id' => $earlier?->id, 'inputs_hash' => $earlier?->inputs_hash]));
 });
 
 it('computes a rehearsal edition through the same path', function (): void {

@@ -29,6 +29,7 @@ use Carbon\CarbonImmutable;
 use Database\Factories\EditionFactory;
 use Database\Factories\ResultVersionFactory;
 use Illuminate\Support\Facades\Event;
+use Tests\Support\CanonicalJson;
 use Tests\Support\Thrown;
 
 const SUBMIT_UUID = '0f8fad5b-d9cb-469f-a165-70867728950e';
@@ -554,8 +555,8 @@ it('supersedes the unreviewed version of the same scope when the system re-tabul
 
     expect($superseded)->toHaveCount(1)
         ->and($superseded[0]['subject_id'])->toBe($old->id)
-        ->and($superseded[0]['before'])->toBe(['version_number' => 1, 'state' => $state->value])
-        ->and($superseded[0]['after'])->toBe(['version_number' => 1, 'state' => 'superseded', 'superseded_by_version_number' => 2]);
+        ->and(CanonicalJson::of($superseded[0]['before']))->toBe(CanonicalJson::of(['version_number' => 1, 'state' => $state->value]))
+        ->and(CanonicalJson::of($superseded[0]['after']))->toBe(CanonicalJson::of(['version_number' => 1, 'state' => 'superseded', 'superseded_by_version_number' => 2]));
     Event::assertDispatched(ResultSubmitted::class, fn (ResultSubmitted $dispatched): bool => $dispatched->supersededVersionId === $old->id && $dispatched->versionNumber === 2);
 })->with([
     'submitted' => VersionState::Submitted,

@@ -18,6 +18,7 @@ use App\Shared\Audit\AuditRecorder;
 use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\Role;
 use App\Shared\Core\Problems\ProblemType;
+use Tests\Support\CanonicalJson;
 use Tests\Support\Thrown;
 
 use function Pest\Laravel\assertDatabaseCount;
@@ -47,7 +48,7 @@ it('creates a real edition as a draft and audits the new values', function (): v
         'release_delay_minutes' => 120,
     ]);
 
-    expect(AuditLogReader::all())->toBe([[
+    expect(CanonicalJson::of(AuditLogReader::all()))->toBe(CanonicalJson::of([[
         'action' => 'edition.updated',
         'actor_type' => 'user',
         'actor_id' => $actor->id,
@@ -65,7 +66,7 @@ it('creates a real edition as a draft and audits the new values', function (): v
             'release_delay_minutes' => 120,
         ],
         'reason' => 'created',
-    ]]);
+    ]]));
 });
 
 it('creates a rehearsal edition when the input says so', function (): void {
@@ -108,7 +109,7 @@ it('updates an edition and audits only the changed fields with their previous va
         ->and($saved->releaseDelayMinutes)->toBe(90)
         ->and($saved->status)->toBe(EditionStatus::Active);
 
-    expect(AuditLogReader::all())->toBe([[
+    expect(CanonicalJson::of(AuditLogReader::all()))->toBe(CanonicalJson::of([[
         'action' => 'edition.updated',
         'actor_type' => 'user',
         'actor_id' => $actor->id,
@@ -126,7 +127,7 @@ it('updates an edition and audits only the changed fields with their previous va
             'release_delay_minutes' => 90,
         ],
         'reason' => 'updated',
-    ]]);
+    ]]));
 });
 
 it('writes nothing and audits nothing when the input equals the stored values', function (): void {
@@ -227,7 +228,7 @@ it('refuses roles that may not manage editions and audits the denied attempt', f
 
     expect($exception->problemType())->toBe(ProblemType::Forbidden);
     assertDatabaseCount('editions', 0);
-    expect(AuditLogReader::all())->toBe([[
+    expect(CanonicalJson::of(AuditLogReader::all()))->toBe(CanonicalJson::of([[
         'action' => 'auth.denied',
         'actor_type' => $actor->kind->value,
         'actor_id' => $actor->id,
@@ -237,7 +238,7 @@ it('refuses roles that may not manage editions and audits the denied attempt', f
         'before' => null,
         'after' => null,
         'reason' => 'editions.manage: create',
-    ]]);
+    ]]));
 })->with([
     'coa_member' => fn (): ActorData => Users::actor(Role::CoaMember),
     'tvp_staff' => fn (): ActorData => Users::actor(Role::TvpStaff),
@@ -254,7 +255,7 @@ it('refuses an update by a role outside the policy, keeps the stored values and 
 
     expect($attempt)->toThrow(ForbiddenException::class);
     assertDatabaseHas('editions', ['id' => $edition->id, 'name' => 'Original']);
-    expect(AuditLogReader::all())->toBe([[
+    expect(CanonicalJson::of(AuditLogReader::all()))->toBe(CanonicalJson::of([[
         'action' => 'auth.denied',
         'actor_type' => 'user',
         'actor_id' => $actor->id,
@@ -264,7 +265,7 @@ it('refuses an update by a role outside the policy, keeps the stored values and 
         'before' => null,
         'after' => null,
         'reason' => 'editions.manage: update',
-    ]]);
+    ]]));
 });
 
 it('rolls the new edition back when the audit row cannot be written', function (): void {

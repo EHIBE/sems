@@ -22,6 +22,7 @@ use App\Shared\Authorization\ActorKind;
 use Database\Factories\EditionFactory;
 use Database\Factories\PublishedSnapshotFactory;
 use Illuminate\Support\Facades\Event;
+use Tests\Support\CanonicalJson;
 use Tests\Support\Thrown;
 
 afterEach(function (): void {
@@ -417,7 +418,7 @@ it('removes the file of the earlier edition when a new edition is active and has
     expect($runs)->toHaveCount(3);
     expect($runs[2]['reason'])->toBe('snapshot_file_removed');
     expect($runs[2]['edition_id'])->toBeNull();
-    expect($runs[2]['before'])->toBe(['edition_id' => $earlier->editionId, 'version' => 2]);
+    expect(CanonicalJson::of($runs[2]['before']))->toBe(CanonicalJson::of(['edition_id' => $earlier->editionId, 'version' => 2]));
     expect($runs[2]['after'])->toBeNull();
     expect($runs[2]['actor_type'])->toBe('system');
 });

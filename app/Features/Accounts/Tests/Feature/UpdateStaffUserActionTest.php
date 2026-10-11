@@ -11,6 +11,7 @@ use App\Shared\Authorization\Role;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Validation\ValidationException;
+use Tests\Support\CanonicalJson;
 
 use function Pest\Laravel\assertDatabaseHas;
 
@@ -37,8 +38,8 @@ it('records the changed fields before and after', function (): void {
     expect($rows)->toHaveCount(1)
         ->and($rows[0]['actor_id'])->toBe($admin->id)
         ->and($rows[0]['subject_id'])->toBe($staff->id)
-        ->and($rows[0]['before'])->toBe(['name' => 'Old Name', 'email' => 'old@example.test', 'role' => 'coa_member'])
-        ->and($rows[0]['after'])->toBe(['name' => 'Old Name', 'email' => 'old@example.test', 'role' => 'ssg_officer']);
+        ->and(CanonicalJson::of($rows[0]['before']))->toBe(CanonicalJson::of(['name' => 'Old Name', 'email' => 'old@example.test', 'role' => 'coa_member']))
+        ->and(CanonicalJson::of($rows[0]['after']))->toBe(CanonicalJson::of(['name' => 'Old Name', 'email' => 'old@example.test', 'role' => 'ssg_officer']));
 });
 
 it('ends the sessions and tokens of an account whose role changes', function (): void {

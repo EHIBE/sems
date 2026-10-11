@@ -20,6 +20,7 @@ use App\Shared\Authorization\ActorKind;
 use App\Shared\Authorization\Role;
 use Database\Factories\CategoryFactory;
 use Database\Factories\EventFactory;
+use Tests\Support\CanonicalJson;
 use Tests\Support\Thrown;
 
 beforeEach(function (): void {
@@ -52,7 +53,7 @@ it('creates the judging setup of a judged event without a method', function (): 
     expect($rows[0]['subject_type'])->toBe('event');
     expect($rows[0]['subject_id'])->toBe($eventId);
     expect($rows[0]['edition_id'])->toBe($editionId);
-    expect($rows[0]['after'])->toBe(['event_id' => $eventId, 'method' => 'unset', 'created' => true]);
+    expect(CanonicalJson::of($rows[0]['after']))->toBe(CanonicalJson::of(['event_id' => $eventId, 'method' => 'unset', 'created' => true]));
 });
 
 it('is idempotent and leaves an existing setup alone', function (): void {

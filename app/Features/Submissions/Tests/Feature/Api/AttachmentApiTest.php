@@ -19,6 +19,7 @@ use App\Shared\Authorization\ActorKind;
 use App\Shared\Authorization\Role;
 use Database\Factories\ResultVersionFactory;
 use Illuminate\Support\Facades\Storage;
+use Tests\Support\CanonicalJson;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\get;
@@ -84,7 +85,7 @@ it('replays the stored response for the same key and file without storing a seco
     $second = Api::upload(attachUrl($versionId), $volunteer->token, $bytes, ['Idempotency-Key' => ATTACHMENT_KEY]);
 
     $second->assertOk()->assertHeader('Idempotency-Replayed', 'true');
-    expect($second->json())->toBe($first->json());
+    expect(CanonicalJson::of($second->json()))->toBe(CanonicalJson::of($first->json()));
     expect(Attachment::query()->count())->toBe(1)
         ->and(Storage::disk('local')->allFiles())->toHaveCount(1);
 });

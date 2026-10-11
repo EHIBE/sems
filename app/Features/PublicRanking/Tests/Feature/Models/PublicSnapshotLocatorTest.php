@@ -6,6 +6,7 @@ use App\Features\PublicRanking\DTOs\PublishedSnapshotData;
 use App\Features\PublicRanking\Models\Queries\PublicSnapshotLocator;
 use Database\Factories\EditionFactory;
 use Database\Factories\PublishedSnapshotFactory;
+use Tests\Support\CanonicalJson;
 
 it('hands out the payload with the edition of the row, even when the stored payload has none', function (): void {
     $edition = EditionFactory::new()->real()->active()->createOne();
@@ -16,8 +17,11 @@ it('hands out the payload with the edition of the row, even when the stored payl
 
     expect($snapshot?->editionId)->toBe($edition->id);
     expect($snapshot?->version)->toBe(2);
-    expect($payload['edition'] ?? null)->toBe(['id' => $edition->id, 'name' => 'NDDU Intramurals 2026', 'year' => 2026]);
-    expect(array_keys($payload))->toBe(['edition', 'generated_at', 'version', 'final', 'standings', 'recent', 'notes']);
+    expect(CanonicalJson::of($payload['edition'] ?? null))->toBe(CanonicalJson::of(['id' => $edition->id, 'name' => 'NDDU Intramurals 2026', 'year' => 2026]));
+
+    $keys = array_keys($payload);
+    sort($keys);
+    expect($keys)->toBe(['edition', 'final', 'generated_at', 'notes', 'recent', 'standings', 'version']);
 });
 
 it('trusts the edition of the row over an id inside the stored payload', function (): void {

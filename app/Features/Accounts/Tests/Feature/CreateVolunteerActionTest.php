@@ -10,6 +10,7 @@ use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\Role;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Validation\ValidationException;
+use Tests\Support\CanonicalJson;
 
 use function Pest\Laravel\assertDatabaseCount;
 
@@ -141,6 +142,6 @@ it('writes one audit row without any password', function (): void {
     expect($rows)->toHaveCount(1)
         ->and($rows[0]['actor_id'])->toBe($officer->id)
         ->and($rows[0]['subject_id'])->toBe($created->userId)
-        ->and($rows[0]['after'])->toBe(['username' => 'vic', 'role' => 'volunteer', 'department_id' => $departmentId, 'active' => true])
+        ->and(CanonicalJson::of($rows[0]['after']))->toBe(CanonicalJson::of(['username' => 'vic', 'role' => 'volunteer', 'department_id' => $departmentId, 'active' => true]))
         ->and(Support::everythingAudited())->not->toContain($created->initialPassword);
 });

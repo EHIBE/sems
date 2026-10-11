@@ -25,6 +25,7 @@ use App\Shared\Authorization\ActorKind;
 use App\Shared\Authorization\Role;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Event;
+use Tests\Support\CanonicalJson;
 use Tests\Support\Thrown;
 
 use function Pest\Laravel\assertDatabaseCount;
@@ -101,11 +102,11 @@ it('writes the tie.decided audit row with the reason and the decided order', fun
     expect($audit[0]['subject_id'])->toBe($decision->id);
     expect($audit[0]['edition_id'])->toBe($world->editionId);
     expect($audit[0]['reason'])->toBe(STANDINGS_REASON);
-    expect($audit[0]['after'])->toBe([
+    expect(CanonicalJson::of($audit[0]['after']))->toBe(CanonicalJson::of([
         'tie_decision_id' => $decision->id,
         'department_ids' => [Scene::BC, Scene::CEAT],
         'decided_order' => [Scene::CEAT, Scene::BC],
-    ]);
+    ]));
 });
 
 it('stores a new official snapshot for the decision and a first projected one in the same transaction', function (): void {

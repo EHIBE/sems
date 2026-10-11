@@ -21,6 +21,7 @@ use App\Shared\Authorization\Role;
 use App\Shared\Core\Problems\ProblemType;
 use Database\Factories\DepartmentFactory;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Tests\Support\CanonicalJson;
 use Tests\Support\Thrown;
 
 /**
@@ -55,11 +56,11 @@ it('adds several labelled entries for one department and returns them with depar
         ->and($audit[0]['subject_type'])->toBe('event')
         ->and($audit[0]['subject_id'])->toBe($event->id)
         ->and($audit[0]['edition_id'])->toBe($event->edition_id)
-        ->and($audit[0]['before'])->toBe(['entries' => []])
-        ->and($audit[0]['after'])->toBe(['entries' => [
+        ->and(CanonicalJson::of($audit[0]['before']))->toBe(CanonicalJson::of(['entries' => []]))
+        ->and(CanonicalJson::of($audit[0]['after']))->toBe(CanonicalJson::of(['entries' => [
             ['department_id' => $department->id, 'label' => 'Men'],
             ['department_id' => $department->id, 'label' => 'Women'],
-        ]]);
+        ]]));
 });
 
 it('excludes a department that has no participant by removing its entry', function (): void {

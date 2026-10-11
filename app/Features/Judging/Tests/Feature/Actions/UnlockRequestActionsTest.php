@@ -22,6 +22,7 @@ use App\Shared\Authorization\Role;
 use App\Shared\Core\Exceptions\ImmutableRecordException;
 use App\Shared\Core\Problems\ProblemType;
 use Database\Factories\UnlockRequestFactory;
+use Tests\Support\CanonicalJson;
 use Tests\Support\Thrown;
 
 beforeEach(function (): void {
@@ -66,7 +67,7 @@ it('audits the filing of a request in the same transaction with the reason', fun
     expect($rows[0]['subject_id'])->toBe($seat->assignmentId);
     expect($rows[0]['edition_id'])->toBe($scene->editionId);
     expect($rows[0]['reason'])->toBe('The judge locked before the last entry.');
-    expect($rows[0]['after'])->toBe(['request_id' => $id, 'round_id' => $scene->roundId(), 'event_id' => $scene->eventId]);
+    expect(CanonicalJson::of($rows[0]['after']))->toBe(CanonicalJson::of(['request_id' => $id, 'round_id' => $scene->roundId(), 'event_id' => $scene->eventId]));
 });
 
 it('writes no filing audit row for a refused request', function (): void {
@@ -174,8 +175,8 @@ it('approves a request, unlocks the judge with the answer as the reason and clos
     expect($rows[0]['subject_id'])->toBe($seat->assignmentId);
     expect($rows[0]['edition_id'])->toBe($scene->editionId);
     expect($rows[0]['reason'])->toBe('SSG explained the missed entry.');
-    expect($rows[0]['before'])->toBe(['status' => 'pending']);
-    expect($rows[0]['after'])->toBe(['request_id' => $request->id, 'round_id' => $scene->roundId(), 'event_id' => $scene->eventId, 'status' => 'approved']);
+    expect(CanonicalJson::of($rows[0]['before']))->toBe(CanonicalJson::of(['status' => 'pending']));
+    expect(CanonicalJson::of($rows[0]['after']))->toBe(CanonicalJson::of(['request_id' => $request->id, 'round_id' => $scene->roundId(), 'event_id' => $scene->eventId, 'status' => 'approved']));
 });
 
 it('declines a request and leaves the judge locked', function (): void {

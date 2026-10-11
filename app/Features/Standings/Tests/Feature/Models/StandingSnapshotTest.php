@@ -10,6 +10,7 @@ use Database\Factories\EditionFactory;
 use Database\Factories\StandingSnapshotFactory;
 use Illuminate\Database\Eloquent\MassAssignmentException;
 use Illuminate\Database\QueryException;
+use Tests\Support\CanonicalJson;
 use Tests\Support\Thrown;
 
 it('casts the view, the computation time and the payload', function (): void {
@@ -18,7 +19,7 @@ it('casts the view, the computation time and the payload', function (): void {
 
     expect($fresh->view)->toBe(StandingView::Projected);
     expect($fresh->computed_at)->toBeInstanceOf(CarbonImmutable::class);
-    expect($fresh->rows)->toBe(['schema_version' => 1, 'rows' => [], 'events' => []]);
+    expect(CanonicalJson::of($fresh->rows))->toBe(CanonicalJson::of(['schema_version' => 1, 'rows' => [], 'events' => []]));
     expect($fresh->inputs_hash)->toHaveLength(64);
     expect($fresh->created_at)->toBeInstanceOf(CarbonImmutable::class);
 });

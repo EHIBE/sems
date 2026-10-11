@@ -22,6 +22,7 @@ use App\Shared\Core\Exceptions\ImmutableRecordException;
 use App\Shared\Core\Problems\ProblemType;
 use Database\Factories\RoundFactory;
 use Illuminate\Support\Facades\Event;
+use Tests\Support\CanonicalJson;
 use Tests\Support\Thrown;
 
 beforeEach(function (): void {
@@ -60,8 +61,8 @@ it('unlocks a locked judge with a reason, opens the next revision with a copy of
     expect($rows[0]['subject_id'])->toBe($seat->assignmentId);
     expect($rows[0]['edition_id'])->toBe($scene->editionId);
     expect($rows[0]['reason'])->toBe('The judge mixed up two entries.');
-    expect($rows[0]['before'])->toBe(['round_id' => $scene->roundId(), 'revision' => 1, 'locked' => true]);
-    expect($rows[0]['after'])->toBe(['round_id' => $scene->roundId(), 'revision' => 1, 'locked' => false, 'next_revision' => 2, 'scores_copied' => 9]);
+    expect(CanonicalJson::of($rows[0]['before']))->toBe(CanonicalJson::of(['round_id' => $scene->roundId(), 'revision' => 1, 'locked' => true]));
+    expect(CanonicalJson::of($rows[0]['after']))->toBe(CanonicalJson::of(['round_id' => $scene->roundId(), 'revision' => 1, 'locked' => false, 'next_revision' => 2, 'scores_copied' => 9]));
 
     Event::assertDispatched(
         JudgeUnlocked::class,

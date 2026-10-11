@@ -19,6 +19,7 @@ use App\Shared\Authorization\Role;
 use App\Shared\Core\Problems\ProblemType;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\CanonicalJson;
 
 use function Pest\Laravel\instance;
 
@@ -48,11 +49,11 @@ it('puts a failed job back on the queue, removes it from the failed list and aud
         ->and($rows[0]['actor_id'])->toBe($admin->toActorData()->id)
         ->and($rows[0]['subject_type'])->toBe('failed_job')
         ->and($rows[0]['subject_id'])->toBe($id)
-        ->and($rows[0]['after'])->toBe([
+        ->and(CanonicalJson::of($rows[0]['after']))->toBe(CanonicalJson::of([
             'uuid' => 'uuid-retry',
             'queue' => 'notifications',
             'job' => 'App\\Jobs\\SendReminder',
-        ]);
+        ]));
 });
 
 it('keeps the payload data of the job out of the audit row', function (): void {

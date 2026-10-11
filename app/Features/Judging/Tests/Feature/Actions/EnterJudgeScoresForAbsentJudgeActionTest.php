@@ -32,6 +32,7 @@ use App\Shared\Media\UnsupportedPhotoException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
+use Tests\Support\CanonicalJson;
 use Tests\Support\Thrown;
 
 beforeEach(function (): void {
@@ -83,7 +84,7 @@ it('enters the scores of an absent judge from the paper tally and locks them', f
     expect($rows[0]['subject_type'])->toBe('judge_assignment');
     expect($rows[0]['subject_id'])->toBe($seat->assignmentId);
     expect($rows[0]['reason'])->toBe('The judge lost the tablet; the paper tally is attached.');
-    expect($rows[0]['after'])->toBe(['round_id' => $scene->roundId(), 'revision' => 1, 'scores' => 9, 'photo_sha256' => $photo->sha256]);
+    expect(CanonicalJson::of($rows[0]['after']))->toBe(CanonicalJson::of(['round_id' => $scene->roundId(), 'revision' => 1, 'scores' => 9, 'photo_sha256' => $photo->sha256]));
 
     Event::assertDispatched(
         JudgeRoundLocked::class,

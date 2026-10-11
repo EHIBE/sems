@@ -18,6 +18,7 @@ use Carbon\CarbonImmutable;
 use Database\Factories\VenueFactory;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Event as EventFacade;
+use Tests\Support\CanonicalJson;
 use Tests\Support\Thrown;
 
 use function Pest\Laravel\assertDatabaseCount;
@@ -48,8 +49,8 @@ it('moves a session to another venue, logs the change and announces it after com
 
     expect($change->event_session_id)->toBe($session->id)
         ->and($change->changed_by)->toBe($actor->id)
-        ->and($change->before)->toBe(['venue_id' => $covered->id, 'venue' => 'Covered Area 2', 'starts_at' => '2026-12-14T01:00:00+00:00', 'ends_at' => null])
-        ->and($change->after)->toBe(['venue_id' => $field->id, 'venue' => 'Open Field', 'starts_at' => '2026-12-14T01:00:00+00:00', 'ends_at' => null]);
+        ->and(CanonicalJson::of($change->before))->toBe(CanonicalJson::of(['venue_id' => $covered->id, 'venue' => 'Covered Area 2', 'starts_at' => '2026-12-14T01:00:00+00:00', 'ends_at' => null]))
+        ->and(CanonicalJson::of($change->after))->toBe(CanonicalJson::of(['venue_id' => $field->id, 'venue' => 'Open Field', 'starts_at' => '2026-12-14T01:00:00+00:00', 'ends_at' => null]));
 
     $audit = Support::audit();
 
@@ -59,16 +60,16 @@ it('moves a session to another venue, logs the change and announces it after com
         ->and($audit[0]['subject_id'])->toBe($session->id)
         ->and($audit[0]['edition_id'])->toBe($event->edition_id)
         ->and($audit[0]['reason'])->toBe('Rain on the court')
-        ->and($audit[0]['before'])->toBe($change->before)
-        ->and($audit[0]['after'])->toBe($change->after);
+        ->and(CanonicalJson::of($audit[0]['before']))->toBe(CanonicalJson::of($change->before))
+        ->and(CanonicalJson::of($audit[0]['after']))->toBe(CanonicalJson::of($change->after));
 
     expect($announced)->toHaveCount(1)
         ->and($announced[0]->editionId)->toBe($event->edition_id)
         ->and($announced[0]->eventId)->toBe($event->id)
         ->and($announced[0]->sessionId)->toBe($session->id)
         ->and($announced[0]->changedByUserId)->toBe($actor->id)
-        ->and($announced[0]->before)->toBe($change->before)
-        ->and($announced[0]->after)->toBe($change->after);
+        ->and(CanonicalJson::of($announced[0]->before))->toBe(CanonicalJson::of($change->before))
+        ->and(CanonicalJson::of($announced[0]->after))->toBe(CanonicalJson::of($change->after));
 });
 
 it('stores a new time as UTC whatever offset the input carries', function (): void {

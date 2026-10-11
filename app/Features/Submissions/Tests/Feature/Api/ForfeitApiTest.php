@@ -12,6 +12,7 @@ use App\Features\Submissions\Tests\Support\SubmissionsWorld;
 use App\Shared\Authorization\Role;
 use Database\Factories\ForfeitReportFactory;
 use Illuminate\Support\Facades\Storage;
+use Tests\Support\CanonicalJson;
 
 const FORFEIT_KEY = 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d';
 
@@ -57,7 +58,7 @@ it('replays the stored response for the same key and payload', function (): void
     $first = Api::json('POST', forfeitUrl($event->eventId), $volunteer->token, $payload, ['Idempotency-Key' => FORFEIT_KEY])->assertCreated();
     $second = Api::json('POST', forfeitUrl($event->eventId), $volunteer->token, $payload, ['Idempotency-Key' => FORFEIT_KEY])->assertOk();
 
-    expect($second->json())->toBe($first->json());
+    expect(CanonicalJson::of($second->json()))->toBe(CanonicalJson::of($first->json()));
     expect(ForfeitReport::query()->count())->toBe(1);
 });
 
@@ -138,7 +139,7 @@ it('replays the stored response when the same photo is sent again', function ():
     $first = Api::upload(forfeitPhotoUrl($report->id), $volunteer->token, $bytes, ['Idempotency-Key' => FORFEIT_KEY])->assertCreated();
     $second = Api::upload(forfeitPhotoUrl($report->id), $volunteer->token, $bytes, ['Idempotency-Key' => FORFEIT_KEY])->assertOk();
 
-    expect($second->json())->toBe($first->json());
+    expect(CanonicalJson::of($second->json()))->toBe(CanonicalJson::of($first->json()));
     expect(Attachment::query()->count())->toBe(1);
 });
 

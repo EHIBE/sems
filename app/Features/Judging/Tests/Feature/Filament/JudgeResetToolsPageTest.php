@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\PersonalAccessToken;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
+use Tests\Support\CanonicalJson;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\get;
@@ -230,7 +231,7 @@ it('resets a pin, shows it once in a modal and keeps it out of storage', functio
     expect($rows[0]['actor_id'])->toBe($admin->toActorData()->id);
     expect($rows[0]['subject_id'])->toBe($seat->assignmentId);
     expect($rows[0]['edition_id'])->toBe($scene->editionId);
-    expect($rows[0]['after'])->toBe(['judge_id' => $seat->judgeId, 'handle' => $seat->handle, 'event_id' => $scene->eventId]);
+    expect(CanonicalJson::of($rows[0]['after']))->toBe(CanonicalJson::of(['judge_id' => $seat->judgeId, 'handle' => $seat->handle, 'event_id' => $scene->eventId]));
 
     $component->unmountAction();
     $component->assertDontSee($pin);

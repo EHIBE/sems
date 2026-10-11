@@ -15,6 +15,7 @@ use Illuminate\Cache\CacheManager;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Tests\Support\CanonicalJson;
 
 const MIDDLEWARE_KEY = 'f0e1d2c3-b4a5-4968-8776-65544332211f';
 
@@ -55,7 +56,7 @@ it('stores the key with the actor, the route, the request hash, the status and t
         ->and($stored->route)->toBe('api.volunteer.results.store')
         ->and($stored->request_hash)->toMatch('/^[0-9a-f]{64}$/')
         ->and($stored->response_status)->toBe(201)
-        ->and($stored->response_body)->toBe($response->json())
+        ->and(CanonicalJson::of($stored->response_body))->toBe(CanonicalJson::of($response->json()))
         ->and($stored->expires_at->toIso8601String())->toBe('2026-12-21T06:00:00+00:00');
 });
 
@@ -117,7 +118,7 @@ it('replays the winner when another request stored the same key while this one w
     }
 
     $loser->assertOk()->assertHeader('Idempotency-Replayed', 'true');
-    expect($loser->json())->toBe($first->json());
+    expect(CanonicalJson::of($loser->json()))->toBe(CanonicalJson::of($first->json()));
     expect(IdempotencyKey::query()->count())->toBe(1);
 });
 
@@ -190,6 +191,8 @@ it('never stores the photo bytes in the stored response', function (): void {
 
     $stored = IdempotencyKey::query()->firstOrFail();
 
-    expect(array_keys($stored->response_body))->toBe(['id', 'result_version_id', 'forfeit_report_id', 'kind', 'mime', 'size', 'created_at']);
+    $bodyKeys = array_keys($stored->response_body);
+    sort($bodyKeys);
+    expect($bodyKeys)->toBe(['created_at', 'forfeit_report_id', 'id', 'kind', 'mime', 'result_version_id', 'size']);
     expect(strlen((string) json_encode($stored->response_body)))->toBeLessThan(500);
 });

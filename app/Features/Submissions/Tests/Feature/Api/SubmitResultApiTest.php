@@ -15,6 +15,7 @@ use Database\Factories\EditionFactory;
 use Database\Factories\ResultVersionFactory;
 use Database\Factories\UserFactory;
 use Illuminate\Support\Arr;
+use Tests\Support\CanonicalJson;
 
 const API_SUBMIT_KEY = '0f8fad5b-d9cb-469f-a165-70867728950e';
 
@@ -147,7 +148,7 @@ it('replays the stored response with 200 for the same key and payload and writes
     $second = Api::json('POST', submitUrl($event->eventId), $volunteer->token, $payload, ['Idempotency-Key' => API_SUBMIT_KEY]);
 
     $second->assertOk()->assertHeader('Idempotency-Replayed', 'true');
-    expect($second->json())->toBe($first->json());
+    expect(CanonicalJson::of($second->json()))->toBe(CanonicalJson::of($first->json()));
     expect(ResultVersion::query()->count())->toBe(1)
         ->and(AuditRows::all('result.submitted'))->toHaveCount(1)
         ->and(IdempotencyKey::query()->count())->toBe(1);

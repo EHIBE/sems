@@ -21,6 +21,7 @@ use App\Shared\Authorization\Role;
 use App\Shared\Core\Problems\ProblemType;
 use Database\Factories\RoundFactory;
 use Illuminate\Support\Facades\Event;
+use Tests\Support\CanonicalJson;
 use Tests\Support\Thrown;
 
 beforeEach(function (): void {
@@ -53,7 +54,7 @@ it('locks a complete round for the judge, audits it and announces the progress',
     expect($rows[0]['subject_type'])->toBe('judge_assignment');
     expect($rows[0]['subject_id'])->toBe($seat->assignmentId);
     expect($rows[0]['edition_id'])->toBe($scene->editionId);
-    expect($rows[0]['after'])->toBe(['round_id' => $scene->roundId(), 'revision' => 1]);
+    expect(CanonicalJson::of($rows[0]['after']))->toBe(CanonicalJson::of(['round_id' => $scene->roundId(), 'revision' => 1]));
 
     Event::assertDispatched(
         JudgeRoundLocked::class,

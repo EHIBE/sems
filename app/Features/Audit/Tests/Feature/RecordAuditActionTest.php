@@ -15,6 +15,7 @@ use App\Shared\Authorization\Role;
 use App\Shared\Support\Clock;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\CanonicalJson;
 
 afterEach(function (): void {
     CarbonImmutable::setTestNow();
@@ -47,8 +48,8 @@ it('stores every field of the entry together with the request address and user a
         ->and($entry->action)->toBe(AuditAction::ResultCorrected)
         ->and($entry->subject_type)->toBe(AuditSubject::ResultVersion)
         ->and($entry->subject_id)->toBe(41)
-        ->and($entry->before)->toBe(['rank_1' => 'BC', 'rank_2' => 'CEAT'])
-        ->and($entry->after)->toBe(['rank_1' => 'CEAT', 'rank_2' => 'BC'])
+        ->and(CanonicalJson::of($entry->before))->toBe(CanonicalJson::of(['rank_1' => 'BC', 'rank_2' => 'CEAT']))
+        ->and(CanonicalJson::of($entry->after))->toBe(CanonicalJson::of(['rank_1' => 'CEAT', 'rank_2' => 'BC']))
         ->and($entry->reason)->toBe('The score sheet photo shows CEAT won the final.')
         ->and($entry->ip)->toBe('198.51.100.23')
         ->and($entry->user_agent)->toBe('Mozilla/5.0 (Pest)');
@@ -131,19 +132,19 @@ it('replaces the value of secret keys with a marker and keeps the other values',
 
     $entry = AuditLogEntry::query()->sole();
 
-    expect($entry->before)->toBe([
+    expect(CanonicalJson::of($entry->before))->toBe(CanonicalJson::of([
         'username' => 'vic',
         'password' => '[redacted]',
         'PIN' => '[redacted]',
         'pin_hash' => '[redacted]',
         'api_key' => '[redacted]',
-    ])->and($entry->after)->toBe([
+    ]))->and(CanonicalJson::of($entry->after))->toBe(CanonicalJson::of([
         'username' => 'vic',
         'token' => '[redacted]',
         'remember_token' => '[redacted]',
         'secret' => '[redacted]',
         'must_change_password' => true,
-    ]);
+    ]));
 });
 
 it('redacts secret keys at every depth, including inside lists', function (): void {
@@ -157,11 +158,11 @@ it('redacts secret keys at every depth, including inside lists', function (): vo
         ],
     ));
 
-    expect(AuditLogEntry::query()->sole()->after)->toBe([
+    expect(CanonicalJson::of(AuditLogEntry::query()->sole()->after))->toBe(CanonicalJson::of([
         'judge' => ['handle' => 'judge-3', 'credentials' => ['pin' => '[redacted]', 'Token' => '[redacted]']],
         'devices' => [['name' => 'phone', 'token' => '[redacted]'], ['name' => 'tablet', 'pin_hash' => '[redacted]']],
         'password' => '[redacted]',
-    ]);
+    ]));
 });
 
 it('keeps every secret out of the stored row', function (): void {

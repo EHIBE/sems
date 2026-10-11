@@ -24,6 +24,7 @@ use Database\Factories\JudgeFactory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\PersonalAccessToken;
+use Tests\Support\CanonicalJson;
 use Tests\Support\Thrown;
 
 beforeEach(function (): void {
@@ -65,7 +66,7 @@ it('never stores or audits the pin in plain text', function (): void {
     expect($rows[0]['subject_type'])->toBe('judge_assignment');
     expect($rows[0]['subject_id'])->toBe($issued->assignmentId);
     expect($rows[0]['edition_id'])->toBe($scene->editionId);
-    expect($rows[0]['after'])->toBe(['judge_id' => $issued->judgeId, 'handle' => 'HYS-J09', 'event_id' => $scene->eventId, 'new_judge' => true]);
+    expect(CanonicalJson::of($rows[0]['after']))->toBe(CanonicalJson::of(['judge_id' => $issued->judgeId, 'handle' => 'HYS-J09', 'event_id' => $scene->eventId, 'new_judge' => true]));
     expect(json_encode(DB::table('audit_log')->get()))->not->toContain($issued->pin);
     expect(json_encode(DB::table('judge_assignments')->get()))->not->toContain($issued->pin);
     expect(json_encode(DB::table('judges')->get()))->not->toContain($issued->pin);
@@ -252,7 +253,7 @@ it('removes an assignment before any round opens, revokes its tokens and audits 
     expect($rows)->toHaveCount(1);
     expect($rows[0]['subject_id'])->toBe($seat->assignmentId);
     expect($rows[0]['edition_id'])->toBe($scene->editionId);
-    expect($rows[0]['before'])->toBe(['active' => true]);
+    expect(CanonicalJson::of($rows[0]['before']))->toBe(CanonicalJson::of(['active' => true]));
 });
 
 it('refuses to remove an assignment once a round has opened', function (): void {
@@ -295,8 +296,8 @@ it('clears the lockout of a judge and audits it', function (): void {
     expect($rows)->toHaveCount(1);
     expect($rows[0]['subject_type'])->toBe('judge');
     expect($rows[0]['subject_id'])->toBe($judge->id);
-    expect($rows[0]['before'])->toBe(['failed_attempts' => 5, 'locked_until' => '2026-12-14T06:10:00+00:00']);
-    expect($rows[0]['after'])->toBe(['failed_attempts' => 0, 'locked_until' => null, 'handle' => $judge->handle]);
+    expect(CanonicalJson::of($rows[0]['before']))->toBe(CanonicalJson::of(['failed_attempts' => 5, 'locked_until' => '2026-12-14T06:10:00+00:00']));
+    expect(CanonicalJson::of($rows[0]['after']))->toBe(CanonicalJson::of(['failed_attempts' => 0, 'locked_until' => null, 'handle' => $judge->handle]));
 });
 
 it('leaves a judge that is not locked out alone and writes no audit row', function (): void {

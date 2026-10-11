@@ -26,6 +26,7 @@ use App\Shared\Authorization\Role;
 use App\Shared\Core\Problems\ProblemType;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Tests\Support\CanonicalJson;
 use Tests\Support\Thrown;
 
 beforeEach(function (): void {
@@ -84,13 +85,13 @@ it('submits the final ranking of the only judged round when the last active judg
     /** @var list<array<string, mixed>> $entries */
     $entries = $tabulation->output['entries'];
 
-    expect($entries[0])->toBe([
+    expect(CanonicalJson::of($entries[0]))->toBe(CanonicalJson::of([
         'entry_id' => $scene->entryIds[0],
         'numerator' => 10000 * 3 * 9000,
         'total_thousandths' => 90000,
         'rank' => 1,
         'tied' => false,
-    ]);
+    ]));
 
     Event::assertDispatched(
         RoundTabulated::class,
