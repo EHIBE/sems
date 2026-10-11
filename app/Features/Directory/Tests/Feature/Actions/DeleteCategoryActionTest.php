@@ -9,10 +9,9 @@ use App\Features\Directory\Models\Category;
 use App\Features\Directory\Tests\Support\AuditLogReader;
 use App\Shared\Core\Problems\ProblemType;
 use App\Shared\Core\Problems\RecordInUseException;
+use Database\Factories\EditionFactory;
+use Database\Factories\EventFactory;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Tests\Support\Thrown;
 
 use function Pest\Laravel\assertDatabaseCount;
@@ -55,14 +54,9 @@ it('lets an SSG officer and a JPG admin delete a category', function (User $user
 ]);
 
 it('refuses to delete a category that another table still references', function (): void {
-    Schema::create('directory_probe_references', function (Blueprint $table): void {
-        $table->id();
-        $table->foreignId('category_id')->constrained('categories');
-    });
-
     $user = User::factory()->ssgOfficer()->create();
     $category = Category::factory()->create();
-    DB::table('directory_probe_references')->insert(['category_id' => $category->id]);
+    EventFactory::new()->forEdition(EditionFactory::new()->real()->createOne()->id)->inCategory($category->id)->createOne();
 
     $attempt = function () use ($user, $category): void {
         app(DeleteCategoryAction::class)->execute($user->toActorData(), $category->id);

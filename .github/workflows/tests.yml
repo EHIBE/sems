@@ -62,6 +62,7 @@ jobs:
       - name: Run CI Checks
         run: composer ci:check
         env:
+          LARAVEL_BYPASS_ENV_CHECK: '1'
           DB_CONNECTION: sqlite
           DB_DATABASE: ${{ github.workspace }}/database/database.sqlite
 

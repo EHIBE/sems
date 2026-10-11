@@ -9,10 +9,10 @@ use App\Features\Directory\Models\Venue;
 use App\Features\Directory\Tests\Support\AuditLogReader;
 use App\Shared\Core\Problems\ProblemType;
 use App\Shared\Core\Problems\RecordInUseException;
+use Database\Factories\EditionFactory;
+use Database\Factories\EventFactory;
+use Database\Factories\EventSessionFactory;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Tests\Support\Thrown;
 
 use function Pest\Laravel\assertDatabaseCount;
@@ -50,14 +50,10 @@ it('lets an SSG officer and a JPG admin delete a venue', function (User $user): 
 ]);
 
 it('refuses to delete a venue that another table still references', function (): void {
-    Schema::create('directory_probe_references', function (Blueprint $table): void {
-        $table->id();
-        $table->foreignId('venue_id')->constrained('venues');
-    });
-
     $user = User::factory()->ssgOfficer()->create();
     $venue = Venue::factory()->create();
-    DB::table('directory_probe_references')->insert(['venue_id' => $venue->id]);
+    $referencing = EventFactory::new()->forEdition(EditionFactory::new()->real()->createOne()->id)->createOne();
+    EventSessionFactory::new()->forEvent($referencing->id)->atVenue($venue->id)->createOne();
 
     $attempt = function () use ($user, $venue): void {
         app(DeleteVenueAction::class)->execute($user->toActorData(), $venue->id);

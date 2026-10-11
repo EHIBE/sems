@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Features\Accounts\Models\User;
 use App\Features\Judging\Enums\UnlockRequestStatus;
 use App\Features\Judging\Filament\Coa\Pages\UnlockRequestsPage as CoaPage;
 use App\Features\Judging\Filament\Ssg\Pages\UnlockRequestsPage as SsgPage;
@@ -115,7 +116,7 @@ it('asks COA for a reason of ten characters and hides the answer actions once a 
     $scene = JudgingWorld::scene();
     $seat = $scene->seat();
     $pending = UnlockRequestFactory::new()->forAssignment($seat->assignmentId)->forRound($scene->roundId())->createOne();
-    $answered = UnlockRequestFactory::new()->forAssignment($seat->assignmentId)->forRound($scene->roundId())->answered(UnlockRequestStatus::Declined, 1, CarbonImmutable::parse('2026-12-14 06:00:00', 'UTC'), 'The scores stand as locked.')->createOne();
+    $answered = UnlockRequestFactory::new()->forAssignment($seat->assignmentId)->forRound($scene->roundId())->answered(UnlockRequestStatus::Declined, User::factory()->coaMember()->createOne()->id, CarbonImmutable::parse('2026-12-14 06:00:00', 'UTC'), 'The scores stand as locked.')->createOne();
     actingAs(JudgingPageUsers::with('coa_member'));
 
     $component = Livewire::test(CoaPage::class);
@@ -164,7 +165,7 @@ it('pages through the requests twenty five at a time, the waiting ones first', f
         UnlockRequestFactory::new()->forAssignment($seat->assignmentId)->forRound($scene->roundId())->createOne(['reason' => "Request number {$number} of the day."]);
     }
 
-    UnlockRequestFactory::new()->forAssignment($seat->assignmentId)->forRound($scene->roundId())->answered(UnlockRequestStatus::Declined, 1, CarbonImmutable::parse('2026-12-14 06:00:00', 'UTC'), 'The scores stand as locked.')->createOne(['reason' => 'An old request.']);
+    UnlockRequestFactory::new()->forAssignment($seat->assignmentId)->forRound($scene->roundId())->answered(UnlockRequestStatus::Declined, User::factory()->coaMember()->createOne()->id, CarbonImmutable::parse('2026-12-14 06:00:00', 'UTC'), 'The scores stand as locked.')->createOne(['reason' => 'An old request.']);
     actingAs(JudgingPageUsers::with('coa_member'));
 
     $first = Livewire::test(CoaPage::class);

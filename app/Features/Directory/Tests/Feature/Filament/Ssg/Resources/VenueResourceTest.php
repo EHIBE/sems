@@ -9,11 +9,12 @@ use App\Features\Directory\Filament\Ssg\Resources\VenueResource\Pages\EditVenue;
 use App\Features\Directory\Filament\Ssg\Resources\VenueResource\Pages\ListVenues;
 use App\Features\Directory\Models\Venue;
 use App\Features\Directory\Tests\Support\AuditLogReader;
+use Database\Factories\EditionFactory;
+use Database\Factories\EventFactory;
+use Database\Factories\EventSessionFactory;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
 
 use function Pest\Laravel\actingAs;
@@ -197,13 +198,10 @@ it('deletes a venue from its edit page', function (): void {
 });
 
 it('tells the officer a venue that is still used cannot be deleted and keeps it', function (): void {
-    Schema::create('directory_probe_references', function (Blueprint $table): void {
-        $table->id();
-        $table->foreignId('venue_id')->constrained('venues');
-    });
     actingAs(User::factory()->ssgOfficer()->create());
     $venue = Venue::factory()->create();
-    DB::table('directory_probe_references')->insert(['venue_id' => $venue->id]);
+    $referencing = EventFactory::new()->forEdition(EditionFactory::new()->real()->createOne()->id)->createOne();
+    EventSessionFactory::new()->forEvent($referencing->id)->atVenue($venue->id)->createOne();
 
     Livewire::test(ListVenues::class)
         ->callTableAction('delete', $venue)

@@ -9,11 +9,11 @@ use App\Features\Directory\Filament\Ssg\Resources\CategoryResource\Pages\EditCat
 use App\Features\Directory\Filament\Ssg\Resources\CategoryResource\Pages\ListCategories;
 use App\Features\Directory\Models\Category;
 use App\Features\Directory\Tests\Support\AuditLogReader;
+use Database\Factories\EditionFactory;
+use Database\Factories\EventFactory;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
 
 use function Pest\Laravel\actingAs;
@@ -218,13 +218,9 @@ it('deletes a category from its edit page', function (): void {
 });
 
 it('tells the officer a category that is still used cannot be deleted and keeps it', function (): void {
-    Schema::create('directory_probe_references', function (Blueprint $table): void {
-        $table->id();
-        $table->foreignId('category_id')->constrained('categories');
-    });
     actingAs(User::factory()->ssgOfficer()->create());
     $category = Category::factory()->create();
-    DB::table('directory_probe_references')->insert(['category_id' => $category->id]);
+    EventFactory::new()->forEdition(EditionFactory::new()->real()->createOne()->id)->inCategory($category->id)->createOne();
 
     Livewire::test(ListCategories::class)
         ->callTableAction('delete', $category)
