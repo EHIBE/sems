@@ -239,36 +239,31 @@ Running `npm install` sets up the git hooks. Before each commit they tidy and ch
 
 ### Pull requests
 
-**Title.** Use `[TB-##] Type: Short title`, where `##` is the number of the task and `Type` is what kind of work it is.
+**Title.** Use `[TB-##] Type: Short title`, where `##` is the number of the task. `Type` is the issue type of the task in Jira, so it can only be one of these four:
 
-| Type       | Use it for                          |
-| ---------- | ----------------------------------- |
-| `Feature`  | Something new users or staff can do |
-| `Fix`      | A bug that is now gone              |
-| `Refactor` | Cleaner code, same behaviour        |
-| `Docs`     | Documentation only                  |
-| `Test`     | Tests only                          |
-| `Chore`    | Tooling, config, dependencies       |
+| Type      | Use it for                                       |
+| --------- | ------------------------------------------------ |
+| `Task`    | A piece of work that is not a user-facing change |
+| `Story`   | Something a user or staff member can now do      |
+| `Bug`     | Something that was broken and is now fixed       |
+| `Feature` | A new capability                                 |
 
 ```
 [TB-14] Feature: Forfeit report screen
-[TB-15] Fix: Round list overflowing on small phones
-[TB-13] Docs: Beginner friendly README
+[TB-15] Bug: Round list overflowing on small phones
+[TB-13] Task: Beginner friendly README
 ```
 
-Keep the title short and say what changed, not how.
+Use the same type the task has in Jira. Keep the title short and say what changed, not how.
 
-**Description.** When you open a pull request, GitHub fills the description with a template from `.github/pull_request_template.md`. Fill it in. It asks for:
+**Description.** GitHub fills the description from `.github/pull_request_template.md`. It is short on purpose:
 
-- **What and why**: what this changes and the reason, in your own words
-- **Task**: the task number, so it is linked
-- **Type of change**: tick the one that fits
-- **How I tested it**: the steps you took, so a reviewer can repeat them
-- **Screenshots**: for anything people can see, before and after
-- **Checklist**: the same list as above
-- **Notes for the reviewer**: anything risky, unfinished or worth a closer look
+- **What and why**: what changed and the reason, in your own words
+- **How I tested it**: the steps, so a reviewer can repeat them
+- **Screenshots**: only for things people can see
+- **Notes for the reviewer**: anything risky or unfinished
 
-Delete a section if it truly does not apply, but do not leave it half empty. A short, honest description is better than a long one that repeats the diff.
+The task is already in the title and the commits are already listed on the pull request, so neither is repeated. Delete a section that does not apply.
 
 Small pull requests get reviewed faster. If yours touches more than one task, split it.
 
