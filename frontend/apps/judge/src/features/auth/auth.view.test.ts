@@ -19,7 +19,8 @@ describe('login screen (SC-JDG-01)', () => {
         });
 
         expect(text).toContain('Sign in');
-        expect(text).toContain('TrackBase Judge');
+        expect(text).toContain('TrackBase');
+        expect(text).toContain('Judge');
         expect(clean(html)).toMatch(/<label[^>]*>Judge handle/);
         expect(clean(html)).toMatch(/<label[^>]*>PIN/);
         const [open] = tagsWith(html, 'type="submit"');

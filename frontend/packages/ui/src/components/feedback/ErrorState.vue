@@ -39,7 +39,7 @@ const emit = defineEmits<{ action: [] }>();
             aria-hidden="true"
             class="text-danger-ink size-12"
         />
-        <h2 class="text-fg text-2xl font-extrabold tracking-tight">
+        <h2 class="text-fg text-2xl font-extrabold tracking-tight break-words">
             {{ title }}
         </h2>
         <p

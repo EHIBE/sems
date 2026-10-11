@@ -23,7 +23,7 @@ function toggle(): void {
 
 <template>
     <div class="grid gap-3">
-        <div class="flex items-center gap-2">
+        <div class="flex min-w-0 items-center gap-2">
             <Input
                 v-model="pin"
                 :type="revealed ? 'text' : 'password'"
@@ -37,7 +37,7 @@ function toggle(): void {
                 spellcheck="false"
                 enterkeyhint="go"
                 data-testid="pin"
-                class="min-h-16 flex-1 text-center text-3xl font-extrabold tracking-[0.35em] tabular-nums"
+                class="min-h-16 min-w-0 flex-1 text-center text-2xl font-extrabold tracking-[0.25em] tabular-nums sm:text-3xl sm:tracking-[0.35em]"
             />
             <IconButton
                 :icon="revealed ? EyeOff : Eye"

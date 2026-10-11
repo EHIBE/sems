@@ -3,7 +3,10 @@ import { renderToString } from 'vue/server-renderer';
 import { describe, expect, it } from 'vitest';
 import { snapshotFixture } from '@/components/public/fixtures';
 import { parseSnapshot } from '@/components/public/snapshot';
+import FaqSection from './FaqSection.vue';
+import LandingNav from './LandingNav.vue';
 import LandingPage from './LandingPage.vue';
+import { NAV_LINKS } from './content';
 
 async function render(raw: unknown): Promise<string> {
     return renderToString(
@@ -70,5 +73,56 @@ describe('LandingPage', () => {
 
         expect(markup).not.toContain('manifest');
         expect(markup).not.toContain('serviceWorker');
+    });
+
+    it('drops the results anchor until a snapshot exists', async () => {
+        const markup = await render(null);
+
+        expect(markup).not.toContain('href="#results"');
+        expect(markup).toContain('href="#standings"');
+        expect(markup).toContain('pub-empty-lanes');
+    });
+
+    it('puts the latest ticker, the lanes and the progress bar on the page', async () => {
+        const markup = await render(snapshotFixture());
+
+        expect(markup).toContain('data-ticker');
+        expect(markup).toContain('pub-track-marker');
+        expect(markup).toContain('--p:1.0000');
+        expect(markup).toContain('data-progress');
+        expect(markup).toContain('data-reveal');
+    });
+
+    it('keeps the page as one h1 with section titles at h2', async () => {
+        const markup = await render(snapshotFixture());
+
+        expect(markup.match(/<h1[ >]/g)).toHaveLength(1);
+        expect(markup.match(/<h2[ >]/g)).toHaveLength(5);
+    });
+});
+
+describe('LandingNav', () => {
+    it('marks the active section for assistive technology', async () => {
+        const markup = await renderToString(
+            createSSRApp(LandingNav, {
+                isDark: false,
+                links: NAV_LINKS,
+                active: 'partners',
+            }),
+        );
+
+        expect(markup.match(/aria-current="location"/g)).toHaveLength(1);
+        expect(markup).toMatch(/aria-current="location"[^>]*>Partners/);
+    });
+});
+
+describe('FaqSection', () => {
+    it('renders each question as a button that controls its answer', async () => {
+        const markup = await renderToString(createSSRApp(FaqSection));
+
+        expect(markup.match(/aria-expanded="false"/g)).toHaveLength(5);
+        expect(markup).toContain('aria-controls="faq-0"');
+        expect(markup).toContain('id="faq-0"');
+        expect(markup).toContain('Why is a result not here yet?');
     });
 });

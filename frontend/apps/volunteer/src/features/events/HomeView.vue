@@ -110,8 +110,8 @@ onMounted(() => {
                 @dismiss="dismissInstall"
             />
 
-            <div class="flex items-center justify-between gap-2">
-                <div class="grid gap-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="grid min-w-0 gap-1">
                     <ConnectionBadge :state="statuses.link" />
                     <p class="text-fg-muted text-base" data-testid="updated">
                         <template

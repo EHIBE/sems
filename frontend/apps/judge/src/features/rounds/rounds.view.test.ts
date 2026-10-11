@@ -162,6 +162,12 @@ describe('entry list of a round (SC-JDG-03)', () => {
         expect(text).toContain('Scored 60.0 / 100');
         expect(text).toContain('1 of 3 scored');
         expect(text).toContain('Review and lock');
+        const [review] = tagsWith(html, 'data-testid="to-review"');
+
+        expect(review).toContain('w-full');
+        expect(review).toContain('min-h-14');
+        expect(review).toContain('max-w-full');
+        expect(review).not.toContain('whitespace-nowrap');
         expect(html).toContain('role="progressbar"');
         expect(html).toContain('aria-valuenow="2"');
         expect(html).toContain('aria-valuemax="3"');
@@ -347,6 +353,13 @@ describe('score entry (SC-JDG-04)', () => {
 
         expect(last.html).not.toContain('data-testid="next-entry"');
         expect(last.html).toContain('data-testid="to-review"');
+        const [reviewAndLock] = tagsWith(
+            last.html,
+            'data-testid="review-and-lock"',
+        );
+
+        expect(reviewAndLock).toContain('w-full');
+        expect(reviewAndLock).toContain('min-h-14');
         expect(last.text).toContain('Entry 3 of 3');
     });
 

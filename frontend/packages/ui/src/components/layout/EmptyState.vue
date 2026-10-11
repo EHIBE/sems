@@ -31,7 +31,7 @@ const props = withDefaults(defineProps<Props>(), {
             aria-hidden="true"
             class="text-fg-muted size-10"
         />
-        <p class="text-fg text-xl font-extrabold tracking-tight">
+        <p class="text-fg text-xl font-extrabold tracking-tight break-words">
             {{ title }}
         </p>
         <p

@@ -34,7 +34,14 @@ function focusMain(): void {
 </script>
 
 <template>
-    <div :class="cn('bg-page text-fg flex min-h-dvh flex-col', props.class)">
+    <div
+        :class="
+            cn(
+                'bg-page text-fg flex min-h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]',
+                props.class,
+            )
+        "
+    >
         <a
             href="#main-content"
             class="focus:rounded-control focus:bg-primary focus:text-primary-fg sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-60 focus:px-4 focus:py-3 focus:font-semibold"
@@ -47,7 +54,7 @@ function focusMain(): void {
                 class="border-lane bg-surface-raised border-b-2 pt-[env(safe-area-inset-top)]"
             >
                 <div
-                    class="mx-auto flex min-h-14 w-full max-w-3xl items-center gap-2 px-4"
+                    class="mx-auto flex min-h-14 w-full max-w-3xl items-center gap-2 px-4 md:px-6"
                 >
                     <slot name="leading" />
                     <slot v-if="brand || $slots.brand" name="brand">
@@ -57,7 +64,7 @@ function focusMain(): void {
                             class="shrink-0"
                         />
                     </slot>
-                    <div class="min-w-0 flex-1 py-2">
+                    <div class="min-w-0 flex-1 py-1.5">
                         <h1
                             class="truncate text-lg font-extrabold tracking-tight"
                         >
@@ -65,12 +72,15 @@ function focusMain(): void {
                         </h1>
                         <p
                             v-if="subtitle !== undefined"
-                            class="text-fg-muted truncate text-sm"
+                            class="text-fg-muted truncate text-sm [@media(max-height:30rem)]:sr-only"
                         >
                             {{ subtitle }}
                         </p>
                     </div>
-                    <div v-if="$slots.actions" class="flex items-center gap-2">
+                    <div
+                        v-if="$slots.actions"
+                        class="flex shrink-0 items-center gap-2"
+                    >
                         <slot name="actions" />
                     </div>
                 </div>
@@ -81,7 +91,7 @@ function focusMain(): void {
             id="main-content"
             ref="main"
             tabindex="-1"
-            class="mx-auto w-full max-w-3xl flex-1 px-4 py-4 outline-none"
+            class="mx-auto w-full max-w-3xl min-w-0 flex-1 px-4 py-4 outline-none md:px-6 md:py-6"
             :class="$slots.nav ? 'pb-6' : 'pb-10'"
         >
             <slot />
@@ -91,10 +101,17 @@ function focusMain(): void {
             :aria-label="navLabel"
             class="border-border-subtle bg-surface-raised sticky bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)]"
         >
-            <div class="mx-auto flex w-full max-w-3xl">
+            <div class="mx-auto flex w-full max-w-3xl min-w-0">
                 <slot name="nav" />
             </div>
         </nav>
-        <ToastRegion v-if="toasts" :class="$slots.nav ? 'pb-20' : undefined" />
+        <ToastRegion
+            v-if="toasts"
+            :class="
+                $slots.nav
+                    ? 'pb-20 supports-[padding:max(0px)]:pb-[calc(5rem+env(safe-area-inset-bottom))]'
+                    : undefined
+            "
+        />
     </div>
 </template>

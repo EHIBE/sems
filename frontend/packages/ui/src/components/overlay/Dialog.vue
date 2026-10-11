@@ -66,9 +66,9 @@ function guardDismiss(event: Event): void {
                 @interact-outside="guardDismiss"
             >
                 <div class="flex items-start justify-between gap-3">
-                    <div class="grid gap-1">
+                    <div class="grid min-w-0 flex-1 gap-1 break-words">
                         <DialogTitle
-                            class="text-fg text-2xl font-extrabold tracking-tight"
+                            class="text-fg text-xl font-extrabold tracking-tight sm:text-2xl"
                         >
                             {{ title }}
                         </DialogTitle>
@@ -83,16 +83,16 @@ function guardDismiss(event: Event): void {
                         <IconButton
                             :icon="X"
                             :label="closeLabel"
-                            class="-mt-2 -mr-2"
+                            class="-mt-2 -mr-2 shrink-0"
                         />
                     </DialogClose>
                 </div>
-                <div class="grid gap-4">
+                <div class="grid min-w-0 gap-4 break-words">
                     <slot />
                 </div>
                 <div
                     v-if="$slots.footer"
-                    class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"
+                    class="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-end [&>*]:w-full sm:[&>*]:w-auto"
                 >
                     <slot name="footer" />
                 </div>

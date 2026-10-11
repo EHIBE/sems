@@ -1,4 +1,5 @@
 import type { Ref } from 'vue';
+import { calm } from './motion';
 
 const MOVE_MS = 240;
 const TICK_MS = 120;
@@ -12,14 +13,6 @@ interface Hooks {
 interface Seen {
     top: number;
     points: string;
-}
-
-function calm(): boolean {
-    try {
-        return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    } catch {
-        return true;
-    }
 }
 
 function measure(body: HTMLElement): Map<string, Seen> {

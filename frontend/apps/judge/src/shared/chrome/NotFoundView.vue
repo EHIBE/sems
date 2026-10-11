@@ -2,11 +2,11 @@
 import { buttonVariants, ErrorState } from '@trackbase/ui';
 import { SearchX } from 'lucide-vue-next';
 import { RouterLink } from 'vue-router';
-import AuthFrame from './AuthFrame.vue';
+import AppFrame from './AppFrame.vue';
 </script>
 
 <template>
-    <AuthFrame title="Not found">
+    <AppFrame title="Not found">
         <ErrorState
             title="This page does not exist"
             description="Check the address, or go back to your rounds."
@@ -18,12 +18,12 @@ import AuthFrame from './AuthFrame.vue';
                     buttonVariants({
                         variant: 'primary',
                         size: 'lg',
-                        block: true,
+                        class: 'w-full max-w-xs',
                     })
                 "
             >
                 Go to my rounds
             </RouterLink>
         </ErrorState>
-    </AuthFrame>
+    </AppFrame>
 </template>

@@ -1,15 +1,27 @@
 <script setup lang="ts">
-import { AppShell } from '@trackbase/ui';
+import { AppShell, PageHeader } from '@trackbase/ui';
 import GlobalBanners from './GlobalBanners.vue';
 
 defineProps<{ title: string; subtitle?: string }>();
 </script>
 
 <template>
-    <AppShell :title="title" :subtitle="subtitle" brand app-label="Judge">
+    <AppShell
+        :title="title"
+        :subtitle="subtitle"
+        brand
+        app-label="Judge"
+        class="[&_header_h1]:sr-only [&_header_h1~p]:sr-only"
+    >
         <template #banners>
             <GlobalBanners />
         </template>
+        <PageHeader
+            :title="title"
+            :subtitle="subtitle"
+            aria-hidden="true"
+            class="mb-4"
+        />
         <slot />
     </AppShell>
 </template>

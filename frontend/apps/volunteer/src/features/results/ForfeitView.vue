@@ -161,7 +161,7 @@ onBeforeUnmount(() => {
                                 aria-hidden="true"
                                 class="text-success-ink mt-1 size-9 shrink-0"
                             />
-                            <div class="grid gap-2">
+                            <div class="grid min-w-0 flex-1 gap-2">
                                 <h2
                                     class="text-2xl font-extrabold tracking-tight"
                                 >

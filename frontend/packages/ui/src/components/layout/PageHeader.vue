@@ -30,7 +30,7 @@ const backClasses =
     <div
         :class="
             cn(
-                'border-lane flex items-start gap-3 border-b-2 pb-3',
+                'border-lane flex flex-wrap items-start gap-x-3 gap-y-2 border-b-2 pb-3',
                 props.class,
             )
         "
@@ -55,10 +55,10 @@ const backClasses =
                 <span>{{ backLabel }}</span>
             </button>
         </template>
-        <div class="grid min-w-0 flex-1 gap-1">
+        <div class="grid min-w-0 flex-[1_1_12rem] gap-1">
             <component
                 :is="level === 1 ? 'h1' : 'h2'"
-                class="text-fg text-2xl leading-tight font-extrabold tracking-tight"
+                class="text-fg text-2xl leading-tight font-extrabold tracking-tight break-words"
             >
                 {{ title }}
             </component>
@@ -66,7 +66,10 @@ const backClasses =
                 {{ subtitle }}
             </p>
         </div>
-        <div v-if="$slots.actions" class="flex shrink-0 items-center gap-2">
+        <div
+            v-if="$slots.actions"
+            class="flex shrink-0 items-center gap-2 max-sm:ml-auto"
+        >
             <slot name="actions" />
         </div>
     </div>

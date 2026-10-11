@@ -51,10 +51,13 @@ const resolvedMessage = computed(() => props.message ?? preset.value?.message);
             aria-hidden="true"
             class="size-5 shrink-0"
         />
-        <p class="min-w-0 flex-1">
+        <p class="min-w-0 flex-[1_1_12rem] break-words">
             <slot>{{ resolvedMessage }}</slot>
         </p>
-        <div v-if="$slots.action" class="flex shrink-0 items-center gap-2">
+        <div
+            v-if="$slots.action"
+            class="flex max-w-full flex-wrap items-center gap-2"
+        >
             <slot name="action" />
         </div>
     </div>

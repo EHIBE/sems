@@ -1,10 +1,18 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import {
+    computed,
+    nextTick,
+    onBeforeUnmount,
+    onMounted,
+    ref,
+    watch,
+} from 'vue';
 import EventResults from '@/components/public/EventResults.vue';
 import Leaderboard from '@/components/public/Leaderboard.vue';
 import LeaderboardSkeleton from '@/components/public/LeaderboardSkeleton.vue';
 import '@/components/public/public-theme.css';
 import RecentResults from '@/components/public/RecentResults.vue';
+import ResultTicker from '@/components/public/ResultTicker.vue';
 import {
     formatAgo,
     formatClock,
@@ -15,8 +23,10 @@ import {
 import StatusBanners from '@/components/public/StatusBanners.vue';
 import type { Department, Snapshot } from '@/components/public/types';
 import { useSnapshotPolling } from '@/components/public/useSnapshotPolling';
+import { usePageMotion } from '@/components/public/usePageMotion';
 import { useTheme } from '@/components/public/useTheme';
 import Wordmark from '@/components/public/Wordmark.vue';
+import { NAV_LINKS } from './content';
 import FaqSection from './FaqSection.vue';
 import HowItWorks from './HowItWorks.vue';
 import LandingFooter from './LandingFooter.vue';
@@ -46,6 +56,14 @@ const movement = ref<Record<string, number>>({});
 let ticker: ReturnType<typeof setInterval> | null = null;
 
 const snapshot = polling.snapshot;
+const links = computed(() =>
+    snapshot.value === null
+        ? NAV_LINKS.filter((link) => link.href !== '#results')
+        : NAV_LINKS,
+);
+const motion = usePageMotion(() =>
+    links.value.map((link) => link.href.slice(1)),
+);
 const online = polling.online;
 const status = polling.status;
 const isDark = theme.isDark;
@@ -89,6 +107,12 @@ watch(polling.snapshot, (next, previous) => {
     if (next !== null) {
         movement.value = movementFor(previous, next);
     }
+
+    void nextTick(motion.refresh);
+});
+
+watch(tv, () => {
+    void nextTick(motion.refresh);
 });
 
 function tick(): void {
@@ -142,15 +166,12 @@ onBeforeUnmount(() => {
 
 <template>
     <div id="top" class="pub-root min-h-dvh" :class="{ 'pub-tv': tv }">
-        <a
-            href="#content"
-            class="pub-skip sr-only rounded px-4 py-2 focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-30 focus:inline-flex focus:min-h-11 focus:items-center"
-            >Skip to the standings</a
-        >
+        <a href="#content" class="pub-skip">Skip to the standings</a>
         <LandingNav
             v-if="!tv"
             :is-dark="isDark"
-            :title="title"
+            :links="links"
+            :active="motion.active.value"
             @toggle-theme="theme.toggle"
             @toggle-tv="setTv(true)"
         />
@@ -176,15 +197,21 @@ onBeforeUnmount(() => {
 
         <main id="content" class="pub-wrap" tabindex="-1">
             <div class="pub-head">
-                <h1 class="pub-h1">
-                    {{ title }}
-                    <span
-                        v-if="snapshot?.final"
-                        class="pub-tag pub-tag-final ml-2 align-middle"
-                        >Final</span
-                    >
-                </h1>
-                <p v-if="snapshot !== null" class="pub-stamp">
+                <div class="pub-rise" style="--i: 2">
+                    <h1 class="pub-h1">
+                        {{ title }}
+                        <span
+                            v-if="snapshot?.final"
+                            class="pub-tag pub-tag-final"
+                            >Final</span
+                        >
+                    </h1>
+                </div>
+                <p
+                    v-if="snapshot !== null"
+                    class="pub-stamp pub-rise"
+                    style="--i: 3"
+                >
                     <span aria-live="polite"
                         >Updated
                         <strong
@@ -207,11 +234,17 @@ onBeforeUnmount(() => {
                 :stale-minutes="stale"
             />
 
+            <ResultTicker
+                v-if="snapshot !== null && snapshot.recent.length > 0"
+                :results="snapshot.recent"
+                :departments="departments"
+                :now-ms="nowMs"
+            />
+
             <section
                 id="standings"
                 aria-labelledby="standings-heading"
-                class="pub-section"
-                style="margin-top: 1em"
+                class="pub-section pub-section-first"
                 :aria-busy="loading"
             >
                 <div class="pub-section-head">
@@ -245,6 +278,9 @@ onBeforeUnmount(() => {
 
                 <template v-if="snapshot === null">
                     <div v-if="!loadFailed" class="pub-empty">
+                        <span class="pub-empty-lanes" aria-hidden="true"
+                            ><span></span><span></span><span></span
+                        ></span>
                         <p class="pub-team">No standings yet</p>
                         <p class="pub-dept">
                             Standings will appear after the first verified
@@ -276,10 +312,7 @@ onBeforeUnmount(() => {
                         :departments="departments"
                         :now-ms="nowMs"
                     />
-                    <ul
-                        v-if="snapshot.notes.length > 0"
-                        class="m-0 list-none p-0"
-                    >
+                    <ul v-if="snapshot.notes.length > 0" class="pub-notes">
                         <li
                             v-for="note in snapshot.notes"
                             :key="note"
@@ -296,6 +329,7 @@ onBeforeUnmount(() => {
                 id="results"
                 aria-labelledby="recent-heading"
                 class="pub-section"
+                data-reveal
             >
                 <h2 id="recent-heading" class="pub-h2">Recent results</h2>
                 <RecentResults
@@ -304,7 +338,9 @@ onBeforeUnmount(() => {
                     :departments="departments"
                     :now-ms="nowMs"
                 />
-                <p v-else class="pub-dept">No result has been released yet.</p>
+                <p v-else class="pub-dept pub-body">
+                    No result has been released yet.
+                </p>
             </section>
 
             <template v-if="!tv">

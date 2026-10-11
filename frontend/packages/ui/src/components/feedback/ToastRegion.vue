@@ -42,7 +42,7 @@ const icons: Record<ToastTone, Component> = {
         :aria-label="label"
         :class="
             cn(
-                'pointer-events-none fixed inset-x-0 bottom-0 z-60 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]',
+                'pointer-events-none fixed inset-x-0 bottom-0 z-60 pt-4 pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))]',
                 props.class,
             )
         "
@@ -50,7 +50,7 @@ const icons: Record<ToastTone, Component> = {
         <ol
             aria-live="polite"
             aria-relevant="additions text"
-            class="mx-auto flex max-w-md flex-col gap-2"
+            class="mx-auto flex w-full max-w-md min-w-0 flex-col gap-2"
         >
             <li
                 v-for="toast in active.toasts.value"
@@ -73,7 +73,7 @@ const icons: Record<ToastTone, Component> = {
                     aria-hidden="true"
                     class="mt-2.5 size-6 shrink-0"
                 />
-                <div class="grid min-w-0 flex-1 gap-0.5 py-2">
+                <div class="grid min-w-0 flex-1 gap-0.5 py-2 break-words">
                     <p class="font-semibold">{{ toast.title }}</p>
                     <p v-if="toast.description !== null">
                         {{ toast.description }}

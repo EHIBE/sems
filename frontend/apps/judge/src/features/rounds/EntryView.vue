@@ -90,7 +90,7 @@ onBeforeUnmount(() => {
                         >
                         <div class="grid min-w-0 gap-1">
                             <p
-                                class="text-fg text-lg font-bold"
+                                class="text-fg text-lg font-bold break-words"
                                 data-testid="entry-position"
                             >
                                 Entry {{ current.position }} of
@@ -108,29 +108,37 @@ onBeforeUnmount(() => {
 
                     <PhaseNotice />
 
-                    <div class="grid gap-4" data-testid="criteria">
-                        <ScoreField
-                            v-for="criterion in round.round.criteria"
-                            :key="`${entryId}:${criterion.id}`"
-                            :criterion="criterion"
-                            :scale="round.round.scale"
-                            :value="valueOf(criterion.id)"
-                            :disabled="readOnly"
-                            @score="onScore(criterion.id, $event)"
-                            @invalid="onInvalid(criterion.id, $event)"
+                    <div
+                        class="grid gap-4 md:grid-cols-[minmax(0,1fr)_16rem] md:items-start md:gap-6"
+                    >
+                        <div class="grid gap-4" data-testid="criteria">
+                            <ScoreField
+                                v-for="criterion in round.round.criteria"
+                                :key="`${entryId}:${criterion.id}`"
+                                :criterion="criterion"
+                                :scale="round.round.scale"
+                                :value="valueOf(criterion.id)"
+                                :disabled="readOnly"
+                                @score="onScore(criterion.id, $event)"
+                                @invalid="onInvalid(criterion.id, $event)"
+                            />
+                        </div>
+
+                        <TotalMeter
+                            :total="current.total"
+                            heading="Your weighted total for this entry"
+                            class="md:sticky md:top-24"
                         />
                     </div>
-
-                    <TotalMeter
-                        :total="current.total"
-                        heading="Your weighted total for this entry"
-                    />
 
                     <Alert v-if="hasInvalid" tone="warning">
                         One score is not valid yet. Fix it before you move on.
                     </Alert>
 
-                    <nav class="grid grid-cols-2 gap-3" aria-label="Entries">
+                    <nav
+                        class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3"
+                        aria-label="Entries"
+                    >
                         <RouterLink
                             v-if="previous !== null"
                             :to="{
@@ -187,7 +195,14 @@ onBeforeUnmount(() => {
 
                     <RouterLink
                         :to="{ name: 'review', params: { roundId } }"
-                        :class="buttonVariants({ variant: 'link', size: 'md' })"
+                        :class="
+                            buttonVariants({
+                                variant: 'secondary',
+                                size: 'lg',
+                                block: true,
+                            })
+                        "
+                        data-testid="review-and-lock"
                     >
                         Review and lock the round
                     </RouterLink>

@@ -91,7 +91,7 @@ watch(
                 >
                     <h2
                         id="rounds-heading"
-                        class="text-xl font-extrabold tracking-tight"
+                        class="text-xl font-extrabold tracking-tight break-words"
                     >
                         {{ rounds.event.name }}
                     </h2>
@@ -119,7 +119,7 @@ watch(
                                     >{{ round.sequence }}</span
                                 >
                             </template>
-                            <span class="text-lg font-bold">{{
+                            <span class="block text-lg font-bold break-words">{{
                                 round.name
                             }}</span>
                             <span class="text-fg-muted block text-base">{{

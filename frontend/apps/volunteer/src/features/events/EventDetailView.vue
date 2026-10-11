@@ -126,8 +126,11 @@ watch(
                     title="Rehearsal"
                     data-testid="rehearsal"
                 >
-                    <span class="inline-flex items-center gap-2">
-                        <FlaskConical aria-hidden="true" class="size-5" />
+                    <span class="flex items-start gap-2">
+                        <FlaskConical
+                            aria-hidden="true"
+                            class="size-5 shrink-0"
+                        />
                         Nothing you send for this event is official.
                     </span>
                 </Alert>
@@ -137,8 +140,11 @@ watch(
                     tone="warning"
                     data-testid="schedule-changed"
                 >
-                    <span class="inline-flex items-center gap-2">
-                        <CalendarClock aria-hidden="true" class="size-5" />
+                    <span class="flex items-start gap-2">
+                        <CalendarClock
+                            aria-hidden="true"
+                            class="size-5 shrink-0"
+                        />
                         The schedule for this event changed. Check the time and
                         the venue below.
                     </span>

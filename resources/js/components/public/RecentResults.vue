@@ -11,12 +11,15 @@ defineProps<{
 </script>
 
 <template>
-    <ol class="pub-timeline">
+    <ol class="pub-cards pub-results">
         <li
-            v-for="result in results"
+            v-for="(result, index) in results"
             :key="`${result.event}-${result.released_at}`"
+            class="pub-card"
+            data-reveal
+            :style="{ '--i': index % 2 }"
         >
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <div class="pub-result-head">
                 <h3 class="pub-h3">{{ result.event }}</h3>
                 <span v-if="result.corrected" class="pub-tag pub-tag-corrected"
                     >Corrected
@@ -36,7 +39,7 @@ defineProps<{
                     v-for="line in result.ranks"
                     :key="`${line.rank}-${line.code}`"
                 >
-                    <span class="pub-podium-rank"
+                    <span class="pub-plate pub-plate-sm"
                         ><span class="sr-only">Rank </span>{{ line.rank }}</span
                     >
                     <TeamChip

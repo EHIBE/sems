@@ -53,7 +53,7 @@ const hint = computed(() => {
         <div class="grid gap-2 py-1">
             <SyncPill :state="pill.state" :label="pill.label" class="w-fit" />
             <div class="grid gap-1">
-                <h3 class="text-lg font-bold">{{ row.title }}</h3>
+                <h3 class="text-lg font-bold break-words">{{ row.title }}</h3>
                 <p v-if="row.subtitle !== ''" class="text-fg-muted text-base">
                     {{ row.subtitle }}
                 </p>
@@ -88,7 +88,7 @@ const hint = computed(() => {
 
             <div
                 v-if="row.canRetry || row.canDiscard || roundRoute !== null"
-                class="flex flex-wrap gap-2 pt-1"
+                class="flex flex-col gap-2 pt-1 min-[28rem]:flex-row min-[28rem]:flex-wrap [&>*]:w-full min-[28rem]:[&>*]:w-auto"
             >
                 <Button
                     v-if="row.canRetry"

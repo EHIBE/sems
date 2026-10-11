@@ -153,9 +153,11 @@ async function confirm(): Promise<void> {
                                 <div
                                     v-for="criterion in round.round.criteria"
                                     :key="criterion.id"
-                                    class="flex items-baseline justify-between gap-3 text-base"
+                                    class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-base"
                                 >
-                                    <dt class="text-fg">
+                                    <dt
+                                        class="text-fg min-w-0 flex-[1_1_8rem] break-words"
+                                    >
                                         {{ criterion.name }}
                                         ({{
                                             formatWeight(
@@ -170,7 +172,7 @@ async function confirm(): Promise<void> {
                                                 criterion.id,
                                             ) !== null
                                         "
-                                        class="text-lg font-extrabold tabular-nums"
+                                        class="shrink-0 text-lg font-extrabold tabular-nums"
                                         :data-score="`${item.entry.id}:${criterion.id}`"
                                     >
                                         {{

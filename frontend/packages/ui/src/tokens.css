@@ -333,6 +333,15 @@
         background-color: var(--color-page);
         color: var(--color-fg);
         font-size: 1rem;
+        overflow-x: clip;
+    }
+
+    :where(.grid) > :where(*) {
+        min-width: 0;
+    }
+
+    :where(a, button, [role='button'], summary, label, select, input) {
+        touch-action: manipulation;
     }
 
     :where(

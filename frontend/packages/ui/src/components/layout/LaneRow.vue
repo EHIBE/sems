@@ -43,7 +43,7 @@ const isInteractive = computed(
             <span v-if="$slots.leading" class="shrink-0">
                 <slot name="leading" />
             </span>
-            <span class="min-w-0 flex-1"><slot /></span>
+            <span class="min-w-0 flex-1 break-words"><slot /></span>
             <span
                 v-if="$slots.trailing"
                 class="flex shrink-0 items-center gap-2"

@@ -135,7 +135,7 @@ const attention = computed(
 
             <span
                 v-if="row.canEdit || row.canDiscard || row.retryUuid !== null"
-                class="flex flex-wrap gap-2 pt-1"
+                class="flex flex-col gap-2 pt-1 min-[28rem]:flex-row min-[28rem]:flex-wrap [&>*]:w-full min-[28rem]:[&>*]:w-auto"
             >
                 <RouterLink
                     v-if="row.canEdit && row.eventId !== null"

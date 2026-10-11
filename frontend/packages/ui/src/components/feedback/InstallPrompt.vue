@@ -40,12 +40,14 @@ const emit = defineEmits<{ install: []; dismiss: [] }>();
                 aria-hidden="true"
                 class="text-app-accent-text mt-0.5 size-6 shrink-0"
             />
-            <div class="grid gap-1">
+            <div class="grid min-w-0 gap-1 break-words">
                 <p class="text-lg font-bold">{{ title }}</p>
                 <p class="text-base">{{ description }}</p>
             </div>
         </div>
-        <div class="flex flex-wrap gap-2">
+        <div
+            class="flex flex-col gap-2 min-[28rem]:flex-row min-[28rem]:flex-wrap"
+        >
             <Button size="lg" @click="emit('install')">{{
                 installLabel
             }}</Button>

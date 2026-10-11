@@ -80,7 +80,7 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-    <AuthFrame title="Sign in" subtitle="TrackBase Judge">
+    <AuthFrame title="Sign in">
         <form class="grid gap-5" novalidate @submit.prevent="submit">
             <p class="text-fg text-lg">
                 Use the handle and PIN printed on your judge card.
@@ -102,7 +102,7 @@ async function submit(): Promise<void> {
                     inputmode="text"
                     enterkeyhint="next"
                     required
-                    class="min-h-16 text-2xl font-extrabold uppercase"
+                    class="min-h-16 text-xl font-extrabold uppercase sm:text-2xl"
                 />
             </FormField>
 

@@ -29,14 +29,18 @@ const emit = defineEmits<{ retry: [] }>();
     <main
         :class="
             cn(
-                'bg-page text-fg flex min-h-dvh flex-col items-center justify-center gap-4 px-6 py-10 text-center',
+                'bg-page text-fg flex min-h-dvh flex-col items-center justify-center gap-4 px-4 py-10 text-center md:px-6',
                 props.class,
             )
         "
     >
         <Wordmark :label="appLabel" size="lg" />
         <WifiOff aria-hidden="true" class="text-fg-muted size-14" />
-        <h1 class="text-3xl font-extrabold tracking-tight">{{ title }}</h1>
+        <h1
+            class="text-2xl font-extrabold tracking-tight break-words sm:text-3xl"
+        >
+            {{ title }}
+        </h1>
         <p class="text-fg-muted max-w-sm text-lg">{{ description }}</p>
         <slot />
         <Button size="lg" class="mt-2 w-full max-w-xs" @click="emit('retry')">

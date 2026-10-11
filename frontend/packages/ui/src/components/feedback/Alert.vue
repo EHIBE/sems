@@ -49,7 +49,7 @@ const role = computed(() =>
             aria-hidden="true"
             class="mt-0.5 size-6 shrink-0"
         />
-        <div class="grid min-w-0 flex-1 gap-1">
+        <div class="grid min-w-0 flex-1 gap-1 break-words">
             <p v-if="title !== undefined" class="text-lg font-bold">
                 {{ title }}
             </p>
