@@ -39,7 +39,7 @@ function blockAfter(source: string, marker: string): string {
 function declarations(block: string): Map<string, string> {
     return new Map(
         Array.from(
-            block.matchAll(/(--tb-[\w-]+)\s*:\s*([^;]+);/g),
+            block.matchAll(/(--sems-[\w-]+)\s*:\s*([^;]+);/g),
             (match): [string, string] => [
                 match[1] ?? '',
                 (match[2] ?? '').trim(),
@@ -150,10 +150,10 @@ const themes: [string, Map<string, string>][] = [
 ];
 
 function colour(tokens: Map<string, string>, name: string): string {
-    const value = tokens.get(`--tb-${name}`);
+    const value = tokens.get(`--sems-${name}`);
 
     if (value === undefined) {
-        throw new Error(`Missing token --tb-${name}`);
+        throw new Error(`Missing token --sems-${name}`);
     }
 
     return value;
@@ -175,22 +175,22 @@ describe('theme token sets', () => {
             .filter(([name, value]) => darkByAttribute.get(name) === value)
             .map(([name]) => name);
 
-        expect(unchanged.sort()).toEqual(['--tb-accent-fg']);
+        expect(unchanged.sort()).toEqual(['--sems-accent-fg']);
     });
 
     it('maps every token to a Tailwind theme variable', () => {
         const theme = blockAfter(css, '@theme inline');
         const mapped = Array.from(
-            theme.matchAll(/--color-[\w-]+:\s*var\((--tb-[\w-]+)\)/g),
+            theme.matchAll(/--color-[\w-]+:\s*var\((--sems-[\w-]+)\)/g),
             (match) => match[1] ?? '',
         );
 
         const colourTokens = [...light.keys()].filter(
-            (name) => name !== '--tb-shadow',
+            (name) => name !== '--sems-shadow',
         );
 
         expect(mapped.sort()).toEqual(colourTokens.sort());
-        expect(theme).toContain('var(--tb-shadow)');
+        expect(theme).toContain('var(--sems-shadow)');
     });
 
     it('uses the brand green for primary and the documented ink and dark values', () => {
@@ -401,7 +401,7 @@ describe('app accent identity', () => {
 
         const judgeLight = appTokens('judge')[0]?.[1];
 
-        expect(judgeLight?.get('--tb-app-accent')).toBe(
+        expect(judgeLight?.get('--sems-app-accent')).toBe(
             colour(light, 'accent'),
         );
     });
@@ -412,15 +412,15 @@ describe('app accent identity', () => {
         expect(theme).toContain('--text-score-md: 1.75rem');
         expect(theme).toContain('--text-score-lg: 2.5rem');
         expect(theme).toContain('--text-score-xl: 4rem');
-        expect(theme).toContain('--ease-tb: cubic-bezier(0.16, 1, 0.3, 1)');
+        expect(theme).toContain('--ease-sems: cubic-bezier(0.16, 1, 0.3, 1)');
         expect(theme).toContain('--radius-control: 0.5rem');
         expect(theme).toContain('--radius-card: 0.75rem');
     });
 
     it('animates only transform and opacity', () => {
         const theme = blockAfter(css, '@theme inline');
-        const risen = blockAfter(theme, '@keyframes tb-rise-in');
-        const sheet = blockAfter(theme, '@keyframes tb-sheet-in');
+        const risen = blockAfter(theme, '@keyframes sems-rise-in');
+        const sheet = blockAfter(theme, '@keyframes sems-sheet-in');
 
         for (const frames of [risen, sheet]) {
             const properties = Array.from(

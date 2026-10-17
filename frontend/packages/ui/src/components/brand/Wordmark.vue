@@ -43,7 +43,7 @@ const sizes: Record<WordmarkSize, string> = {
             <rect x="2" y="10" width="15" height="4" />
             <rect x="2" y="16" width="10" height="4" />
         </svg>
-        <span class="font-extrabold tracking-tight">TrackBase</span>
+        <span class="font-extrabold tracking-tight">SEMS</span>
         <span
             v-if="label !== undefined"
             class="border-lane text-fg-muted border-l-2 pl-2 text-sm font-semibold tracking-wide uppercase"

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { OfflinePage } from '@trackbase/ui';
+import { OfflinePage } from '@sems/ui';
 
 function retry(): void {
     globalThis.location.reload();

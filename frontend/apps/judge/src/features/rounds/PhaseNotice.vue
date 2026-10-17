@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Alert, SyncPill } from '@trackbase/ui';
+import { Alert, SyncPill } from '@sems/ui';
 import { computed } from 'vue';
 import { plural } from '../../shared/format';
 import { useRoundStore } from './useRoundStore';

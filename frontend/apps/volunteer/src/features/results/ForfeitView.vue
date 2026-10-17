@@ -10,7 +10,7 @@ import {
     SkeletonRows,
     SyncPill,
     Textarea,
-} from '@trackbase/ui';
+} from '@sems/ui';
 import { CircleCheck, WifiOff } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';

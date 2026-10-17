@@ -1,9 +1,9 @@
-import { PayloadBuildError } from '@trackbase/api-client';
+import { PayloadBuildError } from '@sems/api-client';
 import {
     InvalidOutboxItemError,
     OutboxStateError,
     StorageQuotaError,
-} from '@trackbase/offline-queue';
+} from '@sems/offline-queue';
 import { describeFailure } from '../../shared/problems';
 import { PhotoError } from './photos';
 

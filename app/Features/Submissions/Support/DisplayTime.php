@@ -12,7 +12,7 @@ final class DisplayTime
 
     public static function timezone(): string
     {
-        $timezone = config('uss.display_timezone');
+        $timezone = config('sems.display_timezone');
 
         return is_string($timezone) && $timezone !== '' ? $timezone : self::FALLBACK;
     }

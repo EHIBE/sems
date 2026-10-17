@@ -5,7 +5,7 @@ export interface PrecacheEntry {
 
 export type ShellRoute = 'asset' | 'navigation';
 
-export const SHELL_CACHE_PREFIX = 'trackbase-judge-shell-';
+export const SHELL_CACHE_PREFIX = 'sems-judge-shell-';
 
 export const SKIP_WAITING_MESSAGE = 'SKIP_WAITING';
 

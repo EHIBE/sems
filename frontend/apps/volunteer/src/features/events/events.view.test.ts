@@ -4,7 +4,7 @@ import {
     type VolunteerBucket,
     type Assignment,
     type VolunteerEvent,
-} from '@trackbase/api-client';
+} from '@sems/api-client';
 import { describe, expect, it } from 'vite-plus/test';
 import {
     assignment,

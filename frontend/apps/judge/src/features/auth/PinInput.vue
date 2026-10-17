@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { IconButton, Input } from '@trackbase/ui';
+import { IconButton, Input } from '@sems/ui';
 import { Eye, EyeOff } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { PIN_LENGTH } from '../../shared/config';

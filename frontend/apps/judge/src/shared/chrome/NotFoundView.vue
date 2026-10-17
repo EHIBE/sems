@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { buttonVariants, ErrorState } from '@trackbase/ui';
+import { buttonVariants, ErrorState } from '@sems/ui';
 import { SearchX } from 'lucide-vue-next';
 import { RouterLink } from 'vue-router';
 import AppFrame from './AppFrame.vue';

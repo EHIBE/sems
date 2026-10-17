@@ -1,5 +1,5 @@
-import type { Scheduler } from '@trackbase/offline-queue';
-import type { NotificationPayload } from '@trackbase/echo';
+import type { Scheduler } from '@sems/offline-queue';
+import type { NotificationPayload } from '@sems/echo';
 import type { LinkState, RealtimeConnector } from './link';
 
 export type FeedSignal = 'message' | 'reconnect' | 'poll';

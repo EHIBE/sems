@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { EventEntry } from '@trackbase/api-client';
-import { FormField, Input } from '@trackbase/ui';
+import type { EventEntry } from '@sems/api-client';
+import { FormField, Input } from '@sems/ui';
 import { computed } from 'vue';
 import type { EntryDraft } from './draft';
 import { competingEntries } from './ranking';

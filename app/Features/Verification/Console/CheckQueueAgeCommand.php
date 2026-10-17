@@ -10,7 +10,7 @@ use Illuminate\Console\Command;
 
 final class CheckQueueAgeCommand extends Command
 {
-    protected $signature = 'uss:verification:check-queue-age';
+    protected $signature = 'sems:verification:check-queue-age';
 
     protected $description = 'Alert COA when the oldest waiting result is older than the queue age threshold';
 

@@ -6,7 +6,7 @@ import {
     LaneList,
     LaneRow,
     StatusBadge,
-} from '@trackbase/ui';
+} from '@sems/ui';
 import { ChevronRight, ClipboardCheck } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';

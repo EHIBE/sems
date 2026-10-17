@@ -1,6 +1,6 @@
-import { NetworkError, ProblemError } from '@trackbase/api-client';
-import { CacheMissError, InMemoryCacheStore } from '@trackbase/offline-queue';
-import { ManualClock } from '@trackbase/offline-queue/testing';
+import { NetworkError, ProblemError } from '@sems/api-client';
+import { CacheMissError, InMemoryCacheStore } from '@sems/offline-queue';
+import { ManualClock } from '@sems/offline-queue/testing';
 import { describe, expect, it } from 'vite-plus/test';
 import { fakeGateway } from '../testing/fakes';
 import { assignment, eventDetail, version } from '../testing/fixtures';

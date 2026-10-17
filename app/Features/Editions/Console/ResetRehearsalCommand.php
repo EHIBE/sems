@@ -13,7 +13,7 @@ use Illuminate\Console\Command;
 
 final class ResetRehearsalCommand extends Command
 {
-    protected $signature = 'uss:rehearsal:reset
+    protected $signature = 'sems:rehearsal:reset
         {edition? : Id of the rehearsal edition. Optional when exactly one rehearsal edition exists}
         {--force : Run without asking for confirmation}';
 

@@ -5,7 +5,7 @@ import {
     versionStateSchema,
     type Assignment,
     type VolunteerEvent,
-} from '@trackbase/api-client';
+} from '@sems/api-client';
 import { z } from 'zod';
 
 const dateOrNull = z.date().nullable();

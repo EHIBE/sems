@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { Alert, Button, FormField, Input } from '@trackbase/ui';
+import { Alert, Button, FormField, Input } from '@sems/ui';
 import { Check, Circle } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
-import { buttonVariants } from '@trackbase/ui';
+import { buttonVariants } from '@sems/ui';
 import AuthFrame from '../../shared/chrome/AuthFrame.vue';
 import type { PasswordFormErrors } from './messages';
 import { checkPassword, passwordsMatch } from './passwordRules';

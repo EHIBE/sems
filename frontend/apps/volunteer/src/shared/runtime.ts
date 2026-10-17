@@ -14,8 +14,8 @@ import {
     type StorageGuard,
     type SyncEngine,
     type VisibilitySource,
-} from '@trackbase/offline-queue';
-import type { TokenProvider } from '@trackbase/api-client';
+} from '@sems/offline-queue';
+import type { TokenProvider } from '@sems/api-client';
 import type { ApiGateway } from '../api/gateway';
 import { createDraftStore, type DraftStore } from '../features/results/drafts';
 import type {

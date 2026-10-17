@@ -51,7 +51,7 @@ it('runs from the console command as the system', function (): void {
     IdempotencyKeyFactory::new()->expiredAt(CarbonImmutable::parse('2026-12-01 00:00:00', 'UTC'))->createOne();
     IdempotencyKeyFactory::new()->expiredAt(CarbonImmutable::parse('2026-12-28 06:00:00', 'UTC'))->createOne();
 
-    $exitCode = Artisan::call('uss:idempotency:prune');
+    $exitCode = Artisan::call('sems:idempotency:prune');
 
     expect($exitCode)->toBe(0);
     expect(Artisan::output())->toContain('Pruned 1 idempotency keys.');

@@ -72,7 +72,7 @@ it('registers the judge routes in the api group', function (string $name, string
 it('throttles the login and guards every other judge route with a token', function (): void {
     $login = Route::getRoutes()->getByName('api.auth.judge.login');
 
-    expect($login?->gatherMiddleware())->toContain('throttle:uss-login');
+    expect($login?->gatherMiddleware())->toContain('throttle:sems-login');
     expect($login?->gatherMiddleware())->not->toContain('auth:sanctum');
 
     foreach (['api.judge.assignments', 'api.judge.rounds.show', 'api.judge.rounds.scores.update', 'api.judge.rounds.lock', 'api.judge.rounds.my-scores'] as $name) {
@@ -82,10 +82,10 @@ it('throttles the login and guards every other judge route with a token', functi
 
 it('throttles reads at the read limit and writes at the write limit', function (): void {
     foreach (['api.judge.assignments', 'api.judge.rounds.show', 'api.judge.rounds.my-scores'] as $name) {
-        expect(Route::getRoutes()->getByName($name)?->gatherMiddleware())->toContain('throttle:uss-api-read');
+        expect(Route::getRoutes()->getByName($name)?->gatherMiddleware())->toContain('throttle:sems-api-read');
     }
 
     foreach (['api.judge.rounds.scores.update', 'api.judge.rounds.lock'] as $name) {
-        expect(Route::getRoutes()->getByName($name)?->gatherMiddleware())->toContain('throttle:uss-api-write');
+        expect(Route::getRoutes()->getByName($name)?->gatherMiddleware())->toContain('throttle:sems-api-write');
     }
 });

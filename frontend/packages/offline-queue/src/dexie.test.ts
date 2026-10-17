@@ -65,9 +65,9 @@ describe('Dexie schema (OFF-03)', () => {
     });
 
     it('uses a package default name that apps override so both PWAs on one origin stay apart', () => {
-        expect(DEFAULT_DATABASE_NAME).toBe('trackbase-offline-queue');
-        expect(new OfflineDatabase('trackbase-judge').name).not.toBe(
-            new OfflineDatabase('trackbase-volunteer').name,
+        expect(DEFAULT_DATABASE_NAME).toBe('sems-offline-queue');
+        expect(new OfflineDatabase('sems-judge').name).not.toBe(
+            new OfflineDatabase('sems-volunteer').name,
         );
     });
 });
@@ -156,9 +156,9 @@ describe('stored outbox rows', () => {
 
 describe('createOfflineStorage', () => {
     it('opens a database under the given name with the three Dexie stores', () => {
-        const storage = createOfflineStorage('trackbase-volunteer');
+        const storage = createOfflineStorage('sems-volunteer');
 
-        expect(storage.db.name).toBe('trackbase-volunteer');
+        expect(storage.db.name).toBe('sems-volunteer');
         expect(storage.outbox).toBeInstanceOf(DexieOutboxStore);
         expect(storage.blobs).toBeInstanceOf(DexieBlobStore);
         expect(storage.cache).toBeInstanceOf(DexieCacheStore);

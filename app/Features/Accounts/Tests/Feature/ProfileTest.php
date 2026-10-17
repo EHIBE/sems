@@ -55,14 +55,14 @@ it('answers a request without a token with an unauthenticated problem', function
     Support::get('/api/v1/me')
         ->assertUnauthorized()
         ->assertHeader('Content-Type', 'application/problem+json')
-        ->assertJsonPath('type', 'https://uss.example/problems/unauthenticated');
+        ->assertJsonPath('type', 'https://sems.example/problems/unauthenticated');
 });
 
 it('answers a malformed or unknown token with an unauthenticated problem', function (string $token): void {
     Support::get('/api/v1/me', $token)
         ->assertUnauthorized()
-        ->assertJsonPath('type', 'https://uss.example/problems/unauthenticated');
-})->with(['garbage' => 'garbage', 'unknown id' => '999|uss_unknown', 'wrong secret' => '1|uss_wrong']);
+        ->assertJsonPath('type', 'https://sems.example/problems/unauthenticated');
+})->with(['garbage' => 'garbage', 'unknown id' => '999|sems_unknown', 'wrong secret' => '1|sems_wrong']);
 
 it('refuses an expired token', function (): void {
     $volunteer = User::factory()->volunteer()->create();

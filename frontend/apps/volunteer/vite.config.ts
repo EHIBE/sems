@@ -24,8 +24,8 @@ export default defineConfig({
             scope: BASE,
             manifest: {
                 id: BASE,
-                name: 'TrackBase Volunteer',
-                short_name: 'TB Volunteer',
+                name: 'SEMS Volunteer',
+                short_name: 'SEMS Volunteer',
                 description:
                     'Enter and send intramurals results from the venue, online or offline.',
                 lang: 'en',

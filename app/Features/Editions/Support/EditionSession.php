@@ -6,5 +6,5 @@ namespace App\Features\Editions\Support;
 
 final class EditionSession
 {
-    public const string KEY = 'uss.edition_id';
+    public const string KEY = 'sems.edition_id';
 }

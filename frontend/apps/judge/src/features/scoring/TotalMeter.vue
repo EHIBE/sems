@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ScoreNumeral } from '@trackbase/ui';
+import { ScoreNumeral } from '@sems/ui';
 import { computed } from 'vue';
 import { formatTotal, type WeightedTotal } from './weighted';
 

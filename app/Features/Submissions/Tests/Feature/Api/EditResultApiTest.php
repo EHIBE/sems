@@ -99,7 +99,7 @@ it('answers 409 with the current state when the expected number is stale', funct
         ->assertConflict()
         ->assertHeader('Content-Type', 'application/problem+json')
         ->assertJson([
-            'type' => 'https://uss.example/problems/version-conflict',
+            'type' => 'https://sems.example/problems/version-conflict',
             'current' => ['version_number' => 1, 'state' => 'submitted'],
             'retryable' => false,
         ]);
@@ -132,14 +132,14 @@ it('answers 403 with the reason once the edit window is closed', function (): vo
     Api::json('PUT', editUrl($first->id), $volunteer->token, editPayload($event))
         ->assertForbidden()
         ->assertHeader('Content-Type', 'application/problem+json')
-        ->assertJson(['type' => 'https://uss.example/problems/forbidden', 'detail' => 'edit-window-closed']);
+        ->assertJson(['type' => 'https://sems.example/problems/forbidden', 'detail' => 'edit-window-closed']);
 });
 
 it('answers 404 to another volunteer and for an id that does not exist, and audits the first', function (): void {
     [$event, , $first] = editApiWorld();
     $other = Api::volunteer($event->eventId);
 
-    Api::json('PUT', editUrl($first->id), $other->token, editPayload($event))->assertNotFound()->assertJsonPath('type', 'https://uss.example/problems/not-found');
+    Api::json('PUT', editUrl($first->id), $other->token, editPayload($event))->assertNotFound()->assertJsonPath('type', 'https://sems.example/problems/not-found');
     Api::json('PUT', editUrl(987654), $other->token, editPayload($event))->assertNotFound();
     Api::json('PUT', '/api/v1/volunteer/results/abc', $other->token, editPayload($event))->assertNotFound();
 

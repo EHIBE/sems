@@ -1,4 +1,4 @@
-import type { BlobStore, Outbox, OutboxItem } from '@trackbase/offline-queue';
+import type { BlobStore, Outbox, OutboxItem } from '@sems/offline-queue';
 import type { PhotoDraft, ResultDraft } from './draft';
 import {
     buildQueuedCreate,

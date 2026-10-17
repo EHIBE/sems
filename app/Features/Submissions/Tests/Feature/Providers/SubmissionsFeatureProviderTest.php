@@ -125,5 +125,5 @@ it('keeps the staff attachment route behind the session guard and the volunteer 
 });
 
 it('registers the idempotency prune command', function (): void {
-    expect(array_key_exists('uss:idempotency:prune', Artisan::all()))->toBeTrue();
+    expect(array_key_exists('sems:idempotency:prune', Artisan::all()))->toBeTrue();
 });

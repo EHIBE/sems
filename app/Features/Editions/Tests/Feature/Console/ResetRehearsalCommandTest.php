@@ -13,7 +13,7 @@ use function Pest\Laravel\artisan;
  */
 function rehearsalCommand(array $parameters = []): PendingCommand
 {
-    $command = artisan('uss:rehearsal:reset', $parameters);
+    $command = artisan('sems:rehearsal:reset', $parameters);
     assert($command instanceof PendingCommand);
 
     return $command;

@@ -34,7 +34,7 @@ function healthBackupAndDisk(?int $backupAgeSeconds = 600, bool $diskIsFull = fa
     Storage::fake('backups');
 
     if ($backupAgeSeconds !== null) {
-        Storage::disk('backups')->put('trackbase-uss/'.HealthWorld::ago($backupAgeSeconds)->format('Y-m-d-H-i-s').'.zip', 'zip');
+        Storage::disk('backups')->put('sems/'.HealthWorld::ago($backupAgeSeconds)->format('Y-m-d-H-i-s').'.zip', 'zip');
     }
 
     $limit = $diskIsFull ? 0 : 101;
@@ -85,7 +85,7 @@ it('overwrites the previous tick', function (): void {
 it('records the tick from the heartbeat command', function (): void {
     HealthWorld::freezeClock();
 
-    $exitCode = Artisan::call('uss:health:heartbeat');
+    $exitCode = Artisan::call('sems:health:heartbeat');
 
     expect($exitCode)->toBe(0)
         ->and(Cache::get(HealthCacheKeys::HEARTBEAT))->toBe(HealthWorld::now()->getTimestamp());
@@ -217,7 +217,7 @@ it('raises the backup alert when the archive would be written without a password
         static fn (JpgAlertRaised $alert): bool => $alert->kind === 'backup_late'
             && $alert->severity === 'critical'
             && str_contains($alert->message, 'Last backup: Not encrypted.')
-            && str_contains($alert->message, 'USS_BACKUP_ARCHIVE_PASSWORD'),
+            && str_contains($alert->message, 'SEMS_BACKUP_ARCHIVE_PASSWORD'),
     );
 });
 
@@ -358,7 +358,7 @@ it('refuses everyone but the system to run the checks and audits the attempt', f
 it('raises the alerts from the console command', function (): void {
     healthAlertWorld(releaseLagSeconds: 600);
 
-    $exitCode = Artisan::call('uss:health:check');
+    $exitCode = Artisan::call('sems:health:check');
 
     expect($exitCode)->toBe(0)
         ->and(Artisan::output())->toContain('Raised 1 health alerts.');

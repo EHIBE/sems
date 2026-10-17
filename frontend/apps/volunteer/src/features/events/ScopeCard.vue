@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Badge, buttonVariants, LaneRow, StatusBadge } from '@trackbase/ui';
+import { Badge, buttonVariants, LaneRow, StatusBadge } from '@sems/ui';
 import {
     CircleDashed,
     Gavel,

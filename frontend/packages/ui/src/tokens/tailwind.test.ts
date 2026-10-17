@@ -73,19 +73,19 @@ describe('Tailwind with the UI tokens', () => {
     });
 
     it.each([
-        ['bg-primary', 'var(--tb-primary)'],
-        ['text-primary-fg', 'var(--tb-primary-fg)'],
-        ['border-border-subtle', 'var(--tb-border-subtle)'],
-        ['bg-danger-bg', 'var(--tb-danger-bg)'],
-        ['text-accent-soft-ink', 'var(--tb-accent-soft-ink)'],
-        ['bg-scrim', 'var(--tb-scrim)'],
-        ['ring-focus', 'var(--tb-focus)'],
+        ['bg-primary', 'var(--sems-primary)'],
+        ['text-primary-fg', 'var(--sems-primary-fg)'],
+        ['border-border-subtle', 'var(--sems-border-subtle)'],
+        ['bg-danger-bg', 'var(--sems-danger-bg)'],
+        ['text-accent-soft-ink', 'var(--sems-accent-soft-ink)'],
+        ['bg-scrim', 'var(--sems-scrim)'],
+        ['ring-focus', 'var(--sems-focus)'],
         ['rounded-control', '0.5rem'],
         ['rounded-card', '0.75rem'],
-        ['shadow-dialog', 'var(--tb-shadow)'],
+        ['shadow-dialog', 'var(--sems-shadow)'],
         ['min-h-tap', '2.75rem'],
         ['size-tap', '2.75rem'],
-        ['animate-fade-in', 'tb-fade-in 150ms'],
+        ['animate-fade-in', 'sems-fade-in 150ms'],
     ])('generates %s with %s', async (candidate, expected) => {
         const system = await __unstable__loadDesignSystem(input, {
             base: sourceRoot,
@@ -119,10 +119,10 @@ describe('Tailwind with the UI tokens', () => {
         });
         const output = compiler.build([]);
 
-        expect(output).toContain('--color-page: var(--tb-page)');
-        expect(output).toContain('--color-fg: var(--tb-fg)');
-        expect(output).toContain('--color-focus: var(--tb-focus)');
-        expect(output).toContain('--color-fg-muted: var(--tb-fg-muted)');
+        expect(output).toContain('--color-page: var(--sems-page)');
+        expect(output).toContain('--color-fg: var(--sems-fg)');
+        expect(output).toContain('--color-focus: var(--sems-focus)');
+        expect(output).toContain('--color-fg-muted: var(--sems-fg-muted)');
         expect(output).toMatch(/--font-sans:\s*system-ui/);
     });
 
@@ -133,8 +133,8 @@ describe('Tailwind with the UI tokens', () => {
         });
         const output = compiler.build(['bg-primary', 'text-fg']);
 
-        expect(output).toContain('var(--tb-primary)');
-        expect(output).toContain('var(--tb-fg)');
+        expect(output).toContain('var(--sems-primary)');
+        expect(output).toContain('var(--sems-fg)');
         expect(output).toContain("[data-theme='dark']");
         expect(output).toContain('prefers-color-scheme: dark');
     });

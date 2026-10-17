@@ -27,7 +27,7 @@ Materials: a one-page laminated cheat sheet per role, a short screen recording p
 
 | ID | Rule |
 |---|---|
-| OPS-01 | Training uses the Rehearsal edition only. `uss:rehearsal:reset` returns it to a clean scenario between sessions |
+| OPS-01 | Training uses the Rehearsal edition only. `sems:rehearsal:reset` returns it to a clean scenario between sessions |
 | OPS-02 | Nobody works the event who has not completed the proof step for their role |
 | OPS-03 | Dependency updates happen monthly in a window outside event periods, with the full test suite run |
 | OPS-04 | After the event the edition is archived, secrets are rotated, and the database snapshot is frozen |

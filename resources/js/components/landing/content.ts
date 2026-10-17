@@ -76,7 +76,7 @@ export const PARTNERS: Partner[] = [
         code: 'jpg',
         name: 'Junior Programmers Group',
         logo: '/images/brand/jpg.png',
-        role: 'Builds and operates TrackBase USS, the Unified Scoring System behind this page.',
+        role: 'Builds and operates SEMS, the Scoring and Event Monitoring System behind this page.',
     },
 ];
 

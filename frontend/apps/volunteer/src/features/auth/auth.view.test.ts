@@ -1,4 +1,4 @@
-import { ProblemError } from '@trackbase/api-client';
+import { ProblemError } from '@sems/api-client';
 import { describe, expect, it } from 'vite-plus/test';
 import { loginResponse } from '../../testing/fixtures';
 import {
@@ -16,7 +16,7 @@ function problem(
     retryAfterSeconds: number | null = null,
 ): ProblemError {
     return new ProblemError({
-        type: 'https://uss.example/problems/x',
+        type: 'https://sems.example/problems/x',
         title: 'x',
         status,
         detail: 'ignored',

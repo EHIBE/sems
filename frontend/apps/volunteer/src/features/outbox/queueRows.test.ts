@@ -1,11 +1,11 @@
-import type { OutboxItem } from '@trackbase/offline-queue';
+import type { OutboxItem } from '@sems/offline-queue';
 import {
     newItem,
     UUID_A,
     UUID_B,
     UUID_C,
     UUID_D,
-} from '@trackbase/offline-queue/testing';
+} from '@sems/offline-queue/testing';
 import { describe, expect, it } from 'vite-plus/test';
 import { eventDetail } from '../../testing/fixtures';
 import { emptyDraft, setRank } from '../results/draft';

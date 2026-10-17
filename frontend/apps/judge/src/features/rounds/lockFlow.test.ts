@@ -1,4 +1,4 @@
-import type { OutboxItem } from '@trackbase/offline-queue';
+import type { OutboxItem } from '@sems/offline-queue';
 import { describe, expect, it } from 'vite-plus/test';
 import {
     INITIAL_LOCK_FLOW,

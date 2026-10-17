@@ -109,7 +109,7 @@ it('never shows a snapshot of a rehearsal edition', function (): void {
 
 it('throttles reads per address', function (): void {
     SnapshotPath::fresh();
-    config(['uss.rate_limits.read_per_minute' => 3]);
+    config(['sems.rate_limits.read_per_minute' => 3]);
 
     foreach (range(1, 3) as $attempt) {
         getJson(route('api.public.standings'))->assertNotFound();

@@ -151,7 +151,7 @@ final readonly class ProblemJsonRenderer
 
     private function baseUrl(): string
     {
-        $baseUrl = $this->config->get('uss.problem_base_url');
+        $baseUrl = $this->config->get('sems.problem_base_url');
 
         return is_string($baseUrl) ? $baseUrl : '';
     }

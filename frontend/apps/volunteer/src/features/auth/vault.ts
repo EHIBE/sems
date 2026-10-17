@@ -1,8 +1,4 @@
-import {
-    readValid,
-    type CacheStore,
-    type Clock,
-} from '@trackbase/offline-queue';
+import { readValid, type CacheStore, type Clock } from '@sems/offline-queue';
 import { z } from 'zod';
 import { DEVICE_OWNER } from '../../shared/config';
 

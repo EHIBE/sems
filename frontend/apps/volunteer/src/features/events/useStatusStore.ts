@@ -1,5 +1,5 @@
-import type { ResultVersion } from '@trackbase/api-client';
-import { useToasts } from '@trackbase/ui';
+import type { ResultVersion } from '@sems/api-client';
+import { useToasts } from '@sems/ui';
 import { defineStore } from 'pinia';
 import { ref, shallowRef } from 'vue';
 import { STATUS_POLL_MS } from '../../shared/config';

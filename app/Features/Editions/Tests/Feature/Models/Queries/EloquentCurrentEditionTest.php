@@ -60,7 +60,7 @@ it('returns the edition an SSG officer or a JPG admin selected in the session', 
     Edition::factory()->real()->active()->createOne();
     $selected = Edition::factory()->createOne(['kind' => $kind, 'status' => EditionStatus::Draft]);
     actingAs(Users::with($role));
-    withSession(['uss.edition_id' => $selected->id]);
+    withSession(['sems.edition_id' => $selected->id]);
 
     expect(resolvedOnWeb())->toBe($selected->id);
 })->with([
@@ -74,7 +74,7 @@ it('ignores a selection stored in the session of any other role', function (Role
     $active = Edition::factory()->real()->active()->createOne();
     $rehearsal = Edition::factory()->rehearsal()->createOne();
     actingAs(Users::with($role));
-    withSession(['uss.edition_id' => $rehearsal->id]);
+    withSession(['sems.edition_id' => $rehearsal->id]);
 
     expect(resolvedOnWeb())->toBe($active->id);
 })->with([
@@ -86,7 +86,7 @@ it('ignores a selection stored in the session of any other role', function (Role
 it('ignores a selection when nobody is signed in', function (): void {
     $active = Edition::factory()->real()->active()->createOne();
     $rehearsal = Edition::factory()->rehearsal()->createOne();
-    withSession(['uss.edition_id' => $rehearsal->id]);
+    withSession(['sems.edition_id' => $rehearsal->id]);
 
     expect(resolvedOnWeb())->toBe($active->id);
 });
@@ -94,7 +94,7 @@ it('ignores a selection when nobody is signed in', function (): void {
 it('falls back to the active real edition when the selected edition no longer exists', function (): void {
     $active = Edition::factory()->real()->active()->createOne();
     actingAs(Users::with(Role::SsgOfficer));
-    withSession(['uss.edition_id' => 999]);
+    withSession(['sems.edition_id' => 999]);
 
     expect(resolvedOnWeb())->toBe($active->id);
 });
@@ -103,7 +103,7 @@ it('ignores a session value that is not a whole number', function (): void {
     $active = Edition::factory()->real()->active()->createOne();
     $rehearsal = Edition::factory()->rehearsal()->createOne();
     actingAs(Users::with(Role::SsgOfficer));
-    withSession(['uss.edition_id' => (string) $rehearsal->id]);
+    withSession(['sems.edition_id' => (string) $rehearsal->id]);
 
     expect(resolvedOnWeb())->toBe($active->id);
 });
@@ -179,7 +179,7 @@ it('lets a selection of an SSG officer win over the rehearsal fallback', functio
     $draft = Edition::factory()->real()->draft()->createOne();
     Edition::factory()->rehearsal()->draft()->createOne();
     actingAs(Users::with(Role::SsgOfficer));
-    withSession(['uss.edition_id' => $draft->id]);
+    withSession(['sems.edition_id' => $draft->id]);
 
     expect(resolvedOnWeb())->toBe($draft->id);
 });
@@ -204,7 +204,7 @@ it('hands API requests the active real edition because they carry no session sel
     $active = Edition::factory()->real()->active()->createOne();
     $rehearsal = Edition::factory()->rehearsal()->createOne();
     actingAs(Users::with(Role::SsgOfficer));
-    withSession(['uss.edition_id' => $rehearsal->id]);
+    withSession(['sems.edition_id' => $rehearsal->id]);
 
     expect(resolvedOnApi())->toBe($active->id);
 });
@@ -228,10 +228,10 @@ it('ignores a selected rehearsal edition while the rehearsal visibility flag is 
     ]);
     actingAs(Users::with(Role::SsgOfficer));
 
-    withSession(['uss.edition_id' => $rehearsal->id]);
+    withSession(['sems.edition_id' => $rehearsal->id]);
     expect(resolvedOnWeb())->toBe($active->id);
 
-    withSession(['uss.edition_id' => $closed->id]);
+    withSession(['sems.edition_id' => $closed->id]);
     expect(resolvedOnWeb())->toBe($closed->id);
 });
 

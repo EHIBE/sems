@@ -47,7 +47,7 @@ it('refuses a wrong current password without changing anything', function (): vo
     Support::post('/api/v1/me/password', ['current_password' => 'not-it', 'password' => Support::STRONG_PASSWORD], $token)
         ->assertUnprocessable()
         ->assertHeader('Content-Type', 'application/problem+json')
-        ->assertJsonPath('type', 'https://uss.example/problems/validation-failed')
+        ->assertJsonPath('type', 'https://sems.example/problems/validation-failed')
         ->assertJsonValidationErrors(['current_password']);
 
     $volunteer->refresh();
@@ -88,7 +88,7 @@ it('rejects missing, non-string and oversized input', function (array $payload):
 
     Support::post('/api/v1/me/password', $payload, $token)
         ->assertUnprocessable()
-        ->assertJsonPath('type', 'https://uss.example/problems/validation-failed');
+        ->assertJsonPath('type', 'https://sems.example/problems/validation-failed');
 })->with([
     'empty' => [[]],
     'arrays' => [['current_password' => ['x'], 'password' => ['y']]],
@@ -103,7 +103,7 @@ it('requires a volunteer token', function (): void {
     Support::post('/api/v1/me/password', $payload, Support::token($volunteer, ['judge:event:1']))
         ->assertForbidden()
         ->assertHeader('Content-Type', 'application/problem+json')
-        ->assertJsonPath('type', 'https://uss.example/problems/forbidden');
+        ->assertJsonPath('type', 'https://sems.example/problems/forbidden');
 
     expect(Support::passwordMatches($volunteer, 'password'))->toBeTrue();
 });

@@ -6,7 +6,7 @@
 | Answers | Who decides what. What to check at T minus 1 day and T minus 2 hours. What to do for each incident. When to declare a fallback. What the paper kit holds |
 | Owns IDs | Incidents `INC-01` to `INC-12`, checks `CHK-01` to `CHK-07` |
 | Related | [22-risks-and-contingencies.md](22-risks-and-contingencies.md) (fallback ladder), [20-testing.md](20-testing.md) (the seven hand-checked flows), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [24-training-and-handover.md](24-training-and-handover.md) |
-| Status | Rewritten in TB-2, 2026-10-09. Updated in TB-11, 2026-10-10: the commands in [Commands as built](#commands-as-built) exist and are covered by tests. `uss:audit:verify` is not built (stretch S-6). Corrected after the TB-11 review pass, 2026-10-10 (backup times and isolation, close step, rehearsal seeder, health alerts). **No step in this runbook has been rehearsed on a real host**, and the restore procedure has never been run. Names and phone numbers are filled in before the event |
+| Status | Rewritten in TB-2, 2026-10-09. Updated in TB-11, 2026-10-10: the commands in [Commands as built](#commands-as-built) exist and are covered by tests. `sems:audit:verify` is not built (stretch S-6). Corrected after the TB-11 review pass, 2026-10-10 (backup times and isolation, close step, rehearsal seeder, health alerts). **No step in this runbook has been rehearsed on a real host**, and the restore procedure has never been run. Names and phone numbers are filled in before the event |
 
 ## Roles
 
@@ -33,22 +33,22 @@ Decision rights: the incident lead alone declares a fallback level. COA alone ru
 
 ## Commands as built
 
-Run from `/var/www/trackbase-uss/current` as the web user (`sudo -u www-data php artisan ...`), so files such as the snapshot are written with the right owner. The scheduler runs the first group on its own ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md)). A person runs the second group.
+Run from `/var/www/sems/current` as the web user (`sudo -u www-data php artisan ...`), so files such as the snapshot are written with the right owner. The scheduler runs the first group on its own ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md)). A person runs the second group.
 
 | Command | Arguments | What it does and prints | Notes |
 |---|---|---|---|
-| `uss:release-due` | none | Publishes the final rankings whose release time has passed and rewrites the snapshot file. Prints `Nothing to release.`, `Released N result(s) as snapshot version V.`, `Rewrote the snapshot file for version V.`, `Marked snapshot version V as final.` or `Removed the snapshot file because no snapshot belongs to the current edition.`. Exits 1 with an error line when the file cannot be written | Every minute. By hand for INC-01. Safe to repeat. A removed file is expected when the active real edition has no snapshot yet |
-| `uss:verification:expire-claims` | none | Returns results whose COA claim expired to the queue. Prints `Released X claims, dropped Y stale claims, skipped Z that changed meanwhile.` | Every minute |
-| `uss:verification:check-queue-age` | none | Raises the queue age alert when the oldest waiting result is older than `verification.sla_minutes`. Prints `Raised N queue age alerts.` | Every 5 minutes |
-| `uss:idempotency:prune` | none | Deletes expired idempotency keys. Prints `Pruned N idempotency keys.` | Daily |
-| `uss:health:heartbeat` | none | Records the scheduler tick. Prints nothing | Every minute |
-| `uss:health:check` | none | Raises JPG alerts for release lag, failed jobs, a stale scheduler, a late or unencrypted backup (`backup_late`) and low disk space (`disk_space_low`). Prints `Raised N health alerts.` | Cron, every 5 minutes. At most one alert per kind every 30 minutes |
-| `uss:health:backup-frequent` | none | Queues a database-only backup when `flags.backup.frequent` is on. Prints `Queued a database backup.` or `No backup queued.` | Every 15 minutes |
-| `backup:run` | `--only-db`, `--only-files`, `--disable-notifications`, `--isolated` (package options) | Writes an archive to every backup disk, encrypted when `USS_BACKUP_ARCHIVE_PASSWORD` is set. `--isolated` takes the command lock and exits at once when another backup holds it | Daily 02:00 Manila with `--isolated`, the deploy script with `--isolated`, and the JPG Backups page through `RunBackupJob` (`--isolated=75`, exit code 75 is a warning). By hand, use `--isolated` too |
+| `sems:release-due` | none | Publishes the final rankings whose release time has passed and rewrites the snapshot file. Prints `Nothing to release.`, `Released N result(s) as snapshot version V.`, `Rewrote the snapshot file for version V.`, `Marked snapshot version V as final.` or `Removed the snapshot file because no snapshot belongs to the current edition.`. Exits 1 with an error line when the file cannot be written | Every minute. By hand for INC-01. Safe to repeat. A removed file is expected when the active real edition has no snapshot yet |
+| `sems:verification:expire-claims` | none | Returns results whose COA claim expired to the queue. Prints `Released X claims, dropped Y stale claims, skipped Z that changed meanwhile.` | Every minute |
+| `sems:verification:check-queue-age` | none | Raises the queue age alert when the oldest waiting result is older than `verification.sla_minutes`. Prints `Raised N queue age alerts.` | Every 5 minutes |
+| `sems:idempotency:prune` | none | Deletes expired idempotency keys. Prints `Pruned N idempotency keys.` | Daily |
+| `sems:health:heartbeat` | none | Records the scheduler tick. Prints nothing | Every minute |
+| `sems:health:check` | none | Raises JPG alerts for release lag, failed jobs, a stale scheduler, a late or unencrypted backup (`backup_late`) and low disk space (`disk_space_low`). Prints `Raised N health alerts.` | Cron, every 5 minutes. At most one alert per kind every 30 minutes |
+| `sems:health:backup-frequent` | none | Queues a database-only backup when `flags.backup.frequent` is on. Prints `Queued a database backup.` or `No backup queued.` | Every 15 minutes |
+| `backup:run` | `--only-db`, `--only-files`, `--disable-notifications`, `--isolated` (package options) | Writes an archive to every backup disk, encrypted when `SEMS_BACKUP_ARCHIVE_PASSWORD` is set. `--isolated` takes the command lock and exits at once when another backup holds it | Daily 02:00 Manila with `--isolated`, the deploy script with `--isolated`, and the JPG Backups page through `RunBackupJob` (`--isolated=75`, exit code 75 is a warning). By hand, use `--isolated` too |
 | `backup:clean` | none | Applies the retention rules | Daily 02:30 Manila |
-| `uss:rehearsal:reset` | `{edition?}` (id, optional when exactly one rehearsal edition exists), `--force` | Deletes every result of a rehearsal edition and restarts its scenario. Asks for confirmation unless `--force`. Refuses an edition that is not a rehearsal. Photo files are deleted after the transaction commits, so a failure leaves rows and files together and the command can be run again. Prints `Rehearsal edition "..." was reset (N data groups cleared).` | By hand. What it clears is listed in [07-data-model.md](07-data-model.md). Accounts stay |
-| `uss:staff:create` | `{role}` (`jpg_admin`, `ssg_officer`, `coa_member`, `tvp_staff`), `{name}`, `{username}`, `{email}` | Creates a staff account and prints its generated password once. The user must change it at first sign-in | By hand, for the first JPG account. Later accounts are made in the JPG panel |
-| `uss:audit:verify` | not built | The audit hash chain check (stretch S-6) | Not built |
+| `sems:rehearsal:reset` | `{edition?}` (id, optional when exactly one rehearsal edition exists), `--force` | Deletes every result of a rehearsal edition and restarts its scenario. Asks for confirmation unless `--force`. Refuses an edition that is not a rehearsal. Photo files are deleted after the transaction commits, so a failure leaves rows and files together and the command can be run again. Prints `Rehearsal edition "..." was reset (N data groups cleared).` | By hand. What it clears is listed in [07-data-model.md](07-data-model.md). Accounts stay |
+| `sems:staff:create` | `{role}` (`jpg_admin`, `ssg_officer`, `coa_member`, `tvp_staff`), `{name}`, `{username}`, `{email}` | Creates a staff account and prints its generated password once. The user must change it at first sign-in | By hand, for the first JPG account. Later accounts are made in the JPG panel |
+| `sems:audit:verify` | not built | The audit hash chain check (stretch S-6) | Not built |
 
 Framework commands the team uses: `php artisan migrate --force`, `php artisan db:seed` (reference data), `php artisan queue:restart`, `php artisan queue:retry {uuid}` (the Failed jobs page does the same with an audit row), `php artisan down` and `up`, and `sudo supervisorctl status`.
 
@@ -56,19 +56,19 @@ The password and the PINs that these commands and the seeder print are shown onc
 
 ## Rehearsal data
 
-`php artisan db:seed` loads the reference data (departments, categories, venues). `php artisan db:seed --class=DemoRehearsalSeeder` then builds the demo day through the same Actions the panels use. It needs the reference data first and refuses to run when a rehearsal edition already exists (use `uss:rehearsal:reset`). The whole seeding runs in one database transaction, so a failure leaves nothing half-built, and it creates the judged round with `Round::query()->create` and not a factory, so it also runs after `composer install --no-dev`.
+`php artisan db:seed` loads the reference data (departments, categories, venues). `php artisan db:seed --class=DemoRehearsalSeeder` then builds the demo day through the same Actions the panels use. It needs the reference data first and refuses to run when a rehearsal edition already exists (use `sems:rehearsal:reset`). The whole seeding runs in one database transaction, so a failure leaves nothing half-built, and it creates the judged round with `Round::query()->create` and not a factory, so it also runs after `composer install --no-dev`.
 
-`php artisan db:seed --class=LocalAccountsSeeder` creates fixed local logins for the four staff roles and four volunteers (emails `aa@aa.com` to `hh@hh.com`, usernames `jpg`, `ssg`, `coa`, `tvp`, `volunteer1` to `volunteer4`). The password is read from `USS_LOCAL_ACCOUNTS_PASSWORD` in `.env`, never from the repository, and the seeder refuses to run unless `APP_ENV` is `local` or `testing`. Staff sign in to the panels with the email, volunteers to the app with the username. It skips an account whose username or email already exists.
+`php artisan db:seed --class=LocalAccountsSeeder` creates fixed local logins for the four staff roles and four volunteers (emails `aa@aa.com` to `hh@hh.com`, usernames `jpg`, `ssg`, `coa`, `tvp`, `volunteer1` to `volunteer4`). The password is read from `SEMS_LOCAL_ACCOUNTS_PASSWORD` in `.env`, never from the repository, and the seeder refuses to run unless `APP_ENV` is `local` or `testing`. Staff sign in to the panels with the email, volunteers to the app with the username. It skips an account whose username or email already exists.
 
 | Created | Detail |
 |---|---|
-| Edition | `TrackBase rehearsal`, kind rehearsal, three days from today, release delay 2 minutes |
+| Edition | `SEMS rehearsal`, kind rehearsal, three days from today, release delay 2 minutes |
 | Staff | `rehearsal.jpg`, `rehearsal.ssg`, `rehearsal.coa`, `rehearsal.tvp`, each with a generated password |
 | Volunteers | One per department, `rehearsal.<code>` in lower case, each assigned to one event |
 | Events | Five rank events (`Rehearsal Basketball`, `Volleyball`, `Chess`, `Quiz Bee`, `Dance Showdown`) with sessions and a demo points table, and one judged event `Rehearsal Hiyas` with a judged final round |
 | Judges | `RHS-J01`, `RHS-J02`, `RHS-J03` with PINs, a 0 to 10 scale in steps of 0.5 and three criteria weighted 30, 40 and 30 |
 
-The demo points table is a rehearsal convenience, not the official points of any edition. A rehearsal edition never reaches the public page or an outside channel. The generated passwords and PINs are printed once in a table when the seeder finishes, and nothing stores them in clear text. The seeder then prints a reminder: these accounts keep working after `uss:rehearsal:reset`, because the reset keeps accounts, so deactivate them when the rehearsal is over. While a real edition is active, the COA and TVP rehearsal accounts see the real edition and not the rehearsal (D45, OI-81).
+The demo points table is a rehearsal convenience, not the official points of any edition. A rehearsal edition never reaches the public page or an outside channel. The generated passwords and PINs are printed once in a table when the seeder finishes, and nothing stores them in clear text. The seeder then prints a reminder: these accounts keep working after `sems:rehearsal:reset`, because the reset keeps accounts, so deactivate them when the rehearsal is over. While a real edition is active, the COA and TVP rehearsal accounts see the real edition and not the rehearsal (D45, OI-81).
 
 ## Closing the edition
 
@@ -77,7 +77,7 @@ Closing stops releases for good (PUB-05), so the system refuses to close a real 
 | Step | Action |
 |---|---|
 | 1 | In the SSG panel, open Editions and choose Close on the edition's row. The confirmation dialog adds a sentence with the number of approved results that are waiting for release, when there are any |
-| 2 | If any wait, do not close. Wait for the release delay, or run `uss:release-due` by hand (INC-01) and check that the Release lag card is green |
+| 2 | If any wait, do not close. Wait for the release delay, or run `sems:release-due` by hand (INC-01) and check that the Release lag card is green |
 | 3 | Choose Close again. A refusal reads "N approved results are waiting for release, close the edition after they are published." (409) |
 | 4 | After the close, the next release run stores one final snapshot with the Final badge, and the page keeps it |
 
@@ -85,7 +85,7 @@ A rehearsal edition is not checked and can be closed at any time.
 
 ## Backup and restore
 
-What exists: the schedule and the JPG Backups page ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md)). In production, check the Last backup card before the event: "Not encrypted" means `USS_BACKUP_ARCHIVE_PASSWORD` is empty. The JPG page then refuses to start a backup, and the nightly run and the deploy restore point would still write an unencrypted archive (OI-83). What does not exist: a restore command, a restore script, or any rehearsal of one. The steps below are the outline to rehearse on staging (CHK-07). The archive layout belongs to the backup package, so confirm it on the first real restore.
+What exists: the schedule and the JPG Backups page ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md)). In production, check the Last backup card before the event: "Not encrypted" means `SEMS_BACKUP_ARCHIVE_PASSWORD` is empty. The JPG page then refuses to start a backup, and the nightly run and the deploy restore point would still write an unencrypted archive (OI-83). What does not exist: a restore command, a restore script, or any rehearsal of one. The steps below are the outline to rehearse on staging (CHK-07). The archive layout belongs to the backup package, so confirm it on the first real restore.
 
 | Step | Action |
 |---|---|
@@ -95,7 +95,7 @@ What exists: the schedule and the JPG Backups page ([19-infrastructure-and-deplo
 | 4 | Import the database dump from the archive into an empty MySQL 8.4 database with the `mysql` client, then point `.env` at it |
 | 5 | For a full archive, copy the photo folder back under `storage/app/private` |
 | 6 | Run `php artisan migrate --force` if the running release is newer than the dump, then `php artisan up` |
-| 7 | Run `uss:release-due` and check the Health page cards. The snapshot file is rebuilt from `published_snapshots` |
+| 7 | Run `sems:release-due` and check the Health page cards. The snapshot file is rebuilt from `published_snapshots` |
 | 8 | Tell COA what the restore point was. Anything after it is gone from the database. A device that already received an answer for an item will not send it again, so COA re-enters those results from the paper sheets with the audit reason "late entry from paper" |
 
 The restore point that `deploy.sh` takes before a migration is a database-only archive, so a rollback of a bad migration is steps 1 to 4 and 6 with that archive.
@@ -143,7 +143,7 @@ The same seven flows as [20-testing.md](20-testing.md).
 
 | ID | Incident | First action | Then | Fallback if unresolved |
 |---|---|---|---|---|
-| INC-01 | The board is not updating | Check the Scheduler and Release lag cards. Run `uss:release-due` by hand as the web user | Check cron (`schedule:run` and `uss:health:check`), then restart the queue workers (`php artisan queue:restart`) | Post results manually (the TVP feed is unaffected) |
+| INC-01 | The board is not updating | Check the Scheduler and Release lag cards. Run `sems:release-due` by hand as the web user | Check cron (`schedule:run` and `sems:health:check`), then restart the queue workers (`php artisan queue:restart`) | Post results manually (the TVP feed is unaffected) |
 | INC-02 | A volunteer cannot submit | Check the outbox state on the device and press Sync now | Move to the paper kit. COA enters the result later | FB-3 for that venue |
 | INC-03 | A judge is locked out | SSG resets the PIN in the judging setup, or JPG resets the PIN or unlocks the account on the Judge reset tools page. A reset revokes the judge's tokens for that event | Issue a new token by logging in again with the new PIN | COA enters the scores from the paper tally (with its photo) |
 | INC-04 | A wrong result was published | COA reopens and corrects it | SSG announces the correction. The page shows the **Corrected** tag | None |

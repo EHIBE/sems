@@ -102,7 +102,7 @@ final class AuditLogFilters
      */
     private static function applyDateRange(Builder $query, array $data): void
     {
-        $displayTimezone = config()->string('uss.display_timezone');
+        $displayTimezone = config()->string('sems.display_timezone');
         $storageTimezone = config()->string('app.timezone');
         $from = self::localDay($data['from'] ?? null, $displayTimezone);
         $until = self::localDay($data['until'] ?? null, $displayTimezone);
@@ -122,7 +122,7 @@ final class AuditLogFilters
      */
     private static function dateRangeIndicators(array $data): array
     {
-        $displayTimezone = config()->string('uss.display_timezone');
+        $displayTimezone = config()->string('sems.display_timezone');
         $indicators = [];
 
         foreach (['from' => 'From', 'until' => 'Until'] as $field => $label) {

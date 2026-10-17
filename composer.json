@@ -1,8 +1,8 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "jpg/trackbase-uss",
+    "name": "jpg/scoring-and-event-monitoring-system",
     "type": "project",
-    "description": "TrackBase Unified Scoring System for NDDU Intramurals 2026.",
+    "description": "Scoring and Event Monitoring System for NDDU Intramurals 2026.",
     "keywords": ["laravel", "filament", "scoring", "intramurals"],
     "license": "MIT",
     "require": {

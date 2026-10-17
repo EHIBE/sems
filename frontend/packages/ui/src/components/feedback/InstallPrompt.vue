@@ -14,7 +14,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-    title: 'Install TrackBase on this phone',
+    title: 'Install SEMS on this phone',
     description: 'It opens faster and keeps working without a signal.',
     installLabel: 'Install',
     dismissLabel: 'Not now',

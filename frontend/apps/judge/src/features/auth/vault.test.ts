@@ -1,5 +1,5 @@
-import { InMemoryCacheStore } from '@trackbase/offline-queue';
-import { ManualClock } from '@trackbase/offline-queue/testing';
+import { InMemoryCacheStore } from '@sems/offline-queue';
+import { ManualClock } from '@sems/offline-queue/testing';
 import { describe, expect, it } from 'vite-plus/test';
 import { createSessionVault, type StoredSession } from './vault';
 

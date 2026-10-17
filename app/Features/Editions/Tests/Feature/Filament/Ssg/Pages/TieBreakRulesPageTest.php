@@ -65,7 +65,7 @@ it('opens on the edition the officer selected in the session', function (): void
     TieBreakScene::build();
     $rehearsal = Edition::factory()->rehearsal()->createOne(['name' => 'Training run']);
     actingAs(Users::with(Role::SsgOfficer));
-    withSession(['uss.edition_id' => $rehearsal->id]);
+    withSession(['sems.edition_id' => $rehearsal->id]);
 
     get('/ssg/tie-break-rules')
         ->assertOk()
@@ -284,7 +284,7 @@ it('saves to the edition the page was opened on even when the session selection 
     $component = Livewire::test(TieBreakRulesPage::class)
         ->fillForm(['rules' => [['type' => 'gold_count']]]);
 
-    withSession(['uss.edition_id' => $rehearsal->id]);
+    withSession(['sems.edition_id' => $rehearsal->id]);
     $component->call('save');
 
     expect(storedRules($scene->editionId))->toHaveCount(2)

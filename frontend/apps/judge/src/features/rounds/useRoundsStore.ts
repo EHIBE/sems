@@ -1,5 +1,5 @@
-import type { Unsubscribe } from '@trackbase/offline-queue';
-import { useToasts } from '@trackbase/ui';
+import type { Unsubscribe } from '@sems/offline-queue';
+import { useToasts } from '@sems/ui';
 import { defineStore } from 'pinia';
 import { computed, ref, shallowRef } from 'vue';
 import { ROUND_POLL_MS } from '../../shared/config';

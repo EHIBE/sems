@@ -55,7 +55,7 @@ What other features may import. Everything else in a feature is private to it.
 
 | Feature | Exposes |
 |---|---|
-| Accounts | Contracts `ActorLookup`, `RecipientsForRole`, `VolunteerList` and their DTOs. `Role` and `ActorData` live in the shared kernel. `CreateStaffUserAction` and `CreateVolunteerAction` are called by the seeders and `uss:staff:create`, not by another feature |
+| Accounts | Contracts `ActorLookup`, `RecipientsForRole`, `VolunteerList` and their DTOs. `Role` and `ActorData` live in the shared kernel. `CreateStaffUserAction` and `CreateVolunteerAction` are called by the seeders and `sems:staff:create`, not by another feature |
 | Editions | Contracts `CurrentEdition` (`resolve()` returns the selected edition of a JPG or SSG user, else the active real edition, else the only open rehearsal edition while `flags.rehearsal_visible` is on, D45. `activeReal()` is real-only), `TieBreakRules`, `TieBreakParameterOptions` (implemented by Events) and `EditionCloseGuard` (null default `NoUnpublishedResults`, rebound by Verification). DTOs `EditionData` (includes the release delay), `TieBreakRuleData`. Enums `EditionKind`, `EditionStatus`, `TieRuleType` |
 | Directory | Contracts `DepartmentList`, `CategoryList`, `VenueList`. DTOs `DepartmentData`, `CategoryData`, `VenueData` |
 | Events | Contracts `EventCatalog`, `EventsForVolunteer`, `EventAvailability`, `EventResultGuard` (implemented by Submissions). DTOs `EventData` (includes the release delay override and the rehearsal flag), `EntryData`, `SessionData`, `PointsTableData`. Actions `SetOfficialVersionAction`, `MarkEventLockedAction`. Events `ScheduleChanged`, `JudgedEventSaved` |
@@ -64,7 +64,7 @@ What other features may import. Everything else in a feature is private to it.
 | Scoring | Contract `RoundCatalog`. DTO `RoundData`. Action `SetOfficialRoundVersionAction`. Pure engines `ComputeEventPoints` and `ValidateRanking` in `Actions/Engines` |
 | Judging | Contract `JudgeSeats`. Events `JudgeRoundLocked`, `RoundTabulated`, `JudgeUnlocked`, `TabulationBlocked`. Tabulation runs as the system actor through `RoundTabulator`, not through a listener: inside `LockRoundAction` when the last active judge locks, inside `EnterJudgeScoresForAbsentJudgeAction`, and again from `SaveJudgingSetupAction` when SSG sets an implemented method |
 | Standings | Contract `StandingsQuery`. DTO `StandingsData`. Action `RecomputeStandingsAction`. Pure engine `ComputeStandings`. Event `StandingsRecomputed` |
-| PublicRanking | Event `ReleaseCompleted`, the snapshot file and its two read routes. `ReleaseDueAction` is called only by `uss:release-due` |
+| PublicRanking | Event `ReleaseCompleted`, the snapshot file and its two read routes. `ReleaseDueAction` is called only by `sems:release-due` |
 | Notifications | Nothing is called by another feature. It listens to the events in the domain events table and authorises the private channels (`routes/channels.php`) |
 | Audit | Bound as the shared `AuditRecorder` through `RecordAuditAction`. No feature imports Audit |
 | Reporting | Not built |
@@ -183,8 +183,8 @@ Approving a reopened revision follows the same shape with `ApproveRevision`, and
 | `ScheduleChanged` | Events | Notifications | Schedule changed |
 | `StandingsRecomputed` | Standings | Health (`RecordStandingsRecomputed`, lag metric) | none |
 | `ReleaseCompleted` | PublicRanking, only when a run released at least one version | Notifications. Health (`RecordReleaseCompleted`) | Public release done |
-| `QueueAgeExceeded` | Verification (scheduled `uss:verification:check-queue-age`) | Notifications | Queue age over threshold |
-| `JpgAlertRaised` | Health (`uss:health:check`), five kinds: release lag, failed jobs, scheduler stale, late backup, low disk space | Notifications | System alert |
+| `QueueAgeExceeded` | Verification (scheduled `sems:verification:check-queue-age`) | Notifications | Queue age over threshold |
+| `JpgAlertRaised` | Health (`sems:health:check`), five kinds: release lag, failed jobs, scheduler stale, late backup, low disk space | Notifications | System alert |
 
 All events implement `ShouldDispatchAfterCommit` (ARC-04). Notifications turns each of the 17 events it listens to into `NotificationPrepared` plans, and two listeners store the database notifications and broadcast the realtime ones (ADR-37). `StandingsRecomputed` and `JudgedEventSaved` are not notified.
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { EntryStatus, EventEntry } from '@trackbase/api-client';
+import type { EntryStatus, EventEntry } from '@sems/api-client';
 import {
     DepartmentChip,
     FormField,
@@ -7,7 +7,7 @@ import {
     LaneRow,
     Select,
     type SelectOption,
-} from '@trackbase/ui';
+} from '@sems/ui';
 import { ENTRY_STATUS_LABELS, ENTRY_STATUSES, type EntryDraft } from './draft';
 
 defineProps<{

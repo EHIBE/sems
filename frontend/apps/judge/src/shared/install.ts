@@ -9,7 +9,7 @@ export interface InstallTarget {
     addEventListener(type: string, listener: (event: Event) => void): void;
 }
 
-const DISMISS_KEY = 'trackbase-judge-install-dismissed';
+const DISMISS_KEY = 'sems-judge-install-dismissed';
 
 const deferred = ref<InstallPromptEvent | null>(null);
 const dismissed = ref(readDismissed());

@@ -5,61 +5,61 @@
 @source '../../../views/**/*.blade.php';
 
 :root {
-    --uss-accent: #0b5d33;
-    --uss-accent-ink: #0b5d33;
-    --uss-accent-on-dark: #3dbe7a;
-    --uss-radius-control: 0.5rem;
-    --uss-radius-card: 0.75rem;
-    --uss-accent-ring: color-mix(in srgb, var(--uss-accent) 45%, transparent);
-    --uss-accent-tint: color-mix(in srgb, var(--uss-accent) 9%, transparent);
-    --uss-accent-tint-strong: color-mix(
+    --sems-accent: #0b5d33;
+    --sems-accent-ink: #0b5d33;
+    --sems-accent-on-dark: #3dbe7a;
+    --sems-radius-control: 0.5rem;
+    --sems-radius-card: 0.75rem;
+    --sems-accent-ring: color-mix(in srgb, var(--sems-accent) 45%, transparent);
+    --sems-accent-tint: color-mix(in srgb, var(--sems-accent) 9%, transparent);
+    --sems-accent-tint-strong: color-mix(
         in srgb,
-        var(--uss-accent) 16%,
+        var(--sems-accent) 16%,
         transparent
     );
-    --uss-accent-glow: color-mix(in srgb, var(--uss-accent) 38%, transparent);
+    --sems-accent-glow: color-mix(in srgb, var(--sems-accent) 38%, transparent);
 }
 
 .dark {
-    --uss-accent-ink: var(--uss-accent-on-dark);
-    --uss-accent-ring: color-mix(
+    --sems-accent-ink: var(--sems-accent-on-dark);
+    --sems-accent-ring: color-mix(
         in srgb,
-        var(--uss-accent-on-dark) 55%,
+        var(--sems-accent-on-dark) 55%,
         transparent
     );
-    --uss-accent-tint: color-mix(
+    --sems-accent-tint: color-mix(
         in srgb,
-        var(--uss-accent-on-dark) 12%,
+        var(--sems-accent-on-dark) 12%,
         transparent
     );
-    --uss-accent-tint-strong: color-mix(
+    --sems-accent-tint-strong: color-mix(
         in srgb,
-        var(--uss-accent-on-dark) 20%,
+        var(--sems-accent-on-dark) 20%,
         transparent
     );
-    --uss-accent-glow: color-mix(
+    --sems-accent-glow: color-mix(
         in srgb,
-        var(--uss-accent-on-dark) 35%,
+        var(--sems-accent-on-dark) 35%,
         transparent
     );
 }
 
 .fi-body {
-    border-top: 4px solid var(--uss-accent);
+    border-top: 4px solid var(--sems-accent);
 }
 
 .dark .fi-body {
-    border-top-color: var(--uss-accent-on-dark);
+    border-top-color: var(--sems-accent-on-dark);
 }
 
 .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
-    background-color: var(--uss-accent-tint);
-    box-shadow: inset 3px 0 0 var(--uss-accent-ink);
-    border-radius: var(--uss-radius-control);
+    background-color: var(--sems-accent-tint);
+    box-shadow: inset 3px 0 0 var(--sems-accent-ink);
+    border-radius: var(--sems-radius-control);
 }
 
 .fi-sidebar-item.fi-active > .fi-sidebar-item-btn .fi-sidebar-item-label {
-    color: var(--uss-accent-ink);
+    color: var(--sems-accent-ink);
     font-weight: 600;
 }
 
@@ -70,53 +70,53 @@
 }
 
 .fi-section {
-    border-radius: var(--uss-radius-card);
+    border-radius: var(--sems-radius-card);
 }
 
 .fi-section:not(.fi-section-not-contained) > .fi-section-header {
-    border-top: 3px solid var(--uss-accent);
-    border-top-left-radius: var(--uss-radius-card);
-    border-top-right-radius: var(--uss-radius-card);
+    border-top: 3px solid var(--sems-accent);
+    border-top-left-radius: var(--sems-radius-card);
+    border-top-right-radius: var(--sems-radius-card);
 }
 
 .dark .fi-section:not(.fi-section-not-contained) > .fi-section-header {
-    border-top-color: var(--uss-accent-on-dark);
+    border-top-color: var(--sems-accent-on-dark);
 }
 
 .fi-ta-ctn {
-    border-left: 3px solid var(--uss-accent);
-    border-radius: var(--uss-radius-card);
+    border-left: 3px solid var(--sems-accent);
+    border-radius: var(--sems-radius-card);
 }
 
 .dark .fi-ta-ctn {
-    border-left-color: var(--uss-accent-on-dark);
+    border-left-color: var(--sems-accent-on-dark);
 }
 
 .fi-ta-header {
-    background-color: var(--uss-accent-tint);
+    background-color: var(--sems-accent-tint);
 }
 
 .fi-wi-stats-overview-stat {
-    border-left: 3px solid var(--uss-accent);
-    border-radius: var(--uss-radius-card);
+    border-left: 3px solid var(--sems-accent);
+    border-radius: var(--sems-radius-card);
     transition: box-shadow 150ms ease;
 }
 
 .dark .fi-wi-stats-overview-stat {
-    border-left-color: var(--uss-accent-on-dark);
+    border-left-color: var(--sems-accent-on-dark);
 }
 
 .fi-wi-stats-overview-stat:hover {
-    box-shadow: 0 6px 18px -8px var(--uss-accent-glow);
+    box-shadow: 0 6px 18px -8px var(--sems-accent-glow);
 }
 
 .fi-input-wrp:focus-within {
-    box-shadow: 0 0 0 3px var(--uss-accent-ring);
-    border-radius: var(--uss-radius-control);
+    box-shadow: 0 0 0 3px var(--sems-accent-ring);
+    border-radius: var(--sems-radius-control);
 }
 
 .fi-topbar {
-    border-bottom: 1px solid var(--uss-accent-tint-strong);
+    border-bottom: 1px solid var(--sems-accent-tint-strong);
 }
 
 .fi-simple-layout {
@@ -124,17 +124,17 @@
     background-image:
         radial-gradient(
             ellipse at 15% 10%,
-            var(--uss-accent-tint-strong),
+            var(--sems-accent-tint-strong),
             transparent 55%
         ),
         radial-gradient(
             ellipse at 85% 90%,
-            var(--uss-accent-tint),
+            var(--sems-accent-tint),
             transparent 50%
         ),
         radial-gradient(
             circle,
-            color-mix(in srgb, var(--uss-accent) 18%, transparent) 1px,
+            color-mix(in srgb, var(--sems-accent) 18%, transparent) 1px,
             transparent 1px
         );
     background-size:
@@ -149,15 +149,15 @@
 
 .fi-simple-main {
     border-radius: 1rem;
-    border: 1px solid var(--uss-accent-tint-strong);
-    border-top: 4px solid var(--uss-accent);
-    box-shadow: 0 18px 40px -22px var(--uss-accent-glow);
+    border: 1px solid var(--sems-accent-tint-strong);
+    border-top: 4px solid var(--sems-accent);
+    box-shadow: 0 18px 40px -22px var(--sems-accent-glow);
     backdrop-filter: blur(10px);
     background-color: color-mix(in srgb, white 82%, transparent);
 }
 
 .dark .fi-simple-main {
-    border-top-color: var(--uss-accent-on-dark);
+    border-top-color: var(--sems-accent-on-dark);
     background-color: color-mix(in srgb, #0f1511 78%, transparent);
 }
 
@@ -166,19 +166,19 @@
     letter-spacing: -0.01em;
 }
 
-.uss-auth-caption {
+.sems-auth-caption {
     margin: 0 0 1rem;
     text-align: center;
     font-size: 0.7rem;
     font-weight: 600;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--uss-accent-ink);
+    color: var(--sems-accent-ink);
 }
 
 .fi-simple-main input[type='checkbox']:checked {
-    background-color: var(--uss-accent);
-    border-color: var(--uss-accent);
+    background-color: var(--sems-accent);
+    border-color: var(--sems-accent);
 }
 
 .fi-simple-main .fi-btn.fi-color-primary {
@@ -189,10 +189,10 @@
 
 .fi-simple-main .fi-btn.fi-color-primary:hover {
     transform: translateY(-1px);
-    box-shadow: 0 8px 20px -8px var(--uss-accent-glow);
+    box-shadow: 0 8px 20px -8px var(--sems-accent-glow);
 }
 
-.uss-rehearsal-badge {
+.sems-rehearsal-badge {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
@@ -207,7 +207,7 @@
     border: 1px solid #d99625;
 }
 
-.dark .uss-rehearsal-badge {
+.dark .sems-rehearsal-badge {
     color: #e8b04a;
     background-color: color-mix(in srgb, #e8b04a 14%, transparent);
     border-color: #e8b04a;
@@ -231,5 +231,5 @@
     width: auto;
     border-radius: 9999px;
     object-fit: cover;
-    box-shadow: 0 0 0 2px var(--uss-accent-tint-strong);
+    box-shadow: 0 0 0 2px var(--sems-accent-tint-strong);
 }

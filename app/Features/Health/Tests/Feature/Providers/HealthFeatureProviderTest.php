@@ -67,9 +67,9 @@ it('grants the scheduled ability to the system actor only', function (): void {
 it('registers the three console commands', function (): void {
     $commands = array_keys(Artisan::all());
 
-    expect($commands)->toContain('uss:health:heartbeat')
-        ->and($commands)->toContain('uss:health:check')
-        ->and($commands)->toContain('uss:health:backup-frequent');
+    expect($commands)->toContain('sems:health:heartbeat')
+        ->and($commands)->toContain('sems:health:check')
+        ->and($commands)->toContain('sems:health:backup-frequent');
 });
 
 it('registers the public health route with the read throttle and no authentication', function (): void {
@@ -80,7 +80,7 @@ it('registers the public health route with the read throttle and no authenticati
     $middleware = $route instanceof IlluminateRoute ? $route->gatherMiddleware() : [];
 
     expect($route?->uri())->toBe('api/v1/health');
-    expect($middleware)->toContain('throttle:uss-api-read');
+    expect($middleware)->toContain('throttle:sems-api-read');
     expect($middleware)->not->toContain('auth:sanctum');
 });
 

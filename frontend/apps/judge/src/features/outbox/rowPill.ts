@@ -1,5 +1,5 @@
-import type { OutboxState } from '@trackbase/offline-queue';
-import type { SyncPillState } from '@trackbase/ui';
+import type { OutboxState } from '@sems/offline-queue';
+import type { SyncPillState } from '@sems/ui';
 
 export interface RowPill {
     state: SyncPillState;

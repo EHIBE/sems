@@ -50,7 +50,7 @@ use RuntimeException;
 
 final class DemoRehearsalSeeder extends Seeder
 {
-    private const string EDITION_NAME = 'TrackBase rehearsal';
+    private const string EDITION_NAME = 'SEMS rehearsal';
 
     private const array STAFF = [
         ['role' => Role::JpgAdmin, 'username' => 'rehearsal.jpg', 'name' => 'Rehearsal JPG Admin'],
@@ -89,7 +89,7 @@ final class DemoRehearsalSeeder extends Seeder
     public function run(): void
     {
         if (Edition::query()->where('kind', EditionKind::Rehearsal->value)->exists()) {
-            $this->command->warn('A rehearsal edition already exists. Run uss:rehearsal:reset to clear its results instead.');
+            $this->command->warn('A rehearsal edition already exists. Run sems:rehearsal:reset to clear its results instead.');
 
             return;
         }
@@ -100,7 +100,7 @@ final class DemoRehearsalSeeder extends Seeder
 
         $this->command->info('Rehearsal edition "'.self::EDITION_NAME.'" seeded. Generated credentials (shown once, never stored):');
         $this->command->table(['Account', 'Username or handle', 'Secret'], $this->credentials);
-        $this->command->warn('These accounts keep working after uss:rehearsal:reset. Deactivate them when the rehearsal is over.');
+        $this->command->warn('These accounts keep working after sems:rehearsal:reset. Deactivate them when the rehearsal is over.');
     }
 
     private function seed(): void

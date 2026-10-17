@@ -1,0 +1,2 @@
+* * * * * www-data cd /var/www/sems/current && php artisan schedule:run >> /dev/null 2>&1
+*/5 * * * * www-data cd /var/www/sems/current && php artisan sems:health:check >> /dev/null 2>&1

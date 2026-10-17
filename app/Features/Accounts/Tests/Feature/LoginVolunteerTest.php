@@ -43,7 +43,7 @@ it('returns a token that authenticates the volunteer on the next call', function
 
     $token = Support::plainToken(Support::post('/api/v1/auth/volunteer/login', ['username' => 'vic', 'password' => 'password']));
 
-    expect($token)->toContain('|uss_');
+    expect($token)->toContain('|sems_');
 
     Support::get('/api/v1/me', $token)->assertOk()->assertJsonPath('username', 'vic');
 });
@@ -89,7 +89,7 @@ it('answers every failed login with the same generic problem document', function
         ->assertUnauthorized()
         ->assertHeader('Content-Type', 'application/problem+json')
         ->assertExactJson([
-            'type' => 'https://uss.example/problems/unauthenticated',
+            'type' => 'https://sems.example/problems/unauthenticated',
             'title' => 'Unauthenticated',
             'status' => 401,
             'detail' => 'The credentials are invalid.',
@@ -142,7 +142,7 @@ it('refuses the sixth login attempt in a minute with a rate limit problem', func
     Support::post('/api/v1/auth/volunteer/login', ['username' => 'vic', 'password' => 'password'])
         ->assertStatus(429)
         ->assertHeader('Content-Type', 'application/problem+json')
-        ->assertJsonPath('type', 'https://uss.example/problems/rate-limited')
+        ->assertJsonPath('type', 'https://sems.example/problems/rate-limited')
         ->assertHeader('Retry-After');
 
     assertDatabaseCount('personal_access_tokens', 0);
@@ -164,7 +164,7 @@ it('rejects a login without a username or password as a validation problem', fun
     Support::post('/api/v1/auth/volunteer/login', [])
         ->assertUnprocessable()
         ->assertHeader('Content-Type', 'application/problem+json')
-        ->assertJsonPath('type', 'https://uss.example/problems/validation-failed')
+        ->assertJsonPath('type', 'https://sems.example/problems/validation-failed')
         ->assertJsonValidationErrors(['username', 'password']);
 });
 

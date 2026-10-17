@@ -7,7 +7,7 @@ import {
     SHELL_CACHE_PREFIX,
 } from './sw-logic';
 
-const SCOPE = 'https://uss.example/volunteer/';
+const SCOPE = 'https://sems.example/volunteer/';
 const ENTRIES = [
     { url: 'index.html', revision: 'abc' },
     { url: 'assets/index-1.js', revision: null },
@@ -34,9 +34,9 @@ describe('shell cache', () => {
                 SCOPE,
             ),
         ).toEqual([
-            'https://uss.example/volunteer/index.html',
-            'https://uss.example/volunteer/assets/index-1.js',
-            'https://uss.example/volunteer/manifest.webmanifest',
+            'https://sems.example/volunteer/index.html',
+            'https://sems.example/volunteer/assets/index-1.js',
+            'https://sems.example/volunteer/manifest.webmanifest',
         ]);
     });
 
@@ -53,7 +53,7 @@ describe('shell cache', () => {
 
 describe('what the service worker answers', () => {
     const precached = new Set(precacheUrls(ENTRIES, SCOPE));
-    const origin = 'https://uss.example';
+    const origin = 'https://sems.example';
 
     function route(method: string, mode: string, url: string): string | null {
         return shellRoute(
@@ -70,14 +70,14 @@ describe('what the service worker answers', () => {
             route(
                 'GET',
                 'no-cors',
-                'https://uss.example/volunteer/assets/index-1.js',
+                'https://sems.example/volunteer/assets/index-1.js',
             ),
         ).toBe('asset');
     });
 
     it('serves the app shell for any page inside the scope', () => {
         expect(
-            route('GET', 'navigate', 'https://uss.example/volunteer/events/4'),
+            route('GET', 'navigate', 'https://sems.example/volunteer/events/4'),
         ).toBe('navigation');
     });
 
@@ -86,13 +86,13 @@ describe('what the service worker answers', () => {
             route(
                 'GET',
                 'cors',
-                'https://uss.example/api/v1/volunteer/assignments',
+                'https://sems.example/api/v1/volunteer/assignments',
             ),
         ).toBeNull();
         expect(
-            route('GET', 'navigate', 'https://uss.example/judge/'),
+            route('GET', 'navigate', 'https://sems.example/judge/'),
         ).toBeNull();
-        expect(route('GET', 'navigate', 'https://uss.example/')).toBeNull();
+        expect(route('GET', 'navigate', 'https://sems.example/')).toBeNull();
         expect(
             route('GET', 'navigate', 'https://evil.example/volunteer/x'),
         ).toBeNull();
@@ -103,7 +103,7 @@ describe('what the service worker answers', () => {
             route(
                 'POST',
                 'cors',
-                'https://uss.example/volunteer/assets/index-1.js',
+                'https://sems.example/volunteer/assets/index-1.js',
             ),
         ).toBeNull();
     });
@@ -113,7 +113,7 @@ describe('what the service worker answers', () => {
             route(
                 'GET',
                 'no-cors',
-                'https://uss.example/volunteer/assets/other.js',
+                'https://sems.example/volunteer/assets/other.js',
             ),
         ).toBeNull();
     });

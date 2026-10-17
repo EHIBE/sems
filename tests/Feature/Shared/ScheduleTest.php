@@ -33,7 +33,7 @@ it('runs the nightly backup and its cleanup at night in Manila, not in UTC', fun
 });
 
 it('schedules the release and the claim expiry every minute and never lets a run overlap', function (): void {
-    foreach (['uss:release-due', 'uss:verification:expire-claims'] as $command) {
+    foreach (['sems:release-due', 'sems:verification:expire-claims'] as $command) {
         $event = scheduledEventOf($command);
 
         expect($event->expression)->toBe('* * * * *');

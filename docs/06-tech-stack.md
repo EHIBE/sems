@@ -19,7 +19,7 @@
 | Livewire, Filament | Livewire 4.4.7, Filament 5.10.1 | Filament 5 requires Livewire 4 and Tailwind 4 | Four panels in one app (ADR-03) |
 | Inertia | `inertia-laravel` 3.5.1, `@inertiajs/vue3` 3.8.0 | Used for the public page (ADR-20) | |
 | Node.js | 22 LTS on build machines and CI (D23). Production needs no Node when assets are built in CI | `vite-plus` declares engines `^20.19.0 \|\| ^22.18.0 \|\| >=24.11.0`, so use 22.18 or newer on the 22 line. CI pins `node-version: 22` | The shell used in TB-2 reported Node 25.9.0 (Current line, not LTS). Select 22 with the Node version manager |
-| Database | MySQL 8.4 LTS in production and local (D19, ADR-21). SQLite in memory for tests | MySQL 8.4 premier support to 2029-04-30 (PRD research). Laravel 13 minimum is MySQL 5.7 | `.env.example` says `mysql` (database `trackbase_uss`) since TB-11. The MySQL 8.0.46 on the dev machine PATH was reported in TB-2 and is not re-checked, see [../CLAUDE.md](../CLAUDE.md). Migrations run on both engines. CHECK constraints are created on MySQL only, behind a driver guard ([07-data-model.md](07-data-model.md)) |
+| Database | MySQL 8.4 LTS in production and local (D19, ADR-21). SQLite in memory for tests | MySQL 8.4 premier support to 2029-04-30 (PRD research). Laravel 13 minimum is MySQL 5.7 | `.env.example` says `mysql` (database `sems`) since TB-11. The MySQL 8.0.46 on the dev machine PATH was reported in TB-2 and is not re-checked, see [../CLAUDE.md](../CLAUDE.md). Migrations run on both engines. CHECK constraints are created on MySQL only, behind a driver guard ([07-data-model.md](07-data-model.md)) |
 | Cache, queue, sessions | `database` driver (ADR-05). Matches `.env.example` | Valkey 9.1.x or Redis 8.10 stay an optional upgrade. Horizon needs Redis, so it is not used in MVP | `DB_QUEUE_RETRY_AFTER=660` in `.env.example` and as the default in `config/queue.php`, because the backup job may run 600 s and a shorter value would let a second worker take it |
 | Realtime | Laravel Reverb 1.12.0 behind nginx at `/app`, Pusher protocol (ADR-06) | Installed in TB-11. Needs `pcntl`. Port 8080 on the loopback interface | Details in [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md) and [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) |
 | Web server | nginx 1.30 stable (1.30.5 on 2026-09-15) | Stable branch retires each April. Mainline 1.31.x is not needed | |
@@ -49,7 +49,7 @@ PHP packages. "Installed" is read from `composer.lock`. Rows with status "Planne
 | `laravel/framework` | 13.35.0 | 13.34.0 | PHP ^8.3 | Core | Use | Installed |
 | `filament/filament` | 5.10.1 | 5.10.0 | PHP ^8.2, Laravel 11.28+, Livewire 4 | Panels | Use | Installed |
 | `livewire/livewire` | 4.4.7 | 4.4.7 | Laravel 10 to 13 | Filament base | Use | Installed |
-| `laravel/sanctum` | 4.3.3 | 4.3.3 | PHP 8.2+, Laravel 11 to 13 | PWA tokens. Volunteer tokens carry ability `volunteer`, judge tokens `judge:event:{id}`. Token prefix `uss_`, expiry set per token (`config/sanctum.php` `expiration` is null) | Use | Installed (TB-11) |
+| `laravel/sanctum` | 4.3.3 | 4.3.3 | PHP 8.2+, Laravel 11 to 13 | PWA tokens. Volunteer tokens carry ability `volunteer`, judge tokens `judge:event:{id}`. Token prefix `sems_`, expiry set per token (`config/sanctum.php` `expiration` is null) | Use | Installed (TB-11) |
 | `laravel/reverb` | 1.12.0 | 1.12.0 | PHP ^8.2, Laravel 10.47, 11, 12, 13 | Realtime | Use | Installed (TB-11) |
 | `pusher/pusher-php-server` | 7.3.0 | n/a | PHP ^7.3 or ^8.0, `ext-curl`, Guzzle ^7.8.2 or ^8 | Publishing client the `reverb` broadcast driver uses | Transitive of Reverb | Installed |
 | `guzzlehttp/guzzle` | 7.15.5, with `guzzlehttp/psr7` 2.13.1 and `guzzlehttp/promises` 2.5.3 | n/a | PHP ^7.2.5 or ^8.0 | HTTP client of the framework and Boost | Resolved by Composer. The starter lock had Guzzle 8.2.0 (psr7 3.1.0). Reverb 1.12.0 requires `guzzlehttp/psr7` ^2.6 and Guzzle 8 requires psr7 ^3.1, so the two cannot be installed together and Composer kept Reverb and moved Guzzle to 7.15.5 | Installed, downgraded in TB-11 (`composer.lock`) |
@@ -109,16 +109,16 @@ JavaScript packages. "Installed" is read from `package-lock.json`. The root `pac
 | `dexie` | 4.4.6 | 4.4.6 |  | IndexedDB behind the offline queue (`frontend/packages/offline-queue`) | Use | Installed (TB-11) |
 | `tailwindcss`, `@tailwindcss/vite` | 4.3.3 | 4.3.3 | Vite 5 to 8 | CSS | Use | Installed |
 | `shadcn-vue` | not installed | 2.8.2 | Tailwind 4.3.2+, Reka UI 2.10.1+ | Component source | Not used. The shared UI kit `frontend/packages/ui` is written by hand on Reka UI, `class-variance-authority` and `tailwind-merge` | Not installed. Needs approval if wanted |
-| `reka-ui` | 2.11.0 | 2.11.0 |  | Accessible primitives for `@trackbase/ui` (dialog, tabs, switch and others) | Use | Installed (TB-11) |
-| `lucide-vue-next` | 1.0.0 | 1.0.0 |  | Icons in `@trackbase/ui` | Use | Installed (TB-11). **Deprecated on npm**: the lockfile carries the message "Package deprecated. Please use @lucide/vue instead." `@lucide/vue` is not installed and the swap needs approval |
+| `reka-ui` | 2.11.0 | 2.11.0 |  | Accessible primitives for `@sems/ui` (dialog, tabs, switch and others) | Use | Installed (TB-11) |
+| `lucide-vue-next` | 1.0.0 | 1.0.0 |  | Icons in `@sems/ui` | Use | Installed (TB-11). **Deprecated on npm**: the lockfile carries the message "Package deprecated. Please use @lucide/vue instead." `@lucide/vue` is not installed and the swap needs approval |
 | `clsx` | 2.1.1 | 2.1.1 |  | Class helper | Use | Installed |
 | `tailwind-merge` | 3.7.0 | 3.7.0 |  | Class merge | Use | Installed |
-| `class-variance-authority` | 0.7.1 | 0.7.1 |  | Variants in `@trackbase/ui` | Use (not updated since 2024) | Installed (TB-11) |
-| `@vueuse/core` | 15.0.0 | 15.0.0 |  | Composables in `@trackbase/ui` | Use | Installed (TB-11). `reka-ui` brings its own 14.4.0 |
+| `class-variance-authority` | 0.7.1 | 0.7.1 |  | Variants in `@sems/ui` | Use (not updated since 2024) | Installed (TB-11) |
+| `@vueuse/core` | 15.0.0 | 15.0.0 |  | Composables in `@sems/ui` | Use | Installed (TB-11). `reka-ui` brings its own 14.4.0 |
 | `zod` | 4.6.5 | 4.6.5 |  | Runtime validation of every API response and of the offline queue records | Use | Installed (TB-11) |
 | `vee-validate`, `@vee-validate/zod` | not installed | 4.15.1 |  | Forms | Optional. `@vee-validate/zod` was last published 2025-06-07, so confirm Zod 4 support in a spike or skip it and use plain Zod | Optional, needs approval |
-| `laravel-echo` | 2.6.1 | 2.5.0 | pusher-js | Realtime client behind `@trackbase/echo` | Use | Installed (TB-11) |
-| `@laravel/echo-vue` | 2.6.1 | 2.5.0 |  | Vue composables (a dependency of `@trackbase/echo`, which wraps Echo in its own client) | Use | Installed (TB-11) |
+| `laravel-echo` | 2.6.1 | 2.5.0 | pusher-js | Realtime client behind `@sems/echo` | Use | Installed (TB-11) |
+| `@laravel/echo-vue` | 2.6.1 | 2.5.0 |  | Vue composables (a dependency of `@sems/echo`, which wraps Echo in its own client) | Use | Installed (TB-11) |
 | `pusher-js` | 8.6.0 | 8.6.0 |  | Protocol client for Reverb | Use | Installed (TB-11) |
 | `laravel-vite-plugin` | 3.2.0 | 3.2.0 | Vite ^8 | Panel assets | Use for the Laravel side | Installed |
 | `vitest` | 4.1.11 (dependency of vite-plus) | 5.0.3 | Vite 6.4, 7 or 8 | Unit tests | Available through `vp test` because vite-plus depends on Vitest. A direct dependency still needs approval | Provided by vite-plus, direct add needs approval |
@@ -142,7 +142,7 @@ Rejected UI libraries (ADR-07): PrimeVue 5.0.2, Nuxt UI 4.11.3 (large peer list 
 | Build | `npm run build` runs `vp build` for the Inertia app. `npm run build:pwa` runs `wayfinder:pwa` and then the `build` script of each workspace, which writes `public/volunteer` and `public/judge` (both git-ignored). `npm run build:ssr` adds the SSR build |
 | Package manager | npm with workspaces (`package-lock.json`, `.npmrc` has `ignore-scripts=true`, so lifecycle scripts such as `prepare` run only when called by name). The starter-kit `pnpm-workspace.yaml` was removed in TB-11 |
 | Route functions for the PWAs | `npm run wayfinder:pwa` runs `php artisan wayfinder:generate --path=frontend/packages/api-client/src/generated --skip-actions`. The output folder is git-ignored and `npm run types:check` regenerates it first (D35) |
-| Workspace packages | `@trackbase/api-client` (typed routes, Zod schemas, problem+json errors, idempotency), `@trackbase/offline-queue` (Dexie outbox and sync engine), `@trackbase/echo` (Reverb client), `@trackbase/ui` (the shared UI kit). Apps: `@trackbase/volunteer` (base `/volunteer/`), `@trackbase/judge` (base `/judge/`) |
+| Workspace packages | `@sems/api-client` (typed routes, Zod schemas, problem+json errors, idempotency), `@sems/offline-queue` (Dexie outbox and sync engine), `@sems/echo` (Reverb client), `@sems/ui` (the shared UI kit). Apps: `@sems/volunteer` (base `/volunteer/`), `@sems/judge` (base `/judge/`) |
 | Git hooks | Husky 9.1.7. `.husky/commit-msg`, `.husky/pre-commit` and `.husky/pre-push` are tracked with LF endings. `npm run prepare` runs `husky`, which sets `core.hooksPath` to `.husky/_` (git-ignored). Details in [20-testing.md](20-testing.md) |
 
 ## Commands

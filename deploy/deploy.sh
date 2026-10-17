@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-APP_ROOT="${APP_ROOT:-/var/www/trackbase-uss}"
+APP_ROOT="${APP_ROOT:-/var/www/sems}"
 RELEASE_DIR="${1:?Usage: deploy.sh <path to the unpacked tagged release with the CI frontend builds>}"
 SHARED_DIR="${APP_ROOT}/shared"
 CURRENT_LINK="${APP_ROOT}/current"
-SMOKE_URL="${SMOKE_URL:-https://uss.example.edu.ph}"
+SMOKE_URL="${SMOKE_URL:-https://sems.example.edu.ph}"
 
 if [ ! -f "${RELEASE_DIR}/artisan" ]; then
     echo "The release directory ${RELEASE_DIR} does not contain artisan." >&2
@@ -56,7 +56,7 @@ mv -Tf "${CURRENT_LINK}.next" "${CURRENT_LINK}"
 
 echo "Restarting the queue workers and Reverb"
 php artisan queue:restart
-sudo supervisorctl restart "uss-queue:*" uss-reverb
+sudo supervisorctl restart "sems-queue:*" sems-reverb
 
 echo "Running the smoke checks"
 curl --fail --silent --show-error --max-time 15 "${SMOKE_URL}/up" > /dev/null

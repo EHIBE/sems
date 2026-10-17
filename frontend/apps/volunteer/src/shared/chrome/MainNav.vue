@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BottomNavItem } from '@trackbase/ui';
+import { BottomNavItem } from '@sems/ui';
 import { History, House, Inbox, User } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';

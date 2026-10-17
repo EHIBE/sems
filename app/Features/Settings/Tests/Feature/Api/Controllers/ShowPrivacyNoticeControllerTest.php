@@ -44,7 +44,7 @@ it('returns markup as plain json text that no browser will run', function (): vo
 });
 
 it('limits reads and answers with a rate-limited problem document', function (): void {
-    config(['uss.rate_limits.read_per_minute' => 2]);
+    config(['sems.rate_limits.read_per_minute' => 2]);
 
     getJson('/api/v1/privacy-notice')->assertOk();
     getJson('/api/v1/privacy-notice')->assertOk();
@@ -52,6 +52,6 @@ it('limits reads and answers with a rate-limited problem document', function ():
     getJson('/api/v1/privacy-notice')
         ->assertStatus(429)
         ->assertHeader('Content-Type', 'application/problem+json')
-        ->assertJsonPath('type', 'https://uss.example/problems/rate-limited')
+        ->assertJsonPath('type', 'https://sems.example/problems/rate-limited')
         ->assertHeader('Retry-After');
 });

@@ -5,14 +5,14 @@ import {
     type VolunteerBucket,
     type Assignment,
     type VolunteerEvent,
-} from '@trackbase/api-client';
+} from '@sems/api-client';
 import {
     readThrough,
     type CacheStore,
     type CacheTable,
     type Clock,
     type ReadSource,
-} from '@trackbase/offline-queue';
+} from '@sems/offline-queue';
 import type { z } from 'zod';
 import type { ApiGateway } from '../api/gateway';
 import {

@@ -1,5 +1,5 @@
-import { NetworkError, ProblemError } from '@trackbase/api-client';
-import { PayloadBuildError } from '@trackbase/api-client';
+import { NetworkError, ProblemError } from '@sems/api-client';
+import { PayloadBuildError } from '@sems/api-client';
 import { describe, expect, it } from 'vite-plus/test';
 import {
     describeChangePasswordFailure,
@@ -12,7 +12,7 @@ function problem(
     extra: Partial<ConstructorParameters<typeof ProblemError>[0]> = {},
 ): ProblemError {
     return new ProblemError({
-        type: 'https://uss.example/problems/x',
+        type: 'https://sems.example/problems/x',
         title: 'x',
         status,
         detail: '',

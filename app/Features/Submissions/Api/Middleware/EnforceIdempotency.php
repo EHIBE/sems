@@ -42,7 +42,7 @@ final readonly class EnforceIdempotency
         $key = $this->keyOf($request);
         $actorId = $this->actorIdOf($request);
 
-        $lock = $this->cache->lock('uss:idempotency:'.$key, self::LOCK_SECONDS);
+        $lock = $this->cache->lock('sems:idempotency:'.$key, self::LOCK_SECONDS);
 
         try {
             $lock->block($this->lockWaitSeconds);

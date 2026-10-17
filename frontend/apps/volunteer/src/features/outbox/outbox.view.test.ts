@@ -5,8 +5,8 @@ import {
     UUID_C,
     UUID_D,
     UUID_E,
-} from '@trackbase/offline-queue/testing';
-import type { OutboxItem } from '@trackbase/offline-queue';
+} from '@sems/offline-queue/testing';
+import type { OutboxItem } from '@sems/offline-queue';
 import { describe, expect, it } from 'vite-plus/test';
 import { eventDetail } from '../../testing/fixtures';
 import {

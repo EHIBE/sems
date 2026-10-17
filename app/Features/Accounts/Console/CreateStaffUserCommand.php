@@ -13,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 
 final class CreateStaffUserCommand extends Command
 {
-    protected $signature = 'uss:staff:create
+    protected $signature = 'sems:staff:create
         {role : One of jpg_admin, ssg_officer, coa_member, tvp_staff}
         {name : Full name}
         {username : Login name, lowercase letters, digits, dots, underscores and hyphens}

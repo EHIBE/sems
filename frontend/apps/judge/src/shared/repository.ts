@@ -1,11 +1,11 @@
-import { isProblemError } from '@trackbase/api-client';
+import { isProblemError } from '@sems/api-client';
 import {
     readThrough,
     readValid,
     type CacheStore,
     type Clock,
     type ReadSource,
-} from '@trackbase/offline-queue';
+} from '@sems/offline-queue';
 import type { ApiGateway } from '../api/gateway';
 import {
     toAssignmentsModel,

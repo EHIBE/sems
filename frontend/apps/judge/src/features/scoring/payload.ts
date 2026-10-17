@@ -1,8 +1,8 @@
 import {
     buildJudgeScoresPayload,
     type JudgeScoresPayload,
-} from '@trackbase/api-client';
-import type { JsonObject } from '@trackbase/offline-queue';
+} from '@sems/api-client';
+import type { JsonObject } from '@sems/offline-queue';
 import { z } from 'zod';
 import { MAX_SCORES_PER_REQUEST } from '../../shared/config';
 import { parseCellKey, type CellValues } from './cells';

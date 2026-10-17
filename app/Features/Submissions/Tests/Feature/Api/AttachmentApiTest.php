@@ -97,7 +97,7 @@ it('answers 422 idempotency-key-reused when the same key carries another file', 
 
     Api::upload(attachUrl($versionId), $volunteer->token, PhotoFiles::jpeg(50, 30), ['Idempotency-Key' => ATTACHMENT_KEY])
         ->assertUnprocessable()
-        ->assertJsonPath('type', 'https://uss.example/problems/idempotency-key-reused');
+        ->assertJsonPath('type', 'https://sems.example/problems/idempotency-key-reused');
     expect(Attachment::query()->count())->toBe(1);
 });
 
@@ -116,10 +116,10 @@ it('answers 415 for a script renamed to a photo, 413 above 1.5 MB and 422 withou
     Api::upload(attachUrl($versionId), $volunteer->token, PhotoFiles::phpScript(), ['Idempotency-Key' => ATTACHMENT_KEY])
         ->assertStatus(415)
         ->assertHeader('Content-Type', 'application/problem+json')
-        ->assertJsonPath('type', 'https://uss.example/problems/unsupported-media-type');
+        ->assertJsonPath('type', 'https://sems.example/problems/unsupported-media-type');
     Api::upload(attachUrl($versionId), $volunteer->token, PhotoFiles::oversized(), ['Idempotency-Key' => '6e2d8e1a-3b57-4c0e-8d5d-2f6f6a1c9e02'])
         ->assertStatus(413)
-        ->assertJsonPath('type', 'https://uss.example/problems/payload-too-large');
+        ->assertJsonPath('type', 'https://sems.example/problems/payload-too-large');
     Api::json('POST', attachUrl($versionId), $volunteer->token, [], ['Idempotency-Key' => '7f3d8e1a-3b57-4c0e-8d5d-2f6f6a1c9e03'])
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['photo']);

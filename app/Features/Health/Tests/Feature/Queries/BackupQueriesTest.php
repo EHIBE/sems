@@ -24,12 +24,12 @@ function healthBackupTarget(array $disks): BackupTargetData
         Storage::fake($disk);
     }
 
-    return new BackupTargetData('trackbase-uss', $disks);
+    return new BackupTargetData('sems', $disks);
 }
 
 function healthBackupFile(string $disk, int $secondsAgo): void
 {
-    Storage::disk($disk)->put('trackbase-uss/'.HealthWorld::ago($secondsAgo)->format('Y-m-d-H-i-s').'.zip', 'zip');
+    Storage::disk($disk)->put('sems/'.HealthWorld::ago($secondsAgo)->format('Y-m-d-H-i-s').'.zip', 'zip');
 }
 
 function healthBackupDestinations(BackupTargetData $target): BackupDestinationsQuery
@@ -66,8 +66,8 @@ it('lists the newest backup and the count of a disk', function (): void {
 it('reads the time of an archive that does not follow the naming format from the file itself', function (): void {
     $target = healthBackupTarget(['backups']);
     healthBackupFile('backups', 86400);
-    Storage::disk('backups')->put('trackbase-uss/manual-copy.zip', 'zip');
-    touch(Storage::disk('backups')->path('trackbase-uss/manual-copy.zip'), HealthWorld::ago(1200)->getTimestamp());
+    Storage::disk('backups')->put('sems/manual-copy.zip', 'zip');
+    touch(Storage::disk('backups')->path('sems/manual-copy.zip'), HealthWorld::ago(1200)->getTimestamp());
 
     $destinations = healthBackupDestinations($target)->all();
 
@@ -77,7 +77,7 @@ it('reads the time of an archive that does not follow the naming format from the
 
 it('finds archives kept in a sub folder of the backup name', function (): void {
     $target = healthBackupTarget(['backups']);
-    Storage::disk('backups')->put('trackbase-uss/2026-12-14-05-00-00/2026-12-14-05-00-00.zip', 'zip');
+    Storage::disk('backups')->put('sems/2026-12-14-05-00-00/2026-12-14-05-00-00.zip', 'zip');
 
     $destinations = healthBackupDestinations($target)->all();
 
@@ -94,7 +94,7 @@ it('reports an empty disk as reachable with no backup', function (): void {
 
 it('ignores files that are not backup archives', function (): void {
     $target = healthBackupTarget(['backups']);
-    Storage::disk('backups')->put('trackbase-uss/notes.txt', 'not a backup');
+    Storage::disk('backups')->put('sems/notes.txt', 'not a backup');
     healthBackupFile('backups', 300);
 
     $destinations = healthBackupDestinations($target)->all();
@@ -103,7 +103,7 @@ it('ignores files that are not backup archives', function (): void {
 });
 
 it('reports a disk that is not configured as unreachable', function (): void {
-    $destinations = healthBackupDestinations(new BackupTargetData('trackbase-uss', ['no-such-disk']))->all();
+    $destinations = healthBackupDestinations(new BackupTargetData('sems', ['no-such-disk']))->all();
 
     expect($destinations)->toEqual([BackupDestinationData::unreachable('no-such-disk')]);
 });
@@ -174,7 +174,7 @@ it('is critical when a disk cannot be reached', function (): void {
     healthBackupTarget(['backups']);
     healthBackupFile('backups', 60);
 
-    $card = healthLastBackupCard(new BackupTargetData('trackbase-uss', ['backups', 'no-such-disk']));
+    $card = healthLastBackupCard(new BackupTargetData('sems', ['backups', 'no-such-disk']));
 
     expect($card->value)->toBe('Disk unreachable')
         ->and($card->status)->toBe(HealthStatus::Critical)
@@ -182,12 +182,12 @@ it('is critical when a disk cannot be reached', function (): void {
 });
 
 it('knows whether an off-server disk is configured', function (): void {
-    expect(new BackupTargetData('trackbase-uss', ['backups'])->hasOffsiteDisk())->toBeFalse()
-        ->and(new BackupTargetData('trackbase-uss', ['backups', 'offsite'])->hasOffsiteDisk())->toBeTrue();
+    expect(new BackupTargetData('sems', ['backups'])->hasOffsiteDisk())->toBeFalse()
+        ->and(new BackupTargetData('sems', ['backups', 'offsite'])->hasOffsiteDisk())->toBeTrue();
 });
 
 it('is critical when no backup disk is configured', function (): void {
-    $card = healthLastBackupCard(new BackupTargetData('trackbase-uss', []));
+    $card = healthLastBackupCard(new BackupTargetData('sems', []));
 
     expect($card->value)->toBe('No destination')
         ->and($card->status)->toBe(HealthStatus::Critical);
@@ -237,7 +237,7 @@ it('is critical and says so plainly when production would write archives without
         ->and($card->value)->toBe('Not encrypted')
         ->and($card->status)->toBe(HealthStatus::Critical)
         ->and($card->detail)->toContain('Backup archives are written without a password.')
-        ->and($card->detail)->toContain('USS_BACKUP_ARCHIVE_PASSWORD')
+        ->and($card->detail)->toContain('SEMS_BACKUP_ARCHIVE_PASSWORD')
         ->and($card->detail)->toContain('backups: 10 minutes ago (1 kept).');
 });
 
@@ -260,7 +260,7 @@ it('does not flag the archive password outside production or once a password is 
 
     expect($card->value)->toBe('10 minutes ago')
         ->and($card->status)->toBe(HealthStatus::Ok)
-        ->and($card->detail)->not->toContain('USS_BACKUP_ARCHIVE_PASSWORD');
+        ->and($card->detail)->not->toContain('SEMS_BACKUP_ARCHIVE_PASSWORD');
 })->with([
     'local without a password' => [false, false],
     'local with a password' => [false, true],

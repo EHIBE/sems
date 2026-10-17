@@ -3,8 +3,8 @@ import {
     type Assignment,
     type ResultHistoryPage,
     type VolunteerEvent,
-} from '@trackbase/api-client';
-import { useToasts } from '@trackbase/ui';
+} from '@sems/api-client';
+import { useToasts } from '@sems/ui';
 import type { Pinia } from 'pinia';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { createSSRApp } from 'vue';

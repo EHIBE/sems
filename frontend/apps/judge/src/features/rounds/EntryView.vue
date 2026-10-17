@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Alert, buttonVariants, DepartmentChip } from '@trackbase/ui';
+import { Alert, buttonVariants, DepartmentChip } from '@sems/ui';
 import { ArrowLeft, ArrowRight, ClipboardCheck } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, reactive, watch } from 'vue';
 import { RouterLink } from 'vue-router';

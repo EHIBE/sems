@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AppShell, buttonVariants, PageHeader } from '@trackbase/ui';
+import { AppShell, buttonVariants, PageHeader } from '@sems/ui';
 import { ArrowLeft } from 'lucide-vue-next';
 import type { RouteLocationRaw } from 'vue-router';
 import { RouterLink } from 'vue-router';

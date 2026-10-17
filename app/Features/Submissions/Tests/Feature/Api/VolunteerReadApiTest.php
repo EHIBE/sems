@@ -153,12 +153,12 @@ it('reads the history with a fixed number of queries', function (): void {
 });
 
 it('answers 401 for a guest and 403 for a staff account on the history', function (): void {
-    Api::get(historyUrl())->assertUnauthorized()->assertJsonPath('type', 'https://uss.example/problems/unauthenticated');
+    Api::get(historyUrl())->assertUnauthorized()->assertJsonPath('type', 'https://sems.example/problems/unauthenticated');
     Api::get(historyUrl(), Api::staffToken(Role::CoaMember))->assertForbidden();
 });
 
 it('limits reads per token with a rate limit problem', function (): void {
-    config(['uss.rate_limits.read_per_minute' => 2]);
+    config(['sems.rate_limits.read_per_minute' => 2]);
     $volunteer = Api::volunteer();
 
     Api::get(historyUrl(), $volunteer->token)->assertOk();
@@ -166,7 +166,7 @@ it('limits reads per token with a rate limit problem', function (): void {
     Api::get(historyUrl(), $volunteer->token)
         ->assertStatus(429)
         ->assertHeader('Retry-After')
-        ->assertJsonPath('type', 'https://uss.example/problems/rate-limited');
+        ->assertJsonPath('type', 'https://sems.example/problems/rate-limited');
 });
 
 it('shows the event with sessions, entries, the points table and the latest version of each scope', function (): void {
@@ -281,7 +281,7 @@ it('answers 404 for an event the volunteer is not assigned to and for one that d
     $event = SubmissionsWorld::event(entries: 2);
     $stranger = Api::volunteer();
 
-    Api::get(eventDetailUrl($event->eventId), $stranger->token)->assertNotFound()->assertJsonPath('type', 'https://uss.example/problems/not-found');
+    Api::get(eventDetailUrl($event->eventId), $stranger->token)->assertNotFound()->assertJsonPath('type', 'https://sems.example/problems/not-found');
     Api::get(eventDetailUrl(987654), $stranger->token)->assertNotFound();
     Api::get('/api/v1/volunteer/events/abc', $stranger->token)->assertNotFound();
 });

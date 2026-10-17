@@ -472,7 +472,7 @@ describe('sync engine: single flight', () => {
 
         await h.engine.syncNow();
 
-        expect(names).toEqual(['trackbase-sync:judge:7:j01']);
+        expect(names).toEqual(['sems-sync:judge:7:j01']);
     });
 
     it('releases the single flight after a run so the next call starts a new run', async () => {

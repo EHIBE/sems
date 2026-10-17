@@ -1,4 +1,4 @@
-import { isRateLimited, ProblemError } from '@trackbase/api-client';
+import { isRateLimited, ProblemError } from '@sems/api-client';
 import { describe, expect, it } from 'vite-plus/test';
 import { ASSIGNMENT_ID, FakeBackend, HANDLE, PIN } from '../../testing/backend';
 import { boot, createWorld, settle } from '../../testing/world';

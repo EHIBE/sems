@@ -1,5 +1,5 @@
 {
-    "name": "@trackbase/volunteer",
+    "name": "@sems/volunteer",
     "version": "0.0.0",
     "private": true,
     "type": "module",
@@ -10,10 +10,10 @@
         "types:check": "vue-tsc --noEmit"
     },
     "dependencies": {
-        "@trackbase/api-client": "*",
-        "@trackbase/echo": "*",
-        "@trackbase/offline-queue": "*",
-        "@trackbase/ui": "*",
+        "@sems/api-client": "*",
+        "@sems/echo": "*",
+        "@sems/offline-queue": "*",
+        "@sems/ui": "*",
         "pinia": "^4.0.3",
         "vue": "^3.5.13",
         "vue-router": "^5.4.0",

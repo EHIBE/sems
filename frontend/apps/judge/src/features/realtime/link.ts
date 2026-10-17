@@ -1,4 +1,4 @@
-import type { TokenProvider } from '@trackbase/api-client';
+import type { TokenProvider } from '@sems/api-client';
 import {
     acceptAnyPayload,
     createEcho,
@@ -7,7 +7,7 @@ import {
     type ConnectionState,
     type CreateEchoOptions,
     type ReverbEnvironment,
-} from '@trackbase/echo';
+} from '@sems/echo';
 import { NO_LINK, type LinkState, type RealtimeConnector } from './types';
 
 export interface ConnectorOptions {

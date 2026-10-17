@@ -9,7 +9,7 @@ import {
     LaneRow,
     RankPlate,
     ScoreNumeral,
-} from '@trackbase/ui';
+} from '@sems/ui';
 import { TriangleAlert } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { EDIT_WINDOW_MINUTES } from '../../shared/config';

@@ -10,7 +10,7 @@ use Illuminate\Console\Command;
 
 final class RunFrequentBackupCommand extends Command
 {
-    protected $signature = 'uss:health:backup-frequent';
+    protected $signature = 'sems:health:backup-frequent';
 
     protected $description = 'Queue a database-only backup when the frequent backup flag is on';
 

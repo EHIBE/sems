@@ -1,10 +1,10 @@
-import { disposeEcho } from '@trackbase/echo';
-import { FakeRealtimeClient } from '@trackbase/echo/testing';
+import { disposeEcho } from '@sems/echo';
+import { FakeRealtimeClient } from '@sems/echo/testing';
 import {
     BROADCASTING_AUTH_PATH,
     createMemoryTokenProvider,
-} from '@trackbase/api-client';
-import { FakeScheduler, ManualClock } from '@trackbase/offline-queue/testing';
+} from '@sems/api-client';
+import { FakeScheduler, ManualClock } from '@sems/offline-queue/testing';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { isScheduleMessage, startStatusFeed, type FeedSignal } from './feed';
 import { createLazyConnector } from './lazy';
@@ -21,7 +21,7 @@ afterEach(() => {
 
 const ENVIRONMENT = {
     VITE_REVERB_APP_KEY: 'key',
-    VITE_REVERB_HOST: 'uss.example',
+    VITE_REVERB_HOST: 'sems.example',
     VITE_REVERB_PORT: '443',
     VITE_REVERB_SCHEME: 'https',
 };

@@ -3,7 +3,7 @@ import type {
     EventEntry,
     ResultEntry,
     ResultVersion,
-} from '@trackbase/api-client';
+} from '@sems/api-client';
 
 export interface EntryDraft {
     entryId: number;

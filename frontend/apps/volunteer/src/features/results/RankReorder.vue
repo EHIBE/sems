@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import type { EventEntry } from '@trackbase/api-client';
+import type { EventEntry } from '@sems/api-client';
 import {
     Button,
     Checkbox,
     DepartmentChip,
     RankPlate,
     SortableList,
-} from '@trackbase/ui';
+} from '@sems/ui';
 import { computed } from 'vue';
 import type { EntryDraft } from './draft';
 import { hasUnranked, sortedByRank, tiedWithAbove } from './ranking';

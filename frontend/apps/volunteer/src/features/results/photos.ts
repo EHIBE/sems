@@ -5,7 +5,7 @@ import {
     planResize,
     type BlobStore,
     type Clock,
-} from '@trackbase/offline-queue';
+} from '@sems/offline-queue';
 import type { PhotoDraft } from './draft';
 
 export type PhotoFailureCode = 'decode' | 'encode' | 'too-large' | 'missing';

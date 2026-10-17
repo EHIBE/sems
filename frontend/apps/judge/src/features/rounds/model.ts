@@ -3,7 +3,7 @@ import {
     type JudgeAssignments,
     type JudgeMyScores,
     type JudgeRound,
-} from '@trackbase/api-client';
+} from '@sems/api-client';
 import { cellKey } from '../scoring/cells';
 import { exactThousandths, scaleOf, type Scale } from '../scoring/scale';
 import { weightHundredthsOf } from '../scoring/weighted';

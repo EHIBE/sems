@@ -53,7 +53,7 @@ describe('judge chrome states', () => {
     it('marks the wordmark with the judge app label on top level screens', async () => {
         const { html, text } = await renderPath(createWorld(), '/account');
 
-        expect(text).toContain('TrackBase');
+        expect(text).toContain('SEMS');
         expect(text).toContain('Judge');
         expect(html).toContain('uppercase');
     });

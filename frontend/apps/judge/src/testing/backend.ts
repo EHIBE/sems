@@ -1,4 +1,4 @@
-import type { FetchLike } from '@trackbase/api-client';
+import type { FetchLike } from '@sems/api-client';
 
 export interface EntrySeed {
     id: number;
@@ -47,7 +47,7 @@ interface RoundState {
 
 export type Wire = Record<string, unknown>;
 
-export const PROBLEM_BASE = 'https://uss.example/problems';
+export const PROBLEM_BASE = 'https://sems.example/problems';
 export const PIN = '482913';
 export const HANDLE = 'HYS-J03';
 export const EVENT_ID = 42;

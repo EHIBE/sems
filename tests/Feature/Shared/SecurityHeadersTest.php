@@ -40,7 +40,7 @@ it('denies everything for api responses', function (): void {
 });
 
 it('enforces the policy when report-only is switched off', function (): void {
-    config(['uss.security.csp_report_only' => false]);
+    config(['sems.security.csp_report_only' => false]);
 
     get('/')
         ->assertHeader('Content-Security-Policy')

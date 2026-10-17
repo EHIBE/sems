@@ -16,7 +16,7 @@ final class AuditLogDetail
 {
     public static function configure(Schema $schema): Schema
     {
-        $timezone = config()->string('uss.display_timezone');
+        $timezone = config()->string('sems.display_timezone');
 
         return $schema->components([
             Section::make('What happened')

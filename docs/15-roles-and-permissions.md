@@ -116,5 +116,5 @@ Only `coa_member` can approve, reject, correct, lock, reopen or unlock. Verifica
 | Change the points table, scoring format or the rest of the scoring policy before any approval | `ssg_officer` |
 | Change any of them after an approval | nobody. The intent is "until `coa_member` reopens", and as built nothing unlocks (OI-86, D44) |
 | Set the release delay, tie-break list, rehearsal editions | `ssg_officer` (JPG may update the delay as support) |
-| Run `uss:rehearsal:reset` (Rehearsal edition row: CRUD) | `jpg_admin`, `ssg_officer` |
-| Run `uss:release-due` by hand during an incident | `jpg_admin` (operator) |
+| Run `sems:rehearsal:reset` (Rehearsal edition row: CRUD) | `jpg_admin`, `ssg_officer` |
+| Run `sems:release-due` by hand during an incident | `jpg_admin` (operator) |

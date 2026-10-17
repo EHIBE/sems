@@ -3,7 +3,7 @@ import {
     ProblemError,
     ResponseShapeError,
     type FetchLike,
-} from '@trackbase/api-client';
+} from '@sems/api-client';
 import { describe, expect, it } from 'vite-plus/test';
 import { ASSIGNMENT_ID, HANDLE, PIN } from '../testing/backend';
 import { createWorld } from '../testing/world';

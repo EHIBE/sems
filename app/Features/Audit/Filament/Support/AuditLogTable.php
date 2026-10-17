@@ -27,7 +27,7 @@ final class AuditLogTable
 
     public static function configure(Table $table): Table
     {
-        $timezone = config()->string('uss.display_timezone');
+        $timezone = config()->string('sems.display_timezone');
 
         return $table
             ->columns([

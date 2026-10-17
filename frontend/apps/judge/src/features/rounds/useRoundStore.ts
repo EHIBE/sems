@@ -1,5 +1,5 @@
-import { isProblemError } from '@trackbase/api-client';
-import type { Unsubscribe } from '@trackbase/offline-queue';
+import { isProblemError } from '@sems/api-client';
+import type { Unsubscribe } from '@sems/offline-queue';
 import { defineStore } from 'pinia';
 import { computed, ref, shallowRef, watch } from 'vue';
 import { SAVE_DEBOUNCE_MS } from '../../shared/config';

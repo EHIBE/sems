@@ -32,7 +32,7 @@ it('limits login attempts to five a minute and answers with a problem document',
     postJson('/api/v1/probe/login', ['username' => 'vic'])
         ->assertStatus(429)
         ->assertHeader('Content-Type', 'application/problem+json')
-        ->assertJsonPath('type', 'https://uss.example/problems/rate-limited')
+        ->assertJsonPath('type', 'https://sems.example/problems/rate-limited')
         ->assertHeader('Retry-After');
 });
 
@@ -49,7 +49,7 @@ it('keeps counting a username across addresses', function (): void {
 });
 
 it('keys a public route by address so rotating bearer tokens cannot dodge the limit', function (): void {
-    config(['uss.rate_limits.read_per_minute' => 3]);
+    config(['sems.rate_limits.read_per_minute' => 3]);
 
     foreach (range(1, 3) as $attempt) {
         withHeaders(['Authorization' => 'Bearer fake-'.$attempt])->getJson('/api/v1/probe/open')->assertOk();
@@ -59,7 +59,7 @@ it('keys a public route by address so rotating bearer tokens cannot dodge the li
 });
 
 it('counts writes and reads per bearer token', function (): void {
-    config(['uss.rate_limits.write_per_minute' => 2, 'uss.rate_limits.read_per_minute' => 3]);
+    config(['sems.rate_limits.write_per_minute' => 2, 'sems.rate_limits.read_per_minute' => 3]);
 
     $user = User::factory()->volunteer()->createOne();
     $tokenA = $user->createToken('a', ['volunteer'])->plainTextToken;

@@ -133,7 +133,7 @@ it('sets no cookie even when the request carries one', function (): void {
     FrozenClock::at('2026-12-14 08:00:00');
     Releases::afterReleasing(PublicRankingWorld::activeReal());
 
-    $response = withHeaders(['Cookie' => 'uss_session=abc; XSRF-TOKEN=def'])->get(route('board.standings'));
+    $response = withHeaders(['Cookie' => 'sems_session=abc; XSRF-TOKEN=def'])->get(route('board.standings'));
 
     $response->assertOk();
     $response->assertHeaderMissing('Set-Cookie');

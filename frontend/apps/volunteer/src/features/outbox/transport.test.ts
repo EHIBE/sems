@@ -5,14 +5,14 @@ import {
     type Attachment,
     type ForfeitReport,
     type ResultVersion,
-} from '@trackbase/api-client';
+} from '@sems/api-client';
 import {
     fakePhoto,
     newItem,
     UUID_A,
     UUID_B,
-} from '@trackbase/offline-queue/testing';
-import type { OutboxItem } from '@trackbase/offline-queue';
+} from '@sems/offline-queue/testing';
+import type { OutboxItem } from '@sems/offline-queue';
 import { describe, expect, it } from 'vite-plus/test';
 import type { SubmissionApi } from '../../api/gateway';
 import { version } from '../../testing/fixtures';
@@ -39,7 +39,7 @@ function problem(
     extra: Partial<ConstructorParameters<typeof ProblemError>[0]> = {},
 ): ProblemError {
     return new ProblemError({
-        type: 'https://uss.example/problems/x',
+        type: 'https://sems.example/problems/x',
         title: 'Problem',
         status,
         detail: '',
@@ -332,7 +332,7 @@ describe('mapping failures to outcomes', () => {
     it('a 409 that is still being processed is retried', () => {
         const result = sendResultForFailure(
             problem(409, {
-                type: 'https://uss.example/problems/version-conflict',
+                type: 'https://sems.example/problems/version-conflict',
                 extensions: { retryable: true },
             }),
         );
@@ -343,7 +343,7 @@ describe('mapping failures to outcomes', () => {
     it('any other 409 needs a fix and keeps the current version', () => {
         const result = sendResultForFailure(
             problem(409, {
-                type: 'https://uss.example/problems/version-conflict',
+                type: 'https://sems.example/problems/version-conflict',
                 detail: 'The result was already changed.',
                 extensions: {
                     retryable: false,
@@ -366,7 +366,7 @@ describe('mapping failures to outcomes', () => {
     it('422 needs a fix with the field errors', () => {
         const result = sendResultForFailure(
             problem(422, {
-                type: 'https://uss.example/problems/validation-failed',
+                type: 'https://sems.example/problems/validation-failed',
                 errors: {
                     'entries.1.rank': [
                         'Ranks must be a valid ordering with no gaps.',
@@ -392,7 +392,7 @@ describe('mapping failures to outcomes', () => {
     it('a closed edit window needs a fix and says why', () => {
         const result = sendResultForFailure(
             problem(403, {
-                type: 'https://uss.example/problems/forbidden',
+                type: 'https://sems.example/problems/forbidden',
                 detail: 'edit-window-closed',
             }),
         );

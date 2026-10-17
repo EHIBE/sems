@@ -1,4 +1,4 @@
-import { CacheMissError } from '@trackbase/offline-queue';
+import { CacheMissError } from '@sems/offline-queue';
 import {
     EDIT_WINDOW_CLOSED,
     isNetworkError,
@@ -9,7 +9,7 @@ import {
     ProblemError,
     ResponseShapeError,
     type FieldErrors,
-} from '@trackbase/api-client';
+} from '@sems/api-client';
 import { formatDuration } from './format';
 
 export type FailureKind =

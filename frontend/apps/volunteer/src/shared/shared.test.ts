@@ -3,8 +3,8 @@ import {
     PayloadBuildError,
     ProblemError,
     ResponseShapeError,
-} from '@trackbase/api-client';
-import { CacheMissError } from '@trackbase/offline-queue';
+} from '@sems/api-client';
+import { CacheMissError } from '@sems/offline-queue';
 import { describe, expect, it } from 'vite-plus/test';
 import { buildBanners, type BannerInput } from './banners';
 import {
@@ -23,7 +23,7 @@ function problem(
     extra: Partial<ConstructorParameters<typeof ProblemError>[0]> = {},
 ): ProblemError {
     return new ProblemError({
-        type: 'https://uss.example/problems/x',
+        type: 'https://sems.example/problems/x',
         title: 'x',
         status,
         detail: '',

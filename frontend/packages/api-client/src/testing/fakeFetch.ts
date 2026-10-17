@@ -1,6 +1,6 @@
 import type { FetchLike } from '../http';
 
-export const PROBLEM_BASE = 'https://uss.example/problems';
+export const PROBLEM_BASE = 'https://sems.example/problems';
 
 export type RecordedCall = {
     url: string;

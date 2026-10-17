@@ -6,9 +6,9 @@ import {
     toManilaIso,
     type Profile,
     type ProfileCore,
-} from '@trackbase/api-client';
-import { volunteerOwner, type Clock } from '@trackbase/offline-queue';
-import type { MemoryTokenProvider } from '@trackbase/api-client';
+} from '@sems/api-client';
+import { volunteerOwner, type Clock } from '@sems/offline-queue';
+import type { MemoryTokenProvider } from '@sems/api-client';
 import type { ApiGateway } from '../../api/gateway';
 import type { SessionVault, StoredProfile, StoredSession } from './vault';
 

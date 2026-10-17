@@ -1,5 +1,5 @@
 {
-    "name": "@trackbase/offline-queue",
+    "name": "@sems/offline-queue",
     "version": "0.0.0",
     "private": true,
     "type": "module",
@@ -12,7 +12,7 @@
         "types:check": "vue-tsc --noEmit"
     },
     "dependencies": {
-        "@trackbase/api-client": "*",
+        "@sems/api-client": "*",
         "dexie": "^4.4.6",
         "zod": "^4.6.5"
     }

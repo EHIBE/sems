@@ -10,7 +10,7 @@ use Illuminate\Console\Command;
 
 final class ExpireClaimsCommand extends Command
 {
-    protected $signature = 'uss:verification:expire-claims';
+    protected $signature = 'sems:verification:expire-claims';
 
     protected $description = 'Send results whose COA claim has expired back to the review queue';
 

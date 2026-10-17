@@ -15,6 +15,6 @@ final class BackupFailedException extends RuntimeException
 
     public static function notEncrypted(): self
     {
-        return new self('The backup was not started because its archive would be written without a password. Set USS_BACKUP_ARCHIVE_PASSWORD in the server environment file.');
+        return new self('The backup was not started because its archive would be written without a password. Set SEMS_BACKUP_ARCHIVE_PASSWORD in the server environment file.');
     }
 }

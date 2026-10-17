@@ -171,7 +171,7 @@ it('expires claims from the console command', function (): void {
     VerificationWorld::open(Users::coa(), $versionId);
     $clock->advance('+12 minutes');
 
-    $exitCode = Artisan::call('uss:verification:expire-claims');
+    $exitCode = Artisan::call('sems:verification:expire-claims');
 
     expect($exitCode)->toBe(0);
     expect(Artisan::output())->toContain('Released 1 claims');

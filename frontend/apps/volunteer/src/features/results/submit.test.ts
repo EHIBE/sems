@@ -1,4 +1,4 @@
-import { createHarness, fakePhoto } from '@trackbase/offline-queue/testing';
+import { createHarness, fakePhoto } from '@sems/offline-queue/testing';
 import { describe, expect, it } from 'vite-plus/test';
 import { eventDetail } from '../../testing/fixtures';
 import { emptyDraft, setRank, type ResultDraft } from './draft';

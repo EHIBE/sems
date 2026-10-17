@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { parseApiTimestamp } from '@trackbase/api-client';
+import { parseApiTimestamp } from '@sems/api-client';
 import {
     Alert,
     Button,
@@ -9,7 +9,7 @@ import {
     LaneList,
     LaneRow,
     ScoreNumeral,
-} from '@trackbase/ui';
+} from '@sems/ui';
 import { Lock } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { RouterLink } from 'vue-router';

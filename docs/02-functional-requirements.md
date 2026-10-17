@@ -353,7 +353,7 @@ Detail in [notifications](13-notifications.md).
 | FR-SET-002 | Release delay default (120) and per-event override | M |
 | FR-SET-003 | Tie-break rule list editor with drag ordering | M |
 | FR-SET-004 | Rehearsal edition: a copy of events and entries with fake accounts. Results never reach the public page and never post to real groups | M |
-| FR-SET-005 | `uss:rehearsal:reset` command wipes rehearsal results and restarts the scenario | M |
+| FR-SET-005 | `sems:rehearsal:reset` command wipes rehearsal results and restarts the scenario | M |
 | FR-SET-006 | Time zone Asia/Manila. Storage in UTC | M |
 | FR-SET-007 | Privacy notice text editable by SSG and shown on volunteer and judge first login | M |
 | FR-SET-008 | Seed data: departments, categories, venues, sample events from the reference schedules ([29-reference-data.md](29-reference-data.md)) | M |

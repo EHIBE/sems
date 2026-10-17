@@ -1,5 +1,5 @@
-import type { VolunteerEvent } from '@trackbase/api-client';
-import type { Unsubscribe } from '@trackbase/offline-queue';
+import type { VolunteerEvent } from '@sems/api-client';
+import type { Unsubscribe } from '@sems/offline-queue';
 import { defineStore } from 'pinia';
 import { computed, ref, shallowRef } from 'vue';
 import {

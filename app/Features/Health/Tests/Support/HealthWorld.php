@@ -46,6 +46,6 @@ final class HealthWorld
 
     public static function display(string $timezone = 'Asia/Manila'): DisplayTime
     {
-        return new DisplayTime(new ConfigRepository(['uss' => ['display_timezone' => $timezone]]));
+        return new DisplayTime(new ConfigRepository(['sems' => ['display_timezone' => $timezone]]));
     }
 }

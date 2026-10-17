@@ -4,13 +4,13 @@ import {
     toManilaIso,
     type ResultHistoryPage,
     type ResultVersion,
-} from '@trackbase/api-client';
+} from '@sems/api-client';
 import {
     createMetaAccessor,
     META_KEYS,
     type CacheStore,
     type Clock,
-} from '@trackbase/offline-queue';
+} from '@sems/offline-queue';
 import type { ApiGateway } from '../../api/gateway';
 import { HISTORY_SEED_PAGES } from '../../shared/config';
 import type { Repository } from '../../shared/repository';

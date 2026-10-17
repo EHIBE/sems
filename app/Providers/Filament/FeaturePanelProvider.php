@@ -57,7 +57,7 @@ abstract class FeaturePanelProvider extends PanelProvider
             ->databaseNotifications()
             ->databaseNotificationsPolling('30s')
             ->strictAuthorization()
-            ->brandName('TrackBase USS '.$this->panelLabel())
+            ->brandName('SEMS '.$this->panelLabel())
             ->colors(['primary' => Color::hex(self::PRIMARY_COLOR)])
             ->brandLogo(fn (): string => asset('images/brand/'.$accent->logo))
             ->brandLogoHeight('3rem')
@@ -73,7 +73,7 @@ abstract class FeaturePanelProvider extends PanelProvider
             )
             ->renderHook(
                 PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE,
-                fn (): HtmlString => new HtmlString('<p class="uss-auth-caption">'.e($accent->caption).'</p>'),
+                fn (): HtmlString => new HtmlString('<p class="sems-auth-caption">'.e($accent->caption).'</p>'),
             )
             ->middleware([
                 EncryptCookies::class,

@@ -1,4 +1,4 @@
-import type { OutboxItem, OutboxState } from '@trackbase/offline-queue';
+import type { OutboxItem, OutboxState } from '@sems/offline-queue';
 import { parseQueuedLock, parseQueuedScores } from '../scoring/payload';
 import { failureCategoryOf, type FailureCategory } from './transport';
 

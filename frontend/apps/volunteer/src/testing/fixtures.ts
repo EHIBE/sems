@@ -4,7 +4,7 @@ import type {
     VolunteerLoginResponse,
     Assignment,
     VolunteerEvent,
-} from '@trackbase/api-client';
+} from '@sems/api-client';
 
 export function at(iso: string): Date {
     return new Date(Date.parse(iso));

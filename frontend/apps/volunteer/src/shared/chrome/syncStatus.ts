@@ -1,4 +1,4 @@
-import type { SyncPillState, SyncState } from '@trackbase/ui';
+import type { SyncPillState, SyncState } from '@sems/ui';
 import { plural } from '../format';
 
 export interface SyncStatusInput {

@@ -163,7 +163,7 @@ it('answers 422 idempotency-key-reused for the same key with a different payload
     Api::json('POST', submitUrl($event->eventId), $volunteer->token, submitPayload($event, ['remarks' => 'Changed my mind']), ['Idempotency-Key' => API_SUBMIT_KEY])
         ->assertUnprocessable()
         ->assertHeader('Content-Type', 'application/problem+json')
-        ->assertJsonPath('type', 'https://uss.example/problems/idempotency-key-reused')
+        ->assertJsonPath('type', 'https://sems.example/problems/idempotency-key-reused')
         ->assertJsonPath('status', 422);
     expect(ResultVersion::query()->count())->toBe(1);
 });
@@ -179,10 +179,10 @@ it('refuses a key that another volunteer or another event already used', functio
 
     Api::json('POST', submitUrl($event->eventId), $dan->token, submitPayload($event), ['Idempotency-Key' => API_SUBMIT_KEY])
         ->assertUnprocessable()
-        ->assertJsonPath('type', 'https://uss.example/problems/idempotency-key-reused');
+        ->assertJsonPath('type', 'https://sems.example/problems/idempotency-key-reused');
     Api::json('POST', submitUrl($other->eventId), $vic->token, submitPayload($other), ['Idempotency-Key' => API_SUBMIT_KEY])
         ->assertUnprocessable()
-        ->assertJsonPath('type', 'https://uss.example/problems/idempotency-key-reused');
+        ->assertJsonPath('type', 'https://sems.example/problems/idempotency-key-reused');
 });
 
 it('requires an idempotency key that is a version 4 uuid', function (?string $key): void {
@@ -193,7 +193,7 @@ it('requires an idempotency key that is a version 4 uuid', function (?string $ke
     Api::json('POST', submitUrl($event->eventId), $volunteer->token, submitPayload($event), $headers)
         ->assertUnprocessable()
         ->assertHeader('Content-Type', 'application/problem+json')
-        ->assertJsonPath('type', 'https://uss.example/problems/validation-failed')
+        ->assertJsonPath('type', 'https://sems.example/problems/validation-failed')
         ->assertJsonStructure(['errors' => ['Idempotency-Key']]);
     expect(ResultVersion::query()->count())->toBe(0);
 })->with([
@@ -240,7 +240,7 @@ it('answers 422 with field errors keyed by position when the ranking is not vali
         ->assertUnprocessable()
         ->assertHeader('Content-Type', 'application/problem+json')
         ->assertJson([
-            'type' => 'https://uss.example/problems/validation-failed',
+            'type' => 'https://sems.example/problems/validation-failed',
             'title' => 'Validation failed',
             'status' => 422,
             'detail' => 'The result cannot be saved.',
@@ -304,7 +304,7 @@ it('answers 409 with the current state when the scope is already taken', functio
         ->assertConflict()
         ->assertHeader('Content-Type', 'application/problem+json')
         ->assertJson([
-            'type' => 'https://uss.example/problems/version-conflict',
+            'type' => 'https://sems.example/problems/version-conflict',
             'status' => 409,
             'current' => ['version_number' => 1, 'state' => 'approved'],
             'retryable' => false,
@@ -340,7 +340,7 @@ it('answers 409 for a closed edition and says it is not retryable', function ():
     $response = Api::json('POST', submitUrl($event->eventId), $volunteer->token, submitPayload($event), ['Idempotency-Key' => API_SUBMIT_KEY])
         ->assertConflict()
         ->assertHeader('Content-Type', 'application/problem+json')
-        ->assertJsonPath('type', 'https://uss.example/problems/version-conflict')
+        ->assertJsonPath('type', 'https://sems.example/problems/version-conflict')
         ->assertJsonPath('detail', 'This edition is closed.')
         ->assertJsonPath('retryable', false);
 
@@ -355,7 +355,7 @@ it('answers 404 and audits when the volunteer is not assigned, and never confirm
     $unassigned = Api::json('POST', submitUrl($event->eventId), $stranger->token, submitPayload($event), ['Idempotency-Key' => API_SUBMIT_KEY]);
     $missing = Api::json('POST', submitUrl(987654), $stranger->token, submitPayload($event), ['Idempotency-Key' => '3f9a8f5e-6a59-4d6b-9f9b-0c3a1a0c2b11']);
 
-    $unassigned->assertNotFound()->assertHeader('Content-Type', 'application/problem+json')->assertJsonPath('type', 'https://uss.example/problems/not-found');
+    $unassigned->assertNotFound()->assertHeader('Content-Type', 'application/problem+json')->assertJsonPath('type', 'https://sems.example/problems/not-found');
     $missing->assertNotFound();
     expect($unassigned->json('detail'))->toBe($missing->json('detail'));
     expect(AuditRows::all('auth.denied'))->toHaveCount(1);
@@ -368,7 +368,7 @@ it('answers 403 for a judged event', function (): void {
 
     Api::json('POST', submitUrl($event->eventId), $volunteer->token, submitPayload($event), ['Idempotency-Key' => API_SUBMIT_KEY])
         ->assertForbidden()
-        ->assertJsonPath('type', 'https://uss.example/problems/forbidden');
+        ->assertJsonPath('type', 'https://sems.example/problems/forbidden');
 });
 
 it('answers 404 for an event id that is not a number', function (): void {
@@ -389,7 +389,7 @@ it('answers 401 without a token and for a malformed, expired or revoked one', fu
         Api::json('POST', submitUrl($event->eventId), $token, submitPayload($event), ['Idempotency-Key' => API_SUBMIT_KEY])
             ->assertUnauthorized()
             ->assertHeader('Content-Type', 'application/problem+json')
-            ->assertJsonPath('type', 'https://uss.example/problems/unauthenticated');
+            ->assertJsonPath('type', 'https://sems.example/problems/unauthenticated');
     }
 
     expect(ResultVersion::query()->count())->toBe(0);
@@ -400,7 +400,7 @@ it('answers 403 for a token without the volunteer ability', function (): void {
 
     Api::json('POST', submitUrl($event->eventId), Api::tokenWithAbilities('judge:event:'.$event->eventId), submitPayload($event), ['Idempotency-Key' => API_SUBMIT_KEY])
         ->assertForbidden()
-        ->assertJsonPath('type', 'https://uss.example/problems/forbidden');
+        ->assertJsonPath('type', 'https://sems.example/problems/forbidden');
 });
 
 it('answers 403 and audits a staff account even when its token carries the volunteer ability', function (Role $role): void {
@@ -427,7 +427,7 @@ it('blocks a volunteer who still has to change the password', function (): void 
 });
 
 it('limits writes per token and answers with a rate limit problem', function (): void {
-    config(['uss.rate_limits.write_per_minute' => 2]);
+    config(['sems.rate_limits.write_per_minute' => 2]);
     $event = SubmissionsWorld::event(entries: 2);
     $volunteer = Api::volunteer($event->eventId);
     $payload = submitPayload($event, ['entries' => []]);
@@ -438,7 +438,7 @@ it('limits writes per token and answers with a rate limit problem', function ():
         ->assertStatus(429)
         ->assertHeader('Content-Type', 'application/problem+json')
         ->assertHeader('Retry-After')
-        ->assertJsonPath('type', 'https://uss.example/problems/rate-limited');
+        ->assertJsonPath('type', 'https://sems.example/problems/rate-limited');
 });
 
 it('only answers POST on the create route', function (string $method): void {

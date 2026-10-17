@@ -12,13 +12,13 @@ case "$subject" in
     Merge\ *|Revert\ \"*|fixup!\ *|squash!\ *) exit 0 ;;
 esac
 
-pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert): \[TB-[0-9]+\] [^ ].*$'
+pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert): \[SEMS-[0-9]+\] [^ ].*$'
 
 if printf '%s\n' "$subject" | grep -Eq "$pattern"; then
     exit 0
 fi
 
 echo "Invalid commit message: $subject" >&2
-echo "Expected: type: [TB-123] Action item  (the ticket is required)" >&2
+echo "Expected: type: [SEMS-123] Action item  (the ticket is required)" >&2
 echo "Types: feat fix docs style refactor perf test build ci chore revert" >&2
 exit 1

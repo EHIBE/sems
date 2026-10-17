@@ -2,9 +2,9 @@ import {
     createMemoryTokenProvider,
     ProblemError,
     type Profile,
-} from '@trackbase/api-client';
-import { InMemoryCacheStore, volunteerOwner } from '@trackbase/offline-queue';
-import { ManualClock } from '@trackbase/offline-queue/testing';
+} from '@sems/api-client';
+import { InMemoryCacheStore, volunteerOwner } from '@sems/offline-queue';
+import { ManualClock } from '@sems/offline-queue/testing';
 import { describe, expect, it } from 'vite-plus/test';
 import type { ApiGateway } from '../../api/gateway';
 import { at, loginResponse } from '../../testing/fixtures';
@@ -19,7 +19,7 @@ type AuthApi = Pick<ApiGateway, 'auth' | 'me'>;
 
 function problem(status: number): ProblemError {
     return new ProblemError({
-        type: 'https://uss.example/problems/x',
+        type: 'https://sems.example/problems/x',
         title: 'x',
         status,
         detail: '',

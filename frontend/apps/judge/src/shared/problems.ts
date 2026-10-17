@@ -6,8 +6,8 @@ import {
     ProblemError,
     ResponseShapeError,
     type FieldErrors,
-} from '@trackbase/api-client';
-import { CacheMissError } from '@trackbase/offline-queue';
+} from '@sems/api-client';
+import { CacheMissError } from '@sems/offline-queue';
 import { UnusableRoundError } from '../features/rounds/model';
 import { formatDuration } from './format';
 

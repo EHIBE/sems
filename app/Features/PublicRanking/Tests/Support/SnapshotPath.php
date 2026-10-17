@@ -18,7 +18,7 @@ final class SnapshotPath
     {
         self::cleanUp();
 
-        self::$directory = sys_get_temp_dir().DIRECTORY_SEPARATOR.'uss-board-'.bin2hex(random_bytes(6));
+        self::$directory = sys_get_temp_dir().DIRECTORY_SEPARATOR.'sems-board-'.bin2hex(random_bytes(6));
 
         $path = self::$directory.DIRECTORY_SEPARATOR.'standings.json';
 

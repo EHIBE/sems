@@ -11,11 +11,11 @@ use Illuminate\Support\Facades\RateLimiter;
 
 final readonly class RateLimiters
 {
-    public const string LOGIN = 'uss-login';
+    public const string LOGIN = 'sems-login';
 
-    public const string API_WRITE = 'uss-api-write';
+    public const string API_WRITE = 'sems-api-write';
 
-    public const string API_READ = 'uss-api-read';
+    public const string API_READ = 'sems-api-read';
 
     public function __construct(private Repository $config) {}
 
@@ -41,7 +41,7 @@ final readonly class RateLimiters
 
     private function limit(string $key, int $default): int
     {
-        $value = $this->config->get('uss.rate_limits.'.$key);
+        $value = $this->config->get('sems.rate_limits.'.$key);
 
         return is_int($value) ? $value : $default;
     }

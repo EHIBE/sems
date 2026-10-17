@@ -1,4 +1,4 @@
-import type { MemoryTokenProvider } from '@trackbase/api-client';
+import type { MemoryTokenProvider } from '@sems/api-client';
 import { inject, type InjectionKey, type Ref } from 'vue';
 import type { ApiGateway } from '../api/gateway';
 import type { PrivacyService } from '../features/auth/privacy';
@@ -22,7 +22,7 @@ export interface Services {
     createRuntime(owner: string): OwnerRuntime;
 }
 
-export const servicesKey: InjectionKey<Services> = Symbol('trackbase-services');
+export const servicesKey: InjectionKey<Services> = Symbol('sems-services');
 
 export function useServices(): Services {
     const services = inject(servicesKey);
