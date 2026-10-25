@@ -1,10 +1,7 @@
-import {
-    BROADCASTING_AUTH_PATH,
-    type TokenProvider,
-} from '@trackbase/api-client';
-import { disposeEcho, type EchoConfig } from '@trackbase/echo';
-import { FakeRealtimeClient } from '@trackbase/echo/testing';
-import { useToasts } from '@trackbase/ui';
+import { BROADCASTING_AUTH_PATH, type TokenProvider } from '@sems/api-client';
+import { disposeEcho, type EchoConfig } from '@sems/echo';
+import { FakeRealtimeClient } from '@sems/echo/testing';
+import { useToasts } from '@sems/ui';
 import type { Pinia } from 'pinia';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { ASSIGNMENT_ID, FakeBackend, HANDLE, PIN } from '../../testing/backend';
@@ -20,7 +17,7 @@ afterEach(() => {
 
 const ENVIRONMENT = {
     VITE_REVERB_APP_KEY: 'key',
-    VITE_REVERB_HOST: 'uss.example',
+    VITE_REVERB_HOST: 'sems.example',
     VITE_REVERB_PORT: '443',
     VITE_REVERB_SCHEME: 'https',
 };

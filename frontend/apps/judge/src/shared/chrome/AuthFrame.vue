@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AppShell, PageHeader } from '@trackbase/ui';
+import { AppShell, PageHeader } from '@sems/ui';
 import GlobalBanners from './GlobalBanners.vue';
 
 defineProps<{ title: string; subtitle?: string }>();

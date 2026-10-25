@@ -6,7 +6,7 @@ import {
     EmptyState,
     LaneList,
     useToasts,
-} from '@trackbase/ui';
+} from '@sems/ui';
 import { CircleCheck } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 import AppFrame from '../../shared/chrome/AppFrame.vue';

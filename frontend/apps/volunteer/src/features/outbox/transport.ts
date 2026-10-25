@@ -13,7 +13,7 @@ import {
     type Attachment,
     type ForfeitReport,
     type ResultVersion,
-} from '@trackbase/api-client';
+} from '@sems/api-client';
 import {
     classifyFailure,
     readServerId,
@@ -23,7 +23,7 @@ import {
     type SendContext,
     type SendResult,
     type Transport,
-} from '@trackbase/offline-queue';
+} from '@sems/offline-queue';
 import type { SubmissionApi } from '../../api/gateway';
 import { describeFailure, safeServerText } from '../../shared/problems';
 import {

@@ -226,7 +226,7 @@ it('refuses to run the backup command in production without an archive password 
         healthHandleBackupJob(BackupScope::Full, $kernel, new BackupArchiveData(isProduction: true, hasPassword: false));
     }, BackupFailedException::class);
 
-    expect($exception->getMessage())->toContain('USS_BACKUP_ARCHIVE_PASSWORD')
+    expect($exception->getMessage())->toContain('SEMS_BACKUP_ARCHIVE_PASSWORD')
         ->and($kernel->calls)->toBe([])
         ->and($marker->requestedAt())->toBeNull();
 });
@@ -255,7 +255,7 @@ it('refuses to queue a backup in production without an archive password and audi
 
     expect($exception->problemType())->toBe(ProblemType::ValidationFailed)
         ->and($exception->problemExtensions())->toHaveKey('errors.backup')
-        ->and(json_encode($exception->problemExtensions()))->toContain('USS_BACKUP_ARCHIVE_PASSWORD')
+        ->and(json_encode($exception->problemExtensions()))->toContain('SEMS_BACKUP_ARCHIVE_PASSWORD')
         ->and(AuditRows::count('backup.triggered'))->toBe(0)
         ->and(Cache::has(HealthCacheKeys::BACKUP_REQUESTED))->toBeFalse();
 })->with([BackupScope::Full, BackupScope::Database]);
@@ -361,7 +361,7 @@ it('queues the scheduled backup from the console command', function (): void {
     Bus::fake();
     instance(SettingsReader::class, FixedSettings::frequentBackups(true));
 
-    $exitCode = Artisan::call('uss:health:backup-frequent');
+    $exitCode = Artisan::call('sems:health:backup-frequent');
 
     expect($exitCode)->toBe(0)
         ->and(Artisan::output())->toContain('Queued a database backup.');
@@ -373,7 +373,7 @@ it('says nothing was queued from the console command while the flag is off', fun
     Bus::fake();
     instance(SettingsReader::class, FixedSettings::frequentBackups(false));
 
-    $exitCode = Artisan::call('uss:health:backup-frequent');
+    $exitCode = Artisan::call('sems:health:backup-frequent');
 
     expect($exitCode)->toBe(0)
         ->and(Artisan::output())->toContain('No backup queued.');

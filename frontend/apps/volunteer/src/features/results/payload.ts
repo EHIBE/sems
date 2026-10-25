@@ -12,8 +12,8 @@ import {
     type NewResultPayload,
     type ResultEntryDraft,
     type VersionState,
-} from '@trackbase/api-client';
-import type { JsonObject, JsonValue } from '@trackbase/offline-queue';
+} from '@sems/api-client';
+import type { JsonObject, JsonValue } from '@sems/offline-queue';
 import { z } from 'zod';
 import type { ResultDraft } from './draft';
 import { sortedByRank } from './ranking';

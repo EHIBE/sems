@@ -3,7 +3,7 @@ import {
     type CacheStore,
     type Clock,
     type ReadSource,
-} from '@trackbase/offline-queue';
+} from '@sems/offline-queue';
 import type { ApiGateway } from '../../api/gateway';
 import { cachedNoticeSchema } from '../../shared/cacheSchemas';
 import { DEVICE_OWNER } from '../../shared/config';

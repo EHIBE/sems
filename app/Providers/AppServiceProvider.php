@@ -24,7 +24,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(Clock::class, SystemClock::class);
 
         $this->app->bind(PhotoStore::class, function (Application $app): PhotoStore {
-            $disk = config('uss.photos.disk');
+            $disk = config('sems.photos.disk');
 
             return new PhotoStore($app->make(Filesystems::class), is_string($disk) ? $disk : 'local');
         });

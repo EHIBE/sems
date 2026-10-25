@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Alert, Button, FormField, Input } from '@trackbase/ui';
+import { Alert, Button, FormField, Input } from '@sems/ui';
 import { LogIn } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';

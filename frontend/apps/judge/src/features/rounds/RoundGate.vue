@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ErrorState, SkeletonRows } from '@trackbase/ui';
+import { ErrorState, SkeletonRows } from '@sems/ui';
 import { computed, onMounted, watch } from 'vue';
 import { useRoundStore } from './useRoundStore';
 

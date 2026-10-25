@@ -10,7 +10,7 @@ use Illuminate\Console\Command;
 
 final class PruneIdempotencyKeysCommand extends Command
 {
-    protected $signature = 'uss:idempotency:prune';
+    protected $signature = 'sems:idempotency:prune';
 
     protected $description = 'Delete the idempotency keys that have expired';
 

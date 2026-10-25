@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { parseApiTimestamp } from '@trackbase/api-client';
+import { parseApiTimestamp } from '@sems/api-client';
 import {
     Alert,
     Button,
@@ -8,7 +8,7 @@ import {
     ConfirmDialog,
     InstallPrompt,
     ThemeToggle,
-} from '@trackbase/ui';
+} from '@sems/ui';
 import { LogOut } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
@@ -54,7 +54,7 @@ async function signOut(): Promise<void> {
         <div class="grid gap-5">
             <InstallPrompt
                 :can-install="installPrompt.canInstall.value"
-                title="Install TrackBase Judge"
+                title="Install SEMS Judge"
                 description="It opens faster and keeps working without a signal."
                 @install="installPrompt.install()"
                 @dismiss="installPrompt.dismiss()"

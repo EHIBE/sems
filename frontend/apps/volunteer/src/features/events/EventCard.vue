@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { Assignment } from '@trackbase/api-client';
-import { formatManila } from '@trackbase/api-client';
-import { Badge, LaneRow, laneRowInteractiveClasses } from '@trackbase/ui';
+import type { Assignment } from '@sems/api-client';
+import { formatManila } from '@sems/api-client';
+import { Badge, LaneRow, laneRowInteractiveClasses } from '@sems/ui';
 import {
     CalendarClock,
     ChevronRight,

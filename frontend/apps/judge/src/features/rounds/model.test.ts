@@ -1,4 +1,4 @@
-import type { JudgeMyScores, JudgeRound } from '@trackbase/api-client';
+import type { JudgeMyScores, JudgeRound } from '@sems/api-client';
 import { describe, expect, it } from 'vite-plus/test';
 import {
     toAssignmentsModel,

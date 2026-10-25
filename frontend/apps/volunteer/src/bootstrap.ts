@@ -1,7 +1,7 @@
 import {
     BROADCASTING_AUTH_PATH,
     createMemoryTokenProvider,
-} from '@trackbase/api-client';
+} from '@sems/api-client';
 import {
     browserLocks,
     browserOnlineSource,
@@ -10,7 +10,7 @@ import {
     newUuid,
     systemClock,
     systemScheduler,
-} from '@trackbase/offline-queue';
+} from '@sems/offline-queue';
 import { withUnauthorizedHook } from './api/authFetch';
 import { createApiGateway } from './api/gateway';
 import { createPrivacyService } from './features/auth/privacy';

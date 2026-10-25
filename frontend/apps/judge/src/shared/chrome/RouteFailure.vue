@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { OfflinePage } from '@trackbase/ui';
+import { OfflinePage } from '@sems/ui';
 
 defineProps<{ title: string; description: string }>();
 

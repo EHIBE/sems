@@ -47,7 +47,7 @@ it('tags the purger for the rehearsal reset', function (): void {
 it('registers the scheduled commands', function (): void {
     $commands = array_keys(Artisan::all());
 
-    expect($commands)->toContain('uss:verification:expire-claims', 'uss:verification:check-queue-age');
+    expect($commands)->toContain('sems:verification:expire-claims', 'sems:verification:check-queue-age');
 });
 
 it('listens to result submissions', function (): void {

@@ -54,7 +54,7 @@ it('leaves the production reference data untouched and refuses to seed a second 
 it('lets the rehearsal reset clear the results and keep the scenario', function (): void {
     seed(DemoRehearsalSeeder::class);
 
-    $command = artisan('uss:rehearsal:reset', ['--force' => true]);
+    $command = artisan('sems:rehearsal:reset', ['--force' => true]);
     assert($command instanceof PendingCommand);
 
     expect($command->assertSuccessful()->run())->toBe(0);

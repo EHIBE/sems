@@ -46,7 +46,7 @@ Scale: likelihood and impact L, M, H. Risks R1 to R15 are from the PRD. R16 and 
 | R5 | iOS PWA offline quirks | M | M | S3 on real iPhones, sync button | Android devices for volunteers | JPG |
 | R6 | Wrong result approved | L | H | Corrections with audit, reopen flow | Reopen, supersede, announce | COA |
 | R7 | Early leak of results | M | M | Release delay and scheduler | Disable public page, post manually | SSG |
-| R8 | Scheduler or queue dies on event day | M | H | Health alerts, supervisor restarts | Run `uss:release-due` manually, runbook step | JPG |
+| R8 | Scheduler or queue dies on event day | M | H | Health alerts, supervisor restarts | Run `sems:release-due` manually, runbook step | JPG |
 | R9 | Data loss | L | H | Backups every 15 minutes on event days, restore test | Restore, replay from volunteer outboxes | JPG |
 | R10 | Privacy complaint | L | M | Minimal data, notice, DPO involved | Take down the page, follow the breach response in [18-privacy.md](18-privacy.md) | SSG |
 | R11 | Scope creep from late requests | H | M | Freeze Nov 27, change control by SSG and JPG | Defer to next edition | JPG |
@@ -63,7 +63,7 @@ One ladder, measured on MVP-1 to MVP-8 at the Nov 20 checkpoint (the measure is 
 
 | ID | Level | Trigger | What runs |
 |---|---|---|---|
-| FB-0 | Normal | At least 60 percent of MVP-1 to MVP-8 done at the Nov 20 checkpoint, and the core loop stable | Full USS |
+| FB-0 | Normal | At least 60 percent of MVP-1 to MVP-8 done at the Nov 20 checkpoint, and the core loop stable | Full SEMS |
 | FB-1 | Fallback A | 40 to 59 percent at the Nov 20 checkpoint | Core loop only. Judging drops to paper plus a COA-entered total (MVP-8 is cut). Events, results, verification, standings and the public page stay |
 | FB-2 | Fallback B | Under 40 percent at the Nov 20 checkpoint, or at the Nov 27 freeze the core loop is not stable | Google Sheets and Google Forms. Volunteers submit through a Form, COA verifies in a Sheet, a formula tab computes standings, a published sheet is the board |
 | FB-3 | Paper-only | Network or system down on the day | Printed score sheets, COA signs, standings entered later |

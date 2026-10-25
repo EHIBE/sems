@@ -102,7 +102,7 @@ it('stores the chosen edition in the session and tells the browser to reload', f
         ->set('selected', (string) $rehearsal->id)
         ->assertDispatched('edition-switched');
 
-    expect(app(Session::class)->get('uss.edition_id'))->toBe($rehearsal->id);
+    expect(app(Session::class)->get('sems.edition_id'))->toBe($rehearsal->id);
 })->with('edition switchers');
 
 it('clears the choice when the default option is picked', function (string $component, string $panel, Role $role): void {
@@ -113,7 +113,7 @@ it('clears the choice when the default option is picked', function (string $comp
 
     $switcher->set('selected', '')->assertDispatched('edition-switched');
 
-    expect(app(Session::class)->has('uss.edition_id'))->toBeFalse();
+    expect(app(Session::class)->has('sems.edition_id'))->toBeFalse();
 })->with('edition switchers');
 
 it('refuses an edition that does not exist, keeps the earlier choice and resets the list', function (string $component, string $panel, Role $role): void {
@@ -127,7 +127,7 @@ it('refuses an edition that does not exist, keeps the earlier choice and resets 
         ->assertNotified('Not found')
         ->assertSet('selected', '');
 
-    expect(app(Session::class)->get('uss.edition_id'))->toBe($rehearsal->id);
+    expect(app(Session::class)->get('sems.edition_id'))->toBe($rehearsal->id);
 })->with('edition switchers');
 
 it('ignores a choice that is not an edition id', function (string $component, string $panel, Role $role, string $forged): void {
@@ -138,7 +138,7 @@ it('ignores a choice that is not an edition id', function (string $component, st
 
     $switcher->set('selected', $forged)->assertNotDispatched('edition-switched');
 
-    expect(app(Session::class)->get('uss.edition_id'))->toBe($rehearsal->id);
+    expect(app(Session::class)->get('sems.edition_id'))->toBe($rehearsal->id);
 })->with('edition switchers')->with([
     'text' => 'abc',
     'negative number' => '-1',
@@ -157,7 +157,7 @@ it('refuses a forged choice from a role outside the policy and audits the denial
         ->assertNotified('Forbidden')
         ->assertNotDispatched('edition-switched');
 
-    expect(app(Session::class)->has('uss.edition_id'))->toBeFalse();
+    expect(app(Session::class)->has('sems.edition_id'))->toBeFalse();
 
     $audit = AuditLogReader::all();
 

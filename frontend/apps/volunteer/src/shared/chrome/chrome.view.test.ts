@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { newItem, UUID_A } from '@trackbase/offline-queue/testing';
+import { newItem, UUID_A } from '@sems/offline-queue/testing';
 import { describe, expect, it } from 'vite-plus/test';
 import { eventDetail } from '../../testing/fixtures';
 import {
@@ -46,7 +46,7 @@ describe('app chrome', () => {
         const world = createWorld(signedInGateway());
         const { html, text } = await renderPath(world, '/history');
 
-        expect(text).toContain('TrackBase');
+        expect(text).toContain('SEMS');
         expect(text).toContain('Volunteer');
         expect(html.match(/data-testid="sync-status"/g)).toHaveLength(1);
         expect(text).toContain('All sent');

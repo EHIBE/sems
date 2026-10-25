@@ -1,4 +1,4 @@
-import { NetworkError } from '@trackbase/api-client';
+import { NetworkError } from '@sems/api-client';
 import { describe, expect, it } from 'vite-plus/test';
 import { assignment, eventDetail, version } from '../../testing/fixtures';
 import { useHistoryStore } from '../history/useHistoryStore';

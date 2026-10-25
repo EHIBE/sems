@@ -8,8 +8,8 @@ import {
     type PrecacheEntry,
 } from './sw-logic';
 
-const SCOPE = 'https://uss.example/judge/';
-const ORIGIN = 'https://uss.example';
+const SCOPE = 'https://sems.example/judge/';
+const ORIGIN = 'https://sems.example';
 
 const entries: PrecacheEntry[] = [
     { url: 'index.html', revision: 'abc' },
@@ -28,9 +28,9 @@ function route(path: string, mode = 'cors', method = 'GET', origin = ORIGIN) {
 describe('the service worker shell', () => {
     it('precaches each file once, under the judge scope', () => {
         expect(precacheUrls(entries, SCOPE)).toEqual([
-            'https://uss.example/judge/index.html',
-            'https://uss.example/judge/assets/index-1.js',
-            'https://uss.example/judge/manifest.webmanifest',
+            'https://sems.example/judge/index.html',
+            'https://sems.example/judge/assets/index-1.js',
+            'https://sems.example/judge/manifest.webmanifest',
         ]);
     });
 
@@ -38,7 +38,7 @@ describe('the service worker shell', () => {
         const name = shellCacheName(entries);
 
         expect(name.startsWith(SHELL_CACHE_PREFIX)).toBe(true);
-        expect(SHELL_CACHE_PREFIX).toBe('trackbase-judge-shell-');
+        expect(SHELL_CACHE_PREFIX).toBe('sems-judge-shell-');
         expect(shellCacheName([...entries].reverse())).toBe(name);
         expect(
             shellCacheName([{ url: 'index.html', revision: 'changed' }]),
@@ -76,7 +76,7 @@ describe('the service worker shell', () => {
         ).toBe(true);
         expect(isStaleShellCache(current, current)).toBe(false);
         expect(
-            isStaleShellCache('trackbase-volunteer-shell-00000000', current),
+            isStaleShellCache('sems-volunteer-shell-00000000', current),
         ).toBe(false);
         expect(isStaleShellCache('something-else', current)).toBe(false);
     });

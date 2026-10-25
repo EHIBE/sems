@@ -1,4 +1,4 @@
-import type { VolunteerEvent } from '@trackbase/api-client';
+import type { VolunteerEvent } from '@sems/api-client';
 import type { Pinia } from 'pinia';
 import { describe, expect, it } from 'vite-plus/test';
 import {

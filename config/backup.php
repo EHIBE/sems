@@ -7,10 +7,10 @@ use Spatie\Backup\Tasks\Cleanup\Strategies\DefaultStrategy;
 use Spatie\Backup\Tasks\Monitor\HealthChecks\MaximumAgeInDays;
 use Spatie\Backup\Tasks\Monitor\HealthChecks\MaximumStorageInMegabytes;
 
-$offsiteDisk = env('USS_BACKUP_OFFSITE_DISK');
+$offsiteDisk = env('SEMS_BACKUP_OFFSITE_DISK');
 $disks = ['backups'];
 
-$notifyTo = env('USS_BACKUP_NOTIFY_TO');
+$notifyTo = env('SEMS_BACKUP_NOTIFY_TO');
 $notifyTo = is_string($notifyTo) && filter_var($notifyTo, FILTER_VALIDATE_EMAIL) !== false ? $notifyTo : 'jpg@example.test';
 
 if (is_string($offsiteDisk) && $offsiteDisk !== '') {
@@ -19,7 +19,7 @@ if (is_string($offsiteDisk) && $offsiteDisk !== '') {
 
 return [
     'backup' => [
-        'name' => 'trackbase-uss',
+        'name' => 'sems',
 
         'source' => [
             'files' => [
@@ -53,7 +53,7 @@ return [
         ],
 
         'temporary_directory' => storage_path('app/backup-temp'),
-        'password' => env('USS_BACKUP_ARCHIVE_PASSWORD'),
+        'password' => env('SEMS_BACKUP_ARCHIVE_PASSWORD'),
         'encryption' => 'default',
         'verify_backup' => false,
         'tries' => 2,
@@ -67,7 +67,7 @@ return [
             'to' => $notifyTo,
             'from' => [
                 'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
-                'name' => env('MAIL_FROM_NAME', 'TrackBase USS'),
+                'name' => env('MAIL_FROM_NAME', 'Scoring and Event Monitoring System'),
             ],
         ],
         'slack' => [
@@ -90,7 +90,7 @@ return [
 
     'monitor_backups' => [
         [
-            'name' => 'trackbase-uss',
+            'name' => 'sems',
             'disks' => ['backups'],
             'health_checks' => [
                 MaximumAgeInDays::class => 1,

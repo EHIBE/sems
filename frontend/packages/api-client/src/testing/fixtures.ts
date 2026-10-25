@@ -3,7 +3,7 @@ export type Wire = Record<string, unknown>;
 export const IDEMPOTENCY_KEY = '0f8fad5b-d9cb-469f-a165-70867728950e';
 export const CLIENT_UUID = '6c84fb90-12c4-41d4-a8e5-1f0b8b3a9a11';
 export const SECOND_KEY = '8a1d8e1a-3b57-4c0e-8d5d-2f6f6a1c9e21';
-export const TOKEN = '17|uss_8Qp2LmX0secretTokenValue';
+export const TOKEN = '17|sems_8Qp2LmX0secretTokenValue';
 
 export function departmentJson(): Wire {
     return {

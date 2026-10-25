@@ -502,10 +502,7 @@ export function createSyncEngine(options: SyncEngineOptions): SyncEngine {
     }
 
     async function runExclusive(): Promise<SyncSummary> {
-        const outcome = await locks.runExclusive(
-            `trackbase-sync:${owner}`,
-            execute,
-        );
+        const outcome = await locks.runExclusive(`sems-sync:${owner}`, execute);
 
         return outcome.acquired ? outcome.value : emptySummary('busy');
     }

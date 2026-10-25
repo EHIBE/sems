@@ -70,8 +70,8 @@ it('refuses the Livewire page to every role but the JPG administrator', function
 })->with([Role::SsgOfficer, Role::CoaMember, Role::TvpStaff, Role::Volunteer]);
 
 it('shows the backup disk with its newest backup and the count kept', function (): void {
-    Storage::disk('backups')->put('trackbase-uss/2026-12-14-05-30-00.zip', 'abcdef');
-    Storage::disk('backups')->put('trackbase-uss/2026-12-13-05-30-00.zip', 'abcdef');
+    Storage::disk('backups')->put('sems/2026-12-14-05-30-00.zip', 'abcdef');
+    Storage::disk('backups')->put('sems/2026-12-13-05-30-00.zip', 'abcdef');
     actingAs(Users::with(Role::JpgAdmin));
 
     healthBackupPage()

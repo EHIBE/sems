@@ -1,10 +1,10 @@
-# TrackBase USS
+# Scoring and Event Monitoring System (SEMS)
 
-TrackBase is the Unified Scoring System for the NDDU Intramurals 2026. It replaces paper score sheets and group chat updates with one place where results are entered, checked, and shown to everyone.
+SEMS is the Scoring and Event Monitoring System for the NDDU Intramurals 2026. It replaces paper score sheets and group chat updates with one place where results are entered, checked, and shown to everyone.
 
 Four groups use it, and the Junior Programmers Group (JPG) builds and runs it:
 
-| Group   | What they do in TrackBase                                                   |
+| Group   | What they do in SEMS                                                        |
 | ------- | --------------------------------------------------------------------------- |
 | **JPG** | Runs the system, manages accounts, watches health and backups               |
 | **SSG** | Sets up events, entries, points tables, volunteers and judges               |
@@ -59,8 +59,8 @@ Open a terminal in the folder where you keep your projects.
 **1. Get the code**
 
 ```bash
-git clone https://github.com/Junior-Programmers-Group/trackbase-uss.git
-cd trackbase-uss
+git clone https://github.com/Junior-Programmers-Group/scoring-and-event-monitoring-system.git
+cd scoring-and-event-monitoring-system
 ```
 
 **2. Install the PHP packages**
@@ -94,7 +94,7 @@ touch database/database.sqlite
 
 On Windows PowerShell, use `New-Item database\database.sqlite -ItemType File`.
 
-_MySQL._ Create an empty database called `trackbase_uss`, then fill in `DB_USERNAME` and `DB_PASSWORD` in `.env`.
+_MySQL._ Create an empty database called `sems`, then fill in `DB_USERNAME` and `DB_PASSWORD` in `.env`.
 
 **5. Create the tables and basic data**
 
@@ -116,7 +116,7 @@ This builds a small practice edition with events, volunteers and judges, and pri
 If you would rather have fixed logins for development, add a line to `.env`:
 
 ```
-USS_LOCAL_ACCOUNTS_PASSWORD=choose-a-password-you-will-remember
+SEMS_LOCAL_ACCOUNTS_PASSWORD=choose-a-password-you-will-remember
 ```
 
 and run:
@@ -171,11 +171,11 @@ One thing that trips people up: rehearsal results never show on the public page.
 | Run the frontend tests                  | `npm test`                                        |
 | Run every check the CI runs             | `composer ci:check` (slow, 15 to 25 minutes)      |
 | Fix code style                          | `vendor/bin/pint --dirty` and `npm run check:fix` |
-| Reset the practice edition              | `php artisan uss:rehearsal:reset --force`         |
-| Publish results that are due            | `php artisan uss:release-due`                     |
+| Reset the practice edition              | `php artisan sems:rehearsal:reset --force`        |
+| Publish results that are due            | `php artisan sems:release-due`                    |
 | Start fresh (wipes your local database) | `php artisan migrate:fresh --seed`                |
 
-Results appear on the public page only after a release delay. `composer dev` does not run the scheduler, so if a result seems stuck, run `php artisan schedule:work` in another terminal or use `php artisan uss:release-due`.
+Results appear on the public page only after a release delay. `composer dev` does not run the scheduler, so if a result seems stuck, run `php artisan schedule:work` in another terminal or use `php artisan sems:release-due`.
 
 ---
 
@@ -210,18 +210,18 @@ A feature does not reach into another feature's models. If it needs something, i
 
 ### Branches and commits
 
-Every task has a number. We write it as `TB-##`, where `TB` stands for TrackBase and `##` is the number of the task. Task 14 is `TB-14`, task 7 is `TB-7`. You will see it in your branch name, your commits and your pull request title, so the work can always be traced back to its task.
+Every task has a number. We write it as `SEMS-##`, where `SEMS` is the project key in Jira and `##` is the number of the task. Task 14 is `SEMS-14`, task 7 is `SEMS-7`. Tasks numbered before the project was renamed keep their old `TB-##` id in the history. You will see it in your branch name, your commits and your pull request title, so the work can always be traced back to its task.
 
-1. Create a branch from `main` named after your task, for example `feature/TB-##-short-name`.
+1. Create a branch from `main` named after your task, for example `feature/SEMS-##-short-name`.
 2. Make small commits. Commit only the files that belong together.
-3. Write the commit message as `type: [TB-##] What you did`, with your task number in place of `##`.
+3. Write the commit message as `type: [SEMS-##] What you did`, with your task number in place of `##`.
 
 Allowed types are `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `chore`, `build` and `ci`.
 
 ```
-feat: [TB-14] Add the forfeit report screen
-fix: [TB-15] Stop the round list overflowing on small phones
-docs: [TB-13] Rewrite the README for new contributors
+feat: [SEMS-14] Add the forfeit report screen
+fix: [SEMS-15] Stop the round list overflowing on small phones
+docs: [SEMS-13] Rewrite the README for new contributors
 ```
 
 A commit-message check runs on every commit and will refuse a message in the wrong format. Do not skip it. If it complains, fix the message.
@@ -239,7 +239,7 @@ Running `npm install` sets up the git hooks. Before each commit they tidy and ch
 
 ### Pull requests
 
-**Title.** Use `[TB-##] Type: Short title`, where `##` is the number of the task. `Type` is the issue type of the task in Jira, so it can only be one of these four:
+**Title.** Use `[SEMS-##] Type: Short title`, where `##` is the number of the task. `Type` is the issue type of the task in Jira, so it can only be one of these four:
 
 | Type      | Use it for                                       |
 | --------- | ------------------------------------------------ |
@@ -249,9 +249,9 @@ Running `npm install` sets up the git hooks. Before each commit they tidy and ch
 | `Feature` | A new capability                                 |
 
 ```
-[TB-14] Feature: Forfeit report screen
-[TB-15] Bug: Round list overflowing on small phones
-[TB-13] Task: Beginner friendly README
+[SEMS-14] Feature: Forfeit report screen
+[SEMS-15] Bug: Round list overflowing on small phones
+[SEMS-13] Task: Beginner friendly README
 ```
 
 Use the same type the task has in Jira. Keep the title short and say what changed, not how.

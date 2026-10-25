@@ -10,7 +10,7 @@ import {
     SyncPill,
     Textarea,
     type SyncPillState,
-} from '@trackbase/ui';
+} from '@sems/ui';
 import { CircleCheck, WifiOff } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, watch } from 'vue';
 import { RouterLink } from 'vue-router';

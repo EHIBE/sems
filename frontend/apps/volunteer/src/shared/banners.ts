@@ -1,5 +1,5 @@
-import type { StorageWarning } from '@trackbase/offline-queue';
-import type { BannerKind } from '@trackbase/ui';
+import type { StorageWarning } from '@sems/offline-queue';
+import type { BannerKind } from '@sems/ui';
 import { formatBytes, formatDuration, plural } from './format';
 
 export type BannerAction = 'sync' | 'sign-in' | 'update' | 'queue';

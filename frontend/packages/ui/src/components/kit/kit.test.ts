@@ -32,11 +32,11 @@ describe('Wordmark', () => {
         const plain = await render(Wordmark);
         const labelled = await render(Wordmark, { label: 'Judge' });
 
-        expect(textOf(plain.html)).toBe('TrackBase');
+        expect(textOf(plain.html)).toBe('SEMS');
         expect(elementsOf(plain.html, 'svg')[0]?.get('aria-hidden')).toBe(
             'true',
         );
-        expect(textOf(labelled.html)).toBe('TrackBase Judge');
+        expect(textOf(labelled.html)).toBe('SEMS Judge');
     });
 
     it('scales with its size prop', async () => {
@@ -281,7 +281,7 @@ describe('InstallPrompt', () => {
     it('offers install and dismiss when the app can be installed', async () => {
         const { html } = await render(InstallPrompt, { canInstall: true });
 
-        expect(textOf(html)).toContain('Install TrackBase on this phone');
+        expect(textOf(html)).toContain('Install SEMS on this phone');
         expect(textOf(html)).toContain('Not now');
         expect(elementsOf(html, 'button')).toHaveLength(2);
     });
@@ -334,7 +334,7 @@ describe('OfflinePage', () => {
         expect(elementsOf(html, 'main')).toHaveLength(1);
         expect(elementsOf(html, 'h1')).toHaveLength(1);
         expect(textOf(html)).toContain('You are offline');
-        expect(textOf(html)).toContain('TrackBase Volunteer');
+        expect(textOf(html)).toContain('SEMS Volunteer');
         expect(textOf(html)).toContain('Try again');
         expect(elementsOf(html, 'button')).toHaveLength(1);
     });
@@ -439,7 +439,7 @@ describe('restyled kit', () => {
             appLabel: 'Judge',
         });
 
-        expect(textOf(html)).toContain('TrackBase Judge');
+        expect(textOf(html)).toContain('SEMS Judge');
         expect(elementsOf(html, 'h1')).toHaveLength(1);
     });
 

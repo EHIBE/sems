@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FormField, Stepper } from '@trackbase/ui';
+import { FormField, Stepper } from '@sems/ui';
 import { computed } from 'vue';
 import type { CriterionModel } from '../rounds/model';
 import { formatWeight } from '../rounds/present';

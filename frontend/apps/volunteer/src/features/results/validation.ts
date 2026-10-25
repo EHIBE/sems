@@ -1,4 +1,4 @@
-import { PHOTO_MAX_PER_PARENT } from '@trackbase/offline-queue';
+import { PHOTO_MAX_PER_PARENT } from '@sems/offline-queue';
 import { MAX_REMARKS_LENGTH } from '../../shared/config';
 import type { ResultDraft } from './draft';
 import {

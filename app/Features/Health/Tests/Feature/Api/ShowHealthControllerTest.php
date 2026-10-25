@@ -84,7 +84,7 @@ it('never leaks versions, hosts, counts, errors or settings in either answer', f
         expect($body)->not->toContain(app()->version());
         expect($body)->not->toContain('db-host-7');
         expect($body)->not->toContain('is not answering');
-        expect($body)->not->toContain('trackbase');
+        expect($body)->not->toContain('sems');
         expect($body)->not->toContain('exception');
         expect($body)->not->toContain('queue');
     }
@@ -145,7 +145,7 @@ it('only answers GET', function (): void {
 });
 
 it('limits reads and answers with a rate-limited problem document', function (): void {
-    config(['uss.rate_limits.read_per_minute' => 2]);
+    config(['sems.rate_limits.read_per_minute' => 2]);
 
     getJson('/api/v1/health')->assertOk();
     getJson('/api/v1/health')->assertOk();

@@ -3,7 +3,7 @@ import {
     ProblemError,
     ResponseShapeError,
     type FetchLike,
-} from '@trackbase/api-client';
+} from '@sems/api-client';
 import { describe, expect, it } from 'vite-plus/test';
 import { bearerTokenOf, withUnauthorizedHook } from './authFetch';
 import { createApiGateway } from './gateway';

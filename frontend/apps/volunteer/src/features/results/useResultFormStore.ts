@@ -1,8 +1,5 @@
-import type { VolunteerEvent } from '@trackbase/api-client';
-import {
-    PHOTO_MAX_PER_PARENT,
-    type Unsubscribe,
-} from '@trackbase/offline-queue';
+import type { VolunteerEvent } from '@sems/api-client';
+import { PHOTO_MAX_PER_PARENT, type Unsubscribe } from '@sems/offline-queue';
 import { defineStore } from 'pinia';
 import { computed, ref, shallowRef } from 'vue';
 import { describeFailure } from '../../shared/problems';

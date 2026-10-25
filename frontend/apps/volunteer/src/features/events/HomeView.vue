@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { VolunteerBucket } from '@trackbase/api-client';
+import type { VolunteerBucket } from '@sems/api-client';
 import {
     EmptyState,
     ErrorState,
@@ -11,7 +11,7 @@ import {
     TabsContent,
     TabsList,
     TabsTrigger,
-} from '@trackbase/ui';
+} from '@sems/ui';
 import {
     CalendarCheck,
     CalendarDays,

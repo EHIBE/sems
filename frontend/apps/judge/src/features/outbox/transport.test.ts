@@ -8,8 +8,8 @@ import {
     type JudgeLockResult,
     type JudgeScoresPayload,
     type JudgeScoresSaved,
-} from '@trackbase/api-client';
-import type { OutboxItem, SendContext } from '@trackbase/offline-queue';
+} from '@sems/api-client';
+import type { OutboxItem, SendContext } from '@sems/offline-queue';
 import { describe, expect, it } from 'vite-plus/test';
 import type { ScoringApi } from '../../api/gateway';
 import {
@@ -24,7 +24,7 @@ function problem(
     extras: Partial<ConstructorParameters<typeof ProblemError>[0]> = {},
 ): ProblemError {
     return new ProblemError({
-        type: `https://uss.example/problems/x-${status}`,
+        type: `https://sems.example/problems/x-${status}`,
         title: 'x',
         status,
         detail: 'ignored',
@@ -229,7 +229,7 @@ describe('what a failure means for the queue', () => {
     it('stops on 409 round-locked with the revision that is locked, and says why', () => {
         const result = sendResultForFailure(
             problem(409, {
-                type: 'https://uss.example/problems/round-locked',
+                type: 'https://sems.example/problems/round-locked',
                 extensions: { revision: 1 },
             }),
         );

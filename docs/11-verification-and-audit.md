@@ -146,7 +146,7 @@ Notes:
 | AUD-03 | Where the host allows separate database users, the application user gets `INSERT` and `SELECT` only on `audit_log` |
 | AUD-04 | Every state change and every denied privileged attempt is audited: actor, action, subject, before, after, reason, IP, user agent |
 | AUD-05 | Secrets, tokens, PINs and passwords are never written to the audit log or to any log |
-| AUD-06 | Nightly `uss:audit:verify` walks the hash chain when S-6 is enabled and alerts JPG on a break |
+| AUD-06 | Nightly `sems:audit:verify` walks the hash chain when S-6 is enabled and alerts JPG on a break |
 | AUD-07 | COA can export the audit log for a date range as CSV (R2, FR-AUD-004) |
 | AUD-08 | The audit viewer is filterable and visible to COA and JPG (FR-AUD-004) |
 

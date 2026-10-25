@@ -9,7 +9,7 @@ use Illuminate\Console\Command;
 
 final class RecordHeartbeatCommand extends Command
 {
-    protected $signature = 'uss:health:heartbeat';
+    protected $signature = 'sems:health:heartbeat';
 
     protected $description = 'Record that the scheduler is running, for the scheduler health card';
 

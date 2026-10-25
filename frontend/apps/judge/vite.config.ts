@@ -24,8 +24,8 @@ export default defineConfig({
             scope: BASE,
             manifest: {
                 id: BASE,
-                name: 'TB Judge',
-                short_name: 'TB Judge',
+                name: 'SEMS Judge',
+                short_name: 'SEMS Judge',
                 description:
                     'Score intramurals entries and lock your rounds, online or offline.',
                 lang: 'en',

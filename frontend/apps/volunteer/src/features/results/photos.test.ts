@@ -1,5 +1,5 @@
-import { InMemoryBlobStore, planResize } from '@trackbase/offline-queue';
-import { fakePhoto, ManualClock } from '@trackbase/offline-queue/testing';
+import { InMemoryBlobStore, planResize } from '@sems/offline-queue';
+import { fakePhoto, ManualClock } from '@sems/offline-queue/testing';
 import { describe, expect, it } from 'vite-plus/test';
 import {
     encodeWithinLimit,

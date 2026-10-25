@@ -4,7 +4,7 @@ import type { Ref } from 'vue';
 export type ThemePreference = 'system' | 'light' | 'dark';
 export type ResolvedTheme = 'light' | 'dark';
 
-export const THEME_STORAGE_KEY = 'trackbase.theme';
+export const THEME_STORAGE_KEY = 'sems.theme';
 export const THEME_ATTRIBUTE = 'data-theme';
 export const THEME_MEDIA_QUERY = '(prefers-color-scheme: dark)';
 export const themePreferences: readonly ThemePreference[] = [

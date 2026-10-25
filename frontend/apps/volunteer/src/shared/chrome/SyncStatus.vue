@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SyncPill } from '@trackbase/ui';
+import { SyncPill } from '@sems/ui';
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useSyncStore } from '../../features/outbox/useSyncStore';

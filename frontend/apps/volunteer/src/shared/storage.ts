@@ -2,7 +2,7 @@ import {
     createOfflineStorage,
     DEFAULT_DATABASE_NAME,
     type OfflineStorage,
-} from '@trackbase/offline-queue';
+} from '@sems/offline-queue';
 
 export class DatabaseNameError extends Error {
     constructor(message: string) {

@@ -1,19 +1,19 @@
 import {
     createMemoryTokenProvider,
     type MemoryTokenProvider,
-} from '@trackbase/api-client';
+} from '@sems/api-client';
 import {
     createInProcessLocks,
     InMemoryBlobStore,
     InMemoryCacheStore,
     InMemoryOutboxStore,
-} from '@trackbase/offline-queue';
+} from '@sems/offline-queue';
 import {
     FakeOnline,
     FakeScheduler,
     FakeVisibility,
     ManualClock,
-} from '@trackbase/offline-queue/testing';
+} from '@sems/offline-queue/testing';
 import type { Pinia } from 'pinia';
 import { createSSRApp, ref, type App as VueApp, type Ref } from 'vue';
 import { createMemoryHistory, type Router } from 'vue-router';

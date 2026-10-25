@@ -165,7 +165,7 @@ it('checks the queue from the console command', function (): void {
     VerificationWorld::freezeClock('2026-12-14 06:00:00');
     VerificationWorld::version(VerificationWorld::event(), submittedAt: verificationSubmittedMinutesAgo(45));
 
-    $exitCode = Artisan::call('uss:verification:check-queue-age');
+    $exitCode = Artisan::call('sems:verification:check-queue-age');
 
     expect($exitCode)->toBe(0);
     expect(Artisan::output())->toContain('Raised 1 queue age alerts.');

@@ -59,7 +59,7 @@ Scope items are `MVP-1` to `MVP-14` in [01-prd.md](01-prd.md). Three words are u
 | MVP-9 Realtime and database notifications | Built (Reverb, Filament bell, delivery log) | Not verified against a real Reverb server and worker. Web push and Telegram are R2 and not built |
 | MVP-10 Public ranking page | Built: session-less page, snapshot file, release command and delay, final badge | nginx cache, stale shell and release timing not verified (S5, load test). No `og:image` (OI-51) |
 | MVP-11 JPG panel | Built: staff accounts, judge PIN reset and unlock tools, health cards, backups, failed jobs, notification log, system settings | None known |
-| MVP-12 Rehearsal edition and reset command | Built: rehearsal editions, `uss:rehearsal:reset`, `DemoRehearsalSeeder` | No rehearsal has been run with real devices and staff |
+| MVP-12 Rehearsal edition and reset command | Built: rehearsal editions, `sems:rehearsal:reset`, `DemoRehearsalSeeder` | No rehearsal has been run with real devices and staff |
 | MVP-13 Backups, HTTPS, deploy script, tests | Built: backup configuration and schedule, nginx file with TLS, deploy and rollback scripts, engine and verification tests | Backup restore never done. The only destination is on the same server. HTTPS, nginx, supervisor and the scripts never ran on a host |
 | MVP-14 Printed paper-only fallback kit | Not built. The sample score sheet is in [23-runbook.md](23-runbook.md) | Not a code item |
 

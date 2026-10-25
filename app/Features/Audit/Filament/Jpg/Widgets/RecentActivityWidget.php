@@ -41,7 +41,7 @@ final class RecentActivityWidget extends TableWidget
 
     public function table(Table $table): Table
     {
-        $timezone = config()->string('uss.display_timezone');
+        $timezone = config()->string('sems.display_timezone');
 
         return $table
             ->heading('Recent activity')

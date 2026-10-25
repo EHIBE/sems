@@ -47,10 +47,10 @@ final class PublicRankingFeatureProvider extends ServiceProvider
     {
         $config = $app->make(Repository::class);
 
-        $path = $config->get('uss.public_snapshot.path');
-        $recentLimit = $config->get('uss.public_snapshot.recent_limit');
-        $noteHours = $config->get('uss.public_snapshot.correction_note_hours');
-        $timezone = $config->get('uss.display_timezone');
+        $path = $config->get('sems.public_snapshot.path');
+        $recentLimit = $config->get('sems.public_snapshot.recent_limit');
+        $noteHours = $config->get('sems.public_snapshot.correction_note_hours');
+        $timezone = $config->get('sems.display_timezone');
 
         return new PublicSnapshotSettings(
             path: is_string($path) && $path !== '' ? $path : $app->storagePath('app/board/standings.json'),

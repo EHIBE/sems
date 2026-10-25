@@ -11,7 +11,7 @@ export type ButtonVariant =
 export type ButtonSize = 'md' | 'lg' | 'icon' | 'icon-lg';
 
 export const buttonVariants = cva(
-    'rounded-control ease-tb inline-flex max-w-full min-w-0 cursor-pointer touch-manipulation items-center justify-center gap-2 border-2 border-transparent text-center font-bold break-words transition-[transform,background-color,color] duration-120 select-none active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 aria-busy:cursor-progress aria-disabled:cursor-not-allowed aria-disabled:opacity-60 motion-reduce:active:scale-100 [&_svg]:pointer-events-none [&_svg]:shrink-0',
+    'rounded-control ease-sems inline-flex max-w-full min-w-0 cursor-pointer touch-manipulation items-center justify-center gap-2 border-2 border-transparent text-center font-bold break-words transition-[transform,background-color,color] duration-120 select-none active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 aria-busy:cursor-progress aria-disabled:cursor-not-allowed aria-disabled:opacity-60 motion-reduce:active:scale-100 [&_svg]:pointer-events-none [&_svg]:shrink-0',
     {
         variants: {
             variant: {

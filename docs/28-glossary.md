@@ -13,7 +13,7 @@
 | Term | Meaning |
 |---|---|
 | NDDU | Notre Dame of Dadiangas University, General Santos City |
-| USS | Unified Scoring System, the product (TrackBase USS) |
+| SEMS | Scoring and Event Monitoring System, the product. Formerly TrackBase USS (Unified Scoring System) |
 | JPG | Junior Programmers Group, the builder and technical admin |
 | SSG | Supreme Student Government. Owns events, points and settings. Has the Volunteering Committee |
 | COA | Commission on Audit. The sole verifier of results |
@@ -118,4 +118,4 @@ Filipino terms in the schedules. The readings are plain-language, not official d
 | `ACL`, `SEC`, `AB`, `PRV` | Access, security, abuse, privacy | [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md), [18-privacy.md](18-privacy.md) |
 | `R`, `FB`, `PH`, `S` | Risks, fallback levels, phases, spikes | [22-risks-and-contingencies.md](22-risks-and-contingencies.md), [21-delivery-plan.md](21-delivery-plan.md) |
 | `INC`, `CHK`, `OPS`, `INF`, `TST` | Incidents, checks, operations, infrastructure and testing rules | [23-runbook.md](23-runbook.md), [24-training-and-handover.md](24-training-and-handover.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [20-testing.md](20-testing.md) |
-| `TB-n` | Ticket id used in branch and commit names | [../CLAUDE.md](../CLAUDE.md) |
+| `SEMS-n` | Ticket id used in branch and commit names. Tickets up to TB-14 were issued as `TB-n` and keep that id in the history | [../CLAUDE.md](../CLAUDE.md) |

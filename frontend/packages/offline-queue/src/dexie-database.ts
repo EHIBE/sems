@@ -2,7 +2,7 @@ import Dexie from 'dexie';
 import type { DexieOptions, Table } from 'dexie';
 import type { NewOutboxItem, OutboxItem } from './types';
 
-export const DEFAULT_DATABASE_NAME = 'trackbase-offline-queue';
+export const DEFAULT_DATABASE_NAME = 'sems-offline-queue';
 
 export interface BlobRecord {
     readonly ref: string;

@@ -40,7 +40,7 @@ it('answers an unauthenticated api request with a problem document', function ()
     $response->assertUnauthorized()
         ->assertHeader('Content-Type', 'application/problem+json')
         ->assertJson([
-            'type' => 'https://uss.example/problems/unauthenticated',
+            'type' => 'https://sems.example/problems/unauthenticated',
             'title' => 'Unauthenticated',
             'status' => 401,
         ]);
@@ -51,7 +51,7 @@ it('lists field errors for a validation failure', function (): void {
         ->assertUnprocessable()
         ->assertHeader('Content-Type', 'application/problem+json')
         ->assertJson([
-            'type' => 'https://uss.example/problems/validation-failed',
+            'type' => 'https://sems.example/problems/validation-failed',
             'status' => 422,
             'errors' => ['entries.1.rank' => ['Ranks must be a valid ordering.']],
         ]);
@@ -61,7 +61,7 @@ it('answers an unknown api route with a not-found problem', function (): void {
     getJson('/api/v1/probe/missing')
         ->assertNotFound()
         ->assertJson([
-            'type' => 'https://uss.example/problems/not-found',
+            'type' => 'https://sems.example/problems/not-found',
             'status' => 404,
         ]);
 });
@@ -71,7 +71,7 @@ it('renders a domain problem exception with its own type and extensions', functi
         ->assertStatus(409)
         ->assertHeader('Content-Type', 'application/problem+json')
         ->assertExactJson([
-            'type' => 'https://uss.example/problems/version-conflict',
+            'type' => 'https://sems.example/problems/version-conflict',
             'title' => 'Version conflict',
             'status' => 409,
             'detail' => 'The result was already reviewed.',
@@ -84,7 +84,7 @@ it('never leaks exception detail on an unexpected error and returns a request id
 
     $response->assertStatus(500)
         ->assertHeader('Content-Type', 'application/problem+json')
-        ->assertJsonPath('type', 'https://uss.example/problems/server-error')
+        ->assertJsonPath('type', 'https://sems.example/problems/server-error')
         ->assertJsonPath('detail', 'An unexpected error occurred.');
 
     $response->assertJsonMissing(['detail' => 'database password is hunter2']);
@@ -94,7 +94,7 @@ it('never leaks exception detail on an unexpected error and returns a request id
 });
 
 it('uses the configured base url for problem types', function (): void {
-    config(['uss.problem_base_url' => 'https://problems.test/']);
+    config(['sems.problem_base_url' => 'https://problems.test/']);
 
     getJson('/api/v1/probe/missing')
         ->assertJsonPath('type', 'https://problems.test/not-found');

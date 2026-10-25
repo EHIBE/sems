@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Badge } from '@trackbase/ui';
+import { Badge } from '@sems/ui';
 import { LoaderCircle, Radio, RadioTower, WifiOff } from 'lucide-vue-next';
 import { computed } from 'vue';
 import type { LinkState } from '../../features/realtime/link';

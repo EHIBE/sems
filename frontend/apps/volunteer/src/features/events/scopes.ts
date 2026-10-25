@@ -1,5 +1,5 @@
-import type { ResultVersion, VolunteerEvent } from '@trackbase/api-client';
-import type { OutboxItem } from '@trackbase/offline-queue';
+import type { ResultVersion, VolunteerEvent } from '@sems/api-client';
+import type { OutboxItem } from '@sems/offline-queue';
 import { computeScopeState, type ScopeState } from './scope';
 
 export interface ScopesInput {

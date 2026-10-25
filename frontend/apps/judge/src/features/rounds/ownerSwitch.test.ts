@@ -1,4 +1,4 @@
-import { useToasts } from '@trackbase/ui';
+import { useToasts } from '@sems/ui';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { FakeBackend, PIN, problem } from '../../testing/backend';
 import { boot, createWorld, settle } from '../../testing/world';

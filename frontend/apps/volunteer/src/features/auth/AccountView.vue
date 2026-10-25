@@ -6,7 +6,7 @@ import {
     ConfirmDialog,
     InstallPrompt,
     ThemeToggle,
-} from '@trackbase/ui';
+} from '@sems/ui';
 import { computed, onMounted, ref, shallowRef } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import AppFrame from '../../shared/chrome/AppFrame.vue';
@@ -72,7 +72,7 @@ onMounted(() => {
 });
 
 const consequences = computed(() => {
-    const list = ['Sign you out of TrackBase on this phone.'];
+    const list = ['Sign you out of SEMS on this phone.'];
 
     if (unsent.value > 0) {
         list.push(

@@ -2,7 +2,7 @@ import { computed, ref, type ComputedRef, type Ref } from 'vue';
 
 export type ThemeChoice = 'light' | 'dark';
 
-export const THEME_STORAGE_KEY = 'uss.public.theme';
+export const THEME_STORAGE_KEY = 'sems.public.theme';
 
 export interface ThemeStorage {
     getItem(key: string): string | null;

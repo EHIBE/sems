@@ -48,7 +48,7 @@ final readonly class SecurityHeaders
 
     private function policyHeaderName(): string
     {
-        return $this->config->get('uss.security.csp_report_only') === true
+        return $this->config->get('sems.security.csp_report_only') === true
             ? 'Content-Security-Policy-Report-Only'
             : 'Content-Security-Policy';
     }
@@ -106,7 +106,7 @@ final readonly class SecurityHeaders
 
     private function hstsMaxAge(): int
     {
-        $maxAge = $this->config->get('uss.security.hsts_max_age');
+        $maxAge = $this->config->get('sems.security.hsts_max_age');
 
         return is_int($maxAge) ? $maxAge : 15552000;
     }

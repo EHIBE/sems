@@ -1,5 +1,5 @@
-import { InMemoryCacheStore, CacheMissError } from '@trackbase/offline-queue';
-import { ManualClock } from '@trackbase/offline-queue/testing';
+import { InMemoryCacheStore, CacheMissError } from '@sems/offline-queue';
+import { ManualClock } from '@sems/offline-queue/testing';
 import { describe, expect, it } from 'vite-plus/test';
 import { createDraftStore, emptyDraft } from '../features/scoring/drafts';
 import { FakeBackend } from '../testing/backend';

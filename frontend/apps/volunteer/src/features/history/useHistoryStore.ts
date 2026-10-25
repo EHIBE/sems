@@ -1,5 +1,5 @@
-import type { ResultVersion } from '@trackbase/api-client';
-import type { ReadSource } from '@trackbase/offline-queue';
+import type { ResultVersion } from '@sems/api-client';
+import type { ReadSource } from '@sems/offline-queue';
 import { defineStore } from 'pinia';
 import { computed, ref, shallowRef } from 'vue';
 import { describeFailure } from '../../shared/problems';

@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import type { EventEntry } from '@trackbase/api-client';
+import type { EventEntry } from '@sems/api-client';
 import {
     DepartmentChip,
     FormField,
     LaneList,
     LaneRow,
     RankPlate,
-} from '@trackbase/ui';
+} from '@sems/ui';
 import { computed } from 'vue';
 import { ordinal } from '../../shared/format';
 import type { EntryDraft } from './draft';

@@ -21,7 +21,7 @@ Two routes sit outside `/api/v1` by design: `/broadcasting/auth`, which Echo cal
 
 | ID | Topic | Rule |
 |---|---|---|
-| API-01 | Auth | `Authorization: Bearer <Sanctum token>`. Tokens carry abilities and an expiry (volunteer 14 days, judge the end of the event's last session plus 6 hours, D42). The expiry is worked out in Asia/Manila and persisted in UTC, so the server ends a judge token at the instant D42 names. The token text starts with `uss_` |
+| API-01 | Auth | `Authorization: Bearer <Sanctum token>`. Tokens carry abilities and an expiry (volunteer 14 days, judge the end of the event's last session plus 6 hours, D42). The expiry is worked out in Asia/Manila and persisted in UTC, so the server ends a judge token at the instant D42 names. The token text starts with `sems_` |
 | API-02 | Content type | `application/json`. Photos use `multipart/form-data` with the file in the field `photo` |
 | API-03 | Time | ISO 8601 with offset `+08:00` in responses (Asia/Manila). Requests accept any offset (`client_created_at`, `since`). Storage is UTC |
 | API-04 | Ids | Numeric ids in URLs (the route patterns accept digits only). Client-generated UUID v4 for `client_uuid` and `Idempotency-Key` |
@@ -34,14 +34,14 @@ Two routes sit outside `/api/v1` by design: `/broadcasting/auth`, which Echo cal
 | API-11 | Rate limits | See the table below. A limited request returns `429` `PT-08` with `Retry-After` and `retry_after` |
 | API-12 | CORS | Not needed, everything is one origin. `config/cors.php` covers `api/*` with no allowed origins, methods or headers, and `supports_credentials` off |
 
-Rate limits (named limiters in `App\Shared\Http\RateLimiters`, values in `config/uss.php`):
+Rate limits (named limiters in `App\Shared\Http\RateLimiters`, values in `config/sems.php`):
 
 | Surface | Limiter | Limit |
 |---|---|---|
-| Login (volunteer and judge) | `uss-login` | 5 per minute per IP and 5 per minute per lowercase username or handle |
+| Login (volunteer and judge) | `sems-login` | 5 per minute per IP and 5 per minute per lowercase username or handle |
 | Judge PIN | `LoginJudgeAction` | 5 consecutive failures per handle, then locked for 15 minutes (900 s). SSG or JPG can unlock and reset |
-| Writes | `uss-api-write` | 60 per minute per token hash once the request is authenticated, per IP otherwise (a bearer string that does not authenticate gets no bucket of its own) |
-| Reads | `uss-api-read` | 240 per minute per token hash once the request is authenticated, per IP otherwise |
+| Writes | `sems-api-write` | 60 per minute per token hash once the request is authenticated, per IP otherwise (a bearer string that does not authenticate gets no bucket of its own) |
+| Reads | `sems-api-read` | 240 per minute per token hash once the request is authenticated, per IP otherwise |
 
 nginx adds its own request-rate zones in front ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md)).
 
@@ -118,7 +118,7 @@ All need `Authenticate:sanctum` and a token whose ability matches `judge:event:{
 |---|---|---|---|
 | `GET /` | `home` | None | The Inertia page `Ranking`, session-less and cacheable ([14-public-ranking.md](14-public-ranking.md)) |
 | `GET /board/standings.json` | `board.standings` | None | The released snapshot. nginx serves the file from disk, and the application answers when the file is missing. The application serves the file only when its `edition.id` is the current public edition's, and otherwise answers from the newest `published_snapshots` row. `404` with a JSON message when no snapshot belongs to the current edition. nginx can still serve an old file for up to one scheduler tick (60 s) until the release run removes it ([14-public-ranking.md](14-public-ranking.md)) |
-| `GET\|POST /broadcasting/auth` | none | Session or bearer token (`auth:web,sanctum`), then `EnsureUsableStaffAccount` | Channel authorisation for Echo ([12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md)). One route serves panel sessions and PWA tokens, so spike S1 resolved to a single route. The apps call it through the literal `BROADCASTING_AUTH_PATH` of `@trackbase/api-client`, because the framework route is unnamed and Wayfinder cannot generate it. `BroadcastingAuthPathTest` compares the literal with the registered route |
+| `GET\|POST /broadcasting/auth` | none | Session or bearer token (`auth:web,sanctum`), then `EnsureUsableStaffAccount` | Channel authorisation for Echo ([12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md)). One route serves panel sessions and PWA tokens, so spike S1 resolved to a single route. The apps call it through the literal `BROADCASTING_AUTH_PATH` of `@sems/api-client`, because the framework route is unnamed and Wayfinder cannot generate it. `BroadcastingAuthPathTest` compares the literal with the registered route |
 | `GET /staff/attachments/{attachment}` | `staff.attachments.show` | Staff panel session (`web`, `auth`), then `EnsureUsableStaffAccount` | The same photo stream for COA and the other panels. `403` for a deactivated account or one that must change its password |
 | `GET /up` | none | None | Laravel's framework health route. nginx and the deploy script probe it |
 
@@ -128,7 +128,7 @@ Every endpoint that takes an event, round, version or attachment id checks assig
 
 ## Problem types
 
-The `type` URI is `{base}/{slug}`. The base is `config('uss.problem_base_url')`, from `USS_PROBLEM_BASE_URL`, and defaults to the placeholder `https://uss.example/problems` until the domain is known (OI-26). The slugs are the cases of `App\Shared\Core\Problems\ProblemType`.
+The `type` URI is `{base}/{slug}`. The base is `config('sems.problem_base_url')`, from `SEMS_PROBLEM_BASE_URL`, and defaults to the placeholder `https://sems.example/problems` until the domain is known (OI-26). The slugs are the cases of `App\Shared\Core\Problems\ProblemType`.
 
 | ID | `type` slug | Status | When | Extensions |
 |---|---|---|---|---|
@@ -148,7 +148,7 @@ The `type` URI is `{base}/{slug}`. The base is `config('uss.problem_base_url')`,
 
 ## Photos
 
-At most 3 per result, each at most 1.5 MB, `image/jpeg` or `image/webp`. The server detects the real content type, rejects images above 25 million pixels, applies the EXIF orientation, re-encodes with GD at quality 85, then 70, then 55 until it fits, which drops all metadata, renames to a random name, and stores on the private disk (`config/uss.php` `photos.disk`, which is `local`, rooted at `storage/app/private`). Files are served only through an authorised route. A photo for an already Approved or Locked result is accepted as late evidence (`kind: late_evidence`) and COA is notified. A result in any other state refuses photos with `409`. A forfeit report takes photos while it is still `reported`. An upload for an event of a closed edition is refused with `409`, late evidence included.
+At most 3 per result, each at most 1.5 MB, `image/jpeg` or `image/webp`. The server detects the real content type, rejects images above 25 million pixels, applies the EXIF orientation, re-encodes with GD at quality 85, then 70, then 55 until it fits, which drops all metadata, renames to a random name, and stores on the private disk (`config/sems.php` `photos.disk`, which is `local`, rooted at `storage/app/private`). Files are served only through an authorised route. A photo for an already Approved or Locked result is accepted as late evidence (`kind: late_evidence`) and COA is notified. A result in any other state refuses photos with `409`. A forfeit report takes photos while it is still `reported`. An upload for an event of a closed edition is refused with `409`, late evidence included.
 
 ## Resource shapes and allow lists
 
@@ -221,7 +221,7 @@ A retry with the same key and payload returns `200` with this same body and the 
 
 ```json
 {
-  "type": "https://uss.example/problems/version-conflict",
+  "type": "https://sems.example/problems/version-conflict",
   "title": "Version conflict",
   "status": 409,
   "detail": "The result was already changed.",
@@ -234,7 +234,7 @@ A retry with the same key and payload returns `200` with this same body and the 
 
 ```json
 {
-  "type": "https://uss.example/problems/validation-failed",
+  "type": "https://sems.example/problems/validation-failed",
   "title": "Validation failed",
   "status": 422,
   "detail": "The result cannot be saved.",

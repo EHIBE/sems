@@ -1,5 +1,5 @@
-import type { Assignment } from '@trackbase/api-client';
-import type { CacheStore, Clock } from '@trackbase/offline-queue';
+import type { Assignment } from '@sems/api-client';
+import type { CacheStore, Clock } from '@sems/offline-queue';
 
 const SIGNATURE_PREFIX = 'schedule-sig:';
 const CHANGED_PREFIX = 'schedule-changed:';

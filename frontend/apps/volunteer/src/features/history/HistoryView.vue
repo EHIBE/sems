@@ -8,7 +8,7 @@ import {
     LaneRow,
     SkeletonRows,
     StatusBadge,
-} from '@trackbase/ui';
+} from '@sems/ui';
 import { History, WifiOff } from 'lucide-vue-next';
 import { onMounted } from 'vue';
 import { RouterLink } from 'vue-router';

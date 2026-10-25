@@ -5,8 +5,8 @@ import {
     type StorageReport,
     type SyncSummary,
     type Unsubscribe,
-} from '@trackbase/offline-queue';
-import type { SyncState } from '@trackbase/ui';
+} from '@sems/offline-queue';
+import type { SyncState } from '@sems/ui';
 import { defineStore } from 'pinia';
 import { computed, ref, shallowRef } from 'vue';
 import { STORAGE_CHECK_MS } from '../../shared/config';

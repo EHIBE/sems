@@ -22,7 +22,7 @@ final readonly class LastBackupQuery
 
     public const int FREQUENT_INTERVAL_MINUTES = 15;
 
-    private const string UNENCRYPTED = 'Backup archives are written without a password. Set USS_BACKUP_ARCHIVE_PASSWORD in the server environment file.';
+    private const string UNENCRYPTED = 'Backup archives are written without a password. Set SEMS_BACKUP_ARCHIVE_PASSWORD in the server environment file.';
 
     public function __construct(
         private BackupDestinationsQuery $destinations,

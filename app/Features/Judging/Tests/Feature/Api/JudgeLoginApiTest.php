@@ -29,7 +29,7 @@ it('answers a correct login with the token, its expiry in Manila time and the ju
     $body = JudgeApi::body($response);
 
     expect(array_keys($body))->toBe(['token', 'expires_at', 'abilities', 'judge']);
-    expect($body['token'])->toMatch('/^\d+\|uss_/');
+    expect($body['token'])->toMatch('/^\d+\|sems_/');
     expect($body['expires_at'])->toBe('2026-12-15T00:00:00+08:00');
     expect($body['abilities'])->toBe(["judge:event:{$scene->eventId}"]);
     expect($body['judge'])->toBe(['handle' => $seat->handle, 'name' => 'Judge 1', 'assignment_id' => $seat->assignmentId]);
@@ -60,7 +60,7 @@ it('answers a wrong pin and an unknown handle with the same 401 problem', functi
     $unknown->assertUnauthorized()->assertHeader('Content-Type', 'application/problem+json');
     expect($unknown->json())->toBe($wrong->json());
     expect(JudgeApi::body($wrong))->toBe([
-        'type' => 'https://uss.example/problems/unauthenticated',
+        'type' => 'https://sems.example/problems/unauthenticated',
         'title' => 'Unauthenticated',
         'status' => 401,
         'detail' => 'The credentials are invalid.',
@@ -85,7 +85,7 @@ it('locks a real handle after five failures with a 429 problem and the seconds t
 
     $body = $last instanceof TestResponse ? JudgeApi::body($last) : [];
 
-    expect($body['type'] ?? null)->toBe('https://uss.example/problems/rate-limited');
+    expect($body['type'] ?? null)->toBe('https://sems.example/problems/rate-limited');
     expect($body['title'] ?? null)->toBe('Rate limited');
     expect($body['status'] ?? null)->toBe(429);
     expect($body['detail'] ?? null)->toBe('Too many attempts. Try again later.');
@@ -110,7 +110,7 @@ it('locks an unknown handle the same way, with the same problem', function (): v
     $body = $last instanceof TestResponse ? JudgeApi::body($last) : [];
 
     expect((int) $last?->headers->get('Retry-After'))->toBeBetween(898, 900);
-    expect($body['type'] ?? null)->toBe('https://uss.example/problems/rate-limited');
+    expect($body['type'] ?? null)->toBe('https://sems.example/problems/rate-limited');
     expect($body['title'] ?? null)->toBe('Rate limited');
     expect($body['status'] ?? null)->toBe(429);
     expect($body['detail'] ?? null)->toBe('Too many attempts. Try again later.');

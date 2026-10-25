@@ -49,11 +49,11 @@ Each feature keeps its own `Tests/Support` folder with a "world" builder (for ex
 |---|---|
 | `EndToEndTest.php` | A rank result goes from the volunteer API through COA approval and the release delay to the public snapshot and page, and a result nobody approved never reaches the snapshot |
 | `JudgedPathTest.php` | A judged event goes from PIN login through blind scoring and lock to a COA decision. Judge tokens stay off the volunteer and review surfaces. A wrong PIN and an unknown handle answer alike. No clear-text PIN is stored. Scores outside the scale write nothing |
-| `DemoRehearsalSeederTest.php` | The demo seeder builds one rehearsal edition, stores no clear-text secret, leaves the reference data alone, and `uss:rehearsal:reset` clears the results and keeps the scenario |
+| `DemoRehearsalSeederTest.php` | The demo seeder builds one rehearsal edition, stores no clear-text secret, leaves the reference data alone, and `sems:rehearsal:reset` clears the results and keeps the scenario |
 | `Shared/ScheduleTest.php` | The nightly `backup:run` (with `--isolated`) and `backup:clean` run at 02:00 and 02:30 in Asia/Manila and never overlap. The release and the claim expiry run every minute without overlap |
 | `Shared/EnsureUsableStaffAccountTest.php` | An active account that has changed its password gets a channel signature. A deactivated account, or one with `must_change_password`, gets 403 on `/broadcasting/auth`, and a guest gets 401 (ADR-41). The staff attachment route has the same cases in `StaffAttachmentAccountStateTest` |
 | `Shared/GuestApiResponseTest.php` | A guest on a protected `api/*` route gets 401 without an `Accept: application/json` header, for a `GET` and for a form `POST` |
-| `Shared/BroadcastingAuthPathTest.php` | The literal `BROADCASTING_AUTH_PATH` of `@trackbase/api-client` is a registered `POST` route |
+| `Shared/BroadcastingAuthPathTest.php` | The literal `BROADCASTING_AUTH_PATH` of `@sems/api-client` is a registered `POST` route |
 | `Shared/*` (the rest) | Photo store, problem+json renderer, public page without cookies, rate limiters, security headers |
 
 Conventions that cost time in TB-11 and are binding for new tests:
@@ -170,7 +170,7 @@ Husky 9.1.7 installs the hooks in `.husky/`. `composer setup` runs `npm run prep
 
 | Hook | Runs | Blocks when |
 |---|---|---|
-| `commit-msg` | A pattern check on the first line that is not a comment | The subject is not `type: [TB-#] Action item` with a conventional type and a ticket. `Merge `, `Revert "`, `fixup!` and `squash!` subjects are exempt |
+| `commit-msg` | A pattern check on the first line that is not a comment | The subject is not `type: [SEMS-#] Action item` with a conventional type and a ticket. `Merge `, `Revert "`, `fixup!` and `squash!` subjects are exempt |
 | `pre-commit` | `npm run pre-commit`: Rector, `ide-helper:generate`, `ide-helper:models -RW`, Pint, then `vp check --fix` | A staged file also has unstaged changes (checked first), or a tool fails |
 | `pre-push` | `npm run ci:check`, which is `composer ci:check` | Any gate fails |
 

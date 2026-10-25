@@ -141,12 +141,12 @@ describe('request building', () => {
         const { client, fake } = setup(
             [() => jsonResponse(profileJson())],
             TOKEN,
-            'https://uss.example',
+            'https://sems.example',
         );
 
         await client.me();
 
-        expect(fake.last().url).toBe('https://uss.example/api/v1/me');
+        expect(fake.last().url).toBe('https://sems.example/api/v1/me');
     });
 
     it('sends no bearer token to the login routes even when one is held', async () => {
@@ -202,7 +202,7 @@ describe('the session', () => {
     });
 
     it('keeps a newer token when a late 401 answers an older request', async () => {
-        const newer = '18|uss_newerTokenAfterRelogin';
+        const newer = '18|sems_newerTokenAfterRelogin';
         const tokens = createMemoryTokenProvider(TOKEN);
         const fake = createFakeFetch(() => {
             tokens.set(newer);

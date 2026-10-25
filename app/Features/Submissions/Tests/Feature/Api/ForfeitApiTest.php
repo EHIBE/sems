@@ -70,7 +70,7 @@ it('answers 422 for the same key with another payload', function (): void {
 
     Api::json('POST', forfeitUrl($event->eventId), $volunteer->token, ['event_entry_id' => $event->entryIds[1], 'reason' => 'No show'], ['Idempotency-Key' => FORFEIT_KEY])
         ->assertUnprocessable()
-        ->assertJsonPath('type', 'https://uss.example/problems/idempotency-key-reused');
+        ->assertJsonPath('type', 'https://sems.example/problems/idempotency-key-reused');
 });
 
 it('requires the key, the entry and a reason of 3 to 1000 characters', function (): void {

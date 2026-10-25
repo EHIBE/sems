@@ -10,7 +10,7 @@ beforeEach(function (): void {
 });
 
 it('limits the reads of a token and answers 429 with Retry-After', function (): void {
-    config(['uss.rate_limits.read_per_minute' => 3]);
+    config(['sems.rate_limits.read_per_minute' => 3]);
     $scene = JudgingWorld::scene();
     $token = JudgingWorld::token($scene->seat());
 
@@ -22,11 +22,11 @@ it('limits the reads of a token and answers 429 with Retry-After', function (): 
 
     $response->assertStatus(429)->assertHeader('Content-Type', 'application/problem+json');
     expect($response->headers->get('Retry-After'))->not->toBeNull();
-    expect(JudgeApi::body($response)['type'])->toBe('https://uss.example/problems/rate-limited');
+    expect(JudgeApi::body($response)['type'])->toBe('https://sems.example/problems/rate-limited');
 });
 
 it('limits the writes of a token and answers 429 with Retry-After', function (): void {
-    config(['uss.rate_limits.write_per_minute' => 2]);
+    config(['sems.rate_limits.write_per_minute' => 2]);
     $scene = JudgingWorld::scene();
     $token = JudgingWorld::token($scene->seat());
     $payload = JudgeApi::payload(1, [['event_entry_id' => $scene->entryIds[0], 'criterion_id' => $scene->criterionIds[0], 'value' => 8]]);
@@ -42,7 +42,7 @@ it('limits the writes of a token and answers 429 with Retry-After', function ():
 });
 
 it('counts the limit per token, so another judge is not slowed down', function (): void {
-    config(['uss.rate_limits.read_per_minute' => 1]);
+    config(['sems.rate_limits.read_per_minute' => 1]);
     $scene = JudgingWorld::scene();
     $one = JudgingWorld::token($scene->seat(0));
     $two = JudgingWorld::token($scene->seat(1));

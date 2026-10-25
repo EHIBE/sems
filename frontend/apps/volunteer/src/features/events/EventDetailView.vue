@@ -8,7 +8,7 @@ import {
     LaneList,
     LaneRow,
     SkeletonRows,
-} from '@trackbase/ui';
+} from '@sems/ui';
 import { CalendarClock, FlaskConical, WifiOff } from 'lucide-vue-next';
 import { computed, onMounted, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';

@@ -442,7 +442,7 @@ erDiagram
 |---|---|---|---|
 | `tokenable_type`, `tokenable_id` | string, bigint | no | Morph to `User` (volunteers) or `Judge` (judge tokens). Indexed together |
 | `name` | text | no | `volunteer-pwa` or `judge-pwa` |
-| `token` | string(64) | no | UK, hashed by Sanctum. The plain text carries the prefix `uss_` and is shown once |
+| `token` | string(64) | no | UK, hashed by Sanctum. The plain text carries the prefix `sems_` and is shown once |
 | `abilities` | text | yes | `volunteer`, or `judge:event:{id}` |
 | `last_used_at` | timestamp | yes | |
 | `expires_at` | timestamp | yes | Index. Volunteer tokens: login time plus 14 days. Judge tokens: the end of the event's latest session plus 6 hours (FR-ACC-005, FR-ACC-006). When that session has no end time the base is 23:59:59 on its start day in Asia/Manila, and an event with no session uses the current day. The base is worked out in Asia/Manila and the stored value is UTC like every timestamp (D42). A judge login whose computed expiry is already past is answered like a wrong PIN |
@@ -594,13 +594,13 @@ There is no `round_results` table. Round results are `result_entries` under a `r
 | `request_hash` | char(64) | no | SHA-256 over the route name, route parameters and the canonical input (uploaded files by content hash). Detects the same key with a different payload (422) |
 | `response_status` | unsigned smallint | no | The status of the first answer. A replay answers 200 |
 | `response_body` | json | no | Replayed on a retry with the same key and payload |
-| `expires_at` | timestamp | no | Seven days after creation. Index. Removed by `uss:idempotency:prune`, daily |
+| `expires_at` | timestamp | no | Seven days after creation. Index. Removed by `sems:idempotency:prune`, daily |
 
 The earlier PRD draft stored a `response_hash`. A hash cannot be replayed, so `request_hash`, `response_status` and `response_body` replace it.
 
 ### Verification
 
-**`verification_claims`**: `result_version_id` FK UK, `claimed_by` FK `users`, `claimed_at`, `expires_at` (index). The claim lasts `verification.claim_minutes` (default 10) without action, and `uss:verification:expire-claims` runs every minute. Claims are ephemeral and are deleted on release or expiry. They have no standard timestamps and are not part of the append-only set.
+**`verification_claims`**: `result_version_id` FK UK, `claimed_by` FK `users`, `claimed_at`, `expires_at` (index). The claim lasts `verification.claim_minutes` (default 10) without action, and `sems:verification:expire-claims` runs every minute. Claims are ephemeral and are deleted on release or expiry. They have no standard timestamps and are not part of the append-only set.
 
 **`verification_decisions`** (insert-only)
 
@@ -689,7 +689,7 @@ A request changes once, from `pending` to an answer. An answered request cannot 
 | `ip` | string(45) | yes | Staff and token requests |
 | `user_agent` | string(512) | yes | Staff and token requests |
 
-The `prev_hash` and `hash` columns of the stretch hash chain (S-6) are not built, and `uss:audit:verify` does not exist.
+The `prev_hash` and `hash` columns of the stretch hash chain (S-6) are not built, and `sems:audit:verify` does not exist.
 
 **`notification_log`** (insert-only, `created_at` only). One row per target and channel attempt ([13-notifications.md](13-notifications.md)). Migration `001200` created it and `001220` added `edition_id` and `subject_id`.
 
@@ -800,9 +800,9 @@ D26: **content is append-only, lifecycle is a projection.** The rule that was wr
 | `forfeit_reports` | Only `status` (and `updated_at`) may change. The model refuses any other update and every delete |
 | `unlock_requests` | One update only, while `pending`: the answer columns (`status`, `answered_by`, `answered_at`, `answer_reason`). The model refuses anything after that and every delete |
 | `judge_scores`, `judge_round_locks` | Draft scores of an unlocked revision are mutable. A locked revision never changes (the model refuses an update or delete of a score whose revision has a lock row, also after that lock was unlocked). Unlock sets `unlocked_at`, `unlocked_by` and `unlock_reason` once, and later edits create a new revision |
-| `verification_claims`, `idempotency_keys` | Ephemeral. Claims are deleted on release or expiry (`uss:verification:expire-claims`). Keys expire after 7 days (`uss:idempotency:prune`) |
+| `verification_claims`, `idempotency_keys` | Ephemeral. Claims are deleted on release or expiry (`sems:verification:expire-claims`). Keys expire after 7 days (`sems:idempotency:prune`) |
 | `events`, `event_sessions`, `event_entries`, `departments`, `users` | Soft delete. Blocked when results exist |
-| Rehearsal edition data | Deleted by `uss:rehearsal:reset`: the results, verification claims and decisions, judge scores, locks, tally photos, unlock requests, tabulations, standing snapshots, tie decisions, the notification log of the edition, the photo files (deleted after the transaction commits) and the official pointers. The scenario (events, entries, points tables, assignments, rounds, judges) stays, and so does the audit log, which gets one `rehearsal.reset` row |
+| Rehearsal edition data | Deleted by `sems:rehearsal:reset`: the results, verification claims and decisions, judge scores, locks, tally photos, unlock requests, tabulations, standing snapshots, tie decisions, the notification log of the edition, the photo files (deleted after the transaction commits) and the official pointers. The scenario (events, entries, points tables, assignments, rounds, judges) stays, and so does the audit log, which gets one `rehearsal.reset` row |
 | Photos | Kept for the retention period (OI-25), then deleted by a scheduled command for archived editions. That command is not built. The rehearsal reset is the only job that deletes photo files |
 
 How it is enforced:

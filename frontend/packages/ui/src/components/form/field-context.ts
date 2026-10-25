@@ -9,9 +9,8 @@ export interface FormFieldContext {
     required: ComputedRef<boolean>;
 }
 
-export const formFieldKey: InjectionKey<FormFieldContext> = Symbol(
-    'trackbase-form-field',
-);
+export const formFieldKey: InjectionKey<FormFieldContext> =
+    Symbol('sems-form-field');
 
 export interface FieldControl {
     id: ComputedRef<string | undefined>;

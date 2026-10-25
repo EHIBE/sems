@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-APP_ROOT="${APP_ROOT:-/var/www/trackbase-uss}"
+APP_ROOT="${APP_ROOT:-/var/www/sems}"
 PREVIOUS_RELEASE="${1:?Usage: rollback.sh <path of the previous release directory>}"
 CURRENT_LINK="${APP_ROOT}/current"
-SMOKE_URL="${SMOKE_URL:-https://uss.example.edu.ph}"
+SMOKE_URL="${SMOKE_URL:-https://sems.example.edu.ph}"
 
 if [ ! -f "${PREVIOUS_RELEASE}/artisan" ]; then
     echo "The release directory ${PREVIOUS_RELEASE} does not contain artisan." >&2
@@ -17,7 +17,7 @@ mv -Tf "${CURRENT_LINK}.next" "${CURRENT_LINK}"
 
 echo "Restarting the queue workers and Reverb"
 php "${CURRENT_LINK}/artisan" queue:restart
-sudo supervisorctl restart "uss-queue:*" uss-reverb
+sudo supervisorctl restart "sems-queue:*" sems-reverb
 
 echo "Running the smoke checks"
 curl --fail --silent --show-error --max-time 15 "${SMOKE_URL}/up" > /dev/null

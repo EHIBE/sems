@@ -71,7 +71,7 @@ it('shows the queue backlog', function (): void {
 });
 
 it('shows the newest backup age once a backup exists', function (): void {
-    Storage::disk('backups')->put('trackbase-uss/2026-12-14-05-30-00.zip', 'abcdef');
+    Storage::disk('backups')->put('sems/2026-12-14-05-30-00.zip', 'abcdef');
     actingAs(Users::with(Role::JpgAdmin));
 
     healthSummaryWidget()->assertDontSee('No backup found')->assertSee('backups:');

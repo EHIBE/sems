@@ -6,7 +6,7 @@ import {
     SyncPill,
     statusLabel,
     type SyncPillState,
-} from '@trackbase/ui';
+} from '@sems/ui';
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import { formatAge, formatWhen } from '../../shared/format';

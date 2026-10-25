@@ -1,4 +1,4 @@
-import { isRateLimited, retryAfterSecondsOf } from '@trackbase/api-client';
+import { isRateLimited, retryAfterSecondsOf } from '@sems/api-client';
 import { defineStore } from 'pinia';
 import { computed, ref, shallowRef } from 'vue';
 import { useServices } from '../../shared/services';

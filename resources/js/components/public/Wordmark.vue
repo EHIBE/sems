@@ -22,6 +22,6 @@
                 stroke-dasharray="3 3"
             />
         </svg>
-        <span class="pub-wordmark">TrackBase</span>
+        <span class="pub-wordmark">SEMS</span>
     </span>
 </template>

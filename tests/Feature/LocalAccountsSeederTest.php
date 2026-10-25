@@ -11,7 +11,7 @@ use function Pest\Laravel\postJson;
 use function Pest\Laravel\seed;
 
 beforeEach(function (): void {
-    config(['uss.local_accounts.password' => 'a-local-only-password']);
+    config(['sems.local_accounts.password' => 'a-local-only-password']);
 });
 
 it('creates the four staff accounts and the four volunteer accounts with the agreed logins', function (): void {
@@ -55,7 +55,7 @@ it('does not duplicate or reset accounts when it runs a second time', function (
 
     $before = User::query()->where('email', 'aa@aa.com')->sole()->password;
 
-    config(['uss.local_accounts.password' => 'another-password']);
+    config(['sems.local_accounts.password' => 'another-password']);
     seed(LocalAccountsSeeder::class);
 
     expect(User::query()->count())->toBe(8);
@@ -63,7 +63,7 @@ it('does not duplicate or reset accounts when it runs a second time', function (
 });
 
 it('creates nothing when no password is configured', function (): void {
-    config(['uss.local_accounts.password' => null]);
+    config(['sems.local_accounts.password' => null]);
 
     seed(LocalAccountsSeeder::class);
 

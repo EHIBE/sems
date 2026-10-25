@@ -5,7 +5,7 @@ import {
     buttonVariants,
     ErrorState,
     SkeletonRows,
-} from '@trackbase/ui';
+} from '@sems/ui';
 import { onMounted } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import AuthFrame from '../../shared/chrome/AuthFrame.vue';

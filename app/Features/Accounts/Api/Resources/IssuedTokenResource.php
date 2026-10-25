@@ -32,7 +32,7 @@ final class IssuedTokenResource extends JsonResource
 
     private function timezone(): string
     {
-        $timezone = config('uss.display_timezone');
+        $timezone = config('sems.display_timezone');
 
         return is_string($timezone) ? $timezone : 'Asia/Manila';
     }

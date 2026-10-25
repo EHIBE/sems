@@ -16,6 +16,6 @@ final readonly class PanelAccent
 
     public function variables(): string
     {
-        return ':root{--uss-accent:'.$this->accent.';--uss-accent-ink:'.$this->ink.';--uss-accent-on-dark:'.$this->onDark.'}';
+        return ':root{--sems-accent:'.$this->accent.';--sems-accent-ink:'.$this->ink.';--sems-accent-on-dark:'.$this->onDark.'}';
     }
 }

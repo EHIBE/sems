@@ -7,20 +7,20 @@ use Carbon\CarbonImmutable;
 use Illuminate\Config\Repository;
 
 it('shows a moment in the display timezone', function (): void {
-    $display = new DisplayTime(new Repository(['uss' => ['display_timezone' => 'Asia/Manila']]));
+    $display = new DisplayTime(new Repository(['sems' => ['display_timezone' => 'Asia/Manila']]));
 
     expect($display->format(CarbonImmutable::parse('2026-12-14 06:00:00', 'UTC')))->toBe('14 Dec 2026 14:00');
 });
 
 it('follows a configured timezone', function (): void {
-    $display = new DisplayTime(new Repository(['uss' => ['display_timezone' => 'UTC']]));
+    $display = new DisplayTime(new Repository(['sems' => ['display_timezone' => 'UTC']]));
 
     expect($display->timezone())->toBe('UTC')
         ->and($display->format(CarbonImmutable::parse('2026-12-14 06:00:00', 'UTC')))->toBe('14 Dec 2026 06:00');
 });
 
 it('falls back to Manila when the timezone is missing or blank', function (mixed $configured): void {
-    $display = new DisplayTime(new Repository(['uss' => ['display_timezone' => $configured]]));
+    $display = new DisplayTime(new Repository(['sems' => ['display_timezone' => $configured]]));
 
     expect($display->timezone())->toBe('Asia/Manila');
 })->with([

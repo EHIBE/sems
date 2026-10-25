@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { PHOTO_MAX_BYTES } from '@trackbase/offline-queue';
-import { Alert, Button, IconButton } from '@trackbase/ui';
+import { PHOTO_MAX_BYTES } from '@sems/offline-queue';
+import { Alert, Button, IconButton } from '@sems/ui';
 import { Camera, Image, Trash2 } from 'lucide-vue-next';
 import { onMounted, ref, useTemplateRef, watch } from 'vue';
 import { formatBytes } from '../../shared/format';

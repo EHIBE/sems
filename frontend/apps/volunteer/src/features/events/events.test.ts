@@ -1,6 +1,6 @@
-import { InMemoryCacheStore } from '@trackbase/offline-queue';
-import { ManualClock } from '@trackbase/offline-queue/testing';
-import type { ResultHistoryPage, ResultVersion } from '@trackbase/api-client';
+import { InMemoryCacheStore } from '@sems/offline-queue';
+import { ManualClock } from '@sems/offline-queue/testing';
+import type { ResultHistoryPage, ResultVersion } from '@sems/api-client';
 import { describe, expect, it } from 'vite-plus/test';
 import { createRepository } from '../../shared/repository';
 import { fakeGateway } from '../../testing/fakes';

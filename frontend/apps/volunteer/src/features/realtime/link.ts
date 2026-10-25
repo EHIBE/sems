@@ -1,4 +1,4 @@
-import type { TokenProvider } from '@trackbase/api-client';
+import type { TokenProvider } from '@sems/api-client';
 import {
     createEcho,
     disposeEcho,
@@ -8,7 +8,7 @@ import {
     type CreateEchoOptions,
     type NotificationPayload,
     type ReverbEnvironment,
-} from '@trackbase/echo';
+} from '@sems/echo';
 
 export type LinkState =
     | 'connected'

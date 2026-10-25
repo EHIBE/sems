@@ -36,7 +36,7 @@
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>
         <env name="APP_URL" value="http://localhost"/>
-        <env name="USS_LOCAL_ACCOUNTS_PASSWORD" value=""/>
+        <env name="SEMS_LOCAL_ACCOUNTS_PASSWORD" value=""/>
         <env name="DB_CONNECTION" value="sqlite"/>
         <env name="DB_DATABASE" value=":memory:"/>
         <env name="DB_URL" value=""/>

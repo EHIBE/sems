@@ -145,7 +145,7 @@ it('refuses with 422 when the key stored meanwhile belongs to a different payloa
         app('events')->forget('eloquent.creating: '.ResultVersion::class);
     }
 
-    $response->assertUnprocessable()->assertJsonPath('type', 'https://uss.example/problems/idempotency-key-reused');
+    $response->assertUnprocessable()->assertJsonPath('type', 'https://sems.example/problems/idempotency-key-reused');
 });
 
 it('answers 409 while the same key is still being processed by another request', function (): void {
@@ -153,14 +153,14 @@ it('answers 409 while the same key is still being processed by another request',
     $event = SubmissionsWorld::event(entries: 2);
     $volunteer = Api::volunteer($event->eventId);
     $url = route('api.volunteer.results.store', ['event' => $event->eventId], false);
-    $lock = Cache::lock('uss:idempotency:'.MIDDLEWARE_KEY, 30);
+    $lock = Cache::lock('sems:idempotency:'.MIDDLEWARE_KEY, 30);
 
     expect($lock->get())->toBeTrue();
 
     Api::json('POST', $url, $volunteer->token, middlewarePayload(...$event->entryIds), ['Idempotency-Key' => MIDDLEWARE_KEY])
         ->assertConflict()
         ->assertHeader('Content-Type', 'application/problem+json')
-        ->assertJsonPath('type', 'https://uss.example/problems/version-conflict')
+        ->assertJsonPath('type', 'https://sems.example/problems/version-conflict')
         ->assertJsonPath('retryable', true);
     expect(ResultVersion::query()->count())->toBe(0);
 
@@ -176,7 +176,7 @@ it('releases the lock after a request so the next one with the key is not held u
 
     Api::json('POST', $url, $volunteer->token, [], ['Idempotency-Key' => MIDDLEWARE_KEY])->assertUnprocessable();
 
-    $lock = Cache::lock('uss:idempotency:'.MIDDLEWARE_KEY, 30);
+    $lock = Cache::lock('sems:idempotency:'.MIDDLEWARE_KEY, 30);
 
     expect($lock->get())->toBeTrue();
 });

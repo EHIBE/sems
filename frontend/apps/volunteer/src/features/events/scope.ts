@@ -3,9 +3,9 @@ import type {
     ResultVersion,
     VersionState,
     EventRound,
-} from '@trackbase/api-client';
-import type { OutboxItem } from '@trackbase/offline-queue';
-import type { ResultStatus } from '@trackbase/ui';
+} from '@sems/api-client';
+import type { OutboxItem } from '@sems/offline-queue';
+import type { ResultStatus } from '@sems/ui';
 import { isEditWindowOpen } from '../results/editWindow';
 import {
     parseQueuedResult,

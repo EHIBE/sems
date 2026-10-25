@@ -1,9 +1,5 @@
-import { entryStatusSchema, idSchema } from '@trackbase/api-client';
-import {
-    readValid,
-    type CacheStore,
-    type Clock,
-} from '@trackbase/offline-queue';
+import { entryStatusSchema, idSchema } from '@sems/api-client';
+import { readValid, type CacheStore, type Clock } from '@sems/offline-queue';
 import { z } from 'zod';
 import type { ResultDraft } from './draft';
 import type { PhotoDraft } from './draft';

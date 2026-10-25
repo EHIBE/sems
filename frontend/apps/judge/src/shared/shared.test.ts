@@ -1,12 +1,12 @@
-import type { StorageWarning } from '@trackbase/offline-queue';
+import type { StorageWarning } from '@sems/offline-queue';
 import {
     NetworkError,
     PayloadBuildError,
     ProblemError,
     RequestAbortedError,
     ResponseShapeError,
-} from '@trackbase/api-client';
-import { CacheMissError } from '@trackbase/offline-queue';
+} from '@sems/api-client';
+import { CacheMissError } from '@sems/offline-queue';
 import { describe, expect, it } from 'vite-plus/test';
 import { UnusableRoundError } from '../features/rounds/model';
 import { buildBanners, type BannerInput } from './banners';
@@ -23,7 +23,7 @@ function problem(
     extras: Partial<ConstructorParameters<typeof ProblemError>[0]> = {},
 ): ProblemError {
     return new ProblemError({
-        type: 'https://uss.example/problems/x',
+        type: 'https://sems.example/problems/x',
         title: 'x',
         status,
         detail: 'server detail that must not be shown',

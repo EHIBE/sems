@@ -3,8 +3,8 @@ import {
     parseApiTimestamp,
     toManilaIso,
     type MemoryTokenProvider,
-} from '@trackbase/api-client';
-import { judgeOwner, type Clock } from '@trackbase/offline-queue';
+} from '@sems/api-client';
+import { judgeOwner, type Clock } from '@sems/offline-queue';
 import type { ApiGateway } from '../../api/gateway';
 import type { SessionVault, StoredSession } from './vault';
 

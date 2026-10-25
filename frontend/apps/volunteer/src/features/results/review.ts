@@ -1,4 +1,4 @@
-import type { EventEntry } from '@trackbase/api-client';
+import type { EventEntry } from '@sems/api-client';
 import { ENTRY_STATUS_LABELS, type ResultDraft } from './draft';
 import { sortedByRank } from './ranking';
 

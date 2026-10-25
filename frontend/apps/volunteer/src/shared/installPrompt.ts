@@ -1,6 +1,6 @@
 import { computed, ref, type ComputedRef } from 'vue';
 
-export const INSTALL_DISMISSED_KEY = 'trackbase-volunteer-install-dismissed';
+export const INSTALL_DISMISSED_KEY = 'sems-volunteer-install-dismissed';
 
 interface InstallEvent extends Event {
     prompt(): Promise<void>;

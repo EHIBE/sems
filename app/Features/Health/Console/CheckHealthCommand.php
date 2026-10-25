@@ -10,7 +10,7 @@ use Illuminate\Console\Command;
 
 final class CheckHealthCommand extends Command
 {
-    protected $signature = 'uss:health:check';
+    protected $signature = 'sems:health:check';
 
     protected $description = 'Alert JPG when the release lags, jobs fail or the scheduler stops';
 

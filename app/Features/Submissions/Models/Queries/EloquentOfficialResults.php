@@ -121,7 +121,7 @@ final readonly class EloquentOfficialResults implements OfficialResults
 
     private function noteHours(): int
     {
-        $hours = $this->config->get('uss.public_snapshot.correction_note_hours');
+        $hours = $this->config->get('sems.public_snapshot.correction_note_hours');
 
         return is_int($hours) && $hours > 0 ? $hours : self::DEFAULT_NOTE_HOURS;
     }

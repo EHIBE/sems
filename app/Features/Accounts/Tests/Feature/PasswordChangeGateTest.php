@@ -18,7 +18,7 @@ it('blocks every other authenticated route until the password is changed', funct
     Support::get('/api/v1/probe/guarded', Support::token($volunteer))
         ->assertForbidden()
         ->assertHeader('Content-Type', 'application/problem+json')
-        ->assertJsonPath('type', 'https://uss.example/problems/forbidden')
+        ->assertJsonPath('type', 'https://sems.example/problems/forbidden')
         ->assertJsonPath('detail', 'password-change-required');
 });
 

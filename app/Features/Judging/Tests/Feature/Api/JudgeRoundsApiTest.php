@@ -149,7 +149,7 @@ it('rejects scores outside the scale or off the step with a 422 problem naming t
     ]));
 
     $response->assertUnprocessable()->assertHeader('Content-Type', 'application/problem+json');
-    expect(JudgeApi::body($response)['type'])->toBe('https://uss.example/problems/validation-failed');
+    expect(JudgeApi::body($response)['type'])->toBe('https://sems.example/problems/validation-failed');
     expect(array_keys(JudgeApi::errors($response)))->toBe(['scores.0.value']);
     expect(JudgeApi::arrayOf(JudgeApi::errors($response)['scores.0.value'])[0])->toBe($message);
     expect(JudgeScore::query()->count())->toBe(0);
@@ -200,7 +200,7 @@ it('answers 409 round locked to scores sent after the lock and keeps the locked 
     $response = JudgeApi::json('PUT', JudgeApi::url('api.judge.rounds.scores.update', $scene->roundId()), judgingToken($seat), JudgeApi::payload(1, judgingApiScores($scene, 1)));
 
     $response->assertConflict()->assertHeader('Content-Type', 'application/problem+json');
-    expect(JudgeApi::body($response)['type'])->toBe('https://uss.example/problems/round-locked');
+    expect(JudgeApi::body($response)['type'])->toBe('https://sems.example/problems/round-locked');
     expect(JudgeApi::body($response)['status'])->toBe(409);
     expect(JudgeApi::body($response)['revision'])->toBe(1);
     expect(JudgeScore::query()->count())->toBe(9);
@@ -284,7 +284,7 @@ it('follows a COA unlock: the locked revision stays, the next revision opens wit
 
     $stale->assertConflict();
 
-    expect(JudgeApi::body($stale)['type'])->toBe('https://uss.example/problems/round-locked');
+    expect(JudgeApi::body($stale)['type'])->toBe('https://sems.example/problems/round-locked');
 
     JudgeApi::json('PUT', JudgeApi::url('api.judge.rounds.scores.update', $scene->roundId()), $token, JudgeApi::payload(2, judgingApiScores($scene, 4, 0)))->assertOk();
     $relock = JudgeApi::json('POST', JudgeApi::url('api.judge.rounds.lock', $scene->roundId()), $token);

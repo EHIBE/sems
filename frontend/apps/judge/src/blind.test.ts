@@ -1,7 +1,4 @@
-import {
-    FORBIDDEN_JUDGE_KEYS,
-    ResponseShapeError,
-} from '@trackbase/api-client';
+import { FORBIDDEN_JUDGE_KEYS, ResponseShapeError } from '@sems/api-client';
 import type { Pinia } from 'pinia';
 import { describe, expect, it } from 'vite-plus/test';
 import { useRoundStore } from './features/rounds/useRoundStore';

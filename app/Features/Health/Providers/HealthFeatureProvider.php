@@ -47,7 +47,7 @@ final class HealthFeatureProvider extends ServiceProvider
         ));
 
         $this->app->singleton(BackupTargetData::class, fn (): BackupTargetData => new BackupTargetData(
-            $this->configString('backup.backup.name', 'trackbase-uss'),
+            $this->configString('backup.backup.name', 'sems'),
             $this->backupDisks(),
         ));
 

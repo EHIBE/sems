@@ -1,4 +1,4 @@
-import type { FetchLike, TokenProvider } from '@trackbase/api-client';
+import type { FetchLike, TokenProvider } from '@sems/api-client';
 
 const BEARER = /^Bearer\s+(.+)$/i;
 

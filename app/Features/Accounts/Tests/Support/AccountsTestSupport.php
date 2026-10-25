@@ -88,7 +88,7 @@ final class AccountsTestSupport
      */
     public static function runStaffCommand(array $arguments): array
     {
-        $exit = Artisan::call('uss:staff:create', $arguments);
+        $exit = Artisan::call('sems:staff:create', $arguments);
         $output = Artisan::output();
 
         return [

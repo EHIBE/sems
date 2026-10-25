@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button, buttonVariants, LaneRow, SyncPill } from '@trackbase/ui';
+import { Button, buttonVariants, LaneRow, SyncPill } from '@sems/ui';
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import { formatAge, formatWhen } from '../../shared/format';

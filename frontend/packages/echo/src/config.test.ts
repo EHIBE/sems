@@ -7,7 +7,7 @@ import { urlOf } from './testing/fetch';
 
 const BASE: RealtimeOptions = {
     key: 'app-key',
-    host: 'uss.example.edu',
+    host: 'sems.example.edu',
     port: 443,
     scheme: 'https',
     authEndpoint: '/broadcasting/auth',
@@ -33,7 +33,7 @@ describe('createEchoConfig', () => {
         expect(config).toMatchObject({
             broadcaster: 'reverb',
             key: 'app-key',
-            wsHost: 'uss.example.edu',
+            wsHost: 'sems.example.edu',
             wsPort: 443,
             wssPort: 443,
             enabledTransports: ['ws', 'wss'],

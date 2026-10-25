@@ -1,5 +1,5 @@
 @import 'tailwindcss';
-@import '@trackbase/ui/tokens.css';
+@import '@sems/ui/tokens.css';
 
 @layer base {
     html,

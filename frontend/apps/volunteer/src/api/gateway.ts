@@ -2,7 +2,7 @@ import {
     createApiClient,
     type ApiClient,
     type ApiClientOptions,
-} from '@trackbase/api-client';
+} from '@sems/api-client';
 
 export interface ApiGateway {
     readonly auth: Pick<

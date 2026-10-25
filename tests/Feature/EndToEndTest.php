@@ -38,7 +38,7 @@ use function Pest\Laravel\withToken;
 
 function endToEndRelease(): void
 {
-    $command = artisan('uss:release-due');
+    $command = artisan('sems:release-due');
     assert($command instanceof PendingCommand);
     $command->assertSuccessful();
 }
@@ -108,7 +108,7 @@ function endToEndResult(array $entries, array $order, string $clientUuid): array
 beforeEach(function (): void {
     $directory = storage_path('framework/testing/board');
     File::deleteDirectory($directory);
-    config(['uss.public_snapshot.path' => $directory.'/standings.json']);
+    config(['sems.public_snapshot.path' => $directory.'/standings.json']);
 });
 
 afterEach(function (): void {

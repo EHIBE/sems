@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Alert, Button, FormField, Input } from '@trackbase/ui';
+import { Alert, Button, FormField, Input } from '@sems/ui';
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AuthFrame from '../../shared/chrome/AuthFrame.vue';
@@ -53,7 +53,7 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-    <AuthFrame title="Sign in" subtitle="TrackBase Volunteer">
+    <AuthFrame title="Sign in" subtitle="SEMS Volunteer">
         <form class="grid gap-4" novalidate @submit.prevent="submit">
             <Alert v-if="returning" tone="info" title="Sign in again">
                 Your session ended. Work saved on this device stays here and is

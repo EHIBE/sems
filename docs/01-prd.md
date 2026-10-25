@@ -1,4 +1,4 @@
-# 01 Product requirements: TrackBase Unified Scoring System (USS)
+# 01 Product requirements: Scoring and Event Monitoring System (SEMS)
 
 | Field | Value |
 |---|---|
@@ -29,7 +29,7 @@ How the content was produced: the source files in `docs/reference/` were read in
 
 ## Executive summary
 
-TrackBase USS replaces group-chat score passing with one system that carries a result from the venue to SSG, COA and TVP within seconds and keeps COA as the single gate for official points.
+SEMS replaces group-chat score passing with one system that carries a result from the venue to SSG, COA and TVP within seconds and keeps COA as the single gate for official points.
 
 | Surface | Technology | Users |
 |---|---|---|
@@ -105,7 +105,7 @@ The event is 66 days away (from 2026-10-07 to 2026-12-12). A first real use at t
 | Keep group chat | Zero effort | The problem we are solving |
 | Google Sheets + Forms + a chat bot | Fast to stand up, free | No per-role visibility, weak audit, no verification gate, offline entry is poor, blind judging is awkward |
 | Off-the-shelf tournament or bracket tools | Good for brackets | Event rules here are rank-point based with rubric judging and a COA gate. Fit is poor, and none solves role-based visibility and the delayed public release |
-| Custom USS | Exact fit, reusable next year | Build effort, hosting needs, operational risk |
+| Custom SEMS | Exact fit, reusable next year | Build effort, hosting needs, operational risk |
 
 **Honest take:** custom is justified only if the team can finish the MVP and rehearse it. [22-risks-and-contingencies.md](22-risks-and-contingencies.md) defines **Fallback B**, a Google Sheets plus Forms workflow that can be prepared in about a day and used if the build is behind schedule at the Nov 20 checkpoint.
 
@@ -282,7 +282,7 @@ sequenceDiagram
 sequenceDiagram
     participant R as Referee (paper sheet)
     participant V as Volunteer PWA
-    participant API as USS server
+    participant API as SEMS server
     participant C as COA panel
     participant S as SSG panel
     participant T as TVP panel
@@ -304,7 +304,7 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     participant J as Judge PWA (PIN)
-    participant API as USS server
+    participant API as SEMS server
     participant C as COA panel
     participant T as TVP panel
     participant S as SSG panel

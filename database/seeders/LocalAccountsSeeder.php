@@ -49,10 +49,10 @@ final class LocalAccountsSeeder extends Seeder
             return;
         }
 
-        $password = config('uss.local_accounts.password');
+        $password = config('sems.local_accounts.password');
 
         if (! is_string($password) || $password === '') {
-            $this->command->error('Set USS_LOCAL_ACCOUNTS_PASSWORD in .env first. The password is never stored in the repository.');
+            $this->command->error('Set SEMS_LOCAL_ACCOUNTS_PASSWORD in .env first. The password is never stored in the repository.');
 
             return;
         }

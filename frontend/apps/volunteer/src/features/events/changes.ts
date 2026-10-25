@@ -1,5 +1,5 @@
-import type { Assignment, VolunteerEvent } from '@trackbase/api-client';
-import type { ToastInput } from '@trackbase/ui';
+import type { Assignment, VolunteerEvent } from '@sems/api-client';
+import type { ToastInput } from '@sems/ui';
 import { safeServerText } from '../../shared/problems';
 import { scopeLabel } from './scope';
 import type { StatusChange } from './statusSync';

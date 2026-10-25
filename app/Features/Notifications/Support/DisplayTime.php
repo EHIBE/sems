@@ -19,7 +19,7 @@ final readonly class DisplayTime
 
     public function timezone(): string
     {
-        $timezone = $this->config->get('uss.display_timezone');
+        $timezone = $this->config->get('sems.display_timezone');
 
         return is_string($timezone) && $timezone !== '' ? $timezone : self::FALLBACK_TIMEZONE;
     }

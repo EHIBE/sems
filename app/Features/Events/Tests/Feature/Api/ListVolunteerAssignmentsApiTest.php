@@ -184,7 +184,7 @@ it('rejects an unknown bucket with a validation problem', function (string $buck
     assignmentsRequest($token, '?bucket='.$bucket)
         ->assertUnprocessable()
         ->assertHeader('Content-Type', 'application/problem+json')
-        ->assertJsonPath('type', 'https://uss.example/problems/validation-failed')
+        ->assertJsonPath('type', 'https://sems.example/problems/validation-failed')
         ->assertJsonPath('status', 422)
         ->assertJsonStructure(['type', 'title', 'status', 'detail', 'errors' => ['bucket']]);
 })->with(['yesterday', 'TODAY', '1', '']);
@@ -199,7 +199,7 @@ it('answers a request without a token with an unauthenticated problem', function
     assignmentsRequest(null)
         ->assertUnauthorized()
         ->assertHeader('Content-Type', 'application/problem+json')
-        ->assertJsonPath('type', 'https://uss.example/problems/unauthenticated');
+        ->assertJsonPath('type', 'https://sems.example/problems/unauthenticated');
 });
 
 it('answers a malformed, expired or revoked token with an unauthenticated problem', function (): void {
@@ -220,7 +220,7 @@ it('refuses a token without the volunteer ability', function (): void {
     assignmentsRequest($token)
         ->assertForbidden()
         ->assertHeader('Content-Type', 'application/problem+json')
-        ->assertJsonPath('type', 'https://uss.example/problems/forbidden');
+        ->assertJsonPath('type', 'https://sems.example/problems/forbidden');
 });
 
 it('blocks a volunteer who still has to change the password', function (): void {
@@ -238,7 +238,7 @@ it('refuses a staff account even when its token carries the volunteer ability an
 
     assignmentsRequest($token)
         ->assertForbidden()
-        ->assertJsonPath('type', 'https://uss.example/problems/forbidden');
+        ->assertJsonPath('type', 'https://sems.example/problems/forbidden');
 
     $audit = Support::audit('auth.denied');
 
@@ -256,7 +256,7 @@ it('refuses a deactivated account', function (): void {
 });
 
 it('limits reads per token and answers with a rate limit problem', function (): void {
-    config(['uss.rate_limits.read_per_minute' => 2]);
+    config(['sems.rate_limits.read_per_minute' => 2]);
     [, $token] = volunteerWithToken();
 
     assignmentsRequest($token)->assertOk();
@@ -265,11 +265,11 @@ it('limits reads per token and answers with a rate limit problem', function (): 
         ->assertStatus(429)
         ->assertHeader('Content-Type', 'application/problem+json')
         ->assertHeader('Retry-After')
-        ->assertJsonPath('type', 'https://uss.example/problems/rate-limited');
+        ->assertJsonPath('type', 'https://sems.example/problems/rate-limited');
 });
 
 it('does not use the write limiter for reads', function (): void {
-    config(['uss.rate_limits.write_per_minute' => 1]);
+    config(['sems.rate_limits.write_per_minute' => 1]);
     [, $token] = volunteerWithToken();
 
     assignmentsRequest($token)->assertOk();

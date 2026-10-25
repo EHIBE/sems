@@ -1,4 +1,4 @@
-import type { EventEntry } from '@trackbase/api-client';
+import type { EventEntry } from '@sems/api-client';
 import { emptyDraft, type ResultDraft } from './draft';
 
 export function reconcileDraft(

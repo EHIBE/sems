@@ -1,5 +1,5 @@
-import type { ResultVersion } from '@trackbase/api-client';
-import type { ResultStatus } from '@trackbase/ui';
+import type { ResultVersion } from '@sems/api-client';
+import type { ResultStatus } from '@sems/ui';
 import { safeServerText } from '../../shared/problems';
 import type { ChangeLookup } from '../events/changes';
 import { statusForVersion } from '../events/scope';

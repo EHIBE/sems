@@ -28,7 +28,7 @@ final class InvalidHealthActionException extends ProblemException
     public static function backupNotEncrypted(): self
     {
         return self::withErrors(
-            ['backup' => ['The archive would be written without a password. Set USS_BACKUP_ARCHIVE_PASSWORD in the server environment file, then start the backup again.']],
+            ['backup' => ['The archive would be written without a password. Set SEMS_BACKUP_ARCHIVE_PASSWORD in the server environment file, then start the backup again.']],
             'The backup cannot be started.',
         );
     }

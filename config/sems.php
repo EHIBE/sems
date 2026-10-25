@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'problem_base_url' => env('USS_PROBLEM_BASE_URL', 'https://uss.example/problems'),
+    'problem_base_url' => env('SEMS_PROBLEM_BASE_URL', 'https://sems.example/problems'),
 
     'display_timezone' => 'Asia/Manila',
 
@@ -29,11 +29,11 @@ return [
     ],
 
     'backup' => [
-        'offsite_disk' => env('USS_BACKUP_OFFSITE_DISK'),
-        'archive_password' => env('USS_BACKUP_ARCHIVE_PASSWORD'),
+        'offsite_disk' => env('SEMS_BACKUP_OFFSITE_DISK'),
+        'archive_password' => env('SEMS_BACKUP_ARCHIVE_PASSWORD'),
     ],
 
     'local_accounts' => [
-        'password' => env('USS_LOCAL_ACCOUNTS_PASSWORD'),
+        'password' => env('SEMS_LOCAL_ACCOUNTS_PASSWORD'),
     ],
 ];

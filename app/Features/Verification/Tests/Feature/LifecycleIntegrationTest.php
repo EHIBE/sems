@@ -151,7 +151,7 @@ it('gives an expired claim back to the queue so another member can finish the re
     $submitted = verificationSubmittedBy($volunteer, $event, $bc, $ceat, $ceas);
     resolve(OpenResultAction::class)->execute($first, new OpenResultData($submitted->id, 1));
     $clock->advance('+11 minutes');
-    Artisan::call('uss:verification:expire-claims');
+    Artisan::call('sems:verification:expire-claims');
 
     expect(VerificationWorld::stateOf($submitted->id))->toBe('submitted');
     expect(Claim::query()->count())->toBe(0);

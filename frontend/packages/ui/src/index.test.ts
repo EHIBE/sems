@@ -68,7 +68,7 @@ const functions = [
     'validateStepperValue',
 ];
 
-describe('public API of @trackbase/ui', () => {
+describe('public API of @sems/ui', () => {
     it.each(components)('exports the %s component', (name) => {
         const component: unknown = Reflect.get(ui, name);
 

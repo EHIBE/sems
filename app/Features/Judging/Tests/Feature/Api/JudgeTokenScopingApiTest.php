@@ -53,7 +53,7 @@ it('answers 401 without a token', function (string $method, string $name): void 
     $response = JudgeApi::json($method, judgingRouteUrl($name, $scene->roundId()), null, judgingRouteBody($name));
 
     $response->assertUnauthorized()->assertHeader('Content-Type', 'application/problem+json');
-    expect(JudgeApi::body($response)['type'])->toBe('https://uss.example/problems/unauthenticated');
+    expect(JudgeApi::body($response)['type'])->toBe('https://sems.example/problems/unauthenticated');
 })->with('judging every judge route');
 
 it('answers 401 to a token that does not exist', function (string $method, string $name): void {
@@ -81,7 +81,7 @@ it('answers 403 to a volunteer token and audits the attempt', function (string $
     $response = JudgeApi::json($method, judgingRouteUrl($name, $scene->roundId()), $token, judgingRouteBody($name));
 
     $response->assertForbidden()->assertHeader('Content-Type', 'application/problem+json');
-    expect(JudgeApi::body($response)['type'])->toBe('https://uss.example/problems/forbidden');
+    expect(JudgeApi::body($response)['type'])->toBe('https://sems.example/problems/forbidden');
 
     $rows = AuditRows::all('auth.denied');
 
@@ -107,7 +107,7 @@ it('answers 404 for a round of another event and audits it', function (string $m
     $response = JudgeApi::json($method, judgingRouteUrl($name, $other->roundId()), $token, judgingRouteBody($name));
 
     $response->assertNotFound()->assertHeader('Content-Type', 'application/problem+json');
-    expect(JudgeApi::body($response)['type'])->toBe('https://uss.example/problems/not-found');
+    expect(JudgeApi::body($response)['type'])->toBe('https://sems.example/problems/not-found');
     expect(AuditRows::all('auth.denied')[0]['reason'])->toBe('judging.round_out_of_scope');
     expect(JudgeScore::query()->count())->toBe(0);
     expect(JudgeRoundLock::query()->count())->toBe(0);

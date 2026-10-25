@@ -1,4 +1,4 @@
-import { initTheme } from '@trackbase/ui';
+import { initTheme } from '@sems/ui';
 import { createApp } from 'vue';
 import { createWebHistory } from 'vue-router';
 import App from './App.vue';

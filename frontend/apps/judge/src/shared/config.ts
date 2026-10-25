@@ -1,4 +1,4 @@
-export const APP_NAME = 'TrackBase Judge';
+export const APP_NAME = 'SEMS Judge';
 
 export const ROUND_POLL_MS = 30_000;
 
@@ -10,7 +10,7 @@ export const SAVE_DEBOUNCE_MS = 800;
 
 export const DEVICE_OWNER = 'device';
 
-export const DATABASE_NAME = 'trackbase-judge-offline';
+export const DATABASE_NAME = 'sems-judge-offline';
 
 export const PIN_LENGTH = 6;
 

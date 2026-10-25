@@ -1,5 +1,5 @@
-import type { VolunteerBucket, Assignment } from '@trackbase/api-client';
-import type { ReadSource } from '@trackbase/offline-queue';
+import type { VolunteerBucket, Assignment } from '@sems/api-client';
+import type { ReadSource } from '@sems/offline-queue';
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import { describeFailure } from '../../shared/problems';

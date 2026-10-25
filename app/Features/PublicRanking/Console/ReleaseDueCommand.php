@@ -13,7 +13,7 @@ use Illuminate\Console\Command;
 
 final class ReleaseDueCommand extends Command
 {
-    protected $signature = 'uss:release-due';
+    protected $signature = 'sems:release-due';
 
     protected $description = 'Publish the final rankings whose release time has passed and rewrite the public snapshot';
 

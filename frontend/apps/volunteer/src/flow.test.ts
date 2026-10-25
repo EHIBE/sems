@@ -2,8 +2,8 @@ import {
     NetworkError,
     ProblemError,
     type ResultVersion,
-} from '@trackbase/api-client';
-import { useToasts } from '@trackbase/ui';
+} from '@sems/api-client';
+import { useToasts } from '@sems/ui';
 import type { Pinia } from 'pinia';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { useSessionStore } from './features/auth/useSessionStore';
@@ -185,7 +185,7 @@ describe('sending (OFF-06, OFF-08)', () => {
         const { world, calls } = setup({
             submit: async () => {
                 throw new ProblemError({
-                    type: 'https://uss.example/problems/version-conflict',
+                    type: 'https://sems.example/problems/version-conflict',
                     title: 'Version conflict',
                     status: 409,
                     detail: 'A result for this event and scope is already in review or official.',

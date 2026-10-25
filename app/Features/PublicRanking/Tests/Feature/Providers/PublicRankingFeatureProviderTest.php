@@ -18,10 +18,10 @@ afterEach(function (): void {
 
 it('reads the snapshot settings from the configuration', function (): void {
     config([
-        'uss.public_snapshot.path' => '/srv/board/standings.json',
-        'uss.public_snapshot.recent_limit' => 12,
-        'uss.public_snapshot.correction_note_hours' => 6,
-        'uss.display_timezone' => 'Asia/Manila',
+        'sems.public_snapshot.path' => '/srv/board/standings.json',
+        'sems.public_snapshot.recent_limit' => 12,
+        'sems.public_snapshot.correction_note_hours' => 6,
+        'sems.display_timezone' => 'Asia/Manila',
     ]);
     app()->forgetInstance(PublicSnapshotSettings::class);
 
@@ -35,10 +35,10 @@ it('reads the snapshot settings from the configuration', function (): void {
 
 it('falls back to the documented defaults when the configuration is unusable', function (): void {
     config([
-        'uss.public_snapshot.path' => '',
-        'uss.public_snapshot.recent_limit' => 0,
-        'uss.public_snapshot.correction_note_hours' => 'many',
-        'uss.display_timezone' => null,
+        'sems.public_snapshot.path' => '',
+        'sems.public_snapshot.recent_limit' => 0,
+        'sems.public_snapshot.correction_note_hours' => 'many',
+        'sems.display_timezone' => null,
     ]);
     app()->forgetInstance(PublicSnapshotSettings::class);
 
@@ -83,6 +83,6 @@ it('throttles the api route with the read limiter and leaves the board route ope
     $api = Route::getRoutes()->getByName('api.public.standings');
     $board = Route::getRoutes()->getByName('board.standings');
 
-    expect($api?->gatherMiddleware())->toContain('throttle:uss-api-read');
+    expect($api?->gatherMiddleware())->toContain('throttle:sems-api-read');
     expect($board?->gatherMiddleware())->not->toContain('web');
 });

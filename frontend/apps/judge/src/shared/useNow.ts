@@ -1,4 +1,4 @@
-import type { Clock } from '@trackbase/offline-queue';
+import type { Clock } from '@sems/offline-queue';
 import { onBeforeUnmount, onMounted, ref, type Ref } from 'vue';
 import { CLOCK_TICK_MS } from './config';
 

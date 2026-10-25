@@ -9,7 +9,7 @@ import {
     LaneRow,
     SkeletonRows,
     StatusBadge,
-} from '@trackbase/ui';
+} from '@sems/ui';
 import { ChevronRight } from 'lucide-vue-next';
 import { watch } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
@@ -69,7 +69,7 @@ watch(
             <template v-else>
                 <InstallPrompt
                     :can-install="installPrompt.canInstall.value"
-                    title="Install TrackBase Judge"
+                    title="Install SEMS Judge"
                     description="It opens faster and keeps working without a signal."
                     @install="installPrompt.install()"
                     @dismiss="installPrompt.dismiss()"

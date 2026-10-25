@@ -7,7 +7,7 @@
 | Owns IDs | Rules `PUB-01` to `PUB-08`. Requirements are `FR-PUB-*` in [02-functional-requirements.md](02-functional-requirements.md) |
 | Decisions | D7, D18, D27, D29, ADR-18, ADR-20, ADR-27 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [04-architecture.md](04-architecture.md) |
-| Status | Rewritten in TB-2, 2026-10-09. Updated to the as-built feature in TB-11, 2026-10-10 (`app/Features/PublicRanking`, `resources/js/pages/Ranking.vue`, `resources/js/components/public`). The nginx behaviour (stale shell, snapshot file, caching) is written in `deploy/nginx/trackbase-uss.conf` and has never run on a host: spike S5 is open. The 105 second timing is arithmetic, not a measurement. Corrected after the TB-11 review pass, 2026-10-10: the payload carries `edition.id`, the file is served and removed by edition, a release run that released nothing sends no `ReleaseCompleted`, and a close is refused while approved results wait for release |
+| Status | Rewritten in TB-2, 2026-10-09. Updated to the as-built feature in TB-11, 2026-10-10 (`app/Features/PublicRanking`, `resources/js/pages/Ranking.vue`, `resources/js/components/public`). The nginx behaviour (stale shell, snapshot file, caching) is written in `deploy/nginx/sems.conf` and has never run on a host: spike S5 is open. The 105 second timing is arithmetic, not a measurement. Corrected after the TB-11 review pass, 2026-10-10: the payload carries `edition.id`, the file is served and removed by edition, a release run that released nothing sends no `ReleaseCompleted`, and a close is refused while approved results wait for release |
 
 ## Purpose and rules
 
@@ -34,7 +34,7 @@ sequenceDiagram
     participant F as standings.json
     participant N as nginx
     participant B as Browser, polls every 30 s
-    S->>R: uss:release-due, withoutOverlapping
+    S->>R: sems:release-due, withoutOverlapping
     R->>DB: find official final versions, release_at passed, published_at empty, active real edition
     R->>DB: mark published, compute released standings, store standing snapshot and published snapshot version n, audit row
     DB-->>R: commit
@@ -45,13 +45,13 @@ sequenceDiagram
     N-->>B: 200 with new ETag, or 304 if unchanged
 ```
 
-1. A scheduler entry runs `uss:release-due` every minute with `withoutOverlapping` (`routes/console.php`).
+1. A scheduler entry runs `sems:release-due` every minute with `withoutOverlapping` (`routes/console.php`).
 2. `ReleaseDueAction` finds official versions of final rankings with `release_at <= now` and no `published_at`, in the active real edition.
 3. In one transaction it marks them published (`MarkVersionsPublishedAction`, the Submissions public Action), recomputes the **released** standings from published versions only (`RecomputeStandingsAction`, the Standings public Action, which stores the `standing_snapshots` row), builds the document with the pure `SnapshotBuilder`, and stores a `published_snapshots` row with the next `version` and a `release.run` audit row.
 4. After the commit it writes `storage/app/board/standings.json` with a temporary file in the same folder, `fsync`, mode 0644 and an atomic rename, then dispatches `ReleaseCompleted` (which Notifications and Health listen to) **only when the run released at least one version**. A repair of the file, or the final snapshot of a closed edition, dispatches nothing, so Health's last release time and the "Public release done" notification follow real releases only. The write refuses a document whose `version` differs from the version being written. Known limitation: when a release commits and the file write then fails, the next run repairs the file as a rewrite, and no `ReleaseCompleted` is sent for that release.
 5. The command is idempotent. When nothing is due it compares the newest `published_snapshots` row with the file (its `edition.id`, `version` and `generated_at`) and rewrites the file when they differ, with an audit row `release.run` and the reason `snapshot_file_rewritten`. When no snapshot belongs to the current public edition (for example the active real edition has not released yet) and a file exists, the run removes the file with an audit row `release.run`, the reason `snapshot_file_removed` and the outcome `Cleared`, and prints `Removed the snapshot file because no snapshot belongs to the current edition.` nginx serves the file directly, so it can still serve an old file for up to one scheduler tick (60 s) before the removal. If the file write fails after the commit, the command prints the error and exits with failure, and the next run rewrites the file.
 6. Closing an edition: when no real edition is active and the newest snapshot belongs to a closed real edition that is not yet final, the next run stores one more snapshot version with `final: true` (reason `edition_closed`) and writes it. After that nothing new is released.
-7. Failure handling: if it fails it runs again the next minute. The Health feature raises a `health.alert` to JPG when the release lag passes the `health.release_lag_minutes` setting (5 minutes by default) and when the scheduler has not ticked for `health.scheduler_stale_minutes` (3 by default). Both alerts are evaluated by `uss:health:check` from its own cron line every 5 minutes, so a dead scheduler is still noticed ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md)). These are two different measures: lag of a due release, and age of the last run.
+7. Failure handling: if it fails it runs again the next minute. The Health feature raises a `health.alert` to JPG when the release lag passes the `health.release_lag_minutes` setting (5 minutes by default) and when the scheduler has not ticked for `health.scheduler_stale_minutes` (3 by default). Both alerts are evaluated by `sems:health:check` from its own cron line every 5 minutes, so a dead scheduler is still noticed ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md)). These are two different measures: lag of a due release, and age of the last run.
 
 Why a scheduled command and not a delayed queue job (ADR-18): the queue docs note delayed dispatch is supported, but a two-hour delay held in the database queue is fragile across restarts and cache loss. A timestamp plus a minute scheduler is simpler and recoverable.
 
@@ -59,7 +59,7 @@ Why a scheduled command and not a delayed queue job (ADR-18): the queue docs not
 
 ## Snapshot content
 
-Target: under 8 KB gzip (NFR-PERF-005). The earlier estimate of about 20 KB uncompressed and about 5 KB gzip was made for 50 recent results. The snapshot now carries 20 (`uss.public_snapshot.recent_limit`), so it is smaller. The load test replaces the estimate with a measurement.
+Target: under 8 KB gzip (NFR-PERF-005). The earlier estimate of about 20 KB uncompressed and about 5 KB gzip was made for 50 recent results. The snapshot now carries 20 (`sems.public_snapshot.recent_limit`), so it is smaller. The load test replaces the estimate with a measurement.
 
 | Field | Content |
 |---|---|
@@ -68,7 +68,7 @@ Target: under 8 KB gzip (NFR-PERF-005). The earlier estimate of about 20 KB unco
 | `version` | Integer counter, equal to `published_snapshots.version`. Each edition counts from 1 |
 | `final` | Boolean. True only for the snapshot stored when the edition was closed |
 | `standings[]` | `rank`, `department` (`code`, `name`, `team_name`, `colors` with `fill`, `text`, `outline`), `points` (a number with one decimal), `gold`, `silver`, `bronze`, `events_counted`, `tied` |
-| `recent[]` | Last 20 released final rankings, newest first: `event`, `category`, `ranks[]` (`rank`, `code`), `released_at`, `corrected`, `previous_ranks[]` while the correction is less than 24 hours old (`uss.public_snapshot.correction_note_hours`) |
+| `recent[]` | Last 20 released final rankings, newest first: `event`, `category`, `ranks[]` (`rank`, `code`), `released_at`, `corrected`, `previous_ranks[]` while the correction is less than 24 hours old (`sems.public_snapshot.correction_note_hours`) |
 | `categories[]` | R2 per-category standings. Not built |
 | `notes[]` | One sentence per group of tied departments: "BC and CEAT are tied on points and every tie-break rule. COA will decide." |
 
@@ -134,7 +134,7 @@ The document the page shows, the file and the API all come from the same `publis
 | Layer | Setting |
 |---|---|
 | Browser | Poll every 30 s (plus or minus 10 percent) with `If-None-Match`. A 304 costs almost nothing. Pause when the tab is hidden and poll at once when it is shown again. A failure backs off to at most 5 minutes. A request times out at 10 s. The request omits credentials |
-| nginx, snapshot | `deploy/nginx/trackbase-uss.conf` serves `/board/standings.json` from `shared/storage/app/board/standings.json` with `Cache-Control: public, max-age=15, stale-while-revalidate=60` and an ETag, behind a request-rate zone, and passes to PHP only when the file is missing. The PHP app is not involved while the file exists, so nginx cannot check the edition of the file: an old file is served until the release run removes it, which is at most one scheduler tick (60 s) |
+| nginx, snapshot | `deploy/nginx/sems.conf` serves `/board/standings.json` from `shared/storage/app/board/standings.json` with `Cache-Control: public, max-age=15, stale-while-revalidate=60` and an ETag, behind a request-rate zone, and passes to PHP only when the file is missing. The PHP app is not involved while the file exists, so nginx cannot check the edition of the file: an old file is served until the release run removes it, which is at most one scheduler tick (60 s) |
 | nginx, page shell | Caches the HTML of `/` for 60 s in a FastCGI cache and serves it stale when PHP or MySQL errors, with a lock and a background update (D27). The shell is identical for everyone. A request with an Inertia header bypasses the cache and is not stored in it, so an Inertia JSON visit cannot replace the HTML a browser navigation reads |
 | Static assets | The PWA assets under `/volunteer/assets/` and `/judge/assets/` have hashed filenames and a one-year `immutable` cache. The file has no cache rule for the Inertia build assets under `/build/` |
 | Optional CDN | A free CDN in front, if NDDU IT allows DNS changes (OI-26). Not required |
@@ -163,7 +163,7 @@ The component tree is `resources/js/components/public` (`RankingBoard`, `Standin
 - Mobile first, single column on a narrow screen.
 - Team colours only on small badges and bars, never as text on white without the accessible variant ([16-ux-and-ui.md](16-ux-and-ui.md)).
 - The page sets a title (`{edition name} standings`), a description, `og:type`, `og:title`, `og:description` and the Twitter `summary` card. **No `og:image` is set**: a static image needs the logo permission of OI-51, so FR-PUB-011 is met without the image until that is answered.
-- No analytics scripts and no cookies. The only browser storage is the light or dark choice in `localStorage` (`uss.public.theme`). If SSG wants counts, use server access logs only.
+- No analytics scripts and no cookies. The only browser storage is the light or dark choice in `localStorage` (`sems.public.theme`). If SSG wants counts, use server access logs only.
 - Dark mode (follows the system setting, with a toggle) and WCAG 2.2 AA (FR-PUB-010) by design. No accessibility tool has been run against the page (axe is not installed, [20-testing.md](20-testing.md)).
 - English only (OI-18).
 - The page footer states that it shows department standings only, sets no cookies and collects no personal data.

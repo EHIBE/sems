@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Banner, Button, buttonVariants, OfflineBanner } from '@trackbase/ui';
+import { Banner, Button, buttonVariants, OfflineBanner } from '@sems/ui';
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useSessionStore } from '../../features/auth/useSessionStore';

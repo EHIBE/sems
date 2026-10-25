@@ -73,7 +73,7 @@ final class NotificationLogPage extends Page implements HasTable
 
     public function table(Table $table): Table
     {
-        $displayTimezone = config()->string('uss.display_timezone');
+        $displayTimezone = config()->string('sems.display_timezone');
         $editionNames = [];
         $rehearsals = [];
 

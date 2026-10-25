@@ -42,7 +42,7 @@ describe('problemFromResponse', () => {
             status: 409,
             endpoint: 'api.volunteer.results.update',
             body: {
-                type: 'https://uss.example/problems/version-conflict',
+                type: 'https://sems.example/problems/version-conflict',
                 title: 'Version conflict',
                 status: 409,
                 detail: 'The result was already reviewed.',
@@ -66,7 +66,7 @@ describe('problemFromResponse', () => {
             status: 503,
             endpoint: 'x',
             body: {
-                type: 'https://uss.example/problems/server-error',
+                type: 'https://sems.example/problems/server-error',
                 status: 200,
             },
             retryAfterHeader: '60',
@@ -112,7 +112,7 @@ describe('problemFromResponse', () => {
             status: 409,
             endpoint: 'x',
             body: {
-                type: 'https://uss.example/problems/version-conflict',
+                type: 'https://sems.example/problems/version-conflict',
                 detail: 'The same request is still being processed. Retry shortly.',
                 retryable: true,
             },
@@ -129,7 +129,7 @@ describe('problemFromResponse', () => {
             status: 422,
             endpoint: 'x',
             body: {
-                type: 'https://uss.example/problems/validation-failed',
+                type: 'https://sems.example/problems/validation-failed',
                 errors: {
                     reason: ['Too short.'],
                     photo: ['Required.', 'Bad.'],

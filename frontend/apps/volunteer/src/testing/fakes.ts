@@ -1,4 +1,4 @@
-import type { ResultHistoryPage } from '@trackbase/api-client';
+import type { ResultHistoryPage } from '@sems/api-client';
 import type { ApiGateway } from '../api/gateway';
 
 type VolunteerApi = ApiGateway['volunteer'];

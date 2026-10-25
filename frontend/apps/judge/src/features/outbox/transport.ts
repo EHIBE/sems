@@ -10,7 +10,7 @@ import {
     toManilaIso,
     type JudgeLockResult,
     type JudgeScoresSaved,
-} from '@trackbase/api-client';
+} from '@sems/api-client';
 import {
     classifyFailure,
     type JsonObject,
@@ -19,7 +19,7 @@ import {
     type SendContext,
     type SendResult,
     type Transport,
-} from '@trackbase/offline-queue';
+} from '@sems/offline-queue';
 import type { ScoringApi } from '../../api/gateway';
 import { describeFailure, safeServerText } from '../../shared/problems';
 import {

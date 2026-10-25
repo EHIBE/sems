@@ -59,7 +59,7 @@ function judgingSampleResources(): array
             ['locked', 'revision', 'locked_at'],
         ],
         JudgeTokenResource::class => [
-            new JudgeTokenResource(new IssuedJudgeTokenData('1|uss_secret', CarbonImmutable::parse('2026-12-14 16:00:00', 'UTC'), ['judge:event:42'], 'HYS-J03', 'Judge Reyes', 77)),
+            new JudgeTokenResource(new IssuedJudgeTokenData('1|sems_secret', CarbonImmutable::parse('2026-12-14 16:00:00', 'UTC'), ['judge:event:42'], 'HYS-J03', 'Judge Reyes', 77)),
             ['token', 'expires_at', 'abilities', 'judge'],
         ],
     ];
