@@ -103,6 +103,11 @@ describe('app chrome', () => {
         );
 
         expect(index).toContain('data-app="volunteer"');
-        expect(index).toContain('href="/favicon.ico"');
+        expect(index).toContain('href="%BASE_URL%favicon.svg?v=3"');
+        expect(index).toContain('href="%BASE_URL%favicon.ico?v=3"');
+        expect(index).toContain(
+            'href="%BASE_URL%apple-touch-icon-180x180.png?v=3"',
+        );
+        expect(index).not.toMatch(/href="\/(?:volunteer\/)?favicon/);
     });
 });

@@ -6,9 +6,9 @@
         <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
         <meta name="theme-color" content="#0f1511" media="(prefers-color-scheme: dark)">
 
-        <link rel="icon" href="/favicon.ico?v=2" sizes="any">
-        <link rel="icon" href="/icon-192.png?v=2" type="image/png" sizes="192x192">
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+        <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
+        <link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 
         @vite(['resources/css/app.css', 'resources/js/app.ts', "resources/js/pages/{$page['component']}.vue"])
         <x-inertia::head>

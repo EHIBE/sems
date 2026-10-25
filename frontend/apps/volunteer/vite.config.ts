@@ -38,7 +38,6 @@ export default defineConfig({
             },
             injectManifest: {
                 globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
-                globIgnores: ['icon.png'],
             },
             pwaAssets: {
                 config: true,

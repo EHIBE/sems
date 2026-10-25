@@ -12,7 +12,7 @@ export default defineConfig({
     preset: {
         transparent: {
             sizes: [64, 192, 512],
-            padding: 0.05,
+            padding: 0,
             resizeOptions: { background: BACKGROUND, fit: 'contain' },
         },
         maskable: {

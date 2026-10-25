@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import type { Pinia } from 'pinia';
 import { beforeEach, describe, expect, it } from 'vite-plus/test';
 import { useRoundStore } from '../../features/rounds/useRoundStore';
@@ -262,5 +263,20 @@ describe('install prompt', () => {
         prompt.dismiss();
 
         expect(prompt.canInstall.value).toBe(false);
+    });
+
+    it('links the judge icons through the app base path', () => {
+        const index = readFileSync(
+            new URL('../../../index.html', import.meta.url),
+            'utf8',
+        );
+
+        expect(index).toContain('data-app="judge"');
+        expect(index).toContain('href="%BASE_URL%favicon.svg?v=3"');
+        expect(index).toContain('href="%BASE_URL%favicon.ico?v=3"');
+        expect(index).toContain(
+            'href="%BASE_URL%apple-touch-icon-180x180.png?v=3"',
+        );
+        expect(index).not.toMatch(/href="\/(?:judge\/)?favicon/);
     });
 });
