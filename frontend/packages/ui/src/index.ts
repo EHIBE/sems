@@ -52,6 +52,8 @@ export type {
     SyncPillState,
 } from './components/status/syncPill';
 export { default as Wordmark } from './components/brand/Wordmark.vue';
+export { SEMS_MARK, SEMS_WORDMARK } from './components/brand/artwork';
+export type { BrandArtwork } from './components/brand/artwork';
 export { default as ScoreNumeral } from './components/scoreboard/ScoreNumeral.vue';
 export { default as RankPlate } from './components/scoreboard/RankPlate.vue';
 export { badgeVariants } from './components/status/badge.variants';

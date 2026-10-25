@@ -54,9 +54,8 @@ describe('judge chrome states', () => {
     it('marks the wordmark with the judge app label on top level screens', async () => {
         const { html, text } = await renderPath(createWorld(), '/account');
 
-        expect(text).toContain('SEMS');
+        expect(html).toContain('aria-label="SEMS"');
         expect(text).toContain('Judge');
-        expect(html).toContain('uppercase');
     });
 
     it('shows a progress dot per PIN digit on the sign-in screen', async () => {

@@ -46,7 +46,7 @@ describe('app chrome', () => {
         const world = createWorld(signedInGateway());
         const { html, text } = await renderPath(world, '/history');
 
-        expect(text).toContain('SEMS');
+        expect(html).toContain('aria-label="SEMS"');
         expect(text).toContain('Volunteer');
         expect(html.match(/data-testid="sync-status"/g)).toHaveLength(1);
         expect(text).toContain('All sent');

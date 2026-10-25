@@ -19,7 +19,7 @@ describe('login screen (SC-JDG-01)', () => {
         });
 
         expect(text).toContain('Sign in');
-        expect(text).toContain('SEMS');
+        expect(html).toContain('aria-label="SEMS"');
         expect(text).toContain('Judge');
         expect(clean(html)).toMatch(/<label[^>]*>Judge handle/);
         expect(clean(html)).toMatch(/<label[^>]*>PIN/);
