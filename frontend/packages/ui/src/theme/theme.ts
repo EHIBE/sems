@@ -5,6 +5,8 @@ export type ThemePreference = 'system' | 'light' | 'dark';
 export type ResolvedTheme = 'light' | 'dark';
 
 export const THEME_STORAGE_KEY = 'sems.theme';
+export const LEGACY_THEME_STORAGE_KEY = 'sems.public.theme';
+export const THEME_COLOR_SELECTOR = 'meta[name="theme-color"]';
 export const THEME_ATTRIBUTE = 'data-theme';
 export const THEME_MEDIA_QUERY = '(prefers-color-scheme: dark)';
 export const themePreferences: readonly ThemePreference[] = [
@@ -16,6 +18,13 @@ export const themePreferences: readonly ThemePreference[] = [
 export interface KeyValueStore {
     getItem(key: string): string | null;
     setItem(key: string, value: string): void;
+    removeItem?(key: string): void;
+}
+
+export interface ThemeColorMeta {
+    readonly media: string;
+    getAttribute(name: string): string | null;
+    setAttribute(name: string, value: string): void;
 }
 
 export interface ThemeStorage {
@@ -38,6 +47,7 @@ export interface ThemeDependencies {
     storage: ThemeStorage;
     query: SystemThemeQuery | null;
     root: ThemeRoot | null;
+    metas?: () => Iterable<ThemeColorMeta>;
 }
 
 export interface ThemeController {
@@ -80,6 +90,56 @@ export function nextThemePreference(
     }
 }
 
+export function themeColorFor(
+    meta: ThemeColorMeta,
+    preference: ThemePreference,
+    resolved: ResolvedTheme,
+): string | null {
+    const scheme =
+        preference === 'system'
+            ? meta.media.includes('dark')
+                ? 'dark'
+                : 'light'
+            : resolved;
+
+    return meta.getAttribute(`data-${scheme}`);
+}
+
+export function syncThemeColor(
+    metas: Iterable<ThemeColorMeta>,
+    preference: ThemePreference,
+    resolved: ResolvedTheme,
+): void {
+    for (const meta of metas) {
+        const colour = themeColorFor(meta, preference, resolved);
+
+        if (colour !== null) {
+            meta.setAttribute('content', colour);
+        }
+    }
+}
+
+function migrateLegacyPreference(
+    store: KeyValueStore,
+    key: string,
+): string | null {
+    const legacy = store.getItem(LEGACY_THEME_STORAGE_KEY);
+
+    if (legacy === null) {
+        return null;
+    }
+
+    store.removeItem?.(LEGACY_THEME_STORAGE_KEY);
+
+    if (legacy !== 'light' && legacy !== 'dark') {
+        return null;
+    }
+
+    store.setItem(key, legacy);
+
+    return legacy;
+}
+
 export function createThemeStorage(
     store: KeyValueStore | null,
     key: string = THEME_STORAGE_KEY,
@@ -91,7 +151,9 @@ export function createThemeStorage(
             }
 
             try {
-                return store.getItem(key);
+                return (
+                    store.getItem(key) ?? migrateLegacyPreference(store, key)
+                );
             } catch {
                 return null;
             }
@@ -113,7 +175,7 @@ export function createThemeStorage(
 export function createThemeController(
     dependencies: ThemeDependencies,
 ): ThemeController {
-    const { storage, query, root } = dependencies;
+    const { storage, query, root, metas } = dependencies;
     const preference = ref<ThemePreference>(
         parseThemePreference(storage.read()),
     );
@@ -124,6 +186,8 @@ export function createThemeController(
             preference.value,
             query?.matches ?? false,
         );
+
+        syncThemeColor(metas?.() ?? [], preference.value, resolved.value);
 
         if (root === null) {
             return;
@@ -189,6 +253,14 @@ export function initTheme(): ThemeController {
         storage: createThemeStorage(browserKeyValueStore()),
         query,
         root: hasWindow ? document.documentElement : null,
+        metas: () =>
+            hasWindow
+                ? Array.from(
+                      document.querySelectorAll<HTMLMetaElement>(
+                          THEME_COLOR_SELECTOR,
+                      ),
+                  )
+                : [],
     });
 
     return sharedController;

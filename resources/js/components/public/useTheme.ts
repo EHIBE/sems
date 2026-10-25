@@ -1,13 +1,20 @@
+import {
+    LEGACY_THEME_STORAGE_KEY,
+    THEME_ATTRIBUTE,
+    THEME_COLOR_SELECTOR,
+    THEME_STORAGE_KEY,
+    createThemeStorage,
+    syncThemeColor,
+    type KeyValueStore,
+    type ThemeColorMeta,
+} from '@sems/ui/theme';
 import { computed, ref, type ComputedRef, type Ref } from 'vue';
 
 export type ThemeChoice = 'light' | 'dark';
 
-export const THEME_STORAGE_KEY = 'sems.public.theme';
+export { LEGACY_THEME_STORAGE_KEY, THEME_STORAGE_KEY };
 
-export interface ThemeStorage {
-    getItem(key: string): string | null;
-    setItem(key: string, value: string): void;
-}
+export type ThemeStorage = KeyValueStore;
 
 export interface ThemeRoot {
     setAttribute(name: string, value: string): void;
@@ -16,6 +23,7 @@ export interface ThemeRoot {
 export interface ThemeDependencies {
     storage?: () => ThemeStorage;
     root?: () => ThemeRoot;
+    metas?: () => Iterable<ThemeColorMeta>;
     prefersDark?: () => boolean;
 }
 
@@ -31,6 +39,16 @@ function isChoice(value: string | null): value is ThemeChoice {
     return value === 'light' || value === 'dark';
 }
 
+function browserStorage(): ThemeStorage {
+    return window.localStorage;
+}
+
+function browserMetas(): Iterable<ThemeColorMeta> {
+    return Array.from(
+        document.querySelectorAll<HTMLMetaElement>(THEME_COLOR_SELECTOR),
+    );
+}
+
 export function useTheme(dependencies: ThemeDependencies = {}): Theme {
     const choice = ref<ThemeChoice | null>(null);
     const systemDark = ref(false);
@@ -39,6 +57,14 @@ export function useTheme(dependencies: ThemeDependencies = {}): Theme {
         () => choice.value ?? (systemDark.value ? 'dark' : 'light'),
     );
     const isDark = computed(() => effective.value === 'dark');
+
+    function storage(): ThemeStorage | null {
+        try {
+            return (dependencies.storage ?? browserStorage)();
+        } catch {
+            return null;
+        }
+    }
 
     function readSystem(): boolean {
         try {
@@ -53,33 +79,21 @@ export function useTheme(dependencies: ThemeDependencies = {}): Theme {
     }
 
     function readStored(): ThemeChoice | null {
-        try {
-            const stored = (
-                dependencies.storage ?? (() => window.localStorage)
-            )().getItem(THEME_STORAGE_KEY);
+        const stored = createThemeStorage(storage()).read();
 
-            return isChoice(stored) ? stored : null;
-        } catch {
-            return null;
-        }
-    }
-
-    function writeStored(value: ThemeChoice): void {
-        try {
-            (dependencies.storage ?? (() => window.localStorage))().setItem(
-                THEME_STORAGE_KEY,
-                value,
-            );
-        } catch {
-            return;
-        }
+        return isChoice(stored) ? stored : null;
     }
 
     function apply(value: ThemeChoice): void {
         try {
             (
                 dependencies.root ?? (() => document.documentElement)
-            )().setAttribute('data-theme', value);
+            )().setAttribute(THEME_ATTRIBUTE, value);
+            syncThemeColor(
+                (dependencies.metas ?? browserMetas)(),
+                value,
+                value,
+            );
         } catch {
             return;
         }
@@ -99,7 +113,7 @@ export function useTheme(dependencies: ThemeDependencies = {}): Theme {
 
         choice.value = next;
         apply(next);
-        writeStored(next);
+        createThemeStorage(storage()).write(next);
     }
 
     return { choice, effective, isDark, restore, toggle };

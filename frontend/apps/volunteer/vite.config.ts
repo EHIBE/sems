@@ -30,7 +30,7 @@ export default defineConfig({
                     'Enter and send intramurals results from the venue, online or offline.',
                 lang: 'en',
                 theme_color: THEME_COLOUR,
-                background_color: '#ffffff',
+                background_color: THEME_COLOUR,
                 display: 'standalone',
                 orientation: 'portrait',
                 scope: BASE,
@@ -42,6 +42,7 @@ export default defineConfig({
             pwaAssets: {
                 config: true,
                 includeHtmlHeadLinks: false,
+                injectThemeColor: false,
             },
             devOptions: {
                 enabled: false,

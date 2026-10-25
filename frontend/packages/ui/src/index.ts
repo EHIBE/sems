@@ -151,7 +151,9 @@ export type {
 } from './logic/toast';
 
 export {
+    LEGACY_THEME_STORAGE_KEY,
     THEME_ATTRIBUTE,
+    THEME_COLOR_SELECTOR,
     THEME_MEDIA_QUERY,
     THEME_STORAGE_KEY,
     browserKeyValueStore,
@@ -161,6 +163,8 @@ export {
     nextThemePreference,
     parseThemePreference,
     resolveTheme,
+    syncThemeColor,
+    themeColorFor,
     themePreferences,
     useTheme,
 } from './theme/theme';
@@ -168,6 +172,7 @@ export type {
     KeyValueStore,
     ResolvedTheme,
     SystemThemeQuery,
+    ThemeColorMeta,
     ThemeController,
     ThemeDependencies,
     ThemePreference,
