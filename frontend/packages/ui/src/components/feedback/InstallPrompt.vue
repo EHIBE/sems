@@ -44,7 +44,7 @@ const emit = defineEmits<{ install: []; dismiss: [] }>();
         />
         <div class="grid min-w-0 flex-[1_1_10rem] break-words">
             <p class="text-base font-bold">{{ title }}</p>
-            <p class="text-fg-muted text-sm">{{ description }}</p>
+            <p class="text-fg text-base">{{ description }}</p>
         </div>
         <div class="flex shrink-0 items-center gap-1">
             <Button variant="ghost" @click="emit('dismiss')">{{

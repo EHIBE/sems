@@ -15,7 +15,7 @@ withDefaults(defineProps<Props>(), {
 </script>
 
 <template>
-    <p v-if="hint !== undefined" :id="hintId" class="text-fg-muted text-sm">
+    <p v-if="hint !== undefined" :id="hintId" class="text-fg text-base">
         {{ hint }}
     </p>
     <div :id="errorId" aria-live="polite">

@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { Lock } from 'lucide-vue-next';
 import { describe, expect, it } from 'vite-plus/test';
 import { h } from 'vue';
 import {
@@ -12,12 +13,20 @@ import { sourceFiles } from '../../testing/sources';
 import Button from '../button/Button.vue';
 import { buttonVariants } from '../button/button.variants';
 import Alert from '../feedback/Alert.vue';
+import Banner from '../feedback/Banner.vue';
 import InstallPrompt from '../feedback/InstallPrompt.vue';
+import FieldMessages from '../form/FieldMessages.vue';
+import FormField from '../form/FormField.vue';
+import Stepper from '../form/Stepper.vue';
 import AppShell from '../layout/AppShell.vue';
+import Card from '../layout/Card.vue';
+import EmptyState from '../layout/EmptyState.vue';
+import PageHeader from '../layout/PageHeader.vue';
 import LaneRow from '../layout/LaneRow.vue';
 import DepartmentChip from '../status/DepartmentChip.vue';
 import ResultPath from '../status/ResultPath.vue';
 import { resultPathSteps } from '../status/resultPath';
+import { statusDefinitions } from '../status/status';
 import SyncPill from '../status/SyncPill.vue';
 
 describe('infield app band', () => {
@@ -219,5 +228,151 @@ describe('DepartmentChip as a bib plate', () => {
             ),
         ).toHaveLength(4);
         expect(textOf(html)).toBe('BC Red Lions');
+    });
+});
+
+describe('kit polish for sunlight and guest judges', () => {
+    it('names the stepper group by a visible label instead of a second aria-label', async () => {
+        const { html } = await render(Stepper, {
+            min: 0,
+            max: 10,
+            label: 'Stage presence',
+            labelledby: 'criterion-3-label',
+        });
+        const group = elementWith(html, 'div', 'role', 'group');
+
+        expect(group?.get('aria-labelledby')).toBe('criterion-3-label');
+        expect(group?.has('aria-label')).toBe(false);
+        expect(
+            elementWith(html, 'input', 'role', 'spinbutton')?.has('aria-label'),
+        ).toBe(false);
+        expect(html).toContain('aria-label="Increase Stage presence"');
+    });
+
+    it('takes the FormField label id when inside a field', async () => {
+        const { html } = await render(
+            FormField,
+            { label: 'Stage presence', id: 'presence' },
+            {
+                default: () =>
+                    h(Stepper, { min: 0, max: 10, label: 'Stage presence' }),
+            },
+        );
+        const group = elementWith(html, 'div', 'role', 'group');
+
+        expect(group?.get('aria-labelledby')).toBe('presence-label');
+        expect(group?.has('aria-label')).toBe(false);
+    });
+
+    it('keeps its own aria-label when no visible label exists', async () => {
+        const { html } = await render(Stepper, {
+            min: 0,
+            max: 10,
+            label: 'Stage presence',
+        });
+
+        expect(
+            elementWith(html, 'div', 'role', 'group')?.get('aria-label'),
+        ).toBe('Stage presence');
+    });
+
+    it('sets hints at 16 px in the normal foreground and keeps errors red', async () => {
+        const { html } = await render(FieldMessages, {
+            hint: 'Between 0 and 10',
+            hintId: 'h',
+            error: 'Too high',
+            errorId: 'e',
+        });
+
+        expect(classesOf(elementWith(html, 'p', 'id', 'h'))).toEqual(
+            expect.arrayContaining(['text-fg', 'text-base']),
+        );
+        expect(html).toContain('text-danger');
+    });
+
+    it('writes the compact install description at 16 px in the foreground', async () => {
+        const { html } = await render(InstallPrompt, {
+            canInstall: true,
+            compact: true,
+        });
+        const description = elementsOf(html, 'p').find(
+            (p) =>
+                classesOf(p).includes('text-base') &&
+                !classesOf(p).includes('font-bold'),
+        );
+
+        expect(classesOf(description)).toContain('text-fg');
+        expect(html).not.toContain('text-sm');
+    });
+
+    it('gives the secondary button a visible border with no transparent override', () => {
+        const secondary = buttonVariants({ variant: 'secondary' }).split(' ');
+
+        expect(secondary).toContain('border-border');
+        expect(secondary).not.toContain('border-transparent');
+        expect(buttonVariants({ variant: 'ghost' })).toContain(
+            'border-transparent',
+        );
+    });
+
+    it('shows Locked in a neutral tone with the lock icon', () => {
+        expect(statusDefinitions.locked.tone).toBe('neutral');
+        expect(statusDefinitions.locked.icon).toBe(Lock);
+    });
+});
+
+describe('kit round two', () => {
+    it('keeps the app label on narrow screens when the header has no sync pill', async () => {
+        const { html } = await render(AppShell, {
+            title: 'Sign in',
+            brand: true,
+            appLabel: 'Judge',
+        });
+        const label = elementsOf(html, 'span').find((span) =>
+            classesOf(span).includes('text-infield-muted'),
+        );
+
+        expect(classesOf(label)).not.toContain('max-[25rem]:sr-only');
+    });
+
+    it('lets a long header title wrap to two lines', async () => {
+        const { html } = await render(AppShell, { title: 'A long title' });
+
+        expect(classesOf(elementsOf(html, 'h1')[0])).toContain('line-clamp-2');
+    });
+
+    it('drops the top rule of a lane card, empty state or error that follows a page header', async () => {
+        const card = await render(Card, { title: 'Status' });
+        const empty = await render(EmptyState, { title: 'Nothing' });
+        const header = await render(PageHeader, { title: 'Rounds' });
+
+        expect(card.html).toContain('[[data-page-header]+&amp;]:border-t-0');
+        expect(empty.html).toContain('[[data-page-header]+&amp;]:border-t-0');
+        expect(header.html).toContain('data-page-header');
+    });
+
+    it('marks rehearsal with an amber hatch while keeping its text and icon', async () => {
+        const { html } = await render(Banner, { kind: 'rehearsal' });
+
+        expect(html).toContain('repeating-linear-gradient');
+        expect(html).toContain('text-accent-soft-ink');
+        expect(textOf(html)).toBe(
+            'Rehearsal edition. Nothing here is official.',
+        );
+        expect(elementsOf(html, 'svg')).toHaveLength(1);
+    });
+
+    it('draws no empty swatch ring when a department has no colour yet', async () => {
+        const { html } = await render(DepartmentChip, { code: 'BC' });
+
+        expect(html).not.toContain('size-3.5');
+    });
+
+    it('offers a danger outline button', () => {
+        const classes = buttonVariants({ variant: 'danger-outline' });
+
+        expect(classes).toContain('border-danger');
+        expect(classes).toContain('text-danger-ink');
+        expect(classes).toContain('bg-transparent');
     });
 });

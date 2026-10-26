@@ -65,14 +65,17 @@ function focusMain(): void {
                             <Wordmark size="md" class="text-infield-ink" />
                             <span
                                 v-if="appLabel !== undefined"
-                                class="border-infield-muted/60 text-infield-muted border-l pl-2.5 text-sm leading-none font-semibold max-[25rem]:sr-only"
+                                :class="[
+                                    'border-infield-muted/60 text-infield-muted border-l pl-2.5 text-sm leading-none font-semibold',
+                                    $slots.actions && 'max-[25rem]:sr-only',
+                                ]"
                                 >{{ appLabel }}</span
                             >
                         </span>
                     </slot>
                     <div class="min-w-0 flex-1 py-1.5">
                         <h1
-                            class="truncate text-lg font-extrabold tracking-tight"
+                            class="line-clamp-2 text-lg leading-tight font-extrabold tracking-tight break-words"
                         >
                             {{ title }}
                         </h1>

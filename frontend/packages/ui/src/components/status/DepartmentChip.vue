@@ -46,18 +46,10 @@ const pins = [
                 :class="cn('bg-lane absolute size-1 rounded-full', pin)"
             />
             <span
+                v-if="swatch !== null"
                 aria-hidden="true"
-                :class="
-                    cn(
-                        'border-border size-3.5 shrink-0 rounded-full border-2',
-                        swatch === null && 'bg-neutral-bg',
-                    )
-                "
-                v-bind="
-                    swatch === null
-                        ? {}
-                        : { style: { backgroundColor: swatch } }
-                "
+                class="border-border size-3.5 shrink-0 rounded-full border-2"
+                :style="{ backgroundColor: swatch }"
             />
             <span>{{ code }}</span>
         </span>

@@ -26,6 +26,7 @@ interface Props {
     step?: number;
     decimals?: number;
     label?: string;
+    labelledby?: string;
     id?: string;
     name?: string;
     size?: 'md' | 'lg';
@@ -41,6 +42,7 @@ const props = withDefaults(defineProps<Props>(), {
     step: 1,
     decimals: undefined,
     label: undefined,
+    labelledby: undefined,
     id: undefined,
     name: undefined,
     size: 'md',
@@ -62,6 +64,10 @@ const control = useFieldControl({
 });
 const inputId = computed(() => control.id.value ?? `stepper-${generatedId}`);
 const messageId = computed(() => `${inputId.value}-message`);
+const labelledBy = computed(() => props.labelledby ?? control.labelledBy.value);
+const ownLabel = computed(() =>
+    labelledBy.value === undefined ? props.label : undefined,
+);
 
 const rules = computed<StepperRules>(() => ({
     min: props.min,
@@ -144,7 +150,12 @@ watch(model, (value) => {
 
 <template>
     <div :class="cn('grid gap-1', props.class)">
-        <div role="group" :aria-label="label" class="flex items-center gap-2">
+        <div
+            role="group"
+            :aria-label="ownLabel"
+            :aria-labelledby="labelledBy"
+            class="flex items-center gap-2"
+        >
             <IconButton
                 :icon="Minus"
                 :label="decreaseText"
@@ -164,7 +175,8 @@ watch(model, (value) => {
                 :inputmode="keypad"
                 :disabled="disabled"
                 :required="control.required.value"
-                :aria-label="label"
+                :aria-label="ownLabel"
+                :aria-labelledby="labelledBy"
                 :aria-valuemin="min"
                 :aria-valuemax="max"
                 :aria-valuenow="state.value ?? undefined"

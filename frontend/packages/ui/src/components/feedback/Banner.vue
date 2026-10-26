@@ -41,6 +41,8 @@ const resolvedMessage = computed(() => props.message ?? preset.value?.message);
             cn(
                 'min-h-tap flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-current/40 px-4 py-2 text-base font-medium',
                 toneSoftClasses[resolvedTone],
+                kind === 'rehearsal' &&
+                    'bg-[repeating-linear-gradient(135deg,var(--color-accent-bg)_0_10px,var(--color-warning-bg)_10px_20px)]',
                 props.class,
             )
         "

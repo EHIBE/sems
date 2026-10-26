@@ -163,7 +163,7 @@ describe('DepartmentChip', () => {
 
         expect(html).not.toContain('style=');
         expect(html).not.toContain('evil.example');
-        expect(html).toContain('bg-neutral-bg');
+        expect(html).not.toContain('size-3.5');
     });
 
     it('works without a name or a colour', async () => {

@@ -21,7 +21,7 @@ const props = withDefaults(defineProps<Props>(), {
     <div
         :class="
             cn(
-                'border-lane flex flex-col items-center gap-3 border-y border-dashed px-6 py-10 text-center',
+                'border-lane flex flex-col items-center gap-3 border-y border-dashed px-6 py-10 text-center [[data-page-header]+&]:border-t-0',
                 props.class,
             )
         "
