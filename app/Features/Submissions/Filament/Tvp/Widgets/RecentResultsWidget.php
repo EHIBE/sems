@@ -18,6 +18,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 
 final class RecentResultsWidget extends TableWidget
@@ -26,7 +27,7 @@ final class RecentResultsWidget extends TableWidget
 
     protected static ?int $sort = 50;
 
-    protected int|string|array $columnSpan = 'full';
+    protected int|string|array $columnSpan = ['default' => 1, 'md' => 2, 'xl' => 3, '2xl' => 2];
 
     public static function canView(): bool
     {
@@ -40,7 +41,7 @@ final class RecentResultsWidget extends TableWidget
         return $table
             ->query(fn (): Builder => $this->recentQuery())
             ->heading(EditionLabel::heading('Recently approved results', $rehearsal))
-            ->description(EditionLabel::description('The latest verified results of the current edition, newest first.', $rehearsal))
+            ->description('The latest verified results of the current edition, newest first.')
             ->columns([
                 TextColumn::make('event_name')
                     ->label('Event')
@@ -55,7 +56,7 @@ final class RecentResultsWidget extends TableWidget
                 TextColumn::make('approved_at')
                     ->label('Approved ('.DisplayTime::timezone().')')
                     ->dateTime('D j M, H:i', DisplayTime::timezone())
-                    ->icon(Heroicon::OutlinedClock),
+                    ->extraAttributes(['class' => 'tabular-nums']),
             ])
             ->headerActions([
                 Action::make('openFeed')
@@ -64,6 +65,11 @@ final class RecentResultsWidget extends TableWidget
                     ->url(fn (): string => ResultFeedResource::getUrl())
                     ->visible(fn (): bool => ResultFeedResource::canViewAny()),
             ])
+            ->emptyState(static fn (Table $table): View => view('filament.widgets.table-empty-state', [
+                'icon' => $table->getEmptyStateIcon(),
+                'heading' => $table->getEmptyStateHeading(),
+                'description' => $table->getEmptyStateDescription(),
+            ]))
             ->paginated(false)
             ->emptyStateHeading('No approved results yet')
             ->emptyStateDescription('Results appear here as soon as COA approves them.')

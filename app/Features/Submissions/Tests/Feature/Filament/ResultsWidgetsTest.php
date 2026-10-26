@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Features\Submissions\Filament\Jpg\Widgets\SubmissionsOverTimeChart;
+use App\Features\Submissions\Filament\Ssg\Widgets\AwaitingResultsWidget;
 use App\Features\Submissions\Filament\Ssg\Widgets\ResultsByStateChart;
 use App\Features\Submissions\Filament\Tvp\Widgets\RecentResultsWidget;
 use App\Features\Submissions\Tests\Support\SubmissionsWorld;
@@ -82,7 +83,8 @@ describe('submissions over time', function (): void {
 
         $widget = Livewire::test(SubmissionsOverTimeChart::class)
             ->assertOk()
-            ->assertSee('No results submitted in the last 14 days');
+            ->assertSee('No results submitted in the last 14 days')
+            ->assertDontSeeHtml('min-height: 280px');
 
         expect(widgetChartData($widget->instance()))->toBe([]);
     });
@@ -93,7 +95,7 @@ describe('submissions over time', function (): void {
 
         $widget = Livewire::test(SubmissionsOverTimeChart::class)
             ->assertSee('Results submitted per day (Rehearsal)')
-            ->assertSee('Rehearsal edition.');
+            ->assertDontSee('Rehearsal edition.');
 
         expect(array_sum(widgetChartSeries($widget->instance())))->toBe(1);
     });
@@ -159,7 +161,8 @@ describe('results by state', function (): void {
 
         $widget = Livewire::test(ResultsByStateChart::class)
             ->assertOk()
-            ->assertSee('No results submitted yet');
+            ->assertSee('No results submitted yet')
+            ->assertDontSeeHtml('min-height: 280px');
 
         expect(widgetChartData($widget->instance()))->toBe([]);
     });
@@ -174,13 +177,75 @@ describe('results by state', function (): void {
     });
 
     it('does not poll and is forbidden to a volunteer', function (): void {
-        expect(ResultsByStateChart::getSort())->toBe(30);
+        expect(ResultsByStateChart::getSort())->toBe(40);
 
         Livewire::test(ResultsByStateChart::class)->assertDontSeeHtml('wire:poll');
 
         actingAs(UserFactory::new()->volunteer()->createOne());
 
         Livewire::test(ResultsByStateChart::class)->assertForbidden();
+    });
+});
+
+describe('awaiting results', function (): void {
+    beforeEach(function (): void {
+        Filament::setCurrentPanel('ssg');
+        SubmissionsWorld::freezeClock('2026-12-14 06:30:00');
+        actingAs(UserFactory::new()->ssgOfficer()->createOne());
+    });
+
+    it('counts the latest results waiting for COA and the ones sent back, highlighted while work waits', function (): void {
+        $first = SubmissionsWorld::event(entries: 2);
+        $second = SubmissionsWorld::event(entries: 2);
+        $third = SubmissionsWorld::event(entries: 2);
+        $fourth = SubmissionsWorld::event(entries: 2);
+        $rehearsal = SubmissionsWorld::event(SubmissionsWorld::rehearsalEdition(), entries: 2);
+
+        ResultVersionFactory::new()->forEvent($first->eventId)->numbered(1)->superseded()->createOne();
+        ResultVersionFactory::new()->forEvent($first->eventId)->numbered(2)->submitted()->createOne();
+        ResultVersionFactory::new()->forEvent($second->eventId)->underReview()->createOne();
+        ResultVersionFactory::new()->forEvent($third->eventId)->rejected()->createOne();
+        ResultVersionFactory::new()->forEvent($fourth->eventId)->approved()->createOne();
+        ResultVersionFactory::new()->forEvent($rehearsal->eventId)->submitted()->createOne();
+
+        Livewire::test(AwaitingResultsWidget::class)
+            ->assertOk()
+            ->assertSee('Awaiting results')
+            ->assertDontSee('(Rehearsal)')
+            ->assertSeeInOrder(['Waiting for COA', '2', '1 submitted, 1 under review', 'Sent back', '1'])
+            ->assertSeeHtml('data-awaiting="waiting"')
+            ->assertSeeHtml('href="'.route('filament.ssg.resources.result-monitor.index').'"');
+    });
+
+    it('says that nothing waits when every result is settled', function (): void {
+        SubmissionsWorld::event(entries: 2);
+
+        Livewire::test(AwaitingResultsWidget::class)
+            ->assertSee('Nothing is waiting for COA')
+            ->assertSee('No result is waiting for a new version')
+            ->assertSeeHtml('data-awaiting="clear"');
+    });
+
+    it('labels a rehearsal edition once in the heading', function (): void {
+        $rehearsal = SubmissionsWorld::event(SubmissionsWorld::rehearsalEdition(), entries: 2);
+        ResultVersionFactory::new()->forEvent($rehearsal->eventId)->submitted()->createOne();
+
+        Livewire::test(AwaitingResultsWidget::class)
+            ->assertSee('Awaiting results (Rehearsal)')
+            ->assertDontSee('Rehearsal edition.');
+    });
+
+    it('leads the SSG dashboard, refreshes every thirty seconds and is forbidden to a volunteer', function (): void {
+        expect(AwaitingResultsWidget::getSort())->toBe(5)
+            ->and(Filament::getPanel('ssg')->getWidgets())->toContain(AwaitingResultsWidget::class)
+            ->and(Filament::getPanel('tvp')->getWidgets())->not->toContain(AwaitingResultsWidget::class);
+
+        Livewire::test(AwaitingResultsWidget::class)->assertSeeHtml('wire:poll.30s');
+
+        actingAs(UserFactory::new()->volunteer()->createOne());
+
+        expect(AwaitingResultsWidget::canView())->toBeFalse();
+        Livewire::test(AwaitingResultsWidget::class)->assertForbidden();
     });
 });
 

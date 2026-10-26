@@ -13,6 +13,7 @@ use App\Shared\Support\Clock;
 use Carbon\CarbonImmutable;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\ChartWidget;
+use Illuminate\Contracts\View\View;
 
 final class SubmissionsOverTimeChart extends ChartWidget
 {
@@ -46,7 +47,16 @@ final class SubmissionsOverTimeChart extends ChartWidget
 
     public function getDescription(): string
     {
-        return EditionLabel::description('Result versions submitted by volunteers over the last '.self::DAYS.' days.', $this->isRehearsal());
+        return 'Result versions submitted by volunteers over the last '.self::DAYS.' days.';
+    }
+
+    public function getEmptyState(): View
+    {
+        return view('filament.widgets.compact-empty-state', [
+            'icon' => $this->getEmptyStateIcon(),
+            'heading' => $this->getEmptyStateHeading(),
+            'description' => $this->getEmptyStateDescription(),
+        ]);
     }
 
     public function getEmptyStateIcon(): Heroicon

@@ -25,7 +25,7 @@ final class EventStatusOverviewWidget extends StatsOverviewWidget
 
     protected ?string $pollingInterval = null;
 
-    protected int|array|null $columns = ['default' => 1, 'md' => 2, 'xl' => 4];
+    protected int|array|null $columns = ['default' => 2, 'xl' => 4];
 
     private ?EditionData $edition = null;
 
@@ -45,7 +45,7 @@ final class EventStatusOverviewWidget extends StatsOverviewWidget
 
     protected function getDescription(): string
     {
-        return EditionLabel::description('Events of the current edition, their approved results and what is scheduled today.', $this->isRehearsal());
+        return "Today's schedule and the events of the current edition.";
     }
 
     /**
@@ -75,29 +75,29 @@ final class EventStatusOverviewWidget extends StatsOverviewWidget
         $today = $this->scheduledToday($events);
 
         return [
+            Stat::make('Scheduled today', $today)
+                ->icon(Heroicon::OutlinedCalendarDays)
+                ->description($today === 0 ? 'Nothing on the schedule today' : 'Events with a session today')
+                ->color($today === 0 ? 'gray' : 'info')
+                ->extraAttributes(['class' => 'tabular-nums'])
+                ->url($url),
             Stat::make('Events', $total)
-                ->description('In '.$edition->name)
-                ->descriptionIcon(Heroicon::OutlinedTrophy)
                 ->icon(Heroicon::OutlinedTrophy)
-                ->color('primary')
+                ->description('In '.$edition->name)
+                ->color('gray')
+                ->extraAttributes(['class' => 'tabular-nums'])
                 ->url($url),
             Stat::make('Results approved', $approved)
-                ->description($total === 0 ? 'No events yet' : 'Of '.$total.' events')
-                ->descriptionIcon(Heroicon::OutlinedCheckBadge)
                 ->icon(Heroicon::OutlinedCheckBadge)
-                ->color('success')
+                ->description($total === 0 ? 'No events yet' : 'Of '.$total.' events')
+                ->color('gray')
+                ->extraAttributes(['class' => 'tabular-nums'])
                 ->url($url),
             Stat::make('Locked', $locked)
-                ->description('Settings fixed by COA')
-                ->descriptionIcon(Heroicon::OutlinedLockClosed)
                 ->icon(Heroicon::OutlinedLockClosed)
+                ->description('Settings fixed by COA')
                 ->color('gray')
-                ->url($url),
-            Stat::make('Scheduled today', $today)
-                ->description($today === 0 ? 'Nothing on the schedule today' : 'With a session today')
-                ->descriptionIcon(Heroicon::OutlinedClock)
-                ->icon(Heroicon::OutlinedCalendarDays)
-                ->color($today === 0 ? 'gray' : 'info')
+                ->extraAttributes(['class' => 'tabular-nums'])
                 ->url($url),
         ];
     }
