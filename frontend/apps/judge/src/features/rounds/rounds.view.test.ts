@@ -582,7 +582,7 @@ describe('score entry for screen readers', () => {
         expect(html.match(/role="status" data-state=/g)).toHaveLength(1);
     });
 
-    it('leaves a failing send to the header pill and one banner', async () => {
+    it('leaves a failing send to the header pill alone on the score sheet', async () => {
         const world = createWorld();
         const { html } = await renderPath(world, '/rounds/7/entries/31', {
             prepare: async (pinia) => {
@@ -603,12 +603,36 @@ describe('score entry for screen readers', () => {
         const [pill] = tagsWith(html, 'role="status" data-state="failed"');
 
         expect(html).not.toContain('data-testid="save-state"');
-        expect(tagsWith(html, 'data-banner=')).toHaveLength(1);
-        expect(html).toContain('data-banner="outbox"');
+        expect(tagsWith(html, 'data-banner=')).toHaveLength(0);
+        expect(html).not.toContain('data-banner="outbox"');
         expect(html.match(/role="status" data-state=/g)).toHaveLength(1);
+        expect(pill).toBeDefined();
         expect(pill).toContain('data-tone="warning"');
         expect(pill).toContain('bg-warning-bg');
         expect(pill).not.toContain('bg-danger-bg');
+    });
+
+    it('keeps the failing-send banner with Send now off the score sheet only', async () => {
+        const world = createWorld();
+        const { html, text } = await renderPath(world, '/rounds/7/review', {
+            prepare: async (pinia) => {
+                const round = await open(pinia);
+
+                world.backend.failNext(() =>
+                    problem(
+                        503,
+                        'server-error',
+                        'An unexpected error occurred.',
+                    ),
+                );
+                round.setScore(31, 1, 9000);
+                world.scheduler.advance(1000);
+                await settle();
+            },
+        });
+
+        expect(html).toContain('data-banner="outbox"');
+        expect(text).toContain('Send now');
     });
 
     it('heads the sheet with the bib and team name, then the position', async () => {
@@ -703,7 +727,18 @@ describe('review and lock (SC-JDG-05, SC-JDG-06)', () => {
         expect(next[0]).toContain('bg-app-accent');
         expect(next[0]).toContain('/rounds/7/entries/32');
         expect(text).toContain('Score BC next');
-        expect(text.match(/Change scores/g)).toHaveLength(2);
+        expect(text.match(/Change scores/g)).toHaveLength(1);
+        expect(text).toMatch(/Score CEAS(?! next)/);
+        const missingChips = tagsWith(html, 'data-missing=');
+
+        expect(missingChips.length).toBeGreaterThan(0);
+        expect(
+            missingChips.every(
+                (chip) =>
+                    !chip.includes('bg-warning') &&
+                    !chip.includes('bg-app-accent'),
+            ),
+        ).toBe(true);
         const [button] = tagsWith(html, 'data-testid="lock-button"');
 
         expect(button).toBeDefined();
@@ -763,8 +798,9 @@ describe('review and lock (SC-JDG-05, SC-JDG-06)', () => {
 
         expect(overlays).toContain('Lock this round?');
         expect(overlays).toContain(
-            'After you lock, you cannot change these scores. Only the Commission on Audit (COA) can reopen a round.',
+            'After you lock, you cannot change these scores.',
         );
+        expect(overlays.split('Commission on Audit (COA)').length - 1).toBe(1);
         expect(overlays).toContain('Keep editing');
     });
 

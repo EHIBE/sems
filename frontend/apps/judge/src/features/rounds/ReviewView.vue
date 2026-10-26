@@ -259,7 +259,7 @@ async function confirm(): Promise<void> {
                                     </dd>
                                     <dd
                                         v-else
-                                        class="text-warning-ink bg-warning-bg rounded-control px-2 py-1 font-bold"
+                                        class="text-fg-muted border-lane rounded-control border border-dashed px-2 py-1 font-semibold"
                                         :data-missing="`${item.entry.id}:${criterion.id}`"
                                     >
                                         Not scored
@@ -294,6 +294,9 @@ async function confirm(): Promise<void> {
                                         >Score
                                         {{ item.entry.code }} next</template
                                     >
+                                    <template v-else-if="item.scored === 0"
+                                        >Score {{ item.entry.code }}</template
+                                    >
                                     <template v-else>Change scores</template>
                                 </RouterLink>
                             </div>
@@ -324,7 +327,7 @@ async function confirm(): Promise<void> {
         <ConfirmDialog
             v-model:open="dialogOpen"
             title="Lock this round?"
-            description="After you lock, you cannot change these scores. Only the Commission on Audit (COA) can reopen a round."
+            description="After you lock, you cannot change these scores."
             :consequences="consequences"
             confirm-label="Lock and submit"
             cancel-label="Keep editing"

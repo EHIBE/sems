@@ -34,6 +34,7 @@ const caption = computed(() =>
                 :value="text"
                 :unit="`/ ${maximum}`"
                 size="xl"
+                :tone="total.complete ? 'default' : 'muted'"
                 aria-hidden="true"
                 data-testid="total-value"
             />

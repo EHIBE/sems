@@ -12,6 +12,20 @@ const sync = useSyncStore();
 const session = useSessionStore();
 const route = useRoute();
 
+const routesWithoutOutboxBanner = new Set<unknown>(['outbox', 'entry']);
+
+function shown(banner: BannerSpec): boolean {
+    if (banner.id === 'session') {
+        return route.name !== 'login';
+    }
+
+    if (banner.id === 'outbox') {
+        return !routesWithoutOutboxBanner.has(route.name);
+    }
+
+    return true;
+}
+
 const banners = computed<BannerSpec[]>(() =>
     buildBanners({
         online: sync.online,
@@ -21,7 +35,7 @@ const banners = computed<BannerSpec[]>(() =>
         needsFix: sync.needsFixCount,
         failing: sync.rows.filter((row) => row.state === 'failed').length,
         warnings: sync.warnings,
-    }).filter((banner) => !(banner.id === 'session' && route.name === 'login')),
+    }).filter(shown),
 );
 
 function runSync(): void {

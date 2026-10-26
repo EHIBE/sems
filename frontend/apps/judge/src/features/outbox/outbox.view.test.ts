@@ -56,7 +56,8 @@ describe('queue screen (SC-JDG, OFF)', () => {
         expect(text).toContain(
             'You are offline. Your scores are saved on this device.',
         );
-        expect(text).toContain('Your scores are waiting to be sent.');
+        expect(text).not.toContain('Your scores are waiting to be sent.');
+        expect(html).not.toContain('data-banner="outbox"');
 
         expect(text).toContain('Discard');
     });

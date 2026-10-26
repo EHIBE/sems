@@ -133,7 +133,7 @@ describe('judge chrome states', () => {
         expect(overlays).toContain('Lock all 3 entries in Talent Show.');
         expect(overlays).toContain('Make every score read-only.');
         expect(overlays).toContain(
-            'Only the Commission on Audit (COA) can reopen a round.',
+            'Need the Commission on Audit (COA) to reopen the round if you must change anything.',
         );
         expect(overlays).toContain('Keep editing');
     });

@@ -79,11 +79,9 @@ const round = useRoundStore();
             Open Unsent scores to see them.
         </Alert>
 
-        <div
+        <SaveLine
             v-if="saveLine && round.phase !== 'locked'"
-            class="border-lane border-y py-3"
-        >
-            <SaveLine />
-        </div>
+            class="border-lane border-t pt-3"
+        />
     </div>
 </template>
