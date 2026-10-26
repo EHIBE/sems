@@ -216,7 +216,7 @@ Every task has a number. We write it as `SEMS-##`, where `SEMS` is the project k
 2. Make small commits. Commit only the files that belong together.
 3. Write the commit message as `type: [SEMS-##] What you did`, with your task number in place of `##`.
 
-Allowed types are `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `chore`, `build` and `ci`.
+Allowed types are `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore` and `revert`.
 
 ```
 feat: [SEMS-14] Add the forfeit report screen
@@ -290,7 +290,7 @@ A dev server was closed badly. Delete `public/hot` and reload.
 Your `.env` points at MySQL but it is not running. Start MySQL, or switch to SQLite as shown in step 4.
 
 **I see the old icon or old styles**
-Hard refresh with `Ctrl+Shift+R`. Browsers cache favicons for a long time.
+Hard refresh with `Ctrl+Shift+R`. Browsers cache favicons for a long time. The icons and `theme-init.js` are linked with `?v=3`, so when you replace an icon file, raise that number everywhere it appears (`resources/views/app.blade.php`, `FeaturePanelProvider`, and `index.html` of each app in `frontend/apps`). On the server, `deploy/nginx/sems.conf` lets browsers keep the root favicons, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `theme-init.js` and everything in `/images/brand/` for 7 days, and the files in `/build/assets/` and the apps' `assets/` folders for a year. For an installed volunteer or judge app, also clear the site data or reinstall it.
 
 **`composer dev` complains about Reverb**
 Realtime updates are optional locally. Without Reverb keys the panels simply refresh every 30 seconds. You can run `php artisan serve`, `php artisan queue:listen` and `npm run dev` in separate terminals instead.
