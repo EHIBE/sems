@@ -122,8 +122,9 @@ describe('queue screen (SC-JDG, OFF)', () => {
 
         expect(html).toContain('data-state="failed"');
         expect(text).toContain('Not sent yet, trying again');
-        expect(text).toContain('trying again soon');
-        expect(text).toMatch(/Saved [^,]+, trying again soon/);
+        expect(text.match(/trying again/g)).toHaveLength(1);
+        expect(text).toMatch(/Saved [^,.]+/);
+        expect(html).toContain('lucide-rotate-cw');
         expect(text).not.toContain('revision');
         expect(text).not.toContain(' ,');
     });

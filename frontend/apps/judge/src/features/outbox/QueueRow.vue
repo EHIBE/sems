@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Button, buttonVariants, LaneRow, SyncPill } from '@sems/ui';
+import { RotateCw } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import { formatAge, formatWhen } from '../../shared/format';
@@ -32,9 +33,6 @@ const timeline = computed(() =>
         props.row.sentAt === null
             ? null
             : `sent ${formatWhen(new Date(props.row.sentAt))}`,
-        props.row.state === 'failed' && props.row.nextAttemptAt !== null
-            ? 'trying again soon'
-            : null,
     ]
         .filter((part): part is string => part !== null)
         .join(', '),
@@ -68,6 +66,7 @@ const hint = computed(() => {
             <SyncPill
                 :state="pill.state"
                 :label="pill.label"
+                :icon="row.state === 'failed' ? RotateCw : undefined"
                 :class="[
                     'w-fit',
                     row.state === 'failed' && 'bg-warning-bg text-warning-ink',
