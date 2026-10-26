@@ -19,6 +19,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
 
@@ -28,7 +29,7 @@ final class RecentActivityWidget extends TableWidget
 
     protected static ?int $sort = 90;
 
-    protected int|string|array $columnSpan = 'full';
+    protected int|string|array $columnSpan = ['default' => 1, 'md' => 2, 'xl' => 2];
 
     public static function canView(): bool
     {
@@ -78,6 +79,11 @@ final class RecentActivityWidget extends TableWidget
                     ->color('gray')
                     ->url(fn (): string => AuditLogResource::getUrl()),
             ])
+            ->emptyState(static fn (Table $table): View => view('filament.widgets.table-empty-state', [
+                'icon' => $table->getEmptyStateIcon(),
+                'heading' => $table->getEmptyStateHeading(),
+                'description' => $table->getEmptyStateDescription(),
+            ]))
             ->paginated(false)
             ->emptyStateIcon(Heroicon::OutlinedClipboardDocumentList)
             ->emptyStateHeading('No activity recorded yet')

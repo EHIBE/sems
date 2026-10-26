@@ -60,6 +60,21 @@ it('shows the failure count and the latest failure time', function (): void {
         ->assertSee('Latest failure 14 Dec 2026 13:00.');
 });
 
+it('makes a critical reading loud and leaves a healthy one quiet', function (): void {
+    QueueRows::failed('uuid-1');
+    actingAs(Users::with(Role::JpgAdmin));
+
+    $html = healthSummaryWidget()->html();
+
+    expect($html)->toContain('data-health-status="critical"')
+        ->and($html)->toContain('ring-danger-600')
+        ->and($html)->toContain('data-health-status="ok"');
+});
+
+it('leads the JPG dashboard', function (): void {
+    expect(HealthSummaryWidget::getSort())->toBe(10);
+});
+
 it('shows the queue backlog', function (): void {
     QueueRows::waiting(HealthWorld::ago(60)->getTimestamp());
     QueueRows::waiting(HealthWorld::ago(30)->getTimestamp(), reservedAt: HealthWorld::ago(10)->getTimestamp());

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Health\Filament\Jpg\Widgets;
 
 use App\Features\Health\DTOs\HealthCardData;
+use App\Features\Health\Enums\HealthStatus;
 use App\Features\Health\Filament\Jpg\Pages\BackupPage;
 use App\Features\Health\Filament\Jpg\Pages\FailedJobsPage;
 use App\Features\Health\Filament\Jpg\Pages\HealthPage;
@@ -20,15 +21,17 @@ use Illuminate\Support\Str;
 
 final class HealthSummaryWidget extends StatsOverviewWidget
 {
-    protected static ?int $sort = 40;
+    protected static ?int $sort = 10;
 
     protected ?string $pollingInterval = '30s';
 
     protected ?string $heading = 'System health';
 
-    protected ?string $description = 'The queue, failed jobs, last backup and scheduler. Refreshes every 30 seconds.';
+    protected ?string $description = 'Refreshes every 30 seconds. Select a reading to open its page.';
 
     protected int|string|array $columnSpan = 'full';
+
+    protected int|array|null $columns = ['default' => 2, 'xl' => 4];
 
     private QueueDepthQuery $queue;
 
@@ -85,7 +88,17 @@ final class HealthSummaryWidget extends StatsOverviewWidget
             ->description($card->status->label().': '.$this->firstSentence($card->detail))
             ->descriptionIcon($card->status->getIcon())
             ->color($card->status->getColor())
+            ->extraAttributes(['class' => $this->toneClass($card->status), 'data-health-status' => $card->status->value])
             ->url($url);
+    }
+
+    private function toneClass(HealthStatus $status): string
+    {
+        return match ($status) {
+            HealthStatus::Critical => 'tabular-nums ring-2 ring-danger-600 bg-danger-50 dark:ring-danger-400 dark:bg-danger-500/15',
+            HealthStatus::Warning => 'tabular-nums ring-1 ring-warning-500 dark:ring-warning-400',
+            HealthStatus::Ok => 'tabular-nums',
+        };
     }
 
     private function firstSentence(string $detail): string
