@@ -108,8 +108,9 @@ describe('result form (SC-VOL-04)', () => {
         expect(text).toContain('Ranking');
         expect(text).toContain('Remarks');
         expect(text).toContain('Score sheet photos');
-        expect(html.match(/data-entry="11"/g)).toHaveLength(2);
-        expect(html).toContain('Rank for BC Red Lions');
+        expect(html.match(/data-entry="11"/g)).toHaveLength(1);
+        expect(html.match(/data-place-entry="11"/g)).toHaveLength(3);
+        expect(html).toContain('BC Red Lions, 1st place');
         expect(html).toContain('Status of CEAT Orange Foxes');
         expect(html).toContain('Pick a rank');
         expect(html).toContain('0 of 2000 characters');
@@ -190,8 +191,8 @@ describe('result form (SC-VOL-04)', () => {
             form.updateStatus(13, 'forfeit');
         });
 
-        expect(html).toContain('Rank for BC Red Lions');
-        expect(html).not.toContain('Rank for CEAS Black Manta Rays');
+        expect(html).toContain('BC Red Lions, 1st place');
+        expect(html).not.toContain('CEAS Black Manta Rays, 1st place');
     });
 
     it('offers dragging with arrow buttons and a tie box in reorder mode', async () => {
@@ -348,16 +349,37 @@ describe('review before sending (SC-VOL-06, FR-VOL-007)', () => {
 
     it('shows the saved screen after sending', async () => {
         const world = worldWith();
-        const { text } = await openForm(world, params(), async (form) => {
+        const { html, text } = await openForm(world, params(), async (form) => {
             rankAll(form);
             form.review();
             form.updateChecked(true);
             await form.send();
         });
 
-        expect(text).toContain('Saved on this device');
+        expect(html).toContain('data-testid="sent-heading"');
+        expect(text).toContain('Sent to COA');
+        expect(html).toContain('data-delivery="synced"');
+        expect(text).not.toContain('cannot take');
+        expect(text).toContain('You can change it for 10 minutes');
         expect(text).toContain('Back to the event');
         expect(text).toContain('Open the queue');
+    });
+
+    it('says the result waits on the phone, not that it was sent, when offline', async () => {
+        const world = worldWith();
+        const { html, text } = await openForm(world, params(), async (form) => {
+            world.online.set(false);
+            rankAll(form);
+            form.review();
+            form.updateChecked(true);
+            await form.send();
+        });
+
+        expect(text).toContain(
+            'Saved on this phone, sending when the signal is back',
+        );
+        expect(text).not.toContain('Sent to COA');
+        expect(html).toContain('data-delivery="queued"');
     });
 
     it('keeps the work and says why when queuing fails', async () => {
@@ -489,7 +511,8 @@ describe('opening the form from other places', () => {
         expect(html).toContain('data-testid="rejection"');
         expect(text).toContain('COA sent this back');
         expect(text).toContain('Swap rank 2 and 3');
-        expect(text).toContain('Rank for BC Red Lions');
+        expect(text).toContain('BC Red Lions');
+        expect(html).toContain('BC Red Lions, 1st place');
     });
 
     it('will not resend something that was not sent back', async () => {

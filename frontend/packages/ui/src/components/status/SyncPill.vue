@@ -32,7 +32,7 @@ const text = computed(
         :class="
             cn(
                 badgeVariants({ tone: definition.tone, size: 'md' }),
-                'min-h-8 font-bold whitespace-nowrap',
+                'min-h-8 min-w-0 font-bold whitespace-nowrap',
                 props.class,
             )
         "
@@ -48,6 +48,6 @@ const text = computed(
                 )
             "
         />
-        <span>{{ text }}</span>
+        <span class="min-w-0 truncate">{{ text }}</span>
     </span>
 </template>

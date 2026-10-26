@@ -173,7 +173,7 @@ watch(model, (value) => {
                 :aria-invalid="isInvalid ? 'true' : undefined"
                 :class="
                     cn(
-                        'rounded-control border-border bg-page text-fg aria-invalid:border-danger min-w-0 flex-1 border-2 px-3 text-center font-extrabold tabular-nums disabled:cursor-not-allowed disabled:opacity-60',
+                        'rounded-control border-border bg-page text-fg aria-invalid:border-danger disabled:bg-sunken disabled:text-fg-muted min-w-0 flex-1 border-2 px-3 text-center font-extrabold tabular-nums disabled:cursor-not-allowed',
                         size === 'lg' ? 'h-14 text-2xl' : 'min-h-tap text-xl',
                     )
                 "

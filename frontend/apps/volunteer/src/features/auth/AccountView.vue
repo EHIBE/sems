@@ -2,7 +2,6 @@
 import {
     Button,
     buttonVariants,
-    Card,
     ConfirmDialog,
     InstallPrompt,
     ThemeToggle,
@@ -86,67 +85,115 @@ const consequences = computed(() => {
 
 <template>
     <AppFrame title="Account">
-        <div class="grid gap-4">
-            <InstallPrompt
-                :can-install="canInstall"
-                @install="install"
-                @dismiss="dismissInstall"
-            />
-
-            <Card v-if="profile !== null" title="You" :title-level="2">
-                <dl class="grid gap-2 text-base">
-                    <div>
-                        <dt class="text-fg-muted text-base">Name</dt>
-                        <dd class="font-semibold" data-testid="name">
-                            {{ profile.name }}
-                        </dd>
-                    </div>
-                    <div v-if="profile.username !== null">
-                        <dt class="text-fg-muted text-base">Username</dt>
-                        <dd>{{ profile.username }}</dd>
-                    </div>
-                    <div v-if="profile.departmentName !== null">
-                        <dt class="text-fg-muted text-base">Department</dt>
-                        <dd>{{ profile.departmentName }}</dd>
-                    </div>
-                </dl>
-            </Card>
-
-            <Card title="Appearance" :title-level="2">
-                <ThemeToggle />
-            </Card>
-
-            <Card title="Saved work" :title-level="2">
-                <p class="text-base">
-                    {{ plural(unsent, 'item is', 'items are') }} waiting to be
-                    sent.
-                </p>
-                <p v-if="sync.storage !== null" class="text-fg-muted text-base">
-                    Photos waiting: {{ formatBytes(sync.storage.queuedBytes) }}
-                </p>
-                <p
-                    v-if="sync.lastSyncedAt !== null"
-                    class="text-fg-muted text-base"
+        <div class="grid gap-6">
+            <div class="border-lane divide-lane divide-y border-y">
+                <section
+                    v-if="profile !== null"
+                    class="grid gap-3 px-1 py-4"
+                    aria-labelledby="you-heading"
                 >
-                    Last synced {{ formatWhen(new Date(sync.lastSyncedAt)) }}
-                </p>
-                <p class="text-fg-muted text-base" data-testid="persistence">
-                    {{ persistence }}
-                </p>
-            </Card>
-
-            <Card
-                v-if="services.updates.available.value"
-                title="Update"
-                :title-level="2"
-            >
-                <p class="text-base">A new version of the app is ready.</p>
-                <template #footer>
-                    <Button @click="services.updates.apply()"
-                        >Update now</Button
+                    <h2
+                        id="you-heading"
+                        class="text-xl font-extrabold tracking-tight"
                     >
-                </template>
-            </Card>
+                        You
+                    </h2>
+                    <dl class="grid gap-2 text-base">
+                        <div>
+                            <dt class="text-fg-muted text-base">Name</dt>
+                            <dd class="font-semibold" data-testid="name">
+                                {{ profile.name }}
+                            </dd>
+                        </div>
+                        <div v-if="profile.username !== null">
+                            <dt class="text-fg-muted text-base">Username</dt>
+                            <dd>{{ profile.username }}</dd>
+                        </div>
+                        <div v-if="profile.departmentName !== null">
+                            <dt class="text-fg-muted text-base">Department</dt>
+                            <dd>{{ profile.departmentName }}</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <section
+                    class="grid gap-3 px-1 py-4"
+                    aria-labelledby="appearance-heading"
+                >
+                    <h2
+                        id="appearance-heading"
+                        class="text-xl font-extrabold tracking-tight"
+                    >
+                        Appearance
+                    </h2>
+                    <ThemeToggle />
+                </section>
+
+                <section
+                    class="grid gap-3 px-1 py-4"
+                    aria-labelledby="saved-heading"
+                >
+                    <h2
+                        id="saved-heading"
+                        class="text-xl font-extrabold tracking-tight"
+                    >
+                        Saved work
+                    </h2>
+                    <div class="grid gap-1">
+                        <p class="text-base">
+                            {{ plural(unsent, 'item is', 'items are') }} waiting
+                            to be sent.
+                        </p>
+                        <p
+                            v-if="sync.storage !== null"
+                            class="text-fg-muted text-base"
+                        >
+                            Photos waiting:
+                            {{ formatBytes(sync.storage.queuedBytes) }}
+                        </p>
+                        <p
+                            v-if="sync.lastSyncedAt !== null"
+                            class="text-fg-muted text-base"
+                        >
+                            Last synced
+                            {{ formatWhen(new Date(sync.lastSyncedAt)) }}
+                        </p>
+                        <p
+                            class="text-fg-muted text-base"
+                            data-testid="persistence"
+                        >
+                            {{ persistence }}
+                        </p>
+                    </div>
+                </section>
+
+                <section
+                    v-if="services.updates.available.value"
+                    class="grid gap-3 px-1 py-4"
+                    aria-labelledby="update-heading"
+                >
+                    <h2
+                        id="update-heading"
+                        class="text-xl font-extrabold tracking-tight"
+                    >
+                        Update
+                    </h2>
+                    <p class="text-base">A new version of the app is ready.</p>
+                    <div>
+                        <Button @click="services.updates.apply()"
+                            >Update now</Button
+                        >
+                    </div>
+                </section>
+
+                <InstallPrompt
+                    compact
+                    :can-install="canInstall"
+                    class="border-y-0 px-1"
+                    @install="install"
+                    @dismiss="dismissInstall"
+                />
+            </div>
 
             <div class="grid gap-2">
                 <RouterLink

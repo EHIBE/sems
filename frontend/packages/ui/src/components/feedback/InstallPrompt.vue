@@ -10,6 +10,7 @@ interface Props {
     description?: string;
     installLabel?: string;
     dismissLabel?: string;
+    compact?: boolean;
     class?: HTMLAttributes['class'];
 }
 
@@ -18,6 +19,7 @@ const props = withDefaults(defineProps<Props>(), {
     description: 'It opens faster and keeps working without a signal.',
     installLabel: 'Install',
     dismissLabel: 'Not now',
+    compact: false,
     class: undefined,
 });
 
@@ -26,11 +28,39 @@ const emit = defineEmits<{ install: []; dismiss: [] }>();
 
 <template>
     <section
-        v-if="canInstall"
+        v-if="canInstall && compact"
+        aria-label="Install"
+        data-compact="true"
+        :class="
+            cn(
+                'border-lane text-fg flex flex-wrap items-center gap-x-3 gap-y-2 border-y py-3',
+                props.class,
+            )
+        "
+    >
+        <Smartphone
+            aria-hidden="true"
+            class="text-app-accent-text size-6 shrink-0"
+        />
+        <div class="grid min-w-0 flex-[1_1_10rem] break-words">
+            <p class="text-base font-bold">{{ title }}</p>
+            <p class="text-fg-muted text-sm">{{ description }}</p>
+        </div>
+        <div class="flex shrink-0 items-center gap-1">
+            <Button variant="ghost" @click="emit('dismiss')">{{
+                dismissLabel
+            }}</Button>
+            <Button variant="outline" @click="emit('install')">{{
+                installLabel
+            }}</Button>
+        </div>
+    </section>
+    <section
+        v-else-if="canInstall"
         aria-label="Install"
         :class="
             cn(
-                'border-app-accent-edge bg-app-accent-soft text-fg flex flex-col gap-3 border-2 p-4',
+                'border-app-accent-edge bg-app-accent-soft text-fg rounded-card flex flex-col gap-3 border p-4',
                 props.class,
             )
         "

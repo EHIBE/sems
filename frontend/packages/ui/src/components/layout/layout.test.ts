@@ -212,7 +212,8 @@ describe('Card', () => {
     it('defaults to the lane look without a shadow or rounded box', async () => {
         const { html } = await render(Card, { title: 'Status' });
 
-        expect(html).toContain('border-y-2');
+        expect(classesOf(elementsOf(html, 'div')[0])).toContain('border-y');
+        expect(html).not.toContain('border-y-2');
         expect(html).toContain('border-lane');
         expect(html).not.toContain('shadow-card');
         expect(html).not.toContain('rounded-card');

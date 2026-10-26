@@ -29,7 +29,7 @@ const emit = defineEmits<{ action: [] }>();
         role="alert"
         :class="
             cn(
-                'border-lane flex flex-col items-center gap-3 border-y-2 px-6 py-10 text-center',
+                'border-lane flex flex-col items-center gap-3 border-y px-6 py-10 text-center',
                 props.class,
             )
         "

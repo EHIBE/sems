@@ -11,12 +11,13 @@ import {
     SyncPill,
     Textarea,
 } from '@sems/ui';
-import { CircleCheck, WifiOff } from 'lucide-vue-next';
+import { CircleCheck, CloudUpload, WifiOff } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import AppFrame from '../../shared/chrome/AppFrame.vue';
 import { MAX_FORFEIT_REASON_LENGTH } from '../../shared/config';
 import { useSyncStore } from '../outbox/useSyncStore';
+import { describeDelivery, latestDelivery } from './delivery';
 import PhotoPicker from './PhotoPicker.vue';
 import { useForfeitStore } from './useForfeitStore';
 
@@ -35,6 +36,14 @@ const entryError = computed(() =>
 );
 const reasonError = computed(() =>
     forfeit.showErrors ? (forfeit.errors?.reason ?? null) : null,
+);
+const delivery = computed(() =>
+    describeDelivery(
+        latestDelivery(sync.rows, 'forfeit', props.eventId, 'final')?.state ??
+            null,
+        sync.online,
+        'forfeit',
+    ),
 );
 const photos = computed(() =>
     draft.value?.photo === null || draft.value === null
@@ -153,34 +162,36 @@ onBeforeUnmount(() => {
                     data-testid="forfeit-sent"
                 >
                     <section
-                        class="border-lane grid gap-3 border-y-2 py-5"
+                        class="border-lane grid gap-3 border-y py-5"
                         aria-live="polite"
+                        :data-delivery="delivery.state"
                     >
                         <div class="flex items-start gap-3">
                             <CircleCheck
+                                v-if="delivery.delivered"
                                 aria-hidden="true"
                                 class="text-success-ink mt-1 size-9 shrink-0"
                             />
+                            <CloudUpload
+                                v-else
+                                aria-hidden="true"
+                                class="text-fg-muted mt-1 size-9 shrink-0"
+                            />
                             <div class="grid min-w-0 flex-1 gap-2">
                                 <h2
-                                    class="text-2xl font-extrabold tracking-tight"
+                                    class="text-2xl leading-tight font-extrabold tracking-tight text-balance"
+                                    data-testid="forfeit-sent-heading"
                                 >
-                                    Forfeit report saved
+                                    {{ delivery.heading }}
                                 </h2>
                                 <SyncPill
-                                    :state="sync.online ? 'sending' : 'queued'"
-                                    :label="
-                                        sync.online
-                                            ? 'Sending'
-                                            : 'Saved, offline'
-                                    "
+                                    :state="delivery.state"
+                                    :label="delivery.label"
+                                    class="justify-self-start"
                                 />
-                                <p class="text-lg">
-                                    {{
-                                        sync.online
-                                            ? 'It is being sent now.'
-                                            : 'You are offline. It will be sent when the connection is back.'
-                                    }}
+                                <p class="text-lg">{{ delivery.detail }}</p>
+                                <p class="text-fg-muted text-base">
+                                    COA decides what happens to the result.
                                 </p>
                             </div>
                         </div>

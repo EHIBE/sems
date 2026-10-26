@@ -213,6 +213,30 @@ export function runtimeOf(pinia: Pinia): OwnerRuntime {
     return runtime;
 }
 
+export function inlineTextOf(html: string, testId: string): string | null {
+    const source = clean(html);
+    const marker = source.indexOf(`data-testid="${testId}"`);
+
+    if (marker === -1) {
+        return null;
+    }
+
+    const start = source.lastIndexOf('<', marker);
+    const tag = /^<([a-z0-9]+)/i.exec(source.slice(start))?.[1] ?? 'div';
+    const end = source.indexOf(`</${tag}>`, marker);
+    const fragment = source.slice(
+        source.indexOf('>', marker) + 1,
+        end === -1 ? undefined : end,
+    );
+
+    return fragment
+        .replace(/<[^>]+>/g, '')
+        .replace(/&#39;/g, "'")
+        .replace(/&amp;/g, '&')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
 export function buttonTag(html: string, label: string): string | null {
     const parts = clean(html).split('<button').slice(1);
 

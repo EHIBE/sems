@@ -51,6 +51,16 @@ export type {
     SyncPillDefinition,
     SyncPillState,
 } from './components/status/syncPill';
+export { default as ResultPath } from './components/status/ResultPath.vue';
+export {
+    describeResultPathStep,
+    resultPathLabels,
+    resultPathSteps,
+} from './components/status/resultPath';
+export type {
+    ResultPathStep,
+    ResultPathStepState,
+} from './components/status/resultPath';
 export { default as Wordmark } from './components/brand/Wordmark.vue';
 export { SEMS_MARK, SEMS_WORDMARK } from './components/brand/artwork';
 export type { BrandArtwork } from './components/brand/artwork';
@@ -90,9 +100,11 @@ export { default as LaneRow } from './components/layout/LaneRow.vue';
 export { default as PageHeader } from './components/layout/PageHeader.vue';
 export {
     laneListClasses,
+    laneRowActiveClasses,
     laneRowClasses,
     laneRowInteractiveClasses,
 } from './components/layout/lane';
+export type { LaneTone } from './components/layout/lane';
 export { default as Card } from './components/layout/Card.vue';
 export { default as EmptyState } from './components/layout/EmptyState.vue';
 export { default as List } from './components/layout/List.vue';

@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { cn } from '../../lib/cn';
 
-type PlateVariant = 'default' | 'leader' | 'tie';
+type PlateVariant = 'default' | 'leader' | 'tie' | 'next' | 'open';
 type PlateSize = 'md' | 'lg';
 
 interface Props {
@@ -25,6 +25,8 @@ const variants: Record<PlateVariant, string> = {
     default: 'bg-plate text-plate-ink border-plate',
     leader: 'bg-app-accent text-app-accent-ink border-app-accent-edge',
     tie: 'bg-transparent text-fg border-plate',
+    next: 'bg-lead text-lead-ink border-accent-ink',
+    open: 'bg-transparent text-fg-muted border-border',
 };
 const sizes: Record<PlateSize, string> = {
     md: 'min-h-tap min-w-tap text-xl',

@@ -45,7 +45,7 @@ function update(entryId: number, value: string | undefined): void {
             v-for="entry in entries"
             :key="entry.id"
             :data-entry="entry.id"
-            class="items-start"
+            align="start"
         >
             <span class="grid gap-2 py-1">
                 <DepartmentChip

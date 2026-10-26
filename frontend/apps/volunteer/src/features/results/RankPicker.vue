@@ -1,16 +1,11 @@
 <script setup lang="ts">
 import type { EventEntry } from '@sems/api-client';
-import {
-    DepartmentChip,
-    FormField,
-    LaneList,
-    LaneRow,
-    RankPlate,
-} from '@sems/ui';
+import { DepartmentChip, LaneList, LaneRow, RankPlate } from '@sems/ui';
 import { computed } from 'vue';
 import { ordinal } from '../../shared/format';
 import type { EntryDraft } from './draft';
-import { competingEntries, rankOptions } from './ranking';
+import { buildPlaceBoard } from './places';
+import { competingEntries } from './ranking';
 import { describeRanking } from './rankSummary';
 import type { EntryErrors } from './validation';
 
@@ -25,42 +20,83 @@ const emit = defineEmits<{
     rank: [entryId: number, rank: number | null];
 }>();
 
-const ranks = computed(() => rankOptions(props.drafts.length));
-const rows = computed(() => {
-    const competing = new Set(
-        competingEntries(props.drafts).map((draft) => draft.entryId),
-    );
-
-    return props.entries
-        .filter((entry) => competing.has(entry.id))
-        .map((entry) => ({
-            entry,
-            rank:
-                props.drafts.find((draft) => draft.entryId === entry.id)
-                    ?.rank ?? null,
-        }));
-});
-const usedByOthers = computed(() => {
-    const used = new Map<number, number[]>();
-
-    for (const row of rows.value) {
-        if (row.rank !== null) {
-            used.set(row.rank, [...(used.get(row.rank) ?? []), row.entry.id]);
-        }
-    }
-
-    return used;
-});
-const summary = computed(() => describeRanking(props.drafts));
-
-function pick(entryId: number, rank: number, current: number | null): void {
-    emit('rank', entryId, current === rank ? null : rank);
+interface Team {
+    entry: EventEntry;
+    rank: number | null;
+    name: string;
 }
 
-function sharedWithOther(entryId: number, rank: number): boolean {
-    const holders = usedByOthers.value.get(rank) ?? [];
+const teams = computed<Team[]>(() => {
+    const competing = new Map(
+        competingEntries(props.drafts).map((draft) => [draft.entryId, draft]),
+    );
 
-    return holders.some((id) => id !== entryId);
+    return props.entries.flatMap((entry) => {
+        const draft = competing.get(entry.id);
+
+        return draft === undefined
+            ? []
+            : [
+                  {
+                      entry,
+                      rank: draft.rank,
+                      name: `${entry.department_code} ${entry.team_name}`,
+                  },
+              ];
+    });
+});
+const board = computed(() => buildPlaceBoard(props.drafts));
+const summary = computed(() => describeRanking(props.drafts));
+const problems = computed(() =>
+    teams.value.flatMap((team) => {
+        const message = messageOf(team.entry.id);
+
+        return message === null ? [] : [{ team, message }];
+    }),
+);
+
+function namesAt(rank: number): string {
+    return teams.value
+        .filter((team) => team.rank === rank)
+        .map((team) => team.name)
+        .join(' and ');
+}
+
+function placeLine(rank: number, skipped: boolean): string {
+    const names = namesAt(rank);
+
+    if (names !== '') {
+        return names;
+    }
+
+    return skipped
+        ? 'No team. The tie above uses this place.'
+        : `Tap the team that finished ${ordinal(rank)}.`;
+}
+
+function plateVariant(
+    rank: number,
+    filled: boolean,
+): 'default' | 'next' | 'open' {
+    if (filled) {
+        return 'default';
+    }
+
+    return board.value.next === rank ? 'next' : 'open';
+}
+
+function pick(team: Team, rank: number): void {
+    emit('rank', team.entry.id, team.rank === rank ? null : rank);
+}
+
+function buttonLabel(team: Team, rank: number): string {
+    const base = `${team.name}, ${ordinal(rank)} place`;
+
+    if (team.rank === null || team.rank === rank) {
+        return base;
+    }
+
+    return `${base}. Now ${ordinal(team.rank)}, tap to move`;
 }
 
 function messageOf(entryId: number): string | null {
@@ -80,70 +116,105 @@ function messageOf(entryId: number): string | null {
         >
             {{ summary.text }}
         </p>
-        <LaneList label="Pick a rank for each entry">
+        <p class="text-fg-muted text-base">
+            Go down the sheet. For each place, tap the team that finished there.
+            Tap two teams on one place for a tie.
+        </p>
+        <LaneList label="Places">
             <LaneRow
-                v-for="row in rows"
-                :key="row.entry.id"
-                :data-entry="row.entry.id"
-                :active="messageOf(row.entry.id) !== null"
-                class="items-start"
+                v-for="place in board.places"
+                :key="place.rank"
+                :data-place="place.rank"
+                :data-next="board.next === place.rank ? 'true' : undefined"
+                align="start"
             >
-                <FormField
-                    :label="`Rank for ${row.entry.department_code} ${row.entry.team_name}`"
-                    hide-label
-                    group
-                    :error="messageOf(row.entry.id)"
-                    class="py-1"
+                <template #leading>
+                    <RankPlate
+                        :rank="ordinal(place.rank)"
+                        :label="`${ordinal(place.rank)} place`"
+                        :variant="
+                            plateVariant(place.rank, place.entryIds.length > 0)
+                        "
+                        size="lg"
+                        class="text-xl"
+                    />
+                </template>
+                <div
+                    role="group"
+                    :aria-labelledby="`place-${place.rank}`"
+                    class="grid gap-2"
                 >
-                    <span class="flex flex-wrap items-center gap-2">
-                        <RankPlate v-if="row.rank !== null" :rank="row.rank" />
-                        <DepartmentChip
-                            :code="row.entry.department_code"
-                            :name="row.entry.team_name"
-                        />
-                    </span>
-                    <span class="text-fg-muted text-base">
-                        <template v-if="row.rank === null"
-                            >Pick a rank</template
-                        >
-                        <template v-else>
-                            Rank {{ ordinal(row.rank) }}
-                        </template>
-                    </span>
+                    <p
+                        :id="`place-${place.rank}`"
+                        class="text-base leading-snug"
+                        :class="
+                            place.entryIds.length > 0
+                                ? 'text-fg font-bold'
+                                : 'text-fg-muted'
+                        "
+                    >
+                        <span class="sr-only"
+                            >{{ ordinal(place.rank) }} place.
+                        </span>
+                        {{ placeLine(place.rank, place.skipped) }}
+                    </p>
                     <div
-                        role="radiogroup"
-                        :aria-label="`Rank for ${row.entry.department_code} ${row.entry.team_name}`"
-                        class="flex flex-wrap gap-2"
+                        class="grid grid-cols-[repeat(auto-fill,minmax(4.25rem,1fr))] gap-2"
                     >
                         <button
-                            v-for="rank in ranks"
-                            :key="rank"
+                            v-for="team in teams"
+                            :key="team.entry.id"
                             type="button"
-                            role="radio"
-                            :aria-checked="row.rank === rank"
-                            :data-rank-option="rank"
+                            :aria-pressed="team.rank === place.rank"
+                            :aria-label="buttonLabel(team, place.rank)"
+                            :data-rank-option="place.rank"
+                            :data-place-entry="team.entry.id"
                             :class="[
-                                'rounded-control min-h-14 min-w-14 cursor-pointer border-2 px-3 text-xl font-extrabold tabular-nums transition-colors duration-120',
-                                row.rank === rank
+                                'ease-sems min-h-14 min-w-14 cursor-pointer rounded-sm border px-2 py-1 text-lg leading-tight font-extrabold tabular-nums transition-colors duration-120',
+                                team.rank === place.rank
                                     ? 'border-app-accent-edge bg-app-accent text-app-accent-ink'
-                                    : sharedWithOther(row.entry.id, rank)
-                                      ? 'border-border bg-sunken text-fg'
-                                      : 'border-border bg-surface-raised text-fg hover:bg-sunken',
+                                    : team.rank !== null
+                                      ? 'border-border-subtle bg-sunken text-fg-muted'
+                                      : 'border-border bg-bib text-bib-ink hover:bg-sunken',
                             ]"
-                            @click="pick(row.entry.id, rank, row.rank)"
+                            @click="pick(team, place.rank)"
                         >
-                            {{ rank }}
-                            <span class="sr-only">
-                                {{
-                                    sharedWithOther(row.entry.id, rank)
-                                        ? ', also chosen by another entry'
-                                        : ''
-                                }}
-                            </span>
+                            <span class="block">{{
+                                team.entry.department_code
+                            }}</span>
+                            <span
+                                v-if="
+                                    team.rank !== null &&
+                                    team.rank !== place.rank
+                                "
+                                aria-hidden="true"
+                                class="block text-xs font-semibold"
+                                >{{ ordinal(team.rank) }}</span
+                            >
                         </button>
                     </div>
-                </FormField>
+                </div>
             </LaneRow>
         </LaneList>
+        <ul
+            v-if="problems.length > 0"
+            class="grid gap-2"
+            aria-label="Teams to fix"
+        >
+            <li
+                v-for="problem in problems"
+                :key="problem.team.entry.id"
+                :data-entry="problem.team.entry.id"
+                class="border-danger/50 bg-danger-bg rounded-control flex flex-wrap items-center gap-x-3 gap-y-1 border p-3"
+            >
+                <DepartmentChip
+                    :code="problem.team.entry.department_code"
+                    :name="problem.team.entry.team_name"
+                />
+                <span class="text-danger-ink text-base font-semibold">{{
+                    problem.message
+                }}</span>
+            </li>
+        </ul>
     </div>
 </template>

@@ -84,7 +84,7 @@ onBeforeUnmount(release);
         </template>
         <div v-if="consequences.length > 0" class="grid gap-2">
             <p class="text-fg text-base font-semibold">This will:</p>
-            <ul class="border-lane divide-lane divide-y-2 border-y-2">
+            <ul class="border-lane divide-lane divide-y border-y">
                 <li
                     v-for="consequence in consequences"
                     :key="consequence"

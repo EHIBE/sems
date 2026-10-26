@@ -17,6 +17,7 @@ import { fakeGateway } from '../../testing/fakes';
 import {
     clean,
     createWorld,
+    inlineTextOf,
     renderPath,
     settle,
     signedInGateway,
@@ -410,7 +411,7 @@ describe('event detail (SC-VOL-03)', () => {
 
         world.online.set(false);
 
-        const { text } = await renderPath(world, '/events/42', {
+        const { html, text } = await renderPath(world, '/events/42', {
             signedIn: false,
             prepare: async (pinia) => {
                 await useEventStore(pinia).load(42);
@@ -420,6 +421,10 @@ describe('event detail (SC-VOL-03)', () => {
         await settle();
 
         expect(text).toContain('Showing the copy saved on this device');
+        expect(inlineTextOf(html, 'event-cache')).toMatch(
+            /^Showing the copy saved on this device at [0-9].*[0-9][.]$/,
+        );
+        expect(inlineTextOf(html, 'event-cache')).not.toMatch(/ [,.]/);
         expect(text).toContain('Basketball');
     });
 });

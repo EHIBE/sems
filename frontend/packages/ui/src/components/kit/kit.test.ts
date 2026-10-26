@@ -136,7 +136,9 @@ describe('LaneList and LaneRow', () => {
 
         expect(list?.get('role')).toBe('list');
         expect(list?.get('aria-label')).toBe('Standings');
-        expect(classesOf(list)).toContain('divide-y-2');
+        expect(classesOf(list)).toContain('divide-y');
+        expect(classesOf(list)).toContain('border-y');
+        expect(html).not.toMatch(/divide-y-2|border-y-2/);
         expect(classesOf(list)).toContain('divide-lane');
         expect(html).not.toContain('shadow-card');
         expect(elementsOf(html, 'li')).toHaveLength(2);

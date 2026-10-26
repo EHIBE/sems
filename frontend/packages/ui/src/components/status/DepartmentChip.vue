@@ -18,30 +18,51 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const swatch = computed(() => sanitizeHexColour(props.colour));
+const pins = [
+    'top-0.5 left-0.5',
+    'top-0.5 right-0.5',
+    'bottom-0.5 left-0.5',
+    'right-0.5 bottom-0.5',
+];
 </script>
 
 <template>
     <span
         :class="
             cn(
-                'border-border bg-surface-raised text-fg inline-flex max-w-full items-center gap-2 rounded-full border py-1 pr-3 pl-1.5 text-base',
+                'text-fg inline-flex max-w-full items-center gap-2 text-base',
                 props.class,
             )
         "
     >
         <span
-            aria-hidden="true"
-            :class="
-                cn(
-                    'border-border size-5 shrink-0 rounded-full border-2',
-                    swatch === null && 'bg-neutral-bg',
-                )
-            "
-            v-bind="
-                swatch === null ? {} : { style: { backgroundColor: swatch } }
-            "
-        />
-        <span class="font-bold">{{ code }}</span>
-        <span v-if="name !== undefined" class="truncate">{{ name }}</span>
+            class="border-border bg-bib text-bib-ink relative inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-sm border px-2.5 py-1 leading-none font-extrabold tabular-nums"
+            data-bib
+        >
+            <span
+                v-for="pin in pins"
+                :key="pin"
+                aria-hidden="true"
+                :class="cn('bg-lane absolute size-1 rounded-full', pin)"
+            />
+            <span
+                aria-hidden="true"
+                :class="
+                    cn(
+                        'border-border size-3.5 shrink-0 rounded-full border-2',
+                        swatch === null && 'bg-neutral-bg',
+                    )
+                "
+                v-bind="
+                    swatch === null
+                        ? {}
+                        : { style: { backgroundColor: swatch } }
+                "
+            />
+            <span>{{ code }}</span>
+        </span>
+        <span v-if="name !== undefined" class="min-w-0 truncate">{{
+            name
+        }}</span>
     </span>
 </template>

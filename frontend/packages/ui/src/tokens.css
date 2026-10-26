@@ -183,6 +183,23 @@
         color: var(--color-fg-muted);
         opacity: 1;
     }
+
+    ::selection {
+        background-color: var(--color-lead);
+        color: var(--color-lead-ink);
+    }
+
+    :where(input, textarea, [contenteditable]) {
+        caret-color: var(--color-app-accent-text);
+    }
+
+    html {
+        scrollbar-color: var(--color-lane) var(--color-page);
+    }
+
+    :where(a) {
+        text-underline-offset: 0.2em;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

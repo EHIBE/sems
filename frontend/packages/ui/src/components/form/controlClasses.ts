@@ -1,5 +1,5 @@
 export const textControlClasses =
-    'block w-full min-h-tap rounded-control border-2 border-border bg-page px-3 py-3 text-lg text-fg placeholder:text-fg-muted transition-colors duration-120 focus-visible:border-app-accent-edge disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-danger read-only:bg-surface';
+    'block w-full min-h-tap rounded-control border-2 border-border bg-page px-3 py-3 text-lg text-fg placeholder:text-fg-muted transition-colors duration-120 focus-visible:border-app-accent-edge disabled:cursor-not-allowed disabled:border-border-subtle disabled:bg-sunken disabled:text-fg-muted aria-invalid:border-danger read-only:bg-surface';
 
 export const choiceRowClasses = 'flex items-start gap-1';
 

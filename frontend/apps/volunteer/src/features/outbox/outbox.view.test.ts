@@ -12,6 +12,7 @@ import { eventDetail } from '../../testing/fixtures';
 import {
     clean,
     createWorld,
+    inlineTextOf,
     isDisabled,
     renderPath,
     signedInGateway,
@@ -87,6 +88,7 @@ describe('outbox screen (SC-VOL-07)', () => {
         expect(text).toContain('1 BC, 2 CEAT, 3 CEAS');
         expect(text).toContain('Queued');
         expect(text).toContain('Saved 5 minutes ago');
+        expect(inlineTextOf(html, 'saved-line')).toBe('Saved 5 minutes ago.');
         expect(html).toContain(`data-row="${UUID_A}"`);
         expect(html).toContain('data-state="queued"');
     });
@@ -230,6 +232,10 @@ describe('outbox screen (SC-VOL-07)', () => {
         const { html, text } = await renderPath(world, '/queue');
 
         expect(text).toContain('Photos: 0 of 1 sent');
+        expect(inlineTextOf(html, 'saved-line')).toMatch(
+            /^Saved 5 minutes ago, sent [0-9].*[0-9][.]$/,
+        );
+        expect(inlineTextOf(html, 'saved-line')).not.toMatch(/ [,.]/);
         expect(clean(html).match(/data-row="/g)).toHaveLength(1);
     });
 

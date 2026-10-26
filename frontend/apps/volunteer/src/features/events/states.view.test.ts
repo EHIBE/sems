@@ -52,7 +52,8 @@ describe('home states', () => {
 
         expect(html).toContain('data-testid="event-time"');
         expect(text).toContain('10:00');
-        expect(html).toContain('divide-y-2');
+        expect(html).toContain('divide-y');
+        expect(html).not.toContain('divide-y-2');
     });
 
     it('tells a person what to do when a day has no events', async () => {

@@ -247,6 +247,31 @@ describe('privacy notice on first login (FR-SET-007)', () => {
         expect(text).toContain('Try again');
     });
 
+    it.each([[''], ['   \n\t  ']])(
+        'never lets a person acknowledge a blank notice (%j)',
+        async (notice) => {
+            const world = createWorld(
+                signedInGateway({
+                    privacyNotice: async () => ({ notice }),
+                }),
+            );
+            const { html, text } = await renderPath(world, '/', {
+                acknowledged: false,
+                prepare: async (pinia) => {
+                    await usePrivacyStore(pinia).load();
+                },
+            });
+
+            expect(html).toContain('data-testid="notice-blank"');
+            expect(text).toContain('The privacy notice is not available yet');
+            expect(text).toContain('Ask SSG');
+            expect(text).toContain('Try again');
+            expect(html).not.toContain('data-testid="notice"');
+            expect(isDisabled(html, 'I have read this')).toBe(true);
+            expect(text).not.toContain('My events');
+        },
+    );
+
     it('can be read again from the account screen', async () => {
         const world = createWorld(signedInGateway());
         const { text } = await renderPath(world, '/privacy');

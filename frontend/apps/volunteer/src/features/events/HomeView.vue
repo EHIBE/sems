@@ -4,7 +4,6 @@ import {
     EmptyState,
     ErrorState,
     IconButton,
-    InstallPrompt,
     LaneList,
     SkeletonRows,
     Tabs,
@@ -18,14 +17,10 @@ import {
     RefreshCw,
     WifiOff,
 } from 'lucide-vue-next';
-import { computed, onMounted, shallowRef, watch } from 'vue';
+import { onMounted, watch } from 'vue';
 import AppFrame from '../../shared/chrome/AppFrame.vue';
 import ConnectionBadge from '../../shared/chrome/ConnectionBadge.vue';
 import { formatWhen } from '../../shared/format';
-import {
-    useInstallPrompt,
-    type InstallPrompt as InstallControl,
-} from '../../shared/installPrompt';
 import { useSyncStore } from '../outbox/useSyncStore';
 import EventCard from './EventCard.vue';
 import { useStatusStore } from './useStatusStore';
@@ -34,10 +29,6 @@ import { BUCKETS, useHomeStore } from './useHomeStore';
 const home = useHomeStore();
 const sync = useSyncStore();
 const statuses = useStatusStore();
-const installControl = shallowRef<InstallControl | null>(null);
-const canInstall = computed(
-    () => installControl.value?.canInstall.value ?? false,
-);
 
 const LABELS: Record<VolunteerBucket, string> = {
     today: 'Today',
@@ -78,14 +69,6 @@ function refresh(): void {
     void home.refreshAll();
 }
 
-function install(): void {
-    void installControl.value?.install();
-}
-
-function dismissInstall(): void {
-    installControl.value?.dismiss();
-}
-
 watch(
     () => home.active,
     (bucket) => {
@@ -96,7 +79,6 @@ watch(
 );
 
 onMounted(() => {
-    installControl.value = useInstallPrompt();
     void home.load(home.active);
 });
 </script>
@@ -104,12 +86,6 @@ onMounted(() => {
 <template>
     <AppFrame title="My events">
         <div class="grid gap-4">
-            <InstallPrompt
-                :can-install="canInstall"
-                @install="install"
-                @dismiss="dismissInstall"
-            />
-
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="grid min-w-0 gap-1">
                     <ConnectionBadge :state="statuses.link" />

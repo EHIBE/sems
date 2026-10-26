@@ -37,7 +37,7 @@ const hasHeader = computed(
                 'text-fg grid gap-3',
                 variant === 'raised'
                     ? 'rounded-card border-border-subtle bg-surface-raised shadow-card border'
-                    : 'border-lane border-y-2',
+                    : 'border-lane border-y',
                 padded && (variant === 'raised' ? 'p-4' : 'px-1 py-4'),
                 props.class,
             )
