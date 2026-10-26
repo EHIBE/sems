@@ -51,6 +51,31 @@ it('shows the waiting, under review and oldest figures of the queue', function (
         ->assertDontSee('(Rehearsal)');
 });
 
+it('colours the oldest waiting result by its age against the 30 minute limit', function (int $minutes, string $band): void {
+    VerificationWorld::freezeClock('2026-12-14 06:00:00');
+    VerificationWorld::version(VerificationWorld::event(name: 'Basketball Men'), submittedAt: CarbonImmutable::parse('2026-12-14 06:00:00', 'UTC')->subMinutes($minutes));
+    actingAs(Users::with(Role::CoaMember));
+
+    Livewire::test(QueueOverviewWidget::class)
+        ->assertSee($minutes.' min')
+        ->assertSeeHtml('data-age-band="'.$band.'"');
+})->with([
+    'under 15 minutes is green' => [14, 'success'],
+    'from 15 minutes is amber' => [15, 'warning'],
+    'at the 30 minute limit is red' => [30, 'danger'],
+    'over 30 minutes is red' => [31, 'danger'],
+]);
+
+it('refreshes the queue overview every fifteen seconds and leads the dashboard', function (): void {
+    VerificationWorld::event();
+    actingAs(Users::with(Role::CoaMember));
+
+    expect(QueueOverviewWidget::getSort())->toBe(1)
+        ->and(RecentDecisionsWidget::getSort())->toBeLessThan(DecisionsOverTimeChart::getSort());
+
+    Livewire::test(QueueOverviewWidget::class)->assertSeeHtml('wire:poll.15s');
+});
+
 it('says that nothing is waiting when the queue is empty', function (): void {
     VerificationWorld::freezeClock('2026-12-14 06:00:00');
     VerificationWorld::event();
@@ -68,7 +93,7 @@ it('labels the widgets of a rehearsal edition', function (string $widget): void 
     VerificationWorld::event($rehearsal->id);
     actingAs(Users::with(Role::CoaMember));
 
-    Livewire::test($widget)->assertOk()->assertSee('Rehearsal');
+    Livewire::test($widget)->assertOk()->assertSee('(Rehearsal)')->assertDontSee('Rehearsal edition.');
 })->with('coa dashboard widgets');
 
 it('shows the latest decisions with the decision badge and the time and no names', function (): void {
@@ -111,7 +136,8 @@ it('shows an empty state when COA has decided nothing', function (): void {
 
     Livewire::test(RecentDecisionsWidget::class)
         ->assertSee('No decisions yet')
-        ->assertSee('Decisions appear here as soon as COA opens, approves or rejects a result.');
+        ->assertSee('Decisions appear here as soon as COA opens, approves or rejects a result.')
+        ->assertDontSeeHtml('fi-ta-empty-state-icon-bg');
 });
 
 it('does not list decisions of an event outside the current edition', function (): void {
@@ -148,7 +174,9 @@ it('shows an empty state in the chart when nothing was decided', function (): vo
     VerificationWorld::event();
     actingAs(Users::with(Role::CoaMember));
 
-    Livewire::test(DecisionsOverTimeChart::class)->assertSee('No approvals or rejections yet');
+    Livewire::test(DecisionsOverTimeChart::class)
+        ->assertSee('No approvals or rejections yet')
+        ->assertDontSeeHtml('min-height: 260px');
 });
 
 it('turns every role but COA away from the widgets', function (): void {
@@ -176,7 +204,7 @@ it('puts the widgets on the COA dashboard', function (): void {
     VerificationWorld::version(VerificationWorld::event(name: 'Basketball Men'));
     actingAs(Users::with(Role::CoaMember));
 
-    get('/coa')
+    get(route('filament.coa.pages.panel-dashboard'))
         ->assertOk()
         ->assertSee('Recent decisions')
         ->assertSee('Approvals and rejections')

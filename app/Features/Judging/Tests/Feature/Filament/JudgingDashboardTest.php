@@ -73,7 +73,7 @@ it('labels the widget of a rehearsal edition', function (): void {
     judgingAwaitingTabulation(editionId: EditionFactory::new()->rehearsal()->active()->createOne()->id);
     actingAs(JudgingPageUsers::with('coa_member'));
 
-    Livewire::test(JudgedEventsAwaitingLockWidget::class)->assertSee('(Rehearsal)')->assertSee('Rehearsal edition.');
+    Livewire::test(JudgedEventsAwaitingLockWidget::class)->assertSee('(Rehearsal)')->assertDontSee('Rehearsal edition.');
 });
 
 it('turns every role but COA away from the widget', function (): void {
@@ -96,7 +96,7 @@ it('puts the widget on the COA dashboard', function (): void {
     judgingAwaitingTabulation(eventName: 'Dance Sport');
     actingAs(JudgingPageUsers::with('coa_member'));
 
-    get('/coa')->assertOk()->assertSee('Judged rounds awaiting tabulation')->assertSee('Dance Sport');
+    get(route('filament.coa.pages.panel-dashboard'))->assertOk()->assertSee('Judged rounds awaiting tabulation')->assertSee('Dance Sport');
 });
 
 it('derives the round status from the real state', function (): void {

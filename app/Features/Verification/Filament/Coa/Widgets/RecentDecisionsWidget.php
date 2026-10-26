@@ -17,12 +17,13 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
+use Illuminate\Contracts\View\View;
 
 final class RecentDecisionsWidget extends TableWidget
 {
     private const int LIMIT = 8;
 
-    protected static ?int $sort = 30;
+    protected static ?int $sort = 20;
 
     protected static bool $isLazy = false;
 
@@ -39,7 +40,7 @@ final class RecentDecisionsWidget extends TableWidget
 
         return $table
             ->heading(EditionLabel::heading('Recent decisions', $rehearsal))
-            ->description(EditionLabel::description('The '.self::LIMIT.' latest decisions and notes of COA. Select one to open its result.', $rehearsal))
+            ->description('The '.self::LIMIT.' latest decisions and notes of COA. Select one to open its result.')
             ->records(fn (): array => $this->records())
             ->columns([
                 TextColumn::make('event')
@@ -53,10 +54,14 @@ final class RecentDecisionsWidget extends TableWidget
                     ->color(fn (mixed $record): string => VerificationDecision::tryFrom($this->text($record, 'decision_value'))?->colorName() ?? 'gray'),
                 TextColumn::make('when')
                     ->label('When ('.DisplayTimezone::name().')')
-                    ->icon(Heroicon::OutlinedClock)
-                    ->iconColor('gray'),
+                    ->extraAttributes(['class' => 'tabular-nums']),
             ])
             ->recordUrl(fn (mixed $record): ?string => $this->urlOf($record))
+            ->emptyState(static fn (Table $table): View => view('filament.widgets.table-empty-state', [
+                'icon' => $table->getEmptyStateIcon(),
+                'heading' => $table->getEmptyStateHeading(),
+                'description' => $table->getEmptyStateDescription(),
+            ]))
             ->paginated(false)
             ->poll('30s')
             ->emptyStateIcon(Heroicon::OutlinedClipboardDocumentCheck)
