@@ -162,10 +162,13 @@ describe('judge chrome states', () => {
     });
 
     it('shows a designed empty state on the queue', async () => {
-        const { text } = await renderPath(createWorld(), '/queue');
+        const { text, html } = await renderPath(createWorld(), '/queue');
 
-        expect(text).toContain('Nothing is waiting');
-        expect(text).toContain('New scores appear here until they are sent.');
+        expect(html).toContain('data-testid="queue-empty"');
+        expect(text.match(/Nothing is waiting/g)).toHaveLength(1);
+        expect(text).not.toContain(
+            'New scores appear here until they are sent.',
+        );
     });
 
     it('shows a designed empty state for a judge without rounds', async () => {

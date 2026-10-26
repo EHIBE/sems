@@ -1,12 +1,6 @@
 <script setup lang="ts">
-import {
-    Alert,
-    Button,
-    ConfirmDialog,
-    EmptyState,
-    LaneList,
-    useToasts,
-} from '@sems/ui';
+import { Alert, Button, ConfirmDialog, LaneList, useToasts } from '@sems/ui';
+import { CircleCheck } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 import AppFrame from '../../shared/chrome/AppFrame.vue';
 import { formatBytes, formatWhen } from '../../shared/format';
@@ -134,6 +128,7 @@ onMounted(() => {
                 </p>
                 <Button
                     size="lg"
+                    :variant="unsent.length > 0 ? 'primary' : 'outline'"
                     :loading="syncing"
                     loading-label="Sending"
                     :disabled="!sync.online || sync.syncState === 'paused'"
@@ -160,8 +155,8 @@ onMounted(() => {
             >
                 <template v-if="warning.kind === 'queue-size'">
                     Unsent scores use
-                    {{ formatBytes(warning.queuedBytes) }}. Connect and sync
-                    soon so this device does not run out of room.
+                    {{ formatBytes(warning.queuedBytes) }}. Connect and send
+                    them soon so this device does not run out of room.
                 </template>
                 <template v-else>
                     Nothing has been sent for a long time and scores are still
@@ -194,15 +189,17 @@ onMounted(() => {
                         @retry="retry"
                     />
                 </LaneList>
-                <EmptyState
+                <p
                     v-else
-                    title="Nothing is waiting"
-                    description="Everything you scored has been sent."
+                    class="border-lane flex items-center gap-2 border-y py-4 text-base"
+                    data-testid="queue-empty"
                 >
-                    <template #instruction>
-                        New scores appear here until they are sent.
-                    </template>
-                </EmptyState>
+                    <CircleCheck
+                        aria-hidden="true"
+                        class="text-success-ink size-5 shrink-0"
+                    />
+                    Nothing is waiting. Everything you scored has been sent.
+                </p>
             </section>
 
             <section

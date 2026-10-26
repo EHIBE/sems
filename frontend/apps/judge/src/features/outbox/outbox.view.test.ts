@@ -20,6 +20,12 @@ async function openRound(pinia: Parameters<typeof useRoundStore>[0]) {
     return round;
 }
 
+function sendButton(html: string): string {
+    return (
+        /<button([^>]*)>(?:(?!<\/button>)[\s\S])*Send now/.exec(html)?.[1] ?? ''
+    );
+}
+
 describe('queue screen (SC-JDG, OFF)', () => {
     it('says nothing is waiting when everything was sent', async () => {
         const { text, html } = await renderPath(createWorld(), '/queue');
@@ -32,6 +38,30 @@ describe('queue screen (SC-JDG, OFF)', () => {
         expect(text).toContain('Send now');
         expect(text).toContain('Last sent');
         expect(text).not.toMatch(/sync/i);
+        expect(sendButton(html)).toContain('bg-transparent');
+        expect(sendButton(html)).not.toContain('bg-app-accent ');
+    });
+
+    it('makes Send now the main action while scores are waiting', async () => {
+        const world = createWorld();
+        const { html } = await renderPath(world, '/queue', {
+            prepare: async (pinia) => {
+                const round = await openRound(pinia);
+
+                world.backend.failNext(() =>
+                    problem(
+                        503,
+                        'server-error',
+                        'An unexpected error occurred.',
+                    ),
+                );
+                round.setScore(31, 1, 9000);
+                world.scheduler.advance(1000);
+                await settle();
+            },
+        });
+
+        expect(sendButton(html)).toContain('bg-app-accent ');
     });
 
     it('lists queued scores with a Queued badge while the device is offline', async () => {
