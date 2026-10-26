@@ -126,15 +126,6 @@ watch(
                 </Alert>
 
                 <Alert
-                    v-if="event.rehearsal"
-                    tone="info"
-                    title="Rehearsal"
-                    data-testid="rehearsal"
-                >
-                    Nothing you send for this event is official.
-                </Alert>
-
-                <Alert
                     v-if="scheduleChanged"
                     tone="warning"
                     data-testid="schedule-changed"

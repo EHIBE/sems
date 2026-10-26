@@ -9,6 +9,7 @@ export function resultPathFor(
     status: ScopeStatusKey,
 ): ResultPathPosition | null {
     switch (status) {
+        case 'not_submitted':
         case 'queued':
         case 'sending':
         case 'failed_retrying':

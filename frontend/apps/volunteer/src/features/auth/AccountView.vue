@@ -212,7 +212,7 @@ const consequences = computed(() => {
                 >
                     Change password
                 </RouterLink>
-                <Button variant="danger" size="lg" block @click="ask"
+                <Button variant="danger-outline" size="lg" block @click="ask"
                     >Sign out</Button
                 >
             </div>

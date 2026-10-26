@@ -17,7 +17,7 @@ import {
     RefreshCw,
     WifiOff,
 } from 'lucide-vue-next';
-import { onMounted, watch } from 'vue';
+import { computed, onMounted, watch } from 'vue';
 import AppFrame from '../../shared/chrome/AppFrame.vue';
 import ConnectionBadge from '../../shared/chrome/ConnectionBadge.vue';
 import { formatWhen } from '../../shared/format';
@@ -29,6 +29,18 @@ import { BUCKETS, useHomeStore } from './useHomeStore';
 const home = useHomeStore();
 const sync = useSyncStore();
 const statuses = useStatusStore();
+
+const updatedLine = computed(() => {
+    const bucket = home.buckets[home.active];
+
+    if (bucket.storedAt === null) {
+        return null;
+    }
+
+    const prefix = bucket.source === 'cache' ? 'Saved copy from' : 'Updated';
+
+    return `${prefix} ${formatWhen(new Date(bucket.storedAt))}`;
+});
 
 const LABELS: Record<VolunteerBucket, string> = {
     today: 'Today',
@@ -87,27 +99,15 @@ onMounted(() => {
     <AppFrame title="My events">
         <div class="grid gap-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="grid min-w-0 gap-1">
-                    <ConnectionBadge :state="statuses.link" />
-                    <p class="text-fg-muted text-base" data-testid="updated">
-                        <template
-                            v-if="home.buckets[home.active].storedAt !== null"
-                        >
-                            {{
-                                home.buckets[home.active].source === 'cache'
-                                    ? 'Saved copy from'
-                                    : 'Updated'
-                            }}
-                            {{
-                                formatWhen(
-                                    new Date(
-                                        home.buckets[home.active].storedAt ?? 0,
-                                    ),
-                                )
-                            }}
-                        </template>
-                    </p>
-                </div>
+                <p
+                    class="text-fg-muted min-w-0 text-base"
+                    data-testid="updated"
+                >
+                    <template v-if="updatedLine !== null"
+                        >{{ updatedLine }}<span aria-hidden="true"> · </span
+                        ><span class="sr-only">. </span></template
+                    ><ConnectionBadge :state="statuses.link" />
+                </p>
                 <IconButton
                     :icon="RefreshCw"
                     label="Refresh the lists"

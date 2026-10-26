@@ -12,7 +12,7 @@ import {
     Textarea,
 } from '@sems/ui';
 import { CircleCheck, CloudUpload, WifiOff } from 'lucide-vue-next';
-import { computed, onBeforeUnmount, onMounted, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import AppFrame from '../../shared/chrome/AppFrame.vue';
 import { EDIT_WINDOW_MINUTES, MAX_REMARKS_LENGTH } from '../../shared/config';
@@ -23,11 +23,11 @@ import PhotoPicker from './PhotoPicker.vue';
 import RankPicker from './RankPicker.vue';
 import RankReorder from './RankReorder.vue';
 import { describeDelivery, latestDelivery } from './delivery';
+import { ENTRY_STATUS_LABELS, type RankMode } from './draft';
 import { buildReviewRows } from './review';
 import ReviewPanel from './ReviewPanel.vue';
 import ScoreFields from './ScoreFields.vue';
 import { useResultFormStore } from './useResultFormStore';
-import type { RankMode } from './draft';
 
 const props = defineProps<{
     eventId: number;
@@ -59,6 +59,29 @@ const verb = computed(() => {
         case 'create':
             return 'Send result';
     }
+});
+const statusesOpen = ref(false);
+const competedSummary = computed(() => {
+    const drafts = draft.value?.entries ?? [];
+    const out = drafts.flatMap((item) => {
+        if (item.status === 'competing') {
+            return [];
+        }
+
+        const entry = entries.value.find(
+            (candidate) => candidate.id === item.entryId,
+        );
+
+        return [
+            `${entry?.department_code ?? 'Entry'} ${ENTRY_STATUS_LABELS[item.status].toLowerCase()}`,
+        ];
+    });
+
+    if (out.length === 0) {
+        return `All ${drafts.length} competing`;
+    }
+
+    return `${drafts.length - out.length} of ${drafts.length} competing. Not competing: ${out.join(', ')}.`;
 });
 const backTarget = computed(() => ({
     name: 'event' as const,
@@ -318,23 +341,6 @@ onBeforeUnmount(() => {
 
                         <section
                             class="grid gap-3"
-                            aria-labelledby="status-heading"
-                        >
-                            <h2
-                                id="status-heading"
-                                class="text-xl font-extrabold tracking-tight"
-                            >
-                                Who competed
-                            </h2>
-                            <EntryStatusList
-                                :entries="entries"
-                                :drafts="draft.entries"
-                                @change="form.updateStatus"
-                            />
-                        </section>
-
-                        <section
-                            class="grid gap-3"
                             aria-labelledby="rank-heading"
                         >
                             <h2
@@ -369,6 +375,46 @@ onBeforeUnmount(() => {
                                 @tie="form.updateTie"
                                 @use-order="form.rankAsShown"
                             />
+                        </section>
+
+                        <section
+                            class="border-lane grid gap-3 border-y py-3"
+                            aria-labelledby="status-heading"
+                            data-testid="who-competed"
+                        >
+                            <div
+                                class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2"
+                            >
+                                <div class="grid min-w-0 gap-0.5">
+                                    <h2
+                                        id="status-heading"
+                                        class="text-lg font-extrabold"
+                                    >
+                                        Who competed
+                                    </h2>
+                                    <p
+                                        class="text-base"
+                                        data-testid="who-competed-summary"
+                                    >
+                                        {{ competedSummary }}
+                                    </p>
+                                </div>
+                                <Button
+                                    variant="outline"
+                                    :aria-expanded="statusesOpen"
+                                    aria-controls="entry-statuses"
+                                    @click="statusesOpen = !statusesOpen"
+                                >
+                                    {{ statusesOpen ? 'Done' : 'Change' }}
+                                </Button>
+                            </div>
+                            <div v-if="statusesOpen" id="entry-statuses">
+                                <EntryStatusList
+                                    :entries="entries"
+                                    :drafts="draft.entries"
+                                    @change="form.updateStatus"
+                                />
+                            </div>
                         </section>
 
                         <details class="border-lane border-y py-3">

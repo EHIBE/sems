@@ -95,7 +95,8 @@ describe('home (SC-VOL-02)', () => {
         expect(text).toContain('Basketball');
         expect(text).toContain('Sports');
         expect(text).toContain('Covered Area 1');
-        expect(text).toContain('14 Dec 2026 10:00');
+        expect(text).toContain('Sports, 14 Dec 2026');
+        expect(text.match(/10:00/g)).toHaveLength(1);
         expect(text).toContain('Primary');
         expect(html).toContain('href="/events/42"');
         expect(html).toContain('aria-label="Today events"');
@@ -119,7 +120,7 @@ describe('home (SC-VOL-02)', () => {
         expect(text).toContain('No events today');
     });
 
-    it('shows the rehearsal banner and badge when the edition is a rehearsal', async () => {
+    it('shows one rehearsal banner and no extra chip when the edition is a rehearsal', async () => {
         const { gateway } = gatewayFor({
             assignments: {
                 today: [assignment({ rehearsal: true })],
@@ -131,7 +132,7 @@ describe('home (SC-VOL-02)', () => {
 
         expect(html).toContain('data-banner="rehearsal"');
         expect(text).toContain('Rehearsal edition. Nothing here is official.');
-        expect(text).toContain('Rehearsal');
+        expect(text.match(/Rehearsal/g)).toHaveLength(1);
     });
 
     it('marks a locked event', async () => {
@@ -164,7 +165,8 @@ describe('home (SC-VOL-02)', () => {
         const { text } = await renderPath(world, '/');
 
         expect(text).toContain('Schedule changed');
-        expect(text).toContain('14 Dec 2026 15:30');
+        expect(text).toContain('15:30');
+        expect(text).toContain('Sports, 14 Dec 2026');
     });
 
     it('explains an error and offers to try again', async () => {
@@ -365,8 +367,10 @@ describe('event detail (SC-VOL-03)', () => {
         });
         const { html, text } = await loadEvent(createWorld(gateway));
 
-        expect(html).toContain('data-testid="rehearsal"');
-        expect(text).toContain('Nothing you send for this event is official.');
+        expect(html).toContain('data-banner="rehearsal"');
+        expect(html.match(/data-banner="rehearsal"/g)).toHaveLength(1);
+        expect(text).toContain('Rehearsal edition. Nothing here is official.');
+        expect(html).not.toContain('data-testid="rehearsal"');
     });
 
     it('links to the forfeit report', async () => {

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { Banner, Button, buttonVariants, OfflineBanner } from '@sems/ui';
 import { computed } from 'vue';
-import { RouterLink } from 'vue-router';
+import { RouterLink, useRoute } from 'vue-router';
 import { useSessionStore } from '../../features/auth/useSessionStore';
+import { useEventStore } from '../../features/events/useEventStore';
 import { useHomeStore } from '../../features/events/useHomeStore';
 import { useSyncStore } from '../../features/outbox/useSyncStore';
 import { buildBanners, type BannerSpec } from '../banners';
@@ -12,12 +13,22 @@ const services = useServices();
 const sync = useSyncStore();
 const session = useSessionStore();
 const home = useHomeStore();
+const events = useEventStore();
+const route = useRoute();
+
+const eventRehearsal = computed(() => {
+    const id = Number(route.params['eventId']);
+
+    return Number.isSafeInteger(id) && id > 0
+        ? events.stateOf(id).event?.rehearsal === true
+        : false;
+});
 
 const banners = computed<BannerSpec[]>(() =>
     buildBanners({
         online: sync.online,
         updateAvailable: services.updates.available.value,
-        rehearsal: home.rehearsal,
+        rehearsal: home.rehearsal || eventRehearsal.value,
         sessionExpired: session.needsSignIn,
         unsent: sync.unsentRows.length,
         needsFix: sync.needsFixCount,

@@ -100,7 +100,7 @@ function rankAll(form: ReturnType<typeof useResultFormStore>): void {
 }
 
 describe('result form (SC-VOL-04)', () => {
-    it('adapts to the event: one status and one rank pick per entry', async () => {
+    it('adapts to the event: ranking first, one place pick per entry, statuses folded', async () => {
         const { html, text } = await openForm(worldWith(), params());
 
         expect(text).toContain('Final ranking');
@@ -108,10 +108,15 @@ describe('result form (SC-VOL-04)', () => {
         expect(text).toContain('Ranking');
         expect(text).toContain('Remarks');
         expect(text).toContain('Score sheet photos');
-        expect(html.match(/data-entry="11"/g)).toHaveLength(1);
         expect(html.match(/data-place-entry="11"/g)).toHaveLength(3);
         expect(html).toContain('BC Red Lions, 1st place');
-        expect(html).toContain('Status of CEAT Orange Foxes');
+        expect(text).toContain('All 3 competing');
+        expect(html).toContain('aria-controls="entry-statuses"');
+        expect(html).toContain('aria-expanded="false"');
+        expect(html).not.toContain('Status of CEAT Orange Foxes');
+        expect(text.indexOf('Ranking')).toBeLessThan(
+            text.indexOf('Who competed'),
+        );
         expect(html).toContain('Pick a rank');
         expect(html).toContain('0 of 2000 characters');
     });
@@ -193,6 +198,9 @@ describe('result form (SC-VOL-04)', () => {
 
         expect(html).toContain('BC Red Lions, 1st place');
         expect(html).not.toContain('CEAS Black Manta Rays, 1st place');
+        expect(html).toContain(
+            '2 of 3 competing. Not competing: CEAS forfeit.',
+        );
     });
 
     it('offers dragging with arrow buttons and a tie box in reorder mode', async () => {
