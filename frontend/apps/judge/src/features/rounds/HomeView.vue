@@ -4,17 +4,14 @@ import {
     Badge,
     EmptyState,
     ErrorState,
-    InstallPrompt,
     LaneList,
     LaneRow,
     SkeletonRows,
-    StatusBadge,
 } from '@sems/ui';
-import { ChevronRight } from 'lucide-vue-next';
-import { watch } from 'vue';
+import { ChevronRight, Lock } from 'lucide-vue-next';
+import { computed, watch } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import AppFrame from '../../shared/chrome/AppFrame.vue';
-import { useInstallPrompt } from '../../shared/install';
 import { roundLabel, soleRoundTarget } from './present';
 import { useRoundsStore } from './useRoundsStore';
 
@@ -22,7 +19,9 @@ const props = defineProps<{ list: boolean }>();
 
 const rounds = useRoundsStore();
 const router = useRouter();
-const installPrompt = useInstallPrompt();
+const nextRoundId = computed(
+    () => rounds.rounds.find((round) => !round.locked)?.id ?? null,
+);
 
 function reload(): void {
     void rounds.load();
@@ -67,14 +66,6 @@ watch(
             />
 
             <template v-else>
-                <InstallPrompt
-                    :can-install="installPrompt.canInstall.value"
-                    title="Install SEMS Judge"
-                    description="It opens faster and keeps working without a signal."
-                    @install="installPrompt.install()"
-                    @dismiss="installPrompt.dismiss()"
-                />
-
                 <Alert
                     v-if="rounds.fromCache"
                     tone="info"
@@ -108,7 +99,7 @@ watch(
                                 name: 'round',
                                 params: { roundId: round.id },
                             }"
-                            :active="!round.locked"
+                            :active="round.id === nextRoundId"
                             class="min-h-16"
                             :data-round="round.id"
                         >
@@ -126,11 +117,21 @@ watch(
                                 roundLabel(round)
                             }}</span>
                             <template #trailing>
-                                <StatusBadge
+                                <Badge
                                     v-if="round.locked"
-                                    status="locked"
-                                />
-                                <Badge v-else tone="accent">Open</Badge>
+                                    :icon="Lock"
+                                    data-status="locked"
+                                    >Locked</Badge
+                                >
+                                <Badge
+                                    v-else
+                                    :tone="
+                                        round.id === nextRoundId
+                                            ? 'accent'
+                                            : 'neutral'
+                                    "
+                                    >Open</Badge
+                                >
                                 <ChevronRight
                                     aria-hidden="true"
                                     class="text-fg-muted size-6 shrink-0"

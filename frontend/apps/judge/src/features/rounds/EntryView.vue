@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Alert, buttonVariants, DepartmentChip } from '@sems/ui';
+import { Alert, buttonVariants, cn, DepartmentChip } from '@sems/ui';
 import { ArrowLeft, ArrowRight, ClipboardCheck } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, reactive, watch } from 'vue';
 import { RouterLink } from 'vue-router';
@@ -9,6 +9,8 @@ import { describeScale } from '../scoring/scale';
 import ScoreField from '../scoring/ScoreField.vue';
 import TotalMeter from '../scoring/TotalMeter.vue';
 import PhaseNotice from './PhaseNotice.vue';
+import { flowHeading, weightsNotice } from './present';
+import SaveLine from './SaveLine.vue';
 import RoundGate from './RoundGate.vue';
 import { useRoundStore } from './useRoundStore';
 import { useRoundsStore } from './useRoundsStore';
@@ -34,6 +36,9 @@ const next = computed(() =>
 );
 const hasInvalid = computed(() => invalid.size > 0);
 const readOnly = computed(() => !round.editable);
+const weightsWarning = computed(() =>
+    current.value === null ? null : weightsNotice(current.value.total),
+);
 
 function valueOf(criterionId: number): number | null {
     return round.values[cellKey(props.entryId, criterionId)] ?? null;
@@ -68,6 +73,7 @@ onBeforeUnmount(() => {
         :title="round.round?.name ?? 'Score entry'"
         :subtitle="rounds.event?.name"
         :back="{ name: 'round', params: { roundId } }"
+        back-label="All entries"
     >
         <RoundGate :round-id="roundId">
             <div v-if="round.round !== null" class="grid gap-4">
@@ -80,63 +86,73 @@ onBeforeUnmount(() => {
                 </Alert>
 
                 <template v-else>
-                    <header
-                        class="border-lane flex items-center gap-3 border-b-2 pb-4"
-                    >
-                        <span
-                            class="bg-plate text-plate-ink flex size-14 shrink-0 items-center justify-center rounded-sm text-2xl font-extrabold tabular-nums"
-                            aria-hidden="true"
-                            >{{ current.position }}</span
+                    <header class="border-lane grid gap-3 border-b pb-4">
+                        <h2
+                            class="text-fg text-lg font-bold"
+                            data-testid="entry-position"
                         >
-                        <div class="grid min-w-0 gap-1">
-                            <p
-                                class="text-fg text-lg font-bold break-words"
-                                data-testid="entry-position"
-                            >
-                                Entry {{ current.position }} of
-                                {{ entries.length }}
-                            </p>
+                            Entry {{ current.position }} of
+                            {{ entries.length }}
+                        </h2>
+                        <div
+                            class="flex flex-wrap items-center gap-x-3 gap-y-2"
+                        >
                             <DepartmentChip
                                 :code="current.entry.code"
-                                :name="current.entry.name"
+                                class="text-xl"
                             />
-                            <p class="text-fg-muted text-base">
-                                Score {{ describeScale(round.round.scale) }}.
+                            <p
+                                class="text-fg min-w-0 text-2xl leading-tight font-extrabold tracking-tight break-words sm:text-3xl"
+                                data-testid="entry-name"
+                            >
+                                {{ current.entry.name }}
                             </p>
                         </div>
+                        <p class="text-fg text-lg" data-testid="entry-scale">
+                            Scores from {{ describeScale(round.round.scale) }}.
+                        </p>
                     </header>
 
-                    <PhaseNotice />
+                    <Alert
+                        v-if="weightsWarning !== null"
+                        tone="warning"
+                        data-testid="weights-notice"
+                    >
+                        {{ weightsWarning }}
+                    </Alert>
+
+                    <PhaseNotice :save-line="false" />
 
                     <div
-                        class="grid gap-4 md:grid-cols-[minmax(0,1fr)_16rem] md:items-start md:gap-6"
+                        class="border-lane divide-lane grid divide-y border-b"
+                        data-testid="criteria"
                     >
-                        <div class="grid gap-4" data-testid="criteria">
-                            <ScoreField
-                                v-for="criterion in round.round.criteria"
-                                :key="`${entryId}:${criterion.id}`"
-                                :criterion="criterion"
-                                :scale="round.round.scale"
-                                :value="valueOf(criterion.id)"
-                                :disabled="readOnly"
-                                @score="onScore(criterion.id, $event)"
-                                @invalid="onInvalid(criterion.id, $event)"
-                            />
-                        </div>
-
-                        <TotalMeter
-                            :total="current.total"
-                            heading="Your weighted total for this entry"
-                            class="md:sticky md:top-24"
+                        <ScoreField
+                            v-for="criterion in round.round.criteria"
+                            :key="`${entryId}:${criterion.id}`"
+                            :criterion="criterion"
+                            :scale="round.round.scale"
+                            :value="valueOf(criterion.id)"
+                            :disabled="readOnly"
+                            @score="onScore(criterion.id, $event)"
+                            @invalid="onInvalid(criterion.id, $event)"
                         />
                     </div>
+
+                    <TotalMeter :total="current.total" heading="Your total">
+                        <SaveLine v-if="round.phase !== 'locked'" />
+                    </TotalMeter>
 
                     <Alert v-if="hasInvalid" tone="warning">
                         One score is not valid yet. Fix it before you move on.
                     </Alert>
 
                     <nav
-                        class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3"
+                        :class="
+                            next === null
+                                ? 'grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]'
+                                : 'grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3'
+                        "
                         aria-label="Entries"
                     >
                         <RouterLink
@@ -149,17 +165,23 @@ onBeforeUnmount(() => {
                                 },
                             }"
                             :class="
-                                buttonVariants({
-                                    variant: 'secondary',
-                                    size: 'lg',
-                                })
+                                cn(
+                                    buttonVariants({
+                                        variant: 'secondary',
+                                        size: 'lg',
+                                    }),
+                                    'px-3 text-base sm:px-6 sm:text-lg',
+                                )
                             "
                             data-testid="previous-entry"
                         >
-                            <ArrowLeft aria-hidden="true" class="size-5" />
-                            Back
+                            <ArrowLeft
+                                aria-hidden="true"
+                                class="size-5 max-sm:hidden"
+                            />
+                            Previous entry
                         </RouterLink>
-                        <span v-else />
+                        <span v-else-if="next !== null" />
                         <RouterLink
                             v-if="next !== null"
                             :to="{
@@ -167,45 +189,42 @@ onBeforeUnmount(() => {
                                 params: { roundId, entryId: next.entry.id },
                             }"
                             :class="
-                                buttonVariants({
-                                    variant: 'primary',
-                                    size: 'lg',
-                                })
+                                cn(
+                                    buttonVariants({
+                                        variant: 'primary',
+                                        size: 'lg',
+                                    }),
+                                    'px-3 text-base sm:px-6 sm:text-lg',
+                                )
                             "
                             data-testid="next-entry"
                         >
-                            Next
-                            <ArrowRight aria-hidden="true" class="size-5" />
+                            Next entry
+                            <ArrowRight
+                                aria-hidden="true"
+                                class="size-5 max-sm:hidden"
+                            />
                         </RouterLink>
                         <RouterLink
                             v-else
                             :to="{ name: 'review', params: { roundId } }"
                             :class="
                                 buttonVariants({
-                                    variant: 'primary',
+                                    variant: readOnly ? 'secondary' : 'primary',
                                     size: 'lg',
+                                    block: true,
                                 })
                             "
-                            data-testid="to-review"
+                            data-testid="review-and-lock"
                         >
-                            Review
                             <ClipboardCheck aria-hidden="true" class="size-5" />
+                            {{
+                                readOnly
+                                    ? flowHeading(round.flow)
+                                    : 'Review and lock the round'
+                            }}
                         </RouterLink>
                     </nav>
-
-                    <RouterLink
-                        :to="{ name: 'review', params: { roundId } }"
-                        :class="
-                            buttonVariants({
-                                variant: 'secondary',
-                                size: 'lg',
-                                block: true,
-                            })
-                        "
-                        data-testid="review-and-lock"
-                    >
-                        Review and lock the round
-                    </RouterLink>
                 </template>
             </div>
         </RoundGate>

@@ -2,7 +2,12 @@ import { plural } from '../../shared/format';
 import type { LockFlow } from './lockFlow';
 import type { RoundSummary } from './model';
 import type { EntryProgress } from './progress';
-import { formatTotal } from '../scoring/weighted';
+import {
+    formatMaximum,
+    formatTotal,
+    weightsAddUp,
+    type WeightedTotal,
+} from '../scoring/weighted';
 
 export function formatWeight(hundredths: number): string {
     const whole = Math.floor(hundredths / 100);
@@ -15,7 +20,7 @@ export function formatWeight(hundredths: number): string {
 
 export function entryStateLabel(progress: EntryProgress): string {
     if (progress.complete) {
-        return `Scored ${formatTotal(progress.total)} / 100`;
+        return `Scored ${formatTotal(progress.total)} / ${formatMaximum(progress.total)}`;
     }
 
     if (progress.scored === 0) {
@@ -23,6 +28,12 @@ export function entryStateLabel(progress: EntryProgress): string {
     }
 
     return `${progress.scored} of ${progress.of} scored`;
+}
+
+export function weightsNotice(total: WeightedTotal): string | null {
+    return weightsAddUp(total)
+        ? null
+        : `These criteria weights add up to ${formatWeight(total.weightHundredths)}%, not 100%. Tell the event staff.`;
 }
 
 export function roundLabel(round: RoundSummary): string {

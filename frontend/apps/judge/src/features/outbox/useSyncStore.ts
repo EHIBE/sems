@@ -129,7 +129,8 @@ export const useSyncStore = defineStore('sync', () => {
                 void refreshStorage();
             },
             onError: () => {
-                failure.value = 'The saved queue could not be read.';
+                failure.value =
+                    'The unsent scores on this device could not be read.';
             },
         });
         stopChecking = services.env.scheduler.every(STORAGE_CHECK_MS, () => {

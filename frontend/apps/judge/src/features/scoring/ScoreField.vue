@@ -3,12 +3,7 @@ import { FormField, Stepper } from '@sems/ui';
 import { computed } from 'vue';
 import type { CriterionModel } from '../rounds/model';
 import { formatWeight } from '../rounds/present';
-import {
-    describeScale,
-    exactThousandths,
-    stepperRulesOf,
-    type Scale,
-} from './scale';
+import { exactThousandths, stepperRulesOf, type Scale } from './scale';
 
 const props = defineProps<{
     criterion: CriterionModel;
@@ -23,13 +18,9 @@ const emit = defineEmits<{
 }>();
 
 const rules = computed(() => stepperRulesOf(props.scale));
-const label = computed(
+const weight = computed(
     () =>
-        `${props.criterion.name} (${formatWeight(props.criterion.weightHundredths)}%)`,
-);
-const hint = computed(
-    () =>
-        `Counts for ${formatWeight(props.criterion.weightHundredths)}% of the total. Allowed: ${describeScale(props.scale)}.`,
+        `Counts for ${formatWeight(props.criterion.weightHundredths)}% of the total.`,
 );
 
 const model = computed<number | null>({
@@ -51,18 +42,22 @@ const model = computed<number | null>({
 
 <template>
     <FormField
-        :label="label"
-        :hint="hint"
+        :label="criterion.name"
+        :hint="weight"
         :data-criterion="criterion.id"
-        class="border-lane border-t-2 pt-4"
+        class="gap-1 py-4 [&>label]:text-xl [&>label]:leading-snug [&>label]:font-bold [&>label]:break-words [&>p]:sr-only"
     >
+        <div class="text-fg mb-2 text-base" aria-hidden="true">
+            {{ weight }}
+        </div>
         <Stepper
             v-model="model"
             :min="rules.min"
             :max="rules.max"
             :step="rules.step"
             :decimals="rules.decimals"
-            :label="label"
+            :increment-label="`Increase ${criterion.name}`"
+            :decrement-label="`Decrease ${criterion.name}`"
             size="lg"
             :disabled="disabled"
         />

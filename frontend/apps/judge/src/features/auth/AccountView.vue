@@ -13,7 +13,7 @@ import { LogOut } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import AppFrame from '../../shared/chrome/AppFrame.vue';
-import { formatWhen, plural } from '../../shared/format';
+import { formatWhen } from '../../shared/format';
 import { useInstallPrompt } from '../../shared/install';
 import { useSyncStore } from '../outbox/useSyncStore';
 import { useRoundsStore } from '../rounds/useRoundsStore';
@@ -37,7 +37,7 @@ const consequences = computed(() =>
     unsent.value > 0
         ? [
               'Sign you out on this device.',
-              `Keep ${plural(unsent.value, 'unsent item', 'unsent items')} on this device. They are sent after you sign in again.`,
+              'Keep your unsent scores on this device. They are sent after you sign in again.',
           ]
         : ['Sign you out on this device.'],
 );
@@ -52,14 +52,6 @@ async function signOut(): Promise<void> {
 <template>
     <AppFrame title="Account" subtitle="Your sign-in on this device">
         <div class="grid gap-5">
-            <InstallPrompt
-                :can-install="installPrompt.canInstall.value"
-                title="Install SEMS Judge"
-                description="It opens faster and keeps working without a signal."
-                @install="installPrompt.install()"
-                @dismiss="installPrompt.dismiss()"
-            />
-
             <Card title="You" :title-level="2">
                 <dl class="grid gap-3 text-base">
                     <div>
@@ -100,10 +92,18 @@ async function signOut(): Promise<void> {
                 </RouterLink>
             </Card>
 
+            <InstallPrompt
+                compact
+                :can-install="installPrompt.canInstall.value"
+                title="Install SEMS Judge"
+                description="It opens faster and keeps working without a signal."
+                @install="installPrompt.install()"
+                @dismiss="installPrompt.dismiss()"
+            />
+
             <Alert v-if="unsent > 0" tone="warning">
-                {{ plural(unsent, 'item is', 'items are') }} still waiting to be
-                sent. They stay on this device and are sent after you sign in
-                again.
+                Some scores are still waiting to be sent. They stay on this
+                device and are sent after you sign in again.
             </Alert>
 
             <Button

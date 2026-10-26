@@ -24,7 +24,7 @@ describe('queue screen (SC-JDG, OFF)', () => {
     it('says nothing is waiting when everything was sent', async () => {
         const { text, html } = await renderPath(createWorld(), '/queue');
 
-        expect(text).toContain('Queue');
+        expect(text).toContain('Unsent scores');
         expect(text).toContain('Scores saved on this device');
         expect(text).toContain('Nothing is waiting');
         expect(text).toContain('Everything you scored has been sent.');
@@ -54,7 +54,7 @@ describe('queue screen (SC-JDG, OFF)', () => {
         expect(text).toContain(
             'You are offline. Your scores are saved on this device.',
         );
-        expect(text).toContain('1 item is waiting to be sent.');
+        expect(text).toContain('Your scores are waiting to be sent.');
 
         expect(text).toContain('Discard');
     });
@@ -94,7 +94,7 @@ describe('queue screen (SC-JDG, OFF)', () => {
         );
         expect(text).toContain('Open the round');
         expect(text).toContain(
-            '1 item needs your attention before it can be sent.',
+            'Some scores need your attention before they can be sent.',
         );
     });
 
@@ -118,8 +118,10 @@ describe('queue screen (SC-JDG, OFF)', () => {
         });
 
         expect(html).toContain('data-state="failed"');
-        expect(text).toContain('Failed (retrying)');
+        expect(text).toContain('Not sent yet, trying again');
         expect(text).toContain('next try');
+        expect(text).toMatch(/Saved [^,]+, next try/);
+        expect(text).not.toContain(' ,');
     });
 
     it('moves sent work to its own list', async () => {
@@ -136,6 +138,8 @@ describe('queue screen (SC-JDG, OFF)', () => {
 
         expect(text).toContain('Sent recently');
         expect(text).toContain('Sent');
+        expect(text).toMatch(/Saved [^,]+, sent /);
+        expect(text).not.toContain(' ,');
         expect(text).toContain('Nothing is waiting');
     });
 

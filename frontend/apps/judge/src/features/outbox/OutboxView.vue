@@ -35,6 +35,10 @@ const confirmOpen = computed({
 const unsent = computed(() => sync.rows.filter((row) => row.state !== 'sent'));
 const sent = computed(() => sync.rows.filter((row) => row.state === 'sent'));
 const storage = computed(() => sync.storage);
+const discardingLock = computed(
+    () =>
+        sync.rows.find((row) => row.uuid === discarding.value)?.kind === 'lock',
+);
 
 async function syncNow(): Promise<void> {
     syncing.value = true;
@@ -116,10 +120,10 @@ onMounted(() => {
 </script>
 
 <template>
-    <AppFrame title="Queue" subtitle="Scores saved on this device">
+    <AppFrame title="Unsent scores" subtitle="Scores saved on this device">
         <div class="grid gap-5">
             <div
-                class="border-lane flex flex-wrap items-center justify-between gap-3 border-b-2 pb-4"
+                class="border-lane flex flex-wrap items-center justify-between gap-3 border-b pb-4"
             >
                 <p class="text-fg text-base" data-testid="last-sync">
                     <template v-if="sync.lastSyncedAt !== null">
@@ -227,9 +231,11 @@ onMounted(() => {
 
         <ConfirmDialog
             v-model:open="confirmOpen"
-            title="Discard this item?"
-            description="It will not be sent. This cannot be undone."
-            :consequences="['Remove it from this device.', 'Not send it.']"
+            :title="
+                discardingLock ? 'Discard this lock?' : 'Discard these scores?'
+            "
+            description="They will not be sent. This cannot be undone."
+            :consequences="['Remove them from this device.', 'Not send them.']"
             confirm-label="Discard"
             cancel-label="Keep it"
             destructive

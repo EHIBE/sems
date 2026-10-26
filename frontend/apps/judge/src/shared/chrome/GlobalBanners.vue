@@ -19,6 +19,7 @@ const banners = computed<BannerSpec[]>(() =>
         sessionExpired: session.needsSignIn,
         unsent: sync.unsentRows.length,
         needsFix: sync.needsFixCount,
+        failing: sync.rows.filter((row) => row.state === 'failed').length,
         warnings: sync.warnings,
     }).filter((banner) => !(banner.id === 'session' && route.name === 'login')),
 );

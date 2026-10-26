@@ -75,7 +75,7 @@ describe('judge chrome states', () => {
         expect(text).not.toMatch(/no such|does not exist|unknown handle/i);
     });
 
-    it('shows the allowed range, the step and the weight of every criterion', async () => {
+    it('states the scale once and the weight of every criterion once', async () => {
         const { text } = await renderPath(
             createWorld(),
             '/rounds/7/entries/31',
@@ -86,12 +86,11 @@ describe('judge chrome states', () => {
             },
         );
 
-        expect(text).toContain(
-            'Counts for 30% of the total. Allowed: 0.0 to 10.0 in steps of 0.5.',
-        );
-        expect(text).toContain(
-            'Counts for 40% of the total. Allowed: 0.0 to 10.0 in steps of 0.5.',
-        );
+        expect(text).toContain('Scores from 0.0 to 10.0 in steps of 0.5.');
+        expect(text.match(/in steps of 0\.5/g)).toHaveLength(1);
+        expect(text).toContain('Counts for 30% of the total.');
+        expect(text).toContain('Counts for 40% of the total.');
+        expect(text).not.toContain('Allowed:');
     });
 
     it('shows the saved on this device state once a score is entered', async () => {
@@ -133,7 +132,9 @@ describe('judge chrome states', () => {
         expect(overlays).toContain('This will:');
         expect(overlays).toContain('Lock all 3 entries in Talent Show.');
         expect(overlays).toContain('Make every score read-only.');
-        expect(overlays).toContain('Only COA can reopen a round.');
+        expect(overlays).toContain(
+            'Only the Commission on Audit (COA) can reopen a round.',
+        );
         expect(overlays).toContain('Keep editing');
     });
 
@@ -154,7 +155,9 @@ describe('judge chrome states', () => {
         );
 
         expect(html).toContain('data-testid="phase-locked"');
-        expect(text).toContain('Only COA can reopen a round.');
+        expect(text).toContain(
+            'Only the Commission on Audit (COA) can reopen a round.',
+        );
         expect(html).not.toContain('data-testid="lock-button"');
     });
 
@@ -186,7 +189,8 @@ describe('judge chrome states', () => {
             '/?list=1',
         );
 
-        expect(html).toContain('divide-y-2');
+        expect(html).toContain('divide-y');
+        expect(html).not.toContain('divide-y-2');
         expect(text).toContain('Open');
         expect(text).toContain('Locked');
         expect(html).toContain('data-active="true"');
@@ -240,6 +244,30 @@ describe('install prompt', () => {
 
         expect(prompted).toBe(1);
         expect(prompt.canInstall.value).toBe(false);
+    });
+
+    it('offers the install as a compact row on Account only', async () => {
+        const listeners = new Map<string, (event: Event) => void>();
+
+        captureInstallPrompt({
+            addEventListener: (type, listener) => {
+                listeners.set(type, listener);
+            },
+        });
+        listeners.get('beforeinstallprompt')?.(
+            Object.assign(new Event('beforeinstallprompt'), {
+                prompt: () => Promise.resolve(),
+                userChoice: Promise.resolve({ outcome: 'accepted' as const }),
+            }),
+        );
+
+        const account = await renderPath(createWorld(), '/account');
+        const home = await renderPath(createWorld(), '/?list=1');
+
+        expect(account.html).toContain('aria-label="Install"');
+        expect(account.html).toContain('data-compact="true"');
+        expect(account.text).toContain('Install SEMS Judge');
+        expect(home.html).not.toContain('aria-label="Install"');
     });
 
     it('stays hidden after the judge says not now', () => {

@@ -26,10 +26,24 @@ const roundRoute = computed(() =>
           },
 );
 
+const timeline = computed(() =>
+    [
+        `Saved ${formatAge(props.row.createdAt, props.now)}`,
+        props.row.sentAt === null
+            ? null
+            : `sent ${formatWhen(new Date(props.row.sentAt))}`,
+        props.row.state === 'failed' && props.row.nextAttemptAt !== null
+            ? `next try ${formatWhen(new Date(props.row.nextAttemptAt))}`
+            : null,
+    ]
+        .filter((part): part is string => part !== null)
+        .join(', '),
+);
+
 const hint = computed(() => {
     switch (props.row.category) {
         case 'round-locked':
-            return 'This round is locked, so these changes cannot be saved. Discard them. Ask COA to unlock the round if you must change your scores.';
+            return 'This round is locked, so these changes cannot be saved. Discard them. Ask the event staff if you must change your scores.';
         case 'validation':
             return props.row.kind === 'lock'
                 ? 'Finish scoring every entry, then lock the round again.'
@@ -59,16 +73,8 @@ const hint = computed(() => {
                 </p>
             </div>
 
-            <p class="text-fg-muted text-base">
-                Saved {{ formatAge(row.createdAt, now) }}
-                <template v-if="row.sentAt !== null">
-                    , sent {{ formatWhen(new Date(row.sentAt)) }}
-                </template>
-                <template
-                    v-if="row.state === 'failed' && row.nextAttemptAt !== null"
-                >
-                    , next try {{ formatWhen(new Date(row.nextAttemptAt)) }}
-                </template>
+            <p class="text-fg-muted text-base" data-testid="row-timeline">
+                {{ timeline }}
             </p>
 
             <p

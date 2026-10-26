@@ -50,11 +50,12 @@ const linkNote = computed(() =>
         class="min-h-tap focus-visible:outline-focus inline-flex items-center"
         :title="status.label"
         data-testid="sync-status"
+        :data-link="rounds.link"
         :data-sync="status.state"
     >
         <SyncPill :state="status.state" :label="short" />
         <span class="sr-only"
-            >. {{ status.label }}. {{ linkNote }} Open the queue.</span
+            >. {{ status.label }}. {{ linkNote }} Open unsent scores.</span
         >
     </RouterLink>
 </template>

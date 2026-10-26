@@ -32,7 +32,7 @@ const inRounds = computed(
     <BottomNavItem
         :as="RouterLink"
         :to="{ name: 'outbox' }"
-        label="Queue"
+        label="Unsent scores"
         :icon="Inbox"
         :badge="badge"
         :active="current === 'outbox'"

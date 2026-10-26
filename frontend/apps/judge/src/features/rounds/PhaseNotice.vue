@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { Alert, SyncPill } from '@sems/ui';
-import { computed } from 'vue';
-import { plural } from '../../shared/format';
+import { Alert } from '@sems/ui';
+import { Lock } from 'lucide-vue-next';
+import SaveLine from './SaveLine.vue';
 import { useRoundStore } from './useRoundStore';
 
-const round = useRoundStore();
+withDefaults(defineProps<{ saveLine?: boolean; lockedNotice?: boolean }>(), {
+    saveLine: true,
+    lockedNotice: true,
+});
 
-const waiting = computed(() => round.scoresQueue.waiting);
-const anyScored = computed(
-    () => round.progress?.entries.some((item) => item.scored > 0) ?? false,
-);
+const round = useRoundStore();
 </script>
 
 <template>
@@ -18,15 +18,21 @@ const anyScored = computed(
             This is the copy of the round saved on your device. It updates when
             you are online.
         </Alert>
-        <Alert
-            v-if="round.phase === 'locked'"
-            tone="success"
-            title="Locked"
+        <div
+            v-if="lockedNotice && round.phase === 'locked'"
+            role="status"
+            class="border-border bg-sunken text-fg rounded-control flex items-start gap-3 border p-4 text-base"
             data-testid="phase-locked"
         >
-            Your scores for this round are locked and cannot be changed. Only
-            COA can reopen a round.
-        </Alert>
+            <Lock aria-hidden="true" class="mt-0.5 size-6 shrink-0" />
+            <div class="grid min-w-0 gap-1 break-words">
+                <p class="text-lg leading-snug font-bold">Locked</p>
+                <p>
+                    Your scores for this round are locked and cannot be changed.
+                    Only the Commission on Audit (COA) can reopen a round.
+                </p>
+            </div>
+        </div>
         <Alert
             v-else-if="round.phase === 'locking'"
             tone="info"
@@ -58,34 +64,14 @@ const anyScored = computed(
                 round.scoresQueue.reason ??
                 'The server did not accept some scores.'
             }}
-            Open the queue to see them.
+            Open Unsent scores to see them.
         </Alert>
 
         <div
-            v-if="round.phase !== 'locked'"
-            class="border-lane flex flex-wrap items-center gap-x-3 gap-y-2 border-y-2 py-3"
+            v-if="saveLine && round.phase !== 'locked'"
+            class="border-lane border-y py-3"
         >
-            <SyncPill
-                v-if="waiting > 0"
-                state="queued"
-                label="Saved on this device"
-            />
-            <SyncPill v-else-if="anyScored" state="synced" label="Sent" />
-            <p
-                v-if="waiting > 0"
-                class="text-fg min-w-0 flex-1 text-base"
-                data-testid="save-state"
-            >
-                {{ plural(waiting, 'change is', 'changes are') }} saved on this
-                device and waiting to be sent.
-            </p>
-            <p
-                v-else
-                class="text-fg min-w-0 flex-1 text-base"
-                data-testid="save-state"
-            >
-                Your scores are saved.
-            </p>
+            <SaveLine />
         </div>
     </div>
 </template>

@@ -134,6 +134,7 @@ describe('banners', () => {
         sessionExpired: false,
         unsent: 0,
         needsFix: 0,
+        failing: 0,
         warnings: [],
     };
 
@@ -176,11 +177,25 @@ describe('banners', () => {
         expect(
             banners.find((banner) => banner.id === 'outbox')?.action,
         ).toBeNull();
+    });
+
+    it('leave waiting scores to the sync pill while online and sending works', () => {
         expect(
-            buildBanners({ ...calm, unsent: 3 }).find(
+            buildBanners({ ...calm, unsent: 3 }).some(
                 (banner) => banner.id === 'outbox',
-            )?.action,
-        ).toEqual({ type: 'sync', label: 'Sync now' });
+            ),
+        ).toBe(false);
+    });
+
+    it('explain waiting scores again once sending fails, with Sync now', () => {
+        const outbox = buildBanners({ ...calm, unsent: 3, failing: 1 }).find(
+            (banner) => banner.id === 'outbox',
+        );
+
+        expect(outbox?.message).toBe(
+            'Some scores were not sent yet. The app keeps trying.',
+        );
+        expect(outbox?.action).toEqual({ type: 'sync', label: 'Sync now' });
     });
 
     it('warn about a large or stale queue and about a new version', () => {

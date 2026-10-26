@@ -199,6 +199,31 @@ describe('privacy notice (FR-SET-007)', () => {
         expect(text).toContain('Try again');
     });
 
+    it('cannot be acknowledged while the notice is blank', async () => {
+        for (const notice of ['', '   \n  ']) {
+            const world = createWorld();
+
+            world.backend.notice = notice;
+
+            const { html, text, pinia } = await renderPath(world, '/privacy', {
+                acknowledged: false,
+                prepare: async (inner) => {
+                    await usePrivacyStore(inner).load();
+                },
+            });
+            const [button] = tagsWith(html, 'data-testid="acknowledge"');
+
+            expect(html).toContain('data-testid="notice-blank"');
+            expect(text).toContain('The privacy notice is not available yet');
+            expect(text).toContain('Ask the event staff.');
+            expect(text).toContain('Try again');
+            expect(html).not.toContain('data-testid="notice"');
+            expect(button).toBeDefined();
+            expect(hasAttribute(button ?? '', 'disabled')).toBe(true);
+            expect(useSessionStore(pinia).privacyAcknowledged).toBe(false);
+        }
+    });
+
     it('is remembered per judge and event', async () => {
         const world = createWorld();
         const { pinia } = await renderPath(world, '/privacy', {

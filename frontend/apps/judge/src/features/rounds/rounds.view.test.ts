@@ -294,10 +294,11 @@ describe('score entry (SC-JDG-04)', () => {
         expect(text).toContain('Entry 1 of 3');
         expect(text).toContain('CEAT');
         expect(text).toContain('Engineering');
-        expect(text).toContain('Score 0.0 to 10.0 in steps of 0.5.');
-        expect(text).toContain('Stage presence (30%)');
-        expect(text).toContain('Technique (40%)');
-        expect(text).toContain('Audience impact (30%)');
+        expect(text).toContain('Scores from 0.0 to 10.0 in steps of 0.5.');
+        expect(text).toContain('Stage presence');
+        expect(text).toContain('Counts for 40% of the total.');
+        expect(text).not.toContain('(30%)');
+        expect(html).not.toContain('data-testid="weights-notice"');
         expect(spinbuttons(html)).toHaveLength(3);
         expect(html).toContain('aria-valuemin="0"');
         expect(html).toContain('aria-valuemax="10"');
@@ -344,6 +345,13 @@ describe('score entry (SC-JDG-04)', () => {
         expect(middle.html).toContain('data-testid="next-entry"');
         expect(middle.html).toContain('/rounds/7/entries/31');
         expect(middle.html).toContain('/rounds/7/entries/33');
+        expect(middle.text).toContain('Previous entry');
+        expect(middle.text).toContain('Next entry');
+        expect(middle.html).not.toContain('data-testid="review-and-lock"');
+        expect(tagsWith(middle.html, 'data-testid="back"')[0]).toContain(
+            'href="/rounds/7"',
+        );
+        expect(middle.text).toContain('All entries');
 
         const last = await renderPath(createWorld(), '/rounds/7/entries/33', {
             prepare: async (pinia) => {
@@ -352,7 +360,8 @@ describe('score entry (SC-JDG-04)', () => {
         });
 
         expect(last.html).not.toContain('data-testid="next-entry"');
-        expect(last.html).toContain('data-testid="to-review"');
+        expect(last.html).not.toContain('data-testid="to-review"');
+        expect(last.text).toContain('Review and lock the round');
         const [reviewAndLock] = tagsWith(
             last.html,
             'data-testid="review-and-lock"',
@@ -438,6 +447,141 @@ describe('score entry (SC-JDG-04)', () => {
     });
 });
 
+describe('the real maximum of a round', () => {
+    function weighted(weights: [number, number, number]): FakeBackend {
+        return new FakeBackend([
+            seedRound({
+                criteria: [
+                    { id: 1, name: 'Stage presence', weight: weights[0] },
+                    { id: 2, name: 'Technique', weight: weights[1] },
+                    { id: 3, name: 'Audience impact', weight: weights[2] },
+                ],
+            }),
+        ]);
+    }
+
+    async function shoot(
+        weights: [number, number, number],
+        path: string,
+    ): Promise<{ html: string; text: string }> {
+        return renderPath(createWorld(weighted(weights)), path, {
+            prepare: async (pinia) => {
+                scoreEntry(await open(pinia), 31, [10_000, 10_000, 10_000]);
+            },
+        });
+    }
+
+    it('scores against 100 with no notice when the weights add up to 100', async () => {
+        const entry = await shoot([30, 40, 30], '/rounds/7/entries/31');
+        const review = await shoot([30, 40, 30], '/rounds/7/review');
+        const list = await shoot([30, 40, 30], '/rounds/7');
+
+        expect(entry.text).toContain('/ 100');
+        expect(entry.html).toContain('aria-valuemax="100"');
+        expect(entry.html).toContain('aria-valuetext="100.0 out of 100"');
+        expect(entry.html).toMatch(/width:\s*100%/);
+        expect(entry.html).not.toContain('data-testid="weights-notice"');
+        expect(review.text).toContain('100.0 / 100');
+        expect(review.html).not.toContain('data-testid="weights-notice"');
+        expect(list.text).toContain('Scored 100.0 / 100');
+    });
+
+    it('scores against 90 and says so when the weights add up to 90', async () => {
+        const entry = await shoot([30, 30, 30], '/rounds/7/entries/31');
+        const review = await shoot([30, 30, 30], '/rounds/7/review');
+        const list = await shoot([30, 30, 30], '/rounds/7');
+        const notice =
+            'These criteria weights add up to 90%, not 100%. Tell the event staff.';
+
+        expect(clean(entry.html)).toMatch(
+            /data-testid="total-value"[^>]*><span>90\.0<\/span><span[^>]*>\/ 90</,
+        );
+        expect(entry.html).toContain('aria-valuemax="90"');
+        expect(entry.html).toContain('aria-valuetext="90.0 out of 90"');
+        expect(entry.html).toMatch(/width:\s*100%/);
+        expect(entry.text).toContain(notice);
+        expect(entry.text).not.toContain('/ 100');
+        expect(review.text).toContain('90.0 / 90');
+        expect(review.text).toContain(notice);
+        expect(list.text).toContain('Scored 90.0 / 90');
+    });
+
+    it('scores against 110 and says so when the weights add up to 110', async () => {
+        const entry = await shoot([40, 40, 30], '/rounds/7/entries/31');
+        const review = await shoot([40, 40, 30], '/rounds/7/review');
+
+        expect(entry.text).toContain('/ 110');
+        expect(entry.html).toContain('aria-valuetext="110.0 out of 110"');
+        expect(entry.text).toContain(
+            'These criteria weights add up to 110%, not 100%. Tell the event staff.',
+        );
+        expect(review.text).toContain('110.0 / 110');
+        expect(review.html).toContain('data-testid="weights-notice"');
+    });
+});
+
+describe('score entry for screen readers', () => {
+    async function entry(): Promise<{ html: string; text: string }> {
+        return renderPath(createWorld(), '/rounds/7/entries/31', {
+            prepare: async (pinia) => {
+                scoreEntry(await open(pinia), 31, [9000, 8500, 8500]);
+            },
+        });
+    }
+
+    it('names each score once, from its visible label', async () => {
+        const { html } = await entry();
+        const inputs = spinbuttons(html);
+        const labels = tagsWith(clean(html), '<label');
+
+        expect(inputs).toHaveLength(3);
+        expect(inputs.some((input) => hasAttribute(input, 'aria-label'))).toBe(
+            false,
+        );
+
+        for (const input of inputs) {
+            const id = /\sid="([^"]+)"/.exec(input)?.[1] ?? '';
+
+            expect(labels.some((label) => label.includes(`for="${id}"`))).toBe(
+                true,
+            );
+        }
+
+        expect(html).not.toMatch(/role="group" aria-label=/);
+        expect(html).toContain('aria-label="Increase Stage presence"');
+        expect(html).toContain('aria-label="Decrease Technique"');
+        expect(html).not.toMatch(/aria-label="(In|De)crease[^"]*%/);
+    });
+
+    it('announces only the total value politely', async () => {
+        const { html } = await entry();
+        const [section] = tagsWith(html, 'data-testid="weighted-total"');
+        const [live] = tagsWith(html, 'data-testid="total-live"');
+
+        expect(section).not.toContain('aria-live');
+        expect(live).toContain('aria-live="polite"');
+        expect(clean(html)).toMatch(
+            /data-testid="total-live"[^>]*>\s*Your total 86\.5 out of 100\s*</,
+        );
+    });
+
+    it('keeps one save line by the total and no waiting banner while online', async () => {
+        const world = createWorld();
+        const { html, text } = await renderPath(world, '/rounds/7/entries/31', {
+            prepare: async (pinia) => {
+                const round = await open(pinia);
+
+                round.setScore(31, 1, 9000);
+            },
+        });
+
+        expect(tagsWith(html, 'data-testid="save-state"')).toHaveLength(1);
+        expect(text).toContain('Your scores are saved.');
+        expect(html).not.toContain('data-banner="outbox"');
+        expect(tagsWith(html, 'data-testid="sync-status"')).toHaveLength(1);
+    });
+});
+
 describe('review and lock (SC-JDG-05, SC-JDG-06)', () => {
     it('lists every score, the totals and what is missing, and keeps the lock button off', async () => {
         const { html, text } = await renderPath(
@@ -520,7 +664,7 @@ describe('review and lock (SC-JDG-05, SC-JDG-06)', () => {
 
         expect(overlays).toContain('Lock this round?');
         expect(overlays).toContain(
-            'After you lock, you cannot change these scores. Only COA can reopen a round.',
+            'After you lock, you cannot change these scores. Only the Commission on Audit (COA) can reopen a round.',
         );
         expect(overlays).toContain('Keep editing');
     });
@@ -556,8 +700,16 @@ describe('review and lock (SC-JDG-05, SC-JDG-06)', () => {
         );
 
         expect(text).toContain('My locked scores');
-        expect(text).toMatch(/Locked .*2026/);
+        expect(text).toMatch(/Round locked .*2026/);
         expect(html).toContain('data-testid="locked-at"');
+        expect(text).toContain(
+            'Your scores went to the tabulation table. You are done with this round.',
+        );
+        expect(tagsWith(html, 'data-testid="back-to-rounds"')).toHaveLength(1);
+        expect(tagsWith(html, 'data-testid="back-to-rounds"')[0]).toContain(
+            'href="/?list=1"',
+        );
+        expect(html).not.toMatch(/data-tone="success"/);
         expect(html).not.toContain('data-testid="lock-button"');
         expect(text).not.toContain('Change scores');
         expect(html).toContain('data-score="31:1"');

@@ -6,7 +6,7 @@ describe('row pill', () => {
         ['queued', 'queued', 'Queued'],
         ['sending', 'sending', 'Sending'],
         ['sent', 'synced', 'Sent'],
-        ['failed', 'failed', 'Failed (retrying)'],
+        ['failed', 'failed', 'Not sent yet, trying again'],
         ['needs_fix', 'conflict', 'Needs fix'],
     ] as const)('maps %s to %s', (state, pill, label) => {
         expect(rowPillOf(state)).toEqual({ state: pill, label });

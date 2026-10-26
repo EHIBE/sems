@@ -1,12 +1,18 @@
 <script setup lang="ts">
 import { ScoreNumeral } from '@sems/ui';
-import { computed } from 'vue';
-import { formatTotal, type WeightedTotal } from './weighted';
+import { computed, useId } from 'vue';
+import { formatMaximum, formatTotal, type WeightedTotal } from './weighted';
 
 const props = defineProps<{ total: WeightedTotal; heading: string }>();
 
+const headingId = `total-${useId()}`;
 const text = computed(() => formatTotal(props.total));
-const percent = computed(() => Math.min(100, props.total.tenths / 10));
+const maximum = computed(() => formatMaximum(props.total));
+const percent = computed(() =>
+    props.total.maxTenths <= 0
+        ? 0
+        : Math.min(100, (props.total.tenths / props.total.maxTenths) * 100),
+);
 const caption = computed(() =>
     props.total.complete
         ? 'All criteria scored'
@@ -16,31 +22,46 @@ const caption = computed(() =>
 
 <template>
     <section
-        class="border-app-accent-edge bg-app-accent-soft grid gap-2 border-y-4 px-1 py-4"
-        aria-live="polite"
+        class="border-border bg-surface rounded-card grid gap-3 border p-4"
+        :aria-labelledby="headingId"
         data-testid="weighted-total"
     >
-        <h2 class="text-fg text-lg font-bold">{{ heading }}</h2>
-        <ScoreNumeral
-            :value="text"
-            unit="/ 100"
-            size="xl"
-            data-testid="total-value"
-        />
-        <div
-            role="meter"
-            aria-label="Weighted total"
-            aria-valuemin="0"
-            aria-valuemax="100"
-            :aria-valuenow="total.tenths / 10"
-            :aria-valuetext="`${text} out of 100`"
-            class="bg-surface-raised border-lane h-4 overflow-hidden rounded-sm border-2"
-        >
-            <div
-                class="bg-app-accent h-full"
-                :style="{ width: `${percent}%` }"
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+            <h2 :id="headingId" class="text-fg text-xl font-bold">
+                {{ heading }}
+            </h2>
+            <ScoreNumeral
+                :value="text"
+                :unit="`/ ${maximum}`"
+                size="xl"
+                aria-hidden="true"
+                data-testid="total-value"
             />
         </div>
-        <p class="text-fg text-base">{{ caption }}</p>
+        <div
+            role="meter"
+            aria-label="Your total"
+            aria-valuemin="0"
+            :aria-valuemax="total.maxTenths / 10"
+            :aria-valuenow="total.tenths / 10"
+            :aria-valuetext="`${text} out of ${maximum}`"
+            class="bg-sunken border-lane h-3 overflow-hidden rounded-sm border"
+        >
+            <div class="bg-fg h-full" :style="{ width: `${percent}%` }" />
+        </div>
+        <p
+            class="sr-only"
+            aria-live="polite"
+            aria-atomic="true"
+            data-testid="total-live"
+        >
+            {{ heading }} {{ text }} out of {{ maximum }}
+        </p>
+        <div
+            class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2"
+        >
+            <p class="text-fg text-base">{{ caption }}</p>
+            <slot />
+        </div>
     </section>
 </template>

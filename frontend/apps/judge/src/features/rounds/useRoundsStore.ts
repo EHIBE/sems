@@ -53,7 +53,7 @@ export const useRoundsStore = defineStore('rounds', () => {
         toasts.push({
             tone: 'info',
             title: 'Round reopened',
-            description: `COA reopened ${round.name}. You can edit your scores again.`,
+            description: `The Commission on Audit (COA) reopened ${round.name}. You can edit your scores again.`,
         });
         void useRoundStore().onReopened(round.id);
     }

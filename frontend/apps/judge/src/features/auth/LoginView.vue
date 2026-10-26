@@ -91,7 +91,12 @@ async function submit(): Promise<void> {
                 are sent after you sign in.
             </Alert>
 
-            <FormField label="Judge handle" required hint="For example HYS-J03">
+            <FormField
+                label="Judge handle"
+                required
+                hint="For example HYS-J03"
+                class="[&>p]:text-fg [&>label]:text-lg [&>p]:text-base"
+            >
                 <Input
                     v-model="handle"
                     name="handle"
@@ -110,6 +115,7 @@ async function submit(): Promise<void> {
                 label="PIN"
                 required
                 :hint="`The ${PIN_LENGTH}-digit PIN on your card`"
+                class="[&>p]:text-fg [&>label]:text-lg [&>p]:text-base"
             >
                 <PinInput v-model="pin" />
             </FormField>
