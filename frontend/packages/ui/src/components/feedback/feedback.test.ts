@@ -117,6 +117,16 @@ describe('Banner', () => {
         expect(html).toContain('<button>Update</button>');
     });
 
+    it('lines its content up with the shell column', async () => {
+        const { html } = await render(Banner, { kind: 'rehearsal' });
+        const column = elementsOf(html, 'div')[1];
+
+        expect(classesOf(column)).toContain('max-w-3xl');
+        expect(classesOf(column)).toContain('mx-auto');
+        expect(classesOf(column)).toContain('px-4');
+        expect(classesOf(column)).toContain('md:px-6');
+    });
+
     it('stays a 44 px tall strip', async () => {
         const { html } = await render(Banner, { kind: 'offline' });
 

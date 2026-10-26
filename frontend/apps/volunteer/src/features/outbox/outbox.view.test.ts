@@ -304,6 +304,24 @@ describe('outbox screen (SC-VOL-07)', () => {
         expect(isDisabled(online.html, 'Sync now')).toBe(false);
     });
 
+    it('makes Sync now the main action only while work is waiting', async () => {
+        const empty = await renderPath(await offlineWorld(), '/queue');
+        const world = await offlineWorld();
+
+        await put(world, { uuid: UUID_A, eventId: 42 });
+
+        const waiting = await renderPath(world, '/queue');
+        const syncButton = (html: string): string =>
+            /<button([^>]*)>(?:(?!<\/button>)[\s\S])*Sync now/.exec(
+                html,
+            )?.[1] ?? '';
+
+        expect(syncButton(empty.html)).toContain('bg-transparent');
+        expect(syncButton(empty.html)).not.toContain('bg-app-accent ');
+        expect(syncButton(waiting.html)).toContain('bg-app-accent ');
+        expect(empty.html).toContain('data-testid="queue-empty"');
+    });
+
     it('warns when nothing was sent for 24 hours and work is waiting (FR-VOL-015)', async () => {
         const world = await offlineWorld();
 

@@ -379,6 +379,12 @@ describe('event detail (SC-VOL-03)', () => {
 
         expect(text).toContain('Report a forfeit');
         expect(html).toContain('href="/events/42/forfeit"');
+        expect(html).toMatch(
+            /href="\/events\/42\/forfeit"[^>]*border-app-accent-edge/,
+        );
+        expect(html).not.toMatch(
+            /href="\/events\/42\/forfeit"[^>]*[\s"]w-full[\s"]/,
+        );
     });
 
     it('has a back link and one h1', async () => {

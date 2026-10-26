@@ -153,7 +153,10 @@ watch(
                     <RouterLink
                         :to="{ name: 'forfeit', params: { eventId: event.id } }"
                         :class="
-                            buttonVariants({ variant: 'outline', block: true })
+                            buttonVariants({
+                                variant: 'outline',
+                                class: 'justify-self-start',
+                            })
                         "
                     >
                         Report a forfeit

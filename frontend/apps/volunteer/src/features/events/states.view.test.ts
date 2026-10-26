@@ -145,7 +145,7 @@ describe('queue states', () => {
     it('tells the person they are caught up when nothing waits', async () => {
         const { text } = await renderPath(worldWith(), '/queue');
 
-        expect(text).toContain('Nothing is waiting');
-        expect(text).toContain('You are all caught up.');
+        expect(text).toContain('Nothing is waiting.');
+        expect(text).not.toContain('You are all caught up.');
     });
 });

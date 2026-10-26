@@ -98,9 +98,9 @@ onMounted(() => {
 <template>
     <AppFrame title="My events">
         <div class="grid gap-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center justify-between gap-2">
                 <p
-                    class="text-fg-muted min-w-0 text-base"
+                    class="text-fg-muted min-w-0 flex-1 text-base"
                     data-testid="updated"
                 >
                     <template v-if="updatedLine !== null"
@@ -114,6 +114,7 @@ onMounted(() => {
                     variant="secondary"
                     :loading="home.refreshing"
                     :disabled="!sync.online"
+                    class="shrink-0"
                     @click="refresh"
                 />
             </div>
@@ -176,6 +177,7 @@ onMounted(() => {
 
                         <EmptyState
                             v-else-if="home.buckets[bucket].status === 'ready'"
+                            class="border-t-0"
                             :title="EMPTY[bucket].title"
                             :description="EMPTY[bucket].text"
                             :icon="

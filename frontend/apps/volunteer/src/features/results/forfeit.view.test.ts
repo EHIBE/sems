@@ -113,7 +113,8 @@ describe('forfeit report (SC-VOL-09, FR-VOL-013)', () => {
         expect(text).toContain(
             'Saved on this phone, sending when the signal is back',
         );
-        expect(text).toContain('Saved, offline');
+        expect(text).not.toContain('Sent to COA');
+        expect(html).toContain('data-delivery="queued"');
         expect(html).not.toContain('data-state="sending"');
     });
 

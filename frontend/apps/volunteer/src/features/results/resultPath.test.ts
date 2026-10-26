@@ -2,11 +2,14 @@ import { describe, expect, it } from 'vite-plus/test';
 import { resultPathFor } from './resultPath';
 
 describe('result path for a volunteer (Sent, Verified, Released)', () => {
-    it('puts a result that is not sent yet at the first checkpoint', () => {
+    it('leaves every checkpoint ahead for a result not entered yet', () => {
         expect(resultPathFor('not_submitted')).toEqual({
             complete: 0,
-            active: true,
+            active: false,
         });
+    });
+
+    it('puts a result waiting to send at the first checkpoint', () => {
         expect(resultPathFor('queued')).toEqual({ complete: 0, active: true });
         expect(resultPathFor('sending')).toEqual({ complete: 0, active: true });
         expect(resultPathFor('failed_retrying')).toEqual({

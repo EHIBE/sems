@@ -10,6 +10,7 @@ export function resultPathFor(
 ): ResultPathPosition | null {
     switch (status) {
         case 'not_submitted':
+            return { complete: 0, active: false };
         case 'queued':
         case 'sending':
         case 'failed_retrying':

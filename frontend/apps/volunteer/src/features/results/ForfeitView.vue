@@ -8,7 +8,6 @@ import {
     FormField,
     Select,
     SkeletonRows,
-    SyncPill,
     Textarea,
 } from '@sems/ui';
 import { CircleCheck, CloudUpload, WifiOff } from 'lucide-vue-next';
@@ -162,7 +161,7 @@ onBeforeUnmount(() => {
                     data-testid="forfeit-sent"
                 >
                     <section
-                        class="border-lane grid gap-3 border-y py-5"
+                        class="border-lane grid gap-3 border-b pb-5"
                         aria-live="polite"
                         :data-delivery="delivery.state"
                     >
@@ -184,11 +183,6 @@ onBeforeUnmount(() => {
                                 >
                                     {{ delivery.heading }}
                                 </h2>
-                                <SyncPill
-                                    :state="delivery.state"
-                                    :label="delivery.label"
-                                    class="justify-self-start"
-                                />
                                 <p class="text-lg">{{ delivery.detail }}</p>
                                 <p class="text-fg-muted text-base">
                                     COA decides what happens to the result.

@@ -157,14 +157,26 @@ const path = computed(() => resultPathFor(props.state.status));
                 <RouterLink
                     v-if="state.canEnter"
                     :to="resultRoute"
-                    :class="buttonVariants({ variant: 'primary', size: 'lg' })"
+                    :class="
+                        buttonVariants({
+                            variant: 'primary',
+                            size: 'lg',
+                            block: true,
+                        })
+                    "
                 >
                     Enter result
                 </RouterLink>
                 <RouterLink
                     v-if="state.canResubmit"
                     :to="{ ...resultRoute, query: { resubmit: '1' } }"
-                    :class="buttonVariants({ variant: 'primary', size: 'lg' })"
+                    :class="
+                        buttonVariants({
+                            variant: 'primary',
+                            size: 'lg',
+                            block: true,
+                        })
+                    "
                 >
                     Send a new version
                 </RouterLink>
@@ -181,7 +193,13 @@ const path = computed(() => resultPathFor(props.state.status));
                         state.status === 'needs_fix'
                     "
                     :to="{ ...resultRoute, query: { fix: state.queuedUuid } }"
-                    :class="buttonVariants({ variant: 'primary', size: 'lg' })"
+                    :class="
+                        buttonVariants({
+                            variant: 'primary',
+                            size: 'lg',
+                            block: true,
+                        })
+                    "
                 >
                     Fix and resend
                 </RouterLink>

@@ -75,7 +75,7 @@ describe('scope card', () => {
         expect(textOf(html)).toContain('Released, not yet');
     });
 
-    it('starts the path at Sent for a result not sent yet', async () => {
+    it('leaves every checkpoint ahead for a result not sent yet', async () => {
         const html = await renderCard(
             state({
                 status: 'not_submitted',
@@ -86,7 +86,12 @@ describe('scope card', () => {
         );
 
         expect(textOf(html)).toContain('Not sent yet');
-        expect(html).toMatch(/data-step="1"[^>]*data-state="active"/);
+        expect(html).toMatch(/data-step="1"[^>]*data-state="upcoming"/);
+        expect(html).not.toContain('data-state="active"');
+        expect(html).not.toContain('data-state="complete"');
+        expect(html).toMatch(
+            /href="\/events\/42\/result\/final"[^>]*[\s"]w-full[\s"]/,
+        );
     });
 
     it('shows no path for a rejected result and quotes the reason in a box', async () => {

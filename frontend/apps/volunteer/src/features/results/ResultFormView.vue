@@ -8,10 +8,14 @@ import {
     RadioGroup,
     ResultPath,
     SkeletonRows,
-    SyncPill,
     Textarea,
 } from '@sems/ui';
-import { CircleCheck, CloudUpload, WifiOff } from 'lucide-vue-next';
+import {
+    ChevronRight,
+    CircleCheck,
+    CloudUpload,
+    WifiOff,
+} from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import AppFrame from '../../shared/chrome/AppFrame.vue';
@@ -202,7 +206,7 @@ onBeforeUnmount(() => {
                     data-testid="sent"
                 >
                     <section
-                        class="border-lane grid gap-4 border-y py-5"
+                        class="border-lane grid gap-4 border-b pb-5"
                         aria-live="polite"
                         :data-delivery="delivery.state"
                     >
@@ -224,11 +228,6 @@ onBeforeUnmount(() => {
                                 >
                                     {{ delivery.heading }}
                                 </h2>
-                                <SyncPill
-                                    :state="delivery.state"
-                                    :label="delivery.label"
-                                    class="justify-self-start"
-                                />
                                 <p class="text-lg">{{ delivery.detail }}</p>
                             </div>
                         </div>
@@ -417,10 +416,14 @@ onBeforeUnmount(() => {
                             </div>
                         </section>
 
-                        <details class="border-lane border-y py-3">
+                        <details class="group border-lane border-y py-3">
                             <summary
-                                class="min-h-tap cursor-pointer text-lg font-extrabold"
+                                class="min-h-tap flex cursor-pointer list-none items-center gap-2 text-lg font-extrabold [&::-webkit-details-marker]:hidden"
                             >
+                                <ChevronRight
+                                    aria-hidden="true"
+                                    class="ease-sems size-5 shrink-0 transition-transform duration-180 group-open:rotate-90 motion-reduce:transition-none"
+                                />
                                 Scores (optional)
                             </summary>
                             <div class="mt-3">

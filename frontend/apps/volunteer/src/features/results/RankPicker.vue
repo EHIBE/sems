@@ -188,7 +188,7 @@ function messageOf(entryId: number): string | null {
                                     team.rank !== place.rank
                                 "
                                 aria-hidden="true"
-                                class="block text-xs font-semibold"
+                                class="text-fg block text-sm font-bold"
                                 >{{ ordinal(team.rank) }}</span
                             >
                         </button>
