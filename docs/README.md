@@ -2,7 +2,7 @@
 
 Map of which file answers which question. Written for AI readers first: one topic per file, stable IDs, tables, Mermaid, no duplicated facts. Link instead of repeating.
 
-Status: baseline written in TB-2 on 2026-10-09. Updated for the TB-11 build on 2026-10-10, and corrected after the TB-11 review pass the same day (CL-59 to CL-85): the code wins for what exists, and each file's own status line says whether it was updated. Product version 0.10, not yet approved by SSG, COA or TVP. No file was added or renamed, so the map below is unchanged. The product was renamed to SEMS in SEMS-14 on 2026-10-17 (D47). `reference/` keeps the old name as historical input.
+Status: baseline written in TB-2 on 2026-10-09. Updated for the TB-11 build on 2026-10-10, and corrected after the TB-11 review pass the same day (CL-59 to CL-85): the code wins for what exists, and each file's own status line says whether it was updated. Product version 0.10, not yet approved by SSG, COA or TVP. No file was added or renamed, so the map below is unchanged. The product was renamed to SEMS in SEMS-14 on 2026-10-17 (D47). `reference/` keeps the old name as historical input. SEMS-15, 2026-10-26: the map gained two files at the repository root, `PRODUCT.md` and `DESIGN.md`, which serve design work. The numbered files stay the source for requirements and decisions.
 
 ## Read order for a task
 
@@ -30,6 +30,8 @@ Status: baseline written in TB-2 on 2026-10-09. Updated for the TB-11 build on 2
 | What does the public page show, how is it released and cached | [14-public-ranking.md](14-public-ranking.md) |
 | Who may do what | [15-roles-and-permissions.md](15-roles-and-permissions.md) |
 | What do screens look like, which colours and tokens | [16-ux-and-ui.md](16-ux-and-ui.md) |
+| Who the product is for and what design work must respect (product record for design work) | [../PRODUCT.md](../PRODUCT.md) |
+| Which design system the shipped screens use, derived from the build | [../DESIGN.md](../DESIGN.md) |
 | What are the threats and controls | [17-security.md](17-security.md) |
 | Which personal data is held and for how long | [18-privacy.md](18-privacy.md) |
 | What server, processes, backups, deploys and costs | [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) |

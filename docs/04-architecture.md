@@ -7,7 +7,7 @@
 | Owns IDs | Rules `ARC-01` to `ARC-19` |
 | Decisions | ADR-01, ADR-03, ADR-08, ADR-09, ADR-16, ADR-20, ADR-25, ADR-27, ADR-28, ADR-33 to ADR-43 in [25-adrs.md](25-adrs.md). D38, D39, D43 in [26-decisions.md](26-decisions.md) |
 | Related | [05-feature-map.md](05-feature-map.md) (features and contracts), [07-data-model.md](07-data-model.md), [08-api.md](08-api.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) |
-| Status | Baseline written in TB-2, 2026-10-09. Updated to the structure that TB-11 built, 2026-10-10, and corrected after the TB-11 review pass the same day (guest 401, usable-account middleware, nginx rules, the gate). Where this file and the code differ, the code wins and the difference is listed in [30-change-log.md](30-change-log.md) |
+| Status | Baseline written in TB-2, 2026-10-09. Updated to the structure that TB-11 built, 2026-10-10, and corrected after the TB-11 review pass the same day (guest 401, usable-account middleware, nginx rules, the gate). Updated for SEMS-15, 2026-10-26: `StaffPanel` and `PanelAccent` in `app/Shared/Filament`, the SEMS login, the header band, the COA and TVP landing pages with the dashboards at `/coa/dashboard` and `/tvp/dashboard`, the result path, and the guest redirect to the default panel login. Where this file and the code differ, the code wins and the difference is listed in [30-change-log.md](30-change-log.md) |
 
 ## Style
 
@@ -23,8 +23,8 @@ The starter kit's global files are resolved. `User` moved into Accounts, `AdminP
 |---|---|---|---|---|
 | JPG panel | Filament 5 on Livewire 4. Panel id `jpg`, the default panel | `/jpg` | Session, `web` guard, `canAccessPanel` | Actions in process |
 | SSG panel | Filament panel id `ssg` | `/ssg` | Same | Actions in process |
-| COA panel | Filament panel id `coa` | `/coa` | Same | Actions in process |
-| TVP panel | Filament panel id `tvp` | `/tvp` | Same | Actions in process |
+| COA panel | Filament panel id `coa`. `/coa` redirects to the verification queue `/coa/queue`, and the dashboard is `/coa/dashboard` (SEMS-15) | `/coa` | Same | Actions in process |
+| TVP panel | Filament panel id `tvp`. `/tvp` redirects to the live feed `/tvp/result-feed`, and the dashboard is `/tvp/dashboard` (SEMS-15) | `/tvp` | Same | Actions in process |
 | Volunteer app | Vue 3 PWA, standalone, `frontend/apps/volunteer`, built to `public/volunteer` | `/volunteer/` | Sanctum token, ability `volunteer` | `/api/v1` |
 | Judge app | Vue 3 PWA, standalone, `frontend/apps/judge`, built to `public/judge` | `/judge/` | Sanctum token, ability `judge:event:{id}` | `/api/v1` |
 | Public ranking page | Inertia (Vue 3) page `resources/js/pages/Ranking.vue`. The route is registered by the PublicRanking provider, because `routes/web.php` is empty | `/` | None. No session, cookies or user | Static snapshot `/board/standings.json` |
@@ -202,6 +202,7 @@ app/
     Tests/                            Pest tests for this feature (Feature, Unit, Support)
   Shared/                             shared kernel, never imports a feature (ADR-33)
     Audit/                            AuditAction, AuditSubject, AuditEntryData, AuditRecorder
+    Filament/                         StaffPanel (the four panels: label, organisation, purpose, logo path, accent), PanelAccent, PanelNavigationGroup
     Authorization/                    Role, ActorKind, ActorData, Actor, TokenBearer, PasswordChangeAware, ActivityAware, TokenAbilities, RequiresAbility
     Core/                             Problems (RFC 9457), Exceptions
     Http/                             ApiRouteGroup, RateLimiters, Middleware (AssignRequestId, SecurityHeaders, EnsurePasswordChanged, EnsureUsableStaffAccount)
@@ -211,7 +212,7 @@ app/
     Support/                          Clock, SystemClock
   Providers/
     AppServiceProvider.php
-    Filament/                         FeaturePanelProvider (abstract), FeaturePanelDiscovery, Jpg, Ssg, Coa and Tvp panel providers
+    Filament/                         FeaturePanelProvider (abstract), FeaturePanelDiscovery, PanelDashboard, PanelLanding, RedirectToLandingPage, Jpg, Ssg, Coa and Tvp panel providers
   Http/Middleware/HandleInertiaRequests.php
 bootstrap/providers.php               app, feature and panel providers
 config/                               sems.php, backup.php, broadcasting.php, reverb.php, filament.php, sanctum.php, cors.php and the framework files
@@ -229,7 +230,10 @@ Deployment note: because feature tests live under `app/`, `deploy/deploy.sh` rem
 
 ## Panels and Filament placement
 
-- Provider files live in `app/Providers/Filament/` and are listed in `bootstrap/providers.php`. The abstract `FeaturePanelProvider` sets what the four panels share: `id` and `path` from the panel id, the login page, database notifications with 30 s polling, `strictAuthorization()`, the NDDU green primary colour, a per-panel accent border, the session middleware stack, and `RequirePasswordChange` as auth middleware. A panel provider only names its id, label, accent colour and an optional top bar component (the edition switcher in JPG and SSG).
+- Provider files live in `app/Providers/Filament/` and are listed in `bootstrap/providers.php`. The abstract `FeaturePanelProvider` sets what the four panels share: `id` and `path` from the panel id, the login page `SemsLogin` (Accounts, `Filament/Support`), database notifications with 30 s polling, `strictAuthorization()`, the brand name `SEMS <label>`, the SEMS lockups as brand logo, the favicon, the NDDU green primary colour, the shared theme, the navigation groups, `PanelDashboard`, the accent CSS variables (render hook `HEAD_END`), the header band (`TOPBAR_LOGO_AFTER`, `resources/views/filament/panel/band.blade.php`), the rehearsal band while the current edition is a rehearsal (`TOPBAR_AFTER`), the session middleware stack, and `RequirePasswordChange` as auth middleware. Since SEMS-15 a panel provider only returns its `App\Shared\Filament\StaffPanel` case, an optional top bar component (the edition switcher in JPG and SSG) and whether it is the default panel (JPG). `StaffPanel` and `PanelAccent` live in `app/Shared/Filament` (until SEMS-15 `PanelAccent` was in `app/Providers/Filament`). `SemsLogin` (Accounts) and the panel providers both read `StaffPanel`.
+- Landing pages (SEMS-15). `PanelLanding` lists the panels whose root is not the dashboard: `coa` (the Verification `ReviewQueuePage`, `/coa/queue`) and `tvp` (the Submissions `ResultFeedResource` index, `/tvp/result-feed`). For those panels the provider registers an authenticated route `/` named `home` that `RedirectToLandingPage` answers with a redirect, and `PanelDashboard::getRoutePath()` moves the dashboard to `/dashboard` (`/coa/dashboard`, `/tvp/dashboard`). JPG and SSG keep the dashboard at the panel root.
+- A guest who opens a protected non-API, non-panel page is redirected to the default panel's login (`Filament::getDefaultPanel()->getLoginUrl()`, `/jpg/login`) in `bootstrap/app.php`. `staff/*`, `broadcasting/*` and `api/*` get 401 instead. Before SEMS-15 the redirect named a `login` route that does not exist.
+- Result path (SEMS-15). `App\Features\Submissions\Enums\ResultPathStep` maps a version state and its published flag to the step of Sent, Verified, Released. `App\Features\Submissions\Filament\Support\ResultPath` renders the Blade view `resources/views/filament/components/result-path.blade.php` for the Submissions screens (SSG result monitor, TVP live feed). The COA `ReviewQueuePage` of Verification imports the public enum and renders the same view, along the existing Verification to Submissions edge.
 - Verified in the installed Filament 5.10.1 source (`Panel/Concerns/HasComponents.php`): `discoverResources(string $in, string $for)`, `discoverPages(string $in, string $for)`, `discoverWidgets(string $in, string $for)`.
 - `FeaturePanelDiscovery::register($panel, 'Coa')` loops over `app/Features/*/Filament/Coa/` and calls the discover methods for `Resources`, `Pages`, `Widgets` and `Livewire` where the folder exists. `tests/Spikes/FeaturePanelDiscoveryTest.php` proves each panel loads only its own folder, and that each of the four panels boots at its path and sends a guest to its login.
 - A feature that serves two panels keeps one subfolder per panel, for example `app/Features/Events/Filament/Ssg/Resources/EventResource.php` and `app/Features/Events/Filament/Coa/Resources/EventReadOnlyResource.php`.
