@@ -32,7 +32,7 @@ final readonly class ReleaseLagQuery
         $edition = $this->editions->activeReal();
 
         if (! $edition instanceof EditionData) {
-            return new HealthCardData(self::NAME, 'No active edition', HealthStatus::Ok, 'Nothing is released while no real edition is active.');
+            return new HealthCardData(self::NAME, 'No active edition', HealthStatus::Ok, 'Nothing is released while no real edition is active.', 'nothing is released while no real edition is active.');
         }
 
         $now = $this->clock->now();
@@ -40,7 +40,7 @@ final readonly class ReleaseLagQuery
         $thresholdMinutes = $this->settings->integer(SettingKey::HealthReleaseLagMinutes);
 
         if (! $dueSince instanceof CarbonImmutable) {
-            return new HealthCardData(self::NAME, 'On time', HealthStatus::Ok, "No approved result is waiting for release. Alert after {$thresholdMinutes} minutes of lag.");
+            return new HealthCardData(self::NAME, 'On time', HealthStatus::Ok, "No approved result is waiting for release. Alert after {$thresholdMinutes} minutes of lag.", 'no approved result is waiting for release.');
         }
 
         $lagSeconds = max(0, $now->getTimestamp() - $dueSince->getTimestamp());
@@ -51,6 +51,7 @@ final readonly class ReleaseLagQuery
             $lagMinutes === 0 ? 'Releasing now' : "{$lagMinutes} min late",
             $lagSeconds > $thresholdMinutes * 60 ? HealthStatus::Critical : HealthStatus::Ok,
             'The oldest waiting release was due '.$this->display->format($dueSince).". Alert after {$thresholdMinutes} minutes of lag.",
+            $lagMinutes === 0 ? 'a due release is going out now.' : "the oldest waiting release is {$lagMinutes} min late.",
         );
     }
 }

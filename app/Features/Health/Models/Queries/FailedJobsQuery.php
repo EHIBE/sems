@@ -35,7 +35,7 @@ final readonly class FailedJobsQuery
         $alert = "Alert at {$threshold} or more.";
 
         if ($total === 0) {
-            return new HealthCardData(self::NAME, 'None', HealthStatus::Ok, "No job has failed. {$alert}");
+            return new HealthCardData(self::NAME, 'None', HealthStatus::Ok, "No job has failed. {$alert}", 'no job has failed.');
         }
 
         return new HealthCardData(
@@ -43,6 +43,7 @@ final readonly class FailedJobsQuery
             "{$total} failed",
             $total >= $threshold ? HealthStatus::Critical : HealthStatus::Warning,
             ($latest instanceof CarbonImmutable ? 'Latest failure '.$this->display->format($latest).'. ' : '').$alert,
+            $latest instanceof CarbonImmutable ? 'the latest failure was '.$this->display->format($latest).'.' : ($total === 1 ? '1 job has failed.' : "{$total} jobs have failed."),
         );
     }
 

@@ -16,7 +16,6 @@ use App\Features\Health\Models\Queries\QueueDepthQuery;
 use App\Features\Health\Models\Queries\SchedulerHeartbeatQuery;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\Widget;
-use Illuminate\Support\Str;
 
 /**
  * @phpstan-type ReadingRow array{label: string, value: string, detail: string, tone: ?string, icon: Heroicon, url: ?string, loud: bool, attributes: array<string, string>}
@@ -103,19 +102,12 @@ final class HealthSummaryWidget extends Widget
         return [
             'label' => $label,
             'value' => $card->value,
-            'detail' => $card->status->label().': '.$this->firstSentence($card->detail),
+            'detail' => $card->status->label().': '.$card->summary,
             'tone' => $card->status->getColor(),
             'icon' => $card->status->getIcon(),
             'url' => $url,
             'loud' => $card->status === HealthStatus::Critical,
             'attributes' => ['data-health-status' => $card->status->value],
         ];
-    }
-
-    private function firstSentence(string $detail): string
-    {
-        $sentence = Str::before($detail, '. ');
-
-        return str_ends_with($sentence, '.') ? $sentence : $sentence.'.';
     }
 }

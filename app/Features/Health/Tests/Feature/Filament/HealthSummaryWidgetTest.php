@@ -42,10 +42,12 @@ it('shows the queue, failed jobs, last backup and scheduler tiles', function ():
         ->assertSee('System health')
         ->assertSee(['Queue', 'Failed jobs', 'Last backup', 'Scheduler'])
         ->assertSee('0 waiting')
-        ->assertSee('0 running, 0 delayed.')
+        ->assertSee('OK: nothing is waiting or running.')
         ->assertSee('None')
-        ->assertSee('No job has failed.')
+        ->assertSee('OK: no job has failed.')
         ->assertSee('No backup found')
+        ->assertSee('Critical: no backup has run yet.')
+        ->assertDontSee('backups:')
         ->assertSee('30 seconds ago');
 });
 
@@ -57,7 +59,7 @@ it('shows the failure count and the latest failure time', function (): void {
     healthSummaryWidget()
         ->assertSee('2 failed')
         ->assertSee('Critical')
-        ->assertSee('Latest failure 14 Dec 2026 13:00.');
+        ->assertSee('Critical: the latest failure was 14 Dec 2026 13:00.');
 });
 
 it('makes a critical reading loud and leaves a healthy one quiet', function (): void {
@@ -82,14 +84,34 @@ it('shows the queue backlog', function (): void {
 
     healthSummaryWidget()
         ->assertSee('1 waiting')
-        ->assertSee('1 running, 0 delayed.');
+        ->assertSee('OK: the oldest job has waited 1 min, 1 running.')
+        ->assertDontSee('delayed');
+});
+
+it('says in plain words that a job has waited too long with nothing running', function (): void {
+    QueueRows::waiting(HealthWorld::ago(5400)->getTimestamp());
+    actingAs(Users::with(Role::JpgAdmin));
+
+    healthSummaryWidget()
+        ->assertSee('1 waiting')
+        ->assertSee('Critical: the oldest job has waited 1 h 30 min and none is running.');
+});
+
+it('gives a long queue wait in days', function (): void {
+    QueueRows::waiting(HealthWorld::ago(3 * 86400 + 600)->getTimestamp());
+    actingAs(Users::with(Role::JpgAdmin));
+
+    healthSummaryWidget()->assertSee('Critical: the oldest job has waited 3 days and none is running.');
 });
 
 it('shows the newest backup age once a backup exists', function (): void {
     Storage::disk('backups')->put('sems/2026-12-14-05-30-00.zip', 'abcdef');
     actingAs(Users::with(Role::JpgAdmin));
 
-    healthSummaryWidget()->assertDontSee('No backup found')->assertSee('backups:');
+    healthSummaryWidget()
+        ->assertDontSee('No backup found')
+        ->assertSee('OK: a new backup is expected every night.')
+        ->assertDontSee('backups:');
 });
 
 it('links each tile to its health page', function (): void {

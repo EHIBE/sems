@@ -31,6 +31,7 @@ final readonly class ReverbConnectionQuery
                 'Not in use',
                 HealthStatus::Warning,
                 'Broadcasts do not use Reverb, so panels poll the database for notifications.',
+                'panels poll for notifications because broadcasts do not use Reverb.',
             );
         }
 
@@ -42,13 +43,14 @@ final readonly class ReverbConnectionQuery
                 'Not checked',
                 HealthStatus::Warning,
                 "Press Refresh to test the connection to {$this->target->address()}.",
+                'the connection has not been tested yet.',
             );
         }
 
         $checked = 'checked '.$this->display->ago($reading->checkedAt, $this->clock->now());
 
         return $reading->isReachable
-            ? new HealthCardData(self::NAME, 'Reachable', HealthStatus::Ok, "Connected to {$this->target->address()}, {$checked}.")
-            : new HealthCardData(self::NAME, 'Unreachable', HealthStatus::Critical, "Could not connect to {$this->target->address()}, {$checked}. Restart Reverb under supervisor.");
+            ? new HealthCardData(self::NAME, 'Reachable', HealthStatus::Ok, "Connected to {$this->target->address()}, {$checked}.", "connected, {$checked}.")
+            : new HealthCardData(self::NAME, 'Unreachable', HealthStatus::Critical, "Could not connect to {$this->target->address()}, {$checked}. Restart Reverb under supervisor.", "could not connect, {$checked}.");
     }
 }

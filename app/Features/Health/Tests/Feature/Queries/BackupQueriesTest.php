@@ -159,7 +159,15 @@ it('shows how long ago the backup ran and what is kept', function (): void {
     $card = healthLastBackupCard($target);
 
     expect($card->value)->toBe('30 minutes ago')
-        ->and($card->detail)->toContain('backups: 30 minutes ago (1 kept).');
+        ->and($card->detail)->toContain('backups: 30 minutes ago (1 kept).')
+        ->and($card->summary)->toBe('a new backup is expected every night.');
+});
+
+it('sums up an overdue backup in plain words', function (): void {
+    $target = healthBackupTarget(['backups']);
+    healthBackupFile('backups', 259201);
+
+    expect(healthLastBackupCard($target)->summary)->toBe('the newest backup is overdue, one is expected every night.');
 });
 
 it('is critical when no backup exists', function (): void {
@@ -167,7 +175,8 @@ it('is critical when no backup exists', function (): void {
 
     expect($card->value)->toBe('No backup found')
         ->and($card->status)->toBe(HealthStatus::Critical)
-        ->and($card->detail)->toContain('backups: no backup yet.');
+        ->and($card->detail)->toContain('backups: no backup yet.')
+        ->and($card->summary)->toBe('no backup has run yet.');
 });
 
 it('is critical when a disk cannot be reached', function (): void {
@@ -178,7 +187,8 @@ it('is critical when a disk cannot be reached', function (): void {
 
     expect($card->value)->toBe('Disk unreachable')
         ->and($card->status)->toBe(HealthStatus::Critical)
-        ->and($card->detail)->toContain('no-such-disk: unreachable.');
+        ->and($card->detail)->toContain('no-such-disk: unreachable.')
+        ->and($card->summary)->toBe('a backup disk cannot be reached.');
 });
 
 it('knows whether an off-server disk is configured', function (): void {
@@ -190,7 +200,8 @@ it('is critical when no backup disk is configured', function (): void {
     $card = healthLastBackupCard(new BackupTargetData('sems', []));
 
     expect($card->value)->toBe('No destination')
-        ->and($card->status)->toBe(HealthStatus::Critical);
+        ->and($card->status)->toBe(HealthStatus::Critical)
+        ->and($card->summary)->toBe('no backup disk is configured.');
 });
 
 it('judges the oldest newest backup across the local and the off-server disk', function (): void {
@@ -215,7 +226,8 @@ it('is critical when the off-server disk has no backup although the local disk h
 
     expect($card->value)->toBe('No backup found')
         ->and($card->status)->toBe(HealthStatus::Critical)
-        ->and($card->detail)->toContain('offsite: no backup yet.');
+        ->and($card->detail)->toContain('offsite: no backup yet.')
+        ->and($card->summary)->toBe('a backup disk has no backup yet.');
 });
 
 it('says when only the local disk receives backups', function (): void {
@@ -249,7 +261,8 @@ it('is critical for a missing password even when no backup exists yet', function
 
     expect($card->value)->toBe('Not encrypted')
         ->and($card->status)->toBe(HealthStatus::Critical)
-        ->and($card->detail)->toContain('backups: no backup yet.');
+        ->and($card->detail)->toContain('backups: no backup yet.')
+        ->and($card->summary)->toBe('backup archives are written without a password.');
 });
 
 it('does not flag the archive password outside production or once a password is set', function (bool $isProduction, bool $hasPassword): void {

@@ -41,6 +41,7 @@ final readonly class QueueDepthQuery
             "{$ready} waiting",
             $this->statusOf($waitingSeconds),
             $this->detail($row, $ready, $waitingSeconds),
+            $this->summary($row, $ready, $waitingSeconds),
         );
     }
 
@@ -73,5 +74,34 @@ final readonly class QueueDepthQuery
         $oldest = $ready > 0 ? ' Oldest waiting job: '.intdiv($waitingSeconds, 60).' min.' : '';
 
         return "{$running} running, {$delayed} delayed.{$oldest} Warning after {$this->warningAfterMinutes} min of waiting, critical after {$this->criticalAfterMinutes} min.";
+    }
+
+    private function summary(stdClass $row, int $ready, int $waitingSeconds): string
+    {
+        $running = Row::integer($row, 'running');
+        $delayed = Row::integer($row, 'delayed_jobs');
+        $later = $delayed > 0 ? ", {$delayed} scheduled for later" : '';
+
+        if ($ready === 0) {
+            return ($running === 0 ? 'nothing is waiting or running' : "{$running} running, nothing waiting").$later.'.';
+        }
+
+        $runningText = $running === 0 ? ' and none is running' : ", {$running} running";
+
+        return 'the oldest job has waited '.$this->duration(intdiv($waitingSeconds, 60)).$runningText.$later.'.';
+    }
+
+    private function duration(int $minutes): string
+    {
+        $days = intdiv($minutes, 1440);
+        $hours = intdiv($minutes, 60);
+        $rest = $minutes % 60;
+
+        return match (true) {
+            $minutes < 1 => 'under a minute',
+            $minutes < 60 => "{$minutes} min",
+            $minutes < 1440 => $rest === 0 ? "{$hours} h" : "{$hours} h {$rest} min",
+            default => $days === 1 ? '1 day' : "{$days} days",
+        };
     }
 }

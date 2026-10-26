@@ -35,14 +35,14 @@ final readonly class DiskFreeQuery
             $reading = $this->reading($label, $path);
 
             if (! $reading instanceof DiskReadingData) {
-                return new HealthCardData(self::NAME, 'Unreadable', HealthStatus::Critical, "The disk space of the {$label} path could not be read.");
+                return new HealthCardData(self::NAME, 'Unreadable', HealthStatus::Critical, "The disk space of the {$label} path could not be read.", "the disk space of the {$label} path could not be read.");
             }
 
             $readings[] = $reading;
         }
 
         if ($readings === []) {
-            return new HealthCardData(self::NAME, 'No path', HealthStatus::Critical, 'No path is configured for the disk check.');
+            return new HealthCardData(self::NAME, 'No path', HealthStatus::Critical, 'No path is configured for the disk check.', 'no path is configured for the disk check.');
         }
 
         usort($readings, static fn (DiskReadingData $first, DiskReadingData $second): int => $second->usedPercent() <=> $first->usedPercent());
@@ -54,6 +54,7 @@ final readonly class DiskFreeQuery
             ByteSize::format($fullest->freeBytes).' free ('.$fullest->usedPercent().'% used)',
             $this->statusOf($fullest->usedPercent()),
             $this->detail($readings),
+            'the fullest disk is '.$fullest->usedPercent().'% used.',
         );
     }
 

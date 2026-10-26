@@ -36,6 +36,7 @@ final readonly class SchedulerHeartbeatQuery
                 'No tick yet',
                 HealthStatus::Warning,
                 "The scheduler has not recorded a tick. Check that cron runs schedule:run every minute. Alert after {$staleMinutes} minutes without a tick.",
+                'the scheduler has not recorded a tick.',
             );
         }
 
@@ -47,6 +48,7 @@ final readonly class SchedulerHeartbeatQuery
             $this->display->ago($tick, $now),
             $isStale ? HealthStatus::Critical : HealthStatus::Ok,
             'Last tick '.$this->display->format($tick).". Alert after {$staleMinutes} minutes without a tick.",
+            $isStale ? "no tick in the last {$staleMinutes} minutes." : "the last tick came within the last {$staleMinutes} minutes.",
         );
     }
 
