@@ -41,6 +41,22 @@ describe('LandingPage', () => {
         expect(markup).toContain('loading="lazy"');
     });
 
+    it('lists the organisations in the order a result travels', async () => {
+        const markup = await render(snapshotFixture());
+        const order = [
+            'Supreme Student Government',
+            'Commission on Audit',
+            'Release delay',
+            'The Voice Publication',
+            'Notre Dame of Dadiangas University',
+            'Junior Programmers Group',
+        ].map((name) => markup.indexOf(`>${name}<`));
+
+        expect(order.every((at) => at > -1)).toBe(true);
+        expect([...order].sort((a, b) => a - b)).toEqual(order);
+        expect(markup).toContain('aria-label="The path of a result"');
+    });
+
     it('says in one sentence how a result is verified and released', async () => {
         const markup = await render(snapshotFixture());
 

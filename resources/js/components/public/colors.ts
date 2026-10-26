@@ -1,3 +1,5 @@
+import type { ColorTokens } from './types';
+
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
 const BLACK = '#000000';
@@ -84,4 +86,29 @@ export function chipPaint(
     }
 
     return paint;
+}
+
+export type StripePaint = {
+    backgroundColor: string;
+    borderColor?: string;
+};
+
+export function stripePaint(
+    colors: ColorTokens | null,
+): StripePaint | undefined {
+    if (colors === null) {
+        return undefined;
+    }
+
+    const background = safeHex(colors.fill);
+
+    if (background === null) {
+        return undefined;
+    }
+
+    const edge = safeHex(colors.outline);
+
+    return edge === null
+        ? { backgroundColor: background }
+        : { backgroundColor: background, borderColor: edge };
 }

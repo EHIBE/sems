@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUpdate, onUpdated, ref } from 'vue';
 import AnimatedPoints from './AnimatedPoints.vue';
-import { chipPaint } from './colors';
+import { stripePaint } from './colors';
 import { laneShare } from './motion';
 import { formatPoints, ordinal, plural } from './snapshot';
 import type { StandingRow } from './types';
@@ -26,25 +26,6 @@ useLaneMotion(body, { onBeforeUpdate, onUpdated });
 
 function share(row: StandingRow): string {
     return laneShare(row.points, best.value).toFixed(4);
-}
-
-function stripe(row: StandingRow): Record<string, string> | undefined {
-    const paint = chipPaint(
-        row.department.colors.fill,
-        row.department.colors.text,
-        row.department.colors.outline,
-    );
-
-    if (paint.backgroundColor === undefined) {
-        return undefined;
-    }
-
-    return paint.borderColor === undefined
-        ? { backgroundColor: paint.backgroundColor }
-        : {
-              backgroundColor: paint.backgroundColor,
-              borderColor: paint.borderColor,
-          };
 }
 
 function isLeader(row: StandingRow): boolean {
@@ -107,7 +88,10 @@ function movedLabel(code: string): string {
             >
             <span class="pub-run" aria-hidden="true">
                 <span class="pub-bibplate">
-                    <span class="pub-bib-stripe" :style="stripe(row)"></span>
+                    <span
+                        class="pub-bib-stripe"
+                        :style="stripePaint(row.department.colors)"
+                    ></span>
                     <span class="pub-bib-code">{{ row.department.code }}</span>
                     <span class="pub-pins"></span>
                 </span>
@@ -145,8 +129,10 @@ function movedLabel(code: string): string {
             </span>
             <span class="pub-gap">{{ gap(row) }}</span>
             <span class="pub-lane-meta"
-                >{{ row.department.name }}.
-                {{ plural(row.events_counted, 'event') }} counted. Gold
+                ><span class="pub-lane-dept">{{
+                    `${row.department.name}. `
+                }}</span
+                >{{ plural(row.events_counted, 'event') }} counted. Gold
                 {{ row.gold }}, silver {{ row.silver }}, bronze
                 {{ row.bronze }}</span
             >

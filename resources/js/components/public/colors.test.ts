@@ -5,6 +5,7 @@ import {
     MINIMUM_TEXT_CONTRAST,
     readableText,
     safeHex,
+    stripePaint,
 } from './colors';
 
 describe('safeHex', () => {
@@ -114,5 +115,27 @@ describe('chipPaint', () => {
         expect(chipPaint(null, null, '#6B7280')).toEqual({
             borderColor: '#6B7280',
         });
+    });
+});
+
+describe('stripePaint', () => {
+    it('paints the stripe from the fill and keeps the outline for light teams', () => {
+        expect(
+            stripePaint({ fill: '#c8102e', text: '#FFFFFF', outline: null }),
+        ).toEqual({ backgroundColor: '#C8102E' });
+        expect(
+            stripePaint({
+                fill: '#FFFFFF',
+                text: '#000000',
+                outline: '#6B7280',
+            }),
+        ).toEqual({ backgroundColor: '#FFFFFF', borderColor: '#6B7280' });
+    });
+
+    it('paints no stripe without a trusted fill', () => {
+        expect(stripePaint(null)).toBeUndefined();
+        expect(
+            stripePaint({ fill: 'red; x', text: null, outline: '#6B7280' }),
+        ).toBeUndefined();
     });
 });

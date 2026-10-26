@@ -435,7 +435,7 @@ describe('results', () => {
         expect(markup).toContain('Academics. Released');
         expect(markup.match(/class="pub-place"/g)).toHaveLength(10);
         expect(markup).toMatch(
-            />BC<\/span><span class="pub-place-team">Red Lions</,
+            />BC<\/span><\/span><span class="pub-place-team">Red Lions</,
         );
         expect(markup).toContain('White Wolves');
         expect(markup).not.toContain('<select');
@@ -528,17 +528,21 @@ describe('TV mode', () => {
 });
 
 describe('chrome', () => {
-    it('draws team colors on the bib and puts readable text on it', async () => {
+    it('draws team colors only as the stripe of a white bib plate', async () => {
         const markup = await page(snapshotFixture());
 
         expect(markup).toContain(
-            'background-color:#FFD400;color:#000000;border-color:#8A6D00',
+            'class="pub-bib-stripe" style="background-color:#FFD400;border-color:#8A6D00;"',
         );
-        expect(markup).toContain('background-color:#C8102E;color:#FFFFFF');
+        expect(markup).toContain(
+            'class="pub-bib-stripe" style="background-color:#C8102E;"',
+        );
+        expect(markup).not.toMatch(/class="pub-bib" style=/);
+        expect(markup).not.toMatch(/style="[^"]*(?:^|;)color:/);
         expect(markup).not.toMatch(/<h[1-6][^>]*style=/);
     });
 
-    it('repairs an unreadable text color and never writes an untrusted one', async () => {
+    it('keeps the code in plate ink and never writes an untrusted color', async () => {
         const unreadable = await render(TeamChip, {
             code: 'SHS',
             colors: { fill: '#FFD400', text: '#FFFFFF', outline: null },
@@ -552,7 +556,9 @@ describe('chrome', () => {
             },
         });
 
-        expect(unreadable).toContain('background-color:#FFD400;color:#000000');
+        expect(unreadable).toContain('style="background-color:#FFD400;"');
+        expect(unreadable).not.toContain('#FFFFFF');
+        expect(hostile).not.toMatch(/style="[^"]+"/);
         expect(hostile).not.toContain('evil.test');
         expect(hostile).not.toContain('javascript:');
     });
