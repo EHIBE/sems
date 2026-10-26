@@ -1,5 +1,5 @@
 import { onBeforeUnmount, onMounted, ref, type Ref } from 'vue';
-import { activeSection } from './motion';
+import { activeSection, readingLine } from './motion';
 
 export interface PageMotion {
     active: Ref<string>;
@@ -25,7 +25,7 @@ export function usePageMotion(sectionIds: () => string[]): PageMotion {
         const next =
             atEnd && tops.length > 0 && window.scrollY > 0
                 ? tops[tops.length - 1].id
-                : activeSection(tops, window.innerHeight * 0.3);
+                : activeSection(tops, readingLine(window.innerHeight));
 
         if (next !== active.value) {
             active.value = next;

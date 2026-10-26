@@ -25,6 +25,8 @@
     --pub-radius-plate: 0.25rem;
     --pub-line: var(--sems-infield-line);
     --pub-rank-col: 1.5rem;
+    --pub-lane-pad: 0.625rem;
+    --pub-lane-gap: 0.75rem;
     --pub-bib-w: 4rem;
     --pub-bib-h: 2.75rem;
     --pub-bib-code: 1.375rem;
@@ -337,20 +339,35 @@ html[data-theme='dark']:has(.pub-root),
     --pub-lane-muted: var(--sems-infield-muted);
     --pub-finish: var(--sems-infield-line);
     display: grid;
+    grid-column: 1 / -1;
     grid-template-areas: '. run score' 'rank who gap' '. meta meta';
     grid-template-columns: var(--pub-rank-col) minmax(0, 1fr) auto;
     align-content: center;
     align-items: center;
-    gap: 0.25rem 0.75rem;
-    padding: 0.625rem;
+    gap: 0.25rem var(--pub-lane-gap);
+    padding: 0.625rem var(--pub-lane-pad);
     border-bottom: 1px solid var(--pub-line);
     background: var(--pub-lane-bg);
+}
+
+@supports (grid-template-columns: subgrid) {
+    .pub-lanes {
+        display: grid;
+        grid-template-columns:
+            calc(var(--pub-rank-col) + var(--pub-lane-pad))
+            minmax(0, 1fr) auto;
+        column-gap: var(--pub-lane-gap);
+    }
+
+    .pub-lane {
+        grid-template-columns: subgrid;
+    }
 }
 
 .pub-leader {
     --pub-lane-bg: var(--sems-lead);
     --pub-lane-muted: var(--sems-lead-ink);
-    --pub-finish: color-mix(in srgb, var(--sems-lead-ink) 60%, transparent);
+    --pub-finish: var(--sems-lead-ink);
     color: var(--sems-lead-ink);
 }
 
@@ -482,8 +499,9 @@ html[data-theme='dark']:has(.pub-root),
     grid-area: gap;
     justify-self: end;
     color: var(--pub-lane-muted);
-    font-size: 0.875rem;
+    font-size: 1.125rem;
     font-weight: 700;
+    line-height: 1.15;
     text-align: right;
     white-space: nowrap;
 }
@@ -491,12 +509,13 @@ html[data-theme='dark']:has(.pub-root),
 .pub-lane-meta {
     grid-area: meta;
     color: var(--pub-lane-muted);
-    font-size: 0.8125rem;
-    line-height: 1.4;
+    font-size: 1rem;
+    line-height: 1.3;
     overflow-wrap: anywhere;
 }
 
-.pub-lane-dept {
+.pub-lane-dept,
+.pub-lane-events {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -976,15 +995,23 @@ html[data-theme='dark']:has(.pub-root),
         --pub-bib-code: 1.75rem;
         --pub-points: 2.5rem;
         --pub-team: 1.375rem;
+        --pub-lane-pad: 0.875rem;
     }
 
     .pub-lane {
-        padding: 0.75rem 0.875rem;
+        padding-block: 0.75rem;
+    }
+
+    .pub-gap {
+        font-size: 0.875rem;
+        line-height: 1.5;
     }
 
     .pub-lane-meta {
         display: -webkit-box;
         overflow: hidden;
+        font-size: 0.8125rem;
+        line-height: 1.4;
         -webkit-box-orient: vertical;
         -webkit-line-clamp: 2;
         line-clamp: 2;
@@ -994,7 +1021,8 @@ html[data-theme='dark']:has(.pub-root),
         font-size: 1.75rem;
     }
 
-    .pub-lane-dept {
+    .pub-lane-dept,
+    .pub-lane-events {
         position: static;
         width: auto;
         height: auto;
@@ -1147,6 +1175,8 @@ html[data-theme='dark']:has(.pub-root),
     --pub-bib-code: 5.4vh;
     --pub-points: 7.2vh;
     --pub-team: 3.6vh;
+    --pub-lane-pad: 1.5vw;
+    --pub-lane-gap: 2vw;
     background: var(--sems-infield);
 }
 
@@ -1243,8 +1273,8 @@ html[data-theme='dark']:has(.pub-root),
     grid-template-areas:
         '. run score'
         'rank who gap';
-    gap: 0.4vh 2vw;
-    padding: 0.6vh 1.5vw;
+    gap: 0.4vh var(--pub-lane-gap);
+    padding: 0.6vh var(--pub-lane-pad);
 }
 
 .pub-tv .pub-lane-rank {
@@ -1263,6 +1293,7 @@ html[data-theme='dark']:has(.pub-root),
 
 .pub-tv .pub-gap {
     font-size: 3vh;
+    line-height: 1.15;
 }
 
 .pub-tv .pub-pins {

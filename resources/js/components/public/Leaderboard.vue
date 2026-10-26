@@ -132,8 +132,10 @@ function movedLabel(code: string): string {
                 ><span class="pub-lane-dept">{{
                     `${row.department.name}. `
                 }}</span
-                >{{ plural(row.events_counted, 'event') }} counted. Gold
-                {{ row.gold }}, silver {{ row.silver }}, bronze
+                ><span class="pub-lane-events">{{
+                    `${plural(row.events_counted, 'event')} counted. `
+                }}</span
+                >Gold {{ row.gold }}, silver {{ row.silver }}, bronze
                 {{ row.bronze }}</span
             >
         </li>
