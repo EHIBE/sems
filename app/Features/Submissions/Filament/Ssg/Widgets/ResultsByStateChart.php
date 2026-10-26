@@ -9,7 +9,6 @@ use App\Features\Submissions\Filament\Ssg\Resources\ResultMonitorResource;
 use App\Features\Submissions\Filament\Support\LatestStateCounts;
 use App\Features\Submissions\Filament\Support\ResultListingContext;
 use App\Features\Submissions\Filament\Support\ResultsWidgetAccess;
-use App\Shared\Filament\EditionLabel;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\ChartWidget;
 use Illuminate\Contracts\Support\Htmlable;
@@ -32,8 +31,6 @@ final class ResultsByStateChart extends ChartWidget
 
     protected ?string $emptyStateDescription = 'Once volunteers submit results, the latest version of each event is counted here by state.';
 
-    private ?bool $rehearsal = null;
-
     public static function canView(): bool
     {
         return ResultsWidgetAccess::allows();
@@ -41,7 +38,7 @@ final class ResultsByStateChart extends ChartWidget
 
     public function getHeading(): string
     {
-        return EditionLabel::heading('Results by state', $this->isRehearsal());
+        return 'Results by state';
     }
 
     public function getDescription(): string|Htmlable
@@ -140,15 +137,7 @@ final class ResultsByStateChart extends ChartWidget
     private function countsByState(): array
     {
         $context = resolve(ResultListingContext::class);
-        $this->rehearsal = $context->editionIsRehearsal();
 
         return LatestStateCounts::of($context);
-    }
-
-    private function isRehearsal(): bool
-    {
-        $this->rehearsal ??= self::canView() && resolve(ResultListingContext::class)->editionIsRehearsal();
-
-        return $this->rehearsal;
     }
 }

@@ -9,7 +9,6 @@ use App\Features\PublicRanking\DTOs\UpcomingReleaseData;
 use App\Features\PublicRanking\Filament\Support\ReleaseWidgetAccess;
 use App\Features\PublicRanking\Models\Queries\ReleaseOverviewQuery;
 use App\Features\PublicRanking\Support\PublicSnapshotSettings;
-use App\Shared\Filament\EditionLabel;
 use Filament\Actions\Action;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
@@ -44,7 +43,7 @@ abstract class UpcomingReleasesWidgetBase extends TableWidget
     public function table(Table $table): Table
     {
         return $table
-            ->heading(fn (): string => EditionLabel::heading('Upcoming releases', $this->isRehearsal()))
+            ->heading('Upcoming releases')
             ->description('Approved final rankings waiting for the public release.')
             ->records(fn (): array => $this->rows())
             ->columns([

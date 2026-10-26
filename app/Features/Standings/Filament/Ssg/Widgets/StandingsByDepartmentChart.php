@@ -8,7 +8,6 @@ use App\Features\Standings\DTOs\StandingRowData;
 use App\Features\Standings\DTOs\StandingsData;
 use App\Features\Standings\Filament\Support\CurrentStandings;
 use App\Shared\Authorization\Role;
-use App\Shared\Filament\EditionLabel;
 use BackedEnum;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\ChartWidget;
@@ -41,7 +40,7 @@ final class StandingsByDepartmentChart extends ChartWidget
 
     public function getHeading(): string
     {
-        return EditionLabel::heading('Official points by department', resolve(CurrentStandings::class)->isRehearsal());
+        return 'Official points by department';
     }
 
     public function getDescription(): string

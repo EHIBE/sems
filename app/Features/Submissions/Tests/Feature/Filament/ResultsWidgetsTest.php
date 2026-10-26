@@ -89,12 +89,12 @@ describe('submissions over time', function (): void {
         expect(widgetChartData($widget->instance()))->toBe([]);
     });
 
-    it('labels a rehearsal edition and still shows its data', function (): void {
+    it('shows the data of a rehearsal edition without a heading suffix', function (): void {
         $rehearsal = SubmissionsWorld::event(SubmissionsWorld::rehearsalEdition(), entries: 2);
         ResultVersionFactory::new()->forEvent($rehearsal->eventId)->submittedAt(CarbonImmutable::parse('2026-12-14 05:00:00', 'UTC'))->createOne();
 
         $widget = Livewire::test(SubmissionsOverTimeChart::class)
-            ->assertSee('Results submitted per day (Rehearsal)')
+            ->assertSee('Results submitted per day')->assertDontSee('(Rehearsal)')
             ->assertDontSee('Rehearsal edition.');
 
         expect(array_sum(widgetChartSeries($widget->instance())))->toBe(1);
@@ -167,11 +167,11 @@ describe('results by state', function (): void {
         expect(widgetChartData($widget->instance()))->toBe([]);
     });
 
-    it('labels a rehearsal edition and still shows its data', function (): void {
+    it('shows the data of a rehearsal edition without a heading suffix', function (): void {
         $rehearsal = SubmissionsWorld::event(SubmissionsWorld::rehearsalEdition(), entries: 2);
         ResultVersionFactory::new()->forEvent($rehearsal->eventId)->approved()->createOne();
 
-        $widget = Livewire::test(ResultsByStateChart::class)->assertSee('Results by state (Rehearsal)');
+        $widget = Livewire::test(ResultsByStateChart::class)->assertSee('Results by state')->assertDontSee('(Rehearsal)');
 
         expect(array_sum(widgetChartSeries($widget->instance())))->toBe(1);
     });
@@ -212,7 +212,7 @@ describe('awaiting results', function (): void {
             ->assertOk()
             ->assertSee('Awaiting results')
             ->assertDontSee('(Rehearsal)')
-            ->assertSeeInOrder(['Waiting for COA', '2', '1 submitted, 1 under review', 'Sent back', '1'])
+            ->assertSeeInOrder(['Waiting for COA', '1 submitted, 1 under review', '2', 'Sent back', '1'])
             ->assertSeeHtml('data-awaiting="waiting"')
             ->assertSeeHtml('href="'.route('filament.ssg.resources.result-monitor.index').'"');
     });
@@ -226,12 +226,12 @@ describe('awaiting results', function (): void {
             ->assertSeeHtml('data-awaiting="clear"');
     });
 
-    it('labels a rehearsal edition once in the heading', function (): void {
+    it('shows a rehearsal edition without a heading suffix', function (): void {
         $rehearsal = SubmissionsWorld::event(SubmissionsWorld::rehearsalEdition(), entries: 2);
         ResultVersionFactory::new()->forEvent($rehearsal->eventId)->submitted()->createOne();
 
         Livewire::test(AwaitingResultsWidget::class)
-            ->assertSee('Awaiting results (Rehearsal)')
+            ->assertSee('Awaiting results')->assertDontSee('(Rehearsal)')
             ->assertDontSee('Rehearsal edition.');
     });
 
@@ -307,12 +307,12 @@ describe('recent results', function (): void {
             ->assertSee('Recently approved results');
     });
 
-    it('labels a rehearsal edition and still shows its results', function (): void {
+    it('shows the results of a rehearsal edition without a heading suffix', function (): void {
         $rehearsal = SubmissionsWorld::event(SubmissionsWorld::rehearsalEdition(), entries: 2);
         $version = ResultVersionFactory::new()->forEvent($rehearsal->eventId)->approved()->createOne();
 
         Livewire::test(RecentResultsWidget::class)
-            ->assertSee('Recently approved results (Rehearsal)')
+            ->assertSee('Recently approved results')->assertDontSee('(Rehearsal)')
             ->assertCanSeeTableRecords([$version]);
     });
 

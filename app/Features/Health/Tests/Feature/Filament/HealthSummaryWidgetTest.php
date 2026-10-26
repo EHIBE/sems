@@ -67,7 +67,7 @@ it('makes a critical reading loud and leaves a healthy one quiet', function (): 
     $html = healthSummaryWidget()->html();
 
     expect($html)->toContain('data-health-status="critical"')
-        ->and($html)->toContain('ring-danger-600')
+        ->and($html)->toContain('bg-danger-50')
         ->and($html)->toContain('data-health-status="ok"');
 });
 

@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace App\Features\Judging\Filament\Coa\Widgets;
 
-use App\Features\Events\Contracts\EventCatalog;
-use App\Features\Events\DTOs\EventData;
 use App\Features\Judging\DTOs\RoundProgressRow;
 use App\Features\Judging\Filament\Coa\Pages\JudgingProgressPage;
 use App\Features\Judging\Models\JudgingSetup;
 use App\Features\Judging\Support\ProgressBoard;
 use App\Shared\Authorization\Actor;
-use App\Shared\Filament\EditionLabel;
 use Filament\Facades\Filament;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
@@ -38,10 +35,8 @@ final class JudgedEventsAwaitingLockWidget extends TableWidget
 
     public function table(Table $table): Table
     {
-        $rehearsal = $this->isRehearsal();
-
         return $table
-            ->heading(EditionLabel::heading('Judged rounds awaiting tabulation', $rehearsal))
+            ->heading('Judged rounds awaiting tabulation')
             ->description('Every judge locked these rounds and no result is tabulated yet. Select one to open judging progress.')
             ->records(fn (): array => $this->records())
             ->columns([
@@ -66,14 +61,6 @@ final class JudgedEventsAwaitingLockWidget extends TableWidget
             ->emptyStateIcon(Heroicon::OutlinedCheckCircle)
             ->emptyStateHeading('No judged round is waiting')
             ->emptyStateDescription('Rounds appear here once every judge locked the scores and the result is not tabulated yet.');
-    }
-
-    private function isRehearsal(): bool
-    {
-        return array_any(
-            resolve(EventCatalog::class)->forCurrentEdition(),
-            static fn (EventData $event): bool => $event->editionIsRehearsal,
-        );
     }
 
     /**

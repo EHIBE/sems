@@ -9,9 +9,7 @@ use App\Features\Verification\Enums\VerificationDecision;
 use App\Features\Verification\Filament\Coa\Pages\ReviewPage;
 use App\Features\Verification\Filament\Support\DisplayTimezone;
 use App\Features\Verification\Filament\Support\PanelAccess;
-use App\Features\Verification\Filament\Support\ViewedEdition;
 use App\Features\Verification\Models\Queries\ActivityFeed;
-use App\Shared\Filament\EditionLabel;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -36,10 +34,8 @@ final class RecentDecisionsWidget extends TableWidget
 
     public function table(Table $table): Table
     {
-        $rehearsal = ViewedEdition::isRehearsal();
-
         return $table
-            ->heading(EditionLabel::heading('Recent decisions', $rehearsal))
+            ->heading('Recent decisions')
             ->description('The '.self::LIMIT.' latest decisions and notes of COA. Select one to open its result.')
             ->records(fn (): array => $this->records())
             ->columns([

@@ -68,12 +68,12 @@ it('shows an empty state when there is no judged event', function (): void {
     Livewire::test(JudgedEventsAwaitingLockWidget::class)->assertOk()->assertSee('No judged round is waiting');
 });
 
-it('labels the widget of a rehearsal edition', function (): void {
+it('leaves the rehearsal marker to the panel band on a rehearsal edition', function (): void {
     Filament::setCurrentPanel('coa');
     judgingAwaitingTabulation(editionId: EditionFactory::new()->rehearsal()->active()->createOne()->id);
     actingAs(JudgingPageUsers::with('coa_member'));
 
-    Livewire::test(JudgedEventsAwaitingLockWidget::class)->assertSee('(Rehearsal)')->assertDontSee('Rehearsal edition.');
+    Livewire::test(JudgedEventsAwaitingLockWidget::class)->assertDontSee('(Rehearsal)')->assertDontSee('Rehearsal edition.');
 });
 
 it('turns every role but COA away from the widget', function (): void {

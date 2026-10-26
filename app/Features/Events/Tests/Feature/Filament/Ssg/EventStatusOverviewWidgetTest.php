@@ -59,14 +59,14 @@ it('links the tiles to the events list', function (): void {
         ->assertSeeHtml('href="'.route('filament.ssg.resources.events.index').'"');
 });
 
-it('labels a rehearsal edition and still shows its figures', function (): void {
+it('shows the figures of a rehearsal edition without a heading suffix', function (): void {
     $edition = Support::edition();
     Support::useEdition($edition);
     actingAs(Support::user(Role::SsgOfficer));
     Event::factory()->forEdition($edition->id)->count(2)->create();
 
     Livewire::test(EventStatusOverviewWidget::class)
-        ->assertSee('Event status (Rehearsal)')
+        ->assertSee('Event status')->assertDontSee('(Rehearsal)')
         ->assertDontSee('Rehearsal edition.')
         ->assertSeeInOrder(['Events', '2']);
 });

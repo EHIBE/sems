@@ -9,7 +9,6 @@ use App\Features\Editions\DTOs\EditionData;
 use App\Features\Editions\Enums\EditionKind;
 use App\Features\Editions\Models\Edition;
 use App\Shared\Authorization\Actor;
-use App\Shared\Filament\EditionLabel;
 use BackedEnum;
 use Filament\Facades\Filament;
 use Filament\Widgets\Widget;
@@ -54,7 +53,7 @@ abstract class EditionOverviewWidget extends Widget
         $rehearsalExists = self::allowed() && $this->rehearsalExists();
 
         return [
-            'heading' => EditionLabel::heading('Current edition', $edition?->isRehearsal() === true),
+            'heading' => 'Current edition',
             'description' => 'The edition this panel is working on.',
             'facts' => self::allowed() ? $this->facts($edition, $rehearsalExists) : [],
             'notes' => self::allowed() ? $this->notes($edition, $rehearsalExists) : [],

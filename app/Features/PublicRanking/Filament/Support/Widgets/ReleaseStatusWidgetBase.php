@@ -9,7 +9,6 @@ use App\Features\PublicRanking\Enums\ReleaseFreshness;
 use App\Features\PublicRanking\Filament\Support\ReleaseWidgetAccess;
 use App\Features\PublicRanking\Models\Queries\ReleaseOverviewQuery;
 use App\Features\PublicRanking\Support\PublicSnapshotSettings;
-use App\Shared\Filament\EditionLabel;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Filament\Support\Icons\Heroicon;
@@ -43,7 +42,7 @@ abstract class ReleaseStatusWidgetBase extends StatsOverviewWidget
 
     protected function getHeading(): ?string
     {
-        return EditionLabel::heading('Release status', $this->isRehearsal());
+        return 'Release status';
     }
 
     protected function getDescription(): ?string
@@ -87,13 +86,6 @@ abstract class ReleaseStatusWidgetBase extends StatsOverviewWidget
         }
 
         return $this->loaded;
-    }
-
-    private function isRehearsal(): bool
-    {
-        $overview = $this->read();
-
-        return $overview instanceof ReleaseOverviewData && $overview->isRehearsal;
     }
 
     private function rehearsal(ReleaseOverviewData $overview): Stat

@@ -12,7 +12,6 @@ use App\Features\Submissions\Filament\Tvp\Resources\ResultFeedResource;
 use App\Features\Submissions\Models\ResultVersion;
 use App\Features\Submissions\Support\DisplayTime;
 use App\Features\Submissions\Support\SummaryTag;
-use App\Shared\Filament\EditionLabel;
 use Filament\Actions\Action;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -36,11 +35,9 @@ final class RecentResultsWidget extends TableWidget
 
     public function table(Table $table): Table
     {
-        $rehearsal = self::canView() && resolve(ResultListingContext::class)->editionIsRehearsal();
-
         return $table
             ->query(fn (): Builder => $this->recentQuery())
-            ->heading(EditionLabel::heading('Recently approved results', $rehearsal))
+            ->heading('Recently approved results')
             ->description('The latest verified results of the current edition, newest first.')
             ->columns([
                 TextColumn::make('event_name')

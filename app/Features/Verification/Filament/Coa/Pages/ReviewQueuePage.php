@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Verification\Filament\Coa\Pages;
 
 use App\Features\Editions\Contracts\CurrentEdition;
+use App\Features\Submissions\Enums\ResultPathStep;
 use App\Features\Submissions\Enums\VersionState;
 use App\Features\Verification\Actions\OpenResultAction;
 use App\Features\Verification\DTOs\OpenResultData;
@@ -33,6 +34,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Contracts\View\View;
 use Illuminate\Pagination\LengthAwarePaginator;
 use UnitEnum;
 
@@ -126,7 +128,8 @@ final class ReviewQueuePage extends Page implements HasTable
                     ->label('State')
                     ->badge()
                     ->icon(fn (mixed $record): ?Heroicon => VersionState::tryFrom($this->text($record, 'state_value', ''))?->getIcon())
-                    ->color(fn (mixed $record): string => $this->text($record, 'state_color', 'gray')),
+                    ->color(fn (mixed $record): string => $this->text($record, 'state_color', 'gray'))
+                    ->description(fn (mixed $record): ?View => $this->path($record)),
                 TextColumn::make('volunteer')
                     ->label('Entered by')
                     ->icon(Heroicon::OutlinedUserCircle)
@@ -263,6 +266,14 @@ final class ReviewQueuePage extends Page implements HasTable
 
                 return $versionId === null ? null : ReviewPage::getUrl(['version' => $versionId]);
             });
+    }
+
+    private function path(mixed $record): ?View
+    {
+        $state = VersionState::tryFrom($this->text($record, 'state_value', ''));
+        $step = $state instanceof VersionState ? ResultPathStep::of($state, false) : null;
+
+        return $step instanceof ResultPathStep ? view('filament.components.result-path', ['current' => $step->value]) : null;
     }
 
     private function text(mixed $record, string $key, string $fallback): string

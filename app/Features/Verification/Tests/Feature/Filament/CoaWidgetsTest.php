@@ -87,13 +87,13 @@ it('says that nothing is waiting when the queue is empty', function (): void {
         ->assertSee('None');
 });
 
-it('labels the widgets of a rehearsal edition', function (string $widget): void {
+it('leaves the rehearsal marker to the panel band on a rehearsal edition', function (string $widget): void {
     VerificationWorld::freezeClock('2026-12-14 06:00:00');
     $rehearsal = EditionFactory::new()->rehearsal()->active()->createOne();
     VerificationWorld::event($rehearsal->id);
     actingAs(Users::with(Role::CoaMember));
 
-    Livewire::test($widget)->assertOk()->assertSee('(Rehearsal)')->assertDontSee('Rehearsal edition.');
+    Livewire::test($widget)->assertOk()->assertDontSee('(Rehearsal)')->assertDontSee('Rehearsal edition.');
 })->with('coa dashboard widgets');
 
 it('shows the latest decisions with the decision badge and the time and no names', function (): void {

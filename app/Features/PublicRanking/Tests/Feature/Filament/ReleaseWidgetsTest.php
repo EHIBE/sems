@@ -133,14 +133,14 @@ it('says so when no edition is current', function (): void {
     releaseWidget(SsgUpcomingReleasesWidget::class)->assertSee('No current edition');
 });
 
-it('labels a rehearsal edition and says it is never published', function (): void {
+it('says a rehearsal edition is never published', function (): void {
     releaseWidgetSignIn(Role::TvpStaff, 'tvp');
     $world = PublicRankingWorld::activeRehearsal();
     releaseWidgetApprove($world, 'Basketball', '2026-12-14 09:00:00');
     releaseWidgetRecompute($world);
 
     releaseWidget(TvpUpcomingReleasesWidget::class)
-        ->assertSee('Upcoming releases (Rehearsal)')
+        ->assertSee('Upcoming releases')->assertDontSee('(Rehearsal)')
         ->assertSee('Approved final rankings waiting for the public release.')
         ->assertDontSee('Rehearsal edition.')
         ->assertSee('Rehearsal editions are not published')
@@ -233,14 +233,14 @@ it('says nothing was released yet before the first release', function (): void {
         ->assertSee('0 of 0');
 });
 
-it('labels a rehearsal edition and reports it as not published', function (): void {
+it('reports a rehearsal edition as not published', function (): void {
     releaseWidgetSignIn(Role::TvpStaff, 'tvp');
     $world = PublicRankingWorld::activeRehearsal();
     releaseWidgetApprove($world, 'Basketball', '2026-12-14 07:00:00');
     releaseWidgetRecompute($world);
 
     releaseWidget(TvpReleaseStatusWidget::class)
-        ->assertSee('Release status (Rehearsal)')
+        ->assertSee('Release status')->assertDontSee('(Rehearsal)')
         ->assertSee('Rehearsal editions are not published.')
         ->assertSee('Not published')
         ->assertSee('1 approved final ranking stays off the public page.')

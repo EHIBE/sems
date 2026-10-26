@@ -78,6 +78,30 @@ it('badges each version with the tag of the notification template', function (Ve
     'rejected' => [VersionState::Rejected, false, 'REJECTED'],
 ]);
 
+it('draws the result path under the status and keeps the badge alone for a rejected result', function (): void {
+    $submitted = SubmissionsWorld::event(entries: 2);
+    $rejected = SubmissionsWorld::event(entries: 2);
+    $published = SubmissionsWorld::event(entries: 2);
+    ResultVersionFactory::new()->forEvent($submitted->eventId)->submitted()->createOne();
+    ResultVersionFactory::new()->forEvent($rejected->eventId)->rejected()->createOne();
+    ResultVersionFactory::new()->forEvent($published->eventId)->approved()->createOne(['published_at' => CarbonImmutable::parse('2026-12-14 06:00:00', 'UTC')]);
+
+    $html = Livewire::test(ListResultFeed::class)->assertSee('REJECTED')->html();
+
+    expect(substr_count($html, 'data-result-path='))->toBe(2)
+        ->and($html)->toContain('data-result-path="2"')
+        ->and($html)->toContain('data-result-path="4"')
+        ->and(substr_count($html, 'aria-current="step"'))->toBe(1);
+});
+
+it('is headed Live feed without the stock breadcrumb', function (): void {
+    Livewire::test(ListResultFeed::class)->assertSee('Live feed');
+
+    expect(new ListResultFeed()->getBreadcrumbs())->toBe([])
+        ->and(new ListResultFeed()->getTitle())->toBe('Live feed')
+        ->and(ResultFeedResource::getNavigationLabel())->toBe('Live feed');
+});
+
 it('shows the unverified warning on unverified results only', function (VersionState $state, string $note): void {
     $event = SubmissionsWorld::event(entries: 2);
     $record = ResultVersionFactory::new()->forEvent($event->eventId)->state(['state' => $state])->createOne();

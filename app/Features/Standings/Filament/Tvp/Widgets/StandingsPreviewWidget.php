@@ -10,7 +10,6 @@ use App\Features\Standings\Filament\Support\CurrentStandings;
 use App\Features\Standings\Filament\Tvp\Pages\StandingsPage;
 use App\Features\Standings\Support\PointsText;
 use App\Shared\Authorization\Role;
-use App\Shared\Filament\EditionLabel;
 use Filament\Actions\Action;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
@@ -36,10 +35,8 @@ final class StandingsPreviewWidget extends TableWidget
 
     public function table(Table $table): Table
     {
-        $rehearsal = resolve(CurrentStandings::class)->isRehearsal();
-
         return $table
-            ->heading(EditionLabel::heading('Top '.self::LIMIT.' departments', $rehearsal))
+            ->heading('Top '.self::LIMIT.' departments')
             ->description('Official standings, approved and locked results only. Refreshes every 30 seconds.')
             ->records(fn (): array => $this->records())
             ->columns([

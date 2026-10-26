@@ -9,12 +9,13 @@ use App\Features\Submissions\Filament\Ssg\Resources\ResultMonitorResource;
 use App\Features\Submissions\Filament\Support\LatestStateCounts;
 use App\Features\Submissions\Filament\Support\ResultListingContext;
 use App\Features\Submissions\Filament\Support\ResultsWidgetAccess;
-use App\Shared\Filament\EditionLabel;
 use Filament\Support\Icons\Heroicon;
-use Filament\Widgets\StatsOverviewWidget;
-use Filament\Widgets\StatsOverviewWidget\Stat;
+use Filament\Widgets\Widget;
 
-final class AwaitingResultsWidget extends StatsOverviewWidget
+/**
+ * @phpstan-type ReadingRow array{label: string, value: string, detail: string, tone: ?string, icon: Heroicon, url: ?string, loud: bool, attributes: array<string, string>}
+ */
+final class AwaitingResultsWidget extends Widget
 {
     protected static ?int $sort = 5;
 
@@ -22,80 +23,61 @@ final class AwaitingResultsWidget extends StatsOverviewWidget
 
     protected ?string $pollingInterval = '30s';
 
+    protected string $view = 'filament.widgets.reading-rows';
+
     protected int|string|array $columnSpan = 'full';
-
-    protected int|array|null $columns = ['default' => 2];
-
-    /**
-     * @var array<string, int>|null
-     */
-    private ?array $counts = null;
-
-    private bool $rehearsal = false;
 
     public static function canView(): bool
     {
         return ResultsWidgetAccess::allows();
     }
 
-    protected function getHeading(): string
+    /**
+     * @return array{heading: string, description: string, pollingInterval: ?string, rows: list<ReadingRow>}
+     */
+    protected function getViewData(): array
     {
-        $this->load();
-
-        return EditionLabel::heading('Awaiting results', $this->rehearsal);
-    }
-
-    protected function getDescription(): string
-    {
-        return 'Latest result of each event and round that still needs COA or the venue. Refreshes every 30 seconds.';
+        return [
+            'heading' => 'Awaiting results',
+            'description' => 'Latest result of each event and round that still needs COA or the venue. Refreshes every 30 seconds.',
+            'pollingInterval' => $this->pollingInterval,
+            'rows' => $this->rows(),
+        ];
     }
 
     /**
-     * @return array<int, Stat>
+     * @return list<ReadingRow>
      */
-    protected function getStats(): array
+    private function rows(): array
     {
-        $counts = $this->load();
+        $counts = self::canView() ? LatestStateCounts::of(resolve(ResultListingContext::class)) : [];
         $submitted = $counts[VersionState::Submitted->value] ?? 0;
         $underReview = $counts[VersionState::UnderReview->value] ?? 0;
         $rejected = $counts[VersionState::Rejected->value] ?? 0;
         $waiting = $submitted + $underReview;
 
         return [
-            Stat::make('Waiting for COA', (string) $waiting)
-                ->icon(Heroicon::OutlinedInboxStack)
-                ->description($waiting === 0 ? 'Nothing is waiting for COA' : $submitted.' submitted, '.$underReview.' under review')
-                ->descriptionIcon($waiting === 0 ? Heroicon::OutlinedCheckCircle : Heroicon::OutlinedClock)
-                ->color($waiting === 0 ? 'success' : 'warning')
-                ->extraAttributes(['class' => $waiting === 0 ? 'tabular-nums' : 'tabular-nums ring-2 ring-warning-500 dark:ring-warning-400', 'data-awaiting' => $waiting === 0 ? 'clear' : 'waiting'])
-                ->url($this->monitorUrl(null)),
-            Stat::make('Sent back', (string) $rejected)
-                ->icon(Heroicon::OutlinedArrowUturnLeft)
-                ->description($rejected === 0 ? 'No result is waiting for a new version' : 'Rejected by COA, the venue sends a new version')
-                ->descriptionIcon($rejected === 0 ? Heroicon::OutlinedCheckCircle : Heroicon::OutlinedExclamationTriangle)
-                ->color($rejected === 0 ? 'gray' : 'danger')
-                ->extraAttributes(['class' => 'tabular-nums'])
-                ->url($this->monitorUrl(VersionState::Rejected)),
+            [
+                'label' => 'Waiting for COA',
+                'value' => (string) $waiting,
+                'detail' => $waiting === 0 ? 'Nothing is waiting for COA' : $submitted.' submitted, '.$underReview.' under review',
+                'tone' => $waiting === 0 ? 'success' : 'warning',
+                'icon' => $waiting === 0 ? Heroicon::OutlinedCheckCircle : Heroicon::OutlinedClock,
+                'url' => $this->monitorUrl(null),
+                'loud' => false,
+                'attributes' => ['data-awaiting' => $waiting === 0 ? 'clear' : 'waiting'],
+            ],
+            [
+                'label' => 'Sent back',
+                'value' => (string) $rejected,
+                'detail' => $rejected === 0 ? 'No result is waiting for a new version' : 'Rejected by COA, the venue sends a new version',
+                'tone' => $rejected === 0 ? null : 'danger',
+                'icon' => $rejected === 0 ? Heroicon::OutlinedArrowUturnLeft : Heroicon::OutlinedExclamationTriangle,
+                'url' => $this->monitorUrl(VersionState::Rejected),
+                'loud' => false,
+                'attributes' => [],
+            ],
         ];
-    }
-
-    /**
-     * @return array<string, int>
-     */
-    private function load(): array
-    {
-        if ($this->counts !== null) {
-            return $this->counts;
-        }
-
-        if (! self::canView()) {
-            return $this->counts = [];
-        }
-
-        $context = resolve(ResultListingContext::class);
-        $this->rehearsal = $context->editionIsRehearsal();
-
-        return $this->counts = LatestStateCounts::of($context);
     }
 
     private function monitorUrl(?VersionState $state): ?string

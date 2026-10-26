@@ -77,14 +77,15 @@ it('shows the current edition with its status, type, dates and release delay on 
     'ssg' => [SsgEditionOverviewWidget::class, 'ssg', Role::SsgOfficer],
 ]);
 
-it('labels a rehearsal edition once in the heading and still shows it', function (): void {
+it('shows a rehearsal edition without a heading suffix', function (): void {
     Filament::setCurrentPanel('ssg');
     actingAs(Users::with(Role::SsgOfficer));
     Edition::factory()->rehearsal()->active()->createOne(['name' => 'Training run']);
 
     $text = PlainText::of(Livewire::test(SsgEditionOverviewWidget::class)->html());
 
-    expect($text)->toContain('Current edition (Rehearsal)')
+    expect($text)->toContain('Current edition')
+        ->and($text)->not->toContain('(Rehearsal)')
         ->and($text)->not->toContain('Rehearsal edition. ')
         ->and($text)->toContain('Edition Training run')
         ->and($text)->toContain('Type Rehearsal')
