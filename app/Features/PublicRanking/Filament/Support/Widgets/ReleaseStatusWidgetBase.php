@@ -12,22 +12,22 @@ use App\Features\PublicRanking\Support\PublicSnapshotSettings;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Filament\Support\Icons\Heroicon;
-use Filament\Widgets\StatsOverviewWidget;
-use Filament\Widgets\StatsOverviewWidget\Stat;
+use Filament\Widgets\Widget;
 
-abstract class ReleaseStatusWidgetBase extends StatsOverviewWidget
+/**
+ * @phpstan-type ReadingRow array{label: string, value: string, detail: string, tone: ?string, icon: Heroicon, url: ?string, newTab: bool, loud: bool, attributes: array<string, string>}
+ */
+abstract class ReleaseStatusWidgetBase extends Widget
 {
     protected ?string $pollingInterval = '30s';
+
+    protected string $view = 'filament.widgets.reading-rows';
 
     protected int|string|array $columnSpan = 'full';
 
     private ReleaseOverviewQuery $overview;
 
     private PublicSnapshotSettings $settings;
-
-    private ?ReleaseOverviewData $loaded = null;
-
-    private bool $hasLoaded = false;
 
     public static function canView(): bool
     {
@@ -40,31 +40,28 @@ abstract class ReleaseStatusWidgetBase extends StatsOverviewWidget
         $this->settings = $settings;
     }
 
-    protected function getHeading(): ?string
+    /**
+     * @return array{heading: string, description: string, pollingInterval: ?string, rows: list<ReadingRow>}
+     */
+    protected function getViewData(): array
     {
-        return 'Release status';
-    }
-
-    protected function getDescription(): ?string
-    {
-        return 'When the public ranking page was last updated and what is still waiting.';
+        return [
+            'heading' => 'Release status',
+            'description' => 'When the public ranking page was last updated and what is still waiting.',
+            'pollingInterval' => $this->pollingInterval,
+            'rows' => $this->rows(),
+        ];
     }
 
     /**
-     * @return array<int, Stat>
+     * @return list<ReadingRow>
      */
-    protected function getStats(): array
+    private function rows(): array
     {
-        $overview = $this->read();
+        $overview = ReleaseWidgetAccess::allows('viewReleaseStatus') ? $this->overview->current() : null;
 
         if (! $overview instanceof ReleaseOverviewData) {
-            return [
-                Stat::make('Release status', 'Unavailable')
-                    ->description('There is no current edition to report on.')
-                    ->descriptionIcon(Heroicon::OutlinedMinusCircle)
-                    ->icon(Heroicon::OutlinedMegaphone)
-                    ->color('gray'),
-            ];
+            return [$this->row('Public release', 'Unavailable', 'There is no current edition to report on.', null, Heroicon::OutlinedMinusCircle)];
         }
 
         if ($overview->isRehearsal) {
@@ -78,56 +75,59 @@ abstract class ReleaseStatusWidgetBase extends StatsOverviewWidget
         ];
     }
 
-    private function read(): ?ReleaseOverviewData
+    /**
+     * @return ReadingRow
+     */
+    private function rehearsal(ReleaseOverviewData $overview): array
     {
-        if (! $this->hasLoaded) {
-            $this->loaded = ReleaseWidgetAccess::allows('viewReleaseStatus') ? $this->overview->current() : null;
-            $this->hasLoaded = true;
-        }
+        $count = $overview->totalCount();
 
-        return $this->loaded;
+        return $this->row(
+            'Public release',
+            ReleaseFreshness::NotPublished->getLabel(),
+            'Rehearsal editions are not published. '.$count.($count === 1 ? ' approved final ranking stays' : ' approved final rankings stay').' off the public page.',
+            null,
+            ReleaseFreshness::NotPublished->getIcon(),
+        );
     }
 
-    private function rehearsal(ReleaseOverviewData $overview): Stat
+    /**
+     * @return ReadingRow
+     */
+    private function lastRelease(ReleaseOverviewData $overview): array
     {
-        return Stat::make('Public release', ReleaseFreshness::NotPublished->getLabel())
-            ->icon(Heroicon::OutlinedMegaphone)
-            ->description('Rehearsal editions are not published. '.$overview->totalCount().($overview->totalCount() === 1 ? ' approved final ranking stays' : ' approved final rankings stay').' off the public page.')
-            ->descriptionIcon(Heroicon::OutlinedNoSymbol)
-            ->color('gray')
-            ->extraAttributes(['class' => 'tabular-nums']);
+        $hasRun = $overview->snapshotVersion !== null;
+
+        return [
+            ...$this->row(
+                'Last release',
+                $this->time($overview->lastReleasedAt),
+                $hasRun ? 'Public snapshot version '.$overview->snapshotVersion : 'No release has run yet.',
+                null,
+                $hasRun ? Heroicon::OutlinedDocumentText : Heroicon::OutlinedMinusCircle,
+            ),
+            'url' => route('home'),
+            'newTab' => true,
+        ];
     }
 
-    private function lastRelease(ReleaseOverviewData $overview): Stat
-    {
-        $stat = Stat::make('Last release', $this->time($overview->lastReleasedAt))
-            ->icon(Heroicon::OutlinedMegaphone)
-            ->extraAttributes(['class' => 'tabular-nums'])
-            ->url(route('home'), shouldOpenInNewTab: true);
-
-        if ($overview->snapshotVersion === null) {
-            return $stat->description('No release has run yet.')->descriptionIcon(Heroicon::OutlinedMinusCircle)->color('gray');
-        }
-
-        return $stat
-            ->description('Public snapshot version '.$overview->snapshotVersion)
-            ->descriptionIcon(Heroicon::OutlinedDocumentText)
-            ->color('primary');
-    }
-
-    private function freshness(ReleaseOverviewData $overview): Stat
+    /**
+     * @return ReadingRow
+     */
+    private function freshness(ReleaseOverviewData $overview): array
     {
         $freshness = $overview->freshness;
         $value = $overview->lastReleasedAt instanceof CarbonImmutable
             ? $overview->lastReleasedAt->diffForHumans(['other' => $overview->asOf, 'syntax' => CarbonInterface::DIFF_RELATIVE_TO_NOW, 'parts' => 1])
             : $freshness->getLabel();
 
-        return Stat::make('Snapshot freshness', $value)
-            ->icon(Heroicon::OutlinedClock)
-            ->extraAttributes(['class' => 'tabular-nums'])
-            ->description($this->freshnessText($freshness, $overview))
-            ->descriptionIcon($freshness->getIcon())
-            ->color($freshness->getColor());
+        return $this->row(
+            'Snapshot freshness',
+            $value,
+            $this->freshnessText($freshness, $overview),
+            $this->tone($freshness->getColor()),
+            $freshness->getIcon(),
+        );
     }
 
     private function freshnessText(ReleaseFreshness $freshness, ReleaseOverviewData $overview): string
@@ -141,14 +141,43 @@ abstract class ReleaseStatusWidgetBase extends StatsOverviewWidget
         return $freshness->getLabel();
     }
 
-    private function results(ReleaseOverviewData $overview): Stat
+    /**
+     * @return ReadingRow
+     */
+    private function results(ReleaseOverviewData $overview): array
     {
-        return Stat::make('Results released', $overview->releasedCount.' of '.$overview->totalCount())
-            ->icon(Heroicon::OutlinedTrophy)
-            ->extraAttributes(['class' => 'tabular-nums'])
-            ->description($overview->waitingCount().' waiting for release')
-            ->descriptionIcon($overview->waitingCount() === 0 ? Heroicon::OutlinedCheckCircle : Heroicon::OutlinedClock)
-            ->color($overview->waitingCount() === 0 ? 'success' : 'info');
+        $isDone = $overview->waitingCount() === 0;
+
+        return $this->row(
+            'Results released',
+            $overview->releasedCount.' of '.$overview->totalCount(),
+            $overview->waitingCount().' waiting for release',
+            $isDone ? 'success' : 'info',
+            $isDone ? Heroicon::OutlinedCheckCircle : Heroicon::OutlinedClock,
+        );
+    }
+
+    private function tone(string $color): ?string
+    {
+        return in_array($color, ['danger', 'warning', 'success', 'info'], true) ? $color : null;
+    }
+
+    /**
+     * @return ReadingRow
+     */
+    private function row(string $label, string $value, string $detail, ?string $tone, Heroicon $icon): array
+    {
+        return [
+            'label' => $label,
+            'value' => $value,
+            'detail' => $detail,
+            'tone' => $tone,
+            'icon' => $icon,
+            'url' => null,
+            'newTab' => false,
+            'loud' => $tone === 'danger',
+            'attributes' => [],
+        ];
     }
 
     private function time(?CarbonImmutable $moment): string

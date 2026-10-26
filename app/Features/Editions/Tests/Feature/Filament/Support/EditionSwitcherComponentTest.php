@@ -22,7 +22,7 @@ dataset('edition switchers', [
     'jpg panel' => [JpgEditionSwitcher::class, 'jpg', Role::JpgAdmin],
 ]);
 
-it('lists every edition with its type and status once a rehearsal edition exists', function (string $component, string $panel, Role $role): void {
+it('lists every edition by name once a rehearsal edition exists', function (string $component, string $panel, Role $role): void {
     Filament::setCurrentPanel($panel);
     Edition::factory()->real()->active()->createOne(['name' => 'Intramurals 2026']);
     Edition::factory()->rehearsal()->createOne(['name' => 'Training run']);
@@ -30,9 +30,23 @@ it('lists every edition with its type and status once a rehearsal edition exists
 
     Livewire::test($component)
         ->assertSee('Active edition: Intramurals 2026')
-        ->assertSee('Intramurals 2026 (real, active)')
-        ->assertSee('Training run (rehearsal, draft)')
+        ->assertSeeHtml('>Intramurals 2026</option>')
+        ->assertSeeHtml('>Training run</option>')
+        ->assertDontSee('(rehearsal, draft)')
         ->assertSeeHtml('<select');
+})->with('edition switchers');
+
+it('adds the type and status only to editions that share a name', function (string $component, string $panel, Role $role): void {
+    Filament::setCurrentPanel($panel);
+    Edition::factory()->real()->active()->createOne(['name' => 'Intramurals 2026']);
+    Edition::factory()->rehearsal()->createOne(['name' => 'Intramurals 2026']);
+    Edition::factory()->rehearsal()->createOne(['name' => 'Training run']);
+    actingAs(Users::with($role));
+
+    Livewire::test($component)
+        ->assertSee('Intramurals 2026 (real, active)')
+        ->assertSee('Intramurals 2026 (rehearsal, draft)')
+        ->assertSeeHtml('>Training run</option>');
 })->with('edition switchers');
 
 it('says there is no active edition when none runs', function (string $component, string $panel, Role $role): void {

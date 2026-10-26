@@ -31,7 +31,7 @@ it('mounts each switcher by class name the way a panel render hook does', functi
     $html = Blade::render('@livewire($component)', ['component' => $component]);
 
     expect($html)->toContain('wire:id=')
-        ->and($html)->toContain('Training run (rehearsal, draft)');
+        ->and($html)->toContain('>Training run</option>');
 })->with([
     'ssg panel' => [SsgEditionSwitcher::class, 'ssg', Role::SsgOfficer],
     'jpg panel' => [JpgEditionSwitcher::class, 'jpg', Role::JpgAdmin],

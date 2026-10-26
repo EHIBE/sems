@@ -6,15 +6,15 @@
 
         <li class="flex items-center gap-1.5" data-step-status="{{ $status }}" @if ($status === 'active') aria-current="step" @endif>
             @if ($number > 1)
-                <span aria-hidden="true" class="h-px w-2.5 {{ $status === 'next' ? 'bg-gray-300 dark:bg-gray-600' : 'bg-[var(--sems-infield)] dark:bg-[#3dbe7a]' }}"></span>
+                <span aria-hidden="true" class="h-px w-2.5 {{ $status === 'next' ? 'bg-gray-300 dark:bg-gray-600' : 'bg-[var(--sems-done)]' }}"></span>
             @endif
 
             <span
                 aria-hidden="true"
                 @class([
-                    'grid size-5 shrink-0 place-items-center rounded-full text-[0.6875rem] leading-none font-semibold tabular-nums',
-                    'bg-[var(--sems-infield)] text-white dark:bg-[#3dbe7a] dark:text-[#0e3f26]' => $status === 'done',
-                    'bg-[#d99625] text-[#111111] ring-1 ring-[#8a5a0b] dark:bg-[#e8b04a] dark:ring-[#e8b04a]' => $status === 'active',
+                    'grid size-5 shrink-0 place-items-center rounded-full text-xs leading-none font-semibold tabular-nums',
+                    'bg-[var(--sems-done)] text-[var(--sems-done-ink)]' => $status === 'done',
+                    'bg-[var(--sems-lead)] text-[var(--sems-lead-ink)] ring-1 ring-[var(--sems-lead-ring)]' => $status === 'active',
                     'border border-gray-500 text-gray-700 dark:border-gray-400 dark:text-gray-300' => $status === 'next',
                 ])
             >{{ $number }}</span>

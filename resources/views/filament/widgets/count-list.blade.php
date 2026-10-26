@@ -1,5 +1,5 @@
 <x-filament-widgets::widget class="fi-wi-count-list">
-    <x-filament::section :heading="$heading" :description="$description" compact>
+    <x-filament::section :heading="$heading" :description="$description">
         <dl class="divide-y divide-gray-950/5 text-sm dark:divide-white/10">
             @foreach ($rows as $row)
                 <div class="flex min-h-11 items-center justify-between gap-4 py-2">

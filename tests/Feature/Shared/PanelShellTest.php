@@ -141,13 +141,15 @@ it('carries the SEMS lockup, the organisation and the edition in the green band'
         ->assertSee('images/brand/sems-lockup-dark.svg', false);
 })->with(StaffPanel::cases());
 
-it('names a rehearsal edition as one in the band', function (): void {
+it('names a rehearsal edition in the band and leaves the rehearsal marker to the rehearsal band', function (): void {
     Edition::factory()->rehearsal()->active()->create(['name' => 'Training day']);
     actingAs(panelUser(StaffPanel::Coa));
 
     get(route('filament.coa.pages.panel-dashboard'))
         ->assertOk()
-        ->assertSee('Training day, rehearsal edition');
+        ->assertSee('<span class="sems-band-edition">Training day</span>', false)
+        ->assertDontSee('Training day, rehearsal edition')
+        ->assertSee('Rehearsal edition: training data, never published');
 });
 
 it('shows the rehearsal band only while the current edition is a rehearsal edition', function (): void {

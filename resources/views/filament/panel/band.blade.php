@@ -27,9 +27,7 @@
         </span>
 
         @if ($edition !== null)
-            <span class="sems-band-edition">
-                {{ $edition->isRehearsal() ? $edition->name.', rehearsal edition' : $edition->name }}
-            </span>
+            <span class="sems-band-edition">{{ $edition->name }}</span>
         @endif
     </span>
 </div>

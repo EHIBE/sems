@@ -30,6 +30,12 @@
     --sems-rehearsal-plate: #fffaf0;
     --sems-rehearsal-ink: #5c3b05;
     --sems-rehearsal-line: #d99625;
+    --sems-lead: #d99625;
+    --sems-lead-ring: #8a5a0b;
+    --sems-lead-ink: #111111;
+    --sems-done: #0b5d33;
+    --sems-done-ink: #ffffff;
+    --sems-topbar-input-icon: #4b5563;
     --sems-accent-tint: color-mix(in srgb, var(--sems-accent) 10%, transparent);
 }
 
@@ -53,6 +59,12 @@
     --sems-rehearsal-plate: #1a1408;
     --sems-rehearsal-ink: #f3d28c;
     --sems-rehearsal-line: #e8b04a;
+    --sems-lead: #e8b04a;
+    --sems-lead-ring: #e8b04a;
+    --sems-lead-ink: #111111;
+    --sems-done: #3dbe7a;
+    --sems-done-ink: #0e3f26;
+    --sems-login-surface: #151d18;
     --sems-accent-tint: color-mix(
         in srgb,
         var(--sems-accent-dark-tint) 14%,
@@ -127,7 +139,7 @@ a:focus-visible,
 }
 
 .fi-topbar .fi-input-wrp-prefix .fi-icon {
-    color: #4b5563;
+    color: var(--sems-topbar-input-icon);
 }
 
 .dark .fi-topbar .fi-input-wrp-prefix .fi-icon {
@@ -166,8 +178,51 @@ a:focus-visible,
 }
 
 .fi-topbar-end > div:has(> .fi-input-wrp) {
+    flex: 0 1 auto;
     min-width: 0;
-    max-width: 8rem;
+}
+
+.fi-topbar-end > div:has(> .fi-input-wrp) select.fi-select-input {
+    width: auto;
+    max-width: 100%;
+    min-height: 2.75rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (max-width: 47.98rem) {
+    .fi-topbar-end
+        > .fi-global-search-ctn:not(:focus-within):not(
+            :has(.fi-input:not(:placeholder-shown))
+        ) {
+        flex: 0 0 auto;
+
+        & .fi-input-wrp {
+            position: relative;
+            width: 2.75rem;
+            min-height: 2.75rem;
+        }
+
+        & .fi-input-wrp-prefix {
+            flex: 1 1 auto;
+            justify-content: center;
+            padding-inline: 0;
+        }
+
+        & .fi-input-wrp-suffix {
+            display: none;
+        }
+
+        & .fi-input {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            padding: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+    }
 }
 
 .fi-topbar-end > .fi-user-menu {
@@ -247,10 +302,6 @@ a:focus-visible,
     .fi-topbar-end {
         column-gap: 1rem;
     }
-
-    .fi-topbar-end > div:has(> .fi-input-wrp) {
-        max-width: 16rem;
-    }
 }
 
 @media (min-width: 64rem) {
@@ -266,6 +317,10 @@ a:focus-visible,
 
     .sems-band-lockup {
         height: 1.75rem;
+    }
+
+    .fi-topbar-end > div:has(> .fi-input-wrp) {
+        max-width: 16rem;
     }
 }
 
@@ -375,7 +430,7 @@ a:focus-visible,
 }
 
 .dark .fi-simple-main:has(> .sems-login) {
-    background-color: #151d18;
+    background-color: var(--sems-login-surface);
 }
 
 .fi-simple-main-ctn:has(.sems-login) {

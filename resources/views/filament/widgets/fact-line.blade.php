@@ -1,5 +1,5 @@
 <x-filament-widgets::widget class="fi-wi-fact-line">
-    <x-filament::section :heading="$heading" :description="$description" compact>
+    <x-filament::section :heading="$heading" :description="$description">
         <dl class="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
             @foreach ($facts as $fact)
                 <div class="flex items-center gap-2">

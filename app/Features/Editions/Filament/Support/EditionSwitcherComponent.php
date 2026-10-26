@@ -96,8 +96,13 @@ abstract class EditionSwitcherComponent extends Component
         $default = $this->currentEdition->activeReal();
         $options = ['' => $default instanceof EditionData ? 'Active edition: '.$default->name : 'No active edition'];
 
-        foreach ($this->currentEdition->all() as $edition) {
-            $options[(string) $edition->id] = $edition->name.' ('.$edition->kind->value.', '.$edition->status->value.')';
+        $editions = $this->currentEdition->all();
+        $nameCounts = array_count_values(array_map(static fn (EditionData $edition): string => $edition->name, $editions));
+
+        foreach ($editions as $edition) {
+            $options[(string) $edition->id] = $nameCounts[$edition->name] > 1
+                ? $edition->name.' ('.$edition->kind->value.', '.$edition->status->value.')'
+                : $edition->name;
         }
 
         return $options;

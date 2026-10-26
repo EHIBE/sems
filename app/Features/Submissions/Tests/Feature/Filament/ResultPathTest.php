@@ -13,7 +13,9 @@ it('draws done, current and future checkpoints with text, shape and the current 
         ->and($html)->toContain('Verified')
         ->and($html)->toContain('Released')
         ->and(substr_count($html, 'aria-current="step"'))->toBe($current <= 3 ? 1 : 0)
-        ->and($html)->not->toContain('text-[#d99625]');
+        ->and($html)->not->toContain('text-[#d99625]')
+        ->and($html)->not->toContain('text-[var(--sems-lead)]')
+        ->and($html)->not->toMatch('/\[#[0-9a-fA-F]{3,8}\]/');
 })->with([
     'waiting for verification' => [2, ['done', 'active', 'next']],
     'waiting for release' => [3, ['done', 'done', 'active']],

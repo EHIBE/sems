@@ -14,7 +14,7 @@
 <span class="min-w-0 flex-1">
     <span class="block text-sm font-medium text-gray-950 dark:text-white">{{ $row['label'] }}</span>
     @if (filled($row['detail']))
-        <span @class(['block truncate text-sm sm:whitespace-normal', $toneText])>{{ $row['detail'] }}</span>
+        <span @class(['block text-sm text-pretty', $toneText])>{{ $row['detail'] }}</span>
     @endif
 </span>
 
