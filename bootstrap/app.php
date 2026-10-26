@@ -7,6 +7,7 @@ use App\Shared\Core\Problems\ProblemJsonRenderer;
 use App\Shared\Http\Middleware\AssignRequestId;
 use App\Shared\Http\Middleware\EnsureUsableStaffAccount;
 use App\Shared\Http\Middleware\SecurityHeaders;
+use Filament\Facades\Filament;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -32,7 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
             SecurityHeaders::class,
         ]);
 
-        $middleware->redirectGuestsTo(fn (Request $request): ?string => $request->is('staff/*', 'broadcasting/*', 'api/*') ? null : route('login'));
+        $middleware->redirectGuestsTo(fn (Request $request): ?string => $request->is('staff/*', 'broadcasting/*', 'api/*') ? null : Filament::getDefaultPanel()->getLoginUrl());
 
         $middleware->web(append: [
             HandleInertiaRequests::class,
