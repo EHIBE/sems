@@ -34,12 +34,6 @@
                     <p class="sems-login-purpose">{{ $staffPanel->purpose() }}</p>
                 </div>
             </div>
-
-            <div class="sems-login-lanes" aria-hidden="true">
-                <span></span>
-                <span></span>
-                <span></span>
-            </div>
         </section>
 
         <div class="sems-login-body fi-simple-page-content">

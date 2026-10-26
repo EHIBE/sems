@@ -7,7 +7,7 @@
 :root {
     --sems-accent: #0b5d33;
     --sems-accent-ink: #0b5d33;
-    --sems-accent-on-dark: #3dbe7a;
+    --sems-accent-dark-tint: #3dbe7a;
     --sems-radius-control: 0.5rem;
     --sems-radius-card: 0.75rem;
     --sems-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -16,7 +16,9 @@
     --sems-infield: #0b5d33;
     --sems-infield-ink: #ffffff;
     --sems-infield-muted: #cfe3d7;
-    --sems-infield-line: rgb(255 255 255 / 0.4);
+    --sems-infield-line: rgb(255 255 255 / 0.28);
+    --sems-infield-hover: rgb(255 255 255 / 0.12);
+    --sems-infield-focus: #ffffff;
     --sems-bib: #ffffff;
     --sems-bib-ink: #111827;
     --sems-focus: #0b5d33;
@@ -37,7 +39,9 @@
     --sems-infield: #0e3f26;
     --sems-infield-ink: #e8ede9;
     --sems-infield-muted: #a9c9b5;
-    --sems-infield-line: rgb(232 237 233 / 0.3);
+    --sems-infield-line: rgb(232 237 233 / 0.24);
+    --sems-infield-hover: rgb(232 237 233 / 0.1);
+    --sems-infield-focus: #e8ede9;
     --sems-bib: #e8ede9;
     --sems-bib-ink: #0f1511;
     --sems-focus: #4ca073;
@@ -51,7 +55,7 @@
     --sems-rehearsal-line: #e8b04a;
     --sems-accent-tint: color-mix(
         in srgb,
-        var(--sems-accent-on-dark) 14%,
+        var(--sems-accent-dark-tint) 14%,
         transparent
     );
 }
@@ -80,16 +84,189 @@ a:focus-visible,
     border-radius: var(--sems-radius-control);
 }
 
-.fi-body {
+.fi-simple-layout {
     border-top: 4px solid var(--sems-accent);
 }
 
-.dark .fi-body {
-    border-top-color: var(--sems-accent-on-dark);
+.fi-topbar {
+    flex-wrap: wrap;
+    column-gap: 0.25rem;
+    border-top: 4px solid var(--sems-accent);
+    background-color: var(--sems-infield);
+    color: var(--sems-infield-ink);
+    box-shadow: none;
 }
 
-.fi-topbar {
-    border-bottom: 1px solid var(--sems-lane);
+.fi-topbar .fi-icon-btn,
+.fi-topbar .fi-icon-btn .fi-icon {
+    color: var(--sems-infield-ink);
+}
+
+.fi-topbar .fi-icon-btn:hover,
+.fi-topbar .fi-icon-btn:focus-visible {
+    background-color: var(--sems-infield-hover);
+}
+
+.fi-topbar :focus-visible,
+.fi-topbar .fi-input-wrp:focus-within {
+    outline: 2px solid var(--sems-infield-focus);
+    outline-offset: 2px;
+}
+
+.fi-topbar .fi-input-wrp {
+    border-radius: var(--sems-radius-control);
+}
+
+.dark .fi-topbar .fi-input-wrp {
+    background-color: rgb(232 237 233 / 0.08);
+    --tw-ring-color: rgb(232 237 233 / 0.28);
+}
+
+.dark .fi-topbar .fi-input::placeholder {
+    color: var(--sems-infield-muted);
+}
+
+.fi-topbar .fi-input-wrp-prefix .fi-icon {
+    color: #4b5563;
+}
+
+.dark .fi-topbar .fi-input-wrp-prefix .fi-icon {
+    color: var(--sems-infield-muted);
+}
+
+.fi-topbar-start {
+    display: flex;
+    order: -1;
+    flex-basis: 100%;
+    min-width: 0;
+    margin-inline-end: 0;
+    padding-block: 0.5rem 0.25rem;
+}
+
+.fi-topbar-start > a:has(> .fi-logo),
+.fi-topbar-start > .fi-logo {
+    display: none;
+}
+
+.fi-topbar-start .fi-topbar-collapse-sidebar-btn-ctn {
+    display: none;
+}
+
+.fi-topbar-end {
+    flex: 1 1 0;
+    justify-content: flex-end;
+    min-width: 0;
+    column-gap: 0.5rem;
+}
+
+.fi-topbar-end > .fi-global-search-ctn {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 20rem;
+}
+
+.fi-topbar-end > div:has(> .fi-input-wrp) {
+    min-width: 0;
+    max-width: 8rem;
+}
+
+.fi-topbar-end > .fi-user-menu {
+    flex-shrink: 0;
+}
+
+.sems-band {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.sems-band-home {
+    display: inline-flex;
+    flex-shrink: 0;
+    border-radius: var(--sems-radius-control);
+}
+
+.sems-band-lockup {
+    width: auto;
+    height: 1.5rem;
+}
+
+.sems-band-rule {
+    align-self: stretch;
+    width: 1px;
+    background-color: var(--sems-infield-line);
+}
+
+.sems-band-plate {
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0.3rem;
+}
+
+.sems-band-org-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.sems-band-text {
+    display: grid;
+    min-width: 0;
+    line-height: 1.25;
+}
+
+.sems-band-org {
+    overflow: hidden;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sems-band-org-name {
+    display: none;
+}
+
+.sems-band-edition {
+    overflow: hidden;
+    font-size: 0.8125rem;
+    color: var(--sems-infield-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (min-width: 40rem) {
+    .sems-band-org-name {
+        display: inline;
+        font-weight: 500;
+    }
+}
+
+@media (min-width: 40rem) {
+    .fi-topbar-end {
+        column-gap: 1rem;
+    }
+
+    .fi-topbar-end > div:has(> .fi-input-wrp) {
+        max-width: 16rem;
+    }
+}
+
+@media (min-width: 64rem) {
+    .fi-topbar-start .fi-topbar-collapse-sidebar-btn-ctn {
+        display: block;
+    }
+
+    .fi-topbar-start {
+        flex-basis: auto;
+        margin-inline-end: 1.5rem;
+        padding-block: 0;
+    }
+
+    .sems-band-lockup {
+        height: 1.75rem;
+    }
 }
 
 .fi-sidebar-item-btn {
@@ -152,45 +329,6 @@ a:focus-visible,
 
 .sems-bib-plate::after {
     bottom: 4px;
-}
-
-.sems-sidebar-org {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 1.25rem;
-    padding: 0.75rem;
-    border-radius: var(--sems-radius-card);
-    background-color: var(--sems-infield);
-    color: var(--sems-infield-ink);
-}
-
-.sems-sidebar-org-plate {
-    width: 3rem;
-    height: 3rem;
-    padding: 0.4rem;
-}
-
-.sems-sidebar-org-logo {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
-
-.sems-sidebar-org-text {
-    display: grid;
-    min-width: 0;
-    line-height: 1.25;
-}
-
-.sems-sidebar-org-panel {
-    font-size: 0.9375rem;
-    font-weight: 700;
-}
-
-.sems-sidebar-org-name {
-    font-size: 0.8125rem;
-    color: var(--sems-infield-muted);
 }
 
 .sems-rehearsal-badge {
@@ -300,10 +438,6 @@ a:focus-visible,
     color: var(--sems-infield-muted);
 }
 
-.sems-login-lanes {
-    display: none;
-}
-
 .sems-login-body {
     padding: 1.75rem 1rem 2rem;
 }
@@ -393,17 +527,6 @@ a:focus-visible,
 
     .sems-login-org-name {
         font-size: 1.375rem;
-    }
-
-    .sems-login-lanes {
-        display: grid;
-        gap: 0.875rem;
-    }
-
-    .sems-login-lanes > span {
-        display: block;
-        height: 1px;
-        background-color: var(--sems-infield-line);
     }
 
     .sems-login-body {

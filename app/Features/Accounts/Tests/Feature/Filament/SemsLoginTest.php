@@ -144,6 +144,21 @@ it('shows the privacy notice as escaped text with its line breaks kept', functio
         ->assertDontSee('<script>alert(1)</script>', false);
 });
 
+it('renders the privacy notice block as exactly this escaped markup', function (): void {
+    storePrivacyNotice("<b>Scores</b> & ranks only.\nNo photos.");
+
+    $html = get('/coa/login')->assertOk()->getContent();
+
+    preg_match('#<section class="sems-login-notice".*?</section>#s', is_string($html) ? $html : '', $matches);
+
+    expect(preg_replace('/\s+/', ' ', $matches[0] ?? ''))->toBe(
+        '<section class="sems-login-notice" aria-labelledby="sems-login-notice-heading"> '
+        .'<h2 id="sems-login-notice-heading" class="sems-login-notice-heading">Privacy notice</h2> '
+        .'<p class="sems-login-notice-text">&lt;b&gt;Scores&lt;/b&gt; &amp; ranks only. No photos.</p> '
+        .'</section>',
+    );
+});
+
 it('hides the privacy notice block when the notice is blank', function (): void {
     storePrivacyNotice("  \n ");
 

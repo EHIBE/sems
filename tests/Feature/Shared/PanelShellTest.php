@@ -37,19 +37,36 @@ it('emits the light and the dark accent ink of each panel into its head', functi
     expect($accent->variables())
         ->toContain('--sems-accent:'.$accent->accent)
         ->toContain(':root{--sems-accent:'.$accent->accent.';--sems-accent-ink:'.$accent->ink.';')
-        ->toContain('.dark{--sems-accent-ink:'.$accent->onDark.'}');
+        ->toContain('--sems-accent-dark-tint:'.$accent->darkTint)
+        ->toContain('.dark{--sems-accent-ink:'.$accent->darkInk.'}');
 
     get('/'.$panel->value.'/login')
         ->assertOk()
-        ->assertSee('.dark{--sems-accent-ink:'.$accent->onDark.'}', false);
+        ->assertSee('.dark{--sems-accent-ink:'.$accent->darkInk.'}', false);
 })->with(StaffPanel::cases());
 
 it('keeps the accent ink readable on light and dark surfaces', function (StaffPanel $panel): void {
     $accent = $panel->accent();
 
     expect(Color::calculateContrastRatio($accent->ink, '#FFFFFF'))->toBeGreaterThanOrEqual(Color::WCAG_AA_TEXT)
-        ->and(Color::calculateContrastRatio($accent->onDark, '#18181B'))->toBeGreaterThanOrEqual(Color::WCAG_AA_TEXT);
+        ->and(Color::calculateContrastRatio($accent->darkInk, '#18181B'))->toBeGreaterThanOrEqual(Color::WCAG_AA_TEXT);
 })->with(StaffPanel::cases());
+
+it('never sets the SSG yellow as text, only as a fill', function (): void {
+    $accent = StaffPanel::Ssg->accent();
+
+    expect($accent->accent)->toBe('#FFC000')
+        ->and($accent->ink)->not->toBe('#FFC000')
+        ->and($accent->darkInk)->not->toBe('#FFC000')
+        ->and($accent->darkTint)->toBe('#FFC000');
+});
+
+it('keeps the organisation bar colour distinct per panel in both modes', function (): void {
+    $bars = array_map(static fn (StaffPanel $panel): string => $panel->accent()->accent, StaffPanel::cases());
+
+    expect(array_unique($bars))->toHaveCount(count(StaffPanel::cases()))
+        ->and(file_get_contents(resource_path('css/filament/panel/theme.css')))->not->toContain('--sems-accent-on-dark');
+});
 
 it('gives every panel the NDDU green primary palette', function (StaffPanel $panel): void {
     expect(Filament::getPanel($panel->value)->getColors())->toBe(['primary' => FeaturePanelProvider::PRIMARY_PALETTE]);
@@ -109,17 +126,29 @@ it('sends a COA member to the queue after signing in', function (): void {
     get('/coa')->assertRedirect(ReviewQueuePage::getUrl(panel: 'coa'));
 });
 
-it('names the organisation with its logo in the sidebar', function (StaffPanel $panel): void {
+it('carries the SEMS lockup, the organisation and the edition in the green band', function (StaffPanel $panel): void {
+    Edition::factory()->real()->active()->create(['name' => 'Intramurals 2026']);
     actingAs(panelUser($panel));
 
     get(route('filament.'.$panel->value.'.pages.panel-dashboard'))
         ->assertOk()
-        ->assertSee('sems-sidebar-org', false)
+        ->assertSee('class="sems-band"', false)
         ->assertSee($panel->label().' panel')
         ->assertSee($panel->organisation().' logo')
+        ->assertSee('Intramurals 2026')
+        ->assertDontSee('sems-sidebar-org', false)
         ->assertSee('images/brand/sems-lockup.svg', false)
         ->assertSee('images/brand/sems-lockup-dark.svg', false);
 })->with(StaffPanel::cases());
+
+it('names a rehearsal edition as one in the band', function (): void {
+    Edition::factory()->rehearsal()->active()->create(['name' => 'Training day']);
+    actingAs(panelUser(StaffPanel::Coa));
+
+    get(route('filament.coa.pages.panel-dashboard'))
+        ->assertOk()
+        ->assertSee('Training day, rehearsal edition');
+});
 
 it('shows the rehearsal band only while the current edition is a rehearsal edition', function (): void {
     actingAs(panelUser(StaffPanel::Coa));

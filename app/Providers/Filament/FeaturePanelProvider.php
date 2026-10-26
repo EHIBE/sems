@@ -9,6 +9,7 @@ use App\Features\Accounts\Filament\Support\SemsLogin;
 use App\Features\Editions\Contracts\CurrentEdition;
 use App\Shared\Filament\PanelNavigationGroup;
 use App\Shared\Filament\StaffPanel;
+use Filament\Facades\Filament;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -83,8 +84,12 @@ abstract class FeaturePanelProvider extends PanelProvider
                 fn (): HtmlString => new HtmlString('<style>'.$accent->variables().'</style>'),
             )
             ->renderHook(
-                PanelsRenderHook::SIDEBAR_NAV_START,
-                fn (): string => view('filament.panel.sidebar-organisation', ['staffPanel' => $staffPanel])->render(),
+                PanelsRenderHook::TOPBAR_LOGO_AFTER,
+                fn (CurrentEdition $editions): string => view('filament.panel.band', [
+                    'staffPanel' => $staffPanel,
+                    'edition' => $editions->resolve(),
+                    'homeUrl' => Filament::getHomeUrl() ?? url($staffPanel->value),
+                ])->render(),
             )
             ->renderHook(
                 PanelsRenderHook::TOPBAR_AFTER,

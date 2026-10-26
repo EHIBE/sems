@@ -44,10 +44,10 @@ enum StaffPanel: string
     public function accent(): PanelAccent
     {
         return match ($this) {
-            self::Jpg => new PanelAccent('#6E0201', '#6E0201', '#EC7A7A'),
-            self::Ssg => new PanelAccent('#FFC000', '#8A5A0B', '#FFC000'),
-            self::Coa => new PanelAccent('#243E64', '#243E64', '#7FA6DB'),
-            self::Tvp => new PanelAccent('#63041C', '#63041C', '#EA8299'),
+            self::Jpg => new PanelAccent('#6E0201', '#6E0201', '#EC7A7A', '#EC7A7A'),
+            self::Ssg => new PanelAccent('#FFC000', '#8A5A0B', '#F3F1EA', '#FFC000'),
+            self::Coa => new PanelAccent('#243E64', '#243E64', '#7FA6DB', '#7FA6DB'),
+            self::Tvp => new PanelAccent('#63041C', '#63041C', '#EA8299', '#EA8299'),
         };
     }
 }
