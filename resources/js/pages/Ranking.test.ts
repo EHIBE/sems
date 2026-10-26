@@ -68,7 +68,7 @@ describe('Ranking page', () => {
         const markup = await page(snapshotFixture());
 
         expect(markup).toContain('data-code="BC"');
-        expect(markup).toContain('Recent results');
+        expect(markup).toContain('Latest results');
     });
 
     it('shows the empty state instead of breaking on a document it does not understand', async () => {
@@ -80,9 +80,14 @@ describe('Ranking page', () => {
         expect(markup).not.toContain('data-code=');
     });
 
-    it('carries no image tag for the share card until a static image exists', async () => {
+    it('points the share card at the SEMS share image with its size and text', async () => {
         const markup = await page(snapshotFixture());
 
-        expect(markup).not.toContain('og:image');
+        expect(markup).toMatch(
+            /property="og:image" content="(?:https?:\/\/[^"]+)?\/images\/brand\/og-sems\.png"/,
+        );
+        expect(markup).toContain('property="og:image:width" content="1200"');
+        expect(markup).toContain('property="og:image:height" content="630"');
+        expect(markup).toContain('property="og:image:alt"');
     });
 });

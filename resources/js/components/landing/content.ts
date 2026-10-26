@@ -3,7 +3,7 @@ export interface NavLink {
     label: string;
 }
 
-export interface Partner {
+export interface Organisation {
     code: string;
     name: string;
     logo: string;
@@ -15,45 +15,24 @@ export interface Faq {
     answer: string;
 }
 
-export interface Step {
-    title: string;
-    body: string;
-}
-
 export const NAV_LINKS: NavLink[] = [
     { href: '#standings', label: 'Standings' },
     { href: '#results', label: 'Results' },
-    { href: '#how-it-works', label: 'How it works' },
-    { href: '#partners', label: 'Partners' },
+    { href: '#organisations', label: 'Who runs it' },
     { href: '#faq', label: 'FAQ' },
 ];
 
-export const STEPS: Step[] = [
-    {
-        title: 'Volunteers enter the result',
-        body: 'Student volunteers from the SSG Volunteering Committee submit the result of each event from the venue.',
-    },
-    {
-        title: 'COA verifies',
-        body: 'The Commission on Audit is the only body that verifies, rejects or corrects a result. Every change is recorded.',
-    },
-    {
-        title: 'A delay, then release',
-        body: 'An approved result is released to this page after a delay, 120 minutes by default. SSG can change the delay.',
-    },
-    {
-        title: 'Standings update',
-        body: 'Only the final ranking of an event moves the department standings. Round results carry no points.',
-    },
-];
+export const VERIFICATION_SENTENCE =
+    'Volunteers enter each result at the venue, COA alone verifies it, and it reaches this page only after a release delay of 120 minutes by default, which SSG can change.';
 
-export const PARTNERS: Partner[] = [
-    {
-        code: 'nddu',
-        name: 'Notre Dame of Dadiangas University',
-        logo: '/images/brand/nddu.png',
-        role: 'The university in General Santos City that hosts the Intramurals, where five departments compete.',
-    },
+export const HOST: Organisation = {
+    code: 'nddu',
+    name: 'Notre Dame of Dadiangas University',
+    logo: '/images/brand/nddu.png',
+    role: 'The university in General Santos City that hosts the Intramurals, where five departments compete.',
+};
+
+export const ORGANISATIONS: Organisation[] = [
     {
         code: 'ssg',
         name: 'Supreme Student Government',

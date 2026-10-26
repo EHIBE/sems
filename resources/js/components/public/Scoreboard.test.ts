@@ -3,7 +3,6 @@ import { renderToString } from 'vue/server-renderer';
 import { describe, expect, it } from 'vitest';
 import LandingPage from '@/components/landing/LandingPage.vue';
 import { ranks, result, row, snapshotFixture } from './fixtures';
-import EventResults from './EventResults.vue';
 import Leaderboard from './Leaderboard.vue';
 import LeaderboardSkeleton from './LeaderboardSkeleton.vue';
 import RecentResults from './RecentResults.vue';
@@ -34,24 +33,24 @@ async function page(
 }
 
 function codesInOrder(markup: string): string[] {
-    return [...markup.matchAll(/<tr[^>]*data-code="([A-Z]+)"/g)].map(
+    return [...markup.matchAll(/<li[^>]*data-code="([A-Z]+)"/g)].map(
         (match) => match[1],
     );
 }
 
 describe('first view', () => {
-    it('puts the leaderboard before any section and has no hero', async () => {
+    it('puts the lanes before any other section and has no hero', async () => {
         const markup = await page(snapshotFixture());
 
-        expect(markup.indexOf('<table')).toBeGreaterThan(-1);
-        expect(markup.indexOf('<table')).toBeLessThan(
-            markup.indexOf('id="how-it-works"'),
+        expect(markup.indexOf('class="pub-lanes"')).toBeGreaterThan(-1);
+        expect(markup.indexOf('class="pub-lanes"')).toBeLessThan(
+            markup.indexOf('id="results"'),
         );
         expect(markup).not.toContain('See the standings');
         expect(markup).toContain('<h1');
     });
 
-    it('lists the departments in rank order in a real table with headers', async () => {
+    it('lists the departments in rank order in a labelled ordered list', async () => {
         const markup = await page(snapshotFixture());
 
         expect(codesInOrder(markup)).toEqual([
@@ -61,9 +60,20 @@ describe('first view', () => {
             'SHS',
             'CHS',
         ]);
-        expect(markup).toContain('<caption');
-        expect(markup).toContain('scope="col"');
-        expect(markup).toContain('scope="row"');
+        expect(markup).toContain(
+            '<ol class="pub-lanes" aria-label="Department standings, ranked by points"',
+        );
+        expect(
+            markup.match(/<span class="sr-only">Rank <\/span>/g)?.length,
+        ).toBeGreaterThanOrEqual(5);
+        expect(markup).toContain('<span class="sr-only">BC, </span>');
+    });
+
+    it('keeps the Final badge out of the heading', async () => {
+        const markup = await page(snapshotFixture({ final: true }));
+
+        expect(markup).toMatch(/<\/h1><span class="pub-tag pub-tag-final"/);
+        expect(markup).not.toMatch(/<h1[^>]*>[^<]*<span/);
     });
 
     it('shows rank, points with one decimal, medals and events counted', async () => {
@@ -131,6 +141,29 @@ describe('Leaderboard', () => {
         expect(markup.match(/pub-leader/g)).toHaveLength(2);
     });
 
+    it('gives each lane its gap to the leader and the leader says it leads', async () => {
+        const markup = await render(Leaderboard, { rows, movement: {} });
+
+        expect(markup).toContain('>Leads<');
+        expect(markup).toContain('>0.7 behind<');
+        expect(markup).toContain('>8.0 behind<');
+        expect(markup).toContain('>20.5 behind<');
+    });
+
+    it('gives tied leaders no gap and keeps the others measured from them', async () => {
+        const markup = await render(Leaderboard, {
+            rows: [
+                row('BC', 1, 20, { tied: true }),
+                row('CEAT', 1, 20, { tied: true }),
+                row('CEAS', 3, 10),
+            ],
+            movement: {},
+        });
+
+        expect(markup.match(/>Leads</g)).toHaveLength(2);
+        expect(markup).toContain('>10.0 behind<');
+    });
+
     it('does not crown anyone when everyone shares rank one', async () => {
         const flat = [
             row('BC', 1, 0, { tied: true }),
@@ -139,6 +172,7 @@ describe('Leaderboard', () => {
         const markup = await render(Leaderboard, { rows: flat, movement: {} });
 
         expect(markup).not.toContain('pub-leader');
+        expect(markup.match(/>Level on points</g)).toHaveLength(2);
     });
 
     it('renders a single department without a leader highlight', async () => {
@@ -224,9 +258,9 @@ describe('states', () => {
         expect(markup).toContain(
             'Standings will appear after the first verified result is released',
         );
-        expect(markup).not.toContain('<table');
-        expect(markup).not.toContain('Recent results');
-        expect(markup).toContain('How results are verified and released');
+        expect(markup).not.toContain('data-code=');
+        expect(markup).not.toContain('Latest results');
+        expect(markup).toContain('Who runs the results');
     });
 
     it('draws a skeleton that is hidden from screen readers', async () => {
@@ -234,7 +268,16 @@ describe('states', () => {
 
         expect(markup).toContain('aria-hidden="true"');
         expect(markup).toContain('pub-skeleton');
-        expect(markup).not.toContain('<table');
+        expect(markup).not.toContain('data-code=');
+        expect(markup).not.toContain('No standings yet');
+    });
+
+    it('shows the empty state alone before the page has loaded', async () => {
+        const markup = await page(null);
+
+        expect(markup).toContain('No standings yet');
+        expect(markup).not.toContain('data-skeleton');
+        expect(markup).not.toContain('Could not load');
     });
 
     it('shows the offline banner with the time of the last update', async () => {
@@ -381,17 +424,51 @@ describe('results', () => {
         expect(markup).not.toContain('Previous ranks');
     });
 
-    it('offers the per event view from the released results', async () => {
-        const markup = await render(EventResults, {
+    it('shows every place of each event with the team name next to the code', async () => {
+        const markup = await render(RecentResults, {
             results: snapshotFixture().recent,
             departments,
             nowMs: AFTER_UPDATE,
         });
 
-        expect(markup).toContain('<select');
-        expect(markup).toContain('Basketball (Sports)');
-        expect(markup).toContain('Chess (Academics)');
-        expect(markup).toContain('Red Lions');
+        expect(markup).toContain('Sports. Released');
+        expect(markup).toContain('Academics. Released');
+        expect(markup.match(/class="pub-place"/g)).toHaveLength(10);
+        expect(markup).toMatch(
+            />BC<\/span><span class="pub-place-team">Red Lions</,
+        );
+        expect(markup).toContain('White Wolves');
+        expect(markup).not.toContain('<select');
+    });
+
+    it('shows the latest six results and offers the earlier ones', async () => {
+        const many = Array.from({ length: 8 }, (_, index) =>
+            result(`Event ${index + 1}`, '2026-12-14T16:05:00+08:00'),
+        );
+        const markup = await render(RecentResults, {
+            results: many,
+            departments,
+            nowMs: AFTER_UPDATE,
+        });
+
+        expect(markup.match(/class="pub-result"/g)).toHaveLength(6);
+        expect(markup).toContain('Show 2 earlier results');
+        expect(markup).toContain('aria-expanded="false"');
+        expect(markup).not.toContain('Event 7');
+    });
+
+    it('falls back to the code when a result names an unknown department', async () => {
+        const markup = await render(RecentResults, {
+            results: [
+                result('Chess', '2026-12-14T16:05:00+08:00', {
+                    ranks: ranks('XYZ'),
+                }),
+            ],
+            departments,
+            nowMs: AFTER_UPDATE,
+        });
+
+        expect(markup).toContain('<span class="pub-place-team">XYZ</span>');
     });
 
     it('encodes event names that came from the data', async () => {
@@ -422,6 +499,24 @@ describe('TV mode', () => {
         expect(markup).not.toContain('<footer');
         expect(markup).not.toContain('id="faq"');
         expect(markup).toContain('data-code="BC"');
+    });
+
+    it('shows all five lanes and nothing below them, without repeating the title', async () => {
+        const markup = await page(snapshotFixture(), { tv: true });
+
+        expect(codesInOrder(markup)).toEqual([
+            'BC',
+            'CEAT',
+            'CEAS',
+            'SHS',
+            'CHS',
+        ]);
+        expect(markup).not.toContain('id="results"');
+        expect(markup).not.toContain('id="organisations"');
+        expect(markup).not.toContain('class="pub-nav"');
+        expect(markup).not.toContain('Menu');
+        expect(markup.match(/NDDU Intramurals 2026/g)).toHaveLength(1);
+        expect(markup).toContain('pub-tv-exit');
     });
 
     it('offers the switch in the normal header', async () => {

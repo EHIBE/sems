@@ -4,6 +4,7 @@ import { calm } from './motion';
 const MOVE_MS = 240;
 const TICK_MS = 120;
 const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+const LANE = '[data-code]';
 
 interface Hooks {
     onBeforeUpdate(callback: () => void): void;
@@ -18,10 +19,10 @@ interface Seen {
 function measure(body: HTMLElement): Map<string, Seen> {
     const seen = new Map<string, Seen>();
 
-    for (const row of body.querySelectorAll<HTMLElement>('tr[data-code]')) {
-        seen.set(row.dataset.code ?? '', {
-            top: row.getBoundingClientRect().top,
-            points: row.querySelector('[data-points]')?.textContent ?? '',
+    for (const lane of body.querySelectorAll<HTMLElement>(LANE)) {
+        seen.set(lane.dataset.code ?? '', {
+            top: lane.getBoundingClientRect().top,
+            points: lane.querySelector('[data-points]')?.textContent ?? '',
         });
     }
 
@@ -45,19 +46,17 @@ export function useLaneMotion(
             return;
         }
 
-        for (const row of element.querySelectorAll<HTMLElement>(
-            'tr[data-code]',
-        )) {
-            const was = before.get(row.dataset.code ?? '');
+        for (const lane of element.querySelectorAll<HTMLElement>(LANE)) {
+            const was = before.get(lane.dataset.code ?? '');
 
-            if (was === undefined || typeof row.animate !== 'function') {
+            if (was === undefined || typeof lane.animate !== 'function') {
                 continue;
             }
 
-            const delta = was.top - row.getBoundingClientRect().top;
+            const delta = was.top - lane.getBoundingClientRect().top;
 
             if (Math.abs(delta) > 1) {
-                row.animate(
+                lane.animate(
                     [
                         { transform: `translateY(${delta}px)` },
                         { transform: 'translateY(0)' },
@@ -66,7 +65,7 @@ export function useLaneMotion(
                 );
             }
 
-            const points = row.querySelector<HTMLElement>('[data-points]');
+            const points = lane.querySelector<HTMLElement>('[data-points]');
 
             if (points !== null && points.textContent !== was.points) {
                 points.animate(

@@ -1,39 +1,18 @@
 <script setup lang="ts">
-import { ref } from 'vue';
 import { FAQS } from './content';
-
-const open = ref<number[]>([]);
-
-function toggle(index: number): void {
-    open.value = open.value.includes(index)
-        ? open.value.filter((item) => item !== index)
-        : [...open.value, index];
-}
 </script>
 
 <template>
-    <section
-        id="faq"
-        aria-labelledby="faq-heading"
-        class="pub-section"
-        data-reveal
-    >
-        <h2 id="faq-heading" class="pub-h2">Frequently asked questions</h2>
-        <ul class="pub-faq pub-body">
-            <li
-                v-for="(faq, index) in FAQS"
-                :key="faq.question"
-                class="pub-faq-item"
-                :data-open="open.includes(index) ? '' : undefined"
-            >
-                <h3>
-                    <button
-                        type="button"
-                        class="pub-faq-button"
-                        :aria-expanded="open.includes(index)"
-                        :aria-controls="`faq-${index}`"
-                        @click="toggle(index)"
-                    >
+    <section id="faq" aria-labelledby="faq-heading" class="pub-section">
+        <div class="pub-wrap pub-faq-wrap">
+            <h2 id="faq-heading" class="pub-h2">Questions</h2>
+            <div class="pub-faq">
+                <details
+                    v-for="faq in FAQS"
+                    :key="faq.question"
+                    class="pub-faq-item"
+                >
+                    <summary class="pub-faq-question">
                         <span>{{ faq.question }}</span>
                         <svg
                             class="pub-faq-icon"
@@ -48,14 +27,10 @@ function toggle(index: number): void {
                         >
                             <path d="M12 5v14M5 12h14" />
                         </svg>
-                    </button>
-                </h3>
-                <div :id="`faq-${index}`" class="pub-faq-body">
-                    <div>
-                        <p>{{ faq.answer }}</p>
-                    </div>
-                </div>
-            </li>
-        </ul>
+                    </summary>
+                    <p class="pub-faq-answer">{{ faq.answer }}</p>
+                </details>
+            </div>
+        </div>
     </section>
 </template>

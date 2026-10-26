@@ -22,27 +22,31 @@ describe('LandingPage', () => {
     it('renders the navigation anchors and every section', async () => {
         const markup = await render(snapshotFixture());
 
-        for (const id of [
-            'standings',
-            'results',
-            'how-it-works',
-            'partners',
-            'faq',
-        ]) {
+        for (const id of ['standings', 'results', 'organisations', 'faq']) {
             expect(markup).toContain(`href="#${id}"`);
             expect(markup).toContain(`id="${id}"`);
         }
         expect(markup).toContain('aria-expanded="false"');
     });
 
-    it('shows the partners with logos that reserve their size', async () => {
+    it('shows the organisations with logos that reserve their true size', async () => {
         const markup = await render(snapshotFixture());
 
         for (const code of ['nddu', 'ssg', 'coa', 'tvp', 'jpg']) {
             expect(markup).toContain(`/images/brand/${code}.png`);
         }
-        expect(markup).toContain('width="64"');
+        expect(markup).toContain('Who runs the results');
+        expect(markup).not.toContain('Partners');
+        expect(markup.match(/width="160" height="160"/g)).toHaveLength(5);
         expect(markup).toContain('loading="lazy"');
+    });
+
+    it('says in one sentence how a result is verified and released', async () => {
+        const markup = await render(snapshotFixture());
+
+        expect(markup).toContain('COA alone verifies it');
+        expect(markup).toContain('120 minutes by default');
+        expect(markup).toContain('which SSG can change');
     });
 
     it('links the staff panels and the apps in the footer', async () => {
@@ -65,7 +69,8 @@ describe('LandingPage', () => {
         const markup = await render(null);
 
         expect(markup).toContain('No standings yet');
-        expect(markup).toContain('How results are verified and released');
+        expect(markup).toContain('Who runs the results');
+        expect(markup).not.toContain('data-skeleton');
     });
 
     it('carries no manifest or service worker reference', async () => {
@@ -83,21 +88,30 @@ describe('LandingPage', () => {
         expect(markup).toContain('pub-empty-lanes');
     });
 
-    it('puts the latest ticker, the lanes and the progress bar on the page', async () => {
+    it('places each bib along its lane by its share of the leader points', async () => {
         const markup = await render(snapshotFixture());
 
-        expect(markup).toContain('data-ticker');
-        expect(markup).toContain('pub-track-marker');
+        expect(markup).toContain('pub-bibplate');
         expect(markup).toContain('--p:1.0000');
-        expect(markup).toContain('data-progress');
-        expect(markup).toContain('data-reveal');
+        expect(markup).toContain('--p:0.9741');
+    });
+
+    it('has no marquee ticker, no duplicated result list and no reveal hooks', async () => {
+        const markup = await render(snapshotFixture());
+
+        expect(markup).not.toContain('data-ticker');
+        expect(markup).not.toContain('pub-ticker');
+        expect(markup).not.toContain('<marquee');
+        expect(markup).not.toContain('data-reveal');
+        expect(markup).not.toContain('By event');
+        expect(markup.match(/>Basketball</g)).toHaveLength(1);
     });
 
     it('keeps the page as one h1 with section titles at h2', async () => {
         const markup = await render(snapshotFixture());
 
         expect(markup.match(/<h1[ >]/g)).toHaveLength(1);
-        expect(markup.match(/<h2[ >]/g)).toHaveLength(5);
+        expect(markup.match(/<h2[ >]/g)).toHaveLength(4);
     });
 });
 
@@ -107,22 +121,25 @@ describe('LandingNav', () => {
             createSSRApp(LandingNav, {
                 isDark: false,
                 links: NAV_LINKS,
-                active: 'partners',
+                active: 'organisations',
             }),
         );
 
         expect(markup.match(/aria-current="location"/g)).toHaveLength(1);
-        expect(markup).toMatch(/aria-current="location"[^>]*>Partners/);
+        expect(markup).toMatch(/aria-current="location"[^>]*>Who runs it/);
     });
 });
 
 describe('FaqSection', () => {
-    it('renders each question as a button that controls its answer', async () => {
+    it('renders each question as a native disclosure with its answer', async () => {
         const markup = await renderToString(createSSRApp(FaqSection));
 
-        expect(markup.match(/aria-expanded="false"/g)).toHaveLength(5);
-        expect(markup).toContain('aria-controls="faq-0"');
-        expect(markup).toContain('id="faq-0"');
+        expect(markup.match(/<details/g)).toHaveLength(5);
+        expect(markup.match(/<summary/g)).toHaveLength(5);
+        expect(markup).not.toContain('<details open');
         expect(markup).toContain('Why is a result not here yet?');
+        expect(markup).toContain(
+            'A result appears only after COA verifies it and the release delay has passed.',
+        );
     });
 });
