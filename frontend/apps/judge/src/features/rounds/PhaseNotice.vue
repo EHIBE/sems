@@ -4,17 +4,29 @@ import { Lock } from 'lucide-vue-next';
 import SaveLine from './SaveLine.vue';
 import { useRoundStore } from './useRoundStore';
 
-withDefaults(defineProps<{ saveLine?: boolean; lockedNotice?: boolean }>(), {
-    saveLine: true,
-    lockedNotice: true,
-});
+withDefaults(
+    defineProps<{
+        saveLine?: boolean;
+        lockedNotice?: boolean;
+        cacheNotice?: boolean;
+    }>(),
+    {
+        saveLine: true,
+        lockedNotice: true,
+        cacheNotice: true,
+    },
+);
 
 const round = useRoundStore();
 </script>
 
 <template>
     <div class="grid gap-3">
-        <Alert v-if="round.fromCache" tone="info" data-testid="from-cache">
+        <Alert
+            v-if="cacheNotice && round.fromCache"
+            tone="info"
+            data-testid="from-cache"
+        >
             This is the copy of the round saved on your device. It updates when
             you are online.
         </Alert>

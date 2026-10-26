@@ -29,7 +29,9 @@ describe('queue screen (SC-JDG, OFF)', () => {
         expect(text).toContain('Nothing is waiting');
         expect(text).toContain('Everything you scored has been sent.');
         expect(html).toContain('data-testid="last-sync"');
-        expect(text).toContain('Sync now');
+        expect(text).toContain('Send now');
+        expect(text).toContain('Last sent');
+        expect(text).not.toMatch(/sync/i);
     });
 
     it('lists queued scores with a Queued badge while the device is offline', async () => {
@@ -48,7 +50,7 @@ describe('queue screen (SC-JDG, OFF)', () => {
 
         expect(text).toContain('Waiting to be sent');
         expect(text).toContain('Scores: Talent Show');
-        expect(text).toContain('2 scores for revision 1.');
+        expect(text).toContain('2 scores.');
         expect(html).toContain('data-state="queued"');
         expect(text).toContain('Queued');
         expect(text).toContain(
@@ -59,7 +61,7 @@ describe('queue screen (SC-JDG, OFF)', () => {
         expect(text).toContain('Discard');
     });
 
-    it('disables Sync now while offline', async () => {
+    it('disables Send now while offline', async () => {
         const world = createWorld();
         const { html } = await renderPath(world, '/queue', {
             prepare: async () => {
@@ -119,8 +121,9 @@ describe('queue screen (SC-JDG, OFF)', () => {
 
         expect(html).toContain('data-state="failed"');
         expect(text).toContain('Not sent yet, trying again');
-        expect(text).toContain('next try');
-        expect(text).toMatch(/Saved [^,]+, next try/);
+        expect(text).toContain('trying again soon');
+        expect(text).toMatch(/Saved [^,]+, trying again soon/);
+        expect(text).not.toContain('revision');
         expect(text).not.toContain(' ,');
     });
 

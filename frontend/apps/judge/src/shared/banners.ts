@@ -96,7 +96,7 @@ export function buildBanners(input: BannerInput): BannerSpec[] {
             message: input.online
                 ? 'Some scores were not sent yet. The app keeps trying.'
                 : 'Your scores are waiting to be sent.',
-            action: input.online ? { type: 'sync', label: 'Sync now' } : null,
+            action: input.online ? { type: 'sync', label: 'Send now' } : null,
         });
     }
 

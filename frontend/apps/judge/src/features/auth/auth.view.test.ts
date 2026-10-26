@@ -255,6 +255,8 @@ describe('account screen', () => {
         expect(text).toContain('Signed in until');
         expect(text).toContain('Sign out');
         expect(text).toContain('Read the privacy notice');
+        expect(html).not.toMatch(/class="[^"]*\bbg-danger\b/);
+        expect(html).toContain('text-danger');
         expect(html).toContain('aria-label="Main"');
         expect(text).not.toContain(PIN);
     });

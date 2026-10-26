@@ -33,7 +33,7 @@ const timeline = computed(() =>
             ? null
             : `sent ${formatWhen(new Date(props.row.sentAt))}`,
         props.row.state === 'failed' && props.row.nextAttemptAt !== null
-            ? `next try ${formatWhen(new Date(props.row.nextAttemptAt))}`
+            ? 'trying again soon'
             : null,
     ]
         .filter((part): part is string => part !== null)
@@ -65,7 +65,15 @@ const hint = computed(() => {
         :active="row.state === 'needs_fix'"
     >
         <div class="grid gap-2 py-1">
-            <SyncPill :state="pill.state" :label="pill.label" class="w-fit" />
+            <SyncPill
+                :state="pill.state"
+                :label="pill.label"
+                :class="[
+                    'w-fit',
+                    row.state === 'failed' && 'bg-warning-bg text-warning-ink',
+                ]"
+                :data-tone="row.state === 'failed' ? 'warning' : undefined"
+            />
             <div class="grid gap-1">
                 <h3 class="text-lg font-bold break-words">{{ row.title }}</h3>
                 <p v-if="row.subtitle !== ''" class="text-fg-muted text-base">

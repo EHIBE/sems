@@ -127,19 +127,19 @@ onMounted(() => {
             >
                 <p class="text-fg text-base" data-testid="last-sync">
                     <template v-if="sync.lastSyncedAt !== null">
-                        Last synced
+                        Last sent
                         {{ formatWhen(new Date(sync.lastSyncedAt)) }}
                     </template>
-                    <template v-else>Nothing has been synced yet.</template>
+                    <template v-else>Nothing has been sent yet.</template>
                 </p>
                 <Button
                     size="lg"
                     :loading="syncing"
-                    loading-label="Syncing"
+                    loading-label="Sending"
                     :disabled="!sync.online || sync.syncState === 'paused'"
                     @click="syncNow"
                 >
-                    Sync now
+                    Send now
                 </Button>
             </div>
 

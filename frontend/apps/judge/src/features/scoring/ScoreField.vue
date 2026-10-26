@@ -18,6 +18,9 @@ const emit = defineEmits<{
 }>();
 
 const rules = computed(() => stepperRulesOf(props.scale));
+const weightShort = computed(
+    () => `${formatWeight(props.criterion.weightHundredths)}%`,
+);
 const weight = computed(
     () =>
         `Counts for ${formatWeight(props.criterion.weightHundredths)}% of the total.`,
@@ -45,10 +48,14 @@ const model = computed<number | null>({
         :label="criterion.name"
         :hint="weight"
         :data-criterion="criterion.id"
-        class="gap-1 py-4 [&>label]:text-xl [&>label]:leading-snug [&>label]:font-bold [&>label]:break-words [&>p]:sr-only"
+        class="grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 py-3 [&>div[aria-live]]:col-span-2 [&>label]:col-start-1 [&>label]:row-start-1 [&>label]:self-end [&>label]:text-lg [&>label]:leading-snug [&>label]:font-bold [&>label]:break-words [&>p]:sr-only"
     >
-        <div class="text-fg mb-2 text-base" aria-hidden="true">
-            {{ weight }}
+        <div
+            class="text-fg col-start-1 row-start-2 self-start text-base tabular-nums"
+            aria-hidden="true"
+            data-testid="criterion-weight"
+        >
+            {{ weightShort }}
         </div>
         <Stepper
             v-model="model"
@@ -60,6 +67,7 @@ const model = computed<number | null>({
             :decrement-label="`Decrease ${criterion.name}`"
             size="lg"
             :disabled="disabled"
+            class="col-start-2 row-span-2 row-start-1 w-52"
         />
     </FormField>
 </template>

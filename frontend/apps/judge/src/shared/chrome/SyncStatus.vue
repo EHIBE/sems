@@ -37,6 +37,10 @@ const short = computed(() => {
     }
 });
 
+const retrying = computed(
+    () => status.value.state === 'failed' && sync.syncState !== 'paused',
+);
+
 const linkNote = computed(() =>
     rounds.link === 'connected'
         ? 'Live updates are on.'
@@ -53,7 +57,12 @@ const linkNote = computed(() =>
         :data-link="rounds.link"
         :data-sync="status.state"
     >
-        <SyncPill :state="status.state" :label="short" />
+        <SyncPill
+            :state="status.state"
+            :label="short"
+            :class="retrying ? 'bg-warning-bg text-warning-ink' : undefined"
+            :data-tone="retrying ? 'warning' : undefined"
+        />
         <span class="sr-only"
             >. {{ status.label }}. {{ linkNote }} Open unsent scores.</span
         >

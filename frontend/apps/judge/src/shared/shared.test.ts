@@ -187,7 +187,7 @@ describe('banners', () => {
         ).toBe(false);
     });
 
-    it('explain waiting scores again once sending fails, with Sync now', () => {
+    it('explain waiting scores again once sending fails, with Send now', () => {
         const outbox = buildBanners({ ...calm, unsent: 3, failing: 1 }).find(
             (banner) => banner.id === 'outbox',
         );
@@ -195,7 +195,7 @@ describe('banners', () => {
         expect(outbox?.message).toBe(
             'Some scores were not sent yet. The app keeps trying.',
         );
-        expect(outbox?.action).toEqual({ type: 'sync', label: 'Sync now' });
+        expect(outbox?.action).toEqual({ type: 'sync', label: 'Send now' });
     });
 
     it('warn about a large or stale queue and about a new version', () => {

@@ -86,30 +86,30 @@ onBeforeUnmount(() => {
                 </Alert>
 
                 <template v-else>
-                    <header class="border-lane grid gap-3 border-b pb-4">
+                    <header class="border-lane grid gap-2 border-b pb-3">
                         <h2
-                            class="text-fg text-lg font-bold"
-                            data-testid="entry-position"
-                        >
-                            Entry {{ current.position }} of
-                            {{ entries.length }}
-                        </h2>
-                        <div
-                            class="flex flex-wrap items-center gap-x-3 gap-y-2"
+                            class="text-fg flex flex-wrap items-center gap-x-3 gap-y-1 text-2xl leading-tight font-extrabold tracking-tight sm:text-3xl"
                         >
                             <DepartmentChip
                                 :code="current.entry.code"
-                                class="text-xl"
+                                class="text-xl tracking-normal"
                             />
-                            <p
-                                class="text-fg min-w-0 text-2xl leading-tight font-extrabold tracking-tight break-words sm:text-3xl"
+                            <span
+                                class="min-w-0 break-words"
                                 data-testid="entry-name"
+                                >{{ current.entry.name }}</span
                             >
-                                {{ current.entry.name }}
-                            </p>
-                        </div>
-                        <p class="text-fg text-lg" data-testid="entry-scale">
-                            Scores from {{ describeScale(round.round.scale) }}.
+                        </h2>
+                        <p class="text-fg text-base sm:text-lg">
+                            <span data-testid="entry-position"
+                                >Entry {{ current.position }} of
+                                {{ entries.length }}.</span
+                            >
+                            {{ ' ' }}
+                            <span data-testid="entry-scale"
+                                >Scores from
+                                {{ describeScale(round.round.scale) }}.</span
+                            >
                         </p>
                     </header>
 
@@ -121,7 +121,7 @@ onBeforeUnmount(() => {
                         {{ weightsWarning }}
                     </Alert>
 
-                    <PhaseNotice :save-line="false" />
+                    <PhaseNotice :save-line="false" :cache-notice="false" />
 
                     <div
                         class="border-lane divide-lane grid divide-y border-b"

@@ -1,29 +1,25 @@
 <script setup lang="ts">
-import { SyncPill } from '@sems/ui';
 import { computed } from 'vue';
+import { useSyncStore } from '../outbox/useSyncStore';
 import { useRoundStore } from './useRoundStore';
 
 const round = useRoundStore();
+const sync = useSyncStore();
 
 const waiting = computed(() => round.scoresQueue.waiting);
-const anyScored = computed(
-    () => round.progress?.entries.some((item) => item.scored > 0) ?? false,
+const failing = computed(
+    () =>
+        sync.syncState === 'paused' ||
+        sync.rows.some((row) => row.state === 'failed'),
 );
 </script>
 
 <template>
-    <p
-        class="text-fg flex flex-wrap items-center gap-x-2 gap-y-1 text-base"
-        data-testid="save-state"
-    >
-        <template v-if="waiting > 0">
-            <SyncPill state="queued" label="Saved on this device" />
-            <span>Waiting to be sent.</span>
-        </template>
-        <template v-else-if="anyScored">
-            <SyncPill state="synced" label="Sent" />
-            <span>Your scores are saved.</span>
-        </template>
-        <span v-else>Your scores are saved.</span>
+    <p v-if="!failing" class="text-fg text-base" data-testid="save-state">
+        {{
+            waiting > 0
+                ? 'Saved on this device, waiting to be sent.'
+                : 'Your scores are saved.'
+        }}
     </p>
 </template>

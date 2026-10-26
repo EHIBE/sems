@@ -107,7 +107,8 @@ async function signOut(): Promise<void> {
             </Alert>
 
             <Button
-                variant="danger"
+                variant="secondary"
+                class="text-danger-ink"
                 size="lg"
                 block
                 @click="confirmOpen = true"

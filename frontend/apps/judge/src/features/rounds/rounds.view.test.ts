@@ -1,6 +1,6 @@
 import type { Pinia } from 'pinia';
 import { describe, expect, it } from 'vite-plus/test';
-import { FakeBackend, seedRound } from '../../testing/backend';
+import { FakeBackend, problem, seedRound } from '../../testing/backend';
 import {
     clean,
     createWorld,
@@ -579,6 +579,98 @@ describe('score entry for screen readers', () => {
         expect(text).toContain('Your scores are saved.');
         expect(html).not.toContain('data-banner="outbox"');
         expect(tagsWith(html, 'data-testid="sync-status"')).toHaveLength(1);
+        expect(html.match(/role="status" data-state=/g)).toHaveLength(1);
+    });
+
+    it('leaves a failing send to the header pill and one banner', async () => {
+        const world = createWorld();
+        const { html } = await renderPath(world, '/rounds/7/entries/31', {
+            prepare: async (pinia) => {
+                const round = await open(pinia);
+
+                world.backend.failNext(() =>
+                    problem(
+                        503,
+                        'server-error',
+                        'An unexpected error occurred.',
+                    ),
+                );
+                round.setScore(31, 1, 9000);
+                world.scheduler.advance(1000);
+                await settle();
+            },
+        });
+        const [pill] = tagsWith(html, 'role="status" data-state="failed"');
+
+        expect(html).not.toContain('data-testid="save-state"');
+        expect(tagsWith(html, 'data-banner=')).toHaveLength(1);
+        expect(html).toContain('data-banner="outbox"');
+        expect(html.match(/role="status" data-state=/g)).toHaveLength(1);
+        expect(pill).toContain('data-tone="warning"');
+        expect(pill).toContain('bg-warning-bg');
+        expect(pill).not.toContain('bg-danger-bg');
+    });
+
+    it('heads the sheet with the bib and team name, then the position', async () => {
+        const { html, text } = await renderPath(
+            createWorld(),
+            '/rounds/7/entries/32',
+            {
+                prepare: async (pinia) => {
+                    await open(pinia);
+                },
+            },
+        );
+        const sheet = clean(html);
+
+        expect(sheet).toMatch(
+            /<h2[^>]*>(?:(?!<\/h2>).)*data-bib(?:(?!<\/h2>).)*Business College(?:(?!<\/h2>).)*<\/h2>/s,
+        );
+        expect(sheet).not.toMatch(/<h2[^>]*>[^<]*Entry 2 of 3/);
+        expect(text).toContain('Entry 2 of 3. Scores from 0.0 to 10.0');
+        expect(sheet.indexOf('data-testid="entry-name"')).toBeLessThan(
+            sheet.indexOf('data-testid="entry-position"'),
+        );
+    });
+
+    it('keeps the saved-copy notice off the score sheet', async () => {
+        const world = createWorld();
+
+        await renderPath(world, '/rounds/7/entries/31', {
+            prepare: async (pinia) => {
+                await open(pinia);
+            },
+        });
+        world.setOnline(false);
+
+        const { html } = await renderPath(world, '/rounds/7/entries/31', {
+            signedIn: false,
+            prepare: async (pinia) => {
+                await open(pinia);
+            },
+        });
+
+        expect(html).toContain('data-testid="criteria"');
+        expect(html).not.toContain('data-testid="from-cache"');
+    });
+
+    it('sets each criterion as one row with its weight beside the name', async () => {
+        const { html, text } = await renderPath(
+            createWorld(),
+            '/rounds/7/entries/31',
+            {
+                prepare: async (pinia) => {
+                    await open(pinia);
+                },
+            },
+        );
+        const weights = tagsWith(html, 'data-testid="criterion-weight"');
+
+        expect(weights).toHaveLength(3);
+        expect(text).toMatch(/Stage presence\s+30%/);
+        expect(text).toMatch(/Technique\s+40%/);
+        expect(html).toContain('grid-cols-[minmax(0,1fr)_auto]');
+        expect(html.match(/size-14 p-0/g)?.length).toBeGreaterThanOrEqual(6);
     });
 });
 
@@ -605,6 +697,13 @@ describe('review and lock (SC-JDG-05, SC-JDG-06)', () => {
         expect(text).toContain('Not scored');
         expect(text).toContain('86.5');
         expect(text).toContain('Change scores');
+        const next = tagsWith(html, 'data-next="true"');
+
+        expect(next).toHaveLength(1);
+        expect(next[0]).toContain('bg-app-accent');
+        expect(next[0]).toContain('/rounds/7/entries/32');
+        expect(text).toContain('Score BC next');
+        expect(text.match(/Change scores/g)).toHaveLength(2);
         const [button] = tagsWith(html, 'data-testid="lock-button"');
 
         expect(button).toBeDefined();

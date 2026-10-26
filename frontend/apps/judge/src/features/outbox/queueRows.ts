@@ -47,7 +47,7 @@ function describeItem(item: OutboxItem): {
             subtitle:
                 queued === null
                     ? 'This lock could not be read.'
-                    : `Locks your scores for revision ${queued.revision}.`,
+                    : 'Locks your scores for this round.',
         };
     }
 
@@ -60,7 +60,7 @@ function describeItem(item: OutboxItem): {
         subtitle:
             queued === null
                 ? 'These scores could not be read.'
-                : `${queued.scores.length} ${queued.scores.length === 1 ? 'score' : 'scores'} for revision ${queued.revision}.`,
+                : `${queued.scores.length} ${queued.scores.length === 1 ? 'score' : 'scores'}.`,
     };
 }
 

@@ -25,6 +25,7 @@ import {
     weightsNotice,
 } from './present';
 import PhaseNotice from './PhaseNotice.vue';
+import { nextIncompleteEntry } from './progress';
 import RoundGate from './RoundGate.vue';
 import { useRoundStore } from './useRoundStore';
 import { useRoundsStore } from './useRoundsStore';
@@ -35,6 +36,13 @@ const round = useRoundStore();
 const rounds = useRoundsStore();
 
 const progress = computed(() => round.progress);
+const nextEntryId = computed(() => {
+    const current = progress.value;
+
+    return current === null
+        ? null
+        : (nextIncompleteEntry(current)?.entry.id ?? null);
+});
 const flow = computed(() => round.flow);
 const dialogOpen = computed({
     get: () => flow.value.state === 'confirming',
@@ -268,10 +276,25 @@ async function confirm(): Promise<void> {
                                         },
                                     }"
                                     :class="
-                                        buttonVariants({ variant: 'secondary' })
+                                        buttonVariants({
+                                            variant:
+                                                item.entry.id === nextEntryId
+                                                    ? 'primary'
+                                                    : 'secondary',
+                                        })
+                                    "
+                                    :data-next="
+                                        item.entry.id === nextEntryId
+                                            ? 'true'
+                                            : undefined
                                     "
                                 >
-                                    Change scores
+                                    <template
+                                        v-if="item.entry.id === nextEntryId"
+                                        >Score
+                                        {{ item.entry.code }} next</template
+                                    >
+                                    <template v-else>Change scores</template>
                                 </RouterLink>
                             </div>
                         </div>
