@@ -145,6 +145,15 @@ Rejected UI libraries (ADR-07): PrimeVue 5.0.2, Nuxt UI 4.11.3 (large peer list 
 | Workspace packages | `@sems/api-client` (typed routes, Zod schemas, problem+json errors, idempotency), `@sems/offline-queue` (Dexie outbox and sync engine), `@sems/echo` (Reverb client), `@sems/ui` (the shared UI kit). Apps: `@sems/volunteer` (base `/volunteer/`), `@sems/judge` (base `/judge/`) |
 | Git hooks | Husky 9.1.7. `.husky/commit-msg`, `.husky/pre-commit` and `.husky/pre-push` are tracked with LF endings. `npm run prepare` runs `husky`, which sets `core.hooksPath` to `.husky/_` (git-ignored). Details in [20-testing.md](20-testing.md) |
 
+## Self-hosted assets
+
+| Asset | File | Licence | Size | Use | Status |
+|---|---|---|---|---|---|
+| Big Shoulders Display, variable weight 100 to 900 (the `@font-face` range in `resources/js/components/public/public-theme.css`), Latin subset | `resources/fonts/big-shoulders-display-latin-wght.woff2` (from the Google Fonts Latin subset of the upstream OFL release) | SIL Open Font License 1.1, `resources/fonts/OFL.txt` (Copyright 2019 The Big Shoulders Project Authors) | 35,436 bytes, woff2 | Public page only: numerals, team names, clock and headings. Loaded through Vite from `resources/css` with `font-display: swap`. No CDN request | Added in SEMS-15 (D-D of the ticket), reported separately from the page budget of NFR-PERF-005 |
+| SEMS mark and lockups | `public/images/brand/sems-*.svg`, `public/favicon.svg`, app icon sources `frontend/apps/*/public/icon.svg` | Project artwork (D48) | under 2 KB each | Favicon, app icons, wordmark, panel brand | Added in SEMS-15 |
+
+The PWAs keep the system font stack, and the panels keep the Inter files Filament ships locally. `Panel::font()` is never called, because its default provider loads from `fonts.bunny.net`, which the CSP blocks.
+
 ## Commands
 
 | Purpose | Command |
