@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { SyncPill } from '@sems/ui';
+import { RotateCw } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useSyncStore } from '../../features/outbox/useSyncStore';
@@ -60,6 +61,7 @@ const linkNote = computed(() =>
         <SyncPill
             :state="status.state"
             :label="short"
+            :icon="retrying ? RotateCw : undefined"
             :class="retrying ? 'bg-warning-bg text-warning-ink' : undefined"
             :data-tone="retrying ? 'warning' : undefined"
         />

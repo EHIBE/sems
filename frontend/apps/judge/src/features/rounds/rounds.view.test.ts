@@ -610,6 +610,8 @@ describe('score entry for screen readers', () => {
         expect(pill).toContain('data-tone="warning"');
         expect(pill).toContain('bg-warning-bg');
         expect(pill).not.toContain('bg-danger-bg');
+        expect(html).toContain('lucide-rotate-cw');
+        expect(html).not.toContain('lucide-circle-x');
     });
 
     it('keeps the failing-send banner with Send now off the score sheet only', async () => {
