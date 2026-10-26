@@ -123,7 +123,8 @@ it('says so when nothing waits for release', function (): void {
 
     releaseWidget(SsgUpcomingReleasesWidget::class)
         ->assertSee('Nothing is waiting for release')
-        ->assertSee('An approved final ranking is listed here until the release run publishes it.');
+        ->assertSee('An approved final ranking is listed here until the release run publishes it.')
+        ->assertDontSeeHtml('fi-ta-empty-state-icon-bg');
 });
 
 it('says so when no edition is current', function (): void {
@@ -140,7 +141,8 @@ it('labels a rehearsal edition and says it is never published', function (): voi
 
     releaseWidget(TvpUpcomingReleasesWidget::class)
         ->assertSee('Upcoming releases (Rehearsal)')
-        ->assertSee('Rehearsal edition. Approved final rankings waiting for the public release.')
+        ->assertSee('Approved final rankings waiting for the public release.')
+        ->assertDontSee('Rehearsal edition.')
         ->assertSee('Rehearsal editions are not published')
         ->assertDontSee('Goes out in');
 });
@@ -241,6 +243,9 @@ it('labels a rehearsal edition and reports it as not published', function (): vo
         ->assertSee('Release status (Rehearsal)')
         ->assertSee('Rehearsal editions are not published.')
         ->assertSee('Not published')
+        ->assertSee('1 approved final ranking stays off the public page.')
+        ->assertDontSee('Snapshot freshness')
+        ->assertDontSee('Rehearsal edition.')
         ->assertDontSee('Release late');
 });
 
@@ -276,6 +281,13 @@ it('refuses the release status to the other roles', function (Role $role): void 
 
     releaseWidget(JpgReleaseStatusWidget::class)->assertForbidden();
 })->with([Role::SsgOfficer, Role::CoaMember, Role::Volunteer]);
+
+it('puts the release widgets in the order of each dashboard', function (): void {
+    expect(TvpReleaseStatusWidget::getSort())->toBe(10)
+        ->and(TvpUpcomingReleasesWidget::getSort())->toBe(20)
+        ->and(SsgUpcomingReleasesWidget::getSort())->toBe(20)
+        ->and(JpgReleaseStatusWidget::getSort())->toBe(20);
+});
 
 it('registers each widget in its own panels only', function (string $panel, string $widget, bool $registered): void {
     expect(in_array($widget, Filament::getPanel($panel)->getWidgets(), true))->toBe($registered);

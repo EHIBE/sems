@@ -49,7 +49,7 @@ it('shows nothing of an edition to a volunteer even when the component is forced
     expect($text)->not->toContain('Intramurals 2026');
 });
 
-it('shows the current edition with its status, type, dates and release delay', function (string $widget, string $panel, Role $role): void {
+it('shows the current edition with its status, type, dates and release delay on one line', function (string $widget, string $panel, Role $role): void {
     Filament::setCurrentPanel($panel);
     actingAs(Users::with($role));
     Edition::factory()->real()->active()->createOne([
@@ -60,7 +60,8 @@ it('shows the current edition with its status, type, dates and release delay', f
         'release_delay_minutes' => 90,
     ]);
 
-    $text = PlainText::of(Livewire::test($widget)->assertOk()->html());
+    $html = Livewire::test($widget)->assertOk()->html();
+    $text = PlainText::of($html);
 
     expect($text)->toContain('Current edition')
         ->and($text)->not->toContain('(Rehearsal)')
@@ -69,13 +70,14 @@ it('shows the current edition with its status, type, dates and release delay', f
         ->and($text)->toContain('Type Real')
         ->and($text)->toContain('12 Dec to 19 Dec 2026')
         ->and($text)->toContain('Release delay 90 min')
-        ->and($text)->toContain('Rehearsal edition None');
+        ->and($text)->toContain('Rehearsal edition None')
+        ->and(substr_count($html, 'fi-wi-stats-overview-stat'))->toBe(0);
 })->with([
     'jpg' => [JpgEditionOverviewWidget::class, 'jpg', Role::JpgAdmin],
     'ssg' => [SsgEditionOverviewWidget::class, 'ssg', Role::SsgOfficer],
 ]);
 
-it('labels a rehearsal edition and still shows it', function (): void {
+it('labels a rehearsal edition once in the heading and still shows it', function (): void {
     Filament::setCurrentPanel('ssg');
     actingAs(Users::with(Role::SsgOfficer));
     Edition::factory()->rehearsal()->active()->createOne(['name' => 'Training run']);
@@ -83,7 +85,7 @@ it('labels a rehearsal edition and still shows it', function (): void {
     $text = PlainText::of(Livewire::test(SsgEditionOverviewWidget::class)->html());
 
     expect($text)->toContain('Current edition (Rehearsal)')
-        ->and($text)->toContain('Rehearsal edition. ')
+        ->and($text)->not->toContain('Rehearsal edition. ')
         ->and($text)->toContain('Edition Training run')
         ->and($text)->toContain('Type Rehearsal')
         ->and($text)->toContain('Rehearsal edition Exists');
@@ -113,7 +115,7 @@ it('shows the empty state when there is no edition at all', function (): void {
         ->and($text)->toContain('Create one to train with fake data');
 });
 
-it('links the edition tile to the edition list in the ssg panel only', function (): void {
+it('links the edition name to the edition list in the ssg panel only', function (): void {
     Edition::factory()->real()->active()->createOne();
 
     Filament::setCurrentPanel('ssg');

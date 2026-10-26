@@ -8,5 +8,5 @@ use App\Features\PublicRanking\Filament\Support\Widgets\ReleaseStatusWidgetBase;
 
 final class ReleaseStatusWidget extends ReleaseStatusWidgetBase
 {
-    protected static ?int $sort = 30;
+    protected static ?int $sort = 10;
 }

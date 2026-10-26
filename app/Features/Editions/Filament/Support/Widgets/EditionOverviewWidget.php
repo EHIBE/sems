@@ -7,23 +7,21 @@ namespace App\Features\Editions\Filament\Support\Widgets;
 use App\Features\Editions\Contracts\CurrentEdition;
 use App\Features\Editions\DTOs\EditionData;
 use App\Features\Editions\Enums\EditionKind;
-use App\Features\Editions\Enums\EditionStatus;
 use App\Features\Editions\Models\Edition;
 use App\Shared\Authorization\Actor;
 use App\Shared\Filament\EditionLabel;
+use BackedEnum;
 use Filament\Facades\Filament;
-use Filament\Support\Icons\Heroicon;
-use Filament\Widgets\StatsOverviewWidget;
-use Filament\Widgets\StatsOverviewWidget\Stat;
+use Filament\Widgets\Widget;
 use Illuminate\Support\Facades\Gate;
 
-abstract class EditionOverviewWidget extends StatsOverviewWidget
+abstract class EditionOverviewWidget extends Widget
 {
-    protected static ?int $sort = 1;
+    protected static ?int $sort = 70;
 
-    protected ?string $pollingInterval = null;
+    protected string $view = 'filament.widgets.fact-line';
 
-    protected int|array|null $columns = ['default' => 1, 'md' => 3];
+    protected int|string|array $columnSpan = 'full';
 
     private ?EditionData $edition = null;
 
@@ -47,83 +45,68 @@ abstract class EditionOverviewWidget extends StatsOverviewWidget
         return null;
     }
 
-    protected function getHeading(): ?string
-    {
-        return EditionLabel::heading('Current edition', $this->currentEdition()?->isRehearsal() === true);
-    }
-
-    protected function getDescription(): ?string
-    {
-        return EditionLabel::description(
-            'The edition this panel is working on, with its status, dates and release delay.',
-            $this->currentEdition()?->isRehearsal() === true,
-        );
-    }
-
     /**
-     * @return array<int, Stat>
+     * @return array{heading: string, description: string, facts: list<array{label: string, value: string, url: ?string, color: ?string, icon: string|BackedEnum|null}>, notes: list<string>}
      */
-    protected function getStats(): array
+    protected function getViewData(): array
     {
-        if (! self::allowed()) {
-            return [];
-        }
-
         $edition = $this->currentEdition();
-
-        if (! $edition instanceof EditionData) {
-            return [
-                Stat::make('Current edition', 'None')
-                    ->description('Create and activate an edition first')
-                    ->descriptionIcon(Heroicon::OutlinedExclamationTriangle)
-                    ->icon(Heroicon::OutlinedFlag)
-                    ->color('warning')
-                    ->url($this->editionUrl()),
-                $this->rehearsalStat(),
-            ];
-        }
+        $rehearsalExists = self::allowed() && $this->rehearsalExists();
 
         return [
-            Stat::make('Edition', $edition->name)
-                ->description('Year '.$edition->year)
-                ->descriptionIcon(Heroicon::OutlinedCalendar)
-                ->icon(Heroicon::OutlinedFlag)
-                ->url($this->editionUrl()),
-            Stat::make('Status', $edition->status->getLabel())
-                ->description($this->statusDescription($edition))
-                ->descriptionIcon($edition->status->getIcon())
-                ->color($edition->status->getColor()),
-            Stat::make('Type', $edition->kind->getLabel())
-                ->description($edition->isRehearsal() ? 'Training data, never published' : 'Results can reach the public page')
-                ->descriptionIcon($edition->kind->getIcon())
-                ->color($edition->kind->getColor()),
-            Stat::make('Dates', $edition->startsOn->format('d M').' to '.$edition->endsOn->format('d M Y'))
-                ->description('First and last day')
-                ->descriptionIcon(Heroicon::OutlinedCalendarDays),
-            Stat::make('Release delay', $edition->releaseDelayMinutes.' min')
-                ->description('Wait before verified results are published')
-                ->descriptionIcon(Heroicon::OutlinedClock),
-            $this->rehearsalStat(),
+            'heading' => EditionLabel::heading('Current edition', $edition?->isRehearsal() === true),
+            'description' => 'The edition this panel is working on.',
+            'facts' => self::allowed() ? $this->facts($edition, $rehearsalExists) : [],
+            'notes' => self::allowed() ? $this->notes($edition, $rehearsalExists) : [],
         ];
     }
 
-    private function rehearsalStat(): Stat
+    /**
+     * @return list<array{label: string, value: string, url: ?string, color: ?string, icon: string|BackedEnum|null}>
+     */
+    private function facts(?EditionData $edition, bool $rehearsalExists): array
     {
-        $exists = $this->rehearsalExists();
+        $rehearsal = $this->fact('Rehearsal edition', $rehearsalExists ? 'Exists' : 'None');
 
-        return Stat::make('Rehearsal edition', $exists ? 'Exists' : 'None')
-            ->description($exists ? 'Available for training' : 'Create one to train with fake data')
-            ->descriptionIcon(Heroicon::OutlinedBeaker)
-            ->color($exists ? 'warning' : 'gray');
+        if (! $edition instanceof EditionData) {
+            return [$this->fact('Current edition', 'None', $this->editionUrl()), $rehearsal];
+        }
+
+        return [
+            $this->fact('Edition', $edition->name, $this->editionUrl()),
+            $this->fact('Year', (string) $edition->year),
+            $this->fact('Status', $edition->status->getLabel(), color: $edition->status->getColor(), icon: $edition->status->getIcon()),
+            $this->fact('Type', $edition->kind->getLabel(), color: $edition->kind->getColor(), icon: $edition->kind->getIcon()),
+            $this->fact('Dates', $edition->startsOn->format('d M').' to '.$edition->endsOn->format('d M Y')),
+            $this->fact('Release delay', $edition->releaseDelayMinutes.' min'),
+            $rehearsal,
+        ];
     }
 
-    private function statusDescription(EditionData $edition): string
+    /**
+     * @return list<string>
+     */
+    private function notes(?EditionData $edition, bool $rehearsalExists): array
     {
-        return match ($edition->status) {
-            EditionStatus::Draft => 'Not running yet',
-            EditionStatus::Active => 'Running now',
-            EditionStatus::Closed => 'Finished, standings stay visible',
-        };
+        $notes = [];
+
+        if (! $edition instanceof EditionData) {
+            $notes[] = 'Create and activate an edition first.';
+        }
+
+        if (! $rehearsalExists) {
+            $notes[] = 'No rehearsal edition yet. Create one to train with fake data.';
+        }
+
+        return $notes;
+    }
+
+    /**
+     * @return array{label: string, value: string, url: ?string, color: ?string, icon: string|BackedEnum|null}
+     */
+    private function fact(string $label, string $value, ?string $url = null, ?string $color = null, string|BackedEnum|null $icon = null): array
+    {
+        return ['label' => $label, 'value' => $value, 'url' => $url, 'color' => $color, 'icon' => $icon];
     }
 
     private function rehearsalExists(): bool

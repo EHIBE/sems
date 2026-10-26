@@ -48,7 +48,7 @@ abstract class ReleaseStatusWidgetBase extends StatsOverviewWidget
 
     protected function getDescription(): ?string
     {
-        return EditionLabel::description('When the public ranking page was last updated and what is still waiting.', $this->isRehearsal());
+        return 'When the public ranking page was last updated and what is still waiting.';
     }
 
     /**
@@ -66,6 +66,10 @@ abstract class ReleaseStatusWidgetBase extends StatsOverviewWidget
                     ->icon(Heroicon::OutlinedMegaphone)
                     ->color('gray'),
             ];
+        }
+
+        if ($overview->isRehearsal) {
+            return [$this->rehearsal($overview)];
         }
 
         return [
@@ -92,15 +96,22 @@ abstract class ReleaseStatusWidgetBase extends StatsOverviewWidget
         return $overview instanceof ReleaseOverviewData && $overview->isRehearsal;
     }
 
+    private function rehearsal(ReleaseOverviewData $overview): Stat
+    {
+        return Stat::make('Public release', ReleaseFreshness::NotPublished->getLabel())
+            ->icon(Heroicon::OutlinedMegaphone)
+            ->description('Rehearsal editions are not published. '.$overview->totalCount().($overview->totalCount() === 1 ? ' approved final ranking stays' : ' approved final rankings stay').' off the public page.')
+            ->descriptionIcon(Heroicon::OutlinedNoSymbol)
+            ->color('gray')
+            ->extraAttributes(['class' => 'tabular-nums']);
+    }
+
     private function lastRelease(ReleaseOverviewData $overview): Stat
     {
         $stat = Stat::make('Last release', $this->time($overview->lastReleasedAt))
             ->icon(Heroicon::OutlinedMegaphone)
+            ->extraAttributes(['class' => 'tabular-nums'])
             ->url(route('home'), shouldOpenInNewTab: true);
-
-        if ($overview->isRehearsal) {
-            return $stat->description('Rehearsal editions are not published.')->descriptionIcon(Heroicon::OutlinedNoSymbol)->color('gray');
-        }
 
         if ($overview->snapshotVersion === null) {
             return $stat->description('No release has run yet.')->descriptionIcon(Heroicon::OutlinedMinusCircle)->color('gray');
@@ -121,6 +132,7 @@ abstract class ReleaseStatusWidgetBase extends StatsOverviewWidget
 
         return Stat::make('Snapshot freshness', $value)
             ->icon(Heroicon::OutlinedClock)
+            ->extraAttributes(['class' => 'tabular-nums'])
             ->description($this->freshnessText($freshness, $overview))
             ->descriptionIcon($freshness->getIcon())
             ->color($freshness->getColor());
@@ -139,17 +151,9 @@ abstract class ReleaseStatusWidgetBase extends StatsOverviewWidget
 
     private function results(ReleaseOverviewData $overview): Stat
     {
-        $stat = Stat::make('Results released', $overview->isRehearsal ? 'Not published' : $overview->releasedCount.' of '.$overview->totalCount())
-            ->icon(Heroicon::OutlinedTrophy);
-
-        if ($overview->isRehearsal) {
-            return $stat
-                ->description($overview->totalCount().' approved final rankings, none published in a rehearsal.')
-                ->descriptionIcon(Heroicon::OutlinedNoSymbol)
-                ->color('gray');
-        }
-
-        return $stat
+        return Stat::make('Results released', $overview->releasedCount.' of '.$overview->totalCount())
+            ->icon(Heroicon::OutlinedTrophy)
+            ->extraAttributes(['class' => 'tabular-nums'])
             ->description($overview->waitingCount().' waiting for release')
             ->descriptionIcon($overview->waitingCount() === 0 ? Heroicon::OutlinedCheckCircle : Heroicon::OutlinedClock)
             ->color($overview->waitingCount() === 0 ? 'success' : 'info');

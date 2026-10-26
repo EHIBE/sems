@@ -16,6 +16,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
+use Illuminate\Contracts\View\View;
 
 abstract class UpcomingReleasesWidgetBase extends TableWidget
 {
@@ -44,7 +45,7 @@ abstract class UpcomingReleasesWidgetBase extends TableWidget
     {
         return $table
             ->heading(fn (): string => EditionLabel::heading('Upcoming releases', $this->isRehearsal()))
-            ->description(fn (): string => EditionLabel::description('Approved final rankings waiting for the public release.', $this->isRehearsal()))
+            ->description('Approved final rankings waiting for the public release.')
             ->records(fn (): array => $this->rows())
             ->columns([
                 TextColumn::make('event')
@@ -55,6 +56,7 @@ abstract class UpcomingReleasesWidgetBase extends TableWidget
                 TextColumn::make('release_at')
                     ->label('Release time')
                     ->icon(Heroicon::OutlinedClock)
+                    ->extraAttributes(['class' => 'tabular-nums'])
                     ->tooltip('Shown in Asia/Manila time'),
                 TextColumn::make('countdown')
                     ->label('Countdown')
@@ -71,6 +73,11 @@ abstract class UpcomingReleasesWidgetBase extends TableWidget
                     ->url(fn (): string => route('home'), shouldOpenInNewTab: true),
             ])
             ->defaultSort('release_at')
+            ->emptyState(static fn (Table $table): View => view('filament.widgets.table-empty-state', [
+                'icon' => $table->getEmptyStateIcon(),
+                'heading' => $table->getEmptyStateHeading(),
+                'description' => $table->getEmptyStateDescription(),
+            ]))
             ->paginated(false)
             ->emptyStateIcon(fn (): Heroicon => $this->isRehearsal() ? Heroicon::OutlinedNoSymbol : Heroicon::OutlinedCheckCircle)
             ->emptyStateHeading(fn (): string => $this->emptyHeading())
