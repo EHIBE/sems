@@ -8,6 +8,7 @@ use App\Shared\Authorization\Role;
 use Filament\Facades\Filament;
 
 use function Pest\Laravel\actingAs;
+use function Pest\Laravel\followingRedirects;
 use function Pest\Laravel\get;
 
 $panelCases = [];
@@ -62,7 +63,7 @@ it('closes a panel to a deactivated staff user', function (): void {
 it('lets an active staff user open the panel of their role', function (Role $role, string $path): void {
     actingAs(Support::userWithRole($role));
 
-    get($path)->assertOk();
+    followingRedirects()->get($path)->assertOk();
 })->with([
     'jpg administrator' => [Role::JpgAdmin, '/jpg'],
     'ssg officer' => [Role::SsgOfficer, '/ssg'],

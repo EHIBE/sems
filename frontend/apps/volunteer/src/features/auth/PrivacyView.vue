@@ -6,7 +6,8 @@ import {
     ErrorState,
     SkeletonRows,
 } from '@sems/ui';
-import { onMounted } from 'vue';
+import { FileX } from 'lucide-vue-next';
+import { computed, onMounted } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import AuthFrame from '../../shared/chrome/AuthFrame.vue';
 import { usePrivacyStore } from './usePrivacyStore';
@@ -16,11 +17,22 @@ const privacy = usePrivacyStore();
 const session = useSessionStore();
 const router = useRouter();
 
+const hasNotice = computed(
+    () => privacy.status === 'ready' && privacy.text.trim() !== '',
+);
+const blank = computed(
+    () => privacy.status === 'ready' && privacy.text.trim() === '',
+);
+
 function load(): void {
     void privacy.load();
 }
 
 async function accept(): Promise<void> {
+    if (!hasNotice.value) {
+        return;
+    }
+
     await session.acknowledgePrivacy();
     await router.replace({ name: 'home' });
 }
@@ -45,12 +57,22 @@ onMounted(load);
                 label="Loading the privacy notice"
             />
 
-            <template v-else-if="privacy.status === 'ready'">
+            <ErrorState
+                v-else-if="blank"
+                data-testid="notice-blank"
+                title="The privacy notice is not available yet"
+                description="Ask SSG to add it, then tap Try again."
+                :icon="FileX"
+                action-label="Try again"
+                @action="load"
+            />
+
+            <template v-else-if="hasNotice">
                 <Alert v-if="privacy.fromCache" tone="info">
                     This is the copy saved on your device.
                 </Alert>
                 <p
-                    class="border-lane border-y-2 py-4 text-lg whitespace-pre-line"
+                    class="border-lane max-w-prose border-y py-4 text-lg whitespace-pre-line"
                     data-testid="notice"
                 >
                     {{ privacy.text }}
@@ -69,7 +91,7 @@ onMounted(load);
                 v-if="!session.privacyAcknowledged"
                 size="lg"
                 block
-                :disabled="privacy.status !== 'ready'"
+                :disabled="!hasNotice"
                 @click="accept"
             >
                 I have read this

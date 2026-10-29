@@ -3,12 +3,7 @@ import { FormField, Stepper } from '@sems/ui';
 import { computed } from 'vue';
 import type { CriterionModel } from '../rounds/model';
 import { formatWeight } from '../rounds/present';
-import {
-    describeScale,
-    exactThousandths,
-    stepperRulesOf,
-    type Scale,
-} from './scale';
+import { exactThousandths, stepperRulesOf, type Scale } from './scale';
 
 const props = defineProps<{
     criterion: CriterionModel;
@@ -23,13 +18,12 @@ const emit = defineEmits<{
 }>();
 
 const rules = computed(() => stepperRulesOf(props.scale));
-const label = computed(
-    () =>
-        `${props.criterion.name} (${formatWeight(props.criterion.weightHundredths)}%)`,
+const weightShort = computed(
+    () => `${formatWeight(props.criterion.weightHundredths)}%`,
 );
-const hint = computed(
+const weight = computed(
     () =>
-        `Counts for ${formatWeight(props.criterion.weightHundredths)}% of the total. Allowed: ${describeScale(props.scale)}.`,
+        `Counts for ${formatWeight(props.criterion.weightHundredths)}% of the total.`,
 );
 
 const model = computed<number | null>({
@@ -51,20 +45,29 @@ const model = computed<number | null>({
 
 <template>
     <FormField
-        :label="label"
-        :hint="hint"
+        :label="criterion.name"
+        :hint="weight"
         :data-criterion="criterion.id"
-        class="border-lane border-t-2 pt-4"
+        class="grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 py-3 [&>div[aria-live]]:col-span-2 [&>label]:col-start-1 [&>label]:row-start-1 [&>label]:self-end [&>label]:text-lg [&>label]:leading-snug [&>label]:font-bold [&>label]:break-words [&>p]:sr-only"
     >
+        <div
+            class="text-fg col-start-1 row-start-2 self-start text-base tabular-nums"
+            aria-hidden="true"
+            data-testid="criterion-weight"
+        >
+            {{ weightShort }}
+        </div>
         <Stepper
             v-model="model"
             :min="rules.min"
             :max="rules.max"
             :step="rules.step"
             :decimals="rules.decimals"
-            :label="label"
+            :increment-label="`Increase ${criterion.name}`"
+            :decrement-label="`Decrease ${criterion.name}`"
             size="lg"
             :disabled="disabled"
+            class="col-start-2 row-span-2 row-start-1 w-52"
         />
     </FormField>
 </template>

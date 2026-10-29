@@ -46,7 +46,7 @@ const CATEGORIES: readonly string[] = [
 ];
 
 export const ROUND_LOCKED_REASON =
-    'This round is locked, so these changes were not saved. Ask COA to unlock it if you must change your scores.';
+    'This round is locked, so these changes were not saved. Ask the event staff if you must change your scores.';
 
 function isCategory(value: unknown): value is FailureCategory {
     return typeof value === 'string' && CATEGORIES.includes(value);
@@ -232,7 +232,7 @@ export function createJudgeTransport(api: ScoringApi): Transport {
                     case 'forfeit':
                     case 'forfeit_attachment':
                         return needsFix(
-                            'This item does not belong to this app. Discard it.',
+                            'This does not belong to this app. Discard it.',
                         );
                 }
             } catch (error) {

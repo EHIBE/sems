@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUpdate, onUpdated, ref } from 'vue';
 import AnimatedPoints from './AnimatedPoints.vue';
+import { stripePaint } from './colors';
 import { laneShare } from './motion';
-import { ordinal, plural } from './snapshot';
-import { chipPaint } from './colors';
-import TeamChip from './TeamChip.vue';
+import { formatPoints, ordinal, plural } from './snapshot';
 import type { StandingRow } from './types';
 import { useLaneMotion } from './useLaneMotion';
 
@@ -13,39 +12,39 @@ const props = defineProps<{
     movement: Record<string, number>;
 }>();
 
+const body = ref<HTMLElement | null>(null);
+
 const highlightLeader = computed(
     () => props.rows.length > 1 && props.rows.some((row) => row.rank !== 1),
 );
-
-const body = ref<HTMLElement | null>(null);
 
 const best = computed(() =>
     props.rows.reduce((top, row) => Math.max(top, row.points), 0),
 );
 
+useLaneMotion(body, { onBeforeUpdate, onUpdated });
+
 function share(row: StandingRow): string {
     return laneShare(row.points, best.value).toFixed(4);
 }
-
-function markerFill(row: StandingRow): string | undefined {
-    return chipPaint(
-        row.department.colors.fill,
-        row.department.colors.text,
-        row.department.colors.outline,
-    ).backgroundColor;
-}
-
-useLaneMotion(body, { onBeforeUpdate, onUpdated });
 
 function isLeader(row: StandingRow): boolean {
     return highlightLeader.value && row.rank === 1;
 }
 
-function tiedWith(row: StandingRow): string {
-    if (!row.tied) {
-        return '';
+function gap(row: StandingRow): string {
+    const behind = Math.round((best.value - row.points) * 10) / 10;
+
+    if (behind > 0) {
+        return `${formatPoints(behind)} behind`;
     }
 
+    return props.rows.length > 1 && !highlightLeader.value
+        ? 'Level on points'
+        : 'Leads';
+}
+
+function tiedWith(row: StandingRow): string {
     const others = props.rows
         .filter(
             (other) =>
@@ -66,87 +65,79 @@ function places(code: string): number {
 function movedLabel(code: string): string {
     const moved = places(code);
 
-    if (moved === 0) {
-        return '';
-    }
-
     return `${moved > 0 ? 'Up' : 'Down'} ${plural(Math.abs(moved), 'place')}`;
 }
 </script>
 
 <template>
-    <table class="pub-board">
-        <caption class="sr-only">
-            Department standings, ranked by points
-        </caption>
-        <thead>
-            <tr>
-                <th scope="col" class="pub-c-rank">Rank</th>
-                <th scope="col">Department</th>
-                <th scope="col" class="pub-c-pts">Points</th>
-            </tr>
-        </thead>
-        <tbody ref="body">
-            <tr
-                v-for="(row, index) in rows"
-                :key="row.department.code"
-                class="pub-lane"
-                :class="{ 'pub-leader': isLeader(row) }"
-                :data-code="row.department.code"
-                :style="{ '--i': Math.min(index, 8), '--p': share(row) }"
+    <ol
+        ref="body"
+        class="pub-lanes"
+        aria-label="Department standings, ranked by points"
+    >
+        <li
+            v-for="row in rows"
+            :key="row.department.code"
+            class="pub-lane"
+            :class="{ 'pub-leader': isLeader(row) }"
+            :data-code="row.department.code"
+            :style="{ '--p': share(row) }"
+        >
+            <span class="pub-lane-rank"
+                ><span class="sr-only">Rank </span>{{ row.rank }}</span
             >
-                <td>
-                    <span class="pub-plate"
-                        ><span class="sr-only">Rank </span>{{ row.rank }}</span
-                    >
-                </td>
-                <th scope="row">
-                    <span class="pub-ident">
-                        <TeamChip
-                            :code="row.department.code"
-                            :colors="row.department.colors"
-                        />
-                        <span class="pub-team">{{
-                            row.department.team_name
-                        }}</span>
-                    </span>
-                    <span class="pub-dept pub-block">{{
-                        row.department.name
-                    }}</span>
-                    <span class="pub-meta pub-block"
-                        >{{ plural(row.events_counted, 'event') }} counted. Gold
-                        {{ row.gold }}, silver {{ row.silver }}, bronze
-                        {{ row.bronze }}</span
-                    >
-                    <span v-if="row.tied" class="pub-tag pub-tag-tied">{{
-                        tiedWith(row)
-                    }}</span>
-                    <span class="pub-track" aria-hidden="true">
-                        <span class="pub-track-fill"></span>
-                        <span
-                            class="pub-track-marker"
-                            :style="{ backgroundColor: markerFill(row) }"
-                        ></span>
-                    </span>
-                </th>
-                <td class="pub-c-pts">
-                    <AnimatedPoints :value="row.points" />
-                    <span class="pub-unit">pts</span>
+            <span class="pub-run" aria-hidden="true">
+                <span class="pub-bibplate">
                     <span
-                        v-if="places(row.department.code) !== 0"
-                        class="pub-move"
-                        :class="
-                            places(row.department.code) > 0
-                                ? 'pub-move-up'
-                                : 'pub-move-down'
-                        "
-                        ><span aria-hidden="true">{{
-                            places(row.department.code) > 0 ? '▲' : '▼'
-                        }}</span>
-                        {{ movedLabel(row.department.code) }}</span
+                        class="pub-bib-stripe"
+                        :style="stripePaint(row.department.colors)"
+                    ></span>
+                    <span class="pub-bib-code">{{ row.department.code }}</span>
+                    <span class="pub-pins"></span>
+                </span>
+            </span>
+            <span class="pub-lane-score">
+                <AnimatedPoints :value="row.points" />
+                <span class="pub-unit">pts</span>
+            </span>
+            <span class="pub-lane-who">
+                <span class="sr-only">{{ `${row.department.code}, ` }}</span>
+                <span class="pub-team">{{ row.department.team_name }}</span>
+                <span v-if="row.tied" class="pub-tag pub-tag-tied">{{
+                    tiedWith(row)
+                }}</span>
+                <span
+                    v-if="places(row.department.code) !== 0"
+                    class="pub-move"
+                    :data-direction="
+                        places(row.department.code) > 0 ? 'up' : 'down'
+                    "
+                    ><svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="3"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
                     >
-                </td>
-            </tr>
-        </tbody>
-    </table>
+                        <path d="M12 19V5M5 12l7-7 7 7" /></svg
+                    >{{ movedLabel(row.department.code) }}</span
+                >
+            </span>
+            <span class="pub-gap">{{ gap(row) }}</span>
+            <span class="pub-lane-meta"
+                ><span class="pub-lane-dept">{{
+                    `${row.department.name}. `
+                }}</span
+                ><span class="pub-lane-events">{{
+                    `${plural(row.events_counted, 'event')} counted. `
+                }}</span
+                >Gold {{ row.gold }}, silver {{ row.silver }}, bronze
+                {{ row.bronze }}</span
+            >
+        </li>
+    </ol>
 </template>

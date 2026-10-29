@@ -66,7 +66,9 @@ it('counts the accounts of every role and the inactive ones', function (): void 
         ->and($text)->toContain('COA members 2')
         ->and($text)->toContain('TVP staff 1')
         ->and($text)->toContain('Volunteers 3')
-        ->and($text)->toContain('Inactive accounts 1');
+        ->and($text)->toContain('Inactive accounts 1')
+        ->and($text)->toContain('Inactive accounts cannot sign in until reactivated.')
+        ->and($text)->not->toContain('Runs the system and its settings');
 });
 
 it('counts the accounts by role in one place', function (): void {

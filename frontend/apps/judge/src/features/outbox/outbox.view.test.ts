@@ -20,16 +20,48 @@ async function openRound(pinia: Parameters<typeof useRoundStore>[0]) {
     return round;
 }
 
+function sendButton(html: string): string {
+    return (
+        /<button([^>]*)>(?:(?!<\/button>)[\s\S])*Send now/.exec(html)?.[1] ?? ''
+    );
+}
+
 describe('queue screen (SC-JDG, OFF)', () => {
     it('says nothing is waiting when everything was sent', async () => {
         const { text, html } = await renderPath(createWorld(), '/queue');
 
-        expect(text).toContain('Queue');
+        expect(text).toContain('Unsent scores');
         expect(text).toContain('Scores saved on this device');
         expect(text).toContain('Nothing is waiting');
         expect(text).toContain('Everything you scored has been sent.');
         expect(html).toContain('data-testid="last-sync"');
-        expect(text).toContain('Sync now');
+        expect(text).toContain('Send now');
+        expect(text).toContain('Last sent');
+        expect(text).not.toMatch(/sync/i);
+        expect(sendButton(html)).toContain('bg-transparent');
+        expect(sendButton(html)).not.toContain('bg-app-accent ');
+    });
+
+    it('makes Send now the main action while scores are waiting', async () => {
+        const world = createWorld();
+        const { html } = await renderPath(world, '/queue', {
+            prepare: async (pinia) => {
+                const round = await openRound(pinia);
+
+                world.backend.failNext(() =>
+                    problem(
+                        503,
+                        'server-error',
+                        'An unexpected error occurred.',
+                    ),
+                );
+                round.setScore(31, 1, 9000);
+                world.scheduler.advance(1000);
+                await settle();
+            },
+        });
+
+        expect(sendButton(html)).toContain('bg-app-accent ');
     });
 
     it('lists queued scores with a Queued badge while the device is offline', async () => {
@@ -48,18 +80,19 @@ describe('queue screen (SC-JDG, OFF)', () => {
 
         expect(text).toContain('Waiting to be sent');
         expect(text).toContain('Scores: Talent Show');
-        expect(text).toContain('2 scores for revision 1.');
+        expect(text).toContain('2 scores.');
         expect(html).toContain('data-state="queued"');
         expect(text).toContain('Queued');
         expect(text).toContain(
             'You are offline. Your scores are saved on this device.',
         );
-        expect(text).toContain('1 item is waiting to be sent.');
+        expect(text).not.toContain('Your scores are waiting to be sent.');
+        expect(html).not.toContain('data-banner="outbox"');
 
         expect(text).toContain('Discard');
     });
 
-    it('disables Sync now while offline', async () => {
+    it('disables Send now while offline', async () => {
         const world = createWorld();
         const { html } = await renderPath(world, '/queue', {
             prepare: async () => {
@@ -94,7 +127,7 @@ describe('queue screen (SC-JDG, OFF)', () => {
         );
         expect(text).toContain('Open the round');
         expect(text).toContain(
-            '1 item needs your attention before it can be sent.',
+            'Some scores need your attention before they can be sent.',
         );
     });
 
@@ -118,8 +151,12 @@ describe('queue screen (SC-JDG, OFF)', () => {
         });
 
         expect(html).toContain('data-state="failed"');
-        expect(text).toContain('Failed (retrying)');
-        expect(text).toContain('next try');
+        expect(text).toContain('Not sent yet, trying again');
+        expect(text.match(/trying again/g)).toHaveLength(1);
+        expect(text).toMatch(/Saved [^,.]+/);
+        expect(html).toContain('lucide-rotate-cw');
+        expect(text).not.toContain('revision');
+        expect(text).not.toContain(' ,');
     });
 
     it('moves sent work to its own list', async () => {
@@ -136,6 +173,8 @@ describe('queue screen (SC-JDG, OFF)', () => {
 
         expect(text).toContain('Sent recently');
         expect(text).toContain('Sent');
+        expect(text).toMatch(/Saved [^,]+, sent /);
+        expect(text).not.toContain(' ,');
         expect(text).toContain('Nothing is waiting');
     });
 

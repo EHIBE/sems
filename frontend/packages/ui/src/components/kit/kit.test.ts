@@ -22,21 +22,29 @@ import LaneRow from '../layout/LaneRow.vue';
 import PageHeader from '../layout/PageHeader.vue';
 import ConfirmDialog from '../overlay/ConfirmDialog.vue';
 import RankPlate from '../scoreboard/RankPlate.vue';
+import { SEMS_WORDMARK } from '../brand/artwork';
 import ScoreNumeral from '../scoreboard/ScoreNumeral.vue';
 import SyncPill from '../status/SyncPill.vue';
 import { syncPillStates } from '../status/syncPill';
 import type { SyncPillState } from '../status/syncPill';
 
 describe('Wordmark', () => {
-    it('shows the name with a decorative lane glyph and an optional app label', async () => {
+    it('draws the SEMS wordmark from the shared artwork with an optional app label', async () => {
         const plain = await render(Wordmark);
         const labelled = await render(Wordmark, { label: 'Judge' });
+        const svg = elementsOf(plain.html, 'svg')[0];
+        const paths = elementsOf(plain.html, 'path');
 
-        expect(textOf(plain.html)).toBe('SEMS');
-        expect(elementsOf(plain.html, 'svg')[0]?.get('aria-hidden')).toBe(
-            'true',
-        );
-        expect(textOf(labelled.html)).toBe('SEMS Judge');
+        expect(svg?.get('role')).toBe('img');
+        expect(svg?.get('aria-label')).toBe('SEMS');
+        expect(svg?.get('viewBox')).toBe(SEMS_WORDMARK.viewBox);
+        expect(paths.map((path) => path.get('d'))).toEqual([
+            SEMS_WORDMARK.body,
+            SEMS_WORDMARK.lead,
+        ]);
+        expect(plain.html).not.toContain('<rect');
+        expect(textOf(plain.html)).toBe('');
+        expect(textOf(labelled.html)).toBe('Judge');
     });
 
     it('scales with its size prop', async () => {
@@ -128,7 +136,9 @@ describe('LaneList and LaneRow', () => {
 
         expect(list?.get('role')).toBe('list');
         expect(list?.get('aria-label')).toBe('Standings');
-        expect(classesOf(list)).toContain('divide-y-2');
+        expect(classesOf(list)).toContain('divide-y');
+        expect(classesOf(list)).toContain('border-y');
+        expect(html).not.toMatch(/divide-y-2|border-y-2/);
         expect(classesOf(list)).toContain('divide-lane');
         expect(html).not.toContain('shadow-card');
         expect(elementsOf(html, 'li')).toHaveLength(2);
@@ -334,7 +344,8 @@ describe('OfflinePage', () => {
         expect(elementsOf(html, 'main')).toHaveLength(1);
         expect(elementsOf(html, 'h1')).toHaveLength(1);
         expect(textOf(html)).toContain('You are offline');
-        expect(textOf(html)).toContain('SEMS Volunteer');
+        expect(html).toContain('aria-label="SEMS"');
+        expect(textOf(html)).toContain('Volunteer');
         expect(textOf(html)).toContain('Try again');
         expect(elementsOf(html, 'button')).toHaveLength(1);
     });
@@ -439,7 +450,8 @@ describe('restyled kit', () => {
             appLabel: 'Judge',
         });
 
-        expect(textOf(html)).toContain('SEMS Judge');
+        expect(html).toContain('aria-label="SEMS"');
+        expect(textOf(html)).toContain('Judge');
         expect(elementsOf(html, 'h1')).toHaveLength(1);
     });
 

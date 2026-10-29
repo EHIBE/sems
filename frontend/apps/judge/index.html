@@ -7,16 +7,35 @@
             content="width=device-width, initial-scale=1, viewport-fit=cover"
         />
         <meta name="color-scheme" content="light dark" />
-        <meta name="theme-color" content="#D99625" />
+        <meta
+            name="theme-color"
+            content="#D99625"
+            media="(prefers-color-scheme: light)"
+            data-light="#D99625"
+            data-dark="#E8B04A"
+        />
+        <meta
+            name="theme-color"
+            content="#E8B04A"
+            media="(prefers-color-scheme: dark)"
+            data-light="#D99625"
+            data-dark="#E8B04A"
+        />
+        <script src="%BASE_URL%theme-init.js?v=3"></script>
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="referrer" content="no-referrer" />
         <title>SEMS Judge</title>
-        <link rel="icon" href="/judge/favicon.ico" sizes="48x48" />
+        <link
+            rel="icon"
+            href="%BASE_URL%favicon.svg?v=3"
+            type="image/svg+xml"
+        />
+        <link rel="icon" href="%BASE_URL%favicon.ico?v=3" sizes="48x48" />
         <link
             rel="apple-touch-icon"
-            href="/judge/apple-touch-icon-180x180.png"
+            href="%BASE_URL%apple-touch-icon-180x180.png?v=3"
         />
     </head>
     <body>

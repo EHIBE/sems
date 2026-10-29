@@ -4,10 +4,10 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vite-plus/test';
 import { sourceFiles } from '../testing/sources';
 
-const css = readFileSync(
-    join(dirname(fileURLToPath(import.meta.url)), '..', 'tokens.css'),
-    'utf8',
-);
+const sourceDirectory = join(dirname(fileURLToPath(import.meta.url)), '..');
+const css = ['palette.css', 'tokens.css']
+    .map((file) => readFileSync(join(sourceDirectory, file), 'utf8'))
+    .join('\n');
 
 function blockAfter(source: string, marker: string): string {
     const start = source.indexOf(marker);
@@ -124,6 +124,12 @@ const textPairs: Pair[] = [
     ['app-accent-text', 'app-accent-soft', 7],
     ['fg', 'app-accent-soft', 4.5],
     ['plate-ink', 'plate', 7],
+    ['infield-ink', 'infield', 7],
+    ['infield-ink', 'infield-deep', 7],
+    ['infield-muted', 'infield', 4.5],
+    ['infield-muted', 'infield-deep', 4.5],
+    ['bib-ink', 'bib', 7],
+    ['lead-ink', 'lead', 7],
 ];
 
 const componentPairs: Pair[] = [
@@ -141,6 +147,9 @@ const componentPairs: Pair[] = [
     ['app-accent-edge', 'surface-raised', 3],
     ['lane', 'page', 3],
     ['lane', 'surface-raised', 3],
+    ['infield-line', 'infield', 3],
+    ['bib', 'infield', 3],
+    ['lead', 'infield', 2.5],
 ];
 
 const themes: [string, Map<string, string>][] = [
@@ -175,7 +184,10 @@ describe('theme token sets', () => {
             .filter(([name, value]) => darkByAttribute.get(name) === value)
             .map(([name]) => name);
 
-        expect(unchanged.sort()).toEqual(['--sems-accent-fg']);
+        expect(unchanged.sort()).toEqual([
+            '--sems-accent-fg',
+            '--sems-lead-ink',
+        ]);
     });
 
     it('maps every token to a Tailwind theme variable', () => {

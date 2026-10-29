@@ -8,6 +8,7 @@ use App\Features\Submissions\Filament\Ssg\Resources\ResultMonitorResource\Pages\
 use App\Features\Submissions\Filament\Support\LatestVersionPerScope;
 use App\Features\Submissions\Filament\Support\ResultLabels;
 use App\Features\Submissions\Filament\Support\ResultListingContext;
+use App\Features\Submissions\Filament\Support\ResultPath;
 use App\Features\Submissions\Models\ResultVersion;
 use App\Features\Submissions\Support\DisplayTime;
 use App\Shared\Filament\PanelNavigationGroup;
@@ -20,6 +21,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
@@ -78,6 +80,7 @@ final class ResultMonitorResource extends Resource
                 TextColumn::make('state')
                     ->label('State')
                     ->badge()
+                    ->description(fn (ResultVersion $record): ?View => ResultPath::of($record))
                     ->sortable(),
                 TextColumn::make('submitted_at')
                     ->label('Age')

@@ -88,7 +88,7 @@ function describeProblem(error: ProblemError): Failure {
         case 409:
             return failure(
                 'round-locked',
-                'This round is locked. Ask COA to unlock it if you must change it.',
+                'This round is locked. Ask the event staff if you must change your scores.',
             );
         case 422:
             return failure(

@@ -52,7 +52,8 @@ describe('home states', () => {
 
         expect(html).toContain('data-testid="event-time"');
         expect(text).toContain('10:00');
-        expect(html).toContain('divide-y-2');
+        expect(html).toContain('divide-y');
+        expect(html).not.toContain('divide-y-2');
     });
 
     it('tells a person what to do when a day has no events', async () => {
@@ -144,7 +145,7 @@ describe('queue states', () => {
     it('tells the person they are caught up when nothing waits', async () => {
         const { text } = await renderPath(worldWith(), '/queue');
 
-        expect(text).toContain('Nothing is waiting');
-        expect(text).toContain('You are all caught up.');
+        expect(text).toContain('Nothing is waiting.');
+        expect(text).not.toContain('You are all caught up.');
     });
 });

@@ -13,7 +13,7 @@ export function rowPillOf(state: OutboxState): RowPill {
         case 'sent':
             return { state: 'synced', label: 'Sent' };
         case 'failed':
-            return { state: 'failed', label: 'Failed (retrying)' };
+            return { state: 'failed', label: 'Not sent yet, trying again' };
         case 'needs_fix':
             return { state: 'conflict', label: 'Needs fix' };
         default:

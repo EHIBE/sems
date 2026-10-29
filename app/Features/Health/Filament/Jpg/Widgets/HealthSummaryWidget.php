@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Health\Filament\Jpg\Widgets;
 
 use App\Features\Health\DTOs\HealthCardData;
+use App\Features\Health\Enums\HealthStatus;
 use App\Features\Health\Filament\Jpg\Pages\BackupPage;
 use App\Features\Health\Filament\Jpg\Pages\FailedJobsPage;
 use App\Features\Health\Filament\Jpg\Pages\HealthPage;
@@ -14,19 +15,18 @@ use App\Features\Health\Models\Queries\LastBackupQuery;
 use App\Features\Health\Models\Queries\QueueDepthQuery;
 use App\Features\Health\Models\Queries\SchedulerHeartbeatQuery;
 use Filament\Support\Icons\Heroicon;
-use Filament\Widgets\StatsOverviewWidget;
-use Filament\Widgets\StatsOverviewWidget\Stat;
-use Illuminate\Support\Str;
+use Filament\Widgets\Widget;
 
-final class HealthSummaryWidget extends StatsOverviewWidget
+/**
+ * @phpstan-type ReadingRow array{label: string, value: string, detail: string, tone: ?string, icon: Heroicon, url: ?string, loud: bool, attributes: array<string, string>}
+ */
+final class HealthSummaryWidget extends Widget
 {
-    protected static ?int $sort = 40;
+    protected static ?int $sort = 10;
 
     protected ?string $pollingInterval = '30s';
 
-    protected ?string $heading = 'System health';
-
-    protected ?string $description = 'The queue, failed jobs, last backup and scheduler. Refreshes every 30 seconds.';
+    protected string $view = 'filament.widgets.reading-rows';
 
     protected int|string|array $columnSpan = 'full';
 
@@ -56,42 +56,58 @@ final class HealthSummaryWidget extends StatsOverviewWidget
     }
 
     /**
-     * @return array<int, Stat>
+     * @return array{heading: string, description: string, pollingInterval: ?string, rows: list<ReadingRow>}
      */
-    protected function getStats(): array
+    protected function getViewData(): array
     {
-        if (! HealthPageAccess::allows('view')) {
-            return [
-                Stat::make('System health', 'Unavailable')
-                    ->description('The health readings are for the JPG administrator.')
-                    ->descriptionIcon(Heroicon::OutlinedMinusCircle)
-                    ->icon(Heroicon::OutlinedHeart)
-                    ->color('gray'),
-            ];
-        }
-
         return [
-            $this->stat('Queue', $this->queue->card(), Heroicon::OutlinedQueueList, HealthPage::getUrl()),
-            $this->stat('Failed jobs', $this->failedJobs->card(), Heroicon::OutlinedExclamationTriangle, FailedJobsPage::getUrl()),
-            $this->stat('Last backup', $this->backup->card(), Heroicon::OutlinedCloudArrowUp, BackupPage::getUrl()),
-            $this->stat('Scheduler', $this->scheduler->card(), Heroicon::OutlinedClock, HealthPage::getUrl()),
+            'heading' => 'System health',
+            'description' => 'Refreshes every 30 seconds. Select a reading to open its page.',
+            'pollingInterval' => $this->pollingInterval,
+            'rows' => $this->rows(),
         ];
     }
 
-    private function stat(string $label, HealthCardData $card, Heroicon $icon, string $url): Stat
+    /**
+     * @return list<ReadingRow>
+     */
+    private function rows(): array
     {
-        return Stat::make($label, $card->value)
-            ->icon($icon)
-            ->description($card->status->label().': '.$this->firstSentence($card->detail))
-            ->descriptionIcon($card->status->getIcon())
-            ->color($card->status->getColor())
-            ->url($url);
+        if (! HealthPageAccess::allows('view')) {
+            return [[
+                'label' => 'System health',
+                'value' => 'Unavailable',
+                'detail' => 'The health readings are for the JPG administrator.',
+                'tone' => null,
+                'icon' => Heroicon::OutlinedMinusCircle,
+                'url' => null,
+                'loud' => false,
+                'attributes' => [],
+            ]];
+        }
+
+        return [
+            $this->row('Queue', $this->queue->card(), HealthPage::getUrl()),
+            $this->row('Failed jobs', $this->failedJobs->card(), FailedJobsPage::getUrl()),
+            $this->row('Last backup', $this->backup->card(), BackupPage::getUrl()),
+            $this->row('Scheduler', $this->scheduler->card(), HealthPage::getUrl()),
+        ];
     }
 
-    private function firstSentence(string $detail): string
+    /**
+     * @return ReadingRow
+     */
+    private function row(string $label, HealthCardData $card, string $url): array
     {
-        $sentence = Str::before($detail, '. ');
-
-        return str_ends_with($sentence, '.') ? $sentence : $sentence.'.';
+        return [
+            'label' => $label,
+            'value' => $card->value,
+            'detail' => $card->status->label().': '.$card->summary,
+            'tone' => $card->status->getColor(),
+            'icon' => $card->status->getIcon(),
+            'url' => $url,
+            'loud' => $card->status === HealthStatus::Critical,
+            'attributes' => ['data-health-status' => $card->status->value],
+        ];
     }
 }

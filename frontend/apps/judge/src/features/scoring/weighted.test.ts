@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { scaleOf, type Scale } from './scale';
 import {
+    formatMaximum,
     formatTenths,
     formatTotal,
     roundHalfUpDiv,
     weightedTotal,
     weightHundredthsOf,
+    weightsAddUp,
     type WeightedCriterion,
 } from './weighted';
 
@@ -153,6 +155,54 @@ describe('weighted total', () => {
         );
 
         expect(formatTotal(total)).toBe('85.0');
+    });
+});
+
+describe('the real maximum', () => {
+    const scale = scaleFor(0, 10, 0.5);
+
+    function weightsOf(...weights: number[]): WeightedCriterion[] {
+        return weights.map((weight, index) => ({
+            id: index + 1,
+            weightHundredths: weight * 100,
+        }));
+    }
+
+    function full(criteria: WeightedCriterion[]): ReadonlyMap<number, number> {
+        return new Map(criteria.map((criterion) => [criterion.id, scale.maxT]));
+    }
+
+    it.each([
+        [[30, 40, 30], 1000, '100', true],
+        [[30, 30, 30], 900, '90', false],
+        [[40, 40, 30], 1100, '110', false],
+    ] as const)(
+        'is what full marks reach when the weights are %j',
+        (weights, maxTenths, label, addsUp) => {
+            const criteria = weightsOf(...weights);
+            const empty = weightedTotal(criteria, scale, new Map());
+            const top = weightedTotal(criteria, scale, full(criteria));
+
+            expect(empty.maxTenths).toBe(maxTenths);
+            expect(top.tenths).toBe(maxTenths);
+            expect(formatMaximum(empty)).toBe(label);
+            expect(weightsAddUp(empty)).toBe(addsUp);
+        },
+    );
+
+    it('keeps a tenth when the weights do not end in a whole point', () => {
+        const total = weightedTotal(
+            [{ id: 1, weightHundredths: 9950 }],
+            scale,
+            new Map(),
+        );
+
+        expect(formatMaximum(total)).toBe('99.5');
+        expect(weightsAddUp(total)).toBe(false);
+    });
+
+    it('does not warn about a round with no criteria', () => {
+        expect(weightsAddUp(weightedTotal([], scale, new Map()))).toBe(true);
     });
 });
 

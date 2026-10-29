@@ -51,7 +51,19 @@ export type {
     SyncPillDefinition,
     SyncPillState,
 } from './components/status/syncPill';
+export { default as ResultPath } from './components/status/ResultPath.vue';
+export {
+    describeResultPathStep,
+    resultPathLabels,
+    resultPathSteps,
+} from './components/status/resultPath';
+export type {
+    ResultPathStep,
+    ResultPathStepState,
+} from './components/status/resultPath';
 export { default as Wordmark } from './components/brand/Wordmark.vue';
+export { SEMS_MARK, SEMS_WORDMARK } from './components/brand/artwork';
+export type { BrandArtwork } from './components/brand/artwork';
 export { default as ScoreNumeral } from './components/scoreboard/ScoreNumeral.vue';
 export { default as RankPlate } from './components/scoreboard/RankPlate.vue';
 export { badgeVariants } from './components/status/badge.variants';
@@ -88,9 +100,11 @@ export { default as LaneRow } from './components/layout/LaneRow.vue';
 export { default as PageHeader } from './components/layout/PageHeader.vue';
 export {
     laneListClasses,
+    laneRowActiveClasses,
     laneRowClasses,
     laneRowInteractiveClasses,
 } from './components/layout/lane';
+export type { LaneTone } from './components/layout/lane';
 export { default as Card } from './components/layout/Card.vue';
 export { default as EmptyState } from './components/layout/EmptyState.vue';
 export { default as List } from './components/layout/List.vue';
@@ -149,7 +163,9 @@ export type {
 } from './logic/toast';
 
 export {
+    LEGACY_THEME_STORAGE_KEY,
     THEME_ATTRIBUTE,
+    THEME_COLOR_SELECTOR,
     THEME_MEDIA_QUERY,
     THEME_STORAGE_KEY,
     browserKeyValueStore,
@@ -159,6 +175,8 @@ export {
     nextThemePreference,
     parseThemePreference,
     resolveTheme,
+    syncThemeColor,
+    themeColorFor,
     themePreferences,
     useTheme,
 } from './theme/theme';
@@ -166,6 +184,7 @@ export type {
     KeyValueStore,
     ResolvedTheme,
     SystemThemeQuery,
+    ThemeColorMeta,
     ThemeController,
     ThemeDependencies,
     ThemePreference,

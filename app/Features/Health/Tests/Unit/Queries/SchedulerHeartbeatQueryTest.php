@@ -29,7 +29,8 @@ it('warns that no tick has been recorded yet', function (): void {
         ->and($card->value)->toBe('No tick yet')
         ->and($card->status)->toBe(HealthStatus::Warning)
         ->and($card->detail)->toContain('schedule:run')
-        ->and($card->detail)->toContain('3 minutes');
+        ->and($card->detail)->toContain('3 minutes')
+        ->and($card->summary)->toBe('the scheduler has not recorded a tick.');
 });
 
 it('is ok while the last tick is recent', function (): void {
@@ -40,7 +41,15 @@ it('is ok while the last tick is recent', function (): void {
 
     expect($card->status)->toBe(HealthStatus::Ok)
         ->and($card->value)->toBe('30 seconds ago')
-        ->and($card->detail)->toContain('Last tick 14 Dec 2026 13:59');
+        ->and($card->detail)->toContain('Last tick 14 Dec 2026 13:59')
+        ->and($card->summary)->toBe('the last tick came within the last 3 minutes.');
+});
+
+it('sums up a stale scheduler in plain words', function (): void {
+    $cache = HealthWorld::cache();
+    $cache->forever(HealthCacheKeys::HEARTBEAT, HealthWorld::ago(7200)->getTimestamp());
+
+    expect(healthSchedulerCard($cache)->summary)->toBe('no tick in the last 3 minutes.');
 });
 
 it('is ok at exactly the stale limit and critical one second after', function (int $ageSeconds, HealthStatus $expected): void {

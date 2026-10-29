@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from 'vue';
 import { cn } from '../../lib/cn';
+import { SEMS_WORDMARK } from './artwork';
 
 type WordmarkSize = 'sm' | 'md' | 'lg';
 
@@ -27,26 +28,24 @@ const sizes: Record<WordmarkSize, string> = {
     <span
         :class="
             cn(
-                'text-fg inline-flex items-center gap-2 leading-none',
+                'text-fg inline-flex items-center gap-2.5 leading-none',
                 sizes[size],
                 props.class,
             )
         "
     >
         <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            class="text-app-accent-text size-[1.2em] shrink-0"
+            role="img"
+            aria-label="SEMS"
+            :viewBox="SEMS_WORDMARK.viewBox"
+            class="h-[0.9em] w-auto shrink-0"
         >
-            <rect x="2" y="4" width="20" height="4" />
-            <rect x="2" y="10" width="15" height="4" />
-            <rect x="2" y="16" width="10" height="4" />
+            <path fill="currentColor" :d="SEMS_WORDMARK.body" />
+            <path class="fill-lead" :d="SEMS_WORDMARK.lead" />
         </svg>
-        <span class="font-extrabold tracking-tight">SEMS</span>
         <span
             v-if="label !== undefined"
-            class="border-lane text-fg-muted border-l-2 pl-2 text-sm font-semibold tracking-wide uppercase"
+            class="border-lane text-fg-muted border-l pl-2.5 text-[0.8em] font-semibold"
             >{{ label }}</span
         >
     </span>

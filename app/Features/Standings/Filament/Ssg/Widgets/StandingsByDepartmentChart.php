@@ -8,22 +8,22 @@ use App\Features\Standings\DTOs\StandingRowData;
 use App\Features\Standings\DTOs\StandingsData;
 use App\Features\Standings\Filament\Support\CurrentStandings;
 use App\Shared\Authorization\Role;
-use App\Shared\Filament\EditionLabel;
 use BackedEnum;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\ChartWidget;
+use Illuminate\Contracts\View\View;
 
 final class StandingsByDepartmentChart extends ChartWidget
 {
     private const string FALLBACK_COLOR = '#0B5D33';
 
-    protected static ?int $sort = 20;
+    protected static ?int $sort = 30;
 
     protected static bool $isLazy = false;
 
     protected ?string $pollingInterval = '30s';
 
-    protected int|string|array $columnSpan = 'full';
+    protected int|string|array $columnSpan = ['default' => 1, 'md' => 2, 'xl' => 3, '2xl' => 2];
 
     protected ?string $maxHeight = '280px';
 
@@ -40,12 +40,21 @@ final class StandingsByDepartmentChart extends ChartWidget
 
     public function getHeading(): string
     {
-        return EditionLabel::heading('Official points by department', resolve(CurrentStandings::class)->isRehearsal());
+        return 'Official points by department';
     }
 
     public function getDescription(): string
     {
-        return EditionLabel::description('Approved and locked results only. Refreshes every 30 seconds.', resolve(CurrentStandings::class)->isRehearsal());
+        return 'Approved and locked results only. Refreshes every 30 seconds.';
+    }
+
+    public function getEmptyState(): View
+    {
+        return view('filament.widgets.compact-empty-state', [
+            'icon' => $this->getEmptyStateIcon(),
+            'heading' => $this->getEmptyStateHeading(),
+            'description' => $this->getEmptyStateDescription(),
+        ]);
     }
 
     public function getChartAssistiveContent(): ?string

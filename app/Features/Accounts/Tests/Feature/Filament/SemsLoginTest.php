@@ -1,0 +1,206 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Features\Accounts\Filament\Support\SemsLogin;
+use App\Features\Accounts\Models\User;
+use App\Shared\Filament\StaffPanel;
+use App\Shared\Settings\SettingKey;
+use App\Shared\Settings\SettingsReader;
+use Filament\Facades\Filament;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
+use Livewire\Livewire;
+
+use function Pest\Laravel\assertAuthenticatedAs;
+use function Pest\Laravel\assertGuest;
+use function Pest\Laravel\get;
+
+function storePrivacyNotice(string $notice): void
+{
+    DB::table('settings')->insert([
+        'key' => SettingKey::PrivacyNotice->value,
+        'value' => json_encode($notice, JSON_THROW_ON_ERROR),
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+}
+
+function staffFor(StaffPanel $panel): User
+{
+    $factory = User::factory();
+
+    return match ($panel) {
+        StaffPanel::Jpg => $factory->jpgAdmin()->create(['email' => 'jpg@example.test']),
+        StaffPanel::Ssg => $factory->ssgOfficer()->create(['email' => 'ssg@example.test']),
+        StaffPanel::Coa => $factory->coaMember()->create(['email' => 'coa@example.test']),
+        StaffPanel::Tvp => $factory->tvpStaff()->create(['email' => 'tvp@example.test']),
+    };
+}
+
+function failedLoginMessage(): string
+{
+    $message = __('filament-panels::auth/pages/login.messages.failed');
+
+    return is_string($message) ? $message : '';
+}
+
+it('uses the SEMS login page on every panel', function (StaffPanel $panel): void {
+    expect(Filament::getPanel($panel->value)->getLoginRouteAction())->toBe(SemsLogin::class);
+})->with(StaffPanel::cases());
+
+it('shows a guest the SEMS lockup, the organisation logo and the purpose of the panel', function (StaffPanel $panel): void {
+    get('/'.$panel->value.'/login')
+        ->assertOk()
+        ->assertSee('images/brand/sems-lockup-dark.svg', false)
+        ->assertSee('images/brand/'.$panel->value.'.png', false)
+        ->assertSee($panel->organisation().' logo')
+        ->assertSee('Sign in to SEMS '.$panel->label())
+        ->assertSee($panel->purpose())
+        ->assertSee('autocomplete="current-password"', false)
+        ->assertDontSee('sems-login-notice', false);
+})->with(StaffPanel::cases());
+
+it('signs in an active user of the panel', function (StaffPanel $panel): void {
+    $user = staffFor($panel);
+    Filament::setCurrentPanel($panel->value);
+
+    Livewire::test(SemsLogin::class)
+        ->set('data.email', $user->email)
+        ->set('data.password', 'password')
+        ->call('authenticate')
+        ->assertRedirect(Filament::getPanel($panel->value)->getUrl());
+
+    assertAuthenticatedAs($user);
+})->with(StaffPanel::cases());
+
+it('answers a wrong password and an unknown email with the same message', function (): void {
+    $user = staffFor(StaffPanel::Coa);
+    Filament::setCurrentPanel('coa');
+
+    Livewire::test(SemsLogin::class)
+        ->set('data.email', $user->email)
+        ->set('data.password', 'not-the-password')
+        ->call('authenticate')
+        ->assertOnlyHasErrors(['data.email' => [failedLoginMessage()]]);
+
+    Livewire::test(SemsLogin::class)
+        ->set('data.email', 'nobody@example.test')
+        ->set('data.password', 'password')
+        ->call('authenticate')
+        ->assertOnlyHasErrors(['data.email' => [failedLoginMessage()]]);
+
+    assertGuest();
+});
+
+it('refuses an inactive account and an account of another panel with the same message', function (User $user): void {
+    Filament::setCurrentPanel('coa');
+
+    Livewire::test(SemsLogin::class)
+        ->set('data.email', $user->email)
+        ->set('data.password', 'password')
+        ->call('authenticate')
+        ->assertOnlyHasErrors(['data.email' => [failedLoginMessage()]]);
+
+    assertGuest();
+})->with([
+    'inactive coa member' => fn (): User => User::factory()->coaMember()->inactive()->create(['email' => 'off@example.test']),
+    'ssg officer' => fn (): User => User::factory()->ssgOfficer()->create(['email' => 'ssg@example.test']),
+    'tvp staff' => fn (): User => User::factory()->tvpStaff()->create(['email' => 'tvp@example.test']),
+]);
+
+it('throttles after five attempts and does not sign in on the sixth', function (): void {
+    $user = staffFor(StaffPanel::Coa);
+    Filament::setCurrentPanel('coa');
+
+    $component = Livewire::test(SemsLogin::class);
+
+    foreach (range(1, 5) as $attempt) {
+        $component
+            ->set('data.email', $user->email)
+            ->set('data.password', 'wrong-'.$attempt)
+            ->call('authenticate')
+            ->assertHasErrors(['data.email']);
+    }
+
+    $component
+        ->set('data.email', $user->email)
+        ->set('data.password', 'password')
+        ->call('authenticate')
+        ->assertNotified()
+        ->assertNoRedirect();
+
+    assertGuest();
+});
+
+it('shows the privacy notice as escaped text with its line breaks kept', function (): void {
+    storePrivacyNotice("<script>alert(1)</script>\nScores only, no photos.");
+
+    get('/ssg/login')
+        ->assertOk()
+        ->assertSee('Privacy notice')
+        ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false)
+        ->assertSee('Scores only, no photos.')
+        ->assertDontSee('<script>alert(1)</script>', false);
+});
+
+it('renders the privacy notice block as exactly this escaped markup', function (): void {
+    storePrivacyNotice("<b>Scores</b> & ranks only.\nNo photos.");
+
+    $html = get('/coa/login')->assertOk()->getContent();
+
+    preg_match('#<section class="sems-login-notice".*?</section>#s', is_string($html) ? $html : '', $matches);
+
+    expect(preg_replace('/\s+/', ' ', $matches[0] ?? ''))->toBe(
+        '<section class="sems-login-notice" aria-labelledby="sems-login-notice-heading"> '
+        .'<h2 id="sems-login-notice-heading" class="sems-login-notice-heading">Privacy notice</h2> '
+        .'<p class="sems-login-notice-text">&lt;b&gt;Scores&lt;/b&gt; &amp; ranks only. No photos.</p> '
+        .'</section>',
+    );
+});
+
+it('hides the privacy notice block when the notice is blank', function (): void {
+    storePrivacyNotice("  \n ");
+
+    get('/coa/login')
+        ->assertOk()
+        ->assertDontSee('sems-login-notice', false)
+        ->assertDontSee('Privacy notice');
+});
+
+it('still offers sign in without the notice when the notice cannot be read', function (): void {
+    $user = staffFor(StaffPanel::Coa);
+
+    app()->instance(SettingsReader::class, new class implements SettingsReader
+    {
+        public function integer(SettingKey $key, ?int $editionId = null): int
+        {
+            return (int) $key->defaultValue();
+        }
+
+        public function boolean(SettingKey $key, ?int $editionId = null): bool
+        {
+            return (bool) $key->defaultValue();
+        }
+
+        public function string(SettingKey $key, ?int $editionId = null): string
+        {
+            throw new QueryException('sqlite', 'select * from settings', [], new RuntimeException('database is locked'));
+        }
+    });
+
+    get('/coa/login')
+        ->assertOk()
+        ->assertSee(StaffPanel::Coa->purpose())
+        ->assertDontSee('sems-login-notice', false);
+
+    Filament::setCurrentPanel('coa');
+
+    Livewire::test(SemsLogin::class)
+        ->set('data.email', $user->email)
+        ->set('data.password', 'password')
+        ->call('authenticate')
+        ->assertHasNoErrors();
+
+    assertAuthenticatedAs($user);
+});

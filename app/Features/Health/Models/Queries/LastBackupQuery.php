@@ -40,7 +40,7 @@ final readonly class LastBackupQuery
             return $card;
         }
 
-        return new HealthCardData(self::NAME, 'Not encrypted', HealthStatus::Critical, self::UNENCRYPTED.' '.$card->detail);
+        return new HealthCardData(self::NAME, 'Not encrypted', HealthStatus::Critical, self::UNENCRYPTED.' '.$card->detail, 'backup archives are written without a password.');
     }
 
     private function measured(): HealthCardData
@@ -48,28 +48,33 @@ final readonly class LastBackupQuery
         $destinations = $this->destinations->all();
 
         if ($destinations === []) {
-            return new HealthCardData(self::NAME, 'No destination', HealthStatus::Critical, 'No backup disk is configured.');
+            return new HealthCardData(self::NAME, 'No destination', HealthStatus::Critical, 'No backup disk is configured.', 'no backup disk is configured.');
         }
 
         $intervalMinutes = $this->settings->boolean(SettingKey::FlagFrequentBackups) ? self::FREQUENT_INTERVAL_MINUTES : self::NIGHTLY_INTERVAL_MINUTES;
         $now = $this->clock->now();
         $detail = $this->detail($destinations, $intervalMinutes, $now);
+        $expected = $this->expected($intervalMinutes);
+        $hasOneDisk = count($destinations) === 1;
 
         if (array_any($destinations, static fn (BackupDestinationData $destination): bool => ! $destination->isReachable)) {
-            return new HealthCardData(self::NAME, 'Disk unreachable', HealthStatus::Critical, $detail);
+            return new HealthCardData(self::NAME, 'Disk unreachable', HealthStatus::Critical, $detail, ($hasOneDisk ? 'the backup disk' : 'a backup disk').' cannot be reached.');
         }
 
         $oldestNewest = $this->oldestNewest($destinations);
 
         if (! $oldestNewest instanceof CarbonImmutable) {
-            return new HealthCardData(self::NAME, 'No backup found', HealthStatus::Critical, $detail);
+            return new HealthCardData(self::NAME, 'No backup found', HealthStatus::Critical, $detail, $hasOneDisk ? 'no backup has run yet.' : 'a backup disk has no backup yet.');
         }
+
+        $status = $this->statusOf($now->getTimestamp() - $oldestNewest->getTimestamp(), $intervalMinutes * 60);
 
         return new HealthCardData(
             self::NAME,
             $this->display->ago($oldestNewest, $now),
-            $this->statusOf($now->getTimestamp() - $oldestNewest->getTimestamp(), $intervalMinutes * 60),
+            $status,
             $detail,
+            $status === HealthStatus::Ok ? "a new backup is expected {$expected}." : "the newest backup is overdue, one is expected {$expected}.",
         );
     }
 
@@ -108,10 +113,15 @@ final readonly class LastBackupQuery
     private function detail(array $destinations, int $intervalMinutes, CarbonImmutable $now): string
     {
         $lines = array_map(fn (BackupDestinationData $destination): string => $this->line($destination, $now), $destinations);
-        $expected = $intervalMinutes === self::FREQUENT_INTERVAL_MINUTES ? 'every 15 minutes' : 'every night';
+        $expected = $this->expected($intervalMinutes);
         $offsite = count($destinations) > 1 ? '' : ' No off-server disk is configured.';
 
         return implode(' ', $lines)." Expected {$expected}.{$offsite}";
+    }
+
+    private function expected(int $intervalMinutes): string
+    {
+        return $intervalMinutes === self::FREQUENT_INTERVAL_MINUTES ? 'every 15 minutes' : 'every night';
     }
 
     private function line(BackupDestinationData $destination, CarbonImmutable $now): string

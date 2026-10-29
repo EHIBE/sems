@@ -1,6 +1,6 @@
 import type { StorageWarning } from '@sems/offline-queue';
 import type { BannerKind } from '@sems/ui';
-import { formatBytes, formatDuration, plural } from './format';
+import { formatBytes, formatDuration } from './format';
 
 export type BannerAction = 'sync' | 'sign-in' | 'update' | 'queue';
 
@@ -18,6 +18,7 @@ export interface BannerInput {
     sessionExpired: boolean;
     unsent: number;
     needsFix: number;
+    failing: number;
     warnings: readonly StorageWarning[];
 }
 
@@ -69,7 +70,7 @@ export function buildBanners(input: BannerInput): BannerSpec[] {
             kind: null,
             tone: 'warning',
             message: warningMessage(warning),
-            action: { type: 'queue', label: 'Open queue' },
+            action: { type: 'queue', label: 'See unsent scores' },
         });
     }
 
@@ -78,18 +79,24 @@ export function buildBanners(input: BannerInput): BannerSpec[] {
             id: 'needs-fix',
             kind: null,
             tone: 'danger',
-            message: `${plural(input.needsFix, 'item needs', 'items need')} your attention before it can be sent.`,
-            action: { type: 'queue', label: 'Open queue' },
+            message: 'Some scores need your attention before they can be sent.',
+            action: { type: 'queue', label: 'See unsent scores' },
         });
     }
 
-    if (input.unsent > 0 && !input.sessionExpired) {
+    if (
+        input.unsent > 0 &&
+        !input.sessionExpired &&
+        (!input.online || input.failing > 0)
+    ) {
         banners.push({
             id: 'outbox',
             kind: null,
-            tone: 'info',
-            message: `${plural(input.unsent, 'item is', 'items are')} waiting to be sent.`,
-            action: input.online ? { type: 'sync', label: 'Sync now' } : null,
+            tone: input.online ? 'warning' : 'info',
+            message: input.online
+                ? 'Some scores were not sent yet. The app keeps trying.'
+                : 'Your scores are waiting to be sent.',
+            action: input.online ? { type: 'sync', label: 'Send now' } : null,
         });
     }
 

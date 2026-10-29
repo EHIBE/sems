@@ -1,12 +1,6 @@
 <script setup lang="ts">
-import {
-    Alert,
-    Button,
-    ConfirmDialog,
-    EmptyState,
-    LaneList,
-    useToasts,
-} from '@sems/ui';
+import { Alert, Button, ConfirmDialog, LaneList, useToasts } from '@sems/ui';
+import { CircleCheck } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 import AppFrame from '../../shared/chrome/AppFrame.vue';
 import { formatBytes, formatWhen } from '../../shared/format';
@@ -35,6 +29,10 @@ const confirmOpen = computed({
 const unsent = computed(() => sync.rows.filter((row) => row.state !== 'sent'));
 const sent = computed(() => sync.rows.filter((row) => row.state === 'sent'));
 const storage = computed(() => sync.storage);
+const discardingLock = computed(
+    () =>
+        sync.rows.find((row) => row.uuid === discarding.value)?.kind === 'lock',
+);
 
 async function syncNow(): Promise<void> {
     syncing.value = true;
@@ -116,26 +114,27 @@ onMounted(() => {
 </script>
 
 <template>
-    <AppFrame title="Queue" subtitle="Scores saved on this device">
+    <AppFrame title="Unsent scores" subtitle="Scores saved on this device">
         <div class="grid gap-5">
             <div
-                class="border-lane flex flex-wrap items-center justify-between gap-3 border-b-2 pb-4"
+                class="border-lane flex flex-wrap items-center justify-between gap-3 border-b pb-4"
             >
                 <p class="text-fg text-base" data-testid="last-sync">
                     <template v-if="sync.lastSyncedAt !== null">
-                        Last synced
+                        Last sent
                         {{ formatWhen(new Date(sync.lastSyncedAt)) }}
                     </template>
-                    <template v-else>Nothing has been synced yet.</template>
+                    <template v-else>Nothing has been sent yet.</template>
                 </p>
                 <Button
                     size="lg"
+                    :variant="unsent.length > 0 ? 'primary' : 'outline'"
                     :loading="syncing"
-                    loading-label="Syncing"
+                    loading-label="Sending"
                     :disabled="!sync.online || sync.syncState === 'paused'"
                     @click="syncNow"
                 >
-                    Sync now
+                    Send now
                 </Button>
             </div>
 
@@ -156,8 +155,8 @@ onMounted(() => {
             >
                 <template v-if="warning.kind === 'queue-size'">
                     Unsent scores use
-                    {{ formatBytes(warning.queuedBytes) }}. Connect and sync
-                    soon so this device does not run out of room.
+                    {{ formatBytes(warning.queuedBytes) }}. Connect and send
+                    them soon so this device does not run out of room.
                 </template>
                 <template v-else>
                     Nothing has been sent for a long time and scores are still
@@ -190,15 +189,17 @@ onMounted(() => {
                         @retry="retry"
                     />
                 </LaneList>
-                <EmptyState
+                <p
                     v-else
-                    title="Nothing is waiting"
-                    description="Everything you scored has been sent."
+                    class="border-lane flex items-center gap-2 border-y py-4 text-base"
+                    data-testid="queue-empty"
                 >
-                    <template #instruction>
-                        New scores appear here until they are sent.
-                    </template>
-                </EmptyState>
+                    <CircleCheck
+                        aria-hidden="true"
+                        class="text-success-ink size-5 shrink-0"
+                    />
+                    Nothing is waiting. Everything you scored has been sent.
+                </p>
             </section>
 
             <section
@@ -227,9 +228,11 @@ onMounted(() => {
 
         <ConfirmDialog
             v-model:open="confirmOpen"
-            title="Discard this item?"
-            description="It will not be sent. This cannot be undone."
-            :consequences="['Remove it from this device.', 'Not send it.']"
+            :title="
+                discardingLock ? 'Discard this lock?' : 'Discard these scores?'
+            "
+            description="They will not be sent. This cannot be undone."
+            :consequences="['Remove them from this device.', 'Not send them.']"
             confirm-label="Discard"
             cancel-label="Keep it"
             destructive

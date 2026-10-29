@@ -1,12 +1,5 @@
 <script setup lang="ts">
-import {
-    Alert,
-    Button,
-    ConfirmDialog,
-    EmptyState,
-    LaneList,
-    useToasts,
-} from '@sems/ui';
+import { Alert, Button, ConfirmDialog, LaneList, useToasts } from '@sems/ui';
 import { CircleCheck } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 import AppFrame from '../../shared/chrome/AppFrame.vue';
@@ -128,6 +121,7 @@ onMounted(() => {
                     <template v-else>Nothing has been synced yet.</template>
                 </p>
                 <Button
+                    :variant="unsent.length > 0 ? 'primary' : 'outline'"
                     :loading="syncing"
                     loading-label="Syncing"
                     :disabled="!sync.online || sync.syncState === 'paused'"
@@ -188,14 +182,17 @@ onMounted(() => {
                         @retry="retry"
                     />
                 </LaneList>
-                <EmptyState
+                <p
                     v-else
-                    title="Nothing is waiting"
-                    description="Everything you entered has been sent."
-                    :icon="CircleCheck"
+                    class="border-lane flex items-center gap-2 border-y py-4 text-base"
+                    data-testid="queue-empty"
                 >
-                    <template #instruction>You are all caught up.</template>
-                </EmptyState>
+                    <CircleCheck
+                        aria-hidden="true"
+                        class="text-success-ink size-5 shrink-0"
+                    />
+                    Nothing is waiting.
+                </p>
             </section>
 
             <section

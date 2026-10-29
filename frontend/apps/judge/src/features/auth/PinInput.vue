@@ -59,7 +59,7 @@ function toggle(): void {
                 :class="[
                     'size-3 rounded-full border-2',
                     slot <= filled
-                        ? 'border-app-accent-edge bg-app-accent'
+                        ? 'border-fg bg-fg'
                         : 'border-lane bg-transparent',
                 ]"
             />

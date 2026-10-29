@@ -20,7 +20,7 @@ defineProps<{ title: string; subtitle?: string }>();
             :title="title"
             :subtitle="subtitle"
             aria-hidden="true"
-            class="mb-4"
+            class="mb-5 border-b-0 pb-0"
         />
         <slot />
     </AppShell>

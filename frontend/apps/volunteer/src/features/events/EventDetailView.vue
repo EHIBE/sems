@@ -9,7 +9,7 @@ import {
     LaneRow,
     SkeletonRows,
 } from '@sems/ui';
-import { CalendarClock, FlaskConical, WifiOff } from 'lucide-vue-next';
+import { WifiOff } from 'lucide-vue-next';
 import { computed, onMounted, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import AppFrame from '../../shared/chrome/AppFrame.vue';
@@ -52,6 +52,11 @@ const scopes = computed(() =>
               outbox: sync.items,
               now: now.value,
           }),
+);
+const cacheNote = computed(() =>
+    state.value.storedAt === null
+        ? 'Showing the copy saved on this device.'
+        : `Showing the copy saved on this device at ${formatWhen(new Date(state.value.storedAt))}.`,
 );
 const ranks = computed(() =>
     [...(event.value?.points_table ?? [])].sort(
@@ -112,27 +117,12 @@ watch(
             </ErrorState>
 
             <template v-if="event !== null">
-                <Alert v-if="state.source === 'cache'" tone="info">
-                    Showing the copy saved on this device
-                    <template v-if="state.storedAt !== null">
-                        at {{ formatWhen(new Date(state.storedAt)) }}
-                    </template>
-                    .
-                </Alert>
-
                 <Alert
-                    v-if="event.rehearsal"
+                    v-if="state.source === 'cache'"
                     tone="info"
-                    title="Rehearsal"
-                    data-testid="rehearsal"
+                    data-testid="event-cache"
                 >
-                    <span class="flex items-start gap-2">
-                        <FlaskConical
-                            aria-hidden="true"
-                            class="size-5 shrink-0"
-                        />
-                        Nothing you send for this event is official.
-                    </span>
+                    {{ cacheNote }}
                 </Alert>
 
                 <Alert
@@ -140,14 +130,8 @@ watch(
                     tone="warning"
                     data-testid="schedule-changed"
                 >
-                    <span class="flex items-start gap-2">
-                        <CalendarClock
-                            aria-hidden="true"
-                            class="size-5 shrink-0"
-                        />
-                        The schedule for this event changed. Check the time and
-                        the venue below.
-                    </span>
+                    The schedule for this event changed. Check the time and the
+                    venue below.
                 </Alert>
 
                 <section aria-labelledby="results-heading" class="grid gap-3">
@@ -169,7 +153,10 @@ watch(
                     <RouterLink
                         :to="{ name: 'forfeit', params: { eventId: event.id } }"
                         :class="
-                            buttonVariants({ variant: 'outline', block: true })
+                            buttonVariants({
+                                variant: 'outline',
+                                class: 'justify-self-start',
+                            })
                         "
                     >
                         Report a forfeit
@@ -185,7 +172,7 @@ watch(
                     </h2>
                     <p
                         v-if="event.sessions.length === 0"
-                        class="text-fg-muted border-lane border-y-2 py-4 text-base"
+                        class="text-fg-muted border-lane border-y py-4 text-base"
                     >
                         No time has been set yet.
                     </p>
@@ -246,7 +233,7 @@ watch(
                     </h2>
                     <p
                         v-if="ranks.length === 0"
-                        class="text-fg-muted border-lane border-y-2 py-4 text-base"
+                        class="text-fg-muted border-lane border-y py-4 text-base"
                     >
                         No points table yet.
                     </p>

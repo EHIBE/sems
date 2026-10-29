@@ -48,6 +48,17 @@ it('lists the waiting results oldest first with their facts', function (): void 
     $component->assertCanSeeTableRecords([(string) $older, (string) $newer]);
 });
 
+it('shows each waiting result on the result path at the verification checkpoint', function (): void {
+    VerificationWorld::freezeClock('2026-12-14 06:00:00');
+    VerificationWorld::version(VerificationWorld::event(name: 'Basketball Men'));
+    actingAs(Users::with(Role::CoaMember));
+
+    Livewire::test(ReviewQueuePage::class)
+        ->assertSee('Submitted')
+        ->assertSeeHtml('data-result-path="2"')
+        ->assertSeeHtml('aria-current="step"');
+});
+
 it('leaves out results that are not waiting for COA and results of other editions', function (): void {
     VerificationWorld::freezeClock('2026-12-14 06:00:00');
     $event = VerificationWorld::event();

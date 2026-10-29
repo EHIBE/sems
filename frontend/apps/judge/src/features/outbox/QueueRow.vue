@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Button, buttonVariants, LaneRow, SyncPill } from '@sems/ui';
+import { RotateCw } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import { formatAge, formatWhen } from '../../shared/format';
@@ -26,10 +27,21 @@ const roundRoute = computed(() =>
           },
 );
 
+const timeline = computed(() =>
+    [
+        `Saved ${formatAge(props.row.createdAt, props.now)}`,
+        props.row.sentAt === null
+            ? null
+            : `sent ${formatWhen(new Date(props.row.sentAt))}`,
+    ]
+        .filter((part): part is string => part !== null)
+        .join(', '),
+);
+
 const hint = computed(() => {
     switch (props.row.category) {
         case 'round-locked':
-            return 'This round is locked, so these changes cannot be saved. Discard them. Ask COA to unlock the round if you must change your scores.';
+            return 'This round is locked, so these changes cannot be saved. Discard them. Ask the event staff if you must change your scores.';
         case 'validation':
             return props.row.kind === 'lock'
                 ? 'Finish scoring every entry, then lock the round again.'
@@ -51,7 +63,16 @@ const hint = computed(() => {
         :active="row.state === 'needs_fix'"
     >
         <div class="grid gap-2 py-1">
-            <SyncPill :state="pill.state" :label="pill.label" class="w-fit" />
+            <SyncPill
+                :state="pill.state"
+                :label="pill.label"
+                :icon="row.state === 'failed' ? RotateCw : undefined"
+                :class="[
+                    'w-fit',
+                    row.state === 'failed' && 'bg-warning-bg text-warning-ink',
+                ]"
+                :data-tone="row.state === 'failed' ? 'warning' : undefined"
+            />
             <div class="grid gap-1">
                 <h3 class="text-lg font-bold break-words">{{ row.title }}</h3>
                 <p v-if="row.subtitle !== ''" class="text-fg-muted text-base">
@@ -59,16 +80,8 @@ const hint = computed(() => {
                 </p>
             </div>
 
-            <p class="text-fg-muted text-base">
-                Saved {{ formatAge(row.createdAt, now) }}
-                <template v-if="row.sentAt !== null">
-                    , sent {{ formatWhen(new Date(row.sentAt)) }}
-                </template>
-                <template
-                    v-if="row.state === 'failed' && row.nextAttemptAt !== null"
-                >
-                    , next try {{ formatWhen(new Date(row.nextAttemptAt)) }}
-                </template>
+            <p class="text-fg-muted text-base" data-testid="row-timeline">
+                {{ timeline }}
             </p>
 
             <p

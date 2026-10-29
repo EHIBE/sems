@@ -47,7 +47,7 @@ it("counts the events of the current edition, the approved and locked ones and t
         ->assertOk()
         ->assertSee('Event status')
         ->assertDontSee('(Rehearsal)')
-        ->assertSeeInOrder(['Events', '3', 'Results approved', '2', 'Locked', '1', 'Scheduled today', '2']);
+        ->assertSeeInOrder(['Scheduled today', '2', 'Events', '3', 'Results approved', '2', 'Locked', '1']);
 });
 
 it('links the tiles to the events list', function (): void {
@@ -59,15 +59,15 @@ it('links the tiles to the events list', function (): void {
         ->assertSeeHtml('href="'.route('filament.ssg.resources.events.index').'"');
 });
 
-it('labels a rehearsal edition and still shows its figures', function (): void {
+it('shows the figures of a rehearsal edition without a heading suffix', function (): void {
     $edition = Support::edition();
     Support::useEdition($edition);
     actingAs(Support::user(Role::SsgOfficer));
     Event::factory()->forEdition($edition->id)->count(2)->create();
 
     Livewire::test(EventStatusOverviewWidget::class)
-        ->assertSee('Event status (Rehearsal)')
-        ->assertSee('Rehearsal edition.')
+        ->assertSee('Event status')->assertDontSee('(Rehearsal)')
+        ->assertDontSee('Rehearsal edition.')
         ->assertSeeInOrder(['Events', '2']);
 });
 
@@ -115,7 +115,7 @@ it('is visible to every staff role', function (Role $role): void {
     'tvp staff' => [Role::TvpStaff],
 ]);
 
-it('does not poll and sits first on the dashboard', function (): void {
+it('does not poll and sits right after the awaiting results', function (): void {
     expect(EventStatusOverviewWidget::getSort())->toBe(10);
 
     $edition = Support::edition();

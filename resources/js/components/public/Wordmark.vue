@@ -1,27 +1,17 @@
+<script setup lang="ts">
+import { SEMS_WORDMARK } from '@sems/ui/brand';
+</script>
+
 <template>
-    <span class="pub-brand-mark inline-flex items-center gap-2">
-        <svg
-            class="pub-glyph"
-            width="28"
-            height="28"
-            viewBox="0 0 28 28"
-            fill="none"
-            aria-hidden="true"
-        >
-            <path
-                d="M2 7h14M2 14h20M2 21h17"
-                stroke="currentColor"
-                stroke-width="3"
-                stroke-linecap="square"
-            />
-            <path
-                d="M25 3v22"
-                stroke="var(--pub-text)"
-                stroke-width="3"
-                stroke-linecap="square"
-                stroke-dasharray="3 3"
-            />
-        </svg>
-        <span class="pub-wordmark">SEMS</span>
-    </span>
+    <svg
+        class="pub-wordmark"
+        role="img"
+        aria-label="SEMS"
+        :viewBox="SEMS_WORDMARK.viewBox"
+        :width="SEMS_WORDMARK.width"
+        :height="SEMS_WORDMARK.height"
+    >
+        <path fill="currentColor" :d="SEMS_WORDMARK.body" />
+        <path class="pub-wordmark-lead" :d="SEMS_WORDMARK.lead" />
+    </svg>
 </template>

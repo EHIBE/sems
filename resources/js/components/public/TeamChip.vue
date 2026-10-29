@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { chipPaint } from './colors';
+import { stripePaint } from './colors';
 import type { ColorTokens } from './types';
 
 const props = defineProps<{
@@ -8,21 +8,12 @@ const props = defineProps<{
     colors: ColorTokens | null;
 }>();
 
-const paint = computed(() => {
-    if (props.colors === null) {
-        return undefined;
-    }
-
-    const colors = chipPaint(
-        props.colors.fill,
-        props.colors.text,
-        props.colors.outline,
-    );
-
-    return Object.keys(colors).length === 0 ? undefined : colors;
-});
+const stripe = computed(() => stripePaint(props.colors));
 </script>
 
 <template>
-    <span class="pub-bib" :style="paint">{{ code }}</span>
+    <span class="pub-bib"
+        ><span class="pub-bib-stripe" :style="stripe"></span
+        ><span class="pub-bib-code">{{ code }}</span></span
+    >
 </template>

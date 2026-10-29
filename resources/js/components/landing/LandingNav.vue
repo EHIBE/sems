@@ -21,35 +21,44 @@ const open = ref(false);
 <template>
     <header class="pub-nav" @keydown.esc="open = false">
         <nav aria-label="Main" class="pub-wrap pub-bar">
-            <a href="#top" class="pub-brand pub-rise" style="--i: 0">
+            <a href="#top" class="pub-brand">
                 <Wordmark />
             </a>
-            <div class="pub-actions">
-                <ul class="pub-navlinks">
-                    <li
-                        v-for="(link, index) in links"
-                        :key="link.href"
-                        class="pub-rise"
-                        :style="{ '--i': index + 1 }"
+            <ul class="pub-navlinks">
+                <li v-for="link in links" :key="link.href">
+                    <a
+                        :href="link.href"
+                        class="pub-link"
+                        :aria-current="
+                            active === link.href.slice(1)
+                                ? 'location'
+                                : undefined
+                        "
+                        >{{ link.label }}</a
                     >
-                        <a
-                            :href="link.href"
-                            class="pub-link"
-                            :aria-current="
-                                active === link.href.slice(1)
-                                    ? 'location'
-                                    : undefined
-                            "
-                            >{{ link.label }}</a
-                        >
-                    </li>
-                </ul>
+                </li>
+            </ul>
+            <div class="pub-actions">
                 <button
                     type="button"
                     class="pub-button pub-only-wide"
                     aria-pressed="false"
                     @click="$emit('toggleTv')"
                 >
+                    <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <rect x="2.5" y="4" width="19" height="13" rx="1.5" />
+                        <path d="M8 21h8M12 17v4" />
+                    </svg>
                     TV mode
                 </button>
                 <ThemeToggle :is-dark="isDark" @toggle="$emit('toggleTheme')" />
@@ -89,6 +98,5 @@ const open = ref(false);
                 </li>
             </ul>
         </nav>
-        <span class="pub-progress" data-progress aria-hidden="true"></span>
     </header>
 </template>

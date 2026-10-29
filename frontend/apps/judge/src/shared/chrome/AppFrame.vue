@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import { AppShell, buttonVariants, PageHeader } from '@sems/ui';
+import { AppShell, buttonVariants, cn, PageHeader } from '@sems/ui';
 import { ArrowLeft } from 'lucide-vue-next';
 import type { RouteLocationRaw } from 'vue-router';
 import { RouterLink } from 'vue-router';
-import { useRoundsStore } from '../../features/rounds/useRoundsStore';
-import ConnectionBadge from './ConnectionBadge.vue';
 import GlobalBanners from './GlobalBanners.vue';
 import MainNav from './MainNav.vue';
 import SyncStatus from './SyncStatus.vue';
@@ -14,12 +12,11 @@ withDefaults(
         title: string;
         subtitle?: string;
         back?: RouteLocationRaw | null;
+        backLabel?: string;
         nav?: boolean;
     }>(),
-    { subtitle: undefined, back: null, nav: true },
+    { subtitle: undefined, back: null, backLabel: 'Back', nav: true },
 );
-
-const rounds = useRoundsStore();
 </script>
 
 <template>
@@ -38,17 +35,17 @@ const rounds = useRoundsStore();
         <template v-if="back !== null" #leading>
             <RouterLink
                 :to="back"
+                :title="backLabel"
                 :class="
-                    buttonVariants({
-                        variant: 'ghost',
-                        size: 'icon',
-                        class: '-ml-2',
-                    })
+                    cn(
+                        buttonVariants({ variant: 'ghost', size: 'icon' }),
+                        'text-infield-ink hover:bg-infield-deep -ml-2',
+                    )
                 "
                 data-testid="back"
             >
                 <ArrowLeft aria-hidden="true" class="size-6" />
-                <span class="sr-only">Back</span>
+                <span class="sr-only">{{ backLabel }}</span>
             </RouterLink>
         </template>
         <template #actions>
@@ -66,11 +63,7 @@ const rounds = useRoundsStore();
             :subtitle="subtitle"
             aria-hidden="true"
             class="mb-4"
-        >
-            <template #actions>
-                <ConnectionBadge :state="rounds.link" />
-            </template>
-        </PageHeader>
+        />
         <slot />
     </AppShell>
 </template>

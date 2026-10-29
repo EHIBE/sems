@@ -303,7 +303,7 @@ describe('live unlock notices through Echo', () => {
                 (toast) =>
                     toast.title === 'Round reopened' &&
                     toast.description ===
-                        'COA reopened Talent Show. You can edit your scores again.',
+                        'The Commission on Audit (COA) reopened Talent Show. You can edit your scores again.',
             ),
         ).toBe(true);
     });

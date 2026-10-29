@@ -5,14 +5,12 @@ import { Badge, LaneRow, laneRowInteractiveClasses } from '@sems/ui';
 import {
     CalendarClock,
     ChevronRight,
-    FlaskConical,
     Lock,
     MapPin,
     Star,
 } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
-import { formatWhen } from '../../shared/format';
 
 const props = defineProps<{ item: Assignment; scheduleChanged: boolean }>();
 
@@ -20,6 +18,11 @@ const clock = computed(() =>
     props.item.next_starts_at === null
         ? 'TBA'
         : formatManila(props.item.next_starts_at, 'time'),
+);
+const day = computed(() =>
+    props.item.next_starts_at === null
+        ? null
+        : formatManila(props.item.next_starts_at, 'date'),
 );
 </script>
 
@@ -40,14 +43,20 @@ const clock = computed(() =>
             </span>
         </template>
         <span class="grid min-w-0 gap-1">
-            <span class="block truncate text-lg leading-tight font-extrabold">
+            <span
+                class="line-clamp-2 text-lg leading-tight font-extrabold break-words"
+            >
                 {{ item.name }}
             </span>
-            <span class="text-fg-muted block text-base">
-                {{ item.category }}
-                <span aria-hidden="true"> · </span>
-                <span class="sr-only">Next session </span>
-                {{ formatWhen(item.next_starts_at) }}
+            <span
+                class="text-fg-muted block text-base"
+                data-testid="event-meta"
+            >
+                {{
+                    day === null
+                        ? `${item.category}, time to be announced`
+                        : `${item.category}, ${day}`
+                }}
             </span>
             <span
                 v-if="item.venue !== null"
@@ -57,12 +66,7 @@ const clock = computed(() =>
                 <span class="truncate">{{ item.venue }}</span>
             </span>
             <span
-                v-if="
-                    item.is_primary ||
-                    item.locked ||
-                    item.rehearsal ||
-                    scheduleChanged
-                "
+                v-if="item.is_primary || item.locked || scheduleChanged"
                 class="mt-1 flex flex-wrap gap-2"
             >
                 <Badge
@@ -75,14 +79,6 @@ const clock = computed(() =>
                 </Badge>
                 <Badge v-if="item.locked" tone="neutral" :icon="Lock" size="sm">
                     Locked
-                </Badge>
-                <Badge
-                    v-if="item.rehearsal"
-                    tone="accent"
-                    :icon="FlaskConical"
-                    size="sm"
-                >
-                    Rehearsal
                 </Badge>
                 <Badge
                     v-if="scheduleChanged"

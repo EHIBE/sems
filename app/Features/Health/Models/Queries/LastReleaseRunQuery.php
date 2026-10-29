@@ -30,7 +30,7 @@ final readonly class LastReleaseRunQuery
         $edition = $this->editions->activeReal();
 
         if (! $edition instanceof EditionData) {
-            return new HealthCardData(self::NAME, 'No active edition', HealthStatus::Ok, 'No release runs while no real edition is active.');
+            return new HealthCardData(self::NAME, 'No active edition', HealthStatus::Ok, 'No release runs while no real edition is active.', 'no release runs while no real edition is active.');
         }
 
         $now = $this->clock->now();
@@ -42,6 +42,7 @@ final readonly class LastReleaseRunQuery
             $released instanceof CarbonImmutable ? $this->display->ago($released, $now) : 'None yet',
             HealthStatus::Ok,
             $this->detail($released, $recomputed),
+            $released instanceof CarbonImmutable ? 'the last release finished '.$this->display->ago($released, $now).'.' : 'no release has completed yet.',
         );
     }
 

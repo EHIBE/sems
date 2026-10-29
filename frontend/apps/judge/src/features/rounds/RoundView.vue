@@ -1,18 +1,19 @@
 <script setup lang="ts">
 import {
+    Badge,
     buttonVariants,
     DepartmentChip,
     EmptyState,
     LaneList,
     LaneRow,
-    StatusBadge,
 } from '@sems/ui';
-import { ChevronRight, ClipboardCheck } from 'lucide-vue-next';
+import { ChevronRight, ClipboardCheck, Lock } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import AppFrame from '../../shared/chrome/AppFrame.vue';
 import { flowHeading, entryStateLabel } from './present';
 import PhaseNotice from './PhaseNotice.vue';
+import { nextIncompleteEntry } from './progress';
 import RoundGate from './RoundGate.vue';
 import { useRoundStore } from './useRoundStore';
 import { useRoundsStore } from './useRoundsStore';
@@ -31,6 +32,18 @@ const percent = computed(() => {
         : Math.round((current.completeEntries / current.entries.length) * 100);
 });
 const locked = computed(() => round.phase === 'locked');
+const nextEntryId = computed(() => {
+    const current = progress.value;
+
+    if (current === null || !round.editable) {
+        return null;
+    }
+
+    return nextIncompleteEntry(current)?.entry.id ?? null;
+});
+const reviewIsNext = computed(
+    () => !locked.value && (progress.value?.complete ?? false),
+);
 </script>
 
 <template>
@@ -60,10 +73,10 @@ const locked = computed(() => round.phase === 'locked');
                         :aria-valuemax="progress.entries.length"
                         :aria-valuenow="progress.completeEntries"
                         :aria-valuetext="`${progress.completeEntries} of ${progress.entries.length} entries scored`"
-                        class="bg-sunken border-lane h-4 overflow-hidden rounded-sm border-2"
+                        class="bg-sunken border-lane h-3 overflow-hidden rounded-sm border"
                     >
                         <div
-                            class="bg-app-accent h-full"
+                            class="bg-fg h-full"
                             :style="{ width: `${percent}%` }"
                         />
                     </div>
@@ -96,7 +109,7 @@ const locked = computed(() => round.phase === 'locked');
                                     entryId: item.entry.id,
                                 },
                             }"
-                            :active="item.complete"
+                            :active="item.entry.id === nextEntryId"
                             class="min-h-16"
                             :data-entry="item.entry.id"
                         >
@@ -107,12 +120,16 @@ const locked = computed(() => round.phase === 'locked');
                                     >{{ item.position }}</span
                                 >
                             </template>
-                            <DepartmentChip
-                                :code="item.entry.code"
-                                :name="item.entry.name"
-                            />
                             <span
-                                class="text-fg-muted block text-base"
+                                class="flex flex-wrap items-center gap-x-2 gap-y-1"
+                            >
+                                <DepartmentChip :code="item.entry.code" />
+                                <span class="text-lg font-bold break-words">{{
+                                    item.entry.name
+                                }}</span>
+                            </span>
+                            <span
+                                class="text-fg block pt-1 text-base"
                                 data-testid="entry-state"
                                 >{{ entryStateLabel(item) }}</span
                             >
@@ -132,7 +149,13 @@ const locked = computed(() => round.phase === 'locked');
                 </section>
 
                 <div class="grid gap-3">
-                    <StatusBadge v-if="locked" status="locked" class="w-fit" />
+                    <Badge
+                        v-if="locked"
+                        :icon="Lock"
+                        data-status="locked"
+                        class="w-fit"
+                        >Locked</Badge
+                    >
                     <RouterLink
                         :to="{
                             name: 'review',
@@ -140,7 +163,7 @@ const locked = computed(() => round.phase === 'locked');
                         }"
                         :class="
                             buttonVariants({
-                                variant: locked ? 'secondary' : 'primary',
+                                variant: reviewIsNext ? 'primary' : 'secondary',
                                 size: 'lg',
                                 block: true,
                             })

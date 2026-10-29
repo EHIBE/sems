@@ -33,6 +33,12 @@ export interface SectionTop {
     top: number;
 }
 
+const READING_LINE_MAX = 240;
+
+export function readingLine(viewHeight: number): number {
+    return Math.min(viewHeight * 0.3, READING_LINE_MAX);
+}
+
 export function activeSection(sections: SectionTop[], line: number): string {
     let current = '';
 

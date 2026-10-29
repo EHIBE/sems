@@ -61,22 +61,37 @@ async function openForm(
 }
 
 describe('result entry presentation', () => {
-    it('offers large rank buttons, one per rank, for each entry', async () => {
-        const { html } = await openForm();
+    it('reads place by place like the sheet, with a large team button per place', async () => {
+        const { html, text } = await openForm();
 
+        expect(html.match(/data-place="[0-9]"/g)).toHaveLength(3);
         expect(html.match(/data-rank-option="1"/g)).toHaveLength(3);
         expect(html.match(/data-rank-option="3"/g)).toHaveLength(3);
-        expect(html).toContain('role="radiogroup"');
+        expect(html.match(/aria-pressed="false"/g)).toHaveLength(9);
+        expect(html).toContain('role="group"');
         expect(html).toContain('min-h-14 min-w-14');
+        expect(text).toContain('Tap the team that finished 1st.');
+        expect(html).toMatch(/data-place="1"[^>]*data-next="true"/);
     });
 
-    it('marks the chosen rank as checked', async () => {
-        const { html } = await openForm((form) => {
+    it('marks the chosen team on its place and moves on to the next place', async () => {
+        const { html, text } = await openForm((form) => {
             form.updateRank(11, 1);
         });
 
-        expect(html).toContain('aria-checked="true"');
-        expect(html).toContain('1 of 3 entries ranked.');
+        expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
+        expect(html).toContain('BC Red Lions, 2nd place. Now 1st, tap to move');
+        expect(html).toMatch(/data-place="2"[^>]*data-next="true"/);
+        expect(text).toContain('1 of 3 entries ranked.');
+    });
+
+    it('shows a tie on one place and explains the skipped place', async () => {
+        const { text } = await openForm((form) => {
+            form.updateRank(11, 1);
+            form.updateRank(12, 1);
+        });
+
+        expect(text).toContain('No team. The tie above uses this place.');
     });
 
     it('says in words when a rank is shared', async () => {
@@ -150,5 +165,27 @@ describe('result entry presentation', () => {
         const html = await renderToString(app);
 
         expect(html).toMatch(/<button[^>]*disabled[^>]*>[\s\S]*Send result/);
+        expect(html).toContain('data-testid="send-hint"');
+        expect(html).toContain('aria-describedby="send-hint"');
+        expect(textOf(html)).toContain('Tick the box above to send.');
+    });
+
+    it('drops the reason line once the box is ticked and states the edit window once', async () => {
+        const app = createSSRApp(ReviewPanel, {
+            rows: [],
+            remarks: '',
+            photoCount: 1,
+            warnings: [],
+            checked: true,
+            busy: false,
+            error: null,
+            offline: false,
+            verb: 'Send result',
+        });
+        const text = textOf(await renderToString(app));
+
+        expect(text).not.toContain('Tick the box above');
+        expect(text.match(/10 minutes/g)).toHaveLength(1);
+        expect(text).not.toMatch(/cannot take/i);
     });
 });

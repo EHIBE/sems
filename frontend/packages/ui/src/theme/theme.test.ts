@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 import {
+    LEGACY_THEME_STORAGE_KEY,
     THEME_ATTRIBUTE,
     THEME_STORAGE_KEY,
     createThemeController,
@@ -7,9 +8,15 @@ import {
     nextThemePreference,
     parseThemePreference,
     resolveTheme,
+    syncThemeColor,
     themePreferences,
 } from './theme';
-import type { KeyValueStore, SystemThemeQuery, ThemeRoot } from './theme';
+import type {
+    KeyValueStore,
+    SystemThemeQuery,
+    ThemeColorMeta,
+    ThemeRoot,
+} from './theme';
 
 class MemoryStore implements KeyValueStore {
     readonly values = new Map<string, string>();
@@ -21,6 +28,41 @@ class MemoryStore implements KeyValueStore {
     setItem(key: string, value: string): void {
         this.values.set(key, value);
     }
+
+    removeItem(key: string): void {
+        this.values.delete(key);
+    }
+}
+
+class FakeMeta implements ThemeColorMeta {
+    readonly attributes: Map<string, string>;
+
+    constructor(
+        readonly media: string,
+        light: string,
+        dark: string,
+    ) {
+        this.attributes = new Map([
+            ['data-light', light],
+            ['data-dark', dark],
+            ['content', media.includes('dark') ? dark : light],
+        ]);
+    }
+
+    getAttribute(name: string): string | null {
+        return this.attributes.get(name) ?? null;
+    }
+
+    setAttribute(name: string, value: string): void {
+        this.attributes.set(name, value);
+    }
+}
+
+function schemeMetas(): FakeMeta[] {
+    return [
+        new FakeMeta('(prefers-color-scheme: light)', '#0b5d33', '#0e3f26'),
+        new FakeMeta('(prefers-color-scheme: dark)', '#0b5d33', '#0e3f26'),
+    ];
 }
 
 class FakeQuery implements SystemThemeQuery {
@@ -239,5 +281,64 @@ describe('createThemeController', () => {
         expect(controller.preference.value).toBe('light');
         setPreference('dark');
         expect(controller.preference.value).toBe('dark');
+    });
+});
+
+describe('legacy theme key', () => {
+    it('moves a stored public page choice to the shared key once', () => {
+        const store = new MemoryStore();
+        store.setItem(LEGACY_THEME_STORAGE_KEY, 'dark');
+
+        const storage = createThemeStorage(store);
+
+        expect(storage.read()).toBe('dark');
+        expect(store.getItem(THEME_STORAGE_KEY)).toBe('dark');
+        expect(store.getItem(LEGACY_THEME_STORAGE_KEY)).toBeNull();
+    });
+
+    it('prefers the shared key and drops a forged legacy value', () => {
+        const shared = new MemoryStore();
+        shared.setItem(THEME_STORAGE_KEY, 'light');
+        shared.setItem(LEGACY_THEME_STORAGE_KEY, 'dark');
+
+        const forged = new MemoryStore();
+        forged.setItem(LEGACY_THEME_STORAGE_KEY, '<script>');
+
+        expect(createThemeStorage(shared).read()).toBe('light');
+        expect(createThemeStorage(forged).read()).toBeNull();
+        expect(forged.getItem(THEME_STORAGE_KEY)).toBeNull();
+        expect(forged.getItem(LEGACY_THEME_STORAGE_KEY)).toBeNull();
+    });
+});
+
+describe('theme-color', () => {
+    it('follows the chosen theme and returns to the media pair on system', () => {
+        const metas = schemeMetas();
+
+        syncThemeColor(metas, 'dark', 'dark');
+        expect(metas.map((meta) => meta.getAttribute('content'))).toEqual([
+            '#0e3f26',
+            '#0e3f26',
+        ]);
+
+        syncThemeColor(metas, 'system', 'dark');
+        expect(metas.map((meta) => meta.getAttribute('content'))).toEqual([
+            '#0b5d33',
+            '#0e3f26',
+        ]);
+    });
+
+    it('is synced by the controller on every change', () => {
+        const metas = schemeMetas();
+        const controller = createThemeController({
+            storage: createThemeStorage(new MemoryStore()),
+            query: new FakeQuery(false),
+            root: new FakeRoot(),
+            metas: () => metas,
+        });
+
+        controller.setPreference('dark');
+
+        expect(metas[0]?.getAttribute('content')).toBe('#0e3f26');
     });
 });

@@ -11,21 +11,16 @@ use App\Shared\Authorization\Actor;
 use App\Shared\Authorization\Role;
 use Filament\Facades\Filament;
 use Filament\Support\Icons\Heroicon;
-use Filament\Widgets\StatsOverviewWidget;
-use Filament\Widgets\StatsOverviewWidget\Stat;
+use Filament\Widgets\Widget;
 use Illuminate\Support\Facades\Gate;
 
-final class UsersByRoleWidget extends StatsOverviewWidget
+final class UsersByRoleWidget extends Widget
 {
-    protected static ?int $sort = 5;
+    protected static ?int $sort = 80;
 
-    protected ?string $pollingInterval = null;
+    protected string $view = 'filament.widgets.count-list';
 
-    protected ?string $heading = 'Accounts by role';
-
-    protected ?string $description = 'How many accounts exist for each role. Counts only, no personal data.';
-
-    protected int|array|null $columns = ['default' => 1, 'md' => 3];
+    protected int|string|array $columnSpan = ['default' => 1, 'md' => 2, 'xl' => 1];
 
     public static function canView(): bool
     {
@@ -33,33 +28,40 @@ final class UsersByRoleWidget extends StatsOverviewWidget
     }
 
     /**
-     * @return array<int, Stat>
+     * @return array{heading: string, description: string, rows: list<array{label: string, value: int, url: ?string}>, note: ?string, noteTone: string, noteIcon: Heroicon}
      */
-    protected function getStats(): array
+    protected function getViewData(): array
     {
+        $data = [
+            'heading' => 'Accounts by role',
+            'description' => 'Counts only, no personal data.',
+            'rows' => [],
+            'note' => null,
+            'noteTone' => 'gray',
+            'noteIcon' => Heroicon::OutlinedNoSymbol,
+        ];
+
         if (! self::allowed()) {
-            return [];
+            return $data;
         }
 
         $counts = AccountCounts::byRole();
         $inactive = AccountCounts::inactive();
-        $stats = [];
 
         foreach ([Role::JpgAdmin, Role::SsgOfficer, Role::CoaMember, Role::TvpStaff, Role::Volunteer] as $role) {
-            $stats[] = Stat::make($this->roleHeading($role), $counts[$role->value] ?? 0)
-                ->description($this->roleDescription($role))
-                ->descriptionIcon(UserResource::roleIcon($role))
-                ->color(UserResource::roleColor($role))
-                ->url($this->listUrl('role', $role->value, $role->isStaff()));
+            $data['rows'][] = [
+                'label' => $this->roleHeading($role),
+                'value' => $counts[$role->value] ?? 0,
+                'url' => $this->listUrl('role', $role->value, $role->isStaff()),
+            ];
         }
 
-        $stats[] = Stat::make('Inactive accounts', $inactive)
-            ->description($inactive === 0 ? 'Everyone can sign in' : 'Cannot sign in until reactivated')
-            ->descriptionIcon(Heroicon::OutlinedNoSymbol)
-            ->color($inactive === 0 ? 'gray' : 'warning')
-            ->url($this->listUrl('active', '0', true));
+        $data['rows'][] = ['label' => 'Inactive accounts', 'value' => $inactive, 'url' => $this->listUrl('active', '0', true)];
+        $data['note'] = $inactive === 0 ? 'Everyone can sign in.' : 'Inactive accounts cannot sign in until reactivated.';
+        $data['noteTone'] = $inactive === 0 ? 'gray' : 'warning';
+        $data['noteIcon'] = $inactive === 0 ? Heroicon::OutlinedCheckCircle : Heroicon::OutlinedNoSymbol;
 
-        return $stats;
+        return $data;
     }
 
     private function roleHeading(Role $role): string
@@ -70,17 +72,6 @@ final class UsersByRoleWidget extends StatsOverviewWidget
             Role::CoaMember => 'COA members',
             Role::TvpStaff => 'TVP staff',
             Role::Volunteer => 'Volunteers',
-        };
-    }
-
-    private function roleDescription(Role $role): string
-    {
-        return match ($role) {
-            Role::JpgAdmin => 'Runs the system and its settings',
-            Role::SsgOfficer => 'Manages editions, events and volunteers',
-            Role::CoaMember => 'Verifies and approves results',
-            Role::TvpStaff => 'Follows the live results feed',
-            Role::Volunteer => 'Enters results from the venues',
         };
     }
 

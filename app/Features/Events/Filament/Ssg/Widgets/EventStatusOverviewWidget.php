@@ -10,26 +10,25 @@ use App\Features\Events\Filament\Support\DisplayTimezone;
 use App\Features\Events\Filament\Support\EditionScope;
 use App\Features\Events\Models\Event;
 use App\Shared\Authorization\Actor;
-use App\Shared\Filament\EditionLabel;
 use App\Shared\Support\Clock;
 use Filament\Facades\Filament;
 use Filament\Support\Icons\Heroicon;
-use Filament\Widgets\StatsOverviewWidget;
-use Filament\Widgets\StatsOverviewWidget\Stat;
+use Filament\Widgets\Widget;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
 
-final class EventStatusOverviewWidget extends StatsOverviewWidget
+/**
+ * @phpstan-type ReadingRow array{label: string, value: string, detail: string, tone: ?string, icon: Heroicon, url: ?string, loud: bool, attributes: array<string, string>}
+ */
+final class EventStatusOverviewWidget extends Widget
 {
     protected static ?int $sort = 10;
 
     protected ?string $pollingInterval = null;
 
-    protected int|array|null $columns = ['default' => 1, 'md' => 2, 'xl' => 4];
+    protected string $view = 'filament.widgets.reading-rows';
 
-    private ?EditionData $edition = null;
-
-    private bool $editionResolved = false;
+    protected int|string|array $columnSpan = 'full';
 
     public static function canView(): bool
     {
@@ -38,31 +37,28 @@ final class EventStatusOverviewWidget extends StatsOverviewWidget
         return $user instanceof Actor && Gate::forUser($user)->allows('viewAny', Event::class);
     }
 
-    protected function getHeading(): string
+    /**
+     * @return array{heading: string, description: string, pollingInterval: ?string, rows: list<ReadingRow>}
+     */
+    protected function getViewData(): array
     {
-        return EditionLabel::heading('Event status', $this->isRehearsal());
-    }
-
-    protected function getDescription(): string
-    {
-        return EditionLabel::description('Events of the current edition, their approved results and what is scheduled today.', $this->isRehearsal());
+        return [
+            'heading' => 'Event status',
+            'description' => "Today's schedule and the events of the current edition.",
+            'pollingInterval' => $this->pollingInterval,
+            'rows' => $this->rows(),
+        ];
     }
 
     /**
-     * @return array<int, Stat>
+     * @return list<ReadingRow>
      */
-    protected function getStats(): array
+    private function rows(): array
     {
-        $edition = $this->edition();
+        $edition = EditionScope::current();
 
         if (! self::canView() || ! $edition instanceof EditionData) {
-            return [
-                Stat::make('Events', 0)
-                    ->description('No current edition is selected')
-                    ->descriptionIcon(Heroicon::OutlinedInformationCircle)
-                    ->icon(Heroicon::OutlinedTrophy)
-                    ->color('gray'),
-            ];
+            return [$this->row('Events', '0', 'No current edition is selected', Heroicon::OutlinedInformationCircle, null)];
         }
 
         $url = EventResource::canViewAny() ? EventResource::getUrl() : null;
@@ -75,31 +71,19 @@ final class EventStatusOverviewWidget extends StatsOverviewWidget
         $today = $this->scheduledToday($events);
 
         return [
-            Stat::make('Events', $total)
-                ->description('In '.$edition->name)
-                ->descriptionIcon(Heroicon::OutlinedTrophy)
-                ->icon(Heroicon::OutlinedTrophy)
-                ->color('primary')
-                ->url($url),
-            Stat::make('Results approved', $approved)
-                ->description($total === 0 ? 'No events yet' : 'Of '.$total.' events')
-                ->descriptionIcon(Heroicon::OutlinedCheckBadge)
-                ->icon(Heroicon::OutlinedCheckBadge)
-                ->color('success')
-                ->url($url),
-            Stat::make('Locked', $locked)
-                ->description('Settings fixed by COA')
-                ->descriptionIcon(Heroicon::OutlinedLockClosed)
-                ->icon(Heroicon::OutlinedLockClosed)
-                ->color('gray')
-                ->url($url),
-            Stat::make('Scheduled today', $today)
-                ->description($today === 0 ? 'Nothing on the schedule today' : 'With a session today')
-                ->descriptionIcon(Heroicon::OutlinedClock)
-                ->icon(Heroicon::OutlinedCalendarDays)
-                ->color($today === 0 ? 'gray' : 'info')
-                ->url($url),
+            $this->row('Scheduled today', (string) $today, $today === 0 ? 'Nothing on the schedule today' : 'Events with a session today', Heroicon::OutlinedCalendarDays, $url, $today === 0 ? null : 'info'),
+            $this->row('Events', (string) $total, 'In '.$edition->name, Heroicon::OutlinedTrophy, $url),
+            $this->row('Results approved', (string) $approved, $total === 0 ? 'No events yet' : 'Of '.$total.' events', Heroicon::OutlinedCheckBadge, $url),
+            $this->row('Locked', (string) $locked, 'Settings fixed by COA', Heroicon::OutlinedLockClosed, $url),
         ];
+    }
+
+    /**
+     * @return ReadingRow
+     */
+    private function row(string $label, string $value, string $detail, Heroicon $icon, ?string $url, ?string $tone = null): array
+    {
+        return ['label' => $label, 'value' => $value, 'detail' => $detail, 'tone' => $tone, 'icon' => $icon, 'url' => $url, 'loud' => false, 'attributes' => []];
     }
 
     /**
@@ -120,22 +104,5 @@ final class EventStatusOverviewWidget extends StatsOverviewWidget
         return (clone $events)
             ->whereHas('sessions', fn (Builder $sessions): Builder => $sessions->whereBetween('starts_at', [$start->utc(), $start->endOfDay()->utc()]))
             ->count();
-    }
-
-    private function isRehearsal(): bool
-    {
-        $edition = $this->edition();
-
-        return $edition instanceof EditionData && $edition->isRehearsal();
-    }
-
-    private function edition(): ?EditionData
-    {
-        if (! $this->editionResolved) {
-            $this->edition = EditionScope::current();
-            $this->editionResolved = true;
-        }
-
-        return $this->edition;
     }
 }

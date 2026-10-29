@@ -5,26 +5,17 @@ declare(strict_types=1);
 namespace App\Providers\Filament;
 
 use App\Features\Editions\Filament\Ssg\Livewire\EditionSwitcher;
+use App\Shared\Filament\StaffPanel;
 
 final class SsgPanelProvider extends FeaturePanelProvider
 {
-    protected function panelId(): string
+    protected function staffPanel(): StaffPanel
     {
-        return 'ssg';
-    }
-
-    protected function panelLabel(): string
-    {
-        return 'SSG';
+        return StaffPanel::Ssg;
     }
 
     protected function topbarComponent(): string
     {
         return EditionSwitcher::class;
-    }
-
-    protected function accent(): PanelAccent
-    {
-        return new PanelAccent('#FFC000', '#8A5A0B', '#FFC000', 'SSG operations', 'ssg.png');
     }
 }

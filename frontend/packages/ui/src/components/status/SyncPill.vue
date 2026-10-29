@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { HTMLAttributes } from 'vue';
+import type { Component, HTMLAttributes } from 'vue';
 import { cn } from '../../lib/cn';
 import { badgeVariants } from './badge.variants';
 import { syncPillDefinitions, syncPillLabel } from './syncPill';
@@ -10,16 +10,19 @@ interface Props {
     state: SyncPillState;
     count?: number;
     label?: string;
+    icon?: Component;
     class?: HTMLAttributes['class'];
 }
 
 const props = withDefaults(defineProps<Props>(), {
     count: 0,
     label: undefined,
+    icon: undefined,
     class: undefined,
 });
 
 const definition = computed(() => syncPillDefinitions[props.state]);
+const iconComponent = computed(() => props.icon ?? definition.value.icon);
 const text = computed(
     () => props.label ?? syncPillLabel(props.state, props.count),
 );
@@ -32,13 +35,13 @@ const text = computed(
         :class="
             cn(
                 badgeVariants({ tone: definition.tone, size: 'md' }),
-                'min-h-8 font-bold whitespace-nowrap',
+                'min-h-8 min-w-0 font-bold whitespace-nowrap',
                 props.class,
             )
         "
     >
         <component
-            :is="definition.icon"
+            :is="iconComponent"
             aria-hidden="true"
             :class="
                 cn(
@@ -48,6 +51,6 @@ const text = computed(
                 )
             "
         />
-        <span>{{ text }}</span>
+        <span class="min-w-0 truncate">{{ text }}</span>
     </span>
 </template>

@@ -81,18 +81,41 @@ describe('forfeit report (SC-VOL-09, FR-VOL-013)', () => {
         expect(text).toContain('Write at least 3 characters.');
     });
 
-    it('saves the report on the device and says so', async () => {
+    it('queues the report and says Sent to COA once the outbox delivered it', async () => {
         const world = worldWith();
-        const { pinia, text } = await openForfeit(world, async (forfeit) => {
-            forfeit.chooseEntry(13);
-            forfeit.writeReason('Team did not show up');
-            expect(await forfeit.send()).toBe(true);
-        });
+        const { html, pinia, text } = await openForfeit(
+            world,
+            async (forfeit) => {
+                forfeit.chooseEntry(13);
+                forfeit.writeReason('Team did not show up');
+                expect(await forfeit.send()).toBe(true);
+            },
+        );
         const items = await runtimeOf(pinia).outbox.list();
 
-        expect(text).toContain('Forfeit report saved');
+        expect(html).toContain('data-testid="forfeit-sent-heading"');
+        expect(text).toContain('Sent to COA');
+        expect(text).toContain('COA has your report.');
+        expect(html).toContain('data-delivery="synced"');
         expect(items.map((item) => item.kind)).toEqual(['forfeit']);
         expect(items[0]?.eventId).toBe(42);
+    });
+
+    it('says the report waits on the phone when there is no signal', async () => {
+        const world = worldWith();
+        const { html, text } = await openForfeit(world, async (forfeit) => {
+            world.online.set(false);
+            forfeit.chooseEntry(13);
+            forfeit.writeReason('Team did not show up');
+            await forfeit.send();
+        });
+
+        expect(text).toContain(
+            'Saved on this phone, sending when the signal is back',
+        );
+        expect(text).not.toContain('Sent to COA');
+        expect(html).toContain('data-delivery="queued"');
+        expect(html).not.toContain('data-state="sending"');
     });
 
     it('attaches the optional photo as a second item', async () => {

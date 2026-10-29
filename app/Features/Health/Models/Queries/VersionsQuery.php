@@ -21,6 +21,7 @@ final readonly class VersionsQuery
             "PHP {$this->versions->php}",
             HealthStatus::Ok,
             "Laravel {$this->versions->laravel}. Application {$this->versions->app}.",
+            "Laravel {$this->versions->laravel}, application {$this->versions->app}.",
         );
     }
 }

@@ -8,5 +8,5 @@ use App\Features\PublicRanking\Filament\Support\Widgets\UpcomingReleasesWidgetBa
 
 final class UpcomingReleasesWidget extends UpcomingReleasesWidgetBase
 {
-    protected static ?int $sort = 80;
+    protected static ?int $sort = 20;
 }

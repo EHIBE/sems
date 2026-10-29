@@ -6,19 +6,24 @@ import {
     ErrorState,
     LaneList,
     LaneRow,
+    ResultPath,
     SkeletonRows,
     StatusBadge,
 } from '@sems/ui';
 import { History, WifiOff } from 'lucide-vue-next';
-import { onMounted } from 'vue';
+import { computed, onMounted } from 'vue';
 import { RouterLink } from 'vue-router';
 import AppFrame from '../../shared/chrome/AppFrame.vue';
 import { formatWhen } from '../../shared/format';
 import { useSyncStore } from '../outbox/useSyncStore';
+import { resultPathFor } from '../results/resultPath';
 import { useHistoryStore } from './useHistoryStore';
 
 const history = useHistoryStore();
 const sync = useSyncStore();
+const rows = computed(() =>
+    history.rows.map((row) => ({ row, path: resultPathFor(row.status) })),
+);
 
 function reload(): void {
     void history.load();
@@ -68,13 +73,10 @@ onMounted(reload);
                 label="Finished results"
             >
                 <LaneRow
-                    v-for="row in history.rows"
+                    v-for="{ row, path } in rows"
                     :key="row.id"
                     :data-version="row.id"
-                    :active="
-                        row.status === 'rejected' || row.status === 'needs_fix'
-                    "
-                    class="items-start"
+                    align="start"
                 >
                     <span class="grid gap-2 py-1">
                         <span
@@ -95,25 +97,35 @@ onMounted(reload);
                                     </RouterLink>
                                 </h3>
                                 <p class="text-fg-muted text-base">
-                                    {{ row.scope }}, version
-                                    {{ row.versionNumber }}
+                                    {{
+                                        `${row.scope}, version ${row.versionNumber}`
+                                    }}
                                 </p>
                             </span>
                             <StatusBadge :status="row.status" />
                         </span>
+                        <ResultPath
+                            v-if="path !== null"
+                            :complete="path.complete"
+                            :active="path.active"
+                            :label="`Result path for ${row.title}`"
+                        />
                         <p
                             v-if="row.summary !== ''"
                             class="text-base font-semibold"
                         >
                             {{ row.summary }}
                         </p>
-                        <p
+                        <blockquote
                             v-if="row.reason !== null"
-                            class="border-danger border-l-4 pl-3 text-base"
+                            class="border-danger/50 bg-danger-bg text-fg rounded-control border p-3 text-base break-words"
+                            data-testid="reason"
                         >
-                            <span class="font-bold">COA's reason:</span>
+                            <span class="text-danger-ink font-bold"
+                                >COA's reason:</span
+                            >
                             {{ row.reason }}
-                        </p>
+                        </blockquote>
                         <p
                             v-if="row.photosPending"
                             class="text-fg-muted text-base"

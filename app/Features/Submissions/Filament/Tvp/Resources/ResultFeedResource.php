@@ -7,6 +7,7 @@ namespace App\Features\Submissions\Filament\Tvp\Resources;
 use App\Features\Submissions\Enums\VersionState;
 use App\Features\Submissions\Filament\Support\ResultLabels;
 use App\Features\Submissions\Filament\Support\ResultListingContext;
+use App\Features\Submissions\Filament\Support\ResultPath;
 use App\Features\Submissions\Filament\Tvp\Resources\ResultFeedResource\Pages\ListResultFeed;
 use App\Features\Submissions\Models\ResultVersion;
 use App\Features\Submissions\Support\DisplayTime;
@@ -26,6 +27,7 @@ use Filament\Tables\Enums\PaginationMode;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
@@ -77,7 +79,8 @@ final class ResultFeedResource extends Resource
                     ->badge()
                     ->state(fn (ResultVersion $record): string => self::tag($record)?->label() ?? '')
                     ->icon(fn (ResultVersion $record): ?Heroicon => self::tagIcon($record))
-                    ->color(fn (ResultVersion $record): string => self::tagColor($record)),
+                    ->color(fn (ResultVersion $record): string => self::tagColor($record))
+                    ->description(fn (ResultVersion $record): ?View => ResultPath::of($record)),
                 TextColumn::make('event_name')
                     ->label('Event')
                     ->description(fn (ResultVersion $record, ResultListingContext $context): string => $context->categoryName($record->event_id))

@@ -10,13 +10,13 @@ use App\Features\Standings\Filament\Support\CurrentStandings;
 use App\Features\Standings\Filament\Tvp\Pages\StandingsPage;
 use App\Features\Standings\Support\PointsText;
 use App\Shared\Authorization\Role;
-use App\Shared\Filament\EditionLabel;
 use Filament\Actions\Action;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
+use Illuminate\Contracts\View\View;
 
 final class StandingsPreviewWidget extends TableWidget
 {
@@ -26,7 +26,7 @@ final class StandingsPreviewWidget extends TableWidget
 
     protected static bool $isLazy = false;
 
-    protected int|string|array $columnSpan = 'full';
+    protected int|string|array $columnSpan = ['default' => 1, 'md' => 2, 'xl' => 3, '2xl' => 1];
 
     public static function canView(): bool
     {
@@ -35,11 +35,9 @@ final class StandingsPreviewWidget extends TableWidget
 
     public function table(Table $table): Table
     {
-        $rehearsal = resolve(CurrentStandings::class)->isRehearsal();
-
         return $table
-            ->heading(EditionLabel::heading('Top '.self::LIMIT.' departments', $rehearsal))
-            ->description(EditionLabel::description('Official standings: approved and locked results only. Refreshes every 30 seconds.', $rehearsal))
+            ->heading('Top '.self::LIMIT.' departments')
+            ->description('Official standings, approved and locked results only. Refreshes every 30 seconds.')
             ->records(fn (): array => $this->records())
             ->columns([
                 TextColumn::make('rank')
@@ -54,8 +52,8 @@ final class StandingsPreviewWidget extends TableWidget
                 TextColumn::make('points')
                     ->label('Points')
                     ->weight(FontWeight::Bold)
-                    ->icon(Heroicon::OutlinedStar)
-                    ->iconColor('gray'),
+                    ->alignEnd()
+                    ->extraAttributes(['class' => 'tabular-nums']),
             ])
             ->headerActions([
                 Action::make('openStandings')
@@ -65,6 +63,11 @@ final class StandingsPreviewWidget extends TableWidget
                     ->url(fn (): string => StandingsPage::getUrl())
                     ->visible(fn (): bool => self::canView()),
             ])
+            ->emptyState(static fn (Table $table): View => view('filament.widgets.table-empty-state', [
+                'icon' => $table->getEmptyStateIcon(),
+                'heading' => $table->getEmptyStateHeading(),
+                'description' => $table->getEmptyStateDescription(),
+            ]))
             ->paginated(false)
             ->poll('30s')
             ->emptyStateIcon(Heroicon::OutlinedTrophy)

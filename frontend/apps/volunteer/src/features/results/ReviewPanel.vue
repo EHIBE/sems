@@ -49,10 +49,6 @@ const consequences = computed<string[]>(() => {
         list.push('Replace the version you sent a moment ago.');
     }
 
-    list.push(
-        `Let you change it for ${EDIT_WINDOW_MINUTES} minutes. After that only COA can correct it.`,
-    );
-
     if (props.photoCount === 0) {
         list.push('Go without a photo of the score sheet.');
     }
@@ -150,9 +146,18 @@ function confirm(): void {
         </Alert>
 
         <div class="grid gap-2">
+            <p
+                v-if="!checked && !busy"
+                id="send-hint"
+                class="text-fg text-base font-semibold"
+                data-testid="send-hint"
+            >
+                Tick the box above to send. It confirms you checked the sheet.
+            </p>
             <Button
                 size="lg"
                 block
+                :aria-describedby="!checked && !busy ? 'send-hint' : undefined"
                 :disabled="!checked"
                 :loading="busy"
                 loading-label="Saving"
@@ -174,7 +179,7 @@ function confirm(): void {
         <ConfirmDialog
             v-model:open="confirming"
             title="Send this result?"
-            description="Check the ranks once more. You cannot take a sent result back."
+            description="Check the ranks once more before it goes to COA."
             :consequences="consequences"
             :confirm-label="verb"
             cancel-label="Keep checking"

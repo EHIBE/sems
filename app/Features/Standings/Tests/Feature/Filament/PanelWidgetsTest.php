@@ -57,7 +57,7 @@ it('summarises the points of every department for assistive technology in the ch
         ->assertSee('BC 17.0 points');
 });
 
-it('labels the widgets of a rehearsal edition', function (string $panel, string $widget, Role $role): void {
+it('leaves the rehearsal marker to the panel band on a rehearsal edition', function (string $panel, string $widget, Role $role): void {
     Filament::setCurrentPanel($panel);
     $world = StandingsWorld::standard(rehearsal: true);
     $world->approve(StandingsWorld::BASKETBALL, [Scene::BC => 1, Scene::CEAT => 2, Scene::CEAS => 3, Scene::SHS => 4, Scene::CHS => 5]);
@@ -65,7 +65,7 @@ it('labels the widgets of a rehearsal edition', function (string $panel, string 
     resolve(RecomputeStandingsAction::class)->execute(ActorData::system(), $world->editionId);
     actingAs(Users::with($role));
 
-    Livewire::test($widget)->assertOk()->assertSee('(Rehearsal)')->assertSee('Rehearsal edition.');
+    Livewire::test($widget)->assertOk()->assertDontSee('(Rehearsal)')->assertDontSee('Rehearsal edition.');
 })->with('standings widgets');
 
 it('shows an empty state when nothing has been computed', function (string $panel, string $widget, Role $role): void {
@@ -118,5 +118,5 @@ it('puts the widgets on the dashboard of their panel', function (string $panel, 
     StandingsWorld::forPages();
     actingAs(Users::with($role));
 
-    get("/{$panel}")->assertOk()->assertSee($panel === 'ssg' ? 'Official points by department' : 'Top 5 departments');
+    get(route("filament.{$panel}.pages.panel-dashboard"))->assertOk()->assertSee($panel === 'ssg' ? 'Official points by department' : 'Top 5 departments');
 })->with('standings widgets');

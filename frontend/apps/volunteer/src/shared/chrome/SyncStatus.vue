@@ -25,7 +25,7 @@ const view = computed(() =>
 <template>
     <RouterLink
         :to="{ name: 'outbox' }"
-        class="min-h-tap focus-visible:outline-focus inline-flex items-center"
+        class="min-h-tap inline-flex max-w-full min-w-0 items-center"
         :title="view.hint"
         data-testid="sync-status"
         :data-sync="view.state"

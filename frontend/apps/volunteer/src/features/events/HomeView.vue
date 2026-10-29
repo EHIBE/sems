@@ -4,7 +4,6 @@ import {
     EmptyState,
     ErrorState,
     IconButton,
-    InstallPrompt,
     LaneList,
     SkeletonRows,
     Tabs,
@@ -18,14 +17,10 @@ import {
     RefreshCw,
     WifiOff,
 } from 'lucide-vue-next';
-import { computed, onMounted, shallowRef, watch } from 'vue';
+import { computed, onMounted, watch } from 'vue';
 import AppFrame from '../../shared/chrome/AppFrame.vue';
 import ConnectionBadge from '../../shared/chrome/ConnectionBadge.vue';
 import { formatWhen } from '../../shared/format';
-import {
-    useInstallPrompt,
-    type InstallPrompt as InstallControl,
-} from '../../shared/installPrompt';
 import { useSyncStore } from '../outbox/useSyncStore';
 import EventCard from './EventCard.vue';
 import { useStatusStore } from './useStatusStore';
@@ -34,10 +29,18 @@ import { BUCKETS, useHomeStore } from './useHomeStore';
 const home = useHomeStore();
 const sync = useSyncStore();
 const statuses = useStatusStore();
-const installControl = shallowRef<InstallControl | null>(null);
-const canInstall = computed(
-    () => installControl.value?.canInstall.value ?? false,
-);
+
+const updatedLine = computed(() => {
+    const bucket = home.buckets[home.active];
+
+    if (bucket.storedAt === null) {
+        return null;
+    }
+
+    const prefix = bucket.source === 'cache' ? 'Saved copy from' : 'Updated';
+
+    return `${prefix} ${formatWhen(new Date(bucket.storedAt))}`;
+});
 
 const LABELS: Record<VolunteerBucket, string> = {
     today: 'Today',
@@ -78,14 +81,6 @@ function refresh(): void {
     void home.refreshAll();
 }
 
-function install(): void {
-    void installControl.value?.install();
-}
-
-function dismissInstall(): void {
-    installControl.value?.dismiss();
-}
-
 watch(
     () => home.active,
     (bucket) => {
@@ -96,7 +91,6 @@ watch(
 );
 
 onMounted(() => {
-    installControl.value = useInstallPrompt();
     void home.load(home.active);
 });
 </script>
@@ -104,40 +98,23 @@ onMounted(() => {
 <template>
     <AppFrame title="My events">
         <div class="grid gap-4">
-            <InstallPrompt
-                :can-install="canInstall"
-                @install="install"
-                @dismiss="dismissInstall"
-            />
-
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="grid min-w-0 gap-1">
-                    <ConnectionBadge :state="statuses.link" />
-                    <p class="text-fg-muted text-base" data-testid="updated">
-                        <template
-                            v-if="home.buckets[home.active].storedAt !== null"
-                        >
-                            {{
-                                home.buckets[home.active].source === 'cache'
-                                    ? 'Saved copy from'
-                                    : 'Updated'
-                            }}
-                            {{
-                                formatWhen(
-                                    new Date(
-                                        home.buckets[home.active].storedAt ?? 0,
-                                    ),
-                                )
-                            }}
-                        </template>
-                    </p>
-                </div>
+            <div class="flex items-center justify-between gap-2">
+                <p
+                    class="text-fg-muted min-w-0 flex-1 text-base"
+                    data-testid="updated"
+                >
+                    <template v-if="updatedLine !== null"
+                        >{{ updatedLine }}<span aria-hidden="true"> · </span
+                        ><span class="sr-only">. </span></template
+                    ><ConnectionBadge :state="statuses.link" />
+                </p>
                 <IconButton
                     :icon="RefreshCw"
                     label="Refresh the lists"
                     variant="secondary"
                     :loading="home.refreshing"
                     :disabled="!sync.online"
+                    class="shrink-0"
                     @click="refresh"
                 />
             </div>
@@ -200,6 +177,7 @@ onMounted(() => {
 
                         <EmptyState
                             v-else-if="home.buckets[bucket].status === 'ready'"
+                            class="border-t-0"
                             :title="EMPTY[bucket].title"
                             :description="EMPTY[bucket].text"
                             :icon="

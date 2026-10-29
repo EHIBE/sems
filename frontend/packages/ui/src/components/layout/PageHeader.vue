@@ -28,9 +28,10 @@ const backClasses =
 
 <template>
     <div
+        data-page-header
         :class="
             cn(
-                'border-lane flex flex-wrap items-start gap-x-3 gap-y-2 border-b-2 pb-3',
+                'border-lane flex flex-wrap items-start gap-x-3 gap-y-2 border-b pb-3',
                 props.class,
             )
         "

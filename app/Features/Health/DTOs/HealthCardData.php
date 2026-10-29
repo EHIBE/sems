@@ -13,5 +13,6 @@ final readonly class HealthCardData
         public string $value,
         public HealthStatus $status,
         public string $detail,
+        public string $summary,
     ) {}
 }

@@ -5,27 +5,18 @@ declare(strict_types=1);
 namespace App\Providers\Filament;
 
 use App\Features\Editions\Filament\Jpg\Livewire\EditionSwitcher;
+use App\Shared\Filament\StaffPanel;
 
 final class JpgPanelProvider extends FeaturePanelProvider
 {
-    protected function panelId(): string
+    protected function staffPanel(): StaffPanel
     {
-        return 'jpg';
-    }
-
-    protected function panelLabel(): string
-    {
-        return 'JPG';
+        return StaffPanel::Jpg;
     }
 
     protected function topbarComponent(): string
     {
         return EditionSwitcher::class;
-    }
-
-    protected function accent(): PanelAccent
-    {
-        return new PanelAccent('#6E0201', '#6E0201', '#E05A5A', 'JPG administration', 'jpg.png');
     }
 
     protected function isDefaultPanel(): bool

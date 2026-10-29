@@ -7,18 +7,17 @@ namespace App\Features\Verification\Filament\Coa\Widgets;
 use App\Features\Verification\DTOs\DecisionDayData;
 use App\Features\Verification\Filament\Support\DisplayTimezone;
 use App\Features\Verification\Filament\Support\PanelAccess;
-use App\Features\Verification\Filament\Support\ViewedEdition;
 use App\Features\Verification\Models\Queries\DecisionTrend;
-use App\Shared\Filament\EditionLabel;
 use BackedEnum;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\ChartWidget;
+use Illuminate\Contracts\View\View;
 
 final class DecisionsOverTimeChart extends ChartWidget
 {
     private const int DAYS = 14;
 
-    protected static ?int $sort = 20;
+    protected static ?int $sort = 40;
 
     protected static bool $isLazy = false;
 
@@ -41,12 +40,21 @@ final class DecisionsOverTimeChart extends ChartWidget
 
     public function getHeading(): string
     {
-        return EditionLabel::heading('Approvals and rejections', ViewedEdition::isRehearsal());
+        return 'Approvals and rejections';
     }
 
     public function getDescription(): string
     {
-        return EditionLabel::description('Decisions per day over the last '.self::DAYS.' days ('.DisplayTimezone::name().').', ViewedEdition::isRehearsal());
+        return 'Decisions per day over the last '.self::DAYS.' days ('.DisplayTimezone::name().').';
+    }
+
+    public function getEmptyState(): View
+    {
+        return view('filament.widgets.compact-empty-state', [
+            'icon' => $this->getEmptyStateIcon(),
+            'heading' => $this->getEmptyStateHeading(),
+            'description' => $this->getEmptyStateDescription(),
+        ]);
     }
 
     public function getChartAssistiveContent(): string

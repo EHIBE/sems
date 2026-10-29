@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { Badge, buttonVariants, LaneRow, StatusBadge } from '@sems/ui';
+import {
+    Badge,
+    buttonVariants,
+    LaneRow,
+    ResultPath,
+    StatusBadge,
+} from '@sems/ui';
 import {
     CircleDashed,
     Gavel,
@@ -10,6 +16,7 @@ import {
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import { describeEditWindow } from '../results/editWindow';
+import { resultPathFor } from '../results/resultPath';
 import type { ScopeState } from './scope';
 
 const props = defineProps<{
@@ -46,16 +53,21 @@ const reasonLabel = computed(() =>
           : null,
 );
 
-const attention = computed(
-    () =>
-        props.state.status === 'rejected' ||
-        props.state.status === 'needs_fix' ||
-        props.state.status === 'failed_retrying',
-);
+const versionLine = computed(() => {
+    if (props.state.versionNumber === null) {
+        return null;
+    }
+
+    return props.state.source === 'device'
+        ? `Version ${props.state.versionNumber}, on this device`
+        : `Version ${props.state.versionNumber}`;
+});
+
+const path = computed(() => resultPathFor(props.state.status));
 </script>
 
 <template>
-    <LaneRow :data-scope="state.key" :active="attention" class="items-start">
+    <LaneRow :data-scope="state.key" align="start">
         <span class="grid gap-2 py-1">
             <span class="flex flex-wrap items-center justify-between gap-2">
                 <h3 class="text-lg font-extrabold">{{ state.label }}</h3>
@@ -94,21 +106,33 @@ const attention = computed(
                 >
             </span>
 
-            <p
-                v-if="state.versionNumber !== null"
-                class="text-fg-muted text-base"
-            >
-                Version {{ state.versionNumber }}
-                <span v-if="state.source === 'device'">, on this device</span>
-            </p>
+            <ResultPath
+                v-if="path !== null"
+                :complete="path.complete"
+                :active="path.active"
+                :label="`Result path for ${state.label}`"
+            />
 
             <p
-                v-if="state.reason !== null && reasonLabel !== null"
-                class="border-danger text-fg border-l-4 pl-3 text-base"
+                v-if="versionLine !== null"
+                class="text-fg-muted text-base"
+                data-testid="version-line"
             >
-                <span class="font-bold">{{ reasonLabel }}:</span>
-                {{ state.reason }}
+                {{ versionLine }}
             </p>
+
+            <blockquote
+                v-if="state.reason !== null && reasonLabel !== null"
+                class="border-danger/50 bg-danger-bg text-fg rounded-control border p-3 text-base"
+                data-testid="reason"
+            >
+                <p class="break-words">
+                    <span class="text-danger-ink font-bold"
+                        >{{ reasonLabel }}:</span
+                    >
+                    {{ state.reason }}
+                </p>
+            </blockquote>
 
             <p
                 v-if="state.submittedByOther"
@@ -133,14 +157,26 @@ const attention = computed(
                 <RouterLink
                     v-if="state.canEnter"
                     :to="resultRoute"
-                    :class="buttonVariants({ variant: 'primary', size: 'lg' })"
+                    :class="
+                        buttonVariants({
+                            variant: 'primary',
+                            size: 'lg',
+                            block: true,
+                        })
+                    "
                 >
                     Enter result
                 </RouterLink>
                 <RouterLink
                     v-if="state.canResubmit"
                     :to="{ ...resultRoute, query: { resubmit: '1' } }"
-                    :class="buttonVariants({ variant: 'primary', size: 'lg' })"
+                    :class="
+                        buttonVariants({
+                            variant: 'primary',
+                            size: 'lg',
+                            block: true,
+                        })
+                    "
                 >
                     Send a new version
                 </RouterLink>
@@ -157,7 +193,13 @@ const attention = computed(
                         state.status === 'needs_fix'
                     "
                     :to="{ ...resultRoute, query: { fix: state.queuedUuid } }"
-                    :class="buttonVariants({ variant: 'primary', size: 'lg' })"
+                    :class="
+                        buttonVariants({
+                            variant: 'primary',
+                            size: 'lg',
+                            block: true,
+                        })
+                    "
                 >
                     Fix and resend
                 </RouterLink>

@@ -118,12 +118,12 @@ describe('AppShell', () => {
         );
     });
 
-    it('truncates a long title instead of overflowing', async () => {
+    it('wraps a long title to two lines instead of overflowing', async () => {
         const { html } = await render(AppShell, {
             title: 'A very long event title '.repeat(5),
         });
 
-        expect(classesOf(elementsOf(html, 'h1')[0])).toContain('truncate');
+        expect(classesOf(elementsOf(html, 'h1')[0])).toContain('line-clamp-2');
     });
 });
 
@@ -212,7 +212,8 @@ describe('Card', () => {
     it('defaults to the lane look without a shadow or rounded box', async () => {
         const { html } = await render(Card, { title: 'Status' });
 
-        expect(html).toContain('border-y-2');
+        expect(classesOf(elementsOf(html, 'div')[0])).toContain('border-y');
+        expect(html).not.toContain('border-y-2');
         expect(html).toContain('border-lane');
         expect(html).not.toContain('shadow-card');
         expect(html).not.toContain('rounded-card');
@@ -223,7 +224,7 @@ describe('Card', () => {
 
         expect(elementsOf(html, 'div')).not.toHaveLength(0);
         expect(elementsOf(html, 'h3')).toHaveLength(1);
-        expect(html).not.toContain('border-t');
+        expect(html).not.toContain('pt-3');
     });
 
     it('can drop its padding for edge-to-edge content', async () => {

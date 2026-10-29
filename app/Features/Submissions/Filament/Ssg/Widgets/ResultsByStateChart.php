@@ -6,23 +6,22 @@ namespace App\Features\Submissions\Filament\Ssg\Widgets;
 
 use App\Features\Submissions\Enums\VersionState;
 use App\Features\Submissions\Filament\Ssg\Resources\ResultMonitorResource;
-use App\Features\Submissions\Filament\Support\LatestVersionPerScope;
+use App\Features\Submissions\Filament\Support\LatestStateCounts;
 use App\Features\Submissions\Filament\Support\ResultListingContext;
 use App\Features\Submissions\Filament\Support\ResultsWidgetAccess;
-use App\Features\Submissions\Models\ResultVersion;
-use App\Shared\Filament\EditionLabel;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\ChartWidget;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\HtmlString;
 
 final class ResultsByStateChart extends ChartWidget
 {
-    protected static ?int $sort = 30;
+    protected static ?int $sort = 40;
 
     protected ?string $pollingInterval = null;
 
-    protected int|string|array $columnSpan = 'full';
+    protected int|string|array $columnSpan = ['default' => 1, 'md' => 2, 'xl' => 3, '2xl' => 1];
 
     protected ?string $maxHeight = '280px';
 
@@ -32,8 +31,6 @@ final class ResultsByStateChart extends ChartWidget
 
     protected ?string $emptyStateDescription = 'Once volunteers submit results, the latest version of each event is counted here by state.';
 
-    private ?bool $rehearsal = null;
-
     public static function canView(): bool
     {
         return ResultsWidgetAccess::allows();
@@ -41,18 +38,27 @@ final class ResultsByStateChart extends ChartWidget
 
     public function getHeading(): string
     {
-        return EditionLabel::heading('Results by state', $this->isRehearsal());
+        return 'Results by state';
     }
 
     public function getDescription(): string|Htmlable
     {
-        $text = EditionLabel::description('Latest result version of each event and round, grouped by where it stands in review.', $this->isRehearsal());
+        $text = 'Latest result version of each event and round, by review state.';
 
         if (! ResultMonitorResource::canViewAny()) {
             return $text;
         }
 
         return new HtmlString(e($text).' <a href="'.e(ResultMonitorResource::getUrl()).'" style="text-decoration: underline;">Open the result monitor</a>');
+    }
+
+    public function getEmptyState(): View
+    {
+        return view('filament.widgets.compact-empty-state', [
+            'icon' => $this->getEmptyStateIcon(),
+            'heading' => $this->getEmptyStateHeading(),
+            'description' => $this->getEmptyStateDescription(),
+        ]);
     }
 
     public function getEmptyStateIcon(): Heroicon
@@ -131,29 +137,7 @@ final class ResultsByStateChart extends ChartWidget
     private function countsByState(): array
     {
         $context = resolve(ResultListingContext::class);
-        $this->rehearsal = $context->editionIsRehearsal();
-        $eventIds = $context->eventIds();
 
-        if ($eventIds === []) {
-            return [];
-        }
-
-        $counts = [];
-
-        $latest = LatestVersionPerScope::apply(ResultVersion::query()->whereIn('event_id', $eventIds))
-            ->get(['id', 'event_id', 'scope_key', 'version_number', 'state']);
-
-        foreach ($latest as $version) {
-            $counts[$version->state->value] = ($counts[$version->state->value] ?? 0) + 1;
-        }
-
-        return $counts;
-    }
-
-    private function isRehearsal(): bool
-    {
-        $this->rehearsal ??= self::canView() && resolve(ResultListingContext::class)->editionIsRehearsal();
-
-        return $this->rehearsal;
+        return LatestStateCounts::of($context);
     }
 }

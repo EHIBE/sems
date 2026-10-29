@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { THEME_STORAGE_KEY, useTheme, type ThemeStorage } from './useTheme';
+import {
+    LEGACY_THEME_STORAGE_KEY,
+    THEME_STORAGE_KEY,
+    useTheme,
+    type ThemeStorage,
+} from './useTheme';
 
 function memoryStorage(
     initial: Record<string, string> = {},
@@ -11,6 +16,30 @@ function memoryStorage(
         getItem: (key) => values[key] ?? null,
         setItem: (key, value) => {
             values[key] = value;
+        },
+        removeItem: (key) => {
+            Reflect.deleteProperty(values, key);
+        },
+    };
+}
+
+function recordingMeta(media: string): {
+    media: string;
+    attributes: Record<string, string>;
+    getAttribute(name: string): string | null;
+    setAttribute(name: string, value: string): void;
+} {
+    const attributes: Record<string, string> = {
+        'data-light': '#0B5D33',
+        'data-dark': '#0E3F26',
+    };
+
+    return {
+        media,
+        attributes,
+        getAttribute: (name) => attributes[name] ?? null,
+        setAttribute: (name, value) => {
+            attributes[name] = value;
         },
     };
 }
@@ -34,11 +63,13 @@ describe('useTheme', () => {
         const dark = useTheme({
             storage: () => memoryStorage(),
             root: () => recordingRoot(),
+            metas: () => [],
             prefersDark: () => true,
         });
         const light = useTheme({
             storage: () => memoryStorage(),
             root: () => recordingRoot(),
+            metas: () => [],
             prefersDark: () => false,
         });
 
@@ -57,6 +88,7 @@ describe('useTheme', () => {
         const theme = useTheme({
             storage: () => memoryStorage({ [THEME_STORAGE_KEY]: 'dark' }),
             root: () => root,
+            metas: () => [],
             prefersDark: () => false,
         });
 
@@ -72,6 +104,7 @@ describe('useTheme', () => {
         const theme = useTheme({
             storage: () => memoryStorage({ [THEME_STORAGE_KEY]: 'purple' }),
             root: () => root,
+            metas: () => [],
             prefersDark: () => false,
         });
 
@@ -87,6 +120,7 @@ describe('useTheme', () => {
         const theme = useTheme({
             storage: () => storage,
             root: () => root,
+            metas: () => [],
             prefersDark: () => true,
         });
         theme.restore();
@@ -111,6 +145,7 @@ describe('useTheme', () => {
                 throw new Error('blocked');
             },
             root: () => root,
+            metas: () => [],
             prefersDark: () => false,
         });
 
@@ -129,6 +164,7 @@ describe('useTheme', () => {
                 },
             }),
             root: () => recordingRoot(),
+            metas: () => [],
             prefersDark: () => false,
         });
         theme.restore();
@@ -141,6 +177,7 @@ describe('useTheme', () => {
         const theme = useTheme({
             storage: () => memoryStorage(),
             root: () => recordingRoot(),
+            metas: () => [],
             prefersDark: () => {
                 throw new Error('no matchMedia');
             },
@@ -149,5 +186,45 @@ describe('useTheme', () => {
         theme.restore();
 
         expect(theme.effective.value).toBe('light');
+    });
+
+    it('shares the kit storage key and moves the old public key once', () => {
+        const storage = memoryStorage({ [LEGACY_THEME_STORAGE_KEY]: 'dark' });
+        const root = recordingRoot();
+        const theme = useTheme({
+            storage: () => storage,
+            root: () => root,
+            metas: () => [],
+            prefersDark: () => false,
+        });
+
+        theme.restore();
+
+        expect(THEME_STORAGE_KEY).toBe('sems.theme');
+        expect(theme.choice.value).toBe('dark');
+        expect(storage.values[THEME_STORAGE_KEY]).toBe('dark');
+        expect(storage.values[LEGACY_THEME_STORAGE_KEY]).toBeUndefined();
+        expect(root.attributes['data-theme']).toBe('dark');
+    });
+
+    it('sets the browser theme colour to the chosen theme', () => {
+        const metas = [
+            recordingMeta('(prefers-color-scheme: light)'),
+            recordingMeta('(prefers-color-scheme: dark)'),
+        ];
+        const theme = useTheme({
+            storage: () => memoryStorage(),
+            root: () => recordingRoot(),
+            metas: () => metas,
+            prefersDark: () => false,
+        });
+        theme.restore();
+
+        theme.toggle();
+
+        expect(metas.map((meta) => meta.attributes['content'])).toEqual([
+            '#0E3F26',
+            '#0E3F26',
+        ]);
     });
 });

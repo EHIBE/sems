@@ -51,35 +51,44 @@ function focusMain(): void {
         </a>
         <div class="sticky top-0 z-30">
             <header
-                class="border-lane bg-surface-raised border-b-2 pt-[env(safe-area-inset-top)]"
+                class="bg-infield text-infield-ink border-infield-deep [&_:focus-visible]:outline-infield-ink border-b pt-[env(safe-area-inset-top)]"
             >
                 <div
                     class="mx-auto flex min-h-14 w-full max-w-3xl items-center gap-2 px-4 md:px-6"
                 >
                     <slot name="leading" />
                     <slot v-if="brand || $slots.brand" name="brand">
-                        <Wordmark
-                            :label="appLabel"
-                            size="sm"
-                            class="shrink-0"
-                        />
+                        <span
+                            class="inline-flex shrink-0 items-center gap-2.5"
+                            data-testid="app-brand"
+                        >
+                            <Wordmark size="md" class="text-infield-ink" />
+                            <span
+                                v-if="appLabel !== undefined"
+                                :class="[
+                                    'border-infield-muted/60 text-infield-muted border-l pl-2.5 text-sm leading-none font-semibold',
+                                    $slots.actions && 'max-[25rem]:sr-only',
+                                ]"
+                                >{{ appLabel }}</span
+                            >
+                        </span>
                     </slot>
                     <div class="min-w-0 flex-1 py-1.5">
                         <h1
-                            class="truncate text-lg font-extrabold tracking-tight"
+                            class="line-clamp-2 text-lg leading-tight font-extrabold tracking-tight break-words"
                         >
                             {{ title }}
                         </h1>
                         <p
                             v-if="subtitle !== undefined"
-                            class="text-fg-muted truncate text-sm [@media(max-height:30rem)]:sr-only"
+                            class="text-infield-muted truncate text-sm [@media(max-height:30rem)]:sr-only"
                         >
                             {{ subtitle }}
                         </p>
                     </div>
                     <div
                         v-if="$slots.actions"
-                        class="flex shrink-0 items-center gap-2"
+                        class="flex max-w-[65%] min-w-0 shrink items-center justify-end gap-2"
                     >
                         <slot name="actions" />
                     </div>

@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace App\Providers\Filament;
 
 use App\Features\Accounts\Filament\Support\RequirePasswordChange;
+use App\Features\Accounts\Filament\Support\SemsLogin;
+use App\Features\Editions\Contracts\CurrentEdition;
 use App\Shared\Filament\PanelNavigationGroup;
+use App\Shared\Filament\StaffPanel;
+use Filament\Facades\Filament;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -13,28 +17,35 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
 use Filament\Panel;
 use Filament\PanelProvider;
-use Filament\Support\Colors\Color;
 use Filament\View\PanelsRenderHook;
-use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 abstract class FeaturePanelProvider extends PanelProvider
 {
-    private const string PRIMARY_COLOR = '#0B5D33';
+    public const array PRIMARY_PALETTE = [
+        50 => '#EEF6F1',
+        100 => '#D5EBDD',
+        200 => '#ABD5BB',
+        300 => '#78B992',
+        400 => '#4CA073',
+        500 => '#1E7A49',
+        600 => '#0B5D33',
+        700 => '#094E2B',
+        800 => '#073F23',
+        900 => '#05321C',
+        950 => '#031F11',
+    ];
 
-    abstract protected function panelId(): string;
-
-    abstract protected function panelLabel(): string;
-
-    abstract protected function accent(): PanelAccent;
+    abstract protected function staffPanel(): StaffPanel;
 
     protected function topbarComponent(): ?string
     {
@@ -48,32 +59,43 @@ abstract class FeaturePanelProvider extends PanelProvider
 
     public function panel(Panel $panel): Panel
     {
-        $accent = $this->accent();
+        $staffPanel = $this->staffPanel();
+        $accent = $staffPanel->accent();
 
         $panel
-            ->id($this->panelId())
-            ->path($this->panelId())
-            ->login()
+            ->id($staffPanel->value)
+            ->path($staffPanel->value)
+            ->login(SemsLogin::class)
             ->databaseNotifications()
             ->databaseNotificationsPolling('30s')
             ->strictAuthorization()
-            ->brandName('SEMS '.$this->panelLabel())
-            ->colors(['primary' => Color::hex(self::PRIMARY_COLOR)])
-            ->brandLogo(fn (): string => asset('images/brand/'.$accent->logo))
-            ->brandLogoHeight('3rem')
-            ->favicon(fn (): string => asset('favicon.ico').'?v=2')
+            ->brandName('SEMS '.$staffPanel->label())
+            ->colors(['primary' => self::PRIMARY_PALETTE])
+            ->brandLogo(fn (): string => asset('images/brand/sems-lockup.svg'))
+            ->darkModeBrandLogo(fn (): string => asset('images/brand/sems-lockup-dark.svg'))
+            ->brandLogoHeight('2rem')
+            ->favicon(fn (): string => asset('favicon.svg').'?v=3')
             ->viteTheme('resources/css/filament/panel/theme.css')
             ->navigationGroups(array_map(NavigationGroup::fromEnum(...), PanelNavigationGroup::cases()))
             ->sidebarCollapsibleOnDesktop()
             ->pages([PanelDashboard::class])
-            ->widgets([AccountWidget::class])
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 fn (): HtmlString => new HtmlString('<style>'.$accent->variables().'</style>'),
             )
             ->renderHook(
-                PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE,
-                fn (): HtmlString => new HtmlString('<p class="sems-auth-caption">'.e($accent->caption).'</p>'),
+                PanelsRenderHook::TOPBAR_LOGO_AFTER,
+                fn (CurrentEdition $editions): string => view('filament.panel.band', [
+                    'staffPanel' => $staffPanel,
+                    'edition' => $editions->resolve(),
+                    'homeUrl' => Filament::getHomeUrl() ?? url($staffPanel->value),
+                ])->render(),
+            )
+            ->renderHook(
+                PanelsRenderHook::TOPBAR_AFTER,
+                fn (CurrentEdition $editions): string => $editions->resolve()?->isRehearsal() === true
+                    ? view('filament.panel.rehearsal-band')->render()
+                    : '',
             )
             ->middleware([
                 EncryptCookies::class,
@@ -91,6 +113,12 @@ abstract class FeaturePanelProvider extends PanelProvider
                 RequirePasswordChange::class,
             ]);
 
+        if (PanelLanding::tryFrom($staffPanel->value) instanceof PanelLanding) {
+            $panel->authenticatedRoutes(static function (): void {
+                Route::get('/', RedirectToLandingPage::class)->name('home');
+            });
+        }
+
         $topbarComponent = $this->topbarComponent();
 
         if ($topbarComponent !== null) {
@@ -104,6 +132,6 @@ abstract class FeaturePanelProvider extends PanelProvider
             $panel->default();
         }
 
-        return FeaturePanelDiscovery::register($panel, Str::studly($this->panelId()));
+        return FeaturePanelDiscovery::register($panel, Str::studly($staffPanel->value));
     }
 }

@@ -8,11 +8,11 @@ use App\Features\Submissions\Filament\Support\ResultListingContext;
 use App\Features\Submissions\Filament\Support\ResultsWidgetAccess;
 use App\Features\Submissions\Models\ResultVersion;
 use App\Features\Submissions\Support\DisplayTime;
-use App\Shared\Filament\EditionLabel;
 use App\Shared\Support\Clock;
 use Carbon\CarbonImmutable;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\ChartWidget;
+use Illuminate\Contracts\View\View;
 
 final class SubmissionsOverTimeChart extends ChartWidget
 {
@@ -32,8 +32,6 @@ final class SubmissionsOverTimeChart extends ChartWidget
 
     protected ?string $emptyStateDescription = 'Volunteer submissions of the current edition show up here day by day.';
 
-    private ?bool $rehearsal = null;
-
     public static function canView(): bool
     {
         return ResultsWidgetAccess::allows();
@@ -41,12 +39,21 @@ final class SubmissionsOverTimeChart extends ChartWidget
 
     public function getHeading(): string
     {
-        return EditionLabel::heading('Results submitted per day', $this->isRehearsal());
+        return 'Results submitted per day';
     }
 
     public function getDescription(): string
     {
-        return EditionLabel::description('Result versions submitted by volunteers over the last '.self::DAYS.' days.', $this->isRehearsal());
+        return 'Result versions submitted by volunteers over the last '.self::DAYS.' days.';
+    }
+
+    public function getEmptyState(): View
+    {
+        return view('filament.widgets.compact-empty-state', [
+            'icon' => $this->getEmptyStateIcon(),
+            'heading' => $this->getEmptyStateHeading(),
+            'description' => $this->getEmptyStateDescription(),
+        ]);
     }
 
     public function getEmptyStateIcon(): Heroicon
@@ -116,7 +123,6 @@ final class SubmissionsOverTimeChart extends ChartWidget
     private function countsByDay(CarbonImmutable $from, CarbonImmutable $to, string $timezone): array
     {
         $context = resolve(ResultListingContext::class);
-        $this->rehearsal = $context->editionIsRehearsal();
         $eventIds = $context->eventIds();
 
         if ($eventIds === []) {
@@ -140,12 +146,5 @@ final class SubmissionsOverTimeChart extends ChartWidget
         }
 
         return $counts;
-    }
-
-    private function isRehearsal(): bool
-    {
-        $this->rehearsal ??= self::canView() && resolve(ResultListingContext::class)->editionIsRehearsal();
-
-        return $this->rehearsal;
     }
 }

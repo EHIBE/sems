@@ -60,8 +60,8 @@ describe('queue rows', () => {
         ]);
 
         expect(rows.map((row) => [row.kind, row.title, row.subtitle])).toEqual([
-            ['scores', 'Scores: Talent Show', '2 scores for revision 1.'],
-            ['lock', 'Lock: Talent Show', 'Locks your scores for revision 2.'],
+            ['scores', 'Scores: Talent Show', '2 scores.'],
+            ['lock', 'Lock: Talent Show', 'Locks your scores for this round.'],
         ]);
         expect(rows.map((row) => row.roundId)).toEqual([7, 7]);
     });

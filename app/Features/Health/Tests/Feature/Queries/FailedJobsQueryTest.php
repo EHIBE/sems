@@ -36,7 +36,8 @@ it('is ok when no job has failed', function (): void {
     expect($card->name)->toBe('Failed jobs')
         ->and($card->value)->toBe('None')
         ->and($card->status)->toBe(HealthStatus::Ok)
-        ->and($card->detail)->toContain('Alert at 1 or more.');
+        ->and($card->detail)->toContain('Alert at 1 or more.')
+        ->and($card->summary)->toBe('no job has failed.');
 });
 
 it('is critical at the default threshold of one failed job', function (): void {
@@ -78,5 +79,6 @@ it('shows the time of the latest failure', function (): void {
     $card = healthFailedJobsCard();
 
     expect($card->value)->toBe('2 failed')
-        ->and($card->detail)->toContain('Latest failure 14 Dec 2026 13:30.');
+        ->and($card->detail)->toContain('Latest failure 14 Dec 2026 13:30.')
+        ->and($card->summary)->toBe('the latest failure was 14 Dec 2026 13:30.');
 });

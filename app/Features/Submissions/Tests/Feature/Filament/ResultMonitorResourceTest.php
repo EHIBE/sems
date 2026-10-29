@@ -61,6 +61,15 @@ it('names the event, the scope, the state, who entered it, the photos and the ag
     $component->assertTableColumnStateSet('submitted_at', '12 minutes', $final);
 });
 
+it('draws the result path beside the state of each result', function (): void {
+    $event = SubmissionsWorld::event(entries: 2);
+    ResultVersionFactory::new()->forEvent($event->eventId)->approved()->createOne();
+
+    Livewire::test(ListResultMonitor::class)
+        ->assertSee('Approved')
+        ->assertSeeHtml('data-result-path="3"');
+});
+
 it('filters by state and by event', function (): void {
     $one = SubmissionsWorld::event(entries: 2);
     $two = SubmissionsWorld::event(entries: 2);

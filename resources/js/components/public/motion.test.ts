@@ -5,6 +5,7 @@ import {
     clamp,
     easeOut,
     laneShare,
+    readingLine,
     scrollRatio,
     tween,
 } from './motion';
@@ -43,6 +44,19 @@ describe('motion helpers', () => {
         expect(activeSection(sections, 200)).toBe('results');
         expect(activeSection(sections, 50)).toBe('standings');
         expect(activeSection([{ id: 'faq', top: 400 }], 100)).toBe('');
+    });
+
+    it('keeps the reading line near the top in a tall viewport', () => {
+        const sections = [
+            { id: 'standings', top: 64 },
+            { id: 'results', top: 921 },
+        ];
+
+        expect(readingLine(800)).toBe(240);
+        expect(readingLine(600)).toBe(180);
+        expect(readingLine(4000)).toBe(240);
+        expect(activeSection(sections, readingLine(800))).toBe('standings');
+        expect(activeSection(sections, readingLine(4000))).toBe('standings');
     });
 
     it('places a lane marker by share of the leading points', () => {

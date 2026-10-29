@@ -3,7 +3,7 @@ export interface NavLink {
     label: string;
 }
 
-export interface Partner {
+export interface Organisation {
     code: string;
     name: string;
     logo: string;
@@ -15,70 +15,63 @@ export interface Faq {
     answer: string;
 }
 
-export interface Step {
-    title: string;
-    body: string;
-}
-
 export const NAV_LINKS: NavLink[] = [
     { href: '#standings', label: 'Standings' },
     { href: '#results', label: 'Results' },
-    { href: '#how-it-works', label: 'How it works' },
-    { href: '#partners', label: 'Partners' },
+    { href: '#organisations', label: 'Who runs it' },
     { href: '#faq', label: 'FAQ' },
 ];
 
-export const STEPS: Step[] = [
+export const VERIFICATION_SENTENCE =
+    'Volunteers enter each result at the venue, COA alone verifies it, and it reaches this page only after a release delay of 120 minutes by default, which SSG can change.';
+
+export interface PathStep {
+    key: string;
+    name: string;
+    logo: string | null;
+    action: string;
+}
+
+export const RESULT_PATH: PathStep[] = [
     {
-        title: 'Volunteers enter the result',
-        body: 'Student volunteers from the SSG Volunteering Committee submit the result of each event from the venue.',
+        key: 'ssg',
+        name: 'Supreme Student Government',
+        logo: '/images/brand/ssg.png',
+        action: 'Its Volunteering Committee enters the result at the venue.',
     },
     {
-        title: 'COA verifies',
-        body: 'The Commission on Audit is the only body that verifies, rejects or corrects a result. Every change is recorded.',
+        key: 'coa',
+        name: 'Commission on Audit',
+        logo: '/images/brand/coa.png',
+        action: 'Verifies it. Only COA approves, rejects or corrects an official result.',
     },
     {
-        title: 'A delay, then release',
-        body: 'An approved result is released to this page after a delay, 120 minutes by default. SSG can change the delay.',
+        key: 'release',
+        name: 'Release delay',
+        logo: null,
+        action: 'The verified result waits out the delay SSG sets, then reaches this page.',
     },
     {
-        title: 'Standings update',
-        body: 'Only the final ranking of an event moves the department standings. Round results carry no points.',
+        key: 'tvp',
+        name: 'The Voice Publication',
+        logo: '/images/brand/tvp.png',
+        action: 'The official student publication. It sees results first and posts them.',
     },
 ];
 
-export const PARTNERS: Partner[] = [
-    {
-        code: 'nddu',
-        name: 'Notre Dame of Dadiangas University',
-        logo: '/images/brand/nddu.png',
-        role: 'The university in General Santos City that hosts the Intramurals, where five departments compete.',
-    },
-    {
-        code: 'ssg',
-        name: 'Supreme Student Government',
-        logo: '/images/brand/ssg.png',
-        role: 'Owns the events, the points and the settings. Its Volunteering Committee enters results from the venues.',
-    },
-    {
-        code: 'coa',
-        name: 'Commission on Audit',
-        logo: '/images/brand/coa.png',
-        role: 'The sole verifier of results. Only COA approves, rejects or corrects an official result.',
-    },
-    {
-        code: 'tvp',
-        name: 'The Voice Publication',
-        logo: '/images/brand/tvp.png',
-        role: 'The official student publication. It sees results first and posts them.',
-    },
-    {
-        code: 'jpg',
-        name: 'Junior Programmers Group',
-        logo: '/images/brand/jpg.png',
-        role: 'Builds and operates SEMS, the Scoring and Event Monitoring System behind this page.',
-    },
-];
+export const HOST: Organisation = {
+    code: 'nddu',
+    name: 'Notre Dame of Dadiangas University',
+    logo: '/images/brand/nddu.png',
+    role: 'Hosts the Intramurals in General Santos City, where five departments compete.',
+};
+
+export const BUILDER: Organisation = {
+    code: 'jpg',
+    name: 'Junior Programmers Group',
+    logo: '/images/brand/jpg.png',
+    role: 'Builds and operates SEMS, the Scoring and Event Monitoring System behind this page.',
+};
 
 export const FAQS: Faq[] = [
     {

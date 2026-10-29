@@ -17,9 +17,15 @@ import AppFrame from '../../shared/chrome/AppFrame.vue';
 import { formatWhen } from '../../shared/format';
 import { cellKey } from '../scoring/cells';
 import { formatScore } from '../scoring/scale';
-import { formatTotal } from '../scoring/weighted';
-import { flowHeading, formatWeight, missingLabel } from './present';
+import { formatMaximum, formatTotal } from '../scoring/weighted';
+import {
+    flowHeading,
+    formatWeight,
+    missingLabel,
+    weightsNotice,
+} from './present';
 import PhaseNotice from './PhaseNotice.vue';
+import { nextIncompleteEntry } from './progress';
 import RoundGate from './RoundGate.vue';
 import { useRoundStore } from './useRoundStore';
 import { useRoundsStore } from './useRoundsStore';
@@ -30,6 +36,13 @@ const round = useRoundStore();
 const rounds = useRoundsStore();
 
 const progress = computed(() => round.progress);
+const nextEntryId = computed(() => {
+    const current = progress.value;
+
+    return current === null
+        ? null
+        : (nextIncompleteEntry(current)?.entry.id ?? null);
+});
 const flow = computed(() => round.flow);
 const dialogOpen = computed({
     get: () => flow.value.state === 'confirming',
@@ -52,8 +65,13 @@ const locking = computed(() => flow.value.state === 'locking');
 const consequences = computed(() => [
     `Lock all ${progress.value?.entries.length ?? 0} entries in ${round.round?.name ?? 'this round'}.`,
     'Make every score read-only.',
-    'Need COA to reopen the round if you must change anything.',
+    'Need the Commission on Audit (COA) to reopen the round if you must change anything.',
 ]);
+const weightsWarning = computed(() => {
+    const first = progress.value?.entries[0];
+
+    return first === undefined ? null : weightsNotice(first.total);
+});
 
 function scoreOf(entryId: number, criterionId: number): number | null {
     return round.values[cellKey(entryId, criterionId)] ?? null;
@@ -87,7 +105,65 @@ async function confirm(): Promise<void> {
                 v-if="round.round !== null && progress !== null"
                 class="grid gap-5"
             >
-                <PhaseNotice />
+                <section
+                    v-if="flow.state === 'locked'"
+                    role="status"
+                    aria-labelledby="locked-heading"
+                    class="border-border bg-surface rounded-card grid gap-3 border p-4"
+                    data-testid="phase-locked"
+                >
+                    <div class="flex items-start gap-3">
+                        <Lock
+                            aria-hidden="true"
+                            class="text-fg mt-1 size-6 shrink-0"
+                        />
+                        <div class="grid min-w-0 gap-2 break-words">
+                            <h2
+                                id="locked-heading"
+                                class="text-fg text-xl leading-snug font-bold"
+                                :data-testid="
+                                    lockedAt === null ? undefined : 'locked-at'
+                                "
+                            >
+                                <template v-if="lockedAt !== null">
+                                    Round locked {{ formatWhen(lockedAt) }}.
+                                </template>
+                                <template v-else>Round locked.</template>
+                            </h2>
+                            <p class="text-fg text-lg">
+                                Your scores went to the tabulation table. You
+                                are done with this round.
+                            </p>
+                            <p class="text-fg text-base">
+                                Your scores cannot be changed. Only the
+                                Commission on Audit (COA) can reopen a round.
+                            </p>
+                        </div>
+                    </div>
+                    <RouterLink
+                        :to="{ name: 'home', query: { list: '1' } }"
+                        :class="
+                            buttonVariants({
+                                variant: 'primary',
+                                size: 'lg',
+                                block: true,
+                            })
+                        "
+                        data-testid="back-to-rounds"
+                    >
+                        Back to my rounds
+                    </RouterLink>
+                </section>
+
+                <PhaseNotice :locked-notice="flow.state !== 'locked'" />
+
+                <Alert
+                    v-if="weightsWarning !== null"
+                    tone="warning"
+                    data-testid="weights-notice"
+                >
+                    {{ weightsWarning }}
+                </Alert>
 
                 <Alert
                     v-if="
@@ -99,14 +175,6 @@ async function confirm(): Promise<void> {
                 >
                     This round has no entries or no criteria yet, so there is
                     nothing to lock.
-                </Alert>
-
-                <Alert
-                    v-if="flow.state === 'locked' && lockedAt !== null"
-                    tone="info"
-                    data-testid="locked-at"
-                >
-                    Locked {{ formatWhen(lockedAt) }}.
                 </Alert>
 
                 <Alert
@@ -134,18 +202,22 @@ async function confirm(): Promise<void> {
                         :data-entry="item.entry.id"
                     >
                         <div class="grid gap-3 py-1">
-                            <div
-                                class="flex flex-wrap items-center justify-between gap-2"
-                            >
-                                <DepartmentChip
-                                    :code="item.entry.code"
-                                    :name="item.entry.name"
-                                />
+                            <div class="flex items-start justify-between gap-3">
+                                <span
+                                    class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"
+                                >
+                                    <DepartmentChip :code="item.entry.code" />
+                                    <span
+                                        class="text-lg font-bold break-words"
+                                        >{{ item.entry.name }}</span
+                                    >
+                                </span>
                                 <ScoreNumeral
+                                    class="shrink-0"
                                     :value="formatTotal(item.total)"
-                                    unit="/ 100"
+                                    :unit="`/ ${formatMaximum(item.total)}`"
                                     size="md"
-                                    :tone="item.complete ? 'accent' : 'muted'"
+                                    :tone="item.complete ? 'default' : 'muted'"
                                     data-testid="entry-total"
                                 />
                             </div>
@@ -187,7 +259,7 @@ async function confirm(): Promise<void> {
                                     </dd>
                                     <dd
                                         v-else
-                                        class="text-warning-ink bg-warning-bg rounded-control px-2 py-1 font-bold"
+                                        class="text-fg-muted border-lane rounded-control border border-dashed px-2 py-1 font-semibold"
                                         :data-missing="`${item.entry.id}:${criterion.id}`"
                                     >
                                         Not scored
@@ -204,10 +276,28 @@ async function confirm(): Promise<void> {
                                         },
                                     }"
                                     :class="
-                                        buttonVariants({ variant: 'secondary' })
+                                        buttonVariants({
+                                            variant:
+                                                item.entry.id === nextEntryId
+                                                    ? 'primary'
+                                                    : 'secondary',
+                                        })
+                                    "
+                                    :data-next="
+                                        item.entry.id === nextEntryId
+                                            ? 'true'
+                                            : undefined
                                     "
                                 >
-                                    Change scores
+                                    <template
+                                        v-if="item.entry.id === nextEntryId"
+                                        >Score
+                                        {{ item.entry.code }} next</template
+                                    >
+                                    <template v-else-if="item.scored === 0"
+                                        >Score {{ item.entry.code }}</template
+                                    >
+                                    <template v-else>Change scores</template>
                                 </RouterLink>
                             </div>
                         </div>
@@ -237,7 +327,7 @@ async function confirm(): Promise<void> {
         <ConfirmDialog
             v-model:open="dialogOpen"
             title="Lock this round?"
-            description="After you lock, you cannot change these scores. Only COA can reopen a round."
+            description="After you lock, you cannot change these scores."
             :consequences="consequences"
             confirm-label="Lock and submit"
             cancel-label="Keep editing"

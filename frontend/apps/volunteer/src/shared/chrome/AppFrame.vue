@@ -38,7 +38,7 @@ withDefaults(
                     buttonVariants({
                         variant: 'ghost',
                         size: 'icon',
-                        class: '-ml-2',
+                        class: 'text-infield-ink hover:bg-infield-deep active:bg-infield-deep -ml-2',
                     })
                 "
                 data-testid="back"
@@ -61,7 +61,7 @@ withDefaults(
             :title="title"
             :subtitle="subtitle"
             aria-hidden="true"
-            class="mb-4"
+            class="mb-5 border-b-0 pb-0"
         />
         <slot />
     </AppShell>

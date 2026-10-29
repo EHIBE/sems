@@ -1,0 +1,449 @@
+---
+name: SEMS
+description: Scoring and Event Monitoring System for NDDU Intramurals 2026, drawn as an athletics infield with lanes and bib plates.
+colors:
+    infield: '#0b5d33'
+    infield-deep: '#08472a'
+    infield-ink: '#ffffff'
+    infield-muted: '#cfe3d7'
+    infield-line: '#ffffff'
+    bib: '#ffffff'
+    bib-ink: '#111827'
+    lead: '#d99625'
+    lead-ink: '#111111'
+    primary: '#0b5d33'
+    primary-hover: '#08472a'
+    primary-fg: '#ffffff'
+    accent-ink: '#8a5a0b'
+    accent-bg: '#fbeed0'
+    accent-soft-ink: '#6b4500'
+    page: '#ffffff'
+    surface: '#f4f7f5'
+    surface-raised: '#ffffff'
+    sunken: '#e9eeeb'
+    fg: '#111827'
+    fg-muted: '#4b5563'
+    border: '#6b7280'
+    border-subtle: '#cbd5cf'
+    lane: '#7d8b83'
+    focus: '#029347'
+    plate: '#111827'
+    danger: '#b42318'
+    danger-hover: '#8f1b12'
+    danger-bg: '#fdecea'
+    success-bg: '#e6f4ec'
+    success-ink: '#0b5d33'
+    warning-bg: '#fff4db'
+    warning-ink: '#8a5a0b'
+    info-bg: '#e5effb'
+    info-ink: '#1a4b84'
+    neutral-bg: '#e9eeeb'
+    neutral-ink: '#374151'
+    dark-page: '#0f1511'
+    dark-surface: '#151d18'
+    dark-surface-raised: '#1b2520'
+    dark-sunken: '#0a0f0c'
+    dark-fg: '#e8ede9'
+    dark-fg-muted: '#a7b3ab'
+    dark-border: '#8a978f'
+    dark-border-subtle: '#2a362f'
+    dark-lane: '#6a7c71'
+    dark-primary: '#3dbe7a'
+    dark-infield: '#0e3f26'
+    dark-infield-deep: '#0a2e1c'
+    dark-infield-muted: '#a9c9b5'
+    dark-bib: '#e8ede9'
+    dark-bib-ink: '#0f1511'
+    dark-lead: '#e8b04a'
+    dark-danger: '#f97066'
+    dark-danger-ink: '#ff9b90'
+    judge-accent: '#d99625'
+    judge-accent-hover: '#c58517'
+    judge-accent-edge: '#8a5a0b'
+    judge-accent-text: '#6b4500'
+    panel-jpg: '#6e0201'
+    panel-jpg-dark-ink: '#ec7a7a'
+    panel-ssg: '#ffc000'
+    panel-ssg-ink: '#8a5a0b'
+    panel-ssg-dark-ink: '#f3f1ea'
+    panel-coa: '#243e64'
+    panel-coa-dark-ink: '#7fa6db'
+    panel-tvp: '#63041c'
+    panel-tvp-dark-ink: '#ea8299'
+    rehearsal: '#fff4db'
+    rehearsal-plate: '#fffaf0'
+    rehearsal-ink: '#5c3b05'
+    rehearsal-line: '#d99625'
+    dark-rehearsal: '#231b0a'
+    dark-rehearsal-plate: '#1a1408'
+    dark-rehearsal-ink: '#f3d28c'
+typography:
+    display:
+        fontFamily: 'Big Shoulders Display, Arial Narrow, system-ui, sans-serif'
+        fontSize: '3.25rem'
+        fontWeight: 700
+        lineHeight: 1
+    headline:
+        fontFamily: 'Big Shoulders Display, Arial Narrow, system-ui, sans-serif'
+        fontSize: '2.75rem'
+        fontWeight: 800
+        lineHeight: 1.05
+    numeral:
+        fontFamily: 'Big Shoulders Display, Arial Narrow, system-ui, sans-serif'
+        fontSize: '3rem'
+        fontWeight: 800
+        lineHeight: 1
+        fontFeature: 'tnum'
+    score:
+        fontFamily: 'system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, Noto Sans, sans-serif'
+        fontSize: '4rem'
+        fontWeight: 800
+        lineHeight: 1
+        fontFeature: 'tnum'
+    title:
+        fontFamily: 'system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, Noto Sans, sans-serif'
+        fontSize: '1.25rem'
+        fontWeight: 800
+        lineHeight: 1.4
+    body:
+        fontFamily: 'system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, Noto Sans, sans-serif'
+        fontSize: '1rem'
+        fontWeight: 400
+        lineHeight: 1.5
+    input:
+        fontFamily: 'system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, Noto Sans, sans-serif'
+        fontSize: '1.125rem'
+        fontWeight: 400
+        lineHeight: 1.5
+    label:
+        fontFamily: 'system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, Noto Sans, sans-serif'
+        fontSize: '0.875rem'
+        fontWeight: 600
+        lineHeight: 1.5
+    panel:
+        fontFamily: 'Inter, sans-serif'
+rounded:
+    plate: '4px'
+    control: '8px'
+    card: '12px'
+    checkpoint: '9999px'
+spacing:
+    hairline: '1px'
+    tap: '44px'
+    tap-lg: '56px'
+    gutter: '16px'
+    gutter-md: '24px'
+    gutter-lg: '40px'
+    column: '768px'
+    page-max: '1280px'
+components:
+    button-primary:
+        backgroundColor: '{colors.primary}'
+        textColor: '{colors.primary-fg}'
+        rounded: '{rounded.control}'
+        padding: '8px 16px'
+        height: '{spacing.tap}'
+    button-primary-hover:
+        backgroundColor: '{colors.primary-hover}'
+    button-primary-judge:
+        backgroundColor: '{colors.judge-accent}'
+        textColor: '{colors.lead-ink}'
+        rounded: '{rounded.control}'
+        padding: '8px 16px'
+        height: '{spacing.tap}'
+    button-secondary:
+        backgroundColor: '{colors.surface-raised}'
+        textColor: '{colors.fg}'
+        rounded: '{rounded.control}'
+        padding: '8px 16px'
+        height: '{spacing.tap}'
+    button-danger-outline:
+        backgroundColor: 'transparent'
+        textColor: '{colors.danger}'
+        rounded: '{rounded.control}'
+        padding: '8px 16px'
+        height: '{spacing.tap}'
+    button-danger-outline-hover:
+        backgroundColor: '{colors.danger-bg}'
+    text-input:
+        backgroundColor: '{colors.page}'
+        textColor: '{colors.fg}'
+        typography: '{typography.input}'
+        rounded: '{rounded.control}'
+        padding: '12px'
+        height: '{spacing.tap}'
+    infield-band:
+        backgroundColor: '{colors.infield}'
+        textColor: '{colors.infield-ink}'
+        height: '56px'
+    lane-row:
+        backgroundColor: 'transparent'
+        textColor: '{colors.fg}'
+        typography: '{typography.body}'
+        padding: '12px 16px'
+        height: '{spacing.tap}'
+    public-lane:
+        backgroundColor: '{colors.infield}'
+        textColor: '{colors.infield-ink}'
+        padding: '10px'
+    public-lane-leader:
+        backgroundColor: '{colors.lead}'
+        textColor: '{colors.lead-ink}'
+    bib-plate:
+        backgroundColor: '{colors.bib}'
+        textColor: '{colors.bib-ink}'
+        rounded: '{rounded.plate}'
+        padding: '4px 10px'
+        height: '32px'
+    rank-plate:
+        backgroundColor: '{colors.plate}'
+        textColor: '{colors.page}'
+        rounded: '{rounded.plate}'
+        size: '{spacing.tap}'
+    rank-plate-next:
+        backgroundColor: '{colors.lead}'
+        textColor: '{colors.lead-ink}'
+        rounded: '{rounded.plate}'
+        size: '{spacing.tap}'
+    checkpoint-complete:
+        backgroundColor: '{colors.primary}'
+        textColor: '{colors.primary-fg}'
+        rounded: '{rounded.checkpoint}'
+        size: '24px'
+    checkpoint-active:
+        backgroundColor: '{colors.lead}'
+        textColor: '{colors.lead-ink}'
+        rounded: '{rounded.checkpoint}'
+        size: '24px'
+    checkpoint-upcoming:
+        backgroundColor: 'transparent'
+        textColor: '{colors.fg-muted}'
+        rounded: '{rounded.checkpoint}'
+        size: '24px'
+    rehearsal-band-plate:
+        backgroundColor: '{colors.rehearsal-plate}'
+        textColor: '{colors.rehearsal-ink}'
+        rounded: '{rounded.control}'
+        padding: '4px 12px'
+---
+
+# Design System: SEMS
+
+## Overview
+
+**Creative North Star: "The Infield"**
+
+SEMS is drawn as the infield of an athletics track. A committed band of NDDU green carries the brand on every surface: the public standings field and TV frame, the Filament panel header band, the panel login band and the volunteer and judge app headers. On it sit white painted lane lines and white bib plates with four pin holes, and the departments race as bibs. Everything outside the infield is a quiet ground (white or a faintly green-tinted grey in light, near-black green in dark) with lists separated by one-pixel lane rules instead of cards. Gold is spent on one thing: the leader on the public page, or the next thing to do on a working screen.
+
+The world lands in two modes. The public page at `/` is a reading surface for a crowd on phones and for TV screens across a gym: the five lanes come first, set in Big Shoulders Display numerals, with the bib placed along its lane by its share of the leader's points. The four staff panels and the two PWAs are operating surfaces: the world shows in the header band, the lane rules, the bib chips and the result path, and stock controls (Filament's, and the `@sems/ui` kit's) do the work. The world lends palette, type and one signature move per surface, never the layout of a working screen.
+
+The build is the source of every value below. Token files: `frontend/packages/ui/src/palette.css` (all `--sems-*` colours for the public page and both PWAs, light, dark by preference and dark by choice), `frontend/packages/ui/src/tokens.css` (Tailwind mapping, radii, shadows, type, motion, tap size), `resources/js/components/public/public-theme.css` (public page), `resources/css/filament/panel/theme.css` (the panel subset) and `app/Shared/Filament/StaffPanel.php` with `PanelAccent.php` (per-panel organisation accents). Narrative and mark detail live in `docs/16-ux-and-ui.md`, section "The Infield design (SEMS-15)".
+
+**Key Characteristics:**
+
+- NDDU green infield as the one committed colour field, white lane lines and bib plates on it.
+- Gold reserved for the leader or the next action.
+- Lists ruled by 1 px lane lines, not stacked cards.
+- Bib plates with four pin holes carry department codes and organisation logos.
+- Three-checkpoint result path: Sent, Verified, Released.
+- System type in the apps, Inter in the panels, Big Shoulders Display on the public page only.
+- Light and dark from one token set, both contrast-tested.
+
+## Colors
+
+One green field, one gold signal, and a quiet green-grey ground for everything else; status colours appear only as soft badges and banners paired with their ink.
+
+### Primary
+
+- **NDDU Infield Green** (`infield`, also `primary`): the committed band and field. Public header and standings field, panel header band, login band, PWA header, primary buttons in the volunteer app, completed result-path checkpoints. Darkens to **Night Infield** (`dark-infield`) as a field in dark mode, while `primary` lifts to **Track Light Green** (`dark-primary`) so actions and text stay legible on the dark ground.
+- **Deep Infield** (`infield-deep`, `dark-infield-deep`): the PWA header's bottom edge, the TV-mode exit button, primary hover.
+- **Infield Ink and Muted Infield** (`infield-ink`, `infield-muted`, `dark-infield-muted`): text on the green, the muted one for stamps, subtitles and secondary lane text.
+- **Painted Lane Line** (`infield-line`): white rules on the infield. The panel band uses a 28% white version of it (`rgb(255 255 255 / 0.28)`).
+
+### Secondary
+
+- **Leader Gold** (`lead`, `dark-lead`) with **Lead Ink** (`lead-ink`): the leader's lane on the public page, the active result-path checkpoint, the `next` rank plate, the gold segment of the SEMS mark. Text on gold is always `lead-ink`, never white.
+- **Gold as text** (`accent-ink`, `accent-soft-ink` on `accent-bg`): the only way gold appears as type. Raw `lead` is a fill, never a text colour.
+
+### Tertiary
+
+- **Bib White** (`bib`, `dark-bib`) with **Bib Ink** (`bib-ink`, `dark-bib-ink`): bib plates and organisation-logo plates. In dark mode the plate becomes a soft off-white (`dark-bib`) rather than pure white.
+- **Organisation accents** (`panel-jpg`, `panel-ssg`, `panel-coa`, `panel-tvp`): each panel's 4 px top bar and its active-navigation ink, from `StaffPanel::accent()`. Each has its own ink for text: SSG's yellow (`panel-ssg`) is drawn only as a bar; its text ink is `panel-ssg-ink` in light and `panel-ssg-dark-ink` in dark. The dark inks (`panel-*-dark-ink`) were lifted so text reaches 4.5:1 on the dark sidebar.
+- **Judge Gold** (`judge-accent`, `-hover`, `-edge`, `-text`): the judge app's `data-app="judge"` accent. The volunteer app's accent is the infield green.
+
+### Neutral
+
+- **Page White / Night Page** (`page`, `dark-page`): the ground behind the PWAs.
+- **Tinted Ground** (`surface`, `dark-surface`): the public page below the field, panel login surface, read-only inputs.
+- **Raised and Sunken** (`surface-raised`, `sunken` and their dark versions): raised cards and secondary buttons; hover and pressed rows, disabled controls.
+- **Ink and Muted Ink** (`fg`, `fg-muted` and dark versions): body and secondary text, both at least 4.5:1 on every ground.
+- **Control Border** (`border`): input and secondary-button outlines, 3:1 on every ground.
+- **Hairline** (`border-subtle`): card edges and section rules on the public page.
+- **Lane Rule** (`lane`, `dark-lane`): the 1 px rules between list rows in the kit, 3:1 against the page. The panel theme defines its own `--sems-lane` as `#cbd5cf` light and `#2a362f` dark.
+- **Focus Green** (`focus`): the kit focus ring.
+- **Scoreboard Plate** (`plate`): dark rank plates.
+
+### Status
+
+Soft pairs, each `-ink` on its own `-bg`, all tested at 4.5:1: `success-*`, `warning-*`, `info-*`, `neutral-*`, `danger-*`, and `accent-bg` with `accent-soft-ink`. Solid `danger` is the destructive button fill and outline. The **Rehearsal** set (`rehearsal`, `rehearsal-plate`, `rehearsal-ink`, `rehearsal-line`, and dark versions) exists only in the panel theme, for the hatched rehearsal band; the hatch is `rgb(217 150 37 / 0.3)` light and `rgb(232 176 74 / 0.2)` dark.
+
+### Named Rules
+
+**The One Gold Rule.** Gold marks the leader on the public page or the next thing to do on a working screen, and nothing else. Gold is a fill; gold text uses `accent-ink` or `accent-soft-ink`.
+
+**The Field Rule.** The infield green is spent on the band and the field. Below it the ground is quiet; colour there is status, data or the one gold signal.
+
+**The Data Colour Rule.** Department colours are data, never chrome: a stripe on a public bib plate or a swatch dot on a bib chip, always next to the department code and team name.
+
+**The Bar Not Text Rule.** An organisation accent is drawn as the panel's 4 px top bar. Text in an organisation's colour uses that panel's ink, so SSG yellow never sets type.
+
+## Typography
+
+**Display Font:** Big Shoulders Display (variable, weights 100 to 900, self-hosted `resources/fonts/big-shoulders-display-latin-wght.woff2`, 35.4 KB, OFL, `font-display: swap`), with Arial Narrow and system-ui as fallback. Public page only.
+**Body Font:** the system stack (`system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif`) on the public page and in both PWAs.
+**Panel Font:** Inter as bundled by Filament. The panels never call `Panel::font()`.
+
+**Character:** a condensed athletic numeral face for the crowd, and the phone's own text face everywhere work is done. Scores, points, ranks and times use tabular figures on every surface.
+
+### Hierarchy
+
+- **Display** (Big Shoulders 700, 1.375rem on phones, 1.75rem from 640 px, 3.25rem from 1024 px, line-height 1 to 1.1): the edition name on the public field.
+- **Headline** (Big Shoulders 800, 2rem, 2.75rem from 1024 px, line-height 1.05): public section headings. Result titles and step titles use the same face at 1.375 to 1.5rem.
+- **Numeral** (Big Shoulders 800, tabular, line-height 1): public points (2rem, 2.5rem, 3rem; 1.15 times larger on the leader), lane ranks (1.5rem), bib codes (1.375rem, 1.75rem, 2.125rem), team names at 700 (1.25rem to 1.5rem), the TV clock. TV mode sizes all of these in `vh`.
+- **Score** (system 800, tabular, line-height 1, tracking tight): kit `ScoreNumeral` at 1.75rem, 2.5rem or 4rem.
+- **Title** (system 800, 1.25rem, tracking tight): kit card titles; the app header title is 1.125rem 800.
+- **Body** (system 400, 1rem, line-height 1.5): all running text in the PWAs and on the public page. Form inputs and choice labels are 1.125rem.
+- **Label** (system 600 to 700, 0.875rem): badges, the sync pill, result-path labels, the app label beside the wordmark.
+
+### Named Rules
+
+**The One Display Face Rule.** Big Shoulders Display appears on the public page only, for numerals, team names, the clock and headings. The PWAs stay on the system stack, the panels on Filament's Inter, and body copy on the public page stays on the system stack.
+
+**The Tabular Rule.** Every score, point total, rank, gap and time uses tabular figures.
+
+## Layout
+
+The PWAs are one centred column (max 48rem, 16 px side padding, 24 px from 768 px) under a sticky infield header at least 56 px tall, with an optional sticky bottom navigation; safe-area insets are respected. Lists run edge to edge inside the column as lane rows.
+
+The public page is centred at max 80rem with gutters of 16 px, 24 px from 640 px and 40 px from 1024 px. On phones the five lanes fill the first screen under the header and edition stamp. From 1024 px the field splits into an asymmetric two-column grid (0.85fr to 2.15fr, 4rem gap) with the heading block on the left and the lanes on the right; the recent-results section uses the same split with a sticky heading. Lanes share one subgrid so every lane's finish line sits at the same x. TV mode (`?tv=1`) is full-bleed infield with five lanes filling the viewport height and every size in `vh`.
+
+The panels keep Filament's layout. The header band wraps onto its own line below 64rem, the band's organisation name appears from 40rem, global search collapses to a 44 px icon below 48rem, and the login splits 5fr to 7fr from 48rem. Dashboards use `PanelDashboard` (1 column, 2 from `md`, 3 from `xl`).
+
+Rhythm comes from Tailwind's 4 px step in the kit (lane rows 12 by 16 px, cards 16 px) and from rem steps on the public page (sections 3rem, 5rem from 1024 px).
+
+### Named Rules
+
+**The Lane Rule.** Separate list items with 1 px lane rules, not cards. Rules are the one hairline weight on every surface; control outlines are a separate 2 px weight.
+
+## Elevation & Depth
+
+Flat by default. Depth comes from the infield band against a quiet ground and from 1 px rules. Shadows exist in three places only: the kit's raised card variant, dialogs and sheets, and the public bib plate, which casts a small shadow so it reads as a plate on the field. The panel top bar has its shadow removed.
+
+### Shadow Vocabulary
+
+- **Card** (`box-shadow: 0 1px 2px var(--sems-shadow), 0 1px 3px var(--sems-shadow)`): kit `Card` with `variant="raised"` only. The default card is the lane variant with no shadow.
+- **Dialog** (`box-shadow: 0 12px 32px var(--sems-shadow), 0 2px 6px var(--sems-shadow)`): dialogs and sheets over the scrim.
+- **Bib on the field** (`box-shadow: 0 1px 3px var(--sems-shadow)`): the public lane bib plate.
+
+`--sems-shadow` is `rgb(17 24 39 / 0.14)` light and `rgb(0 0 0 / 0.5)` dark.
+
+### Named Rules
+
+**The Flat Field Rule.** Lane rows and the infield carry no shadow. A shadow means the element sits on top of the field: a plate, a raised card or a dialog.
+
+## Shapes
+
+Three radii and a circle. Plates (bib plates, rank plates, badges and the sync pill) use 4px; controls (buttons, inputs, nav links, public tags and banners, the rehearsal plate, the panel bib plate) use 8px; raised cards and Filament sections and tables use 12px; result-path checkpoints and the organisation step marks on the public page are full circles. Bib plates carry four pin holes, one near each corner: dots of the lane colour on kit chips, holes cut in the field colour on public plates, small square marks in the infield green on the panel plate. Lines are 1 px; control outlines (buttons, inputs, rank plates, badges) are 2 px.
+
+## Components
+
+### Buttons
+
+Square-shouldered, bold and big enough for a thumb in sunlight.
+
+- **Shape:** gently rounded (8px), 2 px border, bold label, at least 44 by 44 px (`md`) or 56 px (`lg`, `icon-lg`).
+- **Primary:** the app accent fill with its edge colour as border: infield green in the volunteer app, gold in the judge app.
+- **Secondary:** raised surface, `fg` text, visible `border` outline.
+- **Outline / Ghost / Link:** transparent, accent text and edge, or plain text; link is underlined with a 4 px offset.
+- **Danger / Danger outline:** solid `danger` fill, or `danger` border with `danger-ink` text and a `danger-bg` hover. Sign out in the volunteer app is the danger outline behind a confirm dialog.
+- **Press:** scales to 0.97 over 120 ms with `--ease-sems`; no scale under reduced motion or when disabled. Disabled solids fall to `sunken` with muted text.
+- **Panels:** Filament's own buttons with NDDU green as primary.
+
+### Inputs / Fields
+
+- **Style:** 2 px `border` outline on `page`, 8px radius, 1.125rem text, at least 44 px tall.
+- **Focus:** the border turns to the app accent edge, plus the global 3 px `focus` ring at 2 px offset.
+- **Error / Disabled:** `aria-invalid` turns the border `danger`; disabled falls to `sunken` with muted text. Checkboxes fill with the app accent when checked.
+
+### Navigation
+
+- **PWA header:** the infield band, sticky, with the SEMS wordmark in `infield-ink`, an app label after a muted vertical rule, a title at 1.125rem 800 and one sync pill.
+- **PWA bottom nav:** at least 64 px tall; the active item has a 4 px top bar and soft fill in the app accent, bold accent text.
+- **Public header:** the infield band with the wordmark, nav links underlined 2 px on hover and on the current section, and outlined 44 px buttons.
+- **Panel header band:** see below. The active sidebar item is a 10% tint of the organisation accent with the organisation ink at weight 600.
+
+### Infield lanes (signature, public page)
+
+Five lanes on the green field, each a ruled row: rank, a run track holding the bib plate, the points at the finish line, the team name and the gap to the leader. The bib slides along its run by its share of the leader's points (`transform: translateX`, 240 ms). A 1 px finish line in `infield-line` closes every run at the same x. The leader's lane is gold with `lead-ink` text and a finish line in `lead-ink`. Ties and movement are written in words.
+
+### Lane rows (kit and panels)
+
+`LaneList` and `LaneRow`: rows at least 44 px tall, 12 by 16 px padding, separated by 1 px `lane` rules top and bottom; interactive rows take a `sunken` hover. The active row is the accent soft fill with a 1 px inset ring, or the danger pair. **Reading rows** are the panel equivalent: dashboard readings as rows at least 48 px tall divided by the panel lane colour, icon, label, optional detail in the tone colour and a tabular value; a loud row gets a soft danger fill.
+
+### Bib plates
+
+- **Kit `DepartmentChip`:** white plate, 1 px `border`, 4px radius, at least 32 px tall, 800 weight tabular code, four lane-coloured pin dots, an optional department swatch dot, then the team name.
+- **Public lane bib:** white plate, 4px radius, department colour as a thin top stripe, the code in Big Shoulders 800, four pin holes cut in the lane colour, a small shadow.
+- **Public result bib:** the same plate at 2rem tall with a `border-subtle` edge.
+- **Panel `.sems-bib-plate`:** white plate, 8px radius, pin marks in infield green, holding the organisation logo in the header band (36 px) and on the login (60 px, 88 px from 48rem).
+
+### Result path (signature, staff and volunteer)
+
+Three numbered checkpoints, Sent, Verified, Released, joined by 1 px connectors. Complete checkpoints are filled (app accent in the kit, `--sems-done` in the panels), the active one is gold with `lead-ink` and an edge ring, upcoming ones are outlined with muted labels. Each step carries a screen-reader suffix (done, in progress or current step, not yet). Used only where a result's state is already shown: the COA queue, live feed and result monitor in the panels, and the event card, history and result form in the volunteer app, including a result not yet sent.
+
+### Panel header band (signature)
+
+The Filament top bar becomes the infield: a 4 px organisation-accent bar on top, then the SEMS dark lockup (24 px, 28 px from 64rem), a 1 px band rule, the organisation logo on a bib plate, and two lines: "<Panel> panel, <Organisation>" at 15 px 700 and the edition name in `infield-muted`. Icons and search sit in `infield-ink`; hover is a 12% white wash and focus a 2 px ring in `infield-ink`. The panel login repeats the band as a left column with the lockup, the organisation plate, name and purpose.
+
+### Rehearsal band
+
+A rehearsal edition is marked once per surface by a diagonally hatched band. In the panels it sits under the header band: hatched rehearsal ground with a 1 px gold bottom rule and a centred plate, "Rehearsal edition: training data, never published", with an icon. In the volunteer app it is the kit `Banner` of kind `rehearsal`: alternating `accent-bg` and `warning-bg` stripes at 135 degrees, "Rehearsal edition. Nothing here is official." The judge app shows no rehearsal marker.
+
+### Sync pill
+
+One per PWA header: a 2 px soft badge at least 32 px tall with icon, words and tone. Waiting to send (warning), Sending (info, spinning icon, still under reduced motion), Sent (success), Not sent and Needs a decision (danger). A count is added in brackets.
+
+### The SEMS mark (D48)
+
+The Segment S: the S of SEMS drawn as a scoreboard digit (it also reads as 5) from five bevelled segments, four in the body colour and the middle one gold. Path data has one source, `frontend/packages/ui/src/components/brand/artwork.ts` (`SEMS_MARK`, `SEMS_WORDMARK`); files in `public/images/brand/` (`sems-mark.svg`, `sems-lockup.svg`, `sems-lockup-dark.svg`, `og-sems.png`). What the artwork sets: body `#0B5D33` on light grounds and `#E8EDE9` (or the current text colour) on dark and green grounds; the middle segment gold in every version except the judge tile, where the tile is gold and the segment green; only the first S of the wordmark carries gold; the files keep 24 units above and below the artwork. Clear space, minimum size and a misuse list are not set: see `docs/16-ux-and-ui.md` and open item OI-89. The NDDU seal and the SSG, COA, TVP and JPG logos are organisation marks, never the SEMS mark; they appear on the public page, the panel logins and the panel header bands, and not in the volunteer or judge app.
+
+### Motion
+
+Movement uses `transform` and `opacity`; colour changes on hover use short colour transitions. The kit easing is `--ease-sems` (`cubic-bezier(0.16, 1, 0.3, 1)`), shared by the public page; the panel sidebar uses `cubic-bezier(0.22, 1, 0.36, 1)` for its 160 ms background change. Durations: 120 ms press and hover, 150 ms fade, 180 ms rise, 240 ms sheet, bib movement and FAQ chevron. Under `prefers-reduced-motion: reduce` the kit cuts every animation and transition to 0.01 ms, the public page removes its transitions and skeleton pulse and its smooth scrolling, and the panels remove the sidebar transition.
+
+## Do's and Don'ts
+
+### Do:
+
+- **Do** put the brand on the infield band and field (`infield`), and keep the ground below it quiet (`page`, `surface`).
+- **Do** spend gold (`lead`) on one thing per screen: the leader or the next action, with `lead-ink` on it.
+- **Do** separate list items with 1 px lane rules and keep 2 px for control outlines.
+- **Do** show a department as its bib plate code plus team name; its colour is a stripe or swatch, never chrome.
+- **Do** show a result's state with the three-checkpoint result path wherever that state is already on screen.
+- **Do** keep text at 4.5:1 and UI parts at 3:1 in light and dark, and add every new token pair to `frontend/packages/ui/src/tokens/tokens.test.ts`.
+- **Do** keep touch targets at 44 px (56 px for volunteer rank controls and large buttons), body text at 16 px and inputs at 18 px on phones.
+- **Do** use tabular figures for scores, points, ranks, gaps and times.
+- **Do** theme the browser defaults from tokens: focus ring, `::selection`, caret and scrollbar.
+- **Do** keep motion to transform and opacity between 120 and 240 ms, and give an instant state change under reduced motion.
+- **Do** draw the SEMS mark only from `artwork.ts` or the files in `public/images/brand/`.
+
+### Don't:
+
+- **Don't** set text in raw gold or in SSG yellow; use `accent-ink`, `accent-soft-ink` or the panel's ink.
+- **Don't** use Big Shoulders Display outside the public page, and don't load any other web font.
+- **Don't** add coloured side stripes thicker than 1 px, glass or backdrop blur, glows, gradient text or hard offset shadows.
+- **Don't** add eyebrow or kicker labels, uppercase letter-spaced micro labels, or section numbers.
+- **Don't** use emoji or Unicode glyphs as icons: lucide in the kit and PWAs, inline SVG on the public page, Heroicons in Filament.
+- **Don't** nest cards or build dashboards as grids of stat cards; panel readings are lane-ruled rows.
+- **Don't** show an organisation logo in the volunteer or judge app, or use an organisation logo as the SEMS mark.
+- **Don't** add a second rehearsal marker on a surface that already has the hatched band.

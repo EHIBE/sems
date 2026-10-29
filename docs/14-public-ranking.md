@@ -7,7 +7,7 @@
 | Owns IDs | Rules `PUB-01` to `PUB-08`. Requirements are `FR-PUB-*` in [02-functional-requirements.md](02-functional-requirements.md) |
 | Decisions | D7, D18, D27, D29, ADR-18, ADR-20, ADR-27 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [04-architecture.md](04-architecture.md) |
-| Status | Rewritten in TB-2, 2026-10-09. Updated to the as-built feature in TB-11, 2026-10-10 (`app/Features/PublicRanking`, `resources/js/pages/Ranking.vue`, `resources/js/components/public`). The nginx behaviour (stale shell, snapshot file, caching) is written in `deploy/nginx/sems.conf` and has never run on a host: spike S5 is open. The 105 second timing is arithmetic, not a measurement. Corrected after the TB-11 review pass, 2026-10-10: the payload carries `edition.id`, the file is served and removed by edition, a release run that released nothing sends no `ReleaseCompleted`, and a close is refused while approved results wait for release |
+| Status | Page behaviour, layout and theme updated for the SEMS-15 redesign, 2026-10-26. Rewritten in TB-2, 2026-10-09. Updated to the as-built feature in TB-11, 2026-10-10 (`app/Features/PublicRanking`, `resources/js/pages/Ranking.vue`, `resources/js/components/public`). The nginx behaviour (stale shell, snapshot file, caching) is written in `deploy/nginx/sems.conf` and has never run on a host: spike S5 is open. The 105 second timing is arithmetic, not a measurement. Corrected after the TB-11 review pass, 2026-10-10: the payload carries `edition.id`, the file is served and removed by edition, a release run that released nothing sends no `ReleaseCompleted`, and a close is refused while approved results wait for release |
 
 ## Purpose and rules
 
@@ -146,13 +146,13 @@ Load arithmetic is in [19-infrastructure-and-deployment.md](19-infrastructure-an
 
 ## Page behaviour
 
-The component tree is `resources/js/components/public` (`RankingBoard`, `StandingCard`, `RecentResults`, `StatusBanners`, `ThemeToggle`) and the page is `resources/js/pages/Ranking.vue`. The snapshot is validated on arrival, and an older `version` never replaces a newer one.
+The page is `resources/js/pages/Ranking.vue`, which renders `resources/js/components/landing/LandingPage.vue`. The standings are drawn by `resources/js/components/public/Leaderboard.vue` as the infield track of SEMS-15: one lane per department on the NDDU green field, each department a bib plate placed along its lane at its share of the leader's points, with the points and the gap to the leader ("Leads", "3.5 behind", "Level on points") at the lane end. The leader's lane is the only gold on the page. Released results are listed once by `RecentResults.vue` (code plus team name, the Corrected tag with its time, "Previous ranks: ..." for 24 hours), followed by `OrganisationsSection.vue` (the path a result takes: SSG volunteers enter, COA verifies, the release delay, TVP posts; NDDU hosts, JPG builds), `FaqSection.vue` and the footer. The ticker and the separate "By event" view were removed in SEMS-15 because the ticker made the whole page scroll sideways and the same results were shown three times. The snapshot is validated on arrival, and an older `version` never replaces a newer one.
 
 | State | Display |
 |---|---|
 | Before the first release | "No standings yet. Standings will appear after the first verified result is released" |
-| Normal | Department cards ordered by rank (one column under 768 px, two above), a recent results list, a "Last updated ... Manila time" line |
-| Tie | Cards show "Tied", and a note under the cards says which departments are tied (FR-PUB-009) |
+| Normal | Five lanes ordered by rank on the green infield (one lane per department at every width), the latest released results, and an "Updated hh:mm Manila time. Checked just now." stamp |
+| Tie | Lanes show "Tied for 4th with CHS", and a note under the lanes says which departments are tied (FR-PUB-009) |
 | Corrected | Tag "Corrected" on the event and a line "Previous ranks: ..." while it is less than 24 hours old |
 | Offline browser | Banner "You are offline. Showing last update 15:20" |
 | Fetch error | Keep the last data, show "Could not refresh the standings. Showing the last update at 15:20. Trying again shortly.", retry with backoff |
@@ -162,8 +162,8 @@ The component tree is `resources/js/components/public` (`RankingBoard`, `Standin
 
 - Mobile first, single column on a narrow screen.
 - Team colours only on small badges and bars, never as text on white without the accessible variant ([16-ux-and-ui.md](16-ux-and-ui.md)).
-- The page sets a title (`{edition name} standings`), a description, `og:type`, `og:title`, `og:description` and the Twitter `summary` card. **No `og:image` is set**: a static image needs the logo permission of OI-51, so FR-PUB-011 is met without the image until that is answered.
-- No analytics scripts and no cookies. The only browser storage is the light or dark choice in `localStorage` (`sems.public.theme`). If SSG wants counts, use server access logs only.
-- Dark mode (follows the system setting, with a toggle) and WCAG 2.2 AA (FR-PUB-010) by design. No accessibility tool has been run against the page (axe is not installed, [20-testing.md](20-testing.md)).
+- The page sets a title (`{edition name} standings`), a description, `og:type`, `og:title`, `og:description`, the Twitter `summary` card and, since SEMS-15, `og:image` with its width, height and alt: `/images/brand/og-sems.png` (1200 x 630, the SEMS wordmark on the infield green). The owner confirmed OI-51 for the public page. The URL is absolute when `VITE_APP_URL` is set at build time (`.env.example` sets it from `APP_URL`), otherwise root-relative.
+- No analytics scripts and no cookies. The only browser storage is the light or dark choice in `localStorage` under the shared key `sems.theme`, the same key and `data-theme` contract as the PWAs (`@sems/ui/theme`). A choice stored under the old key `sems.public.theme` is moved to the shared key once and the old key is removed. `/theme-init.js` (same origin, so it passes `script-src 'self'`) applies the stored choice and the matching `theme-color` before the first paint. If SSG wants counts, use server access logs only.
+- Dark mode (follows the system setting, with a toggle) and WCAG 2.2 AA (FR-PUB-010) by design. TV mode (`?tv=1` or the toggle) shows the full-bleed infield with every lane, the clock and the updated stamp, and no controls until the pointer moves or a control gets focus. The display face is the self-hosted Big Shoulders Display ([06-tech-stack.md](06-tech-stack.md)). No accessibility tool has been run against the page (axe is not installed, [20-testing.md](20-testing.md)).
 - English only (OI-18).
 - The page footer states that it shows department standings only, sets no cookies and collects no personal data.

@@ -39,26 +39,32 @@ const resolvedMessage = computed(() => props.message ?? preset.value?.message);
         :data-kind="kind"
         :class="
             cn(
-                'min-h-tap flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-current/40 px-4 py-2 text-base font-medium',
+                'min-h-tap flex border-b border-current/40 text-base font-medium',
                 toneSoftClasses[resolvedTone],
+                kind === 'rehearsal' &&
+                    'bg-[repeating-linear-gradient(135deg,var(--color-accent-bg)_0_10px,var(--color-warning-bg)_10px_20px)]',
                 props.class,
             )
         "
     >
-        <component
-            :is="resolvedIcon"
-            v-if="resolvedIcon !== undefined"
-            aria-hidden="true"
-            class="size-5 shrink-0"
-        />
-        <p class="min-w-0 flex-[1_1_12rem] break-words">
-            <slot>{{ resolvedMessage }}</slot>
-        </p>
         <div
-            v-if="$slots.action"
-            class="flex max-w-full flex-wrap items-center gap-2"
+            class="mx-auto flex w-full max-w-3xl min-w-0 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 md:px-6"
         >
-            <slot name="action" />
+            <component
+                :is="resolvedIcon"
+                v-if="resolvedIcon !== undefined"
+                aria-hidden="true"
+                class="size-5 shrink-0"
+            />
+            <p class="min-w-0 flex-[1_1_12rem] break-words">
+                <slot>{{ resolvedMessage }}</slot>
+            </p>
+            <div
+                v-if="$slots.action"
+                class="flex max-w-full flex-wrap items-center gap-2"
+            >
+                <slot name="action" />
+            </div>
         </div>
     </div>
 </template>

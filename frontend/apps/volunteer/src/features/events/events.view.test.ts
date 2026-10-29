@@ -17,6 +17,7 @@ import { fakeGateway } from '../../testing/fakes';
 import {
     clean,
     createWorld,
+    inlineTextOf,
     renderPath,
     settle,
     signedInGateway,
@@ -94,7 +95,8 @@ describe('home (SC-VOL-02)', () => {
         expect(text).toContain('Basketball');
         expect(text).toContain('Sports');
         expect(text).toContain('Covered Area 1');
-        expect(text).toContain('14 Dec 2026 10:00');
+        expect(text).toContain('Sports, 14 Dec 2026');
+        expect(text.match(/10:00/g)).toHaveLength(1);
         expect(text).toContain('Primary');
         expect(html).toContain('href="/events/42"');
         expect(html).toContain('aria-label="Today events"');
@@ -118,7 +120,7 @@ describe('home (SC-VOL-02)', () => {
         expect(text).toContain('No events today');
     });
 
-    it('shows the rehearsal banner and badge when the edition is a rehearsal', async () => {
+    it('shows one rehearsal banner and no extra chip when the edition is a rehearsal', async () => {
         const { gateway } = gatewayFor({
             assignments: {
                 today: [assignment({ rehearsal: true })],
@@ -130,7 +132,7 @@ describe('home (SC-VOL-02)', () => {
 
         expect(html).toContain('data-banner="rehearsal"');
         expect(text).toContain('Rehearsal edition. Nothing here is official.');
-        expect(text).toContain('Rehearsal');
+        expect(text.match(/Rehearsal/g)).toHaveLength(1);
     });
 
     it('marks a locked event', async () => {
@@ -163,7 +165,8 @@ describe('home (SC-VOL-02)', () => {
         const { text } = await renderPath(world, '/');
 
         expect(text).toContain('Schedule changed');
-        expect(text).toContain('14 Dec 2026 15:30');
+        expect(text).toContain('15:30');
+        expect(text).toContain('Sports, 14 Dec 2026');
     });
 
     it('explains an error and offers to try again', async () => {
@@ -364,8 +367,10 @@ describe('event detail (SC-VOL-03)', () => {
         });
         const { html, text } = await loadEvent(createWorld(gateway));
 
-        expect(html).toContain('data-testid="rehearsal"');
-        expect(text).toContain('Nothing you send for this event is official.');
+        expect(html).toContain('data-banner="rehearsal"');
+        expect(html.match(/data-banner="rehearsal"/g)).toHaveLength(1);
+        expect(text).toContain('Rehearsal edition. Nothing here is official.');
+        expect(html).not.toContain('data-testid="rehearsal"');
     });
 
     it('links to the forfeit report', async () => {
@@ -374,6 +379,12 @@ describe('event detail (SC-VOL-03)', () => {
 
         expect(text).toContain('Report a forfeit');
         expect(html).toContain('href="/events/42/forfeit"');
+        expect(html).toMatch(
+            /href="\/events\/42\/forfeit"[^>]*border-app-accent-edge/,
+        );
+        expect(html).not.toMatch(
+            /href="\/events\/42\/forfeit"[^>]*[\s"]w-full[\s"]/,
+        );
     });
 
     it('has a back link and one h1', async () => {
@@ -410,7 +421,7 @@ describe('event detail (SC-VOL-03)', () => {
 
         world.online.set(false);
 
-        const { text } = await renderPath(world, '/events/42', {
+        const { html, text } = await renderPath(world, '/events/42', {
             signedIn: false,
             prepare: async (pinia) => {
                 await useEventStore(pinia).load(42);
@@ -420,6 +431,10 @@ describe('event detail (SC-VOL-03)', () => {
         await settle();
 
         expect(text).toContain('Showing the copy saved on this device');
+        expect(inlineTextOf(html, 'event-cache')).toMatch(
+            /^Showing the copy saved on this device at [0-9].*[0-9][.]$/,
+        );
+        expect(inlineTextOf(html, 'event-cache')).not.toMatch(/ [,.]/);
         expect(text).toContain('Basketball');
     });
 });

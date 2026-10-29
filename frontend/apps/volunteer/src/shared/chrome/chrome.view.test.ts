@@ -46,7 +46,7 @@ describe('app chrome', () => {
         const world = createWorld(signedInGateway());
         const { html, text } = await renderPath(world, '/history');
 
-        expect(text).toContain('SEMS');
+        expect(html).toContain('aria-label="SEMS"');
         expect(text).toContain('Volunteer');
         expect(html.match(/data-testid="sync-status"/g)).toHaveLength(1);
         expect(text).toContain('All sent');
@@ -103,6 +103,11 @@ describe('app chrome', () => {
         );
 
         expect(index).toContain('data-app="volunteer"');
-        expect(index).toContain('href="/favicon.ico"');
+        expect(index).toContain('href="%BASE_URL%favicon.svg?v=3"');
+        expect(index).toContain('href="%BASE_URL%favicon.ico?v=3"');
+        expect(index).toContain(
+            'href="%BASE_URL%apple-touch-icon-180x180.png?v=3"',
+        );
+        expect(index).not.toMatch(/href="\/(?:volunteer\/)?favicon/);
     });
 });

@@ -4,25 +4,23 @@ declare(strict_types=1);
 
 namespace App\Features\Judging\Filament\Coa\Widgets;
 
-use App\Features\Events\Contracts\EventCatalog;
-use App\Features\Events\DTOs\EventData;
 use App\Features\Judging\DTOs\RoundProgressRow;
 use App\Features\Judging\Filament\Coa\Pages\JudgingProgressPage;
 use App\Features\Judging\Models\JudgingSetup;
 use App\Features\Judging\Support\ProgressBoard;
 use App\Shared\Authorization\Actor;
-use App\Shared\Filament\EditionLabel;
 use Filament\Facades\Filament;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
 
 final class JudgedEventsAwaitingLockWidget extends TableWidget
 {
-    protected static ?int $sort = 40;
+    protected static ?int $sort = 10;
 
     protected static bool $isLazy = false;
 
@@ -37,11 +35,9 @@ final class JudgedEventsAwaitingLockWidget extends TableWidget
 
     public function table(Table $table): Table
     {
-        $rehearsal = $this->isRehearsal();
-
         return $table
-            ->heading(EditionLabel::heading('Judged rounds awaiting tabulation', $rehearsal))
-            ->description(EditionLabel::description('Every judge locked these rounds, but no result has been tabulated yet. Counts only.', $rehearsal))
+            ->heading('Judged rounds awaiting tabulation')
+            ->description('Every judge locked these rounds and no result is tabulated yet. Select one to open judging progress.')
             ->records(fn (): array => $this->records())
             ->columns([
                 TextColumn::make('event')
@@ -56,18 +52,15 @@ final class JudgedEventsAwaitingLockWidget extends TableWidget
                     ->tooltip('Locked judges of the judges assigned to the event'),
             ])
             ->recordUrl(fn (): ?string => self::canView() ? JudgingProgressPage::getUrl() : null)
+            ->emptyState(static fn (Table $table): View => view('filament.widgets.table-empty-state', [
+                'icon' => $table->getEmptyStateIcon(),
+                'heading' => $table->getEmptyStateHeading(),
+                'description' => $table->getEmptyStateDescription(),
+            ]))
             ->paginated(false)
             ->emptyStateIcon(Heroicon::OutlinedCheckCircle)
             ->emptyStateHeading('No judged round is waiting')
             ->emptyStateDescription('Rounds appear here once every judge locked the scores and the result is not tabulated yet.');
-    }
-
-    private function isRehearsal(): bool
-    {
-        return array_any(
-            resolve(EventCatalog::class)->forCurrentEdition(),
-            static fn (EventData $event): bool => $event->editionIsRehearsal,
-        );
     }
 
     /**

@@ -4,18 +4,27 @@ import type { PrimitiveProps } from 'reka-ui';
 import { computed } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { cn } from '../../lib/cn';
-import { laneRowClasses, laneRowInteractiveClasses } from './lane';
+import {
+    laneRowActiveClasses,
+    laneRowClasses,
+    laneRowInteractiveClasses,
+} from './lane';
+import type { LaneTone } from './lane';
 
 defineOptions({ inheritAttrs: false });
 
 interface Props extends PrimitiveProps {
     active?: boolean;
+    tone?: LaneTone;
+    align?: 'center' | 'start';
     class?: HTMLAttributes['class'];
 }
 
 const props = withDefaults(defineProps<Props>(), {
     as: 'div',
     active: false,
+    tone: 'accent',
+    align: 'center',
     class: undefined,
 });
 
@@ -31,11 +40,12 @@ const isInteractive = computed(
             :as="as"
             :as-child="asChild"
             :data-active="active ? 'true' : undefined"
+            :data-tone="active ? tone : undefined"
             :class="
                 cn(
                     laneRowClasses,
-                    'border-l-4 border-transparent',
-                    active && 'border-app-accent bg-app-accent-soft',
+                    align === 'start' && 'items-start',
+                    active && laneRowActiveClasses[tone],
                     isInteractive && laneRowInteractiveClasses,
                 )
             "

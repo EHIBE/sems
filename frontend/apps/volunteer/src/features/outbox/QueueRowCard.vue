@@ -73,18 +73,25 @@ const hint = computed(() => {
     }
 });
 
-const attention = computed(
-    () => props.row.state === 'needs_fix' || props.row.state === 'failed',
-);
+const savedLine = computed(() => {
+    const parts = [`Saved ${formatAge(props.row.createdAt, props.now)}`];
+
+    if (props.row.sentAt !== null) {
+        parts.push(`sent ${formatWhen(new Date(props.row.sentAt))}`);
+    }
+
+    if (props.row.state === 'failed' && props.row.nextAttemptAt !== null) {
+        parts.push(`next try ${formatWhen(new Date(props.row.nextAttemptAt))}`);
+    }
+
+    const line = `${parts.join(', ')}.`;
+
+    return props.row.isEdit ? `Edit of a sent result. ${line}` : line;
+});
 </script>
 
 <template>
-    <LaneRow
-        :data-row="row.uuid"
-        :data-state="row.state"
-        :active="attention"
-        class="items-start"
-    >
+    <LaneRow :data-row="row.uuid" :data-state="row.state" align="start">
         <span class="grid gap-2 py-1">
             <span class="flex flex-wrap items-start justify-between gap-2">
                 <span class="grid min-w-0 gap-1">
@@ -101,31 +108,22 @@ const attention = computed(
                 <SyncPill :state="pill.state" :label="pill.label" />
             </span>
 
-            <p class="text-fg-muted text-base">
-                <template v-if="row.isEdit">Edit of a sent result. </template>
-                Saved {{ formatAge(row.createdAt, now) }}
-                <template v-if="row.sentAt !== null">
-                    , sent {{ formatWhen(new Date(row.sentAt)) }}
-                </template>
-                <template
-                    v-if="row.state === 'failed' && row.nextAttemptAt !== null"
-                >
-                    , next try {{ formatWhen(new Date(row.nextAttemptAt)) }}
-                </template>
+            <p class="text-fg-muted text-base" data-testid="saved-line">
+                {{ savedLine }}
             </p>
 
             <p v-if="photoSummary !== null" class="text-base">
                 {{ photoSummary }}
             </p>
 
-            <p
+            <blockquote
                 v-if="row.reason !== null"
-                class="border-danger border-l-4 pl-3 text-base"
+                class="border-danger/50 bg-danger-bg text-fg rounded-control border p-3 text-base break-words"
                 data-testid="reason"
             >
-                <span class="font-bold">What went wrong:</span>
+                <span class="text-danger-ink font-bold">What went wrong:</span>
                 {{ row.reason }}
-            </p>
+            </blockquote>
             <p
                 v-if="hint !== null"
                 class="text-warning-ink bg-warning-bg rounded-control p-3 text-base"

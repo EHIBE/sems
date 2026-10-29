@@ -9,13 +9,13 @@ use App\Features\PublicRanking\DTOs\UpcomingReleaseData;
 use App\Features\PublicRanking\Filament\Support\ReleaseWidgetAccess;
 use App\Features\PublicRanking\Models\Queries\ReleaseOverviewQuery;
 use App\Features\PublicRanking\Support\PublicSnapshotSettings;
-use App\Shared\Filament\EditionLabel;
 use Filament\Actions\Action;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
+use Illuminate\Contracts\View\View;
 
 abstract class UpcomingReleasesWidgetBase extends TableWidget
 {
@@ -43,8 +43,8 @@ abstract class UpcomingReleasesWidgetBase extends TableWidget
     public function table(Table $table): Table
     {
         return $table
-            ->heading(fn (): string => EditionLabel::heading('Upcoming releases', $this->isRehearsal()))
-            ->description(fn (): string => EditionLabel::description('Approved final rankings waiting for the public release.', $this->isRehearsal()))
+            ->heading('Upcoming releases')
+            ->description('Approved final rankings waiting for the public release.')
             ->records(fn (): array => $this->rows())
             ->columns([
                 TextColumn::make('event')
@@ -55,6 +55,7 @@ abstract class UpcomingReleasesWidgetBase extends TableWidget
                 TextColumn::make('release_at')
                     ->label('Release time')
                     ->icon(Heroicon::OutlinedClock)
+                    ->extraAttributes(['class' => 'tabular-nums'])
                     ->tooltip('Shown in Asia/Manila time'),
                 TextColumn::make('countdown')
                     ->label('Countdown')
@@ -71,6 +72,11 @@ abstract class UpcomingReleasesWidgetBase extends TableWidget
                     ->url(fn (): string => route('home'), shouldOpenInNewTab: true),
             ])
             ->defaultSort('release_at')
+            ->emptyState(static fn (Table $table): View => view('filament.widgets.table-empty-state', [
+                'icon' => $table->getEmptyStateIcon(),
+                'heading' => $table->getEmptyStateHeading(),
+                'description' => $table->getEmptyStateDescription(),
+            ]))
             ->paginated(false)
             ->emptyStateIcon(fn (): Heroicon => $this->isRehearsal() ? Heroicon::OutlinedNoSymbol : Heroicon::OutlinedCheckCircle)
             ->emptyStateHeading(fn (): string => $this->emptyHeading())

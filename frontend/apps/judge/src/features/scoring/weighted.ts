@@ -12,6 +12,8 @@ export interface WeightedTotal {
     readonly scored: number;
     readonly of: number;
     readonly complete: boolean;
+    readonly maxTenths: number;
+    readonly weightHundredths: number;
 }
 
 const HUNDRED = 100;
@@ -44,8 +46,11 @@ export function weightedTotal(
 ): WeightedTotal {
     let numerator = 0;
     let scored = 0;
+    let weightHundredths = 0;
 
     for (const criterion of criteria) {
+        weightHundredths += criterion.weightHundredths;
+
         const value = values.get(criterion.id);
 
         if (value === undefined) {
@@ -63,6 +68,11 @@ export function weightedTotal(
         scored,
         of: criteria.length,
         complete: criteria.length > 0 && scored === criteria.length,
+        maxTenths: roundHalfUpDiv(
+            scale.maxT * weightHundredths,
+            scale.maxT * TENTH_FACTOR,
+        ),
+        weightHundredths,
     };
 }
 
@@ -72,4 +82,14 @@ export function formatTenths(tenths: number): string {
 
 export function formatTotal(total: WeightedTotal): string {
     return formatTenths(total.tenths);
+}
+
+export function formatMaximum(total: WeightedTotal): string {
+    return total.maxTenths % TENTH_FACTOR === 0
+        ? String(total.maxTenths / TENTH_FACTOR)
+        : formatTenths(total.maxTenths);
+}
+
+export function weightsAddUp(total: WeightedTotal): boolean {
+    return total.of === 0 || total.weightHundredths === HUNDRED * HUNDRED;
 }

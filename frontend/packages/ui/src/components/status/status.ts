@@ -45,7 +45,7 @@ export const statusDefinitions: Record<ResultStatus, StatusDefinition> = {
         tone: 'warning',
         icon: RefreshCw,
     },
-    locked: { label: 'Locked', tone: 'success', icon: Lock },
+    locked: { label: 'Locked', tone: 'neutral', icon: Lock },
 };
 
 export const resultStatuses: readonly ResultStatus[] = [

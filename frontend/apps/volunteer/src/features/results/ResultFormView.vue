@@ -6,13 +6,17 @@ import {
     ErrorState,
     FormField,
     RadioGroup,
+    ResultPath,
     SkeletonRows,
-    SyncPill,
     Textarea,
-    type SyncPillState,
 } from '@sems/ui';
-import { CircleCheck, WifiOff } from 'lucide-vue-next';
-import { computed, onBeforeUnmount, onMounted, watch } from 'vue';
+import {
+    ChevronRight,
+    CircleCheck,
+    CloudUpload,
+    WifiOff,
+} from 'lucide-vue-next';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import AppFrame from '../../shared/chrome/AppFrame.vue';
 import { EDIT_WINDOW_MINUTES, MAX_REMARKS_LENGTH } from '../../shared/config';
@@ -22,11 +26,12 @@ import EntryStatusList from './EntryStatusList.vue';
 import PhotoPicker from './PhotoPicker.vue';
 import RankPicker from './RankPicker.vue';
 import RankReorder from './RankReorder.vue';
+import { describeDelivery, latestDelivery } from './delivery';
+import { ENTRY_STATUS_LABELS, type RankMode } from './draft';
 import { buildReviewRows } from './review';
 import ReviewPanel from './ReviewPanel.vue';
 import ScoreFields from './ScoreFields.vue';
 import { useResultFormStore } from './useResultFormStore';
-import type { RankMode } from './draft';
 
 const props = defineProps<{
     eventId: number;
@@ -59,12 +64,35 @@ const verb = computed(() => {
             return 'Send result';
     }
 });
+const statusesOpen = ref(false);
+const competedSummary = computed(() => {
+    const drafts = draft.value?.entries ?? [];
+    const out = drafts.flatMap((item) => {
+        if (item.status === 'competing') {
+            return [];
+        }
+
+        const entry = entries.value.find(
+            (candidate) => candidate.id === item.entryId,
+        );
+
+        return [
+            `${entry?.department_code ?? 'Entry'} ${ENTRY_STATUS_LABELS[item.status].toLowerCase()}`,
+        ];
+    });
+
+    if (out.length === 0) {
+        return `All ${drafts.length} competing`;
+    }
+
+    return `${drafts.length - out.length} of ${drafts.length} competing. Not competing: ${out.join(', ')}.`;
+});
 const backTarget = computed(() => ({
     name: 'event' as const,
     params: { eventId: props.eventId },
 }));
 const rankModes = [
-    { value: 'pick', label: 'Pick a rank for each entry' },
+    { value: 'pick', label: 'Place by place, like the sheet' },
     { value: 'reorder', label: 'Drag the entries into order' },
 ];
 const remarksLength = computed(
@@ -74,35 +102,14 @@ const queuedPhotos = computed(() => form.existingPhotos);
 const photoCount = computed(
     () => (draft.value?.photos.length ?? 0) + form.existingPhotos,
 );
-const delivery = computed(() => {
-    const rows = sync.rows
-        .filter(
-            (row) =>
-                row.kind === 'result' &&
-                row.eventId === props.eventId &&
-                row.scope === props.scope,
-        )
-        .sort((left, right) => right.createdAt - left.createdAt);
-
-    return rows[0] ?? null;
-});
-const deliveryPill = computed<{ state: SyncPillState; label: string }>(() => {
-    switch (delivery.value?.state) {
-        case 'sent':
-            return { state: 'synced', label: 'Sent' };
-        case 'sending':
-            return { state: 'sending', label: 'Sending' };
-        case 'failed':
-            return { state: 'failed', label: 'Failed (retrying)' };
-        case 'needs_fix':
-            return { state: 'failed', label: 'Needs fix' };
-        default:
-            return sync.online
-                ? { state: 'queued', label: 'Queued' }
-                : { state: 'queued', label: 'Saved, offline' };
-    }
-});
-const delivered = computed(() => delivery.value?.state === 'sent');
+const delivery = computed(() =>
+    describeDelivery(
+        latestDelivery(sync.rows, 'result', props.eventId, props.scope)
+            ?.state ?? null,
+        sync.online,
+        'result',
+    ),
+);
 const stepLine = computed(() =>
     form.step === 'review'
         ? 'Step 2 of 2. Check and send.'
@@ -199,40 +206,40 @@ onBeforeUnmount(() => {
                     data-testid="sent"
                 >
                     <section
-                        class="border-lane grid gap-3 border-y-2 py-5"
+                        class="border-lane grid gap-4 border-b pb-5"
                         aria-live="polite"
+                        :data-delivery="delivery.state"
                     >
                         <div class="flex items-start gap-3">
                             <CircleCheck
+                                v-if="delivery.delivered"
                                 aria-hidden="true"
                                 class="text-success-ink mt-1 size-9 shrink-0"
                             />
+                            <CloudUpload
+                                v-else
+                                aria-hidden="true"
+                                class="text-fg-muted mt-1 size-9 shrink-0"
+                            />
                             <div class="grid min-w-0 flex-1 gap-2">
                                 <h2
-                                    class="text-2xl font-extrabold tracking-tight"
+                                    class="text-2xl leading-tight font-extrabold tracking-tight text-balance"
+                                    data-testid="sent-heading"
                                 >
-                                    Saved on this device
+                                    {{ delivery.heading }}
                                 </h2>
-                                <SyncPill
-                                    :state="deliveryPill.state"
-                                    :label="deliveryPill.label"
-                                />
-                                <p class="text-lg">
-                                    {{
-                                        delivered
-                                            ? 'COA has your result.'
-                                            : sync.online
-                                              ? 'It is being sent now. You can leave this screen.'
-                                              : 'You are offline. It will be sent when the connection is back.'
-                                    }}
-                                </p>
-                                <p class="text-fg-muted text-base">
-                                    You can change it for
-                                    {{ EDIT_WINDOW_MINUTES }} minutes after it
-                                    is sent. Open the event and tap Edit.
-                                </p>
+                                <p class="text-lg">{{ delivery.detail }}</p>
                             </div>
                         </div>
+                        <ResultPath
+                            :complete="delivery.delivered ? 1 : 0"
+                            active
+                        />
+                        <p class="text-fg-muted text-base">
+                            {{
+                                `You can change it for ${EDIT_WINDOW_MINUTES} minutes after it is sent. Open the event and tap Edit.`
+                            }}
+                        </p>
                     </section>
                     <RouterLink
                         :to="backTarget"
@@ -333,23 +340,6 @@ onBeforeUnmount(() => {
 
                         <section
                             class="grid gap-3"
-                            aria-labelledby="status-heading"
-                        >
-                            <h2
-                                id="status-heading"
-                                class="text-xl font-extrabold tracking-tight"
-                            >
-                                Who competed
-                            </h2>
-                            <EntryStatusList
-                                :entries="entries"
-                                :drafts="draft.entries"
-                                @change="form.updateStatus"
-                            />
-                        </section>
-
-                        <section
-                            class="grid gap-3"
                             aria-labelledby="rank-heading"
                         >
                             <h2
@@ -386,10 +376,54 @@ onBeforeUnmount(() => {
                             />
                         </section>
 
-                        <details class="border-lane border-y-2 py-3">
-                            <summary
-                                class="min-h-tap cursor-pointer text-lg font-extrabold"
+                        <section
+                            class="border-lane grid gap-3 border-y py-3"
+                            aria-labelledby="status-heading"
+                            data-testid="who-competed"
+                        >
+                            <div
+                                class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2"
                             >
+                                <div class="grid min-w-0 gap-0.5">
+                                    <h2
+                                        id="status-heading"
+                                        class="text-lg font-extrabold"
+                                    >
+                                        Who competed
+                                    </h2>
+                                    <p
+                                        class="text-base"
+                                        data-testid="who-competed-summary"
+                                    >
+                                        {{ competedSummary }}
+                                    </p>
+                                </div>
+                                <Button
+                                    variant="outline"
+                                    :aria-expanded="statusesOpen"
+                                    aria-controls="entry-statuses"
+                                    @click="statusesOpen = !statusesOpen"
+                                >
+                                    {{ statusesOpen ? 'Done' : 'Change' }}
+                                </Button>
+                            </div>
+                            <div v-if="statusesOpen" id="entry-statuses">
+                                <EntryStatusList
+                                    :entries="entries"
+                                    :drafts="draft.entries"
+                                    @change="form.updateStatus"
+                                />
+                            </div>
+                        </section>
+
+                        <details class="group border-lane border-y py-3">
+                            <summary
+                                class="min-h-tap flex cursor-pointer list-none items-center gap-2 text-lg font-extrabold [&::-webkit-details-marker]:hidden"
+                            >
+                                <ChevronRight
+                                    aria-hidden="true"
+                                    class="ease-sems size-5 shrink-0 transition-transform duration-180 group-open:rotate-90 motion-reduce:transition-none"
+                                />
                                 Scores (optional)
                             </summary>
                             <div class="mt-3">
