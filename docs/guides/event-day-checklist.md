@@ -43,7 +43,7 @@ The full runbook, with every command, is [23 Event-day runbook](../23-runbook.md
 
 ```mermaid
 flowchart TD
-    A["Something looks wrong"] --> B{"Is the public board stale?"}
+    A["Something looks wrong"] -->|"first ask"| B{"Is the public board stale?"}
     B -->|"yes"| C["Check the Scheduler and Release lag cards. JPG runs the release by hand"]
     B -->|"no"| D{"Can volunteers send?"}
     D -->|"no"| E["Check the phone's Queue and press Sync now. Else use paper"]

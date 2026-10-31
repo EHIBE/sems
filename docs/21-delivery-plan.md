@@ -168,7 +168,7 @@ Today against the calendar: PH-1 ends 2026-11-01. The Nov 20 checkpoint is 19 da
 
 | ID | Step | Why it matters | Owner | Waits for | Exit check | Latest safe date |
 |---|---|---|---|---|---|---|
-| NS-20 | Approve the security updates `livewire/livewire` 4.4.8 and `zod` 4.6.6 (drift 36) | Two advisories in packages the app ships. Updates happen outside event periods (OPS-03) | JPG | none | Updated with the full gate green | Nov 27 |
+| NS-20 | Approve the security updates `livewire/livewire` 4.4.8, `zod` 4.6.6 and `symfony/mime` 8.1.10, and `phpunit/phpunit` 13.4.4 for the dev tools (drift 36) | Advisories in packages the app ships, found by `composer audit` and `npm audit --omit=dev` on 2026-10-26 and 2026-11-01. Updates happen outside event periods (OPS-03) | JPG | none | Updated with the full gate green | Nov 27 |
 | NS-21 | Decide on the tooling: k6 for NS-18, Playwright and `pest-plugin-browser` (S7), a DOM package for Vitest (OI-74), `vite-plus` 0.3.3 (drift 20), audit steps in CI (drift 8), the required check on `main` (drift 21) | NS-18 needs k6. The rest narrows what the gate cannot see | JPG, repository owner | none | Each approved or deferred in writing | Nov 20 for k6, so NS-18 fits before the freeze. Nov 27 for the rest |
 | NS-22 | Defer the rest of the tooling list to after the event: `lucide-vue-next` (drift 24), the unused packages (drift 23, OI-77), `boost.json` `cloud` (drift 6) | They carry no event risk, and changes after the freeze need approval (INF-10) | JPG | none | Recorded as after-event work | After the event |
 
