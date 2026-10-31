@@ -15,7 +15,7 @@
 |---|---|
 | TST-01 | Pest 5 is the PHP test runner. Most tests are feature tests. Create them with `php artisan make:test --pest` |
 | TST-02 | Feature tests live in `app/Features/<Feature>/Tests`, with `Feature`, `Unit` and `Support` folders. Cross-feature tests (architecture, access matrix, spikes, end to end, browser) stay in root `tests/` by default (OI-53) |
-| TST-03 | Tests use SQLite in memory (`phpunit.xml`: `DB_DATABASE=:memory:`, array cache and session, sync queue, array mail, null broadcast). A CI job also runs the migrations on MySQL 8.4 to catch engine differences such as generated columns (planned) |
+| TST-03 | Tests use SQLite in memory (`phpunit.xml`: `DB_DATABASE=:memory:`, array cache and session, sync queue, array mail, null broadcast). A CI job, `mysql`, also runs the migrations and the whole suite on MySQL 8.4 to catch engine differences such as generated columns |
 | TST-04 | Models in tests come from the central factories in `database/factories`. Use a factory's custom states before setting attributes by hand. Faker is `fake()`, which is the existing convention |
 | TST-05 | A behaviour covered by a test is not re-checked with a verification script or tinker |
 | TST-06 | Run the narrowest set of tests that covers the change first, then the wider suite. Tests are re-run after each change to them |
@@ -33,13 +33,13 @@
 
 | Suite | Folders | Contents |
 |---|---|---|
-| Unit | `tests/Unit`, `app/Features/*/Tests/Unit` | Pure engines, DTOs, value objects, policies without a database. 71 files in the features |
-| Feature | `tests/Feature`, `app/Features/*/Tests/Feature` | Actions, models and constraints, policies, API endpoints, console commands, providers, Filament pages. 240 files in the features. `tests/Feature` holds the end-to-end flows and the shared kernel tests (below) |
+| Unit | `tests/Unit`, `app/Features/*/Tests/Unit` | Pure engines, DTOs, value objects, policies without a database. 72 files in the features (2026-11-01) |
+| Feature | `tests/Feature`, `app/Features/*/Tests/Feature` | Actions, models and constraints, policies, API endpoints, console commands, providers, Filament pages. 262 files in the features (2026-11-01). `tests/Feature` holds the end-to-end flows and the shared kernel tests (below) |
 | Architecture | `tests/Architecture` | `arch()` rules, the feature dependency map and a scan that no raw SQL string aliases a column to a MySQL reserved word (`RawSqlTest`), no database |
 | AccessMatrix | `tests/AccessMatrix` | The role by ability and role by route matrix |
 | Spikes | `tests/Spikes` | The Phase 0 spikes kept as tests: S2 (Filament action closure injection), S6 (panel discovery per feature folder) and S8 (generated columns and circular foreign keys) |
 
-The Pest binding covers `Feature`, `AccessMatrix`, `Spikes` and `../app/Features/*/Tests/Feature`, so the unit and architecture suites run without a database. Root `tests/` also has `Fixtures` (a fake feature and a fake protected action used to prove the arch and matrix tests detect violations), `Support` and the base `TestCase`. On 2026-10-10, after the review pass, the repository had 311 `*Test.php` files under `app/Features` (71 unit, 240 feature) and 24 under `tests/` (3 architecture, 3 access matrix, 3 spikes, 13 feature, 2 unit). At the end of the TB-11 build the counts were 303 and 20.
+The Pest binding covers `Feature`, `AccessMatrix`, `Spikes` and `../app/Features/*/Tests/Feature`, so the unit and architecture suites run without a database. Root `tests/` also has `Fixtures` (a fake feature and a fake protected action used to prove the arch and matrix tests detect violations), `Support` and the base `TestCase`. On 2026-11-01 the repository had 334 `*Test.php` files under `app/Features` (72 unit, 262 feature) and 28 under `tests/` (4 architecture, 3 access matrix, 3 spikes, 16 feature, 2 unit). Earlier counts are in [30-change-log.md](30-change-log.md).
 
 Each feature keeps its own `Tests/Support` folder with a "world" builder (for example `VerificationWorld`, `JudgeApi`, `PublicRankingWorld`) so a test states only what differs. Models come from the factories in `database/factories`.
 
@@ -54,7 +54,9 @@ Each feature keeps its own `Tests/Support` folder with a "world" builder (for ex
 | `Shared/EnsureUsableStaffAccountTest.php` | An active account that has changed its password gets a channel signature. A deactivated account, or one with `must_change_password`, gets 403 on `/broadcasting/auth`, and a guest gets 401 (ADR-41). The staff attachment route has the same cases in `StaffAttachmentAccountStateTest` |
 | `Shared/GuestApiResponseTest.php` | A guest on a protected `api/*` route gets 401 without an `Accept: application/json` header, for a `GET` and for a form `POST` |
 | `Shared/BroadcastingAuthPathTest.php` | The literal `BROADCASTING_AUTH_PATH` of `@sems/api-client` is a registered `POST` route |
-| `Shared/*` (the rest) | Photo store, problem+json renderer, public page without cookies, rate limiters, security headers |
+| `LocalAccountsSeederTest.php` | The local accounts seeder refuses outside `local` and `testing`, reads its password from the environment and skips existing accounts |
+| `Shared/PanelShellTest.php`, `Shared/PwaShellTest.php` | The panel shell and the session-less PWA shell routes |
+| `Shared/*` (the rest) | Photo store, problem+json renderer, public page without cookies, rate limiters, security headers. `ExampleTest.php` is the starter kit's smoke test |
 
 Conventions that cost time in TB-11 and are binding for new tests:
 
@@ -77,7 +79,7 @@ Conventions that cost time in TB-11 and are binding for new tests:
 | Static | Larastan 3.13.0 on PHPStan 2.3.1, with `phpstan-strict-rules` 2.1.0 and the Pest extension | Installed, level `max` | Types and strict rules | Zero errors, no baseline |
 | Refactor | Rector 2.7.0 (PHP sets, dead code, code quality, coding style, type declarations) | Installed | Missing types, dead code, and `declare(strict_types=1)` where Rector can prove it safe (see drift 22 in [../CLAUDE.md](../CLAUDE.md)). Applied migrations (`database/migrations`) are skipped. `composer refactor:check` is a dry run that fails on any pending change | Zero pending changes |
 | Browser (panels) | `pest-plugin-browser` 5.1.1 | Planned, needs approval. Spike S7 not run | Filament panels: COA approve, reject, correct | 5 key flows. The panels are tested through Livewire component tests instead |
-| Frontend unit | Vitest through `vp test` (4.1.11, a dependency of vite-plus), run as `npm test` | Installed, in use. 110 test files on 2026-10-10 (6 for the Inertia page and its components, 13 `api-client`, 5 `echo`, 15 `offline-queue`, 17 `ui`, 31 volunteer app, 23 judge app). At the end of the TB-11 build the report was 2,489 tests passing in 106 files. Part of `composer ci:check` since the end of TB-11 | Outbox logic, stores, formatters, sync engine, API schemas, PWA stores and views, the public page | The outbox state machine fully covered. No DOM: components render to a string, and the Dexie stores are not run against IndexedDB |
+| Frontend unit | Vitest through `vp test` (4.1.11, a dependency of vite-plus), run as `npm test` | Installed, in use. 132 test files and 2,914 tests passing after SEMS-15 (2026-10-26). The split per workspace on 2026-10-10 was 6 for the Inertia page and its components, 13 `api-client`, 5 `echo`, 15 `offline-queue`, 17 `ui`, 31 volunteer app and 23 judge app. Part of `composer ci:check` since the end of TB-11 | Outbox logic, stores, formatters, sync engine, API schemas, PWA stores and views, the public page | The outbox state machine fully covered. No DOM: components render to a string, and the Dexie stores are not run against IndexedDB |
 | E2E and offline | Playwright 1.63.0 | Planned, needs approval | Volunteer and judge PWAs: offline submit, reconnect sync | Spike S3 scenarios, also on real devices |
 | Accessibility | axe-core with Playwright 4.13.0 | Planned, needs approval | Contrast, labels, focus | No serious or critical issues |
 | Load | k6 2.3.0 | Planned, needs approval | [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) | Pass criteria met |
@@ -196,7 +198,7 @@ The gate is one command. Its parts are defined here, and other files link to thi
 
 ## CI gates
 
-The workflow `.github/workflows/tests.yml` runs `composer setup` and then `composer ci:check` (TST-12). The runner has no MySQL, so the job creates `database/database.sqlite` and sets `DB_CONNECTION=sqlite` and `DB_DATABASE` for both steps, because `.env.example` points at MySQL. A second job, `mysql`, runs `migrate:fresh --seed` and the whole suite on a MySQL 8.4 service (`DB_CONNECTION=mysql` overrides the SQLite value of `phpunit.xml`). Tests compare JSON columns through `TestsSupportCanonicalJson`, because MySQL returns object keys in a different order than SQLite. A new run on the same branch cancels the older one, except on `main`. The job times out after 45 minutes (the Pest stage alone took 12 to 22 minutes locally at the end of TB-11). Composer downloads are cached on `composer.lock` and npm downloads on `package-lock.json`. A local hook can be skipped, so the CI check is the backstop. It must be made a required check on `main` in the GitHub branch rules. That is a repository setting for the owner and is not done by the code (tracked in [../CLAUDE.md](../CLAUDE.md)).
+The workflow `.github/workflows/tests.yml` runs `composer setup` and then `composer ci:check` (TST-12). The runner has no MySQL, so the job creates `database/database.sqlite` and sets `DB_CONNECTION=sqlite` and `DB_DATABASE` for both steps, because `.env.example` points at MySQL. A second job, `mysql`, runs `migrate:fresh --seed` and the whole suite on a MySQL 8.4 service (`DB_CONNECTION=mysql` overrides the SQLite value of `phpunit.xml`). Tests compare JSON columns through `Tests\Support\CanonicalJson`, because MySQL returns object keys in a different order than SQLite. A new run on the same branch cancels the older one, except on `main`. The `ci` job times out after 45 minutes and the `mysql` job after 90 (the Pest stage alone took 12 to 22 minutes locally at the end of TB-11). Composer downloads are cached on `composer.lock` and npm downloads on `package-lock.json`. A local hook can be skipped, so the CI check is the backstop. It must be made a required check on `main` in the GitHub branch rules. That is a repository setting for the owner and is not done by the code (tracked in [../CLAUDE.md](../CLAUDE.md)).
 
 | Gate | Command | Status |
 |---|---|---|
@@ -206,9 +208,9 @@ The workflow `.github/workflows/tests.yml` runs `composer setup` and then `compo
 | JS lint and format | `npm run check` | Wired in `composer check` |
 | JS types | `npm run types:check` | Wired in `composer check` |
 | PHP tests | `php artisan test` | Wired in `composer test` |
-| MySQL 8.4 migration job | New CI job | Planned |
+| MySQL 8.4 migration job | CI job `mysql` | Wired. Green on `main` on 2026-10-11 |
 | Dependency audits | `composer audit`, `npm audit` | Planned |
-| Frontend unit | `npm test` (`vp test run`) | Wired in `composer ci:check`, after `composer check` and before `composer test`, so the pre-push hook and CI run it. 110 files, no DOM (OI-74) |
+| Frontend unit | `npm test` (`vp test run`) | Wired in `composer ci:check`, after `composer check` and before `composer test`, so the pre-push hook and CI run it. 132 files, no DOM (OI-74) |
 | Browser, E2E, axe | Pest browser, Playwright | Planned, needs approval |
 
 After feature tests pass, ask for the full suite to be run with `php artisan test --compact`.

@@ -40,8 +40,8 @@ Rank validity (FR-SCR-017): competing entries use standard competition ranking, 
 | Status | Who can set | Effect |
 |---|---|---|
 | `forfeit` | Volunteer reports, COA confirms in the result | 0 points. No rank. Listed after all competing entries |
-| `disqualified` | COA only, reason required | 0 points. No rank. Listed after all competing entries |
-| `no_show` | SSG reports, COA confirms | 0 points. Treated as forfeit |
+| `disqualified` | COA only, reason required. As built a volunteer can also send it in a result (OI-91) | 0 points. No rank. Listed after all competing entries |
+| `no_show` | SSG reports, COA confirms. As built a volunteer can send it in a result and SSG has no path to report it (OI-82, OI-91) | 0 points. Treated as forfeit |
 
 Policy per event (`ForfeitPolicy`, default `close_gap`, ASSUMED, OI-06):
 
@@ -81,7 +81,7 @@ The lock does not lift by itself. A reopen of a locked result clears the event l
 - Round results appear in the volunteer app, the COA queue and the staff panels for context. The public page and the public snapshot show final rankings only.
 - Round results never change standings (D12).
 - A round the event defines still needs an approved result before the event can be locked: the lock (T8) is refused with "Round X has no approved result" ([11-verification-and-audit.md](11-verification-and-audit.md)).
-- Some events derive the final ranking from rounds. A per-event **round combination rule** says how: `last_round_only`, `sum_of_round_scores`, `weighted_rounds`. This does not contradict D12, because it still produces one final ranking per event. Which events need it is OI-50. Default: the final ranking is entered directly by the volunteer, or for a judged event it is the tabulated ranking of its judging round, and the other rounds are informational. A judged event with exactly one judged round, which is how Hiyas is configured until OI-02 is answered, gets its final ranking from that round's tabulation. Events with several judged rounds need OI-50.
+- Some events derive the final ranking from rounds. A per-event **round combination rule** says how: `last_round_only`, `sum_of_round_scores`, `weighted_rounds`. This does not contradict D12, because it still produces one final ranking per event. Which events need it is OI-50. Default: the final ranking is entered directly by the volunteer, or for a judged event it is the tabulated ranking of its judging round, and the other rounds are informational. A judged event with exactly one judged round, which is how Hiyas is configured until OI-02 is answered, gets its final ranking from that round's tabulation. Events with several judged rounds need OI-50. As built only `last_round_only` has an effect. SSG can still pick `sum_of_round_scores` and `weighted_rounds` on the event form, and nothing uses them (OI-92).
 
 ## Round-robin events (R2)
 
@@ -101,7 +101,7 @@ Judge scores are tabulated into one ranking per round ([10-judging-rules.md](10-
 
 | Step | Rule |
 |---|---|
-| Input | Official final versions (official view), official plus Submitted (projected view), or published versions only (released view for the public page) |
+| Input | Official final versions (official view), the official version, else the newest Submitted or Under review version (projected view), or published versions only (released view for the public page) |
 | Per department | Sum of points from all entries of that department in all counted events |
 | Medal counts | Gold is rank 1, silver is rank 2, bronze is rank 3. Shared ranks count for the shared rank number |
 | Ordering | Total points, then the tie-break rules in order |
@@ -125,7 +125,7 @@ If every rule is exhausted and a tie remains, the department rows show "Tied" an
 
 ## Engines
 
-Both engines are pure functions in the Scoring and Standings features ([05-feature-map.md](05-feature-map.md)). They use no database, no clock and no randomness.
+Both engines are pure functions in the Scoring and Standings features ([05-feature-map.md](05-feature-map.md)). Three more pure engines exist: `ValidateRanking` (Scoring), `TabulateAverage` (Judging) and `SnapshotBuilder` (PublicRanking). They use no database, no clock and no randomness.
 
 | Engine | Input (plain data) | Output (plain data) |
 |---|---|---|

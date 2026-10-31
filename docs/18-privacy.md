@@ -28,7 +28,7 @@ This section is engineering guidance, not legal advice. NDDU's data protection o
 | PRV-03 | Participant rosters are not collected unless SSG supplies them (OI-40). `event_entries.participant_names` exists but stays empty by default |
 | PRV-04 | Participant photos (faces) are not collected. Score-sheet photos are collected because they are the audit evidence (FR-VOL-006, FR-VER-004) |
 | PRV-05 | Judge PINs and passwords are hashed. Secrets, tokens and PINs are never logged ([17-security.md](17-security.md)) |
-| PRV-06 | A privacy notice is shown on the staff login page, on first login of a volunteer and a judge (FR-SET-007), and in the public page footer. SSG edits the text |
+| PRV-06 | A privacy notice is shown on the staff login page, on first login of a volunteer and a judge (FR-SET-007), and in the public page footer. SSG edits the text. As built the staff login and both PWAs show the SSG text, and the public footer shows a fixed statement (no cookies, no personal data) instead (OI-93) |
 | PRV-07 | Access and correction requests are processed by JPG through SSG. COA corrections follow [11-verification-and-audit.md](11-verification-and-audit.md) |
 | PRV-08 | Rehearsal editions use fake accounts and fake data. They never contain real personal data |
 
@@ -40,9 +40,9 @@ This section is engineering guidance, not legal advice. NDDU's data protection o
 | Judge name, handle, affiliation, PIN hash | `judges`, `judge_assignments` | Judges | Scoring access | Personal | Same |
 | Participant name, department, category | `event_entries.participant_names` (empty by default) | Participants | Results and standings | Personal | Same |
 | Scores and results | `result_versions`, `result_entries`, `judge_scores` | Departments, judges | Official record | Mostly not personal. Judge scores are tied to a judge handle | Permanent for official results, per SSG policy (OI-25) |
-| Score-sheet photos | `attachments`, private disk | Referees, volunteers, venue heads, and any participant named on the sheet | Audit evidence | Personal (handwriting, signatures, possible names) | Until the edition is archived, then deleted by a scheduled command (OI-25) |
+| Score-sheet photos | `attachments`, private disk | Referees, volunteers, venue heads, and any participant named on the sheet | Audit evidence | Personal (handwriting, signatures, possible names) | Until the edition is archived, then deleted by a scheduled command (OI-25). The command is not built |
 | Audit log, session and token metadata | `audit_log`, `sessions`, `personal_access_tokens` | Staff, volunteers, judges | Accountability, security | Personal (IP address, user agent) | Same as results |
-| Notification log, push subscriptions | `notification_log`, `push_subscriptions` | Staff | Notifications | Personal | Deleted when the user opts out or the edition closes |
+| Notification log, push subscriptions | `notification_log`, `push_subscriptions` (Release 2, no table) | Staff | Notifications | Personal | Deleted when the user opts out or the edition closes. As built `notification_log` is purged only by the rehearsal reset ([13-notifications.md](13-notifications.md)) |
 | Device-held copies | Outbox and caches in the PWA (IndexedDB) | Volunteers, judges | Offline work | Personal on the device | Cleared when items sync. Wipe on sign-out or edition close is OI-61 |
 
 The Telegram group chat id is configuration, not a database column, and is not personal data. OI-39 asked whether "score-sheet or participant photos" are allowed. These docs read it as two cases: participant photos are not collected (PRV-04), and score-sheet photos are part of the MVP and may show names and signatures. The DPO confirms.
@@ -51,7 +51,7 @@ The Telegram group chat id is configuration, not a database column, and is not p
 
 | Principle | Design response |
 |---|---|
-| Transparency | A short privacy notice on the staff login page, on first login of volunteers and judges, and in the public page footer (PRV-06) |
+| Transparency | A short privacy notice on the staff login page, on first login of volunteers and judges, and in the public page footer (PRV-06, OI-93) |
 | Legitimate purpose | Data is used for scoring and standings only |
 | Proportionality | Participants are stored by name and department only, and by default by department only. The public page shows department standings and, if SSG approves, placement names (OI-15) |
 | Minimisation | No birth dates, addresses or contact numbers for participants |

@@ -10,15 +10,15 @@
 
 | ID | Category | Requirement |
 |---|---|---|
-| NFR-PERF-001 | Performance | Volunteer and judge PWA first load under 150 KB gzip JavaScript for the first route. Interactive in under 4 s on a mid-range Android phone on 4G |
+| NFR-PERF-001 | Performance | Volunteer and judge PWA first load under 150 KB gzip JavaScript for the first route. Interactive in under 4 s on a mid-range Android phone on 4G. Measured after SEMS-15: volunteer 161.1 KB (over), judge 138.4 KB (OI-73) |
 | NFR-PERF-002 | Performance | API p95 under 300 ms for result submission (excluding photo upload) at the peak in [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) |
 | NFR-PERF-003 | Performance | Photo upload target 300 to 500 KB each after client resize. At 1 Mbps that is about 4 s per photo |
 | NFR-PERF-004 | Performance | Filament panel page p95 under 1.5 s at 30 concurrent staff users |
-| NFR-PERF-005 | Performance | Public page initial transfer under 60 KB gzip. Snapshot payload under 8 KB gzip |
+| NFR-PERF-005 | Performance | Public page initial transfer under 60 KB gzip. Snapshot payload under 8 KB gzip. Measured after SEMS-15: 68.9 KB JavaScript and 7.1 KB CSS, plus the 35.4 KB font reported separately (drift 25 in [../CLAUDE.md](../CLAUDE.md)) |
 | NFR-PERF-006 | Performance | Realtime event delivered to staff panels in under 2 s at p95 |
 | NFR-AVAIL-001 | Availability | 99.5% during scheduled event hours (about 29 minutes of downtime allowed over 96 hours) |
 | NFR-AVAIL-002 | Availability | The public page serves the cached page shell and the last good snapshot if PHP or the database is down (D27) |
-| NFR-BACK-001 | Recovery | Database backup every 15 minutes during event hours and nightly full backup. RPO 15 minutes |
+| NFR-BACK-001 | Recovery | Database backup every 15 minutes during event hours and nightly full backup. RPO 15 minutes. As built the 15-minute run is behind the setting `flags.backup.frequent`, off by default, so JPG turns it on for event days (OI-42) |
 | NFR-BACK-002 | Recovery | RTO 30 minutes. A restore is rehearsed before the freeze and the time is recorded |
 | NFR-BACK-003 | Recovery | Score-sheet photos copied off the server daily to a second location ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md)) |
 | NFR-OFF-001 | Offline | Queue holds at least 200 items with up to 3 photos each. This cannot fit the iOS planning figure of NFR-OFF-002, see OI-59 and [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md) |

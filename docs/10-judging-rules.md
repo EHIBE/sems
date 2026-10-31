@@ -37,7 +37,7 @@ All methods end in one ranking per round. Totals are on a 0 to 100 scale (weight
 | `trimmed_mean` | As `average`, but drop the highest and lowest judge value per entry and criterion when there are 5 or more judges | R2. SSG still has to pick it (OI-01) |
 | `rank_sum` | Each judge ranks entries by that judge's own weighted total. The entry with the lowest sum of ranks wins. A tie falls back to the higher mean total, then to a COA decision | R2. SSG still has to pick it (OI-01) |
 
-**Do not choose for SSG.** Every judged event shows "Method: not set" until SSG picks one (`JudgeMethod::Unset`). The requirement is only that the engine supports all three. Tabulation refuses to run while the method is `unset` (JR-05).
+**Do not choose for SSG.** Every judged event shows "Method: not set" until SSG picks one (`JudgeMethod::Unset`). The requirement is that the engine supports all three. As built only `average` is implemented (`TabulateAverage`). The SSG form shows `trimmed_mean` and `rank_sum` as "not available yet", and tabulation refuses them and `unset` (JR-05, OI-01).
 
 | ID | Engine rule |
 |---|---|
@@ -60,9 +60,9 @@ All methods end in one ranking per round. Totals are on a 0 to 100 scale (weight
 |---|---|
 | Draft | Scores of the current revision are upserted by (round, entry, criterion) and saved locally and on the server when online |
 | Lock | The judge taps Lock and submit on a review screen. A `judge_round_locks` row for that revision is written. The server rejects later edits with 409 `round-locked` |
-| Unlock | COA only, reason required, audit entry, judge notified. The lock row gets `unlocked_at` once. The judge's next edits insert rows with `revision + 1`. SSG may file an unlock request (OI-27) |
+| Unlock | COA only, reason required, audit entry, judge notified. The lock row gets `unlocked_at` once. The judge's next edits insert rows with `revision + 1`. SSG files an unlock request with a reason and COA answers it, both audited (`RequestUnlockAction`, `AnswerUnlockRequestAction`, OI-27) |
 | Re-lock | A new `judge_round_locks` row for the new revision. Tabulation counts the latest locked revision |
-| Missing judge | COA can enter that judge's scores from the paper tally with a photo, a reason and an audit entry (FR-JDG-016). Where the photo is stored is OI-55 |
+| Missing judge | COA can enter that judge's scores from the paper tally with a photo, a reason and an audit entry (FR-JDG-016). The photo is a row of `judge_tally_photos` ([07-data-model.md](07-data-model.md), OI-55) |
 
 D26 requires locked scores never to be updated. Revisions are how an unlock and a re-lock coexist with that rule.
 

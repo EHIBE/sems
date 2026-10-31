@@ -74,7 +74,7 @@ Filipino terms in the schedules. The readings are plain-language, not official d
 | Snapshot | The static `standings.json` file the public page reads |
 | Idempotency key | A unique key that makes a replayed request safe |
 | Outbox | The offline queue of unsent submissions on a device |
-| Fallback A, B, paper-only | The contingency levels FB-1, FB-2 and FB-3 |
+| Fallback A, B, paper-only | The contingency levels FB-1, FB-2 and FB-3. FB-0 is normal operation |
 | Cut line | The Nov 20 checkpoint ladder that decides which fallback runs |
 | Spike | A time-boxed experiment that answers one architecture question (S1 to S8) |
 
@@ -94,8 +94,8 @@ Filipino terms in the schedules. The readings are plain-language, not official d
 | Inertia | The adapter that renders Vue pages from Laravel routes. Used for the public page |
 | Wayfinder | The generator of typed route and action functions for the frontend |
 | Vite+ (`vite-plus`) | The toolchain package that provides `vp` for dev, build, check and test |
-| Sanctum | Laravel's token authentication package. Planned for the PWAs |
-| Reverb | Laravel's WebSocket server. Planned |
+| Sanctum | Laravel's token authentication package. Installed, used for the PWA tokens |
+| Reverb | Laravel's WebSocket server. Installed, runs under supervisor |
 | Drift | A difference between the docs and the repository, tracked in [../CLAUDE.md](../CLAUDE.md) |
 
 ## ID prefixes
@@ -118,4 +118,7 @@ Filipino terms in the schedules. The readings are plain-language, not official d
 | `ACL`, `SEC`, `AB`, `PRV` | Access, security, abuse, privacy | [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md), [18-privacy.md](18-privacy.md) |
 | `R`, `FB`, `PH`, `S` | Risks, fallback levels, phases, spikes | [22-risks-and-contingencies.md](22-risks-and-contingencies.md), [21-delivery-plan.md](21-delivery-plan.md) |
 | `INC`, `CHK`, `OPS`, `INF`, `TST` | Incidents, checks, operations, infrastructure and testing rules | [23-runbook.md](23-runbook.md), [24-training-and-handover.md](24-training-and-handover.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [20-testing.md](20-testing.md) |
+| `U1` to `U12`, `P1` to `P3` | Unknowns of the original brief, and open item priorities | [27-open-items.md](27-open-items.md) |
+| `A01` to `A10` (two digits) | OWASP Top 10:2025 categories. Not the assumptions `A1` to `A15`, which have one or two digits without a leading zero | [17-security.md](17-security.md) |
+| Drift `n` | A numbered row of the drift list | [../CLAUDE.md](../CLAUDE.md) |
 | `SEMS-n` | Ticket id used in branch and commit names. Tickets up to TB-14 were issued as `TB-n` and keep that id in the history | [../CLAUDE.md](../CLAUDE.md) |

@@ -21,7 +21,7 @@
 | Public page with static JSON | Feasible, low risk for the data path | nginx file cache and polling | None |
 | Public page shell on Inertia surviving PHP down | Feasible with a condition | nginx stale cache works only if the shell has no `Set-Cookie` | Spike S5 (R17) |
 | Release scheduler | Feasible | Laravel scheduler minute cadence | Cron access |
-| Generated columns and circular foreign keys on both engines | Unknown | Not yet tried through Laravel's schema builder | Spike S8 |
+| Generated columns and circular foreign keys on both engines | Feasible | Spike S8 passed on SQLite, and the CI job `mysql` runs every migration on MySQL 8.4 | The real host's MySQL (S5) |
 | Telegram notifications | Feasible | Official channel package 8.0.0 | Bot created, chat ids captured |
 | Messenger notifications | Not recommended | Group posting could not be confirmed, policies are restrictive | Use Telegram. OI-12 |
 | Web push | Feasible with limits | iOS needs the PWA installed to the Home Screen | Document for volunteers |

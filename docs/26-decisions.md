@@ -4,7 +4,7 @@
 |---|---|
 | Topic | Product and process decisions that are made and binding, with where each came from |
 | Answers | What was decided and by whom. Which ID a decision has. Which decisions were added after the PRD draft |
-| Owns IDs | `D1` to `D48` |
+| Owns IDs | `D1` to `D49` |
 | Related | [25-adrs.md](25-adrs.md) (architecture decisions), [27-open-items.md](27-open-items.md) (what is not decided) |
 | Status | D1 to D17 are the confirmed decisions of the PRD interview, renumbered to the source numbering. D18 to D36 were made for TB-2 on 2026-10-09. D37 was made for TB-10 on 2026-10-09. D38 to D43 were made during TB-11 and recorded on 2026-10-10. D44 to D46 were recorded after the TB-11 review pass on 2026-10-10 and describe what the fixed code does. D45 is an ASSUMED default. D47 was made for SEMS-14 on 2026-10-17. D48 was made for SEMS-15 on 2026-10-26. |
 
@@ -66,7 +66,7 @@ Not decisions: the judging combination formula ("I'm not sure in this part. No g
 
 | ID | Decision | Source |
 |---|---|---|
-| D37 | Every code check runs locally before each commit and before each push, through Husky git hooks, so bad code does not reach GitHub and CI minutes are not spent on what a hook can catch. The hooks call project scripts for every code check, and hold only the commit message check and the staging guard. `composer ci:check` is the one gate, and it runs unchanged in the pre-push hook and in CI. A hook is never skipped and a check is never weakened to pass. The commit subject must be `type: [TB-#] Action item` | TB-10 feature details and clarification, 2026-10-09 |
+| D37 | Every code check runs locally before each commit and before each push, through Husky git hooks, so bad code does not reach GitHub and CI minutes are not spent on what a hook can catch. The hooks call project scripts for every code check, and hold only the commit message check and the staging guard. `composer ci:check` is the one gate, and it runs unchanged in the pre-push hook and in CI. A hook is never skipped and a check is never weakened to pass. The commit subject must be `type: [TB-#] Action item` (replaced by D49) | TB-10 feature details and clarification, 2026-10-09 |
 
 ## From TB-11 (D38 to D43)
 
@@ -93,3 +93,9 @@ Not decisions: the judging combination formula ("I'm not sure in this part. No g
 |---|---|---|
 | D47 | The product is named Scoring and Event Monitoring System, short name SEMS. It replaces TrackBase USS and the long form Unified Scoring System. `APP_NAME` is the full name, and the wordmark, the panel brand and the PWA names (SEMS Volunteer, SEMS Judge) use the short name. Long slug `scoring-and-event-monitoring-system` for the repository, the folder, the Herd host and the Composer package `jpg/scoring-and-event-monitoring-system`. Short slug `sems` for machine-facing names: database `sems` and `sems_ci`, backup name, `/var/www/sems`, the files in `deploy/`, the npm scope `@sems/*`, browser storage keys, rate limiter and nginx zone names, CSS tokens `--sems-*`. Env prefix `SEMS_`, command prefix `sems:`, config file and key `sems`, Sanctum token prefix `sems_`, problem type base `https://sems.example/problems`. The Jira key is `SEMS`: new tickets are `SEMS-#`, and tickets up to TB-14 keep their `TB-#` id. `docs/reference/` keeps the old name as historical input | SEMS-14, 2026-10-17 |
 | D48 | SEMS has a mark of its own, the Segment S: the S of SEMS drawn as a scoreboard digit (it also reads as 5, one segment per department), with the middle segment in gold. It is the favicon, the apple-touch icon, the PWA install icons (green tile for SEMS Volunteer, gold tile for SEMS Judge), the wordmark and the panel brand. The NDDU seal and the SSG, COA, TVP and JPG logos stay organisation marks: the organisations section of the public page, each panel's login page and each panel's header band (`resources/views/filament/panel/band.blade.php`). This supersedes the line in [16-ux-and-ui.md](16-ux-and-ui.md) that kept the NDDU seal as the browser favicon. The mark is hand-built SVG (paths only), its path data has one source (`frontend/packages/ui/src/components/brand/artwork.ts`), and the usage rules are in [16-ux-and-ui.md](16-ux-and-ui.md) | SEMS-15, approved by the owner on 2026-10-26 (logo checkpoint, concept A) |
+
+## From SEMS-16 (D49)
+
+| ID | Decision | Source |
+|---|---|---|
+| D49 | The commit subject is `type: [SEMS-#] Action item`, where type is one of feat, fix, docs, style, refactor, perf, test, build, ci, chore or revert. It replaces the subject rule of D37. The rest of D37 stands | The `commit-msg` hook changed with the SEMS-14 rename (D47). Recorded in SEMS-16, 2026-11-01, from the hook |

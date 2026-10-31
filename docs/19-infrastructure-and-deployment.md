@@ -17,7 +17,7 @@ The target is a **university server** with a **VPS fallback** (D20, ADR-22). Lar
 
 | ID | Rule |
 |---|---|
-| INF-01 | One server, one deploy. The only daemons are nginx, PHP-FPM, MySQL, the queue workers, Reverb and cron. Anything else needs approval |
+| INF-01 | One server, one deploy. The only daemons are nginx, PHP-FPM, MySQL, supervisor (which runs the queue workers and Reverb), the queue workers, Reverb and cron. Anything else needs approval |
 | INF-02 | Public traffic does not reach PHP while the cached shell and the snapshot file are valid |
 | INF-03 | Queue, cache and sessions use the `database` driver until the load test shows a need for Valkey or Redis (ADR-05) |
 | INF-04 | The open-file limit for Reverb is raised and checked in spike S5 |
@@ -120,7 +120,7 @@ Defined in `routes/console.php`. Times are in the application timezone, which is
 | Unknown host names | Only the event's host reaches the application | Two catch-all `default_server` blocks come first: port 80 answers `444` (closes the connection) and port 443 refuses the TLS handshake (`ssl_reject_handshake on`) for any other host name. The host name `sems.example.edu.ph` is a placeholder (OI-26) |
 | Snapshot | Serve `/board/standings.json` from disk with `Cache-Control: public, max-age=15, stale-while-revalidate=60` and an ETag | An `alias` to `shared/storage/app/board/standings.json`, `etag on`, the header above, zone `sems_public` (30 r/s, burst 60). A missing file falls to PHP |
 | Page shell | Cache `/` and serve it stale when PHP-FPM or MySQL errors (D27). Prove it with spike S5 | `fastcgi_cache sems_shell`, `fastcgi_cache_valid 200 60s`, `fastcgi_cache_use_stale error timeout invalid_header updating http_500 http_502 http_503 http_504`, lock and background update, and an `X-Cache-Status` header. A request that carries an Inertia header (`X-Inertia` or an `X-Inertia-Partial-*` header) bypasses the cache and is not stored (`fastcgi_cache_bypass` and `fastcgi_no_cache`), so a JSON visit never fills the slot that a browser navigation reads. `HTTP_HOST` is passed as the normalised `$host`, not the client's header. The `Cache-Control: max-age=15` that the application sends is expected to take precedence over the 60 s value in nginx, which S5 should confirm |
-| Static builds | `/volunteer` and `/judge` PWA builds and hashed assets with a one-year cache | `assets/` is `immutable` for one year. The worker, its registration script, the Workbox files and the manifest are `no-cache`. Other paths fall back to the app's `index.html`. **The Inertia build under `/build/` has no cache rule in the file** |
+| Static builds | `/volunteer` and `/judge` PWA builds and hashed assets with a one-year cache | `assets/` is `immutable` for one year. The worker, its registration script, the Workbox files and the manifest are `no-cache`. Other paths fall back to the app's `index.html`. Since SEMS-15 the Inertia build under `/build/assets/` is `immutable` for one year, and the root favicons, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `theme-init.js` and `/images/brand/` are cached for 7 days (CL-111) |
 | WebSocket | Proxy `/app` to Reverb over WSS | `location /app` with the upgrade headers to `127.0.0.1:8080`, `proxy_read_timeout 120s` |
 | Headers | Security headers set here and in Laravel middleware ([17-security.md](17-security.md)) | `server_tokens off`, and `nosniff`, `Referrer-Policy` and HSTS at server level. nginx serves the PWA shells and the snapshot file itself, so Laravel's `SecurityHeaders` never runs for them. Every location that sets its own `add_header` repeats HSTS and `Referrer-Policy`, because a location's `add_header` replaces the server-level ones. The `/volunteer` and `/judge` shell location also sends `X-Frame-Options: DENY`, `Permissions-Policy` and a `Content-Security-Policy-Report-Only` policy. The headers of the public page, the panels and the API (CSP, frame and permissions) come from `SecurityHeaders` in Laravel (`Content-Security-Policy-Report-Only` while `sems.security.csp_report_only` is true) |
 | Rate limits | Zones for the API and the public snapshot | `sems_api` 10 r/s burst 40 on `/api/`, `sems_login` 5 r/min burst 5 on the two login routes, `sems_public` on `/` and the snapshot |
@@ -157,7 +157,7 @@ Built in TB-11 (`app/Features/Health`). Nothing is sent to an outside monitor.
 | Tool | k6 2.3.0 (verified on npm and GitHub releases in the PRD research). Planned, not installed |
 | Scenarios | (a) 1,500 virtual users polling `standings.json` at 30 s, and again at 15 s as the stress case. (b) 120 websocket clients. (c) 60 volunteers submitting results and 30 judges submitting scores. (d) A COA approval storm of 20 approvals in a minute |
 | Pass criteria | Public p95 under 300 ms. API p95 under 800 ms across all endpoints in the mixed scenario, including photo upload (the 300 ms in NFR-PERF-002 applies to result submission without the photo). Error rate under 1 percent. Release to public in under 120 seconds after the scheduled time (D29) |
-| When | Phase 3 on staging, and again after the code freeze on the real host |
+| When | Phase 3 on staging, before the Nov 27 freeze (a freeze exit in [21-delivery-plan.md](21-delivery-plan.md)), and again on the real host in Phase 5 |
 | Output | A results table here. Update the server specs with measured numbers |
 
 ## University IT checklist and fallback VPS
@@ -221,7 +221,7 @@ Local drift: `.env.example` uses `mysql` since TB-11, so the sqlite default is g
 
 | Step | Detail |
 |---|---|
-| 0 | Build the frontends outside the script: `npm run build` for the Inertia app and `npm run build:pwa` for the two PWAs, then unpack the tagged release with `public/build`, `public/volunteer` and `public/judge` in it. **CI does not package or publish this artefact yet**: `.github/workflows/tests.yml` runs `composer setup`, which does build the three folders inside the CI workspace, and then `composer ci:check`, and nothing uploads the result |
+| 0 | Build the frontends outside the script: `npm run build` for the Inertia app and `npm run build:pwa` for the two PWAs, then unpack the tagged release with `public/build`, `public/volunteer` and `public/judge` in it. **CI does not package or publish this artefact yet**: `.github/workflows/tests.yml` runs `composer setup`, which does build the three folders inside the CI workspace, and then `composer ci:check`, and nothing uploads the result. Its second job, `mysql`, runs the migrations and the suite on MySQL 8.4 |
 | 1 | Check that the release has `artisan`, that `shared/.env` exists, and that the three build folders exist |
 | 2 | Link `shared/.env` and `shared/storage` into the release |
 | 3 | `composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist` |

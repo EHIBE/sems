@@ -5,7 +5,7 @@
 | Topic | The record of architecture decisions with their status, reasons and rejected options |
 | Answers | Why a technology or structure was chosen. Which decision replaced which. What was rejected |
 | Owns IDs | `ADR-01` to `ADR-43` |
-| Related | [26-decisions.md](26-decisions.md) (product and process decisions D1 to D47), [06-tech-stack.md](06-tech-stack.md), [04-architecture.md](04-architecture.md) |
+| Related | [26-decisions.md](26-decisions.md) (product and process decisions D1 to D49), [06-tech-stack.md](06-tech-stack.md), [04-architecture.md](04-architecture.md) |
 | Status | ADR-01 to ADR-19 moved from the PRD with a status column. ADR-20 to ADR-31 added in TB-2, 2026-10-09. ADR-32 added in TB-10, 2026-10-09. ADR-33 to ADR-40 added in TB-11, 2026-10-10. The status cells of ADR-06 to ADR-18, ADR-27, ADR-28 and ADR-31 were updated in TB-11 to say what was built. ADR-41 to ADR-43 were added after the TB-11 review pass, 2026-10-10, and ADR-29, ADR-33 to ADR-35, ADR-37, ADR-39 and ADR-40 were corrected to the fixed code |
 
 A superseded ADR keeps its number and its text. The status column says what replaced it. IDs are never reused.

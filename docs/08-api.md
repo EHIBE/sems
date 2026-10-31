@@ -121,6 +121,7 @@ All need `Authenticate:sanctum` and a token whose ability matches `judge:event:{
 | `GET\|POST /broadcasting/auth` | none | Session or bearer token (`auth:web,sanctum`), then `EnsureUsableStaffAccount` | Channel authorisation for Echo ([12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md)). One route serves panel sessions and PWA tokens, so spike S1 resolved to a single route. The apps call it through the literal `BROADCASTING_AUTH_PATH` of `@sems/api-client`, because the framework route is unnamed and Wayfinder cannot generate it. `BroadcastingAuthPathTest` compares the literal with the registered route |
 | `GET /staff/attachments/{attachment}` | `staff.attachments.show` | Staff panel session (`web`, `auth`), then `EnsureUsableStaffAccount` | The same photo stream for COA and the other panels. `403` for a deactivated account or one that must change its password |
 | `GET /up` | none | None | Laravel's framework health route. nginx and the deploy script probe it |
+| `GET /volunteer/{path?}`, `GET /judge/{path?}` | `pwa.volunteer`, `pwa.judge` | None, session-less | The PWA shell (`index.html`) served by `PwaShellController` from `routes/web.php` when nginx does not serve it |
 
 Drafts live on the device. The server creates a version only at submit, directly in state Submitted. After a rejection the volunteer's new submission is a new version ([11-verification-and-audit.md](11-verification-and-audit.md)).
 

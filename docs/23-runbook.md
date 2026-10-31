@@ -24,16 +24,16 @@ Decision rights: the incident lead alone declares a fallback level. COA alone ru
 
 | When | Action |
 |---|---|
-| T minus 1 day | Backup, restore check, scheduler and queue health green, devices charged, tokens checked, printed paper kit packed |
-| T minus 2 hours | Smoke test of the seven flows (CHK-01 to CHK-07), Wi-Fi check at each venue |
+| T minus 1 day | Backup, restore check (CHK-07 on staging), the scheduler stop test (CHK-06), scheduler and queue health green, devices charged, tokens checked, printed paper kit packed |
+| T minus 2 hours | Smoke test of the flows CHK-01 to CHK-05, Wi-Fi check at each venue |
 | Event start | The health page is open on the incident lead's phone |
 | During events | COA verifies in order, SSG watches the board, JPG watches health |
-| Event end | Final backup, standings export, lock the day's events |
+| Event end | Final backup, a copy of the final standings taken by hand (exports are Release 2), lock the day's events |
 | T plus 1 day | Check that every approved final ranking is published, then close the edition ([Closing the edition](#closing-the-edition)). After-action notes, rotate secrets, archive the edition ([24-training-and-handover.md](24-training-and-handover.md)) |
 
 ## Commands as built
 
-Run from `/var/www/sems/current` as the web user (`sudo -u www-data php artisan ...`), so files such as the snapshot are written with the right owner. The scheduler runs the first group on its own ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md)). A person runs the second group.
+Run from `/var/www/sems/current` as the web user (`sudo -u www-data php artisan ...`), so files such as the snapshot are written with the right owner. The Notes column says what runs each command: the scheduler, cron (`sems:health:check`) or a person ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md)).
 
 | Command | Arguments | What it does and prints | Notes |
 |---|---|---|---|

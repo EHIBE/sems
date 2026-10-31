@@ -18,14 +18,14 @@
 | Laravel | 13.x. Installed 13.35.0 | Released 2026-03-17. Bug fixes to Q3 2027, security to 2028-03-17 (PRD research) | Plan a Laravel 14 upgrade after that ([24-training-and-handover.md](24-training-and-handover.md)) |
 | Livewire, Filament | Livewire 4.4.7, Filament 5.10.1 | Filament 5 requires Livewire 4 and Tailwind 4 | Four panels in one app (ADR-03) |
 | Inertia | `inertia-laravel` 3.5.1, `@inertiajs/vue3` 3.8.0 | Used for the public page (ADR-20) | |
-| Node.js | 22 LTS on build machines and CI (D23). Production needs no Node when assets are built in CI | `vite-plus` declares engines `^20.19.0 \|\| ^22.18.0 \|\| >=24.11.0`, so use 22.18 or newer on the 22 line. CI pins `node-version: 22` | The shell used in TB-2 reported Node 25.9.0 (Current line, not LTS). Select 22 with the Node version manager |
-| Database | MySQL 8.4 LTS in production and local (D19, ADR-21). SQLite in memory for tests | MySQL 8.4 premier support to 2029-04-30 (PRD research). Laravel 13 minimum is MySQL 5.7 | `.env.example` says `mysql` (database `sems`) since TB-11. The MySQL 8.0.46 on the dev machine PATH was reported in TB-2 and is not re-checked, see [../CLAUDE.md](../CLAUDE.md). Migrations run on both engines. CHECK constraints are created on MySQL only, behind a driver guard ([07-data-model.md](07-data-model.md)) |
+| Node.js | 22 LTS on build machines and CI (D23). Production needs no Node when assets are built in CI | `vite-plus` declares engines `^20.19.0 \|\| ^22.18.0 \|\| >=24.11.0`, so use 22.18 or newer on the 22 line. CI pins `node-version: 22` | The shell reported Node 25.9.0 in TB-2 and v22.23.3 on 2026-11-01. Keep 22 selected with the Node version manager |
+| Database | MySQL 8.4 LTS in production and local (D19, ADR-21). SQLite in memory for tests | MySQL 8.4 premier support to 2029-04-30 (PRD research). Laravel 13 minimum is MySQL 5.7 | `.env.example` says `mysql` since TB-11, with the database `sems` since SEMS-14. The MySQL 8.0.46 on the dev machine PATH was reported in TB-2 and is not re-checked, see [../CLAUDE.md](../CLAUDE.md). Migrations run on both engines. CHECK constraints are created on MySQL only, behind a driver guard ([07-data-model.md](07-data-model.md)) |
 | Cache, queue, sessions | `database` driver (ADR-05). Matches `.env.example` | Valkey 9.1.x or Redis 8.10 stay an optional upgrade. Horizon needs Redis, so it is not used in MVP | `DB_QUEUE_RETRY_AFTER=660` in `.env.example` and as the default in `config/queue.php`, because the backup job may run 600 s and a shorter value would let a second worker take it |
 | Realtime | Laravel Reverb 1.12.0 behind nginx at `/app`, Pusher protocol (ADR-06) | Installed in TB-11. Needs `pcntl`. Port 8080 on the loopback interface | Details in [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md) and [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) |
 | Web server | nginx 1.30 stable (1.30.5 on 2026-09-15) | Stable branch retires each April. Mainline 1.31.x is not needed | |
 | OS | Ubuntu 24.04 LTS (standard support to 2029-05-31) or 26.04 LTS (released 2026-04-23, to 2031-05-29) | Check the PHP package source on the host | |
 | Process control | supervisor or systemd for queue workers and Reverb. cron for `schedule:run` | | |
-| CI | GitHub Actions, actions pinned by commit SHA, PHP 8.5, Node 22 | `.github/workflows/tests.yml` runs `composer setup` then `composer ci:check`, the same gate the pre-push hook runs (ADR-32). Superseded runs on a branch are cancelled, the job times out after 20 minutes, and Composer and npm downloads are cached on the lockfiles. Dependabot covers GitHub Actions, Composer and npm weekly | `composer audit` and `npm audit` are not in CI yet |
+| CI | GitHub Actions, actions pinned by commit SHA, PHP 8.5, Node 22 | `.github/workflows/tests.yml` runs `composer setup` then `composer ci:check`, the same gate the pre-push hook runs (ADR-32). A second job, `mysql`, migrates, seeds and runs the whole suite on a MySQL 8.4 service. Superseded runs on a branch are cancelled, the `ci` job times out after 45 minutes and `mysql` after 90, and Composer and npm downloads are cached on the lockfiles. Dependabot covers GitHub Actions, Composer and npm weekly | `composer audit` and `npm audit` are not in CI yet |
 | Hosting | University server, VPS fallback. Laravel Cloud is not the target (D20, ADR-22) | See [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) | `boost.json` has `cloud: true`, see the drift list in [../CLAUDE.md](../CLAUDE.md) |
 
 Rejected for the database: MariaDB 11.8 LTS and 12.3 LTS (replaced by D19), MySQL 9.7 LTS (not chosen, 8.4 is the target), PostgreSQL (host unknown, team stack is MySQL family).
@@ -48,7 +48,7 @@ PHP packages. "Installed" is read from `composer.lock`. Rows with status "Planne
 | `phpunit/phpunit` | 13.4.1 | n/a | PHP >=8.4.1 | Test engine under Pest | Transitive of Pest | Installed |
 | `laravel/framework` | 13.35.0 | 13.34.0 | PHP ^8.3 | Core | Use | Installed |
 | `filament/filament` | 5.10.1 | 5.10.0 | PHP ^8.2, Laravel 11.28+, Livewire 4 | Panels | Use | Installed |
-| `livewire/livewire` | 4.4.7 | 4.4.7 | Laravel 10 to 13 | Filament base | Use | Installed |
+| `livewire/livewire` | 4.4.7 | 4.4.7 | Laravel 10 to 13 | Filament base | Use | Installed. An advisory for `#[Authorize]` is fixed in 4.4.8, which needs approval (drift 36) |
 | `laravel/sanctum` | 4.3.3 | 4.3.3 | PHP 8.2+, Laravel 11 to 13 | PWA tokens. Volunteer tokens carry ability `volunteer`, judge tokens `judge:event:{id}`. Token prefix `sems_`, expiry set per token (`config/sanctum.php` `expiration` is null) | Use | Installed (TB-11) |
 | `laravel/reverb` | 1.12.0 | 1.12.0 | PHP ^8.2, Laravel 10.47, 11, 12, 13 | Realtime | Use | Installed (TB-11) |
 | `pusher/pusher-php-server` | 7.3.0 | n/a | PHP ^7.3 or ^8.0, `ext-curl`, Guzzle ^7.8.2 or ^8 | Publishing client the `reverb` broadcast driver uses | Transitive of Reverb | Installed |
@@ -90,7 +90,7 @@ JavaScript packages. "Installed" is read from `package-lock.json`. The root `pac
 | Package | Installed (lockfile, 2026-10-10) | PRD research (2026-10-07) | Peer or engine | Role | Decision | Status |
 |---|---|---|---|---|---|---|
 | `@inertiajs/vue3`, `@inertiajs/vite`, `@inertiajs/core` | 3.8.0 | n/a | n/a | Inertia 3 client and Vite plugin | Use (starter kit) | Installed |
-| `vite-plus` | 0.3.0 | n/a | Node ^20.19 or ^22.18 or >=24.11 | `vp` CLI for dev, build, check, test. Depends on Vitest 4.1.11, oxlint 1.79.0 and oxfmt 0.64.0, and bundles its own Vite 8.2.2, which is separate from the project's `vite` 8.3.4 | Use (starter kit, D23) | Installed |
+| `vite-plus` | 0.3.0 | n/a | Node ^20.19 or ^22.18 or >=24.11 | `vp` CLI for dev, build, check, test. Depends on Vitest 4.1.11, oxlint 1.79.0 and oxfmt 0.64.0, and bundles its own Vite 8.2.2, which is separate from the project's `vite` 8.3.4 | Use (starter kit, D23) | Installed. Dev-tooling advisories through `oxfmt` and `tinypool` are fixed from 0.3.3, which needs approval (drift 20) |
 | `@laravel/vite-plugin-wayfinder` | 0.1.10 | n/a | n/a | Generates typed route functions. Option `path` sets the output folder | Use | Installed |
 | `concurrently`, `@types/node` | 10.0.6, 22.20.5 | n/a | n/a | Dev server runner, Node types | Dev tools | Installed |
 | `husky` | 9.1.7 | n/a | Node >=18 | Git hooks in `.husky/`: `commit-msg`, `pre-commit`, `pre-push` (ADR-32). `npm run prepare` registers them | Use (TB-10) | Installed |
@@ -115,7 +115,7 @@ JavaScript packages. "Installed" is read from `package-lock.json`. The root `pac
 | `tailwind-merge` | 3.7.0 | 3.7.0 |  | Class merge | Use | Installed |
 | `class-variance-authority` | 0.7.1 | 0.7.1 |  | Variants in `@sems/ui` | Use (not updated since 2024) | Installed (TB-11) |
 | `@vueuse/core` | 15.0.0 | 15.0.0 |  | Composables in `@sems/ui` | Use | Installed (TB-11). `reka-ui` brings its own 14.4.0 |
-| `zod` | 4.6.5 | 4.6.5 |  | Runtime validation of every API response and of the offline queue records | Use | Installed (TB-11) |
+| `zod` | 4.6.5 | 4.6.5 |  | Runtime validation of every API response and of the offline queue records | Use | Installed (TB-11). A high memory-exhaustion advisory is fixed in 4.6.6, which needs approval (drift 36) |
 | `vee-validate`, `@vee-validate/zod` | not installed | 4.15.1 |  | Forms | Optional. `@vee-validate/zod` was last published 2025-06-07, so confirm Zod 4 support in a spike or skip it and use plain Zod | Optional, needs approval |
 | `laravel-echo` | 2.6.1 | 2.5.0 | pusher-js | Realtime client behind `@sems/echo` | Use | Installed (TB-11) |
 | `@laravel/echo-vue` | 2.6.1 | 2.5.0 |  | Vue composables (a dependency of `@sems/echo`, which wraps Echo in its own client) | Use | Installed (TB-11) |
@@ -149,7 +149,7 @@ Rejected UI libraries (ADR-07): PrimeVue 5.0.2, Nuxt UI 4.11.3 (large peer list 
 
 | Asset | File | Licence | Size | Use | Status |
 |---|---|---|---|---|---|
-| Big Shoulders Display, variable weight 100 to 900 (the `@font-face` range in `resources/js/components/public/public-theme.css`), Latin subset | `resources/fonts/big-shoulders-display-latin-wght.woff2` (from the Google Fonts Latin subset of the upstream OFL release) | SIL Open Font License 1.1, `resources/fonts/OFL.txt` (Copyright 2019 The Big Shoulders Project Authors) | 35,436 bytes, woff2 | Public page only: numerals, team names, clock and headings. Loaded through Vite from `resources/css` with `font-display: swap`. No CDN request | Added in SEMS-15 (D-D of the ticket), reported separately from the page budget of NFR-PERF-005 |
+| Big Shoulders Display, variable weight 100 to 900 (the `@font-face` range in `resources/js/components/public/public-theme.css`), Latin subset | `resources/fonts/big-shoulders-display-latin-wght.woff2` (from the Google Fonts Latin subset of the upstream OFL release) | SIL Open Font License 1.1, `resources/fonts/OFL.txt` (Copyright 2019 The Big Shoulders Project Authors) | 35,436 bytes, woff2 | Public page only: numerals, team names, clock and headings. Loaded through Vite from `resources/js/components/public/public-theme.css` with `font-display: swap`. No CDN request | Added in SEMS-15 (D-D of the ticket), reported separately from the page budget of NFR-PERF-005 |
 | SEMS mark and lockups | `public/images/brand/sems-*.svg`, `public/favicon.svg`, app icon sources `frontend/apps/*/public/icon.svg` | Project artwork (D48) | under 2 KB each | Favicon, app icons, wordmark, panel brand | Added in SEMS-15 |
 
 The PWAs keep the system font stack, and the panels keep the Inter files Filament ships locally. `Panel::font()` is never called, because its default provider loads from `fonts.bunny.net`, which the CSP blocks.

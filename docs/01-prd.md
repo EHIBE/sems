@@ -15,7 +15,7 @@
 
 Version history and the list of corrections made while restructuring are in [30-change-log.md](30-change-log.md).
 
-How the content was produced: the source files in `docs/reference/` were read in full (the information file, both schedule PDFs, the five logos, the generation prompt). Four interview rounds were completed and became decisions D1 to D17 ([26-decisions.md](26-decisions.md)). Most of the 40 interview questions were not asked. Each is recorded as an open item with a default, and nothing was invented. Defaults are labelled **ASSUMED**. Package and platform facts were researched on 2026-10-07 and installed versions were read from the lockfiles on 2026-10-09 ([06-tech-stack.md](06-tech-stack.md)). In TB-2 the PRD was split into topic files and checked against the repository.
+How the content was produced: the source files in `docs/reference/` were read in full (the information file, both schedule PDFs, the five logos, the generation prompt). Four interview rounds were completed and became decisions D1 to D17 ([26-decisions.md](26-decisions.md)). Most of the 40 interview questions were not asked. Each is recorded as an open item with a default, and nothing was invented. Defaults are labelled **ASSUMED**. Package and platform facts were researched on 2026-10-07 and installed versions were read from the lockfiles ([06-tech-stack.md](06-tech-stack.md) holds the date of the last read). In TB-2 the PRD was split into topic files and checked against the repository.
 
 ### Approvals needed
 
@@ -96,7 +96,7 @@ The counts exclude masses, services, ceremonies and the awarding because they ar
 
 ### Why now
 
-The event is 66 days away (from 2026-10-07 to 2026-12-12). A first real use at this event is also the only realistic way to find out what the process needs. The 2026 event has no University Week to share the load, so volume is higher than last year in one block.
+When this PRD was drafted on 2026-10-07 the event was 66 days away (to 2026-12-12, OI-43). A first real use at this event is also the only realistic way to find out what the process needs. The 2026 event has no University Week to share the load, so volume is higher than last year in one block.
 
 ### Why custom
 

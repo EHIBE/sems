@@ -226,7 +226,7 @@ Scenario: Auto-tabulation
 
 | ID | Requirement | Pri |
 |---|---|---|
-| FR-VER-001 | Queue of Submitted results, oldest first, with age timer and color (under 15 min green, 15 to 30 amber, over 30 red). Thresholds are settings | M |
+| FR-VER-001 | Queue of Submitted results, oldest first, with age timer and color (under 15 min green, 15 to 30 amber, over 30 red). Thresholds are settings. As built: one setting, `verification.sla_minutes` (30), amber from half of it, red at it and above, so exactly 30 minutes is red (OI-88) | M |
 | FR-VER-002 | Filters: category, event, status, volunteer | M |
 | FR-VER-003 | **Open** puts a result in Under Review and shows who claimed it. A claim expires after 10 minutes without action | M |
 | FR-VER-004 | Detail view shows submitted data next to the score-sheet photos with zoom and rotate | M |

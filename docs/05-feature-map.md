@@ -18,12 +18,12 @@ Each feature is a vertical slice with its own actions, models, API, Filament cla
 | Editions | Editions, tie-break rule list, rehearsal editions, the rehearsal reset | `editions`, `tie_break_rules` | SSG (editions, tie-break rules, edition switcher), JPG (edition switcher). COA and TVP have no switcher (OI-81) | none |
 | Directory | Departments, categories, venues as data | `departments`, `categories`, `venues` | SSG | none |
 | Events | Events, sessions, entries, points tables, volunteer assignments, schedule changes | `events`, `event_sessions`, `event_entries`, `points_table_rows`, `volunteer_assignments`, `schedule_changes` | SSG (events, session calendar), COA and TVP (read-only events) | `volunteer/assignments` |
-| Submissions | Result versions and entries, photos, forfeit reports, idempotency keys, version lifecycle | `result_versions`, `result_entries`, `attachments`, `forfeit_reports`, `idempotency_keys` | SSG (result monitor), TVP (live feed, the TVP landing page at `/tvp/result-feed` since SEMS-15). The result path (`Enums/ResultPathStep`, `Filament/Support/ResultPath`) is drawn on both | `volunteer/events/{event}`, `volunteer/events/{event}/results`, `volunteer/results`, `volunteer/results/{version}` (edit), result attachments, `volunteer/events/{event}/forfeit-reports` and its attachments, `attachments/{attachment}` |
+| Submissions | Result versions and entries, photos, forfeit reports, idempotency keys, version lifecycle | `result_versions`, `result_entries`, `attachments`, `forfeit_reports`, `idempotency_keys` | SSG (result monitor), TVP (live feed, the TVP landing page at `/tvp/result-feed` since SEMS-15), JPG (dashboard widget). The result path (`Enums/ResultPathStep`, `Filament/Support/ResultPath`) is drawn on both | `volunteer/events/{event}`, `volunteer/events/{event}/results`, `volunteer/results`, `volunteer/results/{version}` (edit), result attachments, `volunteer/events/{event}/forfeit-reports`, `volunteer/forfeit-reports/{report}/attachments`, `attachments/{attachment}` |
 | Verification | COA claims, decisions, notes, lock and reopen | `verification_claims`, `verification_decisions` | COA (review queue, which is the COA landing page at `/coa/queue` since SEMS-15, review page, event lifecycle), SSG and TVP (COA activity) | none in MVP |
 | Scoring | Rounds and the pure points and ranking engines | `rounds` | SSG (rounds) | none |
 | Judging | Judges, PINs, setups, criteria, scores, locks, tabulations, unlock requests, paper-tally photos | `judges`, `judging_setups`, `criteria`, `judge_assignments`, `judge_scores`, `judge_round_locks`, `tabulations`, `judge_tally_photos`, `unlock_requests` | SSG (judging setup, progress, unlock requests), COA (progress, unlock requests), TVP (progress), JPG (judge reset tools) | `auth/judge/login`, `judge/assignments`, `judge/rounds/{round}`, `judge/rounds/{round}/scores`, `judge/rounds/{round}/lock`, `judge/rounds/{round}/my-scores` |
 | Standings | Standings computation, tie decisions | `standing_snapshots`, `tie_decisions` | COA (with tie decisions and recompute), SSG and TVP (views) | none |
-| PublicRanking | Release of approved results, the public snapshot, the public page | `published_snapshots` | none | `public/standings` (fallback copy of the snapshot). Routes `/` and `/board/standings.json` outside `/api/v1` |
+| PublicRanking | Release of approved results, the public snapshot, the public page | `published_snapshots` | JPG, SSG, TVP (release status and upcoming releases dashboard widgets) | `public/standings` (fallback copy of the snapshot). Routes `/` and `/board/standings.json` outside `/api/v1` |
 | Notifications | Domain-event fan-out to Reverb and database channels, delivery log, channel authorisation | `notification_log`, `notifications` | All four panels (bell), JPG (notification log) | `/broadcasting/auth` (framework route, not under `/api/v1`) |
 | Audit | Append-only audit log | `audit_log` | COA and JPG (viewer) | none |
 | Reporting | Exports and certification (R2) | none in MVP | COA, SSG, TVP | none. Not built |
@@ -45,8 +45,8 @@ The `FR-SET` requirements in [02-functional-requirements.md](02-functional-requi
 | `Settings` | `SettingKey`, `SettingType`, `SettingsReader` | Settings binds `SettingsReader` to `DatabaseSettingsReader` |
 | `Media` | `PhotoStore`, `StoredPhoto` and its two exceptions | `AppServiceProvider` |
 | `Rehearsal` | `RehearsalPurger`, `PurgeOrder` | Each feature with edition-scoped result data tags its purger (FEA-13) |
-| `Core` | Problem+json types and renderer (`ProblemType`, `ProblemException`, `ProblemJsonRenderer`, `ProvidesProblem`, `ProblemDetails`), `ImmutableRecordException`, `RecordInUseException` | `bootstrap/app.php` registers the renderer for `api/*` |
-| `Http` | `ApiRouteGroup`, `RateLimiters`, `AssignRequestId`, `SecurityHeaders`, `EnsurePasswordChanged`, `EnsureUsableStaffAccount` | `AppServiceProvider` and `bootstrap/app.php`. `EnsureUsableStaffAccount` is on `/broadcasting/auth` (through `withBroadcasting`) and on `GET /staff/attachments/{attachment}` (the Submissions provider) |
+| `Core` | Problem+json types and renderer (`ProblemType`, `ProblemException`, `ProblemJsonRenderer`, `ProvidesProblem`, `ProblemDetails`), `ImmutableRecordException`, `RecordInUseException`, `PasswordChangeRequiredException` | `bootstrap/app.php` registers the renderer for `api/*` |
+| `Http` | `ApiRouteGroup`, `RateLimiters`, `PwaShellController` (the `/volunteer` and `/judge` shell routes in `routes/web.php`), `AssignRequestId`, `SecurityHeaders`, `EnsurePasswordChanged`, `EnsureUsableStaffAccount` | `AppServiceProvider` and `bootstrap/app.php`. `EnsureUsableStaffAccount` is on `/broadcasting/auth` (through `withBroadcasting`) and on `GET /staff/attachments/{attachment}` (the Submissions provider) |
 | `Support` | `Clock`, `SystemClock` | `AppServiceProvider` |
 | `Filament` | `StaffPanel` (the four panels: label, organisation, purpose, logo path and accent), `PanelAccent` (accent CSS variables), `PanelNavigationGroup`. `StaffPanel` and `PanelAccent` moved here in SEMS-15 | Read by the panel providers in `app/Providers/Filament` and by `SemsLogin` of Accounts (`StaffPanel`), and by the Filament classes of every feature (`PanelNavigationGroup`). The panel dashboards, landing pages and guest redirect are in [04-architecture.md](04-architecture.md) |
 
@@ -108,7 +108,7 @@ flowchart TB
     L3 -->|actor, audit, settings and clock types| SHR
 ```
 
-| Feature | Allowed by `FeatureMap.php` (through contracts, DTOs, enums, events, public Actions) | Imported today (`use` statements outside tests, 2026-10-10) |
+| Feature | Allowed by `FeatureMap.php` (through contracts, DTOs, enums, events, public Actions) | Imported today (`use` statements outside tests, re-checked 2026-11-01) |
 |---|---|---|
 | Settings, Audit, Directory | Nothing | Nothing |
 | Accounts | Directory. Added in TB-11 and approved (D39) | Directory (`DepartmentList`, `DepartmentData`) |
