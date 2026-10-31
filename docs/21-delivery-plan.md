@@ -4,7 +4,7 @@
 |---|---|
 | Topic | Phases, spikes, effort estimates by module, staffing plans and milestone exits, from the start of work to the event |
 | Answers | What is built in which phase. Which spikes must finish first. How many hours the scope needs and what that means for team size. What proves a milestone |
-| Owns IDs | Spikes `S1` to `S8`, phases `PH-0` to `PH-6` |
+| Owns IDs | Spikes `S1` to `S8`, phases `PH-0` to `PH-6`, plan steps `NS-01` to `NS-36` |
 | Decisions | D29, D30, D31 in [26-decisions.md](26-decisions.md) |
 | Related | [22-risks-and-contingencies.md](22-risks-and-contingencies.md) (fallback ladder), [01-prd.md](01-prd.md) (scope), [20-testing.md](20-testing.md), [27-open-items.md](27-open-items.md) |
 | Status | The calendar is the project lead's assumption (OI-43). "Built" means code and automated tests, not verified. The plan to the event was added 2026-11-01. History in [30-change-log.md](30-change-log.md) section L |
@@ -69,7 +69,7 @@ Not verified anywhere in TB-11: the offline behaviour on real phones (S3), the r
 
 ## Estimate by module
 
-Planning estimates in hours, taken unchanged from the PRD. They are not commitments.
+Planning estimates in hours, taken unchanged from the PRD. They are not commitments. They describe the plan made before the TB-11 build, which built MVP-1 to MVP-13. The work left is in [Plan to the event](#plan-to-the-event).
 
 | Key | Module | Hours | State at TB-11 |
 |---|---|---|---|
@@ -114,7 +114,7 @@ Weekly load is the scope hours divided by the number of people and by 7.3 weeks.
 | Trio | 3 | MVP only | 111 | 15 | Fits with margin |
 | Team of 4 | 4 | All modules | 87 | 12 | Comfortable. Roles: backend, panels, PWAs, QA and training |
 
-**Conclusion.** A solo builder cannot finish even the core loop in about 160 hours. The options are a second developer, an early Fallback B ([22-risks-and-contingencies.md](22-risks-and-contingencies.md)), or a deeper cut that the PRD has not defined. The architecture is sound and the stack is current. The binding constraint is people and time, not technology.
+**Conclusion (TB-2, before the build).** A solo builder cannot finish even the core loop in about 160 hours. The options are a second developer, an early Fallback B ([22-risks-and-contingencies.md](22-risks-and-contingencies.md)), or a deeper cut that the PRD has not defined. The architecture is sound and the stack is current. The binding constraint is people and time, not technology.
 
 ## Milestone exit criteria
 
@@ -128,3 +128,108 @@ Weekly load is the scope hours divided by the number of people and by 7.3 weeks.
 | Dec 5 | Clean rehearsal | The rehearsal edition, the seeder and the reset command exist. No rehearsal has been held |
 
 Measure for the ladder (proposed in TB-2, OI-62): completed estimate hours over the 284 hours of MVP-1 to MVP-8, counting a module only when it meets the definition of done in [20-testing.md](20-testing.md).
+
+## Plan to the event
+
+Written 2026-11-01 (SEMS-16). The build is done: MVP-1 to MVP-13 exist in code and tests. What stands between the build and the event is owner decisions, verification on real hardware, a few approvals and some fixes. Each step has an ID `NS-nn`, an owner role, what it waits for, the check that ends it, and the latest safe date. A latest safe date comes from a "Needed by" date in [27-open-items.md](27-open-items.md) or a milestone in [Calendar](#calendar). Where neither gives one, the cell says so. No hour figure is given unless this file or [22-risks-and-contingencies.md](22-risks-and-contingencies.md) has one. The human view of this plan is [guides/roadmap.md](guides/roadmap.md).
+
+Today against the calendar: PH-1 ends 2026-11-01. The Nov 20 checkpoint is 19 days away, the Nov 27 freeze 26 days, the rehearsal week starts Nov 28, and the event starts Dec 12 (not final, OI-43).
+
+### Owner decisions
+
+| ID | Step | Why it matters | Owner | Waits for | Exit check | Latest safe date |
+|---|---|---|---|---|---|---|
+| NS-01 | Confirm the event dates (OI-43) | Every later date in this plan hangs on them, and A7 is still an assumption | SSG | none | A decision row replaces A7 | Overdue since Oct 14 |
+| NS-02 | Answer the host questions, or choose the fallback VPS and its trigger date (OI-35, OI-36, OI-26, OI-94) | S5, HTTPS, the restore drill and the load test cannot start without a host | NDDU IT, JPG, SSG | none | The checklist in [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) is answered, or a VPS is ordered | Overdue since Oct 14 |
+| NS-03 | Confirm who works on the project and for how many hours (OI-44) | Decides who runs NS-13 to NS-19 in parallel | JPG | none | Names per role in this table's owner column | Overdue since Oct 14 |
+| NS-04 | Set the scoring rules: tie policy, forfeit ranking, rounding of tied points, standings visibility (OI-05, OI-06, OI-57, OI-16) | The engines run on ASSUMED defaults A1, A2 and A14. EX-G stays a placeholder until OI-57 | SSG, COA | none | Answers recorded as decisions, the golden tests re-run (NS-23) | Nov 10. OI-16 was due Nov 1 |
+| NS-05 | Set the points tables (OI-07) | No standings without them | SSG | NS-06 | A points table on every scored event (NS-26) | Nov 17 |
+| NS-06 | Give the 2026 event list and schedule: events, splits, scored or not, times, venues (OI-49, OI-08, OI-46, OI-47, OI-52) | Nothing for 2026 is seeded and there is no import (OI-75) | SSG | NS-01 | The list is handed to the person entering it (NS-26) | Overdue since Oct 25 |
+| NS-07 | Pick the judging method and rubric of each judged event (OI-01, OI-02) | Tabulation refuses `unset`, and only `average` is built | SSG | none | A method and criteria per judged event, or the R2 contingency: COA ranks by hand | Nov 10 |
+| NS-08 | Write the privacy notice in the SSG panel and get the DPO review (OI-90, OI-38, OI-39, OI-25, OI-93) | Volunteers and judges stop at the privacy step while the notice is empty, so no rehearsal can run | SSG, DPO | none | The notice has text and both PWAs pass the privacy step | Nov 17 (OI-38), and before NS-30 at the latest |
+| NS-09 | Answer the COA policy items (OI-14, OI-17, OI-20, OI-21, OI-28, OI-82, OI-86, OI-88, OI-91) | They change how the review screens and the locks behave | COA, SSG | none | Each item answered or kept as built in writing | Nov 10 for OI-86, Nov 27 for the rest |
+| NS-10 | Confirm the three feature edges the build added and the ASSUMED defaults A1 to A15 (OI-65) | An unconfirmed edge may need code moved | JPG | none | OI-65 closed, or a fix ticket | Nov 27 |
+| NS-11 | Restate the Nov 20 ladder measure (OI-62, OI-64). Every module is built, so "done" now turns on verification | D30 needs a number on Nov 20 | JPG | none | The measure written into OI-62 | Nov 13 (OI-62) |
+| NS-12 | Approve v0.10 of the docs | The owners have not approved the scope or the as-built behaviour | SSG, COA, TVP | NS-04 to NS-09 | Written approval | Not set in the docs. Before the rehearsal (NS-30) at the latest |
+
+### Verification the build could not do
+
+| ID | Step | Why it matters | Owner | Waits for | Exit check | Latest safe date |
+|---|---|---|---|---|---|---|
+| NS-13 | Spike S3 on a real iPhone and a low-end Android: the outbox through an app kill and airplane mode, and the iOS capacity (OI-59, OI-71) | The offline outbox is the highest technical risk and never ran on IndexedDB | JPG | Devices | 20 queued items sync once each with no duplicates. The iOS capacity is measured | Nov 27. Time box 8 h ([Spikes](#spikes)) |
+| NS-14 | Run the panels and the PWAs in real browsers, including the panel result path with real submitted results (OI-71). Spike S7 if Playwright and `pest-plugin-browser` are approved | No real browser has run them | JPG | NS-15 or a local build | CHK-01 to CHK-05 of [23-runbook.md](23-runbook.md) pass in a browser | Nov 27 |
+| NS-15 | Deploy to staging or the host with `deploy/deploy.sh` and run spike S5: HTTPS with HSTS, the stale shell with PHP-FPM stopped, the Reverb open-file limit, cron, supervisor, egress to `api.pwnedpasswords.com`, MySQL 8.4 on the host (OI-70) | Nothing in `deploy/` has run. A freeze exit | JPG, NDDU IT | NS-02 | The S5 checklist is answered and the smoke checks of `deploy.sh` pass | Nov 27 (freeze exit, OI-70). Time box 2 h plus waiting |
+| NS-16 | Check the Content-Security-Policy reports on the real pages and switch `sems.security.csp_report_only` off (OI-70) | The policy only reports today | JPG | NS-15 | No violation on the real pages with enforcement on | Nov 27 |
+| NS-17 | Set `SEMS_BACKUP_ARCHIVE_PASSWORD`, choose the off-server destination, turn on `flags.backup.frequent` for event days, and run the restore drill CHK-07 with its time recorded (OI-79, OI-83, OI-42) | No restore has ever run, and the archives sit on the same server | JPG, NDDU IT | NS-15 | One restore done on staging, its time written into OI-42 | Nov 27 (freeze exit) |
+| NS-18 | Run the load test of [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) on staging. k6 is not installed and needs approval (NS-21) | A freeze exit. The 1,500-viewer figure is ASSUMED (OI-37) | JPG | NS-15, NS-21 | The pass criteria of the load test plan are met | Nov 27 (freeze exit) |
+| NS-19 | Check the PWAs, the public page and the panels against WCAG 2.2 AA (OI-19, OI-71) | No screen reader, keyboard-only or 200 percent zoom run was done | JPG | NS-14 | Findings fixed or recorded as open items | Nov 27 |
+
+### Approvals waiting
+
+| ID | Step | Why it matters | Owner | Waits for | Exit check | Latest safe date |
+|---|---|---|---|---|---|---|
+| NS-20 | Approve the security updates `livewire/livewire` 4.4.8 and `zod` 4.6.6 (drift 36) | Two advisories in packages the app ships. Updates happen outside event periods (OPS-03) | JPG | none | Updated with the full gate green | Nov 27 |
+| NS-21 | Decide on the tooling: k6 for NS-18, Playwright and `pest-plugin-browser` (S7), a DOM package for Vitest (OI-74), `vite-plus` 0.3.3 (drift 20), audit steps in CI (drift 8), the required check on `main` (drift 21) | NS-18 needs k6. The rest narrows what the gate cannot see | JPG, repository owner | none | Each approved or deferred in writing | Nov 20 for k6, so NS-18 fits before the freeze. Nov 27 for the rest |
+| NS-22 | Defer the rest of the tooling list to after the event: `lucide-vue-next` (drift 24), the unused packages (drift 23, OI-77), `boost.json` `cloud` (drift 6) | They carry no event risk, and changes after the freeze need approval (INF-10) | JPG | none | Recorded as after-event work | After the event |
+
+### Remaining build work
+
+| ID | Step | Why it matters | Owner | Waits for | Exit check | Latest safe date |
+|---|---|---|---|---|---|---|
+| NS-23 | Fix what the owners decide on the open gaps, one ticket each: OI-87 (panel login audit), OI-88, OI-82, OI-86, OI-78, OI-83, OI-85, OI-91, OI-92, OI-93, and re-run the golden tests after NS-04 | Each is a known difference between the docs and the code | JPG | NS-04, NS-09 | Each closed with tests and the gate green | Nov 27 |
+| NS-24 | Act on what NS-18 measures: the volunteer bundle (OI-73), the per-row queries (OI-69), the nightly recompute-and-compare (OI-66) | Only the load test shows whether these matter | JPG | NS-18 | Budget met, or the cost accepted in writing | Nov 27 |
+| NS-25 | Release 2 items: two-factor sign-in (D34), Telegram, web push, exports and Reporting, `trimmed_mean` and `rank_sum`, CSV import, per-category champions, multi-stage Hiyas (OI-67, OI-76) | They land only if the Nov 20 checkpoint is green (D30) | JPG | NS-27 | Not started before the checkpoint | Recommended: defer to the next edition |
+| NS-26 | Enter the 2026 edition in the SSG panel: events, sessions, entries, points tables, judging setups, judges with PINs, volunteer accounts and assignments | The real edition is empty | SSG, JPG supports | NS-05, NS-06, NS-07, NS-15 | COA checks the event list and the points tables in the panel | Points tables Nov 17 (OI-07). Everything before PH-5 starts on Dec 6 |
+
+### Checkpoint, freeze, rehearsal and training
+
+| ID | Step | Why it matters | Owner | Waits for | Exit check | Latest safe date |
+|---|---|---|---|---|---|---|
+| NS-27 | Hold the Nov 20 checkpoint and record the ladder level (D30) | Decides FB-0, FB-1 or FB-2 | JPG, SSG | NS-11 | The level is written into [26-decisions.md](26-decisions.md) | Nov 20 |
+| NS-28 | Prepare Fallback B (FB-2): the Form, the verification Sheet, the standings tab and the published board | It must be ready before a trigger fires | JPG, SSG | none | A dry run of one result through the Sheet | Before Nov 20. About one day ([22-risks-and-contingencies.md](22-risks-and-contingencies.md)) |
+| NS-29 | Pass the Nov 27 freeze exits: load test, restore tested, no open critical defect | After the freeze only fixes approved by COA and the SSG liaison ship (INF-10) | JPG | NS-15, NS-17, NS-18, NS-23 | All three exits met | Nov 27 |
+| NS-30 | Run the rehearsal and the training on the rehearsal edition with real devices and staff. Every person completes the proof step of their role (OPS-02). Decide OI-81 first, because COA and TVP see the rehearsal only while no real edition is active | Nobody works the event without the proof step | SSG, COA, TVP, JPG, volunteers, judges | NS-08, NS-29 | A clean rehearsal and a proof step per person ([24-training-and-handover.md](24-training-and-handover.md)) | Nov 28 to Dec 5 (PH-4) |
+| NS-31 | Make the training materials: a one-page cheat sheet per role from [guides/](guides/), the FAQ, the screen recordings made during the rehearsal | Training time is short (R14) | JPG, SSG | Human guides | Printed and handed out | Before NS-30 starts on Nov 28 |
+| NS-32 | Run the JPG runbook drill: one restore and one scheduler recovery | The incident table has never been practised | JPG | NS-17 | Both done and timed | Dec 5 (end of PH-4) |
+
+### Event-day readiness
+
+| ID | Step | Why it matters | Owner | Waits for | Exit check | Latest safe date |
+|---|---|---|---|---|---|---|
+| NS-33 | Fill the runbook: names and phone numbers per role, the paper kit printed (MVP-14) | The runbook roles are empty | SSG, JPG | none | [23-runbook.md](23-runbook.md) filled in, kit packed | PH-5, Dec 6 to Dec 11 |
+| NS-34 | Go live: deactivate the rehearsal accounts, activate the real edition, set the release delay, turn the frequent backup on, final backup and restore check, device checks | The T minus 1 day list of the runbook | JPG, SSG | NS-30 | Every T minus 1 day item green | The day before the event |
+| NS-35 | Run the event and close it: event days by the runbook, then the after-event steps (close the edition, rotate secrets, retrospective) | The event itself | All | NS-34 | After-action notes written | Dec 12 to 19, then T plus 1 day and within one week |
+| NS-36 | Decide ownership after the event and the retention period (OI-48, OI-25) | Retention deletes nothing until it is set (OPS-05) | JPG, SSG, DPO | none | Both answered | Dec (OI-48) |
+
+### Critical path
+
+```mermaid
+flowchart LR
+    A["NS-02 host or VPS"] -->|"unblocks"| B["NS-15 deploy and S5"]
+    B -->|"unblocks"| C["NS-17 restore drill"]
+    B -->|"unblocks"| D["NS-18 load test"]
+    E["NS-21 approve k6"] -->|"unblocks"| D
+    C -->|"freeze exit"| F["NS-29 Nov 27 freeze"]
+    D -->|"freeze exit"| F
+    F -->|"opens"| G["NS-30 rehearsal Nov 28 to Dec 5"]
+    H["NS-08 privacy notice"] -->|"lets PWAs sign in"| G
+    I["NS-01, NS-06 dates and events"] -->|"feed"| J["NS-26 enter the 2026 edition"]
+    K["NS-04, NS-05, NS-07 rules"] -->|"feed"| J
+    G -->|"proof steps done"| L["NS-34 go live"]
+    J -->|"real data ready"| L
+    L -->|"starts"| M["Event Dec 12"]
+```
+
+The longest chain is the host: NS-02 is overdue, and NS-15, NS-17 and NS-18 cannot start without it. Three of the four first steps (NS-01, NS-02, NS-03) and NS-06 are already past their dates.
+
+### What cannot fit, and what covers it
+
+| Gap | What happens | Covered by |
+|---|---|---|
+| Release 2 items (NS-25) | Not built before the event | D30: they land only on a green checkpoint. Recommended to defer |
+| No host answer in time for NS-15 | S5, the restore drill and the load test slip past the freeze | R3: the fallback VPS. Its trigger date is OI-94 |
+| A freeze exit fails (load test or restore) while the core loop works | The docs give no rule for this case. FB-2 triggers only when the core loop is not stable | OI-95 asks JPG and SSG to set the rule |
+| The judging method is not chosen by Nov 10 | Tabulation stays refused for that event | R2 contingency: COA ranks by hand and enters the final ranking |
+| No points table for an event | That event earns no standings points | No fallback in the docs. SSG must enter it (NS-05) |
+| iOS fails S3 | iPhones may lose queued results | R5 contingency: Android devices for volunteers |
+| The privacy notice stays empty | Volunteers and judges cannot get past the privacy step | No fallback. NS-08 is a hard prerequisite of the rehearsal |
