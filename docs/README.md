@@ -7,8 +7,31 @@ Status: map and read order checked 2026-11-01 (SEMS-16). History in [30-change-l
 ## Read order for a task
 
 1. [../CLAUDE.md](../CLAUDE.md): current state, pending queue, binding constraints, known drift.
-2. This map, then only the files that cover the task.
+2. This map, then the row of the task index below. Read only the files it names.
 3. [27-open-items.md](27-open-items.md) for anything the task depends on that is not decided.
+
+## Task index
+
+Which files to read for a kind of task, in order. Code paths are the places to read before an edit. Recipes are in [31-agent-recipes.md](31-agent-recipes.md).
+
+| Task | Docs to read | Code to read first |
+|---|---|---|
+| Add or change an API endpoint | [08-api.md](08-api.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md), [31-agent-recipes.md](31-agent-recipes.md) R-1 and R-7 | The feature's `Api/routes.php`, `Api/Requests`, `Api/Controllers`, `Api/Resources`, `tests/AccessMatrix/AccessMatrix.php`, `frontend/packages/api-client/src` |
+| Add or change a panel screen or action | [16-ux-and-ui.md](16-ux-and-ui.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [../DESIGN.md](../DESIGN.md), R-2 | The feature's `Filament/<Panel>`, `Filament/Support`, `app/Providers/Filament`, `app/Shared/Filament`, `resources/views/filament`, `resources/css/filament/panel/theme.css` |
+| Change a business rule | [02-functional-requirements.md](02-functional-requirements.md), the rule file (09, 10 or 11), [26-decisions.md](26-decisions.md), R-3 | The feature's `Actions`, `Support/<Feature>Authorizer`, `Policies`, the `World` builder in `Tests/Support` |
+| Change scoring, standings or tabulation | [09-scoring-rules.md](09-scoring-rules.md), [10-judging-rules.md](10-judging-rules.md), R-4 | `Actions/Engines` of Scoring, Standings, Judging and PublicRanking, and their `Tests/Unit/Engines` |
+| Change the result lifecycle or verification | [11-verification-and-audit.md](11-verification-and-audit.md), [07-data-model.md](07-data-model.md) | `app/Features/Submissions`, `app/Features/Verification`, `tests/Feature/EndToEndTest.php` |
+| Add a table or column | [07-data-model.md](07-data-model.md), [05-feature-map.md](05-feature-map.md), R-5 | `database/migrations`, the feature's `Models`, `database/factories`, `tests/Spikes/SchemaPortabilityTest.php` |
+| Realtime, channels or offline sync | [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md), [13-notifications.md](13-notifications.md), R-6 | `routes/channels.php`, `app/Features/Notifications`, `frontend/packages/echo`, `frontend/packages/offline-queue` |
+| Volunteer or judge app screen | [16-ux-and-ui.md](16-ux-and-ui.md), [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md), [../DESIGN.md](../DESIGN.md), R-8 | `frontend/apps/<app>/src/router.ts`, `src/features`, `src/testing`, `frontend/packages/ui` |
+| Public ranking page | [14-public-ranking.md](14-public-ranking.md), [../DESIGN.md](../DESIGN.md), [../PRODUCT.md](../PRODUCT.md) | `resources/js/pages/Ranking.vue`, `resources/js/components/public`, `resources/js/components/landing`, `app/Features/PublicRanking` |
+| Roles, permissions, security | [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md), [18-privacy.md](18-privacy.md) | `app/Shared/Authorization`, the feature's `Policies`, `app/Shared/Http/Middleware`, `tests/AccessMatrix` |
+| Scheduled command, health or backups | [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [23-runbook.md](23-runbook.md), R-9 | `routes/console.php`, the feature's `Console`, `app/Features/Health`, `config/backup.php`, `tests/Feature/Shared/ScheduleTest.php` |
+| Deploy, host or nginx | [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [23-runbook.md](23-runbook.md) | `deploy/` |
+| Tests, hooks or CI | [20-testing.md](20-testing.md) | `tests/`, `.husky/`, `.github/workflows/tests.yml`, `composer.json` and `package.json` scripts, `phpstan.neon`, `rector.php` |
+| Dependencies | [06-tech-stack.md](06-tech-stack.md), the drift list in [../CLAUDE.md](../CLAUDE.md) | `composer.json`, `composer.lock`, `package.json`, `package-lock.json` |
+| Planning, status or next steps | [21-delivery-plan.md](21-delivery-plan.md) (plan to the event), [22-risks-and-contingencies.md](22-risks-and-contingencies.md), [27-open-items.md](27-open-items.md), [26-decisions.md](26-decisions.md) | none |
+| Docs work | This map, [28-glossary.md](28-glossary.md), [30-change-log.md](30-change-log.md), [prompts/feature-prompt.md](prompts/feature-prompt.md) | none |
 
 ## Which file answers which question
 
@@ -46,7 +69,9 @@ Status: map and read order checked 2026-11-01 (SEMS-16). History in [30-change-l
 | What does a word or an ID prefix mean | [28-glossary.md](28-glossary.md) |
 | Which departments, venues and schedules seed the system | [29-reference-data.md](29-reference-data.md) |
 | What changed from the first PRD draft and why | [30-change-log.md](30-change-log.md) |
+| How to add an endpoint, a panel action, an Action, an engine, a migration, a channel, a matrix row, a PWA screen or a command | [31-agent-recipes.md](31-agent-recipes.md) |
 | What were the original inputs | [reference/README.md](reference/README.md) |
+| Which prompt template starts a ticket | [prompts/feature-prompt.md](prompts/feature-prompt.md) |
 
 ## Conventions
 
