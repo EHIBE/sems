@@ -7,7 +7,7 @@
 | Owns IDs | Rules `TST-01` to `TST-13` |
 | Decisions | D21, D24, D37, ADR-16, ADR-19, ADR-32 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [05-feature-map.md](05-feature-map.md), [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md) |
-| Status | Rewritten in TB-2, 2026-10-09. Local hooks, the single gate and PHPStan level `max` added in TB-10, 2026-10-09. Updated in TB-11, 2026-10-10 with the test layout, the architecture and access-matrix suites and the counts as they stand. The test totals are the ticket's gate reports and were not re-run for this document. After the TB-11 review pass (2026-10-10) the test files were listed and counted with `find`, and the new suites are named below. No new total of passing tests is quoted, because the gate was not re-run for this update |
+| Status | Matches the hooks, the gate and CI as of 2026-11-01. Every count carries its date. History in [30-change-log.md](30-change-log.md) section L |
 
 ## Rules
 

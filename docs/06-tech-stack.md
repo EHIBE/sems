@@ -6,7 +6,7 @@
 | Answers | Which version of X do we use. Is X installed. Why is the PHP floor 8.4. Which JS toolchain is real. What needs approval before it is added |
 | Owns IDs | none. Decisions are ADR-02, ADR-04 (superseded), ADR-13 (superseded), ADR-21 to ADR-24 and ADR-32 in [25-adrs.md](25-adrs.md) |
 | Related | [04-architecture.md](04-architecture.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [20-testing.md](20-testing.md) |
-| Status | Installed versions read from `composer.lock` and `package-lock.json` on 2026-10-09 and updated for the TB-10 tooling packages the same day. Re-read from both lockfiles and from `composer.json` and `package.json` on 2026-10-10 for the packages TB-11 added (Sanctum, Reverb, backup, PWA and realtime client packages). Versions of packages that are still planned come from the PRD research of 2026-10-07 and are not re-verified |
+| Status | Installed versions match the lockfiles, re-checked 2026-11-01. Planned packages keep the PRD research of 2026-10-07 and each needs approval. History in [30-change-log.md](30-change-log.md) section L |
 
 **Rule.** Do not add or change a dependency without approval (see [../CLAUDE.md](../CLAUDE.md)). Re-verify the version, the support window and the PHP, Node, Laravel, Filament and Vue compatibility at the moment of adding.
 

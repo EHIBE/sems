@@ -7,7 +7,7 @@
 | Owns IDs | Rules `JR-01` to `JR-05`. Requirements are `FR-JDG-*` in [02-functional-requirements.md](02-functional-requirements.md) |
 | Decisions | D8, D15, D26, D28, D32 in [26-decisions.md](26-decisions.md) |
 | Related | [09-scoring-rules.md](09-scoring-rules.md), [08-api.md](08-api.md), [07-data-model.md](07-data-model.md), [11-verification-and-audit.md](11-verification-and-audit.md) |
-| Status | Rewritten in TB-2, 2026-10-09. **The combining formulas are not decided** (OI-01, OI-02). The engine supports several methods and SSG picks per event |
+| Status | **The combining formula is not decided** (OI-01, OI-02). Only `average` is built. Checked 2026-11-01. History in [30-change-log.md](30-change-log.md) section L |
 
 ## Model
 

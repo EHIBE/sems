@@ -7,7 +7,7 @@
 | Owns IDs | Screens `SC-*`, rules `UX-01` to `UX-06` |
 | Decisions | D16, D18, D48 in [26-decisions.md](26-decisions.md). Open: OI-23 (official colours), OI-51 (logo permission), OI-89 (logo clear space, minimum size and misuse), OI-90 (empty privacy notice) |
 | Related | [14-public-ranking.md](14-public-ranking.md), [02-functional-requirements.md](02-functional-requirements.md), [03-non-functional-requirements.md](03-non-functional-requirements.md), [../DESIGN.md](../DESIGN.md) (design system record), [../PRODUCT.md](../PRODUCT.md) (product record for design work) |
-| Status | Moved from the PRD and corrected in TB-2, 2026-10-09. Contrast ratios were recomputed with the WCAG relative luminance formula on 2026-10-09 and match, except one rounding (1.02). SEMS-15, 2026-10-26: the Infield direction, the SEMS mark (D48), the shared palette, the SEMS login, the panel header band and the PWA changes are described as built in the section "The Infield design (SEMS-15)". The TB-2 token tables below are kept as the baseline. Where they differ, the SEMS-15 section and the files it cites win |
+| Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01. History in [30-change-log.md](30-change-log.md) section L |
 
 ## Rules
 

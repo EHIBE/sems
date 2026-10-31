@@ -7,7 +7,7 @@
 | Owns IDs | Abuse cases `AB1` to `AB11`, controls `SEC-01` to `SEC-11` |
 | Decisions | D6, D15, D26, D34, D42, D44, ADR-09, ADR-11, ADR-27, ADR-29, ADR-41 to ADR-43 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [15-roles-and-permissions.md](15-roles-and-permissions.md), [11-verification-and-audit.md](11-verification-and-audit.md), [08-api.md](08-api.md), [18-privacy.md](18-privacy.md), [20-testing.md](20-testing.md) |
-| Status | Rewritten in TB-2, 2026-10-09. The "Repo today" column and the notes were brought to the TB-11 build and its review pass on 2026-10-10, from the code and the tests. No control was exercised on a real host, device or browser (OI-70, OI-71). A cell that says "Not built" names what is still missing |
+| Status | Checked against the code 2026-11-01. No control was exercised on a host, device or browser (OI-70, OI-71). History in [30-change-log.md](30-change-log.md) section L |
 
 ## Assets and trust boundaries
 

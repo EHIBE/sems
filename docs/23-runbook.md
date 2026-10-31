@@ -6,7 +6,7 @@
 | Answers | Who decides what. What to check at T minus 1 day and T minus 2 hours. What to do for each incident. When to declare a fallback. What the paper kit holds |
 | Owns IDs | Incidents `INC-01` to `INC-12`, checks `CHK-01` to `CHK-07` |
 | Related | [22-risks-and-contingencies.md](22-risks-and-contingencies.md) (fallback ladder), [20-testing.md](20-testing.md) (the seven hand-checked flows), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [24-training-and-handover.md](24-training-and-handover.md) |
-| Status | Rewritten in TB-2, 2026-10-09. Updated in TB-11, 2026-10-10: the commands in [Commands as built](#commands-as-built) exist and are covered by tests. `sems:audit:verify` is not built (stretch S-6). Corrected after the TB-11 review pass, 2026-10-10 (backup times and isolation, close step, rehearsal seeder, health alerts). **No step in this runbook has been rehearsed on a real host**, and the restore procedure has never been run. Names and phone numbers are filled in before the event |
+| Status | Commands checked against the code 2026-11-01. **No step has been rehearsed on a host.** Names and phone numbers are filled in before the event. History in [30-change-log.md](30-change-log.md) section L |
 
 ## Roles
 

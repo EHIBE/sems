@@ -7,7 +7,7 @@
 | Owns IDs | Rules `NTF-01` to `NTF-08`. Requirements are `FR-NTF-*` in [02-functional-requirements.md](02-functional-requirements.md) |
 | Decisions | D3 (notifications through all four channels), ADR-17 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [05-feature-map.md](05-feature-map.md) (domain events), [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md), [18-privacy.md](18-privacy.md) |
-| Status | Moved from the PRD and extended in TB-2, 2026-10-09. Updated to the as-built MVP pipeline in TB-11, 2026-10-10: Reverb and the Filament database notifications are built. Web push, Telegram, Messenger, email, per-user preferences and the digest are **not built** and keep their Release 2 and Stretch status. Delivery over a real Reverb server and a real worker was not exercised in TB-11 (queue and broadcast drivers are faked in the tests). After the TB-11 review pass, 2026-10-10: a release that released nothing sends no notification, and two more health alert kinds (a late backup and low disk space) reach JPG |
+| Status | Reverb and database notifications are built. Web push, Telegram, Messenger, email, preferences and the digest are not (OI-67). Checked 2026-11-01. History in [30-change-log.md](30-change-log.md) section L |
 
 ## Rules
 

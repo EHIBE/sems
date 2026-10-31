@@ -7,7 +7,7 @@
 | Owns IDs | Rules `DM-01` to `DM-13` |
 | Decisions | D19, D21, D26, D28, D32, D33 in [26-decisions.md](26-decisions.md) |
 | Related | [05-feature-map.md](05-feature-map.md) (table ownership), [11-verification-and-audit.md](11-verification-and-audit.md), [08-api.md](08-api.md) |
-| Status | Rebuilt in TB-2, 2026-10-09. Reconciled with the migrations and models in TB-11, 2026-10-10. `database/migrations` holds 43 files: the three starter migrations and 40 TB-11 migrations: 36 each create one table, and four alter existing tables (`users`, the edition foreign keys of `settings` and `audit_log`, the official-version pointers of `events` and `rounds`, and `notification_log`). Differences from the TB-2 design are called out where they occur. `notification_preferences` and `push_subscriptions` are Release 2 and have no migration |
+| Status | Matches the 43 migrations and the models as of 2026-11-01. History in [30-change-log.md](30-change-log.md) section L |
 
 ## Rules
 

@@ -7,7 +7,7 @@
 | Owns IDs | Rules `PUB-01` to `PUB-08`. Requirements are `FR-PUB-*` in [02-functional-requirements.md](02-functional-requirements.md) |
 | Decisions | D7, D18, D27, D29, ADR-18, ADR-20, ADR-27 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [04-architecture.md](04-architecture.md) |
-| Status | Page behaviour, layout and theme updated for the SEMS-15 redesign, 2026-10-26. Rewritten in TB-2, 2026-10-09. Updated to the as-built feature in TB-11, 2026-10-10 (`app/Features/PublicRanking`, `resources/js/pages/Ranking.vue`, `resources/js/components/public`). The nginx behaviour (stale shell, snapshot file, caching) is written in `deploy/nginx/sems.conf` and has never run on a host: spike S5 is open. The 105 second timing is arithmetic, not a measurement. Corrected after the TB-11 review pass, 2026-10-10: the payload carries `edition.id`, the file is served and removed by edition, a release run that released nothing sends no `ReleaseCompleted`, and a close is refused while approved results wait for release |
+| Status | Matches the SEMS-15 page as of 2026-11-01. The nginx behaviour has never run on a host (S5). History in [30-change-log.md](30-change-log.md) section L |
 
 ## Purpose and rules
 

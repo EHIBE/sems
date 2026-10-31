@@ -7,7 +7,7 @@
 | Owns IDs | Worked examples `EX-A` to `EX-G`. Requirements are `FR-SCR-*` in [02-functional-requirements.md](02-functional-requirements.md) |
 | Decisions | D9 to D14, D28, D29 in [26-decisions.md](26-decisions.md) |
 | Related | [10-judging-rules.md](10-judging-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [07-data-model.md](07-data-model.md), [14-public-ranking.md](14-public-ranking.md) |
-| Status | Rewritten in TB-2, 2026-10-09. **No point values are defined anywhere in these docs** (D13, OI-07). All numbers below are illustrative. The lock rules and the recompute triggers were corrected to the code after the TB-11 review pass, 2026-10-10 |
+| Status | **No point values are defined** (D13, OI-07). Numbers below are illustrative. Checked against the engines 2026-11-01. History in [30-change-log.md](30-change-log.md) section L |
 
 ## Concepts
 

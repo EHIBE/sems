@@ -7,7 +7,7 @@
 | Owns IDs | Spikes `S1` to `S8`, phases `PH-0` to `PH-6` |
 | Decisions | D29, D30, D31 in [26-decisions.md](26-decisions.md) |
 | Related | [22-risks-and-contingencies.md](22-risks-and-contingencies.md) (fallback ladder), [01-prd.md](01-prd.md) (scope), [20-testing.md](20-testing.md), [27-open-items.md](27-open-items.md) |
-| Status | Rewritten in TB-2, 2026-10-09. Build status added in TB-11, 2026-10-10 ("State at TB-11" columns and the MVP status table). The dates are the project lead's assumption and the event date is open item OI-43. The calendar and the hour estimates are unchanged. "Built" means code and automated tests exist. It does not mean the item was verified on a device, on the real host or by a user |
+| Status | The calendar is the project lead's assumption (OI-43). "Built" means code and automated tests, not verified. The plan to the event was added 2026-11-01. History in [30-change-log.md](30-change-log.md) section L |
 
 ## Calendar
 

@@ -6,7 +6,7 @@
 | Answers | What a feature must do and at which priority. Which scenario proves it. Which decision or open item shapes it |
 | Owns IDs | `FR-ACC-001` to `FR-AUD-005` (172 requirements across 13 modules) |
 | Related | [01-prd.md](01-prd.md) (scope), [03-non-functional-requirements.md](03-non-functional-requirements.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [20-testing.md](20-testing.md) |
-| Status | Moved from the PRD in TB-2, 2026-10-09, with corrections listed in [30-change-log.md](30-change-log.md). FR-ACC-006, FR-ACC-010, FR-EVT-002, FR-EVT-008 and FR-EVT-019 were extended after the TB-11 review pass, 2026-10-10 (CL-59, CL-62, CL-69, CL-76) |
+| Status | Checked against the code 2026-11-01. A row says "As built" where the code differs. History in [30-change-log.md](30-change-log.md) section L |
 
 Priority labels: **M** = MVP, **R2** = Release 2, **S** = Stretch. Detail for data fields lives in [07-data-model.md](07-data-model.md). IDs follow `FR-<MODULE>-<number>` and are stable. Each Gherkin scenario has one named Pest test ([20-testing.md](20-testing.md)).
 

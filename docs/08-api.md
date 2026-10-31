@@ -7,7 +7,7 @@
 | Owns IDs | Rules `API-01` to `API-12`, problem types `PT-01` to `PT-11` |
 | Decisions | D18, D28, D32, D35 in [26-decisions.md](26-decisions.md) |
 | Related | [07-data-model.md](07-data-model.md), [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md) |
-| Status | Rewritten in TB-2, 2026-10-09. Reconciled with the routes, requests, resources and exceptions as built in TB-11, 2026-10-10. The endpoint tables are read from `php artisan route:list` and the controllers. The API is not served from `routes/api.php`: each feature registers its own route file under the `api/v1` prefix (`app/Features/*/Api/routes.php`, through `App\Shared\Http\ApiRouteGroup`). Corrected after the TB-11 review pass, 2026-10-10 (token expiry in UTC, lockout memory, guest 401, usable-account check, `raw_score` input, closed-edition guard, snapshot edition) |
+| Status | Matches the 22 `/api/v1` routes and the routes outside it as of 2026-11-01. History in [30-change-log.md](30-change-log.md) section L |
 
 ## Scope
 

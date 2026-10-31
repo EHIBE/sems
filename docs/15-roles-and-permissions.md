@@ -7,7 +7,7 @@
 | Owns IDs | Rules `ACL-01` to `ACL-12` |
 | Decisions | D1, D6, D8, D22, D34, ADR-09, ADR-10 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [11-verification-and-audit.md](11-verification-and-audit.md), [17-security.md](17-security.md), [08-api.md](08-api.md), [20-testing.md](20-testing.md) |
-| Status | Moved from the PRD and extended in TB-2, 2026-10-09. Built in TB-11: the `users.role` column cast to the shared `Role` enum (OI-56) and the access-matrix tests ([20-testing.md](20-testing.md)). The forfeit report row and the lock row below were checked against the code on 2026-10-10 (OI-82, D44) |
+| Status | Checked against the policies 2026-11-01. Cells say where a right is policy only or not built. History in [30-change-log.md](30-change-log.md) section L |
 
 ## Roles (D22)
 

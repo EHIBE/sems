@@ -7,7 +7,7 @@
 | Owns IDs | Rules `ARC-01` to `ARC-19` |
 | Decisions | ADR-01, ADR-03, ADR-08, ADR-09, ADR-16, ADR-20, ADR-25, ADR-27, ADR-28, ADR-33 to ADR-43 in [25-adrs.md](25-adrs.md). D38, D39, D43 in [26-decisions.md](26-decisions.md) |
 | Related | [05-feature-map.md](05-feature-map.md) (features and contracts), [07-data-model.md](07-data-model.md), [08-api.md](08-api.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) |
-| Status | Baseline written in TB-2, 2026-10-09. Updated to the structure that TB-11 built, 2026-10-10, and corrected after the TB-11 review pass the same day (guest 401, usable-account middleware, nginx rules, the gate). Updated for SEMS-15, 2026-10-26: `StaffPanel` and `PanelAccent` in `app/Shared/Filament`, the SEMS login, the header band, the COA and TVP landing pages with the dashboards at `/coa/dashboard` and `/tvp/dashboard`, the result path, and the guest redirect to the default panel login. Where this file and the code differ, the code wins and the difference is listed in [30-change-log.md](30-change-log.md) |
+| Status | Matches the code as of 2026-11-01, after SEMS-15. Where they differ the code wins. History in [30-change-log.md](30-change-log.md) section L |
 
 ## Style
 

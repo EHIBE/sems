@@ -7,7 +7,7 @@
 | Owns IDs | Rules `RT-01` to `RT-06`, `OFF-01` to `OFF-12` |
 | Decisions | D4 (PWAs offline-capable), D26, D28, D32, ADR-06, ADR-09, ADR-12 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [08-api.md](08-api.md), [11-verification-and-audit.md](11-verification-and-audit.md), [13-notifications.md](13-notifications.md), [03-non-functional-requirements.md](03-non-functional-requirements.md) |
-| Status | Rewritten in TB-2, 2026-10-09. Reconciled with the code in TB-11, 2026-10-10: Reverb, Dexie and `vite-plugin-pwa` are installed and built into both PWAs. The behaviour below was verified by unit and integration tests with fakes (a fake Pusher client and in-memory outbox, blob and cache stores). It was **not** verified on a real phone, against a real IndexedDB, over a real websocket, or behind the real nginx (spikes S3 and S5, [21-delivery-plan.md](21-delivery-plan.md)). Updated after the TB-11 review pass, 2026-10-10: stale-response guards, cache validity and the broadcasting path constant |
+| Status | Checked against the code 2026-11-01. Verified with fakes only: not on a phone, IndexedDB, a real websocket or nginx (S3, S5). History in [30-change-log.md](30-change-log.md) section L |
 
 ## Realtime with Reverb
 

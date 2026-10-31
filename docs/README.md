@@ -2,7 +2,7 @@
 
 Map of which file answers which question. Written for AI readers first: one topic per file, stable IDs, tables, Mermaid, no duplicated facts. Link instead of repeating.
 
-Status: baseline written in TB-2 on 2026-10-09. Updated for the TB-11 build on 2026-10-10, and corrected after the TB-11 review pass the same day (CL-59 to CL-85): the code wins for what exists, and each file's own status line says whether it was updated. Product version 0.10, not yet approved by SSG, COA or TVP. No file was added or renamed, so the map below is unchanged. The product was renamed to SEMS in SEMS-14 on 2026-10-17 (D47). `reference/` keeps the old name as historical input. SEMS-15, 2026-10-26: the map gained two files at the repository root, `PRODUCT.md` and `DESIGN.md`, which serve design work. The numbered files stay the source for requirements and decisions.
+Status: map and read order checked 2026-11-01 (SEMS-16). History in [30-change-log.md](30-change-log.md) section L.
 
 ## Read order for a task
 

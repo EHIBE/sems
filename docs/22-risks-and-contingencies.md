@@ -7,7 +7,7 @@
 | Owns IDs | Risks `R1` to `R17`, fallback levels `FB-0` to `FB-3` |
 | Decisions | D30, D31 in [26-decisions.md](26-decisions.md) |
 | Related | [21-delivery-plan.md](21-delivery-plan.md), [23-runbook.md](23-runbook.md), [27-open-items.md](27-open-items.md) |
-| Status | Moved from the PRD and updated in TB-2, 2026-10-09 |
+| Status | Updated for the as-built state 2026-11-01. History in [30-change-log.md](30-change-log.md) section L |
 
 ## Feasibility assessment
 

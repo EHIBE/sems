@@ -6,7 +6,7 @@
 | Answers | Which departments, categories and venues are seeded. What the two reference schedules contain. How many scoreable events there are and on what basis. Which problems the source schedules have |
 | Owns IDs | Data quality issues `DQ-F1` to `DQ-F10`, `DQ-S1` to `DQ-S10` |
 | Related | [07-data-model.md](07-data-model.md), [21-delivery-plan.md](21-delivery-plan.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [27-open-items.md](27-open-items.md) |
-| Status | Rebuilt in TB-2, 2026-10-09, from the two PDFs read page by page (7 pages, legends included). The PDFs in `docs/reference/` are the source. The 2026 event list is not known (OI-49), so events stay fully data-driven |
+| Status | Rebuilt in TB-2 from the two PDFs in `docs/reference/`, which are the source. The 2026 event list is not known (OI-49). Seeders checked 2026-11-01. History in [30-change-log.md](30-change-log.md) section L |
 
 ## Seed data
 

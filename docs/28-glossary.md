@@ -6,7 +6,7 @@
 | Answers | What a word means here. Which word to use for a domain concept. What an ID prefix stands for |
 | Owns IDs | none |
 | Related | [README.md](README.md), [05-feature-map.md](05-feature-map.md) |
-| Status | Moved from the PRD and extended in TB-2, 2026-10-09. Code names, variables and UI copy use these domain terms |
+| Status | Checked 2026-11-01. Code names, variables and UI copy use these domain terms. History in [30-change-log.md](30-change-log.md) section L |
 
 ## Organisations and people
 

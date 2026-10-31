@@ -6,7 +6,7 @@
 | Answers | Which feature owns a table or rule. How features talk without sharing Eloquent models. How a multi-feature write such as "COA approves" stays inside the rules. How isolation is enforced |
 | Owns IDs | Rules `FEA-01` to `FEA-13` |
 | Related | [04-architecture.md](04-architecture.md), [07-data-model.md](07-data-model.md), [11-verification-and-audit.md](11-verification-and-audit.md) |
-| Status | Baseline written in TB-2, 2026-10-09. Updated to the features, contracts and events that TB-11 built, 2026-10-10. The `*` marks of TB-2 are gone: a name is listed only if it exists in the code. Updated after the TB-11 review pass, 2026-10-10: the close guard contract, the row lock in the COA Actions, the usable-account middleware and the deferred file deletes of the rehearsal purgers. Updated for SEMS-15, 2026-10-26: the `Filament` namespace of the shared kernel (`StaffPanel`, `PanelAccent`), the result path of Submissions, the COA and TVP landing pages, and the dashboards at `/coa/dashboard` and `/tvp/dashboard`. No feature edge changed |
+| Status | Matches the code as of 2026-11-01. Three feature edges wait for JPG (OI-65). History in [30-change-log.md](30-change-log.md) section L |
 
 ## Features
 

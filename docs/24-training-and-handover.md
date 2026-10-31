@@ -6,7 +6,7 @@
 | Answers | Who is trained on what and how it is proven. When training happens. What happens after the event: archive, retrospective, updates, handover |
 | Owns IDs | Rules `OPS-01` to `OPS-06` |
 | Related | [21-delivery-plan.md](21-delivery-plan.md), [23-runbook.md](23-runbook.md), [18-privacy.md](18-privacy.md), [27-open-items.md](27-open-items.md) |
-| Status | Moved from the PRD and extended in TB-2, 2026-10-09 |
+| Status | Checked 2026-11-01. Training runs in PH-4 on the rehearsal edition. History in [30-change-log.md](30-change-log.md) section L |
 
 ## Training plan
 

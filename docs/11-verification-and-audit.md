@@ -7,7 +7,7 @@
 | Owns IDs | Transitions `T1` to `T14`, audit rules `AUD-01` to `AUD-08` |
 | Decisions | D6, D10, D11, D26, D28 in [26-decisions.md](26-decisions.md) |
 | Related | [07-data-model.md](07-data-model.md), [09-scoring-rules.md](09-scoring-rules.md), [10-judging-rules.md](10-judging-rules.md), [15-roles-and-permissions.md](15-roles-and-permissions.md) |
-| Status | Rewritten in TB-2, 2026-10-09. Only COA can approve, reject, correct, lock, reopen or unlock. Corrected after the TB-11 review pass, 2026-10-10: the lock readiness check (T8) and the row lock that every COA Action takes first (ADR-42) |
+| Status | Only COA approves, rejects, corrects, locks, reopens or unlocks. Checked against the code 2026-11-01. History in [30-change-log.md](30-change-log.md) section L |
 
 ## Event result lifecycle (what staff see)
 

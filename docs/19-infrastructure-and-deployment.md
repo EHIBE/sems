@@ -7,7 +7,7 @@
 | Owns IDs | Rules `INF-01` to `INF-10` |
 | Decisions | D19, D20, D29, ADR-05, ADR-21, ADR-22, ADR-27 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [06-tech-stack.md](06-tech-stack.md), [14-public-ranking.md](14-public-ranking.md), [17-security.md](17-security.md), [23-runbook.md](23-runbook.md) |
-| Status | Rewritten in TB-2, 2026-10-09. Updated in TB-11, 2026-10-10 with the files under `deploy/`, the scheduler, the supervisor programs, the backup configuration and the health checks as they exist in the repository. Corrected after the TB-11 review pass, 2026-10-10 (nginx headers and cache rules, backup timezone, isolation and encryption, queue retry, health alerts). **None of the deploy files has been run against a host**, the backup restore has never been rehearsed, and the host is unknown (OI-35). Every capacity figure below is an estimate from a stated workload model and has not been measured |
+| Status | Matches `deploy/` as of 2026-11-01. **Nothing has run on a host**, the host is unknown (OI-35) and every capacity figure is an estimate. History in [30-change-log.md](30-change-log.md) section L |
 
 ## Hosting decision
 

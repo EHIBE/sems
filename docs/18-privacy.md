@@ -6,7 +6,7 @@
 | Answers | What law applies. Which columns and files are personal data. What the public page may show. Who the processors are. What the breach clock is |
 | Owns IDs | Rules `PRV-01` to `PRV-08` |
 | Related | [07-data-model.md](07-data-model.md), [17-security.md](17-security.md), [14-public-ranking.md](14-public-ranking.md), [27-open-items.md](27-open-items.md) |
-| Status | Moved from the PRD and extended in TB-2, 2026-10-09 |
+| Status | Draft for the DPO review (OI-38). Checked against the code 2026-11-01. History in [30-change-log.md](30-change-log.md) section L |
 
 This section is engineering guidance, not legal advice. NDDU's data protection officer or legal office decides (OI-38).
 
