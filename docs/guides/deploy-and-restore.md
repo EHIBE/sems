@@ -1,0 +1,79 @@
+# Deploy and restore
+
+For the JPG members who deploy SEMS and restore it after a failure. Written as steps to rehearse on staging before anyone relies on them.
+
+**Nothing on this page has run on a real server yet.** The scripts in `deploy/` were written from the docs. The host is not known, so the paths, the domain and the PHP version below are placeholders until NDDU IT answers. Rehearse every section on staging and note what differs.
+
+## What runs on the server
+
+```mermaid
+flowchart LR
+    U["Browsers and phones"] -->|"HTTPS"| N["nginx"]
+    N -->|"PHP requests"| P["PHP-FPM: Laravel"]
+    N -->|"cached files"| F["standings.json and built assets"]
+    N -->|"websocket proxy"| R["Reverb on 127.0.0.1:8080"]
+    P -->|"reads and writes"| M["MySQL 8.4"]
+    Q["2 queue workers"] -->|"jobs"| M
+    S["supervisor"] -->|"keeps alive"| Q
+    S -->|"keeps alive"| R
+    C["cron"] -->|"every minute: schedule:run"| P
+    C -->|"every 5 minutes: health check"| P
+```
+
+Releases live under `/var/www/sems`. `current` points to the running release, and `shared` holds `.env` and `storage`, which every release links to.
+
+## Deploy a release
+
+Before you start, the release must contain the built frontends: `public/build`, `public/volunteer` and `public/judge` (`npm run build` and `npm run build:pwa`). Tell COA, because the workers and Reverb restart and live updates reconnect.
+
+1. Unpack the release next to the others.
+2. Run `APP_ROOT=/var/www/sems SMOKE_URL=https://<host> deploy/deploy.sh <release folder>`. The script stops at the first error. It:
+   1. checks that the release and `shared/.env` exist,
+   2. links `.env` and `storage`,
+   3. installs the PHP packages without the dev tools,
+   4. removes the tests from the release,
+   5. takes a database restore point from the running release,
+   6. runs the migrations,
+   7. caches the configuration,
+   8. switches `current` to the new release in one step,
+   9. restarts the queue workers and Reverb,
+   10. checks `/up`, `/api/v1/health` and `/`.
+3. **Write down the previous release path** the script prints.
+4. Open the JPG **System health** page and check every card.
+5. Run the manual smoke test from the [event-day checklist](event-day-checklist.md).
+
+## Roll back
+
+1. Decide whether the failed release changed the database. The rollback script does not touch the database.
+2. Run `deploy/rollback.sh <previous release folder>`. It switches `current` back, restarts the workers and Reverb, and checks `/up` and `/api/v1/health`.
+3. If the database changed, restore the restore point (below, steps 1 to 4 and 6).
+4. Check the **System health** page.
+
+## Restore from a backup
+
+There is no restore command. These are the manual steps.
+
+1. COA stops approving. Run `php artisan down`.
+2. Pick the newest good archive in `storage/app/private/backups`, or on the off-server copy once one exists.
+3. Unzip it with the archive password that JPG and SSG hold.
+4. Import the database dump into an empty MySQL 8.4 database with the `mysql` client, and point `.env` at it.
+5. For a full archive, copy the photos back under `storage/app/private`.
+6. Run `php artisan migrate --force` if the release is newer than the dump, then `php artisan up`.
+7. Run `php artisan sems:release-due` and check the **System health** cards. The public standings file is rebuilt.
+8. Tell COA the time of the restore point. Results sent after it are re-entered from the paper sheets with the reason "late entry from paper".
+
+Write down how long the restore took. Nobody knows yet, and the event-day recovery target depends on it.
+
+## Before the first real deploy
+
+- [ ] The host answers the checklist in [19 Infrastructure and deployment](../19-infrastructure-and-deployment.md), or a fallback VPS is ready.
+- [ ] `SEMS_BACKUP_ARCHIVE_PASSWORD` is set. Without it the nightly backup is written unencrypted.
+- [ ] An off-server backup destination is chosen.
+- [ ] HTTPS works with a real certificate.
+- [ ] The public page keeps showing with PHP-FPM stopped.
+- [ ] One restore was done on staging and timed.
+- [ ] The load test passed.
+
+Commands run on the server as the web user: `sudo -u www-data php artisan ...`.
+
+Sources: [19-infrastructure-and-deployment.md](../19-infrastructure-and-deployment.md) (INF rules, deploy steps), [23-runbook.md](../23-runbook.md) (backup and restore, deploy and rollback), `deploy/`, OI-35, OI-36, OI-42, OI-70, OI-79, OI-83, A13.

@@ -1,6 +1,6 @@
 # SEMS docs
 
-Map of which file answers which question. Written for AI readers first: one topic per file, stable IDs, tables, Mermaid, no duplicated facts. Link instead of repeating.
+Map of which file answers which question. The numbered files are written for AI readers first: one topic per file, stable IDs, tables, Mermaid, no duplicated facts. Link instead of repeating. Human readers start at [For human readers](#for-human-readers).
 
 Status: map and read order checked 2026-11-01 (SEMS-16). History in [30-change-log.md](30-change-log.md) section L.
 
@@ -73,6 +73,26 @@ Which files to read for a kind of task, in order. Code paths are the places to r
 | What were the original inputs | [reference/README.md](reference/README.md) |
 | Which prompt template starts a ticket | [prompts/feature-prompt.md](prompts/feature-prompt.md) |
 
+## For human readers
+
+Plain-language guides in [guides/](guides/). Each names its reader in the first line and links back to the numbered files, which stay the owners of every fact.
+
+| Reader | Guide |
+|---|---|
+| Anyone new | [guides/overview.md](guides/overview.md) |
+| SSG, COA and TVP leads, JPG | [guides/roadmap.md](guides/roadmap.md) |
+| SSG officers | [guides/role-ssg.md](guides/role-ssg.md) |
+| COA members | [guides/role-coa.md](guides/role-coa.md) |
+| TVP staff | [guides/role-tvp.md](guides/role-tvp.md) |
+| Volunteers | [guides/role-volunteer.md](guides/role-volunteer.md) |
+| Judges | [guides/role-judge.md](guides/role-judge.md) |
+| Event-day operators | [guides/event-day-checklist.md](guides/event-day-checklist.md) |
+| Anyone asking how a score reaches the board | [guides/result-journey.md](guides/result-journey.md) |
+| New JPG developers | [guides/developer-onboarding.md](guides/developer-onboarding.md) |
+| Whoever deploys or restores | [guides/deploy-and-restore.md](guides/deploy-and-restore.md) |
+
+Everything else in this folder is written for AI agents and developers first: the numbered files `01` to `31`, the [prompts/](prompts/) template and [reference/](reference/) (historical input).
+
 ## Conventions
 
 | Rule | Detail |
@@ -84,3 +104,4 @@ Which files to read for a kind of task, in order. Code paths are the places to r
 | Tables and Mermaid | Prefer tables to prose. Diagrams are Mermaid, one claim per diagram, every arrow labelled |
 | Code and docs disagree | The code wins for what exists. The docs win for intent. Report the difference and record it in the drift list in [../CLAUDE.md](../CLAUDE.md) |
 | Historical inputs | Everything in `reference/` is historical and never overrides a numbered file |
+| Human guides | Files in `guides/` explain, they never own a fact. A fact changes in its numbered file first, then the guide that repeats it in plain words. Internal IDs go in the closing "Sources" line only |
