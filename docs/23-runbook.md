@@ -76,7 +76,7 @@ The demo points table is a rehearsal convenience, not the official points of any
 
 `php artisan db:seed --class=DemoIntramuralsSeeder` builds a live-looking intramurals for a local demo (D50). It plays the event through the same Actions the panels and apps use, as the actor each step needs: SSG sets up, the assigned volunteer submits, COA verifies, judges score and lock, and `sems:release-due` releases. A `ScenarioClock` stands in for the system clock while it runs, so the history is backdated through the Actions and the system clock is restored afterwards.
 
-Guards. It refuses, and changes nothing, unless `APP_ENV` is `local` or `testing`, the reference data exists, no real edition exists and no `demo.*` account exists. It is never called by `DatabaseSeeder`. The whole seeding runs in one transaction. A second run refuses. Run it after 03:00 Manila time so today's results are stamped today.
+Guards. It refuses, and changes nothing, unless `APP_ENV` is `local` or `testing`, the reference data exists, no real edition exists and no `demo.*` account exists. It is never called by `DatabaseSeeder`. The whole seeding runs in one transaction. A second run refuses. Run it after 03:00 Manila time so today's results are stamped today. Each event's steps run in one go, so the clock can step back a few minutes between two events of the same day, and today's results are stamped minutes before now, so an evening event of today can show a result before its session starts. `sems:release-due` runs inside the seeding transaction: if a later step fails, the database rolls back but that run's snapshot file stays on disk until the next `sems:release-due` removes it.
 
 | Created | Detail |
 |---|---|
