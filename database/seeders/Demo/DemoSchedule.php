@@ -1,0 +1,246 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Database\Seeders\Demo;
+
+use App\Features\Directory\Models\Category;
+use App\Features\Directory\Models\Department;
+use App\Features\Directory\Models\Venue;
+use App\Features\Editions\Actions\ActivateEditionAction;
+use App\Features\Editions\Actions\SaveEditionAction;
+use App\Features\Editions\Actions\SaveTieBreakRulesAction;
+use App\Features\Editions\DTOs\SaveEditionData;
+use App\Features\Editions\DTOs\SaveTieBreakRulesData;
+use App\Features\Editions\DTOs\TieBreakRuleData;
+use App\Features\Editions\Enums\EditionKind;
+use App\Features\Editions\Enums\TieRuleType;
+use App\Features\Events\Actions\AssignVolunteersAction;
+use App\Features\Events\Actions\SaveEventAction;
+use App\Features\Events\Actions\SavePointsTableAction;
+use App\Features\Events\Actions\SaveSessionAction;
+use App\Features\Events\DTOs\AssignVolunteersData;
+use App\Features\Events\DTOs\EventData;
+use App\Features\Events\DTOs\PointsRowData;
+use App\Features\Events\DTOs\SaveEventData;
+use App\Features\Events\DTOs\SavePointsTableData;
+use App\Features\Events\DTOs\SaveSessionData;
+use App\Features\Events\DTOs\VolunteerInputData;
+use App\Features\Events\Enums\ForfeitPolicy;
+use App\Features\Events\Enums\RoundRule;
+use App\Features\Events\Enums\ScoringFormat;
+use App\Features\Events\Enums\TiePolicy;
+use App\Features\Events\Models\EventEntry;
+use App\Features\Judging\Actions\AssignJudgeAction;
+use App\Features\Judging\Actions\CreateJudgingSetupAction;
+use App\Features\Judging\Actions\SaveJudgingSetupAction;
+use App\Features\Judging\DTOs\AssignJudgeData;
+use App\Features\Judging\DTOs\CriterionInputData;
+use App\Features\Judging\DTOs\SaveJudgingSetupData;
+use App\Features\Judging\DTOs\ScaleData;
+use App\Features\Judging\Enums\JudgeMethod;
+use App\Features\Scoring\Actions\SaveRoundAction;
+use App\Features\Scoring\DTOs\SaveRoundData;
+use App\Features\Scoring\Enums\RoundKind;
+use App\Shared\Authorization\ActorData;
+use RuntimeException;
+
+final readonly class DemoSchedule
+{
+    public const string JUDGED_ROUND_NAME = 'Final round';
+
+    private const int SCALE_MIN_THOUSANDTHS = 0;
+
+    private const int SCALE_MAX_THOUSANDTHS = 10000;
+
+    private const int SCALE_STEP_THOUSANDTHS = 500;
+
+    private const array ORDINALS = ['One', 'Two', 'Three'];
+
+    public function __construct(
+        private SaveEditionAction $saveEdition,
+        private SaveTieBreakRulesAction $saveTieBreakRules,
+        private ActivateEditionAction $activateEdition,
+        private SaveEventAction $saveEvent,
+        private SaveSessionAction $saveSession,
+        private SavePointsTableAction $savePointsTable,
+        private AssignVolunteersAction $assignVolunteers,
+        private SaveRoundAction $saveRound,
+        private CreateJudgingSetupAction $createJudgingSetup,
+        private SaveJudgingSetupAction $saveJudgingSetup,
+        private AssignJudgeAction $assignJudge,
+    ) {}
+
+    public function build(DemoCast $cast, DemoCalendar $calendar, DemoCredentials $credentials): DemoWorld
+    {
+        $editionId = $this->edition($cast->ssg, $calendar);
+        $this->activateEdition->execute($cast->ssg, $editionId);
+        $events = [];
+
+        foreach (DemoScenario::events() as $spec) {
+            $events[$spec->name] = $this->event($cast, $editionId, $calendar, $spec, $credentials);
+        }
+
+        return new DemoWorld($editionId, $cast, $calendar, $events);
+    }
+
+    private function edition(ActorData $ssg, DemoCalendar $calendar): int
+    {
+        $edition = $this->saveEdition->execute($ssg, new SaveEditionData(
+            null,
+            DemoScenario::EDITION_NAME,
+            (int) $calendar->day(DemoScenario::TODAY_DAY)->format('Y'),
+            $calendar->firstDay,
+            $calendar->lastDay(),
+            DemoScenario::RELEASE_DELAY_MINUTES,
+            EditionKind::Real,
+        ));
+
+        $this->saveTieBreakRules->execute($ssg, new SaveTieBreakRulesData($edition->id, [
+            new TieBreakRuleData(1, TieRuleType::TotalPoints),
+            new TieBreakRuleData(2, TieRuleType::Manual),
+        ]));
+
+        return $edition->id;
+    }
+
+    private function event(DemoCast $cast, int $editionId, DemoCalendar $calendar, DemoEventSpec $spec, DemoCredentials $credentials): DemoEventRecord
+    {
+        $event = $this->saveEvent->execute($cast->ssg, new SaveEventData(
+            null,
+            $editionId,
+            $this->categoryId($spec->category),
+            $spec->name,
+            $spec->isJudged ? ScoringFormat::Rubric : ScoringFormat::RankPoints,
+            $spec->isScored,
+            $spec->isJudged,
+            TiePolicy::Average,
+            ForfeitPolicy::CloseGap,
+            RoundRule::None,
+            null,
+        ));
+
+        foreach ($spec->sessions as $session) {
+            $this->session($cast->ssg, $event->id, $calendar, $session);
+        }
+
+        $volunteer = $cast->volunteerFor($spec->index);
+
+        if (! $spec->isScored) {
+            return new DemoEventRecord($spec, $event->id, [], $volunteer, [], null, []);
+        }
+
+        $this->savePointsTable->execute($cast->ssg, new SavePointsTableData($event->id, $this->pointsRows()));
+        $this->assignVolunteers->execute($cast->ssg, new AssignVolunteersData($event->id, [new VolunteerInputData((int) $volunteer->id, true)]));
+
+        $roundIds = [];
+
+        foreach ($spec->rounds as $round) {
+            $roundIds[$round->name] = $this->saveRound->execute($cast->ssg, new SaveRoundData(null, $event->id, $round->name, $round->sequence, RoundKind::Informational, []))->id;
+        }
+
+        if (! $spec->isJudged) {
+            return new DemoEventRecord($spec, $event->id, $this->entryIds($event->id), $volunteer, $roundIds, null, []);
+        }
+
+        $judgedRoundId = $this->saveRound->execute($cast->ssg, new SaveRoundData(null, $event->id, self::JUDGED_ROUND_NAME, 1, RoundKind::Judged, []))->id;
+        $judges = $this->judging($cast, $editionId, $event, $credentials);
+
+        return new DemoEventRecord($spec, $event->id, $this->entryIds($event->id), $volunteer, $roundIds, $judgedRoundId, $judges);
+    }
+
+    private function session(ActorData $ssg, int $eventId, DemoCalendar $calendar, DemoSessionSpec $session): void
+    {
+        $this->saveSession->execute($ssg, new SaveSessionData(
+            null,
+            $eventId,
+            $session->venue === null ? null : $this->venueId($session->venue),
+            $calendar->at($session->day, $session->startsAt),
+            $session->endsAt === null ? null : $calendar->at($session->day, $session->endsAt),
+            $session->label,
+            (string) $session->day,
+        ));
+    }
+
+    /**
+     * @return list<DemoJudge>
+     */
+    private function judging(DemoCast $cast, int $editionId, EventData $event, DemoCredentials $credentials): array
+    {
+        $this->createJudgingSetup->execute(ActorData::system(), $editionId, $event->id);
+
+        $criteria = [];
+
+        foreach (DemoScenario::CRITERIA as $criterion) {
+            $criteria[] = new CriterionInputData(null, $criterion['name'], $criterion['weightHundredths']);
+        }
+
+        $this->saveJudgingSetup->execute($cast->ssg, new SaveJudgingSetupData(
+            $event->id,
+            JudgeMethod::Average,
+            new ScaleData(self::SCALE_MIN_THOUSANDTHS, self::SCALE_MAX_THOUSANDTHS, self::SCALE_STEP_THOUSANDTHS),
+            $criteria,
+        ));
+
+        $panel = DemoScenario::JUDGE_PANELS[$event->name] ?? throw new RuntimeException('No demo judge panel for '.$event->name.'.');
+        $judges = [];
+
+        foreach (self::ORDINALS as $seat => $ordinal) {
+            $issued = $this->assignJudge->execute($cast->ssg, new AssignJudgeData(
+                $event->id,
+                $panel.'-J'.($seat + 1),
+                'Demo Judge '.$event->name.' '.$ordinal,
+                'Demo panel',
+            ));
+
+            $judges[] = new DemoJudge($issued->judgeId, $issued->handle);
+            $credentials->add('Judge, '.$event->name, $issued->handle, $issued->pin);
+        }
+
+        return $judges;
+    }
+
+    /**
+     * @return list<PointsRowData>
+     */
+    private function pointsRows(): array
+    {
+        $rows = [];
+
+        foreach (DemoScenario::POINTS_TENTHS as $index => $tenths) {
+            $rows[] = new PointsRowData($index + 1, $tenths);
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    private function entryIds(int $eventId): array
+    {
+        $codes = Department::query()->pluck('code', 'id');
+        $ids = [];
+
+        foreach (EventEntry::query()->where('event_id', $eventId)->get(['id', 'department_id']) as $entry) {
+            $code = $codes->get($entry->department_id);
+            $ids[is_string($code) ? $code : throw new RuntimeException('An entry has an unknown department.')] = $entry->id;
+        }
+
+        return $ids;
+    }
+
+    private function categoryId(string $slug): int
+    {
+        $id = Category::query()->where('slug', $slug)->value('id');
+
+        return is_int($id) ? $id : throw new RuntimeException('Run the reference seeders first: category '.$slug.' is missing.');
+    }
+
+    private function venueId(string $name): int
+    {
+        $id = Venue::query()->where('name', $name)->value('id');
+
+        return is_int($id) ? $id : throw new RuntimeException('Run the reference seeders first: venue '.$name.' is missing.');
+    }
+}
