@@ -6,7 +6,7 @@
 | Answers | Which departments, categories and venues are seeded. What the two reference schedules contain. How many scoreable events there are and on what basis. Which problems the source schedules have |
 | Owns IDs | Data quality issues `DQ-F1` to `DQ-F10`, `DQ-S1` to `DQ-S10` |
 | Related | [07-data-model.md](07-data-model.md), [21-delivery-plan.md](21-delivery-plan.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [27-open-items.md](27-open-items.md) |
-| Status | Rebuilt in TB-2 from the two PDFs in `docs/reference/`, which are the source. The 2026 event list is not known (OI-49). Seeders checked 2026-11-01. History in [30-change-log.md](30-change-log.md) section L |
+| Status | Rebuilt in TB-2 from the two PDFs in `docs/reference/`, which are the source. The 2026 event list is not known (OI-49). Updated 2026-11-01 in SEMS-17 with the demo schedule. History in [30-change-log.md](30-change-log.md) section M |
 
 ## Seed data
 
@@ -110,6 +110,38 @@ Softball,Sports,Open Field,0.5,08:00,15:00,rank_points,TRUE
 ```
 
 The import is a Release 2 feature (FR-EVT-015) with a dry-run preview.
+
+## Demo schedule
+
+`DemoIntramuralsSeeder` builds a local demo edition from both schedules (D50). Its data lives in one place, `database/seeders/Demo/DemoScenario.php`. Every value below is a demo value, not the 2026 event list (OI-49).
+
+- Events: the FLORA 2026 events plus the 11 events only SIDHI 2025 has (Mobile Legends, Stumble Guys, Tekken 8, Valorant, Dramatic Skit, Editorial Cartooning, Editorial Writing, Extemporaneous Speaking, Quiz Bowl, Trailer Making: Drama Parody, Socio Night). That is 52 scored events and 7 not scored, 59 events with 93 sessions.
+- Not scored (`is_scored = false`, OI-46, OI-47): Eucharistic Celebration, Evangelical Service, Islamic Service, Opening Ceremony, Likas Teatro Play, Closing Ceremony, Awarding.
+- An event in both schedules keeps its FLORA sessions. A SIDHI-only event keeps its SIDHI day, time and end time.
+- Days are relative to the day the seeder runs: Day 0 to Day 5, with today as Day 3 in Asia/Manila. No calendar date is written into the data (OI-43).
+- Basketball and Volleyball are split into Men and Women events that share the sessions, and no other event is split (OI-98).
+- Chess stays Sports, as both schedules colour it.
+
+Data quality resolutions the demo applies. Each one is **ASSUMED for the demo only**.
+
+| Issue | Demo resolution |
+|---|---|
+| DQ-F1, DQ-F2 | Not used: the demo takes no titles from the PDF |
+| DQ-F3 | Luksong Tinik at 2:00 PM |
+| DQ-F4 | Not used: sessions are stored by day and time |
+| DQ-F5, DQ-S2 | Likas Teatro Play takes the SIDHI time, 08:00 to 17:00, at the Auditorium on Day 4, and is not scored (OI-47) |
+| DQ-F6 | Debate Rounds 3 and 4 (Auditorium) and Short Film Making Editing (LS 409) are separate sessions of their events at 7:00 AM on Day 2 |
+| DQ-F7 | A FLORA session has no end time, and the seeder leaves it empty (D33) |
+| DQ-F8, DQ-S10 | One event with one session per day it is played |
+| DQ-F9, DQ-S9 | The Eucharistic Celebration and the Evangelical and Islamic Services are not scored. The SIDHI Eucharistic Mass is the FLORA Eucharistic Celebration |
+| DQ-F10 | Closing Ceremony, Battle of the Bands and Awarding are three events with one 5:30 PM session each at Covered Area 1 |
+| DQ-S1 | Not used: Darts keeps its FLORA session (Day 2, RB) |
+| DQ-S3 | Not used: the demo takes no dates from the PDF |
+| DQ-S4 | "Field" is not used. "LS 409 & 411" is split: Trailer Making Editing at LS 409, Editorial Writing at LS 409, Editorial Cartooning at LS 411 |
+| DQ-S5 | AVR 1 is used for the Islamic Service. The Debate Semi-Finals keep the FLORA venue, HRM Building |
+| DQ-S6 | Esports stay in Sports |
+| DQ-S7 | Editorial Writing and Editorial Cartooning are two events, each with its own judging session at LS 411 on Day 4 |
+| DQ-S8 | SIDHI Day 0.5 is Day 0 |
 
 ## Transcription of FLORA 2026
 

@@ -7,7 +7,7 @@
 | Owns IDs | Transitions `T1` to `T14`, audit rules `AUD-01` to `AUD-08` |
 | Decisions | D6, D10, D11, D26, D28 in [26-decisions.md](26-decisions.md) |
 | Related | [07-data-model.md](07-data-model.md), [09-scoring-rules.md](09-scoring-rules.md), [10-judging-rules.md](10-judging-rules.md), [15-roles-and-permissions.md](15-roles-and-permissions.md) |
-| Status | Only COA approves, rejects, corrects, locks, reopens or unlocks. Checked against the code 2026-11-01. History in [30-change-log.md](30-change-log.md) section L |
+| Status | Only COA approves, rejects, corrects, locks, reopens or unlocks. Checked against the code 2026-11-01. History in [30-change-log.md](30-change-log.md) sections L and M (SEMS-17) |
 
 ## Event result lifecycle (what staff see)
 
@@ -81,7 +81,7 @@ Every transition has an actor. Guards are checked inside the Action, after the p
 | T5 | Under review | Approved (corrected) | COA member | Reason of at least 10 characters. Diff saved | **New row** with `corrected = true`, state Approved. The old row becomes Superseded. Pointer update, recompute, audit, notify the volunteer | `corrected_approved` |
 | T6 | Submitted or Under review | Rejected | COA member | Reason of at least 10 characters | Notify the volunteer. Audit | `rejected` |
 | T7 | Rejected | Draft | Volunteer | Assigned to the event | **New row**, next version number. Audit | none |
-| T8 | Approved | Locked | COA member | The final ranking has an official version (Approved or Locked), and so does every round the event defines, and no newer version of any of them is waiting. A defined round that has no result at all blocks the lock with "Round X has no approved result" (`LockReadiness`) | Set `locked_at` on the version and, through Events' `MarkEventLockedAction`, `events.locked_at`. Audit. Notify | `locked` |
+| T8 | Approved | Locked | COA member | The final ranking has an official version (Approved or Locked), and so does every round the event defines, and no newer version of any of them is waiting. A defined round that has no result at all blocks the lock with "Round X has no approved result" (`LockReadiness`). A judged round whose tabulation is the final ranking has no result of its own and is covered by the final ranking (`RoundScope::feedsFinalRanking`, SEMS-17) | Set `locked_at` on the version and, through Events' `MarkEventLockedAction`, `events.locked_at`. Audit. Notify | `locked` |
 | T9 | Approved or Locked | Reopened | COA member | Justification of at least 20 characters | **New row** in Reopened with `reopened_from_id`. Event shows "under review" to staff. The previous version stays official. Audit | `reopened` |
 | T10 | Reopened | Approved | COA member | Revision valid | The old official version becomes Superseded. Pointer update, recompute. **Corrected** tag on the next public release. Audit | `reopen_approved` |
 | T11 | Reopened | Discarded | COA member | Reason | The event returns to its previous state. Audit | `reopen_discarded` |
@@ -150,7 +150,7 @@ Notes:
 | AUD-07 | COA can export the audit log for a date range as CSV (R2, FR-AUD-004) |
 | AUD-08 | The audit viewer is filterable and visible to COA and JPG (FR-AUD-004) |
 
-Audit action catalogue. Names marked `*` were proposals in TB-2 and are now implemented. The code holds 51 actions (`app/Shared/Audit/AuditAction.php`) and this table lists the main ones. The full list is in [07-data-model.md](07-data-model.md).
+Audit action catalogue. Names marked `*` were proposals in TB-2 and are now implemented. The code holds 52 actions (`app/Shared/Audit/AuditAction.php`) and this table lists the main ones. The full list is in [07-data-model.md](07-data-model.md).
 
 | Group | Actions |
 |---|---|
@@ -160,3 +160,4 @@ Audit action catalogue. Names marked `*` were proposals in TB-2 and are now impl
 | Auth | `auth.login_failed`*, `auth.lockout`, `auth.denied`, `account.created`*, `account.deactivated`*, `account.password_reset` |
 | Setup | `event.created`*, `event.updated`*, `event.rescheduled`, `points_table.updated`*, `settings.updated`*, `edition.updated`* |
 | Standings and release | `standings.recomputed`*, `tie.decided`*, `release.run`* |
+| Local demo | `demo.purged`, written once by `sems:demo:purge` (D50) |

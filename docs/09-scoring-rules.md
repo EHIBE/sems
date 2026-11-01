@@ -7,7 +7,7 @@
 | Owns IDs | Worked examples `EX-A` to `EX-G`. Requirements are `FR-SCR-*` in [02-functional-requirements.md](02-functional-requirements.md) |
 | Decisions | D9 to D14, D28, D29 in [26-decisions.md](26-decisions.md) |
 | Related | [10-judging-rules.md](10-judging-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [07-data-model.md](07-data-model.md), [14-public-ranking.md](14-public-ranking.md) |
-| Status | **No point values are defined** (D13, OI-07). Numbers below are illustrative. Checked against the engines 2026-11-01. History in [30-change-log.md](30-change-log.md) section L |
+| Status | **No point values are defined** (D13, OI-07). Numbers below are illustrative. Checked against the engines 2026-11-01. History in [30-change-log.md](30-change-log.md) sections L and M (SEMS-17) |
 
 ## Concepts
 
@@ -81,6 +81,7 @@ The lock does not lift by itself. A reopen of a locked result clears the event l
 - Round results appear in the volunteer app, the COA queue and the staff panels for context. The public page and the public snapshot show final rankings only.
 - Round results never change standings (D12).
 - A round the event defines still needs an approved result before the event can be locked: the lock (T8) is refused with "Round X has no approved result" ([11-verification-and-audit.md](11-verification-and-audit.md)).
+- The exception is a judged round whose tabulation is the event's final ranking: the only judged round, or the last judged round under `last_round_only` (`RoundScope::feedsFinalRanking`). It has no result of its own, and the approved final ranking covers it. Fixed in SEMS-17, when the lock refused every judged event.
 - Some events derive the final ranking from rounds. A per-event **round combination rule** says how: `last_round_only`, `sum_of_round_scores`, `weighted_rounds`. This does not contradict D12, because it still produces one final ranking per event. Which events need it is OI-50. Default: the final ranking is entered directly by the volunteer, or for a judged event it is the tabulated ranking of its judging round, and the other rounds are informational. A judged event with exactly one judged round, which is how Hiyas is configured until OI-02 is answered, gets its final ranking from that round's tabulation. Events with several judged rounds need OI-50. As built only `last_round_only` has an effect. SSG can still pick `sum_of_round_scores` and `weighted_rounds` on the event form, and nothing uses them (OI-92).
 
 ## Round-robin events (R2)

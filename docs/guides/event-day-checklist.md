@@ -19,7 +19,7 @@ The full runbook, with every command, is [23 Event-day runbook](../23-runbook.md
 - [ ] Stop the scheduler for five minutes and check that the public page does not leak anything and recovers.
 - [ ] The JPG **System health** page is green: scheduler, queue, release lag, backup, disk.
 - [ ] The frequent backup setting is on for event days.
-- [ ] The real edition is active. Rehearsal accounts are deactivated.
+- [ ] The real edition is active. Rehearsal accounts are deactivated. No demo edition and no `demo.*` account exist on the host (the demo is local only).
 - [ ] Phones are charged. Volunteers and judges have signed in once.
 - [ ] The paper kit is packed: score sheets, pens, event lists, the department list, an offline copy of the standings, phone numbers.
 

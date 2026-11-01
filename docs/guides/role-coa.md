@@ -39,7 +39,7 @@ Sign in at `/coa` with the email and password JPG gave you. You change the passw
 
 | Need | Action |
 |---|---|
-| The event is finished | **Lock event** on the Event lifecycle page. It needs an approved result for the final ranking and for every round |
+| The event is finished | **Lock event** on the Event lifecycle page. It needs an approved result for the final ranking and for every round. A judged event's judging round counts as done once its final ranking is approved |
 | A mistake is found later | **Reopen**, with a justification of at least 20 characters. Fix it, then approve it again, or **Discard reopen** to keep the old one. The public page shows a **Corrected** tag |
 | A judge must change locked scores | Unlock their round on **Judging progress**, with a reason |
 | A result arrived on paper | Enter it with the audit reason "late entry from paper" |

@@ -4,9 +4,9 @@
 |---|---|
 | Topic | What changed between PRD v0.9 and the current docs, which defects were found, and which findings are still open |
 | Answers | What was wrong in v0.9. What was fixed and where it lives now. What was added. What was left open and why |
-| Owns IDs | `CL-01` to `CL-153` |
+| Owns IDs | `CL-01` to `CL-161` |
 | Related | [01-prd.md](01-prd.md), [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md) |
-| Status | One section per ticket, A to L. Section L is SEMS-16, 2026-11-01. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
+| Status | One section per ticket, A to M. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
 
 ## Version history
 
@@ -323,3 +323,28 @@ Findings left open by SEMS-15. Each is recorded and not decided.
 | CL-151 | `31-agent-recipes.md` was added: ten recipes (R-1 to R-10) for an API endpoint, a Filament action, an Action, a pure engine, a migration, a channel, an access-matrix row, a PWA screen, a scheduled command and a feature provider, each with the real reference classes and the tests it needs. The map gained a task index with the docs and code to read per kind of task, and rows for the recipes and the prompt template | [31-agent-recipes.md](31-agent-recipes.md), [README.md](README.md) |
 | CL-152 | Eleven human guides were added in the new folder `docs/guides/`: overview, roadmap, one guide per role (SSG, COA, TVP, volunteer, judge), the event-day checklist, the result journey, developer onboarding, and deploy and restore. They use the on-screen labels, put internal IDs in a closing Sources line, own no fact, and carry Mermaid diagrams for the system context, the phases, the critical path, the result path and states, incident triage, the fallback ladder, the gate pipeline and the deployment topology. The map gained a section for human readers and a rule for guides | `docs/guides/`, [README.md](README.md) |
 | CL-153 | `CLAUDE.md` was brought to 2026-11-01: a SEMS-16 state line, the SEMS-15 merge and the branch history, the class name of `PanelNavigationGroup`, Reporting as Release 2, the MySQL 8.4 CI job, the counts of open items, decisions, plan steps and risks, the pagination and idempotency exceptions that the API docs already state, a pending queue ordered by the plan steps, and drift rows 39 to 41 | `CLAUDE.md` |
+
+
+## M. The SEMS-17 demo intramurals
+
+A local seeder now plays a whole intramurals through the real Actions so every surface can be shown with live-looking data. Running it exposed one code defect and several doc gaps.
+
+| ID | Change | Where |
+|---|---|---|
+| CL-154 | `DemoIntramuralsSeeder` builds the local demo edition `SEMS Demo Intramurals` (kind real, active) from the FLORA 2026 and SIDHI 2025 schedules: 59 events, 93 sessions, 18 demo accounts, 15 judge seats, and three days of history plus today through the real Actions, released only by `sems:release-due`. Local and testing only, refused beside another real edition and on a second run | [23-runbook.md](23-runbook.md#demo-data), [26-decisions.md](26-decisions.md) D50 |
+| CL-155 | Defect found by the simulation: COA could never lock a judged event whose only judged round is tabulated into the final ranking, because `LockReadiness` asked for a round result that no flow creates ("Round Final round has no approved result"). `RoundScope` moved from Judging to Scoring and gained `feedsFinalRanking()`, and `LockReadiness` skips such a round. The last judged round under `last_round_only` is covered the same way. Two regression tests failed before the fix | `app/Features/Scoring/Support/RoundScope.php`, `app/Features/Verification/Support/LockReadiness.php`, [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md) T8, [guides/role-coa.md](guides/role-coa.md) |
+| CL-156 | `ScenarioClock` (a settable `Clock`) was added to the shared kernel. The seeder binds it only while it runs and restores the system clock afterwards | `app/Shared/Support/ScenarioClock.php`, D50 |
+| CL-157 | Local commands `sems:demo:advance` (one step per run through the real Actions) and `sems:demo:purge` (results and snapshots deleted, edition closed, demo notice cleared, demo accounts deactivated) were added in `routes/console.php`, with the audit action `demo.purged` (52 actions) | [23-runbook.md](23-runbook.md#commands-as-built), [07-data-model.md](07-data-model.md), [11-verification-and-audit.md](11-verification-and-audit.md) |
+| CL-158 | The demo schedule and every data quality resolution it applies were recorded, each ASSUMED for the demo only | [29-reference-data.md](29-reference-data.md#demo-schedule) |
+| CL-159 | D50 records the local demo edition and scopes D41 and PRV-08 to it. OI-96 (Corrected tag on a correction made before the first release), OI-97 (judges of past events cannot sign in to a demo) and OI-98 (demo gender splits) were added. OI-69 now carries the query counts measured with the demo data, OI-75 and OI-92 were brought to the code | [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md) |
+| CL-160 | The rehearsal paragraph of 20 no longer says "fake departments" (the five departments are fixed, D2). The new tests were listed (`DemoIntramuralsSeederTest`, `DemoIntramuralsCommandsTest`), recipe R-11 was added for a simulation seeder, the docs map gained a task row, and the README, the developer onboarding guide and the event-day checklist name the demo data and its clean-up | [20-testing.md](20-testing.md), [31-agent-recipes.md](31-agent-recipes.md), [README.md](README.md), [guides/developer-onboarding.md](guides/developer-onboarding.md), [guides/event-day-checklist.md](guides/event-day-checklist.md) |
+| CL-161 | `CLAUDE.md` was brought to the SEMS-17 state: state line, commands, pending queue and drift rows 42 to 45 | `CLAUDE.md` |
+
+Findings left open:
+
+| Finding | Open item |
+|---|---|
+| A correction made before the first release shows "Corrected" publicly with no previous ranks | OI-96 |
+| Judges of an event whose last session ended over six hours ago cannot sign in, so a demo cannot show the judge app for past judged events | OI-97 |
+| The demo splits only Basketball and Volleyball by gender | OI-98 |
+| COA and TVP list pages query inside a loop, bounded by the page size | OI-69 |

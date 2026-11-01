@@ -4,9 +4,9 @@
 |---|---|
 | Topic | Everything that is not decided, with a default, an owner and a date, plus the assumptions the docs rely on |
 | Answers | What is still unknown. What default the docs use meanwhile. Who must answer and by when. Which unknowns of the original brief map to which item |
-| Owns IDs | `OI-01` to `OI-95`, assumptions `A1` to `A15` |
+| Owns IDs | `OI-01` to `OI-98`, assumptions `A1` to `A16` |
 | Related | [26-decisions.md](26-decisions.md), [21-delivery-plan.md](21-delivery-plan.md) |
-| Status | 95 items, 93 open and 2 closed (OI-45, OI-80), checked 2026-11-01. Long entries have a detail section. No item is closed by guessing. History in [30-change-log.md](30-change-log.md) section L |
+| Status | 98 items, 96 open and 2 closed (OI-45, OI-80), updated 2026-11-01 in SEMS-17. Long entries have a detail section. No item is closed by guessing. History in [30-change-log.md](30-change-log.md) section M |
 
 Priority: **P1** blocks build or go-live. **P2** is needed before the freeze. **P3** can wait. Status is Open unless stated. An open item is never closed by guessing. It is closed by an answer from its owner, which then becomes a decision in [26-decisions.md](26-decisions.md).
 
@@ -82,13 +82,13 @@ Priority: **P1** blocks build or go-live. **P2** is needed before the freeze. **
 | OI-66 | The nightly command that recomputes the standings and compares them with the stored snapshot ([09-scoring-rules.md](09-scoring-rules.md)) is not built | Standings are recomputed in the transaction of each approval, correction and tie decision, by the release run for the released view, and by the COA recompute button. Each snapshot stores an `inputs_hash`, and a recompute with unchanged inputs writes nothing. Nothing compares the stored rows with a fresh run, so drift would show only on the next change | JPG | Nov 27 | P2 | Open |
 | OI-67 | Notification preferences (FR-NTF-008), web push (FR-NTF-004), Telegram and Messenger posting (FR-NTF-005, FR-NTF-006, OI-12), email (FR-NTF-007) and digest collapsing (FR-NTF-011) are not built. The channel enum names them and only `database` and `reverb` deliver | In-app delivery with the delivery log (`notification_log`). No `notification_preferences` or `push_subscriptions` table exists | JPG, SSG, TVP | R2 | P3 | Open |
 | OI-68 | The judge PIN card is printed from a modal with the browser's print command (`window.print()`). It has no designed layout, no PDF and no batch print | The PIN is shown once and never stored in clear text. SSG prints the modal or copies the PIN before closing it | SSG | R2 | P3 | Open |
-| OI-69 | The COA review queue shows at most 100 results and has no paging, and three reads query inside a loop. [Detail](#oi-69) | As built. The row cap and the page size (25 by default, 100 at most) bound the cost. Batch methods on the three contracts are needed, and the load test shows whether the cost matters | JPG | Nov 27 | P3 | Open |
+| OI-69 | The COA review queue shows at most 100 results and has no paging, and three reads query inside a loop. SEMS-17 measured the cost with the demo data. [Detail](#oi-69) | As built. The row cap and the page size (25 by default, 100 at most) bound the cost. Batch methods on the three contracts are needed, and the load test shows whether the cost matters | JPG | Nov 27 | P3 | Open |
 | OI-70 | Nothing ran on a real host. [Detail](#oi-70) | The templates in `deploy/` were written from the docs. S5 and the restore drill are exit criteria of the Nov 27 freeze | JPG, NDDU IT | Nov 27 | P1 | Open |
 | OI-71 | Nothing ran on a real device or in a real browser. Spike S3 (the outbox through an app kill and airplane mode on a real iPhone and a low-end Android), spike S7 (`pest-plugin-browser`), the install and offline flows, and the WCAG 2.2 AA checks (OI-19) are not done | The logic is covered by unit and feature tests. A manual sync button is always present ([22-risks-and-contingencies.md](22-risks-and-contingencies.md)) | JPG | Oct 18 for S3, Nov 27 for the rest | P2 | Open |
 | OI-72 | In TB-11 MySQL 8.4 was exercised for the earliest migrations and one MySQL-only test. The suite runs on SQLite. The CHECK constraints of seven migrations are created behind `DB::getDriverName() === 'mysql'` guards that SQLite never runs, and the Actions validate the same rules on every engine | The first real run of the JPG Health page on MySQL found a reserved word used as an alias in raw SQL (CL-86), so MySQL-only faults exist that the SQLite suite cannot see. [Detail](#oi-72) | JPG | Nov 1 | P2 | Open |
 | OI-73 | The first-route JavaScript of the volunteer PWA is above NFR-PERF-001 (150 KB gzipped): about 161 KB after SEMS-15, while the judge app is about 138 KB. [Detail](#oi-73) | Kept as built. [Detail](#oi-73) | JPG | Nov 27 | P2 | Open |
 | OI-74 | The frontend Vitest suites (`npm test`, which runs `vp test run`) run inside `composer ci:check` and so in the CI workflow (added at the end of TB-11), but they run without a DOM environment (no `jsdom` or `happy-dom`), so components are rendered to a string and never mounted | None needed for the gate. A DOM environment package (`jsdom` or `happy-dom`) needs approval | JPG | Nov 1 | P2 | Open |
-| OI-75 | The 2026 events are not seeded, and a rehearsal edition is not a copy of the real one. `DatabaseSeeder` seeds departments, categories and venues, plus the fixed local accounts in `local` and `testing` only. `DemoRehearsalSeeder` creates an invented rehearsal edition: five rank events and one judged event, four staff accounts, one volunteer per department and three judges. [Detail](#oi-75) | SSG enters the 2026 events in the SSG panel. A CSV import is Release 2 | JPG, SSG | Oct 25 | P2 | Open |
+| OI-75 | The 2026 events are not seeded, and a rehearsal edition is not a copy of the real one. `DemoIntramuralsSeeder` now seeds a local demo edition from the reference schedules (D50), but no real 2026 edition is seeded. [Detail](#oi-75) | SSG enters the 2026 events in the SSG panel. A CSV import is Release 2 | JPG, SSG | Oct 25 | P2 | Open |
 | OI-76 | Release 2 and stretch items are not built: two-factor sign-in for `jpg_admin`, `ssg_officer` and `coa_member` (D34, FR-ACC-011), exports and certification (the Reporting feature, the audit export of FR-AUD-004), the log viewer and Pulse (FR-JPG-005, FR-JPG-010), the judging methods `trimmed_mean` and `rank_sum` (OI-01), and the audit hash chain with `sems:audit:verify` (S-6, FR-AUD-003) | Not built. `audit_log` has no hash columns and Filament's `multiFactorAuthentication()` is not enabled | JPG | R2 | P3 | Open |
 | OI-77 | `spatie/laravel-data` and `intervention/image` are installed and no application class uses them: the DTOs are plain `final readonly` classes and `PhotoStore` uses GD | Keep them installed until a decision. Removing a package is a dependency change that needs approval | JPG | Oct 18 | P3 | Open |
 | OI-78 | Three settings are stored and editable and nothing reads them: `accounts.idle_timeout_minutes`, `flags.maintenance_banner` and `maintenance.banner_text` (FR-ACC-012, FR-JPG-006) | The panel idle timeout is the session lifetime (`SESSION_LIFETIME`, 120 minutes), and no maintenance banner is shown. Wire the three keys or remove them | JPG | Nov 1 | P2 | Open |
@@ -105,10 +105,13 @@ Priority: **P1** blocks build or go-live. **P2** is needed before the freeze. **
 | OI-89 | Usage rules for the SEMS mark (D48) that the artwork does not set: a minimum clear space, a minimum size for the mark and for the wordmark, and a misuse list (for example stretching, outlines, effects, rotation, recolouring the middle segment) | None set. What the shipped files do (24 units above and below, none at the sides of the lockups, a 16 px favicon on a tile, a 14 px wordmark in the public footer) is listed in [16-ux-and-ui.md](16-ux-and-ui.md) | JPG | Not set | Not set | Open |
 | OI-90 | The volunteer and judge apps cannot be used while the privacy notice is empty. [Detail](#oi-90) | As built. SSG writes the notice in the SSG panel (the `PrivacyNotice` setting) before volunteers and judges sign in | SSG | Not set | P1 | Open |
 | OI-91 | Volunteers can send `disqualified` and `no_show` in a result. [09-scoring-rules.md](09-scoring-rules.md) says `disqualified` is COA only and `no_show` is reported by SSG and confirmed by COA. `ResultPayload` accepts every entry status and the volunteer form offers all four | As built. COA sees every status in the review and corrects it with a reason. The owners decide whether the volunteer form and the API should refuse the two statuses | COA, SSG | Nov 27 | P2 | Open |
-| OI-92 | The event form lets SSG pick the round rules `sum_of_round_scores` and `weighted_rounds` and the `round_robin` format, and nothing uses them. Only `none` and `last_round_only` have an effect (`RoundScope`) | As built. Hide the two rules and the format until OI-50 and OI-03 are answered and built, or build them | SSG, JPG | Nov 27 | P2 | Open |
+| OI-92 | The event form lets SSG pick the round rules `sum_of_round_scores` and `weighted_rounds` and the `round_robin` format, and nothing uses them. Only `none` and `last_round_only` have an effect (`RoundScope`, in `app/Features/Scoring/Support/RoundScope.php` since SEMS-17) | As built. Hide the two rules and the format until OI-50 and OI-03 are answered and built, or build them | SSG, JPG | Nov 27 | P2 | Open |
 | OI-93 | PRV-06 puts the SSG privacy notice in the public page footer. The footer shows a fixed statement (no cookies, no personal data) and does not read the `PrivacyNotice` setting | As built. The staff login and both PWAs show the SSG text. The DPO review (OI-38) decides whether the public footer needs the full notice | SSG, DPO | Nov 27 | P2 | Open |
 | OI-94 | No date is set for switching to the fallback VPS when the university host is not answered (OI-35, OI-36). Spike S5, HTTPS, the restore drill and the load test all need a host before the Nov 27 freeze (OI-70) | None. [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) names the VPS as the fallback and gives no trigger date | JPG, SSG | Before S5 can start | P1 | Open |
 | OI-95 | No rule says what happens when a Nov 27 freeze exit fails (the load test or the restore drill) while the core loop works. FB-2 triggers only when the core loop is not stable ([22-risks-and-contingencies.md](22-risks-and-contingencies.md)) | None | JPG, SSG | Nov 20 | P1 | Open |
+| OI-96 | A COA correction (T5) made before the first release still shows the Corrected tag on the public page, with no previous ranks. Seen for Larong Pinoy Competition in the demo. [Detail](#oi-96) | As built. The tag shows for any released version with `corrected = true` | COA, TVP, SSG | Nov 27 | P3 | Open |
+| OI-97 | A judge cannot sign in once the event's last session ended more than six hours ago (D42), so a demo or a rehearsal cannot show the judge app for a judged event in the past. [Detail](#oi-97) | As built (D42) | SSG, JPG | Before the rehearsal | P3 | Open |
+| OI-98 | The demo seeder splits only Basketball and Volleyball into Men and Women events, because neither reference schedule shows gender splits (OI-08, OI-54) | ASSUMED for the demo only (D50, A16). The real split comes with the 2026 event list | SSG | With OI-49 | P3 | Open |
 
 ## Traceability from the unknowns of the original brief
 
@@ -142,6 +145,7 @@ The unknowns U1 to U12 were flagged in the source prompt (`docs/reference/trackb
 | TB-11 build | Shared kernel, two dependency edges, the rehearsal reset exception, rehearsal point values, judge token expiry, the `frontend/` and `deploy/` folders, the UI kit and zod | Answered during the build, recorded 2026-10-10 as D38 to D43. What the build left unverified or unbuilt is OI-65 to OI-80 |
 | TB-11 review pass | The scoring lock, which edition COA and TVP see, closing an edition with unreleased results | Recorded 2026-10-10 as D44 to D46 from the fixed code, with no owner answer. What the pass left open is OI-81 to OI-86 |
 | SEMS-15 design | Design direction, the SEMS mark, the public page font, the share image, the theme key, the COA and TVP landing pages, the behaviour fixes | Answered by the owner during SEMS-15, 2026-10-26. The mark is D48. What the ticket left open is OI-87 to OI-90 |
+| SEMS-17 demo data | Edition kind, accounts, credentials, event list, timeline, points and judging, live mode, time control, privacy notice, photos, local database, scope of fixes | Owner chose all defaults, 2026-11-01. Recorded as D50. What the simulation left open is OI-96 to OI-98 |
 
 ## Assumptions
 
@@ -162,6 +166,7 @@ The unknowns U1 to U12 were flagged in the source prompt (`docs/reference/trackb
 | A13 | The host values in `deploy/` (the domain `sems.example.edu.ph`, the `php8.5-fpm` socket, paths under `/var/www/sems`, Reverb on 127.0.0.1:8080, two queue workers) are templates (OI-26, OI-35, OI-36) | The files need host-specific edits before the first deploy |
 | A14 | Tied points under `average` are rounded half up to one decimal in integer tenths (OI-57) | Points differ by 0.1 per tied entry and the conservation invariant changes |
 | A15 | With no edition selected and no real edition active, COA and TVP work in the only open rehearsal edition (D45, OI-81) | COA and TVP see no edition, or the wrong one, during a rehearsal |
+| A16 | The demo scenario values are demo only (D50): the union of the two schedules as the event list, the Basketball and Volleyball gender splits, the five judged events, the criteria Technique 30, Performance 40 and Overall impact 30, a default session length of 2 hours and a 15-minute result lag used for timing | None for a real edition. A demo shown as real data would mislead |
 
 ## Details
 
@@ -204,7 +209,8 @@ Item:
 - The event lifecycle page issues about three queries per event row (`ResultVersions::latestPerScope`, `ResultVersions::find` for the official version and `EventCatalog::sessions` for an event with no result), and a page holds up to 100 rows.
 - The review queue reads round names once per event through `RoundCatalog`.
 - The COA activity feed (`Decisions::feed`, shown to COA, SSG and TVP) reads the result version of each decision on the page one by one through `ResultVersions::find`.
-- ARC-11 forbids queries in loops
+- ARC-11 forbids queries in loops.
+- SEMS-17 measured page loads in the feature tests with the demo data (52 scored events, 31 result versions): about 91 queries on the COA event lifecycle page, 72 on the COA dashboard, 56 on the TVP result feed, 37 to 40 on the COA activity pages and 18 to 19 on a COA review page. Every count is bounded by the page size. `EventLifecycle::row` calls `latestPerScope`, `find` and `sessions` for each row
 
 ### OI-70
 
@@ -245,6 +251,7 @@ Default and as built:
 Item:
 
 - The 2026 events are not seeded, and a rehearsal edition is not a copy of the real one. `DatabaseSeeder` seeds departments, categories and venues, plus the fixed local accounts in `local` and `testing` only. `DemoRehearsalSeeder` creates an invented rehearsal edition: five rank events and one judged event, four staff accounts, one volunteer per department and three judges.
+- Since SEMS-17, `DemoIntramuralsSeeder` seeds a local demo edition from the two reference schedules ([29-reference-data.md](29-reference-data.md#demo-schedule), D50). It runs only in `local` and `testing` and is not a real 2026 edition.
 - FR-SET-004 and FR-SET-008 ask for a copy of events and entries and for sample events from the reference schedules
 
 ### OI-81
@@ -278,5 +285,22 @@ Item:
 - The volunteer and judge apps cannot be used while the privacy notice is empty.
 - Since SEMS-15 both `PrivacyView.vue` screens show "The privacy notice is not available yet" and refuse to record an acknowledgement of a blank notice, so a volunteer or judge stops at that step after signing in.
 - The staff login hides its notice block while the notice is empty.
-- The local notice is empty.
+- The local notice was empty until SEMS-17: `DemoIntramuralsSeeder` writes a demo placeholder when the notice is empty, and `sems:demo:purge` clears it again (D50). The real text is still missing.
 - OI-38 covers the DPO review of the text, not this
+
+### OI-96
+
+Item:
+
+- A COA correction (T5) made before the first release still shows the Corrected tag on the public page, with no previous ranks. The demo shows it for Larong Pinoy Competition.
+- PUB-08 speaks of a correction after release. FR-PUB-005 says a corrected result shows the tag and does not restrict it.
+- As built, the snapshot shows the tag for any released version with `corrected = true`.
+- COA, TVP and SSG decide whether the public tag shows only for corrections made after a release
+
+### OI-97
+
+Item:
+
+- A judge cannot sign in once the event's last session ended more than six hours ago (D42). When that session has no end time, the six hours count from 23:59:59 (Asia/Manila) on its date.
+- A demo or a rehearsal therefore cannot show the judge app for a judged event in the past. In the demo only Sabayang Pagbigkas (today) and the scheduled Hiyas ng NDDU and Battle of the Bands can sign in.
+- The owners decide whether a rehearsal needs a longer window

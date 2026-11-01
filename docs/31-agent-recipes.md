@@ -6,7 +6,7 @@
 | Answers | Which files to create or touch to add an API endpoint, a Filament action, an Action, an engine, a migration, a channel, an access-matrix row, a PWA screen or a scheduled command. Which tests prove it. Which registration step is easy to miss |
 | Owns IDs | none. The rules these recipes follow are owned by [04-architecture.md](04-architecture.md) (ARC), [05-feature-map.md](05-feature-map.md) (FEA), [08-api.md](08-api.md) (API, PT), [15-roles-and-permissions.md](15-roles-and-permissions.md) (ACL) and [20-testing.md](20-testing.md) (TST) |
 | Related | [../CLAUDE.md](../CLAUDE.md) (binding constraints), [README.md](README.md) (task-to-files index) |
-| Status | Written 2026-11-01 (SEMS-16) from the code. Every path below was checked to exist on that date |
+| Status | Written 2026-11-01 (SEMS-16) from the code. R-11 added in SEMS-17. Every path below was checked to exist on that date |
 
 Paths are shortened: `F/<Feature>` is `app/Features/<Feature>`, `S/` is `app/Shared/`. Each recipe names one reference example. Copy its shape, not its domain logic. Create PHP files with `php artisan make:<type> --no-interaction` and move them into the feature folder. Run `vendor/bin/pint --dirty --format agent` after any PHP change, then the narrowest tests.
 
@@ -161,6 +161,20 @@ Tests: `tests/Feature/Shared/ScheduleTest.php` pins the cadence. The provider te
 | 3 | Bindings in `register()`, policies, routes and commands in `boot()`. A rehearsal purger is tagged `RehearsalPurger::class` |
 
 Tests: `<Feature>FeatureProviderTest.php` ("is listed in the bootstrap providers", "serves its pages from the right panels only"), and `tests/Architecture/FeatureIsolationTest.php` picks the feature up from the map.
+
+## R-11 Demo or simulation seeder
+
+| Step | What to do |
+|---|---|
+| 1 | Seeder in `database/seeders`, helpers in a subfolder (copy `database/seeders/DemoIntramuralsSeeder.php` and `database/seeders/Demo/`). Never called by `DatabaseSeeder` |
+| 2 | Guard first (copy `Demo/DemoGuard.php`): `APP_ENV` `local` or `testing`, the reference data exists, and the data it would create does not. Refuse with one line and change nothing |
+| 3 | Bind a `ScenarioClock` with `Demo/DemoClockScope.php` and resolve the helpers inside it, so every Action gets the scenario clock. The system clock comes back in `finally` |
+| 4 | One `DB::transaction` for the whole run. Act as the real actor of each step through the real Actions. A direct model write only where no Action exists |
+| 5 | Release only through `sems:release-due`. Standings only through the Actions |
+| 6 | Print generated passwords and PINs once in a table. Store nothing in clear text |
+| 7 | Helper commands that no feature owns go in `routes/console.php`, local only and never scheduled |
+
+Tests (copy `tests/Feature/DemoIntramuralsSeederTest.php`): seed `DatabaseSeeder` first, then assert exact counts, the states, the audit rows and every refusal. When the seeder calls Artisan itself, capture its output with a `BufferedOutput` passed to `Kernel::call`, because a nested call replaces `Kernel::output()`.
 
 ## Finish every recipe
 

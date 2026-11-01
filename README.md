@@ -113,6 +113,14 @@ php artisan db:seed --class=DemoRehearsalSeeder
 
 This builds a small practice edition with events, volunteers and judges, and prints the logins **once** in your terminal. Copy them somewhere before you scroll away.
 
+For a demo that looks like a real intramurals in progress, run this instead (local only, and only while no real edition exists):
+
+```bash
+php artisan db:seed --class=DemoIntramuralsSeeder
+```
+
+It builds the 2026 demo edition from last year's schedules, with results that are released, waiting and under review, and prints the logins once. `php artisan sems:demo:advance` moves it one step forward, and `php artisan sems:demo:purge --force` clears it. Details: [docs/23-runbook.md](docs/23-runbook.md#demo-data).
+
 If you would rather have fixed logins for development, add a line to `.env`:
 
 ```
@@ -172,6 +180,8 @@ One thing that trips people up: rehearsal results never show on the public page.
 | Run every check the CI runs             | `composer ci:check` (slow, 14 to 25 minutes)      |
 | Fix code style                          | `vendor/bin/pint --dirty` and `npm run check:fix` |
 | Reset the practice edition              | `php artisan sems:rehearsal:reset --force`        |
+| Move the local demo one step forward    | `php artisan sems:demo:advance`                   |
+| Clear the local demo                    | `php artisan sems:demo:purge --force`             |
 | Publish results that are due            | `php artisan sems:release-due`                    |
 | Start fresh (wipes your local database) | `php artisan migrate:fresh --seed`                |
 

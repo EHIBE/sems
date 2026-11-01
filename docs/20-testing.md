@@ -7,7 +7,7 @@
 | Owns IDs | Rules `TST-01` to `TST-13` |
 | Decisions | D21, D24, D37, ADR-16, ADR-19, ADR-32 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [05-feature-map.md](05-feature-map.md), [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md) |
-| Status | Matches the hooks, the gate and CI as of 2026-11-01. Every count carries its date. History in [30-change-log.md](30-change-log.md) section L |
+| Status | Matches the hooks, the gate and CI as of 2026-11-01. Every count carries its date. History in [30-change-log.md](30-change-log.md) sections L and M (SEMS-17) |
 
 ## Rules
 
@@ -39,7 +39,7 @@
 | AccessMatrix | `tests/AccessMatrix` | The role by ability and role by route matrix |
 | Spikes | `tests/Spikes` | The Phase 0 spikes kept as tests: S2 (Filament action closure injection), S6 (panel discovery per feature folder) and S8 (generated columns and circular foreign keys) |
 
-The Pest binding covers `Feature`, `AccessMatrix`, `Spikes` and `../app/Features/*/Tests/Feature`, so the unit and architecture suites run without a database. Root `tests/` also has `Fixtures` (a fake feature and a fake protected action used to prove the arch and matrix tests detect violations), `Support` and the base `TestCase`. On 2026-11-01 the repository had 334 `*Test.php` files under `app/Features` (72 unit, 262 feature) and 28 under `tests/` (4 architecture, 3 access matrix, 3 spikes, 16 feature, 2 unit). Earlier counts are in [30-change-log.md](30-change-log.md).
+The Pest binding covers `Feature`, `AccessMatrix`, `Spikes` and `../app/Features/*/Tests/Feature`, so the unit and architecture suites run without a database. Root `tests/` also has `Fixtures` (a fake feature and a fake protected action used to prove the arch and matrix tests detect violations), `Support` and the base `TestCase`. On 2026-11-01 the repository had 334 `*Test.php` files under `app/Features` (72 unit, 262 feature) and 28 under `tests/` (4 architecture, 3 access matrix, 3 spikes, 16 feature, 2 unit). SEMS-17 added two files under `tests/Feature`, so on 2026-11-01 after SEMS-17 there were 30 under `tests/` (18 feature) and still 334 under `app/Features`. Earlier counts are in [30-change-log.md](30-change-log.md).
 
 Each feature keeps its own `Tests/Support` folder with a "world" builder (for example `VerificationWorld`, `JudgeApi`, `PublicRankingWorld`) so a test states only what differs. Models come from the factories in `database/factories`.
 
@@ -54,6 +54,8 @@ Each feature keeps its own `Tests/Support` folder with a "world" builder (for ex
 | `Shared/EnsureUsableStaffAccountTest.php` | An active account that has changed its password gets a channel signature. A deactivated account, or one with `must_change_password`, gets 403 on `/broadcasting/auth`, and a guest gets 401 (ADR-41). The staff attachment route has the same cases in `StaffAttachmentAccountStateTest` |
 | `Shared/GuestApiResponseTest.php` | A guest on a protected `api/*` route gets 401 without an `Accept: application/json` header, for a `GET` and for a form `POST` |
 | `Shared/BroadcastingAuthPathTest.php` | The literal `BROADCASTING_AUTH_PATH` of `@sems/api-client` is a registered `POST` route |
+| `DemoIntramuralsSeederTest.php` | The demo intramurals seeder (D50): exact counts, every promised result state, the audit actions used, releases only past `release_at` through `sems:release-due`, standings equal to a fresh recompute, no clear-text secret, a staff, volunteer and judge sign-in and a refused judge of a past event, the privacy notice seeded only when empty, refusal on a second run, in `production` and beside another real edition, a rehearsal kept out of the snapshot, and every panel, review and event page rendering with the data |
+| `DemoIntramuralsCommandsTest.php` | `sems:demo:advance` approves, then opens, one step per run, finishes the judged round in progress and plays the intramurals to the end, and refuses outside `local` and `testing` or without a demo edition. `sems:demo:purge` clears the results and snapshots, closes the edition, clears the demo notice, deactivates the demo accounts and keeps the rehearsal and the audit rows, and refuses in `production` |
 | `LocalAccountsSeederTest.php` | The local accounts seeder refuses outside `local` and `testing`, reads its password from the environment and skips existing accounts |
 | `Shared/PanelShellTest.php`, `Shared/PwaShellTest.php` | The panel shell and the session-less PWA shell routes |
 | `Shared/*` (the rest) | Photo store, problem+json renderer, public page without cookies, rate limiters, security headers. `ExampleTest.php` is the starter kit's smoke test |
@@ -231,7 +233,7 @@ Automated coverage of these flows at the time of TB-11: flow 1 by the frontend s
 
 ## Rehearsal edition
 
-The Rehearsal edition kind (FR-SET-004, [07-data-model.md](07-data-model.md)) runs a mock full day with fake events and fake departments, using real devices and real staff roles. The delivery plan puts it in Phase 4, after the Nov 27 freeze, with the exit "clean rehearsal" on Dec 5, one week before the event ([21-delivery-plan.md](21-delivery-plan.md)). A smaller dry run on staging happens at the Nov 20 checkpoint. The earlier PRD draft said the clean rehearsal was due "at least one week before the freeze (Nov 20)", which contradicted the plan. The corrected reading is one week before the event.
+The Rehearsal edition kind (FR-SET-004, [07-data-model.md](07-data-model.md)) runs a mock full day with fake events and fake accounts on the five real departments (D2), using real devices and real staff roles. For a local demo with live-looking history, `DemoIntramuralsSeeder` builds a separate local demo edition ([23-runbook.md](23-runbook.md#demo-data), D50). The delivery plan puts it in Phase 4, after the Nov 27 freeze, with the exit "clean rehearsal" on Dec 5, one week before the event ([21-delivery-plan.md](21-delivery-plan.md)). A smaller dry run on staging happens at the Nov 20 checkpoint. The earlier PRD draft said the clean rehearsal was due "at least one week before the freeze (Nov 20)", which contradicted the plan. The corrected reading is one week before the event.
 
 ## Definition of done
 
