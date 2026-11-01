@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { snapshotFixture } from './fixtures';
+import { row, snapshotFixture } from './fixtures';
 import {
     describeRanks,
     formatAgo,
@@ -9,10 +9,12 @@ import {
     formatClock,
     formatPoints,
     formatStamp,
+    isFreshRelease,
     isNewer,
     parseSnapshot,
     plural,
     previousRanksFor,
+    raceSummary,
 } from './snapshot';
 
 describe('parseSnapshot', () => {
@@ -260,5 +262,45 @@ describe('live helpers', () => {
             '21st',
             '22nd',
         ]);
+    });
+});
+
+describe('raceSummary', () => {
+    it('names the leader, the chaser and the margin in words', () => {
+        expect(raceSummary([row('BC', 1, 27), row('CEAT', 2, 26.3)])).toBe(
+            'Red Lions lead Orange Foxes by 0.7 points.',
+        );
+    });
+
+    it('says when the leaders are level', () => {
+        expect(
+            raceSummary([
+                row('BC', 1, 20, { tied: true }),
+                row('CEAT', 1, 20, { tied: true }),
+                row('CEAS', 3, 12),
+            ]),
+        ).toBe('Red Lions and Orange Foxes are level on 20.0 points.');
+    });
+
+    it('gives a lone department its points and stays empty without standings', () => {
+        expect(raceSummary([row('BC', 1, 10)])).toBe(
+            'Red Lions have 10.0 points.',
+        );
+        expect(raceSummary([])).toBe('');
+    });
+});
+
+describe('isFreshRelease', () => {
+    const released = '2026-12-14T16:05:00+08:00';
+    const at = Date.parse(released);
+
+    it('marks a release from the last half hour as fresh', () => {
+        expect(isFreshRelease(released, at + 29 * 60_000)).toBe(true);
+    });
+
+    it('drops the mark after half an hour, for a future time and for a bad date', () => {
+        expect(isFreshRelease(released, at + 30 * 60_000)).toBe(false);
+        expect(isFreshRelease(released, at - 60_000)).toBe(false);
+        expect(isFreshRelease('not a date', at)).toBe(false);
     });
 });

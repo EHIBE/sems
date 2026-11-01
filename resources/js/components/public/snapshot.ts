@@ -8,6 +8,7 @@ import type {
 } from './types';
 
 export const CORRECTION_NOTE_HOURS = 24;
+export const FRESH_RELEASE_MINUTES = 30;
 
 const MANILA = 'Asia/Manila';
 
@@ -284,6 +285,40 @@ export function isNewer(
 
 export function formatPoints(points: number): string {
     return points.toFixed(1);
+}
+
+export function raceSummary(rows: StandingRow[]): string {
+    const leaders = rows.filter((row) => row.rank === 1);
+    const chaser = rows.find((row) => row.rank !== 1);
+
+    if (leaders.length === 0) {
+        return '';
+    }
+
+    if (leaders.length > 1) {
+        return `${leaders.map((row) => row.department.team_name).join(' and ')} are level on ${formatPoints(leaders[0].points)} points.`;
+    }
+
+    const leader = leaders[0];
+
+    if (chaser === undefined) {
+        return `${leader.department.team_name} have ${formatPoints(leader.points)} points.`;
+    }
+
+    const margin = Math.round((leader.points - chaser.points) * 10) / 10;
+
+    return `${leader.department.team_name} lead ${chaser.department.team_name} by ${formatPoints(margin)} points.`;
+}
+
+export function isFreshRelease(iso: string, nowMs: number): boolean {
+    const released = Date.parse(iso);
+    const age = nowMs - released;
+
+    return (
+        !Number.isNaN(released) &&
+        age >= 0 &&
+        age < FRESH_RELEASE_MINUTES * 60_000
+    );
 }
 
 function manilaDay(date: Date): string {

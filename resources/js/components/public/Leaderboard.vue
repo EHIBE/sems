@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { computed, onBeforeUpdate, onUpdated, ref } from 'vue';
+import {
+    computed,
+    onBeforeUnmount,
+    onBeforeUpdate,
+    onUpdated,
+    ref,
+    watch,
+} from 'vue';
 import AnimatedPoints from './AnimatedPoints.vue';
 import { stripePaint } from './colors';
 import { laneShare } from './motion';
@@ -7,12 +14,29 @@ import { formatPoints, ordinal, plural } from './snapshot';
 import type { StandingRow } from './types';
 import { useLaneMotion } from './useLaneMotion';
 
-const props = defineProps<{
-    rows: StandingRow[];
-    movement: Record<string, number>;
-}>();
+const SCALE_STEPS = [0, 0.25, 0.5, 0.75, 1];
+const RACE_STAGGER_MS = 90;
+const RACE_START_MS = 150;
+const DELTA_MS = 2600;
+
+const props = withDefaults(
+    defineProps<{
+        rows: StandingRow[];
+        movement: Record<string, number>;
+        race?: boolean;
+    }>(),
+    { race: false },
+);
+
+interface Delta {
+    text: string;
+    serial: number;
+}
 
 const body = ref<HTMLElement | null>(null);
+const deltas = ref<Record<string, Delta>>({});
+let serial = 0;
+let clearer: ReturnType<typeof setTimeout> | null = null;
 
 const highlightLeader = computed(
     () => props.rows.length > 1 && props.rows.some((row) => row.rank !== 1),
@@ -22,10 +46,71 @@ const best = computed(() =>
     props.rows.reduce((top, row) => Math.max(top, row.points), 0),
 );
 
+const scale = computed(() =>
+    best.value > 0
+        ? SCALE_STEPS.map((step) => ({
+              step,
+              label: formatPoints(Math.round(best.value * step * 10) / 10),
+          }))
+        : [],
+);
+
 useLaneMotion(body, { onBeforeUpdate, onUpdated });
+
+watch(
+    () => props.rows,
+    (next, previous) => {
+        const before = new Map(
+            previous.map((row) => [row.department.code, row.points]),
+        );
+        const fresh: Record<string, Delta> = {};
+
+        for (const row of next) {
+            const was = before.get(row.department.code);
+
+            if (was === undefined) {
+                continue;
+            }
+
+            const gained = Math.round((row.points - was) * 10) / 10;
+
+            if (gained > 0) {
+                serial += 1;
+                fresh[row.department.code] = {
+                    text: `+${formatPoints(gained)}`,
+                    serial,
+                };
+            }
+        }
+
+        if (Object.keys(fresh).length === 0) {
+            return;
+        }
+
+        deltas.value = fresh;
+
+        if (clearer !== null) {
+            clearTimeout(clearer);
+        }
+
+        clearer = setTimeout(() => {
+            deltas.value = {};
+        }, DELTA_MS);
+    },
+);
+
+onBeforeUnmount(() => {
+    if (clearer !== null) {
+        clearTimeout(clearer);
+    }
+});
 
 function share(row: StandingRow): string {
     return laneShare(row.points, best.value).toFixed(4);
+}
+
+function raceDelay(index: number): number | null {
+    return props.race ? RACE_START_MS + index * RACE_STAGGER_MS : null;
 }
 
 function isLeader(row: StandingRow): boolean {
@@ -75,18 +160,33 @@ function movedLabel(code: string): string {
         class="pub-lanes"
         aria-label="Department standings, ranked by points"
     >
+        <li v-if="scale.length > 0" class="pub-scale" aria-hidden="true">
+            <span class="pub-scale-run">
+                <span
+                    v-for="mark in scale"
+                    :key="mark.step"
+                    class="pub-scale-mark"
+                    :style="{ '--q': mark.step }"
+                    >{{ mark.label }}</span
+                >
+            </span>
+        </li>
         <li
-            v-for="row in rows"
+            v-for="(row, index) in rows"
             :key="row.department.code"
             class="pub-lane"
             :class="{ 'pub-leader': isLeader(row) }"
             :data-code="row.department.code"
-            :style="{ '--p': share(row) }"
+            :style="{ '--p': share(row), '--i': index }"
         >
             <span class="pub-lane-rank"
                 ><span class="sr-only">Rank </span>{{ row.rank }}</span
             >
             <span class="pub-run" aria-hidden="true">
+                <span
+                    class="pub-trail"
+                    :style="stripePaint(row.department.colors)"
+                ></span>
                 <span class="pub-bibplate">
                     <span
                         class="pub-bib-stripe"
@@ -95,9 +195,15 @@ function movedLabel(code: string): string {
                     <span class="pub-bib-code">{{ row.department.code }}</span>
                     <span class="pub-pins"></span>
                 </span>
+                <span
+                    v-if="deltas[row.department.code] !== undefined"
+                    :key="deltas[row.department.code].serial"
+                    class="pub-delta"
+                    >{{ deltas[row.department.code].text }}</span
+                >
             </span>
             <span class="pub-lane-score">
-                <AnimatedPoints :value="row.points" />
+                <AnimatedPoints :value="row.points" :delay="raceDelay(index)" />
                 <span class="pub-unit">pts</span>
             </span>
             <span class="pub-lane-who">

@@ -1,10 +1,16 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { describeRanks, formatStamp, previousRanksFor } from './snapshot';
+import {
+    describeRanks,
+    formatStamp,
+    isFreshRelease,
+    previousRanksFor,
+} from './snapshot';
 import TeamChip from './TeamChip.vue';
 import type { Department, RecentResult } from './types';
 
 const FIRST_SHOWN = 6;
+const PODIUM = 3;
 
 const props = defineProps<{
     results: RecentResult[];
@@ -18,6 +24,10 @@ const shown = computed(() =>
     showAll.value ? props.results : props.results.slice(0, FIRST_SHOWN),
 );
 const hidden = computed(() => props.results.length - FIRST_SHOWN);
+
+function isFresh(result: RecentResult): boolean {
+    return isFreshRelease(result.released_at, props.nowMs);
+}
 </script>
 
 <template>
@@ -27,7 +37,9 @@ const hidden = computed(() => props.results.length - FIRST_SHOWN);
                 v-for="result in shown"
                 :key="`${result.event}-${result.released_at}`"
                 class="pub-result"
+                :data-fresh="isFresh(result) ? '' : undefined"
             >
+                <span class="pub-result-dot" aria-hidden="true"></span>
                 <div class="pub-result-head">
                     <h3 class="pub-h3">{{ result.event }}</h3>
                     <p class="pub-meta">
@@ -36,6 +48,9 @@ const hidden = computed(() => props.results.length - FIRST_SHOWN);
                             formatStamp(result.released_at, nowMs)
                         }}</time>
                     </p>
+                    <span v-if="isFresh(result)" class="pub-tag pub-tag-fresh"
+                        >Just released</span
+                    >
                     <span
                         v-if="result.corrected"
                         class="pub-tag pub-tag-corrected"
@@ -47,9 +62,10 @@ const hidden = computed(() => props.results.length - FIRST_SHOWN);
                 </div>
                 <ol class="pub-places">
                     <li
-                        v-for="line in result.ranks"
+                        v-for="(line, index) in result.ranks"
                         :key="`${line.rank}-${line.code}`"
                         class="pub-place"
+                        :data-podium="index < PODIUM ? index + 1 : undefined"
                     >
                         <span class="pub-place-rank"
                             ><span class="sr-only">Rank </span

@@ -9,10 +9,13 @@ import {
     formatClock,
     formatStamp,
     movementFor,
+    raceSummary,
     staleMinutes,
 } from '@/components/public/snapshot';
 import StatusBanners from '@/components/public/StatusBanners.vue';
 import type { Department, Snapshot } from '@/components/public/types';
+import { calm } from '@/components/public/motion';
+import TrackArt from '@/components/public/TrackArt.vue';
 import { usePageMotion } from '@/components/public/usePageMotion';
 import { useSnapshotPolling } from '@/components/public/useSnapshotPolling';
 import { useTheme } from '@/components/public/useTheme';
@@ -24,6 +27,7 @@ import LandingNav from './LandingNav.vue';
 import OrganisationsSection from './OrganisationsSection.vue';
 
 const AWAKE_MS = 3000;
+const RACE_MS = 2200;
 const JUST_NOW_MS = 60_000;
 
 const props = defineProps<{
@@ -44,8 +48,10 @@ const mountedAt = ref<number | null>(null);
 const tv = ref(props.tv ?? false);
 const awake = ref(false);
 const movement = ref<Record<string, number>>({});
+const racing = ref(false);
 let ticker: ReturnType<typeof setInterval> | null = null;
 let sleeper: ReturnType<typeof setTimeout> | null = null;
+let finisher: ReturnType<typeof setTimeout> | null = null;
 
 const snapshot = polling.snapshot;
 const online = polling.online;
@@ -98,6 +104,21 @@ const failure = computed<'offline' | 'error' | null>(() => {
 
     return status.value === 'error' ? 'error' : null;
 });
+const live = computed<'live' | 'paused' | 'away'>(() => {
+    if (!online.value || status.value === 'offline') {
+        return 'away';
+    }
+
+    return status.value === 'error' || stale.value !== null ? 'paused' : 'live';
+});
+const liveLabel = computed(() => {
+    if (live.value === 'away') {
+        return 'No connection';
+    }
+
+    return live.value === 'paused' ? 'Reconnecting' : 'Live';
+});
+const raceLine = computed(() => raceSummary(snapshot.value?.standings ?? []));
 const departments = computed(() => {
     const byCode: Record<string, Department> = {};
 
@@ -113,6 +134,22 @@ watch(polling.snapshot, (next, previous) => {
         movement.value = movementFor(previous, next);
     }
 });
+
+function startRace(): void {
+    if (calm() || snapshot.value === null) {
+        return;
+    }
+
+    racing.value = true;
+
+    if (finisher !== null) {
+        clearTimeout(finisher);
+    }
+
+    finisher = setTimeout(() => {
+        racing.value = false;
+    }, RACE_MS);
+}
 
 function tick(): void {
     nowMs.value = Date.now();
@@ -152,6 +189,8 @@ function setTv(value: boolean): void {
     } catch {
         return;
     }
+
+    startRace();
 }
 
 onMounted(() => {
@@ -170,6 +209,7 @@ onMounted(() => {
 
     ticker = setInterval(tick, 1000);
     polling.start();
+    startRace();
 });
 
 onBeforeUnmount(() => {
@@ -182,6 +222,10 @@ onBeforeUnmount(() => {
     if (sleeper !== null) {
         clearTimeout(sleeper);
     }
+
+    if (finisher !== null) {
+        clearTimeout(finisher);
+    }
 });
 </script>
 
@@ -191,6 +235,7 @@ onBeforeUnmount(() => {
         class="pub-root"
         :class="{ 'pub-tv': tv }"
         :data-awake="awake ? '' : undefined"
+        :data-race="racing ? '' : undefined"
         @pointermove="wake"
         @keydown.esc="tv && setTv(false)"
     >
@@ -211,6 +256,7 @@ onBeforeUnmount(() => {
                 class="pub-field"
                 :aria-busy="loading"
             >
+                <TrackArt v-if="!tv" />
                 <div class="pub-wrap pub-field-grid">
                     <div class="pub-field-head">
                         <Wordmark v-if="tv" />
@@ -232,6 +278,17 @@ onBeforeUnmount(() => {
                             ><template v-if="checked !== ''">
                                 Checked {{ checked }}.</template
                             >
+                        </p>
+                        <p
+                            v-if="snapshot !== null"
+                            class="pub-live"
+                            :data-state="live"
+                        >
+                            <span class="pub-live-dot" aria-hidden="true"></span
+                            >{{ liveLabel }}
+                        </p>
+                        <p v-if="raceLine !== ''" class="pub-race-line">
+                            {{ raceLine }}
                         </p>
                         <p v-if="tv" class="pub-clock" data-clock>
                             <span class="sr-only">Time now </span>{{ clock }}
@@ -295,6 +352,7 @@ onBeforeUnmount(() => {
                                 v-if="snapshot.standings.length > 0"
                                 :rows="snapshot.standings"
                                 :movement="movement"
+                                :race="racing"
                             />
                             <p v-else class="pub-empty pub-empty-title">
                                 No department has points yet.
