@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Features\Events\Enums\RoundRule;
 use App\Features\Submissions\DTOs\ResultVersionData;
 use App\Features\Submissions\Enums\VersionState;
 use App\Features\Verification\Actions\LockEventAction;
@@ -17,6 +18,8 @@ use App\Features\Verification\Tests\Support\Users;
 use App\Features\Verification\Tests\Support\VerificationWorld;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditRecorder;
+use Database\Factories\RoundFactory;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Thrown;
 
@@ -76,6 +79,38 @@ it('locks every approved round result with the final ranking', function (): void
     expect(VerificationWorld::stateOf($firstResult))->toBe('locked');
     expect(VerificationWorld::stateOf($secondResult))->toBe('locked');
     expect(Decision::query()->count())->toBe(3);
+});
+
+it('locks a judged event whose only judged round is tabulated into the final ranking', function (): void {
+    $event = VerificationWorld::event();
+    RoundFactory::new()->forEvent($event->eventId)->inSequence(1)->judged()->createOne(['name' => 'Final round']);
+    $final = VerificationWorld::version($event, VersionState::Approved);
+    VerificationWorld::point($event->eventId, $final);
+
+    $locked = verificationLockAction()->execute(Users::coa(), $event->eventId);
+
+    expect(array_map(static fn (ResultVersionData $version): int => $version->id, $locked))->toBe([$final]);
+    expect(VerificationWorld::stateOf($final))->toBe('locked');
+    expect(VerificationWorld::lockedAt($event->eventId))->not->toBeNull();
+});
+
+it('locks a judged event whose last judged round feeds the final ranking and still asks for the earlier judged round', function (): void {
+    $event = VerificationWorld::event();
+    DB::table('events')->where('id', $event->eventId)->update(['round_rule' => RoundRule::LastRoundOnly->value]);
+    $heat = RoundFactory::new()->forEvent($event->eventId)->inSequence(1)->judged()->createOne(['name' => 'Preliminary'])->id;
+    RoundFactory::new()->forEvent($event->eventId)->inSequence(2)->judged()->createOne(['name' => 'Finals night']);
+    $final = VerificationWorld::version($event, VersionState::Approved);
+    VerificationWorld::point($event->eventId, $final);
+
+    $exception = Thrown::by(fn (): array => verificationLockAction()->execute(Users::coa(), $event->eventId), LockBlockedException::class);
+
+    expect($exception->problemDetail())->toContain('Round Preliminary has no approved result');
+    expect($exception->problemDetail())->not->toContain('Finals night');
+
+    $heatResult = VerificationWorld::version($event, VersionState::Approved, roundId: $heat);
+    VerificationWorld::pointRound($heat, $heatResult);
+
+    expect(verificationLockAction()->execute(Users::coa(), $event->eventId))->toHaveCount(2);
 });
 
 it('refuses to lock while a defined round has no result at all and locks nothing', function (): void {

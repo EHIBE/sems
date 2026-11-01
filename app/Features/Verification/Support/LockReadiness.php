@@ -6,6 +6,7 @@ namespace App\Features\Verification\Support;
 
 use App\Features\Events\DTOs\EventData;
 use App\Features\Scoring\Contracts\RoundCatalog;
+use App\Features\Scoring\Support\RoundScope;
 use App\Features\Submissions\Contracts\ResultVersions;
 use App\Features\Submissions\DTOs\ResultVersionData;
 use App\Features\Submissions\Enums\VersionState;
@@ -18,6 +19,7 @@ final readonly class LockReadiness
     public function __construct(
         private ResultVersions $versions,
         private RoundCatalog $rounds,
+        private RoundScope $scopes,
     ) {}
 
     public function plan(EventData $event): LockPlanData
@@ -27,6 +29,10 @@ final readonly class LockReadiness
         $outcomes = [$final];
 
         foreach ($this->rounds->forEvent($event->id) as $round) {
+            if ($this->scopes->feedsFinalRanking($event, $round)) {
+                continue;
+            }
+
             $outcomes[] = $this->check('Round '.$round->name, $round->officialVersionId, $latest[$round->id] ?? null);
         }
 
