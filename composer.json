@@ -61,6 +61,13 @@
             "Composer\\Config::disableProcessTimeout",
             "@php artisan dev"
         ],
+        "reset": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php artisan optimize:clear --ansi",
+            "@php artisan migrate:fresh --seed --ansi",
+            "@php artisan optimize --ansi",
+            "npm run dev"
+        ],
         "lint": [
             "pint --parallel"
         ],
