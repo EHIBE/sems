@@ -12,7 +12,7 @@ final class ScenarioClock implements Clock
 
     public function now(): CarbonImmutable
     {
-        return $this->current;
+        return $this->current->utc();
     }
 
     public function moveTo(CarbonImmutable $moment): void

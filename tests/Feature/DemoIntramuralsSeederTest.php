@@ -19,6 +19,7 @@ use Database\Seeders\DemoIntramuralsSeeder;
 use Database\Seeders\DemoRehearsalSeeder;
 use Illuminate\Auth\AuthManager;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
@@ -150,6 +151,22 @@ it('writes an audit row for every transition the demo uses', function (): void {
         'forfeit.reported', 'forfeit.confirmed', 'judge.locked', 'tie.decided', 'release.run',
         'standings.recomputed', 'settings.updated', 'edition.updated', 'account.created',
     );
+});
+
+it('stores every backdated moment in UTC, so an approval and its audit row agree', function (): void {
+    seed(DemoIntramuralsSeeder::class);
+
+    $rows = DB::table('result_versions')
+        ->join('audit_log', static fn (JoinClause $join): JoinClause => $join->on('audit_log.subject_id', '=', 'result_versions.id')
+            ->where('audit_log.action', 'result.approved'))
+        ->whereNotNull('result_versions.approved_at')
+        ->get(['result_versions.approved_at', 'audit_log.occurred_at']);
+
+    expect($rows)->not->toBeEmpty();
+
+    foreach ($rows as $row) {
+        expect($row->occurred_at)->toBe($row->approved_at);
+    }
 });
 
 it('releases only final rankings whose release time has passed, through the release command', function (): void {
