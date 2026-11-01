@@ -4,7 +4,7 @@
 |---|---|
 | Topic | What changed between PRD v0.9 and the current docs, which defects were found, and which findings are still open |
 | Answers | What was wrong in v0.9. What was fixed and where it lives now. What was added. What was left open and why |
-| Owns IDs | `CL-01` to `CL-161` |
+| Owns IDs | `CL-01` to `CL-163` |
 | Related | [01-prd.md](01-prd.md), [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md) |
 | Status | One section per ticket, A to M. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
 
@@ -339,6 +339,8 @@ A local seeder now plays a whole intramurals through the real Actions so every s
 | CL-159 | D50 records the local demo edition and scopes D41 and PRV-08 to it. OI-96 (Corrected tag on a correction made before the first release), OI-97 (judges of past events cannot sign in to a demo) and OI-98 (demo gender splits) were added. OI-69 now carries the query counts measured with the demo data, OI-75 and OI-92 were brought to the code | [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md) |
 | CL-160 | The rehearsal paragraph of 20 no longer says "fake departments" (the five departments are fixed, D2). The new tests were listed (`DemoIntramuralsSeederTest`, `DemoIntramuralsCommandsTest`), recipe R-11 was added for a simulation seeder, the docs map gained a task row, and the README, the developer onboarding guide and the event-day checklist name the demo data and its clean-up | [20-testing.md](20-testing.md), [31-agent-recipes.md](31-agent-recipes.md), [README.md](README.md), [guides/developer-onboarding.md](guides/developer-onboarding.md), [guides/event-day-checklist.md](guides/event-day-checklist.md) |
 | CL-161 | `CLAUDE.md` was brought to the SEMS-17 state: state line, commands, pending queue and drift rows 42 to 45 | `CLAUDE.md` |
+| CL-162 | The public page became a live race track: points scale and distance markers, department trails, double finish line, a race-in with count-up on first load and in TV mode, a "+points" flag on updates, a "Live" pill, a race sentence, a drawn track bend, podium results on a release timeline with a "Just released" mark, and a baton on the result path. No ticker, no reveal hooks, no new dependency or font | [DESIGN.md](../DESIGN.md), [14-public-ranking.md](14-public-ranking.md) |
+| CL-163 | The volunteer and judge apps got painted lane lines under the header, a pulsing ring on the active result-path checkpoint and the next rank plate, connectors that draw in, and lane rows that rise in once (kit tokens `animate-ring`, `animate-draw`) | [DESIGN.md](../DESIGN.md) |
 
 Findings left open:
 

@@ -377,14 +377,16 @@ Square-shouldered, bold and big enough for a thumb in sunlight.
 
 ### Navigation
 
-- **PWA header:** the infield band, sticky, with the SEMS wordmark in `infield-ink`, an app label after a muted vertical rule, a title at 1.125rem 800 and one sync pill.
+- **PWA header:** the infield band, sticky, with the SEMS wordmark in `infield-ink`, an app label after a muted vertical rule, a title at 1.125rem 800 and one sync pill, closed by two painted lane lines (`infield-line` at 25%, 4 px apart).
 - **PWA bottom nav:** at least 64 px tall; the active item has a 4 px top bar and soft fill in the app accent, bold accent text.
 - **Public header:** the infield band with the wordmark, nav links underlined 2 px on hover and on the current section, and outlined 44 px buttons.
 - **Panel header band:** see below. The active sidebar item is a 10% tint of the organisation accent with the organisation ink at weight 600.
 
 ### Infield lanes (signature, public page)
 
-Five lanes on the green field, each a ruled row: rank, a run track holding the bib plate, the points at the finish line, the team name and the gap to the leader. The bib slides along its run by its share of the leader's points (`transform: translateX`, 240 ms). A 1 px finish line in `infield-line` closes every run at the same x. The leader's lane is gold with `lead-ink` text and a finish line in `lead-ink`. Ties and movement are written in words.
+Five lanes on the green field, each a ruled row: rank, a run track holding the bib plate, the points at the finish line, the team name and the gap to the leader. The bib sits along its run by its share of the leader's points. Above the lanes a points scale (0, a quarter, a half, three quarters and the leader's points, the two quarter marks from 640 px) hangs tick marks, and dashed distance markers run down every run at the same three fractions. A 1 px start line opens each run, a trail in the department's colour runs from the start line to the bib, and a double 1 px finish line closes every run at the same x. The leader's lane is gold with `lead-ink` text, ticks and finish line in `lead-ink`. Ties and movement are written in words.
+
+The race (SEMS-17, the page's one authored moment): on first load and when TV mode opens, each bib runs from the start line to its place (1100 ms, `--pub-ease`, lanes 90 ms apart), its trail draws behind it with a clip-path, the points count up from zero in step, the scale marks fade in and the track bend in the field draws itself. The server renders the final state, so nothing waits on scripts. On a later snapshot the bib slides 240 ms to its new place, the lane reorders by FLIP, and a white "+points" flag rises above the bib and fades (2.6 s). Next to the update stamp a "Live" pill pulses a ring while polling is healthy, turns to "Reconnecting" or "No connection" otherwise, and one sentence in Big Shoulders states the race ("Red Lions lead Yellow Tamaraws by 17.0 points.").
 
 ### Lane rows (kit and panels)
 
@@ -395,11 +397,12 @@ Five lanes on the green field, each a ruled row: rank, a run track holding the b
 - **Kit `DepartmentChip`:** white plate, 1 px `border`, 4px radius, at least 32 px tall, 800 weight tabular code, four lane-coloured pin dots, an optional department swatch dot, then the team name.
 - **Public lane bib:** white plate, 4px radius, department colour as a thin top stripe, the code in Big Shoulders 800, four pin holes cut in the lane colour, a small shadow.
 - **Public result bib:** the same plate at 2rem tall with a `border-subtle` edge.
+- **Result podium (public, SEMS-17):** each released result stands its first three places on podium steps (second, first, third from left; heights 2.75rem, 3.75rem, 2rem), each a `sunken` block with a 1 px `border-subtle` top and sides and the rank in Big Shoulders, on a 1 px `border` floor rule; the fourth and fifth follow as a compact line. Results hang on a 1 px timeline with a dot per release; a release from the last 30 minutes gets a filled `primary` dot with a pulsing ring and a "Just released" success tag.
 - **Panel `.sems-bib-plate`:** white plate, 8px radius, pin marks in infield green, holding the organisation logo in the header band (36 px) and on the login (60 px, 88 px from 48rem).
 
 ### Result path (signature, staff and volunteer)
 
-Three numbered checkpoints, Sent, Verified, Released, joined by 1 px connectors. Complete checkpoints are filled (app accent in the kit, `--sems-done` in the panels), the active one is gold with `lead-ink` and an edge ring, upcoming ones are outlined with muted labels. Each step carries a screen-reader suffix (done, in progress or current step, not yet). Used only where a result's state is already shown: the COA queue, live feed and result monitor in the panels, and the event card, history and result form in the volunteer app, including a result not yet sent.
+Three numbered checkpoints, Sent, Verified, Released, joined by 1 px connectors. Complete checkpoints are filled (app accent in the kit, `--sems-done` in the panels), the active one is gold with `lead-ink` and an edge ring that pulses outward in the kit (`animate-ring`), upcoming ones are outlined with muted labels. In the kit a completed connector draws in from the left when it mounts (`animate-draw`). Each step carries a screen-reader suffix (done, in progress or current step, not yet). Used only where a result's state is already shown: the COA queue, live feed and result monitor in the panels, and the event card, history and result form in the volunteer app, including a result not yet sent.
 
 ### Panel header band (signature)
 
@@ -419,7 +422,7 @@ The Segment S: the S of SEMS drawn as a scoreboard digit (it also reads as 5) fr
 
 ### Motion
 
-Movement uses `transform` and `opacity`; colour changes on hover use short colour transitions. The kit easing is `--ease-sems` (`cubic-bezier(0.16, 1, 0.3, 1)`), shared by the public page; the panel sidebar uses `cubic-bezier(0.22, 1, 0.36, 1)` for its 160 ms background change. Durations: 120 ms press and hover, 150 ms fade, 180 ms rise, 240 ms sheet, bib movement and FAQ chevron. Under `prefers-reduced-motion: reduce` the kit cuts every animation and transition to 0.01 ms, the public page removes its transitions and skeleton pulse and its smooth scrolling, and the panels remove the sidebar transition.
+Movement uses `transform` and `opacity`; the public page also draws lines with `clip-path` and SVG `stroke-dashoffset`, and colour changes on hover use short colour transitions. The kit easing is `--ease-sems` (`cubic-bezier(0.16, 1, 0.3, 1)`), shared by the public page; the panel sidebar uses `cubic-bezier(0.22, 1, 0.36, 1)` for its 160 ms background change. Durations: 120 ms press and hover, 150 ms fade, 180 ms rise (lane rows rise in once when they mount), 240 ms sheet, bib movement and FAQ chevron, 420 ms connector draw. The public race is the one longer authored moment (1100 ms per lane, under 2.2 s in all). Loops are small and state-bound: the live ring and the fresh-release ring (1.8 s), the kit's active-checkpoint and next-rank rings (1.8 s), and the baton that travels the "Who runs the results" path every 6 s from 1024 px. Where the browser supports scroll timelines, the podium steps rise and the path connectors draw as they scroll into view; elsewhere they are simply drawn. Under `prefers-reduced-motion: reduce` the kit cuts every animation and transition to 0.01 ms and hides the rings, the public page skips the race, the count-up, the rings, the baton and the scroll drawing and shows the final state, keeps the "+points" flag as a short fade, removes its transitions and skeleton pulse and its smooth scrolling, and the panels remove the sidebar transition.
 
 ## Do's and Don'ts
 
@@ -434,7 +437,7 @@ Movement uses `transform` and `opacity`; colour changes on hover use short colou
 - **Do** keep touch targets at 44 px (56 px for volunteer rank controls and large buttons), body text at 16 px and inputs at 18 px on phones.
 - **Do** use tabular figures for scores, points, ranks, gaps and times.
 - **Do** theme the browser defaults from tokens: focus ring, `::selection`, caret and scrollbar.
-- **Do** keep motion to transform and opacity between 120 and 240 ms, and give an instant state change under reduced motion.
+- **Do** keep routine motion to transform and opacity between 120 and 240 ms, keep the race as the public page's single long moment, and give an instant state change under reduced motion.
 - **Do** draw the SEMS mark only from `artwork.ts` or the files in `public/images/brand/`.
 
 ### Don't:
