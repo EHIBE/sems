@@ -77,7 +77,7 @@ final class AuditLogLabels
             'settings', 'edition', 'directory' => Heroicon::OutlinedCog6Tooth,
             'standings', 'tie' => Heroicon::OutlinedTrophy,
             'release' => Heroicon::OutlinedMegaphone,
-            'rehearsal' => Heroicon::OutlinedArrowPath,
+            'rehearsal', 'demo' => Heroicon::OutlinedArrowPath,
             'backup' => Heroicon::OutlinedCloudArrowUp,
             'job' => Heroicon::OutlinedQueueList,
             default => Heroicon::OutlinedClipboardDocumentList,
@@ -141,7 +141,7 @@ final class AuditLogLabels
             'result', 'forfeit', 'entry' => 'primary',
             'judge', 'judging' => 'info',
             'auth' => 'danger',
-            'account', 'rehearsal' => 'warning',
+            'account', 'rehearsal', 'demo' => 'warning',
             'standings', 'tie', 'release' => 'success',
             default => 'gray',
         };
