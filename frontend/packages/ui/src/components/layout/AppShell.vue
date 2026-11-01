@@ -93,6 +93,10 @@ function focusMain(): void {
                         <slot name="actions" />
                     </div>
                 </div>
+                <div
+                    aria-hidden="true"
+                    class="border-infield-line/25 h-1 w-full border-y"
+                ></div>
             </header>
             <slot name="banners" />
         </div>

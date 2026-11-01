@@ -53,7 +53,7 @@ const shown = computed(() =>
         :data-variant="variant"
         :class="
             cn(
-                'inline-flex shrink-0 items-center justify-center rounded-sm border-2 px-2 leading-none font-extrabold tabular-nums',
+                'relative inline-flex shrink-0 items-center justify-center rounded-sm border-2 px-2 leading-none font-extrabold tabular-nums',
                 variants[variant],
                 sizes[size],
                 props.class,
@@ -61,5 +61,10 @@ const shown = computed(() =>
         "
     >
         <span aria-hidden="true">{{ shown }}</span>
+        <span
+            v-if="variant === 'next'"
+            aria-hidden="true"
+            class="border-accent-ink motion-safe:animate-ring absolute -inset-0.5 rounded-sm border-2 motion-reduce:hidden"
+        ></span>
     </span>
 </template>

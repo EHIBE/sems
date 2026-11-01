@@ -52,7 +52,9 @@ const words: Record<ResultPathStepState, string> = {
                 :class="
                     cn(
                         'h-px min-w-3 flex-1',
-                        step.state === 'complete' ? 'bg-app-accent' : 'bg-lane',
+                        step.state === 'complete'
+                            ? 'bg-app-accent motion-safe:animate-draw origin-left'
+                            : 'bg-lane',
                     )
                 "
             />
@@ -60,12 +62,16 @@ const words: Record<ResultPathStepState, string> = {
                 aria-hidden="true"
                 :class="
                     cn(
-                        'inline-flex size-6 shrink-0 items-center justify-center rounded-full border text-xs leading-none font-extrabold tabular-nums',
+                        'relative inline-flex size-6 shrink-0 items-center justify-center rounded-full border text-xs leading-none font-extrabold tabular-nums',
                         marks[step.state],
                     )
                 "
-                >{{ step.number }}</span
-            >
+                >{{ step.number
+                }}<span
+                    v-if="step.state === 'active'"
+                    class="border-accent-ink motion-safe:animate-ring absolute -inset-px rounded-full border motion-reduce:hidden"
+                ></span
+            ></span>
             <span
                 aria-hidden="true"
                 :class="cn('shrink-0 text-sm', words[step.state])"
