@@ -1,0 +1,69 @@
+# What happens to a result
+
+For anyone who wants to know how a score gets from a venue to the public board: volunteers, judges, COA, SSG, TVP, and anyone answering a question from a department.
+
+## The path in one picture
+
+```mermaid
+flowchart LR
+    A["Venue: referee fills the paper sheet"] -->|"volunteer types the ranking"| B["Volunteer app"]
+    B -->|"sends when online"| C["Sent: in the COA queue"]
+    C -->|"COA checks it"| D["Verified: counts in the official standings"]
+    D -->|"after the release delay"| E["Released: on the public page"]
+    C -->|"COA sends it back with a reason"| B
+```
+
+The staff screens show the same three checkpoints: **Sent**, **Verified**, **Released**.
+
+## Step by step
+
+1. **At the venue.** The referee or scorer fills in the paper score sheet as usual. The volunteer enters the final ranking in the volunteer app and takes a photo of the sheet. With no signal, the result waits in the app's **Queue** and goes out on its own when the phone is back online. The volunteer can also press **Sync now**.
+2. **Sent.** The result is now in the COA queue. For about 10 minutes after sending, the volunteer can still change it. After that, only COA can.
+3. **Checked by COA.** A COA member opens the result. It is then reserved for that member for a short time, so two people do not check the same thing. COA compares it with the photo and either:
+   - **approves** it, or
+   - **corrects** it, with a written reason, and approves the corrected version, or
+   - **rejects** it with a reason. The volunteer sees the reason and sends a new version.
+4. **Verified.** An approved result counts in the official standings at once. SSG, COA and TVP see it in their panels. TVP sees it marked as verified.
+5. **Released.** The public page waits for the release delay that SSG sets (120 minutes unless SSG changes it). A timer runs every minute and publishes every result whose time has come. The public page checks for news every 30 seconds, so a viewer sees the change within about two minutes of the release time.
+
+Judged events take a different first step. Each judge scores every entry in the judge app and locks the round. When all judges have locked, the system combines the scores into a ranking and puts it in the COA queue. From there the path is the same.
+
+## When something has to change later
+
+| Situation | What happens |
+|---|---|
+| A volunteer spots a mistake within about 10 minutes | They edit the result in the app. The old version is kept as history |
+| COA finds a mistake before approving | COA corrects it with a reason. Staff screens show it as "Corrected and approved" |
+| A mistake is found after approval or release | COA **reopens** the result with a written justification, fixes it and approves it again. The public page shows a **Corrected** tag |
+| A judge needs to change locked scores | COA unlocks that judge's round with a reason, the judge changes and locks again, and the round is tabulated again |
+| An event is finished | COA **locks** it. It can only change again through a reopen |
+
+Nothing is ever overwritten. Every version and every decision is kept with who did it, when, and why. COA and JPG can read that history in the audit log.
+
+## What the public never sees
+
+- Results that COA has not approved.
+- Approved results before their release time.
+- Anything from the rehearsal edition used for training.
+- Names of volunteers or judges, judge scores, photos, or any personal data. The public page shows departments and points only.
+
+## The states, for the curious
+
+```mermaid
+stateDiagram-v2
+    [*] --> Submitted: volunteer sends
+    Submitted --> UnderReview: COA opens
+    UnderReview --> Submitted: reservation runs out
+    UnderReview --> Approved: COA approves or corrects
+    Submitted --> Rejected: COA rejects
+    UnderReview --> Rejected: COA rejects
+    Rejected --> Submitted: volunteer sends a new version
+    Approved --> Locked: COA locks the event
+    Approved --> Reopened: COA reopens
+    Locked --> Reopened: COA reopens
+    Reopened --> Approved: COA approves the fix
+```
+
+The full state machine, with every rule and every transition, is in [11 Verification and audit](../11-verification-and-audit.md).
+
+Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T1 to T14), [14-public-ranking.md](../14-public-ranking.md) (D29, PUB rules), [10-judging-rules.md](../10-judging-rules.md), [12-realtime-and-offline-sync.md](../12-realtime-and-offline-sync.md), OI-14 (edit window, ASSUMED).

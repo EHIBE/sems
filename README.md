@@ -103,7 +103,7 @@ php artisan migrate
 php artisan db:seed
 ```
 
-This loads the departments, categories and venues.
+This loads the departments, categories and venues. It also creates the fixed local accounts when `APP_ENV` is `local` and `SEMS_LOCAL_ACCOUNTS_PASSWORD` is set (step 6).
 
 **6. Add demo accounts (optional, recommended)**
 
@@ -125,7 +125,7 @@ and run:
 php artisan db:seed --class=LocalAccountsSeeder
 ```
 
-This only works when `APP_ENV=local`. Staff sign in with the email, volunteers with the username. The accounts are listed in `database/seeders/LocalAccountsSeeder.php`.
+This only works when `APP_ENV` is `local` or `testing`. Staff sign in with the email, volunteers with the username. The accounts are listed in `database/seeders/LocalAccountsSeeder.php`.
 
 **7. Install and build the frontend**
 
@@ -143,7 +143,7 @@ npm run build:pwa
 composer dev
 ```
 
-Open <http://localhost:8000>.
+Open <http://localhost:8000>, or the Herd site `http://scoring-and-event-monitoring-system.test` if Herd serves the folder.
 
 ---
 
@@ -169,7 +169,7 @@ One thing that trips people up: rehearsal results never show on the public page.
 | Start the app                           | `composer dev`                                    |
 | Run the PHP tests                       | `composer test`                                   |
 | Run the frontend tests                  | `npm test`                                        |
-| Run every check the CI runs             | `composer ci:check` (slow, 15 to 25 minutes)      |
+| Run every check the CI runs             | `composer ci:check` (slow, 14 to 25 minutes)      |
 | Fix code style                          | `vendor/bin/pint --dirty` and `npm run check:fix` |
 | Reset the practice edition              | `php artisan sems:rehearsal:reset --force`        |
 | Publish results that are due            | `php artisan sems:release-due`                    |
@@ -196,7 +196,7 @@ app/
 database/           Migrations, factories and seeders
 frontend/
   apps/             The volunteer and judge apps
-  packages/         Shared code: UI kit, API client, offline queue
+  packages/         Shared code: UI kit, API client, offline queue, realtime client (echo)
 resources/js/       The public ranking page
 docs/               The full project documentation
 deploy/             Server templates (nginx, supervisor, cron). Not used locally

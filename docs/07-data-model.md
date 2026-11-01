@@ -7,7 +7,7 @@
 | Owns IDs | Rules `DM-01` to `DM-13` |
 | Decisions | D19, D21, D26, D28, D32, D33 in [26-decisions.md](26-decisions.md) |
 | Related | [05-feature-map.md](05-feature-map.md) (table ownership), [11-verification-and-audit.md](11-verification-and-audit.md), [08-api.md](08-api.md) |
-| Status | Rebuilt in TB-2, 2026-10-09. Reconciled with the migrations and models in TB-11, 2026-10-10. `database/migrations` holds 43 files: the three starter migrations and 40 TB-11 migrations: 36 each create one table, and four alter existing tables (`users`, the edition foreign keys of `settings` and `audit_log`, the official-version pointers of `events` and `rounds`, and `notification_log`). Differences from the TB-2 design are called out where they occur. `notification_preferences` and `push_subscriptions` are Release 2 and have no migration |
+| Status | Matches the 43 migrations and the models as of 2026-11-01. History in [30-change-log.md](30-change-log.md) section L |
 
 ## Rules
 
@@ -416,7 +416,7 @@ erDiagram
 
 ## Data dictionary
 
-`PK` primary key, `FK` foreign key, `UK` unique. "Null" is `yes` when the column accepts NULL. Standard columns (`id`, `created_at`, `updated_at`) are implied unless the table is marked insert-only. Types are Laravel schema types. Values for enum columns are in the enums section. Every foreign key is a plain `references` constraint with no cascade, so a parent row with children cannot be deleted. Insert-only tables have `created_at` only (set by the database), except `audit_log`, which has `occurred_at`, and `verification_claims` and `judge_round_locks`, which have their own time columns and no standard timestamps.
+`PK` primary key, `FK` foreign key, `UK` unique. "Null" is `yes` when the column accepts NULL. Standard columns (`id`, `created_at`, `updated_at`) are implied unless the table is marked insert-only. Types are Laravel schema types. Values for enum columns are in the enums section. Every foreign key is a plain `references` constraint with no cascade, so a parent row with children cannot be deleted. Insert-only tables have `created_at` only (set by the database), except `audit_log`, which has `occurred_at`, and `verification_claims` and `judge_round_locks`, which have their own time columns and no standard timestamps. `unlock_requests` and `idempotency_keys` also have `created_at` only, although an unlock request is updated once when COA answers it.
 
 ### Accounts
 
@@ -755,11 +755,11 @@ Five tables use a stored generated column to give NULL-aware uniqueness or a one
 | `volunteer_assignments` | `primary_slot` | `case when is_primary then 1 else null end` | UK (`event_id`, `primary_slot`), one primary per event |
 | `result_versions` | `scope_key` | `coalesce(round_id, 0)` | UK (`event_id`, `scope_key`, `version_number`), version numbers per event and scope |
 
-Both MySQL 8.4 and SQLite support stored generated columns. Laravel's `storedAs()` is the schema method, and the migrations use it with expressions both engines share. Spike S8 ([21-delivery-plan.md](21-delivery-plan.md)) is covered by `tests/Spikes/SchemaPortabilityTest.php`, which runs on SQLite in the suite. The fallback that was designed for a generated column that SQLite cannot create (an Action-level uniqueness check plus a MySQL-only unique index) was not needed. Whether all 40 TB-11 migrations create identically on a MySQL 8.4 server was not verified in TB-11: MySQL was exercised for the early migrations only ([20-testing.md](20-testing.md)).
+Both MySQL 8.4 and SQLite support stored generated columns. Laravel's `storedAs()` is the schema method, and the migrations use it with expressions both engines share. Spike S8 ([21-delivery-plan.md](21-delivery-plan.md)) is covered by `tests/Spikes/SchemaPortabilityTest.php`, which runs on SQLite in the suite. The fallback that was designed for a generated column that SQLite cannot create (an Action-level uniqueness check plus a MySQL-only unique index) was not needed. All 43 migrations run on a MySQL 8.4 server in the CI job `mysql` (`migrate:fresh --seed`, then the whole suite), which was green on `main` on 2026-10-11 ([20-testing.md](20-testing.md)). A real host has not run them (OI-70).
 
 ## Enums
 
-Backed string enums, cases in TitleCase, values in snake_case ([04-architecture.md](04-architecture.md)). The values below are the ones in code. Those marked `*` were proposals in TB-2 because the PRD named the column but not the values, and they are now the implemented values. Each enum lives in its feature's `Enums` folder, except `Role`, `ActorKind` and the audit enums, which are shared (`app/Shared`).
+Backed string enums, cases in TitleCase, values in snake_case ([04-architecture.md](04-architecture.md)). The values below are the ones in code. Those marked `*` were proposals in TB-2 because the PRD named the column but not the values, and they are now the implemented values. Each enum lives in its feature's `Enums` folder, except `Role`, `ActorKind`, the audit enums, `SettingKey`, `SettingType` and `ProblemType`, which are shared (`app/Shared`).
 
 | Enum | Values |
 |---|---|
@@ -807,7 +807,7 @@ D26: **content is append-only, lifecycle is a projection.** The rule that was wr
 
 How it is enforced:
 
-1. The model for `ResultVersion` throws `ImmutableRecordException` for an update of any column outside `state`, `submitted_at`, `approved_at`, `release_at`, `published_at`, `locked_at` and `updated_at` once the stored `state` is not `draft`, and for every delete. `ResultEntry`, `Attachment`, `AuditLogEntry`, `NotificationLogEntry` and the other insert-only models throw for any update or delete. Pest tests prove it (`app/Features/*/Tests/Feature/Models`).
+1. The model for `ResultVersion` throws `ImmutableRecordException` for an update of any column outside `state`, `submitted_at`, `approved_at`, `release_at`, `published_at`, `locked_at` and `updated_at` once the stored `state` is not `draft`, and for every delete. `ResultEntry`, `Attachment`, `AuditLogEntry`, `NotificationLogEntry` and the other insert-only models throw for any update or delete. Pest tests prove it (`app/Features/*/Tests/Feature/Models`, and `app/Features/Audit/Tests/Feature/AuditLogEntryTest.php` for the audit log).
 2. Application code has no update or delete path for the insert-only tables. The model guards fire on Eloquent saves and deletes only. A query-builder mass update or delete does not fire them, and the rehearsal purge uses exactly that, so the guards are a code-level control and not a database one.
 3. Where the host allows separate database users, the application user gets `INSERT` and `SELECT` only on the insert-only tables. MySQL also supports column-level `UPDATE` grants, so the same user can be limited to the lifecycle columns of `result_versions`. This is optional hardening, not required for MVP.
 
@@ -831,7 +831,7 @@ How it is enforced:
 | JSON | `json` columns work on both engines. SQLite stores them as text |
 | Decimals | SQLite has no true decimal type. Engines compute with integer tenths and thousandths internally and convert at the boundary, and tests assert exact values ([09-scoring-rules.md](09-scoring-rules.md)) |
 | Indexes on foreign keys | Laravel `foreignId()->constrained()` creates the index on MySQL. Add explicit composite indexes where the dictionary lists them |
-| Seeders | `DatabaseSeeder` calls `DepartmentSeeder`, `CategorySeeder` and `VenueSeeder`, which load the reference data of [29-reference-data.md](29-reference-data.md) idempotently (`updateOrCreate` and `firstOrCreate`). `DemoRehearsalSeeder` is not called by `DatabaseSeeder`. It creates one rehearsal edition with its scenario, four staff accounts, volunteers, judges and a judged event, through the same Actions the panels use, prints the generated passwords and PINs once and stores no secret ([23-runbook.md](23-runbook.md)). It refuses to run when a rehearsal edition exists |
+| Seeders | `DatabaseSeeder` calls `LocalAccountsSeeder` (which does nothing unless `APP_ENV` is `local` or `testing`), then `DepartmentSeeder`, `CategorySeeder` and `VenueSeeder`, which load the reference data of [29-reference-data.md](29-reference-data.md) idempotently (`updateOrCreate` and `firstOrCreate`). `DemoRehearsalSeeder` is not called by `DatabaseSeeder`. It creates one rehearsal edition with its scenario, four staff accounts, volunteers, judges and a judged event, through the same Actions the panels use, prints the generated passwords and PINs once and stores no secret ([23-runbook.md](23-runbook.md)). It refuses to run when a rehearsal edition exists |
 | Factories | One per model in `database/factories`, used by the tests (TST-04) |
 
 ## Open items that touch the model

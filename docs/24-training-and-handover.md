@@ -6,7 +6,7 @@
 | Answers | Who is trained on what and how it is proven. When training happens. What happens after the event: archive, retrospective, updates, handover |
 | Owns IDs | Rules `OPS-01` to `OPS-06` |
 | Related | [21-delivery-plan.md](21-delivery-plan.md), [23-runbook.md](23-runbook.md), [18-privacy.md](18-privacy.md), [27-open-items.md](27-open-items.md) |
-| Status | Moved from the PRD and extended in TB-2, 2026-10-09 |
+| Status | Checked 2026-11-01. Training runs in PH-4 on the rehearsal edition. History in [30-change-log.md](30-change-log.md) section L |
 
 ## Training plan
 
@@ -38,12 +38,12 @@ Materials: a one-page laminated cheat sheet per role, a short screen recording p
 
 | Step | Detail | When |
 |---|---|---|
-| Final backup and export | Final backup, standings export, lock the day's events | Event end |
+| Final backup and copy | Final backup, a copy of the final standings taken by hand (exports are Release 2), lock the day's events | Event end |
 | After-action notes | The incident lead writes the incidents, the causes and the times | T plus 1 day |
 | Rotate secrets | Rotate every secret in `.env` and revoke all tokens | T plus 1 day |
-| Archive the edition | Set the edition to `closed`. It stays readable. Export the official results | T plus 1 day |
+| Archive the edition | Set the edition to `closed` ([23-runbook.md](23-runbook.md)). It stays readable. Keep the official results readable in the panels (exports are Release 2) | T plus 1 day |
 | Retrospective | A one-hour session with JPG, SSG, COA and TVP. Inputs: the metrics M1 to M10 in [01-prd.md](01-prd.md), the incident list, COA corrections per 100 results (M9), result changes after release (M10), volunteer and judge feedback. Output: changes for the next edition recorded as open items | Within one week |
-| Retention | Photos and audit rows are kept until the retention decision, then deleted by the scheduled command (OPS-05) | Per OI-25 |
+| Retention | Photos and audit rows are kept until the retention decision, then deleted by a retention command that is not built yet (OPS-05) | Per OI-25 |
 
 ## Maintenance
 

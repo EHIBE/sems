@@ -7,7 +7,7 @@
 | Owns IDs | Transitions `T1` to `T14`, audit rules `AUD-01` to `AUD-08` |
 | Decisions | D6, D10, D11, D26, D28 in [26-decisions.md](26-decisions.md) |
 | Related | [07-data-model.md](07-data-model.md), [09-scoring-rules.md](09-scoring-rules.md), [10-judging-rules.md](10-judging-rules.md), [15-roles-and-permissions.md](15-roles-and-permissions.md) |
-| Status | Rewritten in TB-2, 2026-10-09. Only COA can approve, reject, correct, lock, reopen or unlock. Corrected after the TB-11 review pass, 2026-10-10: the lock readiness check (T8) and the row lock that every COA Action takes first (ADR-42) |
+| Status | Only COA approves, rejects, corrects, locks, reopens or unlocks. Checked against the code 2026-11-01. History in [30-change-log.md](30-change-log.md) section L |
 
 ## Event result lifecycle (what staff see)
 
@@ -31,7 +31,7 @@ A version belongs to one scope: a round (`round_id` set) or the final ranking (`
 |---|---|---|
 | Draft | A volunteer is composing a new version after a rejection. Exists on the device and, once synced, on the server | Volunteer |
 | Submitted | In the COA queue | Nobody (COA acts on it) |
-| Under review | A COA member opened it. The claim expires in 10 minutes | COA claimant |
+| Under review | A COA member opened it. The claim expires after `verification.claim_minutes` (default 10) | COA claimant |
 | Rejected | Sent back with a reason | Nobody. The volunteer starts a new version |
 | Approved | Counts in official standings. May carry `corrected = true`, shown as "Corrected and approved" | Nobody |
 | Locked | Final. Counts in standings | Nobody until a reopen |
@@ -118,8 +118,8 @@ Notes:
 - `version_number` increases monotonically per event and scope (`UK (event_id, scope_key, version_number)`).
 - `events.official_version_id` points to the single final-ranking version used by standings. `rounds.official_version_id` does the same for a round. T4, T5 and T10 update them inside the transaction.
 - `release_at` lives on the version: approval time plus the release delay (event override or edition default). The public page shows what was official at the time of the last release run ([14-public-ranking.md](14-public-ranking.md)).
-- Every mutating call carries `expected_version_number`. A mismatch returns 409 `version-conflict` ([08-api.md](08-api.md)).
-- A claim (`verification_claims`) is a soft lock that prevents double work. It expires after 10 minutes without action. A second COA member who acts at the same moment sees "already handled" and the current state (FR-VER-012).
+- Every COA action and the volunteer edit carry `expected_version_number`. Judges send `revision` instead. A mismatch returns 409 `version-conflict` ([08-api.md](08-api.md)).
+- A claim (`verification_claims`) is a soft lock that prevents double work. It expires after `verification.claim_minutes` (default 10) without action. A second COA member who acts at the same moment sees "already handled" and the current state (FR-VER-012).
 - A race is decided under a row lock (ADR-42). Approve, correct, reject, waive photos, open and release claim take the lock of the result version first (`Subjects::lockedVersion`, which calls `ResultVersions::findForUpdate`), and the claim row with it (`Claims::findForUpdate`). Only then do they check the state, `expected_version_number` and who holds the claim. Two COA members who act at once queue on the row. The second one sees the state the first left, or the claim the first took, and gets 409. `expected_version_number` stays as the check the client sees.
 - There is no bulk approve (FR-VER-013).
 - Before approval, COA waits for the photos named by `photos_expected`, or records a photo waiver with a reason (`photo_waived`).
@@ -137,7 +137,7 @@ Notes:
 | `before`, `after` | json | Changed fields only |
 | `reason` | text, nullable | Required for reject, correct, reopen, discard, unlock, disqualify and photo waiver |
 | `ip`, `user_agent` | string | For staff and token requests |
-| `prev_hash`, `hash` | char(64) | Stretch S-6. SHA-256 of `prev_hash` plus the canonical JSON of the row |
+| `prev_hash`, `hash` | char(64) | Stretch S-6, not built: the columns do not exist (OI-76). SHA-256 of `prev_hash` plus the canonical JSON of the row |
 
 | ID | Rule |
 |---|---|
@@ -146,11 +146,11 @@ Notes:
 | AUD-03 | Where the host allows separate database users, the application user gets `INSERT` and `SELECT` only on `audit_log` |
 | AUD-04 | Every state change and every denied privileged attempt is audited: actor, action, subject, before, after, reason, IP, user agent |
 | AUD-05 | Secrets, tokens, PINs and passwords are never written to the audit log or to any log |
-| AUD-06 | Nightly `sems:audit:verify` walks the hash chain when S-6 is enabled and alerts JPG on a break |
+| AUD-06 | Nightly `sems:audit:verify` walks the hash chain when S-6 is enabled and alerts JPG on a break. Not built (S-6, OI-76) |
 | AUD-07 | COA can export the audit log for a date range as CSV (R2, FR-AUD-004) |
 | AUD-08 | The audit viewer is filterable and visible to COA and JPG (FR-AUD-004) |
 
-Audit action catalogue. Names marked `*` are proposals made in TB-2.
+Audit action catalogue. Names marked `*` were proposals in TB-2 and are now implemented. The code holds 51 actions (`app/Shared/Audit/AuditAction.php`) and this table lists the main ones. The full list is in [07-data-model.md](07-data-model.md).
 
 | Group | Actions |
 |---|---|

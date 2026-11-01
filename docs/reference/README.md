@@ -18,4 +18,4 @@ Entry point for the current docs: [docs/README.md](../README.md).
 
 1. Do not edit these files. Corrections go into the numbered docs.
 2. Do not link to these files as requirements. Link to the numbered doc that owns the topic.
-3. Web-ready logo copies go to `public/images/logos/` only when a feature needs them.
+3. Web-ready logo copies go to `public/images/brand/` only when a feature needs them.

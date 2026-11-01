@@ -7,7 +7,7 @@
 | Owns IDs | Rules `ACL-01` to `ACL-12` |
 | Decisions | D1, D6, D8, D22, D34, ADR-09, ADR-10 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [11-verification-and-audit.md](11-verification-and-audit.md), [17-security.md](17-security.md), [08-api.md](08-api.md), [20-testing.md](20-testing.md) |
-| Status | Moved from the PRD and extended in TB-2, 2026-10-09. Built in TB-11: the `users.role` column cast to the shared `Role` enum (OI-56) and the access-matrix tests ([20-testing.md](20-testing.md)). The forfeit report row and the lock row below were checked against the code on 2026-10-10 (OI-82, D44) |
+| Status | Checked against the policies 2026-11-01. Cells say where a right is policy only or not built. History in [30-change-log.md](30-change-log.md) section L |
 
 ## Roles (D22)
 
@@ -39,7 +39,7 @@ Whether `jpg_admin` should also enter the other panels read-only is not stated i
 
 | Item | Source A | Source B | Resolution used in these docs |
 |---|---|---|---|
-| Who sees overall standings with unverified totals | Information file: "only COA and TVP can see" | Interview answer: "TVP can see all unverified and verified scores, same as SSG" | JPG, SSG, COA and TVP see the projected view, labelled. Volunteers, judges and the public do not. **ASSUMED, confirm as OI-16** |
+| Who sees overall standings with unverified totals | Information file: "only COA and TVP can see" | Interview answer: "TVP can see all unverified and verified scores, same as SSG" | JPG, SSG, COA and TVP see the projected view, labelled. Volunteers, judges and the public do not. **ASSUMED, confirm as OI-16**. As built the policy admits all four, and only the COA, SSG and TVP panels have a standings page, so JPG reads the public page |
 | Who can verify | Information file: COA verifies | Interview: COA is the only verifier | COA only. Enforced server-side (below) |
 | Panel count | Information file guessed 4 | Interview confirmed 4 Filament panels, 2 PWAs and 1 public page | D1 |
 | Two-factor roles | PRD draft FR-ACC-011: JPG, SSG, COA (R2). PRD draft OI-41 default: COA and JPG. PRD draft STRIDE row: "optional" | | `jpg_admin`, `ssg_officer`, `coa_member`, R2 (D34). `tvp_staff` is read-only and excluded |
@@ -51,13 +51,13 @@ Legend: C create, R read, U update, D delete (soft), X execute a named action, `
 | Resource and action | JPG | SSG | COA | TVP | Volunteer | Judge | Public |
 |---|---|---|---|---|---|---|---|
 | Staff users (CRUD) | CRUD | - | - | - | - | - | - |
-| Volunteer accounts | CRUD | CRUD | R | - | own R | - | - |
+| Volunteer accounts | CRUD (policy only, no JPG screen, OI-60) | CRUD | R | - | own R | - | - |
 | Judge records | R | CRUD | R | - | - | own R | - |
 | Judge PIN (generate, reset) | X | X | - | - | - | - | - |
 | Judge PIN (view) | - (shown once) | - (shown once) | - | - | - | - | - |
-| Edition and settings | CRU | CRU | R | R | - | - | active name only |
+| Edition and settings | CRU (JPG has the edition switcher and the system settings, no edition screen, OI-60) | CRU | R | R | - | - | active name only |
 | Release delay setting | U | U | R | R | - | - | - |
-| Tie-break rule list | R | CRUD | R | R | - | - | - |
+| Tie-break rule list | R | U (the list is edited in place, create and delete are refused) | R | R | - | - | - |
 | Departments, categories, venues | CRUD | CRUD | R | R | R | R | R (departments only) |
 | Events, sessions, entries, rounds | CRU (support, audited) | CRUD (the points table and scoring format lock once a result is Approved, FR-EVT-019) | R | R | own R | own R | - |
 | Points tables | R | CRU (until Approved) | R | R | own R | - | - |
@@ -67,18 +67,18 @@ Legend: C create, R read, U update, D delete (soft), X execute a named action, `
 | Result versions (read) | R | R | R | R | own R | - | - |
 | Verify actions: approve, reject, correct, lock, reopen | - | - | X | - | - | - | - |
 | Photo waiver (approve without photos) | - | - | X | - | - | - | - |
-| Forfeit report | - | X (report) | X (official) | - | X (report) | - | - |
+| Forfeit report | - | X (report, not built: only volunteers can report, OI-82) | X (official) | - | X (report) | - | - |
 | Judge scores | R | R | R, plus U via FR-JDG-016 | R (D8) | - | own CRU until lock | - |
 | Judge unlock | - | request | X | - | - | - | - |
 | Standings, official | R | R | R | R | - | - | R (released only) |
 | Standings, projected | R | R | R | R | - | - | - |
 | Public snapshot (released data) | R | R | R | R | R | R | R |
-| TVP posted marker | R | R | R | CRU | - | - | - |
-| Audit log | R | - (OI-63) | R, export | - | - | - | - |
-| Reports and exports | - | R | R | R (standings) | - | - | - |
-| Rehearsal edition | CRUD | CRUD | R | R | - | - | - |
+| TVP posted marker (not built) | R | R | R | CRU | - | - | - |
+| Audit log | R | - (OI-63) | R, export (export not built, OI-76) | - | - | - | - |
+| Reports and exports (Release 2, not built) | - | R | R | R (standings) | - | - | - |
+| Rehearsal edition | CRU, plus reset (no delete) | CRU, plus reset (no delete) | R | R | - | - | - |
 | System health, jobs, logs | R, X | - | - | - | - | - | - |
-| Notification preferences | own | own | own (SLA alerts fixed) | own | own | - | - |
+| Notification preferences (Release 2, not built, OI-67) | own | own | own (SLA alerts fixed) | own | own | - | - |
 
 JPG is read-only on scoring data and has write access only to support data. **ASSUMED**: developers may read pre-release scores because they operate the system. If SSG or COA object, the alternative is to hide result detail from JPG and give JPG only counts.
 
@@ -97,7 +97,7 @@ JPG is read-only on scoring data and has write access only to support data. **AS
 | ACL-09 | **Channel authorisation.** Every private and presence channel in `routes/channels.php` is authorised by role and edition ([12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md)) |
 | ACL-10 | **No impersonation.** JPG resets credentials and never acts as another user, because impersonation would let a developer act as COA and break the audit meaning (FR-JPG-008) |
 | ACL-11 | **Mass assignment.** Fillable lists are explicit (the `Fillable` attribute). Models are never unguarded. Role, department, state and points are never filled from request input. Validated DTOs are passed to Actions |
-| ACL-12 | **Access matrix test.** One Pest dataset generated from the matrix runs every role against every protected action and asserts allow or deny. A protected route or Action that is not in the dataset fails the test, so a change to the matrix without a test change fails CI |
+| ACL-12 | **Access matrix test.** One Pest dataset runs every role against every protected action and asserts allow or deny. A protected route or Action that is not in the dataset fails the test, so a change to the matrix without a test change fails CI. As built the dataset is hand-written rows keyed by ability or route (`tests/AccessMatrix/AccessMatrix.php`), and panel entry is tested apart in `app/Features/Accounts/Tests/Feature/PanelAccessTest.php` |
 
 Only `coa_member` can approve, reject, correct, lock, reopen or unlock. Verification routes are never reachable by PWA tokens.
 
@@ -110,7 +110,7 @@ Only `coa_member` can approve, reject, correct, lock, reopen or unlock. Verifica
 | Report a forfeit | `volunteer`, `ssg_officer`. As built only `volunteer` can: `ForfeitReportPolicy::report` and the only entry point, the volunteer API, admit volunteers (OI-82) |
 | Disqualify an entry | `coa_member` |
 | Create or deactivate staff accounts | `jpg_admin` |
-| Create or deactivate volunteer accounts, reset volunteer passwords | `ssg_officer`, `jpg_admin` |
+| Create or deactivate volunteer accounts, reset volunteer passwords | `ssg_officer`, `jpg_admin` (JPG by policy only, the screen is in the SSG panel) |
 | Generate or reset a judge PIN, unlock a judge handle after lockout | `ssg_officer`, `jpg_admin` |
 | Request a judge unlock | `ssg_officer` (a request record, COA acts) |
 | Change the points table, scoring format or the rest of the scoring policy before any approval | `ssg_officer` |

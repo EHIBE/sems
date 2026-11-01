@@ -4,10 +4,10 @@
 |---|---|
 | Topic | Whether the plan is feasible, what can go wrong, and what runs when it does |
 | Answers | Is each part of the system feasible. Which risks exist, how likely and how bad, and what reduces them. Which fallback runs at which trigger |
-| Owns IDs | Risks `R1` to `R17`, fallback levels `FB-0` to `FB-3` |
+| Owns IDs | Risks `R1` to `R19`, fallback levels `FB-0` to `FB-3` |
 | Decisions | D30, D31 in [26-decisions.md](26-decisions.md) |
 | Related | [21-delivery-plan.md](21-delivery-plan.md), [23-runbook.md](23-runbook.md), [27-open-items.md](27-open-items.md) |
-| Status | Moved from the PRD and updated in TB-2, 2026-10-09 |
+| Status | Updated for the as-built state 2026-11-01. History in [30-change-log.md](30-change-log.md) section L |
 
 ## Feasibility assessment
 
@@ -21,12 +21,12 @@
 | Public page with static JSON | Feasible, low risk for the data path | nginx file cache and polling | None |
 | Public page shell on Inertia surviving PHP down | Feasible with a condition | nginx stale cache works only if the shell has no `Set-Cookie` | Spike S5 (R17) |
 | Release scheduler | Feasible | Laravel scheduler minute cadence | Cron access |
-| Generated columns and circular foreign keys on both engines | Unknown | Not yet tried through Laravel's schema builder | Spike S8 |
+| Generated columns and circular foreign keys on both engines | Feasible | Spike S8 passed on SQLite, and the CI job `mysql` runs every migration on MySQL 8.4 | The real host's MySQL (S5) |
 | Telegram notifications | Feasible | Official channel package 8.0.0 | Bot created, chat ids captured |
 | Messenger notifications | Not recommended | Group posting could not be confirmed, policies are restrictive | Use Telegram. OI-12 |
 | Web push | Feasible with limits | iOS needs the PWA installed to the Home Screen | Document for volunteers |
 | PHP 8.4 and MySQL 8.4 on the university host | Unknown | Host unknown | S5 and the fallback VPS |
-| Core loop by Nov 27, solo | **Not feasible** | 279 h needed against about 160 h available. MVP only is 334 h, and the sum of all modules is 346 h | A second developer, or an early Fallback B |
+| Core loop by Nov 27, solo | **Not feasible** in the TB-2 estimate. Superseded: TB-11 built MVP-1 to MVP-13, and what is left is verification and owner decisions ([21-delivery-plan.md](21-delivery-plan.md#plan-to-the-event)) | 279 h needed against about 160 h available. MVP only is 334 h, and the sum of all modules is 346 h | A second developer, or an early Fallback B |
 | MVP only by Nov 27, pair | Feasible with effort | 167 h each is about 23 h per week each | Roles per [21-delivery-plan.md](21-delivery-plan.md) |
 | Team of 3 to 4 | Feasible | 111 h or 87 h each | Roles per [21-delivery-plan.md](21-delivery-plan.md) |
 | Paper-only fallback | Always feasible | Printed score sheets and a spreadsheet | FB-3 below |
@@ -35,7 +35,7 @@ Honest conclusion: the architecture is sound and the stack is current. The bindi
 
 ## Risk register
 
-Scale: likelihood and impact L, M, H. Risks R1 to R15 are from the PRD. R16 and R17 are new in TB-2.
+Scale: likelihood and impact L, M, H. Risks R1 to R15 are from the PRD. R16 and R17 are new in TB-2. R18 and R19 are new in SEMS-16. Since TB-11 built the MVP, R1 describes the plan before the build.
 
 | ID | Risk | L | I | Mitigation | Contingency | Owner |
 |---|---|---|---|---|---|---|
@@ -56,6 +56,8 @@ Scale: likelihood and impact L, M, H. Risks R1 to R15 are from the PRD. R16 and 
 | R15 | Disputes over tie rules | M | M | Tie policy configurable and recorded per event | COA ruling logged in audit | COA |
 | R16 | The local MySQL, the production MySQL 8.4 and the SQLite test database behave differently (generated columns, circular foreign keys, decimals) | M | M | Spike S8, a CI job that runs the migrations on MySQL 8.4, integer arithmetic in the engines | Fix forward in a new migration. Never edit an applied one | JPG |
 | R17 | The public page shell is not cacheable, so the page goes down with PHP | M | H | A session-less middleware group for the public route, spike S5 proves the stale shell survives a stopped PHP-FPM | The static snapshot URL still works. Post results manually | JPG |
+| R18 | Owner decisions and the host answer arrive too late. On 2026-11-01 OI-35, OI-36, OI-43, OI-44 and OI-49 are past their dates | H | H | The plan to the event lists each decision with its latest safe date (NS-01 to NS-12) | The defaults stay ASSUMED, the fallback VPS (OI-94), the R2 contingency for judging | JPG |
+| R19 | The first run on real phones, browsers or the host finds defects late, because the build was verified only by automated tests | M | H | NS-13 to NS-19 before the freeze, the rehearsal on real devices | Fix under change control after the freeze (INF-10), or the fallback ladder | JPG |
 
 ## Fallback ladder (D30)
 

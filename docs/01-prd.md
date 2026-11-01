@@ -7,7 +7,7 @@
 | Prepared for | Junior Programmers Group (JPG), NDDU. Project lead: EHIBE |
 | Stakeholders to approve | Supreme Student Government (SSG), Commission on Audit (COA), The Voice Publication (TVP) |
 | Event served | NDDU Intramurals 2026, December 12 to 19, 2026 (dates not final, OI-43) |
-| Status | Draft. The open items in [27-open-items.md](27-open-items.md) need decisions before build starts |
+| Status | Draft v0.10, not approved by SSG, COA or TVP. MVP-1 to MVP-13 are built and not verified on devices or the host ([21-delivery-plan.md](21-delivery-plan.md)). Checked 2026-11-01. History in [30-change-log.md](30-change-log.md) section L |
 | Owns IDs | Goals `G1` to `G7`, non-goals `NG1` to `NG7`, metrics `M1` to `M10`, scope items `MVP-1` to `MVP-14`, `R2-1` to `R2-8`, `S-1` to `S-6` |
 | Topic | What the product is for, who it serves, what it must achieve, and what is in and out of scope. Everything else is in the numbered files linked from [README.md](README.md) |
 
@@ -15,7 +15,7 @@
 
 Version history and the list of corrections made while restructuring are in [30-change-log.md](30-change-log.md).
 
-How the content was produced: the source files in `docs/reference/` were read in full (the information file, both schedule PDFs, the five logos, the generation prompt). Four interview rounds were completed and became decisions D1 to D17 ([26-decisions.md](26-decisions.md)). Most of the 40 interview questions were not asked. Each is recorded as an open item with a default, and nothing was invented. Defaults are labelled **ASSUMED**. Package and platform facts were researched on 2026-10-07 and installed versions were read from the lockfiles on 2026-10-09 ([06-tech-stack.md](06-tech-stack.md)). In TB-2 the PRD was split into topic files and checked against the repository.
+How the content was produced: the source files in `docs/reference/` were read in full (the information file, both schedule PDFs, the five logos, the generation prompt). Four interview rounds were completed and became decisions D1 to D17 ([26-decisions.md](26-decisions.md)). Most of the 40 interview questions were not asked. Each is recorded as an open item with a default, and nothing was invented. Defaults are labelled **ASSUMED**. Package and platform facts were researched on 2026-10-07 and installed versions were read from the lockfiles ([06-tech-stack.md](06-tech-stack.md) holds the date of the last read). In TB-2 the PRD was split into topic files and checked against the repository.
 
 ### Approvals needed
 
@@ -96,7 +96,7 @@ The counts exclude masses, services, ceremonies and the awarding because they ar
 
 ### Why now
 
-The event is 66 days away (from 2026-10-07 to 2026-12-12). A first real use at this event is also the only realistic way to find out what the process needs. The 2026 event has no University Week to share the load, so volume is higher than last year in one block.
+When this PRD was drafted on 2026-10-07 the event was 66 days away (to 2026-12-12, OI-43). A first real use at this event is also the only realistic way to find out what the process needs. The 2026 event has no University Week to share the load, so volume is higher than last year in one block.
 
 ### Why custom
 

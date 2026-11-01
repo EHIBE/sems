@@ -7,7 +7,7 @@
 | Owns IDs | Screens `SC-*`, rules `UX-01` to `UX-06` |
 | Decisions | D16, D18, D48 in [26-decisions.md](26-decisions.md). Open: OI-23 (official colours), OI-51 (logo permission), OI-89 (logo clear space, minimum size and misuse), OI-90 (empty privacy notice) |
 | Related | [14-public-ranking.md](14-public-ranking.md), [02-functional-requirements.md](02-functional-requirements.md), [03-non-functional-requirements.md](03-non-functional-requirements.md), [../DESIGN.md](../DESIGN.md) (design system record), [../PRODUCT.md](../PRODUCT.md) (product record for design work) |
-| Status | Moved from the PRD and corrected in TB-2, 2026-10-09. Contrast ratios were recomputed with the WCAG relative luminance formula on 2026-10-09 and match, except one rounding (1.02). SEMS-15, 2026-10-26: the Infield direction, the SEMS mark (D48), the shared palette, the SEMS login, the panel header band and the PWA changes are described as built in the section "The Infield design (SEMS-15)". The TB-2 token tables below are kept as the baseline. Where they differ, the SEMS-15 section and the files it cites win |
+| Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01. History in [30-change-log.md](30-change-log.md) section L |
 
 ## Rules
 
@@ -43,7 +43,7 @@ One domain removes CORS problems and lets cookie sessions and tokens coexist.
 |---|---|---|---|---|
 | SC-JPG-01 | JPG | Dashboard with health cards | JPG | M |
 | SC-JPG-02 | JPG | Users and roles | JPG | M |
-| SC-JPG-03 | JPG | Volunteer and judge reset tools | JPG | M |
+| SC-JPG-03 | JPG | Judge reset tools (as built judge only; volunteer passwords are reset in the SSG panel) | JPG | M |
 | SC-JPG-04 | JPG | Failed jobs | JPG | M |
 | SC-JPG-05 | JPG | Settings and feature flags | JPG | M |
 | SC-SSG-01 | SSG | Dashboard (today, awaiting results, queue size) | SSG | M |
@@ -85,9 +85,23 @@ One domain removes CORS problems and lets cookie sessions and tokens coexist.
 | SC-PUB-01 | Public | Standings and recent results | Anyone | M |
 | SC-PUB-02 | Public | Category tabs | Anyone | R2 |
 
+Built screens that have no SC id yet (read from `app/Features/*/Filament/<Panel>` and the PWA routers on 2026-11-01). The on-screen labels are in quotes.
+
+| Surface | Screens |
+|---|---|
+| Every panel | "Change password" (`/{panel}/change-password`), the notification bell, the dashboard |
+| JPG | "System health", "Backups", "Failed jobs", "Notification log", "Audit log", "System settings" |
+| SSG | "Rounds", "Standings" (Official and Projected tabs), "COA activity", "Judging progress", "Unlock requests", "Privacy notice", "Sessions calendar" |
+| COA | "Event lifecycle", "Events" (read-only), "Unlock requests", "Dashboard" (`/coa/dashboard`) |
+| TVP | "Events" (read-only), "Judging progress" (read-only), "COA activity", "Dashboard" (`/tvp/dashboard`) |
+| Volunteer app | "Change password", "Privacy notice", "Account", "History". The outbox is labelled "Queue" (`/queue`) and the home screen "My events" |
+| Judge app | "Privacy notice", "Account", and the outbox labelled "Unsent scores" (`/queue`) |
+
+Labels that differ from the inventory above: SC-SSG-09 is "Result monitor", SC-TVP-03 is "Standings" with Official and Projected tabs, SC-TVP-02 has no detail page ("Copy summary" is a column of the live feed), and SC-JDG-06 has no separate view.
+
 ## Navigation rules
 
-- COA panel opens on the queue. A badge on the menu shows the count and the oldest age. As built since SEMS-15 `/coa` redirects to the verification queue (`/coa/queue`) and the COA dashboard is at `/coa/dashboard`.
+- COA panel opens on the queue. A badge on the menu shows the count, in the warning colour when a result is overdue. As built since SEMS-15 `/coa` redirects to the verification queue (`/coa/queue`) and the COA dashboard is at `/coa/dashboard`.
 - SSG panel opens on the dashboard with "awaiting results" highlighted. As built the "Awaiting results" widget is the first one on `/ssg`.
 - TVP panel opens on the live feed. As built since SEMS-15 `/tvp` redirects to the live feed (`/tvp/result-feed`) and the TVP dashboard is at `/tvp/dashboard`.
 - JPG panel opens on its dashboard at `/jpg`, led by the health widget.
@@ -193,7 +207,7 @@ Rules:
 | Banner (Unverified, Offline, Maintenance) | Everywhere |
 | Empty state and error state | Everywhere |
 
-Component library for the Vue apps (planned, needs approval): **shadcn-vue 2.8.2** components on Reka UI 2.11.0 with Tailwind CSS 4.3.3 (installed) and lucide-vue-next 1.0.0. Reason and rejected options are in ADR-07 ([25-adrs.md](25-adrs.md)).
+Component library for the Vue apps: the kit in `frontend/packages/ui` (`@sems/ui`), built in TB-11 on Reka UI with `class-variance-authority`, `clsx`, `tailwind-merge`, Tailwind CSS 4.3.3 and lucide-vue-next. The shadcn-vue CLI was not used. Reason and rejected options are in ADR-07 ([25-adrs.md](25-adrs.md)).
 
 ## Wireframes
 
@@ -318,11 +332,11 @@ The accent is the 4 px top border of the header band and of the login layout, an
 
 **Result path on staff screens.** A result's progress is drawn as three numbered checkpoints, Sent, Verified and Released, by `resources/views/filament/components/result-path.blade.php`. `App\Features\Submissions\Enums\ResultPathStep::of()` maps the version state: Submitted and Under review make Verified the current step, Approved and Locked make Released the current step until the version is published, and then all three are done. Draft, Rejected, Reopened, Superseded and Discarded show no path. A done step is a green numbered disc, the current step a gold disc with `aria-current="step"`, a later step an outlined disc, and each step carries a screen-reader suffix (done, current step, not yet). `App\Features\Submissions\Filament\Support\ResultPath::of()` renders it as the description under the State badge of the SSG result monitor and under the Status badge of the TVP live feed. The COA verification queue renders the same view from `ResultPathStep`.
 
-**Reading rows.** The stat cards of the dashboards were replaced by reading rows (`resources/views/filament/widgets/reading-rows.blade.php` and `reading-row-body.blade.php`): one row per figure, ruled by the lane colour, at least 48 px tall, a link where the figure has a screen, and a red ("loud") background for a Critical health card and for an overdue COA queue age. The SSG event status overview and awaiting results, the COA queue overview and the JPG health summary use it.
+**Reading rows.** The stat cards of the dashboards were replaced by reading rows (`resources/views/filament/widgets/reading-rows.blade.php` and `reading-row-body.blade.php`): one row per figure, ruled by the lane colour, at least 48 px tall, a link where the figure has a screen, and a red ("loud") background for a Critical health card and for an overdue COA queue age. The SSG event status overview and awaiting results, the COA queue overview, the JPG health summary and the release status widget (`ReleaseStatusWidgetBase`) use it.
 
 **Navigation.** Groups are the cases of `App\Shared\Filament\PanelNavigationGroup`, registered once in the shared provider in this order: Verification, Results, Events, Judging, Directory, Edition, Accounts, System. Live count badges: review queue (waiting results) and unlock requests (pending).
 
-**Dashboards.** Every panel uses `PanelDashboard` (grid 1 column, 2 from `md`, 3 from `xl`). JPG and SSG open on it at the panel root. Since SEMS-15 the COA and TVP dashboards are at `/coa/dashboard` and `/tvp/dashboard`, because the panel root redirects to the landing page (`App\Providers\Filament\PanelLanding`: the COA verification queue and the TVP live feed). Widgets live in the feature that owns the data, in `Filament/<Panel>/Widgets`, and are discovered per panel. Edition-scoped widgets resolve the current edition. Since SEMS-15 they carry no "(Rehearsal)" suffix, because the header band names the edition and the rehearsal band marks a rehearsal. Queues and standings poll every 15 to 30 s, the rest load once. A widget re-checks its policy in `canView()` and when loading data and fails to an empty state.
+**Dashboards.** Every panel uses `PanelDashboard` (grid 1 column, 2 from `md`, 3 from `xl`). JPG and SSG open on it at the panel root. Since SEMS-15 the COA and TVP dashboards are at `/coa/dashboard` and `/tvp/dashboard`, because the panel root redirects to the landing page (`App\Providers\Filament\PanelLanding`: the COA verification queue and the TVP live feed). Widgets live in the feature that owns the data, in `Filament/<Panel>/Widgets`, and are discovered per panel. Edition-scoped widgets resolve the current edition. Since SEMS-15 they carry no "(Rehearsal)" suffix, because the header band names the edition and the rehearsal band marks a rehearsal. Queues, standings and the release status widget poll every 15 to 30 s, the rest load once. A widget re-checks its policy in `canView()` and when loading data and fails to an empty state.
 
 | Panel | Widgets, in their order on the dashboard (SEMS-15) |
 |---|---|

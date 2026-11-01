@@ -4,9 +4,9 @@
 |---|---|
 | Topic | Everything that is not decided, with a default, an owner and a date, plus the assumptions the docs rely on |
 | Answers | What is still unknown. What default the docs use meanwhile. Who must answer and by when. Which unknowns of the original brief map to which item |
-| Owns IDs | `OI-01` to `OI-90`, assumptions `A1` to `A15` |
+| Owns IDs | `OI-01` to `OI-95`, assumptions `A1` to `A15` |
 | Related | [26-decisions.md](26-decisions.md), [21-delivery-plan.md](21-delivery-plan.md) |
-| Status | OI-01 to OI-49 moved from the PRD with corrections. OI-50 to OI-64 added in TB-2, 2026-10-09. OI-65 to OI-80 added in TB-11, 2026-10-10. OI-81 to OI-86 were added after the TB-11 review pass, 2026-10-10. The defaults of OI-01 to OI-03, OI-05 to OI-07, OI-14 to OI-16, OI-27, OI-35, OI-36, OI-42, OI-49, OI-51 to OI-53 and OI-55 to OI-59 now also say what the build used. OI-45 was closed as a duplicate in TB-2, and OI-80 was closed by a fix in the TB-11 review pass. SEMS-15, 2026-10-26: OI-87 to OI-90 were added, and OI-30, OI-51 and OI-73 say what SEMS-15 changed. OI-23 is unchanged. 90 items: 88 open, 2 closed (OI-45, OI-80). No item was closed by guessing |
+| Status | 95 items, 93 open and 2 closed (OI-45, OI-80), checked 2026-11-01. Long entries have a detail section. No item is closed by guessing. History in [30-change-log.md](30-change-log.md) section L |
 
 Priority: **P1** blocks build or go-live. **P2** is needed before the freeze. **P3** can wait. Status is Open unless stated. An open item is never closed by guessing. It is closed by an answer from its owner, which then becomes a decision in [26-decisions.md](26-decisions.md).
 
@@ -15,7 +15,7 @@ Priority: **P1** blocks build or go-live. **P2** is needed before the freeze. **
 | ID | Item | Default used in these docs | Owner | Needed by | P | Status |
 |---|---|---|---|---|---|---|
 | OI-01 | How judge scores combine into a final rank per event (average, trimmed mean, rank sum) | SSG picks the method per event on the judging setup. As built in TB-11 only `average` is implemented (ASSUMED as the first method). A new setup starts `unset`, and tabulation is refused until an implemented method is set. `trimmed_mean` and `rank_sum` are listed and refused until this is answered | SSG | Nov 10 | P1 | Open |
-| OI-02 | Multi-stage contests such as Hiyas, and rubric weights per event | Per-event configuration, no default weights. As built in TB-11 SSG enters criteria with weights that total 100.00 and a score scale (minimum, maximum, step) per judged event, and nothing is seeded for a real edition. A judged event with one judged round takes its final ranking from that round's tabulation. A multi-stage structure is not modelled beyond rounds. The rehearsal seed uses weights 30, 40 and 30 on a 0 to 10 scale in steps of 0.5 as demonstration values only | SSG | Nov 10 | P1 | Open |
+| OI-02 | Multi-stage contests such as Hiyas, and rubric weights per event | Per-event configuration, no default weights. [Detail](#oi-02) | SSG | Nov 10 | P1 | Open |
 | OI-03 | League points for round-robin (win, draw, loss) | 3, 1, 0 (ASSUMED). Not built in TB-11: a round-robin event is entered as a final ranking like any rank-based event, and no league points are computed | SSG | Nov 10 | P2 | Open |
 | OI-04 | Head-to-head and rubric tie-break defaults | Rule list empty until SSG sets it | SSG | Nov 10 | P2 | Open |
 | OI-05 | Tie policy for points (average, share_higher, share_lower) | `average` (ASSUMED). As built `events.tie_policy` defaults to `average` and the engine supports the other two per event | SSG | Nov 10 | P1 | Open |
@@ -64,7 +64,7 @@ Priority: **P1** blocks build or go-live. **P2** is needed before the freeze. **
 | OI-48 | Who owns and maintains the system after the event | JPG, with a handover ([training and handover](24-training-and-handover.md)) | JPG, SSG | Dec | P2 | Open |
 | OI-49 | Final 2026 event list | Last year's two schedules are reference data, events are fully data-driven. As built no 2026 event is seeded and there is no import (OI-75) | SSG | Oct 25 | P1 | Open |
 | OI-50 | Which events derive their final ranking from rounds, and by which rule (`last_round_only`, `sum_of_round_scores`, `weighted_rounds`). The PRD cited OI-29, which is the venue-clash item, so this item did not exist | The final ranking is entered directly. Rounds are informational | SSG | Nov 10 | P2 | Open |
-| OI-51 | Logo usage permission for the NDDU seal and each organisation logo, and the official brand assets | Each organisation logo appears only in its own panel. The NDDU seal appears on the public page. As built in TB-11 no seal or logo was shipped at first: the PWA icons were a generated placeholder mark, the public page showed no logo and omitted `og:image`, and `public/favicon.*` and `apple-touch-icon.png` were the starter kit's files. The owner confirmed permission for the public page logos on 2026-10-11 (TB-11). As built in SEMS-15: the favicon, the apple-touch icon and the PWA install icons are the SEMS mark (D48), not a seal or an organisation logo. The organisation logos (`public/images/brand/{nddu,ssg,coa,tvp,jpg}.png`) show in the organisations section of the public page, and each panel shows its own organisation logo on its login and in its header band. The volunteer and judge apps show no organisation logo. `og:image` is `/images/brand/og-sems.png` with the SEMS mark, which the owner confirmed for the public page. Not answered: the permission of SSG, TVP and NDDU for the logos in the panels, and the official brand assets | SSG, TVP, NDDU | Nov 17 | P3 | Open |
+| OI-51 | Logo usage permission for the NDDU seal and each organisation logo, and the official brand assets | Each organisation logo appears only in its own panel. [Detail](#oi-51) | SSG, TVP, NDDU | Nov 17 | P3 | Open |
 | OI-52 | End times, venues and times missing from the source schedules (FLORA lists only a start time per event. FLORA Likas Teatro Day 4 has no time. SIDHI Likas Teatro has no venue) | `ends_at` and `venue_id` are nullable (D33). SSG supplies them in the 2026 schedule. As built both columns of `event_sessions` are nullable, and the judge token expiry handles a last session with no end time (D42) | SSG | Oct 25 | P2 | Open |
 | OI-53 | Where cross-feature tests live (architecture rules, the access-matrix dataset, browser tests) | Root `tests/`. Feature tests stay in `app/Features/<Feature>/Tests`. As built `tests/Architecture`, `tests/AccessMatrix`, `tests/Feature` and `tests/Spikes` exist. Browser tests do not (OI-71) | JPG | Oct 18 | P3 | Open |
 | OI-54 | Duplicate event names: FR-EVT-018 says warn, the data model has a unique (`edition_id`, `name`) | The unique constraint wins. SSG disambiguates names, for example "Basketball (Men)" | SSG | Oct 25 | P3 | Open |
@@ -75,35 +75,40 @@ Priority: **P1** blocks build or go-live. **P2** is needed before the freeze. **
 | OI-59 | NFR-OFF-001 (200 items with 3 photos) cannot fit NFR-OFF-002 (50 MB iOS planning figure, about 41 items) | Plan for the lower figure on iOS. Spike S3 measures real devices. As built the offline queue asks for persistent storage, warns at 40 MB of queued bytes and when an item has waited 24 hours unsynced, and does not cap the number of items. S3 was not run on a device (OI-71) | JPG | Oct 18 | P2 | Open |
 | OI-60 | Which panels `jpg_admin` may enter. The matrix gives JPG read and support access on many resources | The JPG panel only, with support and read screens inside it | JPG, SSG | Nov 1 | P3 | Open |
 | OI-61 | Whether the PWA wipes its outbox and caches on sign-out or when the edition closes | Items stay until synced. No wipe beyond sync | JPG, DPO | Nov 17 | P3 | Open |
-| OI-62 | How "percent of MVP-1 to MVP-8 complete" is measured at the Nov 20 checkpoint | Completed estimate hours over 284 h, counting a module only when it meets the definition of done | JPG | Nov 13 | P2 | Open |
+| OI-62 | How "percent of MVP-1 to MVP-8 complete" is measured at the Nov 20 checkpoint | Completed estimate hours over 284 h, counting a module only when it meets the definition of done. Since TB-11 every module is built, so the measure turns on the verification part of the definition of done ([20-testing.md](20-testing.md)), and the plan step NS-11 asks JPG to restate it ([21-delivery-plan.md](21-delivery-plan.md)) | JPG | Nov 13 | P2 | Open |
 | OI-63 | Who may read the audit log. The PRD access matrix gave SSG read access while FR-AUD-004 and the screen inventory give the viewer to COA and JPG only | COA and JPG only (FR-AUD-004). The matrix row now shows SSG as none | SSG, COA | Nov 10 | P3 | Open |
-| OI-64 | The phase plan disagrees with its own checkpoint: the Nov 20 exit expects the core loop end to end while the volunteer PWA starts on Nov 16, the judge PWA, notifications and the TVP, SSG and JPG panels have no phase row, and OI-05, OI-06 and OI-57 are due Nov 10 after the PH-1 exit on Nov 1 that expects the golden examples | The Nov 20 decision uses the ladder percentage only (D30). Engines are built on the assumed defaults in PH-1 and re-run when the open items close. The plan is re-baselined once the team size is known (OI-44) | JPG | Oct 14 | P2 | Open |
+| OI-64 | The phase plan disagrees with its own checkpoint: the Nov 20 exit expects the core loop end to end while the volunteer PWA starts on Nov 16, the judge PWA, notifications and the TVP, SSG and JPG panels have no phase row, and OI-05, OI-06 and OI-57 are due Nov 10 after the PH-1 exit on Nov 1 that expects the golden examples [Detail](#oi-64) | The Nov 20 decision uses the ladder percentage only (D30). Engines are built on the assumed defaults in PH-1 and re-run when the open items close. The plan is re-baselined once the team size is known (OI-44) | JPG | Oct 14 | P2 | Open |
 | OI-65 | Three cross-feature dependencies were added by the build and are not confirmed: Verification to Accounts (`ActorLookup`, for names in the queue and review), Notifications to Editions, Events and Judging (the rehearsal flag, event names and assignments, `JudgeSeats` for the judge channel) and Health to Submissions and Editions (`ReleasableResults`, `CurrentEdition`). Two others are approved (D39) | They stay as built and are marked in [05-feature-map.md](05-feature-map.md). A rejected edge needs a contract moved or a feature split | JPG | Oct 18 | P3 | Open |
 | OI-66 | The nightly command that recomputes the standings and compares them with the stored snapshot ([09-scoring-rules.md](09-scoring-rules.md)) is not built | Standings are recomputed in the transaction of each approval, correction and tie decision, by the release run for the released view, and by the COA recompute button. Each snapshot stores an `inputs_hash`, and a recompute with unchanged inputs writes nothing. Nothing compares the stored rows with a fresh run, so drift would show only on the next change | JPG | Nov 27 | P2 | Open |
 | OI-67 | Notification preferences (FR-NTF-008), web push (FR-NTF-004), Telegram and Messenger posting (FR-NTF-005, FR-NTF-006, OI-12), email (FR-NTF-007) and digest collapsing (FR-NTF-011) are not built. The channel enum names them and only `database` and `reverb` deliver | In-app delivery with the delivery log (`notification_log`). No `notification_preferences` or `push_subscriptions` table exists | JPG, SSG, TVP | R2 | P3 | Open |
 | OI-68 | The judge PIN card is printed from a modal with the browser's print command (`window.print()`). It has no designed layout, no PDF and no batch print | The PIN is shown once and never stored in clear text. SSG prints the modal or copies the PIN before closing it | SSG | R2 | P3 | Open |
-| OI-69 | The COA review queue shows at most 100 results and has no paging, and three reads query inside a loop. The event lifecycle page issues about three queries per event row (`ResultVersions::latestPerScope`, `ResultVersions::find` for the official version and `EventCatalog::sessions` for an event with no result), and a page holds up to 100 rows. The review queue reads round names once per event through `RoundCatalog`. The COA activity feed (`Decisions::feed`, shown to COA, SSG and TVP) reads the result version of each decision on the page one by one through `ResultVersions::find`. ARC-11 forbids queries in loops | As built. The row cap and the page size (25 by default, 100 at most) bound the cost. Batch methods on the three contracts are needed, and the load test shows whether the cost matters | JPG | Nov 27 | P3 | Open |
-| OI-70 | Nothing ran on a real host. Spike S5 (the stale shell with PHP-FPM stopped, the Reverb open-file limit, the websocket proxy, cron and queue workers), HTTPS with the HSTS header on a real certificate, `deploy.sh` and `rollback.sh`, a backup restore with its time recorded, and the load test are all unproven. The Content-Security-Policy ships in report-only mode, for Laravel responses (`sems.security.csp_report_only`) and for the PWA shells that nginx serves, until it is checked on the real pages | The templates in `deploy/` were written from the docs. S5 and the restore drill are exit criteria of the Nov 27 freeze | JPG, NDDU IT | Nov 27 | P1 | Open |
+| OI-69 | The COA review queue shows at most 100 results and has no paging, and three reads query inside a loop. [Detail](#oi-69) | As built. The row cap and the page size (25 by default, 100 at most) bound the cost. Batch methods on the three contracts are needed, and the load test shows whether the cost matters | JPG | Nov 27 | P3 | Open |
+| OI-70 | Nothing ran on a real host. [Detail](#oi-70) | The templates in `deploy/` were written from the docs. S5 and the restore drill are exit criteria of the Nov 27 freeze | JPG, NDDU IT | Nov 27 | P1 | Open |
 | OI-71 | Nothing ran on a real device or in a real browser. Spike S3 (the outbox through an app kill and airplane mode on a real iPhone and a low-end Android), spike S7 (`pest-plugin-browser`), the install and offline flows, and the WCAG 2.2 AA checks (OI-19) are not done | The logic is covered by unit and feature tests. A manual sync button is always present ([22-risks-and-contingencies.md](22-risks-and-contingencies.md)) | JPG | Oct 18 for S3, Nov 27 for the rest | P2 | Open |
-| OI-72 | MySQL 8.4 was exercised for the earliest migrations and one MySQL-only test. The suite runs on SQLite. The CHECK constraints of seven migrations are created behind `DB::getDriverName() === 'mysql'` guards that SQLite never runs, and the Actions validate the same rules on every engine | The first real run of the JPG Health page on MySQL found a reserved word used as an alias in raw SQL (CL-86), so MySQL-only faults exist that the SQLite suite cannot see. Run the whole migration set and the suite on MySQL 8.4 before the freeze. A CI MySQL job is in the pending queue ([../CLAUDE.md](../CLAUDE.md)) | JPG | Nov 1 | P2 | Open |
-| OI-73 | The first-route JavaScript of the PWAs is above NFR-PERF-001: about 169 KB gzipped against 150 KB (TB-11 build report). A read of `public/volunteer/index.html` and `public/judge/index.html` on 2026-10-10 gives about 166 KB and 170 KB of gzipped JavaScript in the modules each page loads, before the first route's own chunk. The largest shared chunk, `useSessionStore`, is about 85 KB | Kept as built. Splitting the shared chunks is the first step. A read on 2026-10-26 of the PWA build made after the last SEMS-15 commit (gzip at level 9 of the JavaScript files each `index.html` loads, before the first route's own chunk) gives about 161 KB for the volunteer app and 138 KB for the judge app. On that measure the judge app is under the budget and the volunteer app is not. SEMS-15 did not change the chunking | JPG | Nov 27 | P2 | Open |
+| OI-72 | In TB-11 MySQL 8.4 was exercised for the earliest migrations and one MySQL-only test. The suite runs on SQLite. The CHECK constraints of seven migrations are created behind `DB::getDriverName() === 'mysql'` guards that SQLite never runs, and the Actions validate the same rules on every engine | The first real run of the JPG Health page on MySQL found a reserved word used as an alias in raw SQL (CL-86), so MySQL-only faults exist that the SQLite suite cannot see. [Detail](#oi-72) | JPG | Nov 1 | P2 | Open |
+| OI-73 | The first-route JavaScript of the volunteer PWA is above NFR-PERF-001 (150 KB gzipped): about 161 KB after SEMS-15, while the judge app is about 138 KB. [Detail](#oi-73) | Kept as built. [Detail](#oi-73) | JPG | Nov 27 | P2 | Open |
 | OI-74 | The frontend Vitest suites (`npm test`, which runs `vp test run`) run inside `composer ci:check` and so in the CI workflow (added at the end of TB-11), but they run without a DOM environment (no `jsdom` or `happy-dom`), so components are rendered to a string and never mounted | None needed for the gate. A DOM environment package (`jsdom` or `happy-dom`) needs approval | JPG | Nov 1 | P2 | Open |
-| OI-75 | The 2026 events are not seeded, and a rehearsal edition is not a copy of the real one. `DatabaseSeeder` seeds departments, categories and venues only. `DemoRehearsalSeeder` creates an invented rehearsal edition: five rank events and one judged event, four staff accounts, one volunteer per department and three judges. FR-SET-004 and FR-SET-008 ask for a copy of events and entries and for sample events from the reference schedules | SSG enters the 2026 events in the SSG panel. A CSV import is Release 2 | JPG, SSG | Oct 25 | P2 | Open |
+| OI-75 | The 2026 events are not seeded, and a rehearsal edition is not a copy of the real one. `DatabaseSeeder` seeds departments, categories and venues, plus the fixed local accounts in `local` and `testing` only. `DemoRehearsalSeeder` creates an invented rehearsal edition: five rank events and one judged event, four staff accounts, one volunteer per department and three judges. [Detail](#oi-75) | SSG enters the 2026 events in the SSG panel. A CSV import is Release 2 | JPG, SSG | Oct 25 | P2 | Open |
 | OI-76 | Release 2 and stretch items are not built: two-factor sign-in for `jpg_admin`, `ssg_officer` and `coa_member` (D34, FR-ACC-011), exports and certification (the Reporting feature, the audit export of FR-AUD-004), the log viewer and Pulse (FR-JPG-005, FR-JPG-010), the judging methods `trimmed_mean` and `rank_sum` (OI-01), and the audit hash chain with `sems:audit:verify` (S-6, FR-AUD-003) | Not built. `audit_log` has no hash columns and Filament's `multiFactorAuthentication()` is not enabled | JPG | R2 | P3 | Open |
 | OI-77 | `spatie/laravel-data` and `intervention/image` are installed and no application class uses them: the DTOs are plain `final readonly` classes and `PhotoStore` uses GD | Keep them installed until a decision. Removing a package is a dependency change that needs approval | JPG | Oct 18 | P3 | Open |
 | OI-78 | Three settings are stored and editable and nothing reads them: `accounts.idle_timeout_minutes`, `flags.maintenance_banner` and `maintenance.banner_text` (FR-ACC-012, FR-JPG-006) | The panel idle timeout is the session lifetime (`SESSION_LIFETIME`, 120 minutes), and no maintenance banner is shown. Wire the three keys or remove them | JPG | Nov 1 | P2 | Open |
 | OI-79 | The off-server backup destination is not chosen. The `backups` disk is local (`storage/app/private/backups`). `SEMS_BACKUP_OFFSITE_DISK` names a second disk, and only the framework's `s3` disk is configured, with no S3 or SFTP driver package installed. Photos sit inside the archive, so they leave the server only when the archive does (NFR-BACK-003 asks for a daily copy) | Archives stay on the application host until a destination exists | NDDU IT, JPG | Nov 17 | P2 | Open |
 | OI-80 | The rehearsal reset deleted photo files inside its transaction. Each purger removed its rows and then its files, so a failure in a later purger rolled the rows back and left the files gone | Fixed in the TB-11 review pass. `PurgeResultsAction` and `PurgeJudgingAction` now delete their files in a `Connection::afterCommit` callback, so a failing purger leaves both its rows and its files and the reset can be run again. If the process stopped after the commit and before the deletes, files would be left with no row, and nothing reads them | JPG | Nov 27 | P3 | Closed (fixed) |
-| OI-81 | Should COA and TVP get an edition switcher like JPG and SSG? [05-feature-map.md](05-feature-map.md) lists the switcher for JPG and SSG only. A COA or TVP user sees the active real edition or, when none is active and exactly one rehearsal edition is open and `flags.rehearsal_visible` is on, that rehearsal edition (D45). While a rehearsal runs beside an active real edition they still see the real one, so they cannot work in the rehearsal | No switcher. COA and TVP follow `CurrentEdition::resolve()` (D45, ASSUMED). A full rehearsal with COA and TVP accounts therefore runs while no real edition is active | COA, TVP, SSG | Nov 27 | P2 | Open |
-| OI-82 | The forfeit workflow has two gaps. [15-roles-and-permissions.md](15-roles-and-permissions.md) lets `ssg_officer` report a forfeit, and `no_show` is "SSG reports" in [09-scoring-rules.md](09-scoring-rules.md), but only a volunteer can: `ReportForfeitAction` is reached by the volunteer API alone and `ForfeitReportPolicy::report` admits volunteers only. `ForfeitReportStatus::Dismissed` has no producer. COA confirms a report by recording the entry as a forfeit in a correction, and nothing dismisses one, so a false volunteer report that COA does not act on stays `reported` and shows as a pending forfeit callout on every review of that event | As built. Only volunteers report, and a report COA does not confirm stays `reported` | SSG, COA | Nov 27 | P2 | Open |
+| OI-81 | Should COA and TVP get an edition switcher like JPG and SSG? [05-feature-map.md](05-feature-map.md) lists the switcher for JPG and SSG only. [Detail](#oi-81) | No switcher. COA and TVP follow `CurrentEdition::resolve()` (D45, ASSUMED). A full rehearsal with COA and TVP accounts therefore runs while no real edition is active | COA, TVP, SSG | Nov 27 | P2 | Open |
+| OI-82 | The forfeit workflow has two gaps. [15-roles-and-permissions.md](15-roles-and-permissions.md) lets `ssg_officer` report a forfeit, and `no_show` is "SSG reports" in [09-scoring-rules.md](09-scoring-rules.md), but only a volunteer can: `ReportForfeitAction` is reached by the volunteer API alone and `ForfeitReportPolicy::report` admits volunteers only. `ForfeitReportStatus::Dismissed` has no producer. [Detail](#oi-82) | As built. Only volunteers report, and a report COA does not confirm stays `reported` | SSG, COA | Nov 27 | P2 | Open |
 | OI-83 | An unencrypted backup archive is refused only where the application starts the run. With `APP_ENV=production` and an empty `SEMS_BACKUP_ARCHIVE_PASSWORD` the Last backup card is Critical "Not encrypted" and raises the `backup_late` alert, and `TriggerBackupAction`, `RunBackupJob` and `RunFrequentBackupAction` refuse (`BackupArchiveData`). The nightly scheduled `backup:run` and the restore point of `deploy.sh` still write an unencrypted archive in that case, against SEC-09 | As built. The card and the alert flag it. The options are to skip the nightly run while the password is empty in production, or to make the deploy fail | JPG | Nov 17 | P2 | Open |
 | OI-84 | `RunBackupJob` calls `backup:run --isolated=75`. Exit code 75 means another backup holds the isolation lock, which is logged as a warning and is not a failure, and the queue marker is released. The expiry of that lock is Laravel's default of 1 hour, so a run that is killed hard can block every backup for up to an hour | As built. The lock clears by itself. A shorter expiry needs a change to the command | JPG | Nov 27 | P3 | Open |
 | OI-85 | Three frontend stores have no protection against a response that resolves after a sign-out or a user switch. The judge `useSessionStore.rememberAssignment` can write the old session back if a sign-out lands during its await. The volunteer `useResultFormStore` and `useForfeitStore` have no generation guard and rely on `open()` resetting them. The other Pinia loaders of both apps carry one ([12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md)) | As built. Both windows are narrow. Add the guard to the three stores | JPG | Nov 27 | P3 | Open |
-| OI-86 | FR-EVT-019 and the helper text on the event form say a COA reopen unlocks the points table and the scoring policy ("Request a reopen from COA to change it"). As built the lock is an official version pointer or `locked_at` on the event (D44). A reopen of a locked result clears `locked_at` and leaves the official pointer until the revision is approved, which moves it to the new version. No code outside the rehearsal reset clears the pointer, so nothing lifts the lock of a real event | As built. Once the final ranking of an event is approved its points table, scoring policy and entries stay locked for the edition. The owners decide whether a reopen should lift the lock and what recalculation follows ([09-scoring-rules.md](09-scoring-rules.md)) | SSG, COA | Nov 10 | P2 | Open |
+| OI-86 | FR-EVT-019 and the helper text on the event form say a COA reopen unlocks the points table and the scoring policy ("Request a reopen from COA to change it"). [Detail](#oi-86) | As built. Once the final ranking of an event is approved its points table, scoring policy and entries stay locked for the edition. The owners decide whether a reopen should lift the lock and what recalculation follows ([09-scoring-rules.md](09-scoring-rules.md)) | SSG, COA | Nov 10 | P2 | Open |
 | OI-87 | Failed sign-ins on the staff panels write no audit row. [17-security.md](17-security.md) (A09) says failed logins are logged, and [11-verification-and-audit.md](11-verification-and-audit.md) lists `auth.login_failed`. Only `LoginVolunteerAction` writes `auth.login_failed`. A failed sign-in on a panel login (`SemsLogin`, which extends Filament's `Login`) is not recorded, and nothing in `app/` listens to Laravel's `Illuminate\Auth\Events\Failed` event | As built. The owner accepted this for SEMS-15 and asked for this item. A listener on the `Failed` event that writes `auth.login_failed` without the password is one way to close it | JPG | Not set | Not set | Open |
 | OI-88 | The COA queue age band shows red at exactly the threshold. `App\Features\Verification\Support\QueueAge::band()` returns `danger` when the age in whole minutes is equal to or above the SLA setting `verification.sla_minutes` (default 30), so a result exactly 30 minutes old is red. FR-VER-001 says "over 30 red" ([02-functional-requirements.md](02-functional-requirements.md)) | As built: 30 minutes is red. The owner decides whether 30 is amber | COA | Not set | Not set | Open |
 | OI-89 | Usage rules for the SEMS mark (D48) that the artwork does not set: a minimum clear space, a minimum size for the mark and for the wordmark, and a misuse list (for example stretching, outlines, effects, rotation, recolouring the middle segment) | None set. What the shipped files do (24 units above and below, none at the sides of the lockups, a 16 px favicon on a tile, a 14 px wordmark in the public footer) is listed in [16-ux-and-ui.md](16-ux-and-ui.md) | JPG | Not set | Not set | Open |
-| OI-90 | The volunteer and judge apps cannot be used while the privacy notice is empty. Since SEMS-15 both `PrivacyView.vue` screens show "The privacy notice is not available yet" and refuse to record an acknowledgement of a blank notice, so a volunteer or judge stops at that step after signing in. The staff login hides its notice block while the notice is empty. The local notice is empty. OI-38 covers the DPO review of the text, not this | As built. SSG writes the notice in the SSG panel (the `PrivacyNotice` setting) before volunteers and judges sign in | SSG | Not set | P1 | Open |
+| OI-90 | The volunteer and judge apps cannot be used while the privacy notice is empty. [Detail](#oi-90) | As built. SSG writes the notice in the SSG panel (the `PrivacyNotice` setting) before volunteers and judges sign in | SSG | Not set | P1 | Open |
+| OI-91 | Volunteers can send `disqualified` and `no_show` in a result. [09-scoring-rules.md](09-scoring-rules.md) says `disqualified` is COA only and `no_show` is reported by SSG and confirmed by COA. `ResultPayload` accepts every entry status and the volunteer form offers all four | As built. COA sees every status in the review and corrects it with a reason. The owners decide whether the volunteer form and the API should refuse the two statuses | COA, SSG | Nov 27 | P2 | Open |
+| OI-92 | The event form lets SSG pick the round rules `sum_of_round_scores` and `weighted_rounds` and the `round_robin` format, and nothing uses them. Only `none` and `last_round_only` have an effect (`RoundScope`) | As built. Hide the two rules and the format until OI-50 and OI-03 are answered and built, or build them | SSG, JPG | Nov 27 | P2 | Open |
+| OI-93 | PRV-06 puts the SSG privacy notice in the public page footer. The footer shows a fixed statement (no cookies, no personal data) and does not read the `PrivacyNotice` setting | As built. The staff login and both PWAs show the SSG text. The DPO review (OI-38) decides whether the public footer needs the full notice | SSG, DPO | Nov 27 | P2 | Open |
+| OI-94 | No date is set for switching to the fallback VPS when the university host is not answered (OI-35, OI-36). Spike S5, HTTPS, the restore drill and the load test all need a host before the Nov 27 freeze (OI-70) | None. [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) names the VPS as the fallback and gives no trigger date | JPG, SSG | Before S5 can start | P1 | Open |
+| OI-95 | No rule says what happens when a Nov 27 freeze exit fails (the load test or the restore drill) while the core loop works. FB-2 triggers only when the core loop is not stable ([22-risks-and-contingencies.md](22-risks-and-contingencies.md)) | None | JPG, SSG | Nov 20 | P1 | Open |
 
 ## Traceability from the unknowns of the original brief
 
@@ -157,3 +162,121 @@ The unknowns U1 to U12 were flagged in the source prompt (`docs/reference/trackb
 | A13 | The host values in `deploy/` (the domain `sems.example.edu.ph`, the `php8.5-fpm` socket, paths under `/var/www/sems`, Reverb on 127.0.0.1:8080, two queue workers) are templates (OI-26, OI-35, OI-36) | The files need host-specific edits before the first deploy |
 | A14 | Tied points under `average` are rounded half up to one decimal in integer tenths (OI-57) | Points differ by 0.1 per tied entry and the conservation invariant changes |
 | A15 | With no edition selected and no real edition active, COA and TVP work in the only open rehearsal edition (D45, OI-81) | COA and TVP see no edition, or the wrong one, during a rehearsal |
+
+## Details
+
+The full text of each register row whose cells were too long for the table. The table keeps the first sentence.
+
+### OI-02
+
+Default and as built:
+
+- Per-event configuration, no default weights.
+- As built in TB-11 SSG enters criteria with weights that total 100.00 and a score scale (minimum, maximum, step) per judged event, and nothing is seeded for a real edition.
+- A judged event with one judged round takes its final ranking from that round's tabulation.
+- A multi-stage structure is not modelled beyond rounds.
+- The rehearsal seed uses weights 30, 40 and 30 on a 0 to 10 scale in steps of 0.5 as demonstration values only
+
+### OI-51
+
+Default and as built:
+
+- Each organisation logo appears only in its own panel.
+- The NDDU seal appears on the public page.
+- As built in TB-11 no seal or logo was shipped at first: the PWA icons were a generated placeholder mark, the public page showed no logo and omitted `og:image`, and `public/favicon.*` and `apple-touch-icon.png` were the starter kit's files.
+- The owner confirmed permission for the public page logos on 2026-10-11 (TB-11).
+- As built in SEMS-15: the favicon, the apple-touch icon and the PWA install icons are the SEMS mark (D48), not a seal or an organisation logo.
+- The organisation logos (`public/images/brand/{nddu,ssg,coa,tvp,jpg}.png`) show in the organisations section of the public page, and each panel shows its own organisation logo on its login and in its header band.
+- The volunteer and judge apps show no organisation logo. `og:image` is `/images/brand/og-sems.png` with the SEMS mark, which the owner confirmed for the public page.
+- Not answered: the permission of SSG, TVP and NDDU for the logos in the panels, and the official brand assets
+
+### OI-64
+
+Item:
+
+- The phase plan disagrees with its own checkpoint: the Nov 20 exit expects the core loop end to end while the volunteer PWA starts on Nov 16, the judge PWA, notifications and the TVP, SSG and JPG panels have no phase row, and OI-05, OI-06 and OI-57 are due Nov 10 after the PH-1 exit on Nov 1 that expects the golden examples
+
+### OI-69
+
+Item:
+
+- The COA review queue shows at most 100 results and has no paging, and three reads query inside a loop.
+- The event lifecycle page issues about three queries per event row (`ResultVersions::latestPerScope`, `ResultVersions::find` for the official version and `EventCatalog::sessions` for an event with no result), and a page holds up to 100 rows.
+- The review queue reads round names once per event through `RoundCatalog`.
+- The COA activity feed (`Decisions::feed`, shown to COA, SSG and TVP) reads the result version of each decision on the page one by one through `ResultVersions::find`.
+- ARC-11 forbids queries in loops
+
+### OI-70
+
+Item:
+
+- Nothing ran on a real host.
+- Spike S5 (the stale shell with PHP-FPM stopped, the Reverb open-file limit, the websocket proxy, cron and queue workers), HTTPS with the HSTS header on a real certificate, `deploy.sh` and `rollback.sh`, a backup restore with its time recorded, and the load test are all unproven.
+- The Content-Security-Policy ships in report-only mode, for Laravel responses (`sems.security.csp_report_only`) and for the PWA shells that nginx serves, until it is checked on the real pages
+
+### OI-72
+
+Default and as built:
+
+- The first real run of the JPG Health page on MySQL found a reserved word used as an alias in raw SQL (CL-86), so MySQL-only faults exist that the SQLite suite cannot see.
+- Since CL-93 the CI job `mysql` runs every migration and the whole suite on MySQL 8.4, green on `main` on 2026-10-11.
+- What is left is the real host's MySQL (S5, OI-70).
+- JPG can close this item
+
+### OI-73
+
+Item:
+
+- The first-route JavaScript of the volunteer PWA is above NFR-PERF-001 (150 KB gzipped): about 161 KB after SEMS-15, while the judge app is about 138 KB.
+- The TB-11 build report gave about 169 KB.
+- A read of `public/volunteer/index.html` and `public/judge/index.html` on 2026-10-10 gives about 166 KB and 170 KB of gzipped JavaScript in the modules each page loads, before the first route's own chunk.
+- The largest shared chunk, `useSessionStore`, is about 85 KB
+
+Default and as built:
+
+- Kept as built.
+- Splitting the shared chunks is the first step.
+- A read on 2026-10-26 of the PWA build made after the last SEMS-15 commit (gzip at level 9 of the JavaScript files each `index.html` loads, before the first route's own chunk) gives about 161 KB for the volunteer app and 138 KB for the judge app.
+- On that measure the judge app is under the budget and the volunteer app is not.
+- SEMS-15 did not change the chunking
+
+### OI-75
+
+Item:
+
+- The 2026 events are not seeded, and a rehearsal edition is not a copy of the real one. `DatabaseSeeder` seeds departments, categories and venues, plus the fixed local accounts in `local` and `testing` only. `DemoRehearsalSeeder` creates an invented rehearsal edition: five rank events and one judged event, four staff accounts, one volunteer per department and three judges.
+- FR-SET-004 and FR-SET-008 ask for a copy of events and entries and for sample events from the reference schedules
+
+### OI-81
+
+Item:
+
+- Should COA and TVP get an edition switcher like JPG and SSG? [05-feature-map.md](05-feature-map.md) lists the switcher for JPG and SSG only.
+- A COA or TVP user sees the active real edition or, when none is active and exactly one rehearsal edition is open and `flags.rehearsal_visible` is on, that rehearsal edition (D45).
+- While a rehearsal runs beside an active real edition they still see the real one, so they cannot work in the rehearsal
+
+### OI-82
+
+Item:
+
+- The forfeit workflow has two gaps. [15-roles-and-permissions.md](15-roles-and-permissions.md) lets `ssg_officer` report a forfeit, and `no_show` is "SSG reports" in [09-scoring-rules.md](09-scoring-rules.md), but only a volunteer can: `ReportForfeitAction` is reached by the volunteer API alone and `ForfeitReportPolicy::report` admits volunteers only. `ForfeitReportStatus::Dismissed` has no producer.
+- COA confirms a report by recording the entry as a forfeit in a correction, and nothing dismisses one, so a false volunteer report that COA does not act on stays `reported` and shows as a pending forfeit callout on every review of that event
+
+### OI-86
+
+Item:
+
+- FR-EVT-019 and the helper text on the event form say a COA reopen unlocks the points table and the scoring policy ("Request a reopen from COA to change it").
+- As built the lock is an official version pointer or `locked_at` on the event (D44).
+- A reopen of a locked result clears `locked_at` and leaves the official pointer until the revision is approved, which moves it to the new version.
+- No code outside the rehearsal reset clears the pointer, so nothing lifts the lock of a real event
+
+### OI-90
+
+Item:
+
+- The volunteer and judge apps cannot be used while the privacy notice is empty.
+- Since SEMS-15 both `PrivacyView.vue` screens show "The privacy notice is not available yet" and refuse to record an acknowledgement of a blank notice, so a volunteer or judge stops at that step after signing in.
+- The staff login hides its notice block while the notice is empty.
+- The local notice is empty.
+- OI-38 covers the DPO review of the text, not this

@@ -1,0 +1,46 @@
+# Judge guide
+
+For judges of scored contests such as the pageant and performance events.
+
+## What you do
+
+You score each entry of your round against the criteria SSG set, then lock your scores. You never see another judge's scores, and they never see yours. When every judge has locked, the system combines the scores and sends the result to COA.
+
+## Getting in
+
+1. Open the judge app (the address SSG gives you, ending in `/judge`).
+2. **Sign in** with your **Judge handle** and **PIN**. SSG gives you both, usually on a printed card. Keep the PIN to yourself.
+3. Read the **privacy notice** and accept it. If the app says it is not available yet, tell SSG.
+
+After five wrong PINs in a row the handle is blocked for 15 minutes. SSG or JPG can reset your PIN or lift the block.
+
+## The screens
+
+| Screen | What it is for |
+|---|---|
+| **My rounds** (home) | The rounds you judge. With only one round, the app opens it directly |
+| Round | The list of entries, and which ones you have scored |
+| Score entry | One score per criterion, inside the scale SSG set (for example 0 to 10 in steps of 0.5). The total shows against the real maximum |
+| Review | Your scores for the whole round, then **Lock this round?** |
+| **Unsent scores** | Scores waiting for a signal. They send by themselves when you are back online |
+| **Account** | Sign out |
+
+## Scoring
+
+1. Score every entry. You can change a score any time before you lock.
+2. Open the review, check every entry, then lock. **Locking is final.** After that, only COA can unlock your round, with a written reason.
+3. If COA unlocks it, change what is needed and lock again.
+
+## If something goes wrong
+
+| Problem | What to do |
+|---|---|
+| Your PIN does not work or the handle is blocked | Ask SSG or JPG for a reset, then sign in again |
+| The app cannot connect | Keep scoring. Your scores wait in **Unsent scores** |
+| You cannot score at all | Score on the paper tally. COA enters it with a photo of the tally |
+
+## Before the event
+
+A 15-minute demo on the rehearsal edition. To judge the event you must score one sample there.
+
+Sources: [10-judging-rules.md](../10-judging-rules.md), [08-api.md](../08-api.md) (PIN lockout), [23-runbook.md](../23-runbook.md) (INC-03), [24-training-and-handover.md](../24-training-and-handover.md), OI-41.

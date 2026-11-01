@@ -6,7 +6,7 @@
 | Answers | Who decides what. What to check at T minus 1 day and T minus 2 hours. What to do for each incident. When to declare a fallback. What the paper kit holds |
 | Owns IDs | Incidents `INC-01` to `INC-12`, checks `CHK-01` to `CHK-07` |
 | Related | [22-risks-and-contingencies.md](22-risks-and-contingencies.md) (fallback ladder), [20-testing.md](20-testing.md) (the seven hand-checked flows), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [24-training-and-handover.md](24-training-and-handover.md) |
-| Status | Rewritten in TB-2, 2026-10-09. Updated in TB-11, 2026-10-10: the commands in [Commands as built](#commands-as-built) exist and are covered by tests. `sems:audit:verify` is not built (stretch S-6). Corrected after the TB-11 review pass, 2026-10-10 (backup times and isolation, close step, rehearsal seeder, health alerts). **No step in this runbook has been rehearsed on a real host**, and the restore procedure has never been run. Names and phone numbers are filled in before the event |
+| Status | Commands checked against the code 2026-11-01. **No step has been rehearsed on a host.** Names and phone numbers are filled in before the event. History in [30-change-log.md](30-change-log.md) section L |
 
 ## Roles
 
@@ -24,16 +24,16 @@ Decision rights: the incident lead alone declares a fallback level. COA alone ru
 
 | When | Action |
 |---|---|
-| T minus 1 day | Backup, restore check, scheduler and queue health green, devices charged, tokens checked, printed paper kit packed |
-| T minus 2 hours | Smoke test of the seven flows (CHK-01 to CHK-07), Wi-Fi check at each venue |
+| T minus 1 day | Backup, restore check (CHK-07 on staging), the scheduler stop test (CHK-06), scheduler and queue health green, devices charged, tokens checked, printed paper kit packed |
+| T minus 2 hours | Smoke test of the flows CHK-01 to CHK-05, Wi-Fi check at each venue |
 | Event start | The health page is open on the incident lead's phone |
 | During events | COA verifies in order, SSG watches the board, JPG watches health |
-| Event end | Final backup, standings export, lock the day's events |
+| Event end | Final backup, a copy of the final standings taken by hand (exports are Release 2), lock the day's events |
 | T plus 1 day | Check that every approved final ranking is published, then close the edition ([Closing the edition](#closing-the-edition)). After-action notes, rotate secrets, archive the edition ([24-training-and-handover.md](24-training-and-handover.md)) |
 
 ## Commands as built
 
-Run from `/var/www/sems/current` as the web user (`sudo -u www-data php artisan ...`), so files such as the snapshot are written with the right owner. The scheduler runs the first group on its own ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md)). A person runs the second group.
+Run from `/var/www/sems/current` as the web user (`sudo -u www-data php artisan ...`), so files such as the snapshot are written with the right owner. The Notes column says what runs each command: the scheduler, cron (`sems:health:check`) or a person ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md)).
 
 | Command | Arguments | What it does and prints | Notes |
 |---|---|---|---|

@@ -39,13 +39,13 @@ A result has one path: volunteer or judge, then COA verification, then a delayed
 - The public page holds no personal data, judge identities, volunteer names or photos, sets no cookies and runs no analytics.
 - Judges never see other judges' scores, ranks or totals.
 - Volunteer and judge apps must stay small (first route under 150 KB gzipped JavaScript), work on low-end Android phones and survive weak connections.
-- No new dependency without approval. Assets are self-hosted. The pages run under a strict Content-Security-Policy (no inline scripts, no third-party origins).
+- No new dependency without approval. Assets are self-hosted. The public page and the PWAs load no inline script and no third-party origin. The Content-Security-Policy ships in report-only mode until it is checked on the host (OI-70).
 - Undecided: official department colour values (OI-23), sponsor display on the public page (OI-30), the domain name (OI-26).
 
 ## Brand Commitments
 
 - Name: "Scoring and Event Monitoring System", short name SEMS (D47). App names: "SEMS Volunteer" and "SEMS Judge".
-- Interface chrome is NDDU green and gold (D16, UX-05). Filament panels keep NDDU green `#0B5D33` as their primary colour. Each panel carries its organisation colour as a 4 px top bar and its organisation logo in the sidebar (UX-06).
+- Interface chrome is NDDU green and gold (D16, UX-05). Filament panels keep NDDU green `#0B5D33` as their primary colour. Each panel carries its organisation colour as a 4 px top bar and its organisation logo on a white bib plate in the green header band (UX-06).
 - The NDDU seal and the SSG, COA, TVP and JPG logos are organisation marks with permission for use (OI-51, confirmed by the owner for the public page). They appear as organisation marks, never as the SEMS mark.
 - A SEMS mark of its own is the favicon, app icon, wordmark and panel brand (D48).
 - Voice: plain, direct and specific to intramurals, results and verification. No generic marketing copy.
