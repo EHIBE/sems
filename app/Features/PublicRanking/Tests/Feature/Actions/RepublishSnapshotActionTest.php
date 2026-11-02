@@ -58,7 +58,19 @@ function departmentLine(array $payload, int $rank): array
 {
     $line = data_get($payload, 'standings.'.($rank - 1).'.department');
 
-    return is_array($line) ? $line : [];
+    if (! is_array($line)) {
+        return [];
+    }
+
+    if (is_array($line['colors'] ?? null)) {
+        $colors = $line['colors'];
+        ksort($colors);
+        $line['colors'] = $colors;
+    }
+
+    ksort($line);
+
+    return $line;
 }
 
 /**
@@ -94,9 +106,9 @@ it('republishes the public snapshot with the saved department colours and the sa
         ->and($after['generated_at'])->toBe('2026-12-14T16:05:00+08:00')
         ->and(departmentLine($after, 5))->toBe([
             'code' => 'CHS',
+            'colors' => ['fill' => '#1D4ED8', 'outline' => null, 'text' => '#FFFFFF'],
             'name' => 'College of Health Sciences',
             'team_name' => 'White Wolves',
-            'colors' => ['fill' => '#1D4ED8', 'text' => '#FFFFFF', 'outline' => null],
         ])
         ->and(departmentLine($after, 1))->toBe(departmentLine($before, 1))
         ->and(withoutDepartmentDetails($after))->toBe(withoutDepartmentDetails($before))
