@@ -118,7 +118,12 @@ const liveLabel = computed(() => {
 
     return live.value === 'paused' ? 'Reconnecting' : 'Live';
 });
-const raceLine = computed(() => raceSummary(snapshot.value?.standings ?? []));
+const scoringMethod = computed(
+    () => snapshot.value?.scoring_method ?? 'accumulated',
+);
+const raceLine = computed(() =>
+    raceSummary(snapshot.value?.standings ?? [], scoringMethod.value),
+);
 const departments = computed(() => {
     const byCode: Record<string, Department> = {};
 
@@ -290,6 +295,15 @@ onBeforeUnmount(() => {
                         <p v-if="raceLine !== ''" class="pub-race-line">
                             {{ raceLine }}
                         </p>
+                        <p
+                            v-if="scoringMethod === 'percentage'"
+                            class="pub-method"
+                            data-method
+                        >
+                            Percentage-based standings. Each category is worth a
+                            set share of 100 percent, and the category winner
+                            earns all of it.
+                        </p>
                         <p v-if="tv" class="pub-clock" data-clock>
                             <span class="sr-only">Time now </span>{{ clock }}
                         </p>
@@ -353,6 +367,7 @@ onBeforeUnmount(() => {
                                 :rows="snapshot.standings"
                                 :movement="movement"
                                 :race="racing"
+                                :method="scoringMethod"
                             />
                             <p v-else class="pub-empty pub-empty-title">
                                 No department has points yet.

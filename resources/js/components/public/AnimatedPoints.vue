@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from 'vue';
 import { calm, tween } from './motion';
-import { formatPoints } from './snapshot';
 
 const COUNT_MS = 1100;
 
@@ -9,9 +8,16 @@ const props = withDefaults(
     defineProps<{
         value: number;
         delay?: number | null;
+        decimals?: number;
     }>(),
-    { delay: null },
+    { delay: null, decimals: 1 },
 );
+
+function rounded(value: number): number {
+    const factor = 10 ** props.decimals;
+
+    return Math.round(value * factor) / factor;
+}
 
 const shown = ref(props.value);
 let frame = 0;
@@ -48,7 +54,7 @@ function countUp(delay: number): void {
             shown.value =
                 progress >= 1
                     ? props.value
-                    : Math.round(tween(0, props.value, progress) * 10) / 10;
+                    : rounded(tween(0, props.value, progress));
             frame = progress >= 1 ? 0 : window.requestAnimationFrame(step);
         };
 
@@ -77,5 +83,5 @@ onBeforeUnmount(stop);
 </script>
 
 <template>
-    <span class="pub-points" data-points>{{ formatPoints(shown) }}</span>
+    <span class="pub-points" data-points>{{ shown.toFixed(decimals) }}</span>
 </template>

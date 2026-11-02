@@ -3,6 +3,7 @@ import type {
     Department,
     RankLine,
     RecentResult,
+    ScoringMethod,
     Snapshot,
     StandingRow,
 } from './types';
@@ -101,6 +102,25 @@ function parseDepartment(value: unknown): Department | null {
     return { code, name, team_name: teamName, colors };
 }
 
+function optionalFinite(
+    record: UnknownRecord,
+    key: string,
+): number | null | undefined {
+    if (record[key] === undefined || record[key] === null) {
+        return null;
+    }
+
+    return finite(record, key) ?? undefined;
+}
+
+function parseScoringMethod(value: unknown): ScoringMethod | null {
+    if (value === undefined) {
+        return 'accumulated';
+    }
+
+    return value === 'accumulated' || value === 'percentage' ? value : null;
+}
+
 function parseRow(value: unknown): StandingRow | null {
     if (!isRecord(value)) {
         return null;
@@ -109,6 +129,7 @@ function parseRow(value: unknown): StandingRow | null {
     const department = parseDepartment(value.department);
     const rank = whole(value, 'rank');
     const points = finite(value, 'points');
+    const scorePercent = optionalFinite(value, 'score_percent');
     const gold = whole(value, 'gold');
     const silver = whole(value, 'silver');
     const bronze = whole(value, 'bronze');
@@ -119,6 +140,7 @@ function parseRow(value: unknown): StandingRow | null {
         department === null ||
         rank === null ||
         points === null ||
+        scorePercent === undefined ||
         gold === null ||
         silver === null ||
         bronze === null ||
@@ -132,6 +154,7 @@ function parseRow(value: unknown): StandingRow | null {
         rank,
         department,
         points,
+        score_percent: scorePercent,
         gold,
         silver,
         bronze,
@@ -236,6 +259,7 @@ export function parseSnapshot(value: unknown): Snapshot | null {
     const generatedAt = text(value, 'generated_at');
     const version = whole(value, 'version');
     const final = flag(value, 'final');
+    const method = parseScoringMethod(value.scoring_method);
     const standings = parseList(value.standings, parseRow);
     const recent = parseList(value.recent, parseRecent);
     const notes = parseNotes(value.notes);
@@ -247,9 +271,17 @@ export function parseSnapshot(value: unknown): Snapshot | null {
         !isMoment(generatedAt) ||
         version === null ||
         final === null ||
+        method === null ||
         standings === null ||
         recent === null ||
         notes === null
+    ) {
+        return null;
+    }
+
+    if (
+        method === 'percentage' &&
+        standings.some((row) => row.score_percent === null)
     ) {
         return null;
     }
@@ -259,6 +291,7 @@ export function parseSnapshot(value: unknown): Snapshot | null {
         generated_at: generatedAt,
         version,
         final,
+        scoring_method: method,
         standings,
         recent,
         notes,
@@ -287,7 +320,34 @@ export function formatPoints(points: number): string {
     return points.toFixed(1);
 }
 
-export function raceSummary(rows: StandingRow[]): string {
+export function scoreDecimals(method: ScoringMethod): number {
+    return method === 'percentage' ? 2 : 1;
+}
+
+export function standingValue(row: StandingRow, method: ScoringMethod): number {
+    return method === 'percentage' ? (row.score_percent ?? 0) : row.points;
+}
+
+export function roundScore(value: number, method: ScoringMethod): number {
+    const factor = 10 ** scoreDecimals(method);
+
+    return Math.round(value * factor) / factor;
+}
+
+export function formatScore(value: number, method: ScoringMethod): string {
+    return value.toFixed(scoreDecimals(method));
+}
+
+export function scoreWithUnit(value: number, method: ScoringMethod): string {
+    return method === 'percentage'
+        ? `${formatScore(value, method)} percent`
+        : `${formatScore(value, method)} points`;
+}
+
+export function raceSummary(
+    rows: StandingRow[],
+    method: ScoringMethod = 'accumulated',
+): string {
     const leaders = rows.filter((row) => row.rank === 1);
     const chaser = rows.find((row) => row.rank !== 1);
 
@@ -296,18 +356,22 @@ export function raceSummary(rows: StandingRow[]): string {
     }
 
     if (leaders.length > 1) {
-        return `${leaders.map((row) => row.department.team_name).join(' and ')} are level on ${formatPoints(leaders[0].points)} points.`;
+        return `${leaders.map((row) => row.department.team_name).join(' and ')} are level on ${scoreWithUnit(standingValue(leaders[0], method), method)}.`;
     }
 
     const leader = leaders[0];
 
     if (chaser === undefined) {
-        return `${leader.department.team_name} have ${formatPoints(leader.points)} points.`;
+        return `${leader.department.team_name} have ${scoreWithUnit(standingValue(leader, method), method)}.`;
     }
 
-    const margin = Math.round((leader.points - chaser.points) * 10) / 10;
+    const margin = roundScore(
+        standingValue(leader, method) - standingValue(chaser, method),
+        method,
+    );
+    const unit = method === 'percentage' ? 'percentage points' : 'points';
 
-    return `${leader.department.team_name} lead ${chaser.department.team_name} by ${formatPoints(margin)} points.`;
+    return `${leader.department.team_name} lead ${chaser.department.team_name} by ${formatScore(margin, method)} ${unit}.`;
 }
 
 export function isFreshRelease(iso: string, nowMs: number): boolean {

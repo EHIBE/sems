@@ -115,6 +115,32 @@ describe('first view', () => {
     });
 });
 
+describe('percentage-based first view', () => {
+    it('names the method and words the race in percentage points', async () => {
+        const markup = await page(
+            snapshotFixture({
+                scoring_method: 'percentage',
+                standings: [
+                    row('CEAS', 1, 328, { score_percent: 50 }),
+                    row('BC', 2, 554, { score_percent: 43.75 }),
+                ],
+            }),
+        );
+
+        expect(markup).toContain('data-method');
+        expect(markup).toContain('Percentage-based standings.');
+        expect(markup).toContain(
+            'Black Manta Rays lead Red Lions by 6.25 percentage points.',
+        );
+    });
+
+    it('says nothing about a method for accumulated points', async () => {
+        const markup = await page(snapshotFixture());
+
+        expect(markup).not.toContain('data-method');
+    });
+});
+
 describe('Leaderboard', () => {
     const rows = snapshotFixture().standings;
 
@@ -162,6 +188,28 @@ describe('Leaderboard', () => {
 
         expect(markup.match(/>Leads</g)).toHaveLength(2);
         expect(markup).toContain('>10.0 behind<');
+    });
+
+    it('runs the lanes on the overall score of a percentage-based edition', async () => {
+        const markup = await render(Leaderboard, {
+            rows: [
+                row('CEAS', 1, 328, { score_percent: 50 }),
+                row('BC', 2, 554, { score_percent: 43.75 }),
+                row('CEAT', 3, 500, { score_percent: 0 }),
+            ],
+            movement: {},
+            method: 'percentage',
+        });
+
+        expect(codesInOrder(markup)).toEqual(['CEAS', 'BC', 'CEAT']);
+        expect(markup).toContain('ranked by overall score');
+        expect(markup).toContain('>50.00<');
+        expect(markup).toContain('>43.75<');
+        expect(markup).toContain('>6.25 % behind<');
+        expect(markup).toContain('>50.00 % behind<');
+        expect(markup).toContain('554.0 points.');
+        expect(markup).not.toContain('>pts<');
+        expect(markup).toMatch(/data-code="BC"[^>]*--p:\s*0\.8750/);
     });
 
     it('does not crown anyone when everyone shares rank one', async () => {

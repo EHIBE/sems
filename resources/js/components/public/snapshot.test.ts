@@ -15,7 +15,19 @@ import {
     plural,
     previousRanksFor,
     raceSummary,
+    standingValue,
 } from './snapshot';
+
+function percentageFixture() {
+    return snapshotFixture({
+        scoring_method: 'percentage',
+        standings: [
+            row('CEAS', 1, 328, { score_percent: 50 }),
+            row('BC', 2, 554, { score_percent: 43.75 }),
+            row('CEAT', 3, 500, { score_percent: 40 }),
+        ],
+    });
+}
 
 describe('parseSnapshot', () => {
     it('accepts the document of docs/14', () => {
@@ -97,6 +109,50 @@ describe('parseSnapshot', () => {
         for (const document of invalid) {
             expect(parseSnapshot(document)).toBeNull();
         }
+    });
+});
+
+describe('parseSnapshot with an overall scoring method', () => {
+    it('reads a document without a scoring method as accumulated points', () => {
+        const document = JSON.parse(JSON.stringify(snapshotFixture()));
+
+        delete document.scoring_method;
+        for (const standing of document.standings) {
+            delete standing.score_percent;
+        }
+
+        const parsed = parseSnapshot(document);
+
+        expect(parsed?.scoring_method).toBe('accumulated');
+        expect(
+            parsed?.standings.map((standing) => standing.score_percent),
+        ).toEqual([null, null, null, null, null]);
+    });
+
+    it('reads a percentage-based document with every overall score', () => {
+        const document = JSON.parse(JSON.stringify(percentageFixture()));
+
+        expect(parseSnapshot(document)).toEqual(percentageFixture());
+    });
+
+    it('refuses an unknown scoring method, a score that is not a number and a percentage row without a score', () => {
+        const base = percentageFixture();
+
+        expect(
+            parseSnapshot({ ...base, scoring_method: 'weighted' }),
+        ).toBeNull();
+        expect(
+            parseSnapshot({
+                ...base,
+                standings: [{ ...base.standings[0], score_percent: '50' }],
+            }),
+        ).toBeNull();
+        expect(
+            parseSnapshot({
+                ...base,
+                standings: [{ ...base.standings[0], score_percent: null }],
+            }),
+        ).toBeNull();
     });
 });
 
@@ -280,6 +336,19 @@ describe('raceSummary', () => {
                 row('CEAS', 3, 12),
             ]),
         ).toBe('Red Lions and Orange Foxes are level on 20.0 points.');
+    });
+
+    it('words the margin of a percentage-based edition in percentage points', () => {
+        const rows = percentageFixture().standings;
+
+        expect(raceSummary(rows, 'percentage')).toBe(
+            'Black Manta Rays lead Red Lions by 6.25 percentage points.',
+        );
+        expect(raceSummary([rows[0]], 'percentage')).toBe(
+            'Black Manta Rays have 50.00 percent.',
+        );
+        expect(standingValue(rows[1], 'percentage')).toBe(43.75);
+        expect(standingValue(rows[1], 'accumulated')).toBe(554);
     });
 
     it('gives a lone department its points and stays empty without standings', () => {
