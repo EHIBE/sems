@@ -7,6 +7,8 @@ namespace App\Features\Events\Actions;
 use App\Features\Directory\Contracts\CategoryList;
 use App\Features\Directory\Contracts\DepartmentList;
 use App\Features\Editions\Contracts\CurrentEdition;
+use App\Features\Editions\Contracts\OverallScoring;
+use App\Features\Editions\DTOs\CategoryWeightData;
 use App\Features\Editions\DTOs\EditionData;
 use App\Features\Events\Contracts\EventResultGuard;
 use App\Features\Events\DTOs\EventData;
@@ -50,6 +52,7 @@ final readonly class SaveEventAction
         private Dispatcher $dispatcher,
         private Clock $clock,
         private EventResultGuard $results,
+        private OverallScoring $overallScoring,
     ) {}
 
     public function execute(ActorData $actor, SaveEventData $input): EventData
@@ -113,6 +116,7 @@ final readonly class SaveEventAction
 
         $event = new Event;
         $event->fill($this->attributes($input, $name) + ['edition_id' => $editionId]);
+        $this->assertCategoryWeighted($event);
         $event->save();
 
         $this->seedEntries($event);
@@ -135,6 +139,7 @@ final readonly class SaveEventAction
     {
         $event->restore();
         $event->fill($this->attributes($input, $name));
+        $this->assertCategoryWeighted($event);
         $event->save();
 
         $this->audit->execute(new AuditEntryData(
@@ -159,6 +164,10 @@ final readonly class SaveEventAction
         $event->fill($this->attributes($input, $name));
 
         $this->assertScoringAllowed($event);
+
+        if ($event->isDirty(['category_id', 'is_scored'])) {
+            $this->assertCategoryWeighted($event);
+        }
 
         [$changedBefore, $changedAfter] = EventSnapshot::difference($before, EventSnapshot::event($event));
 
@@ -196,6 +205,21 @@ final readonly class SaveEventAction
         if (! $event->is_scored && $event->pointsTableRows()->exists()) {
             throw EventValidationException::field('is_scored', 'Clear the points table before marking this event as not scored.');
         }
+    }
+
+    private function assertCategoryWeighted(Event $event): void
+    {
+        if (! $event->is_scored) {
+            return;
+        }
+
+        $scoring = $this->overallScoring->forEdition($event->edition_id);
+
+        if (! $scoring->isPercentage() || array_any($scoring->weights, static fn (CategoryWeightData $weight): bool => $weight->categoryId === $event->category_id)) {
+            return;
+        }
+
+        throw EventValidationException::field('category_id', 'This edition uses percentage-based overall scoring and the category has no weight. Give it a weight on the Overall scoring page first, or choose a weighted category.');
     }
 
     /**
