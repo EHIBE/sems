@@ -5,9 +5,9 @@
 | Topic | Screens, navigation, design tokens, wireframes and accessibility for the three surfaces that people touch: panels, PWAs and the public page |
 | Answers | Which screens exist and for whom. Which colours, fonts and spacing apply. How team colours stay readable. What the key screens look like. What accessibility is required |
 | Owns IDs | Screens `SC-*`, rules `UX-01` to `UX-06` |
-| Decisions | D16, D18, D48 in [26-decisions.md](26-decisions.md). Open: OI-23 (official colours), OI-51 (logo permission), OI-89 (logo clear space, minimum size and misuse), OI-90 (empty privacy notice) |
+| Decisions | D16, D18, D48, D51 in [26-decisions.md](26-decisions.md). Open: OI-23 (official colours), OI-51 (logo permission), OI-89 (logo clear space, minimum size and misuse), OI-90 (empty privacy notice) |
 | Related | [14-public-ranking.md](14-public-ranking.md), [02-functional-requirements.md](02-functional-requirements.md), [03-non-functional-requirements.md](03-non-functional-requirements.md), [../DESIGN.md](../DESIGN.md) (design system record), [../PRODUCT.md](../PRODUCT.md) (product record for design work) |
-| Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01. History in [30-change-log.md](30-change-log.md) section L |
+| Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01, and the overall scoring screens added on 2026-11-02 (SEMS-18). History in [30-change-log.md](30-change-log.md) sections L and N |
 
 ## Rules
 
@@ -57,6 +57,7 @@ One domain removes CORS problems and lets cookie sessions and tokens coexist.
 | SC-SSG-09 | SSG | All results monitor | SSG | M |
 | SC-SSG-10 | SSG | Rehearsal editions | SSG | M |
 | SC-SSG-11 | SSG | CSV import preview | SSG | R2 |
+| SC-SSG-12 | SSG | Overall scoring (method and category weights, D51) | SSG | M |
 | SC-COA-01 | COA | Verification queue | COA | M |
 | SC-COA-02 | COA | Result review (photo side by side, actions) | COA | M |
 | SC-COA-03 | COA | Standings (official and projected, tie flags) | COA | M |
@@ -259,12 +260,15 @@ Component library for the Vue apps: the kit in `frontend/packages/ui` (`@sems/ui
 | Stage presence (30%)   [9.0] |
 | Technique (40%)        [8.5] |
 | Audience impact (30%)  [8.5] |
-| Weighted total: 86.5 / 100   |
+| Your total        86.5 / 100 |
+| All criteria scored          |
 |------------------------------|
 |  [ Back ]      [ Next ]      |
 |  Lock round (after review)   |
 +------------------------------+
 ```
+
+The "/ 100" is the real maximum, the sum of the round's criterion weights, here 30 + 40 + 30. A round whose weights add up to another figure shows that figure instead (`TotalMeter.vue`, `weighted.ts`, CL-107).
 
 **COA queue and review (SC-COA-01, SC-COA-02)**
 
@@ -440,3 +444,45 @@ The shell, login, rehearsal band, result path, reading rows and accents are desc
 | Kit changes | Stepper labelled through `aria-labelledby`, hints at 16 px, a visible border on secondary buttons, Locked in a neutral tone, a hatched rehearsal `Banner` | Same kit |
 
 Not verified on any surface: real phones, screen readers, sunlight, keyboard-only use and 200% zoom.
+
+## Overall scoring screens (SEMS-18)
+
+As built on branch `feature/SEMS-18-accumulated-vs-percentage-interface`, 2026-11-02. The rule is D51 and FR-SCR-019, FR-SCR-020 and FR-SET-010 in [02-functional-requirements.md](02-functional-requirements.md). The formula and its defaults are ASSUMED (A17 to A20) until SSG and COA confirm them (OI-99). An Accumulated edition looks exactly as before on every surface below.
+
+| Surface | What changed |
+|---|---|
+| SSG "Overall scoring" page (SC-SSG-12) | `/ssg/overall-scoring`, Edition group, between "Editions" and "Tie-break rules" |
+| SSG edition list | A toggleable "Overall scoring" badge column, tooltip "Set on the Overall scoring page" |
+| Staff standings (COA, SSG, TVP) | In Percentage mode: a callout, an "Overall score" column and a breakdown by category |
+| SSG dashboard chart | "Official overall score by department" in Percentage mode |
+| TVP standings preview widget | The points column reads "Overall score" in Percentage mode |
+| Public page and TV mode | Lanes, scale, gaps and the race sentence run on the overall score in percent |
+
+**SSG "Overall scoring" page (SC-SSG-12).**
+
+- The subheading names the edition. With no active or selected edition the page shows "No edition" and nothing to save.
+- "Method" section: a radio "Overall scoring method" with "Accumulated points" and "Percentage-based", each with its description.
+- "Category weights" section, shown only for Percentage: a repeater of a category select and a weight with a `%` suffix (placeholder 25.00, 0.01 to 100, step 0.01), "Add category", and a running line "Total: x of 100.00 percent.".
+- "Save overall scoring" (also Ctrl or Cmd+S) calls `SaveOverallScoringAction`, which checks every rule again (FR-SET-010). A refusal from the Action shows as a problem notification, and a success as "Overall scoring saved".
+- After the first approved final ranking of the edition a "Locked" section shows "The overall scoring method and weights are locked because a result of this edition is approved." and "Published numbers never change silently. Ask COA if the method must change.". The form is read-only and there is no save button.
+- Only SSG saves. The setting is not on the edition create and edit form, so the page is its only writer.
+
+**Staff standings pages (SC-COA-03, SC-TVP-03, the SSG "Standings" page).** In Percentage mode:
+
+- an info callout "Percentage-based overall scoring" explains the method in one paragraph;
+- an "Overall score" column (for example "43.75 %") comes before "Points", which keeps the raw points;
+- the breakdown modal lists "By category" first, one line per weighted category, for example "Sports (weight 25.00 %): 5000.0 points, category score 100.00 %, adds 25.00 %", then "By event" as before.
+
+The page now forgets its cached standings when the Official or Projected tab changes, so a tab never shows the other view's rows.
+
+**Public page and TV mode (SC-PUB-01).** In Percentage mode:
+
+- the lanes, the bib positions and the scale run from 0 to the leader's overall score, in `%` with two decimals, and the count-up and the "+" flags count in percent;
+- a gap reads "6.25 % behind", and a level row "Level on score";
+- the race sentence reads, for example, "Black Manta Rays lead Red Lions by 6.25 percentage points.", with the line "Percentage-based standings. Each category is worth a set share of 100 percent, and the category winner earns all of it." under it;
+- the lane meta keeps the raw points ("554.0 points.");
+- the tie note reads "X and Y are tied on the overall score and every tie-break rule. COA will decide.".
+
+The snapshot fields behind this are in [14-public-ranking.md](14-public-ranking.md). Per-category public standings stay Release 2 (SC-PUB-02).
+
+Not verified: the SEMS-18 screens in a real browser, on real phones or on a TV. The Livewire page, the staff pages and widgets and the public page components are covered by tests ([20-testing.md](20-testing.md)).

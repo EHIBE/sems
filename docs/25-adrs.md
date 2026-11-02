@@ -5,8 +5,8 @@
 | Topic | The record of architecture decisions with their status, reasons and rejected options |
 | Answers | Why a technology or structure was chosen. Which decision replaced which. What was rejected |
 | Owns IDs | `ADR-01` to `ADR-43` |
-| Related | [26-decisions.md](26-decisions.md) (product and process decisions D1 to D49), [06-tech-stack.md](06-tech-stack.md), [04-architecture.md](04-architecture.md) |
-| Status | ADR-01 to ADR-43, checked 2026-11-01. Long entries have a detail section. History in [30-change-log.md](30-change-log.md) section L |
+| Related | [26-decisions.md](26-decisions.md) (product and process decisions D1 to D51), [06-tech-stack.md](06-tech-stack.md), [04-architecture.md](04-architecture.md) |
+| Status | ADR-01 to ADR-43, checked 2026-11-01. ADR-34 lists the SEMS-18 contracts (2026-11-02). Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections L and N |
 
 A superseded ADR keeps its number and its text. The status column says what replaced it. IDs are never reused.
 
@@ -114,6 +114,7 @@ Decision:
 - For every feature, a generated `arch()` test forbids the internal namespaces (`Api`, `Filament`, `Listeners`, `Models`, `Policies`, `Providers`) of every other feature, and forbids the public namespaces (`Actions`, `Contracts`, `DTOs`, `Enums`, `Events`, `Exceptions`) of every feature the map does not list for it.
 - Notifications and Health may import the `Events` of any feature.
 - Where a lower feature must ask a question only a higher feature can answer, it declares the contract and binds a null default, and the higher feature rebinds it in `boot` (`EventResultGuard`, `RejectionReasons`, `EditionCloseGuard`).
+- SEMS-18 (D51) uses the same rule without a new edge. Editions declares `OverallScoring` (bound in Editions), `EditionScoringFacts` (bound by Events to `EloquentEditionScoringFacts`) and `StandingsRefresh` (bound by Standings to `RecomputeAfterScoringChange`). The last two have no null default in Editions, so a missing binding fails when the Action is resolved instead of saving without its checks or its recompute.
 - Two extensions to the TB-2 map are approved (Accounts to Directory, Submissions to Scoring).
 - Three were added by the build and need confirmation (OI-65) (D39)
 
