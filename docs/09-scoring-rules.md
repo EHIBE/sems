@@ -4,10 +4,10 @@
 |---|---|
 | Topic | How results become points and standings, deterministically |
 | Answers | How a rank becomes points. What ties, forfeits and rounds do. How standings and tie-breaks work. How corrections propagate. What the pure engines take and return |
-| Owns IDs | Worked examples `EX-A` to `EX-G`. Requirements are `FR-SCR-*` in [02-functional-requirements.md](02-functional-requirements.md) |
-| Decisions | D9 to D14, D28, D29 in [26-decisions.md](26-decisions.md) |
+| Owns IDs | Worked examples `EX-A` to `EX-I`. Requirements are `FR-SCR-*` in [02-functional-requirements.md](02-functional-requirements.md) |
+| Decisions | D9 to D14, D28, D29, D51 in [26-decisions.md](26-decisions.md) |
 | Related | [10-judging-rules.md](10-judging-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [07-data-model.md](07-data-model.md), [14-public-ranking.md](14-public-ranking.md) |
-| Status | **No point values are defined** (D13, OI-07). Numbers below are illustrative. Checked against the engines 2026-11-01. History in [30-change-log.md](30-change-log.md) sections L and M (SEMS-17) |
+| Status | **No point values are defined** (D13, OI-07). Numbers below are illustrative. Checked against the engines 2026-11-02. The percentage method and its formula are ASSUMED (A17 to A20, OI-99). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17) and N (SEMS-18) |
 
 ## Concepts
 
@@ -20,7 +20,11 @@
 | Result version | An immutable record of a ranking and statuses for an event or one of its rounds, with a lifecycle state ([11-verification-and-audit.md](11-verification-and-audit.md)) |
 | Final ranking | The ranks per entry in the official version whose `round_id` is NULL. The only input to standings (D28) |
 | Points table | Per event: rank to points. Set by SSG (D13) |
-| Standings | Per department: sum of points from official final rankings |
+| Standings | Per department: sum of points from official final rankings, ordered by the edition's overall scoring method |
+| Overall scoring method | Per edition: `accumulated` (order by total points, the default) or `percentage` (order by the overall score). D51 |
+| Category weight | In a `percentage` edition, the share of 100 percent a category is worth. Set by SSG |
+| Category score | 100 times a department's points in a category divided by the category leader's points. Shown to staff |
+| Overall score | The sum of a department's category contributions in a `percentage` edition, in percent with two decimals |
 
 ## Rank-based events
 
@@ -100,44 +104,97 @@ Judge scores are tabulated into one ranking per round ([10-judging-rules.md](10-
 
 ## Overall standings
 
+Each edition has an overall scoring method (`OverallScoringMethod`, FR-SCR-019, D51). `accumulated` is the default and is the behaviour from before SEMS-18. `percentage` makes each category worth a set share of 100 percent. SSG sets the method and the weights on the page "Overall scoring" (FR-SET-010).
+
 | Step | Rule |
 |---|---|
 | Input | Official final versions (official view), the official version, else the newest Submitted or Under review version (projected view), or published versions only (released view for the public page) |
-| Per department | Sum of points from all entries of that department in all counted events |
+| Per department | Sum of points from all entries of that department in all counted events. Computed in both methods |
 | Medal counts | Gold is rank 1, silver is rank 2, bronze is rank 3. Shared ranks count for the shared rank number |
-| Ordering | Total points, then the tie-break rules in order |
+| Overall score | `percentage` only: the sum of the category contributions below. `accumulated` has none |
+| Ordering | `accumulated`: total points. `percentage`: overall score. Then the tie-break rules in order |
 
-Views are values of `StandingView`: `official`, `projected`, `released` ([07-data-model.md](07-data-model.md)). Only COA, TVP, SSG and JPG see `projected`, labelled as including unverified results (OI-16).
+Views are values of `StandingView`: `official`, `projected`, `released` ([07-data-model.md](07-data-model.md)). Only COA, TVP, SSG and JPG see `projected`, labelled as including unverified results (OI-16). The method applies to all three views.
 
-**Tie-break rule types** (SSG orders the list, D14). `event_rank` and `category_points` take their parameter from `tie_break_rules.param_event_id` and `param_category_id`.
+### Percentage method
+
+The formula is the leader-relative one (M1, ASSUMED A17, FR-SCR-020). For each weighted category:
+
+```text
+contribution = weight x department's category points / leader's category points
+overall score = sum of the rounded contributions
+```
+
+- The leader is the department with the most points in that category, from the counted events of the view.
+- Category points are the department's points from the counted events in that category, the same points the accumulated method adds up.
+- The category score shown to staff is `100 x points / leader`.
+
+Rounding (ASSUMED A18):
+
+- The pure engine `ComputeOverallScores` computes in integers: weights in hundredths of a percent, points in tenths.
+- Each contribution and each category score is rounded half up to 0.01 percent. For example, weight 25 with 1 point against a leader with 8 gives 3.125, shown and counted as 3.13.
+- The overall score is the sum of the rounded contributions, so the staff breakdown always adds up to it.
+
+Edge rules (ASSUMED A19):
+
+| Case | Result |
+|---|---|
+| A weighted category with no counted results, or whose leader has 0 points | Every department gets 0 from it. The other categories are not rescaled, so scores only rise as results arrive |
+| Departments tied on the top points of a category | Each gets the full weight |
+| A department with 0 points in a category | 0 from that category |
+| A counted event in a category without a weight | The recompute stops with `InvalidStandingsInputException` (rule `category_without_weight`) and fails closed. The weight validation and the event guard below prevent it |
+
+Weights (validated by `OverallScoringValidator` and `SaveOverallScoringAction`, ASSUMED A20):
+
+- Each weight is 0.01 to 100.00 with at most two decimals. A weight of 0 is refused (OI-101).
+- Weights name existing categories, each once, and total exactly 100.00.
+- Every category that holds a scored event of the edition needs a weight. A category with no scored event may carry one and adds 0 until it has results.
+- `accumulated` takes no weights. Switching back to it deletes them.
+- `SaveEventAction` refuses (422 on `category_id`) a scored event in a category without a weight when the edition uses `percentage`, on create, restore, or a change of category or `is_scored`.
+
+What stays the same in `percentage`: raw points, medals and events counted are still computed and shown. `ComputeEventPoints` is unchanged. Per-category public standings stay Release 2 (FR-SCR-015, FR-PUB-008).
+
+### Lock of the method and weights
+
+Once any event of the edition has an approved final ranking (`events.official_version_id` or `locked_at` set), the method and the weights cannot change (ASSUMED A20). The save is refused with 403 `OverallScoringLockedException` ("The overall scoring method and weights are locked because a result of this edition is approved.") and audited as `auth.denied`. Saving the same values again is accepted and changes nothing. Nothing unlocks the method and weights (OI-100).
+
+A save that is accepted recomputes the official and projected standings in the same transaction. The released standings and the public page change only at the next release run that publishes a result.
+
+### Tie-break rule types
+
+SSG orders the list (D14). `event_rank` and `category_points` take their parameter from `tie_break_rules.param_event_id` and `param_category_id`.
 
 | Rule | Behaviour |
 |---|---|
-| `total_points` | Higher total first. Always first in the list |
+| `total_points` | Higher total first. In a `percentage` edition it compares the overall score instead, exactly at 0.01. Always first in the list |
 | `gold_count` | More gold first |
 | `silver_count` | More silver first |
 | `bronze_count` | More bronze first |
 | `event_rank` | Better rank in a named event first |
-| `category_points` | More points in a named category first |
+| `category_points` | More points in a named category first. Raw points in both methods |
 | `fewer_forfeits` | Fewer forfeit or disqualified entries first |
 | `manual` | COA decides. Stored decision with reason (`tie_decisions`) |
 
 If every rule is exhausted and a tie remains, the department rows show "Tied" and COA must record a manual decision before the champion certification.
 
+Saving the tie-break list recomputes the official and projected standings in the same transaction (fixed in SEMS-18; before it, a changed list showed only after the next approval, tie decision or COA recompute). The list has no lock, so a change after a release moves the public order at the next release run that publishes a result (OI-102).
+
 ## Engines
 
-Both engines are pure functions in the Scoring and Standings features ([05-feature-map.md](05-feature-map.md)). Three more pure engines exist: `ValidateRanking` (Scoring), `TabulateAverage` (Judging) and `SnapshotBuilder` (PublicRanking). They use no database, no clock and no randomness.
+The engines below are pure functions in the Scoring and Standings features ([05-feature-map.md](05-feature-map.md)). Three more pure engines exist: `ValidateRanking` (Scoring), `TabulateAverage` (Judging) and `SnapshotBuilder` (PublicRanking). They use no database, no clock and no randomness.
 
 | Engine | Input (plain data) | Output (plain data) |
 |---|---|---|
 | `ComputeEventPoints` | The entries of one final ranking (status, rank), the event's points table, tie policy and forfeit policy | Per entry: displayed rank, points, medal |
-| `ComputeStandings` | The set of counted versions, the points tables, the policies, the tie-break rule list, the stored tie decisions, and the view | Per department: rank, total points, medal counts, events counted, tied flag, and the per-event points breakdown |
+| `ComputeStandings` | The set of counted versions, the points tables, the policies, the tie-break rule list, the stored tie decisions, the view, and the edition's overall scoring method and weights | Per department: rank, total points, medal counts, events counted, tied flag, the per-event points breakdown, and in `percentage` the overall score and the per-category breakdown |
+| `ComputeOverallScores` | Category points per department in tenths, and the category weights in hundredths | Per department: overall score in hundredths, and per category the weight, points, category score and contribution. Called by `ComputeStandings` only in `percentage` |
 
-Rules for both:
+Rules for all three:
 
 1. Points are computed in integer tenths and converted to `decimal(6,1)` at the boundary. Raw scores use integer thousandths. This avoids float error and the missing decimal type in SQLite.
 2. Input order never changes the output. The tie between departments that no rule separates is reported as tied, never broken by row order.
-3. Recomputing twice gives the same rows and the same `inputs_hash`.
+3. Recomputing twice gives the same rows and the same `inputs_hash`. The hash of an `accumulated` edition is the same as before SEMS-18. A `percentage` edition adds the method and each weight's category id, name and hundredths, so changing them changes the hash.
+4. Percentages are computed in integer hundredths of a percent and shown with two decimals.
 
 Algorithm of `ComputeEventPoints`:
 
@@ -161,10 +218,11 @@ Algorithm of `ComputeEventPoints`:
 | COA corrects or reopens after release | The new Approved version becomes official. The public snapshot changes at the next release run, with a **Corrected** tag, the correction time and the previous rank as a small note for 24 hours. History stays in the audit log. Public numbers never change silently |
 | Reopen not yet re-approved | The previous Approved version stays official and public. The event shows "Under review" to staff only |
 | SSG changes the scoring policy, the points table or the entries of an event that has an approved result | Refused. The numbers behind a published rank cannot move without a COA decision and an audit row ([Locks](#locks), D44) |
+| SSG changes the overall scoring method or a category weight after an approved result of the edition | Refused (403). See [Lock of the method and weights](#lock-of-the-method-and-weights) |
 
 ## Worked examples
 
-All numbers are illustrative and are not official points. Assume the table: rank 1 = 10, 2 = 8, 3 = 6, 4 = 4, 5 = 2.
+All numbers are illustrative and are not official points. Assume the table: rank 1 = 10, 2 = 8, 3 = 6, 4 = 4, 5 = 2, except in EX-G, EX-H and EX-I, which state their own tables. The weights in EX-H and EX-I are illustrative too (OI-99, OI-101).
 
 **EX-A. Clean basketball final ranking**
 
@@ -217,3 +275,41 @@ BC and CEAT were published as 1st and 2nd in a 10 and 8 table. COA finds the she
 **EX-G. Three-way tie and rounding (unresolved, OI-57)**
 
 Assume the table 10, 7, 4, 2, 1. Three entries tie for 2nd, occupying ranks 2, 3 and 4 with points 7, 4 and 2. Under `average` the mean is 13 / 3 = 4.333..., which `decimal(6,1)` cannot hold. Rounding half up gives 4.3 each, a total of 12.9 instead of 13. The invariant "points awarded across tied places equal the configured points of those places" therefore holds exactly only when the mean is a multiple of 0.1. Until OI-57 is decided, the golden tests assert the invariant for two-way ties and for every mean that is a multiple of 0.1, and EX-G is recorded as an expected-value placeholder that the decision completes.
+
+**EX-H. Accumulated versus percentage on the same results**
+
+Weights Sports 25, Academic 25, Socio-Cultural 25, Hiyas 25. Points tables: Sports 50000, 30000, 20000, 10000, 0. Academic 20000, 12000, 5000, 3000, 0. Socio-Cultural 800, 800, 400, 0, 0, with CEAS and SHS tied for 1st (800 each under `average`). Hiyas has no result yet.
+
+| Department | Sports points | Academic points | Socio-Cultural points | Total points | Accumulated rank |
+|---|---|---|---|---|---|
+| BC | 50000 (1st) | 5000 (3rd) | 400 (3rd) | 55400 | 1 |
+| CEAT | 30000 (2nd) | 20000 (1st) | 0 | 50000 | 2 |
+| CEAS | 20000 (3rd) | 12000 (2nd) | 800 (1st, tied) | 32800 | 3 |
+| SHS | 10000 (4th) | 3000 (4th) | 800 (1st, tied) | 13800 | 4 |
+| CHS | 0 (5th) | 0 (5th) | 0 | 0 | 5 |
+
+Under `accumulated` BC leads because the Sports table is the largest. Under `percentage` each category adds at most 25.00:
+
+| Department | Sports | Academic | Socio-Cultural | Hiyas | Overall score | Rank |
+|---|---|---|---|---|---|---|
+| CEAS | 10.00 | 15.00 | 25.00 | 0.00 | 50.00 | 1 |
+| BC | 25.00 | 6.25 | 12.50 | 0.00 | 43.75 | 2 |
+| CEAT | 15.00 | 25.00 | 0.00 | 0.00 | 40.00 | 3 |
+| SHS | 5.00 | 3.75 | 25.00 | 0.00 | 33.75 | 4 |
+| CHS | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 5 |
+
+CEAS and SHS share the Socio-Cultural lead, so each gets the full 25.00. Hiyas has no counted result, so it adds 0 to everyone and the other categories are not rescaled.
+
+**EX-I. Uneven weights on the EX-H results**
+
+Weights Sports 40, Academic 30, Socio-Cultural 20, Hiyas 10.
+
+| Department | Sports | Academic | Socio-Cultural | Hiyas | Overall score |
+|---|---|---|---|---|---|
+| BC | 40.00 | 7.50 | 10.00 | 0.00 | 57.50 |
+| CEAS | 16.00 | 18.00 | 20.00 | 0.00 | 54.00 |
+| CEAT | 24.00 | 30.00 | 0.00 | 0.00 | 54.00 |
+| SHS | 8.00 | 4.50 | 20.00 | 0.00 | 32.50 |
+| CHS | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+
+With only `total_points` in the list, CEAS and CEAT share 2nd and show "Tied". Adding `category_points` (Sports) puts CEAT 2nd (30000 Sports points) and CEAS 3rd (20000).

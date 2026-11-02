@@ -4,9 +4,9 @@
 |---|---|
 | Topic | What each module must do, as numbered requirements with acceptance criteria |
 | Answers | What a feature must do and at which priority. Which scenario proves it. Which decision or open item shapes it |
-| Owns IDs | `FR-ACC-001` to `FR-AUD-005` (172 requirements across 13 modules) |
+| Owns IDs | `FR-ACC-001` to `FR-AUD-005` (175 requirements across 13 modules) |
 | Related | [01-prd.md](01-prd.md) (scope), [03-non-functional-requirements.md](03-non-functional-requirements.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [20-testing.md](20-testing.md) |
-| Status | Checked against the code 2026-11-01. A row says "As built" where the code differs. History in [30-change-log.md](30-change-log.md) section L |
+| Status | Checked against the code 2026-11-01. FR-SCR-019, FR-SCR-020 and FR-SET-010 added on 2026-11-02 (SEMS-18). A row says "As built" where the code differs. History in [30-change-log.md](30-change-log.md) sections L and N |
 
 Priority labels: **M** = MVP, **R2** = Release 2, **S** = Stretch. Detail for data fields lives in [07-data-model.md](07-data-model.md). IDs follow `FR-<MODULE>-<number>` and are stable. Each Gherkin scenario has one named Pest test ([20-testing.md](20-testing.md)).
 
@@ -116,6 +116,8 @@ Full rules are in [scoring rules](09-scoring-rules.md).
 | FR-SCR-016 | Per-event round combination rule for events whose final rank is derived from rounds ([scoring rules](09-scoring-rules.md)) | R2 |
 | FR-SCR-017 | Rank validation: ranks must be a valid ordering with allowed ties, no gaps unless statuses explain them | M |
 | FR-SCR-018 | Raw score is optional for rank events and stored for display | M |
+| FR-SCR-019 | Overall scoring method per edition: `accumulated` (default, the sum of event points) or `percentage` (each category is worth a set share of 100 percent). Raw points, medals and events counted are still computed and shown. The method and weights follow FR-SCR-003 and FR-SCR-010 (D51, ASSUMED A17 to A20) | M |
+| FR-SCR-020 | Percentage formula, edge rules and ranking ([scoring rules](09-scoring-rules.md) "Overall standings"): a category adds weight times points over the category leader's points, rounded half up to 0.01 percent. The `total_points` tie-break rule (FR-SCR-012) compares the overall score, and equal scores fall to the rest of the list or to "Tied" (FR-SCR-013). As built the formula is ASSUMED (OI-99) | M |
 
 ## Volunteer PWA (FR-VOL)
 
@@ -358,6 +360,24 @@ Detail in [notifications](13-notifications.md).
 | FR-SET-007 | Privacy notice text editable by SSG and shown on volunteer and judge first login | M |
 | FR-SET-008 | Seed data: departments, categories, venues, sample events from the reference schedules ([29-reference-data.md](29-reference-data.md)) | M |
 | FR-SET-009 | English UI. Filipino labels are not planned (OI-22) | M |
+| FR-SET-010 | SSG page "Overall scoring" sets the method of the current edition (FR-SET-001) and, for `percentage`, one weight per category: 0.01 to 100.00, two decimals at most, total exactly 100.00, every category with a scored event weighted. Saving recomputes the official and projected standings. The method and weights lock at the first approved final ranking of the edition (403), and nothing unlocks them (OI-100). Only `ssg_officer` saves. The tie-break editor (FR-SET-003) has no such lock (OI-102) | M |
+
+**Acceptance criteria**
+
+```gherkin
+Scenario: Category weights must total 100
+  Given the current edition uses the percentage method
+  And an SSG officer enters weights Sports 40, Academic 30 and Socio-Cultural 20
+  When they save
+  Then the save is refused with "Category weights total 90.00 percent. They must total exactly 100.00."
+  And the method, the weights and the standings are unchanged
+
+Scenario: Overall scoring locks after an approved result
+  Given an event of the current edition has an approved final ranking
+  When an SSG officer changes the method or a category weight
+  Then the save is refused with 403 and the reason that a result of this edition is approved
+  And an auth.denied audit entry records the attempt
+```
 
 ## Audit (FR-AUD)
 

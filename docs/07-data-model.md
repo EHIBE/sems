@@ -5,9 +5,9 @@
 | Topic | Every table, column, key, constraint, enum, and the immutability and deletion policy |
 | Answers | Which feature owns a table. What a column holds. Which rows may never change. How edition scoping works. What differs between MySQL 8.4 and SQLite |
 | Owns IDs | Rules `DM-01` to `DM-13` |
-| Decisions | D19, D21, D26, D28, D32, D33 in [26-decisions.md](26-decisions.md) |
+| Decisions | D19, D21, D26, D28, D32, D33, D51 in [26-decisions.md](26-decisions.md) |
 | Related | [05-feature-map.md](05-feature-map.md) (table ownership), [11-verification-and-audit.md](11-verification-and-audit.md), [08-api.md](08-api.md) |
-| Status | Matches the 43 migrations and the models as of 2026-11-01. History in [30-change-log.md](30-change-log.md) sections L and M (SEMS-17) |
+| Status | Matches the 45 migrations and the models as of 2026-11-02. History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17) and N (SEMS-18) |
 
 ## Rules
 
@@ -20,7 +20,7 @@
 | DM-05 | Every validation rule is backed by a storage constraint where the engine allows it: unique, foreign key, not null, check |
 | DM-06 | Index every column used in lookups, joins and sorting. Edition-scoped lists index `edition_id` first |
 | DM-07 | A unique key over a nullable column does not stop duplicates (NULLs are distinct in MySQL and SQLite). Where uniqueness must hold for NULL, a stored generated key column carries it. See the generated columns section |
-| DM-08 | Check constraints are created on MySQL 8.4 only, through `DB::statement` behind a `DB::getDriverName() === 'mysql'` guard, because SQLite cannot add them after table creation. The same rule is also validated in the Action and covered by a test. Seven tables carry them, listed under [Check constraints](#check-constraints) |
+| DM-08 | Check constraints are created on MySQL 8.4 only, through `DB::statement` behind a `DB::getDriverName() === 'mysql'` guard, because SQLite cannot add them after table creation. The same rule is also validated in the Action and covered by a test. Nine tables carry them, listed under [Check constraints](#check-constraints) |
 | DM-09 | Content of result versions, result entries, verification decisions, locked judge scores, tie decisions and audit rows is append-only. Lifecycle columns on `result_versions` are the only mutable columns on those tables. New rows supersede (D26) |
 | DM-10 | Edition-specific tables carry `edition_id` directly or through a parent. Every edition-specific query is scoped to an edition |
 | DM-11 | Foreign keys across features are allowed. Eloquent relations across features are not ([05-feature-map.md](05-feature-map.md)) |
@@ -37,6 +37,7 @@ erDiagram
     USERS ||--o{ PERSONAL_ACCESS_TOKENS : tokenable
     EDITIONS ||--o{ EVENTS : has
     EDITIONS ||--o{ TIE_BREAK_RULES : orders
+    EDITIONS ||--o{ EDITION_CATEGORY_WEIGHTS : weights
     EDITIONS |o--o{ SETTINGS : scopes
     EDITIONS ||--o{ STANDING_SNAPSHOTS : computes
     EDITIONS ||--o{ PUBLISHED_SNAPSHOTS : publishes
@@ -46,6 +47,7 @@ erDiagram
     USERS ||--o{ TIE_DECISIONS : decided_by
     CATEGORIES ||--o{ EVENTS : classifies
     CATEGORIES |o--o{ TIE_BREAK_RULES : "param"
+    CATEGORIES ||--o{ EDITION_CATEGORY_WEIGHTS : weighted
     EVENTS |o--o{ TIE_BREAK_RULES : "param"
     VENUES |o--o{ EVENT_SESSIONS : hosts
     EVENTS ||--o{ EVENT_SESSIONS : schedules
@@ -125,7 +127,14 @@ erDiagram
         string kind "real or rehearsal"
         string status "draft, active, closed"
         int release_delay_minutes
+        string overall_scoring_method "accumulated or percentage"
         tinyint active_real_slot UK "generated"
+    }
+    EDITION_CATEGORY_WEIGHTS {
+        bigint id PK
+        bigint edition_id FK "UK with category_id"
+        bigint category_id FK
+        decimal weight
     }
     TIE_BREAK_RULES {
         bigint id PK
@@ -156,6 +165,8 @@ erDiagram
     DEPARTMENTS |o--o{ USERS : "optional"
     USERS ||--o{ PERSONAL_ACCESS_TOKENS : tokenable
     EDITIONS ||--o{ TIE_BREAK_RULES : orders
+    EDITIONS ||--o{ EDITION_CATEGORY_WEIGHTS : weights
+    CATEGORIES ||--o{ EDITION_CATEGORY_WEIGHTS : weighted
     EDITIONS |o--o{ SETTINGS : scopes
     CATEGORIES |o--o{ TIE_BREAK_RULES : param
 ```
@@ -461,6 +472,7 @@ Other starter tables owned by no feature: `password_reset_tokens`, `sessions`, `
 | `status` | string | no | `EditionStatus` |
 | `kind` | string | no | `EditionKind` |
 | `release_delay_minutes` | unsigned smallint | no | Default 120 |
+| `overall_scoring_method` | string(20) | no | `OverallScoringMethod`, default `accumulated`. MySQL check `editions_overall_scoring_method`. Set only on the SSG page "Overall scoring", locked at the first approved final ranking of the edition (FR-SET-010, D51). Migration `2026_11_02_092123` |
 | `active_real_slot` | unsigned tinyint | yes | Stored generated: 1 when `kind = real` and `status = active`, else NULL. Unique, so at most one active real edition exists (FR-EVT-002). Index (`kind`, `status`) |
 
 **`tie_break_rules`**
@@ -473,11 +485,27 @@ Other starter tables owned by no feature: `password_reset_tokens`, `sessions`, `
 | `param_event_id` | bigint | yes | FK `events`. Set only for `event_rank` |
 | `param_category_id` | bigint | yes | FK `categories`. Set only for `category_points`. MySQL check `tie_break_rules_single_parameter`: the parameter that matches `rule_type` is the only one set, and neither is set for the other rule types |
 
+**`edition_category_weights`** (migration `2026_11_02_092125`). The category weights of an edition that uses the `percentage` method ([09-scoring-rules.md](09-scoring-rules.md#overall-standings)). Owned by Editions.
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| `edition_id` | bigint | no | FK `editions`. UK (`edition_id`, `category_id`) |
+| `category_id` | bigint | no | FK `categories`. Deleting a category that carries a weight is refused (`RecordInUseException`, 422) |
+| `weight` | decimal(5,2) | no | Percent. MySQL check `edition_category_weights_weight_range` (`weight > 0` and `weight <= 100`). The total of exactly 100.00 and a weight for every category with a scored event are validated in the Action (they span rows) |
+
+Rules for the overall scoring column and the weights:
+
+- An `accumulated` edition has no weight rows. Switching back to `accumulated` deletes them.
+- A save replaces every weight row of the edition in one transaction, after locking the edition row.
+- The save writes one `edition.updated` audit row. `before` and `after` hold `{overall_scoring: {method, weights: {category_id: "25.00"}}}`, and the reason is `overall scoring replaced`.
+- A save refused by the lock writes `auth.denied` with the edition as subject and the reason `editions.overall_scoring.manage: locked after an approved result`.
+- Saving the same method and weights again changes nothing and writes no audit row.
+
 ### Directory
 
 **`departments`**: `code` string UK, `name`, `team_name`, `color_fill`, `color_text`, `color_outline` (nullable), `logo_path` (nullable). Soft deletes.
 
-**`categories`**: `slug` string UK, `name`, `color_token`, `sort` unsigned smallint. Categories are data, not an enum, because the two reference schedules use different category sets ([29-reference-data.md](29-reference-data.md)).
+**`categories`**: `slug` string UK, `name`, `color_token`, `sort` unsigned smallint. Categories are data, not an enum, because the two reference schedules use different category sets ([29-reference-data.md](29-reference-data.md)). A category that an edition category weight references cannot be deleted (the foreign key refuses it).
 
 **`venues`**: `name` string UK, `notes` text nullable.
 
@@ -668,6 +696,15 @@ A request changes once, from `pending` to an answer. An answered request cannot 
 
 **`standing_snapshots`** (insert-only): `edition_id` FK, `view` (`StandingView`), `computed_at`, `rows` json (per-department totals and the per-event points breakdown), `inputs_hash` char(64). Index (`edition_id`, `view`, `computed_at`). The latest row per (edition, view) is current. Standings are never edited, only recomputed.
 
+The `rows` document carries `StandingsSnapshotCodec::SCHEMA_VERSION`:
+
+| Version | Content |
+|---|---|
+| 1 | `schema_version`, `rows` (department, rank, `total_points_tenths`, medals, `events_counted`, `forfeit_count`, `tied`, per-event `lines`) and `events` (the released final rankings). Still readable, and read as `accumulated` |
+| 2 (written since SEMS-18) | Version 1 plus top-level `scoring_method`, and per row `score_hundredths` (null for `accumulated`) and `category_scores` (empty for `accumulated`) |
+
+Each entry of `category_scores` holds `category_id`, `category_name`, `weight_hundredths`, `points_tenths`, `score_hundredths` and `contribution_hundredths`. Any other version, or a version 2 document without `scoring_method`, is refused with `CorruptSnapshotException`. The `inputs_hash` of an `accumulated` edition is the same as before SEMS-18. A `percentage` edition adds an `overall_scoring` block (method, and each weight's category id, name and hundredths), so a changed method, weight or weighted category name changes the hash.
+
 **`tie_decisions`** (insert-only): `edition_id` FK, `department_ids` json, `decided_order` json, `decided_by` FK `users`, `reason` text.
 
 **`published_snapshots`** (insert-only): `edition_id` FK, `version` unsigned int, `payload` json (the document in [14-public-ranking.md](14-public-ranking.md)). UK (`edition_id`, `version`). The version is the previous maximum plus one, and the same document is written to `storage/app/board/standings.json`.
@@ -741,6 +778,8 @@ Created on MySQL 8.4 only (DM-08). On SQLite the Action enforces the same rule a
 | `attachments` | `attachments_size_limit` | `size <= 1572864` |
 | `judging_setups` | `judging_setups_scale_valid` | The three scale columns are all null, or all set with `scale_max > scale_min` and `scale_step > 0` |
 | `criteria` | `criteria_weight_range` | `weight > 0` and `weight <= 100` |
+| `editions` | `editions_overall_scoring_method` | `overall_scoring_method in ('accumulated', 'percentage')` |
+| `edition_category_weights` | `edition_category_weights_weight_range` | `weight > 0` and `weight <= 100` |
 | `judge_tally_photos` | `judge_tally_photos_size_limit` | `size <= 1572864` |
 
 ## Generated columns
@@ -755,7 +794,7 @@ Five tables use a stored generated column to give NULL-aware uniqueness or a one
 | `volunteer_assignments` | `primary_slot` | `case when is_primary then 1 else null end` | UK (`event_id`, `primary_slot`), one primary per event |
 | `result_versions` | `scope_key` | `coalesce(round_id, 0)` | UK (`event_id`, `scope_key`, `version_number`), version numbers per event and scope |
 
-Both MySQL 8.4 and SQLite support stored generated columns. Laravel's `storedAs()` is the schema method, and the migrations use it with expressions both engines share. Spike S8 ([21-delivery-plan.md](21-delivery-plan.md)) is covered by `tests/Spikes/SchemaPortabilityTest.php`, which runs on SQLite in the suite. The fallback that was designed for a generated column that SQLite cannot create (an Action-level uniqueness check plus a MySQL-only unique index) was not needed. All 43 migrations run on a MySQL 8.4 server in the CI job `mysql` (`migrate:fresh --seed`, then the whole suite), which was green on `main` on 2026-10-11 ([20-testing.md](20-testing.md)). A real host has not run them (OI-70).
+Both MySQL 8.4 and SQLite support stored generated columns. Laravel's `storedAs()` is the schema method, and the migrations use it with expressions both engines share. Spike S8 ([21-delivery-plan.md](21-delivery-plan.md)) is covered by `tests/Spikes/SchemaPortabilityTest.php`, which runs on SQLite in the suite. The fallback that was designed for a generated column that SQLite cannot create (an Action-level uniqueness check plus a MySQL-only unique index) was not needed. The CI job `mysql` runs every migration on a MySQL 8.4 server (`migrate:fresh --seed`, then the whole suite). It was green on `main` on 2026-10-11 with the first 43 ([20-testing.md](20-testing.md)). The two SEMS-18 migrations have not run in that job yet. A real host has not run them (OI-70).
 
 ## Enums
 
@@ -766,6 +805,7 @@ Backed string enums, cases in TitleCase, values in snake_case ([04-architecture.
 | `Role` | `jpg_admin`, `ssg_officer`, `coa_member`, `tvp_staff`, `volunteer`. Judges are records, not roles |
 | `EditionKind` | `real`, `rehearsal` |
 | `EditionStatus` | `draft`, `active`, `closed` |
+| `OverallScoringMethod` | `accumulated` (default, label "Accumulated points"), `percentage` (label "Percentage-based"). Stored in `editions.overall_scoring_method` (D51) |
 | `ScoringFormat` | `rank_points`, `round_robin`, `rubric` |
 | `TiePolicy` | `average`, `share_higher`, `share_lower` |
 | `ForfeitPolicy` | `close_gap` (default), `keep_rank` |
@@ -813,7 +853,7 @@ How it is enforced:
 
 ## Edition scoping and multi-edition design
 
-- `edition_id` is carried directly by `events`, `tie_break_rules`, `settings` (optional), `standing_snapshots`, `published_snapshots`, `tie_decisions`, `audit_log` (optional) and `notification_log` (optional). Everything else reaches an edition through its event.
+- `edition_id` is carried directly by `events`, `tie_break_rules`, `edition_category_weights`, `settings` (optional), `standing_snapshots`, `published_snapshots`, `tie_decisions`, `audit_log` (optional) and `notification_log` (optional). Everything else reaches an edition through its event.
 - Global tables are `departments`, `categories` and `venues`. Per-edition overrides, such as a changed department colour, would go in an `edition_departments` table. They are not needed in MVP because departments are fixed (D2).
 - A scope applies the current edition to every edition-specific query. Rehearsal editions use the same code path with `kind = rehearsal`. Rehearsal data never reaches the public snapshot or external channels.
 - The current edition is `CurrentEdition::resolve()`: the edition a JPG or SSG user selected in the switcher, else the active real edition, else the only rehearsal edition that is not closed while `flags.rehearsal_visible` is on (D45, ASSUMED). `activeReal()` is real-only and is what the public page, the release run and Health use.
@@ -825,7 +865,7 @@ How it is enforced:
 | Topic | Note |
 |---|---|
 | Starter migrations | `0001_01_01_000000_create_users_table` (also `password_reset_tokens` and `sessions`), `..._create_cache_table` and `..._create_jobs_table` are applied. They are never edited. Migration `000200` changes `users` |
-| Order as built | `2026_10_10_0001xx` directory tables, `000200` and `000210` accounts and tokens, `000300` and `000310` settings and audit log, `000400` editions, `000410` the edition foreign keys of settings and audit log, `0005xx` events, sessions, entries, points table, volunteer assignments, schedule changes and tie-break rules, `000600` rounds, `0007xx` result versions, entries, forfeit reports, attachments and idempotency keys, `000750` the circular pointers, `0008xx` verification, `0009xx` judging, `0010xx` standing snapshots and tie decisions, `0011xx` published snapshots, `0012xx` the notification log and the notifications table |
+| Order as built | `2026_10_10_0001xx` directory tables, `000200` and `000210` accounts and tokens, `000300` and `000310` settings and audit log, `000400` editions, `000410` the edition foreign keys of settings and audit log, `0005xx` events, sessions, entries, points table, volunteer assignments, schedule changes and tie-break rules, `000600` rounds, `0007xx` result versions, entries, forfeit reports, attachments and idempotency keys, `000750` the circular pointers, `0008xx` verification, `0009xx` judging, `0010xx` standing snapshots and tie decisions, `0011xx` published snapshots, `0012xx` the notification log and the notifications table, then in SEMS-18 `2026_11_02_092123` (the overall scoring column of `editions`) and `2026_11_02_092125` (`edition_category_weights`) |
 | Circular foreign key | `events` and `rounds` point at `result_versions` and `result_versions` points back at them. Migration `000750` adds both pointer foreign keys with `Schema::table` after the three tables exist. It runs on both engines and the S8 test proves the pointer is enforced |
 | Check constraints | `DB::statement` behind a MySQL driver guard, see [Check constraints](#check-constraints). Applied migrations are not edited, so a new rule is a new migration |
 | JSON | `json` columns work on both engines. SQLite stores them as text |
@@ -836,4 +876,4 @@ How it is enforced:
 
 ## Open items that touch the model
 
-OI-27 (SSG's request to unlock a judge: `unlock_requests` was built on the default design, a request record that COA answers, so the item now awaits confirmation of that design), OI-52 (events without an end time: `ends_at` is nullable as built), OI-54 (duplicate event names: the unique key is built), OI-55 (evidence for forfeit and paper-tally photos: forfeit photos use `attachments.forfeit_report_id` and tally photos use `judge_tally_photos`, as built), OI-56 (role storage: the `users.role` column is built), OI-57 (rounding of average tie points). All are in [27-open-items.md](27-open-items.md).
+OI-27 (SSG's request to unlock a judge: `unlock_requests` was built on the default design, a request record that COA answers, so the item now awaits confirmation of that design), OI-52 (events without an end time: `ends_at` is nullable as built), OI-54 (duplicate event names: the unique key is built), OI-55 (evidence for forfeit and paper-tally photos: forfeit photos use `attachments.forfeit_report_id` and tally photos use `judge_tally_photos`, as built), OI-56 (role storage: the `users.role` column is built), OI-57 (rounding of average tie points), OI-99 (the percentage formula and rounding that use `edition_category_weights`), OI-100 (who may change the method or weights after the lock), OI-101 (which categories carry a weight in 2026, and whether a weight of 0 is allowed; the check constraint refuses 0 today). All are in [27-open-items.md](27-open-items.md).
