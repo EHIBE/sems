@@ -28,8 +28,17 @@ Sign in at `/tvp` with the email and password JPG gave you. You change the passw
 - The public page shows a result only after the release delay. Your post may come first. That is intended.
 - When COA reopens and corrects a result, the public page shows a **Corrected** tag. Post the correction the same way.
 
+## Reading the standings
+
+SSG chooses how each edition's standings are totalled.
+
+- **Accumulated points.** The most points leads.
+- **Percentage-based.** Each category is worth a share of 100 percent, and the category winner earns all of it. The **Standings** page and the dashboard preview show an **Overall score** column (for example 43.75 %), and the order follows it. Points are still shown. A department's breakdown lists what each category adds to the overall score.
+
+In a percentage edition, report the overall score as a percentage and gaps as percentage points, for example "Black Manta Rays lead Red Lions by 6.25 percentage points". The public page and TV mode use the same words.
+
 ## Before the event
 
 A 15-minute walkthrough on the rehearsal edition, which uses fake data and is never public.
 
-Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [14-public-ranking.md](../14-public-ranking.md), [16-ux-and-ui.md](../16-ux-and-ui.md), [24-training-and-handover.md](../24-training-and-handover.md), D8, OI-16.
+Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md) (D51), [14-public-ranking.md](../14-public-ranking.md), [16-ux-and-ui.md](../16-ux-and-ui.md), [24-training-and-handover.md](../24-training-and-handover.md), D8, OI-16.

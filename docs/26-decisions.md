@@ -4,9 +4,9 @@
 |---|---|
 | Topic | Product and process decisions that are made and binding, with where each came from |
 | Answers | What was decided and by whom. Which ID a decision has. Which decisions were added after the PRD draft |
-| Owns IDs | `D1` to `D50` |
+| Owns IDs | `D1` to `D51` |
 | Related | [25-adrs.md](25-adrs.md) (architecture decisions), [27-open-items.md](27-open-items.md) (what is not decided) |
-| Status | D1 to D50, updated 2026-11-01 in SEMS-17. Long entries have a detail section. History in [30-change-log.md](30-change-log.md) section M |
+| Status | D1 to D51, updated 2026-11-02 in SEMS-18. Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections M and N |
 
 A decision is changed only by a new decision that names the one it replaces. Unknowns are open items, not decisions.
 
@@ -105,6 +105,12 @@ Not decisions: the judging combination formula ("I'm not sure in this part. No g
 | ID | Decision | Source |
 |---|---|---|
 | D50 | A local demo edition `SEMS Demo Intramurals` of kind real is allowed, built only by `DemoIntramuralsSeeder` through the real Actions, only when `APP_ENV` is `local` or `testing` and no other real edition exists. It scopes D41 and PRV-08 to allow it. [Detail](#d50) | SEMS-17 clarification, defaults approved by the owner on 2026-11-01 |
+
+## From SEMS-18 (D51)
+
+| ID | Decision | Source |
+|---|---|---|
+| D51 | Each edition has an overall scoring method: Accumulated points (the default, the behaviour before SEMS-18) or Percentage-based, where each category carries a weight and the weights total 100 percent. **The Percentage formula is ASSUMED** (M1, leader-relative, A17 to A20, OI-99). [Detail](#d51) | SEMS-18 clarification. The owner answered "all defaults" on 2026-11-02. Not confirmed by SSG or COA |
 
 ## Details
 
@@ -217,3 +223,16 @@ Decision:
 - `sems:demo:advance` and `sems:demo:purge` are local-only commands in `routes/console.php`. They add no feature edge, no route and no ability.
 - The purge deletes the demo results and published snapshots, which extends the D40 exception to D26 to this local edition only. It closes the edition, clears the demo privacy notice and deactivates the demo accounts except `demo.jpg`.
 - The edition row stays after a purge, because `audit_log` has a foreign key to `editions` and audit rows are append-only
+
+### D51
+
+Decision:
+
+- Each edition has an overall scoring method, `editions.overall_scoring_method`: Accumulated points (`accumulated`, the default and exactly the behaviour before SEMS-18) or Percentage-based (`percentage`). The method of each edition is its own. A new rehearsal edition starts as Accumulated, and the demo editions stay Accumulated.
+- In a Percentage edition each category carries a weight, the weights total exactly 100.00 percent, and every category that holds a scored event of the edition carries one. A weight of 0 is not allowed (A20, OI-101).
+- **ASSUMED** formula M1, leader-relative (A17): per category, a department's contribution is the weight times its category points divided by the highest category points of any department in that category. Each contribution is rounded half up to 0.01 percent, and the overall score is the sum of the rounded contributions (A18). A category with no counted result, or whose leader has 0 points, gives 0 to everyone, and the other categories are never rescaled (A19). Departments tied on the top category points each get the full weight. The rules and examples are in [09-scoring-rules.md](09-scoring-rules.md) (EX-H, EX-I).
+- The always-first tie-break rule `total_points` compares the overall score in a Percentage edition. Every other tie-break rule is unchanged. Raw points, medals and events counted are still computed and shown.
+- Only SSG sets the method and the weights, on its own SSG page "Overall scoring" (FR-SET-010). The edition create and edit form does not carry them, so one entry point writes the setting. This deviates from the clarification default "edition form plus page".
+- **ASSUMED** lock (A20): once any event of the edition has an approved final ranking, the method and the weights cannot change (403). Nothing unlocks them (OI-100).
+- A save recomputes the official and projected standings. The public page changes only at the next release run that publishes a result, as before.
+- Alternatives shown to the owner and not chosen: M2, a share of the category total (the contributions split the weight, with rounding drift such as a category summing to 25.01); M3, the winner takes the whole category (ties and second places are lost); M4, a rank-to-share table (a new table SSG would have to enter). The owner answered "all defaults" on 2026-11-02, so M1 stays ASSUMED until SSG and COA confirm it and the rule sheet of the earlier intramurals that used a percentage rule is found (OI-99)

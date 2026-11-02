@@ -4,9 +4,9 @@
 |---|---|
 | Topic | Everything that is not decided, with a default, an owner and a date, plus the assumptions the docs rely on |
 | Answers | What is still unknown. What default the docs use meanwhile. Who must answer and by when. Which unknowns of the original brief map to which item |
-| Owns IDs | `OI-01` to `OI-98`, assumptions `A1` to `A16` |
+| Owns IDs | `OI-01` to `OI-102`, assumptions `A1` to `A20` |
 | Related | [26-decisions.md](26-decisions.md), [21-delivery-plan.md](21-delivery-plan.md) |
-| Status | 98 items, 96 open and 2 closed (OI-45, OI-80), updated 2026-11-01 in SEMS-17. Long entries have a detail section. No item is closed by guessing. History in [30-change-log.md](30-change-log.md) section M |
+| Status | 102 items, 100 open and 2 closed (OI-45, OI-80), updated 2026-11-02 in SEMS-18. Long entries have a detail section. No item is closed by guessing. History in [30-change-log.md](30-change-log.md) sections M and N |
 
 Priority: **P1** blocks build or go-live. **P2** is needed before the freeze. **P3** can wait. Status is Open unless stated. An open item is never closed by guessing. It is closed by an answer from its owner, which then becomes a decision in [26-decisions.md](26-decisions.md).
 
@@ -112,6 +112,10 @@ Priority: **P1** blocks build or go-live. **P2** is needed before the freeze. **
 | OI-96 | A COA correction (T5) made before the first release still shows the Corrected tag on the public page, with no previous ranks. Seen for Larong Pinoy Competition in the demo. [Detail](#oi-96) | As built. The tag shows for any released version with `corrected = true` | COA, TVP, SSG | Nov 27 | P3 | Open |
 | OI-97 | A judge cannot sign in once the event's last session ended more than six hours ago (D42), so a demo or a rehearsal cannot show the judge app for a judged event in the past. [Detail](#oi-97) | As built (D42) | SSG, JPG | Before the rehearsal | P3 | Open |
 | OI-98 | The demo seeder splits only Basketball and Volleyball into Men and Women events, because neither reference schedule shows gender splits (OI-08, OI-54) | ASSUMED for the demo only (D50, A16). The real split comes with the 2026 event list | SSG | With OI-49 | P3 | Open |
+| OI-99 | Confirm the Percentage formula and its rounding (D51), and obtain the rule sheet of the earlier intramurals that used a percentage rule. [Detail](#oi-99) | M1, leader-relative, each contribution rounded half up to 0.01 percent, the overall score the sum of the rounded contributions (ASSUMED, A17 to A19) | SSG, COA | Nov 10 | P1 | Open |
+| OI-100 | Who may change the overall scoring method or the category weights after the lock, and how. Nothing unlocks them today | Locked from the first approved final ranking of the edition, for every role (ASSUMED, A20). A refused save is audited as `auth.denied` | SSG, COA | Nov 10 | P2 | Open |
+| OI-101 | Which categories carry a weight in 2026, and whether a weight of 0 should be allowed. Partner Clubs has no scored event yet (OI-47) | Every category that holds a scored event must carry a weight, a category without scored events may carry one, and a weight of 0 is refused (ASSUMED, A20). No weight is seeded: SSG enters them. 25, 25, 25, 25 and 40, 30, 20, 10 are illustrative values in [09-scoring-rules.md](09-scoring-rules.md) | SSG, COA | Nov 10 | P2 | Open |
+| OI-102 | The tie-break rules have no lock. A change after a release moves the public order at the next release run that publishes a result. Since SEMS-18 a save of the rule list recomputes the official and projected standings at once | As built. No lock. The owners decide whether the rule list locks like the overall scoring method | SSG, COA | Nov 10 | P2 | Open |
 
 ## Traceability from the unknowns of the original brief
 
@@ -146,6 +150,7 @@ The unknowns U1 to U12 were flagged in the source prompt (`docs/reference/trackb
 | TB-11 review pass | The scoring lock, which edition COA and TVP see, closing an edition with unreleased results | Recorded 2026-10-10 as D44 to D46 from the fixed code, with no owner answer. What the pass left open is OI-81 to OI-86 |
 | SEMS-15 design | Design direction, the SEMS mark, the public page font, the share image, the theme key, the COA and TVP landing pages, the behaviour fixes | Answered by the owner during SEMS-15, 2026-10-26. The mark is D48. What the ticket left open is OI-87 to OI-90 |
 | SEMS-17 demo data | Edition kind, accounts, credentials, event list, timeline, points and judging, live mode, time control, privacy notice, photos, local database, scope of fixes | Owner chose all defaults, 2026-11-01. Recorded as D50. What the simulation left open is OI-96 to OI-98 |
+| SEMS-18 overall scoring method | Accumulated or Percentage per edition, the Percentage formula (M1 to M4 shown), rounding, empty categories, ties, the lock, who saves, where the setting lives, the public display | Owner answered "all defaults", 2026-11-02. Recorded as D51 with A17 to A20 ASSUMED. Confirmation is OI-99 to OI-102 |
 
 ## Assumptions
 
@@ -167,6 +172,10 @@ The unknowns U1 to U12 were flagged in the source prompt (`docs/reference/trackb
 | A14 | Tied points under `average` are rounded half up to one decimal in integer tenths (OI-57) | Points differ by 0.1 per tied entry and the conservation invariant changes |
 | A15 | With no edition selected and no real edition active, COA and TVP work in the only open rehearsal edition (D45, OI-81) | COA and TVP see no edition, or the wrong one, during a rehearsal |
 | A16 | The demo scenario values are demo only (D50): the union of the two schedules as the event list, the Basketball and Volleyball gender splits, the five judged events, the criteria Technique 30, Performance 40 and Overall impact 30, a default session length of 2 hours and a 15-minute result lag used for timing | None for a real edition. A demo shown as real data would mislead |
+| A17 | In a Percentage edition a department's contribution from a category is the weight times its category points divided by the highest category points of any department in that category (formula M1, leader-relative, D51, OI-99). Departments tied on the top category points each get the full weight | The overall scores and the order of a Percentage edition change. Raw points and an Accumulated edition do not |
+| A18 | Each contribution is rounded half up to 0.01 percent, computed in integers, and the overall score is the sum of the rounded contributions, so the staff breakdown always adds up (OI-99) | Overall scores differ by up to 0.01 per category, which can split or join a tie |
+| A19 | A weighted category with no counted result, or whose leader has 0 points, gives 0 to every department, and the other categories are never rescaled, so scores only rise as results arrive (OI-99) | Early standings read differently. Rescaling would make scores fall as categories fill |
+| A20 | The method and the weights lock at the first approved final ranking of the edition, a weight of 0 is not allowed, and only `ssg_officer` saves them (OI-100, OI-101) | SSG cannot correct a wrong weight after the first approval, or a category it wants to exclude must still carry a weight |
 
 ## Details
 
@@ -304,3 +313,12 @@ Item:
 - A judge cannot sign in once the event's last session ended more than six hours ago (D42). When that session has no end time, the six hours count from 23:59:59 (Asia/Manila) on its date.
 - A demo or a rehearsal therefore cannot show the judge app for a judged event in the past. In the demo only Sabayang Pagbigkas (today) and the scheduled Hiyas ng NDDU and Battle of the Bands can sign in.
 - The owners decide whether a rehearsal needs a longer window
+
+### OI-99
+
+Item:
+
+- Confirm the Percentage formula and its rounding (D51): M1, leader-relative, where the category leader earns the whole weight and every other department earns its share of the leader's points.
+- The owner said an earlier intramurals used a percentage rule, and gave no year and no rule sheet. The sheet would show which formula that rule used.
+- M2 (a share of the category total), M3 (the winner takes the whole category) and M4 (a rank-to-share table) were shown to the owner and not chosen. The owner answered "all defaults" on 2026-11-02, which confirms nothing for SSG or COA.
+- The worked examples are EX-H and EX-I in [09-scoring-rules.md](09-scoring-rules.md). If SSG and COA pick another formula, the engine `ComputeOverallScores` and its golden tests change, and so does the Fallback B formula tab ([22-risks-and-contingencies.md](22-risks-and-contingencies.md))

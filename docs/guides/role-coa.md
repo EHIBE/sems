@@ -46,8 +46,19 @@ Sign in at `/coa` with the email and password JPG gave you. You change the passw
 
 Two members may click at the same moment. The second one sees "already handled" and the current state. Nothing is done twice.
 
+## Reading the standings
+
+How the overall order is worked out depends on the edition's method, which SSG sets.
+
+- **Accumulated points.** The department with the most points leads.
+- **Percentage-based.** The page says "Percentage-based overall scoring" at the top, and an **Overall score** column (for example 43.75 %) comes before **Points**. The order follows the overall score. Points are still shown.
+
+Open a department's breakdown to check a score. In a percentage edition it starts **By category**, one line per category, for example "Sports (weight 25.00 %): 5000.0 points, category score 100.00 %, adds 25.00 %". The category score is the department's points as a share of the category leader's points, and "adds" is what that category gives to the overall score. The "adds" lines sum to the overall score. **By event** follows. A tie decision is needed when departments are level on the overall score and on every tie-break rule.
+
+Once you approve the first final result of a percentage edition, SSG can no longer change the method or the weights.
+
 ## Before the event
 
 A 45-minute walkthrough on the rehearsal edition. To work the event each member must complete the three actions there: approve, reject, and correct with a reason.
 
-Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T2 to T11), [15-roles-and-permissions.md](../15-roles-and-permissions.md), [10-judging-rules.md](../10-judging-rules.md), [24-training-and-handover.md](../24-training-and-handover.md), [23-runbook.md](../23-runbook.md), OI-88 (age colours), OI-21 (one member approves).
+Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T2 to T11), [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md) (D51, EX-H), [16-ux-and-ui.md](../16-ux-and-ui.md), [10-judging-rules.md](../10-judging-rules.md), [24-training-and-handover.md](../24-training-and-handover.md), [23-runbook.md](../23-runbook.md), OI-88 (age colours), OI-21 (one member approves).

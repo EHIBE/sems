@@ -6,7 +6,7 @@
 | Answers | Which files to create or touch to add an API endpoint, a Filament action, an Action, an engine, a migration, a channel, an access-matrix row, a PWA screen or a scheduled command. Which tests prove it. Which registration step is easy to miss |
 | Owns IDs | none. The rules these recipes follow are owned by [04-architecture.md](04-architecture.md) (ARC), [05-feature-map.md](05-feature-map.md) (FEA), [08-api.md](08-api.md) (API, PT), [15-roles-and-permissions.md](15-roles-and-permissions.md) (ACL) and [20-testing.md](20-testing.md) (TST) |
 | Related | [../CLAUDE.md](../CLAUDE.md) (binding constraints), [README.md](README.md) (task-to-files index) |
-| Status | Written 2026-11-01 (SEMS-16) from the code. R-11 added in SEMS-17. Every path below was checked to exist on that date |
+| Status | Written 2026-11-01 (SEMS-16) from the code. R-11 added in SEMS-17. The reverse contract check and the EX-H and EX-I golden tests added in SEMS-18 (2026-11-02). Every path below was checked to exist on the date it was added |
 
 Paths are shortened: `F/<Feature>` is `app/Features/<Feature>`, `S/` is `app/Shared/`. Each recipe names one reference example. Copy its shape, not its domain logic. Create PHP files with `php artisan make:<type> --no-interaction` and move them into the feature folder. Run `vendor/bin/pint --dirty --format agent` after any PHP change, then the narrowest tests.
 
@@ -15,7 +15,7 @@ Paths are shortened: `F/<Feature>` is `app/Features/<Feature>`, `S/` is `app/Sha
 | Check | Where |
 |---|---|
 | Which feature owns the table or the rule | [05-feature-map.md](05-feature-map.md) |
-| Whether the call crosses a feature edge, and whether that edge is allowed | `tests/Architecture/FeatureMap.php`. A new edge needs approval and a decision row |
+| Whether the call crosses a feature edge, and whether that edge is allowed | `tests/Architecture/FeatureMap.php`. A new edge needs approval and a decision row. When a feature must trigger work in a feature it may not import, declare a contract in the calling feature and bind it in the other one, as `F/Editions/Contracts/StandingsRefresh.php` is implemented by `F/Standings` (`RecomputeAfterScoringChange`) |
 | Which requirement IDs the change maps to | [02-functional-requirements.md](02-functional-requirements.md) |
 | Whether an open item blocks it | [27-open-items.md](27-open-items.md) |
 | Which project skill to load | `laravel-best-practices` (PHP), `testing-best-practices` (tests), `inertia-vue-development` (the public page), `wayfinder-development` (frontend calls), `tailwindcss-development` (classes) |
@@ -81,7 +81,7 @@ Reference: `F/Scoring/Actions/Engines/ComputeEventPoints.php`. Others: `Validate
 | Purity | No database, facades, Carbon, clock, `config()`, `app()`, time or random functions. `tests/Architecture/HygieneTest.php` and `StructureTest.php` fail the build otherwise |
 | Numbers | Integer tenths for points and thousandths for raw scores. Never float |
 
-Tests in `F/<Feature>/Tests/Unit/Engines/`: a golden dataset of the worked examples EX-A to EX-G ([09-scoring-rules.md](09-scoring-rules.md)), edge cases and properties (copy `ComputeEventPointsGoldenTest.php`, `ComputeEventPointsEdgeCasesTest.php`, `ComputeEventPointsPropertiesTest.php`).
+Tests in `F/<Feature>/Tests/Unit/Engines/`: a golden dataset of the worked examples EX-A to EX-I ([09-scoring-rules.md](09-scoring-rules.md)), edge cases and properties (copy `ComputeEventPointsGoldenTest.php`, `ComputeEventPointsEdgeCasesTest.php`, `ComputeEventPointsPropertiesTest.php`, and `F/Standings/Tests/Unit/Engines/ComputeOverallScoresTest.php` for EX-H and EX-I).
 
 ## R-5 Migration, model and factory
 
