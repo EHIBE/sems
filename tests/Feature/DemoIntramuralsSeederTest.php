@@ -13,6 +13,8 @@ use App\Features\Submissions\Models\ResultVersion;
 use App\Shared\Authorization\ActorData;
 use App\Shared\Settings\SettingKey;
 use App\Shared\Settings\SettingsReader;
+use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\Demo\DemoScenario;
 use Database\Seeders\DemoIntramuralsSeeder;
@@ -54,6 +56,15 @@ function demoEditionId(): int
     $id = DB::table('editions')->where('name', DemoScenario::EDITION_NAME)->value('id');
 
     return is_int($id) ? $id : throw new LogicException('The demo edition is missing.');
+}
+
+function demoFirstDay(): CarbonImmutable
+{
+    $startsOn = DB::table('editions')->where('name', DemoScenario::EDITION_NAME)->value('starts_on');
+
+    return is_string($startsOn)
+        ? CarbonImmutable::parse($startsOn, 'Asia/Manila')->startOfDay()
+        : throw new LogicException('The demo edition is missing.');
 }
 
 /**
@@ -219,6 +230,8 @@ it('stores no clear-text password or PIN and lets a staff member, a volunteer an
     }
 
     expect(Auth::guard('web')->attempt(['email' => 'demo.ssg1@demo.example.test', 'password' => $ssgPassword]))->toBeTrue();
+
+    Carbon::setTestNow(demoFirstDay()->addDays(DemoScenario::TODAY_DAY)->setTime(12, 0));
 
     postJson('/api/v1/auth/volunteer/login', ['username' => 'demo.bc1', 'password' => $volunteerPassword])->assertOk();
 
