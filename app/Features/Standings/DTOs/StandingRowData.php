@@ -8,6 +8,8 @@ final readonly class StandingRowData
 {
     /**
      * @param  array<int, EventPointsLineData>  $lines  Per-event breakdown, ordered by event id
+     * @param  int|null  $scoreHundredths  Overall score in hundredths of a percent, null for accumulated points
+     * @param  array<int, CategoryScoreData>  $categoryScores  Per-category breakdown of the overall score, empty for accumulated points
      */
     public function __construct(
         public int $departmentId,
@@ -26,5 +28,7 @@ final readonly class StandingRowData
         public int $forfeitCount,
         public bool $tied,
         public array $lines,
+        public ?int $scoreHundredths = null,
+        public array $categoryScores = [],
     ) {}
 }

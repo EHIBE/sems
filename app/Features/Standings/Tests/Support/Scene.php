@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace App\Features\Standings\Tests\Support;
 
+use App\Features\Editions\DTOs\CategoryWeightData;
+use App\Features\Editions\DTOs\OverallScoringData;
 use App\Features\Editions\DTOs\TieBreakRuleData;
+use App\Features\Editions\Enums\OverallScoringMethod;
 use App\Features\Editions\Enums\TieRuleType;
 use App\Features\Events\Enums\ForfeitPolicy;
 use App\Features\Events\Enums\TiePolicy;
 use App\Features\Scoring\Actions\Engines\ComputeEventPoints;
 use App\Features\Scoring\DTOs\EntryResultData;
 use App\Features\Scoring\Enums\EntryStatus;
+use App\Features\Standings\Actions\Engines\ComputeOverallScores;
 use App\Features\Standings\Actions\Engines\ComputeStandings;
 use App\Features\Standings\DTOs\ComputeStandingsInput;
 use App\Features\Standings\DTOs\ComputeStandingsResult;
@@ -37,7 +41,7 @@ final class Scene
 
     public static function engine(): ComputeStandings
     {
-        return new ComputeStandings(new ComputeEventPoints, new TieBreakOrdering);
+        return new ComputeStandings(new ComputeEventPoints, new TieBreakOrdering, new ComputeOverallScores);
     }
 
     /**
@@ -163,6 +167,7 @@ final class Scene
         array $decisions = [],
         StandingView $view = StandingView::Official,
         ?array $departments = null,
+        ?OverallScoringData $scoring = null,
     ): ComputeStandingsInput {
         return new ComputeStandingsInput(
             $view,
@@ -170,7 +175,22 @@ final class Scene
             $events,
             $rules ?? self::rules(TieRuleType::TotalPoints),
             $decisions,
+            $scoring ?? OverallScoringData::accumulated(),
         );
+    }
+
+    /**
+     * @param  array<int, array{0: string, 1: int}>  $weights  Category name and weight in hundredths of a percent keyed by category id
+     */
+    public static function percentage(array $weights): OverallScoringData
+    {
+        $data = [];
+
+        foreach ($weights as $categoryId => [$name, $hundredths]) {
+            $data[] = new CategoryWeightData($categoryId, $name, $hundredths);
+        }
+
+        return new OverallScoringData(OverallScoringMethod::Percentage, $data);
     }
 
     /**
@@ -218,9 +238,23 @@ final class Scene
      * @param  array<int, TieBreakRuleData>|null  $rules
      * @param  array<int, TieDecisionInput>  $decisions
      */
-    public static function compute(array $events, ?array $rules = null, array $decisions = [], StandingView $view = StandingView::Official): ComputeStandingsResult
+    public static function compute(array $events, ?array $rules = null, array $decisions = [], StandingView $view = StandingView::Official, ?OverallScoringData $scoring = null): ComputeStandingsResult
     {
-        return self::engine()->execute(self::input($events, $rules, $decisions, $view));
+        return self::engine()->execute(self::input($events, $rules, $decisions, $view, scoring: $scoring));
+    }
+
+    /**
+     * @return array<string, int|null> Overall score in hundredths of a percent keyed by department code
+     */
+    public static function scores(ComputeStandingsResult $result): array
+    {
+        $scores = [];
+
+        foreach ($result->rows as $row) {
+            $scores[$row->departmentCode] = $row->scoreHundredths;
+        }
+
+        return $scores;
     }
 
     /**

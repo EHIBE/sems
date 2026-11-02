@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Features\Standings\DTOs;
 
+use App\Features\Editions\DTOs\OverallScoringData;
 use App\Features\Editions\DTOs\TieBreakRuleData;
+use App\Features\Editions\Enums\OverallScoringMethod;
 use App\Features\Standings\Enums\StandingView;
 
 final readonly class ComputeStandingsInput
@@ -21,5 +23,6 @@ final readonly class ComputeStandingsInput
         public array $events,
         public array $rules,
         public array $tieDecisions,
+        public OverallScoringData $scoring = new OverallScoringData(OverallScoringMethod::Accumulated),
     ) {}
 }

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Features\Editions\Enums\OverallScoringMethod;
 use App\Features\Standings\DTOs\ComputeStandingsResult;
 use App\Features\Standings\Exceptions\CorruptSnapshotException;
 use App\Features\Standings\Support\StandingsSnapshotCodec;
@@ -93,7 +94,7 @@ function standingsCodecEvent(array $overrides = []): array
  */
 function standingsCodecPayload(array $rows, array $events): array
 {
-    return ['schema_version' => StandingsSnapshotCodec::SCHEMA_VERSION, 'rows' => $rows, 'events' => $events];
+    return ['schema_version' => 1, 'rows' => $rows, 'events' => $events];
 }
 
 it('turns a result into a versioned payload and back without losing anything', function (): void {
@@ -123,6 +124,32 @@ it('reads a valid hand-written payload', function (): void {
     expect($decoded->rows[0]->departmentCode)->toBe('BC');
     expect($decoded->rows[0]->lines[0]->pointsTenths)->toBe(100);
     expect($decoded->events[0]->releasedAt?->equalTo(CarbonImmutable::parse('2026-12-14 06:00:00', 'UTC')))->toBeTrue();
+});
+
+it('reads a version 1 payload as accumulated points', function (): void {
+    $decoded = (new StandingsSnapshotCodec)->decode(standingsCodecPayload([standingsCodecRow()], []));
+
+    expect($decoded->method)->toBe(OverallScoringMethod::Accumulated);
+    expect($decoded->rows[0]->scoreHundredths)->toBeNull();
+    expect($decoded->rows[0]->categoryScores)->toBe([]);
+});
+
+it('turns a percentage-based result into a version 2 payload and back without losing anything', function (): void {
+    $codec = new StandingsSnapshotCodec;
+    $result = Scene::compute(WorkedExamples::exampleH(), scoring: Scene::percentage(WorkedExamples::weights(2500, 2500, 2500, 2500)));
+
+    $payload = $codec->encode($result);
+    $stored = json_decode(json_encode($payload, JSON_THROW_ON_ERROR), true, 512, JSON_THROW_ON_ERROR);
+
+    expect($payload['schema_version'])->toBe(2);
+    expect($payload['scoring_method'])->toBe('percentage');
+    expect($codec->decode(is_array($stored) ? $stored : []))->toEqual($result);
+});
+
+it('refuses a version 2 payload without a scoring method', function (): void {
+    $payload = ['schema_version' => 2, 'rows' => [], 'events' => []];
+
+    expect(fn (): ComputeStandingsResult => (new StandingsSnapshotCodec)->decode($payload))->toThrow(CorruptSnapshotException::class, 'snapshot.scoring_method');
 });
 
 it('refuses a payload of a schema version it does not know', function (): void {

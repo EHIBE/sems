@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Features\Standings\Support;
 
+use App\Features\Editions\DTOs\CategoryWeightData;
+use App\Features\Editions\DTOs\OverallScoringData;
 use App\Features\Editions\DTOs\TieBreakRuleData;
 use App\Features\Scoring\DTOs\EntryResultData;
 use App\Features\Standings\DTOs\ComputeStandingsInput;
@@ -25,13 +27,38 @@ final readonly class StandingsInputHasher
      */
     private function canonical(ComputeStandingsInput $input): array
     {
-        return [
+        $canonical = [
             'engine' => self::VERSION,
             'view' => $input->view->value,
             'departments' => $this->departments($input->departments),
             'events' => $this->events($input->events),
             'rules' => $this->rules($input->rules),
             'tie_decisions' => $this->decisions($input->tieDecisions),
+        ];
+
+        if (! $input->scoring->isPercentage()) {
+            return $canonical;
+        }
+
+        return $canonical + ['overall_scoring' => $this->scoring($input->scoring)];
+    }
+
+    /**
+     * @return array{method: string, weights: list<array{category_id: int, category_name: string, weight: int}>}
+     */
+    private function scoring(OverallScoringData $scoring): array
+    {
+        $weights = array_values($scoring->weights);
+
+        usort($weights, static fn (CategoryWeightData $left, CategoryWeightData $right): int => $left->categoryId <=> $right->categoryId);
+
+        return [
+            'method' => $scoring->method->value,
+            'weights' => array_map(static fn (CategoryWeightData $weight): array => [
+                'category_id' => $weight->categoryId,
+                'category_name' => $weight->categoryName,
+                'weight' => $weight->weightHundredths,
+            ], $weights),
         ];
     }
 

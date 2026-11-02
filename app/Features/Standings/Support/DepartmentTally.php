@@ -6,6 +6,7 @@ namespace App\Features\Standings\Support;
 
 use App\Features\Scoring\Enums\Medal;
 use App\Features\Standings\DTOs\EventPointsLineData;
+use App\Features\Standings\DTOs\OverallScoreData;
 use App\Features\Standings\DTOs\StandingDepartmentInput;
 
 final class DepartmentTally
@@ -13,6 +14,8 @@ final class DepartmentTally
     private int $totalTenths = 0;
 
     private int $forfeits = 0;
+
+    private ?OverallScoreData $overall = null;
 
     /**
      * @var array<string, int>
@@ -49,6 +52,35 @@ final class DepartmentTally
     public function totalTenths(): int
     {
         return $this->totalTenths;
+    }
+
+    public function assignOverall(OverallScoreData $overall): void
+    {
+        $this->overall = $overall;
+    }
+
+    public function overall(): ?OverallScoreData
+    {
+        return $this->overall;
+    }
+
+    public function leadingValue(): int
+    {
+        return $this->overall instanceof OverallScoreData ? $this->overall->scoreHundredths : $this->totalTenths;
+    }
+
+    /**
+     * @return array<int, int> Points in integer tenths keyed by category id
+     */
+    public function tenthsByCategory(): array
+    {
+        $tenths = [];
+
+        foreach ($this->linesByEntry as $line) {
+            $tenths[$line->categoryId] = ($tenths[$line->categoryId] ?? 0) + $line->pointsTenths;
+        }
+
+        return $tenths;
     }
 
     public function gold(): int

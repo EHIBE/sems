@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Features\Standings\Support;
 
+use App\Features\Editions\Enums\OverallScoringMethod;
 use App\Features\Scoring\Enums\EntryStatus;
 use App\Features\Scoring\Enums\Medal;
+use App\Features\Standings\DTOs\CategoryScoreData;
 use App\Features\Standings\DTOs\ComputeStandingsResult;
 use App\Features\Standings\DTOs\EventPointsLineData;
 use App\Features\Standings\DTOs\EventRankData;
@@ -19,7 +21,9 @@ use Carbon\Exceptions\InvalidFormatException;
 
 final readonly class StandingsSnapshotCodec
 {
-    public const int SCHEMA_VERSION = 1;
+    public const int SCHEMA_VERSION = 2;
+
+    private const int FIRST_SCHEMA_VERSION = 1;
 
     /**
      * @return array<string, mixed>
@@ -28,6 +32,7 @@ final readonly class StandingsSnapshotCodec
     {
         return [
             'schema_version' => self::SCHEMA_VERSION,
+            'scoring_method' => $result->method->value,
             'rows' => array_map($this->encodeRow(...), $result->rows),
             'events' => array_map($this->encodeEvent(...), $result->events),
         ];
@@ -41,13 +46,16 @@ final readonly class StandingsSnapshotCodec
         $reader = new SnapshotReader($payload, 'snapshot');
         $version = $reader->int('schema_version');
 
-        if ($version !== self::SCHEMA_VERSION) {
+        if ($version !== self::SCHEMA_VERSION && $version !== self::FIRST_SCHEMA_VERSION) {
             throw CorruptSnapshotException::unsupportedVersion($version);
         }
 
+        $scored = $version === self::SCHEMA_VERSION;
+
         return new ComputeStandingsResult(
-            rows: array_map($this->decodeRow(...), $reader->items('rows')),
+            rows: array_map(fn (SnapshotReader $row): StandingRowData => $this->decodeRow($row, $scored), $reader->items('rows')),
             events: array_map($this->decodeEvent(...), $reader->items('events')),
+            method: $scored ? $reader->enum('scoring_method', OverallScoringMethod::class) : OverallScoringMethod::Accumulated,
         );
     }
 
@@ -62,6 +70,7 @@ final readonly class StandingsSnapshotCodec
             inputsHash: $snapshot->inputs_hash,
             rows: $stored->rows,
             events: $stored->events,
+            method: $stored->method,
         );
     }
 
@@ -87,6 +96,23 @@ final readonly class StandingsSnapshotCodec
             'forfeit_count' => $row->forfeitCount,
             'tied' => $row->tied,
             'lines' => array_map($this->encodeLine(...), $row->lines),
+            'score_hundredths' => $row->scoreHundredths,
+            'category_scores' => array_map($this->encodeCategoryScore(...), $row->categoryScores),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function encodeCategoryScore(CategoryScoreData $score): array
+    {
+        return [
+            'category_id' => $score->categoryId,
+            'category_name' => $score->categoryName,
+            'weight_hundredths' => $score->weightHundredths,
+            'points_tenths' => $score->pointsTenths,
+            'score_hundredths' => $score->scoreHundredths,
+            'contribution_hundredths' => $score->contributionHundredths,
         ];
     }
 
@@ -136,7 +162,7 @@ final readonly class StandingsSnapshotCodec
         ];
     }
 
-    private function decodeRow(SnapshotReader $row): StandingRowData
+    private function decodeRow(SnapshotReader $row, bool $scored): StandingRowData
     {
         return new StandingRowData(
             departmentId: $row->int('department_id'),
@@ -155,6 +181,20 @@ final readonly class StandingsSnapshotCodec
             forfeitCount: $row->int('forfeit_count'),
             tied: $row->bool('tied'),
             lines: array_map($this->decodeLine(...), $row->items('lines')),
+            scoreHundredths: $scored ? $row->nullableInt('score_hundredths') : null,
+            categoryScores: $scored ? array_map($this->decodeCategoryScore(...), $row->items('category_scores')) : [],
+        );
+    }
+
+    private function decodeCategoryScore(SnapshotReader $score): CategoryScoreData
+    {
+        return new CategoryScoreData(
+            categoryId: $score->int('category_id'),
+            categoryName: $score->string('category_name'),
+            weightHundredths: $score->int('weight_hundredths'),
+            pointsTenths: $score->int('points_tenths'),
+            scoreHundredths: $score->int('score_hundredths'),
+            contributionHundredths: $score->int('contribution_hundredths'),
         );
     }
 

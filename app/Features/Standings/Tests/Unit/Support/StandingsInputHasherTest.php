@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Features\Editions\DTOs\OverallScoringData;
 use App\Features\Editions\Enums\TieRuleType;
 use App\Features\Events\Enums\ForfeitPolicy;
 use App\Features\Events\Enums\TiePolicy;
@@ -43,6 +44,7 @@ function standingsInputVariants(): array
         'a rule parameter' => [Scene::input([Scene::event(1, $first), Scene::event(2, $second)], Scene::rules(TieRuleType::TotalPoints, [TieRuleType::EventRank, 1]))],
         'a tie decision' => [Scene::input([Scene::event(1, $first), Scene::event(2, $second)], $rules, [Scene::decision(1, [Scene::BC, Scene::CEAT], [Scene::CEAT, Scene::BC])])],
         'another department name' => [Scene::input([Scene::event(1, $first), Scene::event(2, $second)], $rules, departments: array_replace($departments, [Scene::BC => Scene::department(Scene::BC, 'BC', 'Business and Commerce', 'Red Lions', '#C8102E')]))],
+        'percentage-based scoring' => [Scene::input([Scene::event(1, $first), Scene::event(2, $second)], $rules, scoring: Scene::percentage([1 => ['Sports', 10000]]))],
         'another department colour' => [Scene::input([Scene::event(1, $first), Scene::event(2, $second)], $rules, departments: array_replace($departments, [Scene::BC => Scene::department(Scene::BC, 'BC', 'Business College', 'Red Lions', '#000000')]))],
     ];
 }
@@ -104,6 +106,32 @@ it('hashes a different value when anything the standings depend on changes', fun
 
     expect($hasher->hash($variant))->not->toBe($hasher->hash(standingsBaseInput()));
 })->with(fn (): array => standingsInputVariants());
+
+it('hashes accumulated points exactly as before the overall scoring method existed', function (): void {
+    $base = standingsBaseInput();
+    $explicit = Scene::input($base->events, $base->rules, scoring: OverallScoringData::accumulated());
+
+    expect((new StandingsInputHasher)->hash($explicit))->toBe((new StandingsInputHasher)->hash($base));
+    expect((new StandingsInputHasher)->hash($base))->toBe('4cfd5b67b2732e71c640b5715304712efa486f2c7474fe1f4872da34af2454de');
+});
+
+/**
+ * @param  array<int, array{0: string, 1: int}>  $weights
+ */
+function standingsWeightedHash(array $weights): string
+{
+    $base = standingsBaseInput();
+
+    return (new StandingsInputHasher)->hash(Scene::input($base->events, $base->rules, scoring: Scene::percentage($weights)));
+}
+
+it('hashes a different value when a category weight or its name changes', function (): void {
+    $even = standingsWeightedHash([1 => ['Sports', 5000], 2 => ['Academic', 5000]]);
+
+    expect(standingsWeightedHash([2 => ['Academic', 5000], 1 => ['Sports', 5000]]))->toBe($even);
+    expect(standingsWeightedHash([1 => ['Sports', 6000], 2 => ['Academic', 4000]]))->not->toBe($even);
+    expect(standingsWeightedHash([1 => ['Sports', 5000], 2 => ['Academics', 5000]]))->not->toBe($even);
+});
 
 it('versions the hash so a change of the engine can invalidate stored snapshots', function (): void {
     expect(StandingsInputHasher::VERSION)->toBeGreaterThanOrEqual(1);
