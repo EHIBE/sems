@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Features\PublicRanking\Tests\Support;
 
+use App\Features\Directory\Actions\SaveCategoryAction;
+use App\Features\Directory\Actions\SaveDepartmentAction;
+use App\Features\Directory\DTOs\SaveCategoryData;
+use App\Features\Directory\DTOs\SaveDepartmentData;
 use Carbon\CarbonImmutable;
 use Database\Factories\CategoryFactory;
 use Database\Factories\DepartmentFactory;
@@ -72,6 +76,32 @@ final readonly class PublicRankingWorld
     public function categoryId(): int
     {
         return $this->categoryId;
+    }
+
+    public function saveDepartment(string $code, string $newCode, string $fill, string $text, ?string $outline): void
+    {
+        [$name, $team] = self::DEPARTMENTS[$code];
+
+        resolve(SaveDepartmentAction::class)->execute(UserFactory::new()->ssgOfficer()->createOne()->toActorData(), new SaveDepartmentData(
+            id: $this->departments[$code],
+            code: $newCode,
+            name: $name,
+            teamName: $team,
+            colorFill: $fill,
+            colorText: $text,
+            colorOutline: $outline,
+        ));
+    }
+
+    public function renameCategory(string $name): void
+    {
+        resolve(SaveCategoryAction::class)->execute(UserFactory::new()->ssgOfficer()->createOne()->toActorData(), new SaveCategoryData(
+            id: $this->categoryId,
+            slug: 'renamed-category',
+            name: $name,
+            colorToken: 'green',
+            sort: 0,
+        ));
     }
 
     public function scoreByPercentage(): void
