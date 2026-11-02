@@ -7,7 +7,7 @@
 | Owns IDs | Rules `DM-01` to `DM-13` |
 | Decisions | D19, D21, D26, D28, D32, D33, D51 in [26-decisions.md](26-decisions.md) |
 | Related | [05-feature-map.md](05-feature-map.md) (table ownership), [11-verification-and-audit.md](11-verification-and-audit.md), [08-api.md](08-api.md) |
-| Status | Matches the 45 migrations and the models as of 2026-11-02. History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17) and N (SEMS-18) |
+| Status | Matches the 45 migrations and the models as of 2026-11-02. SEMS-19 (2026-11-03) changed no schema. History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18) and O (SEMS-19) |
 
 ## Rules
 
@@ -707,7 +707,7 @@ Each entry of `category_scores` holds `category_id`, `category_name`, `weight_hu
 
 **`tie_decisions`** (insert-only): `edition_id` FK, `department_ids` json, `decided_order` json, `decided_by` FK `users`, `reason` text.
 
-**`published_snapshots`** (insert-only): `edition_id` FK, `version` unsigned int, `payload` json (the document in [14-public-ranking.md](14-public-ranking.md)). UK (`edition_id`, `version`). The version is the previous maximum plus one, and the same document is written to `storage/app/board/standings.json`.
+**`published_snapshots`** (insert-only): `edition_id` FK, `version` unsigned int, `payload` json (the document in [14-public-ranking.md](14-public-ranking.md)). UK (`edition_id`, `version`). The version is the previous maximum plus one, and the same document is written to `storage/app/board/standings.json`. Since SEMS-19 a department or category save can also append a row (`RepublishSnapshotAction`, D52): a new version with the same released content and only the department and category identity refreshed, audited as `release.run` with `versions_released` 0 and the reason `department_identity_changed` or `category_name_changed` ([14-public-ranking.md](14-public-ranking.md#republish-after-a-department-or-category-change)).
 
 ### Audit, notifications, settings
 
