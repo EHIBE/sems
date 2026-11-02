@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Events\Providers;
 
+use App\Features\Editions\Contracts\EditionScoringFacts;
 use App\Features\Editions\Contracts\TieBreakParameterOptions;
 use App\Features\Events\Actions\PurgeEventPointersAction;
 use App\Features\Events\Contracts\EventAvailability;
@@ -14,6 +15,7 @@ use App\Features\Events\Models\Event;
 use App\Features\Events\Models\EventEntry;
 use App\Features\Events\Models\EventSession;
 use App\Features\Events\Models\PointsTableRow;
+use App\Features\Events\Models\Queries\EloquentEditionScoringFacts;
 use App\Features\Events\Models\Queries\EloquentEventAvailability;
 use App\Features\Events\Models\Queries\EloquentEventCatalog;
 use App\Features\Events\Models\Queries\EloquentEventsForVolunteer;
@@ -39,6 +41,7 @@ final class EventsFeatureProvider extends ServiceProvider
         $this->app->bind(EventAvailability::class, EloquentEventAvailability::class);
         $this->app->bind(EventResultGuard::class, NoEventResults::class);
         $this->app->bind(TieBreakParameterOptions::class, EloquentTieBreakParameterOptions::class);
+        $this->app->bind(EditionScoringFacts::class, EloquentEditionScoringFacts::class);
 
         $this->app->tag([PurgeEventPointersAction::class], RehearsalPurger::class);
     }

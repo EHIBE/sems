@@ -19,6 +19,11 @@ final class ForbiddenException extends ProblemException
         return new self('You are not allowed to change the tie-break rules.');
     }
 
+    public static function forOverallScoring(): self
+    {
+        return new self('You are not allowed to change the overall scoring method.');
+    }
+
     public function problemType(): ProblemType
     {
         return ProblemType::Forbidden;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Standings\Support;
 
+use App\Features\Editions\Contracts\OverallScoring;
 use App\Features\Editions\Contracts\TieBreakRules;
 use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\DTOs\EntryData;
@@ -27,6 +28,7 @@ final readonly class StandingsInputLoader
         private EventCatalog $catalog,
         private OfficialResults $results,
         private TieBreakRules $rules,
+        private OverallScoring $scoring,
     ) {}
 
     public function facts(int $editionId): StandingsFacts
@@ -56,6 +58,7 @@ final readonly class StandingsInputLoader
             events: $events,
             rules: $this->rules->forEdition($editionId),
             tieDecisions: $this->tieDecisions($editionId),
+            scoring: $this->scoring->forEdition($editionId),
         );
     }
 
@@ -71,7 +74,7 @@ final readonly class StandingsInputLoader
             }
         }
 
-        return new ComputeStandingsInput($view, array_values($facts->departments), $events, $facts->rules, $facts->tieDecisions);
+        return new ComputeStandingsInput($view, array_values($facts->departments), $events, $facts->rules, $facts->tieDecisions, $facts->scoring);
     }
 
     /**

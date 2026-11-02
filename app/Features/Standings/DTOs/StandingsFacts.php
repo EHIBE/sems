@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Standings\DTOs;
 
+use App\Features\Editions\DTOs\OverallScoringData;
 use App\Features\Editions\DTOs\TieBreakRuleData;
 
 final readonly class StandingsFacts
@@ -20,5 +21,6 @@ final readonly class StandingsFacts
         public array $events,
         public array $rules,
         public array $tieDecisions,
+        public OverallScoringData $scoring,
     ) {}
 }
