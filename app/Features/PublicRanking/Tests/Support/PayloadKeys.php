@@ -9,7 +9,7 @@ final class PayloadKeys
     public const array ALLOWED = [
         'edition', 'name', 'year', 'generated_at', 'version', 'final',
         'standings', 'rank', 'department', 'code', 'team_name', 'colors', 'fill', 'text', 'outline',
-        'points', 'gold', 'silver', 'bronze', 'events_counted', 'tied',
+        'points', 'score_percent', 'gold', 'silver', 'bronze', 'events_counted', 'tied', 'scoring_method',
         'recent', 'event', 'category', 'ranks', 'released_at', 'corrected', 'previous_ranks',
         'notes',
     ];

@@ -7,6 +7,7 @@ namespace App\Features\PublicRanking\Tests\Support;
 use App\Features\Editions\DTOs\EditionData;
 use App\Features\Editions\Enums\EditionKind;
 use App\Features\Editions\Enums\EditionStatus;
+use App\Features\Editions\Enums\OverallScoringMethod;
 use App\Features\PublicRanking\DTOs\SnapshotInput;
 use App\Features\Standings\DTOs\EventRankData;
 use App\Features\Standings\DTOs\StandingEventData;
@@ -39,6 +40,7 @@ final class FixtureStandings
         int $bronze = 0,
         int $events = 1,
         bool $tied = false,
+        ?int $scoreHundredths = null,
     ): StandingRowData {
         [$id, $name, $team, $fill, $text, $outline] = self::DEPARTMENTS[$code];
 
@@ -59,6 +61,7 @@ final class FixtureStandings
             forfeitCount: 0,
             tied: $tied,
             lines: [],
+            scoreHundredths: $scoreHundredths,
         );
     }
 
@@ -92,7 +95,7 @@ final class FixtureStandings
      * @param  array<int, StandingRowData>  $rows
      * @param  array<int, StandingEventData>  $events
      */
-    public static function standings(array $rows, array $events = []): StandingsData
+    public static function standings(array $rows, array $events = [], OverallScoringMethod $method = OverallScoringMethod::Accumulated): StandingsData
     {
         return new StandingsData(
             editionId: 1,
@@ -101,6 +104,7 @@ final class FixtureStandings
             inputsHash: str_repeat('a', 64),
             rows: $rows,
             events: $events,
+            method: $method,
         );
     }
 

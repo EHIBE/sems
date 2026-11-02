@@ -66,6 +66,23 @@ it('publishes a due final ranking, recomputes the released standings and writes 
     );
 });
 
+it('publishes the overall score of a percentage-based edition next to the points', function (): void {
+    SnapshotPath::fresh();
+    FrozenClock::at('2026-12-14 08:00:00');
+    $world = PublicRankingWorld::activeReal();
+    $world->scoreByPercentage();
+    $world->approve($world->event('Basketball'), ['BC', 'CEAT', 'CEAS', 'SHS', 'CHS'], FixtureStandings::at('2026-12-14 07:59:00'));
+
+    Releases::run();
+
+    $payload = Releases::latestPayload();
+
+    expect($payload['scoring_method'] ?? null)->toBe('percentage');
+    expect(data_get($payload, 'standings.*.score_percent'))->toEqual([100.0, 80.0, 60.0, 40.0, 20.0]);
+    expect(data_get($payload, 'standings.*.points'))->toEqual([10.0, 8.0, 6.0, 4.0, 2.0]);
+    expect(PayloadKeys::violations($payload))->toBe([]);
+});
+
 it('records one audit row for the run next to the publication and the recomputation', function (): void {
     SnapshotPath::fresh();
     FrozenClock::at('2026-12-14 08:00:00');
