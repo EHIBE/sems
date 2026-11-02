@@ -4,9 +4,9 @@
 |---|---|
 | Topic | Product and process decisions that are made and binding, with where each came from |
 | Answers | What was decided and by whom. Which ID a decision has. Which decisions were added after the PRD draft |
-| Owns IDs | `D1` to `D51` |
+| Owns IDs | `D1` to `D52` |
 | Related | [25-adrs.md](25-adrs.md) (architecture decisions), [27-open-items.md](27-open-items.md) (what is not decided) |
-| Status | D1 to D51, updated 2026-11-02 in SEMS-18. Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections M and N |
+| Status | D1 to D52, updated 2026-11-03 in SEMS-19. Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections M, N and O |
 
 A decision is changed only by a new decision that names the one it replaces. Unknowns are open items, not decisions.
 
@@ -111,6 +111,12 @@ Not decisions: the judging combination formula ("I'm not sure in this part. No g
 | ID | Decision | Source |
 |---|---|---|
 | D51 | Each edition has an overall scoring method: Accumulated points (the default, the behaviour before SEMS-18) or Percentage-based, where each category carries a weight and the weights total 100 percent. **The Percentage formula is ASSUMED** (M1, leader-relative, A17 to A20, OI-99). [Detail](#d51) | SEMS-18 clarification. The owner answered "all defaults" on 2026-11-02. Not confirmed by SSG or COA |
+
+## From SEMS-19 (D52)
+
+| ID | Decision | Source |
+|---|---|---|
+| D52 | A saved change to a department's code, name, team name or colours, or to a category name, recomputes the staff standings and republishes the public snapshot at once, identity only. It relaxes the rule that only the release command rebuilds the public snapshot, and adds the feature edge PublicRanking to Directory (FEA-11). [Detail](#d52) | SEMS-19 clarification. The owner asked "the color should change" and answered "use defaults" on 2026-11-03, which approved the edge and this decision |
 
 ## Details
 
@@ -236,3 +242,15 @@ Decision:
 - **ASSUMED** lock (A20): once any event of the edition has an approved final ranking, the method and the weights cannot change (403). Nothing unlocks them (OI-100).
 - A save recomputes the official and projected standings. The public page changes only at the next release run that publishes a result, as before.
 - Alternatives shown to the owner and not chosen: M2, a share of the category total (the contributions split the weight, with rounding drift such as a category summing to 25.01); M3, the winner takes the whole category (ties and second places are lost); M4, a rank-to-share table (a new table SSG would have to enter). The owner answered "all defaults" on 2026-11-02, so M1 stays ASSUMED until SSG and COA confirm it and the rule sheet of the earlier intramurals that used a percentage rule is found (OI-99)
+
+### D52
+
+Decision:
+
+- Saving a department in the SSG panel with a changed `code`, `name`, `team_name`, `color_fill`, `color_text` or `color_outline`, or renaming a category, refreshes every place that shows that identity in the same transaction. A new department, a new category, a save with no change, and a category change that keeps the name refresh nothing.
+- Staff standings: the official and projected standings of every edition that is not closed and already has standings are recomputed (FR-SCR-010 still holds, they are a pure function of their inputs, which include the identity). Closed editions and their final snapshot never change, because they are the historical record (OI-103).
+- Public snapshot: only the active real edition, and only when it already has a published snapshot, gets a new version built from its last released standings with only the department code, name, team name and colours and the category names refreshed (FR-PUB-014). Points, overall scores, ranks, medals, ties, counted events and corrections stay exactly as released, so no unreleased result, future `release_at` or later tie decision can appear. A rehearsal edition never publishes. The audit row is `release.run` with `versions_released` 0 and reason `department_identity_changed` or `category_name_changed`.
+- A republish is not a release: it dispatches no `ReleaseCompleted`, so no "Public release done" notification and no broadcast. The public page picks the new version up through its polling and ETag.
+- This relaxes the rule "the public snapshot is rebuilt only by the release command" (`CLAUDE.md`, [14-public-ranking.md](14-public-ranking.md)). Every number on the public page still changes only at a release run.
+- Wiring: the contract `DirectoryChangeFollowUp` in Directory (null default, FEA-12), implemented by PublicRanking, which reaches Standings. That needs the new edge PublicRanking to Directory, limited to Contracts and DTOs.
+- Alternatives shown to the owner and not chosen: a chain of three contracts (Directory to Events to Standings to PublicRanking) with no new edge; recomputing the released view on a department save, which could publish tie-break changes and tie decisions made after the last release (OI-102); writing the snapshot file inside the transaction instead of after the commit.

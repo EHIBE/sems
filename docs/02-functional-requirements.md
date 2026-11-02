@@ -4,9 +4,9 @@
 |---|---|
 | Topic | What each module must do, as numbered requirements with acceptance criteria |
 | Answers | What a feature must do and at which priority. Which scenario proves it. Which decision or open item shapes it |
-| Owns IDs | `FR-ACC-001` to `FR-AUD-005` (175 requirements across 13 modules) |
+| Owns IDs | `FR-ACC-001` to `FR-AUD-005` (176 requirements across 13 modules) |
 | Related | [01-prd.md](01-prd.md) (scope), [03-non-functional-requirements.md](03-non-functional-requirements.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [20-testing.md](20-testing.md) |
-| Status | Checked against the code 2026-11-01. FR-SCR-019, FR-SCR-020 and FR-SET-010 added on 2026-11-02 (SEMS-18). A row says "As built" where the code differs. History in [30-change-log.md](30-change-log.md) sections L and N |
+| Status | Checked against the code 2026-11-01. FR-SCR-019, FR-SCR-020 and FR-SET-010 added on 2026-11-02 (SEMS-18). FR-PUB-014 added on 2026-11-03 (SEMS-19). A row says "As built" where the code differs. History in [30-change-log.md](30-change-log.md) sections L, N and O |
 
 Priority labels: **M** = MVP, **R2** = Release 2, **S** = Stretch. Detail for data fields lives in [07-data-model.md](07-data-model.md). IDs follow `FR-<MODULE>-<number>` and are stable. Each Gherkin scenario has one named Pest test ([20-testing.md](20-testing.md)).
 
@@ -56,9 +56,9 @@ Scenario: Judge PIN lockout
 |---|---|---|
 | FR-EVT-001 | Edition record: name (editable), year, start date, end date, status (`draft`, `active`, `closed`), kind (`real`, `rehearsal`). Decision D17 | M |
 | FR-EVT-002 | Only one `real` edition can be `active`. Any number of `rehearsal` editions can exist. A `real` edition cannot be closed while an approved final ranking of it has not been published (409, D46) | M |
-| FR-EVT-003 | Categories as data (name, slug, color token). Seeded: Sports, Academic, Socio-Cultural, Hiyas, Partner Clubs | M |
+| FR-EVT-003 | Categories as data (name, slug, color token). Seeded: Sports, Academic, Socio-Cultural, Hiyas, Partner Clubs. A saved name change refreshes the standings and the public page at once (D52, FR-PUB-014) | M |
 | FR-EVT-004 | Venues as data. Seeded from both schedules: Covered Area 1, Covered Area 2, Open Field, Takraw Court, Tennis Court, Fitness Center, Library, Auditorium, Conference Room C, NDDU Grounds, HRM Building, LS 409, LS 411, AVR 1, RB | M |
-| FR-EVT-005 | Departments as data: code, name, team name, color tokens, logo. Seeded with the 5 departments | M |
+| FR-EVT-005 | Departments as data: code, name, team name, color tokens, logo. Seeded with the 5 departments. A saved change to the code, name, team name or colours refreshes the standings and the public page at once (D52, FR-PUB-014) | M |
 | FR-EVT-006 | Event record: name, category, scoring format (`rank_points`, `round_robin`, `rubric`), is_scored, is_judged, points table, tie policy, forfeit policy, status | M |
 | FR-EVT-007 | Event sessions: one event has many scheduled sessions (date, start, venue, label such as "Round 1"). End time and venue are optional because the source schedules lack them (D33, OI-52). A tournament across days is one event with many sessions | M |
 | FR-EVT-008 | Event entries: by default one entry per department. SSG can exclude a department (no participant) or add several entries for one department. Once the event has any result version or forfeit report, entries cannot be added, restored, relabelled or removed (422), and once its final ranking is approved they cannot change at all (403, FR-EVT-019) | M |
@@ -301,6 +301,7 @@ Scenario: Non-COA cannot verify
 | FR-PUB-011 | Share card meta tags (title, description, image) so links preview well in chat apps | M |
 | FR-PUB-012 | No login, no personal data, no judge identities, no volunteer names | M |
 | FR-PUB-013 | Works if PHP or the database is down: nginx serves the cached page shell and the last good snapshot (D27) | M |
+| FR-PUB-014 | A saved change to a department's code, name, team name or colours, or to a category name, republishes the public snapshot at once with the identity refreshed and every released number unchanged (D52) | M |
 
 ## JPG technical admin panel (FR-JPG)
 
