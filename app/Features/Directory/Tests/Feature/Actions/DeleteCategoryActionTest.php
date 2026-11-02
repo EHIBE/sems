@@ -9,6 +9,7 @@ use App\Features\Directory\Models\Category;
 use App\Features\Directory\Tests\Support\AuditLogReader;
 use App\Shared\Core\Problems\ProblemType;
 use App\Shared\Core\Problems\RecordInUseException;
+use Database\Factories\EditionCategoryWeightFactory;
 use Database\Factories\EditionFactory;
 use Database\Factories\EventFactory;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -69,6 +70,19 @@ it('refuses to delete a category that another table still references', function 
         ->and($exception->problemExtensions())->toBe(['record' => 'category']);
     assertModelExists($category);
     expect(AuditLogReader::all())->toBe([]);
+});
+
+it('refuses to delete a category that carries an overall scoring weight', function (): void {
+    $user = User::factory()->ssgOfficer()->create();
+    $category = Category::factory()->create();
+    EditionCategoryWeightFactory::new()->createOne(['category_id' => $category->id, 'weight' => '100.00']);
+
+    $attempt = function () use ($user, $category): void {
+        app(DeleteCategoryAction::class)->execute($user->toActorData(), $category->id);
+    };
+
+    expect(Thrown::by($attempt, RecordInUseException::class)->problemExtensions())->toBe(['record' => 'category']);
+    assertModelExists($category);
 });
 
 it('refuses roles that may not manage the directory, keeps the category and audits the attempt', function (User $user): void {
