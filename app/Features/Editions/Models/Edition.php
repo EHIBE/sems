@@ -7,6 +7,7 @@ namespace App\Features\Editions\Models;
 use App\Features\Editions\DTOs\EditionData;
 use App\Features\Editions\Enums\EditionKind;
 use App\Features\Editions\Enums\EditionStatus;
+use App\Features\Editions\Enums\OverallScoringMethod;
 use App\Features\Editions\Models\Casts\DateOnly;
 use Carbon\CarbonImmutable;
 use Database\Factories\EditionFactory;
@@ -23,6 +24,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property EditionStatus $status
  * @property EditionKind $kind
  * @property int $release_delay_minutes
+ * @property OverallScoringMethod $overall_scoring_method
  * @property int|null $active_real_slot
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
@@ -31,7 +33,7 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @mixin \Eloquent
  */
-#[Fillable(['name', 'year', 'starts_on', 'ends_on', 'status', 'kind', 'release_delay_minutes'])]
+#[Fillable(['name', 'year', 'starts_on', 'ends_on', 'status', 'kind', 'release_delay_minutes', 'overall_scoring_method'])]
 final class Edition extends Model
 {
     /** @use HasFactory<EditionFactory> */
@@ -91,6 +93,7 @@ final class Edition extends Model
             'status' => EditionStatus::class,
             'kind' => EditionKind::class,
             'release_delay_minutes' => 'integer',
+            'overall_scoring_method' => OverallScoringMethod::class,
         ];
     }
 }

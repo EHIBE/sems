@@ -6,6 +6,7 @@ namespace Database\Factories;
 
 use App\Features\Editions\Enums\EditionKind;
 use App\Features\Editions\Enums\EditionStatus;
+use App\Features\Editions\Enums\OverallScoringMethod;
 use App\Features\Editions\Models\Edition;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -32,6 +33,7 @@ final class EditionFactory extends Factory
             'status' => EditionStatus::Draft,
             'kind' => EditionKind::Real,
             'release_delay_minutes' => Edition::DEFAULT_RELEASE_DELAY_MINUTES,
+            'overall_scoring_method' => OverallScoringMethod::Accumulated,
         ];
     }
 
@@ -63,5 +65,10 @@ final class EditionFactory extends Factory
     public function withReleaseDelay(int $minutes): static
     {
         return $this->state(fn (array $attributes): array => ['release_delay_minutes' => $minutes]);
+    }
+
+    public function percentage(): static
+    {
+        return $this->state(fn (array $attributes): array => ['overall_scoring_method' => OverallScoringMethod::Percentage]);
     }
 }
