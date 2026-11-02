@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Features\PublicRanking\Providers;
 
+use App\Features\Directory\Contracts\DirectoryChangeFollowUp;
 use App\Features\PublicRanking\Console\ReleaseDueCommand;
 use App\Features\PublicRanking\Models\PublishedSnapshot;
 use App\Features\PublicRanking\Policies\PublishedSnapshotPolicy;
 use App\Features\PublicRanking\Support\PublicSnapshotSettings;
+use App\Features\PublicRanking\Support\RefreshAfterDirectoryChange;
 use App\Features\PublicRanking\Support\SnapshotFile;
 use App\Features\PublicRanking\Support\SnapshotJson;
 use App\Shared\Http\ApiRouteGroup;
@@ -30,6 +32,8 @@ final class PublicRankingFeatureProvider extends ServiceProvider
                 $app->make(SnapshotJson::class),
             ),
         );
+
+        $this->app->bind(DirectoryChangeFollowUp::class, RefreshAfterDirectoryChange::class);
     }
 
     public function boot(Gate $gate): void

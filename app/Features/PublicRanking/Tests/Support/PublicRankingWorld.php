@@ -64,6 +64,16 @@ final readonly class PublicRankingWorld
         return new self($editionId, $this->departments, $this->categoryId, $this->volunteerId);
     }
 
+    public function departmentId(string $code): int
+    {
+        return $this->departments[$code];
+    }
+
+    public function categoryId(): int
+    {
+        return $this->categoryId;
+    }
+
     public function scoreByPercentage(): void
     {
         DB::table('editions')->where('id', $this->editionId)->update(['overall_scoring_method' => 'percentage']);

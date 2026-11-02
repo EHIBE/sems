@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Directory\Actions;
 
+use App\Features\Directory\Contracts\DirectoryChangeFollowUp;
 use App\Features\Directory\DTOs\CategoryData;
 use App\Features\Directory\DTOs\SaveCategoryData;
 use App\Features\Directory\Exceptions\DuplicateRecordException;
@@ -26,6 +27,7 @@ final readonly class SaveCategoryAction
         private DirectoryAccess $access,
         private AuditRecorder $audit,
         private ConnectionInterface $database,
+        private DirectoryChangeFollowUp $followUp,
     ) {}
 
     public function execute(ActorData $actor, SaveCategoryData $input): CategoryData
@@ -73,6 +75,10 @@ final readonly class SaveCategoryAction
             before: $input->id === null ? null : $before,
             after: $changes,
         ));
+
+        if ($input->id !== null && array_key_exists('name', $changes)) {
+            $this->followUp->afterCategoryChange();
+        }
 
         return $category->toData();
     }
