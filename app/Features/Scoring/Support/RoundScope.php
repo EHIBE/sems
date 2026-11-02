@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Features\Judging\Support;
+namespace App\Features\Scoring\Support;
 
 use App\Features\Events\DTOs\EventData;
 use App\Features\Events\Enums\RoundRule;
@@ -13,6 +13,11 @@ use App\Features\Scoring\Enums\RoundKind;
 final readonly class RoundScope
 {
     public function __construct(private RoundCatalog $rounds) {}
+
+    public function feedsFinalRanking(EventData $event, RoundData $round): bool
+    {
+        return $round->kind === RoundKind::Judged && $this->resultRoundId($event, $round) === null;
+    }
 
     /**
      * @return int|null The round id of the result scope: null when the tabulated ranking is the final ranking of the event

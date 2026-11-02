@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Database\Seeders\Demo;
+
+use App\Features\Scoring\Enums\EntryStatus;
+use App\Features\Submissions\DTOs\ResultEntryData;
+use App\Shared\Authorization\ActorData;
+use RuntimeException;
+
+final readonly class DemoEventRecord
+{
+    /**
+     * @param  array<string, int>  $entryIds
+     * @param  array<string, int>  $roundIds
+     * @param  list<DemoJudge>  $judges
+     */
+    public function __construct(
+        public DemoEventSpec $spec,
+        public int $eventId,
+        public array $entryIds,
+        public ActorData $volunteer,
+        public array $roundIds,
+        public ?int $judgedRoundId,
+        public array $judges,
+    ) {}
+
+    /**
+     * @param  array<string, int>  $ranks
+     * @return list<ResultEntryData>
+     */
+    public function entries(array $ranks, ?string $forfeit = null): array
+    {
+        $entries = [];
+
+        foreach ($ranks as $code => $rank) {
+            $entries[] = new ResultEntryData($this->entryId($code), EntryStatus::Competing, $rank, null);
+        }
+
+        if ($forfeit !== null) {
+            $entries[] = new ResultEntryData($this->entryId($forfeit), EntryStatus::Forfeit, null, null);
+        }
+
+        return $entries;
+    }
+
+    public function entryId(string $code): int
+    {
+        return $this->entryIds[$code] ?? throw new RuntimeException('The demo event '.$this->spec->name.' has no entry for '.$code.'.');
+    }
+
+    public function roundId(string $name): int
+    {
+        return $this->roundIds[$name] ?? throw new RuntimeException('The demo event '.$this->spec->name.' has no round '.$name.'.');
+    }
+}

@@ -1,0 +1,219 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Database\Seeders\Demo;
+
+use App\Features\Judging\Actions\LockRoundAction;
+use App\Features\Judging\Actions\SaveJudgeScoresAction;
+use App\Features\Judging\DTOs\JudgeContext;
+use App\Features\Judging\DTOs\LockRoundData;
+use App\Features\Judging\DTOs\SaveScoresData;
+use App\Features\Judging\DTOs\ScoreInputData;
+use App\Features\Judging\Models\Criterion;
+use App\Features\Judging\Models\JudgingSetup;
+use App\Features\Submissions\Actions\EditResultAction;
+use App\Features\Submissions\Actions\ReportForfeitAction;
+use App\Features\Submissions\Actions\ResolveForfeitReportAction;
+use App\Features\Submissions\Actions\SubmitResultAction;
+use App\Features\Submissions\DTOs\EditResultData;
+use App\Features\Submissions\DTOs\NewResultData;
+use App\Features\Submissions\DTOs\ReportForfeitData;
+use App\Features\Submissions\DTOs\ResultEntryData;
+use App\Features\Submissions\DTOs\ResultVersionData;
+use App\Features\Submissions\Enums\ForfeitReportStatus;
+use App\Features\Submissions\Models\Queries\ResultVersionReader;
+use App\Features\Submissions\Models\ResultVersion;
+use App\Features\Verification\Actions\AddNoteAction;
+use App\Features\Verification\Actions\ApproveResultAction;
+use App\Features\Verification\Actions\CorrectResultAction;
+use App\Features\Verification\Actions\DiscardReopenAction;
+use App\Features\Verification\Actions\LockEventAction;
+use App\Features\Verification\Actions\OpenResultAction;
+use App\Features\Verification\Actions\RejectResultAction;
+use App\Features\Verification\Actions\ReopenResultAction;
+use App\Features\Verification\Actions\WaivePhotosAction;
+use App\Features\Verification\DTOs\AddNoteData;
+use App\Features\Verification\DTOs\ApproveResultData;
+use App\Features\Verification\DTOs\CorrectResultData;
+use App\Features\Verification\DTOs\DiscardReopenData;
+use App\Features\Verification\DTOs\OpenResultData;
+use App\Features\Verification\DTOs\RejectResultData;
+use App\Features\Verification\DTOs\ReopenResultData;
+use App\Features\Verification\DTOs\WaivePhotosData;
+use App\Shared\Authorization\ActorData;
+use RuntimeException;
+
+final readonly class DemoResultSteps
+{
+    private const int TOP_SCORE_THOUSANDTHS = 9500;
+
+    private const int SCORE_GAP_THOUSANDTHS = 1000;
+
+    public function __construct(
+        private SubmitResultAction $submit,
+        private EditResultAction $edit,
+        private ReportForfeitAction $reportForfeit,
+        private ResolveForfeitReportAction $resolveForfeit,
+        private OpenResultAction $open,
+        private ApproveResultAction $approve,
+        private RejectResultAction $reject,
+        private CorrectResultAction $correct,
+        private ReopenResultAction $reopen,
+        private DiscardReopenAction $discard,
+        private WaivePhotosAction $waive,
+        private AddNoteAction $note,
+        private LockEventAction $lockEvent,
+        private SaveJudgeScoresAction $saveScores,
+        private LockRoundAction $lockRound,
+        private ResultVersionReader $versions,
+    ) {}
+
+    /**
+     * @param  array<string, int>  $ranks
+     */
+    public function submit(DemoEventRecord $record, ?int $roundId, array $ranks, ?string $forfeit = null, int $photosExpected = 0): ResultVersionData
+    {
+        return $this->submit->execute($record->volunteer, new NewResultData(
+            $record->eventId,
+            $roundId,
+            DemoUuid::for($record->spec->name, (string) $roundId, 'submit', (string) $this->nextNumber($record->eventId, $roundId)),
+            null,
+            $record->entries($ranks, $forfeit),
+            null,
+            $photosExpected,
+        ));
+    }
+
+    /**
+     * @param  array<string, int>  $ranks
+     */
+    public function edit(DemoEventRecord $record, ResultVersionData $version, array $ranks): ResultVersionData
+    {
+        return $this->edit->execute($record->volunteer, new EditResultData(
+            $version->id,
+            $version->versionNumber,
+            DemoUuid::for($record->spec->name, (string) $version->roundId, 'edit', (string) $version->versionNumber),
+            null,
+            $record->entries($ranks),
+            null,
+            $version->photosExpected,
+        ));
+    }
+
+    public function reportForfeit(DemoEventRecord $record, string $code, string $reason): int
+    {
+        return $this->reportForfeit->execute($record->volunteer, new ReportForfeitData($record->eventId, $record->entryId($code), $reason))->id;
+    }
+
+    public function confirmForfeit(ActorData $coa, int $reportId): void
+    {
+        $this->resolveForfeit->execute($coa, $reportId, ForfeitReportStatus::Confirmed);
+    }
+
+    public function open(ActorData $coa, ResultVersionData $version): ResultVersionData
+    {
+        return $this->open->execute($coa, new OpenResultData($version->id, $version->versionNumber));
+    }
+
+    public function approve(ActorData $coa, ResultVersionData $version): ResultVersionData
+    {
+        return $this->approve->execute($coa, new ApproveResultData($version->id, $version->versionNumber));
+    }
+
+    public function reject(ActorData $coa, ResultVersionData $version, string $reason): ResultVersionData
+    {
+        return $this->reject->execute($coa, new RejectResultData($version->id, $version->versionNumber, $reason));
+    }
+
+    /**
+     * @param  list<ResultEntryData>  $entries
+     */
+    public function correct(ActorData $coa, ResultVersionData $version, array $entries, string $reason): ResultVersionData
+    {
+        return $this->correct->execute($coa, new CorrectResultData($version->id, $version->versionNumber, $entries, $reason));
+    }
+
+    /**
+     * @param  list<ResultEntryData>  $entries
+     */
+    public function reopen(ActorData $coa, ResultVersionData $version, array $entries, string $reason): ResultVersionData
+    {
+        return $this->reopen->execute($coa, new ReopenResultData($version->id, $version->versionNumber, $reason, $entries));
+    }
+
+    public function discard(ActorData $coa, ResultVersionData $version, string $reason): ResultVersionData
+    {
+        return $this->discard->execute($coa, new DiscardReopenData($version->id, $version->versionNumber, $reason));
+    }
+
+    public function waivePhotos(ActorData $coa, ResultVersionData $version, string $reason): ResultVersionData
+    {
+        return $this->waive->execute($coa, new WaivePhotosData($version->id, $version->versionNumber, $reason));
+    }
+
+    public function note(ActorData $coa, ResultVersionData $version, string $note): void
+    {
+        $this->note->execute($coa, new AddNoteData($version->id, $note));
+    }
+
+    public function lockEvent(ActorData $coa, DemoEventRecord $record): void
+    {
+        $this->lockEvent->execute($coa, $record->eventId);
+    }
+
+    /**
+     * @param  array<string, int>  $ranks
+     */
+    public function score(DemoEventRecord $record, DemoJudge $judge, array $ranks, int $entryLimit = PHP_INT_MAX): void
+    {
+        $roundId = $record->judgedRoundId ?? throw new RuntimeException('The demo event '.$record->spec->name.' has no judged round.');
+        $scores = [];
+
+        foreach (array_slice($ranks, 0, $entryLimit, true) as $code => $rank) {
+            foreach ($this->criterionIds($record->eventId) as $criterionId) {
+                $scores[] = new ScoreInputData($record->entryId($code), $criterionId, self::TOP_SCORE_THOUSANDTHS - ($rank - 1) * self::SCORE_GAP_THOUSANDTHS);
+            }
+        }
+
+        $this->saveScores->execute($judge->actor(), new SaveScoresData(new JudgeContext($judge->judgeId, $record->eventId), $roundId, 1, $scores));
+    }
+
+    public function lockScores(DemoEventRecord $record, DemoJudge $judge): void
+    {
+        $roundId = $record->judgedRoundId ?? throw new RuntimeException('The demo event '.$record->spec->name.' has no judged round.');
+
+        $this->lockRound->execute($judge->actor(), new LockRoundData(new JudgeContext($judge->judgeId, $record->eventId), $roundId));
+    }
+
+    public function latest(DemoEventRecord $record, ?int $roundId = null): ResultVersionData
+    {
+        $id = ResultVersion::query()
+            ->where('event_id', $record->eventId)
+            ->where('round_id', $roundId)
+            ->orderByDesc('version_number')
+            ->value('id');
+
+        return is_int($id) ? $this->versions->get($id) : throw new RuntimeException('The demo event '.$record->spec->name.' has no result yet.');
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function criterionIds(int $eventId): array
+    {
+        $setupId = JudgingSetup::query()->where('event_id', $eventId)->value('id');
+
+        return array_values(Criterion::query()
+            ->where('judging_setup_id', $setupId)
+            ->orderBy('sequence')
+            ->get(['id'])
+            ->map(static fn (Criterion $criterion): int => $criterion->id)
+            ->all());
+    }
+
+    private function nextNumber(int $eventId, ?int $roundId): int
+    {
+        return ResultVersion::query()->where('event_id', $eventId)->where('round_id', $roundId)->count() + 1;
+    }
+}

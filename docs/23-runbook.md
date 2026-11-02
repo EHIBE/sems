@@ -6,7 +6,7 @@
 | Answers | Who decides what. What to check at T minus 1 day and T minus 2 hours. What to do for each incident. When to declare a fallback. What the paper kit holds |
 | Owns IDs | Incidents `INC-01` to `INC-12`, checks `CHK-01` to `CHK-07` |
 | Related | [22-risks-and-contingencies.md](22-risks-and-contingencies.md) (fallback ladder), [20-testing.md](20-testing.md) (the seven hand-checked flows), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [24-training-and-handover.md](24-training-and-handover.md) |
-| Status | Commands checked against the code 2026-11-01. **No step has been rehearsed on a host.** Names and phone numbers are filled in before the event. History in [30-change-log.md](30-change-log.md) section L |
+| Status | Commands checked against the code 2026-11-01, the demo data section and commands added in SEMS-17. **No step has been rehearsed on a host.** Names and phone numbers are filled in before the event. History in [30-change-log.md](30-change-log.md) sections L and M |
 
 ## Roles
 
@@ -47,6 +47,8 @@ Run from `/var/www/sems/current` as the web user (`sudo -u www-data php artisan 
 | `backup:run` | `--only-db`, `--only-files`, `--disable-notifications`, `--isolated` (package options) | Writes an archive to every backup disk, encrypted when `SEMS_BACKUP_ARCHIVE_PASSWORD` is set. `--isolated` takes the command lock and exits at once when another backup holds it | Daily 02:00 Manila with `--isolated`, the deploy script with `--isolated`, and the JPG Backups page through `RunBackupJob` (`--isolated=75`, exit code 75 is a warning). By hand, use `--isolated` too |
 | `backup:clean` | none | Applies the retention rules | Daily 02:30 Manila |
 | `sems:rehearsal:reset` | `{edition?}` (id, optional when exactly one rehearsal edition exists), `--force` | Deletes every result of a rehearsal edition and restarts its scenario. Asks for confirmation unless `--force`. Refuses an edition that is not a rehearsal. Photo files are deleted after the transaction commits, so a failure leaves rows and files together and the command can be run again. Prints `Rehearsal edition "..." was reset (N data groups cleared).` | By hand. What it clears is listed in [07-data-model.md](07-data-model.md). Accounts stay |
+| `sems:demo:advance` | none | Moves the local demo edition one step through the real Actions: approves the oldest result under review, else opens the oldest submitted result, else lets the next judge of a judged round in progress score and lock, else submits the final ranking of the next scheduled event. Prints the step, or `The demo has nothing left to advance.` | Local only (`APP_ENV` `local` or `testing`), never scheduled. Needs the active demo edition ([Demo data](#demo-data)) |
+| `sems:demo:purge` | `--force` | Deletes every result and published snapshot of the demo edition, closes it, clears the demo privacy notice and deactivates the demo accounts except `demo.jpg`. Asks for confirmation unless `--force`, then runs `sems:release-due` to remove the snapshot file | Local only. Writes one `demo.purged` audit row. Deactivate `demo.jpg` from another JPG account |
 | `sems:staff:create` | `{role}` (`jpg_admin`, `ssg_officer`, `coa_member`, `tvp_staff`), `{name}`, `{username}`, `{email}` | Creates a staff account and prints its generated password once. The user must change it at first sign-in | By hand, for the first JPG account. Later accounts are made in the JPG panel |
 | `sems:audit:verify` | not built | The audit hash chain check (stretch S-6) | Not built |
 
@@ -69,6 +71,30 @@ The password and the PINs that these commands and the seeder print are shown onc
 | Judges | `RHS-J01`, `RHS-J02`, `RHS-J03` with PINs, a 0 to 10 scale in steps of 0.5 and three criteria weighted 30, 40 and 30 |
 
 The demo points table is a rehearsal convenience, not the official points of any edition. A rehearsal edition never reaches the public page or an outside channel. The generated passwords and PINs are printed once in a table when the seeder finishes, and nothing stores them in clear text. The seeder then prints a reminder: these accounts keep working after `sems:rehearsal:reset`, because the reset keeps accounts, so deactivate them when the rehearsal is over. While a real edition is active, the COA and TVP rehearsal accounts see the real edition and not the rehearsal (D45, OI-81).
+
+## Demo data
+
+`php artisan db:seed --class=DemoIntramuralsSeeder` builds a live-looking intramurals for a local demo (D50). It plays the event through the same Actions the panels and apps use, as the actor each step needs: SSG sets up, the assigned volunteer submits, COA verifies, judges score and lock, and `sems:release-due` releases. A `ScenarioClock` stands in for the system clock while it runs, so the history is backdated through the Actions and the system clock is restored afterwards.
+
+Guards. It refuses, and changes nothing, unless `APP_ENV` is `local` or `testing`, the reference data exists, no real edition exists and no `demo.*` account exists. It is never called by `DatabaseSeeder`. The whole seeding runs in one transaction. A second run refuses. Run it after 03:00 Manila time so today's results are stamped today. Each event's steps run in one go, so the clock can step back a few minutes between two events of the same day, and today's results are stamped minutes before now, so an evening event of today can show a result before its session starts. `sems:release-due` runs inside the seeding transaction: if a later step fails, the database rolls back but that run's snapshot file stays on disk until the next `sems:release-due` removes it.
+
+| Created | Detail |
+|---|---|
+| Edition | `SEMS Demo Intramurals`, kind real, active, Day 0 to Day 5 with today as Day 3 (Asia/Manila), release delay 120 minutes, tie-break rules `total_points` then `manual` |
+| Staff | `demo.jpg`, `demo.ssg1`, `demo.ssg2`, `demo.coa1` to `demo.coa3`, `demo.tvp1`, `demo.tvp2`, emails `<username>@demo.example.test`, generated passwords |
+| Volunteers | Two per department, `demo.<code>1` and `demo.<code>2`, one primary volunteer per scored event |
+| Events | 59 events from the FLORA 2026 and SIDHI 2025 schedules ([29-reference-data.md](29-reference-data.md#demo-schedule)): 52 scored, 7 not scored, 93 sessions, the demo points table 10, 8, 6, 4, 2, tie policy `average`, forfeit policy `close_gap` |
+| Judged events | Vocal Solo, Dance Battle Rumble, Sabayang Pagbigkas, Hiyas ng NDDU and Battle of the Bands: method `average`, criteria Technique 30, Performance 40, Overall impact 30, scale 0 to 10 in steps of 0.5, one judged final round, three judges each (`DMO-<code>-J1` to `J3`) |
+| Days 0 to 2 | 18 final rankings approved and released, and the Debate round results for Rounds 1 and 2 and Rounds 3 and 4 approved. Covers a forfeit reported and confirmed, a rejection and resubmission, a COA correction, a reopen approved (Barrio Fiesta, Corrected tag) and a reopen discarded, a volunteer edit inside the window, a photo waiver, a COA note, two judged rounds scored, locked and tabulated, two locked events, and a standings tie decided by COA after Tekken 8 |
+| Today | Futsal approved and released, Labay Tunga and Luksong Tinik approved and waiting for release, Campus Patrol under review with a live claim, Tanghal Tula and Dramatic Skit submitted, Sabayang Pagbigkas with two of three judges locked |
+| Days 4 and 5 | Scheduled, no results |
+| Privacy notice | A demo placeholder, only when the notice is empty |
+
+Results, as counted after a run: 31 result versions (21 approved, 2 locked, 1 under review, 2 submitted, 1 rejected, 3 superseded, 1 discarded), 20 published versions and 4 public snapshots, one for each of Days 0 to 2 and one for today.
+
+To see the event live, run `php artisan queue:work` (notifications), `php artisan reverb:start` (realtime) and `php artisan schedule:work` (releases and claim expiry), then repeat `php artisan sems:demo:advance` during the demo. The seeding queues its notifications after commit, so the first worker run delivers them all at once. The PWAs need `npm run build:pwa` first. Demo accounts must change their password at first sign-in, and judges of an event whose last session ended more than six hours ago cannot sign in (D42).
+
+The generated passwords and PINs are printed once and never stored in clear text. To clean up, run `php artisan sems:demo:purge --force`. The demo edition itself stays, closed, because its audit rows keep it (D26, D50), so the seeder runs again only on a fresh local database. Starting fresh (`migrate:fresh --seed`) is destructive and needs the owner's approval.
 
 ## Closing the edition
 

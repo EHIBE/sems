@@ -160,7 +160,7 @@ The PWAs keep the system font stack, and the panels keep the Inter files Filamen
 |---|---|
 | Install and set up | `composer setup`: `composer install`, `.env` from `.env.example`, `key:generate`, `migrate --force`, `npm install`, `npm run prepare` (registers the git hooks), `npm run build`, `npm run build:pwa` |
 | Dev servers | `composer run dev` (runs `php artisan dev`) |
-| Tests | `composer test` (`config:clear`, then `artisan test`) |
+| Tests | `composer test` (`config:clear`, `route:clear`, `event:clear`, then `artisan test`) |
 | Single test | `php artisan test --compact --filter=Name`, or a file path |
 | All static checks | `composer check` |
 | Fix what can be fixed | `composer fix` |

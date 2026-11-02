@@ -55,6 +55,7 @@ enum AuditAction: string
     case TieDecided = 'tie.decided';
     case ReleaseRun = 'release.run';
     case RehearsalReset = 'rehearsal.reset';
+    case DemoPurged = 'demo.purged';
     case BackupTriggered = 'backup.triggered';
     case JobRetried = 'job.retried';
 }

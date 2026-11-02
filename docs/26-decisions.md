@@ -4,9 +4,9 @@
 |---|---|
 | Topic | Product and process decisions that are made and binding, with where each came from |
 | Answers | What was decided and by whom. Which ID a decision has. Which decisions were added after the PRD draft |
-| Owns IDs | `D1` to `D49` |
+| Owns IDs | `D1` to `D50` |
 | Related | [25-adrs.md](25-adrs.md) (architecture decisions), [27-open-items.md](27-open-items.md) (what is not decided) |
-| Status | D1 to D49, checked 2026-11-01. Long entries have a detail section. History in [30-change-log.md](30-change-log.md) section L |
+| Status | D1 to D50, updated 2026-11-01 in SEMS-17. Long entries have a detail section. History in [30-change-log.md](30-change-log.md) section M |
 
 A decision is changed only by a new decision that names the one it replaces. Unknowns are open items, not decisions.
 
@@ -99,6 +99,12 @@ Not decisions: the judging combination formula ("I'm not sure in this part. No g
 | ID | Decision | Source |
 |---|---|---|
 | D49 | The commit subject is `type: [SEMS-#] Action item`, where type is one of feat, fix, docs, style, refactor, perf, test, build, ci, chore or revert. It replaces the subject rule of D37. The rest of D37 stands | The `commit-msg` hook changed with the SEMS-14 rename (D47). Recorded in SEMS-16, 2026-11-01, from the hook |
+
+## From SEMS-17 (D50)
+
+| ID | Decision | Source |
+|---|---|---|
+| D50 | A local demo edition `SEMS Demo Intramurals` of kind real is allowed, built only by `DemoIntramuralsSeeder` through the real Actions, only when `APP_ENV` is `local` or `testing` and no other real edition exists. It scopes D41 and PRV-08 to allow it. [Detail](#d50) | SEMS-17 clarification, defaults approved by the owner on 2026-11-01 |
 
 ## Details
 
@@ -199,3 +205,15 @@ Decision:
 - The NDDU seal and the SSG, COA, TVP and JPG logos stay organisation marks: the organisations section of the public page, each panel's login page and each panel's header band (`resources/views/filament/panel/band.blade.php`).
 - This supersedes the line in [16-ux-and-ui.md](16-ux-and-ui.md) that kept the NDDU seal as the browser favicon.
 - The mark is hand-built SVG (paths only), its path data has one source (`frontend/packages/ui/src/components/brand/artwork.ts`), and the usage rules are in [16-ux-and-ui.md](16-ux-and-ui.md)
+
+### D50
+
+Decision:
+
+- A local demo edition `SEMS Demo Intramurals` of kind real is allowed, built only by `DemoIntramuralsSeeder` through the real Actions, only when `APP_ENV` is `local` or `testing` and no other real edition exists. The seeder refuses otherwise and changes nothing.
+- It scopes D41: the demo points table 10.0, 8.0, 6.0, 4.0 and 2.0 is also allowed in this local demo edition. It scopes PRV-08: fake accounts and fake data are also allowed in this local demo edition, never real personal data.
+- Its results reach the local public page only through `sems:release-due`, like a real edition.
+- A `ScenarioClock` (`app/Shared/Support`) is bound in place of the system clock while the seeder runs, so the history is backdated through the Actions. The system clock is restored afterwards.
+- `sems:demo:advance` and `sems:demo:purge` are local-only commands in `routes/console.php`. They add no feature edge, no route and no ability.
+- The purge deletes the demo results and published snapshots, which extends the D40 exception to D26 to this local edition only. It closes the edition, clears the demo privacy notice and deactivates the demo accounts except `demo.jpg`.
+- The edition row stays after a purge, because `audit_log` has a foreign key to `editions` and audit rows are append-only

@@ -593,3 +593,73 @@ describe('chrome', () => {
         expect(markup).not.toMatch(/(?:src|href)="https?:\/\//);
     });
 });
+
+describe('race track', () => {
+    it('draws a points scale from zero to the leader and hides it from screen readers', async () => {
+        const markup = await render(Leaderboard, {
+            rows: snapshotFixture().standings,
+            movement: {},
+        });
+
+        expect(markup).toMatch(/class="pub-scale" aria-hidden="true"/);
+        expect(markup).toContain('>0.0<');
+        expect(markup).toContain('>13.5<');
+        expect(markup).toContain('>27.0<');
+        expect(markup).toContain('pub-trail');
+    });
+
+    it('draws no scale when nobody has points', async () => {
+        const markup = await render(Leaderboard, {
+            rows: [row('BC', 1, 0), row('CEAT', 1, 0)],
+            movement: {},
+        });
+
+        expect(markup).not.toContain('pub-scale');
+    });
+
+    it('states the race in a sentence and shows that the page is live', async () => {
+        const markup = await page(snapshotFixture());
+
+        expect(markup).toContain('Red Lions lead Orange Foxes by 0.7 points.');
+        expect(markup).toMatch(/class="pub-live" data-state="live"/);
+        expect(markup).toContain('Live');
+    });
+
+    it('stands the first three places of a result on a podium and lists the rest', async () => {
+        const markup = await render(RecentResults, {
+            results: [result('Basketball', '2026-12-14T15:00:00+08:00')],
+            departments: Object.fromEntries(
+                snapshotFixture().standings.map((entry) => [
+                    entry.department.code,
+                    entry.department,
+                ]),
+            ),
+            nowMs: AFTER_UPDATE,
+        });
+
+        expect(markup.match(/data-podium="\d"/g)).toEqual([
+            'data-podium="1"',
+            'data-podium="2"',
+            'data-podium="3"',
+        ]);
+        expect(markup.match(/class="pub-place"/g)).toHaveLength(5);
+    });
+
+    it('marks a result released in the last half hour as just released', async () => {
+        const departments = {};
+        const fresh = await render(RecentResults, {
+            results: [result('Chess', '2026-12-14T16:50:00+08:00')],
+            departments,
+            nowMs: AFTER_UPDATE,
+        });
+        const older = await render(RecentResults, {
+            results: [result('Chess', '2026-12-14T15:00:00+08:00')],
+            departments,
+            nowMs: AFTER_UPDATE,
+        });
+
+        expect(fresh).toContain('Just released');
+        expect(fresh).toContain('data-fresh');
+        expect(older).not.toContain('Just released');
+    });
+});
