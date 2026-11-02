@@ -4,9 +4,9 @@
 |---|---|
 | Topic | What changed between PRD v0.9 and the current docs, which defects were found, and which findings are still open |
 | Answers | What was wrong in v0.9. What was fixed and where it lives now. What was added. What was left open and why |
-| Owns IDs | `CL-01` to `CL-190` |
+| Owns IDs | `CL-01` to `CL-205` |
 | Related | [01-prd.md](01-prd.md), [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md) |
-| Status | One section per ticket, A to N. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. Section N is SEMS-18, 2026-11-02. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
+| Status | One section per ticket, A to O. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. Section N is SEMS-18, 2026-11-02. Section O is SEMS-19, 2026-11-03. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
 
 ## Version history
 
@@ -394,3 +394,33 @@ Findings left open:
 | Which categories carry a weight in 2026, and whether a weight of 0 is allowed | OI-101 |
 | The tie-break rules have no lock, so a change after a release moves the public order at the next release run | OI-102 |
 | The lock check reads the approvals after locking the edition row, but the approval path does not lock that row, so an approval committing in the same instant as a save could pass the check. Untested, very small window | `CLAUDE.md` drift 46 |
+
+## O. SEMS-19 department colour refresh
+
+A department saved with new colours in SSG stayed white on the SSG dashboard and the public page, because staff standings and the public snapshot each keep a copy of the department identity that changed only at the next recompute or release. A department or category save now recomputes the staff standings and republishes the public snapshot at once, identity only (D52). No schema, API or frontend change.
+
+| ID | Change | Where |
+|---|---|---|
+| CL-191 | D52 records the identity-only refresh after a department or category save, the relaxed snapshot rule, the new edge PublicRanking to Directory and the alternatives shown | [26-decisions.md](26-decisions.md) |
+| CL-192 | OI-103 asks about closed editions and a TVP note, OI-102 notes that a department save never republishes a new order, and the interview table has a SEMS-19 row | [27-open-items.md](27-open-items.md) |
+| CL-193 | FR-PUB-014 added, and FR-EVT-003 and FR-EVT-005 point to it | [02-functional-requirements.md](02-functional-requirements.md) |
+| CL-194 | PUB-02, the release process, a new "Republish after a department or category change" section, the snapshot content rows for `generated_at` and `version`, and the page behaviour on a republish | [14-public-ranking.md](14-public-ranking.md) |
+| CL-195 | The recalculation list adds the department save and the category rename | [09-scoring-rules.md](09-scoring-rules.md) |
+| CL-196 | ARC-19 names `DirectoryChangeFollowUp`, and the approval sequence note says public numbers change only at a release | [04-architecture.md](04-architecture.md) |
+| CL-197 | Directory exposes `DirectoryChangeFollowUp`, PublicRanking implements it and owns `RepublishSnapshotAction`, the edge table gains PublicRanking to Directory, and FEA-12 lists the new contract and `StandingsRefresh`, which SEMS-18 left out | [05-feature-map.md](05-feature-map.md) |
+| CL-198 | `published_snapshots` notes the republish row | [07-data-model.md](07-data-model.md) |
+| CL-199 | A republish sends no `ReleaseCompleted`, notification or broadcast | [13-notifications.md](13-notifications.md) |
+| CL-200 | ADR-39 detail notes the second writer of `published_snapshots` | [25-adrs.md](25-adrs.md) |
+| CL-201 | AB13 and the release and snapshot integrity text cover the republish | [17-security.md](17-security.md) |
+| CL-202 | The SEMS-19 tests and the two races SQLite cannot reproduce | [20-testing.md](20-testing.md) |
+| CL-203 | The public page row is limited to scoring and tie-break saves, and a new row covers department and category saves | [23-runbook.md](23-runbook.md) |
+| CL-204 | "Republish" added to the glossary, and the ticket template states the D52 exception | [28-glossary.md](28-glossary.md), [prompts/feature-prompt.md](prompts/feature-prompt.md) |
+| CL-205 | The SSG guide and the result journey say in plain words that a department or category save shows at once and releases nothing | [guides/role-ssg.md](guides/role-ssg.md), [guides/result-journey.md](guides/result-journey.md) |
+
+Findings left open:
+
+| Finding | Open item |
+|---|---|
+| Closed editions keep their old department identity, and a republish sends TVP no note | OI-103 |
+| A release that computed its standings before a department save committed publishes one version with the old identity, and neither race is tested | Drift 47 in `CLAUDE.md` |
+| The department colour columns have no storage check on the hex format | Drift 48 in `CLAUDE.md` |
