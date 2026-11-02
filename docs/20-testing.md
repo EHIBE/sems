@@ -7,7 +7,7 @@
 | Owns IDs | Rules `TST-01` to `TST-13` |
 | Decisions | D21, D24, D37, D51, ADR-16, ADR-19, ADR-32 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [05-feature-map.md](05-feature-map.md), [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md) |
-| Status | Matches the hooks, the gate and CI as of 2026-11-01. Every count carries its date. The SEMS-18 tests were added on 2026-11-02. History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17) and N (SEMS-18) |
+| Status | Matches the hooks, the gate and CI as of 2026-11-01. Every count carries its date. The SEMS-18 tests were added on 2026-11-02, the SEMS-19 tests on 2026-11-03. History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18) and O (SEMS-19) |
 
 ## Rules
 
@@ -56,6 +56,7 @@ Each feature keeps its own `Tests/Support` folder with a "world" builder (for ex
 | `Shared/BroadcastingAuthPathTest.php` | The literal `BROADCASTING_AUTH_PATH` of `@sems/api-client` is a registered `POST` route |
 | `DemoIntramuralsSeederTest.php` | The demo intramurals seeder (D50): exact counts, every promised result state, the audit actions used, releases only past `release_at` through `sems:release-due`, standings equal to a fresh recompute, no clear-text secret, a staff, volunteer and judge sign-in and a refused judge of a past event, the privacy notice seeded only when empty, refusal on a second run, in `production` and beside another real edition, a rehearsal kept out of the snapshot, and every panel, review and event page rendering with the data |
 | `DemoIntramuralsCommandsTest.php` | `sems:demo:advance` approves, then opens, one step per run, finishes the judged round in progress and plays the intramurals to the end, and refuses outside `local` and `testing` or without a demo edition. `sems:demo:purge` clears the results and snapshots, closes the edition, clears the demo notice, deactivates the demo accounts and keeps the rehearsal and the audit rows, and refuses in `production` |
+| `DepartmentIdentityRefreshTest.php` | SSG changes CHS to blue on the real Filament page, and the SSG chart and the public board show it at once. A TVP user's forged edit is refused (403) and changes nothing (D52) |
 | `LocalAccountsSeederTest.php` | The local accounts seeder refuses outside `local` and `testing`, reads its password from the environment and skips existing accounts |
 | `Shared/PanelShellTest.php`, `Shared/PwaShellTest.php` | The panel shell and the session-less PWA shell routes |
 | `Shared/*` (the rest) | Photo store, problem+json renderer, public page without cookies, rate limiters, security headers. `ExampleTest.php` is the starter kit's smoke test |
@@ -170,6 +171,19 @@ Tests added by SEMS-18 for the overall scoring method (D51, FR-SCR-019, FR-SCR-0
 | `app/Features/Standings/Tests/Feature/Filament/StandingsPagesTest.php` and `PanelWidgetsTest.php` | The staff pages rank by the overall score and break it down by category, no score column for Accumulated, the TVP preview and the SSG chart |
 | `app/Features/PublicRanking/Tests/Unit/Engines/SnapshotBuilderTest.php` and `Tests/Feature/Actions/ReleaseDueActionTest.php` | A Percentage document adds the method and each `score_percent`, an Accumulated document leaves both out, and a release publishes the overall score next to the points |
 | `resources/js/components/public/snapshot.test.ts` and `Scoreboard.test.ts` (Vitest) | Parsing with and without a method, refusal of an unknown method, a non-numeric score or a percentage row without a score, the race sentence in percentage points, the lanes on the overall score, no method text for Accumulated |
+
+Tests added by SEMS-19 for the department and category identity refresh (D52, FR-PUB-014):
+
+| File | Covers |
+|---|---|
+| `app/Features/Directory/Tests/Feature/Actions/SaveDepartmentActionTest.php` and `SaveCategoryActionTest.php` | The follow-up is called once on a real change, never for a new record or a save with no change (a category: never when the name stays), and a failing follow-up rolls the save and its audit row back |
+| `app/Features/Directory/Tests/Feature/Providers/DirectoryFeatureProviderTest.php` | The do-nothing default `NoDirectoryFollowUp` |
+| `app/Features/PublicRanking/Tests/Feature/Support/RefreshAfterDirectoryChangeTest.php` | The app binds `RefreshAfterDirectoryChange`. Official and projected standings show the new colours with rank and points unchanged. A rehearsal and a draft edition with standings are recomputed. A closed edition and an edition without standings are untouched. A category rename recomputes |
+| `app/Features/PublicRanking/Tests/Feature/Actions/RepublishSnapshotActionTest.php` | A new version with the new colours and an otherwise identical document, the file equals the row, the released standings are not recomputed, a `release.run` audit row with the reason and `versions_released` 0, no `ReleaseCompleted`. A result with a future `release_at` is never published. A code rename reaches `recent[].ranks` and a category rename reaches `recent[].category`. Board and API serve the new version with a new ETag. A rehearsal is never published, a closed edition's final snapshot is untouched, nothing before the first release. Only the system may republish (audited `auth.denied`). A failing file write is reported, the save stays, and the next release run repairs the file |
+| `app/Features/PublicRanking/Tests/Unit/Engines/RefreshDirectoryIdentityTest.php` | The pure identity engine |
+| `tests/Feature/DepartmentIdentityRefreshTest.php` | See the table of `tests/Feature` above |
+
+Not tested, because SQLite cannot run two transactions at once: the conflict refusal when a release commits during a department save, and a release that computed its standings before the save committed and then publishes one version with the old identity (drift 47 in `CLAUDE.md`).
 
 ## Architecture tests
 
