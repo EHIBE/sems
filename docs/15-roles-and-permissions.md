@@ -5,9 +5,9 @@
 | Topic | Who may do what, and how that is enforced on the server |
 | Answers | Which role can reach which panel or token surface. Which role may act on which resource. How a forged request is stopped. How the matrix is tested |
 | Owns IDs | Rules `ACL-01` to `ACL-12` |
-| Decisions | D1, D6, D8, D22, D34, ADR-09, ADR-10 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
+| Decisions | D1, D6, D8, D22, D34, D51, ADR-09, ADR-10 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [11-verification-and-audit.md](11-verification-and-audit.md), [17-security.md](17-security.md), [08-api.md](08-api.md), [20-testing.md](20-testing.md) |
-| Status | Checked against the policies 2026-11-01. Cells say where a right is policy only or not built. History in [30-change-log.md](30-change-log.md) section L |
+| Status | Checked against the policies 2026-11-02 (SEMS-18 added the overall scoring row). Cells say where a right is policy only or not built. History in [30-change-log.md](30-change-log.md) sections L and N |
 
 ## Roles (D22)
 
@@ -58,6 +58,7 @@ Legend: C create, R read, U update, D delete (soft), X execute a named action, `
 | Edition and settings | CRU (JPG has the edition switcher and the system settings, no edition screen, OI-60) | CRU | R | R | - | - | active name only |
 | Release delay setting | U | U | R | R | - | - | - |
 | Tie-break rule list | R | U (the list is edited in place, create and delete are refused) | R | R | - | - | - |
+| Overall scoring method and category weights (D51) | R (policy only, the page is in the SSG panel) | U (`editions.overall_scoring.manage`, locked after the first approved final ranking) | R (policy only) | R (policy only) | - | - | the method and overall score only, in released standings |
 | Departments, categories, venues | CRUD | CRUD | R | R | R | R | R (departments only) |
 | Events, sessions, entries, rounds | CRU (support, audited) | CRUD (the points table and scoring format lock once a result is Approved, FR-EVT-019) | R | R | own R | own R | - |
 | Points tables | R | CRU (until Approved) | R | R | own R | - | - |
@@ -89,7 +90,7 @@ JPG is read-only on scoring data and has write access only to support data. **AS
 | ACL-01 | Deny by default. Every entry point authorises server-side with a Policy. Hiding a button is never a control, and Livewire actions are forgeable |
 | ACL-02 | **Four Filament panels** in one Laravel app, each with its own provider and path (`/jpg`, `/ssg`, `/coa`, `/tvp`), a unique `id`, the shared `web` guard, and discovery of only its own components. Panel entry is blocked by `canAccessPanel(Panel $panel)` on the user model, which checks the role against the panel id ([04-architecture.md](04-architecture.md)) |
 | ACL-03 | **Model policies** exist for every model. Filament resources call policies. API controllers call the same policies through `authorize` |
-| ACL-04 | **Action classes re-check the actor.** Each privileged Action (`ApproveResultAction`, `RejectResultAction`, `CorrectResultAction`, `ReopenResultAction`, `LockEventAction`) calls `Gate::forUser($actor)->authorize(...)` inside `execute()`. A TVP user who forges a Livewire call or an API call is refused even if the UI hid the button. The same applies to queue jobs and console commands that take an actor |
+| ACL-04 | **Action classes re-check the actor.** Each privileged Action (`ApproveResultAction`, `RejectResultAction`, `CorrectResultAction`, `ReopenResultAction`, `LockEventAction`, and on the setup side for example `SaveOverallScoringAction`) calls `Gate::forUser($actor)->authorize(...)` inside `execute()`. A TVP user who forges a Livewire call or an API call is refused even if the UI hid the button. The same applies to queue jobs and console commands that take an actor |
 | ACL-05 | **API abilities.** PWA tokens carry abilities (`volunteer`, `judge:event:{id}`). Verification endpoints are not routed for these tokens at all. If a staff REST route is ever added it lives under a COA-only group that requires a session-authenticated COA user |
 | ACL-06 | **Ownership on every record.** Volunteer endpoints check the assignment for every event id. Judge endpoints check the judge assignment for every round id. A client-supplied id or role is never trusted. Route-model binding is scoped to the actor and the parent, so a nested id cannot reach another actor's record |
 | ACL-07 | **Judge isolation.** Judge API resources are built by explicit allow-list serialisers. They never serialise relations that can reach other judges ([08-api.md](08-api.md)) |
@@ -115,6 +116,8 @@ Only `coa_member` can approve, reject, correct, lock, reopen or unlock. Verifica
 | Request a judge unlock | `ssg_officer` (a request record, COA acts) |
 | Change the points table, scoring format or the rest of the scoring policy before any approval | `ssg_officer` |
 | Change any of them after an approval | nobody. The intent is "until `coa_member` reopens", and as built nothing unlocks (OI-86, D44) |
+| Set the overall scoring method and category weights before any approved final ranking of the edition (D51, A20) | `ssg_officer` (ability `editions.overall_scoring.manage`). JPG, COA and TVP may view by policy, and only the SSG panel has the page |
+| Change the overall scoring method or weights after an approved final ranking | nobody. `SaveOverallScoringAction` refuses with 403 and audits the refusal as `auth.denied`. Saving the same values again is accepted. Who may unlock it is OI-100 |
 | Set the release delay, tie-break list, rehearsal editions | `ssg_officer` (JPG may update the delay as support) |
 | Run `sems:rehearsal:reset` (Rehearsal edition row: CRUD) | `jpg_admin`, `ssg_officer` |
 | Run `sems:release-due` by hand during an incident | `jpg_admin` (operator) |

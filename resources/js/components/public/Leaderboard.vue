@@ -10,8 +10,16 @@ import {
 import AnimatedPoints from './AnimatedPoints.vue';
 import { stripePaint } from './colors';
 import { laneShare } from './motion';
-import { formatPoints, ordinal, plural } from './snapshot';
-import type { StandingRow } from './types';
+import {
+    formatPoints,
+    formatScore,
+    ordinal,
+    plural,
+    roundScore,
+    scoreDecimals,
+    standingValue,
+} from './snapshot';
+import type { ScoringMethod, StandingRow } from './types';
 import { useLaneMotion } from './useLaneMotion';
 
 const SCALE_STEPS = [0, 0.25, 0.5, 0.75, 1];
@@ -24,9 +32,17 @@ const props = withDefaults(
         rows: StandingRow[];
         movement: Record<string, number>;
         race?: boolean;
+        method?: ScoringMethod;
     }>(),
-    { race: false },
+    { race: false, method: 'accumulated' },
 );
+
+const isPercentage = computed(() => props.method === 'percentage');
+const unit = computed(() => (isPercentage.value ? '%' : 'pts'));
+
+function value(row: StandingRow): number {
+    return standingValue(row, props.method);
+}
 
 interface Delta {
     text: string;
@@ -43,14 +59,17 @@ const highlightLeader = computed(
 );
 
 const best = computed(() =>
-    props.rows.reduce((top, row) => Math.max(top, row.points), 0),
+    props.rows.reduce((top, row) => Math.max(top, value(row)), 0),
 );
 
 const scale = computed(() =>
     best.value > 0
         ? SCALE_STEPS.map((step) => ({
               step,
-              label: formatPoints(Math.round(best.value * step * 10) / 10),
+              label: formatScore(
+                  roundScore(best.value * step, props.method),
+                  props.method,
+              ),
           }))
         : [],
 );
@@ -61,7 +80,7 @@ watch(
     () => props.rows,
     (next, previous) => {
         const before = new Map(
-            previous.map((row) => [row.department.code, row.points]),
+            previous.map((row) => [row.department.code, value(row)]),
         );
         const fresh: Record<string, Delta> = {};
 
@@ -72,12 +91,12 @@ watch(
                 continue;
             }
 
-            const gained = Math.round((row.points - was) * 10) / 10;
+            const gained = roundScore(value(row) - was, props.method);
 
             if (gained > 0) {
                 serial += 1;
                 fresh[row.department.code] = {
-                    text: `+${formatPoints(gained)}`,
+                    text: `+${formatScore(gained, props.method)}`,
                     serial,
                 };
             }
@@ -106,7 +125,7 @@ onBeforeUnmount(() => {
 });
 
 function share(row: StandingRow): string {
-    return laneShare(row.points, best.value).toFixed(4);
+    return laneShare(value(row), best.value).toFixed(4);
 }
 
 function raceDelay(index: number): number | null {
@@ -118,15 +137,19 @@ function isLeader(row: StandingRow): boolean {
 }
 
 function gap(row: StandingRow): string {
-    const behind = Math.round((best.value - row.points) * 10) / 10;
+    const behind = roundScore(best.value - value(row), props.method);
 
     if (behind > 0) {
-        return `${formatPoints(behind)} behind`;
+        return isPercentage.value
+            ? `${formatScore(behind, props.method)} % behind`
+            : `${formatScore(behind, props.method)} behind`;
     }
 
-    return props.rows.length > 1 && !highlightLeader.value
-        ? 'Level on points'
-        : 'Leads';
+    if (props.rows.length > 1 && !highlightLeader.value) {
+        return isPercentage.value ? 'Level on score' : 'Level on points';
+    }
+
+    return 'Leads';
 }
 
 function tiedWith(row: StandingRow): string {
@@ -158,7 +181,11 @@ function movedLabel(code: string): string {
     <ol
         ref="body"
         class="pub-lanes"
-        aria-label="Department standings, ranked by points"
+        :aria-label="
+            isPercentage
+                ? 'Department standings, ranked by overall score'
+                : 'Department standings, ranked by points'
+        "
     >
         <li v-if="scale.length > 0" class="pub-scale" aria-hidden="true">
             <span class="pub-scale-run">
@@ -203,8 +230,12 @@ function movedLabel(code: string): string {
                 >
             </span>
             <span class="pub-lane-score">
-                <AnimatedPoints :value="row.points" :delay="raceDelay(index)" />
-                <span class="pub-unit">pts</span>
+                <AnimatedPoints
+                    :value="value(row)"
+                    :delay="raceDelay(index)"
+                    :decimals="scoreDecimals(method)"
+                />
+                <span class="pub-unit">{{ unit }}</span>
             </span>
             <span class="pub-lane-who">
                 <span class="sr-only">{{ `${row.department.code}, ` }}</span>
@@ -237,6 +268,9 @@ function movedLabel(code: string): string {
             <span class="pub-lane-meta"
                 ><span class="pub-lane-dept">{{
                     `${row.department.name}. `
+                }}</span
+                ><span v-if="isPercentage" class="pub-lane-points">{{
+                    `${formatPoints(row.points)} points. `
                 }}</span
                 ><span class="pub-lane-events">{{
                     `${plural(row.events_counted, 'event')} counted. `

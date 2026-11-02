@@ -11,10 +11,13 @@ export interface Department {
     colors: ColorTokens;
 }
 
+export type ScoringMethod = 'accumulated' | 'percentage';
+
 export interface StandingRow {
     rank: number;
     department: Department;
     points: number;
+    score_percent: number | null;
     gold: number;
     silver: number;
     bronze: number;
@@ -41,6 +44,7 @@ export interface Snapshot {
     generated_at: string;
     version: number;
     final: boolean;
+    scoring_method: ScoringMethod;
     standings: StandingRow[];
     recent: RecentResult[];
     notes: string[];

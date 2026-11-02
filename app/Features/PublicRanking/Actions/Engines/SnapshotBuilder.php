@@ -12,27 +12,37 @@ use App\Features\Standings\DTOs\StandingRowData;
 /**
  * @phpstan-type RankLine array{rank: int, code: string}
  * @phpstan-type DepartmentLine array{code: string, name: string, team_name: string, colors: array{fill: string|null, text: string|null, outline: string|null}}
- * @phpstan-type StandingLine array{rank: int, department: DepartmentLine, points: float, gold: int, silver: int, bronze: int, events_counted: int, tied: bool}
+ * @phpstan-type StandingLine array{rank: int, department: DepartmentLine, points: float, score_percent?: float, gold: int, silver: int, bronze: int, events_counted: int, tied: bool}
  * @phpstan-type RecentLine array{event: string, category: string, ranks: list<RankLine>, released_at: string, corrected: bool, previous_ranks: list<RankLine>}
- * @phpstan-type SnapshotPayload array{edition: array{id: int, name: string, year: int}, generated_at: string, version: int, final: bool, standings: list<StandingLine>, recent: list<RecentLine>, notes: list<string>}
+ * @phpstan-type SnapshotPayload array{edition: array{id: int, name: string, year: int}, generated_at: string, version: int, final: bool, scoring_method?: string, standings: list<StandingLine>, recent: list<RecentLine>, notes: list<string>}
  */
 final readonly class SnapshotBuilder
 {
     private const string TIE_NOTE = '%s are tied on points and every tie-break rule. COA will decide.';
+
+    private const string PERCENTAGE_TIE_NOTE = '%s are tied on the overall score and every tie-break rule. COA will decide.';
 
     /**
      * @return SnapshotPayload
      */
     public function execute(SnapshotInput $input): array
     {
-        return [
+        $head = [
             'edition' => ['id' => $input->edition->id, 'name' => $input->edition->name, 'year' => $input->edition->year],
             'generated_at' => $input->generatedAt->setTimezone($input->timezone)->toIso8601String(),
             'version' => $input->version,
             'final' => $input->final,
+        ];
+        $percentage = $input->standings->isPercentage();
+
+        if ($percentage) {
+            $head['scoring_method'] = $input->standings->method->value;
+        }
+
+        return $head + [
             'standings' => array_values(array_map($this->standing(...), $input->standings->rows)),
             'recent' => $this->recent($input),
-            'notes' => $this->notes($input->standings->rows),
+            'notes' => $this->notes($input->standings->rows, $percentage ? self::PERCENTAGE_TIE_NOTE : self::TIE_NOTE),
         ];
     }
 
@@ -41,7 +51,7 @@ final readonly class SnapshotBuilder
      */
     private function standing(StandingRowData $row): array
     {
-        return [
+        $line = [
             'rank' => $row->rank,
             'department' => [
                 'code' => $row->departmentCode,
@@ -54,6 +64,13 @@ final readonly class SnapshotBuilder
                 ],
             ],
             'points' => $row->totalPointsTenths / 10.0,
+        ];
+
+        if ($row->scoreHundredths !== null) {
+            $line['score_percent'] = $row->scoreHundredths / 100.0;
+        }
+
+        return $line + [
             'gold' => $row->gold,
             'silver' => $row->silver,
             'bronze' => $row->bronze,
@@ -121,7 +138,7 @@ final readonly class SnapshotBuilder
      * @param  array<int, StandingRowData>  $rows
      * @return list<string>
      */
-    private function notes(array $rows): array
+    private function notes(array $rows, string $template): array
     {
         /** @var array<int, list<string>> $groups */
         $groups = [];
@@ -138,7 +155,7 @@ final readonly class SnapshotBuilder
 
         foreach ($groups as $codes) {
             if (count($codes) > 1) {
-                $notes[] = sprintf(self::TIE_NOTE, $this->joined($codes));
+                $notes[] = sprintf($template, $this->joined($codes));
             }
         }
 

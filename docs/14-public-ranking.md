@@ -5,9 +5,9 @@
 | Topic | The public standings page, the delayed release of verified results, the snapshot file and its caching |
 | Answers | What the public sees and when. How a result is released. What the snapshot contains. How the page survives a traffic spike and a PHP or database outage. How long release takes |
 | Owns IDs | Rules `PUB-01` to `PUB-08`. Requirements are `FR-PUB-*` in [02-functional-requirements.md](02-functional-requirements.md) |
-| Decisions | D7, D18, D27, D29, ADR-18, ADR-20, ADR-27 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
+| Decisions | D7, D18, D27, D29, D51, ADR-18, ADR-20, ADR-27 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [04-architecture.md](04-architecture.md) |
-| Status | Matches the SEMS-15 page as of 2026-11-01. The nginx behaviour has never run on a host (S5). History in [30-change-log.md](30-change-log.md) section L |
+| Status | Matches the page as of 2026-11-02, with the SEMS-17 race track and the SEMS-18 percentage mode. The nginx behaviour has never run on a host (S5). History in [30-change-log.md](30-change-log.md) sections L and N (SEMS-18) |
 
 ## Purpose and rules
 
@@ -67,10 +67,17 @@ Target: under 8 KB gzip (NFR-PERF-005). The earlier estimate of about 20 KB unco
 | `generated_at` | ISO 8601 with `+08:00`. The "Last updated" time shown to viewers is this value |
 | `version` | Integer counter, equal to `published_snapshots.version`. Each edition counts from 1 |
 | `final` | Boolean. True only for the snapshot stored when the edition was closed |
-| `standings[]` | `rank`, `department` (`code`, `name`, `team_name`, `colors` with `fill`, `text`, `outline`), `points` (a number with one decimal), `gold`, `silver`, `bronze`, `events_counted`, `tied` |
+| `scoring_method` | `"percentage"`, written after `final`, only when the edition uses the percentage method ([09-scoring-rules.md](09-scoring-rules.md#overall-standings), D51). Absent for an accumulated edition |
+| `standings[]` | `rank`, `department` (`code`, `name`, `team_name`, `colors` with `fill`, `text`, `outline`), `points` (a number with one decimal, the raw points in both methods), `score_percent` (percentage editions only, after `points`: the overall score, a number with up to two decimals), `gold`, `silver`, `bronze`, `events_counted`, `tied` |
 | `recent[]` | Last 20 released final rankings, newest first: `event`, `category`, `ranks[]` (`rank`, `code`), `released_at`, `corrected`, `previous_ranks[]` while the correction is less than 24 hours old (`sems.public_snapshot.correction_note_hours`) |
 | `categories[]` | R2 per-category standings. Not built |
-| `notes[]` | One sentence per group of tied departments: "BC and CEAT are tied on points and every tie-break rule. COA will decide." |
+| `notes[]` | One sentence per group of tied departments: "BC and CEAT are tied on points and every tie-break rule. COA will decide." In a percentage edition: "BC and CEAT are tied on the overall score and every tie-break rule. COA will decide." |
+
+Backward compatibility (SEMS-18):
+
+- An accumulated document is byte for byte what it was before SEMS-18. No field was removed or renamed.
+- Clients read a missing `scoring_method` as accumulated.
+- Clients refuse a document with an unknown `scoring_method`, or a percentage document with a standing that has no `score_percent`. The page treats that as a fetch error and keeps the last data.
 
 The HTTP `ETag` is `"v{version}-{first 12 hex characters of the SHA-256 of the body}"`. The earlier PRD draft named the time field `updated_at` in one place and `generated_at` plus a body `etag` in another. `generated_at` and `version` are the canonical names. The `etag` is an HTTP header only.
 
@@ -119,6 +126,8 @@ Example (illustrative numbers consistent with EX-A to EX-D in [09-scoring-rules.
 }
 ```
 
+A percentage document differs only in these fields (illustrative, EX-H in [09-scoring-rules.md](09-scoring-rules.md)): `"final": false, "scoring_method": "percentage"` at the top, and each standing carries the overall score after the raw points, for example `"points": 55400.0, "score_percent": 43.75`.
+
 ## Routes
 
 | Route | Name | What it serves |
@@ -153,10 +162,22 @@ The page is `resources/js/pages/Ranking.vue`, which renders `resources/js/compon
 | Before the first release | "No standings yet. Standings will appear after the first verified result is released" |
 | Normal | Five lanes ordered by rank on the green infield (one lane per department at every width) under a points scale, the latest released results, an "Updated hh:mm Manila time. Checked just now." stamp, a "Live" pill and a sentence such as "Red Lions lead Yellow Tamaraws by 17.0 points." |
 | Tie | Lanes show "Tied for 4th with CHS", and a note under the lanes says which departments are tied (FR-PUB-009) |
+| Percentage edition | See [Percentage mode](#percentage-mode) |
 | Corrected | Tag "Corrected" on the event and a line "Previous ranks: ..." while it is less than 24 hours old |
 | Offline browser | Banner "You are offline. Showing last update 15:20" |
 | Fetch error | Keep the last data, show "Could not refresh the standings. Showing the last update at 15:20. Trying again shortly.", retry with backoff |
 | Closed edition | Final standings with a "Final" badge |
+
+### Percentage mode
+
+When the snapshot has `"scoring_method": "percentage"` (SEMS-18, D51), the page and TV mode run on the overall score instead of the points:
+
+- The lanes, the bib positions and the scale run from 0 to the leader's overall score. The unit is `%` with two decimals.
+- The count-up on first load and the "+" flags show percent.
+- The gap at the lane end reads, for example, "6.25 % behind", and equal scores read "Level on score".
+- The race sentence reads, for example, "Black Manta Rays lead Red Lions by 6.25 percentage points." A line under it says "Percentage-based standings. Each category is worth a set share of 100 percent, and the category winner earns all of it."
+- The raw points stay in the lane meta, for example "554.0 points."
+- Per-category public standings stay Release 2 (FR-SCR-015, FR-PUB-008), so the category breakdown is shown to staff only.
 
 ## Layout and sharing
 

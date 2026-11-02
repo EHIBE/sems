@@ -4,9 +4,9 @@
 |---|---|
 | Topic | What changed between PRD v0.9 and the current docs, which defects were found, and which findings are still open |
 | Answers | What was wrong in v0.9. What was fixed and where it lives now. What was added. What was left open and why |
-| Owns IDs | `CL-01` to `CL-164` |
+| Owns IDs | `CL-01` to `CL-190` |
 | Related | [01-prd.md](01-prd.md), [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md) |
-| Status | One section per ticket, A to M. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
+| Status | One section per ticket, A to N. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. Section N is SEMS-18, 2026-11-02. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
 
 ## Version history
 
@@ -351,3 +351,46 @@ Findings left open:
 | Judges of an event whose last session ended over six hours ago cannot sign in, so a demo cannot show the judge app for past judged events | OI-97 |
 | The demo splits only Basketball and Volleyball by gender | OI-98 |
 | COA and TVP list pages query inside a loop, bounded by the page size | OI-69 |
+
+## N. SEMS-18 overall scoring method
+
+Each edition now chooses how its overall standings are totalled: Accumulated points (the default, unchanged) or Percentage-based, where SSG gives each category a weight and the weights total 100 percent. The owner answered "all defaults" on 2026-11-02, so the Percentage formula and its edge rules are ASSUMED (D51, A17 to A20) until SSG and COA confirm them (OI-99 to OI-102). Building it exposed one code defect in the tie-break rules.
+
+| ID | Change | Where |
+|---|---|---|
+| CL-165 | FR-SCR-019 (the overall scoring method per edition, Accumulated by default), FR-SCR-020 (the Percentage formula, its edge rules and the `total_points` rule on the overall score) and FR-SET-010 (the SSG Overall scoring page, its validation and its lock, with two acceptance scenarios) were added. The requirement count is 175 | [02-functional-requirements.md](02-functional-requirements.md) |
+| CL-166 | The column `editions.overall_scoring_method` (default `accumulated`, MySQL-only check), the table `edition_category_weights` (unique edition and category, `weight decimal(5,2)` with a MySQL-only range check, a foreign key to `categories` that refuses deleting a weighted category), the enum `OverallScoringMethod`, and version 2 of the stored standings codec (`scoring_method`, `score_hundredths`, `category_scores`; version 1 rows read as Accumulated) were documented | [07-data-model.md](07-data-model.md) |
+| CL-167 | The public standings note says a Percentage document adds the optional fields `scoring_method` and `score_percent`, and an Accumulated document is unchanged | [08-api.md](08-api.md) |
+| CL-168 | The overall standings section describes both methods, the leader-relative formula M1 in integer hundredths with half-up rounding per contribution, the empty and zero-leader category rule, tied category leaders, the `total_points` rule on the overall score, and the `inputs_hash` block that only a Percentage edition adds. Worked examples EX-H (equal weights, the SSG President's case) and EX-I (uneven weights, a tie on the overall score broken by `category_points`) were added with illustrative weights | [09-scoring-rules.md](09-scoring-rules.md) |
+| CL-169 | Defect found on the way: `SaveTieBreakRulesAction` never recomputed the standings, so a changed rule list stayed invisible until the next approval, tie decision or COA recompute. It now recomputes the official and projected standings in the same save, with a test. The rule list still has no lock (OI-102) | `app/Features/Editions/Actions/SaveTieBreakRulesAction.php`, [09-scoring-rules.md](09-scoring-rules.md) |
+| CL-170 | The public snapshot fields `scoring_method` (after `final`) and `score_percent` (after `points`), the tie note on the overall score, how clients read a missing or unknown method, and the public page and TV mode in Percentage mode (lanes, scale and flags in percent, the gap and race sentence in percentage points, the explanatory line, raw points in the lane meta) were documented. Per-category public standings stay Release 2 | [14-public-ranking.md](14-public-ranking.md) |
+| CL-171 | The access matrix gained the overall scoring row (`editions.overall_scoring.manage` for `ssg_officer`, view for JPG, COA and TVP), ACL-04 names `SaveOverallScoringAction`, and two rule rows record who sets the method before the lock and that nobody changes it after | [15-roles-and-permissions.md](15-roles-and-permissions.md) |
+| CL-172 | The SSG Overall scoring page (`/ssg/overall-scoring`, Edition group, between Editions and Tie-break rules) and the edition list badge were added to the screen inventory, the staff standings displays gained the Percentage callout, the Overall score column and the By category breakdown, the TVP preview and the SSG chart labels were recorded, and the page now forgets its cached standings when the Official or Projected tab changes. The stale judge mock-up line "Weighted total: 86.5 / 100" now shows the real maximum, as CL-107 made the judge app do | [16-ux-and-ui.md](16-ux-and-ui.md) |
+| CL-173 | Control SEC-12 and abuse case AB12 cover the overall scoring setting: one entry point, server validation backed by storage constraints, the lock decided in the Action after a row lock, the audit of a save and of a refused change, the unchanged Accumulated public document, and the fail-closed recompute | [17-security.md](17-security.md) |
+| CL-174 | The new tests were listed: the engine golden and edge tests for EX-H and EX-I, the hasher and codec tests, `SaveOverallScoringActionTest`, `OverallScoringPageTest`, `OverallScoringPolicyTest`, `WeightFormatTest`, the event guard, the tie-break recompute and the category delete refusal, the staff page and widget tests, the snapshot and release cases, and the Vitest snapshot, race sentence, leaderboard and page tests. Golden tests cover EX-A to EX-I and the access matrix holds 78 ability rows | [20-testing.md](20-testing.md) |
+| CL-175 | NS-04 now includes the overall scoring method of the 2026 edition and links OI-99 to OI-102, NS-10 covers A1 to A16 with A17 to A20 confirmed through NS-04, NS-23 re-runs EX-H and EX-I if the formula changes, NS-26 sets the method and weights before the first approval, and NS-28 builds the Fallback B standings tab for the edition's method. No step was renumbered | [21-delivery-plan.md](21-delivery-plan.md) |
+| CL-176 | The Fallback B standings tab gained the Percentage formula: per category LEADER = MAX of the category's points, contribution = IF(LEADER = 0, 0, ROUND(weight x points / LEADER, 2)), overall = SUM of the contributions, ranked by overall and then the tie-break list, to be checked against EX-H and EX-I. Accumulated stays the SUM of points. Risk R20 records a method or formula left unconfirmed until the lock | [22-risks-and-contingencies.md](22-risks-and-contingencies.md) |
+| CL-177 | The paper kit gained a by-hand table for both methods with an EX-H check, the T minus 1 day step checks the Overall scoring page, and a new Overall scoring method section says a change of the method or weights reaches the public page only at the next release run that publishes a result | [23-runbook.md](23-runbook.md) |
+| CL-178 | The stale range "D1 to D49" now reads "D1 to D51", and ADR-34's details name the three SEMS-18 contracts and their bindings (no null default: a missing binding fails when the Action is resolved) | [25-adrs.md](25-adrs.md) |
+| CL-179 | D51 records the per-edition overall scoring method, the ASSUMED formula M1 and lock, the SSG page as the only entry point (a deviation from the clarification default "edition form plus page"), and the alternatives M2, M3 and M4 that the owner was shown | [26-decisions.md](26-decisions.md) |
+| CL-180 | OI-99 (confirm the formula and rounding, and find the earlier percentage rule sheet, P1), OI-100 (who may change the setting after the lock), OI-101 (which categories carry a weight in 2026, and a weight of 0) and OI-102 (the tie-break rules have no lock) were added, with assumptions A17 to A20 and an interview row. Counts: 102 items, 100 open | [27-open-items.md](27-open-items.md) |
+| CL-181 | The terms Overall scoring method, Category weight, Category score and Overall score were added, and the stale assumption range "A1 to A15" now reads "A1 to A20" | [28-glossary.md](28-glossary.md) |
+| CL-182 | The pre-recipe check names the reverse contract pattern (a contract declared by the calling feature and bound by the other, as Editions `StandingsRefresh` is implemented by Standings `RecomputeAfterScoringChange`), and R-4 lists EX-A to EX-I with `ComputeOverallScoresTest` | [31-agent-recipes.md](31-agent-recipes.md) |
+| CL-183 | The task index gained a row for changing the overall scoring method or percentage standings, pointing to 09, D51, OI-99 to OI-102, 14, 16, the SSG guide and R-4 | [README.md](README.md) |
+| CL-184 | The SSG guide explains the two methods, how to choose Percentage-based and enter weights that total 100.00, the guards on events and categories, and the lock at the first approved result | [guides/role-ssg.md](guides/role-ssg.md) |
+| CL-185 | The COA guide explains how to read the overall score and the By category breakdown, and that approving the first result locks the method | [guides/role-coa.md](guides/role-coa.md) |
+| CL-186 | The TVP guide explains the overall score column and how to report a Percentage edition in percentage points | [guides/role-tvp.md](guides/role-tvp.md) |
+| CL-187 | The result journey explains how a verified result moves the overall score in a Percentage edition, and that the public page shows the overall score but not the category breakdown | [guides/result-journey.md](guides/result-journey.md) |
+| CL-188 | `CLAUDE.md` was brought to the SEMS-18 state: state line, pending queue and drift | `CLAUDE.md` |
+| CL-189 | Editions owns `edition_category_weights` and the overall scoring method, its public contracts gained `OverallScoring`, `EditionScoringFacts` (implemented by Events) and `StandingsRefresh` (implemented by Standings), and Standings reads `OverallScoring`. No feature edge was added | [05-feature-map.md](05-feature-map.md) |
+| CL-190 | The owner decision row of NS-04 mentions confirming the percentage-based overall scoring (OI-99 to OI-102) | [guides/roadmap.md](guides/roadmap.md) |
+
+Findings left open:
+
+| Finding | Open item |
+|---|---|
+| The Percentage formula and its rounding are the owner's "all defaults", not confirmed by SSG or COA, and the earlier percentage rule sheet is missing | OI-99 |
+| Nothing unlocks the method and weights after the first approved final ranking | OI-100 |
+| Which categories carry a weight in 2026, and whether a weight of 0 is allowed | OI-101 |
+| The tie-break rules have no lock, so a change after a release moves the public order at the next release run | OI-102 |
+| The lock check reads the approvals after locking the edition row, but the approval path does not lock that row, so an approval committing in the same instant as a save could pass the check. Untested, very small window | `CLAUDE.md` drift 46 |

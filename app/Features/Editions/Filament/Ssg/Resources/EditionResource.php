@@ -149,6 +149,11 @@ final class EditionResource extends Resource
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge(),
+                TextColumn::make('overall_scoring_method')
+                    ->label('Overall scoring')
+                    ->badge()
+                    ->tooltip('Set on the Overall scoring page')
+                    ->toggleable(),
                 TextColumn::make('starts_on')
                     ->label('Starts on')
                     ->date('d M Y', 'Asia/Manila')

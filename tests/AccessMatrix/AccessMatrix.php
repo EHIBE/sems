@@ -8,6 +8,7 @@ use App\Features\Accounts\Models\User;
 use App\Features\Audit\Models\AuditLogEntry;
 use App\Features\Directory\Policies\DirectoryAccess;
 use App\Features\Editions\Models\Edition;
+use App\Features\Editions\Models\EditionCategoryWeight;
 use App\Features\Editions\Models\TieBreakRule;
 use App\Features\Events\Models\Event;
 use App\Features\Events\Models\EventEntry;
@@ -133,6 +134,11 @@ final class AccessMatrix
                 'editions.tie_break.manage',
                 ['ssg_officer'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('update', TieBreakRule::class),
+            ),
+            MatrixRow::ability(
+                'editions.overall_scoring.manage',
+                ['ssg_officer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('update', EditionCategoryWeight::class),
             ),
             MatrixRow::ability(
                 'events.save',

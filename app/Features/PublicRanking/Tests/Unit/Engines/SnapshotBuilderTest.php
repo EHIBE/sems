@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Features\Editions\Enums\OverallScoringMethod;
 use App\Features\PublicRanking\Actions\Engines\SnapshotBuilder;
 use App\Features\PublicRanking\Support\SnapshotJson;
 use App\Features\PublicRanking\Tests\Support\FixtureStandings;
@@ -304,4 +305,31 @@ it('is a pure function: no clock, randomness, facade, container or database in i
     expect($source)->toBeString();
     expect(preg_match('/\b(now|today|time|microtime|date|rand|mt_rand|random_int|shuffle|array_rand|str_shuffle|uniqid|app|resolve|config|env)\s*\(/', (string) $source))->toBe(0);
     expect(preg_match('/Illuminate\\\\|Carbon\\\\|Facades|DB::|Clock/', (string) $source))->toBe(0);
+});
+
+it('adds the scoring method and each overall score for a percentage-based edition', function (): void {
+    $standings = FixtureStandings::standings([
+        FixtureStandings::row('CEAS', 1, 3280, scoreHundredths: 5000),
+        FixtureStandings::row('BC', 2, 5540, scoreHundredths: 4375),
+        FixtureStandings::row('CEAT', 3, 5000, tied: true, scoreHundredths: 0),
+        FixtureStandings::row('CHS', 3, 0, tied: true, scoreHundredths: 0),
+    ], method: OverallScoringMethod::Percentage);
+
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input($standings));
+    $json = new SnapshotJson()->encode($payload);
+
+    expect($payload['scoring_method'] ?? null)->toBe('percentage')
+        ->and(array_column($payload['standings'], 'score_percent'))->toBe([50.0, 43.75, 0.0, 0.0])
+        ->and(array_column($payload['standings'], 'points'))->toBe([328.0, 554.0, 500.0, 0.0])
+        ->and($payload['notes'])->toBe(['CEAT and CHS are tied on the overall score and every tie-break rule. COA will decide.'])
+        ->and(PayloadKeys::violations($payload))->toBe([]);
+    expect($json)->toContain('"score_percent":50.0')
+        ->and($json)->toContain('"score_percent":43.75');
+});
+
+it('leaves the scoring method and overall scores out of an accumulated points document', function (): void {
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input(FixtureStandings::standings([FixtureStandings::row('BC', 1, 270)])));
+
+    expect($payload)->not->toHaveKey('scoring_method')
+        ->and($payload['standings'][0])->not->toHaveKey('score_percent');
 });

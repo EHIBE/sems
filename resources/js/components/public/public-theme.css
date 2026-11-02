@@ -1585,6 +1585,14 @@ html[data-theme='dark']:has(.pub-root),
     text-wrap: balance;
 }
 
+.pub-method {
+    max-width: 34ch;
+    margin: 0.5rem 0 0;
+    font-size: 1rem;
+    line-height: 1.35;
+    text-wrap: pretty;
+}
+
 .pub-track-art {
     display: none;
 }
@@ -1973,6 +1981,12 @@ html[data-theme='dark']:has(.pub-root),
     max-width: none;
     margin: 0;
     font-size: 3vh;
+}
+
+.pub-tv .pub-method {
+    max-width: none;
+    margin: 0;
+    font-size: 2vh;
 }
 
 @media (prefers-reduced-motion: reduce) {

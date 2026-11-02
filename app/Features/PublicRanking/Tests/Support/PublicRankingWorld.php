@@ -7,6 +7,7 @@ namespace App\Features\PublicRanking\Tests\Support;
 use Carbon\CarbonImmutable;
 use Database\Factories\CategoryFactory;
 use Database\Factories\DepartmentFactory;
+use Database\Factories\EditionCategoryWeightFactory;
 use Database\Factories\EditionFactory;
 use Database\Factories\EventEntryFactory;
 use Database\Factories\EventFactory;
@@ -14,6 +15,7 @@ use Database\Factories\PointsTableRowFactory;
 use Database\Factories\ResultVersionFactory;
 use Database\Factories\TieBreakRuleFactory;
 use Database\Factories\UserFactory;
+use Illuminate\Support\Facades\DB;
 
 final readonly class PublicRankingWorld
 {
@@ -60,6 +62,12 @@ final readonly class PublicRankingWorld
     public function alongside(int $editionId): self
     {
         return new self($editionId, $this->departments, $this->categoryId, $this->volunteerId);
+    }
+
+    public function scoreByPercentage(): void
+    {
+        DB::table('editions')->where('id', $this->editionId)->update(['overall_scoring_method' => 'percentage']);
+        EditionCategoryWeightFactory::new()->createOne(['edition_id' => $this->editionId, 'category_id' => $this->categoryId, 'weight' => '100.00']);
     }
 
     public function rankByTotalPointsOnly(): void

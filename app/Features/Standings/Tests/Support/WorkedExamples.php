@@ -13,6 +13,14 @@ final class WorkedExamples
 
     public const int LAST_EVENT = 4;
 
+    public const int SPORTS = 1;
+
+    public const int ACADEMIC = 2;
+
+    public const int SOCIO_CULTURAL = 3;
+
+    public const int HIYAS = 4;
+
     /**
      * @return array<int, StandingEventInput>
      */
@@ -36,6 +44,34 @@ final class WorkedExamples
             'CEAS' => Scene::expect(3, 190, silver: 1, bronze: 2, events: 3),
             'SHS' => Scene::expect(4, 120, events: 3),
             'CHS' => Scene::expect(5, 40, events: 3, forfeits: 1),
+        ];
+    }
+
+    /**
+     * Example H: Sports runs on a 50,000 point scale and Academic on a 20,000 point scale. Socio-Cultural ends in a tie
+     * for first and Hiyas has no result yet. CHS scores nothing anywhere
+     *
+     * @return array<int, StandingEventInput>
+     */
+    public static function exampleH(): array
+    {
+        return [
+            Scene::event(1, [Scene::BC => 1, Scene::CEAT => 2, Scene::CEAS => 3, Scene::SHS => 4, Scene::CHS => 5], Scene::points(50000, 30000, 20000, 10000, 0), 'Sports', self::SPORTS, 'Sports'),
+            Scene::event(2, [Scene::CEAT => 1, Scene::CEAS => 2, Scene::BC => 3, Scene::SHS => 4, Scene::CHS => 5], Scene::points(20000, 12000, 5000, 3000, 0), 'Academic', self::ACADEMIC, 'Academic'),
+            Scene::event(3, [Scene::CEAS => 1, Scene::SHS => 1, Scene::BC => 3, Scene::CEAT => 4, Scene::CHS => 5], Scene::points(800, 800, 400, 0, 0), 'Socio-Cultural', self::SOCIO_CULTURAL, 'Socio-Cultural'),
+        ];
+    }
+
+    /**
+     * @return array<int, array{0: string, 1: int}>
+     */
+    public static function weights(int $sports, int $academic, int $socioCultural, int $hiyas): array
+    {
+        return [
+            self::SPORTS => ['Sports', $sports],
+            self::ACADEMIC => ['Academic', $academic],
+            self::SOCIO_CULTURAL => ['Socio-Cultural', $socioCultural],
+            self::HIYAS => ['Hiyas', $hiyas],
         ];
     }
 

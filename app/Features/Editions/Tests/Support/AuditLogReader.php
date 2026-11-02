@@ -11,11 +11,16 @@ final class AuditLogReader
     /**
      * @return array<int, array{action: string, actor_type: string, actor_id: int|null, subject_type: string|null, subject_id: int|null, edition_id: int|null, before: array<string, mixed>|null, after: array<string, mixed>|null, reason: string|null}>
      */
-    public static function all(): array
+    public static function all(?string $action = null): array
     {
         $rows = [];
+        $query = DB::table('audit_log')->orderBy('id');
 
-        foreach (DB::table('audit_log')->orderBy('id')->get() as $row) {
+        if ($action !== null) {
+            $query->where('action', $action);
+        }
+
+        foreach ($query->get() as $row) {
             $rows[] = [
                 'action' => self::text($row->action),
                 'actor_type' => self::text($row->actor_type),

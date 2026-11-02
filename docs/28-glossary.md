@@ -6,7 +6,7 @@
 | Answers | What a word means here. Which word to use for a domain concept. What an ID prefix stands for |
 | Owns IDs | none |
 | Related | [README.md](README.md), [05-feature-map.md](05-feature-map.md) |
-| Status | Checked 2026-11-01. Code names, variables and UI copy use these domain terms. History in [30-change-log.md](30-change-log.md) section L |
+| Status | Checked 2026-11-01, overall scoring terms added 2026-11-02 (SEMS-18). Code names, variables and UI copy use these domain terms. History in [30-change-log.md](30-change-log.md) sections L and N |
 
 ## Organisations and people
 
@@ -42,14 +42,18 @@
 | Scope | The round, or the final ranking, that a result version belongs to |
 | Final ranking | The ranks in the official version with no round. The only input to standings |
 | Points table | Per event, rank to points. Set by SSG |
-| Standings | Department points derived only from official final rankings |
+| Standings | Department points, and in Percentage mode the overall score, derived only from official final rankings |
 | Official, projected, released | The three standings views: approved or locked only, plus submitted and under review, and published only (the public page) |
 | Verified | The label TVP and the notifications use for a result in state Approved or Locked. The state name is Approved |
 | Unlock (round) | COA reopens a judge's locked round, with a reason. The judge's next edits become the next revision |
 | Unlock (handle) | SSG or JPG clears a PIN lockout on a judge handle |
 | Forfeit, disqualified, no show | Entry statuses that earn 0 points and no rank |
 | Tie policy | How points are shared when entries tie: `average`, `share_higher`, `share_lower` |
-| Tie-break rule list | The ordered list SSG sets to separate departments with equal totals |
+| Tie-break rule list | The ordered list SSG sets to separate departments with equal totals. Its first rule, `total_points`, compares the overall score in Percentage mode |
+| Overall scoring method | How an edition ranks departments overall (D51): "Accumulated points" (the default, the sum of all points) or "Percentage-based" (the sum of weighted category scores). Set by SSG, locked after the first approved final ranking |
+| Category weight | In Percentage mode, the share of 100 percent a category is worth in an edition, 0.01 to 100.00. The weights of an edition total exactly 100.00 |
+| Category score | In Percentage mode, a department's points in a category as a percentage of the category leader's points, rounded half up to 0.01. Shown to staff only |
+| Overall score | In Percentage mode, the sum of a department's category contributions (weight x points / leader's points, each rounded half up to 0.01), out of 100 percent. It ranks the departments, then the tie-break rules apply. Raw points are still kept and shown |
 | Blind judging | A judge cannot see another judge's scores |
 | Criteria, weight, scale | The scored aspects of a rubric event, their percentages (total 100), and the one score range per event |
 | Tabulation | Combining locked judge scores into one ranking per round |
@@ -111,7 +115,7 @@ Filipino terms in the schedules. The readings are plain-language, not official d
 | `ADR-nn` | Architecture decision record | [25-adrs.md](25-adrs.md) |
 | `OI-nn`, `A` | Open item, assumption | [27-open-items.md](27-open-items.md) |
 | `T1` to `T14` | State machine transition | [11-verification-and-audit.md](11-verification-and-audit.md) |
-| `EX-A` to `EX-G` | Worked scoring example | [09-scoring-rules.md](09-scoring-rules.md) |
+| `EX-A` to `EX-I` | Worked scoring example | [09-scoring-rules.md](09-scoring-rules.md) |
 | `ARC`, `FEA`, `DM`, `API`, `PT` | Architecture, feature, data, API rules and problem types | [04-architecture.md](04-architecture.md), [05-feature-map.md](05-feature-map.md), [07-data-model.md](07-data-model.md), [08-api.md](08-api.md) |
 | `JR`, `AUD`, `RT`, `OFF`, `NTF`, `PUB`, `UX` | Judging engine, audit, realtime, offline, notification, public page and UX rules | [10-judging-rules.md](10-judging-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md), [13-notifications.md](13-notifications.md), [14-public-ranking.md](14-public-ranking.md), [16-ux-and-ui.md](16-ux-and-ui.md) |
 | `DQ`, `CL` | Schedule data quality issues, change log entries | [29-reference-data.md](29-reference-data.md), [30-change-log.md](30-change-log.md) |
@@ -119,6 +123,6 @@ Filipino terms in the schedules. The readings are plain-language, not official d
 | `R`, `FB`, `PH`, `S`, `NS` | Risks, fallback levels, phases, spikes, steps of the plan to the event | [22-risks-and-contingencies.md](22-risks-and-contingencies.md), [21-delivery-plan.md](21-delivery-plan.md) |
 | `INC`, `CHK`, `OPS`, `INF`, `TST` | Incidents, checks, operations, infrastructure and testing rules | [23-runbook.md](23-runbook.md), [24-training-and-handover.md](24-training-and-handover.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [20-testing.md](20-testing.md) |
 | `U1` to `U12`, `P1` to `P3` | Unknowns of the original brief, and open item priorities | [27-open-items.md](27-open-items.md) |
-| `A01` to `A10` (two digits) | OWASP Top 10:2025 categories. Not the assumptions `A1` to `A15`, which have one or two digits without a leading zero | [17-security.md](17-security.md) |
+| `A01` to `A10` (two digits) | OWASP Top 10:2025 categories. Not the assumptions `A1` to `A20`, which have one or two digits without a leading zero | [17-security.md](17-security.md) |
 | Drift `n` | A numbered row of the drift list | [../CLAUDE.md](../CLAUDE.md) |
 | `SEMS-n` | Ticket id used in branch and commit names. Tickets up to TB-14 were issued as `TB-n` and keep that id in the history | [../CLAUDE.md](../CLAUDE.md) |

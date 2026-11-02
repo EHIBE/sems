@@ -17,6 +17,14 @@ final class InvalidStandingsInputException extends ProblemException
         );
     }
 
+    public static function categoryWithoutWeight(int $eventId, int $categoryId): self
+    {
+        return new self(
+            "Event {$eventId} belongs to category {$categoryId}, which has no weight in the percentage-based overall scoring.",
+            ['rule' => 'category_without_weight', 'event_id' => $eventId, 'category_id' => $categoryId],
+        );
+    }
+
     public static function duplicateEvent(int $eventId): self
     {
         return new self(

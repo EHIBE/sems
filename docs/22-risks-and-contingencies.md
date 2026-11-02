@@ -4,10 +4,10 @@
 |---|---|
 | Topic | Whether the plan is feasible, what can go wrong, and what runs when it does |
 | Answers | Is each part of the system feasible. Which risks exist, how likely and how bad, and what reduces them. Which fallback runs at which trigger |
-| Owns IDs | Risks `R1` to `R19`, fallback levels `FB-0` to `FB-3` |
-| Decisions | D30, D31 in [26-decisions.md](26-decisions.md) |
+| Owns IDs | Risks `R1` to `R20`, fallback levels `FB-0` to `FB-3` |
+| Decisions | D30, D31, D51 in [26-decisions.md](26-decisions.md) |
 | Related | [21-delivery-plan.md](21-delivery-plan.md), [23-runbook.md](23-runbook.md), [27-open-items.md](27-open-items.md) |
-| Status | Updated for the as-built state 2026-11-01. History in [30-change-log.md](30-change-log.md) section L |
+| Status | Updated for the as-built state 2026-11-01, and for the overall scoring method (R20, the Fallback B formula tab) on 2026-11-02. History in [30-change-log.md](30-change-log.md) sections L and N |
 
 ## Feasibility assessment
 
@@ -35,7 +35,7 @@ Honest conclusion: the architecture is sound and the stack is current. The bindi
 
 ## Risk register
 
-Scale: likelihood and impact L, M, H. Risks R1 to R15 are from the PRD. R16 and R17 are new in TB-2. R18 and R19 are new in SEMS-16. Since TB-11 built the MVP, R1 describes the plan before the build.
+Scale: likelihood and impact L, M, H. Risks R1 to R15 are from the PRD. R16 and R17 are new in TB-2. R18 and R19 are new in SEMS-16. R20 is new in SEMS-18. Since TB-11 built the MVP, R1 describes the plan before the build.
 
 | ID | Risk | L | I | Mitigation | Contingency | Owner |
 |---|---|---|---|---|---|---|
@@ -58,6 +58,7 @@ Scale: likelihood and impact L, M, H. Risks R1 to R15 are from the PRD. R16 and 
 | R17 | The public page shell is not cacheable, so the page goes down with PHP | M | H | A session-less middleware group for the public route, spike S5 proves the stale shell survives a stopped PHP-FPM | The static snapshot URL still works. Post results manually | JPG |
 | R18 | Owner decisions and the host answer arrive too late. On 2026-11-01 OI-35, OI-36, OI-43, OI-44 and OI-49 are past their dates | H | H | The plan to the event lists each decision with its latest safe date (NS-01 to NS-12) | The defaults stay ASSUMED, the fallback VPS (OI-94), the R2 contingency for judging | JPG |
 | R19 | The first run on real phones, browsers or the host finds defects late, because the build was verified only by automated tests | M | H | NS-13 to NS-19 before the freeze, the rehearsal on real devices | Fix under change control after the freeze (INF-10), or the fallback ladder | JPG |
+| R20 | The overall scoring method, the formula or the category weights are not confirmed before the first approved result (OI-99, OI-101). The setting then locks with the ASSUMED defaults, and nothing unlocks it (OI-100) | M | H | Decide by Nov 10 with the points tables. SSG saves the method and weights before the first COA approval, and the rehearsal shows the standings it gives | The edition keeps the locked method. A change needs a code or data fix under change control, decided with COA (OI-100). Under Fallback B the formula tab computes either method | SSG |
 
 ## Fallback ladder (D30)
 
@@ -71,3 +72,20 @@ One ladder, measured on MVP-1 to MVP-8 at the Nov 20 checkpoint (the measure is 
 | FB-3 | Paper-only | Network or system down on the day | Printed score sheets, COA signs, standings entered later |
 
 Fallback B takes about a day to prepare ([01-prd.md](01-prd.md)). Prepare it before the checkpoint so it can start the day after a trigger. The first thing cut under pressure is the judge PWA.
+
+### Fallback B formula tab
+
+The formula tab follows the edition's overall scoring method (D51). It reads the verified points per department, event and category from the COA sheet.
+
+| Method | Formula |
+|---|---|
+| Accumulated points | Overall = `SUM` of the department's points across every counted event |
+| Percentage-based | Per category, `LEADER` = `MAX` of that category's points over the departments. Contribution = `IF(LEADER = 0, 0, ROUND(weight * points / LEADER, 2))`. Overall = `SUM` of the department's contributions |
+
+Then, for both methods:
+
+- rank by the overall value, highest first, then apply the edition's tie-break list in order;
+- in Percentage mode a category with no verified result, or whose leader has 0 points, gives 0 to everyone, and the other categories are not rescaled;
+- departments tied on the top points of a category each get the full weight.
+
+The formula and its rounding are ASSUMED (A17 to A19) until SSG and COA confirm them (OI-99). The spreadsheet `ROUND` rounds half away from zero, which is half up for these non-negative values, so it matches the system to 0.01. Test the tab on EX-H and EX-I in [09-scoring-rules.md](09-scoring-rules.md) before the checkpoint.

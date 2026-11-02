@@ -26,6 +26,11 @@ The staff screens show the same three checkpoints: **Sent**, **Verified**, **Rel
 4. **Verified.** An approved result counts in the official standings at once. SSG, COA and TVP see it in their panels. TVP sees it marked as verified.
 5. **Released.** The public page waits for the release delay that SSG sets (120 minutes unless SSG changes it). A timer runs every minute and publishes every result whose time has come. The public page checks for news every 30 seconds, so a viewer sees the change within about two minutes of the release time.
 
+How a verified result moves the standings depends on the edition's method, which SSG sets.
+
+- **Accumulated points.** The event's points are added to each department's total.
+- **Percentage-based.** Each category is worth a share of 100 percent. The department with the most points in a category earns its whole share, and the others earn a part in proportion to their points. A new result can move every department's score in that category, because the leader's points can change. Categories with no result yet add nothing, and scores only rise as results come in. The public page shows the overall score as a percentage, with the points beside it.
+
 Judged events take a different first step. Each judge scores every entry in the judge app and locks the round. When all judges have locked, the system combines the scores into a ranking and puts it in the COA queue. From there the path is the same.
 
 ## When something has to change later
@@ -45,7 +50,7 @@ Nothing is ever overwritten. Every version and every decision is kept with who d
 - Results that COA has not approved.
 - Approved results before their release time.
 - Anything from the rehearsal edition used for training.
-- Names of volunteers or judges, judge scores, photos, or any personal data. The public page shows departments and points only.
+- Names of volunteers or judges, judge scores, photos, or any personal data. The public page shows departments, points and, in a percentage edition, the overall score only. The per-category breakdown stays on the staff screens.
 
 ## The states, for the curious
 
@@ -66,4 +71,4 @@ stateDiagram-v2
 
 The full state machine, with every rule and every transition, is in [11 Verification and audit](../11-verification-and-audit.md).
 
-Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T1 to T14), [14-public-ranking.md](../14-public-ranking.md) (D29, PUB rules), [10-judging-rules.md](../10-judging-rules.md), [12-realtime-and-offline-sync.md](../12-realtime-and-offline-sync.md), OI-14 (edit window, ASSUMED).
+Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T1 to T14), [09-scoring-rules.md](../09-scoring-rules.md) (D51, A17 to A19), [14-public-ranking.md](../14-public-ranking.md) (D29, PUB rules), [10-judging-rules.md](../10-judging-rules.md), [12-realtime-and-offline-sync.md](../12-realtime-and-offline-sync.md), OI-14 (edit window, ASSUMED).

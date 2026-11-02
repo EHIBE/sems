@@ -6,7 +6,7 @@
 | Answers | Who decides what. What to check at T minus 1 day and T minus 2 hours. What to do for each incident. When to declare a fallback. What the paper kit holds |
 | Owns IDs | Incidents `INC-01` to `INC-12`, checks `CHK-01` to `CHK-07` |
 | Related | [22-risks-and-contingencies.md](22-risks-and-contingencies.md) (fallback ladder), [20-testing.md](20-testing.md) (the seven hand-checked flows), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [24-training-and-handover.md](24-training-and-handover.md) |
-| Status | Commands checked against the code 2026-11-01, the demo data section and commands added in SEMS-17. **No step has been rehearsed on a host.** Names and phone numbers are filled in before the event. History in [30-change-log.md](30-change-log.md) sections L and M |
+| Status | Commands checked against the code 2026-11-01, the demo data section and commands added in SEMS-17, the overall scoring section and the paper kit tally added in SEMS-18 (2026-11-02). **No step has been rehearsed on a host.** Names and phone numbers are filled in before the event. History in [30-change-log.md](30-change-log.md) sections L, M and N |
 
 ## Roles
 
@@ -24,7 +24,7 @@ Decision rights: the incident lead alone declares a fallback level. COA alone ru
 
 | When | Action |
 |---|---|
-| T minus 1 day | Backup, restore check (CHK-07 on staging), the scheduler stop test (CHK-06), scheduler and queue health green, devices charged, tokens checked, printed paper kit packed |
+| T minus 1 day | The overall scoring method and weights checked on the SSG "Overall scoring" page ([Overall scoring method](#overall-scoring-method)), backup, restore check (CHK-07 on staging), the scheduler stop test (CHK-06), scheduler and queue health green, devices charged, tokens checked, printed paper kit packed |
 | T minus 2 hours | Smoke test of the flows CHK-01 to CHK-05, Wi-Fi check at each venue |
 | Event start | The health page is open on the incident lead's phone |
 | During events | COA verifies in order, SSG watches the board, JPG watches health |
@@ -95,6 +95,20 @@ Results, as counted after a run: 31 result versions (21 approved, 2 locked, 1 un
 To see the event live, run `php artisan queue:work` (notifications), `php artisan reverb:start` (realtime) and `php artisan schedule:work` (releases and claim expiry), then repeat `php artisan sems:demo:advance` during the demo. The seeding queues its notifications after commit, so the first worker run delivers them all at once. The PWAs need `npm run build:pwa` first. Demo accounts must change their password at first sign-in, and judges of an event whose last session ended more than six hours ago cannot sign in (D42).
 
 The generated passwords and PINs are printed once and never stored in clear text. To clean up, run `php artisan sems:demo:purge --force`. The demo edition itself stays, closed, because its audit rows keep it (D26, D50), so the seeder runs again only on a fresh local database. Starting fresh (`migrate:fresh --seed`) is destructive and needs the owner's approval.
+
+## Overall scoring method
+
+Each edition ranks departments by "Accumulated points" (the default) or "Percentage-based" (D51). SSG sets it on the SSG panel page "Overall scoring" (Edition group). The formula and its defaults are ASSUMED (A17 to A20) until SSG and COA confirm them (OI-99).
+
+| Situation | What happens |
+|---|---|
+| SSG saves a method or weights | The official and projected standings on the staff pages are recomputed at once. One `edition.updated` audit row records before and after |
+| The public page and TV mode | They change only at the next `sems:release-due` run that publishes a result. A save does not rewrite the snapshot, and running `sems:release-due` by hand with nothing due does not apply it |
+| A changed tie-break list | Same: staff standings recompute at once, the public order moves at the next release run that publishes a result (OI-102) |
+| After the first approved final ranking of the edition | The method and weights are locked. The page shows "Locked" and has no save button, and a forced save is refused (403) and audited as `auth.denied`. Nothing in the system unlocks it (OI-100) |
+| Percentage mode and a new scored event | The event needs a category that carries a weight, or the save is refused (422). A weighted category cannot be deleted |
+
+Set the method and weights before COA approves the first result, ideally before the rehearsal, so the rehearsal shows the standings the event will use (R20). A rehearsal edition starts as Accumulated and copies nothing from another edition.
 
 ## Closing the edition
 
@@ -191,7 +205,16 @@ The same seven flows as [20-testing.md](20-testing.md).
 
 ## Paper kit
 
-Printed score sheets, pens, event lists, the department list, an offline copy of the standings spreadsheet, and the phone numbers for COA, SSG and JPG.
+Printed score sheets, pens, event lists, the department list, an offline copy of the standings spreadsheet, a printed standings tally sheet, and the phone numbers for COA, SSG and JPG.
+
+The tally sheet and the spreadsheet follow the edition's overall scoring method (D51), so COA can compute either by hand. The spreadsheet formulas are the Fallback B formula tab in [22-risks-and-contingencies.md](22-risks-and-contingencies.md#fallback-b-formula-tab).
+
+| Method | By hand |
+|---|---|
+| Accumulated points | Add each department's verified points over every counted event. Highest total first |
+| Percentage-based | For each category, find the leader's points (the highest of any department in that category). Each department's contribution = weight x its points / leader's points, rounded half up to 0.01. A category with no result, or whose leader has 0 points, gives 0 to everyone. Overall score = the sum of the contributions. Highest first |
+
+Then apply the edition's tie-break list in order, as printed on the sheet. Print the category weights on the tally sheet. Check the hand result against EX-H in [09-scoring-rules.md](09-scoring-rules.md) during training (weights 25 each: CEAS 50.00, BC 43.75, CEAT 40.00, SHS 33.75, CHS 0.00).
 
 Sample score sheet:
 

@@ -26,7 +26,7 @@ final readonly class TieBreakOrdering
             return [];
         }
 
-        $groups = $this->refine([$ordered], static fn (DepartmentTally $tally): int => -$tally->totalTenths());
+        $groups = $this->refine([$ordered], static fn (DepartmentTally $tally): int => -$tally->leadingValue());
 
         foreach ($this->sortedRules($rules) as $rule) {
             $groups = $this->apply($groups, $rule, $decisions);
@@ -45,7 +45,7 @@ final readonly class TieBreakOrdering
     private function apply(array $groups, TieBreakRuleData $rule, array $decisions): array
     {
         return match ($rule->type) {
-            TieRuleType::TotalPoints => $this->refine($groups, static fn (DepartmentTally $tally): int => -$tally->totalTenths()),
+            TieRuleType::TotalPoints => $this->refine($groups, static fn (DepartmentTally $tally): int => -$tally->leadingValue()),
             TieRuleType::GoldCount => $this->refine($groups, static fn (DepartmentTally $tally): int => -$tally->gold()),
             TieRuleType::SilverCount => $this->refine($groups, static fn (DepartmentTally $tally): int => -$tally->silver()),
             TieRuleType::BronzeCount => $this->refine($groups, static fn (DepartmentTally $tally): int => -$tally->bronze()),

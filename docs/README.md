@@ -2,7 +2,7 @@
 
 Map of which file answers which question. The numbered files are written for AI readers first: one topic per file, stable IDs, tables, Mermaid, no duplicated facts. Link instead of repeating. Human readers start at [For human readers](#for-human-readers).
 
-Status: map and read order checked 2026-11-01 (SEMS-16). History in [30-change-log.md](30-change-log.md) section L.
+Status: map and read order checked 2026-11-01 (SEMS-16). Task index row for the overall scoring method added 2026-11-02 (SEMS-18). History in [30-change-log.md](30-change-log.md) sections L and N.
 
 ## Read order for a task
 
@@ -20,6 +20,7 @@ Which files to read for a kind of task, in order. Code paths are the places to r
 | Add or change a panel screen or action | [16-ux-and-ui.md](16-ux-and-ui.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [../DESIGN.md](../DESIGN.md), R-2 | The feature's `Filament/<Panel>`, `Filament/Support`, `app/Providers/Filament`, `app/Shared/Filament`, `resources/views/filament`, `resources/css/filament/panel/theme.css` |
 | Change a business rule | [02-functional-requirements.md](02-functional-requirements.md), the rule file (09, 10 or 11), [26-decisions.md](26-decisions.md), R-3 | The feature's `Actions`, `Support/<Feature>Authorizer`, `Policies`, the `World` builder in `Tests/Support` |
 | Change scoring, standings or tabulation | [09-scoring-rules.md](09-scoring-rules.md), [10-judging-rules.md](10-judging-rules.md), R-4 | `Actions/Engines` of Scoring, Standings, Judging and PublicRanking, and their `Tests/Unit/Engines` |
+| Change the overall scoring method or percentage standings (Accumulated or Percentage, category weights) | [09-scoring-rules.md](09-scoring-rules.md), [26-decisions.md](26-decisions.md) D51, [27-open-items.md](27-open-items.md) OI-99 to OI-102, [14-public-ranking.md](14-public-ranking.md), [16-ux-and-ui.md](16-ux-and-ui.md), [guides/role-ssg.md](guides/role-ssg.md), R-4 | `app/Features/Editions/Actions/SaveOverallScoringAction.php`, `app/Features/Editions/Contracts`, `app/Features/Standings/Actions/Engines/ComputeOverallScores.php`, `app/Features/PublicRanking`, `resources/js/components/public` |
 | Change the result lifecycle or verification | [11-verification-and-audit.md](11-verification-and-audit.md), [07-data-model.md](07-data-model.md) | `app/Features/Submissions`, `app/Features/Verification`, `tests/Feature/EndToEndTest.php` |
 | Add a table or column | [07-data-model.md](07-data-model.md), [05-feature-map.md](05-feature-map.md), R-5 | `database/migrations`, the feature's `Models`, `database/factories`, `tests/Spikes/SchemaPortabilityTest.php` |
 | Realtime, channels or offline sync | [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md), [13-notifications.md](13-notifications.md), R-6 | `routes/channels.php`, `app/Features/Notifications`, `frontend/packages/echo`, `frontend/packages/offline-queue` |

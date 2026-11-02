@@ -45,7 +45,7 @@ gantt
 | SSG | Send the 2026 event list and schedule | Already late (was due 25 October) |
 | NDDU IT, with JPG and SSG | Answer the server questions, or JPG and SSG choose a rented server and a date to switch | Already late (was due 14 October) |
 | JPG | Confirm who works on the project and for how many hours | Already late (was due 14 October) |
-| SSG and COA | Decide the tie rule, the forfeit rule, the rounding of tied points and who sees the unofficial standings | 10 November |
+| SSG and COA | Decide the tie rule, the forfeit rule, the rounding of tied points and who sees the unofficial standings, and confirm how the percentage-based overall scoring is calculated, if SSG wants it (OI-99 to OI-102) | 10 November |
 | SSG | Choose the judging method and the criteria for each judged event | 10 November |
 | SSG | Enter the points table of every scored event | 17 November |
 | SSG, then the data protection officer | Write the privacy notice in the SSG panel and have it reviewed. Volunteers and judges cannot sign in to the apps until it has text | 17 November, and before the rehearsal at the latest |

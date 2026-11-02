@@ -32,8 +32,10 @@ use App\Shared\Authorization\Role;
 use App\Shared\Core\Problems\ProblemType;
 use Database\Factories\CategoryFactory;
 use Database\Factories\DepartmentFactory;
+use Database\Factories\EditionCategoryWeightFactory;
 use Database\Factories\EventFactory;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event as EventFacade;
 use Tests\Support\Thrown;
 
@@ -538,4 +540,42 @@ it('rolls the event back and announces nothing when the audit row cannot be writ
     assertDatabaseCount('events', 0);
     assertDatabaseCount('event_entries', 0);
     expect($received)->toBe([]);
+});
+
+it('refuses a scored event in a category without a weight when the edition uses percentage-based scoring', function (): void {
+    $edition = Support::edition();
+    Support::useEdition($edition);
+    $actor = Support::actor(Role::SsgOfficer);
+    $weighted = CategoryFactory::new()->createOne();
+    $unweighted = CategoryFactory::new()->createOne();
+    DB::table('editions')->where('id', $edition->id)->update(['overall_scoring_method' => 'percentage']);
+    EditionCategoryWeightFactory::new()->createOne(['edition_id' => $edition->id, 'category_id' => $weighted->id, 'weight' => '100.00']);
+
+    $exception = Thrown::by(
+        fn (): mixed => app(SaveEventAction::class)->execute($actor, EventInputs::event($edition->id, $unweighted->id)),
+        EventValidationException::class,
+    );
+
+    expect($exception->problemExtensions())->toHaveKey('errors.category_id');
+    assertDatabaseCount('events', 0);
+
+    $saved = app(SaveEventAction::class)->execute($actor, EventInputs::event($edition->id, $weighted->id));
+    $unscored = app(SaveEventAction::class)->execute($actor, EventInputs::event($edition->id, $unweighted->id, 'Opening Ceremony', scored: false));
+
+    expect($saved->categoryId)->toBe($weighted->id)
+        ->and($unscored->isScored)->toBeFalse();
+
+    expect(fn (): mixed => app(SaveEventAction::class)->execute($actor, EventInputs::event($edition->id, $unweighted->id, 'Basketball', $saved->id)))
+        ->toThrow(EventValidationException::class, 'the category has no weight');
+    expect(Event::query()->findOrFail($saved->id)->category_id)->toBe($weighted->id);
+});
+
+it('accepts a scored event in any category when the edition uses accumulated points', function (): void {
+    $edition = Support::edition();
+    Support::useEdition($edition);
+    $category = CategoryFactory::new()->createOne();
+
+    $saved = app(SaveEventAction::class)->execute(Support::actor(Role::SsgOfficer), EventInputs::event($edition->id, $category->id));
+
+    expect($saved->isScored)->toBeTrue();
 });

@@ -312,7 +312,7 @@ Response `200`:
 }
 ```
 
-The public snapshot payload is specified in [14-public-ranking.md](14-public-ranking.md).
+The public snapshot payload is specified in [14-public-ranking.md](14-public-ranking.md). Since SEMS-18 a document of an edition that uses the percentage method adds the optional fields `scoring_method` and `score_percent`, and an accumulated document is unchanged (D51).
 
 ## Authorization notes
 

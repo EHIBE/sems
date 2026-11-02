@@ -166,7 +166,7 @@ it('saves the rules in the order shown, puts total points first and audits it', 
         ['position' => 5, 'type' => 'manual', 'event_id' => null, 'category_id' => null],
     ]);
 
-    $audit = AuditLogReader::all();
+    $audit = AuditLogReader::all('edition.updated');
 
     expect($audit)->toHaveCount(1)
         ->and($audit[0]['actor_id'])->toBe($user->getAuthIdentifier())

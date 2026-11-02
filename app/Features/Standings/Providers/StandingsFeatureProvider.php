@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Features\Standings\Providers;
 
+use App\Features\Editions\Contracts\StandingsRefresh;
 use App\Features\Standings\Actions\PurgeStandingsAction;
 use App\Features\Standings\Contracts\StandingsQuery;
 use App\Features\Standings\Models\Queries\EloquentStandingsQuery;
 use App\Features\Standings\Models\StandingSnapshot;
 use App\Features\Standings\Policies\StandingsPolicy;
+use App\Features\Standings\Support\RecomputeAfterScoringChange;
 use App\Shared\Rehearsal\RehearsalPurger;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -18,6 +20,7 @@ final class StandingsFeatureProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(StandingsQuery::class, EloquentStandingsQuery::class);
+        $this->app->bind(StandingsRefresh::class, RecomputeAfterScoringChange::class);
         $this->app->tag([PurgeStandingsAction::class], RehearsalPurger::class);
     }
 

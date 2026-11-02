@@ -5,9 +5,9 @@
 | Topic | How the system is verified: test layers, golden scoring tests, access-matrix and state-machine tests, local git hooks, CI gates, rehearsal and the hand checks before an event |
 | Answers | Which tool tests what. Where tests live. What runs before each commit and push. What must pass before a change merges. Which flows are checked by hand before the event. When the rehearsal happens |
 | Owns IDs | Rules `TST-01` to `TST-13` |
-| Decisions | D21, D24, D37, ADR-16, ADR-19, ADR-32 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
+| Decisions | D21, D24, D37, D51, ADR-16, ADR-19, ADR-32 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [05-feature-map.md](05-feature-map.md), [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md) |
-| Status | Matches the hooks, the gate and CI as of 2026-11-01. Every count carries its date. History in [30-change-log.md](30-change-log.md) sections L and M (SEMS-17) |
+| Status | Matches the hooks, the gate and CI as of 2026-11-01. Every count carries its date. The SEMS-18 tests were added on 2026-11-02. History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17) and N (SEMS-18) |
 
 ## Rules
 
@@ -33,13 +33,13 @@
 
 | Suite | Folders | Contents |
 |---|---|---|
-| Unit | `tests/Unit`, `app/Features/*/Tests/Unit` | Pure engines, DTOs, value objects, policies without a database. 72 files in the features (2026-11-01) |
-| Feature | `tests/Feature`, `app/Features/*/Tests/Feature` | Actions, models and constraints, policies, API endpoints, console commands, providers, Filament pages. 262 files in the features (2026-11-01). `tests/Feature` holds the end-to-end flows and the shared kernel tests (below) |
+| Unit | `tests/Unit`, `app/Features/*/Tests/Unit` | Pure engines, DTOs, value objects, policies without a database. 75 files in the features (2026-11-02, after SEMS-18) |
+| Feature | `tests/Feature`, `app/Features/*/Tests/Feature` | Actions, models and constraints, policies, API endpoints, console commands, providers, Filament pages. 264 files in the features (2026-11-02, after SEMS-18). `tests/Feature` holds the end-to-end flows and the shared kernel tests (below) |
 | Architecture | `tests/Architecture` | `arch()` rules, the feature dependency map and a scan that no raw SQL string aliases a column to a MySQL reserved word (`RawSqlTest`), no database |
 | AccessMatrix | `tests/AccessMatrix` | The role by ability and role by route matrix |
 | Spikes | `tests/Spikes` | The Phase 0 spikes kept as tests: S2 (Filament action closure injection), S6 (panel discovery per feature folder) and S8 (generated columns and circular foreign keys) |
 
-The Pest binding covers `Feature`, `AccessMatrix`, `Spikes` and `../app/Features/*/Tests/Feature`, so the unit and architecture suites run without a database. Root `tests/` also has `Fixtures` (a fake feature and a fake protected action used to prove the arch and matrix tests detect violations), `Support` and the base `TestCase`. On 2026-11-01 the repository had 334 `*Test.php` files under `app/Features` (72 unit, 262 feature) and 28 under `tests/` (4 architecture, 3 access matrix, 3 spikes, 16 feature, 2 unit). SEMS-17 added two files under `tests/Feature`, so on 2026-11-01 after SEMS-17 there were 30 under `tests/` (18 feature) and still 334 under `app/Features`. Earlier counts are in [30-change-log.md](30-change-log.md).
+The Pest binding covers `Feature`, `AccessMatrix`, `Spikes` and `../app/Features/*/Tests/Feature`, so the unit and architecture suites run without a database. Root `tests/` also has `Fixtures` (a fake feature and a fake protected action used to prove the arch and matrix tests detect violations), `Support` and the base `TestCase`. On 2026-11-01 the repository had 334 `*Test.php` files under `app/Features` (72 unit, 262 feature) and 28 under `tests/` (4 architecture, 3 access matrix, 3 spikes, 16 feature, 2 unit). SEMS-17 added two files under `tests/Feature`, so on 2026-11-01 after SEMS-17 there were 30 under `tests/` (18 feature) and still 334 under `app/Features`. SEMS-18 added five files under `app/Features` (three unit, two feature), so on 2026-11-02 there were 339 (75 unit, 264 feature) and still 30 under `tests/`. Earlier counts are in [30-change-log.md](30-change-log.md).
 
 Each feature keeps its own `Tests/Support` folder with a "world" builder (for example `VerificationWorld`, `JudgeApi`, `PublicRankingWorld`) so a test states only what differs. Models come from the factories in `database/factories`.
 
@@ -75,7 +75,7 @@ Conventions that cost time in TB-11 and are binding for new tests:
 
 | Layer | Tool | Status | What it covers | Target |
 |---|---|---|---|---|
-| Unit | Pest 5.3.1 | Installed, in use | Standings function, tie policies, forfeit, judging methods, state machine guards | 100 percent of the worked examples in [09-scoring-rules.md](09-scoring-rules.md) and [10-judging-rules.md](10-judging-rules.md). EX-A to EX-G have golden tests, EX-G as a placeholder bound that waits for OI-57 |
+| Unit | Pest 5.3.1 | Installed, in use | Standings function, tie policies, forfeit, judging methods, state machine guards | 100 percent of the worked examples in [09-scoring-rules.md](09-scoring-rules.md) and [10-judging-rules.md](10-judging-rules.md). EX-A to EX-I have golden tests, EX-G as a placeholder bound that waits for OI-57, and EX-H and EX-I with illustrative weights that wait for OI-99 |
 | Feature | Pest with `pest-plugin-laravel` 5.0.1 | Installed, in use | Actions, policies, API endpoints, idempotency, release scheduler | Every FR with a Gherkin example (TST-08 is not yet checked mechanically) |
 | Architecture | Pest `arch()` and reflection rules | Installed, in use | Feature isolation, no cross-feature model imports, Actions as the only entry into business logic, readonly DTOs, no `env()` outside `config/` | All rules in [05-feature-map.md](05-feature-map.md) enforced. See the table below |
 | Static | Larastan 3.13.0 on PHPStan 2.3.1, with `phpstan-strict-rules` 2.1.0 and the Pest extension | Installed, level `max` | Types and strict rules | Zero errors, no baseline |
@@ -90,16 +90,19 @@ Coverage targets (NFR-MAINT-003): 90 percent line coverage for Scoring and Verif
 
 ## Golden tests for scoring
 
-The worked examples EX-A to EX-G in [09-scoring-rules.md](09-scoring-rules.md) and the judging examples are stored as data-driven fixtures next to the engine tests (`app/Features/Scoring/Tests`, `app/Features/Standings/Tests`, `app/Features/Judging/Tests`). A scoring change cannot merge if any fixture fails. The engines are pure, so property tests also check these invariants:
+The worked examples EX-A to EX-I in [09-scoring-rules.md](09-scoring-rules.md) and the judging examples are stored as data-driven fixtures next to the engine tests (`app/Features/Scoring/Tests`, `app/Features/Standings/Tests`, `app/Features/Judging/Tests`). EX-H and EX-I are in `app/Features/Standings/Tests/Support/WorkedExamples.php` and run in `ComputeOverallScoresTest`. A scoring change cannot merge if any fixture fails. The engines are pure, so property tests also check these invariants:
 
 | Invariant | Statement |
 |---|---|
 | Determinism | The same inputs give the same output and the same `inputs_hash` |
-| Order independence | Shuffling input rows does not change standings |
+| Accumulated hash pinned | The `inputs_hash` of an Accumulated edition is the value it had before the overall scoring method existed. A test pins the literal value, so stored hashes stay valid (D51) |
+| Percentage hash | In Percentage mode a change of the method, of a weight or of a weighted category's name changes the `inputs_hash` |
+| Order independence | Shuffling input rows does not change standings. In Percentage mode the order of the weights and of the departments does not change any score |
 | Conservation under ties | With the `average` policy, the sum of points awarded across tied places equals the sum of those places' configured points whenever the mean is a multiple of 0.1. For other means the rounding rule applies (OI-57, EX-G) and the sum is within 0.05 per tied entry |
 | Forfeit | A forfeit gets 0 points and no rank, and the others stay contiguous under `close_gap` |
 | Round isolation | Round results never change standings |
-| Integer arithmetic | Engines work in integer tenths and thousandths, and results are identical on SQLite and MySQL |
+| Integer arithmetic | Engines work in integer tenths and thousandths, and results are identical on SQLite and MySQL. `ComputeOverallScores` works in integer hundredths of a percent with points in tenths, rounds each contribution half up, and the overall score is the sum of the rounded contributions, so the breakdown always adds up (weight 25, points 1, leader 8 gives 3.13) |
+| Fail closed | A counted event in a category without a weight stops the Percentage recompute (`category_without_weight`) and stores nothing |
 | Idempotent recompute | Recomputing twice stores the same rows |
 
 ## Access-matrix test
@@ -110,7 +113,7 @@ As built (`tests/AccessMatrix`):
 
 | File | What it does |
 |---|---|
-| `AccessMatrix.php` | The data: a `MatrixRow` per ability (77 rows at the time of TB-11) and per authenticated API route (18 rows), each with the actors allowed (`jpg_admin`, `ssg_officer`, `coa_member`, `tvp_staff`, `volunteer`, `judge`, `guest`) and a probe closure that exercises the real policy or route |
+| `AccessMatrix.php` | The data: a `MatrixRow` per ability (77 rows at the time of TB-11, 78 since SEMS-18 added `editions.overall_scoring.manage`) and per authenticated API route (18 rows), each with the actors allowed (`jpg_admin`, `ssg_officer`, `coa_member`, `tvp_staff`, `volunteer`, `judge`, `guest`) and a probe closure that exercises the real policy or route |
 | `AbilityMatrixTest.php` | Every ability row against every `Role`: allowed exactly as listed, denied otherwise |
 | `RouteMatrixTest.php` | Every authenticated route against every `Role` with a bearer token, allowed exactly as listed, and every route answers a guest with 401. The positive judge case is covered by the judge API tests (`JudgeTokenScopingApiTest` and the others in `app/Features/Judging/Tests/Feature/Api`), because a judge is not a `Role` |
 | `AccessMatrixCoverageTest.php` | Scans `app/Features` for every `#[RequiresAbility]` and the route table for every `auth:sanctum` route and fails on any that has no row. Two self-tests prove a missing ability and a missing route are caught |
@@ -150,6 +153,23 @@ Suites added by the TB-11 review pass, each named for the defect it keeps fixed 
 | `app/Features/Submissions/Tests/Unit/ResultPayloadTest.php` and `RawScoreTest.php` | A raw score that is not a plain decimal is refused and never stored as 0 |
 | `app/Features/Verification/Tests/Feature/Support/CorrectionSummaryTest.php` | The changed-fields summary that a correction sends to the volunteer |
 | `tests/Feature/Shared/ScheduleTest.php`, `EnsureUsableStaffAccountTest.php`, `GuestApiResponseTest.php`, `BroadcastingAuthPathTest.php` | See the table of `tests/Feature` above |
+
+Tests added by SEMS-18 for the overall scoring method (D51, FR-SCR-019, FR-SCR-020, FR-SET-010):
+
+| File | Covers |
+|---|---|
+| `app/Features/Standings/Tests/Unit/Engines/ComputeOverallScoresTest.php` | EX-H and EX-I, the accumulated points of EX-H, the category breakdown, tied category leaders, a tie broken by the tie-break rules, an empty category, a missing weight, half-up rounding and order independence |
+| `app/Features/Standings/Tests/Unit/Support/StandingsInputHasherTest.php` | The Accumulated hash pinned to its earlier value. A changed weight or weighted category name changes the hash |
+| `app/Features/Standings/Tests/Unit/Support/StandingsSnapshotCodecTest.php` | A version 1 payload reads as Accumulated, a version 2 round trip, a version 2 payload without a method is refused |
+| `app/Features/Editions/Tests/Feature/Actions/SaveOverallScoringActionTest.php` | Save, audit, recompute, switching back to Accumulated, a no-op save, every validation rule, the lock and its `auth.denied` row, roles, an unknown edition |
+| `app/Features/Editions/Tests/Feature/Filament/Ssg/Pages/OverallScoringPageTest.php` | The Livewire page: the panel door, the default method, save and audit, the stored values, a refused total, the lock, a forged save after the lock, a forged edition id, no edition |
+| `app/Features/Editions/Tests/Unit/Policies/OverallScoringPolicyTest.php` and `Tests/Unit/Support/WeightFormatTest.php` | Who views and who saves. Weights to and from hundredths |
+| `app/Features/Events/Tests/Feature/Actions/SaveEventActionTest.php` | A scored event in a category without a weight is refused in Percentage mode and accepted in Accumulated mode |
+| `app/Features/Editions/Tests/Feature/Actions/SaveTieBreakRulesActionTest.php` | A changed tie-break list recomputes the official and projected standings |
+| `app/Features/Directory/Tests/Feature/Actions/DeleteCategoryActionTest.php` | A category that carries a weight cannot be deleted |
+| `app/Features/Standings/Tests/Feature/Filament/StandingsPagesTest.php` and `PanelWidgetsTest.php` | The staff pages rank by the overall score and break it down by category, no score column for Accumulated, the TVP preview and the SSG chart |
+| `app/Features/PublicRanking/Tests/Unit/Engines/SnapshotBuilderTest.php` and `Tests/Feature/Actions/ReleaseDueActionTest.php` | A Percentage document adds the method and each `score_percent`, an Accumulated document leaves both out, and a release publishes the overall score next to the points |
+| `resources/js/components/public/snapshot.test.ts` and `Scoreboard.test.ts` (Vitest) | Parsing with and without a method, refusal of an unknown method, a non-numeric score or a percentage row without a score, the race sentence in percentage points, the lanes on the overall score, no method text for Accumulated |
 
 ## Architecture tests
 

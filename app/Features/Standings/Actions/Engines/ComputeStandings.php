@@ -25,6 +25,7 @@ final readonly class ComputeStandings
     public function __construct(
         private ComputeEventPoints $eventPoints,
         private TieBreakOrdering $ordering,
+        private ComputeOverallScores $overallScores,
     ) {}
 
     public function execute(ComputeStandingsInput $input): ComputeStandingsResult
@@ -36,9 +37,37 @@ final readonly class ComputeStandings
             $events[] = $this->tallyEvent($event, $tallies);
         }
 
+        if ($input->scoring->isPercentage()) {
+            $this->assignOverallScores($input, $tallies);
+        }
+
         $groups = $this->ordering->order($tallies, $input->rules, $input->tieDecisions);
 
-        return new ComputeStandingsResult($this->rows($groups), $this->mostRecentFirst($events));
+        return new ComputeStandingsResult($this->rows($groups), $this->mostRecentFirst($events), $input->scoring->method);
+    }
+
+    /**
+     * @param  array<int, DepartmentTally>  $tallies
+     */
+    private function assignOverallScores(ComputeStandingsInput $input, array $tallies): void
+    {
+        $weighted = [];
+
+        foreach ($input->scoring->weights as $weight) {
+            $weighted[$weight->categoryId] = true;
+        }
+
+        foreach ($input->events as $event) {
+            if (! isset($weighted[$event->categoryId])) {
+                throw InvalidStandingsInputException::categoryWithoutWeight($event->eventId, $event->categoryId);
+            }
+        }
+
+        $tenthsByDepartment = array_map(static fn (DepartmentTally $tally): array => $tally->tenthsByCategory(), $tallies);
+
+        foreach ($this->overallScores->execute($tenthsByDepartment, $input->scoring->weights) as $departmentId => $overall) {
+            $tallies[$departmentId]->assignOverall($overall);
+        }
     }
 
     /**
@@ -221,6 +250,8 @@ final readonly class ComputeStandings
             forfeitCount: $tally->forfeits(),
             tied: $tied,
             lines: $tally->lines(),
+            scoreHundredths: $tally->overall()?->scoreHundredths,
+            categoryScores: $tally->overall()->categories ?? [],
         );
     }
 

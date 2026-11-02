@@ -54,6 +54,7 @@ export function row(
             colors: department.colors,
         },
         points,
+        score_percent: null,
         gold: 0,
         silver: 0,
         bronze: 0,
@@ -89,6 +90,7 @@ export function snapshotFixture(extra: Partial<Snapshot> = {}): Snapshot {
         generated_at: '2026-12-14T16:05:00+08:00',
         version: 17,
         final: false,
+        scoring_method: 'accumulated',
         standings: [
             row('BC', 1, 27, { gold: 2, silver: 1, events_counted: 3 }),
             row('CEAT', 2, 26.3, { gold: 1, silver: 2, events_counted: 3 }),

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Features\Standings\DTOs;
 
+use App\Features\Editions\Enums\OverallScoringMethod;
+
 final readonly class ComputeStandingsResult
 {
     /**
@@ -13,5 +15,6 @@ final readonly class ComputeStandingsResult
     public function __construct(
         public array $rows,
         public array $events,
+        public OverallScoringMethod $method = OverallScoringMethod::Accumulated,
     ) {}
 }
