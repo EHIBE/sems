@@ -7,6 +7,7 @@ namespace App\Features\Standings\Filament\Ssg\Widgets;
 use App\Features\Standings\DTOs\StandingRowData;
 use App\Features\Standings\DTOs\StandingsData;
 use App\Features\Standings\Filament\Support\CurrentStandings;
+use App\Features\Standings\Filament\Support\StandingsLabels;
 use App\Shared\Authorization\Role;
 use BackedEnum;
 use Filament\Support\Icons\Heroicon;
@@ -40,7 +41,7 @@ final class StandingsByDepartmentChart extends ChartWidget
 
     public function getHeading(): string
     {
-        return 'Official points by department';
+        return $this->standings()?->isPercentage() === true ? 'Official overall score by department' : 'Official points by department';
     }
 
     public function getDescription(): string
@@ -66,7 +67,7 @@ final class StandingsByDepartmentChart extends ChartWidget
         }
 
         return implode('. ', array_map(
-            static fn (StandingRowData $row): string => $row->departmentCode.' '.self::points($row),
+            static fn (StandingRowData $row): string => $row->departmentCode.' '.StandingsLabels::score($row),
             array_values($standings->rows),
         )).'.';
     }
@@ -92,8 +93,8 @@ final class StandingsByDepartmentChart extends ChartWidget
         return [
             'datasets' => [
                 [
-                    'label' => 'Official points',
-                    'data' => array_map(static fn (StandingRowData $row): float => $row->totalPointsTenths / 10, $rows),
+                    'label' => $standings->isPercentage() ? 'Official overall score (%)' : 'Official points',
+                    'data' => array_map($this->value(...), $rows),
                     'backgroundColor' => array_map($this->color(...), $rows),
                     'borderColor' => array_map($this->color(...), $rows),
                 ],
@@ -122,9 +123,9 @@ final class StandingsByDepartmentChart extends ChartWidget
         return $row->colorFill !== null && preg_match('/^#[0-9A-Fa-f]{6}$/', $row->colorFill) === 1 ? $row->colorFill : self::FALLBACK_COLOR;
     }
 
-    private static function points(StandingRowData $row): string
+    private function value(StandingRowData $row): float
     {
-        return number_format($row->totalPointsTenths / 10, 1, '.', '').' points';
+        return $row->scoreHundredths === null ? $row->totalPointsTenths / 10 : $row->scoreHundredths / 100;
     }
 
     private function standings(): ?StandingsData

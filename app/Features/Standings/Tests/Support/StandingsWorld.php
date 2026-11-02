@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Standings\Tests\Support;
 
+use App\Features\Editions\Contracts\OverallScoring;
 use App\Features\Editions\Contracts\TieBreakRules;
 use App\Features\Editions\Enums\TieRuleType;
 use App\Features\Events\Contracts\EventCatalog;
@@ -44,6 +45,7 @@ final readonly class StandingsWorld
         public FakeEventCatalog $events,
         public FakeOfficialResults $results,
         public FakeTieBreakRules $rules,
+        public FakeOverallScoring $scoring,
     ) {}
 
     public static function build(bool $rehearsal = false): self
@@ -51,12 +53,13 @@ final readonly class StandingsWorld
         $factory = EditionFactory::new()->active();
         $edition = $rehearsal ? $factory->rehearsal()->createOne() : $factory->real()->createOne();
 
-        $world = new self($edition->id, new FakeEventCatalog, new FakeOfficialResults, new FakeTieBreakRules);
+        $world = new self($edition->id, new FakeEventCatalog, new FakeOfficialResults, new FakeTieBreakRules, new FakeOverallScoring);
         $world->rules->set($edition->id, Scene::rules(TieRuleType::TotalPoints));
 
         app()->instance(EventCatalog::class, $world->events);
         app()->instance(OfficialResults::class, $world->results);
         app()->instance(TieBreakRules::class, $world->rules);
+        app()->instance(OverallScoring::class, $world->scoring);
 
         return $world;
     }
@@ -78,6 +81,18 @@ final readonly class StandingsWorld
         $world->approve(self::BASKETBALL, [Scene::BC => 1, Scene::CEAT => 2, Scene::CEAS => 3, Scene::SHS => 4, Scene::CHS => 5]);
         $world->approve(self::VOLLEYBALL, [Scene::CEAT => 1, Scene::BC => 2, Scene::CEAS => 2, Scene::SHS => 4, Scene::CHS => 5]);
         $world->submit(self::CHESS, [Scene::BC => 1, Scene::CEAT => 2, Scene::CEAS => 3, Scene::SHS => 4, Scene::CHS => EntryStatus::Forfeit]);
+
+        resolve(RecomputeStandingsAction::class)->execute(ActorData::system(), $world->editionId);
+
+        return $world;
+    }
+
+    public static function forPercentagePages(): self
+    {
+        $world = self::standard();
+        $world->scoring->set($world->editionId, Scene::percentage([self::SPORTS => ['Sports', 6000], self::ACADEMICS => ['Academics', 4000]]));
+        $world->approve(self::BASKETBALL, [Scene::BC => 1, Scene::CEAT => 2, Scene::CEAS => 3, Scene::SHS => 4, Scene::CHS => 5]);
+        $world->approve(self::CHESS, [Scene::CEAT => 1, Scene::BC => 2, Scene::CEAS => 3, Scene::SHS => 4, Scene::CHS => 5]);
 
         resolve(RecomputeStandingsAction::class)->execute(ActorData::system(), $world->editionId);
 

@@ -8,6 +8,7 @@ use App\Features\Standings\DTOs\StandingRowData;
 use App\Features\Standings\DTOs\StandingsData;
 use App\Features\Standings\Filament\Support\CurrentStandings;
 use App\Features\Standings\Filament\Tvp\Pages\StandingsPage;
+use App\Features\Standings\Support\PercentText;
 use App\Features\Standings\Support\PointsText;
 use App\Shared\Authorization\Role;
 use Filament\Actions\Action;
@@ -50,7 +51,7 @@ final class StandingsPreviewWidget extends TableWidget
                     ->weight(FontWeight::Bold)
                     ->description(fn (mixed $record): string => is_array($record) && is_string($record['name'] ?? null) ? $record['name'] : ''),
                 TextColumn::make('points')
-                    ->label('Points')
+                    ->label(fn (): string => $this->isPercentage() ? 'Overall score' : 'Points')
                     ->weight(FontWeight::Bold)
                     ->alignEnd()
                     ->extraAttributes(['class' => 'tabular-nums']),
@@ -104,7 +105,12 @@ final class StandingsPreviewWidget extends TableWidget
             'rank' => $row->rank,
             'code' => $row->departmentCode,
             'name' => $row->departmentName,
-            'points' => PointsText::fromTenths($row->totalPointsTenths),
+            'points' => $row->scoreHundredths === null ? PointsText::fromTenths($row->totalPointsTenths) : PercentText::fromHundredths($row->scoreHundredths).' %',
         ];
+    }
+
+    private function isPercentage(): bool
+    {
+        return resolve(CurrentStandings::class)->official(Role::TvpStaff)?->isPercentage() === true;
     }
 }

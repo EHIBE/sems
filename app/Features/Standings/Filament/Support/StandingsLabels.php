@@ -6,8 +6,11 @@ namespace App\Features\Standings\Filament\Support;
 
 use App\Features\Scoring\Enums\EntryStatus;
 use App\Features\Scoring\Enums\Medal;
+use App\Features\Standings\DTOs\CategoryScoreData;
 use App\Features\Standings\DTOs\EventPointsLineData;
+use App\Features\Standings\DTOs\StandingRowData;
 use App\Features\Standings\Enums\StandingView;
+use App\Features\Standings\Support\PercentText;
 use App\Features\Standings\Support\PointsText;
 
 final class StandingsLabels
@@ -38,6 +41,21 @@ final class StandingsLabels
             Medal::Silver => 'silver',
             Medal::Bronze => 'bronze',
         };
+    }
+
+    public static function score(StandingRowData $row): string
+    {
+        return $row->scoreHundredths === null
+            ? PointsText::fromTenths($row->totalPointsTenths).' points'
+            : PercentText::fromHundredths($row->scoreHundredths).' %';
+    }
+
+    public static function category(CategoryScoreData $score): string
+    {
+        return $score->categoryName.' (weight '.PercentText::fromHundredths($score->weightHundredths).' %): '
+            .PointsText::fromTenths($score->pointsTenths).' points, category score '
+            .PercentText::fromHundredths($score->scoreHundredths).' %, adds '
+            .PercentText::fromHundredths($score->contributionHundredths).' %';
     }
 
     public static function line(EventPointsLineData $line): string

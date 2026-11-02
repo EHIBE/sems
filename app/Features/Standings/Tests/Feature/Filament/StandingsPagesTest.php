@@ -288,3 +288,42 @@ it('has no recompute or tie decision action on the read-only pages', function (s
     'tvp' => ['tvp', TvpStandingsPage::class],
     'ssg' => ['ssg', SsgStandingsPage::class],
 ]);
+
+it('ranks a percentage-based edition by overall score and shows it next to the points', function (string $panel, string $page, Role $role): void {
+    Filament::setCurrentPanel($panel);
+    StandingsWorld::forPercentagePages();
+    actingAs(Users::with($role));
+
+    Livewire::test($page)
+        ->assertOk()
+        ->assertSee('Percentage-based overall scoring')
+        ->assertSee('Overall score')
+        ->assertSeeInOrder(['Red Lions', 'Orange Foxes', 'Black Mantas', 'Blue Hawks', 'Green Wolves'])
+        ->assertSeeInOrder(['92.00 %', '88.00 %', '60.00 %', '40.00 %', '20.00 %'])
+        ->assertDontSee('Tied departments');
+})->with('standings pages');
+
+it('breaks a department down by category in a percentage-based edition', function (): void {
+    Filament::setCurrentPanel('coa');
+    StandingsWorld::forPercentagePages();
+    actingAs(Users::with(Role::CoaMember));
+
+    Livewire::test(CoaStandingsPage::class)
+        ->mountAction(TestAction::make('breakdown')->table((string) Scene::BC))
+        ->assertMountedActionModalSee([
+            'BC Red Lions: 92.00 %',
+            'Sports (weight 60.00 %): 10.0 points, category score 100.00 %, adds 60.00 %',
+            'Academics (weight 40.00 %): 8.0 points, category score 80.00 %, adds 32.00 %',
+            'Basketball: rank 1, 10.0 points, gold',
+        ]);
+});
+
+it('shows no overall score column for accumulated points', function (): void {
+    Filament::setCurrentPanel('coa');
+    StandingsWorld::forPages();
+    actingAs(Users::with(Role::CoaMember));
+
+    Livewire::test(CoaStandingsPage::class)
+        ->assertDontSee('Overall score')
+        ->assertDontSee('Percentage-based overall scoring');
+});

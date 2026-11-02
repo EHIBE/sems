@@ -120,3 +120,25 @@ it('puts the widgets on the dashboard of their panel', function (string $panel, 
 
     get(route("filament.{$panel}.pages.panel-dashboard"))->assertOk()->assertSee($panel === 'ssg' ? 'Official points by department' : 'Top 5 departments');
 })->with('standings widgets');
+
+it('shows the overall score in the preview of a percentage-based edition', function (): void {
+    Filament::setCurrentPanel('tvp');
+    StandingsWorld::forPercentagePages();
+    actingAs(Users::with(Role::TvpStaff));
+
+    Livewire::test(StandingsPreviewWidget::class)
+        ->assertSee('Overall score')
+        ->assertSeeInOrder(['BC', 'CEAT', 'CEAS'])
+        ->assertSeeInOrder(['92.00 %', '88.00 %', '60.00 %']);
+});
+
+it('charts the overall score of a percentage-based edition', function (): void {
+    Filament::setCurrentPanel('ssg');
+    StandingsWorld::forPercentagePages();
+    actingAs(Users::with(Role::SsgOfficer));
+
+    Livewire::test(StandingsByDepartmentChart::class)
+        ->assertSee('Official overall score by department')
+        ->assertSee('BC 92.00 %')
+        ->assertSee('CEAT 88.00 %');
+});

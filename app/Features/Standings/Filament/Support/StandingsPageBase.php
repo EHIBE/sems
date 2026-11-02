@@ -11,6 +11,7 @@ use App\Features\Standings\DTOs\StandingsData;
 use App\Features\Standings\DTOs\TiedGroupData;
 use App\Features\Standings\Enums\StandingView;
 use App\Features\Standings\Models\StandingSnapshot;
+use App\Features\Standings\Support\PercentText;
 use App\Features\Standings\Support\PointsText;
 use App\Features\Standings\Support\TiedGroups;
 use App\Shared\Authorization\Actor;
@@ -91,6 +92,11 @@ abstract class StandingsPageBase extends Page implements HasTable
         $this->editionName = $edition->name ?? '';
     }
 
+    public function updatedActiveTab(): void
+    {
+        $this->forgetStandings();
+    }
+
     public function getSubheading(): ?string
     {
         return $this->editionId === null ? null : 'Edition: '.$this->editionName;
@@ -132,6 +138,11 @@ abstract class StandingsPageBase extends Page implements HasTable
                     ->label('Department')
                     ->weight(FontWeight::Bold)
                     ->description(fn (mixed $record): string => is_array($record) && is_string($record['team'] ?? null) ? $record['team'] : ''),
+                TextColumn::make('score')
+                    ->label('Overall score')
+                    ->weight(FontWeight::Bold)
+                    ->tooltip('Sum of the weighted category scores, out of 100 percent')
+                    ->visible(fn (): bool => $this->selectedStandings()?->isPercentage() === true),
                 TextColumn::make('points')
                     ->label('Points')
                     ->weight(FontWeight::Bold)
@@ -218,6 +229,11 @@ abstract class StandingsPageBase extends Page implements HasTable
                 ->description(fn (): string => $this->viewDescription())
                 ->icon(fn (): Heroicon => $this->selectedView() === StandingView::Projected ? Heroicon::OutlinedExclamationTriangle : Heroicon::OutlinedCheckBadge)
                 ->status(fn (): string => $this->selectedView() === StandingView::Projected ? 'warning' : 'info'),
+            Callout::make('Percentage-based overall scoring')
+                ->description('Each category carries a share of 100 percent. A category winner earns its full share and the others earn it in proportion to their points. The overall score ranks the departments, then the tie-break rules.')
+                ->icon(Heroicon::OutlinedChartPie)
+                ->info()
+                ->visible(fn (): bool => $this->selectedStandings()?->isPercentage() === true),
             Callout::make('Tied departments')
                 ->description(fn (): string => 'No tie-break rule separates '.implode('; ', array_map(static fn (TiedGroupData $group): string => $group->label(), $this->tiedGroupsOf($this->selectedStandings()))).'. COA records a manual decision before the champion is certified.')
                 ->icon(Heroicon::OutlinedScale)
@@ -257,6 +273,7 @@ abstract class StandingsPageBase extends Page implements HasTable
                 'rank' => $row->rank,
                 'department' => $row->departmentCode,
                 'team' => $row->teamName,
+                'score' => $row->scoreHundredths === null ? null : PercentText::fromHundredths($row->scoreHundredths).' %',
                 'points' => PointsText::fromTenths($row->totalPointsTenths),
                 'gold' => $row->gold,
                 'silver' => $row->silver,
@@ -303,7 +320,7 @@ abstract class StandingsPageBase extends Page implements HasTable
     private function breakdownHeading(?StandingRowData $row): string
     {
         return $row instanceof StandingRowData
-            ? $row->departmentCode.' '.$row->teamName.': '.PointsText::fromTenths($row->totalPointsTenths).' points'
+            ? $row->departmentCode.' '.$row->teamName.': '.StandingsLabels::score($row)
             : 'Breakdown';
     }
 
@@ -316,7 +333,14 @@ abstract class StandingsPageBase extends Page implements HasTable
             return [Text::make('No counted results for this department yet.')];
         }
 
+        if ($row->categoryScores === []) {
+            return [UnorderedList::make(array_map(StandingsLabels::line(...), $row->lines))->columns(1)];
+        }
+
         return [
+            Text::make('By category'),
+            UnorderedList::make(array_map(StandingsLabels::category(...), $row->categoryScores))->columns(1),
+            Text::make('By event'),
             UnorderedList::make(array_map(StandingsLabels::line(...), $row->lines))->columns(1),
         ];
     }
