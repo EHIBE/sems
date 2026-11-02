@@ -195,7 +195,7 @@ The gate is one command. Its parts are defined here, and other files link to thi
 |---|---|
 | `composer ci:check` | `composer check`, then `npm test` (Vitest), then `composer test` |
 | `composer check` | `refactor:check` (Rector dry run), `lint:check` (Pint test mode), `types:check` (PHPStan), `npm run check` (`vp check`), `npm run types:check` (`vue-tsc`) |
-| `composer test` | `artisan config:clear`, then `artisan test` |
+| `composer test` | `artisan config:clear`, `route:clear` and `event:clear`, then `artisan test`. A route cache (left by `composer reset`, which runs `optimize`) names unnamed routes `generated::...`, and the access-matrix coverage test would report `broadcasting/auth` as missing |
 | `composer fix` | Rector, Pint, then `npm run check:fix` |
 
 ## CI gates

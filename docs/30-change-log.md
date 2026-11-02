@@ -4,7 +4,7 @@
 |---|---|
 | Topic | What changed between PRD v0.9 and the current docs, which defects were found, and which findings are still open |
 | Answers | What was wrong in v0.9. What was fixed and where it lives now. What was added. What was left open and why |
-| Owns IDs | `CL-01` to `CL-163` |
+| Owns IDs | `CL-01` to `CL-164` |
 | Related | [01-prd.md](01-prd.md), [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md) |
 | Status | One section per ticket, A to M. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
 
@@ -341,6 +341,7 @@ A local seeder now plays a whole intramurals through the real Actions so every s
 | CL-161 | `CLAUDE.md` was brought to the SEMS-17 state: state line, commands, pending queue and drift rows 42 to 45 | `CLAUDE.md` |
 | CL-162 | The public page became a live race track: points scale and distance markers, department trails, double finish line, a race-in with count-up on first load and in TV mode, a "+points" flag on updates, a "Live" pill, a race sentence, a drawn track bend, podium results on a release timeline with a "Just released" mark, and a baton on the result path. No ticker, no reveal hooks, no new dependency or font | [DESIGN.md](../DESIGN.md), [14-public-ranking.md](14-public-ranking.md) |
 | CL-163 | The volunteer and judge apps got painted lane lines under the header, a pulsing ring on the active result-path checkpoint and the next rank plate, connectors that draw in, and lane rows that rise in once (kit tokens `animate-ring`, `animate-draw`) | [DESIGN.md](../DESIGN.md) |
+| CL-164 | Two pre-push failures fixed. The demo seeder test asserted that a Day 2 judge is refused, which is false between 00:00 and 06:00 on Day 3 (D42 counts six hours after 23:59:59 of a session with no end time); it now checks at noon on Day 3. `composer test` also clears the route and event caches, because a route cache left by `composer reset` gave `broadcasting/auth` a `generated::` name that the access-matrix coverage test reported as missing | [20-testing.md](20-testing.md), [06-tech-stack.md](06-tech-stack.md) |
 
 Findings left open:
 
