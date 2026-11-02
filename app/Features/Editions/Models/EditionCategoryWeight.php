@@ -46,7 +46,7 @@ final class EditionCategoryWeight extends Model
 
     public function hundredths(): int
     {
-        return WeightFormat::fromDecimal($this->weight);
+        return WeightFormat::fromDecimal((string) $this->weight);
     }
 
     /**
