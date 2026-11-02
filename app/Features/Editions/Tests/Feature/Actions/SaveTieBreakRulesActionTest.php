@@ -16,6 +16,8 @@ use App\Features\Editions\Tests\Support\FakeTieBreakParameterOptions;
 use App\Features\Editions\Tests\Support\Inputs;
 use App\Features\Editions\Tests\Support\TieBreakScene;
 use App\Features\Editions\Tests\Support\Users;
+use App\Features\Standings\Enums\StandingView;
+use App\Features\Standings\Models\StandingSnapshot;
 use App\Shared\Audit\AuditRecorder;
 use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\Role;
@@ -56,7 +58,7 @@ it('stores a full ordered list with its event and category parameters and audits
         ->and($categoryRule->param_category_id)->toBe($scene->categoryId)
         ->and($categoryRule->param_event_id)->toBeNull();
 
-    $audit = AuditLogReader::all();
+    $audit = AuditLogReader::all('edition.updated');
 
     expect($audit)->toHaveCount(1)
         ->and($audit[0]['action'])->toBe('edition.updated')
@@ -122,7 +124,7 @@ it('replaces the whole stored list and keeps the rules of other editions', funct
         ->toBe(['total_points', 'bronze_count']);
     expect(TieBreakRule::query()->where('edition_id', $scene->otherEditionId)->count())->toBe(1);
 
-    $audit = AuditLogReader::all();
+    $audit = AuditLogReader::all('edition.updated');
 
     expect($audit)->toHaveCount(1)
         ->and(CanonicalJson::of($audit[0]['before']))->toBe(CanonicalJson::of(['tie_break_rules' => [
@@ -267,4 +269,16 @@ it('rolls the replacement back when the audit row cannot be written', function (
 
     expect($attempt)->toThrow(RuntimeException::class, 'The audit log is unavailable.');
     assertDatabaseCount('tie_break_rules', 1);
+});
+
+it('recomputes the official and projected standings when the list changes', function (): void {
+    $scene = TieBreakScene::build();
+
+    app(SaveTieBreakRulesAction::class)->execute(Users::actor(Role::SsgOfficer), Inputs::tieBreakRules($scene->editionId, [
+        Inputs::rule(1, TieRuleType::TotalPoints),
+        Inputs::rule(2, TieRuleType::GoldCount),
+    ]));
+
+    expect(StandingSnapshot::latestFor($scene->editionId, StandingView::Official))->not->toBeNull()
+        ->and(StandingSnapshot::latestFor($scene->editionId, StandingView::Projected))->not->toBeNull();
 });

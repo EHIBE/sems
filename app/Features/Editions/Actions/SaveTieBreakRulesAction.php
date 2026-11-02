@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Editions\Actions;
 
+use App\Features\Editions\Contracts\StandingsRefresh;
 use App\Features\Editions\DTOs\SaveTieBreakRulesData;
 use App\Features\Editions\DTOs\TieBreakRuleData;
 use App\Features\Editions\Exceptions\EditionNotFoundException;
@@ -30,6 +31,7 @@ final readonly class SaveTieBreakRulesAction
     public function __construct(
         private EditionAuthorizer $authorizer,
         private TieBreakRulesValidator $validator,
+        private StandingsRefresh $standings,
         private AuditRecorder $audit,
         private ConnectionInterface $database,
         private Clock $clock,
@@ -93,6 +95,8 @@ final readonly class SaveTieBreakRulesAction
             after: ['tie_break_rules' => $after],
             reason: 'tie-break rules replaced',
         ));
+
+        $this->standings->afterScoringChange($edition->id);
 
         return array_values($input->rules);
     }
