@@ -23,7 +23,7 @@ Sign in at `/ssg` with the email and password JPG gave you. You change the passw
 | Judging | **Judging setup** | Method, criteria, weights and scale per judged event, and the **Judges** tab |
 | Judging | **Judging progress** | Which judges have locked. **Request unlock** asks COA to unlock a judge |
 | Judging | **Unlock requests** | The requests you made and COA's answers |
-| Directory | **Departments**, **Categories**, **Venues** | Reference data |
+| Directory | **Departments**, **Categories**, **Venues** | Reference data. A saved change to a department's names or colours, or to a category name, shows at once on every staff screen and on the public page |
 | Edition | **Editions** | Create, activate and close an edition, set its **Release delay**, and create a rehearsal edition |
 | Edition | **Overall scoring** | How the overall standings are totalled: **Accumulated points** or **Percentage-based**, and the category weights |
 | Edition | **Tie-break rules** | The order of rules that separates departments with equal points |
@@ -55,11 +55,20 @@ To use **Percentage-based**:
 1. Open **Overall scoring** and choose **Percentage-based**.
 2. Under **Category weights**, add a line for every category and type its weight. Every category that has a scored event must have a weight. A category with no scored event may have one, and adds nothing until it has results.
 3. Watch the **Total** line. The weights must add up to exactly 100.00, each between 0.01 and 100 with at most two decimals. A weight of 0 is not accepted.
-4. Save. The staff standings change at once. The public page changes at the next release of a result.
+4. Save. The staff standings change at once. The public page changes at the next release of a result, not at the save. The same goes for the tie-break rules.
 
 Choosing **Accumulated points** again removes the weights. While the edition is percentage-based, an event cannot be scored in a category without a weight, and a category that carries a weight cannot be deleted.
 
 **It locks.** Once COA approves the first final result of the edition, the method and the weights cannot be changed by anyone, and the page shows **Locked**. Settle them before the first approval. The exact percentage formula, and whether anyone may change it after the lock, are still to be confirmed by SSG and COA. Saving the tie-break rules also updates the staff standings at once, and they do not lock.
+
+## Changing a department's look or a category name
+
+When you save a change to a department's code, name, team name or colours, or rename a category:
+
+- Every staff screen shows it at once.
+- The public page and TV mode show it at once too, once the edition has released a result. Points, ranks and medals stay exactly as they were, and no result is released by the save.
+- A closed edition keeps its old look. Its record never changes.
+- If you see "The public ranking was released while saving. Nothing was saved, try again.", a release happened at the same moment. Save again.
 
 ## During the event
 
@@ -76,4 +85,4 @@ Close it from **Editions** only when every approved result has been published. T
 
 A 30-minute walkthrough on the rehearsal edition. To work the event you must set up one event there from scratch.
 
-Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md), [10-judging-rules.md](../10-judging-rules.md), [16-ux-and-ui.md](../16-ux-and-ui.md) (Overall scoring page), [23-runbook.md](../23-runbook.md) (closing the edition, INC-03), [24-training-and-handover.md](../24-training-and-handover.md), D44, D46, D51, FR-SET-010, OI-90, OI-99 to OI-102.
+Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md), [10-judging-rules.md](../10-judging-rules.md), [16-ux-and-ui.md](../16-ux-and-ui.md) (Overall scoring page), [23-runbook.md](../23-runbook.md) (closing the edition, INC-03), [24-training-and-handover.md](../24-training-and-handover.md), D44, D46, D51, D52, FR-PUB-014, FR-SET-010, OI-90, OI-99 to OI-102.

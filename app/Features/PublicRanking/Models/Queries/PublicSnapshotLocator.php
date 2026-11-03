@@ -36,6 +36,13 @@ final readonly class PublicSnapshotLocator
         return $snapshot instanceof PublishedSnapshot ? $this->data($snapshot) : null;
     }
 
+    public function lockedNewestVersion(int $editionId): int
+    {
+        $maximum = PublishedSnapshot::query()->where('edition_id', $editionId)->lockForUpdate()->max('version');
+
+        return is_numeric($maximum) ? (int) $maximum : 0;
+    }
+
     /**
      * @return list<int>
      */

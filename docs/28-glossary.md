@@ -6,7 +6,7 @@
 | Answers | What a word means here. Which word to use for a domain concept. What an ID prefix stands for |
 | Owns IDs | none |
 | Related | [README.md](README.md), [05-feature-map.md](05-feature-map.md) |
-| Status | Checked 2026-11-01, overall scoring terms added 2026-11-02 (SEMS-18). Code names, variables and UI copy use these domain terms. History in [30-change-log.md](30-change-log.md) sections L and N |
+| Status | Checked 2026-11-01, overall scoring terms added 2026-11-02 (SEMS-18), "Republish" added 2026-11-03 (SEMS-19). Code names, variables and UI copy use these domain terms. History in [30-change-log.md](30-change-log.md) sections L, N and O |
 
 ## Organisations and people
 
@@ -76,6 +76,7 @@ Filipino terms in the schedules. The readings are plain-language, not official d
 | Release | Making an approved result visible on the public page after the delay |
 | Release delay | Time between approval and release. Default 120 minutes, set by SSG |
 | Snapshot | The static `standings.json` file the public page reads |
+| Republish | A new public snapshot version with the same released results and refreshed department or category identity, written after a department or category save (D52). Not a release: nothing new becomes visible |
 | Idempotency key | A unique key that makes a replayed request safe |
 | Outbox | The offline queue of unsent submissions on a device |
 | Fallback A, B, paper-only | The contingency levels FB-1, FB-2 and FB-3. FB-0 is normal operation |

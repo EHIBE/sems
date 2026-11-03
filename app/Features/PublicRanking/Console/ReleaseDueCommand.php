@@ -39,6 +39,7 @@ final class ReleaseDueCommand extends Command
             ReleaseOutcome::Released => "Released {$result->versionsReleased} result(s) as snapshot version {$result->version}.",
             ReleaseOutcome::Rewritten => "Rewrote the snapshot file for version {$result->version}.",
             ReleaseOutcome::Finalized => "Marked snapshot version {$result->version} as final.",
+            ReleaseOutcome::Republished => "Republished snapshot version {$result->version} with the current department details.",
             ReleaseOutcome::Cleared => 'Removed the snapshot file because no snapshot belongs to the current edition.',
         };
     }

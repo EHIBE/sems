@@ -4,9 +4,9 @@
 |---|---|
 | Topic | Everything that is not decided, with a default, an owner and a date, plus the assumptions the docs rely on |
 | Answers | What is still unknown. What default the docs use meanwhile. Who must answer and by when. Which unknowns of the original brief map to which item |
-| Owns IDs | `OI-01` to `OI-102`, assumptions `A1` to `A20` |
+| Owns IDs | `OI-01` to `OI-103`, assumptions `A1` to `A20` |
 | Related | [26-decisions.md](26-decisions.md), [21-delivery-plan.md](21-delivery-plan.md) |
-| Status | 102 items, 100 open and 2 closed (OI-45, OI-80), updated 2026-11-02 in SEMS-18. Long entries have a detail section. No item is closed by guessing. History in [30-change-log.md](30-change-log.md) sections M and N |
+| Status | 103 items, 101 open and 2 closed (OI-45, OI-80), updated 2026-11-03 in SEMS-19. Long entries have a detail section. No item is closed by guessing. History in [30-change-log.md](30-change-log.md) sections M, N and O |
 
 Priority: **P1** blocks build or go-live. **P2** is needed before the freeze. **P3** can wait. Status is Open unless stated. An open item is never closed by guessing. It is closed by an answer from its owner, which then becomes a decision in [26-decisions.md](26-decisions.md).
 
@@ -115,7 +115,8 @@ Priority: **P1** blocks build or go-live. **P2** is needed before the freeze. **
 | OI-99 | Confirm the Percentage formula and its rounding (D51), and obtain the rule sheet of the earlier intramurals that used a percentage rule. [Detail](#oi-99) | M1, leader-relative, each contribution rounded half up to 0.01 percent, the overall score the sum of the rounded contributions (ASSUMED, A17 to A19) | SSG, COA | Nov 10 | P1 | Open |
 | OI-100 | Who may change the overall scoring method or the category weights after the lock, and how. Nothing unlocks them today | Locked from the first approved final ranking of the edition, for every role (ASSUMED, A20). A refused save is audited as `auth.denied` | SSG, COA | Nov 10 | P2 | Open |
 | OI-101 | Which categories carry a weight in 2026, and whether a weight of 0 should be allowed. Partner Clubs has no scored event yet (OI-47) | Every category that holds a scored event must carry a weight, a category without scored events may carry one, and a weight of 0 is refused (ASSUMED, A20). No weight is seeded: SSG enters them. 25, 25, 25, 25 and 40, 30, 20, 10 are illustrative values in [09-scoring-rules.md](09-scoring-rules.md) | SSG, COA | Nov 10 | P2 | Open |
-| OI-102 | The tie-break rules have no lock. A change after a release moves the public order at the next release run that publishes a result. Since SEMS-18 a save of the rule list recomputes the official and projected standings at once | As built. No lock. The owners decide whether the rule list locks like the overall scoring method | SSG, COA | Nov 10 | P2 | Open |
+| OI-102 | The tie-break rules have no lock. A change after a release moves the public order at the next release run that publishes a result (a department or category save republishes identity only and never the new order, D52). Since SEMS-18 a save of the rule list recomputes the official and projected standings at once | As built. No lock. The owners decide whether the rule list locks like the overall scoring method | SSG, COA | Nov 10 | P2 | Open |
+| OI-103 | Whether a closed edition's standings and final public snapshot should show a department's new colours and names, and whether TVP wants a quiet note when the public page is republished after a department or category save (D52) | As built. Closed editions keep their old identity as the historical record, and a republish sends no notification | SSG, TVP | Nov 20 | P3 | Open |
 
 ## Traceability from the unknowns of the original brief
 
@@ -151,6 +152,7 @@ The unknowns U1 to U12 were flagged in the source prompt (`docs/reference/trackb
 | SEMS-15 design | Design direction, the SEMS mark, the public page font, the share image, the theme key, the COA and TVP landing pages, the behaviour fixes | Answered by the owner during SEMS-15, 2026-10-26. The mark is D48. What the ticket left open is OI-87 to OI-90 |
 | SEMS-17 demo data | Edition kind, accounts, credentials, event list, timeline, points and judging, live mode, time control, privacy notice, photos, local database, scope of fixes | Owner chose all defaults, 2026-11-01. Recorded as D50. What the simulation left open is OI-96 to OI-98 |
 | SEMS-18 overall scoring method | Accumulated or Percentage per edition, the Percentage formula (M1 to M4 shown), rounding, empty categories, ties, the lock, who saves, where the setting lives, the public display | Owner answered "all defaults", 2026-11-02. Recorded as D51 with A17 to A20 ASSUMED. Confirmation is OI-99 to OI-102 |
+| SEMS-19 colour refresh | Wiring across the feature boundary, transaction and file write, which editions recompute, which edition republishes, what a republish contains, notifications, trigger fields, categories, audit, throttling, the local check | Owner answered "use defaults", 2026-11-03, which approved the edge PublicRanking to Directory. Recorded as D52. What the ticket left open is OI-103 |
 
 ## Assumptions
 

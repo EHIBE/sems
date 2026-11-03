@@ -7,7 +7,7 @@
 | Owns IDs | Worked examples `EX-A` to `EX-I`. Requirements are `FR-SCR-*` in [02-functional-requirements.md](02-functional-requirements.md) |
 | Decisions | D9 to D14, D28, D29, D51 in [26-decisions.md](26-decisions.md) |
 | Related | [10-judging-rules.md](10-judging-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [07-data-model.md](07-data-model.md), [14-public-ranking.md](14-public-ranking.md) |
-| Status | **No point values are defined** (D13, OI-07). Numbers below are illustrative. Checked against the engines 2026-11-02. The percentage method and its formula are ASSUMED (A17 to A20, OI-99). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17) and N (SEMS-18) |
+| Status | **No point values are defined** (D13, OI-07). Numbers below are illustrative. Checked against the engines 2026-11-02, recalculation triggers 2026-11-03 (SEMS-19). The percentage method and its formula are ASSUMED (A17 to A20, OI-99). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18) and O (SEMS-19) |
 
 ## Concepts
 
@@ -207,6 +207,7 @@ Algorithm of `ComputeEventPoints`:
 
 - Standings are never edited. They are recomputed from result versions by `ComputeStandings`.
 - Recompute runs after each approval of a final ranking, including the approval of a corrected or reopened revision, and after each tie decision, inside the same transaction ([11-verification-and-audit.md](11-verification-and-audit.md)). The release run recomputes the released view, and COA has a recompute button. A lock or a reopen does not change the official versions, so it recomputes nothing. A recompute whose inputs are unchanged writes no new `standing_snapshots` row (`inputs_hash`).
+- Since SEMS-19 (D52) a saved real change to an existing department (any of `code`, `name`, `team_name`, `color_fill`, `color_text`, `color_outline`) or a rename of an existing category recomputes the official and projected standings of every edition that is not closed and already has official or projected standings, in the same transaction as the save, as the system actor (`RefreshAfterDirectoryChange`). A new department or category, a save with no change, and a category change other than the name recompute nothing. Closed editions and editions without standings are skipped. `inputs_hash` already covers the department identity and the category names, so the recompute writes a new row with `standings.recomputed` audit rows. The public page then gets the new identity only, without a number change ([14-public-ranking.md](14-public-ranking.md#republish-after-a-department-or-category-change)). The overall scoring method and tie-break saves above still reach the public page only at the next release run.
 - A nightly command that recomputes and compares with the stored snapshot, and alerts JPG on a mismatch, is designed and not built (OI-66).
 - If COA reopens a result and the points table is unlocked and changed, standings are recomputed from the official versions with the new table. Points are derived, never stored on result entries ([07-data-model.md](07-data-model.md)).
 

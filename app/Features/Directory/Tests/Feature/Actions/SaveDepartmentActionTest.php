@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 use App\Features\Accounts\Models\User;
 use App\Features\Directory\Actions\SaveDepartmentAction;
+use App\Features\Directory\Contracts\DirectoryChangeFollowUp;
 use App\Features\Directory\DTOs\SaveDepartmentData;
 use App\Features\Directory\Exceptions\DuplicateRecordException;
 use App\Features\Directory\Exceptions\ForbiddenException;
 use App\Features\Directory\Models\Department;
 use App\Features\Directory\Tests\Support\AuditLogReader;
 use App\Features\Directory\Tests\Support\FailingAuditRecorder;
+use App\Features\Directory\Tests\Support\RecordingDirectoryFollowUp;
 use App\Shared\Audit\AuditRecorder;
 use App\Shared\Core\Problems\ProblemType;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -238,5 +240,40 @@ it('reports an unknown department as not found without auditing', function (): v
     $attempt = fn (): mixed => app(SaveDepartmentAction::class)->execute($user->toActorData(), businessCollegeInput(999));
 
     expect($attempt)->toThrow(ModelNotFoundException::class);
+    expect(AuditLogReader::all())->toBe([]);
+});
+
+it('asks for the follow-up once when a saved department changes', function (): void {
+    $user = User::factory()->ssgOfficer()->create();
+    $department = Department::factory()->create(['code' => 'BC', 'color_fill' => '#FFFFFF']);
+    $followUp = new RecordingDirectoryFollowUp;
+    app()->instance(DirectoryChangeFollowUp::class, $followUp);
+
+    app(SaveDepartmentAction::class)->execute($user->toActorData(), businessCollegeInput($department->id));
+
+    expect($followUp->departmentChanges)->toBe(1)
+        ->and($followUp->categoryChanges)->toBe(0);
+});
+
+it('skips the follow-up for a new department and for a save without a change', function (): void {
+    $user = User::factory()->ssgOfficer()->create();
+    $followUp = new RecordingDirectoryFollowUp;
+    app()->instance(DirectoryChangeFollowUp::class, $followUp);
+
+    $created = app(SaveDepartmentAction::class)->execute($user->toActorData(), businessCollegeInput());
+    app(SaveDepartmentAction::class)->execute($user->toActorData(), businessCollegeInput($created->id));
+
+    expect($followUp->departmentChanges)->toBe(0);
+});
+
+it('rolls the change and its audit row back when the follow-up fails', function (): void {
+    $user = User::factory()->ssgOfficer()->create();
+    $department = Department::factory()->create(['code' => 'BC', 'color_fill' => '#FFFFFF']);
+    app()->instance(DirectoryChangeFollowUp::class, new RecordingDirectoryFollowUp(fails: true));
+
+    $attempt = fn (): mixed => app(SaveDepartmentAction::class)->execute($user->toActorData(), businessCollegeInput($department->id));
+
+    expect($attempt)->toThrow(RuntimeException::class, 'The standings could not be refreshed.');
+    assertDatabaseHas('departments', ['id' => $department->id, 'color_fill' => '#FFFFFF']);
     expect(AuditLogReader::all())->toBe([]);
 });

@@ -6,7 +6,7 @@
 | Answers | Why a technology or structure was chosen. Which decision replaced which. What was rejected |
 | Owns IDs | `ADR-01` to `ADR-43` |
 | Related | [26-decisions.md](26-decisions.md) (product and process decisions D1 to D51), [06-tech-stack.md](06-tech-stack.md), [04-architecture.md](04-architecture.md) |
-| Status | ADR-01 to ADR-43, checked 2026-11-01. ADR-34 lists the SEMS-18 contracts (2026-11-02). Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections L and N |
+| Status | ADR-01 to ADR-43, checked 2026-11-01. ADR-34 lists the SEMS-18 contracts (2026-11-02). ADR-39 notes the SEMS-19 republish (2026-11-03, D52). Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections L, N and O |
 
 A superseded ADR keeps its number and its text. The status column says what replaced it. IDs are never reused.
 
@@ -173,6 +173,7 @@ Decision:
 - A run that finds no snapshot of the current edition removes the file and writes a `release.run` audit row (reason `snapshot_file_removed`).
 - When the edition is closed it writes one final snapshot. `/board/standings.json` is served by nginx from the file and falls back to the application on a 404, which answers from the file only when its `edition.id` is the current edition's, then from the newest row, then 404.
 - A rehearsal edition is never released
+- Since D52 (SEMS-19) a department or category save also appends a `published_snapshots` row through `RepublishSnapshotAction`: the last released standings with only the department and category identity refreshed, written through the same atomic file path, with no `ReleaseCompleted` ([14-public-ranking.md](14-public-ranking.md#republish-after-a-department-or-category-change))
 
 ### ADR-40
 

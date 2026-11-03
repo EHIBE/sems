@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Directory\Actions;
 
+use App\Features\Directory\Contracts\DirectoryChangeFollowUp;
 use App\Features\Directory\DTOs\DepartmentData;
 use App\Features\Directory\DTOs\SaveDepartmentData;
 use App\Features\Directory\Exceptions\DuplicateRecordException;
@@ -26,6 +27,7 @@ final readonly class SaveDepartmentAction
         private DirectoryAccess $access,
         private AuditRecorder $audit,
         private ConnectionInterface $database,
+        private DirectoryChangeFollowUp $followUp,
     ) {}
 
     public function execute(ActorData $actor, SaveDepartmentData $input): DepartmentData
@@ -75,6 +77,10 @@ final readonly class SaveDepartmentAction
             before: $input->id === null ? null : $before,
             after: $changes,
         ));
+
+        if ($input->id !== null) {
+            $this->followUp->afterDepartmentChange();
+        }
 
         return $department->toData();
     }

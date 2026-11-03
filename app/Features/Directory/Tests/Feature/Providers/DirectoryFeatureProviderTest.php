@@ -3,12 +3,15 @@
 declare(strict_types=1);
 
 use App\Features\Accounts\Models\User;
+use App\Features\Directory\Contracts\DirectoryChangeFollowUp;
 use App\Features\Directory\Models\Category;
 use App\Features\Directory\Models\Department;
 use App\Features\Directory\Models\Venue;
 use App\Features\Directory\Policies\CategoryPolicy;
 use App\Features\Directory\Policies\DepartmentPolicy;
 use App\Features\Directory\Policies\VenuePolicy;
+use App\Features\Directory\Providers\DirectoryFeatureProvider;
+use App\Features\Directory\Support\NoDirectoryFollowUp;
 use App\Shared\Authorization\Role;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
@@ -62,3 +65,13 @@ it('denies guests every directory ability through the gate', function (string $m
     'categories' => [Category::class, fn (): Category => new Category],
     'venues' => [Venue::class, fn (): Venue => new Venue],
 ]);
+
+it('registers the follow-up that does nothing, which PublicRanking replaces', function (): void {
+    new DirectoryFeatureProvider(app())->register();
+
+    $default = resolve(DirectoryChangeFollowUp::class);
+    $default->afterDepartmentChange();
+    $default->afterCategoryChange();
+
+    expect($default)->toBeInstanceOf(NoDirectoryFollowUp::class);
+});

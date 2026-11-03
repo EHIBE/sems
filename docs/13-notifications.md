@@ -7,7 +7,7 @@
 | Owns IDs | Rules `NTF-01` to `NTF-08`. Requirements are `FR-NTF-*` in [02-functional-requirements.md](02-functional-requirements.md) |
 | Decisions | D3 (notifications through all four channels), ADR-17 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [05-feature-map.md](05-feature-map.md) (domain events), [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md), [18-privacy.md](18-privacy.md) |
-| Status | Reverb and database notifications are built. Web push, Telegram, Messenger, email, preferences and the digest are not (OI-67). Checked 2026-11-01. History in [30-change-log.md](30-change-log.md) section L |
+| Status | Reverb and database notifications are built. Web push, Telegram, Messenger, email, preferences and the digest are not (OI-67). Checked 2026-11-01, the SEMS-19 republish on 2026-11-03. History in [30-change-log.md](30-change-log.md) sections L and O (SEMS-19) |
 
 ## Rules
 
@@ -75,7 +75,7 @@ The queue-age and health alerts repeat at most every 30 minutes while the condit
 
 `health.alert` has five kinds (`AlertKind`): `release_lag`, `failed_jobs`, `scheduler_stale`, `backup_late` and `disk_space_low`. `sems:health:check` raises a kind when its card is Critical, and the 30-minute de-duplication is per kind. The late-backup kind comes from the Last backup card, which is Critical when the newest archive is more than three intervals old, when a backup disk is unreachable, and in production when the archive has no password ("Not encrypted"). The disk kind comes from the Disk free card, which is Critical at 90 percent used. All five go to JPG only, through the same `JpgAlertRaised` event and the same `System alert` notification ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md)).
 
-`ReleaseCompleted` is dispatched only when a release run released at least one version. A run that only repairs the snapshot file, or stores the final snapshot of a closed edition, sends nothing, so there is no "0 results released" message and Health's last release time moves only on a real release. Known limitation: when a release commits and the file write then fails, the next run repairs the file and no `ReleaseCompleted` is sent for that release ([14-public-ranking.md](14-public-ranking.md)).
+`ReleaseCompleted` is dispatched only when a release run released at least one version. A run that only repairs the snapshot file, or stores the final snapshot of a closed edition, sends nothing. Since SEMS-19 the same holds for the republish after a department or category change (`RepublishSnapshotAction`, D52): it releases no version (`versions_released` 0), so it dispatches no `ReleaseCompleted`, no "Public release done" notification and no `release.completed` broadcast. In both cases nothing is sent, so there is no "0 results released" message and Health's last release time moves only on a real release. Known limitation: when a release commits and the file write then fails, the next run repairs the file and no `ReleaseCompleted` is sent for that release ([14-public-ranking.md](14-public-ranking.md)).
 
 ## Channels compared
 

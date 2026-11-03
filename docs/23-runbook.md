@@ -6,7 +6,7 @@
 | Answers | Who decides what. What to check at T minus 1 day and T minus 2 hours. What to do for each incident. When to declare a fallback. What the paper kit holds |
 | Owns IDs | Incidents `INC-01` to `INC-12`, checks `CHK-01` to `CHK-07` |
 | Related | [22-risks-and-contingencies.md](22-risks-and-contingencies.md) (fallback ladder), [20-testing.md](20-testing.md) (the seven hand-checked flows), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [24-training-and-handover.md](24-training-and-handover.md) |
-| Status | Commands checked against the code 2026-11-01, the demo data section and commands added in SEMS-17, the overall scoring section and the paper kit tally added in SEMS-18 (2026-11-02). **No step has been rehearsed on a host.** Names and phone numbers are filled in before the event. History in [30-change-log.md](30-change-log.md) sections L, M and N |
+| Status | Commands checked against the code 2026-11-01, the demo data section and commands added in SEMS-17, the overall scoring section and the paper kit tally added in SEMS-18 (2026-11-02), the department save row added in SEMS-19 (2026-11-03). **No step has been rehearsed on a host.** Names and phone numbers are filled in before the event. History in [30-change-log.md](30-change-log.md) sections L, M, N and O |
 
 ## Roles
 
@@ -103,8 +103,9 @@ Each edition ranks departments by "Accumulated points" (the default) or "Percent
 | Situation | What happens |
 |---|---|
 | SSG saves a method or weights | The official and projected standings on the staff pages are recomputed at once. One `edition.updated` audit row records before and after |
-| The public page and TV mode | They change only at the next `sems:release-due` run that publishes a result. A save does not rewrite the snapshot, and running `sems:release-due` by hand with nothing due does not apply it |
+| The public page and TV mode | After a method, weight or tie-break save they change only at the next `sems:release-due` run that publishes a result. Such a save does not rewrite the snapshot, and running `sems:release-due` by hand with nothing due does not apply it. A department or category save is different (next row) |
 | A changed tie-break list | Same: staff standings recompute at once, the public order moves at the next release run that publishes a result (OI-102) |
+| SSG saves a department or renames a category | The staff standings are recomputed at once, and the public page and TV mode are republished at once once the active real edition has a released result (identity only, a new snapshot version, released numbers unchanged, no release notification) (D52). If the file write fails, the next `sems:release-due` run repairs it. If SSG sees "The public ranking was released while saving. Nothing was saved, try again.", they save again |
 | After the first approved final ranking of the edition | The method and weights are locked. The page shows "Locked" and has no save button, and a forced save is refused (403) and audited as `auth.denied`. Nothing in the system unlocks it (OI-100) |
 | Percentage mode and a new scored event | The event needs a category that carries a weight, or the save is refused (422). A weighted category cannot be deleted |
 

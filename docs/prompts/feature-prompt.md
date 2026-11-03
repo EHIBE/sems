@@ -106,7 +106,7 @@ Scoring and Event Monitoring System for NDDU Intramurals 2026. JPG builds it. SS
 - Wire every integration point: the feature's `Api/routes.php` through `ApiRouteGroup`, Filament discovery under `Filament/<Panel>`, navigation groups, policies, the access-matrix dataset, `routes/channels.php` for any new channel, providers in `bootstrap/providers.php`, `config/sems.php`, the scheduler, queued listeners, Wayfinder regeneration (`npm run types:check` runs `wayfinder:pwa`).
 - New config keys go in `.env.example` with placeholder values only, read through `config/`.
 - Set timeouts on every external call. Retry only idempotent calls, with a limit. Move slow work to queued jobs.
-- Cache only with a defined invalidation rule. The public snapshot is rebuilt only by the release command and written atomically.
+- Cache only with a defined invalidation rule. The public snapshot is rebuilt only by the release command, except the identity-only republish after a department or category save (D52), and is always written atomically.
 
 ### 4.6 Completion
 

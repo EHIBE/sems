@@ -76,7 +76,7 @@ final readonly class SnapshotPublisher
 
     private function previousVersion(int $editionId): int
     {
-        $maximum = PublishedSnapshot::query()->where('edition_id', $editionId)->max('version');
+        $maximum = PublishedSnapshot::query()->where('edition_id', $editionId)->lockForUpdate()->max('version');
 
         return is_numeric($maximum) ? (int) $maximum : 0;
     }
