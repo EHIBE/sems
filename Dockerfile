@@ -9,14 +9,16 @@ ENV COMPOSER_ALLOW_SUPERUSER=1 \
 
 WORKDIR /var/www/html
 
+# sqlite3, pdo_sqlite and opcache are already compiled into the base image (PHP
+# 8.5 ships ext/sqlite3 without a config.m4), so only the missing extensions are
+# built here. The opcache settings below apply to the built-in extension.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         ca-certificates curl git gnupg \
         libfreetype6-dev libicu-dev libjpeg62-turbo-dev \
         libpng-dev libsqlite3-dev libzip-dev unzip \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j2 bcmath exif gd intl pdo_mysql pdo_sqlite sqlite3 zip \
-    && docker-php-ext-install -j1 opcache \
+    && docker-php-ext-install -j2 bcmath exif gd intl pdo_mysql zip \
     && printf '%s\n' \
         'opcache.enable=1' \
         'opcache.enable_cli=0' \
@@ -44,7 +46,10 @@ RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
 COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction
 
+# The npm workspaces must exist before installing, or their dependencies
+# (pinia, reka-ui, workbox, ...) are not installed and the PWA build fails.
 COPY package.json package-lock.json ./
+COPY frontend ./frontend
 RUN npm ci --no-audit --no-fund
 
 COPY . .
