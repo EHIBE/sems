@@ -55,7 +55,21 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 # Laravel package discovery is performed by the entrypoint, once runtime
 # environment variables and writable storage are available.
-RUN composer dump-autoload --no-dev --optimize --no-scripts \
+# storage/framework is excluded from the build context, but the Wayfinder Vite
+# plugin boots artisan and renders its .blade.ts templates during the build, and
+# Blade refuses to compile without a view cache directory. Create the runtime
+# skeleton before the frontend build, not after it.
+# Composer scripts are disabled here, so Filament's public CSS and JS are
+# published explicitly instead of by filament:upgrade.
+RUN mkdir -p \
+        storage/app/public \
+        storage/framework/cache/data \
+        storage/framework/sessions \
+        storage/framework/views \
+        storage/logs \
+        bootstrap/cache \
+    && composer dump-autoload --no-dev --optimize --no-scripts \
+    && php artisan filament:assets --no-interaction \
     && npm run build \
     && npm run build:pwa \
     && rm -rf node_modules
