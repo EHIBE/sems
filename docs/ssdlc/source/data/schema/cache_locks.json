@@ -1,0 +1,61 @@
+{
+ "table": {
+  "schema": "sems",
+  "name": "cache_locks",
+  "schema_qualified_name": "sems.cache_locks",
+  "columns": 3,
+  "comment": "",
+  "collation": "utf8mb4_unicode_ci",
+  "engine": "InnoDB"
+ },
+ "columns": [
+  {
+   "column": "key",
+   "attributes": {
+    "0": "varchar",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "varchar(255)"
+  },
+  {
+   "column": "owner",
+   "attributes": {
+    "0": "varchar",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "varchar(255)"
+  },
+  {
+   "column": "expiration",
+   "attributes": [
+    "bigint"
+   ],
+   "default": null,
+   "type": "bigint"
+  }
+ ],
+ "indexes": [
+  {
+   "name": "cache_locks_expiration_index",
+   "columns": [
+    "expiration"
+   ],
+   "attributes": [
+    "btree"
+   ]
+  },
+  {
+   "name": "primary",
+   "columns": [
+    "key"
+   ],
+   "attributes": {
+    "0": "btree",
+    "3": "primary"
+   }
+  }
+ ],
+ "foreign_keys": []
+}

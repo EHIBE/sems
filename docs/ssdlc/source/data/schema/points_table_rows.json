@@ -1,0 +1,103 @@
+{
+ "table": {
+  "schema": "sems",
+  "name": "points_table_rows",
+  "schema_qualified_name": "sems.points_table_rows",
+  "columns": 6,
+  "comment": "",
+  "collation": "utf8mb4_unicode_ci",
+  "engine": "InnoDB"
+ },
+ "columns": [
+  {
+   "column": "id",
+   "attributes": {
+    "0": "bigint",
+    "2": "autoincrement"
+   },
+   "default": null,
+   "type": "bigint unsigned"
+  },
+  {
+   "column": "event_id",
+   "attributes": [
+    "bigint"
+   ],
+   "default": null,
+   "type": "bigint unsigned"
+  },
+  {
+   "column": "rank",
+   "attributes": [
+    "smallint"
+   ],
+   "default": null,
+   "type": "smallint unsigned"
+  },
+  {
+   "column": "points",
+   "attributes": [
+    "decimal"
+   ],
+   "default": null,
+   "type": "decimal(6,1)"
+  },
+  {
+   "column": "created_at",
+   "attributes": {
+    "0": "timestamp",
+    "3": "nullable"
+   },
+   "default": null,
+   "type": "timestamp"
+  },
+  {
+   "column": "updated_at",
+   "attributes": {
+    "0": "timestamp",
+    "3": "nullable"
+   },
+   "default": null,
+   "type": "timestamp"
+  }
+ ],
+ "indexes": [
+  {
+   "name": "points_table_rows_event_id_rank_unique",
+   "columns": [
+    "event_id",
+    "rank"
+   ],
+   "attributes": [
+    "btree",
+    "compound",
+    "unique"
+   ]
+  },
+  {
+   "name": "primary",
+   "columns": [
+    "id"
+   ],
+   "attributes": {
+    "0": "btree",
+    "3": "primary"
+   }
+  }
+ ],
+ "foreign_keys": [
+  {
+   "name": "points_table_rows_event_id_foreign",
+   "columns": [
+    "event_id"
+   ],
+   "foreign_schema": "sems",
+   "foreign_table": "events",
+   "foreign_columns": [
+    "id"
+   ],
+   "on_update": "no action",
+   "on_delete": "no action"
+  }
+ ]
+}

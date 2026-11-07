@@ -1,0 +1,134 @@
+{
+ "table": {
+  "schema": "sems",
+  "name": "result_entries",
+  "schema_qualified_name": "sems.result_entries",
+  "columns": 7,
+  "comment": "",
+  "collation": "utf8mb4_unicode_ci",
+  "engine": "InnoDB"
+ },
+ "columns": [
+  {
+   "column": "id",
+   "attributes": {
+    "0": "bigint",
+    "2": "autoincrement"
+   },
+   "default": null,
+   "type": "bigint unsigned"
+  },
+  {
+   "column": "result_version_id",
+   "attributes": [
+    "bigint"
+   ],
+   "default": null,
+   "type": "bigint unsigned"
+  },
+  {
+   "column": "event_entry_id",
+   "attributes": [
+    "bigint"
+   ],
+   "default": null,
+   "type": "bigint unsigned"
+  },
+  {
+   "column": "status",
+   "attributes": {
+    "0": "varchar",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "varchar(255)"
+  },
+  {
+   "column": "rank",
+   "attributes": {
+    "0": "smallint",
+    "3": "nullable"
+   },
+   "default": null,
+   "type": "smallint unsigned"
+  },
+  {
+   "column": "raw_score",
+   "attributes": {
+    "0": "decimal",
+    "3": "nullable"
+   },
+   "default": null,
+   "type": "decimal(8,3)"
+  },
+  {
+   "column": "created_at",
+   "attributes": [
+    "timestamp"
+   ],
+   "default": "CURRENT_TIMESTAMP",
+   "type": "timestamp"
+  }
+ ],
+ "indexes": [
+  {
+   "name": "primary",
+   "columns": [
+    "id"
+   ],
+   "attributes": {
+    "0": "btree",
+    "3": "primary"
+   }
+  },
+  {
+   "name": "result_entries_event_entry_id_foreign",
+   "columns": [
+    "event_entry_id"
+   ],
+   "attributes": [
+    "btree"
+   ]
+  },
+  {
+   "name": "result_entries_result_version_id_event_entry_id_unique",
+   "columns": [
+    "result_version_id",
+    "event_entry_id"
+   ],
+   "attributes": [
+    "btree",
+    "compound",
+    "unique"
+   ]
+  }
+ ],
+ "foreign_keys": [
+  {
+   "name": "result_entries_event_entry_id_foreign",
+   "columns": [
+    "event_entry_id"
+   ],
+   "foreign_schema": "sems",
+   "foreign_table": "event_entries",
+   "foreign_columns": [
+    "id"
+   ],
+   "on_update": "no action",
+   "on_delete": "no action"
+  },
+  {
+   "name": "result_entries_result_version_id_foreign",
+   "columns": [
+    "result_version_id"
+   ],
+   "foreign_schema": "sems",
+   "foreign_table": "result_versions",
+   "foreign_columns": [
+    "id"
+   ],
+   "on_update": "no action",
+   "on_delete": "no action"
+  }
+ ]
+}

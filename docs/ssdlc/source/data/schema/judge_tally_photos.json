@@ -1,0 +1,188 @@
+{
+ "table": {
+  "schema": "sems",
+  "name": "judge_tally_photos",
+  "schema_qualified_name": "sems.judge_tally_photos",
+  "columns": 11,
+  "comment": "",
+  "collation": "utf8mb4_unicode_ci",
+  "engine": "InnoDB"
+ },
+ "columns": [
+  {
+   "column": "id",
+   "attributes": {
+    "0": "bigint",
+    "2": "autoincrement"
+   },
+   "default": null,
+   "type": "bigint unsigned"
+  },
+  {
+   "column": "judge_assignment_id",
+   "attributes": [
+    "bigint"
+   ],
+   "default": null,
+   "type": "bigint unsigned"
+  },
+  {
+   "column": "round_id",
+   "attributes": [
+    "bigint"
+   ],
+   "default": null,
+   "type": "bigint unsigned"
+  },
+  {
+   "column": "revision",
+   "attributes": [
+    "smallint"
+   ],
+   "default": null,
+   "type": "smallint unsigned"
+  },
+  {
+   "column": "entered_by",
+   "attributes": [
+    "bigint"
+   ],
+   "default": null,
+   "type": "bigint unsigned"
+  },
+  {
+   "column": "disk",
+   "attributes": {
+    "0": "varchar",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "varchar(255)"
+  },
+  {
+   "column": "path",
+   "attributes": {
+    "0": "varchar",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "varchar(255)"
+  },
+  {
+   "column": "mime",
+   "attributes": {
+    "0": "varchar",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "varchar(255)"
+  },
+  {
+   "column": "size",
+   "attributes": [
+    "int"
+   ],
+   "default": null,
+   "type": "int unsigned"
+  },
+  {
+   "column": "sha256",
+   "attributes": {
+    "0": "char",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "char(64)"
+  },
+  {
+   "column": "created_at",
+   "attributes": [
+    "timestamp"
+   ],
+   "default": "CURRENT_TIMESTAMP",
+   "type": "timestamp"
+  }
+ ],
+ "indexes": [
+  {
+   "name": "judge_tally_photos_entered_by_foreign",
+   "columns": [
+    "entered_by"
+   ],
+   "attributes": [
+    "btree"
+   ]
+  },
+  {
+   "name": "judge_tally_photos_judge_assignment_id_round_id_index",
+   "columns": [
+    "judge_assignment_id",
+    "round_id"
+   ],
+   "attributes": [
+    "btree",
+    "compound"
+   ]
+  },
+  {
+   "name": "judge_tally_photos_round_id_foreign",
+   "columns": [
+    "round_id"
+   ],
+   "attributes": [
+    "btree"
+   ]
+  },
+  {
+   "name": "primary",
+   "columns": [
+    "id"
+   ],
+   "attributes": {
+    "0": "btree",
+    "3": "primary"
+   }
+  }
+ ],
+ "foreign_keys": [
+  {
+   "name": "judge_tally_photos_entered_by_foreign",
+   "columns": [
+    "entered_by"
+   ],
+   "foreign_schema": "sems",
+   "foreign_table": "users",
+   "foreign_columns": [
+    "id"
+   ],
+   "on_update": "no action",
+   "on_delete": "no action"
+  },
+  {
+   "name": "judge_tally_photos_judge_assignment_id_foreign",
+   "columns": [
+    "judge_assignment_id"
+   ],
+   "foreign_schema": "sems",
+   "foreign_table": "judge_assignments",
+   "foreign_columns": [
+    "id"
+   ],
+   "on_update": "no action",
+   "on_delete": "no action"
+  },
+  {
+   "name": "judge_tally_photos_round_id_foreign",
+   "columns": [
+    "round_id"
+   ],
+   "foreign_schema": "sems",
+   "foreign_table": "rounds",
+   "foreign_columns": [
+    "id"
+   ],
+   "on_update": "no action",
+   "on_delete": "no action"
+  }
+ ]
+}

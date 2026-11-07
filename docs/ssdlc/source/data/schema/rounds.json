@@ -1,0 +1,153 @@
+{
+ "table": {
+  "schema": "sems",
+  "name": "rounds",
+  "schema_qualified_name": "sems.rounds",
+  "columns": 9,
+  "comment": "",
+  "collation": "utf8mb4_unicode_ci",
+  "engine": "InnoDB"
+ },
+ "columns": [
+  {
+   "column": "id",
+   "attributes": {
+    "0": "bigint",
+    "2": "autoincrement"
+   },
+   "default": null,
+   "type": "bigint unsigned"
+  },
+  {
+   "column": "event_id",
+   "attributes": [
+    "bigint"
+   ],
+   "default": null,
+   "type": "bigint unsigned"
+  },
+  {
+   "column": "name",
+   "attributes": {
+    "0": "varchar",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "varchar(255)"
+  },
+  {
+   "column": "sequence",
+   "attributes": [
+    "smallint"
+   ],
+   "default": null,
+   "type": "smallint unsigned"
+  },
+  {
+   "column": "kind",
+   "attributes": {
+    "0": "varchar",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "varchar(255)"
+  },
+  {
+   "column": "official_version_id",
+   "attributes": {
+    "0": "bigint",
+    "3": "nullable"
+   },
+   "default": null,
+   "type": "bigint unsigned"
+  },
+  {
+   "column": "entry_order",
+   "attributes": {
+    "0": "json",
+    "3": "nullable"
+   },
+   "default": null,
+   "type": "json"
+  },
+  {
+   "column": "created_at",
+   "attributes": {
+    "0": "timestamp",
+    "3": "nullable"
+   },
+   "default": null,
+   "type": "timestamp"
+  },
+  {
+   "column": "updated_at",
+   "attributes": {
+    "0": "timestamp",
+    "3": "nullable"
+   },
+   "default": null,
+   "type": "timestamp"
+  }
+ ],
+ "indexes": [
+  {
+   "name": "primary",
+   "columns": [
+    "id"
+   ],
+   "attributes": {
+    "0": "btree",
+    "3": "primary"
+   }
+  },
+  {
+   "name": "rounds_event_id_sequence_unique",
+   "columns": [
+    "event_id",
+    "sequence"
+   ],
+   "attributes": [
+    "btree",
+    "compound",
+    "unique"
+   ]
+  },
+  {
+   "name": "rounds_official_version_id_foreign",
+   "columns": [
+    "official_version_id"
+   ],
+   "attributes": [
+    "btree"
+   ]
+  }
+ ],
+ "foreign_keys": [
+  {
+   "name": "rounds_event_id_foreign",
+   "columns": [
+    "event_id"
+   ],
+   "foreign_schema": "sems",
+   "foreign_table": "events",
+   "foreign_columns": [
+    "id"
+   ],
+   "on_update": "no action",
+   "on_delete": "no action"
+  },
+  {
+   "name": "rounds_official_version_id_foreign",
+   "columns": [
+    "official_version_id"
+   ],
+   "foreign_schema": "sems",
+   "foreign_table": "result_versions",
+   "foreign_columns": [
+    "id"
+   ],
+   "on_update": "no action",
+   "on_delete": "no action"
+  }
+ ]
+}

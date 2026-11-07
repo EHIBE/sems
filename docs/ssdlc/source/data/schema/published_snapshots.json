@@ -1,0 +1,93 @@
+{
+ "table": {
+  "schema": "sems",
+  "name": "published_snapshots",
+  "schema_qualified_name": "sems.published_snapshots",
+  "columns": 5,
+  "comment": "",
+  "collation": "utf8mb4_unicode_ci",
+  "engine": "InnoDB"
+ },
+ "columns": [
+  {
+   "column": "id",
+   "attributes": {
+    "0": "bigint",
+    "2": "autoincrement"
+   },
+   "default": null,
+   "type": "bigint unsigned"
+  },
+  {
+   "column": "edition_id",
+   "attributes": [
+    "bigint"
+   ],
+   "default": null,
+   "type": "bigint unsigned"
+  },
+  {
+   "column": "version",
+   "attributes": [
+    "int"
+   ],
+   "default": null,
+   "type": "int unsigned"
+  },
+  {
+   "column": "payload",
+   "attributes": [
+    "json"
+   ],
+   "default": null,
+   "type": "json"
+  },
+  {
+   "column": "created_at",
+   "attributes": [
+    "timestamp"
+   ],
+   "default": "CURRENT_TIMESTAMP",
+   "type": "timestamp"
+  }
+ ],
+ "indexes": [
+  {
+   "name": "primary",
+   "columns": [
+    "id"
+   ],
+   "attributes": {
+    "0": "btree",
+    "3": "primary"
+   }
+  },
+  {
+   "name": "published_snapshots_edition_id_version_unique",
+   "columns": [
+    "edition_id",
+    "version"
+   ],
+   "attributes": [
+    "btree",
+    "compound",
+    "unique"
+   ]
+  }
+ ],
+ "foreign_keys": [
+  {
+   "name": "published_snapshots_edition_id_foreign",
+   "columns": [
+    "edition_id"
+   ],
+   "foreign_schema": "sems",
+   "foreign_table": "editions",
+   "foreign_columns": [
+    "id"
+   ],
+   "on_update": "no action",
+   "on_delete": "no action"
+  }
+ ]
+}

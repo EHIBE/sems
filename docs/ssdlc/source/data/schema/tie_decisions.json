@@ -1,0 +1,129 @@
+{
+ "table": {
+  "schema": "sems",
+  "name": "tie_decisions",
+  "schema_qualified_name": "sems.tie_decisions",
+  "columns": 7,
+  "comment": "",
+  "collation": "utf8mb4_unicode_ci",
+  "engine": "InnoDB"
+ },
+ "columns": [
+  {
+   "column": "id",
+   "attributes": {
+    "0": "bigint",
+    "2": "autoincrement"
+   },
+   "default": null,
+   "type": "bigint unsigned"
+  },
+  {
+   "column": "edition_id",
+   "attributes": [
+    "bigint"
+   ],
+   "default": null,
+   "type": "bigint unsigned"
+  },
+  {
+   "column": "department_ids",
+   "attributes": [
+    "json"
+   ],
+   "default": null,
+   "type": "json"
+  },
+  {
+   "column": "decided_order",
+   "attributes": [
+    "json"
+   ],
+   "default": null,
+   "type": "json"
+  },
+  {
+   "column": "decided_by",
+   "attributes": [
+    "bigint"
+   ],
+   "default": null,
+   "type": "bigint unsigned"
+  },
+  {
+   "column": "reason",
+   "attributes": {
+    "0": "text",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "text"
+  },
+  {
+   "column": "created_at",
+   "attributes": [
+    "timestamp"
+   ],
+   "default": "CURRENT_TIMESTAMP",
+   "type": "timestamp"
+  }
+ ],
+ "indexes": [
+  {
+   "name": "primary",
+   "columns": [
+    "id"
+   ],
+   "attributes": {
+    "0": "btree",
+    "3": "primary"
+   }
+  },
+  {
+   "name": "tie_decisions_decided_by_foreign",
+   "columns": [
+    "decided_by"
+   ],
+   "attributes": [
+    "btree"
+   ]
+  },
+  {
+   "name": "tie_decisions_edition_id_index",
+   "columns": [
+    "edition_id"
+   ],
+   "attributes": [
+    "btree"
+   ]
+  }
+ ],
+ "foreign_keys": [
+  {
+   "name": "tie_decisions_decided_by_foreign",
+   "columns": [
+    "decided_by"
+   ],
+   "foreign_schema": "sems",
+   "foreign_table": "users",
+   "foreign_columns": [
+    "id"
+   ],
+   "on_update": "no action",
+   "on_delete": "no action"
+  },
+  {
+   "name": "tie_decisions_edition_id_foreign",
+   "columns": [
+    "edition_id"
+   ],
+   "foreign_schema": "sems",
+   "foreign_table": "editions",
+   "foreign_columns": [
+    "id"
+   ],
+   "on_update": "no action",
+   "on_delete": "no action"
+  }
+ ]
+}

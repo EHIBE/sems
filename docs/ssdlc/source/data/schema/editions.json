@@ -1,0 +1,152 @@
+{
+ "table": {
+  "schema": "sems",
+  "name": "editions",
+  "schema_qualified_name": "sems.editions",
+  "columns": 12,
+  "comment": "",
+  "collation": "utf8mb4_unicode_ci",
+  "engine": "InnoDB"
+ },
+ "columns": [
+  {
+   "column": "id",
+   "attributes": {
+    "0": "bigint",
+    "2": "autoincrement"
+   },
+   "default": null,
+   "type": "bigint unsigned"
+  },
+  {
+   "column": "name",
+   "attributes": {
+    "0": "varchar",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "varchar(255)"
+  },
+  {
+   "column": "year",
+   "attributes": [
+    "smallint"
+   ],
+   "default": null,
+   "type": "smallint"
+  },
+  {
+   "column": "starts_on",
+   "attributes": [
+    "date"
+   ],
+   "default": null,
+   "type": "date"
+  },
+  {
+   "column": "ends_on",
+   "attributes": [
+    "date"
+   ],
+   "default": null,
+   "type": "date"
+  },
+  {
+   "column": "status",
+   "attributes": {
+    "0": "varchar",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "varchar(255)"
+  },
+  {
+   "column": "kind",
+   "attributes": {
+    "0": "varchar",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "varchar(255)"
+  },
+  {
+   "column": "release_delay_minutes",
+   "attributes": [
+    "smallint"
+   ],
+   "default": "120",
+   "type": "smallint unsigned"
+  },
+  {
+   "column": "overall_scoring_method",
+   "attributes": {
+    "0": "varchar",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": "accumulated",
+   "type": "varchar(20)"
+  },
+  {
+   "column": "active_real_slot",
+   "attributes": {
+    "0": "tinyint",
+    "1": "stored",
+    "3": "nullable"
+   },
+   "default": null,
+   "type": "tinyint unsigned"
+  },
+  {
+   "column": "created_at",
+   "attributes": {
+    "0": "timestamp",
+    "3": "nullable"
+   },
+   "default": null,
+   "type": "timestamp"
+  },
+  {
+   "column": "updated_at",
+   "attributes": {
+    "0": "timestamp",
+    "3": "nullable"
+   },
+   "default": null,
+   "type": "timestamp"
+  }
+ ],
+ "indexes": [
+  {
+   "name": "editions_active_real_slot_unique",
+   "columns": [
+    "active_real_slot"
+   ],
+   "attributes": {
+    "0": "btree",
+    "2": "unique"
+   }
+  },
+  {
+   "name": "editions_kind_status_index",
+   "columns": [
+    "kind",
+    "status"
+   ],
+   "attributes": [
+    "btree",
+    "compound"
+   ]
+  },
+  {
+   "name": "primary",
+   "columns": [
+    "id"
+   ],
+   "attributes": {
+    "0": "btree",
+    "3": "primary"
+   }
+  }
+ ],
+ "foreign_keys": []
+}

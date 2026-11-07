@@ -1,0 +1,137 @@
+{
+ "table": {
+  "schema": "sems",
+  "name": "departments",
+  "schema_qualified_name": "sems.departments",
+  "columns": 11,
+  "comment": "",
+  "collation": "utf8mb4_unicode_ci",
+  "engine": "InnoDB"
+ },
+ "columns": [
+  {
+   "column": "id",
+   "attributes": {
+    "0": "bigint",
+    "2": "autoincrement"
+   },
+   "default": null,
+   "type": "bigint unsigned"
+  },
+  {
+   "column": "code",
+   "attributes": {
+    "0": "varchar",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "varchar(255)"
+  },
+  {
+   "column": "name",
+   "attributes": {
+    "0": "varchar",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "varchar(255)"
+  },
+  {
+   "column": "team_name",
+   "attributes": {
+    "0": "varchar",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "varchar(255)"
+  },
+  {
+   "column": "color_fill",
+   "attributes": {
+    "0": "varchar",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "varchar(255)"
+  },
+  {
+   "column": "color_text",
+   "attributes": {
+    "0": "varchar",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "varchar(255)"
+  },
+  {
+   "column": "color_outline",
+   "attributes": {
+    "0": "varchar",
+    "3": "nullable",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "varchar(255)"
+  },
+  {
+   "column": "logo_path",
+   "attributes": {
+    "0": "varchar",
+    "3": "nullable",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "varchar(255)"
+  },
+  {
+   "column": "created_at",
+   "attributes": {
+    "0": "timestamp",
+    "3": "nullable"
+   },
+   "default": null,
+   "type": "timestamp"
+  },
+  {
+   "column": "updated_at",
+   "attributes": {
+    "0": "timestamp",
+    "3": "nullable"
+   },
+   "default": null,
+   "type": "timestamp"
+  },
+  {
+   "column": "deleted_at",
+   "attributes": {
+    "0": "timestamp",
+    "3": "nullable"
+   },
+   "default": null,
+   "type": "timestamp"
+  }
+ ],
+ "indexes": [
+  {
+   "name": "departments_code_unique",
+   "columns": [
+    "code"
+   ],
+   "attributes": {
+    "0": "btree",
+    "2": "unique"
+   }
+  },
+  {
+   "name": "primary",
+   "columns": [
+    "id"
+   ],
+   "attributes": {
+    "0": "btree",
+    "3": "primary"
+   }
+  }
+ ],
+ "foreign_keys": []
+}
