@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1250" viewBox="0 0 1300 1250">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" fill="#222222"/>
+</marker>
+</defs>
+<rect width="1300" height="1250" fill="#ffffff"/>
+<line x1="312" y1="50" x2="312" y2="1060" stroke="#1b5e20" stroke-width="3" stroke-dasharray="14 8"/>
+<text x="240" y="1085" font-family="Arial" font-size="22" font-weight="bold" fill="#1b5e20">B1 internet | host</text>
+<line x1="998" y1="50" x2="998" y2="1060" stroke="#1b5e20" stroke-width="3" stroke-dasharray="14 8"/>
+<text x="1005" y="1055" font-family="Arial" font-size="22" font-weight="bold" fill="#1b5e20">B4 app | data</text>
+<line x1="480" y1="200" x2="990" y2="200" stroke="#1b5e20" stroke-width="3" stroke-dasharray="14 8"/>
+<text x="610" y="228" font-family="Arial" font-size="22" font-weight="bold" fill="#1b5e20">B2 public | signed in</text>
+<rect x="20" y="60" width="180" height="110" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<text x="110" y="105" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">Public</text>
+<text x="110" y="140" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">viewer</text>
+<rect x="20" y="245" width="180" height="110" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<text x="110" y="290" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">Staff</text>
+<text x="110" y="325" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">browser</text>
+<rect x="8" y="400" width="210" height="330" fill="none" stroke="#555555" stroke-width="2.5" stroke-dasharray="12 7"/>
+<text x="20" y="428" font-family="Arial" font-size="22" fill="#555555">B3 device</text>
+<rect x="20" y="445" width="180" height="100" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<text x="110" y="487" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">Volunteer or</text>
+<text x="110" y="520" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">judge PWA</text>
+<line x1="70" y1="545" x2="70" y2="603" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="82" y="582" font-family="Arial" font-size="22" fill="#222222">save</text>
+<rect x="20" y="605" width="180" height="110" fill="#f2f2f2" stroke="#222222" stroke-width="2"/>
+<line x1="38" y1="605" x2="38" y2="715" stroke="#222222" stroke-width="2"/>
+<text x="118" y="640" font-family="Arial" font-size="22" font-weight="bold" fill="#222222" text-anchor="middle">IndexedDB</text>
+<text x="118" y="670" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">outbox, token,</text>
+<text x="118" y="698" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">photos</text>
+<rect x="330" y="60" width="140" height="980" rx="24" fill="#f2f2f2" stroke="#222222" stroke-width="3"/>
+<text x="400" y="560" font-family="Arial" font-size="28" font-weight="bold" fill="#222222" text-anchor="middle">nginx</text>
+<text x="400" y="600" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">TLS,</text>
+<text x="400" y="628" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">rate</text>
+<text x="400" y="656" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">zones,</text>
+<text x="400" y="684" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">cached</text>
+<text x="400" y="712" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">shell</text>
+<line x1="202" y1="135" x2="328" y2="135" stroke="#222222" stroke-width="2.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="208" y="100" font-family="Arial" font-size="22" fill="#222222">GET /,</text>
+<text x="208" y="125" font-family="Arial" font-size="22" fill="#222222">JSON</text>
+<line x1="202" y1="320" x2="328" y2="320" stroke="#222222" stroke-width="2.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="208" y="285" font-family="Arial" font-size="22" fill="#222222">HTTPS</text>
+<text x="208" y="310" font-family="Arial" font-size="22" fill="#222222">session</text>
+<line x1="202" y1="510" x2="328" y2="510" stroke="#222222" stroke-width="2.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="222" y="475" font-family="Arial" font-size="22" fill="#222222">token,</text>
+<text x="222" y="500" font-family="Arial" font-size="22" fill="#222222">WSS</text>
+<rect x="600" y="60" width="300" height="110" rx="20" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="750" y="95" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">Public page,</text>
+<text x="750" y="125" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">board route,</text>
+<text x="750" y="153" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">no session, no cookie</text>
+<rect x="600" y="245" width="300" height="110" rx="20" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="750" y="280" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">API /api/v1</text>
+<text x="750" y="310" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">Sanctum tokens,</text>
+<text x="750" y="338" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">Idempotency-Key</text>
+<rect x="600" y="405" width="300" height="110" rx="20" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="750" y="440" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">Four panels</text>
+<text x="750" y="470" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">session, CSRF,</text>
+<text x="750" y="498" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">broadcasting auth</text>
+<rect x="600" y="565" width="300" height="110" rx="20" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="750" y="600" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">Reverb</text>
+<text x="750" y="630" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">private channels,</text>
+<text x="750" y="658" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">loopback port</text>
+<rect x="585" y="712" width="330" height="320" fill="none" stroke="#555555" stroke-width="2.5" stroke-dasharray="12 7"/>
+<text x="598" y="740" font-family="Arial" font-size="22" fill="#555555">B6 no request</text>
+<rect x="600" y="755" width="300" height="100" rx="20" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="750" y="795" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">Queue workers</text>
+<text x="750" y="828" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">notifications</text>
+<rect x="600" y="905" width="300" height="110" rx="20" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="750" y="940" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">Scheduler</text>
+<text x="750" y="970" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">release run each</text>
+<text x="750" y="998" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">minute, backups</text>
+<line x1="472" y1="115" x2="598" y2="115" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="478" y="105" font-family="Arial" font-size="22" fill="#222222">shell miss</text>
+<line x1="472" y1="300" x2="598" y2="300" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="478" y="290" font-family="Arial" font-size="22" fill="#222222">/api/v1</text>
+<line x1="472" y1="460" x2="598" y2="460" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="478" y="450" font-family="Arial" font-size="22" fill="#222222">session</text>
+<line x1="472" y1="620" x2="598" y2="620" stroke="#222222" stroke-width="2.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="478" y="610" font-family="Arial" font-size="22" fill="#222222">WSS /app</text>
+<rect x="1010" y="60" width="230" height="110" fill="#f2f2f2" stroke="#222222" stroke-width="2"/>
+<line x1="1028" y1="60" x2="1028" y2="170" stroke="#222222" stroke-width="2"/>
+<text x="1130" y="102" font-family="Arial" font-size="22" font-weight="bold" fill="#222222" text-anchor="middle">Snapshot file</text>
+<text x="1130" y="135" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">standings.json</text>
+<rect x="1010" y="245" width="230" height="110" fill="#f2f2f2" stroke="#222222" stroke-width="2"/>
+<line x1="1028" y1="245" x2="1028" y2="355" stroke="#222222" stroke-width="2"/>
+<text x="1130" y="287" font-family="Arial" font-size="22" font-weight="bold" fill="#222222" text-anchor="middle">Private disk</text>
+<text x="1130" y="320" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">photos, backups</text>
+<rect x="1010" y="405" width="230" height="610" fill="#f2f2f2" stroke="#222222" stroke-width="2"/>
+<line x1="1028" y1="405" x2="1028" y2="1015" stroke="#222222" stroke-width="2"/>
+<text x="1130" y="650" font-family="Arial" font-size="26" font-weight="bold" fill="#222222" text-anchor="middle">MySQL</text>
+<text x="1130" y="690" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">results, users,</text>
+<text x="1130" y="718" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">judges, audit,</text>
+<text x="1130" y="746" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">sessions, tokens,</text>
+<text x="1130" y="774" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">queue jobs</text>
+<polyline points="1125,60 1125,42 400,42 400,58" fill="none" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="560" y="33" font-family="Arial" font-size="22" fill="#222222">file served by nginx, no PHP</text>
+<line x1="1010" y1="140" x2="902" y2="140" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="908" y="130" font-family="Arial" font-size="22" fill="#222222">read</text>
+<line x1="900" y1="280" x2="1008" y2="280" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="906" y="270" font-family="Arial" font-size="22" fill="#222222">photos</text>
+<polyline points="900,335 980,335 980,430 1008,430" fill="none" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="906" y="325" font-family="Arial" font-size="22" fill="#222222">rows</text>
+<line x1="900" y1="475" x2="1008" y2="475" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="906" y="465" font-family="Arial" font-size="22" fill="#222222">rows</text>
+<line x1="880" y1="755" x2="880" y2="677" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="768" y="705" font-family="Arial" font-size="22" fill="#222222">broadcast</text>
+<line x1="900" y1="805" x2="1008" y2="805" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="922" y="795" font-family="Arial" font-size="22" fill="#222222">jobs</text>
+<line x1="900" y1="960" x2="1008" y2="960" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="922" y="950" font-family="Arial" font-size="22" fill="#222222">release</text>
+<polyline points="760,1015 760,1105 1262,1105 1262,115 1242,115" fill="none" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="775" y="1097" font-family="Arial" font-size="22" fill="#222222">atomic write of standings.json</text>
+<polyline points="700,1015 700,1145 1288,1145 1288,300 1242,300" fill="none" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="775" y="1137" font-family="Arial" font-size="22" fill="#222222">backup archives</text>
+<line x1="20" y1="1205" x2="100" y2="1205" stroke="#1b5e20" stroke-width="3" stroke-dasharray="14 8"/>
+<text x="110" y="1213" font-family="Arial" font-size="22" fill="#222222">trust boundary</text>
+<rect x="300" y="1185" width="60" height="40" rx="14" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<text x="370" y="1213" font-family="Arial" font-size="22" fill="#222222">process</text>
+<rect x="490" y="1185" width="60" height="40" fill="#f2f2f2" stroke="#222222" stroke-width="2"/>
+<line x1="505" y1="1185" x2="505" y2="1225" stroke="#222222" stroke-width="2"/>
+<text x="560" y="1213" font-family="Arial" font-size="22" fill="#222222">data store</text>
+<rect x="710" y="1185" width="60" height="40" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<text x="780" y="1213" font-family="Arial" font-size="22" fill="#222222">external entity</text>
+</svg>

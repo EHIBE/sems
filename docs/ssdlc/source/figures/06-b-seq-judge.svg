@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1438" viewBox="0 0 1300 1438">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#222222"/></marker></defs>
+<rect width="1300" height="1438" fill="#ffffff"/>
+<line x1="141" y1="112" x2="141" y2="1422" stroke="#555555" stroke-width="2" stroke-dasharray="6 6"/>
+<rect x="20" y="20" width="242" height="92" fill="#d9d9d9" stroke="#222222" stroke-width="2"/>
+<text x="141" y="58" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">Judge app</text>
+<text x="141" y="92" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">PWA</text>
+<line x1="396" y1="112" x2="396" y2="1422" stroke="#555555" stroke-width="2" stroke-dasharray="6 6"/>
+<rect x="274" y="20" width="242" height="92" fill="#d9d9d9" stroke="#222222" stroke-width="2"/>
+<text x="396" y="58" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">Judging</text>
+<text x="396" y="92" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">API</text>
+<line x1="650" y1="112" x2="650" y2="1422" stroke="#555555" stroke-width="2" stroke-dasharray="6 6"/>
+<rect x="529" y="20" width="242" height="92" fill="#d9d9d9" stroke="#222222" stroke-width="2"/>
+<text x="650" y="58" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">Judging</text>
+<text x="650" y="92" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">Actions</text>
+<line x1="904" y1="112" x2="904" y2="1422" stroke="#555555" stroke-width="2" stroke-dasharray="6 6"/>
+<rect x="783" y="20" width="242" height="92" fill="#d9d9d9" stroke="#222222" stroke-width="2"/>
+<text x="904" y="58" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">Submit</text>
+<text x="904" y="92" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">ResultAction</text>
+<line x1="1159" y1="112" x2="1159" y2="1422" stroke="#555555" stroke-width="2" stroke-dasharray="6 6"/>
+<rect x="1038" y="20" width="242" height="92" fill="#d9d9d9" stroke="#222222" stroke-width="2"/>
+<text x="1159" y="58" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">MySQL</text>
+<line x1="14" y1="144" x2="1286" y2="144" stroke="#555555" stroke-width="2" stroke-dasharray="4 6"/>
+<rect x="24" y="126" width="264" height="34" fill="#1b5e20"/>
+<text x="34" y="151" font-family="Arial" font-size="22" font-weight="bold" fill="#ffffff" text-anchor="start">Login, once per event</text>
+<line x1="141" y1="210" x2="390" y2="210" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="67" y="172" width="402" height="30" fill="#ffffff"/>
+<text x="71" y="196" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">POST /auth/judge/login handle, PIN</text>
+<line x1="396" y1="268" x2="644" y2="268" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="426" y="230" width="194" height="30" fill="#ffffff"/>
+<text x="430" y="254" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">LoginJudgeAction</text>
+<line x1="650" y1="326" x2="1153" y2="326" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="674" y="288" width="460" height="30" fill="#ffffff"/>
+<text x="678" y="312" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">lock judges row, check PIN on each seat</text>
+<line x1="650" y1="384" x2="147" y2="384" stroke="#222222" stroke-width="2" stroke-dasharray="10 7" marker-end="url(#arrow)"/>
+<rect x="177" y="346" width="437" height="30" fill="#ffffff"/>
+<text x="181" y="370" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">token judge:event:{id}, assignment_id</text>
+<rect x="27" y="414" width="1247" height="76" fill="#f2f2f2" stroke="#555555" stroke-width="2"/>
+<text x="39" y="440" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">Wrong PIN: 401. Fifth failure in a row: 429 for 15 minutes, the same answer</text>
+<text x="39" y="470" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">for an unknown handle. Token ends 6 hours after the last session (D42)</text>
+<line x1="14" y1="518" x2="1286" y2="518" stroke="#555555" stroke-width="2" stroke-dasharray="4 6"/>
+<rect x="24" y="500" width="484" height="34" fill="#1b5e20"/>
+<text x="34" y="525" font-family="Arial" font-size="22" font-weight="bold" fill="#ffffff" text-anchor="start">Score: a coalesced outbox item per round</text>
+<line x1="141" y1="584" x2="390" y2="584" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="15" y="546" width="507" height="30" fill="#ffffff"/>
+<text x="19" y="570" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">PUT rounds/{round}/scores: revision, scores</text>
+<line x1="650" y1="642" x2="1153" y2="642" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="651" y="604" width="507" height="30" fill="#ffffff"/>
+<text x="655" y="628" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">lock setup and seat, check revision, upsert</text>
+<line x1="650" y1="700" x2="147" y2="700" stroke="#222222" stroke-width="2" stroke-dasharray="10 7" marker-end="url(#arrow)"/>
+<rect x="189" y="662" width="414" height="30" fill="#ffffff"/>
+<text x="193" y="686" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">200 own scores, or 409 round-locked</text>
+<line x1="14" y1="736" x2="1286" y2="736" stroke="#555555" stroke-width="2" stroke-dasharray="4 6"/>
+<rect x="24" y="718" width="519" height="34" fill="#1b5e20"/>
+<text x="34" y="743" font-family="Arial" font-size="22" font-weight="bold" fill="#ffffff" text-anchor="start">Lock, then tabulate in the same transaction</text>
+<line x1="141" y1="802" x2="390" y2="802" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="125" y="764" width="286" height="30" fill="#ffffff"/>
+<text x="129" y="788" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">POST rounds/{round}/lock</text>
+<line x1="650" y1="860" x2="1153" y2="860" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="703" y="822" width="402" height="30" fill="#ffffff"/>
+<text x="707" y="846" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">all scored? insert lock row, audit</text>
+<path d="M 650 912 h 46 v 30 h -42" fill="none" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="702" y="916" width="437" height="30" fill="#ffffff"/>
+<text x="706" y="939" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">all active judges locked? method set?</text>
+<path d="M 650 986 h 46 v 30 h -42" fill="none" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="702" y="990" width="449" height="30" fill="#ffffff"/>
+<text x="706" y="1013" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">TabulateAverage on integer thousandths</text>
+<line x1="650" y1="1066" x2="898" y2="1066" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="599" y="1028" width="356" height="30" fill="#ffffff"/>
+<text x="603" y="1052" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">system actor: ranks and totals</text>
+<line x1="904" y1="1124" x2="1153" y2="1124" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="830" y="1086" width="402" height="30" fill="#ffffff"/>
+<text x="834" y="1110" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">version Submitted, created_by null</text>
+<line x1="650" y1="1182" x2="1153" y2="1182" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="692" y="1144" width="426" height="30" fill="#ffffff"/>
+<text x="696" y="1168" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">tabulations row: inputs_hash, output</text>
+<line x1="650" y1="1240" x2="147" y2="1240" stroke="#222222" stroke-width="2" stroke-dasharray="10 7" marker-end="url(#arrow)"/>
+<rect x="183" y="1202" width="426" height="30" fill="#ffffff"/>
+<text x="187" y="1226" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">200 locked, revision, locked_at only</text>
+<rect x="27" y="1270" width="1247" height="106" fill="#f2f2f2" stroke="#555555" stroke-width="2"/>
+<text x="39" y="1296" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">Method unset or not built: TabulationBlocked, round stays locked, SSG and COA told.</text>
+<text x="39" y="1326" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">COA unlock: lock row closed once, scores copied to revision + 1. Refused once</text>
+<text x="39" y="1356" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">a version of that scope is Approved, Locked or Reopened.</text>
+</svg>

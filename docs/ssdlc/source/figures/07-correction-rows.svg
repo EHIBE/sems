@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1000" viewBox="0 0 1300 1000">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#222222"/>
+</marker>
+</defs>
+<rect width="1300" height="1000" fill="#ffffff"/>
+<rect x="20" y="20" width="1260" height="860" fill="none" stroke="#555555" stroke-width="2" stroke-dasharray="12 8"/>
+<text x="40" y="58" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">One database transaction: COA corrects and approves (T5)</text>
+<text x="40" y="92" font-family="Arial" font-size="22" fill="#222222">Row lock on version 1 first, then expected_version_number is checked</text>
+
+<rect x="50" y="130" width="360" height="250" fill="#f2f2f2" stroke="#222222" stroke-width="2"/>
+<text x="68" y="168" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">result_versions v1</text>
+<text x="68" y="208" font-family="Arial" font-size="22" fill="#222222">version_number 1</text>
+<text x="68" y="243" font-family="Arial" font-size="22" fill="#222222">Content columns and</text>
+<text x="68" y="273" font-family="Arial" font-size="22" fill="#222222">result_entries unchanged</text>
+<text x="68" y="313" font-family="Arial" font-size="22" font-weight="bold" fill="#222222">Only state moves:</text>
+<text x="68" y="345" font-family="Arial" font-size="22" fill="#222222">under_review to superseded</text>
+
+<rect x="500" y="130" width="360" height="250" fill="#ffffff" stroke="#1b5e20" stroke-width="4"/>
+<text x="518" y="168" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">result_versions v2</text>
+<text x="518" y="200" font-family="Arial" font-size="22" fill="#222222">New row</text>
+<text x="518" y="240" font-family="Arial" font-size="22" fill="#222222">version_number 2</text>
+<text x="518" y="275" font-family="Arial" font-size="22" fill="#222222">corrected = true</text>
+<text x="518" y="310" font-family="Arial" font-size="22" fill="#222222">state approved</text>
+<text x="518" y="345" font-family="Arial" font-size="22" fill="#222222">approved_at, release_at set</text>
+
+<rect x="950" y="130" width="300" height="250" fill="#f2f2f2" stroke="#222222" stroke-width="2"/>
+<text x="968" y="168" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">events</text>
+<text x="968" y="208" font-family="Arial" font-size="22" fill="#222222">official_version_id</text>
+<text x="968" y="243" font-family="Arial" font-size="22" fill="#222222">Mutable pointer,</text>
+<text x="968" y="273" font-family="Arial" font-size="22" fill="#222222">moved through the</text>
+<text x="968" y="303" font-family="Arial" font-size="22" fill="#222222">Events Action</text>
+
+<line x1="410" y1="255" x2="494" y2="255" stroke="#222222" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="440" y="420" font-family="Arial" font-size="22" fill="#222222" text-anchor="end">Copy of v1 entries,</text>
+<text x="440" y="448" font-family="Arial" font-size="22" fill="#222222" text-anchor="end">changed by COA</text>
+<line x1="452" y1="255" x2="452" y2="455" stroke="#555555" stroke-width="2" stroke-dasharray="6 6"/>
+
+<line x1="950" y1="255" x2="866" y2="255" stroke="#222222" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="880" y="420" font-family="Arial" font-size="22" fill="#222222">Pointer now</text>
+<text x="880" y="448" font-family="Arial" font-size="22" fill="#222222">names v2</text>
+<line x1="908" y1="255" x2="908" y2="400" stroke="#555555" stroke-width="2" stroke-dasharray="6 6"/>
+
+<rect x="50" y="560" width="360" height="200" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<text x="68" y="598" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">result_entries</text>
+<text x="68" y="638" font-family="Arial" font-size="22" fill="#222222">New rows for v2:</text>
+<text x="68" y="673" font-family="Arial" font-size="22" fill="#222222">rank, status, raw score</text>
+<text x="68" y="708" font-family="Arial" font-size="22" fill="#222222">Insert-only</text>
+
+<rect x="470" y="560" width="380" height="200" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<text x="488" y="598" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">verification_decisions</text>
+<text x="488" y="638" font-family="Arial" font-size="22" fill="#222222">decision corrected_approved</text>
+<text x="488" y="673" font-family="Arial" font-size="22" fill="#222222">reason of 10 or more</text>
+<text x="488" y="703" font-family="Arial" font-size="22" fill="#222222">characters. Insert-only</text>
+
+<rect x="910" y="560" width="340" height="200" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<text x="928" y="598" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">audit_log</text>
+<text x="928" y="638" font-family="Arial" font-size="22" fill="#222222">action result.corrected</text>
+<text x="928" y="673" font-family="Arial" font-size="22" fill="#222222">before and after values</text>
+<text x="928" y="708" font-family="Arial" font-size="22" fill="#222222">Insert-only</text>
+
+<path d="M 540 380 L 540 480 L 230 480 L 230 552" fill="none" stroke="#222222" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="660" y1="380" x2="660" y2="552" stroke="#222222" stroke-width="3" marker-end="url(#arrow)"/>
+<path d="M 760 380 L 760 500 L 1080 500 L 1080 552" fill="none" stroke="#222222" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="250" y="520" font-family="Arial" font-size="22" fill="#222222">inserted with v2</text>
+<text x="678" y="530" font-family="Arial" font-size="22" fill="#222222">inserted</text>
+<text x="1098" y="530" font-family="Arial" font-size="22" fill="#222222">inserted</text>
+
+<text x="50" y="820" font-family="Arial" font-size="22" fill="#222222">If any step fails, the whole transaction rolls back and nothing above is written.</text>
+<text x="50" y="852" font-family="Arial" font-size="22" fill="#222222">The model refuses an update of v1 content and any delete of these rows.</text>
+
+<rect x="20" y="910" width="1260" height="70" fill="#f2f2f2" stroke="#222222" stroke-width="2"/>
+<text x="40" y="954" font-family="Arial" font-size="22" fill="#222222">After commit: domain events dispatch (ShouldDispatchAfterCommit), so notifications never describe a rolled-back change</text>
+</svg>

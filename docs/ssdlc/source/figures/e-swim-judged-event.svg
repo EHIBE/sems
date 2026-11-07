@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1500" viewBox="0 0 1300 1500">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#222222"/></marker></defs>
+<rect width="1300" height="1500" fill="#ffffff"/>
+<rect x="0" y="0" width="325" height="1500" fill="#f2f2f2"/>
+<rect x="6" y="6" width="313" height="72" fill="#d9d9d9" stroke="#222222" stroke-width="2"/>
+<text x="162" y="51" font-family="Arial" font-size="26" font-weight="bold" fill="#222222" text-anchor="middle">Judge</text>
+<rect x="325" y="0" width="325" height="1500" fill="#ffffff"/>
+<rect x="331" y="6" width="313" height="72" fill="#d9d9d9" stroke="#222222" stroke-width="2"/>
+<text x="488" y="51" font-family="Arial" font-size="26" font-weight="bold" fill="#222222" text-anchor="middle">Judge app</text>
+<line x1="325" y1="0" x2="325" y2="1500" stroke="#555555" stroke-width="2"/>
+<rect x="650" y="0" width="325" height="1500" fill="#f2f2f2"/>
+<rect x="656" y="6" width="313" height="72" fill="#d9d9d9" stroke="#222222" stroke-width="2"/>
+<text x="812" y="51" font-family="Arial" font-size="26" font-weight="bold" fill="#222222" text-anchor="middle">SEMS server</text>
+<line x1="650" y1="0" x2="650" y2="1500" stroke="#555555" stroke-width="2"/>
+<rect x="975" y="0" width="325" height="1500" fill="#ffffff"/>
+<rect x="981" y="6" width="313" height="72" fill="#d9d9d9" stroke="#222222" stroke-width="2"/>
+<text x="1138" y="51" font-family="Arial" font-size="26" font-weight="bold" fill="#222222" text-anchor="middle">SSG and COA</text>
+<line x1="975" y1="0" x2="975" y2="1500" stroke="#555555" stroke-width="2"/>
+<rect x="1" y="1" width="1298" height="1498" fill="none" stroke="#222222" stroke-width="2"/>
+<polyline points="162,124 162,154" fill="none" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<polyline points="288,192 812,192 812,245" fill="none" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<polyline points="688,300 612,300" fill="none" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<polyline points="812,355 812,374" fill="none" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<polyline points="688,425 162,425 162,502" fill="none" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<polyline points="162,578 162,612" fill="none" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<polyline points="288,650 488,650 488,708" fill="none" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<polyline points="612,760 812,760 812,805" fill="none" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<polyline points="688,860 612,860" fill="none" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<polyline points="812,915 812,965 288,965" fill="none" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<polyline points="162,1003 162,1060 688,1060" fill="none" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<polyline points="938,1060 1138,1060 1138,1112" fill="none" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<polyline points="812,1098 812,1118" fill="none" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<polyline points="688,1160 612,1160" fill="none" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<polyline points="812,1202 812,1224" fill="none" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<polyline points="948,1265 1012,1265" fill="none" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<polyline points="812,1306 812,1327" fill="none" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<polyline points="938,1365 1138,1365 1138,1417" fill="none" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<circle cx="162" cy="108" r="16" fill="#222222"/>
+<rect x="38" y="154" width="250" height="76" rx="12" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="162" y="185" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">Enter handle and</text>
+<text x="162" y="212" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">six-digit PIN</text>
+<circle cx="42" cy="158" r="18" fill="#1b5e20" stroke="#ffffff" stroke-width="2"/>
+<text x="42" y="166" font-family="Arial" font-size="22" font-weight="bold" fill="#ffffff" text-anchor="middle">1</text>
+<polygon points="812,245 938,300 812,355 688,300" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="812" y="293" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">PIN fits an</text>
+<text x="812" y="320" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">open seat?</text>
+<rect x="362" y="262" width="250" height="76" rx="4" fill="#d9d9d9" stroke="#222222" stroke-width="2.5" stroke-dasharray="9 6"/>
+<text x="488" y="293" font-family="Arial" font-size="22" font-weight="bold" fill="#222222" text-anchor="middle">E1 401; fifth miss</text>
+<text x="488" y="320" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">locks 15 minutes</text>
+<rect x="688" y="374" width="250" height="103" rx="12" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="812" y="404" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">Token for one</text>
+<text x="812" y="432" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">event, ends 6 h</text>
+<text x="812" y="458" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">after last session</text>
+<circle cx="692" cy="378" r="18" fill="#1b5e20" stroke="#ffffff" stroke-width="2"/>
+<text x="692" y="386" font-family="Arial" font-size="22" font-weight="bold" fill="#ffffff" text-anchor="middle">2</text>
+<rect x="38" y="502" width="250" height="76" rx="12" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="162" y="533" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">Accept notice,</text>
+<text x="162" y="560" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">open the round</text>
+<circle cx="42" cy="506" r="18" fill="#1b5e20" stroke="#ffffff" stroke-width="2"/>
+<text x="42" y="514" font-family="Arial" font-size="22" font-weight="bold" fill="#ffffff" text-anchor="middle">3</text>
+<rect x="38" y="612" width="250" height="76" rx="12" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="162" y="643" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">Score each entry</text>
+<text x="162" y="670" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">per criterion</text>
+<circle cx="42" cy="616" r="18" fill="#1b5e20" stroke="#ffffff" stroke-width="2"/>
+<text x="42" y="624" font-family="Arial" font-size="22" font-weight="bold" fill="#ffffff" text-anchor="middle">4</text>
+<rect x="362" y="708" width="250" height="103" rx="12" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="488" y="740" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">Check scale, save</text>
+<text x="488" y="766" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">draft, send after</text>
+<text x="488" y="794" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">800 ms pause</text>
+<circle cx="366" cy="712" r="18" fill="#1b5e20" stroke="#ffffff" stroke-width="2"/>
+<text x="366" y="720" font-family="Arial" font-size="22" font-weight="bold" fill="#ffffff" text-anchor="middle">5</text>
+<polygon points="812,805 938,860 812,915 688,860" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="812" y="853" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">Round open,</text>
+<text x="812" y="880" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">revision ok?</text>
+<rect x="362" y="822" width="250" height="76" rx="4" fill="#d9d9d9" stroke="#222222" stroke-width="2.5" stroke-dasharray="9 6"/>
+<text x="488" y="853" font-family="Arial" font-size="22" font-weight="bold" fill="#222222" text-anchor="middle">E2 409 locked</text>
+<text x="488" y="880" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">or 422 bad score</text>
+<rect x="38" y="927" width="250" height="76" rx="12" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="162" y="958" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">Review, tap Lock</text>
+<text x="162" y="985" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">and submit</text>
+<circle cx="42" cy="931" r="18" fill="#1b5e20" stroke="#ffffff" stroke-width="2"/>
+<text x="42" y="939" font-family="Arial" font-size="22" font-weight="bold" fill="#ffffff" text-anchor="middle">6</text>
+<rect x="688" y="1022" width="250" height="76" rx="12" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="812" y="1053" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">All scored: lock</text>
+<text x="812" y="1080" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">row, audit, notify</text>
+<circle cx="692" cy="1026" r="18" fill="#1b5e20" stroke="#ffffff" stroke-width="2"/>
+<text x="692" y="1034" font-family="Arial" font-size="22" font-weight="bold" fill="#ffffff" text-anchor="middle">7</text>
+<rect x="1012" y="1112" width="250" height="76" rx="12" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="1138" y="1143" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">See 3 of 5</text>
+<text x="1138" y="1170" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">judges locked</text>
+<circle cx="1016" cy="1116" r="18" fill="#1b5e20" stroke="#ffffff" stroke-width="2"/>
+<text x="1016" y="1124" font-family="Arial" font-size="22" font-weight="bold" fill="#ffffff" text-anchor="middle">8</text>
+<polygon points="812,1118 938,1160 812,1202 688,1160" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="812" y="1166" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">All locked?</text>
+<rect x="362" y="1122" width="250" height="76" rx="4" fill="#d9d9d9" stroke="#222222" stroke-width="2.5" stroke-dasharray="9 6"/>
+<text x="488" y="1153" font-family="Arial" font-size="22" font-weight="bold" fill="#222222" text-anchor="middle">E3 Wait for the</text>
+<text x="488" y="1180" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">other judges</text>
+<polygon points="812,1224 948,1265 812,1306 678,1265" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="812" y="1272" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">Method built?</text>
+<rect x="1012" y="1214" width="250" height="103" rx="4" fill="#d9d9d9" stroke="#222222" stroke-width="2.5" stroke-dasharray="9 6"/>
+<text x="1138" y="1244" font-family="Arial" font-size="22" font-weight="bold" fill="#222222" text-anchor="middle">E4 Blocked: SSG,</text>
+<text x="1138" y="1272" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">COA told; COA can</text>
+<text x="1138" y="1298" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">enter the ranking</text>
+<rect x="688" y="1327" width="250" height="76" rx="12" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="812" y="1358" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">Tabulate, submit</text>
+<text x="812" y="1385" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">as system actor</text>
+<circle cx="692" cy="1331" r="18" fill="#1b5e20" stroke="#ffffff" stroke-width="2"/>
+<text x="692" y="1339" font-family="Arial" font-size="22" font-weight="bold" fill="#ffffff" text-anchor="middle">9</text>
+<rect x="1012" y="1417" width="250" height="76" rx="12" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="1138" y="1448" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">COA verifies it</text>
+<text x="1138" y="1475" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">like any result</text>
+<circle cx="1016" cy="1421" r="18" fill="#1b5e20" stroke="#ffffff" stroke-width="2"/>
+<text x="1016" y="1429" font-family="Arial" font-size="22" font-weight="bold" fill="#ffffff" text-anchor="middle">10</text>
+<rect x="168" y="126" width="149" height="28" fill="#ffffff" opacity="0.92"/>
+<text x="172" y="147" font-family="Arial" font-size="22" fill="#222222" text-anchor="start">round starts</text>
+<rect x="487" y="162" width="126" height="28" fill="#ffffff" opacity="0.92"/>
+<text x="550" y="183" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">POST login</text>
+<rect x="633" y="270" width="33" height="28" fill="#ffffff" opacity="0.92"/>
+<text x="650" y="291" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">no</text>
+<rect x="818" y="351" width="45" height="28" fill="#ffffff" opacity="0.92"/>
+<text x="822" y="372" font-family="Arial" font-size="22" fill="#222222" text-anchor="start">yes</text>
+<rect x="391" y="395" width="68" height="28" fill="#ffffff" opacity="0.92"/>
+<text x="425" y="416" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">token</text>
+<rect x="168" y="582" width="196" height="28" fill="#ffffff" opacity="0.92"/>
+<text x="172" y="603" font-family="Arial" font-size="22" fill="#222222" text-anchor="start">entries in order</text>
+<rect x="348" y="620" width="80" height="28" fill="#ffffff" opacity="0.92"/>
+<text x="388" y="641" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">scores</text>
+<rect x="650" y="730" width="126" height="28" fill="#ffffff" opacity="0.92"/>
+<text x="712" y="751" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">PUT scores</text>
+<rect x="633" y="830" width="33" height="28" fill="#ffffff" opacity="0.92"/>
+<text x="650" y="851" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">no</text>
+<rect x="452" y="935" width="196" height="28" fill="#ffffff" opacity="0.92"/>
+<text x="550" y="956" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">yes: draft saved</text>
+<rect x="368" y="1030" width="114" height="28" fill="#ffffff" opacity="0.92"/>
+<text x="425" y="1051" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">POST lock</text>
+<rect x="986" y="1030" width="103" height="28" fill="#ffffff" opacity="0.92"/>
+<text x="1038" y="1051" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">progress</text>
+<rect x="818" y="1095" width="80" height="28" fill="#ffffff" opacity="0.92"/>
+<text x="822" y="1116" font-family="Arial" font-size="22" fill="#222222" text-anchor="start">locked</text>
+<rect x="633" y="1130" width="33" height="28" fill="#ffffff" opacity="0.92"/>
+<text x="650" y="1151" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">no</text>
+<rect x="818" y="1200" width="45" height="28" fill="#ffffff" opacity="0.92"/>
+<text x="822" y="1220" font-family="Arial" font-size="22" fill="#222222" text-anchor="start">yes</text>
+<rect x="963" y="1235" width="33" height="28" fill="#ffffff" opacity="0.92"/>
+<text x="980" y="1256" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">no</text>
+<rect x="818" y="1304" width="45" height="28" fill="#ffffff" opacity="0.92"/>
+<text x="822" y="1325" font-family="Arial" font-size="22" fill="#222222" text-anchor="start">yes</text>
+<rect x="980" y="1335" width="114" height="28" fill="#ffffff" opacity="0.92"/>
+<text x="1038" y="1356" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">Submitted</text>
+</svg>

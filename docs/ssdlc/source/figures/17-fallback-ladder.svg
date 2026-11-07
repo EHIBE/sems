@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1480" viewBox="0 0 1300 1480">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#222222"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1300" height="1480" fill="#ffffff"/>
+
+  <g font-family="Arial" fill="#222222">
+    <rect x="130" y="20" width="640" height="90" rx="10" fill="#f2f2f2" stroke="#222222" stroke-width="3"/>
+    <text x="450" y="56" font-size="26" font-weight="bold" text-anchor="middle">Nov 20 checkpoint or event-day incident</text>
+    <text x="450" y="90" font-size="22" text-anchor="middle">measure of MVP-1 to MVP-8, or a symptom</text>
+    <line x1="450" y1="110" x2="450" y2="158" stroke="#222222" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="465" y="142" font-size="22">starts at</text>
+
+    <rect x="130" y="160" width="640" height="150" rx="10" fill="#ffffff" stroke="#1b5e20" stroke-width="4"/>
+    <text x="150" y="198" font-size="26" font-weight="bold">FB-0 Normal: full SEMS</text>
+    <text x="150" y="234" font-size="22">60 percent or more at Nov 20,</text>
+    <text x="150" y="266" font-size="22">and the core loop stable</text>
+
+    <line x1="300" y1="310" x2="300" y2="458" stroke="#222222" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="320" y="360" font-size="22">step down: 40 to 59 percent at Nov 20,</text>
+    <text x="320" y="392" font-size="22">or results can still be checked and</text>
+    <text x="320" y="424" font-size="22">shown but not everything works</text>
+
+    <rect x="130" y="460" width="640" height="150" rx="10" fill="#f2f2f2" stroke="#222222" stroke-width="3"/>
+    <text x="150" y="498" font-size="26" font-weight="bold">FB-1 Fallback A: core loop only</text>
+    <text x="150" y="534" font-size="22">Judging on paper, COA enters the total.</text>
+    <text x="150" y="566" font-size="22">Results, verification, standings and the</text>
+    <text x="150" y="598" font-size="22">public page stay</text>
+
+    <line x1="300" y1="610" x2="300" y2="758" stroke="#222222" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="320" y="660" font-size="22">step down: under 40 percent at Nov 20,</text>
+    <text x="320" y="692" font-size="22">core loop not stable at Nov 27,</text>
+    <text x="320" y="724" font-size="22">or the system cannot be trusted</text>
+
+    <rect x="130" y="760" width="640" height="150" rx="10" fill="#f2f2f2" stroke="#222222" stroke-width="3"/>
+    <text x="150" y="798" font-size="26" font-weight="bold">FB-2 Fallback B: Forms and Sheets</text>
+    <text x="150" y="834" font-size="22">Volunteers use a Form, COA verifies in a</text>
+    <text x="150" y="866" font-size="22">Sheet, a formula tab gives the standings,</text>
+    <text x="150" y="898" font-size="22">a published sheet is the board</text>
+
+    <line x1="300" y1="910" x2="300" y2="1058" stroke="#222222" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="320" y="975" font-size="22">step down: no network or no server</text>
+    <text x="320" y="1007" font-size="22">on the day</text>
+
+    <rect x="130" y="1060" width="640" height="150" rx="10" fill="#d9d9d9" stroke="#222222" stroke-width="3"/>
+    <text x="150" y="1098" font-size="26" font-weight="bold">FB-3 Paper only</text>
+    <text x="150" y="1134" font-size="22">Printed score sheets, COA signs,</text>
+    <text x="150" y="1166" font-size="22">standings entered later. For one venue</text>
+    <text x="150" y="1198" font-size="22">or for everyone</text>
+
+    <line x1="130" y1="235" x2="70" y2="235" stroke="#222222" stroke-width="3"/>
+    <line x1="70" y1="235" x2="70" y2="1135" stroke="#222222" stroke-width="3" stroke-dasharray="12 8"/>
+    <line x1="70" y1="1135" x2="128" y2="1135" stroke="#222222" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="52" y="685" font-size="22" text-anchor="middle" transform="rotate(-90 52 685)">server or network down: straight to paper</text>
+
+    <rect x="862" y="160" width="398" height="230" rx="10" fill="#ffffff" stroke="#222222" stroke-width="3"/>
+    <text x="880" y="198" font-size="26" font-weight="bold">Who decides</text>
+    <text x="880" y="234" font-size="22">Nov 20: JPG and SSG record</text>
+    <text x="880" y="266" font-size="22">the level (D30, NS-27).</text>
+    <text x="880" y="306" font-size="22">On the day: the incident lead</text>
+    <text x="880" y="338" font-size="22">alone, then tells the COA desk</text>
+    <text x="880" y="370" font-size="22">and the SSG liaison first</text>
+
+    <rect x="862" y="460" width="398" height="200" rx="10" fill="#ffffff" stroke="#222222" stroke-width="3" stroke-dasharray="12 8"/>
+    <text x="880" y="498" font-size="26" font-weight="bold">No rule yet</text>
+    <text x="880" y="534" font-size="22">A freeze exit fails (load</text>
+    <text x="880" y="566" font-size="22">test or restore) while the</text>
+    <text x="880" y="598" font-size="22">core loop works: the owners</text>
+    <text x="880" y="630" font-size="22">decide (OI-95)</text>
+
+    <rect x="862" y="760" width="398" height="150" rx="10" fill="#ffffff" stroke="#222222" stroke-width="3"/>
+    <text x="880" y="798" font-size="26" font-weight="bold">Prepared before</text>
+    <text x="880" y="834" font-size="22">Fallback B takes about a day.</text>
+    <text x="880" y="866" font-size="22">Ready before Nov 20 (NS-28)</text>
+    <line x1="862" y1="835" x2="772" y2="835" stroke="#222222" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="816" y="822" font-size="22" text-anchor="middle">readies</text>
+
+    <rect x="862" y="1060" width="398" height="190" rx="10" fill="#f2f2f2" stroke="#222222" stroke-width="3"/>
+    <text x="880" y="1098" font-size="26" font-weight="bold">Paper kit (MVP-14)</text>
+    <text x="880" y="1134" font-size="22">Score sheets, pens, event and</text>
+    <text x="880" y="1166" font-size="22">department lists, standings copy,</text>
+    <text x="880" y="1198" font-size="22">tally sheet, phone numbers</text>
+    <line x1="862" y1="1135" x2="772" y2="1135" stroke="#222222" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="816" y="1122" font-size="22" text-anchor="middle">used</text>
+
+    <line x1="450" y1="1210" x2="450" y2="1338" stroke="#222222" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="465" y="1270" font-size="22">signed sheets go to the COA desk</text>
+
+    <rect x="130" y="1340" width="1130" height="110" rx="10" fill="#ffffff" stroke="#1b5e20" stroke-width="4"/>
+    <text x="150" y="1380" font-size="26" font-weight="bold">Back in SEMS</text>
+    <text x="150" y="1416" font-size="22">The COA desk enters every paper result with the audit reason "late entry from paper"</text>
+  </g>
+</svg>

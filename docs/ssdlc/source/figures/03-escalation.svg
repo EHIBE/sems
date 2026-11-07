@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="830" viewBox="0 0 1300 830">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222222"/></marker></defs>
+<rect width="1300" height="830" fill="#ffffff"/>
+<rect x="20" y="20" width="400" height="110" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<text x="220.0" y="67.0" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" fill="#222222">Volunteer or judge</text>
+<text x="220.0" y="99.0" font-family="Arial" font-size="22" text-anchor="middle" fill="#222222">at a venue</text>
+<rect x="880" y="20" width="400" height="110" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<text x="1080.0" y="67.0" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" fill="#222222">Floater volunteer</text>
+<text x="1080.0" y="99.0" font-family="Arial" font-size="22" text-anchor="middle" fill="#222222">helps with phones, outbox</text>
+<rect x="20" y="300" width="340" height="130" fill="#f2f2f2" stroke="#222222" stroke-width="2"/>
+<text x="190.0" y="341.0" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" fill="#222222">COA desk</text>
+<text x="190.0" y="373.0" font-family="Arial" font-size="22" text-anchor="middle" fill="#222222">Rules on every</text>
+<text x="190.0" y="405.0" font-family="Arial" font-size="22" text-anchor="middle" fill="#222222">result</text>
+<rect x="480" y="300" width="340" height="130" fill="#d9d9d9" stroke="#222222" stroke-width="2"/>
+<text x="650.0" y="341.0" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" fill="#222222">Incident lead (JPG)</text>
+<text x="650.0" y="373.0" font-family="Arial" font-size="22" text-anchor="middle" fill="#222222">Technical response,</text>
+<text x="650.0" y="405.0" font-family="Arial" font-size="22" text-anchor="middle" fill="#222222">declares a fallback</text>
+<rect x="940" y="300" width="340" height="130" fill="#f2f2f2" stroke="#222222" stroke-width="2"/>
+<text x="1110.0" y="341.0" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" fill="#222222">SSG liaison</text>
+<text x="1110.0" y="373.0" font-family="Arial" font-size="22" text-anchor="middle" fill="#222222">Announcements,</text>
+<text x="1110.0" y="405.0" font-family="Arial" font-size="22" text-anchor="middle" fill="#222222">schedule, delay</text>
+<rect x="20" y="600" width="340" height="110" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<text x="190.0" y="647.0" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" fill="#222222">TVP lead</text>
+<text x="190.0" y="679.0" font-family="Arial" font-size="22" text-anchor="middle" fill="#222222">Posts verified first</text>
+<rect x="480" y="600" width="340" height="110" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<text x="650.0" y="647.0" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" fill="#222222">NDDU IT contact</text>
+<text x="650.0" y="679.0" font-family="Arial" font-size="22" text-anchor="middle" fill="#222222">Not named yet</text>
+<rect x="940" y="600" width="340" height="110" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<text x="1110.0" y="647.0" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" fill="#222222">Volunteers, judges</text>
+<text x="1110.0" y="679.0" font-family="Arial" font-size="22" text-anchor="middle" fill="#222222">Hear it from SSG</text>
+<line x1="420" y1="60" x2="876" y2="60" stroke="#222222" stroke-width="3" marker-end="url(#a)"/>
+<text x="648" y="48" font-family="Arial" font-size="22" text-anchor="middle" fill="#222222">phone or outbox problem</text>
+<line x1="190" y1="130" x2="190" y2="296" stroke="#222222" stroke-width="3" marker-end="url(#a)"/>
+<text x="206" y="200" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">result question,</text>
+<text x="206" y="230" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">dispute, paper sheet</text>
+<line x1="1080" y1="130" x2="700" y2="296" stroke="#222222" stroke-width="3" marker-end="url(#a)"/>
+<text x="930" y="250" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">still failing</text>
+<line x1="480" y1="365" x2="364" y2="365" stroke="#222222" stroke-width="3" marker-end="url(#a)"/>
+<text x="420" y="400" font-family="Arial" font-size="22" text-anchor="middle" fill="#222222">fallback</text>
+<text x="420" y="428" font-family="Arial" font-size="22" text-anchor="middle" fill="#222222">level</text>
+<line x1="820" y1="365" x2="936" y2="365" stroke="#222222" stroke-width="3" marker-end="url(#a)"/>
+<text x="880" y="400" font-family="Arial" font-size="22" text-anchor="middle" fill="#222222">told</text>
+<text x="880" y="428" font-family="Arial" font-size="22" text-anchor="middle" fill="#222222">first</text>
+<line x1="190" y1="430" x2="190" y2="596" stroke="#222222" stroke-width="3" marker-end="url(#a)"/>
+<text x="206" y="520" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">verified result</text>
+<line x1="650" y1="430" x2="650" y2="596" stroke="#222222" stroke-width="3" marker-end="url(#a)"/>
+<text x="666" y="520" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">host or network</text>
+<line x1="1110" y1="430" x2="1110" y2="596" stroke="#222222" stroke-width="3" marker-end="url(#a)"/>
+<text x="1126" y="520" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">announces</text>
+<text x="20" y="770" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">Nobody changes standings by hand. COA alone rules on a result, SSG alone announces,</text>
+<text x="20" y="804" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">and the incident lead alone declares a fallback level (FB-1, FB-2 or FB-3).</text>
+</svg>

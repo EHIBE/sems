@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1450" viewBox="0 0 1300 1450">
+<defs>
+<marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+<path d="M0,0 L12,6 L0,12 z" fill="#222222"/>
+</marker>
+</defs>
+<rect width="1300" height="1450" fill="#ffffff"/>
+<text x="90" y="44" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">Level and where it lives</text>
+<text x="530" y="44" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">What a pass proves</text>
+<text x="1060" y="44" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">Status</text>
+<line x1="20" y1="60" x2="1280" y2="60" stroke="#222222" stroke-width="2"/>
+
+<rect x="80" y="76" width="960" height="140" fill="#ffffff" stroke="#555555" stroke-width="2" stroke-dasharray="12,8"/>
+<text x="96" y="114" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">9. Acceptance, hand checks</text>
+<text x="96" y="148" font-family="Arial" font-size="22" fill="#222222">Rehearsal edition, CHK-01 to CHK-07</text>
+<text x="96" y="180" font-family="Arial" font-size="22" fill="#222222">SSG, COA, TVP, volunteers, judges</text>
+<text x="530" y="114" font-family="Arial" font-size="22" fill="#222222">Real people can run an event day on</text>
+<text x="530" y="146" font-family="Arial" font-size="22" fill="#222222">real phones and the real host, and</text>
+<text x="530" y="178" font-family="Arial" font-size="22" fill="#222222">each role passes its proof step</text>
+
+<rect x="80" y="228" width="960" height="140" fill="#ffffff" stroke="#555555" stroke-width="2" stroke-dasharray="12,8"/>
+<text x="96" y="266" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">8. Device, browser, load, a11y</text>
+<text x="96" y="300" font-family="Arial" font-size="22" fill="#222222">S3, S5, S7, k6, WCAG 2.2 AA</text>
+<text x="96" y="332" font-family="Arial" font-size="22" fill="#222222">Tools not installed yet</text>
+<text x="530" y="266" font-family="Arial" font-size="22" fill="#222222">The outbox survives airplane mode, the</text>
+<text x="530" y="298" font-family="Arial" font-size="22" fill="#222222">host holds the load, the screens work in</text>
+<text x="530" y="330" font-family="Arial" font-size="22" fill="#222222">real browsers and with assistive tools</text>
+
+<rect x="80" y="388" width="960" height="140" fill="#f2f2f2" stroke="#222222" stroke-width="2"/>
+<text x="96" y="426" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">7. End to end</text>
+<text x="96" y="460" font-family="Arial" font-size="22" fill="#222222">tests/Feature</text>
+<text x="96" y="492" font-family="Arial" font-size="22" fill="#222222">Pest, in-memory SQLite</text>
+<text x="530" y="426" font-family="Arial" font-size="22" fill="#222222">A result goes from the volunteer API</text>
+<text x="530" y="458" font-family="Arial" font-size="22" fill="#222222">through COA and the release delay to</text>
+<text x="530" y="490" font-family="Arial" font-size="22" fill="#222222">the public page; the judged path works</text>
+
+<rect x="80" y="540" width="960" height="140" fill="#f2f2f2" stroke="#222222" stroke-width="2"/>
+<text x="96" y="578" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">6. Access matrix</text>
+<text x="96" y="612" font-family="Arial" font-size="22" fill="#222222">tests/AccessMatrix</text>
+<text x="96" y="644" font-family="Arial" font-size="22" fill="#222222">78 abilities, 18 API routes</text>
+<text x="530" y="578" font-family="Arial" font-size="22" fill="#222222">Every role is allowed or refused exactly</text>
+<text x="530" y="610" font-family="Arial" font-size="22" fill="#222222">as the matrix says, and no protected</text>
+<text x="530" y="642" font-family="Arial" font-size="22" fill="#222222">action or route is missing from it</text>
+
+<rect x="80" y="692" width="960" height="140" fill="#f2f2f2" stroke="#222222" stroke-width="2"/>
+<text x="96" y="730" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">5. Feature tests per slice</text>
+<text x="96" y="764" font-family="Arial" font-size="22" fill="#222222">app/Features/*/Tests/Feature</text>
+<text x="96" y="796" font-family="Arial" font-size="22" fill="#222222">Actions, API, panels, T1 to T14</text>
+<text x="530" y="730" font-family="Arial" font-size="22" fill="#222222">Each Action decides correctly, refuses</text>
+<text x="530" y="762" font-family="Arial" font-size="22" fill="#222222">the wrong actor or state, and writes its</text>
+<text x="530" y="794" font-family="Arial" font-size="22" fill="#222222">audit row in the same transaction</text>
+
+<rect x="80" y="844" width="960" height="140" fill="#f2f2f2" stroke="#222222" stroke-width="2"/>
+<text x="96" y="882" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">4. Unit and engine tests</text>
+<text x="96" y="916" font-family="Arial" font-size="22" fill="#222222">app/Features/*/Tests/Unit</text>
+<text x="96" y="948" font-family="Arial" font-size="22" fill="#222222">Golden examples EX-A to EX-I</text>
+<text x="530" y="882" font-family="Arial" font-size="22" fill="#222222">Points and standings match the worked</text>
+<text x="530" y="914" font-family="Arial" font-size="22" fill="#222222">examples, in any input order, with the</text>
+<text x="530" y="946" font-family="Arial" font-size="22" fill="#222222">same result every time</text>
+
+<rect x="80" y="996" width="960" height="140" fill="#f2f2f2" stroke="#222222" stroke-width="2"/>
+<text x="96" y="1034" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">3. Frontend tests</text>
+<text x="96" y="1068" font-family="Arial" font-size="22" fill="#222222">Vitest, 132 files, no DOM</text>
+<text x="96" y="1100" font-family="Arial" font-size="22" fill="#222222">Both apps, 4 packages, public page</text>
+<text x="530" y="1034" font-family="Arial" font-size="22" fill="#222222">The outbox, stores, schemas and views</text>
+<text x="530" y="1066" font-family="Arial" font-size="22" fill="#222222">behave as designed when run in memory</text>
+<text x="530" y="1098" font-family="Arial" font-size="22" fill="#222222">and rendered to a string</text>
+
+<rect x="80" y="1148" width="960" height="140" fill="#f2f2f2" stroke="#222222" stroke-width="2"/>
+<text x="96" y="1186" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">2. Architecture tests</text>
+<text x="96" y="1220" font-family="Arial" font-size="22" fill="#222222">tests/Architecture</text>
+<text x="96" y="1252" font-family="Arial" font-size="22" fill="#222222">Pest arch() and reflection</text>
+<text x="530" y="1186" font-family="Arial" font-size="22" fill="#222222">Features talk only along allowed edges,</text>
+<text x="530" y="1218" font-family="Arial" font-size="22" fill="#222222">engines stay pure, Actions and DTOs keep</text>
+<text x="530" y="1250" font-family="Arial" font-size="22" fill="#222222">their shape</text>
+
+<rect x="80" y="1300" width="960" height="140" fill="#d9d9d9" stroke="#222222" stroke-width="2"/>
+<text x="96" y="1338" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">1. Static analysis</text>
+<text x="96" y="1372" font-family="Arial" font-size="22" fill="#222222">PHPStan max, Rector, Pint</text>
+<text x="96" y="1404" font-family="Arial" font-size="22" fill="#222222">vp check, vue-tsc</text>
+<text x="530" y="1338" font-family="Arial" font-size="22" fill="#222222">Types, style and refactors are clean</text>
+<text x="530" y="1370" font-family="Arial" font-size="22" fill="#222222">before any code runs</text>
+
+<line x1="40" y1="1440" x2="40" y2="90" stroke="#222222" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="30" y="760" font-family="Arial" font-size="22" fill="#222222" transform="rotate(-90 30 760)" text-anchor="middle">closer to real use</text>
+
+<path d="M1052,76 L1068,76 L1068,368 L1052,368" fill="none" stroke="#555555" stroke-width="3" stroke-dasharray="12,8"/>
+<text x="1080" y="190" font-family="Arial" font-size="22" font-weight="bold" fill="#222222">Not done</text>
+<text x="1080" y="222" font-family="Arial" font-size="22" fill="#222222">Pending</text>
+<text x="1080" y="254" font-family="Arial" font-size="22" fill="#222222">NS-13 to NS-19</text>
+<text x="1080" y="286" font-family="Arial" font-size="22" fill="#222222">and NS-30</text>
+
+<path d="M1052,388 L1068,388 L1068,1440 L1052,1440" fill="none" stroke="#1b5e20" stroke-width="3"/>
+<text x="1080" y="840" font-family="Arial" font-size="22" font-weight="bold" fill="#222222">Automated</text>
+<text x="1080" y="872" font-family="Arial" font-size="22" fill="#222222">composer</text>
+<text x="1080" y="904" font-family="Arial" font-size="22" fill="#222222">ci:check runs</text>
+<text x="1080" y="936" font-family="Arial" font-size="22" fill="#222222">levels 1 to 7</text>
+<text x="1080" y="968" font-family="Arial" font-size="22" fill="#222222">before every</text>
+<text x="1080" y="1000" font-family="Arial" font-size="22" fill="#222222">push and in CI</text>
+<text x="1080" y="1048" font-family="Arial" font-size="22" fill="#222222">Pest also runs</text>
+<text x="1080" y="1080" font-family="Arial" font-size="22" fill="#222222">on MySQL 8.4</text>
+<text x="1080" y="1112" font-family="Arial" font-size="22" fill="#222222">in CI</text>
+</svg>

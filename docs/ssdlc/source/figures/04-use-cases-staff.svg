@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1290" viewBox="0 0 1300 1290">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#222222"/></marker></defs>
+<rect width="1300" height="1290" fill="#ffffff"/>
+<rect x="320" y="20" width="660" height="1250" fill="#f2f2f2" stroke="#222222" stroke-width="3"/>
+<text x="650.0" y="60" font-family="Arial" font-size="26" font-weight="bold" fill="#222222" text-anchor="middle">SEMS staff panels</text>
+<text x="650.0" y="90" font-family="Arial" font-size="22" fill="#555555" text-anchor="middle">/jpg, /ssg, /coa, /tvp</text>
+<line x1="164" y1="278" x2="345" y2="140" stroke="#222222" stroke-width="2"/>
+<line x1="164" y1="278" x2="345" y2="208" stroke="#222222" stroke-width="2"/>
+<line x1="164" y1="278" x2="345" y2="276" stroke="#222222" stroke-width="2"/>
+<line x1="164" y1="278" x2="345" y2="344" stroke="#222222" stroke-width="2"/>
+<line x1="1136" y1="878" x2="955" y2="344" stroke="#222222" stroke-width="2"/>
+<line x1="164" y1="278" x2="345" y2="412" stroke="#222222" stroke-width="2"/>
+<line x1="164" y1="678" x2="345" y2="412" stroke="#222222" stroke-width="2"/>
+<line x1="164" y1="678" x2="345" y2="480" stroke="#222222" stroke-width="2"/>
+<line x1="164" y1="678" x2="345" y2="548" stroke="#222222" stroke-width="2"/>
+<line x1="164" y1="678" x2="345" y2="616" stroke="#222222" stroke-width="2"/>
+<line x1="164" y1="678" x2="345" y2="684" stroke="#222222" stroke-width="2"/>
+<line x1="164" y1="678" x2="345" y2="752" stroke="#222222" stroke-width="2"/>
+<line x1="164" y1="678" x2="345" y2="820" stroke="#222222" stroke-width="2"/>
+<line x1="1136" y1="878" x2="955" y2="820" stroke="#222222" stroke-width="2"/>
+<line x1="164" y1="678" x2="345" y2="888" stroke="#222222" stroke-width="2"/>
+<line x1="1136" y1="878" x2="955" y2="888" stroke="#222222" stroke-width="2"/>
+<line x1="164" y1="1078" x2="345" y2="888" stroke="#222222" stroke-width="2"/>
+<line x1="164" y1="1078" x2="345" y2="956" stroke="#222222" stroke-width="2"/>
+<line x1="1136" y1="878" x2="955" y2="1024" stroke="#222222" stroke-width="2"/>
+<line x1="1136" y1="878" x2="955" y2="1092" stroke="#222222" stroke-width="2"/>
+<line x1="1136" y1="878" x2="955" y2="1160" stroke="#222222" stroke-width="2"/>
+<line x1="1136" y1="878" x2="955" y2="1228" stroke="#222222" stroke-width="2"/>
+<ellipse cx="650" cy="140" rx="305" ry="28" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="650" y="148" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">Manage staff accounts and roles</text>
+<ellipse cx="650" cy="208" rx="305" ry="28" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="650" y="216" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">Watch health, backups, failed jobs</text>
+<ellipse cx="650" cy="276" rx="305" ry="28" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="650" y="284" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">Edit system settings and flags</text>
+<ellipse cx="650" cy="344" rx="305" ry="28" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="650" y="352" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">Read and filter the audit log</text>
+<ellipse cx="650" cy="412" rx="305" ry="28" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="650" y="420" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">Reset a judge PIN, unlock a handle</text>
+<ellipse cx="650" cy="480" rx="305" ry="28" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="650" y="488" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">Manage edition, release delay, rehearsal</text>
+<ellipse cx="650" cy="548" rx="305" ry="28" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="650" y="556" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">Set up events, sessions, entries, points</text>
+<ellipse cx="650" cy="616" rx="305" ry="28" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="650" y="624" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">Manage volunteer accounts, assignments</text>
+<ellipse cx="650" cy="684" rx="305" ry="28" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="650" y="692" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">Set up judging: judges, criteria, method</text>
+<ellipse cx="650" cy="752" rx="305" ry="28" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="650" y="760" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">Set tie-break rules, overall scoring</text>
+<ellipse cx="650" cy="820" rx="305" ry="28" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="650" y="828" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">Request or answer a judge unlock</text>
+<ellipse cx="650" cy="888" rx="305" ry="28" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="650" y="896" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">View official and projected standings</text>
+<ellipse cx="650" cy="956" rx="305" ry="28" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="650" y="964" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">Watch the live feed, copy a summary</text>
+<ellipse cx="650" cy="1024" rx="305" ry="28" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="650" y="1032" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">Approve, reject or correct a result</text>
+<ellipse cx="650" cy="1092" rx="305" ry="28" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="650" y="1100" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">Lock or reopen an event result</text>
+<ellipse cx="650" cy="1160" rx="305" ry="28" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="650" y="1168" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">Enter judge scores from a paper tally</text>
+<ellipse cx="650" cy="1228" rx="305" ry="28" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="650" y="1236" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">Record a manual tie decision</text>
+<circle cx="130" cy="240" r="18" fill="#ffffff" stroke="#222222" stroke-width="3"/>
+<line x1="130" y1="258" x2="130" y2="310" stroke="#222222" stroke-width="3"/>
+<line x1="100" y1="278" x2="160" y2="278" stroke="#222222" stroke-width="3"/>
+<line x1="130" y1="310" x2="106" y2="350" stroke="#222222" stroke-width="3"/>
+<line x1="130" y1="310" x2="154" y2="350" stroke="#222222" stroke-width="3"/>
+<text x="130" y="384" font-family="Arial" font-size="26" font-weight="bold" fill="#222222" text-anchor="middle">JPG</text>
+<text x="130" y="412" font-family="Arial" font-size="22" fill="#555555" text-anchor="middle">builds, runs</text>
+<circle cx="130" cy="640" r="18" fill="#ffffff" stroke="#222222" stroke-width="3"/>
+<line x1="130" y1="658" x2="130" y2="710" stroke="#222222" stroke-width="3"/>
+<line x1="100" y1="678" x2="160" y2="678" stroke="#222222" stroke-width="3"/>
+<line x1="130" y1="710" x2="106" y2="750" stroke="#222222" stroke-width="3"/>
+<line x1="130" y1="710" x2="154" y2="750" stroke="#222222" stroke-width="3"/>
+<text x="130" y="784" font-family="Arial" font-size="26" font-weight="bold" fill="#222222" text-anchor="middle">SSG</text>
+<text x="130" y="812" font-family="Arial" font-size="22" fill="#555555" text-anchor="middle">owns events,</text>
+<text x="130" y="838" font-family="Arial" font-size="22" fill="#555555" text-anchor="middle">points, rules</text>
+<circle cx="130" cy="1040" r="18" fill="#ffffff" stroke="#222222" stroke-width="3"/>
+<line x1="130" y1="1058" x2="130" y2="1110" stroke="#222222" stroke-width="3"/>
+<line x1="100" y1="1078" x2="160" y2="1078" stroke="#222222" stroke-width="3"/>
+<line x1="130" y1="1110" x2="106" y2="1150" stroke="#222222" stroke-width="3"/>
+<line x1="130" y1="1110" x2="154" y2="1150" stroke="#222222" stroke-width="3"/>
+<text x="130" y="1184" font-family="Arial" font-size="26" font-weight="bold" fill="#222222" text-anchor="middle">TVP</text>
+<text x="130" y="1212" font-family="Arial" font-size="22" fill="#555555" text-anchor="middle">read only,</text>
+<text x="130" y="1238" font-family="Arial" font-size="22" fill="#555555" text-anchor="middle">posts first</text>
+<circle cx="1170" cy="840" r="18" fill="#ffffff" stroke="#222222" stroke-width="3"/>
+<line x1="1170" y1="858" x2="1170" y2="910" stroke="#222222" stroke-width="3"/>
+<line x1="1140" y1="878" x2="1200" y2="878" stroke="#222222" stroke-width="3"/>
+<line x1="1170" y1="910" x2="1146" y2="950" stroke="#222222" stroke-width="3"/>
+<line x1="1170" y1="910" x2="1194" y2="950" stroke="#222222" stroke-width="3"/>
+<text x="1170" y="984" font-family="Arial" font-size="26" font-weight="bold" fill="#222222" text-anchor="middle">COA</text>
+<text x="1170" y="1012" font-family="Arial" font-size="22" fill="#555555" text-anchor="middle">sole verifier</text>
+</svg>

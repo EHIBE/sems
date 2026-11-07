@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="800" viewBox="0 0 1300 800">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#222222"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1300" height="800" fill="#ffffff"/>
+
+  <rect x="40" y="60" width="520" height="180" rx="10" fill="#f2f2f2" stroke="#222222" stroke-width="2"/>
+  <text x="300" y="100" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" fill="#222222">Requirement</text>
+  <text x="300" y="140" font-family="Arial" font-size="22" text-anchor="middle" fill="#222222">FR-VER-005, priority M</text>
+  <text x="300" y="175" font-family="Arial" font-size="22" text-anchor="middle" fill="#222222">COA approves: release time set,</text>
+  <text x="300" y="208" font-family="Arial" font-size="22" text-anchor="middle" fill="#222222">standings recomputed, staff notified</text>
+
+  <rect x="740" y="60" width="520" height="180" rx="10" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+  <text x="1000" y="100" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" fill="#222222">Design section</text>
+  <text x="1000" y="150" font-family="Arial" font-size="22" text-anchor="middle" fill="#222222">SDD 10 Interaction viewpoint</text>
+  <text x="1000" y="190" font-family="Arial" font-size="22" text-anchor="middle" fill="#222222">SDD 11 State dynamics viewpoint</text>
+
+  <rect x="40" y="400" width="520" height="180" rx="10" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+  <text x="300" y="440" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" fill="#222222">Code</text>
+  <text x="300" y="490" font-family="Arial" font-size="22" text-anchor="middle" fill="#222222">Verification/Actions/</text>
+  <text x="300" y="525" font-family="Arial" font-size="22" text-anchor="middle" fill="#222222">ApproveResultAction</text>
+
+  <rect x="740" y="400" width="520" height="180" rx="10" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+  <text x="1000" y="440" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" fill="#222222">Test</text>
+  <text x="1000" y="490" font-family="Arial" font-size="22" text-anchor="middle" fill="#222222">ApproveResultActionTest (Pest)</text>
+  <text x="1000" y="525" font-family="Arial" font-size="22" text-anchor="middle" fill="#222222">EndToEndTest (Pest)</text>
+
+  <rect x="740" y="660" width="520" height="110" rx="10" fill="#ffffff" stroke="#1b5e20" stroke-width="4"/>
+  <text x="1000" y="702" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" fill="#222222">Status</text>
+  <text x="1000" y="742" font-family="Arial" font-size="22" text-anchor="middle" fill="#222222">Built and tested</text>
+
+  <line x1="560" y1="150" x2="736" y2="150" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="648" y="135" font-family="Arial" font-size="22" text-anchor="middle" fill="#222222">shaped by</text>
+
+  <line x1="300" y1="240" x2="300" y2="396" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="316" y="325" font-family="Arial" font-size="22" fill="#222222">implemented by</text>
+
+  <line x1="560" y1="490" x2="736" y2="490" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="648" y="475" font-family="Arial" font-size="22" text-anchor="middle" fill="#222222">proven by</text>
+
+  <line x1="1000" y1="580" x2="1000" y2="656" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="1016" y="626" font-family="Arial" font-size="22" fill="#222222">gives</text>
+
+  <line x1="880" y1="400" x2="560" y2="244" stroke="#555555" stroke-width="2.5" stroke-dasharray="10,8" marker-end="url(#arrow)"/>
+  <rect x="740" y="282" width="500" height="70" fill="#ffffff"/>
+  <text x="760" y="310" font-family="Arial" font-size="22" fill="#222222">matched by behaviour, because</text>
+  <text x="760" y="340" font-family="Arial" font-size="22" fill="#222222">no test names a requirement id</text>
+
+  <text x="40" y="640" font-family="Arial" font-size="22" fill="#555555">Solid arrow: a link we read in the docs or code.</text>
+  <text x="40" y="675" font-family="Arial" font-size="22" fill="#555555">Dashed arrow: a link we judged by comparing</text>
+  <text x="40" y="705" font-family="Arial" font-size="22" fill="#555555">what the test checks with what the</text>
+  <text x="40" y="735" font-family="Arial" font-size="22" fill="#555555">requirement asks.</text>
+</svg>
