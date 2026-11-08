@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Filament\Components\Filters;
+namespace App\Features\Audit\Models\Traits\Tables;
 
 use App\Features\Audit\Models\AuditLogEntry;
 use App\Filament\Components\Labels\AuditLogLabels;
@@ -13,33 +13,107 @@ use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\TextInput;
+use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\BaseFilter;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 
-final class AuditLogFilters
+trait AuditLogEntryTableTrait
 {
+    private const int REASON_PREVIEW_LENGTH = 60;
+
     private const string NO_EDITION = 'none';
+
+    /**
+     * @return array<int, TextColumn>
+     */
+    public static function getTableSchema(): array
+    {
+        $timezone = config()->string('sems.display_timezone');
+
+        return [
+            TextColumn::make('occurred_at')
+                ->label('Occurred at ('.$timezone.')')
+                ->dateTime('Y-m-d H:i:s', $timezone)
+                ->icon(Heroicon::OutlinedClock)
+                ->tooltip('Stored in UTC, shown in '.$timezone.' time')
+                ->sortable(),
+            TextColumn::make('action')
+                ->label('Action')
+                ->badge()
+                ->formatStateUsing(static fn (AuditAction $state): string => AuditLogLabels::action($state))
+                ->color(static fn (AuditAction $state): string => AuditLogLabels::actionColor($state))
+                ->icon(static fn (AuditAction $state): Heroicon => AuditLogLabels::actionIcon($state))
+                ->description(static fn (AuditLogEntry $record): string => $record->action->value)
+                ->sortable(),
+            TextColumn::make('actor_type')
+                ->label('Actor kind')
+                ->badge()
+                ->formatStateUsing(static fn (ActorKind $state): string => AuditLogLabels::actorKind($state))
+                ->color(static fn (ActorKind $state): string => AuditLogLabels::actorKindColor($state))
+                ->icon(static fn (ActorKind $state): Heroicon => AuditLogLabels::actorKindIcon($state))
+                ->sortable(),
+            TextColumn::make('actor')
+                ->label('Actor')
+                ->weight(FontWeight::Bold)
+                ->state(static fn (AuditLogEntry $record): string => AuditLogLabels::actor($record))
+                ->sortable(['actor_type', 'actor_id']),
+            TextColumn::make('subject_type')
+                ->label('Subject')
+                ->formatStateUsing(static fn (AuditLogEntry $record): ?string => AuditLogLabels::subject($record))
+                ->description(static fn (AuditLogEntry $record): ?string => $record->subject_type instanceof AuditSubject ? AuditLogLabels::subjectType($record->subject_type) : null)
+                ->placeholder('-')
+                ->sortable(),
+            TextColumn::make('edition_id')
+                ->label('Edition')
+                ->icon(Heroicon::OutlinedFlag)
+                ->formatStateUsing(static fn (AuditLogEntry $record): ?string => AuditLogLabels::edition($record))
+                ->placeholder('-')
+                ->toggleable()
+                ->sortable(),
+            TextColumn::make('reason')
+                ->limit(self::REASON_PREVIEW_LENGTH)
+                ->tooltip(static fn (AuditLogEntry $record): ?string => self::reasonTooltip($record))
+                ->placeholder('-')
+                ->wrap()
+                ->toggleable(),
+            TextColumn::make('ip')
+                ->label('IP address')
+                ->icon(Heroicon::OutlinedGlobeAlt)
+                ->placeholder('-')
+                ->toggleable(),
+        ];
+    }
 
     /**
      * @return array<int, BaseFilter>
      */
-    public static function all(): array
+    public static function getFilters(): array
     {
         return [
-            self::dateRange(),
-            self::action(),
-            self::actorKind(),
-            self::subjectType(),
-            self::edition(),
-            self::subjectId(),
+            self::dateRangeFilter(),
+            self::actionFilter(),
+            self::actorKindFilter(),
+            self::subjectTypeFilter(),
+            self::editionFilter(),
+            self::subjectIdFilter(),
         ];
     }
 
-    private static function dateRange(): Filter
+    private static function reasonTooltip(AuditLogEntry $entry): ?string
+    {
+        if ($entry->reason === null || mb_strlen($entry->reason) <= self::REASON_PREVIEW_LENGTH) {
+            return null;
+        }
+
+        return $entry->reason;
+    }
+
+    private static function dateRangeFilter(): Filter
     {
         return Filter::make('occurred_at')
             ->label('Date range')
@@ -52,7 +126,7 @@ final class AuditLogFilters
             ->indicateUsing(self::dateRangeIndicators(...));
     }
 
-    private static function action(): SelectFilter
+    private static function actionFilter(): SelectFilter
     {
         return SelectFilter::make('action')
             ->label('Action')
@@ -61,7 +135,7 @@ final class AuditLogFilters
             ->searchable();
     }
 
-    private static function actorKind(): SelectFilter
+    private static function actorKindFilter(): SelectFilter
     {
         return SelectFilter::make('actor_type')
             ->label('Actor kind')
@@ -69,7 +143,7 @@ final class AuditLogFilters
             ->options(self::enumOptions(ActorKind::cases()));
     }
 
-    private static function subjectType(): SelectFilter
+    private static function subjectTypeFilter(): SelectFilter
     {
         return SelectFilter::make('subject_type')
             ->label('Subject type')
@@ -77,7 +151,7 @@ final class AuditLogFilters
             ->options(self::enumOptions(AuditSubject::cases()));
     }
 
-    private static function edition(): SelectFilter
+    private static function editionFilter(): SelectFilter
     {
         return SelectFilter::make('edition')
             ->label('Edition')
@@ -86,7 +160,7 @@ final class AuditLogFilters
             ->query(self::applyEdition(...));
     }
 
-    private static function subjectId(): Filter
+    private static function subjectIdFilter(): Filter
     {
         return Filter::make('subject_id')
             ->label('Subject id')
