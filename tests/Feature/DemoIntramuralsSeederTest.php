@@ -11,6 +11,7 @@ use App\Features\Standings\DTOs\StandingsData;
 use App\Features\Standings\Enums\StandingView;
 use App\Features\Submissions\Models\ResultVersion;
 use App\Shared\Authorization\ActorData;
+use App\Shared\Settings\Branding;
 use App\Shared\Settings\SettingKey;
 use App\Shared\Settings\SettingsReader;
 use Carbon\Carbon;
@@ -25,6 +26,7 @@ use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Symfony\Component\Console\Output\BufferedOutput;
 
 use function Pest\Laravel\actingAs;
@@ -33,6 +35,7 @@ use function Pest\Laravel\seed;
 use function Pest\Laravel\withToken;
 
 beforeEach(function (): void {
+    Storage::fake(Branding::DISK);
     seed(DatabaseSeeder::class);
 });
 
