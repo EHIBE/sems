@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Features\Accounts\Models;
 
+use App\Features\Accounts\Models\Traits\Forms\UserFormTrait;
+use App\Features\Accounts\Models\Traits\Tables\UserTableTrait;
 use App\Shared\Authorization\ActivityAware;
 use App\Shared\Authorization\Actor;
 use App\Shared\Authorization\ActorData;
@@ -65,6 +67,8 @@ final class User extends Authenticatable implements ActivityAware, Actor, Filame
 
     use Notifiable;
     use SoftDeletes;
+    use UserFormTrait;
+    use UserTableTrait;
 
     protected static function newFactory(): UserFactory
     {
