@@ -53,6 +53,13 @@ final class UserPolicy
         return $data->hasRole(Role::Admin) || $data->kind === ActorKind::System;
     }
 
+    public function grantSuperAdmin(User|ActorData $actor): bool
+    {
+        $data = $this->data($actor);
+
+        return $data->hasRole(Role::SuperAdmin) || $data->kind === ActorKind::System;
+    }
+
     public function createVolunteer(User|ActorData $actor): bool
     {
         $data = $this->data($actor);
@@ -132,6 +139,10 @@ final class UserPolicy
 
     private function manages(ActorData $actor, User $target): bool
     {
+        if ($target->role === Role::SuperAdmin) {
+            return $actor->hasRole(Role::SuperAdmin);
+        }
+
         if ($target->role->isStaff()) {
             return $actor->hasRole(Role::Admin);
         }

@@ -10,6 +10,7 @@ use App\Features\Accounts\Models\User;
 use App\Features\Accounts\Support\AccountAccessRevoker;
 use App\Features\Accounts\Support\AccountAuthorizer;
 use App\Features\Accounts\Support\AccountRules;
+use App\Features\Accounts\Support\SuperAdminGuard;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditEntryData;
 use App\Shared\Audit\AuditRecorder;
@@ -29,6 +30,7 @@ final readonly class UpdateStaffUserAction
         private AccountAuthorizer $authorizer,
         private ValidationFactory $validator,
         private AccountAccessRevoker $revoker,
+        private SuperAdminGuard $superAdmins,
         private ConnectionInterface $db,
         private AuditRecorder $audit,
     ) {}
@@ -49,6 +51,10 @@ final readonly class UpdateStaffUserAction
             throw ForbiddenAccountOperationException::changingOwnRole();
         }
 
+        if ($roleChanged && ($data->role === Role::SuperAdmin || $user->role === Role::SuperAdmin)) {
+            $this->authorizer->authorize($actor, 'grantSuperAdmin', $user);
+        }
+
         $name = trim($data->name);
         $email = AccountRules::normalizeEmail($data->email);
 
@@ -64,7 +70,11 @@ final readonly class UpdateStaffUserAction
             return;
         }
 
-        $this->db->transaction(function () use ($actor, $user, $data, $name, $email, $roleChanged, $before, $after): void {
+        $this->superAdmins->auditRefusal($actor, $user, fn () => $this->db->transaction(function () use ($actor, $user, $data, $name, $email, $roleChanged, $before, $after): void {
+            if ($roleChanged) {
+                $this->superAdmins->assertAnotherActive($user);
+            }
+
             $user->name = $name;
             $user->email = $email;
             $user->role = $data->role;
@@ -82,6 +92,6 @@ final readonly class UpdateStaffUserAction
                 before: $before,
                 after: $after,
             ));
-        });
+        }));
     }
 }

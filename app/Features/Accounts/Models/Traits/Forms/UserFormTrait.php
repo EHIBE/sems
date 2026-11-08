@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Accounts\Models\Traits\Forms;
 
 use App\Features\Directory\Contracts\TeamList;
+use App\Filament\Components\Concerns\PanelActor;
 use App\Shared\Authorization\Role;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -60,7 +61,7 @@ trait UserFormTrait
                 ->schema([
                     Select::make('role')
                         ->label('Role')
-                        ->options(self::roleOptions())
+                        ->options(fn (): array => self::roleOptions(PanelActor::current()->hasRole(Role::SuperAdmin)))
                         ->prefixIcon(Heroicon::OutlinedKey)
                         ->helperText('Only staff roles are listed. Volunteers are managed by the SSG.')
                         ->required()
@@ -118,12 +119,12 @@ trait UserFormTrait
     /**
      * @return array<string, string>
      */
-    private static function roleOptions(): array
+    private static function roleOptions(bool $withSuperAdmin = true): array
     {
         $options = [];
 
         foreach (Role::cases() as $role) {
-            if ($role->isStaff()) {
+            if ($role->isStaff() && ($withSuperAdmin || $role !== Role::SuperAdmin)) {
                 $options[$role->value] = $role->label();
             }
         }
