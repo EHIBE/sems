@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace App\Features\Settings\Providers;
 
+use App\Features\Settings\Actions\UploadSettingImageAction;
 use App\Features\Settings\Models\Queries\DatabaseSettingsReader;
 use App\Features\Settings\Models\Setting;
 use App\Features\Settings\Policies\SettingPolicy;
 use App\Shared\Http\ApiRouteGroup;
 use App\Shared\Http\RateLimiters;
+use App\Shared\Media\PhotoStore;
+use App\Shared\Settings\Branding;
 use App\Shared\Settings\SettingsReader;
 use Illuminate\Contracts\Auth\Access\Gate;
+use Illuminate\Contracts\Filesystem\Factory as Filesystems;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,6 +27,9 @@ final class SettingsFeatureProvider extends ServiceProvider
             SettingsReader::class,
             static fn (Application $app): DatabaseSettingsReader => $app->make(DatabaseSettingsReader::class),
         );
+        $this->app->when(UploadSettingImageAction::class)
+            ->needs(PhotoStore::class)
+            ->give(static fn (Application $app): PhotoStore => new PhotoStore($app->make(Filesystems::class), Branding::DISK, PhotoStore::LOGO_TYPES));
     }
 
     public function boot(Gate $gate): void
@@ -30,5 +37,7 @@ final class SettingsFeatureProvider extends ServiceProvider
         $gate->policy(Setting::class, SettingPolicy::class);
 
         ApiRouteGroup::register(__DIR__.'/../Api/routes.php', ['throttle:'.RateLimiters::API_READ]);
+
+        $this->loadRoutesFrom(__DIR__.'/../Api/public-routes.php');
     }
 }
