@@ -59,7 +59,9 @@ final readonly class UpdateSettingAction
             SettingType::Boolean => is_bool($value),
             SettingType::String => is_string($value)
                 && mb_check_encoding($value, 'UTF-8')
-                && mb_strlen($value) <= UpdateSettingData::MAX_STRING_LENGTH,
+                && mb_strlen($value) <= $key->maxLength(),
+            SettingType::Colour => is_string($value) && preg_match(UpdateSettingData::COLOUR_PATTERN, $value) === 1,
+            SettingType::Image => is_string($value) && ($value === '' || preg_match(UpdateSettingData::IMAGE_PATH_PATTERN, $value) === 1),
         };
     }
 

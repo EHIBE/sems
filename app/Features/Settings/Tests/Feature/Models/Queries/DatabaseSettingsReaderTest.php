@@ -15,7 +15,7 @@ it('returns the documented default when nothing is stored', function (SettingKey
     $value = match ($key->type()) {
         SettingType::Integer => $reader->integer($key),
         SettingType::Boolean => $reader->boolean($key),
-        SettingType::String => $reader->string($key),
+        SettingType::String, SettingType::Colour, SettingType::Image => $reader->string($key),
     };
 
     expect($value)->toBe($default);
@@ -89,7 +89,7 @@ it('refuses to read a key through the wrong type accessor', function (SettingTyp
     expect(fn (): int|bool|string => match ($readAs) {
         SettingType::Integer => $reader->integer($key),
         SettingType::Boolean => $reader->boolean($key),
-        SettingType::String => $reader->string($key),
+        SettingType::String, SettingType::Colour, SettingType::Image => $reader->string($key),
     })->toThrow(InvalidArgumentException::class);
 })->with([
     'integer read of a flag' => [SettingType::Integer, SettingKey::FlagMaintenanceBanner],

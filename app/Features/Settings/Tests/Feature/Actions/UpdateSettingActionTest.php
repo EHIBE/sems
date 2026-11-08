@@ -65,7 +65,7 @@ it('updates a stored value and audits the previous one', function (): void {
         ->and(Setting::query()->where('key', 'flags.maintenance_banner')->sole()->getAttribute('value'))->toBeTrue()
         ->and(app(SettingsReader::class)->boolean(SettingKey::FlagMaintenanceBanner))->toBeTrue();
 
-    assertDatabaseCount('settings', 1);
+    expect(Setting::query()->where('key', 'not like', 'branding.%')->count())->toBe(1);
     assertDatabaseHas('audit_log', [
         'action' => 'settings.updated',
         'before' => castAsJson(['key' => 'flags.maintenance_banner', 'value' => false]),
@@ -83,7 +83,7 @@ it('does nothing and writes no audit row when the value is already stored', func
 
     expect($result->changed)->toBeFalse();
 
-    assertDatabaseCount('settings', 1);
+    expect(Setting::query()->where('key', 'not like', 'branding.%')->count())->toBe(1);
     assertDatabaseCount('audit_log', 0);
 });
 
@@ -102,7 +102,7 @@ it('stores an edition value without touching the global value', function (): voi
         ->and($reader->integer(SettingKey::VerificationSlaMinutes, $edition))->toBe(20)
         ->and($reader->integer(SettingKey::VerificationSlaMinutes))->toBe(45);
 
-    assertDatabaseCount('settings', 2);
+    expect(Setting::query()->where('key', 'not like', 'branding.%')->count())->toBe(2);
     assertDatabaseHas('audit_log', [
         'action' => 'settings.updated',
         'edition_id' => $edition,
@@ -119,7 +119,7 @@ it('rejects a value of the wrong type or range without writing anything', functi
 
     expect($execute)->toThrow(InvalidSettingValueException::class);
 
-    assertDatabaseCount('settings', 0);
+    expect(Setting::query()->where('key', 'not like', 'branding.%')->count())->toBe(0);
     assertDatabaseCount('audit_log', 0);
 })->with([
     'a negative number of minutes' => [SettingKey::VerificationSlaMinutes, -1],
@@ -173,7 +173,7 @@ it('rejects an edition id that is not a positive number', function (int $edition
 
     expect($execute)->toThrow(InvalidSettingValueException::class, 'The edition must be a positive number.');
 
-    assertDatabaseCount('settings', 0);
+    expect(Setting::query()->where('key', 'not like', 'branding.%')->count())->toBe(0);
 })->with([
     'zero' => 0,
     'a negative number' => -3,
@@ -196,7 +196,7 @@ it('refuses an actor outside the group, audits the denial and writes nothing', f
 
     expect($execute)->toThrow(ForbiddenException::class, 'You are not allowed to change this setting.');
 
-    assertDatabaseCount('settings', 0);
+    expect(Setting::query()->where('key', 'not like', 'branding.%')->count())->toBe(0);
     assertDatabaseMissing('audit_log', ['action' => 'settings.updated']);
     assertDatabaseHas('audit_log', [
         'action' => 'auth.denied',
@@ -280,5 +280,5 @@ it('rolls the value back and drops what the reader saw meanwhile when the audit 
     expect($execute)->toThrow(RuntimeException::class, 'The audit log is unavailable.')
         ->and($reader->integer(SettingKey::VerificationSlaMinutes))->toBe(30);
 
-    assertDatabaseCount('settings', 0);
+    expect(Setting::query()->where('key', 'not like', 'branding.%')->count())->toBe(0);
 });

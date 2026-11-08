@@ -14,10 +14,13 @@ it('grants each actor exactly the groups it may edit', function (ActorData $acto
     $policy = new SettingPolicy;
 
     foreach (SettingGroup::cases() as $group) {
-        expect($policy->update($actor, $group))->toBe($allowed[$group->value])
-            ->and($policy->view($actor, $group))->toBe($allowed[$group->value]);
+        $expected = $allowed[$group->value] ?? in_array($group, SettingGroup::branding(), true) && $actor->hasRole(Role::SuperAdmin);
+
+        expect($policy->update($actor, $group))->toBe($expected, $group->value)
+            ->and($policy->view($actor, $group))->toBe($expected, $group->value);
     }
 })->with([
+    'super admin' => [Actors::user(Role::SuperAdmin), ['thresholds' => true, 'flags' => true, 'privacy' => true]],
     'admin' => [Actors::user(Role::Admin), ['thresholds' => true, 'flags' => true, 'privacy' => true]],
     'organizer' => [Actors::user(Role::Organizer), ['thresholds' => false, 'flags' => false, 'privacy' => true]],
     'tabulator' => [Actors::user(Role::Tabulator), ['thresholds' => false, 'flags' => false, 'privacy' => false]],

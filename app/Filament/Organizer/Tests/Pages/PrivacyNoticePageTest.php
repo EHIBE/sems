@@ -85,7 +85,7 @@ it('saves the notice, audits it and serves it through the public endpoint', func
 
     expect(app(SettingsReader::class)->string(SettingKey::PrivacyNotice))->toBe('We keep scores only.');
 
-    assertDatabaseCount('settings', 1);
+    expect(Setting::query()->where('key', 'not like', 'branding.%')->count())->toBe(1);
     assertDatabaseHas('audit_log', [
         'action' => 'settings.updated',
         'actor_type' => 'user',
@@ -131,7 +131,7 @@ it('says so and writes nothing when the notice did not change', function (): voi
         ->call('save')
         ->assertNotified('No changes to save');
 
-    assertDatabaseCount('settings', 0);
+    expect(Setting::query()->where('key', 'not like', 'branding.%')->count())->toBe(0);
 });
 
 it('ignores a value forged for a setting the page does not offer', function (): void {
@@ -142,7 +142,7 @@ it('ignores a value forged for a setting the page does not offer', function (): 
         ->call('save')
         ->assertNotified('No changes to save');
 
-    assertDatabaseCount('settings', 0);
+    expect(Setting::query()->where('key', 'not like', 'branding.%')->count())->toBe(0);
 });
 
 it('refuses a forged save once the signed-in user has lost access', function (): void {
@@ -152,7 +152,7 @@ it('refuses a forged save once the signed-in user has lost access', function ():
     actingAs(Users::with(Role::Publication));
     $page->call('save')->assertForbidden();
 
-    assertDatabaseCount('settings', 0);
+    expect(Setting::query()->where('key', 'not like', 'branding.%')->count())->toBe(0);
     assertDatabaseCount('audit_log', 0);
 });
 

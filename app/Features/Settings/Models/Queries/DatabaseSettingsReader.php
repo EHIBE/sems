@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Settings\Models\Queries;
 
+use App\Features\Settings\DTOs\UpdateSettingData;
 use App\Features\Settings\Models\Setting;
 use App\Shared\Settings\SettingKey;
 use App\Shared\Settings\SettingsReader;
@@ -37,11 +38,21 @@ final class DatabaseSettingsReader implements SettingsReader
 
     public function string(SettingKey $key, ?int $editionId = null): string
     {
-        $this->assertType($key, SettingType::String);
+        if (! $key->type()->isText()) {
+            $this->assertType($key, SettingType::String);
+        }
 
         $value = $this->resolve($key, $editionId);
 
-        return is_string($value) ? $value : (string) $key->defaultValue();
+        if (! is_string($value)) {
+            return (string) $key->defaultValue();
+        }
+
+        if ($key->type() === SettingType::Colour && preg_match(UpdateSettingData::COLOUR_PATTERN, $value) !== 1) {
+            return (string) $key->defaultValue();
+        }
+
+        return $value;
     }
 
     public function flush(): void

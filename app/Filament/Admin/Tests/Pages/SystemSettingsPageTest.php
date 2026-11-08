@@ -136,7 +136,7 @@ it('saves only the changed values, audits each one and shows them to the reader'
         ->and($reader->boolean(SettingKey::FlagMaintenanceBanner))->toBeTrue()
         ->and($reader->string(SettingKey::MaintenanceBannerText))->toBe('Back at 5 pm');
 
-    assertDatabaseCount('settings', 3);
+    expect(Setting::query()->where('key', 'not like', 'branding.%')->count())->toBe(3);
     assertDatabaseCount('audit_log', 3);
     assertDatabaseHas('audit_log', [
         'action' => 'settings.updated',
@@ -170,7 +170,7 @@ it('says so and writes nothing when nothing changed', function (): void {
         ->call('save')
         ->assertNotified('No changes to save');
 
-    assertDatabaseCount('settings', 0);
+    expect(Setting::query()->where('key', 'not like', 'branding.%')->count())->toBe(0);
     assertDatabaseCount('audit_log', 0);
 });
 
@@ -182,7 +182,7 @@ it('rejects a malformed or out-of-range number and saves nothing', function (mix
         ->call('save')
         ->assertHasFormErrors(['verification_sla_minutes']);
 
-    assertDatabaseCount('settings', 0);
+    expect(Setting::query()->where('key', 'not like', 'branding.%')->count())->toBe(0);
     assertDatabaseCount('audit_log', 0);
 })->with([
     'below zero' => -1,
@@ -210,7 +210,7 @@ it('refuses a forged save once the signed-in user has lost access', function ():
     actingAs(Users::with(Role::Organizer));
     $page->call('save')->assertForbidden();
 
-    assertDatabaseCount('settings', 0);
+    expect(Setting::query()->where('key', 'not like', 'branding.%')->count())->toBe(0);
     assertDatabaseCount('audit_log', 0);
 });
 
@@ -224,7 +224,7 @@ it('shows an error and audits the refusal when the action denies a save the page
         ->call('save')
         ->assertNotified('Settings not saved');
 
-    assertDatabaseCount('settings', 0);
+    expect(Setting::query()->where('key', 'not like', 'branding.%')->count())->toBe(0);
     assertDatabaseHas('audit_log', [
         'action' => 'auth.denied',
         'actor_id' => $admin->getAuthIdentifier(),
