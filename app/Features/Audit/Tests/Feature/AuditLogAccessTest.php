@@ -20,6 +20,7 @@ function auditAccessUser(Role $role): User
     $factory = User::factory();
 
     return match ($role) {
+        Role::SuperAdmin => $factory->superAdmin()->create(),
         Role::Admin => $factory->admin()->create(),
         Role::Organizer => $factory->organizer()->create(),
         Role::Tabulator => $factory->tabulator()->create(),
@@ -74,7 +75,7 @@ function auditAccessCrossPanelRoles(): array
 
     foreach (['tabulator' => Role::Tabulator, 'admin' => Role::Admin] as $panel => $owner) {
         foreach (Role::cases() as $role) {
-            if ($role !== $owner) {
+            if ($role !== $owner && ($owner !== Role::Admin || $role !== Role::SuperAdmin)) {
                 $rows[$role->value.' on the '.$panel.' panel'] = [$panel, $role];
             }
         }

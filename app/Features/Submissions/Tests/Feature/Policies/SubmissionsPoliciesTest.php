@@ -36,6 +36,7 @@ dataset('submission abilities', [
 
 it('grants each ability to exactly the roles the matrix names', function (string $model, string $ability, string $allowed): void {
     $roles = explode(',', $allowed);
+    $roles = in_array('admin', $roles, true) ? [...$roles, 'super_admin'] : $roles;
 
     foreach (Role::cases() as $role) {
         $actor = SubmissionsWorld::user($role);

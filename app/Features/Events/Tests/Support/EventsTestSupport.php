@@ -69,6 +69,7 @@ final class EventsTestSupport
         $factory = UserFactory::new();
 
         return match ($role) {
+            Role::SuperAdmin => $factory->superAdmin()->createOne(),
             Role::Admin => $factory->admin()->createOne(),
             Role::Organizer => $factory->organizer()->createOne(),
             Role::Tabulator => $factory->tabulator()->createOne(),

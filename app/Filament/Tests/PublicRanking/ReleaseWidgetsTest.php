@@ -37,6 +37,7 @@ function releaseWidgetSignIn(Role $role, string $panel): void
     $factory = UserFactory::new();
 
     $user = match ($role) {
+        Role::SuperAdmin => $factory->superAdmin()->createOne(),
         Role::Admin => $factory->admin()->createOne(),
         Role::Organizer => $factory->organizer()->createOne(),
         Role::Tabulator => $factory->tabulator()->createOne(),

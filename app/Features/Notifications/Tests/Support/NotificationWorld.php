@@ -65,6 +65,7 @@ final class NotificationWorld
         $factory = UserFactory::new();
 
         return match ($role) {
+            Role::SuperAdmin => $factory->superAdmin()->createOne()->id,
             Role::Admin => $factory->admin()->createOne()->id,
             Role::Organizer => $factory->organizer()->createOne()->id,
             Role::Tabulator => $factory->tabulator()->createOne()->id,
@@ -78,6 +79,7 @@ final class NotificationWorld
         $factory = UserFactory::new();
 
         return match ($role) {
+            Role::SuperAdmin => $factory->superAdmin()->createOne(),
             Role::Admin => $factory->admin()->createOne(),
             Role::Organizer => $factory->organizer()->createOne(),
             Role::Tabulator => $factory->tabulator()->createOne(),
@@ -93,6 +95,7 @@ final class NotificationWorld
     {
         $factory = UserFactory::new();
         $user = match ($role) {
+            Role::SuperAdmin => $factory->superAdmin()->createOne(),
             Role::Admin => $factory->admin()->createOne(),
             Role::Organizer => $factory->organizer()->createOne(),
             Role::Tabulator => $factory->tabulator()->createOne(),

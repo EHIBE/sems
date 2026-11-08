@@ -16,7 +16,7 @@ final class EloquentRecipientsForRole implements RecipientsForRole
     public function userIds(Role $role): array
     {
         return User::query()
-            ->where('role', $role)
+            ->whereIn('role', $role === Role::Admin ? [Role::Admin, Role::SuperAdmin] : [$role])
             ->where('active', true)
             ->orderBy('id')
             ->get(['id'])

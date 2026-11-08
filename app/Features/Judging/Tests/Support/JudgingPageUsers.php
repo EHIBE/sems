@@ -16,6 +16,7 @@ final class JudgingPageUsers
         $factory = UserFactory::new();
 
         return match (Role::from($role)) {
+            Role::SuperAdmin => $factory->superAdmin()->createOne(),
             Role::Admin => $factory->admin()->createOne(),
             Role::Organizer => $factory->organizer()->createOne(),
             Role::Tabulator => $factory->tabulator()->createOne(),

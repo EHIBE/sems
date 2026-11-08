@@ -67,6 +67,7 @@ final class UsersByRoleWidget extends Widget
     private function roleHeading(Role $role): string
     {
         return match ($role) {
+            Role::SuperAdmin => 'Super administrators',
             Role::Admin => 'JPG administrators',
             Role::Organizer => 'SSG officers',
             Role::Tabulator => 'COA members',

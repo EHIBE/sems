@@ -23,6 +23,7 @@ function recentActivityUser(Role $role): User
     $factory = User::factory();
 
     return match ($role) {
+        Role::SuperAdmin => $factory->superAdmin()->create(),
         Role::Admin => $factory->admin()->create(),
         Role::Organizer => $factory->organizer()->create(),
         Role::Tabulator => $factory->tabulator()->create(),

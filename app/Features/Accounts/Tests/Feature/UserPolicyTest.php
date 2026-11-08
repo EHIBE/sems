@@ -16,6 +16,8 @@ it('allows an ability to the roles the access matrix names and to nobody else', 
         default => User::class,
     };
 
+    $allowed = in_array('admin', $allowed, true) ? [...$allowed, 'super_admin'] : $allowed;
+
     foreach (Role::cases() as $role) {
         $actor = Support::userWithRole($role);
 

@@ -41,6 +41,11 @@ final class UserFactory extends Factory
         ];
     }
 
+    public function superAdmin(): static
+    {
+        return $this->staff(Role::SuperAdmin);
+    }
+
     public function admin(): static
     {
         return $this->staff(Role::Admin);

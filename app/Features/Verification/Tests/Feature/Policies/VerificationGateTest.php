@@ -15,6 +15,8 @@ it('registers the policy on the decision model', function (): void {
 });
 
 it('answers the abilities of the matrix for each role through the gate', function (string $ability, array $allowed): void {
+    $allowed = in_array('admin', $allowed, true) ? [...$allowed, 'super_admin'] : $allowed;
+
     foreach (Role::cases() as $role) {
         expect(Gate::forUser(Users::with($role))->allows($ability, Decision::class))->toBe(in_array($role->value, $allowed, true));
     }

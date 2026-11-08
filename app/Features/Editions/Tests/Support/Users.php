@@ -15,6 +15,7 @@ final class Users
     public static function with(Role $role): Authenticatable
     {
         return match ($role) {
+            Role::SuperAdmin => UserFactory::new()->superAdmin()->createOne(),
             Role::Admin => UserFactory::new()->admin()->createOne(),
             Role::Organizer => UserFactory::new()->organizer()->createOne(),
             Role::Tabulator => UserFactory::new()->tabulator()->createOne(),

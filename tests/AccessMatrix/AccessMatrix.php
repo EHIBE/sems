@@ -39,7 +39,7 @@ use function Pest\Laravel\withToken;
 
 final class AccessMatrix
 {
-    public const array ACTORS = ['admin', 'organizer', 'tabulator', 'publication', 'volunteer', 'judge', 'guest'];
+    public const array ACTORS = ['super_admin', 'admin', 'organizer', 'tabulator', 'publication', 'volunteer', 'judge', 'guest'];
 
     /**
      * @return array<int, string>

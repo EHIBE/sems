@@ -127,7 +127,7 @@ trait UserTableTrait
     public static function roleColor(Role $role): string
     {
         return match ($role) {
-            Role::Admin => 'primary',
+            Role::SuperAdmin, Role::Admin => 'primary',
             Role::Organizer => 'info',
             Role::Tabulator => 'warning',
             Role::Publication => 'success',
@@ -138,6 +138,7 @@ trait UserTableTrait
     public static function roleIcon(Role $role): Heroicon
     {
         return match ($role) {
+            Role::SuperAdmin => Heroicon::OutlinedShieldCheck,
             Role::Admin => Heroicon::OutlinedCommandLine,
             Role::Organizer => Heroicon::OutlinedUserGroup,
             Role::Tabulator => Heroicon::OutlinedClipboardDocumentCheck,

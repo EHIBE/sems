@@ -6,6 +6,7 @@ namespace App\Shared\Authorization;
 
 enum Role: string
 {
+    case SuperAdmin = 'super_admin';
     case Admin = 'admin';
     case Organizer = 'organizer';
     case Tabulator = 'tabulator';
@@ -32,7 +33,7 @@ enum Role: string
     public function panelId(): ?string
     {
         return match ($this) {
-            self::Admin => 'admin',
+            self::SuperAdmin, self::Admin => 'admin',
             self::Organizer => 'organizer',
             self::Tabulator => 'tabulator',
             self::Publication => 'publication',
@@ -43,6 +44,7 @@ enum Role: string
     public function label(): string
     {
         return match ($this) {
+            self::SuperAdmin => 'Super administrator',
             self::Admin => 'JPG administrator',
             self::Organizer => 'SSG officer',
             self::Tabulator => 'COA member',

@@ -22,6 +22,7 @@ function auditFilterSignIn(string $panel, Role $role): void
 {
     $factory = User::factory();
     $user = match ($role) {
+        Role::SuperAdmin => $factory->superAdmin()->create(),
         Role::Admin => $factory->admin()->create(),
         Role::Tabulator => $factory->tabulator()->create(),
         Role::Organizer => $factory->organizer()->create(),
