@@ -9,15 +9,19 @@ use App\Filament\Components\Panel\StaffPanel;
 use App\Filament\Publication\Resources\ResultFeed\ResultFeedResource;
 use App\Filament\Tabulator\Pages\ReviewQueuePage;
 use App\Providers\Filament\FeaturePanelProvider;
+use App\Shared\Settings\Branding;
+use Database\Seeders\BrandingSeeder;
 use Filament\Facades\Filament;
 use Filament\Support\Colors\Color;
 use Filament\Support\View\Components\ButtonComponent;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\get;
+use function Pest\Laravel\seed;
 
 function panelUser(StaffPanel $panel): User
 {
@@ -127,6 +131,8 @@ it('sends a COA member to the queue after signing in', function (): void {
 });
 
 it('carries the SEMS lockup, the organisation and the edition in the green band', function (StaffPanel $panel): void {
+    Storage::fake(Branding::DISK);
+    seed(BrandingSeeder::class);
     Edition::factory()->real()->active()->create(['name' => 'Intramurals 2026']);
     actingAs(panelUser($panel));
 

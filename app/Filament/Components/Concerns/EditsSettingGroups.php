@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Filament\Components\Concerns;
 
 use App\Features\Settings\Actions\ApplySettingChangesAction;
+use App\Features\Settings\Actions\AuthorizeSettingUpdateAction;
+use App\Features\Settings\Actions\UploadSettingImageAction;
 use App\Features\Settings\DTOs\UpdateSettingData;
 use App\Features\Settings\Enums\SettingGroup;
 use App\Features\Settings\Exceptions\ForbiddenException;
@@ -12,12 +14,17 @@ use App\Features\Settings\Exceptions\InvalidSettingValueException;
 use App\Features\Settings\Models\Setting;
 use App\Shared\Authorization\Actor;
 use App\Shared\Authorization\ActorData;
+use App\Shared\Media\PhotoStore;
+use App\Shared\Media\PhotoTooLargeException;
+use App\Shared\Media\UnsupportedPhotoException;
 use App\Shared\Settings\SettingKey;
 use App\Shared\Settings\SettingsReader;
 use App\Shared\Settings\SettingType;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\Field;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -29,12 +36,16 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 /**
  * @property-read Schema $form
  */
 trait EditsSettingGroups
 {
+    private const int UPLOADS_PER_MINUTE = 10;
+
     /**
      * @var array<string, mixed>|null
      */
@@ -59,9 +70,13 @@ trait EditsSettingGroups
         );
     }
 
-    public function mount(SettingsReader $settings): void
+    public function mount(SettingsReader $settings, AuthorizeSettingUpdateAction $authorize): void
     {
-        abort_unless(static::canAccess(), 403);
+        if (! static::canAccess()) {
+            $this->auditDeniedAccess($authorize);
+
+            abort(403);
+        }
 
         $this->form->fill($this->currentState($settings));
     }
@@ -87,20 +102,40 @@ trait EditsSettingGroups
         ]);
     }
 
-    public function save(ApplySettingChangesAction $applySettingChanges, SettingsReader $settings): void
+    public function save(ApplySettingChangesAction $applySettingChanges, UploadSettingImageAction $uploadSettingImage, SettingsReader $settings): void
     {
         $actor = $this->actor();
-        $changes = $this->changesFrom($this->form->getState(), $settings);
+        $state = $this->form->getState();
+        $changes = $this->changesFrom($state, $settings);
+        $uploads = $this->uploadsFrom($state);
 
-        if ($changes === []) {
+        if ($changes === [] && $uploads === []) {
             Notification::make()->info()->title('No changes to save')->send();
 
             return;
         }
 
+        $limiterKey = 'setting-image:'.$actor->id;
+
+        if ($uploads !== [] && RateLimiter::tooManyAttempts($limiterKey, self::UPLOADS_PER_MINUTE)) {
+            Notification::make()->danger()->title('Too many uploads')->body('Wait a minute, then save the logo again.')->send();
+
+            return;
+        }
+
+        foreach ($uploads as $upload) {
+            RateLimiter::hit($limiterKey);
+        }
+
         try {
-            $applySettingChanges->execute($changes, $actor);
-        } catch (ForbiddenException|InvalidSettingValueException $exception) {
+            if ($changes !== []) {
+                $applySettingChanges->execute($changes, $actor);
+            }
+
+            foreach ($uploads as [$key, $file]) {
+                $uploadSettingImage->execute($actor, $key, (string) $file->get());
+            }
+        } catch (ForbiddenException|InvalidSettingValueException|UnsupportedPhotoException|PhotoTooLargeException $exception) {
             Notification::make()->danger()->title('Settings not saved')->body($exception->getMessage())->send();
 
             return;
@@ -173,6 +208,8 @@ trait EditsSettingGroups
             SettingGroup::Thresholds => Heroicon::OutlinedClock,
             SettingGroup::Flags => Heroicon::OutlinedFlag,
             SettingGroup::Privacy => Heroicon::OutlinedShieldCheck,
+            SettingGroup::BrandingRoles => Heroicon::OutlinedIdentification,
+            default => Heroicon::OutlinedSwatch,
         };
     }
 
@@ -194,13 +231,32 @@ trait EditsSettingGroups
             SettingType::Boolean => Toggle::make($name)
                 ->label($key->label())
                 ->helperText($hint),
-            SettingType::String => Textarea::make($name)
+            SettingType::String => $key->isBranding()
+                ? TextInput::make($name)
+                    ->label($key->label())
+                    ->required()
+                    ->trim()
+                    ->maxLength($key->maxLength())
+                    ->helperText($hint)
+                : Textarea::make($name)
+                    ->label($key->label())
+                    ->placeholder($key === SettingKey::PrivacyNotice ? 'Write the notice people see before they sign in.' : 'Text shown in the banner.')
+                    ->rows(6)
+                    ->columnSpanFull()
+                    ->maxLength($key->maxLength())
+                    ->helperText($hint),
+            SettingType::Colour => ColorPicker::make($name)
                 ->label($key->label())
-                ->placeholder($key === SettingKey::PrivacyNotice ? 'Write the notice people see before they sign in.' : 'Text shown in the banner.')
-                ->rows(6)
-                ->columnSpanFull()
-                ->maxLength(UpdateSettingData::MAX_STRING_LENGTH)
+                ->required()
+                ->regex(UpdateSettingData::COLOUR_PATTERN)
                 ->helperText($hint),
+            SettingType::Image => FileUpload::make($name)
+                ->label($key->label())
+                ->image()
+                ->acceptedFileTypes(array_keys(PhotoStore::LOGO_TYPES))
+                ->maxSize(intdiv(PhotoStore::MAX_BYTES, 1024))
+                ->storeFiles(false)
+                ->helperText('PNG, JPEG or WebP, at most 1.5 MB. Leave empty to keep the current logo.'),
         };
     }
 
@@ -233,19 +289,19 @@ trait EditsSettingGroups
         return match ($key->type()) {
             SettingType::Integer => $settings->integer($key),
             SettingType::Boolean => $settings->boolean($key),
-            SettingType::String => $settings->string($key),
+            SettingType::String, SettingType::Colour, SettingType::Image => $settings->string($key),
         };
     }
 
     /**
-     * @return array<string, int|bool|string>
+     * @return array<string, int|bool|string|null>
      */
     private function currentState(SettingsReader $settings): array
     {
         $state = [];
 
         foreach ($this->keys() as $key) {
-            $state[$this->fieldName($key)] = $this->currentValue($key, $settings);
+            $state[$this->fieldName($key)] = $key->type() === SettingType::Image ? null : $this->currentValue($key, $settings);
         }
 
         return $state;
@@ -260,6 +316,10 @@ trait EditsSettingGroups
         $changes = [];
 
         foreach ($this->keys() as $key) {
+            if ($key->type() === SettingType::Image) {
+                continue;
+            }
+
             $value = $this->submittedValue($key, $state[$this->fieldName($key)] ?? null);
 
             if ($value === null || $value === $this->currentValue($key, $settings)) {
@@ -277,8 +337,43 @@ trait EditsSettingGroups
         return match ($key->type()) {
             SettingType::Integer => is_int($raw) ? $raw : null,
             SettingType::Boolean => is_bool($raw) ? $raw : null,
-            SettingType::String => is_string($raw) ? $raw : '',
+            SettingType::String, SettingType::Colour => is_string($raw) ? $raw : '',
+            SettingType::Image => null,
         };
+    }
+
+    /**
+     * @param  array<string, mixed>  $state
+     * @return array<int, array{SettingKey, TemporaryUploadedFile}>
+     */
+    private function uploadsFrom(array $state): array
+    {
+        $uploads = [];
+
+        foreach ($this->keys() as $key) {
+            $file = $state[$this->fieldName($key)] ?? null;
+
+            if ($key->type() === SettingType::Image && $file instanceof TemporaryUploadedFile) {
+                $uploads[] = [$key, $file];
+            }
+        }
+
+        return $uploads;
+    }
+
+    private function auditDeniedAccess(AuthorizeSettingUpdateAction $authorize): void
+    {
+        $key = static::groups()[0]->keys()[0] ?? null;
+
+        if ($key === null) {
+            return;
+        }
+
+        try {
+            $authorize->execute($this->actor(), $key, null);
+        } catch (ForbiddenException) {
+            return;
+        }
     }
 
     private function actor(): ActorData

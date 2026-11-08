@@ -60,7 +60,6 @@ abstract class FeaturePanelProvider extends PanelProvider
     public function panel(Panel $panel): Panel
     {
         $staffPanel = $this->staffPanel();
-        $accent = $staffPanel->accent();
 
         $panel
             ->id($staffPanel->value)
@@ -69,7 +68,7 @@ abstract class FeaturePanelProvider extends PanelProvider
             ->databaseNotifications()
             ->databaseNotificationsPolling('30s')
             ->strictAuthorization()
-            ->brandName('SEMS '.$staffPanel->label())
+            ->brandName(fn (): string => 'SEMS '.$staffPanel->label())
             ->colors(['primary' => self::PRIMARY_PALETTE])
             ->brandLogo(fn (): string => asset('images/brand/sems-lockup.svg'))
             ->darkModeBrandLogo(fn (): string => asset('images/brand/sems-lockup-dark.svg'))
@@ -81,7 +80,7 @@ abstract class FeaturePanelProvider extends PanelProvider
             ->pages([PanelDashboard::class])
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
-                fn (): HtmlString => new HtmlString('<style>'.$accent->variables().'</style>'),
+                fn (): HtmlString => new HtmlString('<style>'.$staffPanel->accent()->variables().'</style>'),
             )
             ->renderHook(
                 PanelsRenderHook::TOPBAR_LOGO_AFTER,

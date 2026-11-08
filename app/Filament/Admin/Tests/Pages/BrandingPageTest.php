@@ -1,0 +1,80 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Features\Accounts\Models\User;
+use App\Filament\Admin\Pages\BrandingPage;
+use App\Shared\Settings\Branding;
+use App\Shared\Settings\SettingsReader;
+use Filament\Facades\Filament;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
+
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\get;
+
+it('opens the branding page for the super administrator', function (): void {
+    actingAs(User::factory()->superAdmin()->create());
+
+    get('/admin/branding')
+        ->assertOk()
+        ->assertSee('Organisation and public page')
+        ->assertSee('Tabulator panel')
+        ->assertSee('Role labels');
+});
+
+it('refuses the branding page to an admin and audits the refusal', function (): void {
+    actingAs(User::factory()->admin()->create());
+    $denials = DB::table('audit_log')->where('action', 'auth.denied')->count();
+
+    get('/admin/branding')->assertForbidden();
+
+    expect(DB::table('audit_log')->where('action', 'auth.denied')->count())->toBe($denials + 1);
+});
+
+it('keeps every other panel role out of the admin panel and its branding page', function (string $role): void {
+    actingAs(User::factory()->{$role}()->create());
+
+    get('/admin/branding')->assertForbidden();
+})->with(['organizer', 'tabulator', 'publication']);
+
+it('saves labels and colours, uploads a logo and shows them on the panel', function (): void {
+    Storage::fake(Branding::DISK);
+    $superAdmin = User::factory()->superAdmin()->create();
+    actingAs($superAdmin);
+    Filament::setCurrentPanel('admin');
+
+    Livewire::test(BrandingPage::class)
+        ->set('data.branding_panel_tabulator_label', 'Audit Board')
+        ->set('data.branding_panel_tabulator_accent', '#112233')
+        ->set('data.branding_panel_tabulator_logo', UploadedFile::fake()->image('logo.png', 8, 8))
+        ->call('save')
+        ->assertHasNoErrors();
+
+    app(SettingsReader::class)->flush();
+    $branding = app(Branding::class);
+
+    expect($branding->panelLabel('tabulator'))->toBe('Audit Board')
+        ->and($branding->panelAccent('tabulator')['accent'])->toBe('#112233')
+        ->and($branding->panelLogoUrl('tabulator'))->not->toBeNull();
+
+    auth()->logout();
+
+    get('/tabulator/login')->assertSee('Audit Board')->assertSee((string) $branding->panelLogoUrl('tabulator'), false);
+});
+
+it('does not save a colour with css in it from the form', function (): void {
+    actingAs(User::factory()->superAdmin()->create());
+    Filament::setCurrentPanel('admin');
+
+    Livewire::test(BrandingPage::class)
+        ->set('data.branding_panel_admin_accent', '#123456;}</style><script>')
+        ->call('save')
+        ->assertHasErrors(['data.branding_panel_admin_accent']);
+
+    app(SettingsReader::class)->flush();
+
+    expect(app(Branding::class)->panelAccent('admin')['accent'])->toBe('#6E0201');
+});

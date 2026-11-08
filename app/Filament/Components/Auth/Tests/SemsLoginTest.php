@@ -5,16 +5,20 @@ declare(strict_types=1);
 use App\Features\Accounts\Models\User;
 use App\Filament\Components\Auth\SemsLogin;
 use App\Filament\Components\Panel\StaffPanel;
+use App\Shared\Settings\Branding;
 use App\Shared\Settings\SettingKey;
 use App\Shared\Settings\SettingsReader;
+use Database\Seeders\BrandingSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 use function Pest\Laravel\assertAuthenticatedAs;
 use function Pest\Laravel\assertGuest;
 use function Pest\Laravel\get;
+use function Pest\Laravel\seed;
 
 function storePrivacyNotice(string $notice): void
 {
@@ -50,10 +54,13 @@ it('uses the SEMS login page on every panel', function (StaffPanel $panel): void
 })->with(StaffPanel::cases());
 
 it('shows a guest the SEMS lockup, the organisation logo and the purpose of the panel', function (StaffPanel $panel): void {
+    Storage::fake(Branding::DISK);
+    seed(BrandingSeeder::class);
+
     get('/'.$panel->value.'/login')
         ->assertOk()
         ->assertSee('images/brand/sems-lockup-dark.svg', false)
-        ->assertSee($panel->logoPath(), false)
+        ->assertSee((string) $panel->logoUrl(), false)
         ->assertSee($panel->organisation().' logo')
         ->assertSee('Sign in to SEMS '.$panel->label())
         ->assertSee($panel->purpose())
@@ -185,6 +192,10 @@ it('still offers sign in without the notice when the notice cannot be read', fun
 
         public function string(SettingKey $key, ?int $editionId = null): string
         {
+            if ($key !== SettingKey::PrivacyNotice) {
+                return (string) $key->defaultValue();
+            }
+
             throw new QueryException('sqlite', 'select * from settings', [], new RuntimeException('database is locked'));
         }
     });
