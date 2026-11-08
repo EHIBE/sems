@@ -39,10 +39,9 @@ final class Team extends Model
 {
     /** @use HasFactory<TeamFactory> */
     use HasFactory;
+
     use SoftDeletes;
-
     use TeamFormTrait;
-
     use TeamTableTrait;
 
     protected static function newFactory(): TeamFactory
