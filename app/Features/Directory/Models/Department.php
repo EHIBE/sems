@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Features\Directory\Models;
 
 use App\Features\Directory\DTOs\DepartmentData;
+use App\Features\Directory\Models\Traits\Forms\DepartmentFormTrait;
+use App\Features\Directory\Models\Traits\Tables\DepartmentTableTrait;
 use Carbon\CarbonImmutable;
 use Database\Factories\DepartmentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -35,6 +37,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['code', 'name', 'team_name', 'color_fill', 'color_text', 'color_outline'])]
 final class Department extends Model
 {
+    use DepartmentFormTrait;
+    use DepartmentTableTrait;
+
     /** @use HasFactory<DepartmentFactory> */
     use HasFactory;
 

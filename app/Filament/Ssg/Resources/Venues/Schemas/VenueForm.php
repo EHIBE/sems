@@ -1,0 +1,16 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Filament\Ssg\Resources\Venues\Schemas;
+
+use App\Features\Directory\Models\Venue;
+use Filament\Schemas\Schema;
+
+final class VenueForm
+{
+    public static function configure(Schema $schema): Schema
+    {
+        return $schema->components(Venue::getForm());
+    }
+}
