@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tabulator } from '../../shared/branding';
 import {
     Alert,
     Button,
@@ -82,8 +83,8 @@ const chosenTeam = computed(
         )?.label ?? 'the team',
 );
 const consequences = computed(() => [
-    `Tell COA that ${chosenTeam.value} did not play.`,
-    'Leave the decision about the result to COA.',
+    `Tell ${tabulator()} that ${chosenTeam.value} did not play.`,
+    `Leave the decision about the result to ${tabulator()}.`,
     sync.online
         ? 'Send the report now.'
         : 'Save the report on this phone and send it when the connection is back.',
@@ -185,7 +186,8 @@ onBeforeUnmount(() => {
                                 </h2>
                                 <p class="text-lg">{{ delivery.detail }}</p>
                                 <p class="text-fg-muted text-base">
-                                    COA decides what happens to the result.
+                                    {{ tabulator() }} decides what happens to
+                                    the result.
                                 </p>
                             </div>
                         </div>
@@ -211,8 +213,8 @@ onBeforeUnmount(() => {
                     @submit.prevent="ask"
                 >
                     <p class="text-base">
-                        Tell COA which team did not play. COA decides what
-                        happens to the result.
+                        Tell {{ tabulator() }} which team did not play.
+                        {{ tabulator() }} decides what happens to the result.
                     </p>
 
                     <FormField label="Which team?" :error="entryError" required>

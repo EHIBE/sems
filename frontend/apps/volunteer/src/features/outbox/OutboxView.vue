@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tabulator } from '../../shared/branding';
 import { Alert, Button, ConfirmDialog, LaneList, useToasts } from '@sems/ui';
 import { CircleCheck } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
@@ -225,7 +226,7 @@ onMounted(() => {
             description="It will not be sent."
             :consequences="[
                 'Remove it from this device for good',
-                'Never send it to COA',
+                `Never send it to ${tabulator()}`,
             ]"
             confirm-label="Discard"
             cancel-label="Keep it"

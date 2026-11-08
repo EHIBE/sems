@@ -24,6 +24,7 @@ import {
 } from './generated/routes/api/volunteer/results';
 import { store as attachResultPhoto } from './generated/routes/api/volunteer/results/attachments';
 import { show as showPrivacyNotice } from './generated/routes/privacy-notice';
+import { show as showBranding } from './generated/routes/branding';
 
 export const routes = {
     volunteerLogin,
@@ -41,6 +42,7 @@ export const routes = {
     resultHistory,
     showAttachment,
     showPrivacyNotice,
+    showBranding,
     judgeAssignments,
     judgeRound,
     judgeSaveScores,

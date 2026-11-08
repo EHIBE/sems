@@ -290,3 +290,67 @@ export function publicStandingsJson(overrides: Wire = {}): Wire {
         ...overrides,
     };
 }
+
+function brandingPanelJson(
+    label: string,
+    name: string,
+    description: string,
+    logo: string,
+): Wire {
+    return {
+        label,
+        name,
+        description,
+        logo_url: `https://sems.test/branding/${logo}`,
+    };
+}
+
+export function ndduBrandingJson(overrides: Wire = {}): Wire {
+    return {
+        organisation: {
+            name: 'Notre Dame of Dadiangas University',
+            short_name: 'NDDU',
+            location: 'General Santos City',
+            logo_url: 'https://sems.test/branding/nddu.png',
+        },
+        public: {
+            title: 'NDDU Intramurals',
+            logo_url: 'https://sems.test/branding/nddu.png',
+        },
+        panels: {
+            admin: brandingPanelJson(
+                'JPG',
+                'Junior Programmers Group',
+                'Accounts, settings and system health.',
+                'jpg.png',
+            ),
+            organizer: brandingPanelJson(
+                'SSG',
+                'Supreme Student Government',
+                'Events, points, schedules and volunteers.',
+                'ssg.png',
+            ),
+            tabulator: brandingPanelJson(
+                'COA',
+                'Commission on Audit',
+                'Verify, correct and lock results.',
+                'coa.png',
+            ),
+            publication: brandingPanelJson(
+                'TVP',
+                'The Voice Publication',
+                'Verified results and release times.',
+                'tvp.png',
+            ),
+        },
+        roles: {
+            super_admin: 'Super administrator',
+            admin: 'JPG administrator',
+            organizer: 'SSG officer',
+            tabulator: 'COA member',
+            publication: 'TVP staff',
+            volunteer: 'Volunteer',
+        },
+        ...overrides,
+    };
+}

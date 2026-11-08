@@ -1,3 +1,4 @@
+import { tabulatorInFull } from '../../shared/branding';
 import type { Unsubscribe } from '@sems/offline-queue';
 import { useToasts } from '@sems/ui';
 import { defineStore } from 'pinia';
@@ -53,7 +54,7 @@ export const useRoundsStore = defineStore('rounds', () => {
         toasts.push({
             tone: 'info',
             title: 'Round reopened',
-            description: `The Commission on Audit (COA) reopened ${round.name}. You can edit your scores again.`,
+            description: `The ${tabulatorInFull()} reopened ${round.name}. You can edit your scores again.`,
         });
         void useRoundStore().onReopened(round.id);
     }

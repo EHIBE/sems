@@ -29,6 +29,7 @@ import {
     type Profile,
     type VolunteerLoginResponse,
 } from './schemas/auth';
+import { brandingSchema, type Branding } from './schemas/branding';
 import { idSchema, type VolunteerBucket } from './schemas/common';
 import {
     judgeAssignmentsSchema,
@@ -181,6 +182,7 @@ export type ApiClient = {
         ): Promise<JudgeMyScores>;
     };
     privacyNotice(options?: CallOptions): Promise<PrivacyNotice>;
+    branding(options?: CallOptions): Promise<Branding>;
     publicStandings(options?: CallOptions): Promise<PublicStandings>;
     health(options?: CallOptions): Promise<Health>;
     readonly broadcasting: {
@@ -597,6 +599,12 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
                     call,
                 ),
                 privacyNoticeSchema,
+            ),
+
+        branding: async (call) =>
+            http.json(
+                request('branding.show', routes.showBranding(), false, call),
+                brandingSchema,
             ),
 
         publicStandings: async (call) =>

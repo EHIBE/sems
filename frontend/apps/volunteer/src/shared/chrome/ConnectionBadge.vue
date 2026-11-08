@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tabulator } from '../branding';
 import { computed } from 'vue';
 import type { LinkState } from '../../features/realtime/link';
 
@@ -9,7 +10,7 @@ const view = computed(() => {
         case 'connected':
             return {
                 text: 'Live',
-                hint: 'Results update as soon as COA acts.',
+                hint: `Results update as soon as ${tabulator()} acts.`,
             };
         case 'connecting':
             return {

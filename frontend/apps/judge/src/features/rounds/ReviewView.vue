@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tabulatorInFull } from '../../shared/branding';
 import { parseApiTimestamp } from '@sems/api-client';
 import {
     Alert,
@@ -65,7 +66,7 @@ const locking = computed(() => flow.value.state === 'locking');
 const consequences = computed(() => [
     `Lock all ${progress.value?.entries.length ?? 0} entries in ${round.round?.name ?? 'this round'}.`,
     'Make every score read-only.',
-    'Need the Commission on Audit (COA) to reopen the round if you must change anything.',
+    `Need the ${tabulatorInFull()} to reopen the round if you must change anything.`,
 ]);
 const weightsWarning = computed(() => {
     const first = progress.value?.entries[0];
@@ -136,7 +137,7 @@ async function confirm(): Promise<void> {
                             </p>
                             <p class="text-fg text-base">
                                 Your scores cannot be changed. Only the
-                                Commission on Audit (COA) can reopen a round.
+                                {{ tabulatorInFull() }} can reopen a round.
                             </p>
                         </div>
                     </div>
