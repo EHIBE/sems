@@ -1,6 +1,6 @@
 # COA guide
 
-For Commission on Audit members, the only people who can verify results.
+For Commission on Audit members, the only people who can verify results. In the system your role is called **tabulator** and your panel the tabulator panel, shown with the COA label and logo.
 
 ## What you do
 
@@ -8,7 +8,7 @@ You check every result before it counts. Only COA can approve, correct, reject, 
 
 ## Getting in
 
-Sign in at `/coa` with the email and password JPG gave you. You change the password the first time. The panel opens on the **Verification queue**.
+Sign in at `/tabulator` with the email and password JPG gave you. You change the password the first time. The panel opens on the **Verification queue**.
 
 ## The screens
 
@@ -22,7 +22,7 @@ Sign in at `/coa` with the email and password JPG gave you. You change the passw
 | Judging | **Judging progress** | Which judges have locked. Unlock a judge's round, or enter a missing judge's scores from the paper tally |
 | Judging | **Unlock requests** | Requests from SSG to unlock a judge. Approve or decline |
 | System | **Audit log** | Every change and who made it |
-| | **Dashboard** (`/coa/dashboard`) | Queue overview, judged events waiting to be locked, recent decisions |
+| | **Dashboard** (`/tabulator/dashboard`) | Queue overview, judged events waiting to be locked, recent decisions |
 
 ## Checking a result
 

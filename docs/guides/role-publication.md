@@ -1,6 +1,6 @@
 # TVP guide
 
-For The Voice Publication staff who report results.
+For The Voice Publication staff who report results. In the system your role is called **publication** and your panel the publication panel, shown with the TVP label and logo.
 
 ## What you do
 
@@ -8,7 +8,7 @@ You follow results as they are verified and post them first. Your panel is read 
 
 ## Getting in
 
-Sign in at `/tvp` with the email and password JPG gave you. You change the password the first time. The panel opens on the **Live feed**.
+Sign in at `/publication` with the email and password JPG gave you. You change the password the first time. The panel opens on the **Live feed**.
 
 ## The screens
 
@@ -19,7 +19,7 @@ Sign in at `/tvp` with the email and password JPG gave you. You change the passw
 | Verification | **COA activity** | What COA has approved, corrected or rejected |
 | Events | **Events** | Read only |
 | Judging | **Judging progress** | Which judges have locked, read only |
-| | **Dashboard** (`/tvp/dashboard`) | Release status, upcoming releases, a standings preview and recent results |
+| | **Dashboard** (`/publication/dashboard`) | Release status, upcoming releases, a standings preview and recent results |
 
 ## What you may post
 
