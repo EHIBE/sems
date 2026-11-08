@@ -1,7 +1,15 @@
 <script setup lang="ts">
-import { BUILDER, HOST, RESULT_PATH, VERIFICATION_SENTENCE } from './content';
+import { computed } from 'vue';
+import type { PageBranding } from './branding';
+import { credits, resultPath, verificationSentence } from './content';
 
-const credits = [HOST, BUILDER];
+const props = defineProps<{
+    branding: PageBranding;
+}>();
+
+const sentence = computed(() => verificationSentence(props.branding));
+const steps = computed(() => resultPath(props.branding));
+const people = computed(() => credits(props.branding));
 </script>
 
 <template>
@@ -14,18 +22,14 @@ const credits = [HOST, BUILDER];
             <h2 id="organisations-heading" class="pub-h2">
                 Who runs the results
             </h2>
-            <p class="pub-lede">{{ VERIFICATION_SENTENCE }}</p>
+            <p class="pub-lede">{{ sentence }}</p>
             <div class="pub-path-wrap">
                 <span class="pub-baton" aria-hidden="true"
                     ><span class="pub-baton-run"
                         ><span class="pub-baton-dot"></span></span
                 ></span>
                 <ol class="pub-path" aria-label="The path of a result">
-                    <li
-                        v-for="step in RESULT_PATH"
-                        :key="step.key"
-                        class="pub-step"
-                    >
+                    <li v-for="step in steps" :key="step.key" class="pub-step">
                         <span class="pub-step-mark">
                             <img
                                 v-if="step.logo !== null"
@@ -58,11 +62,12 @@ const credits = [HOST, BUILDER];
             </div>
             <div class="pub-credits">
                 <p
-                    v-for="credit in credits"
+                    v-for="credit in people"
                     :key="credit.code"
                     class="pub-credit"
                 >
                     <img
+                        v-if="credit.logo !== null"
                         :src="credit.logo"
                         :alt="`${credit.name} logo`"
                         width="160"

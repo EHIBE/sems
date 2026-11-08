@@ -1,4 +1,8 @@
 import type {
+    PageBranding,
+    PanelBranding,
+} from '@/components/landing/branding';
+import type {
     ColorTokens,
     RankLine,
     RecentResult,
@@ -109,5 +113,60 @@ export function snapshotFixture(extra: Partial<Snapshot> = {}): Snapshot {
         ],
         notes: [],
         ...extra,
+    };
+}
+
+function brandingPanel(
+    label: string,
+    name: string,
+    description: string,
+    code: string,
+): PanelBranding {
+    return {
+        label,
+        name,
+        description,
+        logo_url: `https://sems.test/branding/${code}.png`,
+    };
+}
+
+export function ndduBranding(): PageBranding {
+    return {
+        organisation: {
+            name: 'Notre Dame of Dadiangas University',
+            short_name: 'NDDU',
+            location: 'General Santos City',
+            logo_url: 'https://sems.test/branding/nddu.png',
+        },
+        public: {
+            title: 'NDDU Intramurals',
+            logo_url: 'https://sems.test/branding/nddu.png',
+        },
+        panels: {
+            admin: brandingPanel(
+                'JPG',
+                'Junior Programmers Group',
+                'Accounts, settings and system health.',
+                'jpg',
+            ),
+            organizer: brandingPanel(
+                'SSG',
+                'Supreme Student Government',
+                'Events, points, schedules and volunteers.',
+                'ssg',
+            ),
+            tabulator: brandingPanel(
+                'COA',
+                'Commission on Audit',
+                'Verify, correct and lock results.',
+                'coa',
+            ),
+            publication: brandingPanel(
+                'TVP',
+                'The Voice Publication',
+                'Verified results and release times.',
+                'tvp',
+            ),
+        },
     };
 }

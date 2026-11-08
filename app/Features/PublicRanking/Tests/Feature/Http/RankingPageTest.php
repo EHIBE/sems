@@ -90,6 +90,27 @@ it('puts only allow listed keys in the props of the page', function (): void {
     });
 });
 
+it('hands the public branding to the page and nothing else about the organisation', function (): void {
+    SnapshotPath::fresh();
+
+    get(route('home'))->assertInertia(function (AssertableInertia $page): AssertableInertia {
+        $page->where('branding.public.title', 'NDDU Intramurals')
+            ->where('branding.organisation.name', 'Notre Dame of Dadiangas University')
+            ->where('branding.panels.tabulator.label', 'COA')
+            ->where('branding.panels.organizer.name', 'Supreme Student Government');
+
+        $props = $page->toArray()['props'] ?? null;
+        $branding = is_array($props) ? ($props['branding'] ?? null) : null;
+
+        expect(is_array($branding) ? array_keys($branding) : null)->toBe(['organisation', 'public', 'panels', 'roles']);
+        expect(is_array($branding) && is_array($branding['organisation']) ? array_keys($branding['organisation']) : null)->toBe(['name', 'short_name', 'location', 'logo_url']);
+        expect(is_array($branding) && is_array($branding['public']) ? array_keys($branding['public']) : null)->toBe(['title', 'logo_url']);
+        expect(is_array($branding) && is_array($branding['panels']) ? array_keys($branding['panels']) : null)->toBe(['admin', 'organizer', 'tabulator', 'publication']);
+
+        return $page;
+    });
+});
+
 it('can be cached by the proxy for a short time', function (): void {
     SnapshotPath::fresh();
 

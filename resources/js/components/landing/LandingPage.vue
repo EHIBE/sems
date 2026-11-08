@@ -20,6 +20,7 @@ import { usePageMotion } from '@/components/public/usePageMotion';
 import { useSnapshotPolling } from '@/components/public/useSnapshotPolling';
 import { useTheme } from '@/components/public/useTheme';
 import Wordmark from '@/components/public/Wordmark.vue';
+import { DEFAULT_PAGE_BRANDING, type PageBranding } from './branding';
 import { NAV_LINKS } from './content';
 import FaqSection from './FaqSection.vue';
 import LandingFooter from './LandingFooter.vue';
@@ -30,12 +31,16 @@ const AWAKE_MS = 3000;
 const RACE_MS = 2200;
 const JUST_NOW_MS = 60_000;
 
-const props = defineProps<{
-    initial: Snapshot | null;
-    endpoint: string;
-    now?: number;
-    tv?: boolean;
-}>();
+const props = withDefaults(
+    defineProps<{
+        initial: Snapshot | null;
+        endpoint: string;
+        branding?: PageBranding;
+        now?: number;
+        tv?: boolean;
+    }>(),
+    { branding: () => DEFAULT_PAGE_BRANDING },
+);
 
 const polling = useSnapshotPolling({
     endpoint: props.endpoint,
@@ -68,7 +73,7 @@ const motion = usePageMotion(() =>
 );
 
 const title = computed(
-    () => snapshot.value?.edition.name ?? 'NDDU Intramurals',
+    () => snapshot.value?.edition.name ?? props.branding.public.title,
 );
 const updatedAt = computed(() =>
     snapshot.value === null
@@ -429,11 +434,11 @@ onBeforeUnmount(() => {
                         </p>
                     </div>
                 </section>
-                <OrganisationsSection />
-                <FaqSection />
+                <OrganisationsSection :branding="branding" />
+                <FaqSection :branding="branding" />
             </template>
         </main>
 
-        <LandingFooter v-if="!tv" :title="title" />
+        <LandingFooter v-if="!tv" :title="title" :branding="branding" />
     </div>
 </template>

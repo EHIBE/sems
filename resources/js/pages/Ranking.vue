@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import { parsePageBranding } from '@/components/landing/branding';
 import LandingPage from '@/components/landing/LandingPage.vue';
 import { parseSnapshot } from '@/components/public/snapshot';
 import { standings } from '@/routes/board';
@@ -9,9 +10,11 @@ const OG_IMAGE_PATH = '/images/brand/og-sems.png';
 
 const props = defineProps<{
     snapshot: unknown;
+    branding?: unknown;
 }>();
 
 const initial = computed(() => parseSnapshot(props.snapshot));
+const branding = computed(() => parsePageBranding(props.branding));
 const endpoint = standings.url();
 
 function absoluteUrl(path: string): string {
@@ -31,9 +34,15 @@ function absoluteUrl(path: string): string {
 const ogImage = absoluteUrl(OG_IMAGE_PATH);
 
 const heading = computed(() =>
-    initial.value === null ? 'NDDU Intramurals' : initial.value.edition.name,
+    initial.value === null
+        ? branding.value.public.title
+        : initial.value.edition.name,
 );
-const title = computed(() => `${heading.value} standings`);
+const title = computed(() =>
+    /standings/i.test(heading.value)
+        ? heading.value
+        : `${heading.value} standings`,
+);
 const description = computed(
     () =>
         `Team standings and recently released results for ${heading.value}. Results appear here after they are verified.`,
@@ -78,5 +87,5 @@ const description = computed(
             :content="description"
         />
     </Head>
-    <LandingPage :initial="initial" :endpoint="endpoint" />
+    <LandingPage :initial="initial" :endpoint="endpoint" :branding="branding" />
 </template>
