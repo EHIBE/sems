@@ -13,10 +13,10 @@ use Closure;
 final readonly class TieBreakOrdering
 {
     /**
-     * @param  array<int, DepartmentTally>  $tallies
+     * @param  array<int, TeamTally>  $tallies
      * @param  array<int, TieBreakRuleData>  $rules
      * @param  array<int, TieDecisionInput>  $decisions
-     * @return list<list<DepartmentTally>> Groups best first. Departments in one group are tied
+     * @return list<list<TeamTally>> Groups best first. Teams in one group are tied
      */
     public function order(array $tallies, array $rules, array $decisions): array
     {
@@ -26,7 +26,7 @@ final readonly class TieBreakOrdering
             return [];
         }
 
-        $groups = $this->refine([$ordered], static fn (DepartmentTally $tally): int => -$tally->leadingValue());
+        $groups = $this->refine([$ordered], static fn (TeamTally $tally): int => -$tally->leadingValue());
 
         foreach ($this->sortedRules($rules) as $rule) {
             $groups = $this->apply($groups, $rule, $decisions);
@@ -38,48 +38,48 @@ final readonly class TieBreakOrdering
     }
 
     /**
-     * @param  list<list<DepartmentTally>>  $groups
+     * @param  list<list<TeamTally>>  $groups
      * @param  array<int, TieDecisionInput>  $decisions
-     * @return list<list<DepartmentTally>>
+     * @return list<list<TeamTally>>
      */
     private function apply(array $groups, TieBreakRuleData $rule, array $decisions): array
     {
         return match ($rule->type) {
-            TieRuleType::TotalPoints => $this->refine($groups, static fn (DepartmentTally $tally): int => -$tally->leadingValue()),
-            TieRuleType::GoldCount => $this->refine($groups, static fn (DepartmentTally $tally): int => -$tally->gold()),
-            TieRuleType::SilverCount => $this->refine($groups, static fn (DepartmentTally $tally): int => -$tally->silver()),
-            TieRuleType::BronzeCount => $this->refine($groups, static fn (DepartmentTally $tally): int => -$tally->bronze()),
+            TieRuleType::TotalPoints => $this->refine($groups, static fn (TeamTally $tally): int => -$tally->leadingValue()),
+            TieRuleType::GoldCount => $this->refine($groups, static fn (TeamTally $tally): int => -$tally->gold()),
+            TieRuleType::SilverCount => $this->refine($groups, static fn (TeamTally $tally): int => -$tally->silver()),
+            TieRuleType::BronzeCount => $this->refine($groups, static fn (TeamTally $tally): int => -$tally->bronze()),
             TieRuleType::EventRank => $this->refine($groups, $this->eventRankKey($rule)),
             TieRuleType::CategoryPoints => $this->refine($groups, $this->categoryPointsKey($rule)),
-            TieRuleType::FewerForfeits => $this->refine($groups, static fn (DepartmentTally $tally): int => $tally->forfeits()),
+            TieRuleType::FewerForfeits => $this->refine($groups, static fn (TeamTally $tally): int => $tally->forfeits()),
             TieRuleType::Manual => $this->decide($groups, $decisions),
         };
     }
 
     /**
-     * @return Closure(DepartmentTally): int
+     * @return Closure(TeamTally): int
      */
     private function eventRankKey(TieBreakRuleData $rule): Closure
     {
         $eventId = $rule->parameterEventId ?? throw InvalidStandingsInputException::ruleNeedsEvent($rule->position);
 
-        return static fn (DepartmentTally $tally): int => $tally->bestRankIn($eventId) ?? PHP_INT_MAX;
+        return static fn (TeamTally $tally): int => $tally->bestRankIn($eventId) ?? PHP_INT_MAX;
     }
 
     /**
-     * @return Closure(DepartmentTally): int
+     * @return Closure(TeamTally): int
      */
     private function categoryPointsKey(TieBreakRuleData $rule): Closure
     {
         $categoryId = $rule->parameterCategoryId ?? throw InvalidStandingsInputException::ruleNeedsCategory($rule->position);
 
-        return static fn (DepartmentTally $tally): int => -$tally->tenthsInCategory($categoryId);
+        return static fn (TeamTally $tally): int => -$tally->tenthsInCategory($categoryId);
     }
 
     /**
-     * @param  list<list<DepartmentTally>>  $groups
-     * @param  Closure(DepartmentTally): int  $key  Smaller is better
-     * @return list<list<DepartmentTally>>
+     * @param  list<list<TeamTally>>  $groups
+     * @param  Closure(TeamTally): int  $key  Smaller is better
+     * @return list<list<TeamTally>>
      */
     private function refine(array $groups, Closure $key): array
     {
@@ -95,9 +95,9 @@ final readonly class TieBreakOrdering
     }
 
     /**
-     * @param  list<DepartmentTally>  $group
-     * @param  Closure(DepartmentTally): int  $key
-     * @return list<list<DepartmentTally>>
+     * @param  list<TeamTally>  $group
+     * @param  Closure(TeamTally): int  $key
+     * @return list<list<TeamTally>>
      */
     private function split(array $group, Closure $key): array
     {
@@ -105,7 +105,7 @@ final readonly class TieBreakOrdering
             return [$group];
         }
 
-        usort($group, static fn (DepartmentTally $left, DepartmentTally $right): int => $key($left) <=> $key($right));
+        usort($group, static fn (TeamTally $left, TeamTally $right): int => $key($left) <=> $key($right));
 
         $parts = [];
         $current = [];
@@ -129,9 +129,9 @@ final readonly class TieBreakOrdering
     }
 
     /**
-     * @param  list<list<DepartmentTally>>  $groups
+     * @param  list<list<TeamTally>>  $groups
      * @param  array<int, TieDecisionInput>  $decisions
-     * @return list<list<DepartmentTally>>
+     * @return list<list<TeamTally>>
      */
     private function decide(array $groups, array $decisions): array
     {
@@ -168,62 +168,62 @@ final readonly class TieBreakOrdering
         $bySet = [];
 
         foreach ($sorted as $decision) {
-            $this->assertOrdersExactlyItsDepartments($decision);
+            $this->assertOrdersExactlyItsTeams($decision);
 
-            $bySet[$this->setKey($decision->departmentIds)] = $decision;
+            $bySet[$this->setKey($decision->teamIds)] = $decision;
         }
 
         return $bySet;
     }
 
-    private function assertOrdersExactlyItsDepartments(TieDecisionInput $decision): void
+    private function assertOrdersExactlyItsTeams(TieDecisionInput $decision): void
     {
-        $departmentIds = array_values($decision->departmentIds);
+        $teamIds = array_values($decision->teamIds);
         $decidedOrder = array_values($decision->decidedOrder);
 
-        sort($departmentIds);
+        sort($teamIds);
         sort($decidedOrder);
 
-        if (count($departmentIds) < 2 || count(array_unique($departmentIds)) !== count($departmentIds) || $departmentIds !== $decidedOrder) {
+        if (count($teamIds) < 2 || count(array_unique($teamIds)) !== count($teamIds) || $teamIds !== $decidedOrder) {
             throw InvalidStandingsInputException::invalidDecision($decision->id);
         }
     }
 
     /**
-     * @param  list<DepartmentTally>  $group
-     * @return list<DepartmentTally>
+     * @param  list<TeamTally>  $group
+     * @return list<TeamTally>
      */
     private function inDecidedOrder(array $group, TieDecisionInput $decision): array
     {
         $byId = [];
 
         foreach ($group as $tally) {
-            $byId[$tally->department->id] = $tally;
+            $byId[$tally->team->id] = $tally;
         }
 
         $ordered = [];
 
-        foreach ($decision->decidedOrder as $departmentId) {
-            $ordered[] = $byId[$departmentId] ?? throw InvalidStandingsInputException::invalidDecision($decision->id);
+        foreach ($decision->decidedOrder as $teamId) {
+            $ordered[] = $byId[$teamId] ?? throw InvalidStandingsInputException::invalidDecision($decision->id);
         }
 
         return $ordered;
     }
 
     /**
-     * @param  list<DepartmentTally>  $group
+     * @param  list<TeamTally>  $group
      */
     private function groupKey(array $group): string
     {
-        return $this->setKey(array_map(static fn (DepartmentTally $tally): int => $tally->department->id, $group));
+        return $this->setKey(array_map(static fn (TeamTally $tally): int => $tally->team->id, $group));
     }
 
     /**
-     * @param  array<int, int>  $departmentIds
+     * @param  array<int, int>  $teamIds
      */
-    private function setKey(array $departmentIds): string
+    private function setKey(array $teamIds): string
     {
-        $ids = array_values($departmentIds);
+        $ids = array_values($teamIds);
 
         sort($ids);
 
@@ -231,14 +231,14 @@ final readonly class TieBreakOrdering
     }
 
     /**
-     * @param  array<int, DepartmentTally>  $tallies
-     * @return list<DepartmentTally>
+     * @param  array<int, TeamTally>  $tallies
+     * @return list<TeamTally>
      */
     private function sortedById(array $tallies): array
     {
         $sorted = array_values($tallies);
 
-        usort($sorted, static fn (DepartmentTally $left, DepartmentTally $right): int => $left->department->id <=> $right->department->id);
+        usort($sorted, static fn (TeamTally $left, TeamTally $right): int => $left->team->id <=> $right->team->id);
 
         return $sorted;
     }

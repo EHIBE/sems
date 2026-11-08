@@ -36,7 +36,7 @@ const heading = computed(() =>
 const title = computed(() => `${heading.value} standings`);
 const description = computed(
     () =>
-        `Department standings and recently released results for ${heading.value}. Results appear here after they are verified.`,
+        `Team standings and recently released results for ${heading.value}. Results appear here after they are verified.`,
 );
 </script>
 

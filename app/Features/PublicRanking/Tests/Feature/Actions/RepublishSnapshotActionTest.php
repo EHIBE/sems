@@ -33,7 +33,7 @@ afterEach(function (): void {
  * @param  array<string, mixed>  $payload
  * @return array<string, mixed>
  */
-function withoutDepartmentDetails(array $payload): array
+function withoutTeamDetails(array $payload): array
 {
     unset($payload['version'], $payload['generated_at']);
 
@@ -41,7 +41,7 @@ function withoutDepartmentDetails(array $payload): array
 
     foreach (array_keys($standings) as $index) {
         $line = is_array($standings[$index]) ? $standings[$index] : [];
-        unset($line['department']);
+        unset($line['team']);
         $standings[$index] = $line;
     }
 
@@ -54,9 +54,9 @@ function withoutDepartmentDetails(array $payload): array
  * @param  array<string, mixed>  $payload
  * @return array<array-key, mixed>
  */
-function departmentLine(array $payload, int $rank): array
+function teamLine(array $payload, int $rank): array
 {
-    $line = data_get($payload, 'standings.'.($rank - 1).'.department');
+    $line = data_get($payload, 'standings.'.($rank - 1).'.team');
 
     if (! is_array($line)) {
         return [];
@@ -88,7 +88,7 @@ function computeStandingsOf(PublicRankingWorld $world): void
     resolve(RecomputeStandingsAction::class)->execute(ActorData::system(), $world->editionId);
 }
 
-it('republishes the public snapshot with the saved department colours and the same results', function (): void {
+it('republishes the public snapshot with the saved team colours and the same results', function (): void {
     $path = SnapshotPath::fresh();
     $clock = FrozenClock::at('2026-12-14 08:00:00');
     $world = PublicRankingWorld::activeReal();
@@ -98,20 +98,20 @@ it('republishes the public snapshot with the saved department colours and the sa
     $clock->advanceSeconds(300);
     Event::fake([ReleaseCompleted::class]);
 
-    $world->saveDepartment('CHS', 'CHS', '#1D4ED8', '#FFFFFF', null);
+    $world->saveTeam('CHS', 'CHS', '#1D4ED8', '#FFFFFF', null);
 
     $after = Releases::latestPayload();
 
     expect($after['version'])->toBe(2)
         ->and($after['generated_at'])->toBe('2026-12-14T16:05:00+08:00')
-        ->and(departmentLine($after, 5))->toBe([
+        ->and(teamLine($after, 5))->toBe([
             'code' => 'CHS',
             'colors' => ['fill' => '#1D4ED8', 'outline' => null, 'text' => '#FFFFFF'],
             'name' => 'College of Health Sciences',
-            'team_name' => 'White Wolves',
+            'squad_name' => 'White Wolves',
         ])
-        ->and(departmentLine($after, 1))->toBe(departmentLine($before, 1))
-        ->and(withoutDepartmentDetails($after))->toBe(withoutDepartmentDetails($before))
+        ->and(teamLine($after, 1))->toBe(teamLine($before, 1))
+        ->and(withoutTeamDetails($after))->toBe(withoutTeamDetails($before))
         ->and(Releases::fileDocument($path))->toEqual($after)
         ->and(StandingSnapshot::query()->where('view', StandingView::Released)->count())->toBe($releasedRows);
 
@@ -119,7 +119,7 @@ it('republishes the public snapshot with the saved department colours and the sa
         'actor_type' => 'system',
         'edition_id' => $world->editionId,
         'before' => ['version' => 1],
-        'reason' => RefreshAfterDirectoryChange::DEPARTMENT_REASON,
+        'reason' => RefreshAfterDirectoryChange::TEAM_REASON,
     ])
         ->and(data_get(lastReleaseRun(), 'after.versions_released'))->toBe(0);
 
@@ -135,7 +135,7 @@ it('never publishes a result whose release time has not come', function (): void
     computeStandingsOf($world);
     $before = Releases::latestPayload();
 
-    $world->saveDepartment('CHS', 'CHS', '#1D4ED8', '#FFFFFF', null);
+    $world->saveTeam('CHS', 'CHS', '#1D4ED8', '#FFFFFF', null);
 
     $after = Releases::latestPayload();
 
@@ -145,19 +145,19 @@ it('never publishes a result whose release time has not come', function (): void
         ->and(resolve(ResultVersions::class)->find($pending)?->publishedAt)->toBeNull();
 });
 
-it('carries a new department code into the event ranks and a new category name into the recent results', function (): void {
+it('carries a new team code into the event ranks and a new category name into the recent results', function (): void {
     SnapshotPath::fresh();
     FrozenClock::at('2026-12-14 08:00:00');
     $world = PublicRankingWorld::activeReal();
     Releases::afterReleasing($world);
 
-    $world->saveDepartment('CHS', 'HS', '#FFFFFF', '#000000', '#6B7280');
+    $world->saveTeam('CHS', 'HS', '#FFFFFF', '#000000', '#6B7280');
     $world->renameCategory('Athletics');
 
     $after = Releases::latestPayload();
 
     expect($after['version'])->toBe(3)
-        ->and(data_get($after, 'standings.*.department.code'))->toBe(['BC', 'CEAT', 'CEAS', 'SHS', 'HS'])
+        ->and(data_get($after, 'standings.*.team.code'))->toBe(['BC', 'CEAT', 'CEAS', 'SHS', 'HS'])
         ->and(data_get($after, 'recent.0.ranks.*.code'))->toBe(['BC', 'CEAT', 'CEAS', 'SHS', 'HS'])
         ->and(data_get($after, 'recent.0.category'))->toBe('Athletics')
         ->and(lastReleaseRun()['reason'] ?? null)->toBe(RefreshAfterDirectoryChange::CATEGORY_REASON);
@@ -171,7 +171,7 @@ it('serves the republished snapshot on the board and the public API with a new E
     $boardTag = get(route('board.standings'))->headers->get('ETag');
     $apiTag = getJson(route('api.public.standings'))->headers->get('ETag');
 
-    $world->saveDepartment('CHS', 'CHS', '#1D4ED8', '#FFFFFF', null);
+    $world->saveTeam('CHS', 'CHS', '#1D4ED8', '#FFFFFF', null);
 
     $board = get(route('board.standings'));
     $api = getJson(route('api.public.standings'));
@@ -180,8 +180,8 @@ it('serves the republished snapshot on the board and the public API with a new E
         ->and($boardTag)->toMatch('/^"v1-[0-9a-f]{12}"$/')
         ->and($api->headers->get('ETag'))->toMatch('/^"v2-[0-9a-f]{12}"$/')
         ->and($apiTag)->toMatch('/^"v1-[0-9a-f]{12}"$/')
-        ->and(data_get(Releases::decode($board->getContent()), 'standings.4.department.colors.fill'))->toBe('#1D4ED8')
-        ->and($api->json('standings.4.department.colors.fill'))->toBe('#1D4ED8');
+        ->and(data_get(Releases::decode($board->getContent()), 'standings.4.team.colors.fill'))->toBe('#1D4ED8')
+        ->and($api->json('standings.4.team.colors.fill'))->toBe('#1D4ED8');
 });
 
 it('never publishes a rehearsal edition', function (): void {
@@ -191,7 +191,7 @@ it('never publishes a rehearsal edition', function (): void {
     $world->approve($world->event('Basketball'), ['BC', 'CEAT', 'CEAS', 'SHS', 'CHS'], FixtureStandings::at('2026-12-14 07:59:00'));
     computeStandingsOf($world);
 
-    $world->saveDepartment('CHS', 'CHS', '#1D4ED8', '#FFFFFF', null);
+    $world->saveTeam('CHS', 'CHS', '#1D4ED8', '#FFFFFF', null);
 
     expect(Releases::snapshotCount())->toBe(0)
         ->and(is_file($path))->toBeFalse();
@@ -206,7 +206,7 @@ it('leaves the final snapshot of a closed edition alone', function (): void {
     Releases::run();
     $final = Releases::latestPayload();
 
-    $world->saveDepartment('CHS', 'CHS', '#1D4ED8', '#FFFFFF', null);
+    $world->saveTeam('CHS', 'CHS', '#1D4ED8', '#FFFFFF', null);
 
     expect($final['final'])->toBeTrue()
         ->and(Releases::snapshotCount())->toBe(2)
@@ -221,11 +221,11 @@ it('does nothing before the first release of the edition', function (): void {
     $world->approve($world->event('Basketball'), ['BC', 'CEAT', 'CEAS', 'SHS', 'CHS'], FixtureStandings::at('2026-12-14 09:00:00'));
     computeStandingsOf($world);
 
-    $world->saveDepartment('CHS', 'CHS', '#1D4ED8', '#FFFFFF', null);
+    $world->saveTeam('CHS', 'CHS', '#1D4ED8', '#FFFFFF', null);
 
     expect(Releases::snapshotCount())->toBe(0)
         ->and(is_file($path))->toBeFalse()
-        ->and(resolve(RepublishSnapshotAction::class)->execute(ActorData::system(), RefreshAfterDirectoryChange::DEPARTMENT_REASON)->outcome)->toBe(ReleaseOutcome::Idle);
+        ->and(resolve(RepublishSnapshotAction::class)->execute(ActorData::system(), RefreshAfterDirectoryChange::TEAM_REASON)->outcome)->toBe(ReleaseOutcome::Idle);
 });
 
 it('lets only the system republish and audits a refused attempt', function (): void {
@@ -234,7 +234,7 @@ it('lets only the system republish and audits a refused attempt', function (): v
     $world = PublicRankingWorld::activeReal();
     Releases::afterReleasing($world);
 
-    $attempt = fn (): mixed => resolve(RepublishSnapshotAction::class)->execute(Releases::staff('organizer'), RefreshAfterDirectoryChange::DEPARTMENT_REASON);
+    $attempt = fn (): mixed => resolve(RepublishSnapshotAction::class)->execute(Releases::staff('organizer'), RefreshAfterDirectoryChange::TEAM_REASON);
 
     expect($attempt)->toThrow(ForbiddenException::class)
         ->and(Releases::snapshotCount())->toBe(1)
@@ -249,7 +249,7 @@ it('keeps the saved colours when the file cannot be written and repairs the file
     Releases::failingFile();
     Exceptions::fake();
 
-    $world->saveDepartment('CHS', 'CHS', '#1D4ED8', '#FFFFFF', null);
+    $world->saveTeam('CHS', 'CHS', '#1D4ED8', '#FFFFFF', null);
 
     Exceptions::assertReported(SnapshotWriteException::class);
     expect(Releases::latestPayload()['version'])->toBe(2)

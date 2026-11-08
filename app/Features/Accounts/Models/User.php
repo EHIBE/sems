@@ -37,7 +37,7 @@ use Laravel\Sanctum\PersonalAccessToken;
  * @property CarbonImmutable|null $email_verified_at
  * @property string $password
  * @property Role $role
- * @property int|null $department_id
+ * @property int|null $team_id
  * @property bool $active
  * @property bool $must_change_password
  * @property string|null $remember_token

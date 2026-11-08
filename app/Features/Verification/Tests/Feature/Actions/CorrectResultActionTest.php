@@ -81,7 +81,7 @@ it('approves a corrected copy, supersedes the original and makes the copy offici
     );
 });
 
-it('lists what the correction changed, by department code and without any volunteer name', function (): void {
+it('lists what the correction changed, by team code and without any volunteer name', function (): void {
     Event::fake([ResultCorrected::class]);
     $event = VerificationWorld::event();
     [$bc, $ceat, $ceas] = $event->entryIds;

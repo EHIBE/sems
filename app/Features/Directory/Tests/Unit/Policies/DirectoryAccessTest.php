@@ -53,7 +53,7 @@ it('lets a manager through without an audit row', function (): void {
 
     new DirectoryAccess($recorder)->authorizeManagement(
         FakeActor::withRole(Role::Organizer)->toActorData(),
-        AuditSubject::Department,
+        AuditSubject::Team,
         4,
     );
 

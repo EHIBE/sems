@@ -41,12 +41,12 @@ function standingsTiedWorld(): StandingsWorld
 }
 
 /**
- * @param  array<int, int>  $departmentIds
+ * @param  array<int, int>  $teamIds
  * @param  array<int, int>  $decidedOrder
  */
-function standingsDecision(StandingsWorld $world, array $departmentIds, array $decidedOrder, string $reason = STANDINGS_REASON): TieDecisionData
+function standingsDecision(StandingsWorld $world, array $teamIds, array $decidedOrder, string $reason = STANDINGS_REASON): TieDecisionData
 {
-    return new TieDecisionData($world->editionId, $departmentIds, $decidedOrder, $reason);
+    return new TieDecisionData($world->editionId, $teamIds, $decidedOrder, $reason);
 }
 
 /**
@@ -57,13 +57,13 @@ function standingsOrder(StandingsData $standings): array
     $order = [];
 
     foreach ($standings->rows as $row) {
-        $order[$row->departmentCode] = $row->rank.($row->tied ? ' tied' : '');
+        $order[$row->teamCode] = $row->rank.($row->tied ? ' tied' : '');
     }
 
     return $order;
 }
 
-it('records the decision, orders the tied departments and recomputes official and projected', function (): void {
+it('records the decision, orders the tied teams and recomputes official and projected', function (): void {
     $world = standingsTiedWorld();
     $tabulator = Users::with(Role::Tabulator);
 
@@ -80,7 +80,7 @@ it('records the decision, orders the tied departments and recomputes official an
     $decision = TieDecision::query()->sole();
 
     expect($decision->edition_id)->toBe($world->editionId);
-    expect($decision->department_ids)->toBe([Scene::BC, Scene::CEAT]);
+    expect($decision->team_ids)->toBe([Scene::BC, Scene::CEAT]);
     expect($decision->decided_order)->toBe([Scene::CEAT, Scene::BC]);
     expect($decision->decided_by)->toBe($tabulator->toActorData()->id);
     expect($decision->reason)->toBe(STANDINGS_REASON);
@@ -104,7 +104,7 @@ it('writes the tie.decided audit row with the reason and the decided order', fun
     expect($audit[0]['reason'])->toBe(STANDINGS_REASON);
     expect(CanonicalJson::of($audit[0]['after']))->toBe(CanonicalJson::of([
         'tie_decision_id' => $decision->id,
-        'department_ids' => [Scene::BC, Scene::CEAT],
+        'team_ids' => [Scene::BC, Scene::CEAT],
         'decided_order' => [Scene::CEAT, Scene::BC],
     ]));
 });
@@ -134,7 +134,7 @@ it('announces both recomputed views as changed', function (): void {
     Event::assertDispatched(StandingsRecomputed::class, static fn (StandingsRecomputed $event): bool => $event->view === StandingView::Official && $event->changed);
 });
 
-it('orders a three-way tie and gives the departments the ranks they occupy', function (): void {
+it('orders a three-way tie and gives the teams the ranks they occupy', function (): void {
     $world = StandingsWorld::standard();
     $world->approve(StandingsWorld::BASKETBALL, [Scene::BC => 1, Scene::CEAT => 1, Scene::CEAS => 1, Scene::SHS => 4, Scene::CHS => 5]);
 
@@ -189,7 +189,7 @@ it('refuses a reason that is too short or too long and stores nothing', function
     'a thousand and one characters' => [str_repeat('b', TieDecisionData::MAXIMUM_REASON_LENGTH + 1), 'reason_too_long'],
 ]);
 
-it('refuses departments and an order that do not describe one group', function (DecisionSpec $spec, string $rule): void {
+it('refuses teams and an order that do not describe one group', function (DecisionSpec $spec, string $rule): void {
     $world = standingsTiedWorld();
     $data = $spec->for($world);
 
@@ -200,13 +200,13 @@ it('refuses departments and an order that do not describe one group', function (
     expect(Thrown::by($attempt, InvalidTieDecisionException::class)->problemExtensions()['rule'] ?? null)->toBe($rule);
     assertDatabaseCount('tie_decisions', 0);
 })->with([
-    'one department' => [new DecisionSpec([Scene::BC], [Scene::BC]), 'too_few_departments'],
-    'no department' => [new DecisionSpec([], []), 'too_few_departments'],
-    'a department named twice' => [new DecisionSpec([Scene::BC, Scene::BC], [Scene::BC, Scene::BC]), 'duplicate_department'],
-    'an order with another department' => [new DecisionSpec([Scene::BC, Scene::CEAT], [Scene::CEAT, Scene::CEAS]), 'order_not_a_permutation'],
-    'an order that repeats a department' => [new DecisionSpec([Scene::BC, Scene::CEAT], [Scene::BC, Scene::BC]), 'order_not_a_permutation'],
+    'one team' => [new DecisionSpec([Scene::BC], [Scene::BC]), 'too_few_teams'],
+    'no team' => [new DecisionSpec([], []), 'too_few_teams'],
+    'a team named twice' => [new DecisionSpec([Scene::BC, Scene::BC], [Scene::BC, Scene::BC]), 'duplicate_team'],
+    'an order with another team' => [new DecisionSpec([Scene::BC, Scene::CEAT], [Scene::CEAT, Scene::CEAS]), 'order_not_a_permutation'],
+    'an order that repeats a team' => [new DecisionSpec([Scene::BC, Scene::CEAT], [Scene::BC, Scene::BC]), 'order_not_a_permutation'],
     'an order that leaves one out' => [new DecisionSpec([Scene::BC, Scene::CEAT], [Scene::BC]), 'order_not_a_permutation'],
-    'an order with an extra department' => [new DecisionSpec([Scene::BC, Scene::CEAT], [Scene::BC, Scene::CEAT, Scene::CEAS]), 'order_not_a_permutation'],
+    'an order with an extra team' => [new DecisionSpec([Scene::BC, Scene::CEAT], [Scene::BC, Scene::CEAT, Scene::CEAS]), 'order_not_a_permutation'],
 ]);
 
 it('refuses a group that is not tied in the latest official standings and rolls the recompute back', function (DecisionSpec $spec): void {
@@ -222,10 +222,10 @@ it('refuses a group that is not tied in the latest official standings and rolls 
     assertDatabaseCount('standing_snapshots', 0);
     expect(AuditLogReader::all())->toBe([]);
 })->with([
-    'departments with different ranks' => [new DecisionSpec([Scene::BC, Scene::CHS], [Scene::CHS, Scene::BC])],
-    'a tied department with an untied one' => [new DecisionSpec([Scene::BC, Scene::CEAT, Scene::CEAS], [Scene::CEAS, Scene::BC, Scene::CEAT])],
-    'a department that does not exist' => [new DecisionSpec([Scene::BC, 999], [999, Scene::BC])],
-    'the departments that are tied at zero in another group' => [new DecisionSpec([Scene::SHS, Scene::CHS], [Scene::CHS, Scene::SHS])],
+    'teams with different ranks' => [new DecisionSpec([Scene::BC, Scene::CHS], [Scene::CHS, Scene::BC])],
+    'a tied team with an untied one' => [new DecisionSpec([Scene::BC, Scene::CEAT, Scene::CEAS], [Scene::CEAS, Scene::BC, Scene::CEAT])],
+    'a team that does not exist' => [new DecisionSpec([Scene::BC, 999], [999, Scene::BC])],
+    'the teams that are tied at zero in another group' => [new DecisionSpec([Scene::SHS, Scene::CHS], [Scene::CHS, Scene::SHS])],
 ]);
 
 it('refuses a decision when nothing is tied', function (): void {

@@ -54,11 +54,11 @@ final class StandingsPage extends StandingsPageBase
             ->color('warning')
             ->visible(fn (): bool => self::canRecordTieDecision() && $this->officialGroups() !== [])
             ->modalHeading('Record tie decision')
-            ->modalDescription('Choose a group of departments that every tie-break rule leaves tied, put them in the order you decide and give the reason. The decision is permanent and is recorded in the audit log.')
+            ->modalDescription('Choose a group of teams that every tie-break rule leaves tied, put them in the order you decide and give the reason. The decision is permanent and is recorded in the audit log.')
             ->modalSubmitActionLabel('Record decision')
             ->schema([
                 Select::make('group')
-                    ->label('Tied departments')
+                    ->label('Tied teams')
                     ->options(fn (): array => $this->groupOptions())
                     ->required()
                     ->native(false)
@@ -68,8 +68,8 @@ final class StandingsPage extends StandingsPageBase
                     }),
                 Repeater::make('order')
                     ->label('Decided order, best first')
-                    ->schema([Hidden::make('department_id')->required()])
-                    ->itemLabel(fn (mixed $state): ?string => $this->departmentLabel($state))
+                    ->schema([Hidden::make('team_id')->required()])
+                    ->itemLabel(fn (mixed $state): ?string => $this->teamLabel($state))
                     ->reorderable()
                     ->addable(false)
                     ->deletable(false)
@@ -144,17 +144,17 @@ final class StandingsPage extends StandingsPageBase
         return $options;
     }
 
-    private function departmentLabel(mixed $item): ?string
+    private function teamLabel(mixed $item): ?string
     {
-        $departmentId = is_array($item) ? ($item['department_id'] ?? null) : null;
+        $teamId = is_array($item) ? ($item['team_id'] ?? null) : null;
 
-        if (! is_int($departmentId) && (! is_string($departmentId) || ! ctype_digit($departmentId))) {
+        if (! is_int($teamId) && (! is_string($teamId) || ! ctype_digit($teamId))) {
             return null;
         }
 
         foreach ($this->officialGroups() as $group) {
-            if (isset($group->codesById[(int) $departmentId])) {
-                return $group->codesById[(int) $departmentId];
+            if (isset($group->codesById[(int) $teamId])) {
+                return $group->codesById[(int) $teamId];
             }
         }
 
@@ -162,15 +162,15 @@ final class StandingsPage extends StandingsPageBase
     }
 
     /**
-     * @return list<array{department_id: int}>
+     * @return list<array{team_id: int}>
      */
     private function defaultOrder(mixed $group): array
     {
         $requested = TieDecisionFormData::integers($group);
 
         foreach ($this->officialGroups() as $candidate) {
-            if ($candidate->departmentIds === $requested) {
-                return array_map(static fn (int $departmentId): array => ['department_id' => $departmentId], $candidate->departmentIds);
+            if ($candidate->teamIds === $requested) {
+                return array_map(static fn (int $teamId): array => ['team_id' => $teamId], $candidate->teamIds);
             }
         }
 

@@ -10,7 +10,7 @@ final readonly class Scene
 {
     /**
      * @param  list<int>  $entryIds
-     * @param  array<int, string>  $codes  Department code keyed by entry id
+     * @param  array<int, string>  $codes  Team code keyed by entry id
      * @param  list<int>  $roundIds  Judged rounds in sequence order
      * @param  list<int>  $criterionIds
      * @param  list<Seat>  $seats

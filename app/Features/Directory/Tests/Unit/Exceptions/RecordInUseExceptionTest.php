@@ -11,7 +11,7 @@ function integrityViolation(string $sqlState, int $driverCode, string $message):
     $driverError = new PDOException("SQLSTATE[{$sqlState}]: {$message}");
     $driverError->errorInfo = [$sqlState, $driverCode, $message];
 
-    return new QueryException('testing', 'delete from "departments" where "id" = ?', [1], $driverError);
+    return new QueryException('testing', 'delete from "teams" where "id" = ?', [1], $driverError);
 }
 
 it('recognises a SQLite and a MySQL foreign key violation as a record in use', function (int $driverCode, string $message): void {
@@ -24,7 +24,7 @@ it('recognises a SQLite and a MySQL foreign key violation as a record in use', f
 it('does not mistake any other database error for a record in use', function (string $sqlState, int $driverCode, string $message): void {
     expect(RecordInUseException::isCausedBy(integrityViolation($sqlState, $driverCode, $message)))->toBeFalse();
 })->with([
-    'not null' => ['23000', 19, 'NOT NULL constraint failed: departments.code'],
+    'not null' => ['23000', 19, 'NOT NULL constraint failed: teams.code'],
     'syntax error' => ['42000', 1064, 'You have an error in your SQL syntax'],
     'connection lost' => ['HY000', 2006, 'MySQL server has gone away'],
 ]);
@@ -43,7 +43,7 @@ it('describes the problem as a 422 validation failure that names the record', fu
 
 it('keeps the SQL out of the problem detail', function (): void {
     $exception = RecordInUseException::for(
-        'department',
+        'team',
         integrityViolation('23000', 19, 'FOREIGN KEY constraint failed'),
     );
 

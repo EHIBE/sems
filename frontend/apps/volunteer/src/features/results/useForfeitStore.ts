@@ -37,7 +37,7 @@ export function validateForfeit(draft: ForfeitDraft): ForfeitErrors {
     }
 
     return {
-        entry: draft.entryId === null ? 'Choose the department.' : null,
+        entry: draft.entryId === null ? 'Choose the team.' : null,
         reason,
     };
 }
@@ -259,7 +259,7 @@ export const useForfeitStore = defineStore('forfeit', () => {
         );
 
         if (entry === undefined) {
-            submitError.value = 'Choose the department again.';
+            submitError.value = 'Choose the team again.';
 
             return false;
         }
@@ -278,7 +278,7 @@ export const useForfeitStore = defineStore('forfeit', () => {
                 photo: current.photo,
                 display: {
                     event: loaded.name,
-                    department: `${entry.department_code} ${entry.team_name}`,
+                    team: `${entry.team_code} ${entry.squad_name}`,
                 },
             });
 

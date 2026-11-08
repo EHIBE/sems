@@ -17,7 +17,7 @@ use App\Features\Events\Models\Queries\EloquentEventsForVolunteer;
 use App\Features\Events\Models\VolunteerAssignment;
 use App\Features\Events\Tests\Support\EventsTestSupport as Support;
 use Database\Factories\CategoryFactory;
-use Database\Factories\DepartmentFactory;
+use Database\Factories\TeamFactory;
 use Database\Factories\UserFactory;
 use Database\Factories\VenueFactory;
 use Illuminate\Support\Facades\DB;
@@ -432,8 +432,8 @@ it('returns the full event detail of an assigned event only', function (): void 
     $volunteer = UserFactory::new()->volunteer()->createOne();
     $other = UserFactory::new()->volunteer()->createOne();
     $event = assignedEvent($volunteer->id, 'Basketball', [['2026-12-14 06:00:00']]);
-    $department = DepartmentFactory::new()->createOne(['code' => 'BC']);
-    EventEntry::factory()->forEvent($event->id)->forDepartment($department->id)->create();
+    $team = TeamFactory::new()->createOne(['code' => 'BC']);
+    EventEntry::factory()->forEvent($event->id)->forTeam($team->id)->create();
     PointsTableRow::factory()->forEvent($event->id)->ranked(1, '10.0')->create();
 
     $detail = app(EventsForVolunteer::class)->find($volunteer->id, $event->id);
@@ -442,7 +442,7 @@ it('returns the full event detail of an assigned event only', function (): void 
         ->and($detail?->event->name)->toBe('Basketball')
         ->and($detail?->sessions)->toHaveCount(1)
         ->and($detail?->entries)->toHaveCount(1)
-        ->and($detail?->entries[0]->departmentCode)->toBe('BC')
+        ->and($detail?->entries[0]->teamCode)->toBe('BC')
         ->and($detail?->pointsTable->tenthsByRank)->toBe([1 => 100]);
     expect(app(EventsForVolunteer::class)->find($other->id, $event->id))->toBeNull()
         ->and(app(EventsForVolunteer::class)->find($volunteer->id, 999))->toBeNull();

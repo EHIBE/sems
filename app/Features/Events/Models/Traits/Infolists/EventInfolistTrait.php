@@ -89,7 +89,7 @@ trait EventInfolistTrait
                         ->placeholder('No sessions scheduled'),
                 ]),
             Section::make('Entries')
-                ->description('Departments and teams that take part.')
+                ->description('Teams and teams that take part.')
                 ->icon(Heroicon::OutlinedUserGroup)
                 ->schema([
                     TextEntry::make('entries')
@@ -160,7 +160,7 @@ trait EventInfolistTrait
         $lines = [];
 
         foreach ($entries as $entry) {
-            $lines[] = $entry->departmentCode.' - '.$entry->teamName.($entry->label === null ? '' : ' ('.$entry->label.')');
+            $lines[] = $entry->teamCode.' - '.$entry->squadName.($entry->label === null ? '' : ' ('.$entry->label.')');
         }
 
         return $lines;

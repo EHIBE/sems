@@ -13,7 +13,7 @@ import {
     staleMinutes,
 } from '@/components/public/snapshot';
 import StatusBanners from '@/components/public/StatusBanners.vue';
-import type { Department, Snapshot } from '@/components/public/types';
+import type { Team, Snapshot } from '@/components/public/types';
 import { calm } from '@/components/public/motion';
 import TrackArt from '@/components/public/TrackArt.vue';
 import { usePageMotion } from '@/components/public/usePageMotion';
@@ -124,11 +124,11 @@ const scoringMethod = computed(
 const raceLine = computed(() =>
     raceSummary(snapshot.value?.standings ?? [], scoringMethod.value),
 );
-const departments = computed(() => {
-    const byCode: Record<string, Department> = {};
+const teams = computed(() => {
+    const byCode: Record<string, Team> = {};
 
     for (const row of snapshot.value?.standings ?? []) {
-        byCode[row.department.code] = row.department;
+        byCode[row.team.code] = row.team;
     }
 
     return byCode;
@@ -370,7 +370,7 @@ onBeforeUnmount(() => {
                                 :method="scoringMethod"
                             />
                             <p v-else class="pub-empty pub-empty-title">
-                                No department has points yet.
+                                No team has points yet.
                             </p>
                             <ul
                                 v-if="snapshot.notes.length > 0"
@@ -421,7 +421,7 @@ onBeforeUnmount(() => {
                         <RecentResults
                             v-if="snapshot.recent.length > 0"
                             :results="snapshot.recent"
-                            :departments="departments"
+                            :teams="teams"
                             :now-ms="nowMs"
                         />
                         <p v-else class="pub-lede">

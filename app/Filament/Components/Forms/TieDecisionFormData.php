@@ -17,7 +17,7 @@ final class TieDecisionFormData
 
         return new TieDecisionData(
             editionId: $editionId,
-            departmentIds: self::integers($state['group'] ?? null),
+            teamIds: self::integers($state['group'] ?? null),
             decidedOrder: self::orderedIntegers($state['order'] ?? null),
             reason: is_string($reason) ? $reason : '',
         );
@@ -56,12 +56,12 @@ final class TieDecisionFormData
             return [];
         }
 
-        $departmentIds = [];
+        $teamIds = [];
 
         foreach ($order as $item) {
-            $departmentIds[] = is_array($item) ? ($item['department_id'] ?? null) : $item;
+            $teamIds[] = is_array($item) ? ($item['team_id'] ?? null) : $item;
         }
 
-        return self::integers($departmentIds);
+        return self::integers($teamIds);
     }
 }

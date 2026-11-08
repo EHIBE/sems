@@ -58,7 +58,7 @@ function verificationChampionCode(int $editionId): string
 {
     $standings = resolve(StandingsQuery::class)->latest($editionId, StandingView::Official);
 
-    return $standings === null ? '-' : $standings->rows[0]->departmentCode;
+    return $standings === null ? '-' : $standings->rows[0]->teamCode;
 }
 
 it('takes a result from submission to lock, reopen and a corrected revision with every decision recorded', function (): void {

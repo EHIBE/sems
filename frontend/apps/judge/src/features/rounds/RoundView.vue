@@ -2,7 +2,7 @@
 import {
     Badge,
     buttonVariants,
-    DepartmentChip,
+    TeamChip,
     EmptyState,
     LaneList,
     LaneRow,
@@ -123,7 +123,7 @@ const reviewIsNext = computed(
                             <span
                                 class="flex flex-wrap items-center gap-x-2 gap-y-1"
                             >
-                                <DepartmentChip :code="item.entry.code" />
+                                <TeamChip :code="item.entry.code" />
                                 <span class="text-lg font-bold break-words">{{
                                     item.entry.name
                                 }}</span>

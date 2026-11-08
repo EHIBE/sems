@@ -21,6 +21,7 @@ it('builds the public document of docs/14 from released standings', function ():
     $payload = new SnapshotBuilder()->execute(FixtureStandings::input($standings));
 
     expect($payload)->toBe([
+        'schema_version' => 2,
         'edition' => ['id' => 1, 'name' => 'NDDU Intramurals 2026', 'year' => 2026],
         'generated_at' => '2026-12-14T16:05:00+08:00',
         'version' => 17,
@@ -28,10 +29,10 @@ it('builds the public document of docs/14 from released standings', function ():
         'standings' => [
             [
                 'rank' => 1,
-                'department' => [
+                'team' => [
                     'code' => 'BC',
                     'name' => 'Business College',
-                    'team_name' => 'Red Lions',
+                    'squad_name' => 'Red Lions',
                     'colors' => ['fill' => '#C8102E', 'text' => '#FFFFFF', 'outline' => null],
                 ],
                 'points' => 27.0,
@@ -43,10 +44,10 @@ it('builds the public document of docs/14 from released standings', function ():
             ],
             [
                 'rank' => 2,
-                'department' => [
+                'team' => [
                     'code' => 'CEAT',
                     'name' => 'College of Engineering, Architecture, and Technology',
-                    'team_name' => 'Orange Foxes',
+                    'squad_name' => 'Orange Foxes',
                     'colors' => ['fill' => '#F26B0F', 'text' => '#000000', 'outline' => null],
                 ],
                 'points' => 26.3,
@@ -104,7 +105,7 @@ it('keeps the standing rows in the order the standings gave them', function (): 
 
     $payload = new SnapshotBuilder()->execute(FixtureStandings::input($standings));
 
-    expect(array_map(static fn (array $row): string => $row['department']['code'], $payload['standings']))->toBe(['CEAT', 'BC', 'CHS']);
+    expect(array_map(static fn (array $row): string => $row['team']['code'], $payload['standings']))->toBe(['CEAT', 'BC', 'CHS']);
 });
 
 it('lists at most the recent limit, the most recently released first', function (): void {
@@ -208,7 +209,7 @@ it('adds one note for each tied group and none when nothing is tied', function (
     expect($builder->execute(FixtureStandings::input($clear))['notes'])->toBe([]);
 });
 
-it('names three tied departments with a comma and an and', function (): void {
+it('names three tied teams with a comma and an and', function (): void {
     $standings = FixtureStandings::standings([
         FixtureStandings::row('BC', 1, 200, tied: true),
         FixtureStandings::row('CEAT', 1, 200, tied: true),
@@ -270,7 +271,7 @@ it('puts only allow listed keys in the document', function (): void {
     $payload = new SnapshotBuilder()->execute(FixtureStandings::input($standings));
 
     expect(PayloadKeys::violations($payload))->toBe([]);
-    expect(array_keys($payload))->toBe(['edition', 'generated_at', 'version', 'final', 'standings', 'recent', 'notes']);
+    expect(array_keys($payload))->toBe(['schema_version', 'edition', 'generated_at', 'version', 'final', 'standings', 'recent', 'notes']);
 });
 
 it('leaves every internal id out of the document except the id of the edition', function (): void {
@@ -282,7 +283,7 @@ it('leaves every internal id out of the document except the id of the edition', 
 
     expect($payload['edition']['id'])->toBe(FixtureStandings::edition()->id);
     expect($json)->not->toContain('4242');
-    expect($json)->not->toContain('department_id');
+    expect($json)->not->toContain('team_id');
     expect($json)->not->toContain('event_id');
     expect($json)->not->toContain('version_id');
     expect($json)->not->toContain('inputs_hash');

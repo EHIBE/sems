@@ -7,7 +7,7 @@ namespace App\Features\Events\DTOs;
 final readonly class EntryInputData
 {
     public function __construct(
-        public int $departmentId,
+        public int $teamId,
         public ?string $label = null,
     ) {}
 }

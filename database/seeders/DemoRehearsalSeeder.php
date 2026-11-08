@@ -10,7 +10,7 @@ use App\Features\Accounts\DTOs\CreatedAccountData;
 use App\Features\Accounts\DTOs\NewStaffUserData;
 use App\Features\Accounts\DTOs\NewVolunteerData;
 use App\Features\Directory\Models\Category;
-use App\Features\Directory\Models\Department;
+use App\Features\Directory\Models\Team;
 use App\Features\Directory\Models\Venue;
 use App\Features\Editions\Actions\CreateRehearsalEditionAction;
 use App\Features\Editions\DTOs\CreateRehearsalEditionData;
@@ -152,15 +152,15 @@ final class DemoRehearsalSeeder extends Seeder
     {
         $ids = [];
 
-        foreach (Department::query()->orderBy('code')->get() as $department) {
+        foreach (Team::query()->orderBy('code')->get() as $team) {
             $created = resolve(CreateVolunteerAction::class)->execute($system, new NewVolunteerData(
-                'Rehearsal Volunteer '.$department->code,
-                'rehearsal.'.mb_strtolower($department->code),
-                $department->id,
+                'Rehearsal Volunteer '.$team->code,
+                'rehearsal.'.mb_strtolower($team->code),
+                $team->id,
             ));
 
-            $ids[$department->code] = $created->userId;
-            $this->remember('Volunteer '.$department->code, $created);
+            $ids[$team->code] = $created->userId;
+            $this->remember('Volunteer '.$team->code, $created);
         }
 
         return $ids;

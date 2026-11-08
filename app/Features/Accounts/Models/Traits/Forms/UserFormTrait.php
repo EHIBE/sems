@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Accounts\Models\Traits\Forms;
 
-use App\Features\Directory\Contracts\DepartmentList;
+use App\Features\Directory\Contracts\TeamList;
 use App\Shared\Authorization\Role;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -99,14 +99,14 @@ trait UserFormTrait
                         ->columnSpan(['default' => 2, 'md' => 1]),
                 ]),
             Section::make('Assignment')
-                ->description('The department this volunteer belongs to. Leave it empty for a volunteer who serves every department.')
+                ->description('The team this volunteer belongs to. Leave it empty for a volunteer who serves every team.')
                 ->icon(Heroicon::OutlinedBuildingOffice2)
                 ->columns(2)
                 ->schema([
-                    Select::make('department_id')
-                        ->label('Department')
-                        ->options(fn (DepartmentList $departments): array => self::departmentOptions($departments))
-                        ->placeholder('No department')
+                    Select::make('team_id')
+                        ->label('Team')
+                        ->options(fn (TeamList $teams): array => self::teamOptions($teams))
+                        ->placeholder('No team')
                         ->prefixIcon(Heroicon::OutlinedBuildingOffice2)
                         ->searchable()
                         ->native(false)
@@ -134,12 +134,12 @@ trait UserFormTrait
     /**
      * @return array<int, string>
      */
-    private static function departmentOptions(DepartmentList $departments): array
+    private static function teamOptions(TeamList $teams): array
     {
         $options = [];
 
-        foreach ($departments->all() as $department) {
-            $options[$department->id] = $department->code.' - '.$department->name;
+        foreach ($teams->all() as $team) {
+            $options[$team->id] = $team->code.' - '.$team->name;
         }
 
         return $options;

@@ -24,7 +24,7 @@ final class EventEntryFactory extends Factory
     {
         return [
             'event_id' => EventFactory::new(),
-            'department_id' => DepartmentFactory::new(),
+            'team_id' => TeamFactory::new(),
             'label' => null,
         ];
     }
@@ -34,9 +34,9 @@ final class EventEntryFactory extends Factory
         return $this->state(fn (array $attributes): array => ['event_id' => $eventId]);
     }
 
-    public function forDepartment(int $departmentId): static
+    public function forTeam(int $teamId): static
     {
-        return $this->state(fn (array $attributes): array => ['department_id' => $departmentId]);
+        return $this->state(fn (array $attributes): array => ['team_id' => $teamId]);
     }
 
     public function labelled(string $label): static

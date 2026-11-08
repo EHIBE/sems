@@ -163,7 +163,7 @@ it('asks for the follow-up once when a saved category is renamed', function (): 
     app(SaveCategoryAction::class)->execute($user->toActorData(), sportsInput($category->id));
 
     expect($followUp->categoryChanges)->toBe(1)
-        ->and($followUp->departmentChanges)->toBe(0);
+        ->and($followUp->teamChanges)->toBe(0);
 });
 
 it('skips the follow-up for a new category and for a change that keeps the name', function (): void {

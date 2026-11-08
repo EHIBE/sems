@@ -227,7 +227,7 @@ describe('submitForfeit', () => {
             photo: { id: 'f1', ref: 'draft-photo:f1', size: 1024 },
             display: {
                 event: 'Basketball',
-                department: 'CEAS Black Manta Rays',
+                team: 'CEAS Black Manta Rays',
             },
         });
         const items = await harness.engine.outbox.list();
@@ -248,7 +248,7 @@ describe('submitForfeit', () => {
             entryId: 13,
             reason: 'Team did not show up',
             photo: null,
-            display: { event: 'Basketball', department: 'CEAS' },
+            display: { event: 'Basketball', team: 'CEAS' },
         });
 
         expect(await harness.engine.outbox.list()).toHaveLength(1);

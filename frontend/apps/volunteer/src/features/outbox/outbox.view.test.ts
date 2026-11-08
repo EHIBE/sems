@@ -251,7 +251,7 @@ describe('outbox screen (SC-VOL-07)', () => {
                 reason: 'Team did not show up',
                 display: {
                     event: 'Basketball',
-                    department: 'CEAS Black Manta Rays',
+                    team: 'CEAS Black Manta Rays',
                 },
             }),
         });

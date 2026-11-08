@@ -5,7 +5,7 @@ import {
     Button,
     buttonVariants,
     ConfirmDialog,
-    DepartmentChip,
+    TeamChip,
     LaneList,
     LaneRow,
     ScoreNumeral,
@@ -206,7 +206,7 @@ async function confirm(): Promise<void> {
                                 <span
                                     class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"
                                 >
-                                    <DepartmentChip :code="item.entry.code" />
+                                    <TeamChip :code="item.entry.code" />
                                     <span
                                         class="text-lg font-bold break-words"
                                         >{{ item.entry.name }}</span

@@ -5,25 +5,25 @@ declare(strict_types=1);
 namespace App\Features\PublicRanking\Tests\Support;
 
 use App\Features\Directory\Actions\SaveCategoryAction;
-use App\Features\Directory\Actions\SaveDepartmentAction;
+use App\Features\Directory\Actions\SaveTeamAction;
 use App\Features\Directory\DTOs\SaveCategoryData;
-use App\Features\Directory\DTOs\SaveDepartmentData;
+use App\Features\Directory\DTOs\SaveTeamData;
 use Carbon\CarbonImmutable;
 use Database\Factories\CategoryFactory;
-use Database\Factories\DepartmentFactory;
 use Database\Factories\EditionCategoryWeightFactory;
 use Database\Factories\EditionFactory;
 use Database\Factories\EventEntryFactory;
 use Database\Factories\EventFactory;
 use Database\Factories\PointsTableRowFactory;
 use Database\Factories\ResultVersionFactory;
+use Database\Factories\TeamFactory;
 use Database\Factories\TieBreakRuleFactory;
 use Database\Factories\UserFactory;
 use Illuminate\Support\Facades\DB;
 
 final readonly class PublicRankingWorld
 {
-    private const array DEPARTMENTS = [
+    private const array TEAMS = [
         'BC' => ['Business College', 'Red Lions', '#C8102E', '#FFFFFF', null],
         'CEAT' => ['College of Engineering, Architecture, and Technology', 'Orange Foxes', '#F26B0F', '#000000', null],
         'CEAS' => ['College of Education, Arts, and Sciences', 'Black Manta Rays', '#111111', '#FFFFFF', null],
@@ -34,11 +34,11 @@ final readonly class PublicRankingWorld
     private const array POINTS = ['10.0', '8.0', '6.0', '4.0', '2.0'];
 
     /**
-     * @param  array<string, int>  $departments  Department id by code
+     * @param  array<string, int>  $teams  Team id by code
      */
     private function __construct(
         public int $editionId,
-        private array $departments,
+        private array $teams,
         private int $categoryId,
         private int $volunteerId,
     ) {}
@@ -65,12 +65,12 @@ final readonly class PublicRankingWorld
 
     public function alongside(int $editionId): self
     {
-        return new self($editionId, $this->departments, $this->categoryId, $this->volunteerId);
+        return new self($editionId, $this->teams, $this->categoryId, $this->volunteerId);
     }
 
-    public function departmentId(string $code): int
+    public function teamId(string $code): int
     {
-        return $this->departments[$code];
+        return $this->teams[$code];
     }
 
     public function categoryId(): int
@@ -78,15 +78,15 @@ final readonly class PublicRankingWorld
         return $this->categoryId;
     }
 
-    public function saveDepartment(string $code, string $newCode, string $fill, string $text, ?string $outline): void
+    public function saveTeam(string $code, string $newCode, string $fill, string $text, ?string $outline): void
     {
-        [$name, $team] = self::DEPARTMENTS[$code];
+        [$name, $team] = self::TEAMS[$code];
 
-        resolve(SaveDepartmentAction::class)->execute(UserFactory::new()->organizer()->createOne()->toActorData(), new SaveDepartmentData(
-            id: $this->departments[$code],
+        resolve(SaveTeamAction::class)->execute(UserFactory::new()->organizer()->createOne()->toActorData(), new SaveTeamData(
+            id: $this->teams[$code],
             code: $newCode,
             name: $name,
-            teamName: $team,
+            squadName: $team,
             colorFill: $fill,
             colorText: $text,
             colorOutline: $outline,
@@ -116,7 +116,7 @@ final readonly class PublicRankingWorld
     }
 
     /**
-     * @return array<string, int> Entry id by department code
+     * @return array<string, int> Entry id by team code
      */
     public function event(string $name, bool $scored = true): array
     {
@@ -128,8 +128,8 @@ final readonly class PublicRankingWorld
         $entries = ['event' => $eventId];
         $position = 0;
 
-        foreach (array_keys(self::DEPARTMENTS) as $code) {
-            $entries[$code] = EventEntryFactory::new()->forEvent($eventId)->forDepartment($this->departments[$code])->createOne()->id;
+        foreach (array_keys(self::TEAMS) as $code) {
+            $entries[$code] = EventEntryFactory::new()->forEvent($eventId)->forTeam($this->teams[$code])->createOne()->id;
             PointsTableRowFactory::new()->forEvent($eventId)->ranked($position + 1, self::POINTS[$position])->createOne();
             $position++;
         }
@@ -139,7 +139,7 @@ final readonly class PublicRankingWorld
 
     /**
      * @param  array<string, int>  $event  The array event() returned
-     * @param  list<string>  $order  Department codes, first place first
+     * @param  list<string>  $order  Team codes, first place first
      * @return int Id of the new version, approved and due at $releaseAt
      */
     public function approve(array $event, array $order, CarbonImmutable $releaseAt, int $number = 1, bool $corrected = false, ?CarbonImmutable $publishedAt = null): int
@@ -161,7 +161,7 @@ final readonly class PublicRankingWorld
 
     /**
      * @param  array<string, int>  $event  The array event() returned
-     * @param  list<string>  $order  Department codes, first place first
+     * @param  list<string>  $order  Team codes, first place first
      * @return int Id of the new version, submitted and waiting for COA
      */
     public function submit(array $event, array $order): int
@@ -179,13 +179,13 @@ final readonly class PublicRankingWorld
 
     private static function in(int $editionId): self
     {
-        $departments = [];
+        $teams = [];
 
-        foreach (self::DEPARTMENTS as $code => [$name, $team, $fill, $text, $outline]) {
-            $departments[$code] = DepartmentFactory::new()->createOne([
+        foreach (self::TEAMS as $code => [$name, $team, $fill, $text, $outline]) {
+            $teams[$code] = TeamFactory::new()->createOne([
                 'code' => $code,
                 'name' => $name,
-                'team_name' => $team,
+                'squad_name' => $team,
                 'color_fill' => $fill,
                 'color_text' => $text,
                 'color_outline' => $outline,
@@ -194,7 +194,7 @@ final readonly class PublicRankingWorld
 
         return new self(
             $editionId,
-            $departments,
+            $teams,
             CategoryFactory::new()->createOne(['name' => 'Sports'])->id,
             UserFactory::new()->volunteer()->createOne()->id,
         );

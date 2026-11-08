@@ -46,7 +46,7 @@ final class FakeEventCatalog implements EventCatalog
 
         $this->events[$event->id] = $event;
         $this->entries[$event->id] = array_map(
-            fn (int $entryId): EntryData => new EntryData($entryId, $event->id, $entryId, 'D'.$entryId, 'Department '.$entryId, 'Team '.$entryId, null),
+            fn (int $entryId): EntryData => new EntryData($entryId, $event->id, $entryId, 'D'.$entryId, 'Team '.$entryId, 'Team '.$entryId, null),
             $entryIds,
         );
     }

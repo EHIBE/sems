@@ -6,7 +6,7 @@ import type {
     StandingRow,
 } from './types';
 
-const DEPARTMENTS: Record<
+const TEAMS: Record<
     string,
     { name: string; team: string; colors: ColorTokens }
 > = {
@@ -43,15 +43,15 @@ export function row(
     points: number,
     extra: Partial<StandingRow> = {},
 ): StandingRow {
-    const department = DEPARTMENTS[code];
+    const team = TEAMS[code];
 
     return {
         rank,
-        department: {
+        team: {
             code,
-            name: department.name,
-            team_name: department.team,
-            colors: department.colors,
+            name: team.name,
+            squad_name: team.team,
+            colors: team.colors,
         },
         points,
         score_percent: null,

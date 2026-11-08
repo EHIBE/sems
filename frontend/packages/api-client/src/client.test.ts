@@ -644,8 +644,8 @@ describe('judge calls', () => {
                     entries: [
                         {
                             id: 31,
-                            department_code: 'BC',
-                            department_name: 'Business College',
+                            team_code: 'BC',
+                            team_name: 'Business College',
                             order: 1,
                             total: 80,
                         },
@@ -746,7 +746,7 @@ describe('the profile of a judge', () => {
                     name: 'Judge Reyes',
                     username: null,
                     role: null,
-                    department: null,
+                    team: null,
                     abilities: ['judge:event:42'],
                 }),
             ),
@@ -755,7 +755,7 @@ describe('the profile of a judge', () => {
         await expect(client.me()).resolves.toMatchObject({
             kind: 'judge',
             role: null,
-            department: null,
+            team: null,
             abilities: ['judge:event:42'],
         });
     });

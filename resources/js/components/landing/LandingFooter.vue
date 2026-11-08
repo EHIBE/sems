@@ -16,8 +16,8 @@ defineProps<{
                     Only results verified by COA count toward these standings.
                 </p>
                 <p class="pub-footer-privacy">
-                    This page shows department standings only, sets no cookies
-                    and collects no personal data.
+                    This page shows team standings only, sets no cookies and
+                    collects no personal data.
                 </p>
             </div>
             <nav aria-labelledby="staff-heading" class="pub-footer-staff">

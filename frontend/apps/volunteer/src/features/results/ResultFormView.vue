@@ -77,7 +77,7 @@ const competedSummary = computed(() => {
         );
 
         return [
-            `${entry?.department_code ?? 'Entry'} ${ENTRY_STATUS_LABELS[item.status].toLowerCase()}`,
+            `${entry?.team_code ?? 'Entry'} ${ENTRY_STATUS_LABELS[item.status].toLowerCase()}`,
         ];
     });
 

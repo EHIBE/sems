@@ -51,7 +51,7 @@ describe('Ranking page', () => {
         expect(markup).toContain('name="twitter:title"');
         expect(markup).toContain('name="twitter:description"');
         expect(markup).toContain(
-            'Department standings and recently released results for NDDU Intramurals 2026.',
+            'Team standings and recently released results for NDDU Intramurals 2026.',
         );
     });
 

@@ -8,8 +8,8 @@ final readonly class RoundEntryData
 {
     public function __construct(
         public int $id,
-        public string $departmentCode,
-        public string $departmentName,
+        public string $teamCode,
+        public string $teamName,
         public int $order,
     ) {}
 }

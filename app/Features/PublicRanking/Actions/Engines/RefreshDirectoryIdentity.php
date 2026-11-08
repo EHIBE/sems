@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\PublicRanking\Actions\Engines;
 
-use App\Features\Directory\DTOs\DepartmentData;
+use App\Features\Directory\DTOs\TeamData;
 use App\Features\Standings\DTOs\EventRankData;
 use App\Features\Standings\DTOs\StandingEventData;
 use App\Features\Standings\DTOs\StandingRowData;
@@ -13,10 +13,10 @@ use App\Features\Standings\DTOs\StandingsData;
 final readonly class RefreshDirectoryIdentity
 {
     /**
-     * @param  array<int, DepartmentData>  $departments  Current departments by id
+     * @param  array<int, TeamData>  $teams  Current teams by id
      * @param  array<int, string>  $categoryNames  Current category names by category id
      */
-    public function execute(StandingsData $standings, array $departments, array $categoryNames): StandingsData
+    public function execute(StandingsData $standings, array $teams, array $categoryNames): StandingsData
     {
         $eventCategories = $this->eventCategories($standings->rows);
 
@@ -25,9 +25,9 @@ final readonly class RefreshDirectoryIdentity
             view: $standings->view,
             computedAt: $standings->computedAt,
             inputsHash: $standings->inputsHash,
-            rows: array_map(fn (StandingRowData $row): StandingRowData => $this->row($row, $departments[$row->departmentId] ?? null), $standings->rows),
+            rows: array_map(fn (StandingRowData $row): StandingRowData => $this->row($row, $teams[$row->teamId] ?? null), $standings->rows),
             events: array_map(
-                fn (StandingEventData $event): StandingEventData => $this->event($event, $departments, $this->categoryName($event, $eventCategories, $categoryNames)),
+                fn (StandingEventData $event): StandingEventData => $this->event($event, $teams, $this->categoryName($event, $eventCategories, $categoryNames)),
                 $standings->events,
             ),
             method: $standings->method,
@@ -66,20 +66,20 @@ final readonly class RefreshDirectoryIdentity
         return $categoryNames[$categoryId] ?? $event->categoryName;
     }
 
-    private function row(StandingRowData $row, ?DepartmentData $department): StandingRowData
+    private function row(StandingRowData $row, ?TeamData $team): StandingRowData
     {
-        if (! $department instanceof DepartmentData) {
+        if (! $team instanceof TeamData) {
             return $row;
         }
 
         return new StandingRowData(
-            departmentId: $row->departmentId,
-            departmentCode: $department->code,
-            departmentName: $department->name,
-            teamName: $department->teamName,
-            colorFill: $department->colorFill,
-            colorText: $department->colorText,
-            colorOutline: $department->colorOutline,
+            teamId: $row->teamId,
+            teamCode: $team->code,
+            teamName: $team->name,
+            squadName: $team->squadName,
+            colorFill: $team->colorFill,
+            colorText: $team->colorText,
+            colorOutline: $team->colorOutline,
             rank: $row->rank,
             totalPointsTenths: $row->totalPointsTenths,
             gold: $row->gold,
@@ -95,9 +95,9 @@ final readonly class RefreshDirectoryIdentity
     }
 
     /**
-     * @param  array<int, DepartmentData>  $departments
+     * @param  array<int, TeamData>  $teams
      */
-    private function event(StandingEventData $event, array $departments, string $categoryName): StandingEventData
+    private function event(StandingEventData $event, array $teams, string $categoryName): StandingEventData
     {
         return new StandingEventData(
             eventId: $event->eventId,
@@ -107,22 +107,22 @@ final readonly class RefreshDirectoryIdentity
             versionNumber: $event->versionNumber,
             corrected: $event->corrected,
             releasedAt: $event->releasedAt,
-            ranks: $this->ranks($event->ranks, $departments),
-            previousRanks: $this->ranks($event->previousRanks, $departments),
+            ranks: $this->ranks($event->ranks, $teams),
+            previousRanks: $this->ranks($event->previousRanks, $teams),
         );
     }
 
     /**
      * @param  array<int, EventRankData>  $ranks
-     * @param  array<int, DepartmentData>  $departments
+     * @param  array<int, TeamData>  $teams
      * @return array<int, EventRankData>
      */
-    private function ranks(array $ranks, array $departments): array
+    private function ranks(array $ranks, array $teams): array
     {
         return array_map(
             static fn (EventRankData $rank): EventRankData => new EventRankData(
-                departmentId: $rank->departmentId,
-                departmentCode: $departments[$rank->departmentId]->code ?? $rank->departmentCode,
+                teamId: $rank->teamId,
+                teamCode: $teams[$rank->teamId]->code ?? $rank->teamCode,
                 rank: $rank->rank,
             ),
             $ranks,

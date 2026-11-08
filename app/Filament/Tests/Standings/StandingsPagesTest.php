@@ -92,7 +92,7 @@ it('falls back to the official view when the tab is forged to anything else', fu
         ->assertDontSee('27.0');
 })->with(['released', 'unknown', '', 'PROJECTED']);
 
-it('flags tied departments with a badge and names them in a notice', function (): void {
+it('flags tied teams with a badge and names them in a notice', function (): void {
     Filament::setCurrentPanel('tabulator');
     $world = StandingsWorld::standard();
     $world->approve(StandingsWorld::BASKETBALL, [Scene::BC => 1, Scene::CEAT => 1, Scene::CEAS => 3, Scene::SHS => 4, Scene::CHS => 5]);
@@ -102,7 +102,7 @@ it('flags tied departments with a badge and names them in a notice', function ()
 
     Livewire::test(TabulatorStandingsPage::class)
         ->assertSee('Tied')
-        ->assertSee('Tied departments')
+        ->assertSee('Tied teams')
         ->assertSee('Rank 1: BC, CEAT')
         ->assertSee('COA records a manual decision before the champion is certified');
 });
@@ -112,10 +112,10 @@ it('does not announce a tie when none exists', function (): void {
     StandingsWorld::forPages();
     actingAs(Users::with(Role::Tabulator));
 
-    Livewire::test(TabulatorStandingsPage::class)->assertDontSee('Tied departments');
+    Livewire::test(TabulatorStandingsPage::class)->assertDontSee('Tied teams');
 });
 
-it('opens the breakdown of a department with its result in every counted event', function (): void {
+it('opens the breakdown of a team with its result in every counted event', function (): void {
     Filament::setCurrentPanel('publication');
     StandingsWorld::forPages();
     actingAs(Users::with(Role::Publication));
@@ -136,7 +136,7 @@ it('shows a forfeit in the breakdown without a rank', function (): void {
     $component->assertMountedActionModalSee(['CHS Green Wolves: 4.0 points', 'Chess: Forfeit, 0.0 points']);
 });
 
-it('opens no breakdown for a department the standings do not hold', function (): void {
+it('opens no breakdown for a team the standings do not hold', function (): void {
     Filament::setCurrentPanel('publication');
     StandingsWorld::forPages();
     actingAs(Users::with(Role::Publication));
@@ -146,7 +146,7 @@ it('opens no breakdown for a department the standings do not hold', function ():
     expect($component->get('mountedActions'))->toBe([]);
 });
 
-it('says so in the breakdown of a department that has no counted result yet', function (): void {
+it('says so in the breakdown of a team that has no counted result yet', function (): void {
     Filament::setCurrentPanel('publication');
     $world = StandingsWorld::standard();
     $world->approve(StandingsWorld::BASKETBALL, [Scene::BC => 1, Scene::CEAT => 2]);
@@ -156,7 +156,7 @@ it('says so in the breakdown of a department that has no counted result yet', fu
 
     $component = Livewire::test(PublicationStandingsPage::class)->mountAction(TestAction::make('breakdown')->table((string) Scene::SHS));
 
-    $component->assertMountedActionModalSee(['SHS Blue Hawks: 0.0 points', 'No counted results for this department yet.']);
+    $component->assertMountedActionModalSee(['SHS Blue Hawks: 0.0 points', 'No counted results for this team yet.']);
 });
 
 it('says so when there is no active or selected edition and shows no table', function (): void {
@@ -185,10 +185,10 @@ it('shows only the standings of the current edition', function (): void {
     StandingSnapshotFactory::new()->forEdition($other->id)->withPayload([
         'schema_version' => 1,
         'rows' => [[
-            'department_id' => 9,
-            'department_code' => 'ZZZ',
-            'department_name' => 'Other edition department',
-            'team_name' => 'Other Team',
+            'team_id' => 9,
+            'team_code' => 'ZZZ',
+            'team_name' => 'Other edition team',
+            'squad_name' => 'Other Team',
             'color_fill' => null,
             'color_text' => null,
             'color_outline' => null,
@@ -211,16 +211,16 @@ it('shows only the standings of the current edition', function (): void {
         ->assertDontSee('99.0');
 });
 
-it('encodes department names that contain markup', function (): void {
+it('encodes team names that contain markup', function (): void {
     Filament::setCurrentPanel('publication');
     $world = StandingsWorld::build();
     StandingSnapshotFactory::new()->forEdition($world->editionId)->withPayload([
         'schema_version' => 1,
         'rows' => [[
-            'department_id' => 1,
-            'department_code' => '<b>BC</b>',
-            'department_name' => 'Business',
-            'team_name' => '<script>alert(1)</script>',
+            'team_id' => 1,
+            'team_code' => '<b>BC</b>',
+            'team_name' => 'Business',
+            'squad_name' => '<script>alert(1)</script>',
             'color_fill' => null,
             'color_text' => null,
             'color_outline' => null,
@@ -300,10 +300,10 @@ it('ranks a percentage-based edition by overall score and shows it next to the p
         ->assertSee('Overall score')
         ->assertSeeInOrder(['Red Lions', 'Orange Foxes', 'Black Mantas', 'Blue Hawks', 'Green Wolves'])
         ->assertSeeInOrder(['92.00 %', '88.00 %', '60.00 %', '40.00 %', '20.00 %'])
-        ->assertDontSee('Tied departments');
+        ->assertDontSee('Tied teams');
 })->with('standings pages');
 
-it('breaks a department down by category in a percentage-based edition', function (): void {
+it('breaks a team down by category in a percentage-based edition', function (): void {
     Filament::setCurrentPanel('tabulator');
     StandingsWorld::forPercentagePages();
     actingAs(Users::with(Role::Tabulator));

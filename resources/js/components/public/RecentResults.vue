@@ -7,14 +7,14 @@ import {
     previousRanksFor,
 } from './snapshot';
 import TeamChip from './TeamChip.vue';
-import type { Department, RecentResult } from './types';
+import type { Team, RecentResult } from './types';
 
 const FIRST_SHOWN = 6;
 const PODIUM = 3;
 
 const props = defineProps<{
     results: RecentResult[];
-    departments: Record<string, Department>;
+    teams: Record<string, Team>;
     nowMs: number;
 }>();
 
@@ -73,10 +73,10 @@ function isFresh(result: RecentResult): boolean {
                         >
                         <TeamChip
                             :code="line.code"
-                            :colors="departments[line.code]?.colors ?? null"
+                            :colors="teams[line.code]?.colors ?? null"
                         />
                         <span class="pub-place-team">{{
-                            departments[line.code]?.team_name ?? line.code
+                            teams[line.code]?.squad_name ?? line.code
                         }}</span>
                     </li>
                 </ol>

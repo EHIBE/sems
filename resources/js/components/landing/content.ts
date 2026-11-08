@@ -63,7 +63,7 @@ export const HOST: Organisation = {
     code: 'nddu',
     name: 'Notre Dame of Dadiangas University',
     logo: '/images/brand/nddu.png',
-    role: 'Hosts the Intramurals in General Santos City, where five departments compete.',
+    role: 'Hosts the Intramurals in General Santos City, where five teams compete.',
 };
 
 export const BUILDER: Organisation = {
@@ -87,12 +87,12 @@ export const FAQS: Faq[] = [
         answer: 'The result is marked Corrected with the time, and the previous ranks are shown as a note for 24 hours. Public numbers never change silently.',
     },
     {
-        question: 'What happens when two departments tie?',
+        question: 'What happens when two teams tie?',
         answer: 'The standings show them as tied with a note, and COA decides.',
     },
     {
         question: 'Does this page collect my data?',
-        answer: 'No. It shows department standings only, sets no cookies and collects no personal data. The only thing it stores in your browser is your light or dark theme choice.',
+        answer: 'No. It shows team standings only, sets no cookies and collects no personal data. The only thing it stores in your browser is your light or dark theme choice.',
     },
 ];
 

@@ -32,8 +32,8 @@ final class JudgeRoundResource extends JsonResource
             'entries' => array_map(
                 static fn (RoundEntryData $entry): array => [
                     'id' => $entry->id,
-                    'department_code' => $entry->departmentCode,
-                    'department_name' => $entry->departmentName,
+                    'team_code' => $entry->teamCode,
+                    'team_name' => $entry->teamName,
                     'order' => $entry->order,
                 ],
                 $this->round->entries,

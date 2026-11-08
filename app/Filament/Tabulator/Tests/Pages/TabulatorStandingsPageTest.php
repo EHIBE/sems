@@ -50,19 +50,19 @@ it('records a tie decision from the form, announces it and shows the decided ord
         ])
         ->assertHasNoActionErrors()
         ->assertNotified('Tie decision recorded')
-        ->assertDontSee('Tied departments');
+        ->assertDontSee('Tied teams');
 
     $decision = TieDecision::query()->sole();
 
     expect($decision->edition_id)->toBe($world->editionId);
-    expect($decision->department_ids)->toBe([Scene::BC, Scene::CEAT]);
+    expect($decision->team_ids)->toBe([Scene::BC, Scene::CEAT]);
     expect($decision->decided_order)->toBe([Scene::CEAT, Scene::BC]);
     expect($decision->decided_by)->toBe($tabulator->toActorData()->id);
     expect($decision->reason)->toBe(COA_PAGE_REASON);
     expect(AuditLogReader::all('tie.decided'))->toHaveCount(1);
 });
 
-it('fills the decided order with the departments of the group chosen', function (): void {
+it('fills the decided order with the teams of the group chosen', function (): void {
     StandingsWorld::tied();
     actingAs(Users::with(Role::Tabulator));
 
@@ -74,13 +74,13 @@ it('fills the decided order with the departments of the group chosen', function 
     /** @var array<string, array<string, int|string>> $order */
     $order = $component->get('mountedActions.0.data.order');
 
-    $departmentIds = [];
+    $teamIds = [];
 
     foreach ($order as $item) {
-        $departmentIds[] = (int) $item['department_id'];
+        $teamIds[] = (int) $item['team_id'];
     }
 
-    expect($departmentIds)->toBe([Scene::BC, Scene::CEAT]);
+    expect($teamIds)->toBe([Scene::BC, Scene::CEAT]);
 });
 
 it('asks for the group, the order and a reason of at least ten characters', function (): void {
@@ -112,7 +112,7 @@ it('offers only the groups that are tied and refuses any other value of the grou
     assertDatabaseCount('tie_decisions', 0);
 });
 
-it('tells COA when the order does not name each tied department once', function (): void {
+it('tells COA when the order does not name each tied team once', function (): void {
     StandingsWorld::tied();
     actingAs(Users::with(Role::Tabulator));
 

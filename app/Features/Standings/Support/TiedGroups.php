@@ -11,7 +11,7 @@ use App\Features\Standings\DTOs\TiedGroupData;
 final readonly class TiedGroups
 {
     /**
-     * @return list<TiedGroupData> The groups of departments that share a rank and that no rule separates, best rank first
+     * @return list<TiedGroupData> The groups of teams that share a rank and that no rule separates, best rank first
      */
     public function of(StandingsData $standings): array
     {
@@ -39,12 +39,12 @@ final readonly class TiedGroups
      */
     private function group(int $rank, array $rows): TiedGroupData
     {
-        usort($rows, static fn (StandingRowData $left, StandingRowData $right): int => $left->departmentId <=> $right->departmentId);
+        usort($rows, static fn (StandingRowData $left, StandingRowData $right): int => $left->teamId <=> $right->teamId);
 
         $codesById = [];
 
         foreach ($rows as $row) {
-            $codesById[$row->departmentId] = $row->departmentCode;
+            $codesById[$row->teamId] = $row->teamCode;
         }
 
         return new TiedGroupData($rank, array_keys($codesById), $codesById);

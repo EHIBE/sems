@@ -26,7 +26,7 @@ final class VolunteerTable
             ->paginationPageOptions([25, 50, 100])
             ->emptyStateIcon(Heroicon::OutlinedUserGroup)
             ->emptyStateHeading('No volunteer accounts yet')
-            ->emptyStateDescription('Create a volunteer account so a department volunteer can sign in to the volunteer app and enter results.')
+            ->emptyStateDescription('Create a volunteer account so a team volunteer can sign in to the volunteer app and enter results.')
             ->emptyStateActions([
                 Action::make('create')
                     ->label('New volunteer')

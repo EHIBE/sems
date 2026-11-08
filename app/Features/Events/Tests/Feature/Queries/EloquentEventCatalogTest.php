@@ -19,7 +19,7 @@ use App\Features\Events\Models\Queries\EloquentEventCatalog;
 use App\Features\Events\Tests\Support\EventsTestSupport as Support;
 use App\Features\Events\Tests\Support\FakeCurrentEdition;
 use Database\Factories\CategoryFactory;
-use Database\Factories\DepartmentFactory;
+use Database\Factories\TeamFactory;
 use Database\Factories\VenueFactory;
 use Illuminate\Support\Facades\DB;
 
@@ -248,25 +248,25 @@ it('searches nothing when no edition is current', function (): void {
     expect(app(EventCatalog::class)->search('Basket'))->toBe([]);
 });
 
-it('lists the entries of an event with department details and team colours', function (): void {
+it('lists the entries of an event with team details and team colours', function (): void {
     Support::useEdition(Support::edition());
     $event = Event::factory()->create();
-    $lions = DepartmentFactory::new()->createOne(['code' => 'BC', 'name' => 'Business College', 'team_name' => 'Red Lions', 'color_fill' => '#C8102E', 'color_text' => '#FFFFFF', 'color_outline' => null]);
-    $wolves = DepartmentFactory::new()->withOutline('#6B7280')->createOne(['code' => 'CHS', 'name' => 'College of Health Sciences', 'team_name' => 'White Wolves', 'color_fill' => '#FFFFFF', 'color_text' => '#111827']);
-    EventEntry::factory()->forEvent($event->id)->forDepartment($wolves->id)->create();
-    EventEntry::factory()->forEvent($event->id)->forDepartment($lions->id)->labelled('Women')->create();
-    EventEntry::factory()->forEvent($event->id)->forDepartment($lions->id)->create();
+    $lions = TeamFactory::new()->createOne(['code' => 'BC', 'name' => 'Business College', 'squad_name' => 'Red Lions', 'color_fill' => '#C8102E', 'color_text' => '#FFFFFF', 'color_outline' => null]);
+    $wolves = TeamFactory::new()->withOutline('#6B7280')->createOne(['code' => 'CHS', 'name' => 'College of Health Sciences', 'squad_name' => 'White Wolves', 'color_fill' => '#FFFFFF', 'color_text' => '#111827']);
+    EventEntry::factory()->forEvent($event->id)->forTeam($wolves->id)->create();
+    EventEntry::factory()->forEvent($event->id)->forTeam($lions->id)->labelled('Women')->create();
+    EventEntry::factory()->forEvent($event->id)->forTeam($lions->id)->create();
 
     $entries = app(EventCatalog::class)->entries($event->id);
 
     expect($entries)->toHaveCount(3)
         ->and($entries[0])->toBeInstanceOf(EntryData::class)
-        ->and(array_map(fn (EntryData $entry): string => $entry->departmentCode.'/'.($entry->label ?? '-'), $entries))->toBe(['BC/-', 'BC/Women', 'CHS/-']);
+        ->and(array_map(fn (EntryData $entry): string => $entry->teamCode.'/'.($entry->label ?? '-'), $entries))->toBe(['BC/-', 'BC/Women', 'CHS/-']);
 
     expect($entries[0]->eventId)->toBe($event->id)
-        ->and($entries[0]->departmentId)->toBe($lions->id)
-        ->and($entries[0]->departmentName)->toBe('Business College')
-        ->and($entries[0]->teamName)->toBe('Red Lions')
+        ->and($entries[0]->teamId)->toBe($lions->id)
+        ->and($entries[0]->teamName)->toBe('Business College')
+        ->and($entries[0]->squadName)->toBe('Red Lions')
         ->and($entries[0]->colorFill)->toBe('#C8102E')
         ->and($entries[0]->colorText)->toBe('#FFFFFF')
         ->and($entries[0]->colorOutline)->toBeNull()
@@ -279,10 +279,10 @@ it('leaves out deleted entries and entries of other events', function (): void {
     Support::useEdition(Support::edition());
     $event = Event::factory()->create();
     $other = Event::factory()->create();
-    $department = DepartmentFactory::new()->createOne();
-    $removed = EventEntry::factory()->forEvent($event->id)->forDepartment($department->id)->create();
+    $team = TeamFactory::new()->createOne();
+    $removed = EventEntry::factory()->forEvent($event->id)->forTeam($team->id)->create();
     $removed->delete();
-    EventEntry::factory()->forEvent($other->id)->forDepartment($department->id)->create();
+    EventEntry::factory()->forEvent($other->id)->forTeam($team->id)->create();
 
     expect(app(EventCatalog::class)->entries($event->id))->toBe([]);
 });

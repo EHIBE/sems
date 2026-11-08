@@ -31,9 +31,9 @@ use App\Shared\Authorization\ActorKind;
 use App\Shared\Authorization\Role;
 use App\Shared\Core\Problems\ProblemType;
 use Database\Factories\CategoryFactory;
-use Database\Factories\DepartmentFactory;
 use Database\Factories\EditionCategoryWeightFactory;
 use Database\Factories\EventFactory;
+use Database\Factories\TeamFactory;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event as EventFacade;
@@ -42,12 +42,12 @@ use Tests\Support\Thrown;
 use function Pest\Laravel\assertDatabaseCount;
 use function Pest\Laravel\assertDatabaseHas;
 
-it('creates an event in the edition with one entry per department and audits it', function (): void {
+it('creates an event in the edition with one entry per team and audits it', function (): void {
     $edition = Support::edition();
     Support::useEdition($edition);
     $actor = Support::actor(Role::Organizer);
     $category = CategoryFactory::new()->createOne(['name' => 'Sports']);
-    $departments = DepartmentFactory::new()->createMany(3);
+    $teams = TeamFactory::new()->createMany(3);
 
     $saved = app(SaveEventAction::class)->execute($actor, EventInputs::event($edition->id, $category->id, releaseDelay: 30));
 
@@ -60,8 +60,8 @@ it('creates an event in the edition with one entry per department and audits it'
         ->and($saved->isLocked())->toBeFalse();
 
     assertDatabaseHas('events', ['id' => $saved->id, 'edition_id' => $edition->id, 'category_id' => $category->id, 'name' => 'Basketball']);
-    expect(EventEntry::query()->where('event_id', $saved->id)->pluck('department_id')->sort()->values()->all())
-        ->toBe($departments->pluck('id')->sort()->values()->all());
+    expect(EventEntry::query()->where('event_id', $saved->id)->pluck('team_id')->sort()->values()->all())
+        ->toBe($teams->pluck('id')->sort()->values()->all());
 
     $audit = Support::audit();
 
@@ -273,7 +273,7 @@ it('does not seed entries again when an event is updated', function (): void {
     $edition = Support::edition();
     Support::useEdition($edition);
     $category = CategoryFactory::new()->createOne();
-    DepartmentFactory::new()->count(2)->create();
+    TeamFactory::new()->count(2)->create();
     $actor = Support::actor(Role::Organizer);
     $saved = app(SaveEventAction::class)->execute($actor, EventInputs::event($edition->id, $category->id));
 

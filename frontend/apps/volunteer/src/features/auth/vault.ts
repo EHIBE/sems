@@ -9,8 +9,8 @@ const storedProfileSchema = z.object({
     id: z.number().int().positive(),
     name: z.string(),
     username: z.string().nullable(),
-    departmentCode: z.string().nullable(),
-    departmentName: z.string().nullable(),
+    teamCode: z.string().nullable(),
+    teamName: z.string().nullable(),
     mustChangePassword: z.boolean(),
 });
 

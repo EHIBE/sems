@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use App\Features\Directory\Policies\CategoryPolicy;
-use App\Features\Directory\Policies\DepartmentPolicy;
 use App\Features\Directory\Policies\DirectoryAccess;
 use App\Features\Directory\Policies\DirectoryPolicy;
+use App\Features\Directory\Policies\TeamPolicy;
 use App\Features\Directory\Policies\VenuePolicy;
 use App\Features\Directory\Tests\Support\FakeActor;
 use App\Features\Directory\Tests\Support\RecordingAuditRecorder;
@@ -15,7 +15,7 @@ dataset('directory policies', function (): array {
     $access = new DirectoryAccess(new RecordingAuditRecorder);
 
     return [
-        'departments' => [new DepartmentPolicy($access)],
+        'teams' => [new TeamPolicy($access)],
         'categories' => [new CategoryPolicy($access)],
         'venues' => [new VenuePolicy($access)],
     ];

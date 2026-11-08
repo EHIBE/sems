@@ -89,7 +89,7 @@ it('colours and marks each staff role in one place', function (): void {
 
 it('shows the volunteer form as an identity section and an assignment section', function (): void {
     Filament::setCurrentPanel('organizer');
-    Support::bindDepartments();
+    Support::bindTeams();
     actingAs(Support::userWithRole(Role::Organizer));
     $volunteer = User::factory()->volunteer()->create();
 
@@ -97,7 +97,7 @@ it('shows the volunteer form as an identity section and an assignment section', 
         ->assertOk()
         ->assertSee('Identity')
         ->assertSee('Assignment')
-        ->assertSee('Department');
+        ->assertSee('Team');
 
     Livewire::test(EditVolunteer::class, ['record' => $volunteer->id])
         ->assertOk()
@@ -106,7 +106,7 @@ it('shows the volunteer form as an identity section and an assignment section', 
 
 it('shows the empty state of the volunteer list with a create action for the officer', function (): void {
     Filament::setCurrentPanel('organizer');
-    Support::bindDepartments();
+    Support::bindTeams();
     actingAs(Support::userWithRole(Role::Organizer));
 
     Livewire::test(ListVolunteers::class)
@@ -116,7 +116,7 @@ it('shows the empty state of the volunteer list with a create action for the off
 
 it('hides the create action of the volunteer empty state from a read-only role', function (): void {
     Filament::setCurrentPanel('organizer');
-    Support::bindDepartments();
+    Support::bindTeams();
     actingAs(Support::userWithRole(Role::Tabulator));
 
     Livewire::test(ListVolunteers::class)
@@ -124,15 +124,15 @@ it('hides the create action of the volunteer empty state from a read-only role',
         ->assertDontSee('New volunteer');
 });
 
-it('shows a department placeholder for a volunteer without one', function (): void {
+it('shows a team placeholder for a volunteer without one', function (): void {
     Filament::setCurrentPanel('organizer');
-    Support::bindDepartments();
+    Support::bindTeams();
     actingAs(Support::userWithRole(Role::Organizer));
     $volunteer = User::factory()->volunteer()->create();
 
     Livewire::test(ListVolunteers::class)
         ->assertCanSeeTableRecords([$volunteer])
-        ->assertSee('No department');
+        ->assertSee('No team');
 });
 
 it('shows the change password form as two sections on every panel', function (string $panel, Role $role, string $page): void {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Organizer\Resources\Events\RelationManagers;
 
-use App\Features\Directory\Contracts\DepartmentList;
+use App\Features\Directory\Contracts\TeamList;
 use App\Features\Events\Actions\SaveEntriesAction;
 use App\Features\Events\DTOs\SaveEntriesData;
 use App\Features\Events\Models\Event;
@@ -29,24 +29,24 @@ final class EntriesRelationManager extends RelationManager
 
     public function table(Table $table): Table
     {
-        $departments = $this->departmentOptions(resolve(DepartmentList::class));
+        $teams = $this->teamOptions(resolve(TeamList::class));
 
         return $table
             ->recordTitleAttribute('label')
             ->columns([
-                TextColumn::make('department_id')
-                    ->label('Department')
+                TextColumn::make('team_id')
+                    ->label('Team')
                     ->icon(Heroicon::OutlinedBuildingOffice2)
-                    ->formatStateUsing(fn (int $state): string => $departments[$state] ?? '')
+                    ->formatStateUsing(fn (int $state): string => $teams[$state] ?? '')
                     ->sortable(),
                 TextColumn::make('label')
                     ->label('Label')
                     ->placeholder('None')
                     ->toggleable(),
             ])
-            ->defaultSort('department_id')
+            ->defaultSort('team_id')
             ->emptyStateHeading('No entries yet')
-            ->emptyStateDescription('Use Edit entries to choose which departments take part in this event.')
+            ->emptyStateDescription('Use Edit entries to choose which teams take part in this event.')
             ->emptyStateIcon(Heroicon::OutlinedUserGroup)
             ->defaultPaginationPageOption(25)
             ->paginationPageOptions([25, 50, 100])
@@ -55,7 +55,7 @@ final class EntriesRelationManager extends RelationManager
                     ->label('Edit entries')
                     ->icon(Heroicon::OutlinedPencilSquare)
                     ->modalHeading('Entries')
-                    ->modalDescription('One entry per department by default. Remove a department that does not take part, or add several labelled entries for one department.')
+                    ->modalDescription('One entry per team by default. Remove a team that does not take part, or add several labelled entries for one team.')
                     ->fillForm(fn (): array => ['entries' => $this->currentRows()])
                     ->schema([
                         Repeater::make('entries')
@@ -63,19 +63,19 @@ final class EntriesRelationManager extends RelationManager
                             ->columns(2)
                             ->addActionLabel('Add entry')
                             ->schema([
-                                Select::make('department_id')
-                                    ->label('Department')
-                                    ->options($departments)
+                                Select::make('team_id')
+                                    ->label('Team')
+                                    ->options($teams)
                                     ->required()
                                     ->native(false)
                                     ->prefixIcon(Heroicon::OutlinedBuildingOffice2)
-                                    ->placeholder('Choose a department'),
+                                    ->placeholder('Choose a team'),
                                 TextInput::make('label')
                                     ->label('Label')
                                     ->trim()
                                     ->maxLength(255)
                                     ->placeholder('For example, Women')
-                                    ->helperText('Optional. Tells apart several entries of one department.'),
+                                    ->helperText('Optional. Tells apart several entries of one team.'),
                             ]),
                     ])
                     ->action(function (array $data, SaveEntriesAction $saveEntries): void {
@@ -96,7 +96,7 @@ final class EntriesRelationManager extends RelationManager
     }
 
     /**
-     * @return array<int, array{department_id: int, label: string|null}>
+     * @return array<int, array{team_id: int, label: string|null}>
      */
     private function currentRows(): array
     {
@@ -105,12 +105,12 @@ final class EntriesRelationManager extends RelationManager
         $entries = Event::query()
             ->findOrFail($this->ownerEventId())
             ->entries()
-            ->orderBy('department_id')
+            ->orderBy('team_id')
             ->orderBy('label')
-            ->get(['id', 'event_id', 'department_id', 'label']);
+            ->get(['id', 'event_id', 'team_id', 'label']);
 
         foreach ($entries as $entry) {
-            $rows[] = ['department_id' => $entry->department_id, 'label' => $entry->label];
+            $rows[] = ['team_id' => $entry->team_id, 'label' => $entry->label];
         }
 
         return $rows;
@@ -130,12 +130,12 @@ final class EntriesRelationManager extends RelationManager
     /**
      * @return array<int, string>
      */
-    private function departmentOptions(DepartmentList $departments): array
+    private function teamOptions(TeamList $teams): array
     {
         $options = [];
 
-        foreach ($departments->all() as $department) {
-            $options[$department->id] = $department->code.' - '.$department->name;
+        foreach ($teams->all() as $team) {
+            $options[$team->id] = $team->code.' - '.$team->name;
         }
 
         return $options;

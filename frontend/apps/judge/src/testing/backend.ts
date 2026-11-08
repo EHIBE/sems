@@ -428,8 +428,8 @@ export class FakeBackend {
             name: state.seed.name,
             entries: state.seed.entries.map((entry) => ({
                 id: entry.id,
-                department_code: entry.code,
-                department_name: entry.name,
+                team_code: entry.code,
+                team_name: entry.name,
                 order: entry.order,
             })),
             criteria: state.seed.criteria,

@@ -137,7 +137,7 @@ final class JudgingProgressPage extends JudgingProgressPageBase
         ];
 
         foreach ($this->board()->entriesOf($eventId) as $entry) {
-            $fields[] = Section::make($entry->departmentCode.' - '.$entry->teamName)
+            $fields[] = Section::make($entry->teamCode.' - '.$entry->squadName)
                 ->schema(array_map(fn (CriterionData $criterion): TextInput => $this->scoreInput($entry->id, $criterion, $scale), $criteria))
                 ->columns(max(1, min(3, count($criteria))))
                 ->compact();

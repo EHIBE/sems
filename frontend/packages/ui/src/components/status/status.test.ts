@@ -8,7 +8,7 @@ import {
     textOf,
 } from '../../testing/render';
 import Badge from './Badge.vue';
-import DepartmentChip from './DepartmentChip.vue';
+import TeamChip from './TeamChip.vue';
 import StatusBadge from './StatusBadge.vue';
 import SyncIndicator from './SyncIndicator.vue';
 import { resultStatuses, statusDefinitions, statusLabel } from './status';
@@ -130,9 +130,9 @@ describe('Badge', () => {
     });
 });
 
-describe('DepartmentChip', () => {
-    it('shows the short code and team name in the page foreground colour', async () => {
-        const { html } = await render(DepartmentChip, {
+describe('TeamChip', () => {
+    it('shows the short code and squad name in the page foreground colour', async () => {
+        const { html } = await render(TeamChip, {
             code: 'CEAT',
             name: 'Orange Foxes',
             colour: '#F26B0F',
@@ -144,7 +144,7 @@ describe('DepartmentChip', () => {
     });
 
     it('always outlines the swatch so white and yellow teams stay visible', async () => {
-        const { html } = await render(DepartmentChip, {
+        const { html } = await render(TeamChip, {
             code: 'CHS',
             colour: '#FFFFFF',
         });
@@ -156,7 +156,7 @@ describe('DepartmentChip', () => {
     });
 
     it('never applies a colour that is not a plain hex value', async () => {
-        const { html } = await render(DepartmentChip, {
+        const { html } = await render(TeamChip, {
             code: 'XX',
             colour: 'red; background-image: url(https://evil.example/x)',
         });
@@ -167,14 +167,14 @@ describe('DepartmentChip', () => {
     });
 
     it('works without a name or a colour', async () => {
-        const { html } = await render(DepartmentChip, { code: 'SHS' });
+        const { html } = await render(TeamChip, { code: 'SHS' });
 
         expect(textOf(html)).toBe('SHS');
         expect(html).not.toContain('style=');
     });
 
     it('escapes a hostile name', async () => {
-        const { html } = await render(DepartmentChip, {
+        const { html } = await render(TeamChip, {
             code: 'BC',
             name: '<script>alert(1)</script>',
         });

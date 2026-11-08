@@ -10,25 +10,25 @@ use Illuminate\Database\Eloquent\MassAssignmentException;
 use Illuminate\Database\QueryException;
 use Tests\Support\Thrown;
 
-it('casts the departments and the order to arrays and reads them as whole numbers', function (): void {
+it('casts the teams and the order to arrays and reads them as whole numbers', function (): void {
     $decision = TieDecisionFactory::new()->covering([3, 1], [1, 3])->createOne();
     $fresh = TieDecision::query()->findOrFail($decision->id);
     $input = $fresh->toInput();
 
-    expect($fresh->department_ids)->toBe([3, 1]);
+    expect($fresh->team_ids)->toBe([3, 1]);
     expect($fresh->decided_order)->toBe([1, 3]);
     expect($fresh->created_at)->toBeInstanceOf(CarbonImmutable::class);
     expect($input->id)->toBe($decision->id);
-    expect($input->departmentIds)->toBe([3, 1]);
+    expect($input->teamIds)->toBe([3, 1]);
     expect($input->decidedOrder)->toBe([1, 3]);
 });
 
 it('leaves out stored values that are not whole numbers so the engine rejects the decision', function (): void {
-    $decision = TieDecisionFactory::new()->createOne(['department_ids' => [1, 'two', 3], 'decided_order' => [3, null, 1]]);
+    $decision = TieDecisionFactory::new()->createOne(['team_ids' => [1, 'two', 3], 'decided_order' => [3, null, 1]]);
 
     $input = TieDecision::query()->findOrFail($decision->id)->toInput();
 
-    expect($input->departmentIds)->toBe([1, 3]);
+    expect($input->teamIds)->toBe([1, 3]);
     expect($input->decidedOrder)->toBe([3, 1]);
 });
 

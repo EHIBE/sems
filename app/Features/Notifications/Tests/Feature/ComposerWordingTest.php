@@ -184,7 +184,7 @@ it('tells COA about late evidence', function (): void {
     expect($message->type)->toBe(NotificationType::ResultLateEvidence);
 });
 
-it('names the department of a reported forfeit', function (): void {
+it('names the team of a reported forfeit', function (): void {
     $world = MatrixWorld::create();
 
     $plans = Plans::compose($world->event('forfeit_reported'));

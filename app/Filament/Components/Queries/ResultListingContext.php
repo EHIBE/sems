@@ -130,7 +130,7 @@ final class ResultListingContext
     }
 
     /**
-     * @return array<int, string> Department code of each entry of the event, keyed by event entry id
+     * @return array<int, string> Team code of each entry of the event, keyed by event entry id
      */
     public function entryCodes(int $eventId): array
     {
@@ -210,7 +210,7 @@ final class ResultListingContext
 
     private function codeOf(EntryData $entry): string
     {
-        return $entry->label === null ? $entry->departmentCode : $entry->departmentCode.' ('.$entry->label.')';
+        return $entry->label === null ? $entry->teamCode : $entry->teamCode.' ('.$entry->label.')';
     }
 
     /**

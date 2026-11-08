@@ -21,7 +21,7 @@ use function Pest\Laravel\assertDatabaseHas;
 beforeEach(function (): void {
     Filament::setCurrentPanel('organizer');
     Support::recordNotifications();
-    Support::bindDepartments();
+    Support::bindTeams();
 });
 
 it('shows the volunteer resource to the roles that may read volunteer accounts', function (Role $role, bool $canAccess, bool $canCreate): void {
@@ -61,25 +61,25 @@ it('lets the tabulator read the list but not create or edit', function (): void 
     Livewire::test(EditVolunteer::class, ['record' => $volunteer->id])->assertForbidden();
 });
 
-it('lists volunteers with their department and leaves staff out', function (): void {
-    $departmentId = Support::department('CEAT');
+it('lists volunteers with their team and leaves staff out', function (): void {
+    $teamId = Support::team('CEAT');
     actingAs(Support::userWithRole(Role::Organizer));
-    $volunteer = User::factory()->volunteer()->inDepartment($departmentId)->create();
+    $volunteer = User::factory()->volunteer()->inTeam($teamId)->create();
     $staff = User::factory()->tabulator()->create();
 
     Livewire::test(ListVolunteers::class)
         ->assertCanSeeTableRecords([$volunteer])
         ->assertCanNotSeeTableRecords([$staff])
-        ->assertTableColumnFormattedStateSet('department_id', 'CEAT - CEAT College', $volunteer);
+        ->assertTableColumnFormattedStateSet('team_id', 'CEAT - CEAT College', $volunteer);
 });
 
 it('creates a volunteer through the action and shows the password once', function (): void {
-    $departmentId = Support::department('BC');
+    $teamId = Support::team('BC');
     $officer = Support::userWithRole(Role::Organizer);
     actingAs($officer);
 
     Livewire::test(CreateVolunteer::class)
-        ->fillForm(['name' => 'Vic Reyes', 'username' => 'vic.reyes', 'department_id' => $departmentId])
+        ->fillForm(['name' => 'Vic Reyes', 'username' => 'vic.reyes', 'team_id' => $teamId])
         ->call('create')
         ->assertHasNoFormErrors();
 
@@ -87,7 +87,7 @@ it('creates a volunteer through the action and shows the password once', functio
     $notification = Support::lastNotification();
 
     expect($volunteer->role)->toBe(Role::Volunteer)
-        ->and($volunteer->department_id)->toBe($departmentId)
+        ->and($volunteer->team_id)->toBe($teamId)
         ->and($volunteer->email)->toBeNull()
         ->and($volunteer->must_change_password)->toBeTrue()
         ->and($notification['title'] ?? null)->toBe('Volunteer account created')
@@ -96,7 +96,7 @@ it('creates a volunteer through the action and shows the password once', functio
         ->and(Support::audit('account.created')[0]['actor_id'])->toBe($officer->id);
 });
 
-it('creates a volunteer without a department', function (): void {
+it('creates a volunteer without a team', function (): void {
     actingAs(Support::userWithRole(Role::Organizer));
 
     Livewire::test(CreateVolunteer::class)
@@ -104,7 +104,7 @@ it('creates a volunteer without a department', function (): void {
         ->call('create')
         ->assertHasNoFormErrors();
 
-    assertDatabaseHas('users', ['username' => 'vic', 'department_id' => null, 'role' => 'volunteer']);
+    assertDatabaseHas('users', ['username' => 'vic', 'team_id' => null, 'role' => 'volunteer']);
 });
 
 it('validates the create form and maps action errors to the fields', function (): void {
@@ -124,31 +124,31 @@ it('validates the create form and maps action errors to the fields', function ()
     assertDatabaseCount('users', 2);
 });
 
-it('offers the departments of the directory and refuses an unknown one', function (): void {
-    $departmentId = Support::department('SHS');
+it('offers the teams of the directory and refuses an unknown one', function (): void {
+    $teamId = Support::team('SHS');
     actingAs(Support::userWithRole(Role::Organizer));
 
     Livewire::test(CreateVolunteer::class)
-        ->assertFormFieldExists('department_id', fn (Select $select): bool => $select->getOptions() === [$departmentId => 'SHS - SHS College']);
+        ->assertFormFieldExists('team_id', fn (Select $select): bool => $select->getOptions() === [$teamId => 'SHS - SHS College']);
 
     Livewire::test(CreateVolunteer::class)
-        ->fillForm(['name' => 'Vic', 'username' => 'vic', 'department_id' => 999])
+        ->fillForm(['name' => 'Vic', 'username' => 'vic', 'team_id' => 999])
         ->call('create')
-        ->assertHasFormErrors(['department_id']);
+        ->assertHasFormErrors(['team_id']);
 });
 
-it('edits the name, username and department of a volunteer', function (): void {
-    $departmentId = Support::department('CHS');
+it('edits the name, username and team of a volunteer', function (): void {
+    $teamId = Support::team('CHS');
     actingAs(Support::userWithRole(Role::Organizer));
     $volunteer = User::factory()->volunteer()->create(['name' => 'Old', 'username' => 'old.one']);
 
     Livewire::test(EditVolunteer::class, ['record' => $volunteer->id])
-        ->assertSchemaStateSet(['name' => 'Old', 'username' => 'old.one', 'department_id' => null])
-        ->fillForm(['name' => 'New', 'username' => 'New.One', 'department_id' => $departmentId])
+        ->assertSchemaStateSet(['name' => 'Old', 'username' => 'old.one', 'team_id' => null])
+        ->fillForm(['name' => 'New', 'username' => 'New.One', 'team_id' => $teamId])
         ->call('save')
         ->assertHasNoFormErrors();
 
-    assertDatabaseHas('users', ['id' => $volunteer->id, 'name' => 'New', 'username' => 'new.one', 'department_id' => $departmentId]);
+    assertDatabaseHas('users', ['id' => $volunteer->id, 'name' => 'New', 'username' => 'new.one', 'team_id' => $teamId]);
 });
 
 it('never puts the password hash or tokens into the edit form state', function (): void {
@@ -160,7 +160,7 @@ it('never puts the password hash or tokens into the edit form state', function (
     /** @var array<string, mixed> $state */
     $state = $component->get('data');
 
-    expect(array_keys($state))->toBe(['name', 'username', 'department_id']);
+    expect(array_keys($state))->toBe(['name', 'username', 'team_id']);
 });
 
 it('does not open a staff account in the volunteer resource', function (): void {

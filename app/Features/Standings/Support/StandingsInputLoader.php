@@ -12,9 +12,9 @@ use App\Features\Events\DTOs\EventData;
 use App\Features\Scoring\DTOs\EntryResultData;
 use App\Features\Standings\DTOs\ComputeStandingsInput;
 use App\Features\Standings\DTOs\ScoredEventFacts;
-use App\Features\Standings\DTOs\StandingDepartmentInput;
 use App\Features\Standings\DTOs\StandingEventInput;
 use App\Features\Standings\DTOs\StandingsFacts;
+use App\Features\Standings\DTOs\StandingTeamInput;
 use App\Features\Standings\DTOs\TieDecisionInput;
 use App\Features\Standings\Enums\StandingView;
 use App\Features\Standings\Models\TieDecision;
@@ -33,7 +33,7 @@ final readonly class StandingsInputLoader
 
     public function facts(int $editionId): StandingsFacts
     {
-        $departments = [];
+        $teams = [];
         $events = [];
 
         foreach ($this->catalog->forEdition($editionId) as $event) {
@@ -44,17 +44,17 @@ final readonly class StandingsInputLoader
             $entries = $this->catalog->entries($event->id);
 
             foreach ($entries as $entry) {
-                $departments[$entry->departmentId] ??= $this->department($entry);
+                $teams[$entry->teamId] ??= $this->team($entry);
             }
 
             $events[$event->id] = $this->scoredEvent($event, $entries);
         }
 
-        ksort($departments);
+        ksort($teams);
 
         return new StandingsFacts(
             editionId: $editionId,
-            departments: $departments,
+            teams: $teams,
             events: $events,
             rules: $this->rules->forEdition($editionId),
             tieDecisions: $this->tieDecisions($editionId),
@@ -74,7 +74,7 @@ final readonly class StandingsInputLoader
             }
         }
 
-        return new ComputeStandingsInput($view, array_values($facts->departments), $events, $facts->rules, $facts->tieDecisions, $facts->scoring);
+        return new ComputeStandingsInput($view, array_values($facts->teams), $events, $facts->rules, $facts->tieDecisions, $facts->scoring);
     }
 
     /**
@@ -89,13 +89,13 @@ final readonly class StandingsInputLoader
         return $this->results->forEvents(array_keys($facts->events), $view->resultView());
     }
 
-    private function department(EntryData $entry): StandingDepartmentInput
+    private function team(EntryData $entry): StandingTeamInput
     {
-        return new StandingDepartmentInput(
-            id: $entry->departmentId,
-            code: $entry->departmentCode,
-            name: $entry->departmentName,
-            teamName: $entry->teamName,
+        return new StandingTeamInput(
+            id: $entry->teamId,
+            code: $entry->teamCode,
+            name: $entry->teamName,
+            squadName: $entry->squadName,
             colorFill: $entry->colorFill,
             colorText: $entry->colorText,
             colorOutline: $entry->colorOutline,
@@ -107,10 +107,10 @@ final readonly class StandingsInputLoader
      */
     private function scoredEvent(EventData $event, array $entries): ScoredEventFacts
     {
-        $departmentByEntry = [];
+        $teamByEntry = [];
 
         foreach ($entries as $entry) {
-            $departmentByEntry[$entry->id] = $entry->departmentId;
+            $teamByEntry[$entry->id] = $entry->teamId;
         }
 
         return new ScoredEventFacts(
@@ -121,7 +121,7 @@ final readonly class StandingsInputLoader
             tiePolicy: $event->tiePolicy,
             forfeitPolicy: $event->forfeitPolicy,
             tenthsByRank: $this->catalog->pointsTable($event->id)->tenthsByRank,
-            departmentByEntry: $departmentByEntry,
+            teamByEntry: $teamByEntry,
         );
     }
 
@@ -135,7 +135,7 @@ final readonly class StandingsInputLoader
             tiePolicy: $event->tiePolicy,
             forfeitPolicy: $event->forfeitPolicy,
             tenthsByRank: $event->tenthsByRank,
-            departmentByEntry: $event->departmentByEntry,
+            teamByEntry: $event->teamByEntry,
             versionId: $result->versionId,
             versionNumber: $result->versionNumber,
             corrected: $result->corrected,
@@ -165,7 +165,7 @@ final readonly class StandingsInputLoader
         return TieDecision::query()
             ->where('edition_id', $editionId)
             ->orderBy('id')
-            ->get(['id', 'department_ids', 'decided_order'])
+            ->get(['id', 'team_ids', 'decided_order'])
             ->map(static fn (TieDecision $decision): TieDecisionInput => $decision->toInput())
             ->all();
     }

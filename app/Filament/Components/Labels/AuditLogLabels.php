@@ -114,6 +114,10 @@ final class AuditLogLabels
 
     public static function subjectType(AuditSubject $subject): string
     {
+        if ($subject === AuditSubject::LegacyDepartment) {
+            return 'Team';
+        }
+
         return ucfirst(str_replace('_', ' ', $subject->value));
     }
 

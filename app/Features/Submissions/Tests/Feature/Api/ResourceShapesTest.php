@@ -160,7 +160,7 @@ it('serialises the volunteer event with the documented fields only', function ()
         'category' => 'Sports',
         'rehearsal' => false,
         'sessions' => [['id' => 1, 'starts_at' => '2026-12-14T14:00:00+08:00', 'ends_at' => null, 'venue' => 'Covered Area 1']],
-        'entries' => [['id' => 11, 'department_code' => 'BC', 'department_name' => 'Business College', 'team_name' => 'Red Lions', 'label' => null]],
+        'entries' => [['id' => 11, 'team_code' => 'BC', 'team_name' => 'Business College', 'squad_name' => 'Red Lions', 'label' => null]],
         'points_table' => [['rank' => 1, 'points' => 10], ['rank' => 2, 'points' => 7.5]],
         'rounds' => [
             ['id' => 7, 'name' => 'Elimination', 'sequence' => 1, 'kind' => 'informational'],

@@ -64,7 +64,7 @@ final readonly class SnapshotPublisher
             after: [
                 'version' => $version,
                 'versions_released' => $versionsReleased,
-                'departments' => count($payload['standings']),
+                'teams' => count($payload['standings']),
                 'events_listed' => count($payload['recent']),
                 'final' => $final,
             ],

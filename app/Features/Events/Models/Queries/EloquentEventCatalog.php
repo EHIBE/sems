@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Events\Models\Queries;
 
 use App\Features\Directory\Contracts\CategoryList;
-use App\Features\Directory\Contracts\DepartmentList;
+use App\Features\Directory\Contracts\TeamList;
 use App\Features\Directory\Contracts\VenueList;
 use App\Features\Editions\Contracts\CurrentEdition;
 use App\Features\Editions\DTOs\EditionData;
@@ -27,7 +27,7 @@ final readonly class EloquentEventCatalog implements EventCatalog
 
     public function __construct(
         private CategoryList $categories,
-        private DepartmentList $departments,
+        private TeamList $teams,
         private VenueList $venues,
         private CurrentEdition $editions,
     ) {}
@@ -105,27 +105,27 @@ final readonly class EloquentEventCatalog implements EventCatalog
 
     public function entries(int $eventId): array
     {
-        $departments = [];
+        $teams = [];
 
-        foreach ($this->departments->all() as $department) {
-            $departments[$department->id] = $department;
+        foreach ($this->teams->all() as $team) {
+            $teams[$team->id] = $team;
         }
 
         $entries = [];
 
         $rows = EventEntry::query()
             ->where('event_id', $eventId)
-            ->get(['id', 'event_id', 'department_id', 'label']);
+            ->get(['id', 'event_id', 'team_id', 'label']);
 
         foreach ($rows as $row) {
-            if (isset($departments[$row->department_id])) {
-                $entries[] = EntryMapper::toData($row, $departments[$row->department_id]);
+            if (isset($teams[$row->team_id])) {
+                $entries[] = EntryMapper::toData($row, $teams[$row->team_id]);
             }
         }
 
         usort(
             $entries,
-            static fn (EntryData $left, EntryData $right): int => [$left->departmentCode, $left->label ?? '', $left->id] <=> [$right->departmentCode, $right->label ?? '', $right->id],
+            static fn (EntryData $left, EntryData $right): int => [$left->teamCode, $left->label ?? '', $left->id] <=> [$right->teamCode, $right->label ?? '', $right->id],
         );
 
         return $entries;

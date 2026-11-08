@@ -10,7 +10,7 @@ final readonly class VolunteerData
         public int $id,
         public string $name,
         public string $username,
-        public ?int $departmentId,
+        public ?int $teamId,
         public bool $active,
     ) {}
 }

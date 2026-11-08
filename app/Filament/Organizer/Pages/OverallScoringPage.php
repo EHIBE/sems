@@ -124,7 +124,7 @@ final class OverallScoringPage extends Page
                         Text::make('Published numbers never change silently. Ask COA if the method must change.'),
                     ]),
                 Section::make('Method')
-                    ->description('How the overall standings rank the departments.')
+                    ->description('How the overall standings rank the teams.')
                     ->icon(Heroicon::OutlinedTrophy)
                     ->schema([
                         Radio::make('method')
@@ -134,7 +134,7 @@ final class OverallScoringPage extends Page
                             ->live(),
                     ]),
                 Section::make('Category weights')
-                    ->description('Each category carries a share of 100 percent. A category winner earns its full share and every other department earns it in proportion to its points in that category. A category without results yet gives nobody anything.')
+                    ->description('Each category carries a share of 100 percent. A category winner earns its full share and every other team earns it in proportion to its points in that category. A category without results yet gives nobody anything.')
                     ->icon(Heroicon::OutlinedChartPie)
                     ->visible(fn (Get $get): bool => $this->isPercentage($get('method')))
                     ->schema([

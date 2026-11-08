@@ -9,15 +9,15 @@ use RuntimeException;
 
 final class RecordingDirectoryFollowUp implements DirectoryChangeFollowUp
 {
-    public int $departmentChanges = 0;
+    public int $teamChanges = 0;
 
     public int $categoryChanges = 0;
 
     public function __construct(private readonly bool $fails = false) {}
 
-    public function afterDepartmentChange(): void
+    public function afterTeamChange(): void
     {
-        $this->departmentChanges++;
+        $this->teamChanges++;
         $this->failIfAsked();
     }
 

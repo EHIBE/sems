@@ -88,8 +88,8 @@ export function toRoundModel(round: JudgeRound): RoundModel {
         entries: round.entries
             .map((entry) => ({
                 id: entry.id,
-                code: entry.department_code,
-                name: entry.department_name,
+                code: entry.team_code,
+                name: entry.team_name,
                 order: entry.order,
             }))
             .sort(

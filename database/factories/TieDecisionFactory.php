@@ -24,10 +24,10 @@ final class TieDecisionFactory extends Factory
     {
         return [
             'edition_id' => EditionFactory::new(),
-            'department_ids' => [1, 2],
+            'team_ids' => [1, 2],
             'decided_order' => [2, 1],
             'decided_by' => UserFactory::new()->tabulator(),
-            'reason' => 'The score sheets show the second department ahead.',
+            'reason' => 'The score sheets show the second team ahead.',
         ];
     }
 
@@ -37,13 +37,13 @@ final class TieDecisionFactory extends Factory
     }
 
     /**
-     * @param  array<int, int>  $departmentIds
+     * @param  array<int, int>  $teamIds
      * @param  array<int, int>  $decidedOrder
      */
-    public function covering(array $departmentIds, array $decidedOrder): static
+    public function covering(array $teamIds, array $decidedOrder): static
     {
         return $this->state(fn (array $attributes): array => [
-            'department_ids' => $departmentIds,
+            'team_ids' => $teamIds,
             'decided_order' => $decidedOrder,
         ]);
     }

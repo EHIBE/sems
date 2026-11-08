@@ -6,7 +6,7 @@ use App\Features\Standings\Actions\RecomputeStandingsAction;
 use App\Features\Standings\Tests\Support\Scene;
 use App\Features\Standings\Tests\Support\StandingsWorld;
 use App\Features\Standings\Tests\Support\Users;
-use App\Filament\Organizer\Widgets\StandingsByDepartmentChart;
+use App\Filament\Organizer\Widgets\StandingsByTeamChart;
 use App\Filament\Publication\Widgets\StandingsPreviewWidget;
 use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\Role;
@@ -17,7 +17,7 @@ use function Pest\Laravel\actingAs;
 use function Pest\Laravel\get;
 
 dataset('standings widgets', fn (): array => [
-    'organizer chart' => ['organizer', StandingsByDepartmentChart::class, Role::Organizer],
+    'organizer chart' => ['organizer', StandingsByTeamChart::class, Role::Organizer],
     'publication preview' => ['publication', StandingsPreviewWidget::class, Role::Publication],
 ]);
 
@@ -32,7 +32,7 @@ it('shows the official points of the current edition', function (string $panel, 
         ->assertDontSee('(Rehearsal)');
 })->with('standings widgets');
 
-it('lists the five best departments with rank, code, name and points in the preview', function (): void {
+it('lists the five best teams with rank, code, name and points in the preview', function (): void {
     Filament::setCurrentPanel('publication');
     StandingsWorld::forPages();
     actingAs(Users::with(Role::Publication));
@@ -41,18 +41,18 @@ it('lists the five best departments with rank, code, name and points in the prev
         ->assertCanSeeTableRecords([(string) Scene::BC, (string) Scene::CEAT])
         ->assertSeeInOrder(['CEAT', 'BC', 'CEAS', 'SHS', 'CHS'])
         ->assertSee('Business College')
-        ->assertSee('Top 5 departments')
+        ->assertSee('Top 5 teams')
         ->assertSee('18.0')
         ->assertSee('17.0');
 });
 
-it('summarises the points of every department for assistive technology in the chart', function (): void {
+it('summarises the points of every team for assistive technology in the chart', function (): void {
     Filament::setCurrentPanel('organizer');
     StandingsWorld::forPages();
     actingAs(Users::with(Role::Organizer));
 
-    Livewire::test(StandingsByDepartmentChart::class)
-        ->assertSee('Official points by department')
+    Livewire::test(StandingsByTeamChart::class)
+        ->assertSee('Official points by team')
         ->assertSee('CEAT 18.0 points')
         ->assertSee('BC 17.0 points');
 });
@@ -90,13 +90,13 @@ it('turns every other role away from the chart of SSG', function (): void {
     foreach ([Role::Admin, Role::Tabulator, Role::Publication, Role::Volunteer] as $other) {
         actingAs(Users::with($other));
 
-        expect(StandingsByDepartmentChart::canView())->toBeFalse();
-        Livewire::test(StandingsByDepartmentChart::class)->assertForbidden();
+        expect(StandingsByTeamChart::canView())->toBeFalse();
+        Livewire::test(StandingsByTeamChart::class)->assertForbidden();
     }
 
     actingAs(Users::with(Role::Organizer));
 
-    expect(StandingsByDepartmentChart::canView())->toBeTrue();
+    expect(StandingsByTeamChart::canView())->toBeTrue();
 });
 
 it('turns every other role away from the preview of TVP', function (): void {
@@ -118,7 +118,7 @@ it('puts the widgets on the dashboard of their panel', function (string $panel, 
     StandingsWorld::forPages();
     actingAs(Users::with($role));
 
-    get(route("filament.{$panel}.pages.panel-dashboard"))->assertOk()->assertSee($panel === 'organizer' ? 'Official points by department' : 'Top 5 departments');
+    get(route("filament.{$panel}.pages.panel-dashboard"))->assertOk()->assertSee($panel === 'organizer' ? 'Official points by team' : 'Top 5 teams');
 })->with('standings widgets');
 
 it('shows the overall score in the preview of a percentage-based edition', function (): void {
@@ -137,8 +137,8 @@ it('charts the overall score of a percentage-based edition', function (): void {
     StandingsWorld::forPercentagePages();
     actingAs(Users::with(Role::Organizer));
 
-    Livewire::test(StandingsByDepartmentChart::class)
-        ->assertSee('Official overall score by department')
+    Livewire::test(StandingsByTeamChart::class)
+        ->assertSee('Official overall score by team')
         ->assertSee('BC 92.00 %')
         ->assertSee('CEAT 88.00 %');
 });

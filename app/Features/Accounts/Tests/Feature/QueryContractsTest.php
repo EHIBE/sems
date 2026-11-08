@@ -37,8 +37,8 @@ it('lists the active users of a role by id and leaves out inactive, deleted and 
 });
 
 it('lists the active volunteers by name without staff, inactive or deleted accounts', function (): void {
-    $departmentId = Support::department();
-    $zed = User::factory()->volunteer()->inDepartment($departmentId)->create(['name' => 'Zed', 'username' => 'zed']);
+    $teamId = Support::team();
+    $zed = User::factory()->volunteer()->inTeam($teamId)->create(['name' => 'Zed', 'username' => 'zed']);
     $amy = User::factory()->volunteer()->create(['name' => 'Amy', 'username' => 'amy']);
     User::factory()->volunteer()->inactive()->create();
     User::factory()->volunteer()->create()->delete();
@@ -48,7 +48,7 @@ it('lists the active volunteers by name without staff, inactive or deleted accou
 
     expect($volunteers)->toEqual([
         new VolunteerData($amy->id, 'Amy', 'amy', null, true),
-        new VolunteerData($zed->id, 'Zed', 'zed', $departmentId, true),
+        new VolunteerData($zed->id, 'Zed', 'zed', $teamId, true),
     ]);
 });
 

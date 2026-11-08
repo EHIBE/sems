@@ -254,11 +254,11 @@ it('adds the rejection reason to the latest version when it was rejected', funct
     $event = SubmissionsWorld::event(entries: 2);
     $vic = SubmissionsWorld::volunteer($event->eventId);
     $rejected = ResultVersionFactory::new()->forEvent($event->eventId)->numbered(1)->byUser((int) $vic->id)->rejected()->createOne();
-    app()->instance(RejectionReasons::class, new FakeRejectionReasons([$rejected->id => 'Wrong department on rank 1']));
+    app()->instance(RejectionReasons::class, new FakeRejectionReasons([$rejected->id => 'Wrong team on rank 1']));
 
     $detail = app(ShowVolunteerEventAction::class)->execute($vic, $event->eventId);
 
-    expect($detail->latest[0]->rejectionReason)->toBe('Wrong department on rank 1');
+    expect($detail->latest[0]->rejectionReason)->toBe('Wrong team on rank 1');
 });
 
 it("answers 404 and audits when the event is not one of the volunteer's", function (): void {

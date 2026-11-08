@@ -34,7 +34,7 @@ final class UserFactory extends Factory
             'email_verified_at' => null,
             'password' => self::$password ??= Hash::make('password'),
             'role' => Role::Volunteer,
-            'department_id' => null,
+            'team_id' => null,
             'active' => true,
             'must_change_password' => false,
             'remember_token' => Str::random(10),
@@ -76,9 +76,9 @@ final class UserFactory extends Factory
         return $this->state(fn (array $attributes): array => ['must_change_password' => true]);
     }
 
-    public function inDepartment(int $departmentId): static
+    public function inTeam(int $teamId): static
     {
-        return $this->state(fn (array $attributes): array => ['department_id' => $departmentId]);
+        return $this->state(fn (array $attributes): array => ['team_id' => $teamId]);
     }
 
     private function staff(Role $role): static

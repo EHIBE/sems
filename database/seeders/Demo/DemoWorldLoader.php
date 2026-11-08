@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Database\Seeders\Demo;
 
 use App\Features\Accounts\Models\User;
-use App\Features\Directory\Models\Department;
+use App\Features\Directory\Models\Team;
 use App\Features\Editions\Models\Edition;
 use App\Features\Events\Models\Event;
 use App\Features\Events\Models\EventEntry;
@@ -24,7 +24,7 @@ final readonly class DemoWorldLoader
     public function load(Edition $edition): DemoWorld
     {
         $cast = DemoAccounts::load();
-        $codes = Department::query()->pluck('code', 'id');
+        $codes = Team::query()->pluck('code', 'id');
         $events = [];
 
         foreach (DemoScenario::events() as $spec) {
@@ -56,8 +56,8 @@ final readonly class DemoWorldLoader
     {
         $ids = [];
 
-        foreach (EventEntry::query()->where('event_id', $eventId)->get(['id', 'department_id']) as $entry) {
-            $code = $codes[$entry->department_id] ?? null;
+        foreach (EventEntry::query()->where('event_id', $eventId)->get(['id', 'team_id']) as $entry) {
+            $code = $codes[$entry->team_id] ?? null;
 
             if (is_string($code)) {
                 $ids[$code] = $entry->id;

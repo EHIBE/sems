@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Features\Accounts\Models\User;
 use App\Features\Directory\Models\Category;
-use App\Features\Directory\Models\Department;
+use App\Features\Directory\Models\Team;
 use App\Features\Events\Actions\SaveEventAction;
 use App\Features\Events\DTOs\SaveEventData;
 use App\Features\Events\Enums\ForfeitPolicy;
@@ -88,7 +88,7 @@ function judgedWorld(): array
         null,
     ));
 
-    foreach (range(1, Department::query()->count()) as $rank) {
+    foreach (range(1, Team::query()->count()) as $rank) {
         PointsTableRowFactory::new()->forEvent($event->id)->ranked($rank, number_format(12 - $rank * 2, 1, '.', ''))->createOne();
     }
 

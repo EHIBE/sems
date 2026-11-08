@@ -19,7 +19,7 @@ use App\Filament\Organizer\Resources\Events\Pages\EditEvent;
 use App\Filament\Organizer\Resources\Events\Pages\ListEvents;
 use App\Shared\Authorization\Role;
 use Database\Factories\CategoryFactory;
-use Database\Factories\DepartmentFactory;
+use Database\Factories\TeamFactory;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
@@ -92,7 +92,7 @@ it('creates an event in the current edition through the save action, seeds its e
     $user = Support::user(Role::Organizer);
     actingAs($user);
     $category = CategoryFactory::new()->createOne();
-    DepartmentFactory::new()->count(2)->create();
+    TeamFactory::new()->count(2)->create();
 
     Livewire::test(CreateEvent::class)
         ->fillForm([

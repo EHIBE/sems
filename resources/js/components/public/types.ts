@@ -4,10 +4,10 @@ export interface ColorTokens {
     outline: string | null;
 }
 
-export interface Department {
+export interface Team {
     code: string;
     name: string;
-    team_name: string;
+    squad_name: string;
     colors: ColorTokens;
 }
 
@@ -15,7 +15,7 @@ export type ScoringMethod = 'accumulated' | 'percentage';
 
 export interface StandingRow {
     rank: number;
-    department: Department;
+    team: Team;
     points: number;
     score_percent: number | null;
     gold: number;

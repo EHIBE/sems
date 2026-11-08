@@ -37,7 +37,7 @@ final class StandingsPreviewWidget extends TableWidget
     public function table(Table $table): Table
     {
         return $table
-            ->heading('Top '.self::LIMIT.' departments')
+            ->heading('Top '.self::LIMIT.' teams')
             ->description('Official standings, approved and locked results only. Refreshes every 30 seconds.')
             ->records(fn (): array => $this->records())
             ->columns([
@@ -47,7 +47,7 @@ final class StandingsPreviewWidget extends TableWidget
                     ->icon(fn (mixed $record): ?Heroicon => is_array($record) && ($record['rank'] ?? null) === 1 ? Heroicon::OutlinedTrophy : null)
                     ->color(fn (mixed $record): string => is_array($record) && ($record['rank'] ?? null) === 1 ? 'success' : 'gray'),
                 TextColumn::make('code')
-                    ->label('Department')
+                    ->label('Team')
                     ->weight(FontWeight::Bold)
                     ->description(fn (mixed $record): string => is_array($record) && is_string($record['name'] ?? null) ? $record['name'] : ''),
                 TextColumn::make('points')
@@ -73,7 +73,7 @@ final class StandingsPreviewWidget extends TableWidget
             ->poll('30s')
             ->emptyStateIcon(Heroicon::OutlinedTrophy)
             ->emptyStateHeading('No official standings yet')
-            ->emptyStateDescription('The top departments appear after the first result is approved.');
+            ->emptyStateDescription('The top teams appear after the first result is approved.');
     }
 
     /**
@@ -90,7 +90,7 @@ final class StandingsPreviewWidget extends TableWidget
         $records = [];
 
         foreach (array_slice(array_values($standings->rows), 0, self::LIMIT) as $row) {
-            $records[$row->departmentId] = $this->record($row);
+            $records[$row->teamId] = $this->record($row);
         }
 
         return $records;
@@ -103,8 +103,8 @@ final class StandingsPreviewWidget extends TableWidget
     {
         return [
             'rank' => $row->rank,
-            'code' => $row->departmentCode,
-            'name' => $row->departmentName,
+            'code' => $row->teamCode,
+            'name' => $row->teamName,
             'points' => $row->scoreHundredths === null ? PointsText::fromTenths($row->totalPointsTenths) : PercentText::fromHundredths($row->scoreHundredths).' %',
         ];
     }

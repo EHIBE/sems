@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * @property int $id
  * @property int $edition_id
- * @property array<array-key, mixed> $department_ids
+ * @property array<array-key, mixed> $team_ids
  * @property array<array-key, mixed> $decided_order
  * @property int $decided_by
  * @property string $reason
@@ -25,7 +25,7 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @mixin \Eloquent
  */
-#[Fillable(['edition_id', 'department_ids', 'decided_order', 'decided_by', 'reason'])]
+#[Fillable(['edition_id', 'team_ids', 'decided_order', 'decided_by', 'reason'])]
 final class TieDecision extends Model
 {
     /** @use HasFactory<TieDecisionFactory> */
@@ -39,7 +39,7 @@ final class TieDecision extends Model
     {
         return new TieDecisionInput(
             id: $this->id,
-            departmentIds: $this->integers('department_ids'),
+            teamIds: $this->integers('team_ids'),
             decidedOrder: $this->integers('decided_order'),
         );
     }
@@ -67,7 +67,7 @@ final class TieDecision extends Model
     {
         return [
             'edition_id' => 'integer',
-            'department_ids' => 'array',
+            'team_ids' => 'array',
             'decided_order' => 'array',
             'decided_by' => 'integer',
             'created_at' => 'immutable_datetime',

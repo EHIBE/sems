@@ -8,11 +8,11 @@ use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\Role;
 use App\Shared\Support\Clock;
 use Carbon\CarbonImmutable;
-use Database\Factories\DepartmentFactory;
 use Database\Factories\EditionFactory;
 use Database\Factories\EventEntryFactory;
 use Database\Factories\EventFactory;
 use Database\Factories\RoundFactory;
+use Database\Factories\TeamFactory;
 use Database\Factories\UserFactory;
 use Database\Factories\VolunteerAssignmentFactory;
 use Illuminate\Support\Facades\DB;
@@ -56,7 +56,7 @@ final class SubmissionsWorld
         $codes = [];
 
         foreach (array_slice(self::CODES, 0, $entries) as $code) {
-            $entryId = EventEntryFactory::new()->forEvent($eventId)->forDepartment(self::department($code))->createOne()->id;
+            $entryId = EventEntryFactory::new()->forEvent($eventId)->forTeam(self::team($code))->createOne()->id;
             $entryIds[] = $entryId;
             $codes[$entryId] = $code;
         }
@@ -104,14 +104,14 @@ final class SubmissionsWorld
         return $user->toActorData();
     }
 
-    private static function department(string $code): int
+    private static function team(string $code): int
     {
-        $existing = DB::table('departments')->where('code', $code)->value('id');
+        $existing = DB::table('teams')->where('code', $code)->value('id');
 
         if (is_int($existing)) {
             return $existing;
         }
 
-        return DepartmentFactory::new()->createOne(['code' => $code, 'team_name' => $code.' team'])->id;
+        return TeamFactory::new()->createOne(['code' => $code, 'squad_name' => $code.' team'])->id;
     }
 }

@@ -18,7 +18,7 @@ use Carbon\CarbonImmutable;
 
 final class FixtureStandings
 {
-    private const array DEPARTMENTS = [
+    private const array TEAMS = [
         'BC' => [1, 'Business College', 'Red Lions', '#C8102E', '#FFFFFF', null],
         'CEAT' => [2, 'College of Engineering, Architecture, and Technology', 'Orange Foxes', '#F26B0F', '#000000', null],
         'CEAS' => [3, 'College of Education, Arts, and Sciences', 'Black Manta Rays', '#111111', '#FFFFFF', null],
@@ -42,13 +42,13 @@ final class FixtureStandings
         bool $tied = false,
         ?int $scoreHundredths = null,
     ): StandingRowData {
-        [$id, $name, $team, $fill, $text, $outline] = self::DEPARTMENTS[$code];
+        [$id, $name, $team, $fill, $text, $outline] = self::TEAMS[$code];
 
         return new StandingRowData(
-            departmentId: $id,
-            departmentCode: $code,
-            departmentName: $name,
-            teamName: $team,
+            teamId: $id,
+            teamCode: $code,
+            teamName: $name,
+            squadName: $team,
             colorFill: $fill,
             colorText: $text,
             colorOutline: $outline,
@@ -66,7 +66,7 @@ final class FixtureStandings
     }
 
     /**
-     * @param  array<string, int>  $ranks  Rank of each department code, best first
+     * @param  array<string, int>  $ranks  Rank of each team code, best first
      * @param  array<string, int>  $previous
      */
     public static function event(
@@ -151,7 +151,7 @@ final class FixtureStandings
         $result = [];
 
         foreach ($ranks as $code => $rank) {
-            $result[] = new EventRankData(self::DEPARTMENTS[$code][0], $code, $rank);
+            $result[] = new EventRankData(self::TEAMS[$code][0], $code, $rank);
         }
 
         return $result;

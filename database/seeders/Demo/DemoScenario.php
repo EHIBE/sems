@@ -38,16 +38,16 @@ final class DemoScenario
     ];
 
     public const array VOLUNTEERS = [
-        ['department' => 'BC', 'username' => 'demo.bc1', 'name' => 'Demo Volunteer BC One'],
-        ['department' => 'CEAS', 'username' => 'demo.ceas1', 'name' => 'Demo Volunteer CEAS One'],
-        ['department' => 'CEAT', 'username' => 'demo.ceat1', 'name' => 'Demo Volunteer CEAT One'],
-        ['department' => 'CHS', 'username' => 'demo.chs1', 'name' => 'Demo Volunteer CHS One'],
-        ['department' => 'SHS', 'username' => 'demo.shs1', 'name' => 'Demo Volunteer SHS One'],
-        ['department' => 'BC', 'username' => 'demo.bc2', 'name' => 'Demo Volunteer Peñafrancia Maliksi-Kalinawan de los Reyes Ibañez'],
-        ['department' => 'CEAS', 'username' => 'demo.ceas2', 'name' => 'Demo Volunteer CEAS Two'],
-        ['department' => 'CEAT', 'username' => 'demo.ceat2', 'name' => 'Demo Volunteer CEAT Two'],
-        ['department' => 'CHS', 'username' => 'demo.chs2', 'name' => 'Demo Volunteer Niño Sampaguita-Dagohoy'],
-        ['department' => 'SHS', 'username' => 'demo.shs2', 'name' => 'Demo Volunteer SHS Two'],
+        ['team' => 'BC', 'username' => 'demo.bc1', 'name' => 'Demo Volunteer BC One'],
+        ['team' => 'CEAS', 'username' => 'demo.ceas1', 'name' => 'Demo Volunteer CEAS One'],
+        ['team' => 'CEAT', 'username' => 'demo.ceat1', 'name' => 'Demo Volunteer CEAT One'],
+        ['team' => 'CHS', 'username' => 'demo.chs1', 'name' => 'Demo Volunteer CHS One'],
+        ['team' => 'SHS', 'username' => 'demo.shs1', 'name' => 'Demo Volunteer SHS One'],
+        ['team' => 'BC', 'username' => 'demo.bc2', 'name' => 'Demo Volunteer Peñafrancia Maliksi-Kalinawan de los Reyes Ibañez'],
+        ['team' => 'CEAS', 'username' => 'demo.ceas2', 'name' => 'Demo Volunteer CEAS Two'],
+        ['team' => 'CEAT', 'username' => 'demo.ceat2', 'name' => 'Demo Volunteer CEAT Two'],
+        ['team' => 'CHS', 'username' => 'demo.chs2', 'name' => 'Demo Volunteer Niño Sampaguita-Dagohoy'],
+        ['team' => 'SHS', 'username' => 'demo.shs2', 'name' => 'Demo Volunteer SHS Two'],
     ];
 
     public const array JUDGE_PANELS = [

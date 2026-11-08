@@ -4,7 +4,7 @@ import {
     Button,
     Checkbox,
     ConfirmDialog,
-    DepartmentChip,
+    TeamChip,
     LaneList,
     LaneRow,
     RankPlate,
@@ -90,7 +90,7 @@ function confirm(): void {
                         <RankPlate :rank="row.rank" size="lg" />
                     </template>
                     <span class="flex flex-wrap items-center gap-2">
-                        <DepartmentChip :code="row.code" :name="row.name" />
+                        <TeamChip :code="row.code" :name="row.name" />
                         <span
                             v-if="!row.competing"
                             class="text-fg text-base font-bold"

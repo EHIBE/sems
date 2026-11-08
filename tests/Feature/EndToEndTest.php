@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Features\Accounts\Models\User;
 use App\Features\Directory\Models\Category;
-use App\Features\Directory\Models\Department;
+use App\Features\Directory\Models\Team;
 use App\Features\Editions\Models\Edition;
 use App\Features\Standings\Contracts\StandingsQuery;
 use App\Features\Standings\Enums\StandingView;
@@ -69,8 +69,8 @@ function endToEndWorld(): array
     $entries = [];
     $points = ['10.0', '8.0', '6.0', '4.0', '2.0'];
 
-    foreach (Department::query()->orderBy('code')->get() as $index => $department) {
-        $entries[$department->code] = EventEntryFactory::new()->forEvent($event->id)->forDepartment($department->id)->createOne()->id;
+    foreach (Team::query()->orderBy('code')->get() as $index => $team) {
+        $entries[$team->code] = EventEntryFactory::new()->forEvent($event->id)->forTeam($team->id)->createOne()->id;
         PointsTableRowFactory::new()->forEvent($event->id)->ranked($index + 1, $points[$index])->createOne();
     }
 
@@ -161,7 +161,7 @@ it('takes a result from the volunteer phone to the public page only after COA ap
     $official = resolve(StandingsQuery::class)->latest($world['edition']->id, StandingView::Official);
 
     expect($official)->not->toBeNull();
-    expect($official?->rows[0]->departmentCode)->toBe('BC');
+    expect($official?->rows[0]->teamCode)->toBe('BC');
     expect($official?->rows[0]->totalPointsTenths)->toBe(100);
     expect($official?->rows[0]->gold)->toBe(1);
 
@@ -181,7 +181,7 @@ it('takes a result from the volunteer phone to the public page only after COA ap
     expect(DB::table('result_versions')->where('id', $versionId)->value('published_at'))->not->toBeNull();
 
     $board = get('/board/standings.json')->assertOk()->assertHeader('ETag');
-    expect($board->json('standings.0.department.code'))->toBe('BC');
+    expect($board->json('standings.0.team.code'))->toBe('BC');
     expect($board->json('standings.0.points'))->toEqual(10.0);
     expect($board->json('recent.0.event'))->toBe('Basketball');
     expect($board->json('recent.0.ranks.0'))->toBe(['rank' => 1, 'code' => 'BC']);
@@ -192,13 +192,13 @@ it('takes a result from the volunteer phone to the public page only after COA ap
     expect($encoded)->not->toContain('vic');
     expect($encoded)->not->toContain('Match ended on time');
 
-    getJson('/api/v1/public/standings')->assertOk()->assertJsonPath('standings.0.department.code', 'BC');
+    getJson('/api/v1/public/standings')->assertOk()->assertJsonPath('standings.0.team.code', 'BC');
 
     get('/')->assertOk()
         ->assertHeaderMissing('Set-Cookie')
         ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
             ->component('Ranking')
-            ->where('snapshot.standings.0.department.code', 'BC')
+            ->where('snapshot.standings.0.team.code', 'BC')
             ->missing('auth'));
 
     endToEndRelease();

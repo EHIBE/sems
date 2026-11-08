@@ -109,9 +109,9 @@ const consequences = computed(() => {
                             <dt class="text-fg-muted text-base">Username</dt>
                             <dd>{{ profile.username }}</dd>
                         </div>
-                        <div v-if="profile.departmentName !== null">
-                            <dt class="text-fg-muted text-base">Department</dt>
-                            <dd>{{ profile.departmentName }}</dd>
+                        <div v-if="profile.teamName !== null">
+                            <dt class="text-fg-muted text-base">Team</dt>
+                            <dd>{{ profile.teamName }}</dd>
                         </div>
                     </dl>
                 </section>

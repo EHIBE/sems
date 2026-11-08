@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use App\Features\Directory\Actions\SaveCategoryAction;
-use App\Features\Directory\Actions\SaveDepartmentAction;
+use App\Features\Directory\Actions\SaveTeamAction;
 use App\Features\Directory\Contracts\DirectoryChangeFollowUp;
 use App\Features\Directory\DTOs\SaveCategoryData;
-use App\Features\Directory\DTOs\SaveDepartmentData;
+use App\Features\Directory\DTOs\SaveTeamData;
 use App\Features\PublicRanking\Support\RefreshAfterDirectoryChange;
 use App\Features\PublicRanking\Tests\Support\FixtureStandings;
 use App\Features\PublicRanking\Tests\Support\FrozenClock;
@@ -27,11 +27,11 @@ afterEach(function (): void {
 
 function healthSciencesInBlue(PublicRankingWorld $world): void
 {
-    resolve(SaveDepartmentAction::class)->execute(Releases::staff('organizer'), new SaveDepartmentData(
-        id: $world->departmentId('CHS'),
+    resolve(SaveTeamAction::class)->execute(Releases::staff('organizer'), new SaveTeamData(
+        id: $world->teamId('CHS'),
         code: 'CHS',
         name: 'College of Health Sciences',
-        teamName: 'White Wolves',
+        squadName: 'White Wolves',
         colorFill: '#1D4ED8',
         colorText: '#FFFFFF',
         colorOutline: null,
@@ -47,14 +47,14 @@ function healthSciencesRow(int $editionId, StandingView $view): ?StandingRowData
 {
     $standings = resolve(StandingsQuery::class)->latest($editionId, $view);
 
-    return array_find($standings->rows ?? [], static fn (StandingRowData $row): bool => $row->departmentCode === 'CHS');
+    return array_find($standings->rows ?? [], static fn (StandingRowData $row): bool => $row->teamCode === 'CHS');
 }
 
 it('is the follow-up the application runs after a directory change', function (): void {
     expect(resolve(DirectoryChangeFollowUp::class))->toBeInstanceOf(RefreshAfterDirectoryChange::class);
 });
 
-it('recomputes the official and projected standings with the saved department colours', function (StandingView $view): void {
+it('recomputes the official and projected standings with the saved team colours', function (StandingView $view): void {
     SnapshotPath::fresh();
     FrozenClock::at('2026-12-14 08:00:00');
     $world = PublicRankingWorld::activeReal();

@@ -136,10 +136,10 @@ abstract class StandingsPageBase extends Page implements HasTable
                     ->badge()
                     ->icon(fn (mixed $record): ?Heroicon => $this->rankOf($record) === 1 ? Heroicon::OutlinedTrophy : null)
                     ->color(fn (mixed $record): string => $this->rankOf($record) === 1 ? 'success' : 'gray'),
-                TextColumn::make('department')
-                    ->label('Department')
+                TextColumn::make('team')
+                    ->label('Team')
                     ->weight(FontWeight::Bold)
-                    ->description(fn (mixed $record): string => is_array($record) && is_string($record['team'] ?? null) ? $record['team'] : ''),
+                    ->description(fn (mixed $record): string => is_array($record) && is_string($record['squad'] ?? null) ? $record['squad'] : ''),
                 TextColumn::make('score')
                     ->label('Overall score')
                     ->weight(FontWeight::Bold)
@@ -160,7 +160,7 @@ abstract class StandingsPageBase extends Page implements HasTable
                     ->placeholder('-')
                     ->icon(fn (mixed $record): ?Heroicon => is_array($record) && ($record['status'] ?? null) !== null ? Heroicon::OutlinedScale : null)
                     ->color('warning')
-                    ->tooltip('Tied departments wait for a COA tie decision'),
+                    ->tooltip('Tied teams wait for a COA tie decision'),
             ])
             ->recordActions([$this->breakdownAction()])
             ->paginated(false)
@@ -232,11 +232,11 @@ abstract class StandingsPageBase extends Page implements HasTable
                 ->icon(fn (): Heroicon => $this->selectedView() === StandingView::Projected ? Heroicon::OutlinedExclamationTriangle : Heroicon::OutlinedCheckBadge)
                 ->status(fn (): string => $this->selectedView() === StandingView::Projected ? 'warning' : 'info'),
             Callout::make('Percentage-based overall scoring')
-                ->description('Each category carries a share of 100 percent. A category winner earns its full share and the others earn it in proportion to their points. The overall score ranks the departments, then the tie-break rules.')
+                ->description('Each category carries a share of 100 percent. A category winner earns its full share and the others earn it in proportion to their points. The overall score ranks the teams, then the tie-break rules.')
                 ->icon(Heroicon::OutlinedChartPie)
                 ->info()
                 ->visible(fn (): bool => $this->selectedStandings()?->isPercentage() === true),
-            Callout::make('Tied departments')
+            Callout::make('Tied teams')
                 ->description(fn (): string => 'No tie-break rule separates '.implode('; ', array_map(static fn (TiedGroupData $group): string => $group->label(), $this->tiedGroupsOf($this->selectedStandings()))).'. COA records a manual decision before the champion is certified.')
                 ->icon(Heroicon::OutlinedScale)
                 ->warning()
@@ -270,11 +270,11 @@ abstract class StandingsPageBase extends Page implements HasTable
         $records = [];
 
         foreach ($standings->rows as $row) {
-            $records[$row->departmentId] = [
-                'department_id' => $row->departmentId,
+            $records[$row->teamId] = [
+                'team_id' => $row->teamId,
                 'rank' => $row->rank,
-                'department' => $row->departmentCode,
-                'team' => $row->teamName,
+                'team' => $row->teamCode,
+                'squad' => $row->squadName,
                 'score' => $row->scoreHundredths === null ? null : PercentText::fromHundredths($row->scoreHundredths).' %',
                 'points' => PointsText::fromTenths($row->totalPointsTenths),
                 'gold' => $row->gold,
@@ -309,20 +309,20 @@ abstract class StandingsPageBase extends Page implements HasTable
 
     private function rowOf(mixed $record): ?StandingRowData
     {
-        $departmentId = is_array($record) ? ($record['department_id'] ?? null) : null;
+        $teamId = is_array($record) ? ($record['team_id'] ?? null) : null;
         $standings = $this->selectedStandings();
 
-        if (! is_int($departmentId) || ! $standings instanceof StandingsData) {
+        if (! is_int($teamId) || ! $standings instanceof StandingsData) {
             return null;
         }
 
-        return array_find($standings->rows, static fn (StandingRowData $row): bool => $row->departmentId === $departmentId);
+        return array_find($standings->rows, static fn (StandingRowData $row): bool => $row->teamId === $teamId);
     }
 
     private function breakdownHeading(?StandingRowData $row): string
     {
         return $row instanceof StandingRowData
-            ? $row->departmentCode.' '.$row->teamName.': '.StandingsLabels::score($row)
+            ? $row->teamCode.' '.$row->squadName.': '.StandingsLabels::score($row)
             : 'Breakdown';
     }
 
@@ -332,7 +332,7 @@ abstract class StandingsPageBase extends Page implements HasTable
     private function breakdownComponents(?StandingRowData $row): array
     {
         if (! $row instanceof StandingRowData || $row->lines === []) {
-            return [Text::make('No counted results for this department yet.')];
+            return [Text::make('No counted results for this team yet.')];
         }
 
         if ($row->categoryScores === []) {

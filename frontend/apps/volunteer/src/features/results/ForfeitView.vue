@@ -75,14 +75,14 @@ function preview(): Promise<string | null> {
 }
 
 const confirming = ref(false);
-const chosenDepartment = computed(
+const chosenTeam = computed(
     () =>
         forfeit.options.find(
             (option) => option.value === String(draft.value?.entryId ?? ''),
         )?.label ?? 'the team',
 );
 const consequences = computed(() => [
-    `Tell COA that ${chosenDepartment.value} did not play.`,
+    `Tell COA that ${chosenTeam.value} did not play.`,
     'Leave the decision about the result to COA.',
     sync.online
         ? 'Send the report now.'
@@ -215,11 +215,7 @@ onBeforeUnmount(() => {
                         happens to the result.
                     </p>
 
-                    <FormField
-                        label="Which department?"
-                        :error="entryError"
-                        required
-                    >
+                    <FormField label="Which team?" :error="entryError" required>
                         <Select
                             :model-value="
                                 draft.entryId === null
@@ -227,7 +223,7 @@ onBeforeUnmount(() => {
                                     : String(draft.entryId)
                             "
                             :options="forfeit.options"
-                            placeholder="Choose the department"
+                            placeholder="Choose the team"
                             @update:model-value="choose"
                         />
                     </FormField>

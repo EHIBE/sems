@@ -34,7 +34,7 @@ const rows = computed(() => {
         <FormField
             v-for="row in rows"
             :key="row.entry.id"
-            :label="`${row.entry.department_code} ${row.entry.team_name}`"
+            :label="`${row.entry.team_code} ${row.entry.squad_name}`"
             :error="errors[row.entry.id]?.rawScore ?? null"
         >
             <Input

@@ -179,7 +179,7 @@ it('shows the event with sessions, entries, the points table and the latest vers
     PointsTableRowFactory::new()->forEvent($event->eventId)->ranked(1, '10.0')->createOne();
     PointsTableRowFactory::new()->forEvent($event->eventId)->ranked(2, '7.5')->createOne();
     $rejected = ResultVersionFactory::new()->forEvent($event->eventId)->numbered(1)->byUser($volunteer->userId)->rejected()->createOne();
-    app()->instance(RejectionReasons::class, new FakeRejectionReasons([$rejected->id => 'Wrong department on rank 1']));
+    app()->instance(RejectionReasons::class, new FakeRejectionReasons([$rejected->id => 'Wrong team on rank 1']));
 
     $response = Api::get(eventDetailUrl($event->eventId), $volunteer->token)->assertOk();
 
@@ -189,9 +189,9 @@ it('shows the event with sessions, entries, the points table and the latest vers
         ->and($response->json('category'))->toBe('Sports')
         ->and($response->json('sessions'))->toBe([['id' => $session->id, 'starts_at' => '2026-12-14T14:00:00+08:00', 'ends_at' => '2026-12-14T16:00:00+08:00', 'venue' => 'Covered Area 1']])
         ->and($response->json('points_table'))->toBe([['rank' => 1, 'points' => 10], ['rank' => 2, 'points' => 7.5]])
-        ->and($response->json('latest'))->toBe([['round_id' => null, 'version_number' => 1, 'state' => 'rejected', 'rejection_reason' => 'Wrong department on rank 1']]);
-    expect(Json::keys($response, 'entries.0'))->toBe(['id', 'department_code', 'department_name', 'team_name', 'label']);
-    expect(Json::strings($response, 'entries.*.department_code'))->toBe(['BC', 'CEAT']);
+        ->and($response->json('latest'))->toBe([['round_id' => null, 'version_number' => 1, 'state' => 'rejected', 'rejection_reason' => 'Wrong team on rank 1']]);
+    expect(Json::keys($response, 'entries.0'))->toBe(['id', 'team_code', 'team_name', 'squad_name', 'label']);
+    expect(Json::strings($response, 'entries.*.team_code'))->toBe(['BC', 'CEAT']);
 });
 
 it('shows an empty latest list for an event without results', function (): void {

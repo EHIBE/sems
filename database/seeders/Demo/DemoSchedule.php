@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Database\Seeders\Demo;
 
 use App\Features\Directory\Models\Category;
-use App\Features\Directory\Models\Department;
+use App\Features\Directory\Models\Team;
 use App\Features\Directory\Models\Venue;
 use App\Features\Editions\Actions\ActivateEditionAction;
 use App\Features\Editions\Actions\SaveEditionAction;
@@ -219,12 +219,12 @@ final readonly class DemoSchedule
      */
     private function entryIds(int $eventId): array
     {
-        $codes = Department::query()->pluck('code', 'id');
+        $codes = Team::query()->pluck('code', 'id');
         $ids = [];
 
-        foreach (EventEntry::query()->where('event_id', $eventId)->get(['id', 'department_id']) as $entry) {
-            $code = $codes->get($entry->department_id);
-            $ids[is_string($code) ? $code : throw new RuntimeException('An entry has an unknown department.')] = $entry->id;
+        foreach (EventEntry::query()->where('event_id', $eventId)->get(['id', 'team_id']) as $entry) {
+            $code = $codes->get($entry->team_id);
+            $ids[is_string($code) ? $code : throw new RuntimeException('An entry has an unknown team.')] = $entry->id;
         }
 
         return $ids;

@@ -366,7 +366,7 @@ final readonly class ProgressBoard
                 $cells[] = $criterion->name.' '.($value === null ? '-' : FixedPoint::toText($value, FixedPoint::THOUSANDTHS));
             }
 
-            $lines[] = $entry->departmentCode.': '.implode(', ', $cells);
+            $lines[] = $entry->teamCode.': '.implode(', ', $cells);
         }
 
         return $lines;

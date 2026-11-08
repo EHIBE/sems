@@ -11,13 +11,15 @@ use App\Features\Standings\DTOs\StandingRowData;
 
 /**
  * @phpstan-type RankLine array{rank: int, code: string}
- * @phpstan-type DepartmentLine array{code: string, name: string, team_name: string, colors: array{fill: string|null, text: string|null, outline: string|null}}
- * @phpstan-type StandingLine array{rank: int, department: DepartmentLine, points: float, score_percent?: float, gold: int, silver: int, bronze: int, events_counted: int, tied: bool}
+ * @phpstan-type TeamLine array{code: string, name: string, squad_name: string, colors: array{fill: string|null, text: string|null, outline: string|null}}
+ * @phpstan-type StandingLine array{rank: int, team: TeamLine, points: float, score_percent?: float, gold: int, silver: int, bronze: int, events_counted: int, tied: bool}
  * @phpstan-type RecentLine array{event: string, category: string, ranks: list<RankLine>, released_at: string, corrected: bool, previous_ranks: list<RankLine>}
- * @phpstan-type SnapshotPayload array{edition: array{id: int, name: string, year: int}, generated_at: string, version: int, final: bool, scoring_method?: string, standings: list<StandingLine>, recent: list<RecentLine>, notes: list<string>}
+ * @phpstan-type SnapshotPayload array{schema_version: int, edition: array{id: int, name: string, year: int}, generated_at: string, version: int, final: bool, scoring_method?: string, standings: list<StandingLine>, recent: list<RecentLine>, notes: list<string>}
  */
 final readonly class SnapshotBuilder
 {
+    public const int SCHEMA_VERSION = 2;
+
     private const string TIE_NOTE = '%s are tied on points and every tie-break rule. COA will decide.';
 
     private const string PERCENTAGE_TIE_NOTE = '%s are tied on the overall score and every tie-break rule. COA will decide.';
@@ -28,6 +30,7 @@ final readonly class SnapshotBuilder
     public function execute(SnapshotInput $input): array
     {
         $head = [
+            'schema_version' => self::SCHEMA_VERSION,
             'edition' => ['id' => $input->edition->id, 'name' => $input->edition->name, 'year' => $input->edition->year],
             'generated_at' => $input->generatedAt->setTimezone($input->timezone)->toIso8601String(),
             'version' => $input->version,
@@ -53,10 +56,10 @@ final readonly class SnapshotBuilder
     {
         $line = [
             'rank' => $row->rank,
-            'department' => [
-                'code' => $row->departmentCode,
-                'name' => $row->departmentName,
-                'team_name' => $row->teamName,
+            'team' => [
+                'code' => $row->teamCode,
+                'name' => $row->teamName,
+                'squad_name' => $row->squadName,
                 'colors' => [
                     'fill' => $row->colorFill,
                     'text' => $row->colorText,
@@ -129,7 +132,7 @@ final readonly class SnapshotBuilder
     private function ranks(array $ranks): array
     {
         return array_values(array_map(
-            static fn (EventRankData $rank): array => ['rank' => $rank->rank, 'code' => $rank->departmentCode],
+            static fn (EventRankData $rank): array => ['rank' => $rank->rank, 'code' => $rank->teamCode],
             $ranks,
         ));
     }
@@ -145,7 +148,7 @@ final readonly class SnapshotBuilder
 
         foreach ($rows as $row) {
             if ($row->tied) {
-                $groups[$row->rank][] = $row->departmentCode;
+                $groups[$row->rank][] = $row->teamCode;
             }
         }
 

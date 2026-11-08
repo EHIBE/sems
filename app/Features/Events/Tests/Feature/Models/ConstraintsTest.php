@@ -10,7 +10,7 @@ use App\Features\Events\Models\ScheduleChange;
 use App\Features\Events\Models\VolunteerAssignment;
 use App\Features\Events\Tests\Support\EventsTestSupport as Support;
 use App\Shared\Core\Exceptions\ImmutableRecordException;
-use Database\Factories\DepartmentFactory;
+use Database\Factories\TeamFactory;
 use Database\Factories\UserFactory;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -25,14 +25,14 @@ it('allows only one event per name in an edition at the storage level', function
     expect(Event::factory()->forEdition($other->id)->create(['name' => 'Basketball']))->toBeInstanceOf(Event::class);
 });
 
-it('allows one entry per department and label, treating a missing label as an empty label', function (): void {
+it('allows one entry per team and label, treating a missing label as an empty label', function (): void {
     $event = Event::factory()->create();
-    $department = DepartmentFactory::new()->createOne();
-    EventEntry::factory()->forEvent($event->id)->forDepartment($department->id)->create();
+    $team = TeamFactory::new()->createOne();
+    EventEntry::factory()->forEvent($event->id)->forTeam($team->id)->create();
 
-    expect(fn (): mixed => EventEntry::factory()->forEvent($event->id)->forDepartment($department->id)->create())->toThrow(UniqueConstraintViolationException::class);
-    expect(fn (): mixed => DB::table('event_entries')->insert(['event_id' => $event->id, 'department_id' => $department->id, 'label' => '']))->toThrow(UniqueConstraintViolationException::class);
-    expect(EventEntry::factory()->forEvent($event->id)->forDepartment($department->id)->labelled('Women')->create())->toBeInstanceOf(EventEntry::class);
+    expect(fn (): mixed => EventEntry::factory()->forEvent($event->id)->forTeam($team->id)->create())->toThrow(UniqueConstraintViolationException::class);
+    expect(fn (): mixed => DB::table('event_entries')->insert(['event_id' => $event->id, 'team_id' => $team->id, 'label' => '']))->toThrow(UniqueConstraintViolationException::class);
+    expect(EventEntry::factory()->forEvent($event->id)->forTeam($team->id)->labelled('Women')->create())->toBeInstanceOf(EventEntry::class);
 });
 
 it('allows one primary volunteer per event and one assignment per volunteer', function (): void {

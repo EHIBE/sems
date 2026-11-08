@@ -25,9 +25,7 @@ export function createChangeLookup(
         names.set(event.id, event.name);
         codes.set(
             event.id,
-            new Map(
-                event.entries.map((entry) => [entry.id, entry.department_code]),
-            ),
+            new Map(event.entries.map((entry) => [entry.id, entry.team_code])),
         );
     }
 

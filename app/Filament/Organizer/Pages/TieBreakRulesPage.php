@@ -123,11 +123,11 @@ final class TieBreakRulesPage extends Page
                         Text::make('1. Total points. This rule is always first and cannot be moved or removed.'),
                     ]),
                 Section::make('Tie-break order')
-                    ->description('Rules are tried from the top. The first rule that separates the tied departments decides the order.')
+                    ->description('Rules are tried from the top. The first rule that separates the tied teams decides the order.')
                     ->icon(Heroicon::OutlinedQueueList)
                     ->schema([
                         Repeater::make('rules')
-                            ->label('When departments are still tied, rank by')
+                            ->label('When teams are still tied, rank by')
                             ->columns(2)
                             ->schema([
                                 Select::make('type')

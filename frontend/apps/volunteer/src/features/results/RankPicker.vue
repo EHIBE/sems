@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { EventEntry } from '@sems/api-client';
-import { DepartmentChip, LaneList, LaneRow, RankPlate } from '@sems/ui';
+import { TeamChip, LaneList, LaneRow, RankPlate } from '@sems/ui';
 import { computed } from 'vue';
 import { ordinal } from '../../shared/format';
 import type { EntryDraft } from './draft';
@@ -40,7 +40,7 @@ const teams = computed<Team[]>(() => {
                   {
                       entry,
                       rank: draft.rank,
-                      name: `${entry.department_code} ${entry.team_name}`,
+                      name: `${entry.team_code} ${entry.squad_name}`,
                   },
               ];
     });
@@ -180,7 +180,7 @@ function messageOf(entryId: number): string | null {
                             @click="pick(team, place.rank)"
                         >
                             <span class="block">{{
-                                team.entry.department_code
+                                team.entry.team_code
                             }}</span>
                             <span
                                 v-if="
@@ -207,9 +207,9 @@ function messageOf(entryId: number): string | null {
                 :data-entry="problem.team.entry.id"
                 class="border-danger/50 bg-danger-bg rounded-control flex flex-wrap items-center gap-x-3 gap-y-1 border p-3"
             >
-                <DepartmentChip
-                    :code="problem.team.entry.department_code"
-                    :name="problem.team.entry.team_name"
+                <TeamChip
+                    :code="problem.team.entry.team_code"
+                    :name="problem.team.entry.squad_name"
                 />
                 <span class="text-danger-ink text-base font-semibold">{{
                     problem.message

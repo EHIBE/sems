@@ -144,7 +144,7 @@ it('serialises the nested objects of a judge round as the documentation lists th
     $round = judgingResourceArray($resources[JudgeRoundResource::class][0]);
     $scores = judgingResourceArray($resources[JudgeScoresResource::class][0]);
 
-    expect(array_keys(JudgeApi::arrayOf(JudgeApi::arrayOf($round['entries'])[0])))->toBe(['id', 'department_code', 'department_name', 'order']);
+    expect(array_keys(JudgeApi::arrayOf(JudgeApi::arrayOf($round['entries'])[0])))->toBe(['id', 'team_code', 'team_name', 'order']);
     expect(array_keys(JudgeApi::arrayOf(JudgeApi::arrayOf($round['criteria'])[0])))->toBe(['id', 'name', 'weight']);
     expect(array_keys(JudgeApi::arrayOf($round['scale'])))->toBe(['min', 'max', 'step']);
     expect(array_keys(JudgeApi::arrayOf($round['lock'])))->toBe(['locked', 'locked_at']);

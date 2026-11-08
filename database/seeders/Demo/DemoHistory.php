@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders\Demo;
 
-use App\Features\Directory\Models\Department;
+use App\Features\Directory\Models\Team;
 use App\Features\Standings\Actions\RecordTieDecisionAction;
 use App\Features\Standings\DTOs\TieDecisionData;
 use App\Features\Submissions\DTOs\ResultVersionData;
@@ -365,17 +365,17 @@ final readonly class DemoHistory
     private function decideTie(DemoWorld $world, ActorData $tabulator, array $ranks): void
     {
         $tiedCodes = array_keys(array_filter($ranks, static fn (int $rank): bool => count(array_keys($ranks, $rank, true)) > 1));
-        $departmentIds = array_values(Department::query()
+        $teamIds = array_values(Team::query()
             ->whereIn('code', $tiedCodes)
             ->orderBy('id')
             ->get(['id'])
-            ->map(static fn (Department $department): int => $department->id)
+            ->map(static fn (Team $team): int => $team->id)
             ->all());
 
         $this->recordTieDecision->execute($tabulator, new TieDecisionData(
             $world->editionId,
-            $departmentIds,
-            array_reverse($departmentIds),
+            $teamIds,
+            array_reverse($teamIds),
             self::TIE_REASON,
         ));
     }

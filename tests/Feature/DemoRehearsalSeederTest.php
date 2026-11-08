@@ -48,7 +48,7 @@ it('leaves the production reference data untouched and refuses to seed a second 
 
     expect(DB::table('editions')->count())->toBe(1);
     expect(DB::table('events')->count())->toBe(6);
-    expect(DB::table('departments')->count())->toBe(5);
+    expect(DB::table('teams')->count())->toBe(5);
 });
 
 it('lets the rehearsal reset clear the results and keep the scenario', function (): void {

@@ -7,18 +7,18 @@ namespace App\Features\Standings\DTOs;
 final readonly class TiedGroupData
 {
     /**
-     * @param  list<int>  $departmentIds  Sorted by id
-     * @param  array<int, string>  $codesById  Department code keyed by department id
+     * @param  list<int>  $teamIds  Sorted by id
+     * @param  array<int, string>  $codesById  Team code keyed by team id
      */
     public function __construct(
         public int $rank,
-        public array $departmentIds,
+        public array $teamIds,
         public array $codesById,
     ) {}
 
     public function key(): string
     {
-        return implode(',', $this->departmentIds);
+        return implode(',', $this->teamIds);
     }
 
     public function label(): string

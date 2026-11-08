@@ -6,8 +6,8 @@ use App\Features\Scoring\Enums\EntryStatus;
 use App\Features\Submissions\DTOs\ResultEntryData;
 use App\Features\Verification\Support\CorrectionSummary;
 use App\Features\Verification\Tests\Support\VerificationWorld;
-use Database\Factories\DepartmentFactory;
 use Database\Factories\EventEntryFactory;
+use Database\Factories\TeamFactory;
 
 /**
  * @return array<int, ResultEntryData>
@@ -81,10 +81,10 @@ it('describes a score change in three decimals and a combined change on one line
         ->toBe(['BC: score 78.000 -> 80.500', 'CEAT: rank 2 -> 3, score - -> 0.001']);
 });
 
-it('names the entry of a department with its label when the department has more than one', function (): void {
+it('names the entry of a team with its label when the team has more than one', function (): void {
     $event = VerificationWorld::event(entries: 1);
-    $departmentId = DepartmentFactory::new()->createOne(['code' => 'BCX', 'team_name' => 'BCX team'])->id;
-    $second = EventEntryFactory::new()->forEvent($event->eventId)->forDepartment($departmentId)->labelled('Team B')->createOne()->id;
+    $teamId = TeamFactory::new()->createOne(['code' => 'BCX', 'squad_name' => 'BCX team'])->id;
+    $second = EventEntryFactory::new()->forEvent($event->eventId)->forTeam($teamId)->labelled('Team B')->createOne()->id;
     [$first] = $event->entryIds;
 
     $lines = resolve(CorrectionSummary::class)->lines($event->eventId, verificationRanked($first, $second), verificationRanked($second, $first));

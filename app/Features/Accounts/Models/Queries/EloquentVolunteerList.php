@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 final class EloquentVolunteerList implements VolunteerList
 {
-    private const array COLUMNS = ['id', 'name', 'username', 'department_id', 'active'];
+    private const array COLUMNS = ['id', 'name', 'username', 'team_id', 'active'];
 
     /**
      * @return array<int, VolunteerData>
@@ -67,7 +67,7 @@ final class EloquentVolunteerList implements VolunteerList
             $volunteer->id,
             $volunteer->name,
             $volunteer->username,
-            $volunteer->department_id,
+            $volunteer->team_id,
             $volunteer->active,
         );
     }

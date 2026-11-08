@@ -229,8 +229,8 @@ final readonly class ResultComposer
         }
 
         $label = $context->eventLabel();
-        $department = $this->departmentOf($event->eventId, $event->eventEntryId);
-        $subject = $department === null ? "in {$label}" : "for {$department} in {$label}";
+        $team = $this->teamOf($event->eventId, $event->eventEntryId);
+        $subject = $team === null ? "in {$label}" : "for {$team} in {$label}";
         $target = new LinkTarget(null, $event->eventId, null, $event->forfeitReportId);
         $type = NotificationType::ForfeitReported;
 
@@ -240,11 +240,11 @@ final readonly class ResultComposer
         ];
     }
 
-    private function departmentOf(int $eventId, int $entryId): ?string
+    private function teamOf(int $eventId, int $entryId): ?string
     {
         foreach ($this->catalog->entries($eventId) as $entry) {
             if ($entry->id === $entryId) {
-                return $entry->departmentCode;
+                return $entry->teamCode;
             }
         }
 

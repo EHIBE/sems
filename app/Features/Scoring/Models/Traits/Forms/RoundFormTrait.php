@@ -116,7 +116,7 @@ trait RoundFormTrait
         $options = [];
 
         foreach ($events->entries((int) $eventId) as $entry) {
-            $options[$entry->id] = $entry->departmentCode.' - '.$entry->teamName.($entry->label === null ? '' : ' ('.$entry->label.')');
+            $options[$entry->id] = $entry->teamCode.' - '.$entry->squadName.($entry->label === null ? '' : ' ('.$entry->label.')');
         }
 
         return $options;

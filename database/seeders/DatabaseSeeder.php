@@ -12,7 +12,7 @@ final class DatabaseSeeder extends Seeder
     {
         $this->call([
             LocalAccountsSeeder::class,
-            DepartmentSeeder::class,
+            TeamSeeder::class,
             CategorySeeder::class,
             VenueSeeder::class,
         ]);
