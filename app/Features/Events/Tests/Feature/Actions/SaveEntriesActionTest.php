@@ -36,7 +36,7 @@ function entriesInput(int $eventId, array $rows): SaveEntriesData
 }
 
 it('adds several labelled entries for one department and returns them with department details', function (): void {
-    $actor = Support::actor(Role::SsgOfficer);
+    $actor = Support::actor(Role::Organizer);
     $event = Event::factory()->create();
     $department = DepartmentFactory::new()->createOne(['code' => 'BC', 'name' => 'Business College', 'team_name' => 'Red Lions', 'color_fill' => '#C8102E']);
 
@@ -64,7 +64,7 @@ it('adds several labelled entries for one department and returns them with depar
 });
 
 it('excludes a department that has no participant by removing its entry', function (): void {
-    $actor = Support::actor(Role::SsgOfficer);
+    $actor = Support::actor(Role::Organizer);
     $event = Event::factory()->create();
     $kept = DepartmentFactory::new()->createOne();
     $excluded = DepartmentFactory::new()->createOne();
@@ -78,7 +78,7 @@ it('excludes a department that has no participant by removing its entry', functi
 });
 
 it('restores a removed entry when the department takes part again', function (): void {
-    $actor = Support::actor(Role::SsgOfficer);
+    $actor = Support::actor(Role::Organizer);
     $event = Event::factory()->create();
     $department = DepartmentFactory::new()->createOne();
     app(SaveEntriesAction::class)->execute($actor, entriesInput($event->id, [[$department->id, null]]));
@@ -91,7 +91,7 @@ it('restores a removed entry when the department takes part again', function ():
 });
 
 it('keeps the id of an entry that stays', function (): void {
-    $actor = Support::actor(Role::SsgOfficer);
+    $actor = Support::actor(Role::Organizer);
     $event = Event::factory()->create();
     $department = DepartmentFactory::new()->createOne();
     $first = app(SaveEntriesAction::class)->execute($actor, entriesInput($event->id, [[$department->id, null]]));
@@ -103,7 +103,7 @@ it('keeps the id of an entry that stays', function (): void {
 });
 
 it('writes and audits nothing when the entries do not change', function (): void {
-    $actor = Support::actor(Role::SsgOfficer);
+    $actor = Support::actor(Role::Organizer);
     $event = Event::factory()->locked()->create();
     $department = DepartmentFactory::new()->createOne();
     EventEntry::factory()->forEvent($event->id)->forDepartment($department->id)->create();
@@ -117,7 +117,7 @@ it('writes and audits nothing when the entries do not change', function (): void
 it('refuses duplicate entries and unknown departments', function (Closure $rows, string $message): void {
     $event = Event::factory()->create();
     $department = DepartmentFactory::new()->createOne();
-    $actor = Support::actor(Role::SsgOfficer);
+    $actor = Support::actor(Role::Organizer);
 
     /** @var array<int, array{0: int, 1: string|null}> $input */
     $input = $rows($department->id);
@@ -144,15 +144,15 @@ it('lets an SSG officer and a JPG admin add entries', function (Role $role): voi
 
     expect($entries)->toHaveCount(1);
 })->with([
-    'ssg_officer' => Role::SsgOfficer,
-    'jpg_admin' => Role::JpgAdmin,
+    'organizer' => Role::Organizer,
+    'admin' => Role::Admin,
 ]);
 
 it('does not let a JPG admin remove an entry because JPG has no delete right', function (): void {
     $event = Event::factory()->create();
     $department = DepartmentFactory::new()->createOne();
     EventEntry::factory()->forEvent($event->id)->forDepartment($department->id)->create();
-    $actor = Support::actor(Role::JpgAdmin);
+    $actor = Support::actor(Role::Admin);
 
     $attempt = fn (): mixed => app(SaveEntriesAction::class)->execute($actor, entriesInput($event->id, []));
 
@@ -177,8 +177,8 @@ it('refuses the other roles and audits the attempt', function (Role $role): void
     expect(EventEntry::query()->count())->toBe(0);
     expect(Support::audit())->toHaveCount(1);
 })->with([
-    'coa_member' => Role::CoaMember,
-    'tvp_staff' => Role::TvpStaff,
+    'tabulator' => Role::Tabulator,
+    'publication' => Role::Publication,
     'volunteer' => Role::Volunteer,
 ]);
 
@@ -186,7 +186,7 @@ it('refuses to change the entries once a result is approved', function (): void 
     $event = Event::factory()->locked()->create();
     $department = DepartmentFactory::new()->createOne();
 
-    $attempt = fn (): mixed => app(SaveEntriesAction::class)->execute(Support::actor(Role::SsgOfficer), entriesInput($event->id, [[$department->id, null]]));
+    $attempt = fn (): mixed => app(SaveEntriesAction::class)->execute(Support::actor(Role::Organizer), entriesInput($event->id, [[$department->id, null]]));
 
     $exception = Thrown::by($attempt, PointsTableLockedException::class);
 
@@ -202,7 +202,7 @@ it('refuses to remove an entry from an event the result guard reports results fo
     EventEntry::factory()->forEvent($event->id)->forDepartment($kept->id)->create();
     EventEntry::factory()->forEvent($event->id)->forDepartment($removed->id)->create();
 
-    $attempt = fn (): mixed => app(SaveEntriesAction::class)->execute(Support::actor(Role::SsgOfficer), entriesInput($event->id, [[$kept->id, null]]));
+    $attempt = fn (): mixed => app(SaveEntriesAction::class)->execute(Support::actor(Role::Organizer), entriesInput($event->id, [[$kept->id, null]]));
 
     $exception = Thrown::by($attempt, EventHasResultsException::class);
 
@@ -220,7 +220,7 @@ it('refuses to add an entry to an event the result guard reports results for', f
     $second = DepartmentFactory::new()->createOne();
     EventEntry::factory()->forEvent($event->id)->forDepartment($first->id)->create();
 
-    $attempt = fn (): mixed => app(SaveEntriesAction::class)->execute(Support::actor(Role::SsgOfficer), entriesInput($event->id, [[$first->id, null], [$second->id, 'Women']]));
+    $attempt = fn (): mixed => app(SaveEntriesAction::class)->execute(Support::actor(Role::Organizer), entriesInput($event->id, [[$first->id, null], [$second->id, 'Women']]));
 
     $exception = Thrown::by($attempt, EventHasResultsException::class);
 
@@ -240,7 +240,7 @@ it('refuses to restore a removed entry while a result is in flight', function ()
     $entry->delete();
     Support::resultVersion($event->id);
 
-    $attempt = fn (): mixed => app(SaveEntriesAction::class)->execute(Support::actor(Role::SsgOfficer), entriesInput($event->id, [[$kept->id, null], [$removed->id, null]]));
+    $attempt = fn (): mixed => app(SaveEntriesAction::class)->execute(Support::actor(Role::Organizer), entriesInput($event->id, [[$kept->id, null], [$removed->id, null]]));
 
     $exception = Thrown::by($attempt, EventHasResultsException::class);
 
@@ -256,7 +256,7 @@ it('refuses to relabel an entry while a result is in flight because the relabel 
     EventEntry::factory()->forEvent($event->id)->forDepartment($department->id)->create();
     Support::resultVersion($event->id);
 
-    $attempt = fn (): mixed => app(SaveEntriesAction::class)->execute(Support::actor(Role::SsgOfficer), entriesInput($event->id, [[$department->id, 'Men']]));
+    $attempt = fn (): mixed => app(SaveEntriesAction::class)->execute(Support::actor(Role::Organizer), entriesInput($event->id, [[$department->id, 'Men']]));
 
     expect($attempt)->toThrow(EventHasResultsException::class);
     expect(EventEntry::query()->where('event_id', $event->id)->pluck('label')->all())->toBe([null]);
@@ -268,7 +268,7 @@ it('saves the entries it already has again while a result is in flight', functio
     EventEntry::factory()->forEvent($event->id)->forDepartment($department->id)->create();
     Support::resultVersion($event->id);
 
-    $entries = app(SaveEntriesAction::class)->execute(Support::actor(Role::SsgOfficer), entriesInput($event->id, [[$department->id, null]]));
+    $entries = app(SaveEntriesAction::class)->execute(Support::actor(Role::Organizer), entriesInput($event->id, [[$department->id, null]]));
 
     expect($entries)->toHaveCount(1);
     expect(Support::audit())->toBe([]);
@@ -281,7 +281,7 @@ it('adds an entry again once the event has no result', function (): void {
     $second = DepartmentFactory::new()->createOne();
     EventEntry::factory()->forEvent($event->id)->forDepartment($first->id)->create();
 
-    $entries = app(SaveEntriesAction::class)->execute(Support::actor(Role::SsgOfficer), entriesInput($event->id, [[$first->id, null], [$second->id, 'Women']]));
+    $entries = app(SaveEntriesAction::class)->execute(Support::actor(Role::Organizer), entriesInput($event->id, [[$first->id, null], [$second->id, 'Women']]));
 
     expect($entries)->toHaveCount(2);
     expect(EventEntry::query()->where('event_id', $event->id)->count())->toBe(2);
@@ -295,7 +295,7 @@ it('removes an entry when the result guard reports no results', function (): voi
     EventEntry::factory()->forEvent($event->id)->forDepartment($kept->id)->create();
     EventEntry::factory()->forEvent($event->id)->forDepartment($removed->id)->create();
 
-    $entries = app(SaveEntriesAction::class)->execute(Support::actor(Role::SsgOfficer), entriesInput($event->id, [[$kept->id, null]]));
+    $entries = app(SaveEntriesAction::class)->execute(Support::actor(Role::Organizer), entriesInput($event->id, [[$kept->id, null]]));
 
     expect($entries)->toHaveCount(1);
     expect(EventEntry::query()->where('event_id', $event->id)->count())->toBe(1);
@@ -304,7 +304,7 @@ it('removes an entry when the result guard reports no results', function (): voi
 it('reports an unknown event as not found', function (): void {
     $department = DepartmentFactory::new()->createOne();
 
-    $attempt = fn (): mixed => app(SaveEntriesAction::class)->execute(Support::actor(Role::SsgOfficer), entriesInput(999, [[$department->id, null]]));
+    $attempt = fn (): mixed => app(SaveEntriesAction::class)->execute(Support::actor(Role::Organizer), entriesInput(999, [[$department->id, null]]));
 
     expect($attempt)->toThrow(ModelNotFoundException::class);
 });
@@ -312,7 +312,7 @@ it('reports an unknown event as not found', function (): void {
 it('rolls the entries back when the audit row cannot be written', function (): void {
     $event = Event::factory()->create();
     $department = DepartmentFactory::new()->createOne();
-    $actor = Support::actor(Role::SsgOfficer);
+    $actor = Support::actor(Role::Organizer);
     app()->instance(AuditRecorder::class, new FailingAuditRecorder);
 
     $attempt = fn (): mixed => app(SaveEntriesAction::class)->execute($actor, entriesInput($event->id, [[$department->id, null]]));

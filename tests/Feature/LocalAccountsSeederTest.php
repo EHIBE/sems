@@ -20,10 +20,10 @@ it('creates the four staff accounts and the four volunteer accounts with the agr
     expect(User::query()->count())->toBe(8);
 
     $expected = [
-        ['aa@aa.com', 'jpg', 'JPG', Role::JpgAdmin],
-        ['bb@bb.com', 'ssg', 'SSG', Role::SsgOfficer],
-        ['cc@cc.com', 'coa', 'COA', Role::CoaMember],
-        ['dd@dd.com', 'tvp', 'TVP', Role::TvpStaff],
+        ['aa@aa.com', 'jpg', 'JPG', Role::Admin],
+        ['bb@bb.com', 'ssg', 'SSG', Role::Organizer],
+        ['cc@cc.com', 'coa', 'COA', Role::Tabulator],
+        ['dd@dd.com', 'tvp', 'TVP', Role::Publication],
         ['ee@ee.com', 'volunteer1', 'Volunteer 1', Role::Volunteer],
         ['ff@ff.com', 'volunteer2', 'Volunteer 2', Role::Volunteer],
         ['gg@gg.com', 'volunteer3', 'Volunteer 3', Role::Volunteer],

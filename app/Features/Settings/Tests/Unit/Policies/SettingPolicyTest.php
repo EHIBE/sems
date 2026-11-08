@@ -18,10 +18,10 @@ it('grants each actor exactly the groups it may edit', function (ActorData $acto
             ->and($policy->view($actor, $group))->toBe($allowed[$group->value]);
     }
 })->with([
-    'jpg_admin' => [Actors::user(Role::JpgAdmin), ['thresholds' => true, 'flags' => true, 'privacy' => true]],
-    'ssg_officer' => [Actors::user(Role::SsgOfficer), ['thresholds' => false, 'flags' => false, 'privacy' => true]],
-    'coa_member' => [Actors::user(Role::CoaMember), ['thresholds' => false, 'flags' => false, 'privacy' => false]],
-    'tvp_staff' => [Actors::user(Role::TvpStaff), ['thresholds' => false, 'flags' => false, 'privacy' => false]],
+    'admin' => [Actors::user(Role::Admin), ['thresholds' => true, 'flags' => true, 'privacy' => true]],
+    'organizer' => [Actors::user(Role::Organizer), ['thresholds' => false, 'flags' => false, 'privacy' => true]],
+    'tabulator' => [Actors::user(Role::Tabulator), ['thresholds' => false, 'flags' => false, 'privacy' => false]],
+    'publication' => [Actors::user(Role::Publication), ['thresholds' => false, 'flags' => false, 'privacy' => false]],
     'volunteer' => [Actors::user(Role::Volunteer), ['thresholds' => false, 'flags' => false, 'privacy' => false]],
     'judge' => [Actors::judge(), ['thresholds' => false, 'flags' => false, 'privacy' => false]],
     'system' => [ActorData::system(), ['thresholds' => false, 'flags' => false, 'privacy' => false]],
@@ -32,7 +32,7 @@ it('reads the role from an object that can describe itself as an actor', functio
     {
         public function toActorData(): ActorData
         {
-            return new ActorData(ActorKind::User, 4, Role::SsgOfficer, 'Sam');
+            return new ActorData(ActorKind::User, 4, Role::Organizer, 'Sam');
         }
     };
     $policy = new SettingPolicy;
@@ -42,7 +42,7 @@ it('reads the role from an object that can describe itself as an actor', functio
 });
 
 it('refuses a judge handle even when it claims an editing role', function (): void {
-    $judge = new ActorData(ActorKind::Judge, 9, Role::JpgAdmin, 'HYS-J03');
+    $judge = new ActorData(ActorKind::Judge, 9, Role::Admin, 'HYS-J03');
 
     expect((new SettingPolicy)->update($judge, SettingGroup::Privacy))->toBeFalse();
 });

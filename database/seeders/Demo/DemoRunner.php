@@ -37,7 +37,7 @@ final readonly class DemoRunner
             return false;
         }
 
-        $this->updateSetting->execute(new UpdateSettingData(SettingKey::PrivacyNotice, DemoScenario::PRIVACY_NOTICE), $cast->ssg);
+        $this->updateSetting->execute(new UpdateSettingData(SettingKey::PrivacyNotice, DemoScenario::PRIVACY_NOTICE), $cast->organizer);
 
         return true;
     }

@@ -15,7 +15,7 @@ final class EditionPolicy
 
     public function viewAny(Actor|ActorData $actor): bool
     {
-        return $this->data($actor)->hasRole(Role::JpgAdmin, Role::SsgOfficer, Role::CoaMember, Role::TvpStaff);
+        return $this->data($actor)->hasRole(Role::Admin, Role::Organizer, Role::Tabulator, Role::Publication);
     }
 
     public function view(Actor|ActorData $actor): bool
@@ -100,7 +100,7 @@ final class EditionPolicy
 
     private function canManage(Actor|ActorData $actor): bool
     {
-        return $this->data($actor)->hasRole(Role::JpgAdmin, Role::SsgOfficer);
+        return $this->data($actor)->hasRole(Role::Admin, Role::Organizer);
     }
 
     private function data(Actor|ActorData $actor): ActorData

@@ -27,10 +27,10 @@ it('lets every role view and list directory records', function (DirectoryPolicy 
     expect($policy->viewAny($actor))->toBeTrue()
         ->and($policy->view($actor))->toBeTrue();
 })->with('directory policies')->with([
-    'jpg_admin' => Role::JpgAdmin,
-    'ssg_officer' => Role::SsgOfficer,
-    'coa_member' => Role::CoaMember,
-    'tvp_staff' => Role::TvpStaff,
+    'admin' => Role::Admin,
+    'organizer' => Role::Organizer,
+    'tabulator' => Role::Tabulator,
+    'publication' => Role::Publication,
     'volunteer' => Role::Volunteer,
 ]);
 
@@ -42,10 +42,10 @@ it('lets only SSG officers and JPG admins create, update and delete', function (
         ->and($policy->delete($actor))->toBe($allowed)
         ->and($policy->deleteAny($actor))->toBe($allowed);
 })->with('directory policies')->with([
-    'jpg_admin' => [Role::JpgAdmin, true],
-    'ssg_officer' => [Role::SsgOfficer, true],
-    'coa_member' => [Role::CoaMember, false],
-    'tvp_staff' => [Role::TvpStaff, false],
+    'admin' => [Role::Admin, true],
+    'organizer' => [Role::Organizer, true],
+    'tabulator' => [Role::Tabulator, false],
+    'publication' => [Role::Publication, false],
     'volunteer' => [Role::Volunteer, false],
 ]);
 
@@ -59,10 +59,10 @@ it('denies restoring, force deleting, replicating and reordering to every role',
         ->and($policy->replicate($actor))->toBeFalse()
         ->and($policy->reorder($actor))->toBeFalse();
 })->with('directory policies')->with([
-    'jpg_admin' => Role::JpgAdmin,
-    'ssg_officer' => Role::SsgOfficer,
-    'coa_member' => Role::CoaMember,
-    'tvp_staff' => Role::TvpStaff,
+    'admin' => Role::Admin,
+    'organizer' => Role::Organizer,
+    'tabulator' => Role::Tabulator,
+    'publication' => Role::Publication,
     'volunteer' => Role::Volunteer,
 ]);
 

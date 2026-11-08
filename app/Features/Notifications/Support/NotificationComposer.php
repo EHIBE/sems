@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Notifications\Support;
 
 use App\Features\Events\Events\ScheduleChanged;
-use App\Features\Health\Events\JpgAlertRaised;
+use App\Features\Health\Events\AdminAlertRaised;
 use App\Features\Judging\Events\JudgeRoundLocked;
 use App\Features\Judging\Events\JudgeUnlocked;
 use App\Features\Judging\Events\RoundTabulated;
@@ -56,7 +56,7 @@ final readonly class NotificationComposer
             $event instanceof ScheduleChanged => $this->operations->scheduleChanged($event),
             $event instanceof ReleaseCompleted => $this->operations->releaseCompleted($event),
             $event instanceof QueueAgeExceeded => $this->operations->queueAgeExceeded($event),
-            $event instanceof JpgAlertRaised => $this->operations->healthAlert($event),
+            $event instanceof AdminAlertRaised => $this->operations->healthAlert($event),
             default => [],
         };
     }

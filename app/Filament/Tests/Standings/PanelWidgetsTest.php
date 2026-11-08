@@ -6,8 +6,8 @@ use App\Features\Standings\Actions\RecomputeStandingsAction;
 use App\Features\Standings\Tests\Support\Scene;
 use App\Features\Standings\Tests\Support\StandingsWorld;
 use App\Features\Standings\Tests\Support\Users;
-use App\Filament\Ssg\Widgets\StandingsByDepartmentChart;
-use App\Filament\Tvp\Widgets\StandingsPreviewWidget;
+use App\Filament\Organizer\Widgets\StandingsByDepartmentChart;
+use App\Filament\Publication\Widgets\StandingsPreviewWidget;
 use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\Role;
 use Filament\Facades\Filament;
@@ -17,8 +17,8 @@ use function Pest\Laravel\actingAs;
 use function Pest\Laravel\get;
 
 dataset('standings widgets', fn (): array => [
-    'ssg chart' => ['ssg', StandingsByDepartmentChart::class, Role::SsgOfficer],
-    'tvp preview' => ['tvp', StandingsPreviewWidget::class, Role::TvpStaff],
+    'organizer chart' => ['organizer', StandingsByDepartmentChart::class, Role::Organizer],
+    'publication preview' => ['publication', StandingsPreviewWidget::class, Role::Publication],
 ]);
 
 it('shows the official points of the current edition', function (string $panel, string $widget, Role $role): void {
@@ -33,9 +33,9 @@ it('shows the official points of the current edition', function (string $panel, 
 })->with('standings widgets');
 
 it('lists the five best departments with rank, code, name and points in the preview', function (): void {
-    Filament::setCurrentPanel('tvp');
+    Filament::setCurrentPanel('publication');
     StandingsWorld::forPages();
-    actingAs(Users::with(Role::TvpStaff));
+    actingAs(Users::with(Role::Publication));
 
     Livewire::test(StandingsPreviewWidget::class)
         ->assertCanSeeTableRecords([(string) Scene::BC, (string) Scene::CEAT])
@@ -47,9 +47,9 @@ it('lists the five best departments with rank, code, name and points in the prev
 });
 
 it('summarises the points of every department for assistive technology in the chart', function (): void {
-    Filament::setCurrentPanel('ssg');
+    Filament::setCurrentPanel('organizer');
     StandingsWorld::forPages();
-    actingAs(Users::with(Role::SsgOfficer));
+    actingAs(Users::with(Role::Organizer));
 
     Livewire::test(StandingsByDepartmentChart::class)
         ->assertSee('Official points by department')
@@ -84,33 +84,33 @@ it('shows an empty state when there is no edition', function (string $panel, str
 })->with('standings widgets');
 
 it('turns every other role away from the chart of SSG', function (): void {
-    Filament::setCurrentPanel('ssg');
+    Filament::setCurrentPanel('organizer');
     StandingsWorld::forPages();
 
-    foreach ([Role::JpgAdmin, Role::CoaMember, Role::TvpStaff, Role::Volunteer] as $other) {
+    foreach ([Role::Admin, Role::Tabulator, Role::Publication, Role::Volunteer] as $other) {
         actingAs(Users::with($other));
 
         expect(StandingsByDepartmentChart::canView())->toBeFalse();
         Livewire::test(StandingsByDepartmentChart::class)->assertForbidden();
     }
 
-    actingAs(Users::with(Role::SsgOfficer));
+    actingAs(Users::with(Role::Organizer));
 
     expect(StandingsByDepartmentChart::canView())->toBeTrue();
 });
 
 it('turns every other role away from the preview of TVP', function (): void {
-    Filament::setCurrentPanel('tvp');
+    Filament::setCurrentPanel('publication');
     StandingsWorld::forPages();
 
-    foreach ([Role::JpgAdmin, Role::CoaMember, Role::SsgOfficer, Role::Volunteer] as $other) {
+    foreach ([Role::Admin, Role::Tabulator, Role::Organizer, Role::Volunteer] as $other) {
         actingAs(Users::with($other));
 
         expect(StandingsPreviewWidget::canView())->toBeFalse();
         Livewire::test(StandingsPreviewWidget::class)->assertForbidden();
     }
 
-    actingAs(Users::with(Role::TvpStaff));
+    actingAs(Users::with(Role::Publication));
 
     expect(StandingsPreviewWidget::canView())->toBeTrue();
 });
@@ -118,13 +118,13 @@ it('puts the widgets on the dashboard of their panel', function (string $panel, 
     StandingsWorld::forPages();
     actingAs(Users::with($role));
 
-    get(route("filament.{$panel}.pages.panel-dashboard"))->assertOk()->assertSee($panel === 'ssg' ? 'Official points by department' : 'Top 5 departments');
+    get(route("filament.{$panel}.pages.panel-dashboard"))->assertOk()->assertSee($panel === 'organizer' ? 'Official points by department' : 'Top 5 departments');
 })->with('standings widgets');
 
 it('shows the overall score in the preview of a percentage-based edition', function (): void {
-    Filament::setCurrentPanel('tvp');
+    Filament::setCurrentPanel('publication');
     StandingsWorld::forPercentagePages();
-    actingAs(Users::with(Role::TvpStaff));
+    actingAs(Users::with(Role::Publication));
 
     Livewire::test(StandingsPreviewWidget::class)
         ->assertSee('Overall score')
@@ -133,9 +133,9 @@ it('shows the overall score in the preview of a percentage-based edition', funct
 });
 
 it('charts the overall score of a percentage-based edition', function (): void {
-    Filament::setCurrentPanel('ssg');
+    Filament::setCurrentPanel('organizer');
     StandingsWorld::forPercentagePages();
-    actingAs(Users::with(Role::SsgOfficer));
+    actingAs(Users::with(Role::Organizer));
 
     Livewire::test(StandingsByDepartmentChart::class)
         ->assertSee('Official overall score by department')

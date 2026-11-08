@@ -13,18 +13,18 @@ use Illuminate\Auth\AuthenticationException;
 use function Pest\Laravel\actingAs;
 
 beforeEach(function (): void {
-    Filament::setCurrentPanel('ssg');
+    Filament::setCurrentPanel('organizer');
 });
 
 it('describes the signed-in panel user as the actor', function (): void {
-    $user = User::factory()->ssgOfficer()->create(['name' => 'Sam Officer']);
+    $user = User::factory()->organizer()->create(['name' => 'Sam Officer']);
     actingAs($user);
 
     $actor = PanelActor::current();
 
     expect($actor->kind)->toBe(ActorKind::User)
         ->and($actor->id)->toBe($user->id)
-        ->and($actor->role)->toBe(Role::SsgOfficer)
+        ->and($actor->role)->toBe(Role::Organizer)
         ->and($actor->name)->toBe('Sam Officer');
 });
 

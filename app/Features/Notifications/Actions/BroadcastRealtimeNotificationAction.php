@@ -96,7 +96,7 @@ final readonly class BroadcastRealtimeNotificationAction
             return [];
         }
 
-        $scopeId = $group === RecipientGroup::Jpg ? null : $editionId;
+        $scopeId = $group === RecipientGroup::Admin ? null : $editionId;
 
         return [new BroadcastRoute($name, new DeliveryTarget('role.'.$group->value, $scopeId))];
     }

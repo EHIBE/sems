@@ -8,13 +8,13 @@ use App\Features\Notifications\Enums\RecipientGroup;
 
 final class ChannelName
 {
-    public const string COA_PATTERN = 'role.coa.{edition}';
+    public const string COA_PATTERN = 'role.tabulator.{edition}';
 
-    public const string SSG_PATTERN = 'role.ssg.{edition}';
+    public const string SSG_PATTERN = 'role.organizer.{edition}';
 
-    public const string TVP_PATTERN = 'role.tvp.{edition}';
+    public const string TVP_PATTERN = 'role.publication.{edition}';
 
-    public const string JPG_PATTERN = 'role.jpg';
+    public const string JPG_PATTERN = 'role.admin';
 
     public const string USER_PATTERN = 'user.{id}';
 
@@ -22,7 +22,7 @@ final class ChannelName
 
     public static function role(RecipientGroup $group, ?int $editionId): ?string
     {
-        if ($group === RecipientGroup::Jpg) {
+        if ($group === RecipientGroup::Admin) {
             return self::JPG_PATTERN;
         }
 
@@ -31,9 +31,9 @@ final class ChannelName
         }
 
         return match ($group) {
-            RecipientGroup::Coa => 'role.coa.'.$editionId,
-            RecipientGroup::Ssg => 'role.ssg.'.$editionId,
-            RecipientGroup::Tvp => 'role.tvp.'.$editionId,
+            RecipientGroup::Tabulator => 'role.tabulator.'.$editionId,
+            RecipientGroup::Organizer => 'role.organizer.'.$editionId,
+            RecipientGroup::Publication => 'role.publication.'.$editionId,
             RecipientGroup::Volunteer, RecipientGroup::AssignedVolunteers, RecipientGroup::Judge, RecipientGroup::AssignedJudges => null,
         };
     }

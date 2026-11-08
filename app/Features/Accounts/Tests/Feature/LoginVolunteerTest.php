@@ -82,7 +82,7 @@ it('keeps earlier tokens of the same volunteer valid when another device signs i
 it('answers every failed login with the same generic problem document', function (string $username, string $password): void {
     User::factory()->volunteer()->create(['username' => 'vic']);
     User::factory()->volunteer()->inactive()->create(['username' => 'ina']);
-    User::factory()->coaMember()->create(['username' => 'coa.member']);
+    User::factory()->tabulator()->create(['username' => 'coa.member']);
     User::factory()->volunteer()->create(['username' => 'gone'])->delete();
 
     Support::post('/api/v1/auth/volunteer/login', ['username' => $username, 'password' => $password])

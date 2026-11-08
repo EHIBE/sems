@@ -13,10 +13,10 @@ final class Users
     public static function with(Role $role): Authenticatable
     {
         return match ($role) {
-            Role::JpgAdmin => UserFactory::new()->jpgAdmin()->createOne(),
-            Role::SsgOfficer => UserFactory::new()->ssgOfficer()->createOne(),
-            Role::CoaMember => UserFactory::new()->coaMember()->createOne(),
-            Role::TvpStaff => UserFactory::new()->tvpStaff()->createOne(),
+            Role::Admin => UserFactory::new()->admin()->createOne(),
+            Role::Organizer => UserFactory::new()->organizer()->createOne(),
+            Role::Tabulator => UserFactory::new()->tabulator()->createOne(),
+            Role::Publication => UserFactory::new()->publication()->createOne(),
             Role::Volunteer => UserFactory::new()->volunteer()->createOne(),
         };
     }

@@ -19,7 +19,7 @@ use App\Features\Notifications\Support\RecipientResolver;
 
 final readonly class JudgingComposer
 {
-    private const array STAFF = [RecipientGroup::Ssg, RecipientGroup::Coa, RecipientGroup::Tvp];
+    private const array STAFF = [RecipientGroup::Organizer, RecipientGroup::Tabulator, RecipientGroup::Publication];
 
     private const array BLOCKED_REASONS = [
         'method_unset' => 'the judging method is not set',
@@ -98,7 +98,7 @@ final readonly class JudgingComposer
         return $this->plans->staff(
             $context,
             NotificationType::TabulationBlocked,
-            [RecipientGroup::Ssg, RecipientGroup::Coa],
+            [RecipientGroup::Organizer, RecipientGroup::Tabulator],
             "{$context->eventLabel()} could not be tabulated: {$reason}.",
             $target,
         );
@@ -120,7 +120,7 @@ final readonly class JudgingComposer
         $type = NotificationType::JudgeUnlocked;
 
         return [
-            ...$this->plans->staff($context, $type, [RecipientGroup::Ssg, RecipientGroup::Coa], "A judge's round for {$label} was unlocked.", $target),
+            ...$this->plans->staff($context, $type, [RecipientGroup::Organizer, RecipientGroup::Tabulator], "A judge's round for {$label} was unlocked.", $target),
             ...$this->plans->plan($context, $type, $this->recipients->judge($event->judgeAssignmentId), "Your round for {$label} was unlocked. You can change your scores again.", $target),
         ];
     }

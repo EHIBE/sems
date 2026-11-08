@@ -20,7 +20,7 @@ use function Pest\Laravel\assertModelExists;
 use function Pest\Laravel\assertModelMissing;
 
 it('deletes an unused department and audits its previous values', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     $department = Department::factory()->withOutline('#6B7280')->create([
         'code' => 'CHS',
         'name' => 'College of Health Sciences',
@@ -61,12 +61,12 @@ it('lets an SSG officer and a JPG admin delete a department', function (User $us
 
     assertModelMissing($department);
 })->with([
-    'ssg_officer' => fn (): User => User::factory()->ssgOfficer()->create(),
-    'jpg_admin' => fn (): User => User::factory()->jpgAdmin()->create(),
+    'organizer' => fn (): User => User::factory()->organizer()->create(),
+    'admin' => fn (): User => User::factory()->admin()->create(),
 ]);
 
 it('refuses to delete a department that users still belong to', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     $department = Department::factory()->create();
     User::factory()->volunteer()->inDepartment($department->id)->create();
 
@@ -85,7 +85,7 @@ it('refuses to delete a department that users still belong to', function (): voi
 });
 
 it('still refuses to delete a department that only soft-deleted users belong to', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     $department = Department::factory()->create();
     $volunteer = User::factory()->volunteer()->inDepartment($department->id)->create();
     $volunteer->delete();
@@ -118,13 +118,13 @@ it('refuses roles that may not manage the directory, keeps the department and au
         'reason' => 'directory.manage',
     ]]);
 })->with([
-    'coa_member' => fn (): User => User::factory()->coaMember()->create(),
-    'tvp_staff' => fn (): User => User::factory()->tvpStaff()->create(),
+    'tabulator' => fn (): User => User::factory()->tabulator()->create(),
+    'publication' => fn (): User => User::factory()->publication()->create(),
     'volunteer' => fn (): User => User::factory()->volunteer()->create(),
 ]);
 
 it('keeps the department when the audit row cannot be written', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     $department = Department::factory()->create();
     app()->instance(AuditRecorder::class, new FailingAuditRecorder);
 
@@ -137,7 +137,7 @@ it('keeps the department when the audit row cannot be written', function (): voi
 });
 
 it('reports an unknown department as not found without auditing', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
 
     $attempt = function () use ($user): void {
         app(DeleteDepartmentAction::class)->execute($user->toActorData(), 999);

@@ -8,6 +8,7 @@ use App\Features\Audit\Models\AuditLogEntry;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditSubject;
 use App\Shared\Authorization\ActorKind;
+use App\Shared\Authorization\Role;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Str;
 
@@ -129,7 +130,8 @@ final class AuditLogLabels
         $pairs = [];
 
         foreach ($values as $key => $value) {
-            $pairs[(string) $key] = self::text($value);
+            $role = $key === 'role' && is_string($value) ? Role::fromStored($value) : null;
+            $pairs[(string) $key] = $role instanceof Role ? $role->label() : self::text($value);
         }
 
         return $pairs;

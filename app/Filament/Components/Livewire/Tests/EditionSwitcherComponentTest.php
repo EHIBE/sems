@@ -7,8 +7,8 @@ use App\Features\Editions\Models\Edition;
 use App\Features\Editions\Tests\Support\AuditLogReader;
 use App\Features\Editions\Tests\Support\FixedCurrentEdition;
 use App\Features\Editions\Tests\Support\Users;
-use App\Filament\Jpg\Livewire\EditionSwitcher as JpgEditionSwitcher;
-use App\Filament\Ssg\Livewire\EditionSwitcher as SsgEditionSwitcher;
+use App\Filament\Admin\Livewire\EditionSwitcher as AdminEditionSwitcher;
+use App\Filament\Organizer\Livewire\EditionSwitcher as OrganizerEditionSwitcher;
 use App\Shared\Authorization\Role;
 use Filament\Facades\Filament;
 use Illuminate\Contracts\Session\Session;
@@ -18,8 +18,8 @@ use Livewire\Livewire;
 use function Pest\Laravel\actingAs;
 
 dataset('edition switchers', [
-    'ssg panel' => [SsgEditionSwitcher::class, 'ssg', Role::SsgOfficer],
-    'jpg panel' => [JpgEditionSwitcher::class, 'jpg', Role::JpgAdmin],
+    'organizer panel' => [OrganizerEditionSwitcher::class, 'organizer', Role::Organizer],
+    'admin panel' => [AdminEditionSwitcher::class, 'admin', Role::Admin],
 ]);
 
 it('lists every edition by name once a rehearsal edition exists', function (string $component, string $panel, Role $role): void {
@@ -92,8 +92,8 @@ it('renders nothing for roles that may not switch editions', function (string $c
         ->assertDontSeeHtml('<select')
         ->assertDontSee('Training run');
 })->with('edition switchers')->with([
-    'coa_member' => Role::CoaMember,
-    'tvp_staff' => Role::TvpStaff,
+    'tabulator' => Role::Tabulator,
+    'publication' => Role::Publication,
     'volunteer' => Role::Volunteer,
 ]);
 
@@ -103,8 +103,8 @@ it('renders nothing for a guest', function (string $component, string $panel): v
 
     Livewire::test($component)->assertDontSeeHtml('<select');
 })->with([
-    'ssg panel' => [SsgEditionSwitcher::class, 'ssg'],
-    'jpg panel' => [JpgEditionSwitcher::class, 'jpg'],
+    'organizer panel' => [OrganizerEditionSwitcher::class, 'organizer'],
+    'admin panel' => [AdminEditionSwitcher::class, 'admin'],
 ]);
 
 it('stores the chosen edition in the session and tells the browser to reload', function (string $component, string $panel, Role $role): void {
@@ -180,8 +180,8 @@ it('refuses a forged choice from a role outside the policy and audits the denial
         ->and($audit[0]['actor_id'])->toBe($user->getAuthIdentifier())
         ->and($audit[0]['reason'])->toBe('editions.manage: select');
 })->with('edition switchers')->with([
-    'coa_member' => Role::CoaMember,
-    'tvp_staff' => Role::TvpStaff,
+    'tabulator' => Role::Tabulator,
+    'publication' => Role::Publication,
     'volunteer' => Role::Volunteer,
 ]);
 

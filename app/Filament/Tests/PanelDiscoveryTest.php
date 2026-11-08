@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use App\Features\Editions\Models\Edition;
 use App\Features\Editions\Tests\Support\Users;
-use App\Filament\Jpg\Livewire\EditionSwitcher as JpgEditionSwitcher;
-use App\Filament\Ssg\Livewire\EditionSwitcher as SsgEditionSwitcher;
-use App\Filament\Ssg\Pages\TieBreakRulesPage;
-use App\Filament\Ssg\Resources\Editions\EditionResource;
+use App\Filament\Admin\Livewire\EditionSwitcher as AdminEditionSwitcher;
+use App\Filament\Organizer\Livewire\EditionSwitcher as OrganizerEditionSwitcher;
+use App\Filament\Organizer\Pages\TieBreakRulesPage;
+use App\Filament\Organizer\Resources\Editions\EditionResource;
 use App\Shared\Authorization\Role;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Blade;
@@ -16,11 +16,11 @@ use function Pest\Laravel\actingAs;
 use function Pest\Laravel\get;
 
 it('registers the edition resource and the tie-break page with the SSG panel only', function (): void {
-    expect(Filament::getPanel('ssg')->getResources())->toContain(EditionResource::class)
-        ->and(Filament::getPanel('ssg')->getPages())->toContain(TieBreakRulesPage::class)
-        ->and(Filament::getPanel('jpg')->getResources())->not->toContain(EditionResource::class)
-        ->and(Filament::getPanel('coa')->getResources())->not->toContain(EditionResource::class)
-        ->and(Filament::getPanel('tvp')->getResources())->not->toContain(EditionResource::class);
+    expect(Filament::getPanel('organizer')->getResources())->toContain(EditionResource::class)
+        ->and(Filament::getPanel('organizer')->getPages())->toContain(TieBreakRulesPage::class)
+        ->and(Filament::getPanel('admin')->getResources())->not->toContain(EditionResource::class)
+        ->and(Filament::getPanel('tabulator')->getResources())->not->toContain(EditionResource::class)
+        ->and(Filament::getPanel('publication')->getResources())->not->toContain(EditionResource::class);
 });
 
 it('mounts each switcher by class name the way a panel render hook does', function (string $component, string $panel, Role $role): void {
@@ -33,14 +33,14 @@ it('mounts each switcher by class name the way a panel render hook does', functi
     expect($html)->toContain('wire:id=')
         ->and($html)->toContain('>Training run</option>');
 })->with([
-    'ssg panel' => [SsgEditionSwitcher::class, 'ssg', Role::SsgOfficer],
-    'jpg panel' => [JpgEditionSwitcher::class, 'jpg', Role::JpgAdmin],
+    'organizer panel' => [OrganizerEditionSwitcher::class, 'organizer', Role::Organizer],
+    'admin panel' => [AdminEditionSwitcher::class, 'admin', Role::Admin],
 ]);
 
 it('lists the edition navigation entries in the SSG panel', function (): void {
-    actingAs(Users::with(Role::SsgOfficer));
+    actingAs(Users::with(Role::Organizer));
 
-    get('/ssg')
+    get('/organizer')
         ->assertOk()
         ->assertSee('Edition')
         ->assertSee('Editions')

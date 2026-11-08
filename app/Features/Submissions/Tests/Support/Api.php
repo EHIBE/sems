@@ -35,10 +35,10 @@ final class Api
         $factory = UserFactory::new();
 
         $user = match ($role) {
-            Role::JpgAdmin => $factory->jpgAdmin()->createOne(),
-            Role::SsgOfficer => $factory->ssgOfficer()->createOne(),
-            Role::CoaMember => $factory->coaMember()->createOne(),
-            Role::TvpStaff => $factory->tvpStaff()->createOne(),
+            Role::Admin => $factory->admin()->createOne(),
+            Role::Organizer => $factory->organizer()->createOne(),
+            Role::Tabulator => $factory->tabulator()->createOne(),
+            Role::Publication => $factory->publication()->createOne(),
             Role::Volunteer => $factory->volunteer()->createOne(),
         };
 

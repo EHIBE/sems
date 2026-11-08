@@ -110,98 +110,98 @@ final readonly class DemoHistory
      */
     private function eventTask(DemoWorld $world, DemoEventRecord $record): Closure
     {
-        $coa = $world->cast->coa($record->spec->index);
+        $tabulator = $world->cast->tabulator($record->spec->index);
         $ranks = $record->spec->ranks;
 
         return match ($record->spec->outcome) {
-            DemoOutcome::Released => function (Closure $at) use ($coa, $record, $ranks): void {
-                $this->released($at, $coa, $record, $ranks);
+            DemoOutcome::Released => function (Closure $at) use ($tabulator, $record, $ranks): void {
+                $this->released($at, $tabulator, $record, $ranks);
             },
-            DemoOutcome::ReleasedLocked => function (Closure $at) use ($coa, $record, $ranks): void {
-                $this->released($at, $coa, $record, $ranks);
+            DemoOutcome::ReleasedLocked => function (Closure $at) use ($tabulator, $record, $ranks): void {
+                $this->released($at, $tabulator, $record, $ranks);
                 $at(30);
-                $this->steps->lockEvent($coa, $record);
+                $this->steps->lockEvent($tabulator, $record);
             },
-            DemoOutcome::TieDecided => function (Closure $at) use ($world, $coa, $record, $ranks): void {
-                $this->released($at, $coa, $record, $ranks);
+            DemoOutcome::TieDecided => function (Closure $at) use ($world, $tabulator, $record, $ranks): void {
+                $this->released($at, $tabulator, $record, $ranks);
                 $at(30);
-                $this->decideTie($world, $coa, $ranks);
+                $this->decideTie($world, $tabulator, $ranks);
             },
-            DemoOutcome::ForfeitConfirmed => function (Closure $at) use ($coa, $record, $ranks): void {
+            DemoOutcome::ForfeitConfirmed => function (Closure $at) use ($tabulator, $record, $ranks): void {
                 $forfeit = $record->spec->forfeit ?? throw new RuntimeException('The demo event '.$record->spec->name.' names no forfeit.');
                 $at(-60);
                 $reportId = $this->steps->reportForfeit($record, $forfeit, self::FORFEIT_REASON);
                 $at(0);
                 $version = $this->steps->submit($record, null, $ranks, $forfeit);
                 $at(10);
-                $version = $this->steps->open($coa, $version);
+                $version = $this->steps->open($tabulator, $version);
                 $at(15);
-                $this->steps->confirmForfeit($coa, $reportId);
+                $this->steps->confirmForfeit($tabulator, $reportId);
                 $at(20);
-                $this->steps->approve($coa, $version);
+                $this->steps->approve($tabulator, $version);
             },
-            DemoOutcome::RejectedResubmitted => function (Closure $at) use ($coa, $record, $ranks): void {
+            DemoOutcome::RejectedResubmitted => function (Closure $at) use ($tabulator, $record, $ranks): void {
                 $at(0);
                 $version = $this->steps->submit($record, null, $this->swapped($ranks));
                 $at(10);
-                $version = $this->steps->open($coa, $version);
+                $version = $this->steps->open($tabulator, $version);
                 $at(15);
-                $this->steps->reject($coa, $version, self::REJECT_REASON);
-                $this->released($at, $coa, $record, $ranks, 35);
+                $this->steps->reject($tabulator, $version, self::REJECT_REASON);
+                $this->released($at, $tabulator, $record, $ranks, 35);
             },
-            DemoOutcome::Corrected => function (Closure $at) use ($coa, $record, $ranks): void {
+            DemoOutcome::Corrected => function (Closure $at) use ($tabulator, $record, $ranks): void {
                 $at(0);
                 $version = $this->steps->submit($record, null, $this->swapped($ranks));
                 $at(10);
-                $version = $this->steps->open($coa, $version);
+                $version = $this->steps->open($tabulator, $version);
                 $at(20);
-                $this->steps->correct($coa, $version, $record->entries($ranks), self::CORRECT_REASON);
+                $this->steps->correct($tabulator, $version, $record->entries($ranks), self::CORRECT_REASON);
             },
-            DemoOutcome::ReopenApproved => function (Closure $at) use ($coa, $record, $ranks): void {
-                $this->released($at, $coa, $record, $this->swapped($ranks));
+            DemoOutcome::ReopenApproved => function (Closure $at) use ($tabulator, $record, $ranks): void {
+                $this->released($at, $tabulator, $record, $this->swapped($ranks));
             },
-            DemoOutcome::ReopenDiscarded => function (Closure $at) use ($coa, $record, $ranks): void {
-                $approved = $this->released($at, $coa, $record, $ranks);
+            DemoOutcome::ReopenDiscarded => function (Closure $at) use ($tabulator, $record, $ranks): void {
+                $approved = $this->released($at, $tabulator, $record, $ranks);
                 $at(90);
-                $reopened = $this->steps->reopen($coa, $approved, $record->entries($this->swapped($ranks)), self::REOPEN_REASON);
+                $reopened = $this->steps->reopen($tabulator, $approved, $record->entries($this->swapped($ranks)), self::REOPEN_REASON);
                 $at(100);
-                $this->steps->discard($coa, $reopened, self::DISCARD_REASON);
+                $this->steps->discard($tabulator, $reopened, self::DISCARD_REASON);
             },
-            DemoOutcome::EditedBeforeReview => function (Closure $at) use ($coa, $record, $ranks): void {
+            DemoOutcome::EditedBeforeReview => function (Closure $at) use ($tabulator, $record, $ranks): void {
                 $at(0);
                 $version = $this->steps->submit($record, null, $this->swapped($ranks));
                 $at(5);
                 $version = $this->steps->edit($record, $version, $ranks);
                 $at(20);
-                $version = $this->steps->open($coa, $version);
+                $version = $this->steps->open($tabulator, $version);
                 $at(30);
-                $this->steps->approve($coa, $version);
+                $this->steps->approve($tabulator, $version);
             },
-            DemoOutcome::PhotosWaived => function (Closure $at) use ($coa, $record, $ranks): void {
+            DemoOutcome::PhotosWaived => function (Closure $at) use ($tabulator, $record, $ranks): void {
                 $at(0);
                 $version = $this->steps->submit($record, null, $ranks, null, 1);
                 $at(10);
-                $version = $this->steps->open($coa, $version);
+                $version = $this->steps->open($tabulator, $version);
                 $at(15);
-                $version = $this->steps->waivePhotos($coa, $version, self::WAIVE_REASON);
+                $version = $this->steps->waivePhotos($tabulator, $version, self::WAIVE_REASON);
                 $at(20);
-                $this->steps->approve($coa, $version);
+                $this->steps->approve($tabulator, $version);
             },
-            DemoOutcome::Noted => function (Closure $at) use ($coa, $record, $ranks): void {
+            DemoOutcome::Noted => function (Closure $at) use ($tabulator, $record, $ranks): void {
                 $at(0);
                 $version = $this->steps->submit($record, null, $ranks);
                 $at(10);
-                $version = $this->steps->open($coa, $version);
+                $version = $this->steps->open($tabulator, $version);
                 $at(12);
-                $this->steps->note($coa, $version, self::NOTE);
+                $this->steps->note($tabulator, $version, self::NOTE);
                 $at(20);
-                $this->steps->approve($coa, $version);
+                $this->steps->approve($tabulator, $version);
             },
-            DemoOutcome::JudgedReleased => fn (Closure $at) => $this->judged($at, $coa, $record, $ranks),
-            DemoOutcome::JudgedLocked => function (Closure $at) use ($coa, $record, $ranks): void {
-                $this->judged($at, $coa, $record, $ranks);
+            DemoOutcome::JudgedReleased => fn (Closure $at) => $this->judged($at, $tabulator, $record, $ranks),
+            DemoOutcome::JudgedLocked => function (Closure $at) use ($tabulator, $record, $ranks): void {
+                $this->judged($at, $tabulator, $record, $ranks);
                 $at(30);
-                $this->steps->lockEvent($coa, $record);
+                $this->steps->lockEvent($tabulator, $record);
             },
             default => throw new RuntimeException('The outcome '.$record->spec->outcome->value.' is not a history outcome.'),
         };
@@ -212,13 +212,13 @@ final readonly class DemoHistory
      */
     private function reopenApprovedTask(DemoWorld $world, DemoEventRecord $record): Closure
     {
-        $coa = $world->cast->coa($record->spec->index);
+        $tabulator = $world->cast->tabulator($record->spec->index);
 
-        return function (Closure $at) use ($coa, $record): void {
+        return function (Closure $at) use ($tabulator, $record): void {
             $at(0);
-            $reopened = $this->steps->reopen($coa, $this->steps->latest($record), $record->entries($record->spec->ranks), self::REOPEN_REASON);
+            $reopened = $this->steps->reopen($tabulator, $this->steps->latest($record), $record->entries($record->spec->ranks), self::REOPEN_REASON);
             $at(10);
-            $this->steps->approve($coa, $reopened);
+            $this->steps->approve($tabulator, $reopened);
         };
     }
 
@@ -227,16 +227,16 @@ final readonly class DemoHistory
      */
     private function roundTask(DemoWorld $world, DemoEventRecord $record, DemoRoundSpec $round): Closure
     {
-        $coa = $world->cast->coa($record->spec->index);
+        $tabulator = $world->cast->tabulator($record->spec->index);
         $ranks = $round->ranks ?? [];
 
-        return function (Closure $at) use ($coa, $record, $round, $ranks): void {
+        return function (Closure $at) use ($tabulator, $record, $round, $ranks): void {
             $at(0);
             $version = $this->steps->submit($record, $record->roundId($round->name), $ranks);
             $at(10);
-            $version = $this->steps->open($coa, $version);
+            $version = $this->steps->open($tabulator, $version);
             $at(20);
-            $this->steps->approve($coa, $version);
+            $this->steps->approve($tabulator, $version);
         };
     }
 
@@ -250,21 +250,21 @@ final readonly class DemoHistory
         $submitted = 0;
 
         foreach ($world->events as $record) {
-            $coa = $world->cast->coa($record->spec->index);
+            $tabulator = $world->cast->tabulator($record->spec->index);
             $ranks = $record->spec->ranks;
 
             $task = match ($record->spec->outcome) {
-                DemoOutcome::ReleasedToday => function (Closure $at) use ($coa, $record, $ranks): void {
-                    $this->approvedAt($at, $coa, $record, $ranks, [0, 10, 30]);
+                DemoOutcome::ReleasedToday => function (Closure $at) use ($tabulator, $record, $ranks): void {
+                    $this->approvedAt($at, $tabulator, $record, $ranks, [0, 10, 30]);
                 },
-                DemoOutcome::AwaitingRelease => function (Closure $at) use ($coa, $record, $ranks): void {
-                    $this->approvedAt($at, $coa, $record, $ranks, [0, 15, 30]);
+                DemoOutcome::AwaitingRelease => function (Closure $at) use ($tabulator, $record, $ranks): void {
+                    $this->approvedAt($at, $tabulator, $record, $ranks, [0, 15, 30]);
                 },
-                DemoOutcome::UnderReview => function (Closure $at) use ($coa, $record, $ranks): void {
+                DemoOutcome::UnderReview => function (Closure $at) use ($tabulator, $record, $ranks): void {
                     $at(0);
                     $version = $this->steps->submit($record, null, $ranks);
                     $at(12);
-                    $this->steps->open($coa, $version);
+                    $this->steps->open($tabulator, $version);
                 },
                 DemoOutcome::Submitted => function (Closure $at) use ($record, $ranks): void {
                     $at(0);
@@ -296,9 +296,9 @@ final readonly class DemoHistory
      * @param  Closure(int): void  $at
      * @param  array<string, int>  $ranks
      */
-    private function released(Closure $at, ActorData $coa, DemoEventRecord $record, array $ranks, int $start = 0): ResultVersionData
+    private function released(Closure $at, ActorData $tabulator, DemoEventRecord $record, array $ranks, int $start = 0): ResultVersionData
     {
-        return $this->approvedAt($at, $coa, $record, $ranks, [$start, $start + 10, $start + 20]);
+        return $this->approvedAt($at, $tabulator, $record, $ranks, [$start, $start + 10, $start + 20]);
     }
 
     /**
@@ -306,22 +306,22 @@ final readonly class DemoHistory
      * @param  array<string, int>  $ranks
      * @param  array{int, int, int}  $minutes
      */
-    private function approvedAt(Closure $at, ActorData $coa, DemoEventRecord $record, array $ranks, array $minutes): ResultVersionData
+    private function approvedAt(Closure $at, ActorData $tabulator, DemoEventRecord $record, array $ranks, array $minutes): ResultVersionData
     {
         $at($minutes[0]);
         $version = $this->steps->submit($record, null, $ranks);
         $at($minutes[1]);
-        $version = $this->steps->open($coa, $version);
+        $version = $this->steps->open($tabulator, $version);
         $at($minutes[2]);
 
-        return $this->steps->approve($coa, $version);
+        return $this->steps->approve($tabulator, $version);
     }
 
     /**
      * @param  Closure(int): void  $at
      * @param  array<string, int>  $ranks
      */
-    private function judged(Closure $at, ActorData $coa, DemoEventRecord $record, array $ranks): void
+    private function judged(Closure $at, ActorData $tabulator, DemoEventRecord $record, array $ranks): void
     {
         foreach ($record->judges as $seat => $judge) {
             $at(-30 + $seat * 5);
@@ -331,9 +331,9 @@ final readonly class DemoHistory
         }
 
         $at(10);
-        $version = $this->steps->open($coa, $this->steps->latest($record));
+        $version = $this->steps->open($tabulator, $this->steps->latest($record));
         $at(20);
-        $this->steps->approve($coa, $version);
+        $this->steps->approve($tabulator, $version);
     }
 
     /**
@@ -362,7 +362,7 @@ final readonly class DemoHistory
     /**
      * @param  array<string, int>  $ranks
      */
-    private function decideTie(DemoWorld $world, ActorData $coa, array $ranks): void
+    private function decideTie(DemoWorld $world, ActorData $tabulator, array $ranks): void
     {
         $tiedCodes = array_keys(array_filter($ranks, static fn (int $rank): bool => count(array_keys($ranks, $rank, true)) > 1));
         $departmentIds = array_values(Department::query()
@@ -372,7 +372,7 @@ final readonly class DemoHistory
             ->map(static fn (Department $department): int => $department->id)
             ->all());
 
-        $this->recordTieDecision->execute($coa, new TieDecisionData(
+        $this->recordTieDecision->execute($tabulator, new TieDecisionData(
             $world->editionId,
             $departmentIds,
             array_reverse($departmentIds),

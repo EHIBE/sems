@@ -206,14 +206,14 @@ final class JudgingWorld
         return $names;
     }
 
-    public static function coa(): ActorData
+    public static function tabulator(): ActorData
     {
-        return self::user(Role::CoaMember);
+        return self::user(Role::Tabulator);
     }
 
-    public static function ssg(): ActorData
+    public static function organizer(): ActorData
     {
-        return self::user(Role::SsgOfficer);
+        return self::user(Role::Organizer);
     }
 
     public static function user(Role $role): ActorData
@@ -221,10 +221,10 @@ final class JudgingWorld
         $factory = UserFactory::new();
 
         $user = match ($role) {
-            Role::JpgAdmin => $factory->jpgAdmin()->createOne(),
-            Role::SsgOfficer => $factory->ssgOfficer()->createOne(),
-            Role::CoaMember => $factory->coaMember()->createOne(),
-            Role::TvpStaff => $factory->tvpStaff()->createOne(),
+            Role::Admin => $factory->admin()->createOne(),
+            Role::Organizer => $factory->organizer()->createOne(),
+            Role::Tabulator => $factory->tabulator()->createOne(),
+            Role::Publication => $factory->publication()->createOne(),
             Role::Volunteer => $factory->volunteer()->createOne(),
         };
 

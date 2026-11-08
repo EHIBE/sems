@@ -13,9 +13,9 @@ use App\Features\Judging\Tests\Support\JudgingPageUsers;
 use App\Features\Judging\Tests\Support\JudgingWorld;
 use App\Features\Judging\Tests\Support\Scene;
 use App\Features\Judging\Tests\Support\TallyPhotos;
-use App\Filament\Coa\Pages\JudgingProgressPage as CoaPage;
-use App\Filament\Ssg\Pages\JudgingProgressPage as SsgPage;
-use App\Filament\Tvp\Pages\JudgingProgressPage as TvpPage;
+use App\Filament\Organizer\Pages\JudgingProgressPage as OrganizerPage;
+use App\Filament\Publication\Pages\JudgingProgressPage as PublicationPage;
+use App\Filament\Tabulator\Pages\JudgingProgressPage as TabulatorPage;
 use Database\Factories\EditionFactory;
 use Database\Factories\EventFactory;
 use Database\Factories\UserFactory;
@@ -62,49 +62,49 @@ it('lets SSG, COA and TVP open the progress page and shows the progress of every
         ->assertSee('In progress')
         ->assertSee('Average');
 })->with([
-    'ssg' => ['ssg', SsgPage::class, 'ssg_officer'],
-    'coa' => ['coa', CoaPage::class, 'coa_member'],
-    'tvp' => ['tvp', TvpPage::class, 'tvp_staff'],
+    'organizer' => ['organizer', OrganizerPage::class, 'organizer'],
+    'tabulator' => ['tabulator', TabulatorPage::class, 'tabulator'],
+    'publication' => ['publication', PublicationPage::class, 'publication'],
 ]);
 
 it('says "Not set" for a method that was never picked', function (): void {
-    Filament::setCurrentPanel('tvp');
+    Filament::setCurrentPanel('publication');
     JudgingWorld::scene(method: JudgeMethod::Unset);
-    actingAs(JudgingPageUsers::with('tvp_staff'));
+    actingAs(JudgingPageUsers::with('publication'));
 
-    Livewire::test(TvpPage::class)->assertSee('Not set')->assertSee('Not started');
+    Livewire::test(PublicationPage::class)->assertSee('Not set')->assertSee('Not started');
 });
 
 it('says when everything is locked and the round is tabulated or waiting for a method', function (): void {
-    Filament::setCurrentPanel('coa');
+    Filament::setCurrentPanel('tabulator');
     $done = JudgingWorld::scene();
     $waiting = JudgingWorld::scene(method: JudgeMethod::Unset, handlePrefix: 'WAI');
     JudgingFlow::everyoneLocks($done, $done->roundId(), [9000, 8000, 7000]);
     JudgingFlow::everyoneLocks($waiting, $waiting->roundId(), [9000, 8000, 7000]);
-    actingAs(JudgingPageUsers::with('coa_member'));
+    actingAs(JudgingPageUsers::with('tabulator'));
 
-    Livewire::test(CoaPage::class)->assertSee('Tabulated')->assertSee('All locked, waiting for a method')->assertSee('3 of 3 judges locked');
+    Livewire::test(TabulatorPage::class)->assertSee('Tabulated')->assertSee('All locked, waiting for a method')->assertSee('3 of 3 judges locked');
 });
 
 it('lists only the judged events of the current edition', function (): void {
-    Filament::setCurrentPanel('tvp');
+    Filament::setCurrentPanel('publication');
     $current = JudgingWorld::scene();
     $rehearsal = EditionFactory::new()->rehearsal()->draft()->createOne()->id;
     $other = JudgingWorld::scene(editionId: $rehearsal, handlePrefix: 'REH');
     EventFactory::new()->forEdition($current->editionId)->createOne(['name' => 'Plain basketball']);
     $currentName = JudgingWorld::eventName($current);
     $otherName = JudgingWorld::eventName($other);
-    actingAs(JudgingPageUsers::with('tvp_staff'));
+    actingAs(JudgingPageUsers::with('publication'));
 
-    Livewire::test(TvpPage::class)->assertSee($currentName)->assertDontSee($otherName)->assertDontSee('Plain basketball');
+    Livewire::test(PublicationPage::class)->assertSee($currentName)->assertDontSee($otherName)->assertDontSee('Plain basketball');
 });
 
 it('forbids the page to a volunteer and to a guest', function (): void {
-    Filament::setCurrentPanel('ssg');
+    Filament::setCurrentPanel('organizer');
     JudgingWorld::scene();
     actingAs(JudgingPageUsers::with('volunteer'));
 
-    Livewire::test(SsgPage::class)->assertForbidden();
+    Livewire::test(OrganizerPage::class)->assertForbidden();
 });
 
 it('serves the page only to the role of the panel', function (string $url, string $role, int $status): void {
@@ -113,13 +113,13 @@ it('serves the page only to the role of the panel', function (string $url, strin
 
     get($url)->assertStatus($status);
 })->with([
-    'ssg in ssg' => ['/ssg/judging-progress', 'ssg_officer', 200],
-    'coa in coa' => ['/coa/judging-progress', 'coa_member', 200],
-    'tvp in tvp' => ['/tvp/judging-progress', 'tvp_staff', 200],
-    'coa in ssg' => ['/ssg/judging-progress', 'coa_member', 403],
-    'tvp in coa' => ['/coa/judging-progress', 'tvp_staff', 403],
-    'ssg in tvp' => ['/tvp/judging-progress', 'ssg_officer', 403],
-    'volunteer in coa' => ['/coa/judging-progress', 'volunteer', 403],
+    'organizer in organizer' => ['/organizer/judging-progress', 'organizer', 200],
+    'tabulator in tabulator' => ['/tabulator/judging-progress', 'tabulator', 200],
+    'publication in publication' => ['/publication/judging-progress', 'publication', 200],
+    'tabulator in organizer' => ['/organizer/judging-progress', 'tabulator', 403],
+    'publication in tabulator' => ['/tabulator/judging-progress', 'publication', 403],
+    'organizer in publication' => ['/publication/judging-progress', 'organizer', 403],
+    'volunteer in tabulator' => ['/tabulator/judging-progress', 'volunteer', 403],
 ]);
 
 it('shows the scores of each judge by handle to every staff role and never a name', function (string $panel, string $page, string $role): void {
@@ -141,19 +141,19 @@ it('shows the scores of each judge by handle to every staff role and never a nam
     ]);
     $component->assertMountedActionModalDontSee(['Judge 1', 'Judge 2', 'Judge 3']);
 })->with([
-    'ssg' => ['ssg', SsgPage::class, 'ssg_officer'],
-    'coa' => ['coa', CoaPage::class, 'coa_member'],
-    'tvp' => ['tvp', TvpPage::class, 'tvp_staff'],
+    'organizer' => ['organizer', OrganizerPage::class, 'organizer'],
+    'tabulator' => ['tabulator', TabulatorPage::class, 'tabulator'],
+    'publication' => ['publication', PublicationPage::class, 'publication'],
 ]);
 
 it('lets COA unlock a judge with a reason', function (): void {
-    Filament::setCurrentPanel('coa');
+    Filament::setCurrentPanel('tabulator');
     $scene = JudgingWorld::scene();
     $seat = $scene->seat(0);
     JudgingFlow::scoreAndLock($scene, $seat, $scene->roundId(), [9000, 8000, 7000]);
-    actingAs(JudgingPageUsers::with('coa_member'));
+    actingAs(JudgingPageUsers::with('tabulator'));
 
-    Livewire::test(CoaPage::class)
+    Livewire::test(TabulatorPage::class)
         ->callAction(TestAction::make('unlockRound')->table((string) $scene->roundId()), ['assignment_id' => $seat->assignmentId, 'reason' => 'The judge mixed up two entries.'])
         ->assertHasNoFormErrors()
         ->assertNotified('Judge unlocked');
@@ -164,21 +164,21 @@ it('lets COA unlock a judge with a reason', function (): void {
 });
 
 it('asks COA for a judge who locked and a reason of ten characters', function (): void {
-    Filament::setCurrentPanel('coa');
+    Filament::setCurrentPanel('tabulator');
     $scene = JudgingWorld::scene();
     $locked = $scene->seat(0);
     $open = $scene->seat(1);
     JudgingFlow::scoreAndLock($scene, $locked, $scene->roundId(), [9000, 8000, 7000]);
-    actingAs(JudgingPageUsers::with('coa_member'));
+    actingAs(JudgingPageUsers::with('tabulator'));
     $key = (string) $scene->roundId();
 
-    Livewire::test(CoaPage::class)
+    Livewire::test(TabulatorPage::class)
         ->callAction(TestAction::make('unlockRound')->table($key), ['assignment_id' => null, 'reason' => null])
         ->assertHasFormErrors(['assignment_id' => 'required', 'reason' => 'required']);
-    Livewire::test(CoaPage::class)
+    Livewire::test(TabulatorPage::class)
         ->callAction(TestAction::make('unlockRound')->table($key), ['assignment_id' => $locked->assignmentId, 'reason' => 'too short'])
         ->assertHasFormErrors(['reason']);
-    Livewire::test(CoaPage::class)
+    Livewire::test(TabulatorPage::class)
         ->callAction(TestAction::make('unlockRound')->table($key), ['assignment_id' => $open->assignmentId, 'reason' => 'This judge has not locked yet.'])
         ->assertHasFormErrors(['assignment_id']);
 
@@ -196,36 +196,36 @@ it('keeps the COA actions off the SSG and TVP pages', function (string $page, st
     $component->assertActionDoesNotExist(TestAction::make('unlockRound')->table($key));
     $component->assertActionDoesNotExist(TestAction::make('enterTally')->table($key));
 })->with([
-    'ssg' => [SsgPage::class, 'ssg', 'ssg_officer'],
-    'tvp' => [TvpPage::class, 'tvp', 'tvp_staff'],
+    'organizer' => [OrganizerPage::class, 'organizer', 'organizer'],
+    'publication' => [PublicationPage::class, 'publication', 'publication'],
 ]);
 
 it('keeps the request action off the COA and TVP pages and offers it to SSG', function (): void {
     $scene = JudgingWorld::scene();
     $key = (string) $scene->roundId();
 
-    Filament::setCurrentPanel('coa');
-    actingAs(JudgingPageUsers::with('coa_member'));
-    Livewire::test(CoaPage::class)->assertActionDoesNotExist(TestAction::make('requestUnlock')->table($key));
+    Filament::setCurrentPanel('tabulator');
+    actingAs(JudgingPageUsers::with('tabulator'));
+    Livewire::test(TabulatorPage::class)->assertActionDoesNotExist(TestAction::make('requestUnlock')->table($key));
 
-    Filament::setCurrentPanel('tvp');
-    actingAs(JudgingPageUsers::with('tvp_staff'));
-    Livewire::test(TvpPage::class)->assertActionDoesNotExist(TestAction::make('requestUnlock')->table($key));
+    Filament::setCurrentPanel('publication');
+    actingAs(JudgingPageUsers::with('publication'));
+    Livewire::test(PublicationPage::class)->assertActionDoesNotExist(TestAction::make('requestUnlock')->table($key));
 
-    Filament::setCurrentPanel('ssg');
-    actingAs(JudgingPageUsers::with('ssg_officer'));
-    Livewire::test(SsgPage::class)->assertActionExists(TestAction::make('requestUnlock')->table($key));
+    Filament::setCurrentPanel('organizer');
+    actingAs(JudgingPageUsers::with('organizer'));
+    Livewire::test(OrganizerPage::class)->assertActionExists(TestAction::make('requestUnlock')->table($key));
 });
 
 it('lets SSG ask COA to unlock a judge', function (): void {
-    Filament::setCurrentPanel('ssg');
+    Filament::setCurrentPanel('organizer');
     $scene = JudgingWorld::scene();
     $seat = $scene->seat(0);
     JudgingFlow::scoreAndLock($scene, $seat, $scene->roundId(), [9000, 8000, 7000]);
-    $ssg = JudgingPageUsers::with('ssg_officer');
-    actingAs($ssg);
+    $organizer = JudgingPageUsers::with('organizer');
+    actingAs($organizer);
 
-    Livewire::test(SsgPage::class)
+    Livewire::test(OrganizerPage::class)
         ->callAction(TestAction::make('requestUnlock')->table((string) $scene->roundId()), ['assignment_id' => $seat->assignmentId, 'reason' => 'The judge locked before the last entry.'])
         ->assertHasNoFormErrors()
         ->assertNotified('Unlock requested');
@@ -233,17 +233,17 @@ it('lets SSG ask COA to unlock a judge', function (): void {
     $request = UnlockRequest::query()->sole();
 
     expect($request->judge_assignment_id)->toBe($seat->assignmentId);
-    expect($request->requested_by)->toBe($ssg->toActorData()->id);
+    expect($request->requested_by)->toBe($organizer->toActorData()->id);
     expect(JudgeRoundLock::query()->sole()->unlocked_at)->toBeNull();
 });
 
 it('lets COA enter the scores of an absent judge from a paper tally with a photo', function (): void {
-    Filament::setCurrentPanel('coa');
+    Filament::setCurrentPanel('tabulator');
     $scene = JudgingWorld::scene();
     $seat = $scene->seat(2);
-    actingAs(JudgingPageUsers::with('coa_member'));
+    actingAs(JudgingPageUsers::with('tabulator'));
 
-    Livewire::test(CoaPage::class)
+    Livewire::test(TabulatorPage::class)
         ->callAction(TestAction::make('enterTally')->table((string) $scene->roundId()), [
             'assignment_id' => $seat->assignmentId,
             'reason' => 'The judge lost the tablet; the tally is attached.',
@@ -260,16 +260,16 @@ it('lets COA enter the scores of an absent judge from a paper tally with a photo
 });
 
 it('asks for every score, the reason and the photo of a paper tally and refuses a value off the scale', function (): void {
-    Filament::setCurrentPanel('coa');
+    Filament::setCurrentPanel('tabulator');
     $scene = JudgingWorld::scene();
     $seat = $scene->seat(2);
-    actingAs(JudgingPageUsers::with('coa_member'));
+    actingAs(JudgingPageUsers::with('tabulator'));
     $key = (string) $scene->roundId();
 
-    Livewire::test(CoaPage::class)
+    Livewire::test(TabulatorPage::class)
         ->callAction(TestAction::make('enterTally')->table($key), ['assignment_id' => $seat->assignmentId, 'reason' => null, 'photo' => null, 'scores' => []])
         ->assertHasFormErrors(['reason' => 'required', 'photo' => 'required']);
-    Livewire::test(CoaPage::class)
+    Livewire::test(TabulatorPage::class)
         ->callAction(TestAction::make('enterTally')->table($key), [
             'assignment_id' => $seat->assignmentId,
             'reason' => 'The judge lost the tablet; the tally is attached.',
@@ -283,13 +283,13 @@ it('asks for every score, the reason and the photo of a paper tally and refuses 
 });
 
 it('keeps the tally and unlock actions off a volunteer even with forged calls', function (): void {
-    Filament::setCurrentPanel('coa');
+    Filament::setCurrentPanel('tabulator');
     $scene = JudgingWorld::scene();
     $seat = $scene->seat(0);
     JudgingFlow::scoreAndLock($scene, $seat, $scene->roundId(), [9000, 8000, 7000]);
     actingAs(UserFactory::new()->volunteer()->createOne());
 
-    Livewire::test(CoaPage::class)->assertForbidden();
+    Livewire::test(TabulatorPage::class)->assertForbidden();
 
     expect(JudgeRoundLock::query()->sole()->unlocked_at)->toBeNull();
 });

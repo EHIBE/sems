@@ -24,7 +24,7 @@ use function Pest\Laravel\assertModelExists;
 use function Pest\Laravel\assertModelMissing;
 
 it('deletes an unused round and audits its previous values with the edition of its event', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     ScoringWorld::event(ScoringWorld::catalog(3), 7, [11, 12], editionId: 3);
     $round = Round::factory()->forEvent(7)->inSequence(2)->judged()->withEntryOrder(12, 11)->createOne(['name' => 'Final']);
 
@@ -45,7 +45,7 @@ it('deletes an unused round and audits its previous values with the edition of i
 });
 
 it('refuses a JPG admin, keeps the round and audits the denied deletion', function (): void {
-    $admin = User::factory()->jpgAdmin()->create();
+    $admin = User::factory()->admin()->create();
     ScoringWorld::event(ScoringWorld::catalog(), 7);
     $round = Round::factory()->forEvent(7)->createOne();
 
@@ -69,7 +69,7 @@ it('refuses a JPG admin, keeps the round and audits the denied deletion', functi
 });
 
 it('refuses to delete a round that a result version still references and keeps it', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     ScoringWorld::event(ScoringWorld::catalog(), 7);
     $round = Round::factory()->forEvent(7)->createOne();
     ScoringWorld::resultVersion(7, $round->id);
@@ -88,7 +88,7 @@ it('refuses to delete a round that a result version still references and keeps i
 });
 
 it('refuses to delete a round whose event is not in the current edition and keeps it', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     $catalog = ScoringWorld::catalog(1);
     ScoringWorld::event($catalog, 8, editionId: 2);
     $round = Round::factory()->forEvent(8)->createOne();
@@ -106,7 +106,7 @@ it('refuses to delete a round whose event is not in the current edition and keep
 });
 
 it('refuses to delete any round while no edition is current', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     ScoringWorld::event(ScoringWorld::catalog(null), 7);
     $round = Round::factory()->forEvent(7)->createOne();
 
@@ -140,9 +140,9 @@ it('refuses every actor but an SSG officer, keeps the round and audits the attem
         'reason' => 'scoring.delete_rounds',
     ]]);
 })->with([
-    'jpg_admin' => fn (): User => User::factory()->jpgAdmin()->create(),
-    'coa_member' => fn (): User => User::factory()->coaMember()->create(),
-    'tvp_staff' => fn (): User => User::factory()->tvpStaff()->create(),
+    'admin' => fn (): User => User::factory()->admin()->create(),
+    'tabulator' => fn (): User => User::factory()->tabulator()->create(),
+    'publication' => fn (): User => User::factory()->publication()->create(),
     'volunteer' => fn (): User => User::factory()->volunteer()->create(),
 ]);
 
@@ -162,7 +162,7 @@ it('refuses the system and a judge', function (ActorData $actor): void {
 ]);
 
 it('refuses a forbidden actor before it looks anything up', function (): void {
-    $admin = User::factory()->jpgAdmin()->create();
+    $admin = User::factory()->admin()->create();
     $catalog = ScoringWorld::catalog();
 
     $attempt = function () use ($admin): void {
@@ -174,7 +174,7 @@ it('refuses a forbidden actor before it looks anything up', function (): void {
 });
 
 it('keeps the round when the audit row cannot be written', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     ScoringWorld::event(ScoringWorld::catalog(), 7);
     $round = Round::factory()->forEvent(7)->createOne();
     app()->instance(AuditRecorder::class, new FailingAuditRecorder);
@@ -188,7 +188,7 @@ it('keeps the round when the audit row cannot be written', function (): void {
 });
 
 it('reports an unknown round as not found without auditing', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     ScoringWorld::event(ScoringWorld::catalog(), 7);
 
     $attempt = function () use ($user): void {

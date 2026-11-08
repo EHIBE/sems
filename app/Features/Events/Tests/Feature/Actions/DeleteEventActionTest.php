@@ -22,7 +22,7 @@ use Tests\Support\Thrown;
 use function Pest\Laravel\assertSoftDeleted;
 
 it('soft deletes an event and audits what was removed', function (): void {
-    $actor = Support::actor(Role::SsgOfficer);
+    $actor = Support::actor(Role::Organizer);
     $event = Event::factory()->create(['name' => 'Basketball']);
 
     app(DeleteEventAction::class)->execute($actor, $event->id);
@@ -47,7 +47,7 @@ it('keeps the sessions and entries of a deleted event so a restore brings them b
     EventSession::factory()->forEvent($event->id)->create();
     EventEntry::factory()->forEvent($event->id)->create();
 
-    app(DeleteEventAction::class)->execute(Support::actor(Role::SsgOfficer), $event->id);
+    app(DeleteEventAction::class)->execute(Support::actor(Role::Organizer), $event->id);
 
     expect(EventSession::query()->where('event_id', $event->id)->count())->toBe(1)
         ->and(EventEntry::query()->where('event_id', $event->id)->count())->toBe(1);
@@ -71,9 +71,9 @@ it('refuses every role except the SSG officer and audits the denied attempt', fu
         ->and($audit[0]['subject_id'])->toBe($event->id)
         ->and($audit[0]['reason'])->toBe('events.delete');
 })->with([
-    'jpg_admin' => Role::JpgAdmin,
-    'coa_member' => Role::CoaMember,
-    'tvp_staff' => Role::TvpStaff,
+    'admin' => Role::Admin,
+    'tabulator' => Role::Tabulator,
+    'publication' => Role::Publication,
     'volunteer' => Role::Volunteer,
 ]);
 
@@ -86,7 +86,7 @@ it('refuses to delete an event that has an approved result', function (bool $loc
     }
 
     $attempt = function () use ($event): void {
-        app(DeleteEventAction::class)->execute(Support::actor(Role::SsgOfficer), $event->id);
+        app(DeleteEventAction::class)->execute(Support::actor(Role::Organizer), $event->id);
     };
 
     $exception = Thrown::by($attempt, EventHasResultsException::class);
@@ -105,7 +105,7 @@ it('refuses to delete an event the result guard reports results for, even when n
     $event = Event::factory()->create();
 
     $attempt = function () use ($event): void {
-        app(DeleteEventAction::class)->execute(Support::actor(Role::SsgOfficer), $event->id);
+        app(DeleteEventAction::class)->execute(Support::actor(Role::Organizer), $event->id);
     };
 
     $exception = Thrown::by($attempt, EventHasResultsException::class);
@@ -121,7 +121,7 @@ it('deletes the event when the result guard reports no results', function (): vo
     app()->instance(EventResultGuard::class, new FakeEventResultGuard(false));
     $event = Event::factory()->create();
 
-    app(DeleteEventAction::class)->execute(Support::actor(Role::SsgOfficer), $event->id);
+    app(DeleteEventAction::class)->execute(Support::actor(Role::Organizer), $event->id);
 
     assertSoftDeleted('events', ['id' => $event->id]);
 });
@@ -131,7 +131,7 @@ it('asks the guard about the event being deleted', function (): void {
     app()->instance(EventResultGuard::class, $guard);
     $event = Event::factory()->create();
 
-    app(DeleteEventAction::class)->execute(Support::actor(Role::SsgOfficer), $event->id);
+    app(DeleteEventAction::class)->execute(Support::actor(Role::Organizer), $event->id);
 
     expect($guard->asked)->toBe([$event->id]);
 });
@@ -141,7 +141,7 @@ it('does not consult the guard for a role that may not delete', function (): voi
     $event = Event::factory()->create();
 
     $attempt = function () use ($event): void {
-        app(DeleteEventAction::class)->execute(Support::actor(Role::CoaMember), $event->id);
+        app(DeleteEventAction::class)->execute(Support::actor(Role::Tabulator), $event->id);
     };
 
     expect($attempt)->toThrow(ForbiddenException::class);
@@ -149,7 +149,7 @@ it('does not consult the guard for a role that may not delete', function (): voi
 
 it('reports an unknown event as not found', function (): void {
     $attempt = function (): void {
-        app(DeleteEventAction::class)->execute(Support::actor(Role::SsgOfficer), 999);
+        app(DeleteEventAction::class)->execute(Support::actor(Role::Organizer), 999);
     };
 
     expect($attempt)->toThrow(ModelNotFoundException::class);
@@ -160,7 +160,7 @@ it('does not delete an event that is already deleted', function (): void {
     $event->delete();
 
     $attempt = function () use ($event): void {
-        app(DeleteEventAction::class)->execute(Support::actor(Role::SsgOfficer), $event->id);
+        app(DeleteEventAction::class)->execute(Support::actor(Role::Organizer), $event->id);
     };
 
     expect($attempt)->toThrow(ModelNotFoundException::class);
@@ -168,7 +168,7 @@ it('does not delete an event that is already deleted', function (): void {
 
 it('keeps the event when the audit row cannot be written', function (): void {
     $event = Event::factory()->create();
-    $actor = Support::actor(Role::SsgOfficer);
+    $actor = Support::actor(Role::Organizer);
     app()->instance(AuditRecorder::class, new FailingAuditRecorder);
 
     $attempt = function () use ($actor, $event): void {

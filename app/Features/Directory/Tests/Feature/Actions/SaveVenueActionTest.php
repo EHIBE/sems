@@ -24,7 +24,7 @@ function libraryInput(?int $id = null, ?string $notes = null): SaveVenueData
 }
 
 it('creates a venue and audits the new values', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
 
     $saved = app(SaveVenueAction::class)->execute($user->toActorData(), libraryInput(notes: 'Quiet hours apply.'));
 
@@ -49,12 +49,12 @@ it('lets an SSG officer and a JPG admin save a venue', function (User $user): vo
 
     assertDatabaseHas('venues', ['id' => $saved->id, 'name' => 'Library', 'notes' => null]);
 })->with([
-    'ssg_officer' => fn (): User => User::factory()->ssgOfficer()->create(),
-    'jpg_admin' => fn (): User => User::factory()->jpgAdmin()->create(),
+    'organizer' => fn (): User => User::factory()->organizer()->create(),
+    'admin' => fn (): User => User::factory()->admin()->create(),
 ]);
 
 it('updates a venue and audits only the changed fields with their previous values', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     $venue = Venue::factory()->create(['name' => 'Library']);
 
     $saved = app(SaveVenueAction::class)->execute($user->toActorData(), libraryInput($venue->id, 'Closed on Sundays.'));
@@ -70,7 +70,7 @@ it('updates a venue and audits only the changed fields with their previous value
 });
 
 it('writes nothing and audits nothing when the input equals the stored values', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     $venue = Venue::factory()->create(['name' => 'Library']);
 
     $saved = app(SaveVenueAction::class)->execute($user->toActorData(), libraryInput($venue->id));
@@ -95,13 +95,13 @@ it('refuses roles that may not manage the directory and audits the denied attemp
         'reason' => 'directory.manage',
     ]]);
 })->with([
-    'coa_member' => fn (): User => User::factory()->coaMember()->create(),
-    'tvp_staff' => fn (): User => User::factory()->tvpStaff()->create(),
+    'tabulator' => fn (): User => User::factory()->tabulator()->create(),
+    'publication' => fn (): User => User::factory()->publication()->create(),
     'volunteer' => fn (): User => User::factory()->volunteer()->create(),
 ]);
 
 it('rejects a duplicate name with a validation problem and writes nothing', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     Venue::factory()->create(['name' => 'Library']);
 
     $attempt = fn (): mixed => app(SaveVenueAction::class)->execute($user->toActorData(), libraryInput());
@@ -116,7 +116,7 @@ it('rejects a duplicate name with a validation problem and writes nothing', func
 });
 
 it('rolls the new venue back when the audit row cannot be written', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     app()->instance(AuditRecorder::class, new FailingAuditRecorder);
 
     $attempt = fn (): mixed => app(SaveVenueAction::class)->execute($user->toActorData(), libraryInput());
@@ -126,7 +126,7 @@ it('rolls the new venue back when the audit row cannot be written', function ():
 });
 
 it('reports an unknown venue as not found without auditing', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
 
     $attempt = fn (): mixed => app(SaveVenueAction::class)->execute($user->toActorData(), libraryInput(999));
 

@@ -51,9 +51,9 @@ final readonly class DemoPurger
             }
 
             $snapshots = PublishedSnapshot::query()->where('edition_id', $edition->id)->delete();
-            $this->closeEdition->execute($cast->ssg, $edition->id);
-            $this->clearPrivacyNotice($cast->ssg);
-            $deactivated = $this->deactivateAccounts($cast->jpg);
+            $this->closeEdition->execute($cast->organizer, $edition->id);
+            $this->clearPrivacyNotice($cast->organizer);
+            $deactivated = $this->deactivateAccounts($cast->adminUser);
 
             $this->audit->execute(new AuditEntryData(
                 action: AuditAction::DemoPurged,
@@ -69,21 +69,21 @@ final readonly class DemoPurger
         });
     }
 
-    private function clearPrivacyNotice(ActorData $ssg): void
+    private function clearPrivacyNotice(ActorData $organizer): void
     {
         if ($this->settings->string(SettingKey::PrivacyNotice) !== DemoScenario::PRIVACY_NOTICE) {
             return;
         }
 
-        $this->updateSetting->execute(new UpdateSettingData(SettingKey::PrivacyNotice, ''), $ssg);
+        $this->updateSetting->execute(new UpdateSettingData(SettingKey::PrivacyNotice, ''), $organizer);
     }
 
-    private function deactivateAccounts(ActorData $jpg): int
+    private function deactivateAccounts(ActorData $adminUser): int
     {
-        $users = User::query()->whereIn('username', DemoAccounts::usernames())->where('active', true)->whereKeyNot($jpg->id)->get(['id']);
+        $users = User::query()->whereIn('username', DemoAccounts::usernames())->where('active', true)->whereKeyNot($adminUser->id)->get(['id']);
 
         foreach ($users as $user) {
-            $this->deactivateAccount->execute($jpg, new AccountTargetData($user->id, self::DEACTIVATION_REASON));
+            $this->deactivateAccount->execute($adminUser, new AccountTargetData($user->id, self::DEACTIVATION_REASON));
         }
 
         return $users->count();

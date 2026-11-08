@@ -106,60 +106,60 @@ final readonly class DemoResultSteps
         return $this->reportForfeit->execute($record->volunteer, new ReportForfeitData($record->eventId, $record->entryId($code), $reason))->id;
     }
 
-    public function confirmForfeit(ActorData $coa, int $reportId): void
+    public function confirmForfeit(ActorData $tabulator, int $reportId): void
     {
-        $this->resolveForfeit->execute($coa, $reportId, ForfeitReportStatus::Confirmed);
+        $this->resolveForfeit->execute($tabulator, $reportId, ForfeitReportStatus::Confirmed);
     }
 
-    public function open(ActorData $coa, ResultVersionData $version): ResultVersionData
+    public function open(ActorData $tabulator, ResultVersionData $version): ResultVersionData
     {
-        return $this->open->execute($coa, new OpenResultData($version->id, $version->versionNumber));
+        return $this->open->execute($tabulator, new OpenResultData($version->id, $version->versionNumber));
     }
 
-    public function approve(ActorData $coa, ResultVersionData $version): ResultVersionData
+    public function approve(ActorData $tabulator, ResultVersionData $version): ResultVersionData
     {
-        return $this->approve->execute($coa, new ApproveResultData($version->id, $version->versionNumber));
+        return $this->approve->execute($tabulator, new ApproveResultData($version->id, $version->versionNumber));
     }
 
-    public function reject(ActorData $coa, ResultVersionData $version, string $reason): ResultVersionData
+    public function reject(ActorData $tabulator, ResultVersionData $version, string $reason): ResultVersionData
     {
-        return $this->reject->execute($coa, new RejectResultData($version->id, $version->versionNumber, $reason));
-    }
-
-    /**
-     * @param  list<ResultEntryData>  $entries
-     */
-    public function correct(ActorData $coa, ResultVersionData $version, array $entries, string $reason): ResultVersionData
-    {
-        return $this->correct->execute($coa, new CorrectResultData($version->id, $version->versionNumber, $entries, $reason));
+        return $this->reject->execute($tabulator, new RejectResultData($version->id, $version->versionNumber, $reason));
     }
 
     /**
      * @param  list<ResultEntryData>  $entries
      */
-    public function reopen(ActorData $coa, ResultVersionData $version, array $entries, string $reason): ResultVersionData
+    public function correct(ActorData $tabulator, ResultVersionData $version, array $entries, string $reason): ResultVersionData
     {
-        return $this->reopen->execute($coa, new ReopenResultData($version->id, $version->versionNumber, $reason, $entries));
+        return $this->correct->execute($tabulator, new CorrectResultData($version->id, $version->versionNumber, $entries, $reason));
     }
 
-    public function discard(ActorData $coa, ResultVersionData $version, string $reason): ResultVersionData
+    /**
+     * @param  list<ResultEntryData>  $entries
+     */
+    public function reopen(ActorData $tabulator, ResultVersionData $version, array $entries, string $reason): ResultVersionData
     {
-        return $this->discard->execute($coa, new DiscardReopenData($version->id, $version->versionNumber, $reason));
+        return $this->reopen->execute($tabulator, new ReopenResultData($version->id, $version->versionNumber, $reason, $entries));
     }
 
-    public function waivePhotos(ActorData $coa, ResultVersionData $version, string $reason): ResultVersionData
+    public function discard(ActorData $tabulator, ResultVersionData $version, string $reason): ResultVersionData
     {
-        return $this->waive->execute($coa, new WaivePhotosData($version->id, $version->versionNumber, $reason));
+        return $this->discard->execute($tabulator, new DiscardReopenData($version->id, $version->versionNumber, $reason));
     }
 
-    public function note(ActorData $coa, ResultVersionData $version, string $note): void
+    public function waivePhotos(ActorData $tabulator, ResultVersionData $version, string $reason): ResultVersionData
     {
-        $this->note->execute($coa, new AddNoteData($version->id, $note));
+        return $this->waive->execute($tabulator, new WaivePhotosData($version->id, $version->versionNumber, $reason));
     }
 
-    public function lockEvent(ActorData $coa, DemoEventRecord $record): void
+    public function note(ActorData $tabulator, ResultVersionData $version, string $note): void
     {
-        $this->lockEvent->execute($coa, $record->eventId);
+        $this->note->execute($tabulator, new AddNoteData($version->id, $note));
+    }
+
+    public function lockEvent(ActorData $tabulator, DemoEventRecord $record): void
+    {
+        $this->lockEvent->execute($tabulator, $record->eventId);
     }
 
     /**

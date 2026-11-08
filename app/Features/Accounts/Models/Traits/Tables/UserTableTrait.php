@@ -127,10 +127,10 @@ trait UserTableTrait
     public static function roleColor(Role $role): string
     {
         return match ($role) {
-            Role::JpgAdmin => 'primary',
-            Role::SsgOfficer => 'info',
-            Role::CoaMember => 'warning',
-            Role::TvpStaff => 'success',
+            Role::Admin => 'primary',
+            Role::Organizer => 'info',
+            Role::Tabulator => 'warning',
+            Role::Publication => 'success',
             Role::Volunteer => 'gray',
         };
     }
@@ -138,10 +138,10 @@ trait UserTableTrait
     public static function roleIcon(Role $role): Heroicon
     {
         return match ($role) {
-            Role::JpgAdmin => Heroicon::OutlinedCommandLine,
-            Role::SsgOfficer => Heroicon::OutlinedUserGroup,
-            Role::CoaMember => Heroicon::OutlinedClipboardDocumentCheck,
-            Role::TvpStaff => Heroicon::OutlinedTv,
+            Role::Admin => Heroicon::OutlinedCommandLine,
+            Role::Organizer => Heroicon::OutlinedUserGroup,
+            Role::Tabulator => Heroicon::OutlinedClipboardDocumentCheck,
+            Role::Publication => Heroicon::OutlinedTv,
             Role::Volunteer => Heroicon::OutlinedHandRaised,
         };
     }

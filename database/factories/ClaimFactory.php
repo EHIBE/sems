@@ -29,7 +29,7 @@ final class ClaimFactory extends Factory
 
         return [
             'result_version_id' => ResultVersionFactory::new()->underReview(),
-            'claimed_by' => UserFactory::new()->coaMember(),
+            'claimed_by' => UserFactory::new()->tabulator(),
             'claimed_at' => $claimedAt,
             'expires_at' => $claimedAt->addMinutes(self::DEFAULT_CLAIM_MINUTES),
         ];

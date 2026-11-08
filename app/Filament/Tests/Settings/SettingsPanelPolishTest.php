@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use App\Features\Settings\Tests\Support\Users;
+use App\Filament\Admin\Pages\SystemSettingsPage;
 use App\Filament\Components\Panel\PanelNavigationGroup;
-use App\Filament\Jpg\Pages\SystemSettingsPage;
-use App\Filament\Ssg\Pages\PrivacyNoticePage;
+use App\Filament\Organizer\Pages\PrivacyNoticePage;
 use App\Shared\Authorization\Role;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
@@ -20,8 +20,8 @@ it('places both settings pages in the system group with their own sort', functio
 });
 
 it('shows the thresholds with a minutes suffix and the flags in their own section', function (): void {
-    Filament::setCurrentPanel('jpg');
-    actingAs(Users::with(Role::JpgAdmin));
+    Filament::setCurrentPanel('admin');
+    actingAs(Users::with(Role::Admin));
 
     Livewire::test(SystemSettingsPage::class)
         ->assertSee('Timeouts and thresholds')
@@ -30,9 +30,9 @@ it('shows the thresholds with a minutes suffix and the flags in their own sectio
         ->assertSee('jobs');
 });
 
-it('keeps the privacy notice editable by the ssg officer in its own section', function (): void {
-    Filament::setCurrentPanel('ssg');
-    actingAs(Users::with(Role::SsgOfficer));
+it('keeps the privacy notice editable by the organizer in its own section', function (): void {
+    Filament::setCurrentPanel('organizer');
+    actingAs(Users::with(Role::Organizer));
 
     Livewire::test(PrivacyNoticePage::class)
         ->assertSee('Privacy notice')

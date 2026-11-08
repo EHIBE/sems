@@ -40,7 +40,7 @@ abstract class VerificationActivityPageBase extends Page implements HasTable
 
     protected static ?string $title = 'COA activity';
 
-    protected static ?string $slug = 'coa-activity';
+    protected static ?string $slug = 'tabulator-activity';
 
     protected static ?int $navigationSort = 3;
 

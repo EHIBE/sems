@@ -25,7 +25,7 @@ it('registers the matching policy for each directory model', function (string $m
 ]);
 
 it('lets an SSG officer manage every directory model through the gate', function (string $model, Model $record): void {
-    $gate = Gate::forUser(User::factory()->ssgOfficer()->make());
+    $gate = Gate::forUser(User::factory()->organizer()->make());
 
     expect($gate->allows('viewAny', $model))->toBeTrue()
         ->and($gate->allows('create', $model))->toBeTrue()
@@ -50,8 +50,8 @@ it('lets read-only roles view but not change any directory model through the gat
     'categories' => [Category::class, fn (): Category => new Category],
     'venues' => [Venue::class, fn (): Venue => new Venue],
 ])->with([
-    'coa_member' => Role::CoaMember,
-    'tvp_staff' => Role::TvpStaff,
+    'tabulator' => Role::Tabulator,
+    'publication' => Role::Publication,
     'volunteer' => Role::Volunteer,
 ]);
 

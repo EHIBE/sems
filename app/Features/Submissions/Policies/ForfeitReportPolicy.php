@@ -23,6 +23,6 @@ final readonly class ForfeitReportPolicy
 
     public function resolve(Actor|ActorData $actor): bool
     {
-        return $this->access->isCoaOrSystem($this->access->data($actor));
+        return $this->access->isTabulatorOrSystem($this->access->data($actor));
     }
 }

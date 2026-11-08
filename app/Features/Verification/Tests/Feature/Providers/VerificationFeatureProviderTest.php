@@ -8,11 +8,11 @@ use App\Features\Submissions\Models\Queries\NoRejectionReasons;
 use App\Features\Verification\Actions\PurgeVerificationAction;
 use App\Features\Verification\Models\Queries\EloquentRejectionReasons;
 use App\Features\Verification\Providers\VerificationFeatureProvider;
-use App\Filament\Coa\Pages\EventLifecyclePage;
-use App\Filament\Coa\Pages\ReviewPage;
-use App\Filament\Coa\Pages\ReviewQueuePage;
-use App\Filament\Ssg\Pages\VerificationActivityPage as SsgActivityPage;
-use App\Filament\Tvp\Pages\VerificationActivityPage as TvpActivityPage;
+use App\Filament\Organizer\Pages\VerificationActivityPage as OrganizerActivityPage;
+use App\Filament\Publication\Pages\VerificationActivityPage as PublicationActivityPage;
+use App\Filament\Tabulator\Pages\EventLifecyclePage;
+use App\Filament\Tabulator\Pages\ReviewPage;
+use App\Filament\Tabulator\Pages\ReviewQueuePage;
 use App\Shared\Rehearsal\RehearsalPurger;
 use Filament\Facades\Filament;
 use Illuminate\Container\Container;
@@ -67,15 +67,15 @@ it('adds no API route, so no PWA token can reach a verification action', functio
 });
 
 it('serves its pages from the right panels only', function (): void {
-    $coa = array_values(Filament::getPanel('coa')->getPages());
-    $ssg = array_values(Filament::getPanel('ssg')->getPages());
-    $tvp = array_values(Filament::getPanel('tvp')->getPages());
-    $jpg = array_values(Filament::getPanel('jpg')->getPages());
+    $tabulator = array_values(Filament::getPanel('tabulator')->getPages());
+    $organizer = array_values(Filament::getPanel('organizer')->getPages());
+    $publication = array_values(Filament::getPanel('publication')->getPages());
+    $adminUser = array_values(Filament::getPanel('admin')->getPages());
 
-    expect($coa)->toContain(ReviewQueuePage::class, ReviewPage::class, EventLifecyclePage::class);
-    expect($ssg)->toContain(SsgActivityPage::class);
-    expect($tvp)->toContain(TvpActivityPage::class);
-    expect($ssg)->not->toContain(ReviewQueuePage::class);
-    expect($tvp)->not->toContain(ReviewQueuePage::class);
-    expect($jpg)->not->toContain(ReviewQueuePage::class, SsgActivityPage::class, TvpActivityPage::class);
+    expect($tabulator)->toContain(ReviewQueuePage::class, ReviewPage::class, EventLifecyclePage::class);
+    expect($organizer)->toContain(OrganizerActivityPage::class);
+    expect($publication)->toContain(PublicationActivityPage::class);
+    expect($organizer)->not->toContain(ReviewQueuePage::class);
+    expect($publication)->not->toContain(ReviewQueuePage::class);
+    expect($adminUser)->not->toContain(ReviewQueuePage::class, OrganizerActivityPage::class, PublicationActivityPage::class);
 });

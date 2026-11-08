@@ -159,9 +159,9 @@ final class VerificationWorld
         return $factory->createOne()->id;
     }
 
-    public static function open(ActorData $coa, int $versionId, int $expected = 1): ResultVersionData
+    public static function open(ActorData $tabulator, int $versionId, int $expected = 1): ResultVersionData
     {
-        return resolve(OpenResultAction::class)->execute($coa, new OpenResultData($versionId, $expected));
+        return resolve(OpenResultAction::class)->execute($tabulator, new OpenResultData($versionId, $expected));
     }
 
     /**

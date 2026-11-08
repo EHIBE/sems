@@ -26,7 +26,7 @@ function sportsInput(?int $id = null): SaveCategoryData
 }
 
 it('creates a category and audits the new values', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
 
     $saved = app(SaveCategoryAction::class)->execute($user->toActorData(), sportsInput());
 
@@ -62,12 +62,12 @@ it('lets an SSG officer and a JPG admin save a category', function (User $user):
 
     assertDatabaseHas('categories', ['id' => $saved->id, 'slug' => 'sports']);
 })->with([
-    'ssg_officer' => fn (): User => User::factory()->ssgOfficer()->create(),
-    'jpg_admin' => fn (): User => User::factory()->jpgAdmin()->create(),
+    'organizer' => fn (): User => User::factory()->organizer()->create(),
+    'admin' => fn (): User => User::factory()->admin()->create(),
 ]);
 
 it('updates a category and audits only the changed fields with their previous values', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     $category = Category::factory()->sortedAt(1)->create(['slug' => 'sports', 'name' => 'Sports', 'color_token' => 'green']);
 
     $saved = app(SaveCategoryAction::class)->execute($user->toActorData(), new SaveCategoryData(
@@ -90,7 +90,7 @@ it('updates a category and audits only the changed fields with their previous va
 });
 
 it('writes nothing and audits nothing when the input equals the stored values', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     $category = Category::factory()->sortedAt(1)->create(['slug' => 'sports', 'name' => 'Sports', 'color_token' => 'green']);
 
     $saved = app(SaveCategoryAction::class)->execute($user->toActorData(), sportsInput($category->id));
@@ -115,13 +115,13 @@ it('refuses roles that may not manage the directory and audits the denied attemp
         'reason' => 'directory.manage',
     ]]);
 })->with([
-    'coa_member' => fn (): User => User::factory()->coaMember()->create(),
-    'tvp_staff' => fn (): User => User::factory()->tvpStaff()->create(),
+    'tabulator' => fn (): User => User::factory()->tabulator()->create(),
+    'publication' => fn (): User => User::factory()->publication()->create(),
     'volunteer' => fn (): User => User::factory()->volunteer()->create(),
 ]);
 
 it('rejects a duplicate slug with a validation problem and writes nothing', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     Category::factory()->create(['slug' => 'sports']);
 
     $attempt = fn (): mixed => app(SaveCategoryAction::class)->execute($user->toActorData(), sportsInput());
@@ -136,7 +136,7 @@ it('rejects a duplicate slug with a validation problem and writes nothing', func
 });
 
 it('rolls the new category back when the audit row cannot be written', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     app()->instance(AuditRecorder::class, new FailingAuditRecorder);
 
     $attempt = fn (): mixed => app(SaveCategoryAction::class)->execute($user->toActorData(), sportsInput());
@@ -146,7 +146,7 @@ it('rolls the new category back when the audit row cannot be written', function 
 });
 
 it('reports an unknown category as not found without auditing', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
 
     $attempt = fn (): mixed => app(SaveCategoryAction::class)->execute($user->toActorData(), sportsInput(999));
 
@@ -155,7 +155,7 @@ it('reports an unknown category as not found without auditing', function (): voi
 });
 
 it('asks for the follow-up once when a saved category is renamed', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     $category = Category::factory()->create(['slug' => 'sports', 'name' => 'Athletics', 'color_token' => 'green', 'sort' => 1]);
     $followUp = new RecordingDirectoryFollowUp;
     app()->instance(DirectoryChangeFollowUp::class, $followUp);
@@ -167,7 +167,7 @@ it('asks for the follow-up once when a saved category is renamed', function (): 
 });
 
 it('skips the follow-up for a new category and for a change that keeps the name', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     $category = Category::factory()->create(['slug' => 'arts', 'name' => 'Sports', 'color_token' => 'blue', 'sort' => 4]);
     $followUp = new RecordingDirectoryFollowUp;
     app()->instance(DirectoryChangeFollowUp::class, $followUp);
@@ -180,7 +180,7 @@ it('skips the follow-up for a new category and for a change that keeps the name'
 });
 
 it('rolls the rename and its audit row back when the follow-up fails', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     $category = Category::factory()->create(['slug' => 'sports', 'name' => 'Athletics', 'color_token' => 'green', 'sort' => 1]);
     app()->instance(DirectoryChangeFollowUp::class, new RecordingDirectoryFollowUp(fails: true));
 

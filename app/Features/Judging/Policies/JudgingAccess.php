@@ -34,47 +34,47 @@ final readonly class JudgingAccess
 
     public function canViewProgress(ActorData $actor): bool
     {
-        return $actor->hasRole(Role::JpgAdmin, Role::SsgOfficer, Role::CoaMember, Role::TvpStaff);
+        return $actor->hasRole(Role::Admin, Role::Organizer, Role::Tabulator, Role::Publication);
     }
 
     public function canViewJudgeRecords(ActorData $actor): bool
     {
-        return $actor->hasRole(Role::JpgAdmin, Role::SsgOfficer, Role::CoaMember);
+        return $actor->hasRole(Role::Admin, Role::Organizer, Role::Tabulator);
     }
 
     public function canManageSetup(ActorData $actor): bool
     {
-        return $actor->hasRole(Role::SsgOfficer, Role::JpgAdmin);
+        return $actor->hasRole(Role::Organizer, Role::Admin);
     }
 
     public function canUseResetTools(ActorData $actor): bool
     {
-        return $actor->hasRole(Role::JpgAdmin);
+        return $actor->hasRole(Role::Admin);
     }
 
     public function canRequestUnlock(ActorData $actor): bool
     {
-        return $actor->hasRole(Role::SsgOfficer);
+        return $actor->hasRole(Role::Organizer);
     }
 
     public function canUnlock(ActorData $actor): bool
     {
-        return $actor->hasRole(Role::CoaMember);
+        return $actor->hasRole(Role::Tabulator);
     }
 
     public function canEnterScores(ActorData $actor): bool
     {
-        return $actor->hasRole(Role::CoaMember);
+        return $actor->hasRole(Role::Tabulator);
     }
 
     public function canAnswerRequest(ActorData $actor): bool
     {
-        return $actor->hasRole(Role::CoaMember);
+        return $actor->hasRole(Role::Tabulator);
     }
 
     public function canViewUnlockRequests(ActorData $actor): bool
     {
-        return $actor->hasRole(Role::SsgOfficer, Role::CoaMember);
+        return $actor->hasRole(Role::Organizer, Role::Tabulator);
     }
 
     public function canScore(ActorData $actor): bool

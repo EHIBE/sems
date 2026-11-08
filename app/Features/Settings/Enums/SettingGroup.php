@@ -48,8 +48,8 @@ enum SettingGroup: string
     public function editors(): array
     {
         return match ($this) {
-            self::Thresholds, self::Flags => [Role::JpgAdmin],
-            self::Privacy => [Role::SsgOfficer, Role::JpgAdmin],
+            self::Thresholds, self::Flags => [Role::Admin],
+            self::Privacy => [Role::Organizer, Role::Admin],
         };
     }
 

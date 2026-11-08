@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use App\Features\Accounts\Models\User;
 use App\Features\Audit\Tests\Support\AuditEntries;
-use App\Filament\Coa\Resources\AuditLogs\AuditLogResource as CoaAuditLogResource;
-use App\Filament\Coa\Resources\AuditLogs\Pages\ListAuditLogEntries as CoaListAuditLogEntries;
-use App\Filament\Jpg\Resources\AuditLogs\AuditLogResource as JpgAuditLogResource;
-use App\Filament\Jpg\Resources\AuditLogs\Pages\ListAuditLogEntries as JpgListAuditLogEntries;
+use App\Filament\Admin\Resources\AuditLogs\AuditLogResource as AdminAuditLogResource;
+use App\Filament\Admin\Resources\AuditLogs\Pages\ListAuditLogEntries as AdminListAuditLogEntries;
+use App\Filament\Tabulator\Resources\AuditLogs\AuditLogResource as TabulatorAuditLogResource;
+use App\Filament\Tabulator\Resources\AuditLogs\Pages\ListAuditLogEntries as TabulatorListAuditLogEntries;
 use App\Shared\Authorization\Role;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
@@ -20,10 +20,10 @@ function auditAccessUser(Role $role): User
     $factory = User::factory();
 
     return match ($role) {
-        Role::JpgAdmin => $factory->jpgAdmin()->create(),
-        Role::SsgOfficer => $factory->ssgOfficer()->create(),
-        Role::CoaMember => $factory->coaMember()->create(),
-        Role::TvpStaff => $factory->tvpStaff()->create(),
+        Role::Admin => $factory->admin()->create(),
+        Role::Organizer => $factory->organizer()->create(),
+        Role::Tabulator => $factory->tabulator()->create(),
+        Role::Publication => $factory->publication()->create(),
         Role::Volunteer => $factory->volunteer()->create(),
     };
 }
@@ -44,8 +44,8 @@ function auditAccessPanelResources(string $panel): array
 function auditAccessPanels(): array
 {
     return [
-        'coa panel' => ['coa', CoaListAuditLogEntries::class, Role::CoaMember],
-        'jpg panel' => ['jpg', JpgListAuditLogEntries::class, Role::JpgAdmin],
+        'tabulator panel' => ['tabulator', TabulatorListAuditLogEntries::class, Role::Tabulator],
+        'admin panel' => ['admin', AdminListAuditLogEntries::class, Role::Admin],
     ];
 }
 
@@ -57,7 +57,7 @@ function auditAccessDeniedPageRoles(): array
     $rows = [];
 
     foreach (auditAccessPanels() as $panelName => [$panel, $page]) {
-        foreach ([Role::SsgOfficer, Role::TvpStaff, Role::Volunteer] as $role) {
+        foreach ([Role::Organizer, Role::Publication, Role::Volunteer] as $role) {
             $rows[$role->value.' on the '.$panelName] = [$panel, $page, $role];
         }
     }
@@ -72,7 +72,7 @@ function auditAccessCrossPanelRoles(): array
 {
     $rows = [];
 
-    foreach (['coa' => Role::CoaMember, 'jpg' => Role::JpgAdmin] as $panel => $owner) {
+    foreach (['tabulator' => Role::Tabulator, 'admin' => Role::Admin] as $panel => $owner) {
         foreach (Role::cases() as $role) {
             if ($role !== $owner) {
                 $rows[$role->value.' on the '.$panel.' panel'] = [$panel, $role];
@@ -105,8 +105,8 @@ it('refuses the audit log to a guest', function (string $panel, string $page): v
 
     Livewire::test($page)->assertForbidden();
 })->with([
-    'coa panel' => ['coa', CoaListAuditLogEntries::class],
-    'jpg panel' => ['jpg', JpgListAuditLogEntries::class],
+    'tabulator panel' => ['tabulator', TabulatorListAuditLogEntries::class],
+    'admin panel' => ['admin', AdminListAuditLogEntries::class],
 ]);
 
 it('serves the audit log page to the role that owns the panel', function (string $panel, Role $role): void {
@@ -114,8 +114,8 @@ it('serves the audit log page to the role that owns the panel', function (string
 
     get('/'.$panel.'/audit-log')->assertOk();
 })->with([
-    'coa panel' => ['coa', Role::CoaMember],
-    'jpg panel' => ['jpg', Role::JpgAdmin],
+    'tabulator panel' => ['tabulator', Role::Tabulator],
+    'admin panel' => ['admin', Role::Admin],
 ]);
 
 it('keeps every other role out of the audit log page of a panel', function (string $panel, Role $role): void {
@@ -125,20 +125,20 @@ it('keeps every other role out of the audit log page of a panel', function (stri
 })->with(auditAccessCrossPanelRoles());
 
 it('keeps a deactivated COA member out of the audit log page', function (): void {
-    actingAs(User::factory()->coaMember()->inactive()->create());
+    actingAs(User::factory()->tabulator()->inactive()->create());
 
-    get('/coa/audit-log')->assertForbidden();
+    get('/tabulator/audit-log')->assertForbidden();
 });
 
 it('sends a guest to the login of the panel instead of the audit log', function (string $panel): void {
     get('/'.$panel.'/audit-log')->assertRedirect('/'.$panel.'/login');
-})->with(['coa', 'jpg']);
+})->with(['tabulator', 'admin']);
 
 it('registers the audit log resource in the COA and JPG panels only', function (): void {
-    expect(auditAccessPanelResources('coa'))->toContain(CoaAuditLogResource::class);
-    expect(auditAccessPanelResources('coa'))->not->toContain(JpgAuditLogResource::class);
-    expect(auditAccessPanelResources('jpg'))->toContain(JpgAuditLogResource::class);
-    expect(auditAccessPanelResources('jpg'))->not->toContain(CoaAuditLogResource::class);
-    expect(auditAccessPanelResources('ssg'))->not->toContain(CoaAuditLogResource::class, JpgAuditLogResource::class);
-    expect(auditAccessPanelResources('tvp'))->not->toContain(CoaAuditLogResource::class, JpgAuditLogResource::class);
+    expect(auditAccessPanelResources('tabulator'))->toContain(TabulatorAuditLogResource::class);
+    expect(auditAccessPanelResources('tabulator'))->not->toContain(AdminAuditLogResource::class);
+    expect(auditAccessPanelResources('admin'))->toContain(AdminAuditLogResource::class);
+    expect(auditAccessPanelResources('admin'))->not->toContain(TabulatorAuditLogResource::class);
+    expect(auditAccessPanelResources('organizer'))->not->toContain(TabulatorAuditLogResource::class, AdminAuditLogResource::class);
+    expect(auditAccessPanelResources('publication'))->not->toContain(TabulatorAuditLogResource::class, AdminAuditLogResource::class);
 });

@@ -27,7 +27,7 @@ afterEach(function (): void {
 
 function healthSciencesInBlue(PublicRankingWorld $world): void
 {
-    resolve(SaveDepartmentAction::class)->execute(Releases::staff('ssg_officer'), new SaveDepartmentData(
+    resolve(SaveDepartmentAction::class)->execute(Releases::staff('organizer'), new SaveDepartmentData(
         id: $world->departmentId('CHS'),
         code: 'CHS',
         name: 'College of Health Sciences',
@@ -116,7 +116,7 @@ it('recomputes the standings when a category is renamed', function (): void {
     $world->approve($world->event('Basketball'), ['BC', 'CEAT', 'CEAS', 'SHS', 'CHS'], FixtureStandings::at('2026-12-15 08:00:00'));
     computedStandings($world);
 
-    resolve(SaveCategoryAction::class)->execute(Releases::staff('ssg_officer'), new SaveCategoryData(
+    resolve(SaveCategoryAction::class)->execute(Releases::staff('organizer'), new SaveCategoryData(
         id: $world->categoryId(),
         slug: 'athletics',
         name: 'Athletics',

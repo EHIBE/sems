@@ -39,37 +39,37 @@ it('resets a volunteer password so only the new one works, and ends every token 
         ->assertOk()
         ->assertJsonPath('user.must_change_password', true);
 })->with([
-    'ssg officer' => [Role::SsgOfficer],
-    'jpg administrator' => [Role::JpgAdmin],
+    'organizer' => [Role::Organizer],
+    'admin' => [Role::Admin],
 ]);
 
-it('lets only a jpg administrator reset a staff password', function (): void {
-    $admin = Support::userWithRole(Role::JpgAdmin);
-    $coa = User::factory()->coaMember()->create();
-    Support::startSession($coa);
+it('lets only a admin reset a staff password', function (): void {
+    $admin = Support::userWithRole(Role::Admin);
+    $tabulator = User::factory()->tabulator()->create();
+    Support::startSession($tabulator);
 
-    $created = app(ResetStaffPasswordAction::class)->execute($admin->toActorData(), new AccountTargetData($coa->id));
+    $created = app(ResetStaffPasswordAction::class)->execute($admin->toActorData(), new AccountTargetData($tabulator->id));
 
-    expect(Support::passwordMatches($coa, $created->initialPassword))->toBeTrue()
-        ->and($coa->refresh()->must_change_password)->toBeTrue()
-        ->and(Support::sessionCount($coa))->toBe(0);
+    expect(Support::passwordMatches($tabulator, $created->initialPassword))->toBeTrue()
+        ->and($tabulator->refresh()->must_change_password)->toBeTrue()
+        ->and(Support::sessionCount($tabulator))->toBe(0);
 });
 
-it('refuses a staff password reset by every role except the jpg administrator', function (Role $role): void {
+it('refuses a staff password reset by every role except the admin', function (Role $role): void {
     $actor = Support::userWithRole($role);
-    $coa = User::factory()->coaMember()->create();
+    $tabulator = User::factory()->tabulator()->create();
 
-    expect(fn () => app(ResetStaffPasswordAction::class)->execute($actor->toActorData(), new AccountTargetData($coa->id)))
+    expect(fn () => app(ResetStaffPasswordAction::class)->execute($actor->toActorData(), new AccountTargetData($tabulator->id)))
         ->toThrow(AuthorizationException::class);
 
-    expect(Support::passwordMatches($coa, 'password'))->toBeTrue()
+    expect(Support::passwordMatches($tabulator, 'password'))->toBeTrue()
         ->and(Support::audit('auth.denied'))->toHaveCount(1)
         ->and(Support::audit('auth.denied')[0]['reason'])->toBe('Denied accounts ability: resetPassword')
         ->and(Support::audit('account.password_reset'))->toBe([]);
 })->with([
-    'ssg officer' => [Role::SsgOfficer],
-    'coa member' => [Role::CoaMember],
-    'tvp staff' => [Role::TvpStaff],
+    'organizer' => [Role::Organizer],
+    'tabulator' => [Role::Tabulator],
+    'publication staff' => [Role::Publication],
     'volunteer' => [Role::Volunteer],
 ]);
 
@@ -83,27 +83,27 @@ it('refuses a volunteer password reset by the roles that may not manage voluntee
     expect(Support::passwordMatches($volunteer, 'password'))->toBeTrue()
         ->and(Support::audit('auth.denied'))->toHaveCount(1);
 })->with([
-    'coa member' => [Role::CoaMember],
-    'tvp staff' => [Role::TvpStaff],
+    'tabulator' => [Role::Tabulator],
+    'publication staff' => [Role::Publication],
     'volunteer' => [Role::Volunteer],
 ]);
 
 it('keeps each reset action to its own kind of account', function (): void {
-    $admin = Support::userWithRole(Role::JpgAdmin);
+    $admin = Support::userWithRole(Role::Admin);
     $volunteer = User::factory()->volunteer()->create();
-    $coa = User::factory()->coaMember()->create();
+    $tabulator = User::factory()->tabulator()->create();
 
     expect(fn () => app(ResetStaffPasswordAction::class)->execute($admin->toActorData(), new AccountTargetData($volunteer->id)))
         ->toThrow(ModelNotFoundException::class)
-        ->and(fn () => app(ResetVolunteerPasswordAction::class)->execute($admin->toActorData(), new AccountTargetData($coa->id)))
+        ->and(fn () => app(ResetVolunteerPasswordAction::class)->execute($admin->toActorData(), new AccountTargetData($tabulator->id)))
         ->toThrow(ModelNotFoundException::class);
 
     expect(Support::passwordMatches($volunteer, 'password'))->toBeTrue()
-        ->and(Support::passwordMatches($coa, 'password'))->toBeTrue();
+        ->and(Support::passwordMatches($tabulator, 'password'))->toBeTrue();
 });
 
 it('records the reset with the reason and never the password', function (): void {
-    $officer = Support::userWithRole(Role::SsgOfficer);
+    $officer = Support::userWithRole(Role::Organizer);
     $volunteer = User::factory()->volunteer()->create();
 
     $created = app(ResetVolunteerPasswordAction::class)->execute($officer->toActorData(), new AccountTargetData($volunteer->id, 'Forgot it'));
@@ -119,7 +119,7 @@ it('records the reset with the reason and never the password', function (): void
 });
 
 it('issues a different password on every reset', function (): void {
-    $officer = Support::userWithRole(Role::SsgOfficer);
+    $officer = Support::userWithRole(Role::Organizer);
     $volunteer = User::factory()->volunteer()->create();
     $action = app(ResetVolunteerPasswordAction::class);
 

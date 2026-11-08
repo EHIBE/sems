@@ -31,10 +31,10 @@ function staffFor(StaffPanel $panel): User
     $factory = User::factory();
 
     return match ($panel) {
-        StaffPanel::Jpg => $factory->jpgAdmin()->create(['email' => 'jpg@example.test']),
-        StaffPanel::Ssg => $factory->ssgOfficer()->create(['email' => 'ssg@example.test']),
-        StaffPanel::Coa => $factory->coaMember()->create(['email' => 'coa@example.test']),
-        StaffPanel::Tvp => $factory->tvpStaff()->create(['email' => 'tvp@example.test']),
+        StaffPanel::Admin => $factory->admin()->create(['email' => 'jpg@example.test']),
+        StaffPanel::Organizer => $factory->organizer()->create(['email' => 'ssg@example.test']),
+        StaffPanel::Tabulator => $factory->tabulator()->create(['email' => 'coa@example.test']),
+        StaffPanel::Publication => $factory->publication()->create(['email' => 'tvp@example.test']),
     };
 }
 
@@ -53,7 +53,7 @@ it('shows a guest the SEMS lockup, the organisation logo and the purpose of the 
     get('/'.$panel->value.'/login')
         ->assertOk()
         ->assertSee('images/brand/sems-lockup-dark.svg', false)
-        ->assertSee('images/brand/'.$panel->value.'.png', false)
+        ->assertSee($panel->logoPath(), false)
         ->assertSee($panel->organisation().' logo')
         ->assertSee('Sign in to SEMS '.$panel->label())
         ->assertSee($panel->purpose())
@@ -75,8 +75,8 @@ it('signs in an active user of the panel', function (StaffPanel $panel): void {
 })->with(StaffPanel::cases());
 
 it('answers a wrong password and an unknown email with the same message', function (): void {
-    $user = staffFor(StaffPanel::Coa);
-    Filament::setCurrentPanel('coa');
+    $user = staffFor(StaffPanel::Tabulator);
+    Filament::setCurrentPanel('tabulator');
 
     Livewire::test(SemsLogin::class)
         ->set('data.email', $user->email)
@@ -94,7 +94,7 @@ it('answers a wrong password and an unknown email with the same message', functi
 });
 
 it('refuses an inactive account and an account of another panel with the same message', function (User $user): void {
-    Filament::setCurrentPanel('coa');
+    Filament::setCurrentPanel('tabulator');
 
     Livewire::test(SemsLogin::class)
         ->set('data.email', $user->email)
@@ -104,14 +104,14 @@ it('refuses an inactive account and an account of another panel with the same me
 
     assertGuest();
 })->with([
-    'inactive coa member' => fn (): User => User::factory()->coaMember()->inactive()->create(['email' => 'off@example.test']),
-    'ssg officer' => fn (): User => User::factory()->ssgOfficer()->create(['email' => 'ssg@example.test']),
-    'tvp staff' => fn (): User => User::factory()->tvpStaff()->create(['email' => 'tvp@example.test']),
+    'inactive tabulator' => fn (): User => User::factory()->tabulator()->inactive()->create(['email' => 'off@example.test']),
+    'organizer' => fn (): User => User::factory()->organizer()->create(['email' => 'ssg@example.test']),
+    'publication staff' => fn (): User => User::factory()->publication()->create(['email' => 'tvp@example.test']),
 ]);
 
 it('throttles after five attempts and does not sign in on the sixth', function (): void {
-    $user = staffFor(StaffPanel::Coa);
-    Filament::setCurrentPanel('coa');
+    $user = staffFor(StaffPanel::Tabulator);
+    Filament::setCurrentPanel('tabulator');
 
     $component = Livewire::test(SemsLogin::class);
 
@@ -136,7 +136,7 @@ it('throttles after five attempts and does not sign in on the sixth', function (
 it('shows the privacy notice as escaped text with its line breaks kept', function (): void {
     storePrivacyNotice("<script>alert(1)</script>\nScores only, no photos.");
 
-    get('/ssg/login')
+    get('/organizer/login')
         ->assertOk()
         ->assertSee('Privacy notice')
         ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false)
@@ -147,7 +147,7 @@ it('shows the privacy notice as escaped text with its line breaks kept', functio
 it('renders the privacy notice block as exactly this escaped markup', function (): void {
     storePrivacyNotice("<b>Scores</b> & ranks only.\nNo photos.");
 
-    $html = get('/coa/login')->assertOk()->getContent();
+    $html = get('/tabulator/login')->assertOk()->getContent();
 
     preg_match('#<section class="sems-login-notice".*?</section>#s', is_string($html) ? $html : '', $matches);
 
@@ -162,14 +162,14 @@ it('renders the privacy notice block as exactly this escaped markup', function (
 it('hides the privacy notice block when the notice is blank', function (): void {
     storePrivacyNotice("  \n ");
 
-    get('/coa/login')
+    get('/tabulator/login')
         ->assertOk()
         ->assertDontSee('sems-login-notice', false)
         ->assertDontSee('Privacy notice');
 });
 
 it('still offers sign in without the notice when the notice cannot be read', function (): void {
-    $user = staffFor(StaffPanel::Coa);
+    $user = staffFor(StaffPanel::Tabulator);
 
     app()->instance(SettingsReader::class, new class implements SettingsReader
     {
@@ -189,12 +189,12 @@ it('still offers sign in without the notice when the notice cannot be read', fun
         }
     });
 
-    get('/coa/login')
+    get('/tabulator/login')
         ->assertOk()
-        ->assertSee(StaffPanel::Coa->purpose())
+        ->assertSee(StaffPanel::Tabulator->purpose())
         ->assertDontSee('sems-login-notice', false);
 
-    Filament::setCurrentPanel('coa');
+    Filament::setCurrentPanel('tabulator');
 
     Livewire::test(SemsLogin::class)
         ->set('data.email', $user->email)

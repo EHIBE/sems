@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace App\Providers\Filament;
 
-use App\Filament\Coa\Pages\ReviewQueuePage;
-use App\Filament\Tvp\Resources\ResultFeed\ResultFeedResource;
+use App\Filament\Publication\Resources\ResultFeed\ResultFeedResource;
+use App\Filament\Tabulator\Pages\ReviewQueuePage;
 
 enum PanelLanding: string
 {
-    case Coa = 'coa';
-    case Tvp = 'tvp';
+    case Tabulator = 'tabulator';
+    case Publication = 'publication';
 
     public function url(): string
     {
         return match ($this) {
-            self::Coa => ReviewQueuePage::getUrl(panel: $this->value),
-            self::Tvp => ResultFeedResource::getUrl('index', panel: $this->value),
+            self::Tabulator => ReviewQueuePage::getUrl(panel: $this->value),
+            self::Publication => ResultFeedResource::getUrl('index', panel: $this->value),
         };
     }
 }

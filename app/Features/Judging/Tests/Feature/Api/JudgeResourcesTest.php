@@ -154,7 +154,7 @@ it('serialises the nested objects of a judge round as the documentation lists th
 it('never lets any judge endpoint show another judge, a rank, a total, progress or a verification state', function (): void {
     $scene = JudgingWorld::scene();
     JudgingFlow::everyoneLocks($scene, $scene->roundId(), [9000, 8000, 7000]);
-    resolve(UnlockJudgeRoundAction::class)->execute(JudgingWorld::coa(), new UnlockRoundData($scene->seat(1)->assignmentId, $scene->roundId(), 'The judge mixed up two entries.'));
+    resolve(UnlockJudgeRoundAction::class)->execute(JudgingWorld::tabulator(), new UnlockRoundData($scene->seat(1)->assignmentId, $scene->roundId(), 'The judge mixed up two entries.'));
     $token = JudgingWorld::token($scene->seat(0));
     $responses = [
         ['allowed' => ['assignment_id'], 'response' => JudgeApi::json('GET', JudgeApi::url('api.judge.assignments'), $token)],

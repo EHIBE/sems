@@ -23,10 +23,10 @@ final class LocalAccountsSeeder extends Seeder
     private const array ENVIRONMENTS = ['local', 'testing'];
 
     private const array STAFF = [
-        ['name' => 'JPG', 'username' => 'jpg', 'email' => 'aa@aa.com', 'role' => Role::JpgAdmin],
-        ['name' => 'SSG', 'username' => 'ssg', 'email' => 'bb@bb.com', 'role' => Role::SsgOfficer],
-        ['name' => 'COA', 'username' => 'coa', 'email' => 'cc@cc.com', 'role' => Role::CoaMember],
-        ['name' => 'TVP', 'username' => 'tvp', 'email' => 'dd@dd.com', 'role' => Role::TvpStaff],
+        ['name' => 'JPG', 'username' => 'jpg', 'email' => 'aa@aa.com', 'role' => Role::Admin],
+        ['name' => 'SSG', 'username' => 'ssg', 'email' => 'bb@bb.com', 'role' => Role::Organizer],
+        ['name' => 'COA', 'username' => 'coa', 'email' => 'cc@cc.com', 'role' => Role::Tabulator],
+        ['name' => 'TVP', 'username' => 'tvp', 'email' => 'dd@dd.com', 'role' => Role::Publication],
     ];
 
     private const array VOLUNTEERS = [

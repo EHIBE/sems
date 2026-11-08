@@ -19,8 +19,8 @@ use Tests\Support\CanonicalJson;
 use function Pest\Laravel\assertDatabaseCount;
 use function Pest\Laravel\assertDatabaseHas;
 
-it('lets a jpg administrator create a staff account for every staff role', function (Role $role): void {
-    $admin = Support::userWithRole(Role::JpgAdmin);
+it('lets a admin create a staff account for every staff role', function (Role $role): void {
+    $admin = Support::userWithRole(Role::Admin);
 
     $created = app(CreateStaffUserAction::class)->execute(
         $admin->toActorData(),
@@ -38,14 +38,14 @@ it('lets a jpg administrator create a staff account for every staff role', funct
         ->and($created->username)->toBe($user->username)
         ->and(Support::passwordMatches($user, $created->initialPassword))->toBeTrue();
 })->with([
-    'jpg administrator' => [Role::JpgAdmin],
-    'ssg officer' => [Role::SsgOfficer],
-    'coa member' => [Role::CoaMember],
-    'tvp staff' => [Role::TvpStaff],
+    'admin' => [Role::Admin],
+    'organizer' => [Role::Organizer],
+    'tabulator' => [Role::Tabulator],
+    'publication staff' => [Role::Publication],
 ]);
 
 it('generates a different password that meets the production password rule each time', function (): void {
-    $admin = Support::userWithRole(Role::JpgAdmin)->toActorData();
+    $admin = Support::userWithRole(Role::Admin)->toActorData();
     $action = app(CreateStaffUserAction::class);
     $rule = Password::min(12)->mixedCase()->letters()->numbers()->symbols();
 
@@ -62,14 +62,14 @@ it('generates a different password that meets the production password rule each 
 it('lets the console bootstrap the first administrator as the system actor', function (): void {
     $created = app(CreateStaffUserAction::class)->execute(
         ActorData::system(),
-        Support::newStaff(Role::JpgAdmin, 'first.admin', 'first@example.test'),
+        Support::newStaff(Role::Admin, 'first.admin', 'first@example.test'),
     );
 
-    assertDatabaseHas('users', ['id' => $created->userId, 'role' => 'jpg_admin']);
+    assertDatabaseHas('users', ['id' => $created->userId, 'role' => 'admin']);
     expect(Support::audit('account.created')[0]['actor_type'])->toBe('system');
 });
 
-it('refuses every role except the jpg administrator and audits the denial', function (Role $role): void {
+it('refuses every role except the admin and audits the denial', function (Role $role): void {
     $actor = Support::userWithRole($role);
 
     expect(fn () => app(CreateStaffUserAction::class)->execute($actor->toActorData(), Support::newStaff()))
@@ -84,9 +84,9 @@ it('refuses every role except the jpg administrator and audits the denial', func
         ->and($denied[0]['reason'])->toBe('Denied accounts ability: createStaff')
         ->and(Support::audit('account.created'))->toBe([]);
 })->with([
-    'ssg officer' => [Role::SsgOfficer],
-    'coa member' => [Role::CoaMember],
-    'tvp staff' => [Role::TvpStaff],
+    'organizer' => [Role::Organizer],
+    'tabulator' => [Role::Tabulator],
+    'publication staff' => [Role::Publication],
     'volunteer' => [Role::Volunteer],
 ]);
 
@@ -100,7 +100,7 @@ it('refuses a judge actor', function (): void {
 });
 
 it('refuses the volunteer role for a staff account', function (): void {
-    $admin = Support::userWithRole(Role::JpgAdmin);
+    $admin = Support::userWithRole(Role::Admin);
 
     expect(fn () => app(CreateStaffUserAction::class)->execute($admin->toActorData(), Support::newStaff(Role::Volunteer)))
         ->toThrow(ValidationException::class);
@@ -109,10 +109,10 @@ it('refuses the volunteer role for a staff account', function (): void {
 });
 
 it('rejects invalid staff details', function (string $name, string $username, string $email, string $field): void {
-    $admin = Support::userWithRole(Role::JpgAdmin);
+    $admin = Support::userWithRole(Role::Admin);
 
     try {
-        app(CreateStaffUserAction::class)->execute($admin->toActorData(), new NewStaffUserData($name, $username, $email, Role::CoaMember));
+        app(CreateStaffUserAction::class)->execute($admin->toActorData(), new NewStaffUserData($name, $username, $email, Role::Tabulator));
         $errors = [];
     } catch (ValidationException $validationException) {
         $errors = array_keys($validationException->errors());
@@ -124,18 +124,18 @@ it('rejects invalid staff details', function (string $name, string $username, st
 })->with([
     'empty name' => ['  ', 'coa.one', 'coa@example.test', 'name'],
     'name too long' => [str_repeat('n', 256), 'coa.one', 'coa@example.test', 'name'],
-    'username too short' => ['Coa One', 'ab', 'coa@example.test', 'username'],
-    'username with spaces' => ['Coa One', 'coa one', 'coa@example.test', 'username'],
-    'username with markup' => ['Coa One', 'coa<script>', 'coa@example.test', 'username'],
-    'empty email' => ['Coa One', 'coa.one', '', 'email'],
-    'malformed email' => ['Coa One', 'coa.one', 'not-an-email', 'email'],
+    'username too short' => ['Tabulator One', 'ab', 'coa@example.test', 'username'],
+    'username with spaces' => ['Tabulator One', 'tabulator one', 'coa@example.test', 'username'],
+    'username with markup' => ['Tabulator One', 'coa<script>', 'coa@example.test', 'username'],
+    'empty email' => ['Tabulator One', 'coa.one', '', 'email'],
+    'malformed email' => ['Tabulator One', 'coa.one', 'not-an-email', 'email'],
 ]);
 
 it('treats a username and email that differ only by case as the same', function (string $username, string $email, string $field): void {
-    $admin = User::factory()->jpgAdmin()->create(['username' => 'admin', 'email' => 'admin@example.test']);
+    $admin = User::factory()->admin()->create(['username' => 'admin', 'email' => 'admin@example.test']);
 
     try {
-        app(CreateStaffUserAction::class)->execute($admin->toActorData(), Support::newStaff(Role::CoaMember, $username, $email));
+        app(CreateStaffUserAction::class)->execute($admin->toActorData(), Support::newStaff(Role::Tabulator, $username, $email));
         $errors = [];
     } catch (ValidationException $validationException) {
         $errors = array_keys($validationException->errors());
@@ -149,11 +149,11 @@ it('treats a username and email that differ only by case as the same', function 
 ]);
 
 it('stores the username and email in their normalised form', function (): void {
-    $admin = Support::userWithRole(Role::JpgAdmin);
+    $admin = Support::userWithRole(Role::Admin);
 
     $created = app(CreateStaffUserAction::class)->execute(
         $admin->toActorData(),
-        Support::newStaff(Role::TvpStaff, '  TVP.Lead ', ' Lead@Example.TEST '),
+        Support::newStaff(Role::Publication, '  TVP.Lead ', ' Lead@Example.TEST '),
     );
 
     $user = User::query()->findOrFail($created->userId);
@@ -163,7 +163,7 @@ it('stores the username and email in their normalised form', function (): void {
 });
 
 it('writes one audit row without any password and links it to the new account', function (): void {
-    $admin = Support::userWithRole(Role::JpgAdmin);
+    $admin = Support::userWithRole(Role::Admin);
 
     $created = app(CreateStaffUserAction::class)->execute($admin->toActorData(), Support::newStaff());
 
@@ -174,12 +174,12 @@ it('writes one audit row without any password and links it to the new account', 
         ->and($rows[0]['actor_id'])->toBe($admin->id)
         ->and($rows[0]['subject_type'])->toBe('user')
         ->and($rows[0]['subject_id'])->toBe($created->userId)
-        ->and(CanonicalJson::of($rows[0]['after']))->toBe(CanonicalJson::of(['username' => 'coa.one', 'role' => 'coa_member', 'active' => true]))
+        ->and(CanonicalJson::of($rows[0]['after']))->toBe(CanonicalJson::of(['username' => 'coa.one', 'role' => 'tabulator', 'active' => true]))
         ->and(Support::everythingAudited())->not->toContain($created->initialPassword);
 });
 
 it('creates no account when the audit row cannot be written', function (): void {
-    $admin = Support::userWithRole(Role::JpgAdmin);
+    $admin = Support::userWithRole(Role::Admin);
 
     app()->instance(AuditRecorder::class, new class implements AuditRecorder
     {

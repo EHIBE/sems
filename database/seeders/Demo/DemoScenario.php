@@ -27,14 +27,14 @@ final class DemoScenario
     ];
 
     public const array STAFF = [
-        ['role' => Role::JpgAdmin, 'username' => 'demo.jpg', 'name' => 'Demo JPG Admin'],
-        ['role' => Role::SsgOfficer, 'username' => 'demo.ssg1', 'name' => 'Demo SSG Officer One'],
-        ['role' => Role::SsgOfficer, 'username' => 'demo.ssg2', 'name' => 'Demo SSG Officer Señorita Malinawon-Dalisay'],
-        ['role' => Role::CoaMember, 'username' => 'demo.coa1', 'name' => 'Demo COA Member One'],
-        ['role' => Role::CoaMember, 'username' => 'demo.coa2', 'name' => 'Demo COA Member Two'],
-        ['role' => Role::CoaMember, 'username' => 'demo.coa3', 'name' => 'Demo COA Member Ñora Pagdanganan-Liwanag'],
-        ['role' => Role::TvpStaff, 'username' => 'demo.tvp1', 'name' => 'Demo TVP Staff One'],
-        ['role' => Role::TvpStaff, 'username' => 'demo.tvp2', 'name' => 'Demo TVP Staff Two'],
+        ['role' => Role::Admin, 'username' => 'demo.jpg', 'name' => 'Demo JPG Admin'],
+        ['role' => Role::Organizer, 'username' => 'demo.ssg1', 'name' => 'Demo SSG Officer One'],
+        ['role' => Role::Organizer, 'username' => 'demo.ssg2', 'name' => 'Demo SSG Officer Señorita Malinawon-Dalisay'],
+        ['role' => Role::Tabulator, 'username' => 'demo.coa1', 'name' => 'Demo COA Member One'],
+        ['role' => Role::Tabulator, 'username' => 'demo.coa2', 'name' => 'Demo COA Member Two'],
+        ['role' => Role::Tabulator, 'username' => 'demo.coa3', 'name' => 'Demo COA Member Ñora Pagdanganan-Liwanag'],
+        ['role' => Role::Publication, 'username' => 'demo.tvp1', 'name' => 'Demo TVP Staff One'],
+        ['role' => Role::Publication, 'username' => 'demo.tvp2', 'name' => 'Demo TVP Staff Two'],
     ];
 
     public const array VOLUNTEERS = [

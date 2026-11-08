@@ -272,7 +272,7 @@ it('follows a COA unlock: the locked revision stays, the next revision opens wit
 
     expect(JudgeApi::body(JudgeApi::json('GET', JudgeApi::url('api.judge.rounds.my-scores', $scene->roundId()), $token))['locked'])->toBeTrue();
 
-    resolve(UnlockJudgeRoundAction::class)->execute(JudgingWorld::coa(), new UnlockRoundData($seat->assignmentId, $scene->roundId(), 'The judge mixed up two entries.'));
+    resolve(UnlockJudgeRoundAction::class)->execute(JudgingWorld::tabulator(), new UnlockRoundData($seat->assignmentId, $scene->roundId(), 'The judge mixed up two entries.'));
 
     $reopened = JudgeApi::body(JudgeApi::json('GET', JudgeApi::url('api.judge.rounds.my-scores', $scene->roundId()), $token));
 

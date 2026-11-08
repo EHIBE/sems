@@ -41,24 +41,24 @@ final class UserFactory extends Factory
         ];
     }
 
-    public function jpgAdmin(): static
+    public function admin(): static
     {
-        return $this->staff(Role::JpgAdmin);
+        return $this->staff(Role::Admin);
     }
 
-    public function ssgOfficer(): static
+    public function organizer(): static
     {
-        return $this->staff(Role::SsgOfficer);
+        return $this->staff(Role::Organizer);
     }
 
-    public function coaMember(): static
+    public function tabulator(): static
     {
-        return $this->staff(Role::CoaMember);
+        return $this->staff(Role::Tabulator);
     }
 
-    public function tvpStaff(): static
+    public function publication(): static
     {
-        return $this->staff(Role::TvpStaff);
+        return $this->staff(Role::Publication);
     }
 
     public function volunteer(): static

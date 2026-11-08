@@ -9,19 +9,19 @@ use App\Shared\Authorization\ActorData;
 final readonly class DemoCast
 {
     /**
-     * @param  list<ActorData>  $coa
+     * @param  list<ActorData>  $tabulator
      * @param  list<ActorData>  $volunteers
      */
     public function __construct(
-        public ActorData $jpg,
-        public ActorData $ssg,
-        public array $coa,
+        public ActorData $adminUser,
+        public ActorData $organizer,
+        public array $tabulator,
         public array $volunteers,
     ) {}
 
-    public function coa(int $index = 0): ActorData
+    public function tabulator(int $index = 0): ActorData
     {
-        return $this->coa[$index % count($this->coa)];
+        return $this->tabulator[$index % count($this->tabulator)];
     }
 
     public function volunteerFor(int $eventIndex): ActorData

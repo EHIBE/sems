@@ -54,7 +54,7 @@ function endToEndNumber(mixed $value): int
 }
 
 /**
- * @return array{edition: Edition, event: int, entries: array<string, int>, volunteer: User, coa: User}
+ * @return array{edition: Edition, event: int, entries: array<string, int>, volunteer: User, tabulator: User}
  */
 function endToEndWorld(): array
 {
@@ -77,9 +77,9 @@ function endToEndWorld(): array
     $volunteer = User::factory()->volunteer()->createOne(['username' => 'vic', 'name' => 'Victor Volunteer']);
     VolunteerAssignmentFactory::new()->forEvent($event->id)->forVolunteer($volunteer->id)->primary()->createOne();
 
-    $coa = User::factory()->coaMember()->createOne();
+    $tabulator = User::factory()->tabulator()->createOne();
 
-    return ['edition' => $edition, 'event' => $event->id, 'entries' => $entries, 'volunteer' => $volunteer, 'coa' => $coa];
+    return ['edition' => $edition, 'event' => $event->id, 'entries' => $entries, 'volunteer' => $volunteer, 'tabulator' => $tabulator];
 }
 
 /**
@@ -144,9 +144,9 @@ it('takes a result from the volunteer phone to the public page only after COA ap
     getJson('/api/v1/public/standings')->assertNotFound();
     get('/board/standings.json')->assertNotFound();
 
-    $coa = $world['coa']->toActorData();
-    resolve(OpenResultAction::class)->execute($coa, new OpenResultData($versionId, 1));
-    resolve(ApproveResultAction::class)->execute($coa, new ApproveResultData($versionId, 1));
+    $tabulator = $world['tabulator']->toActorData();
+    resolve(OpenResultAction::class)->execute($tabulator, new OpenResultData($versionId, 1));
+    resolve(ApproveResultAction::class)->execute($tabulator, new ApproveResultData($versionId, 1));
 
     $version = DB::table('result_versions')->where('id', $versionId)->first();
 

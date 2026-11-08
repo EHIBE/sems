@@ -31,22 +31,22 @@ it('loads into each panel exactly the resources kept in that panel folder', func
     $resources = array_values(array_filter(panelFolderClasses($folder, 'Resources'), fn (string $class): bool => str_ends_with($class, 'Resource')));
 
     expect(array_values(Filament::getPanel($panel)->getResources()))->toEqualCanonicalizing($resources);
-})->with([['jpg', 'Jpg'], ['ssg', 'Ssg'], ['coa', 'Coa'], ['tvp', 'Tvp']]);
+})->with([['admin', 'Admin'], ['organizer', 'Organizer'], ['tabulator', 'Tabulator'], ['publication', 'Publication']]);
 
 it('loads into each panel the pages kept in that panel folder and none of another panel', function (string $panel, string $folder): void {
     $pages = Filament::getPanel($panel)->getPages();
 
     expect($pages)->toContain(...panelFolderClasses($folder, 'Pages'));
 
-    foreach (array_diff(['Jpg', 'Ssg', 'Coa', 'Tvp'], [$folder]) as $other) {
+    foreach (array_diff(['Admin', 'Organizer', 'Tabulator', 'Publication'], [$folder]) as $other) {
         expect($pages)->not->toContain(...panelFolderClasses($other, 'Pages'));
     }
-})->with([['jpg', 'Jpg'], ['ssg', 'Ssg'], ['coa', 'Coa'], ['tvp', 'Tvp']]);
+})->with([['admin', 'Admin'], ['organizer', 'Organizer'], ['tabulator', 'Tabulator'], ['publication', 'Publication']]);
 
 it('boots every real panel on its own path', function (string $path): void {
     get('/'.$path.'/login')->assertOk();
-})->with(['jpg', 'ssg', 'coa', 'tvp']);
+})->with(['admin', 'organizer', 'tabulator', 'publication']);
 
 it('keeps the panel behind its own login and sends guests there', function (string $path): void {
     get('/'.$path)->assertRedirect('/'.$path.'/login');
-})->with(['jpg', 'ssg', 'coa', 'tvp']);
+})->with(['admin', 'organizer', 'tabulator', 'publication']);

@@ -26,7 +26,7 @@ final class TieDecisionFactory extends Factory
             'edition_id' => EditionFactory::new(),
             'department_ids' => [1, 2],
             'decided_order' => [2, 1],
-            'decided_by' => UserFactory::new()->coaMember(),
+            'decided_by' => UserFactory::new()->tabulator(),
             'reason' => 'The score sheets show the second department ahead.',
         ];
     }

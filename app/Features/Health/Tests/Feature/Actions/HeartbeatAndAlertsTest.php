@@ -6,7 +6,7 @@ use App\Features\Health\Actions\EvaluateHealthAlertsAction;
 use App\Features\Health\Actions\RecordHeartbeatAction;
 use App\Features\Health\DTOs\BackupArchiveData;
 use App\Features\Health\Enums\AlertKind;
-use App\Features\Health\Events\JpgAlertRaised;
+use App\Features\Health\Events\AdminAlertRaised;
 use App\Features\Health\Exceptions\ForbiddenException;
 use App\Features\Health\Models\Queries\DiskFreeQuery;
 use App\Features\Health\Support\HealthCacheKeys;
@@ -44,7 +44,7 @@ function healthBackupAndDisk(?int $backupAgeSeconds = 600, bool $diskIsFull = fa
 
 function healthAlertWorld(?int $releaseLagSeconds = null, ?int $tickAgoSeconds = 30, int $failedJobs = 0, ?int $backupAgeSeconds = 600, bool $diskIsFull = false): void
 {
-    Event::fake([JpgAlertRaised::class]);
+    Event::fake([AdminAlertRaised::class]);
     HealthWorld::freezeClock();
     EditionFactory::new()->real()->active()->createOne();
     instance(ReleasableResults::class, new FixedReleasableResults($releaseLagSeconds === null ? null : HealthWorld::ago($releaseLagSeconds)));
@@ -96,7 +96,7 @@ it('raises nothing while every measure is healthy', function (): void {
 
     expect(healthRunAlerts())->toBe(0);
 
-    Event::assertNotDispatched(JpgAlertRaised::class);
+    Event::assertNotDispatched(AdminAlertRaised::class);
 });
 
 it('raises a release lag alert when the lag is over the threshold', function (): void {
@@ -104,10 +104,10 @@ it('raises a release lag alert when the lag is over the threshold', function ():
 
     expect(healthRunAlerts())->toBe(1);
 
-    Event::assertDispatchedTimes(JpgAlertRaised::class, 1);
+    Event::assertDispatchedTimes(AdminAlertRaised::class, 1);
     Event::assertDispatched(
-        JpgAlertRaised::class,
-        static fn (JpgAlertRaised $alert): bool => $alert->kind === 'release_lag'
+        AdminAlertRaised::class,
+        static fn (AdminAlertRaised $alert): bool => $alert->kind === 'release_lag'
             && $alert->severity === 'critical'
             && str_contains($alert->message, 'Release lag: 10 min late.'),
     );
@@ -119,8 +119,8 @@ it('raises a failed jobs alert when the failures reach the threshold', function 
     expect(healthRunAlerts())->toBe(1);
 
     Event::assertDispatched(
-        JpgAlertRaised::class,
-        static fn (JpgAlertRaised $alert): bool => $alert->kind === 'failed_jobs'
+        AdminAlertRaised::class,
+        static fn (AdminAlertRaised $alert): bool => $alert->kind === 'failed_jobs'
             && $alert->severity === 'critical'
             && str_contains($alert->message, 'Failed jobs: 1 failed.'),
     );
@@ -132,8 +132,8 @@ it('raises a scheduler alert when the last tick is older than the stale limit', 
     expect(healthRunAlerts())->toBe(1);
 
     Event::assertDispatched(
-        JpgAlertRaised::class,
-        static fn (JpgAlertRaised $alert): bool => $alert->kind === 'scheduler_stale'
+        AdminAlertRaised::class,
+        static fn (AdminAlertRaised $alert): bool => $alert->kind === 'scheduler_stale'
             && $alert->severity === 'critical'
             && str_contains($alert->message, 'Scheduler: 10 minutes ago.'),
     );
@@ -144,7 +144,7 @@ it('raises one alert per kind when all three measures are over their limits', fu
 
     expect(healthRunAlerts())->toBe(3);
 
-    Event::assertDispatchedTimes(JpgAlertRaised::class, 3);
+    Event::assertDispatchedTimes(AdminAlertRaised::class, 3);
 });
 
 it('stays quiet for a warning that is below the alert limit', function (): void {
@@ -153,11 +153,11 @@ it('stays quiet for a warning that is below the alert limit', function (): void 
 
     expect(healthRunAlerts())->toBe(0);
 
-    Event::assertNotDispatched(JpgAlertRaised::class);
+    Event::assertNotDispatched(AdminAlertRaised::class);
 });
 
 it('stays quiet when no real edition is active', function (): void {
-    Event::fake([JpgAlertRaised::class]);
+    Event::fake([AdminAlertRaised::class]);
     HealthWorld::freezeClock();
     instance(ReleasableResults::class, new FixedReleasableResults(HealthWorld::ago(7200)));
     Cache::forever(HealthCacheKeys::HEARTBEAT, HealthWorld::ago(30)->getTimestamp());
@@ -171,10 +171,10 @@ it('raises a backup alert when the newest backup is older than three nightly rhy
 
     expect(healthRunAlerts())->toBe(1);
 
-    Event::assertDispatchedTimes(JpgAlertRaised::class, 1);
+    Event::assertDispatchedTimes(AdminAlertRaised::class, 1);
     Event::assertDispatched(
-        JpgAlertRaised::class,
-        static fn (JpgAlertRaised $alert): bool => $alert->kind === 'backup_late'
+        AdminAlertRaised::class,
+        static fn (AdminAlertRaised $alert): bool => $alert->kind === 'backup_late'
             && $alert->severity === 'critical'
             && str_contains($alert->message, 'Last backup: 3 days ago.')
             && str_contains($alert->message, 'Expected every night.'),
@@ -187,8 +187,8 @@ it('raises a backup alert when no backup exists at all', function (): void {
     expect(healthRunAlerts())->toBe(1);
 
     Event::assertDispatched(
-        JpgAlertRaised::class,
-        static fn (JpgAlertRaised $alert): bool => $alert->kind === 'backup_late'
+        AdminAlertRaised::class,
+        static fn (AdminAlertRaised $alert): bool => $alert->kind === 'backup_late'
             && str_contains($alert->message, 'Last backup: No backup found.'),
     );
 });
@@ -200,8 +200,8 @@ it('raises a backup alert when the backup disk cannot be reached', function (): 
     expect(healthRunAlerts())->toBe(1);
 
     Event::assertDispatched(
-        JpgAlertRaised::class,
-        static fn (JpgAlertRaised $alert): bool => $alert->kind === 'backup_late'
+        AdminAlertRaised::class,
+        static fn (AdminAlertRaised $alert): bool => $alert->kind === 'backup_late'
             && str_contains($alert->message, 'Last backup: Disk unreachable.'),
     );
 });
@@ -213,8 +213,8 @@ it('raises the backup alert when the archive would be written without a password
     expect(healthRunAlerts())->toBe(1);
 
     Event::assertDispatched(
-        JpgAlertRaised::class,
-        static fn (JpgAlertRaised $alert): bool => $alert->kind === 'backup_late'
+        AdminAlertRaised::class,
+        static fn (AdminAlertRaised $alert): bool => $alert->kind === 'backup_late'
             && $alert->severity === 'critical'
             && str_contains($alert->message, 'Last backup: Not encrypted.')
             && str_contains($alert->message, 'SEMS_BACKUP_ARCHIVE_PASSWORD'),
@@ -226,7 +226,7 @@ it('stays quiet for a backup that is late but not yet critical', function (int $
 
     expect(healthRunAlerts())->toBe(0);
 
-    Event::assertNotDispatched(JpgAlertRaised::class);
+    Event::assertNotDispatched(AdminAlertRaised::class);
 })->with([
     'a fresh backup' => [600],
     'a day and a half' => [129600],
@@ -239,10 +239,10 @@ it('raises a disk alert when the fullest path reaches the critical limit', funct
 
     expect(healthRunAlerts())->toBe(1);
 
-    Event::assertDispatchedTimes(JpgAlertRaised::class, 1);
+    Event::assertDispatchedTimes(AdminAlertRaised::class, 1);
     Event::assertDispatched(
-        JpgAlertRaised::class,
-        static fn (JpgAlertRaised $alert): bool => $alert->kind === 'disk_space_low'
+        AdminAlertRaised::class,
+        static fn (AdminAlertRaised $alert): bool => $alert->kind === 'disk_space_low'
             && $alert->severity === 'critical'
             && str_contains($alert->message, 'Disk free: ')
             && str_contains($alert->message, '% used)'),
@@ -256,8 +256,8 @@ it('raises a disk alert when the disk space cannot be read', function (): void {
     expect(healthRunAlerts())->toBe(1);
 
     Event::assertDispatched(
-        JpgAlertRaised::class,
-        static fn (JpgAlertRaised $alert): bool => $alert->kind === 'disk_space_low' && str_contains($alert->message, 'Disk free: Unreadable.'),
+        AdminAlertRaised::class,
+        static fn (AdminAlertRaised $alert): bool => $alert->kind === 'disk_space_low' && str_contains($alert->message, 'Disk free: Unreadable.'),
     );
 });
 
@@ -267,7 +267,7 @@ it('stays quiet for a disk that is only at the warning limit', function (): void
 
     expect(healthRunAlerts())->toBe(0);
 
-    Event::assertNotDispatched(JpgAlertRaised::class);
+    Event::assertNotDispatched(AdminAlertRaised::class);
 });
 
 it('does not repeat a backup or disk alert inside the cooldown and repeats it once the cooldown has passed', function (): void {
@@ -276,7 +276,7 @@ it('does not repeat a backup or disk alert inside the cooldown and repeats it on
     expect(healthRunAlerts())->toBe(2);
     expect(healthRunAlerts())->toBe(0);
 
-    Event::assertDispatchedTimes(JpgAlertRaised::class, 2);
+    Event::assertDispatchedTimes(AdminAlertRaised::class, 2);
     expect(Cache::has(HealthCacheKeys::alert(AlertKind::BackupLate)))->toBeTrue()
         ->and(Cache::has(HealthCacheKeys::alert(AlertKind::DiskSpaceLow)))->toBeTrue();
 
@@ -285,7 +285,7 @@ it('does not repeat a backup or disk alert inside the cooldown and repeats it on
 
     expect(healthRunAlerts())->toBe(2);
 
-    Event::assertDispatchedTimes(JpgAlertRaised::class, 4);
+    Event::assertDispatchedTimes(AdminAlertRaised::class, 4);
 });
 
 it('stops alerting once the backup and the disk have recovered', function (): void {
@@ -299,11 +299,11 @@ it('stops alerting once the backup and the disk have recovered', function (): vo
 
     expect(healthRunAlerts())->toBe(0);
 
-    Event::assertDispatchedTimes(JpgAlertRaised::class, 2);
+    Event::assertDispatchedTimes(AdminAlertRaised::class, 2);
 });
 
 it('alerts for a late backup even while no real edition is active', function (): void {
-    Event::fake([JpgAlertRaised::class]);
+    Event::fake([AdminAlertRaised::class]);
     HealthWorld::freezeClock();
     instance(ReleasableResults::class, new FixedReleasableResults(null));
     Cache::forever(HealthCacheKeys::HEARTBEAT, HealthWorld::ago(30)->getTimestamp());
@@ -311,7 +311,7 @@ it('alerts for a late backup even while no real edition is active', function ():
 
     expect(healthRunAlerts())->toBe(1);
 
-    Event::assertDispatched(JpgAlertRaised::class, static fn (JpgAlertRaised $alert): bool => $alert->kind === 'backup_late');
+    Event::assertDispatched(AdminAlertRaised::class, static fn (AdminAlertRaised $alert): bool => $alert->kind === 'backup_late');
 });
 
 it('repeats the same alert at most once every thirty minutes', function (): void {
@@ -320,7 +320,7 @@ it('repeats the same alert at most once every thirty minutes', function (): void
     expect(healthRunAlerts())->toBe(1);
     expect(healthRunAlerts())->toBe(0);
 
-    Event::assertDispatchedTimes(JpgAlertRaised::class, 1);
+    Event::assertDispatchedTimes(AdminAlertRaised::class, 1);
 
     Cache::forget(HealthCacheKeys::alert(AlertKind::ReleaseLag));
 
@@ -337,7 +337,7 @@ it('throttles each kind on its own key', function (): void {
 
     expect(healthRunAlerts())->toBe(1);
 
-    Event::assertDispatchedTimes(JpgAlertRaised::class, 2);
+    Event::assertDispatchedTimes(AdminAlertRaised::class, 2);
 });
 
 it('refuses everyone but the system to run the checks and audits the attempt', function (string $name): void {
@@ -352,8 +352,8 @@ it('refuses everyone but the system to run the checks and audits the attempt', f
         ->and($rows[0]['reason'])->toBe('health.run_scheduled')
         ->and(Cache::has(HealthCacheKeys::alert(AlertKind::ReleaseLag)))->toBeFalse();
 
-    Event::assertNotDispatched(JpgAlertRaised::class);
-})->with(['jpg_admin', 'ssg_officer', 'coa_member', 'tvp_staff', 'volunteer', 'judge']);
+    Event::assertNotDispatched(AdminAlertRaised::class);
+})->with(['admin', 'organizer', 'tabulator', 'publication', 'volunteer', 'judge']);
 
 it('raises the alerts from the console command', function (): void {
     healthAlertWorld(releaseLagSeconds: 600);
@@ -363,5 +363,5 @@ it('raises the alerts from the console command', function (): void {
     expect($exitCode)->toBe(0)
         ->and(Artisan::output())->toContain('Raised 1 health alerts.');
 
-    Event::assertDispatchedTimes(JpgAlertRaised::class, 1);
+    Event::assertDispatchedTimes(AdminAlertRaised::class, 1);
 });

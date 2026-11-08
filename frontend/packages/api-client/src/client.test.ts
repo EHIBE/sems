@@ -135,7 +135,7 @@ describe('submitResult', () => {
         const { client, fake } = build(() =>
             jsonResponse(resultVersionJson(), 201),
         );
-        const tampered = { ...newResult(), role: 'jpg_admin', created_by: 1 };
+        const tampered = { ...newResult(), role: 'admin', created_by: 1 };
 
         await client.volunteer.submitResult(42, tampered);
 

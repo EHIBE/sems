@@ -280,7 +280,7 @@ it('writes one standings.recomputed audit row for each snapshot it stores and no
     $world = StandingsWorld::standard();
     $world->approveExamples();
 
-    $actor = Users::actor(Role::CoaMember);
+    $actor = Users::actor(Role::Tabulator);
 
     app(RecomputeStandingsAction::class)->execute($actor, $world->editionId);
     app(RecomputeStandingsAction::class)->execute($actor, $world->editionId);
@@ -376,17 +376,17 @@ it('allows only COA and the system to recompute', function (string $actorName, b
     expect($audit[0]['reason'])->toBe('standings.recompute');
 })->with([
     'system' => ['system', true],
-    'coa_member' => ['coa_member', true],
-    'jpg_admin' => ['jpg_admin', false],
-    'ssg_officer' => ['ssg_officer', false],
-    'tvp_staff' => ['tvp_staff', false],
+    'tabulator' => ['tabulator', true],
+    'admin' => ['admin', false],
+    'organizer' => ['organizer', false],
+    'publication' => ['publication', false],
     'volunteer' => ['volunteer', false],
     'judge' => ['judge', false],
 ]);
 
 it('refuses an unauthorised actor before it looks at the edition and audits the denial without the unknown edition', function (): void {
     $attempt = static function (): void {
-        app(RecomputeStandingsAction::class)->execute(Users::actor(Role::TvpStaff), 999_999);
+        app(RecomputeStandingsAction::class)->execute(Users::actor(Role::Publication), 999_999);
     };
 
     Thrown::by($attempt, ForbiddenException::class);

@@ -154,7 +154,7 @@ it('reads the history with a fixed number of queries', function (): void {
 
 it('answers 401 for a guest and 403 for a staff account on the history', function (): void {
     Api::get(historyUrl())->assertUnauthorized()->assertJsonPath('type', 'https://sems.example/problems/unauthenticated');
-    Api::get(historyUrl(), Api::staffToken(Role::CoaMember))->assertForbidden();
+    Api::get(historyUrl(), Api::staffToken(Role::Tabulator))->assertForbidden();
 });
 
 it('limits reads per token with a rate limit problem', function (): void {
@@ -290,7 +290,7 @@ it('answers 401 and 403 on the event detail', function (): void {
     $event = SubmissionsWorld::event(entries: 2);
 
     Api::get(eventDetailUrl($event->eventId))->assertUnauthorized();
-    Api::get(eventDetailUrl($event->eventId), Api::staffToken(Role::SsgOfficer))->assertForbidden();
+    Api::get(eventDetailUrl($event->eventId), Api::staffToken(Role::Organizer))->assertForbidden();
     Api::get(eventDetailUrl($event->eventId), Api::tokenWithAbilities('judge:event:'.$event->eventId))->assertForbidden();
 });
 

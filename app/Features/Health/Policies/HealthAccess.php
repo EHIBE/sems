@@ -26,17 +26,17 @@ final readonly class HealthAccess
 
     public function canView(ActorData $actor): bool
     {
-        return $actor->hasRole(Role::JpgAdmin);
+        return $actor->hasRole(Role::Admin);
     }
 
     public function canRetryJob(ActorData $actor): bool
     {
-        return $actor->hasRole(Role::JpgAdmin);
+        return $actor->hasRole(Role::Admin);
     }
 
     public function canTriggerBackup(ActorData $actor): bool
     {
-        return $actor->hasRole(Role::JpgAdmin);
+        return $actor->hasRole(Role::Admin);
     }
 
     public function canRunScheduled(ActorData $actor): bool

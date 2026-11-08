@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 final readonly class SecurityHeaders
 {
-    private const array PANEL_PATHS = ['jpg', 'ssg', 'coa', 'tvp', 'livewire'];
+    private const array PANEL_PATHS = ['admin', 'organizer', 'tabulator', 'publication', 'livewire'];
 
     public function __construct(private Repository $config) {}
 

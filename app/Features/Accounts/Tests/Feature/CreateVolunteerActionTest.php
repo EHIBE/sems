@@ -18,7 +18,7 @@ beforeEach(function (): void {
     Support::bindDepartments();
 });
 
-it('lets the ssg officer and the jpg administrator create a volunteer account', function (Role $role): void {
+it('lets the organizer and the admin create a volunteer account', function (Role $role): void {
     $departmentId = Support::department('CHS');
     $actor = Support::userWithRole($role);
 
@@ -39,13 +39,13 @@ it('lets the ssg officer and the jpg administrator create a volunteer account', 
         ->and($created->username)->toBe('vic.reyes')
         ->and(Support::passwordMatches($volunteer, $created->initialPassword))->toBeTrue();
 })->with([
-    'ssg officer' => [Role::SsgOfficer],
-    'jpg administrator' => [Role::JpgAdmin],
+    'organizer' => [Role::Organizer],
+    'admin' => [Role::Admin],
 ]);
 
 it('creates a volunteer without a department', function (): void {
     $created = app(CreateVolunteerAction::class)->execute(
-        Support::userWithRole(Role::SsgOfficer)->toActorData(),
+        Support::userWithRole(Role::Organizer)->toActorData(),
         new NewVolunteerData('Vic Reyes', 'vic'),
     );
 
@@ -70,13 +70,13 @@ it('refuses the roles that may not manage volunteers and audits the denial', fun
         ->and(Support::audit('auth.denied')[0]['actor_id'])->toBe($actor->id)
         ->and(Support::audit('auth.denied')[0]['reason'])->toBe('Denied accounts ability: createVolunteer');
 })->with([
-    'coa member' => [Role::CoaMember],
-    'tvp staff' => [Role::TvpStaff],
+    'tabulator' => [Role::Tabulator],
+    'publication staff' => [Role::Publication],
     'volunteer' => [Role::Volunteer],
 ]);
 
 it('rejects a department that does not exist', function (): void {
-    $officer = Support::userWithRole(Role::SsgOfficer);
+    $officer = Support::userWithRole(Role::Organizer);
 
     try {
         app(CreateVolunteerAction::class)->execute($officer->toActorData(), new NewVolunteerData('Vic Reyes', 'vic', 999));
@@ -90,7 +90,7 @@ it('rejects a department that does not exist', function (): void {
 });
 
 it('rejects invalid volunteer details', function (string $name, string $username, ?string $email, string $field): void {
-    $officer = Support::userWithRole(Role::SsgOfficer);
+    $officer = Support::userWithRole(Role::Organizer);
 
     try {
         app(CreateVolunteerAction::class)->execute($officer->toActorData(), new NewVolunteerData($name, $username, null, $email));
@@ -109,7 +109,7 @@ it('rejects invalid volunteer details', function (string $name, string $username
 ]);
 
 it('refuses a username already used by a staff account or a volunteer', function (): void {
-    $officer = User::factory()->ssgOfficer()->create(['username' => 'ssg.lead']);
+    $officer = User::factory()->organizer()->create(['username' => 'ssg.lead']);
     User::factory()->volunteer()->create(['username' => 'vic']);
 
     foreach (['ssg.lead', 'VIC'] as $username) {
@@ -121,7 +121,7 @@ it('refuses a username already used by a staff account or a volunteer', function
 });
 
 it('stores an optional email only when one is given', function (): void {
-    $officer = Support::userWithRole(Role::SsgOfficer)->toActorData();
+    $officer = Support::userWithRole(Role::Organizer)->toActorData();
     $action = app(CreateVolunteerAction::class);
 
     $withMail = $action->execute($officer, new NewVolunteerData('Vic Reyes', 'vic', null, ' Vic@Example.test '));
@@ -133,7 +133,7 @@ it('stores an optional email only when one is given', function (): void {
 
 it('writes one audit row without any password', function (): void {
     $departmentId = Support::department();
-    $officer = Support::userWithRole(Role::SsgOfficer);
+    $officer = Support::userWithRole(Role::Organizer);
 
     $created = app(CreateVolunteerAction::class)->execute($officer->toActorData(), new NewVolunteerData('Vic Reyes', 'vic', $departmentId));
 

@@ -14,7 +14,7 @@ final class TieBreakRulePolicy
 
     public function viewAny(Actor|ActorData $actor): bool
     {
-        return $this->data($actor)->hasRole(Role::JpgAdmin, Role::SsgOfficer, Role::CoaMember, Role::TvpStaff);
+        return $this->data($actor)->hasRole(Role::Admin, Role::Organizer, Role::Tabulator, Role::Publication);
     }
 
     public function view(Actor|ActorData $actor): bool
@@ -24,7 +24,7 @@ final class TieBreakRulePolicy
 
     public function update(Actor|ActorData $actor): bool
     {
-        return $this->data($actor)->hasRole(Role::SsgOfficer);
+        return $this->data($actor)->hasRole(Role::Organizer);
     }
 
     public function create(): bool

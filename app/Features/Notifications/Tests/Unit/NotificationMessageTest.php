@@ -15,7 +15,7 @@ it('exposes exactly the payload fields of docs/13 with an ISO 8601 time and offs
         category: 'Sports',
         status: 'Verified',
         summary: 'Basketball final ranking verified. Public release at 16:05.',
-        url: 'https://sems.example/coa/review/41',
+        url: 'https://sems.example/tabulator/review/41',
         occurredAt: CarbonImmutable::parse('2026-12-14 08:05:00', 'UTC')->setTimezone('Asia/Manila'),
     );
 
@@ -26,7 +26,7 @@ it('exposes exactly the payload fields of docs/13 with an ISO 8601 time and offs
         'category' => 'Sports',
         'status' => 'Verified',
         'summary' => 'Basketball final ranking verified. Public release at 16:05.',
-        'url' => 'https://sems.example/coa/review/41',
+        'url' => 'https://sems.example/tabulator/review/41',
         'occurred_at' => '2026-12-14T16:05:00+08:00',
     ]);
 });
@@ -40,7 +40,7 @@ it('keeps the edition id out of the payload', function (): void {
         null,
         'Warning',
         'The queue is late.',
-        'https://sems.example/jpg',
+        'https://sems.example/admin',
         CarbonImmutable::parse('2026-12-14 08:05:00', 'Asia/Manila'),
     );
 

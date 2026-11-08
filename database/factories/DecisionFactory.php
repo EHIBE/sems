@@ -27,7 +27,7 @@ final class DecisionFactory extends Factory
     {
         return [
             'result_version_id' => ResultVersionFactory::new(),
-            'decided_by' => UserFactory::new()->coaMember(),
+            'decided_by' => UserFactory::new()->tabulator(),
             'decision' => VerificationDecision::Opened,
             'from_state' => VersionState::Submitted,
             'to_state' => VersionState::UnderReview,

@@ -46,7 +46,7 @@ final class Transitions
     private static function apply(ResultVersionData $version, VersionTransition $transition): ResultVersionData
     {
         return resolve(TransitionResultVersionAction::class)->execute(
-            JudgingWorld::coa(),
+            JudgingWorld::tabulator(),
             new TransitionData($version->id, $version->versionNumber, $transition, CarbonImmutable::parse('2026-12-14 08:00:00', 'UTC'), 'Moved by a test of the judging feature.'),
         );
     }

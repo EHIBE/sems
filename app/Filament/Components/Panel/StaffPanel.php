@@ -6,48 +6,53 @@ namespace App\Filament\Components\Panel;
 
 enum StaffPanel: string
 {
-    case Jpg = 'jpg';
-    case Ssg = 'ssg';
-    case Coa = 'coa';
-    case Tvp = 'tvp';
+    case Admin = 'admin';
+    case Organizer = 'organizer';
+    case Tabulator = 'tabulator';
+    case Publication = 'publication';
 
     public function label(): string
     {
-        return strtoupper($this->value);
+        return match ($this) {
+            self::Admin => 'JPG',
+            self::Organizer => 'SSG',
+            self::Tabulator => 'COA',
+            self::Publication => 'TVP',
+        };
     }
 
     public function organisation(): string
     {
         return match ($this) {
-            self::Jpg => 'Junior Programmers Group',
-            self::Ssg => 'Supreme Student Government',
-            self::Coa => 'Commission on Audit',
-            self::Tvp => 'The Voice Publication',
+            self::Admin => 'Junior Programmers Group',
+            self::Organizer => 'Supreme Student Government',
+            self::Tabulator => 'Commission on Audit',
+            self::Publication => 'The Voice Publication',
         };
     }
 
     public function purpose(): string
     {
         return match ($this) {
-            self::Jpg => 'Accounts, settings and system health.',
-            self::Ssg => 'Events, points, schedules and volunteers.',
-            self::Coa => 'Verify, correct and lock results.',
-            self::Tvp => 'Verified results and release times.',
+            self::Admin => 'Accounts, settings and system health.',
+            self::Organizer => 'Events, points, schedules and volunteers.',
+            self::Tabulator => 'Verify, correct and lock results.',
+            self::Publication => 'Verified results and release times.',
         };
     }
 
     public function logoPath(): string
     {
-        return 'images/brand/'.$this->value.'.png';
+        return 'images/brand/'.strtolower($this->label()).'.png';
     }
 
     public function accent(): PanelAccent
     {
         return match ($this) {
-            self::Jpg => new PanelAccent('#6E0201', '#6E0201', '#EC7A7A', '#EC7A7A'),
-            self::Ssg => new PanelAccent('#FFC000', '#8A5A0B', '#F3F1EA', '#FFC000'),
-            self::Coa => new PanelAccent('#243E64', '#243E64', '#7FA6DB', '#7FA6DB'),
-            self::Tvp => new PanelAccent('#63041C', '#63041C', '#EA8299', '#EA8299'),
+            self::Admin => new PanelAccent('#6E0201', '#6E0201', '#EC7A7A', '#EC7A7A'),
+            self::Organizer => new PanelAccent('#FFC000', '#8A5A0B', '#F3F1EA', '#FFC000'),
+            self::Tabulator => new PanelAccent('#243E64', '#243E64', '#7FA6DB', '#7FA6DB'),
+            self::Publication => new PanelAccent('#63041C', '#63041C', '#EA8299', '#EA8299'),
         };
     }
 }

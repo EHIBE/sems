@@ -8,8 +8,8 @@ use App\Features\PublicRanking\Tests\Support\PublicRankingWorld;
 use App\Features\PublicRanking\Tests\Support\Releases;
 use App\Features\PublicRanking\Tests\Support\SnapshotPath;
 use App\Features\Standings\Actions\RecomputeStandingsAction;
-use App\Filament\Ssg\Resources\Departments\Pages\EditDepartment;
-use App\Filament\Ssg\Widgets\StandingsByDepartmentChart;
+use App\Filament\Organizer\Resources\Departments\Pages\EditDepartment;
+use App\Filament\Organizer\Widgets\StandingsByDepartmentChart;
 use App\Shared\Authorization\ActorData;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
@@ -29,14 +29,14 @@ function releasedDemoWorld(): PublicRankingWorld
     $world = PublicRankingWorld::activeReal();
     Releases::afterReleasing($world);
     resolve(RecomputeStandingsAction::class)->execute(ActorData::system(), $world->editionId);
-    Filament::setCurrentPanel('ssg');
+    Filament::setCurrentPanel('organizer');
 
     return $world;
 }
 
 it('shows a department saved in blue on the SSG chart and the public board at once', function (): void {
     $world = releasedDemoWorld();
-    actingAs(User::factory()->ssgOfficer()->create());
+    actingAs(User::factory()->organizer()->create());
 
     Livewire::test(EditDepartment::class, ['record' => $world->departmentId('CHS')])
         ->fillForm(['color_fill' => '#1D4ED8', 'color_text' => '#FFFFFF', 'color_outline' => null])
@@ -54,7 +54,7 @@ it('shows a department saved in blue on the SSG chart and the public board at on
 
 it('refuses a forged department edit from a role that may not manage the directory', function (): void {
     $world = releasedDemoWorld();
-    actingAs(User::factory()->tvpStaff()->create());
+    actingAs(User::factory()->publication()->create());
 
     Livewire::test(EditDepartment::class, ['record' => $world->departmentId('CHS')])->assertForbidden();
 

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Features\Submissions\Tests\Support;
 
-use App\Filament\Ssg\Resources\ResultMonitor\Pages\ListResultMonitor;
-use App\Filament\Tvp\Resources\ResultFeed\Pages\ListResultFeed;
+use App\Filament\Organizer\Resources\ResultMonitor\Pages\ListResultMonitor;
+use App\Filament\Publication\Resources\ResultFeed\Pages\ListResultFeed;
 use Livewire\Component;
 use Livewire\Features\SupportTesting\Testable;
 use LogicException;

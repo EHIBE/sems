@@ -10,9 +10,9 @@ use App\Features\Judging\Models\JudgingSetup;
 use App\Features\Judging\Tests\Support\JudgingFlow;
 use App\Features\Judging\Tests\Support\JudgingPageUsers;
 use App\Features\Judging\Tests\Support\JudgingWorld;
-use App\Filament\Coa\Pages\UnlockRequestsPage as CoaUnlockRequestsPage;
-use App\Filament\Coa\Widgets\JudgedEventsAwaitingLockWidget;
-use App\Filament\Ssg\Pages\UnlockRequestsPage as SsgUnlockRequestsPage;
+use App\Filament\Organizer\Pages\UnlockRequestsPage as OrganizerUnlockRequestsPage;
+use App\Filament\Tabulator\Pages\UnlockRequestsPage as TabulatorUnlockRequestsPage;
+use App\Filament\Tabulator\Widgets\JudgedEventsAwaitingLockWidget;
 use Carbon\CarbonImmutable;
 use Database\Factories\EditionFactory;
 use Database\Factories\UnlockRequestFactory;
@@ -34,9 +34,9 @@ function judgingAwaitingTabulation(string $handlePrefix = 'HYS', ?int $editionId
 }
 
 it('lists the rounds whose judges all locked and that are not tabulated, with counts only', function (): void {
-    Filament::setCurrentPanel('coa');
+    Filament::setCurrentPanel('tabulator');
     judgingAwaitingTabulation(eventName: 'Dance Sport');
-    actingAs(JudgingPageUsers::with('coa_member'));
+    actingAs(JudgingPageUsers::with('tabulator'));
 
     Livewire::test(JudgedEventsAwaitingLockWidget::class)
         ->assertOk()
@@ -48,12 +48,12 @@ it('lists the rounds whose judges all locked and that are not tabulated, with co
 });
 
 it('leaves out rounds that are tabulated or still being judged', function (): void {
-    Filament::setCurrentPanel('coa');
+    Filament::setCurrentPanel('tabulator');
     $done = JudgingWorld::scene(handlePrefix: 'DON', eventName: 'Tabulated Event');
     JudgingFlow::everyoneLocks($done, $done->roundId(), [9000, 8000, 7000]);
     $partial = JudgingWorld::scene(handlePrefix: 'PAR', eventName: 'Partial Event');
     JudgingFlow::scoreAndLock($partial, $partial->seat(0), $partial->roundId(), [9000, 8000, 7000]);
-    actingAs(JudgingPageUsers::with('coa_member'));
+    actingAs(JudgingPageUsers::with('tabulator'));
 
     Livewire::test(JudgedEventsAwaitingLockWidget::class)
         ->assertDontSee('Tabulated Event')
@@ -62,41 +62,41 @@ it('leaves out rounds that are tabulated or still being judged', function (): vo
 });
 
 it('shows an empty state when there is no judged event', function (): void {
-    Filament::setCurrentPanel('coa');
-    actingAs(JudgingPageUsers::with('coa_member'));
+    Filament::setCurrentPanel('tabulator');
+    actingAs(JudgingPageUsers::with('tabulator'));
 
     Livewire::test(JudgedEventsAwaitingLockWidget::class)->assertOk()->assertSee('No judged round is waiting');
 });
 
 it('leaves the rehearsal marker to the panel band on a rehearsal edition', function (): void {
-    Filament::setCurrentPanel('coa');
+    Filament::setCurrentPanel('tabulator');
     judgingAwaitingTabulation(editionId: EditionFactory::new()->rehearsal()->active()->createOne()->id);
-    actingAs(JudgingPageUsers::with('coa_member'));
+    actingAs(JudgingPageUsers::with('tabulator'));
 
     Livewire::test(JudgedEventsAwaitingLockWidget::class)->assertDontSee('(Rehearsal)')->assertDontSee('Rehearsal edition.');
 });
 
 it('turns every role but COA away from the widget', function (): void {
-    Filament::setCurrentPanel('coa');
+    Filament::setCurrentPanel('tabulator');
     judgingAwaitingTabulation();
 
-    foreach (['jpg_admin', 'ssg_officer', 'tvp_staff', 'volunteer'] as $role) {
+    foreach (['admin', 'organizer', 'publication', 'volunteer'] as $role) {
         actingAs(JudgingPageUsers::with($role));
 
         expect(JudgedEventsAwaitingLockWidget::canView())->toBeFalse();
         Livewire::test(JudgedEventsAwaitingLockWidget::class)->assertForbidden();
     }
 
-    actingAs(JudgingPageUsers::with('coa_member'));
+    actingAs(JudgingPageUsers::with('tabulator'));
 
     expect(JudgedEventsAwaitingLockWidget::canView())->toBeTrue();
 });
 
 it('puts the widget on the COA dashboard', function (): void {
     judgingAwaitingTabulation(eventName: 'Dance Sport');
-    actingAs(JudgingPageUsers::with('coa_member'));
+    actingAs(JudgingPageUsers::with('tabulator'));
 
-    get(route('filament.coa.pages.panel-dashboard'))->assertOk()->assertSee('Judged rounds awaiting tabulation')->assertSee('Dance Sport');
+    get(route('filament.tabulator.pages.panel-dashboard'))->assertOk()->assertSee('Judged rounds awaiting tabulation')->assertSee('Dance Sport');
 });
 
 it('derives the round status from the real state', function (): void {
@@ -137,36 +137,36 @@ function judgingPendingUnlockRequests(): void
     UnlockRequestFactory::new()->forAssignment($scene->seat()->assignmentId)->forRound($scene->roundId())->createOne();
     UnlockRequestFactory::new()->forAssignment($scene->seat(1)->assignmentId)->forRound($scene->roundId())->createOne();
     $answered = UnlockRequestFactory::new()->forAssignment($scene->seat(2)->assignmentId)->forRound($scene->roundId())->createOne();
-    $coa = JudgingPageUsers::with('coa_member');
-    $answered->forceFill(['status' => UnlockRequestStatus::Declined, 'answered_by' => $coa->toActorData()->id, 'answered_at' => CarbonImmutable::parse('2026-12-14 06:00:00', 'UTC'), 'answer_reason' => 'The scores stand.'])->save();
+    $tabulator = JudgingPageUsers::with('tabulator');
+    $answered->forceFill(['status' => UnlockRequestStatus::Declined, 'answered_by' => $tabulator->toActorData()->id, 'answered_at' => CarbonImmutable::parse('2026-12-14 06:00:00', 'UTC'), 'answer_reason' => 'The scores stand.'])->save();
 }
 
 it('shows the number of pending unlock requests as a navigation badge to COA', function (): void {
-    Filament::setCurrentPanel('coa');
+    Filament::setCurrentPanel('tabulator');
     judgingPendingUnlockRequests();
-    actingAs(JudgingPageUsers::with('coa_member'));
+    actingAs(JudgingPageUsers::with('tabulator'));
 
-    expect(CoaUnlockRequestsPage::getNavigationBadge())->toBe('2');
-    expect(CoaUnlockRequestsPage::getNavigationBadgeColor())->toBe('warning');
+    expect(TabulatorUnlockRequestsPage::getNavigationBadge())->toBe('2');
+    expect(TabulatorUnlockRequestsPage::getNavigationBadgeColor())->toBe('warning');
 });
 
 it('shows the number of pending unlock requests as a navigation badge to SSG', function (): void {
-    Filament::setCurrentPanel('ssg');
+    Filament::setCurrentPanel('organizer');
     judgingPendingUnlockRequests();
-    actingAs(JudgingPageUsers::with('ssg_officer'));
+    actingAs(JudgingPageUsers::with('organizer'));
 
-    expect(SsgUnlockRequestsPage::getNavigationBadge())->toBe('2');
-    expect(SsgUnlockRequestsPage::getNavigationBadgeColor())->toBe('warning');
+    expect(OrganizerUnlockRequestsPage::getNavigationBadge())->toBe('2');
+    expect(OrganizerUnlockRequestsPage::getNavigationBadgeColor())->toBe('warning');
 });
 it('shows no unlock request badge when nothing is pending or the role may not see the inbox', function (): void {
-    Filament::setCurrentPanel('coa');
+    Filament::setCurrentPanel('tabulator');
     $scene = JudgingWorld::scene();
-    actingAs(JudgingPageUsers::with('coa_member'));
+    actingAs(JudgingPageUsers::with('tabulator'));
 
-    expect(CoaUnlockRequestsPage::getNavigationBadge())->toBeNull();
+    expect(TabulatorUnlockRequestsPage::getNavigationBadge())->toBeNull();
 
     UnlockRequestFactory::new()->forAssignment($scene->seat()->assignmentId)->forRound($scene->roundId())->createOne();
     actingAs(JudgingPageUsers::with('volunteer'));
 
-    expect(CoaUnlockRequestsPage::getNavigationBadge())->toBeNull();
+    expect(TabulatorUnlockRequestsPage::getNavigationBadge())->toBeNull();
 });

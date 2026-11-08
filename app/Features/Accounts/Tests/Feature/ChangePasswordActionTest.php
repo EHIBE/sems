@@ -22,10 +22,10 @@ it('lets any account change its own password and keeps its sessions', function (
         ->and($user->refresh()->must_change_password)->toBeFalse()
         ->and(Support::sessionCount($user))->toBe(1);
 })->with([
-    'jpg administrator' => [Role::JpgAdmin],
-    'ssg officer' => [Role::SsgOfficer],
-    'coa member' => [Role::CoaMember],
-    'tvp staff' => [Role::TvpStaff],
+    'admin' => [Role::Admin],
+    'organizer' => [Role::Organizer],
+    'tabulator' => [Role::Tabulator],
+    'publication staff' => [Role::Publication],
     'volunteer' => [Role::Volunteer],
 ]);
 

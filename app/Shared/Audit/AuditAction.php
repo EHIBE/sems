@@ -30,7 +30,7 @@ enum AuditAction: string
     case JudgeUnlocked = 'judge.unlocked';
     case JudgeAssigned = 'judge.assigned';
     case JudgeAssignmentRemoved = 'judge.assignment_removed';
-    case JudgeScoresEnteredByCoa = 'judge.scores_entered_by_coa';
+    case JudgeScoresEnteredByTabulator = 'judge.scores_entered_by_coa';
     case JudgePinReset = 'judge.pin_reset';
     case JudgeLockout = 'judge.lockout';
     case JudgeUnlockRequested = 'judge.unlock_requested';

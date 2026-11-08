@@ -22,19 +22,19 @@ const NOTIFICATION_PAYLOAD_KEYS = ['category', 'edition', 'event', 'occurred_at'
 it('broadcasts a staff notice once on the private role channel of the edition', function (): void {
     $world = MatrixWorld::create();
     $recorder = NotificationWorld::recordBroadcasts();
-    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'coa');
+    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'tabulator');
 
     resolve(BroadcastRealtimeNotificationAction::class)->execute($plan, 1);
 
     expect($recorder->sent)->toHaveCount(1);
-    expect($recorder->sent[0]['channels'])->toBe(['private-role.coa.'.$world->editionId]);
+    expect($recorder->sent[0]['channels'])->toBe(['private-role.tabulator.'.$world->editionId]);
     expect($recorder->sent[0]['event'])->toBe('result.approved');
 });
 
 it('sends the documented payload fields and nothing else', function (): void {
     $world = MatrixWorld::create();
     $recorder = NotificationWorld::recordBroadcasts();
-    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'coa');
+    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'tabulator');
 
     resolve(BroadcastRealtimeNotificationAction::class)->execute($plan, 1);
 
@@ -68,12 +68,12 @@ it('sends text fields only, never a record id, a user id or a score value', func
 
     expect(array_keys($payload))->not->toContain('version_id', 'user_id', 'judge_assignment_id', 'event_id', 'scores', 'total');
 })->with([
-    'approved to coa' => ['result_approved', 'coa'],
+    'approved to tabulator' => ['result_approved', 'tabulator'],
     'rejected to the owner' => ['result_rejected', 'volunteer'],
     'locked to the judge' => ['judge_round_locked', 'judge'],
     'unlocked to the judge' => ['judge_unlocked', 'judge'],
-    'tabulated to tvp' => ['round_tabulated', 'tvp'],
-    'blocked to ssg' => ['tabulation_blocked', 'ssg'],
+    'tabulated to publication' => ['round_tabulated', 'publication'],
+    'blocked to organizer' => ['tabulation_blocked', 'organizer'],
 ]);
 
 it('tells a judge no count, no total and no other judge', function (string $case): void {
@@ -115,16 +115,16 @@ it('addresses a judge on the private channel of the assignment', function (): vo
 it('addresses a system alert on the global JPG channel without an edition', function (): void {
     $world = MatrixWorld::create();
     $recorder = NotificationWorld::recordBroadcasts();
-    $plan = Plans::plan(Plans::compose($world->event('health_alert')), 'jpg');
+    $plan = Plans::plan(Plans::compose($world->event('health_alert')), 'admin');
 
     resolve(BroadcastRealtimeNotificationAction::class)->execute($plan, 1);
 
-    expect($recorder->channelNames())->toBe(['private-role.jpg']);
+    expect($recorder->channelNames())->toBe(['private-role.admin']);
     expect($recorder->sent[0]['payload']['edition'])->toBeNull();
 
     $row = NotificationLogEntry::query()->sole();
 
-    expect($row->recipient_type)->toBe('role.jpg');
+    expect($row->recipient_type)->toBe('role.admin');
     expect($row->recipient_id)->toBeNull();
 });
 
@@ -164,7 +164,7 @@ it('skips the broadcast and logs why when realtime notifications are switched of
     $world = MatrixWorld::create();
     $recorder = NotificationWorld::recordBroadcasts();
     NotificationWorld::flags(reverb: false, database: true);
-    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'coa');
+    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'tabulator');
 
     resolve(BroadcastRealtimeNotificationAction::class)->execute($plan, 1);
 
@@ -179,7 +179,7 @@ it('skips the broadcast and logs why when realtime notifications are switched of
 it('logs a failed attempt with a scrubbed error, rethrows, and logs the successful retry', function (): void {
     $world = MatrixWorld::create();
     $broken = NotificationWorld::failBroadcasts('Could not reach https://reverb.example:8080/apps/1/events?auth_key=TOPSECRET&auth_signature=abc after 5 seconds');
-    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'coa');
+    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'tabulator');
     $action = resolve(BroadcastRealtimeNotificationAction::class);
 
     $attempt = function () use ($action, $plan): void {
@@ -213,7 +213,7 @@ it('keeps the stored database notification when the realtime attempt fails', fun
     $world = MatrixWorld::create();
     NotificationWorld::failBroadcasts('connection refused');
     Queue::fake();
-    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'coa');
+    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'tabulator');
 
     $attempt = function () use ($plan): void {
         resolve(BroadcastRealtimeNotificationAction::class)->execute($plan, 3);
@@ -222,7 +222,7 @@ it('keeps the stored database notification when the realtime attempt fails', fun
     expect($attempt)->toThrow(BroadcastException::class);
     resolve(StoreDatabaseNotificationsAction::class)->execute($plan, 1);
 
-    expect(DatabaseNotification::query()->where('notifiable_id', $world->coa)->count())->toBe(1);
+    expect(DatabaseNotification::query()->where('notifiable_id', $world->tabulator)->count())->toBe(1);
 
     $failed = NotificationLogEntry::query()->where('channel', NotificationChannel::Reverb->value)->sole();
     $stored = NotificationLogEntry::query()->where('channel', NotificationChannel::Database->value)->sole();
@@ -235,13 +235,13 @@ it('keeps the stored database notification when the realtime attempt fails', fun
 it('asks the open bells of the recipients to refresh once the database rows are stored', function (): void {
     $world = MatrixWorld::create();
     $recorder = NotificationWorld::recordBroadcasts();
-    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'coa');
+    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'tabulator');
 
     resolve(StoreDatabaseNotificationsAction::class)->execute($plan, 1);
 
     expect($recorder->sent)->toHaveCount(1);
     expect($recorder->sent[0]['event'])->toBe(DatabaseNotificationsStored::EVENT_NAME);
-    expect($recorder->sent[0]['channels'])->toBe(['private-user.'.$world->coa]);
+    expect($recorder->sent[0]['channels'])->toBe(['private-user.'.$world->tabulator]);
     expect(array_keys($recorder->sent[0]['payload']))->toBe(['socket']);
 });
 
@@ -249,7 +249,7 @@ it('queues the bell refresh with its own retries so that a Reverb outage cannot 
     $world = MatrixWorld::create();
     NotificationWorld::failBroadcasts('connection refused');
     Queue::fake();
-    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'coa');
+    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'tabulator');
 
     resolve(StoreDatabaseNotificationsAction::class)->execute($plan, 1);
 
@@ -258,7 +258,7 @@ it('queues the bell refresh with its own retries so that a Reverb outage cannot 
     Queue::assertPushed(
         BroadcastEvent::class,
         static fn (BroadcastEvent $job): bool => $job->event instanceof DatabaseNotificationsStored
-            && $job->event->userIds === [$world->coa]
+            && $job->event->userIds === [$world->tabulator]
             && $job->tries === 3
             && QueuedJobs::backoff($job) === [5, 15],
     );
@@ -268,7 +268,7 @@ it('does not refresh bells when realtime notifications are switched off', functi
     $world = MatrixWorld::create();
     $recorder = NotificationWorld::recordBroadcasts();
     NotificationWorld::flags(reverb: false, database: true);
-    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'coa');
+    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'tabulator');
 
     resolve(StoreDatabaseNotificationsAction::class)->execute($plan, 1);
 

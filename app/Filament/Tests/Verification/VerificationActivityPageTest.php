@@ -6,8 +6,8 @@ use App\Features\Submissions\Enums\VersionState;
 use App\Features\Verification\Enums\VerificationDecision;
 use App\Features\Verification\Tests\Support\Users;
 use App\Features\Verification\Tests\Support\VerificationWorld;
-use App\Filament\Ssg\Pages\VerificationActivityPage as SsgActivityPage;
-use App\Filament\Tvp\Pages\VerificationActivityPage as TvpActivityPage;
+use App\Filament\Organizer\Pages\VerificationActivityPage as OrganizerActivityPage;
+use App\Filament\Publication\Pages\VerificationActivityPage as PublicationActivityPage;
 use App\Shared\Authorization\Role;
 use Carbon\CarbonImmutable;
 use Database\Factories\DecisionFactory;
@@ -20,8 +20,8 @@ use function Pest\Laravel\actingAs;
 use function Pest\Laravel\get;
 
 dataset('verification activity pages', fn (): array => [
-    'ssg' => ['ssg', SsgActivityPage::class, Role::SsgOfficer],
-    'tvp' => ['tvp', TvpActivityPage::class, Role::TvpStaff],
+    'organizer' => ['organizer', OrganizerActivityPage::class, Role::Organizer],
+    'publication' => ['publication', PublicationActivityPage::class, Role::Publication],
 ]);
 
 it('shows what COA decided, newest first, with the reason or the note', function (string $panel, string $page, Role $role): void {
@@ -29,15 +29,15 @@ it('shows what COA decided, newest first, with the reason or the note', function
     VerificationWorld::freezeClock('2026-12-14 06:00:00');
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event, VersionState::Rejected);
-    $coa = UserFactory::new()->coaMember()->createOne(['name' => 'Carla Coa']);
-    DecisionFactory::new()->forVersion($versionId)->decidedBy($coa->id)->rejected('The sheet does not match the ranks.')->at(CarbonImmutable::parse('2026-12-14 05:00:00', 'UTC'))->createOne();
-    DecisionFactory::new()->forVersion($versionId)->decidedBy($coa->id)->note('Referee confirmed the final order.')->at(CarbonImmutable::parse('2026-12-14 05:30:00', 'UTC'))->createOne();
+    $tabulator = UserFactory::new()->tabulator()->createOne(['name' => 'Carla Tabulator']);
+    DecisionFactory::new()->forVersion($versionId)->decidedBy($tabulator->id)->rejected('The sheet does not match the ranks.')->at(CarbonImmutable::parse('2026-12-14 05:00:00', 'UTC'))->createOne();
+    DecisionFactory::new()->forVersion($versionId)->decidedBy($tabulator->id)->note('Referee confirmed the final order.')->at(CarbonImmutable::parse('2026-12-14 05:30:00', 'UTC'))->createOne();
     actingAs(Users::with($role));
 
     Livewire::test($page)
         ->assertOk()
         ->assertSeeInOrder(['Referee confirmed the final order.', 'The sheet does not match the ranks.'])
-        ->assertSee('Carla Coa')
+        ->assertSee('Carla Tabulator')
         ->assertSee('Final ranking, version 1')
         ->assertSee('Note')
         ->assertSee('Rejected')
@@ -112,18 +112,18 @@ it('pages the decisions at 25 rows', function (string $panel, string $page, Role
 it('opens at its panel address for its own role and turns the others away', function (string $panel, string $page, Role $role): void {
     VerificationWorld::event();
 
-    get("/{$panel}/coa-activity")->assertRedirect("/{$panel}/login");
+    get("/{$panel}/tabulator-activity")->assertRedirect("/{$panel}/login");
 
     actingAs(Users::with($role));
-    get("/{$panel}/coa-activity")->assertOk()->assertSee('COA activity');
+    get("/{$panel}/tabulator-activity")->assertOk()->assertSee('COA activity');
 
-    foreach ([Role::JpgAdmin, Role::CoaMember, Role::TvpStaff, Role::SsgOfficer, Role::Volunteer] as $other) {
+    foreach ([Role::Admin, Role::Tabulator, Role::Publication, Role::Organizer, Role::Volunteer] as $other) {
         if ($other === $role) {
             continue;
         }
 
         actingAs(Users::with($other));
-        get("/{$panel}/coa-activity")->assertForbidden();
+        get("/{$panel}/tabulator-activity")->assertForbidden();
     }
 })->with('verification activity pages');
 
@@ -134,6 +134,6 @@ it('shows the page to nobody who cannot read decisions', function (string $panel
 
     Livewire::test($page)->assertForbidden();
 })->with([
-    'ssg' => ['ssg', SsgActivityPage::class],
-    'tvp' => ['tvp', TvpActivityPage::class],
+    'organizer' => ['organizer', OrganizerActivityPage::class],
+    'publication' => ['publication', PublicationActivityPage::class],
 ]);

@@ -19,22 +19,22 @@ final readonly class EventsAccess
 
     public function isStaff(ActorData $actor): bool
     {
-        return $actor->hasRole(Role::JpgAdmin, Role::SsgOfficer, Role::CoaMember, Role::TvpStaff);
+        return $actor->hasRole(Role::Admin, Role::Organizer, Role::Tabulator, Role::Publication);
     }
 
     public function canManage(ActorData $actor): bool
     {
-        return $actor->hasRole(Role::SsgOfficer, Role::JpgAdmin);
+        return $actor->hasRole(Role::Organizer, Role::Admin);
     }
 
-    public function isSsgOfficer(ActorData $actor): bool
+    public function isOrganizer(ActorData $actor): bool
     {
-        return $actor->hasRole(Role::SsgOfficer);
+        return $actor->hasRole(Role::Organizer);
     }
 
-    public function isCoaOrSystem(ActorData $actor): bool
+    public function isTabulatorOrSystem(ActorData $actor): bool
     {
-        return $actor->hasRole(Role::CoaMember) || $actor->kind === ActorKind::System;
+        return $actor->hasRole(Role::Tabulator) || $actor->kind === ActorKind::System;
     }
 
     public function isAssignedVolunteer(ActorData $actor, int $eventId): bool

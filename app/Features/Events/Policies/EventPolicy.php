@@ -23,11 +23,11 @@ final class EventPolicy extends EventsPolicy
 
     public function setOfficialVersion(Actor|ActorData $actor): bool
     {
-        return $this->access->isCoaOrSystem($this->access->data($actor));
+        return $this->access->isTabulatorOrSystem($this->access->data($actor));
     }
 
     public function markLocked(Actor|ActorData $actor): bool
     {
-        return $this->access->isCoaOrSystem($this->access->data($actor));
+        return $this->access->isTabulatorOrSystem($this->access->data($actor));
     }
 }

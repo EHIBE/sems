@@ -9,10 +9,10 @@ use App\Features\PublicRanking\Tests\Support\Releases;
 use App\Features\PublicRanking\Tests\Support\SnapshotPath;
 use App\Features\Standings\Actions\RecomputeStandingsAction;
 use App\Features\Standings\Enums\StandingView;
-use App\Filament\Jpg\Widgets\ReleaseStatusWidget as JpgReleaseStatusWidget;
-use App\Filament\Ssg\Widgets\UpcomingReleasesWidget as SsgUpcomingReleasesWidget;
-use App\Filament\Tvp\Widgets\ReleaseStatusWidget as TvpReleaseStatusWidget;
-use App\Filament\Tvp\Widgets\UpcomingReleasesWidget as TvpUpcomingReleasesWidget;
+use App\Filament\Admin\Widgets\ReleaseStatusWidget as AdminReleaseStatusWidget;
+use App\Filament\Organizer\Widgets\UpcomingReleasesWidget as OrganizerUpcomingReleasesWidget;
+use App\Filament\Publication\Widgets\ReleaseStatusWidget as PublicationReleaseStatusWidget;
+use App\Filament\Publication\Widgets\UpcomingReleasesWidget as PublicationUpcomingReleasesWidget;
 use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\Role;
 use Database\Factories\UserFactory;
@@ -37,10 +37,10 @@ function releaseWidgetSignIn(Role $role, string $panel): void
     $factory = UserFactory::new();
 
     $user = match ($role) {
-        Role::JpgAdmin => $factory->jpgAdmin()->createOne(),
-        Role::SsgOfficer => $factory->ssgOfficer()->createOne(),
-        Role::CoaMember => $factory->coaMember()->createOne(),
-        Role::TvpStaff => $factory->tvpStaff()->createOne(),
+        Role::Admin => $factory->admin()->createOne(),
+        Role::Organizer => $factory->organizer()->createOne(),
+        Role::Tabulator => $factory->tabulator()->createOne(),
+        Role::Publication => $factory->publication()->createOne(),
         Role::Volunteer => $factory->volunteer()->createOne(),
     };
 
@@ -87,59 +87,59 @@ it('lists an approved final ranking that waits for its release time', function (
         ->assertSee('14 Dec 2026, 17:00')
         ->assertSee('Goes out in 1 hour');
 })->with([
-    'ssg widget' => [SsgUpcomingReleasesWidget::class, Role::SsgOfficer, 'ssg'],
-    'tvp widget' => [TvpUpcomingReleasesWidget::class, Role::TvpStaff, 'tvp'],
+    'organizer widget' => [OrganizerUpcomingReleasesWidget::class, Role::Organizer, 'organizer'],
+    'publication widget' => [PublicationUpcomingReleasesWidget::class, Role::Publication, 'publication'],
 ]);
 
 it('lists the earliest release first and says when one is already due', function (): void {
-    releaseWidgetSignIn(Role::TvpStaff, 'tvp');
+    releaseWidgetSignIn(Role::Publication, 'publication');
     $world = PublicRankingWorld::activeReal();
     releaseWidgetApprove($world, 'Volleyball', '2026-12-14 10:00:00');
     releaseWidgetApprove($world, 'Basketball', '2026-12-14 07:55:00');
     releaseWidgetRecompute($world);
 
-    releaseWidget(TvpUpcomingReleasesWidget::class)
+    releaseWidget(PublicationUpcomingReleasesWidget::class)
         ->assertSeeInOrder(['Basketball', 'Volleyball'])
         ->assertSee('Due 5 minutes ago, goes out on the next release run')
         ->assertSee('Goes out in 2 hours');
 });
 
 it('leaves out a final ranking that was already released', function (): void {
-    releaseWidgetSignIn(Role::TvpStaff, 'tvp');
+    releaseWidgetSignIn(Role::Publication, 'publication');
     $world = PublicRankingWorld::activeReal();
     $released = $world->event('Chess');
     $world->approve($released, ['BC', 'CEAT', 'CEAS', 'SHS', 'CHS'], FixtureStandings::at('2026-12-14 07:00:00'), publishedAt: FixtureStandings::at('2026-12-14 07:30:00'));
     releaseWidgetApprove($world, 'Basketball', '2026-12-14 09:00:00');
     releaseWidgetRecompute($world);
 
-    releaseWidget(TvpUpcomingReleasesWidget::class)
+    releaseWidget(PublicationUpcomingReleasesWidget::class)
         ->assertSee('Basketball')
         ->assertDontSee('Chess');
 });
 
 it('says so when nothing waits for release', function (): void {
-    releaseWidgetSignIn(Role::SsgOfficer, 'ssg');
+    releaseWidgetSignIn(Role::Organizer, 'organizer');
     PublicRankingWorld::activeReal();
 
-    releaseWidget(SsgUpcomingReleasesWidget::class)
+    releaseWidget(OrganizerUpcomingReleasesWidget::class)
         ->assertSee('Nothing is waiting for release')
         ->assertSee('An approved final ranking is listed here until the release run publishes it.')
         ->assertDontSeeHtml('fi-ta-empty-state-icon-bg');
 });
 
 it('says so when no edition is current', function (): void {
-    releaseWidgetSignIn(Role::SsgOfficer, 'ssg');
+    releaseWidgetSignIn(Role::Organizer, 'organizer');
 
-    releaseWidget(SsgUpcomingReleasesWidget::class)->assertSee('No current edition');
+    releaseWidget(OrganizerUpcomingReleasesWidget::class)->assertSee('No current edition');
 });
 
 it('says a rehearsal edition is never published', function (): void {
-    releaseWidgetSignIn(Role::TvpStaff, 'tvp');
+    releaseWidgetSignIn(Role::Publication, 'publication');
     $world = PublicRankingWorld::activeRehearsal();
     releaseWidgetApprove($world, 'Basketball', '2026-12-14 09:00:00');
     releaseWidgetRecompute($world);
 
-    releaseWidget(TvpUpcomingReleasesWidget::class)
+    releaseWidget(PublicationUpcomingReleasesWidget::class)
         ->assertSee('Upcoming releases')->assertDontSee('(Rehearsal)')
         ->assertSee('Approved final rankings waiting for the public release.')
         ->assertDontSee('Rehearsal edition.')
@@ -148,41 +148,41 @@ it('says a rehearsal edition is never published', function (): void {
 });
 
 it('loads once without polling', function (): void {
-    releaseWidgetSignIn(Role::TvpStaff, 'tvp');
+    releaseWidgetSignIn(Role::Publication, 'publication');
     PublicRankingWorld::activeReal();
 
-    releaseWidget(TvpUpcomingReleasesWidget::class)->assertDontSeeHtml('wire:poll');
+    releaseWidget(PublicationUpcomingReleasesWidget::class)->assertDontSeeHtml('wire:poll');
 });
 
 it('links to the public ranking page', function (): void {
-    releaseWidgetSignIn(Role::TvpStaff, 'tvp');
+    releaseWidgetSignIn(Role::Publication, 'publication');
     PublicRankingWorld::activeReal();
 
-    releaseWidget(TvpUpcomingReleasesWidget::class)->assertSee('Open public ranking page');
+    releaseWidget(PublicationUpcomingReleasesWidget::class)->assertSee('Open public ranking page');
 });
 
 it('shows the upcoming releases to the SSG officer and TVP staff only', function (Role $role, bool $allowed): void {
-    releaseWidgetSignIn($role, 'tvp');
+    releaseWidgetSignIn($role, 'publication');
 
-    expect(TvpUpcomingReleasesWidget::canView())->toBe($allowed);
+    expect(PublicationUpcomingReleasesWidget::canView())->toBe($allowed);
 })->with([
-    'jpg_admin' => [Role::JpgAdmin, false],
-    'ssg_officer' => [Role::SsgOfficer, true],
-    'coa_member' => [Role::CoaMember, false],
-    'tvp_staff' => [Role::TvpStaff, true],
+    'admin' => [Role::Admin, false],
+    'organizer' => [Role::Organizer, true],
+    'tabulator' => [Role::Tabulator, false],
+    'publication' => [Role::Publication, true],
     'volunteer' => [Role::Volunteer, false],
 ]);
 
 it('refuses the upcoming releases to the other roles', function (Role $role): void {
-    releaseWidgetSignIn($role, 'tvp');
+    releaseWidgetSignIn($role, 'publication');
 
-    releaseWidget(TvpUpcomingReleasesWidget::class)->assertForbidden();
-})->with([Role::JpgAdmin, Role::CoaMember, Role::Volunteer]);
+    releaseWidget(PublicationUpcomingReleasesWidget::class)->assertForbidden();
+})->with([Role::Admin, Role::Tabulator, Role::Volunteer]);
 
 it('refuses the upcoming releases to a guest', function (): void {
-    Filament::setCurrentPanel('tvp');
+    Filament::setCurrentPanel('publication');
 
-    expect(TvpUpcomingReleasesWidget::canView())->toBeFalse();
+    expect(PublicationUpcomingReleasesWidget::canView())->toBeFalse();
 });
 
 it('shows the release status after a release', function (string $widget, Role $role, string $panel): void {
@@ -204,17 +204,17 @@ it('shows the release status after a release', function (string $widget, Role $r
         ->assertSee('1 of 2')
         ->assertSee('1 waiting for release');
 })->with([
-    'tvp widget' => [TvpReleaseStatusWidget::class, Role::TvpStaff, 'tvp'],
-    'jpg widget' => [JpgReleaseStatusWidget::class, Role::JpgAdmin, 'jpg'],
+    'publication widget' => [PublicationReleaseStatusWidget::class, Role::Publication, 'publication'],
+    'admin widget' => [AdminReleaseStatusWidget::class, Role::Admin, 'admin'],
 ]);
 
 it('warns when a due release has not gone out yet', function (string $releaseAt, string $label): void {
-    releaseWidgetSignIn(Role::JpgAdmin, 'jpg');
+    releaseWidgetSignIn(Role::Admin, 'admin');
     $world = PublicRankingWorld::activeReal();
     releaseWidgetApprove($world, 'Basketball', $releaseAt);
     releaseWidgetRecompute($world);
 
-    releaseWidget(JpgReleaseStatusWidget::class)
+    releaseWidget(AdminReleaseStatusWidget::class)
         ->assertSee($label)
         ->assertSee('the oldest waiting release was due');
 })->with([
@@ -223,10 +223,10 @@ it('warns when a due release has not gone out yet', function (string $releaseAt,
 ]);
 
 it('says nothing was released yet before the first release', function (): void {
-    releaseWidgetSignIn(Role::TvpStaff, 'tvp');
+    releaseWidgetSignIn(Role::Publication, 'publication');
     PublicRankingWorld::activeReal();
 
-    releaseWidget(TvpReleaseStatusWidget::class)
+    releaseWidget(PublicationReleaseStatusWidget::class)
         ->assertSee('None yet')
         ->assertSee('No release has run yet.')
         ->assertSee('Nothing released yet')
@@ -234,12 +234,12 @@ it('says nothing was released yet before the first release', function (): void {
 });
 
 it('reports a rehearsal edition as not published', function (): void {
-    releaseWidgetSignIn(Role::TvpStaff, 'tvp');
+    releaseWidgetSignIn(Role::Publication, 'publication');
     $world = PublicRankingWorld::activeRehearsal();
     releaseWidgetApprove($world, 'Basketball', '2026-12-14 07:00:00');
     releaseWidgetRecompute($world);
 
-    releaseWidget(TvpReleaseStatusWidget::class)
+    releaseWidget(PublicationReleaseStatusWidget::class)
         ->assertSee('Release status')->assertDontSee('(Rehearsal)')
         ->assertSee('Rehearsal editions are not published.')
         ->assertSee('Not published')
@@ -250,54 +250,54 @@ it('reports a rehearsal edition as not published', function (): void {
 });
 
 it('says so when no edition is current for the release status', function (): void {
-    releaseWidgetSignIn(Role::TvpStaff, 'tvp');
+    releaseWidgetSignIn(Role::Publication, 'publication');
 
-    releaseWidget(TvpReleaseStatusWidget::class)
+    releaseWidget(PublicationReleaseStatusWidget::class)
         ->assertSee('Unavailable')
         ->assertSee('There is no current edition to report on.');
 });
 
 it('refreshes the release status every thirty seconds', function (): void {
-    releaseWidgetSignIn(Role::TvpStaff, 'tvp');
+    releaseWidgetSignIn(Role::Publication, 'publication');
     PublicRankingWorld::activeReal();
 
-    releaseWidget(TvpReleaseStatusWidget::class)->assertSeeHtml('wire:poll.30s');
+    releaseWidget(PublicationReleaseStatusWidget::class)->assertSeeHtml('wire:poll.30s');
 });
 
 it('shows the release status to the JPG administrator and TVP staff only', function (Role $role, bool $allowed): void {
-    releaseWidgetSignIn($role, 'tvp');
+    releaseWidgetSignIn($role, 'publication');
 
-    expect(TvpReleaseStatusWidget::canView())->toBe($allowed);
+    expect(PublicationReleaseStatusWidget::canView())->toBe($allowed);
 })->with([
-    'jpg_admin' => [Role::JpgAdmin, true],
-    'ssg_officer' => [Role::SsgOfficer, false],
-    'coa_member' => [Role::CoaMember, false],
-    'tvp_staff' => [Role::TvpStaff, true],
+    'admin' => [Role::Admin, true],
+    'organizer' => [Role::Organizer, false],
+    'tabulator' => [Role::Tabulator, false],
+    'publication' => [Role::Publication, true],
     'volunteer' => [Role::Volunteer, false],
 ]);
 
 it('refuses the release status to the other roles', function (Role $role): void {
-    releaseWidgetSignIn($role, 'jpg');
+    releaseWidgetSignIn($role, 'admin');
 
-    releaseWidget(JpgReleaseStatusWidget::class)->assertForbidden();
-})->with([Role::SsgOfficer, Role::CoaMember, Role::Volunteer]);
+    releaseWidget(AdminReleaseStatusWidget::class)->assertForbidden();
+})->with([Role::Organizer, Role::Tabulator, Role::Volunteer]);
 
 it('puts the release widgets in the order of each dashboard', function (): void {
-    expect(TvpReleaseStatusWidget::getSort())->toBe(10)
-        ->and(TvpUpcomingReleasesWidget::getSort())->toBe(20)
-        ->and(SsgUpcomingReleasesWidget::getSort())->toBe(20)
-        ->and(JpgReleaseStatusWidget::getSort())->toBe(20);
+    expect(PublicationReleaseStatusWidget::getSort())->toBe(10)
+        ->and(PublicationUpcomingReleasesWidget::getSort())->toBe(20)
+        ->and(OrganizerUpcomingReleasesWidget::getSort())->toBe(20)
+        ->and(AdminReleaseStatusWidget::getSort())->toBe(20);
 });
 
 it('registers each widget in its own panels only', function (string $panel, string $widget, bool $registered): void {
     expect(in_array($widget, Filament::getPanel($panel)->getWidgets(), true))->toBe($registered);
 })->with([
-    'upcoming in ssg' => ['ssg', SsgUpcomingReleasesWidget::class, true],
-    'upcoming in tvp' => ['tvp', TvpUpcomingReleasesWidget::class, true],
-    'upcoming not in jpg' => ['jpg', TvpUpcomingReleasesWidget::class, false],
-    'upcoming not in coa' => ['coa', TvpUpcomingReleasesWidget::class, false],
-    'status in tvp' => ['tvp', TvpReleaseStatusWidget::class, true],
-    'status in jpg' => ['jpg', JpgReleaseStatusWidget::class, true],
-    'status not in ssg' => ['ssg', TvpReleaseStatusWidget::class, false],
-    'status not in coa' => ['coa', JpgReleaseStatusWidget::class, false],
+    'upcoming in organizer' => ['organizer', OrganizerUpcomingReleasesWidget::class, true],
+    'upcoming in publication' => ['publication', PublicationUpcomingReleasesWidget::class, true],
+    'upcoming not in admin' => ['admin', PublicationUpcomingReleasesWidget::class, false],
+    'upcoming not in tabulator' => ['tabulator', PublicationUpcomingReleasesWidget::class, false],
+    'status in publication' => ['publication', PublicationReleaseStatusWidget::class, true],
+    'status in admin' => ['admin', AdminReleaseStatusWidget::class, true],
+    'status not in organizer' => ['organizer', PublicationReleaseStatusWidget::class, false],
+    'status not in tabulator' => ['tabulator', AdminReleaseStatusWidget::class, false],
 ]);

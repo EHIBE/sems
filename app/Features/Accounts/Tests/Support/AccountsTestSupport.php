@@ -33,17 +33,17 @@ final class AccountsTestSupport
         $factory = User::factory();
 
         return match ($role) {
-            Role::JpgAdmin => $factory->jpgAdmin()->create(),
-            Role::SsgOfficer => $factory->ssgOfficer()->create(),
-            Role::CoaMember => $factory->coaMember()->create(),
-            Role::TvpStaff => $factory->tvpStaff()->create(),
+            Role::Admin => $factory->admin()->create(),
+            Role::Organizer => $factory->organizer()->create(),
+            Role::Tabulator => $factory->tabulator()->create(),
+            Role::Publication => $factory->publication()->create(),
             Role::Volunteer => $factory->volunteer()->create(),
         };
     }
 
-    public static function newStaff(Role $role = Role::CoaMember, string $username = 'coa.one', string $email = 'coa.one@example.test'): NewStaffUserData
+    public static function newStaff(Role $role = Role::Tabulator, string $username = 'coa.one', string $email = 'coa.one@example.test'): NewStaffUserData
     {
-        return new NewStaffUserData('Coa One', $username, $email, $role);
+        return new NewStaffUserData('Tabulator One', $username, $email, $role);
     }
 
     public static function department(string $code = 'BC'): int

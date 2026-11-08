@@ -34,7 +34,7 @@ function businessCollegeInput(?int $id = null): SaveDepartmentData
 }
 
 it('creates a department and audits the new values', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
 
     $saved = app(SaveDepartmentAction::class)->execute($user->toActorData(), businessCollegeInput());
 
@@ -77,12 +77,12 @@ it('lets an SSG officer and a JPG admin save a department', function (User $user
 
     assertDatabaseHas('departments', ['id' => $saved->id, 'code' => 'BC']);
 })->with([
-    'ssg_officer' => fn (): User => User::factory()->ssgOfficer()->create(),
-    'jpg_admin' => fn (): User => User::factory()->jpgAdmin()->create(),
+    'organizer' => fn (): User => User::factory()->organizer()->create(),
+    'admin' => fn (): User => User::factory()->admin()->create(),
 ]);
 
 it('updates a department and audits only the changed fields with their previous values', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     $department = Department::factory()->create([
         'code' => 'CHS',
         'name' => 'College of Health Sciences',
@@ -127,7 +127,7 @@ it('updates a department and audits only the changed fields with their previous 
 });
 
 it('writes nothing and audits nothing when the input equals the stored values', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     $department = Department::factory()->create([
         'code' => 'BC',
         'name' => 'Business College',
@@ -144,7 +144,7 @@ it('writes nothing and audits nothing when the input equals the stored values', 
 });
 
 it('never touches the logo path of a department', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     $department = Department::factory()->create(['code' => 'BC', 'logo_path' => 'logos/bc.png']);
 
     $saved = app(SaveDepartmentAction::class)->execute($user->toActorData(), businessCollegeInput($department->id));
@@ -169,13 +169,13 @@ it('refuses roles that may not manage the directory and audits the denied attemp
         'reason' => 'directory.manage',
     ]]);
 })->with([
-    'coa_member' => fn (): User => User::factory()->coaMember()->create(),
-    'tvp_staff' => fn (): User => User::factory()->tvpStaff()->create(),
+    'tabulator' => fn (): User => User::factory()->tabulator()->create(),
+    'publication' => fn (): User => User::factory()->publication()->create(),
     'volunteer' => fn (): User => User::factory()->volunteer()->create(),
 ]);
 
 it('leaves a department unchanged when a forbidden role tries to update it', function (): void {
-    $user = User::factory()->tvpStaff()->create();
+    $user = User::factory()->publication()->create();
     $department = Department::factory()->create(['code' => 'BC', 'name' => 'Business College']);
 
     $attempt = fn (): mixed => app(SaveDepartmentAction::class)->execute($user->toActorData(), new SaveDepartmentData(
@@ -199,7 +199,7 @@ it('leaves a department unchanged when a forbidden role tries to update it', fun
 });
 
 it('rejects a duplicate code with a validation problem and writes nothing', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     Department::factory()->create(['code' => 'BC']);
 
     $attempt = fn (): mixed => app(SaveDepartmentAction::class)->execute($user->toActorData(), businessCollegeInput());
@@ -214,7 +214,7 @@ it('rejects a duplicate code with a validation problem and writes nothing', func
 });
 
 it('rolls the new department back when the audit row cannot be written', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     app()->instance(AuditRecorder::class, new FailingAuditRecorder);
 
     $attempt = fn (): mixed => app(SaveDepartmentAction::class)->execute($user->toActorData(), businessCollegeInput());
@@ -224,7 +224,7 @@ it('rolls the new department back when the audit row cannot be written', functio
 });
 
 it('rolls an update back when the audit row cannot be written', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     $department = Department::factory()->create(['code' => 'BC', 'name' => 'Old name']);
     app()->instance(AuditRecorder::class, new FailingAuditRecorder);
 
@@ -235,7 +235,7 @@ it('rolls an update back when the audit row cannot be written', function (): voi
 });
 
 it('reports an unknown department as not found without auditing', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
 
     $attempt = fn (): mixed => app(SaveDepartmentAction::class)->execute($user->toActorData(), businessCollegeInput(999));
 
@@ -244,7 +244,7 @@ it('reports an unknown department as not found without auditing', function (): v
 });
 
 it('asks for the follow-up once when a saved department changes', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     $department = Department::factory()->create(['code' => 'BC', 'color_fill' => '#FFFFFF']);
     $followUp = new RecordingDirectoryFollowUp;
     app()->instance(DirectoryChangeFollowUp::class, $followUp);
@@ -256,7 +256,7 @@ it('asks for the follow-up once when a saved department changes', function (): v
 });
 
 it('skips the follow-up for a new department and for a save without a change', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     $followUp = new RecordingDirectoryFollowUp;
     app()->instance(DirectoryChangeFollowUp::class, $followUp);
 
@@ -267,7 +267,7 @@ it('skips the follow-up for a new department and for a save without a change', f
 });
 
 it('rolls the change and its audit row back when the follow-up fails', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     $department = Department::factory()->create(['code' => 'BC', 'color_fill' => '#FFFFFF']);
     app()->instance(DirectoryChangeFollowUp::class, new RecordingDirectoryFollowUp(fails: true));
 

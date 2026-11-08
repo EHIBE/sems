@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use App\Features\Submissions\Tests\Support\SubmissionsWorld;
-use App\Filament\Jpg\Widgets\SubmissionsOverTimeChart;
-use App\Filament\Ssg\Widgets\AwaitingResultsWidget;
-use App\Filament\Ssg\Widgets\ResultsByStateChart;
-use App\Filament\Tvp\Widgets\RecentResultsWidget;
+use App\Filament\Admin\Widgets\SubmissionsOverTimeChart;
+use App\Filament\Organizer\Widgets\AwaitingResultsWidget;
+use App\Filament\Organizer\Widgets\ResultsByStateChart;
+use App\Filament\Publication\Widgets\RecentResultsWidget;
 use Carbon\CarbonImmutable;
 use Database\Factories\ResultVersionFactory;
 use Database\Factories\UserFactory;
@@ -49,9 +49,9 @@ function widgetChartLabels(Component $widget): array
 
 describe('submissions over time', function (): void {
     beforeEach(function (): void {
-        Filament::setCurrentPanel('jpg');
+        Filament::setCurrentPanel('admin');
         SubmissionsWorld::freezeClock('2026-12-14 06:30:00');
-        actingAs(UserFactory::new()->jpgAdmin()->createOne());
+        actingAs(UserFactory::new()->admin()->createOne());
     });
 
     it('counts the versions submitted per day of the last 14 days in the display timezone', function (): void {
@@ -118,9 +118,9 @@ describe('submissions over time', function (): void {
 
 describe('results by state', function (): void {
     beforeEach(function (): void {
-        Filament::setCurrentPanel('ssg');
+        Filament::setCurrentPanel('organizer');
         SubmissionsWorld::freezeClock('2026-12-14 06:30:00');
-        actingAs(UserFactory::new()->ssgOfficer()->createOne());
+        actingAs(UserFactory::new()->organizer()->createOne());
     });
 
     it('counts the latest version of each event and round by state', function (): void {
@@ -153,7 +153,7 @@ describe('results by state', function (): void {
 
         Livewire::test(ResultsByStateChart::class)
             ->assertSee('Open the result monitor')
-            ->assertSeeHtml('href="'.route('filament.ssg.resources.result-monitor.index').'"');
+            ->assertSeeHtml('href="'.route('filament.organizer.resources.result-monitor.index').'"');
     });
 
     it('shows an empty state without results', function (): void {
@@ -189,9 +189,9 @@ describe('results by state', function (): void {
 
 describe('awaiting results', function (): void {
     beforeEach(function (): void {
-        Filament::setCurrentPanel('ssg');
+        Filament::setCurrentPanel('organizer');
         SubmissionsWorld::freezeClock('2026-12-14 06:30:00');
-        actingAs(UserFactory::new()->ssgOfficer()->createOne());
+        actingAs(UserFactory::new()->organizer()->createOne());
     });
 
     it('counts the latest results waiting for COA and the ones sent back, highlighted while work waits', function (): void {
@@ -214,7 +214,7 @@ describe('awaiting results', function (): void {
             ->assertDontSee('(Rehearsal)')
             ->assertSeeInOrder(['Waiting for COA', '1 submitted, 1 under review', '2', 'Sent back', '1'])
             ->assertSeeHtml('data-awaiting="waiting"')
-            ->assertSeeHtml('href="'.route('filament.ssg.resources.result-monitor.index').'"');
+            ->assertSeeHtml('href="'.route('filament.organizer.resources.result-monitor.index').'"');
     });
 
     it('says that nothing waits when every result is settled', function (): void {
@@ -237,8 +237,8 @@ describe('awaiting results', function (): void {
 
     it('leads the SSG dashboard, refreshes every thirty seconds and is forbidden to a volunteer', function (): void {
         expect(AwaitingResultsWidget::getSort())->toBe(5)
-            ->and(Filament::getPanel('ssg')->getWidgets())->toContain(AwaitingResultsWidget::class)
-            ->and(Filament::getPanel('tvp')->getWidgets())->not->toContain(AwaitingResultsWidget::class);
+            ->and(Filament::getPanel('organizer')->getWidgets())->toContain(AwaitingResultsWidget::class)
+            ->and(Filament::getPanel('publication')->getWidgets())->not->toContain(AwaitingResultsWidget::class);
 
         Livewire::test(AwaitingResultsWidget::class)->assertSeeHtml('wire:poll.30s');
 
@@ -251,9 +251,9 @@ describe('awaiting results', function (): void {
 
 describe('recent results', function (): void {
     beforeEach(function (): void {
-        Filament::setCurrentPanel('tvp');
+        Filament::setCurrentPanel('publication');
         SubmissionsWorld::freezeClock('2026-12-14 06:30:00');
-        actingAs(UserFactory::new()->tvpStaff()->createOne());
+        actingAs(UserFactory::new()->publication()->createOne());
     });
 
     it('lists the eight most recently approved results, newest first', function (): void {
@@ -297,7 +297,7 @@ describe('recent results', function (): void {
     it('links to the live feed', function (): void {
         Livewire::test(RecentResultsWidget::class)
             ->assertSee('Open the live feed')
-            ->assertSeeHtml('href="'.route('filament.tvp.resources.result-feed.index').'"');
+            ->assertSeeHtml('href="'.route('filament.publication.resources.result-feed.index').'"');
     });
 
     it('shows an empty state before anything is approved', function (): void {

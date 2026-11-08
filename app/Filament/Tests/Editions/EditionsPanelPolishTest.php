@@ -7,11 +7,11 @@ use App\Features\Editions\Enums\EditionStatus;
 use App\Features\Editions\Models\Edition;
 use App\Features\Editions\Tests\Support\Users;
 use App\Filament\Components\Panel\PanelNavigationGroup;
-use App\Filament\Ssg\Pages\TieBreakRulesPage;
-use App\Filament\Ssg\Resources\Editions\EditionResource;
-use App\Filament\Ssg\Resources\Editions\Pages\CreateEdition;
-use App\Filament\Ssg\Resources\Editions\Pages\EditEdition;
-use App\Filament\Ssg\Resources\Editions\Pages\ListEditions;
+use App\Filament\Organizer\Pages\TieBreakRulesPage;
+use App\Filament\Organizer\Resources\Editions\EditionResource;
+use App\Filament\Organizer\Resources\Editions\Pages\CreateEdition;
+use App\Filament\Organizer\Resources\Editions\Pages\EditEdition;
+use App\Filament\Organizer\Resources\Editions\Pages\ListEditions;
 use App\Shared\Authorization\Role;
 use Filament\Facades\Filament;
 use Filament\Schemas\Components\Section;
@@ -21,7 +21,7 @@ use Livewire\Livewire;
 use function Pest\Laravel\actingAs;
 
 beforeEach(function (): void {
-    Filament::setCurrentPanel('ssg');
+    Filament::setCurrentPanel('organizer');
 });
 
 it('gives every edition kind and status a label, a colour and an icon', function (): void {
@@ -58,7 +58,7 @@ it('places the edition pages in the edition group in a fixed order', function ()
 });
 
 it('organises the edition form into identity, dates and release sections', function (): void {
-    actingAs(Users::with(Role::SsgOfficer));
+    actingAs(Users::with(Role::Organizer));
 
     Livewire::test(CreateEdition::class)
         ->assertOk()
@@ -70,7 +70,7 @@ it('organises the edition form into identity, dates and release sections', funct
 });
 
 it('shows the kind and status of a saved edition in the identity description', function (): void {
-    actingAs(Users::with(Role::SsgOfficer));
+    actingAs(Users::with(Role::Organizer));
     $edition = Edition::factory()->real()->closed()->createOne();
 
     Livewire::test(EditEdition::class, ['record' => $edition->getRouteKey()])
@@ -78,7 +78,7 @@ it('shows the kind and status of a saved edition in the identity description', f
 });
 
 it('renders the kind and status as badges with their enum labels', function (): void {
-    actingAs(Users::with(Role::SsgOfficer));
+    actingAs(Users::with(Role::Organizer));
     $edition = Edition::factory()->rehearsal()->active()->createOne();
 
     Livewire::test(ListEditions::class)
@@ -88,14 +88,14 @@ it('renders the kind and status as badges with their enum labels', function (): 
 });
 
 it('describes the date range under the edition name', function (): void {
-    actingAs(Users::with(Role::SsgOfficer));
+    actingAs(Users::with(Role::Organizer));
     Edition::factory()->createOne(['starts_on' => '2026-12-12', 'ends_on' => '2026-12-19']);
 
     Livewire::test(ListEditions::class)->assertSee('12 Dec 2026 to 19 Dec 2026');
 });
 
 it('shows the empty state of the edition list with a create action', function (): void {
-    actingAs(Users::with(Role::SsgOfficer));
+    actingAs(Users::with(Role::Organizer));
 
     Livewire::test(ListEditions::class)
         ->assertSee('No editions yet')
@@ -112,7 +112,7 @@ it('builds the shared edition fields as the identity, dates and release sections
 });
 
 it('opens the rehearsal modal with the shared sections for the officer', function (): void {
-    actingAs(Users::with(Role::SsgOfficer));
+    actingAs(Users::with(Role::Organizer));
 
     Livewire::test(ListEditions::class)
         ->mountAction('createRehearsal')
@@ -120,7 +120,7 @@ it('opens the rehearsal modal with the shared sections for the officer', functio
 });
 
 it('groups the tie-break page into an always-first section and a rule order section', function (): void {
-    actingAs(Users::with(Role::SsgOfficer));
+    actingAs(Users::with(Role::Organizer));
     Edition::factory()->real()->active()->createOne();
 
     Livewire::test(TieBreakRulesPage::class)
@@ -130,7 +130,7 @@ it('groups the tie-break page into an always-first section and a rule order sect
 });
 
 it('shows the no edition section on the tie-break page when nothing is selected', function (): void {
-    actingAs(Users::with(Role::SsgOfficer));
+    actingAs(Users::with(Role::Organizer));
 
     Livewire::test(TieBreakRulesPage::class)
         ->assertSee('No edition')

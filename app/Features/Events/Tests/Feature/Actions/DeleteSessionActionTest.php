@@ -18,7 +18,7 @@ use Tests\Support\Thrown;
 use function Pest\Laravel\assertSoftDeleted;
 
 it('soft deletes a session and audits it', function (): void {
-    $actor = Support::actor(Role::SsgOfficer);
+    $actor = Support::actor(Role::Organizer);
     $session = EventSession::factory()->labelled('Round 1')->create();
 
     app(DeleteSessionAction::class)->execute($actor, $session->id);
@@ -53,9 +53,9 @@ it('refuses every role except the SSG officer and audits the denied attempt', fu
         ->and($audit[0]['action'])->toBe('auth.denied')
         ->and($audit[0]['reason'])->toBe('events.sessions.delete');
 })->with([
-    'jpg_admin' => Role::JpgAdmin,
-    'coa_member' => Role::CoaMember,
-    'tvp_staff' => Role::TvpStaff,
+    'admin' => Role::Admin,
+    'tabulator' => Role::Tabulator,
+    'publication' => Role::Publication,
     'volunteer' => Role::Volunteer,
 ]);
 
@@ -64,7 +64,7 @@ it('refuses to delete a session of an event that has an approved result', functi
     $session = EventSession::factory()->forEvent($event->id)->create();
 
     $attempt = function () use ($session): void {
-        app(DeleteSessionAction::class)->execute(Support::actor(Role::SsgOfficer), $session->id);
+        app(DeleteSessionAction::class)->execute(Support::actor(Role::Organizer), $session->id);
     };
 
     $exception = Thrown::by($attempt, EventHasResultsException::class);
@@ -78,14 +78,14 @@ it('deletes a session even when the result guard reports results for the event',
     app()->instance(EventResultGuard::class, new FakeEventResultGuard(true));
     $session = EventSession::factory()->create();
 
-    app(DeleteSessionAction::class)->execute(Support::actor(Role::SsgOfficer), $session->id);
+    app(DeleteSessionAction::class)->execute(Support::actor(Role::Organizer), $session->id);
 
     assertSoftDeleted('event_sessions', ['id' => $session->id]);
 });
 
 it('reports an unknown session as not found', function (): void {
     $attempt = function (): void {
-        app(DeleteSessionAction::class)->execute(Support::actor(Role::SsgOfficer), 999);
+        app(DeleteSessionAction::class)->execute(Support::actor(Role::Organizer), 999);
     };
 
     expect($attempt)->toThrow(ModelNotFoundException::class);

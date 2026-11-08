@@ -25,7 +25,7 @@ use function Pest\Laravel\assertDatabaseCount;
 use function Pest\Laravel\assertDatabaseHas;
 
 it('creates a real edition as a draft and audits the new values', function (): void {
-    $actor = Users::actor(Role::SsgOfficer);
+    $actor = Users::actor(Role::Organizer);
 
     $saved = app(SaveEditionAction::class)->execute($actor, Inputs::edition());
 
@@ -71,7 +71,7 @@ it('creates a real edition as a draft and audits the new values', function (): v
 
 it('creates a rehearsal edition when the input says so', function (): void {
     $saved = app(SaveEditionAction::class)->execute(
-        Users::actor(Role::JpgAdmin),
+        Users::actor(Role::Admin),
         Inputs::edition(kind: EditionKind::Rehearsal),
     );
 
@@ -84,18 +84,18 @@ it('lets an SSG officer and a JPG admin save an edition', function (Role $role):
 
     assertDatabaseHas('editions', ['id' => $saved->id, 'name' => 'Intramurals 2026']);
 })->with([
-    'ssg_officer' => Role::SsgOfficer,
-    'jpg_admin' => Role::JpgAdmin,
+    'organizer' => Role::Organizer,
+    'admin' => Role::Admin,
 ]);
 
 it('stores the edition name without surrounding blanks', function (): void {
-    $saved = app(SaveEditionAction::class)->execute(Users::actor(Role::SsgOfficer), Inputs::edition(name: "  Intramurals 2026\t"));
+    $saved = app(SaveEditionAction::class)->execute(Users::actor(Role::Organizer), Inputs::edition(name: "  Intramurals 2026\t"));
 
     expect($saved->name)->toBe('Intramurals 2026');
 });
 
 it('updates an edition and audits only the changed fields with their previous values', function (): void {
-    $actor = Users::actor(Role::SsgOfficer);
+    $actor = Users::actor(Role::Organizer);
     $edition = Edition::factory()->active()->createOne();
 
     $saved = app(SaveEditionAction::class)->execute($actor, Inputs::edition(
@@ -133,7 +133,7 @@ it('updates an edition and audits only the changed fields with their previous va
 it('writes nothing and audits nothing when the input equals the stored values', function (): void {
     $edition = Edition::factory()->createOne(['name' => 'Intramurals 2026']);
 
-    $saved = app(SaveEditionAction::class)->execute(Users::actor(Role::SsgOfficer), Inputs::edition(id: $edition->id));
+    $saved = app(SaveEditionAction::class)->execute(Users::actor(Role::Organizer), Inputs::edition(id: $edition->id));
 
     expect($saved->id)->toBe($edition->id)
         ->and(AuditLogReader::all())->toBe([]);
@@ -142,7 +142,7 @@ it('writes nothing and audits nothing when the input equals the stored values', 
 it('keeps the status of an edition when its settings are saved', function (EditionStatus $status): void {
     $edition = Edition::factory()->createOne(['status' => $status]);
 
-    app(SaveEditionAction::class)->execute(Users::actor(Role::SsgOfficer), Inputs::edition(id: $edition->id, name: 'Renamed'));
+    app(SaveEditionAction::class)->execute(Users::actor(Role::Organizer), Inputs::edition(id: $edition->id, name: 'Renamed'));
 
     assertDatabaseHas('editions', ['id' => $edition->id, 'status' => $status->value, 'name' => 'Renamed']);
 })->with([
@@ -152,7 +152,7 @@ it('keeps the status of an edition when its settings are saved', function (Editi
 ]);
 
 it('accepts the boundary values of the release delay', function (int $minutes): void {
-    $saved = app(SaveEditionAction::class)->execute(Users::actor(Role::SsgOfficer), Inputs::edition(releaseDelayMinutes: $minutes));
+    $saved = app(SaveEditionAction::class)->execute(Users::actor(Role::Organizer), Inputs::edition(releaseDelayMinutes: $minutes));
 
     expect($saved->releaseDelayMinutes)->toBe($minutes);
 })->with([
@@ -164,7 +164,7 @@ it('rejects input that breaks a rule, names the field and writes nothing', funct
     /** @var SaveEditionData $data */
     $data = $input();
 
-    $attempt = fn (): mixed => app(SaveEditionAction::class)->execute(Users::actor(Role::SsgOfficer), $data);
+    $attempt = fn (): mixed => app(SaveEditionAction::class)->execute(Users::actor(Role::Organizer), $data);
 
     $exception = Thrown::by($attempt, InvalidEditionException::class);
 
@@ -185,7 +185,7 @@ it('rejects input that breaks a rule, names the field and writes nothing', funct
 
 it('accepts a one-day edition and a name of exactly 255 characters', function (): void {
     $saved = app(SaveEditionAction::class)->execute(
-        Users::actor(Role::SsgOfficer),
+        Users::actor(Role::Organizer),
         Inputs::edition(name: str_repeat('a', 255), startsOn: '2026-12-12', endsOn: '2026-12-12'),
     );
 
@@ -197,7 +197,7 @@ it('refuses to change the kind of an existing edition', function (EditionKind $s
     $edition = Edition::factory()->createOne(['kind' => $stored]);
 
     $attempt = fn (): mixed => app(SaveEditionAction::class)->execute(
-        Users::actor(Role::SsgOfficer),
+        Users::actor(Role::Organizer),
         Inputs::edition(id: $edition->id, name: 'Renamed', kind: $requested),
     );
 
@@ -212,7 +212,7 @@ it('refuses to change the kind of an existing edition', function (EditionKind $s
 ]);
 
 it('reports an unknown edition as not found without auditing', function (): void {
-    $attempt = fn (): mixed => app(SaveEditionAction::class)->execute(Users::actor(Role::SsgOfficer), Inputs::edition(id: 999));
+    $attempt = fn (): mixed => app(SaveEditionAction::class)->execute(Users::actor(Role::Organizer), Inputs::edition(id: 999));
 
     $exception = Thrown::by($attempt, EditionNotFoundException::class);
 
@@ -240,8 +240,8 @@ it('refuses roles that may not manage editions and audits the denied attempt', f
         'reason' => 'editions.manage: create',
     ]]));
 })->with([
-    'coa_member' => fn (): ActorData => Users::actor(Role::CoaMember),
-    'tvp_staff' => fn (): ActorData => Users::actor(Role::TvpStaff),
+    'tabulator' => fn (): ActorData => Users::actor(Role::Tabulator),
+    'publication' => fn (): ActorData => Users::actor(Role::Publication),
     'volunteer' => fn (): ActorData => Users::actor(Role::Volunteer),
     'judge' => fn (): ActorData => Users::judge(),
     'system' => ActorData::system(),
@@ -249,7 +249,7 @@ it('refuses roles that may not manage editions and audits the denied attempt', f
 
 it('refuses an update by a role outside the policy, keeps the stored values and audits the denial against the edition', function (): void {
     $edition = Edition::factory()->createOne(['name' => 'Original']);
-    $actor = Users::actor(Role::CoaMember);
+    $actor = Users::actor(Role::Tabulator);
 
     $attempt = fn (): mixed => app(SaveEditionAction::class)->execute($actor, Inputs::edition(id: $edition->id, name: 'Forged'));
 
@@ -269,7 +269,7 @@ it('refuses an update by a role outside the policy, keeps the stored values and 
 });
 
 it('rolls the new edition back when the audit row cannot be written', function (): void {
-    $actor = Users::actor(Role::SsgOfficer);
+    $actor = Users::actor(Role::Organizer);
     app()->instance(AuditRecorder::class, new FailingAuditRecorder);
 
     $attempt = fn (): mixed => app(SaveEditionAction::class)->execute($actor, Inputs::edition());
@@ -280,7 +280,7 @@ it('rolls the new edition back when the audit row cannot be written', function (
 
 it('rolls an update back when the audit row cannot be written', function (): void {
     $edition = Edition::factory()->createOne(['name' => 'Original']);
-    $actor = Users::actor(Role::SsgOfficer);
+    $actor = Users::actor(Role::Organizer);
     app()->instance(AuditRecorder::class, new FailingAuditRecorder);
 
     $attempt = fn (): mixed => app(SaveEditionAction::class)->execute($actor, Inputs::edition(id: $edition->id, name: 'Changed'));

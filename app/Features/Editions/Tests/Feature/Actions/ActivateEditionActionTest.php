@@ -21,7 +21,7 @@ use Tests\Support\Thrown;
 use function Pest\Laravel\assertDatabaseHas;
 
 it('activates a draft real edition and audits the status change', function (): void {
-    $actor = Users::actor(Role::SsgOfficer);
+    $actor = Users::actor(Role::Organizer);
     $edition = Edition::factory()->real()->draft()->createOne();
 
     $activated = app(ActivateEditionAction::class)->execute($actor, $edition->id);
@@ -48,14 +48,14 @@ it('lets an SSG officer and a JPG admin activate an edition', function (Role $ro
 
     expect($activated->status)->toBe(EditionStatus::Active);
 })->with([
-    'ssg_officer' => Role::SsgOfficer,
-    'jpg_admin' => Role::JpgAdmin,
+    'organizer' => Role::Organizer,
+    'admin' => Role::Admin,
 ]);
 
 it('reactivates a closed real edition when no other real edition is active', function (): void {
     $edition = Edition::factory()->real()->closed()->createOne();
 
-    $activated = app(ActivateEditionAction::class)->execute(Users::actor(Role::SsgOfficer), $edition->id);
+    $activated = app(ActivateEditionAction::class)->execute(Users::actor(Role::Organizer), $edition->id);
 
     expect($activated->status)->toBe(EditionStatus::Active);
     expect(AuditLogReader::all()[0]['before'])->toBe(['status' => 'closed']);
@@ -64,7 +64,7 @@ it('reactivates a closed real edition when no other real edition is active', fun
 it('answers an edition that is already active without a second audit row', function (): void {
     $edition = Edition::factory()->real()->active()->createOne();
 
-    $activated = app(ActivateEditionAction::class)->execute(Users::actor(Role::SsgOfficer), $edition->id);
+    $activated = app(ActivateEditionAction::class)->execute(Users::actor(Role::Organizer), $edition->id);
 
     expect($activated->status)->toBe(EditionStatus::Active)
         ->and(AuditLogReader::all())->toBe([]);
@@ -74,7 +74,7 @@ it('refuses a second active real edition with a version conflict and changes not
     $running = Edition::factory()->real()->active()->createOne(['name' => 'Intramurals 2026']);
     $next = Edition::factory()->real()->draft()->createOne();
 
-    $attempt = fn (): mixed => app(ActivateEditionAction::class)->execute(Users::actor(Role::SsgOfficer), $next->id);
+    $attempt = fn (): mixed => app(ActivateEditionAction::class)->execute(Users::actor(Role::Organizer), $next->id);
 
     $exception = Thrown::by($attempt, ActiveEditionExistsException::class);
 
@@ -90,7 +90,7 @@ it('refuses a second active real edition with a version conflict and changes not
 it('allows a new real edition once the running one is closed', function (): void {
     $running = Edition::factory()->real()->active()->createOne();
     $next = Edition::factory()->real()->draft()->createOne();
-    $actor = Users::actor(Role::SsgOfficer);
+    $actor = Users::actor(Role::Organizer);
 
     DB::table('editions')->where('id', $running->id)->update(['status' => 'closed']);
 
@@ -113,7 +113,7 @@ it('turns a lost activation race into the same version conflict through the uniq
         ]);
     });
 
-    $attempt = fn (): mixed => app(ActivateEditionAction::class)->execute(Users::actor(Role::SsgOfficer), $next->id);
+    $attempt = fn (): mixed => app(ActivateEditionAction::class)->execute(Users::actor(Role::Organizer), $next->id);
 
     $exception = Thrown::by($attempt, ActiveEditionExistsException::class);
 
@@ -126,7 +126,7 @@ it('activates rehearsal editions next to a running real edition and next to each
     Edition::factory()->real()->active()->createOne();
     $first = Edition::factory()->rehearsal()->draft()->createOne();
     $second = Edition::factory()->rehearsal()->draft()->createOne();
-    $actor = Users::actor(Role::JpgAdmin);
+    $actor = Users::actor(Role::Admin);
 
     app(ActivateEditionAction::class)->execute($actor, $first->id);
     app(ActivateEditionAction::class)->execute($actor, $second->id);
@@ -135,7 +135,7 @@ it('activates rehearsal editions next to a running real edition and next to each
 });
 
 it('reports an unknown edition as not found without auditing', function (): void {
-    $attempt = fn (): mixed => app(ActivateEditionAction::class)->execute(Users::actor(Role::SsgOfficer), 999);
+    $attempt = fn (): mixed => app(ActivateEditionAction::class)->execute(Users::actor(Role::Organizer), 999);
 
     $exception = Thrown::by($attempt, EditionNotFoundException::class);
 
@@ -162,8 +162,8 @@ it('refuses roles that may not manage editions and audits the denied attempt aga
         'reason' => 'editions.manage: activate',
     ]]);
 })->with([
-    'coa_member' => fn (): ActorData => Users::actor(Role::CoaMember),
-    'tvp_staff' => fn (): ActorData => Users::actor(Role::TvpStaff),
+    'tabulator' => fn (): ActorData => Users::actor(Role::Tabulator),
+    'publication' => fn (): ActorData => Users::actor(Role::Publication),
     'volunteer' => fn (): ActorData => Users::actor(Role::Volunteer),
     'judge' => fn (): ActorData => Users::judge(),
     'system' => ActorData::system(),
@@ -171,7 +171,7 @@ it('refuses roles that may not manage editions and audits the denied attempt aga
 
 it('rolls the activation back when the audit row cannot be written', function (): void {
     $edition = Edition::factory()->real()->draft()->createOne();
-    $actor = Users::actor(Role::SsgOfficer);
+    $actor = Users::actor(Role::Organizer);
     app()->instance(AuditRecorder::class, new FailingAuditRecorder);
 
     $attempt = fn (): mixed => app(ActivateEditionAction::class)->execute($actor, $edition->id);

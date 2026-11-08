@@ -45,7 +45,7 @@ use function Pest\Laravel\assertDatabaseHas;
 it('creates an event in the edition with one entry per department and audits it', function (): void {
     $edition = Support::edition();
     Support::useEdition($edition);
-    $actor = Support::actor(Role::SsgOfficer);
+    $actor = Support::actor(Role::Organizer);
     $category = CategoryFactory::new()->createOne(['name' => 'Sports']);
     $departments = DepartmentFactory::new()->createMany(3);
 
@@ -78,7 +78,7 @@ it('creates an event in the edition with one entry per department and audits it'
 it('flags the saved event by the kind of its edition when it creates, updates and restores', function (EditionKind $kind, bool $expected): void {
     $edition = Support::edition($kind, EditionStatus::Draft);
     Support::useEdition($edition);
-    $actor = Support::actor(Role::SsgOfficer);
+    $actor = Support::actor(Role::Organizer);
     $category = CategoryFactory::new()->createOne();
 
     $created = app(SaveEventAction::class)->execute($actor, EventInputs::event($edition->id, $category->id));
@@ -105,8 +105,8 @@ it('lets an SSG officer and a JPG admin create an event', function (Role $role):
 
     assertDatabaseHas('events', ['id' => $saved->id]);
 })->with([
-    'ssg_officer' => Role::SsgOfficer,
-    'jpg_admin' => Role::JpgAdmin,
+    'organizer' => Role::Organizer,
+    'admin' => Role::Admin,
 ]);
 
 it('refuses every other role and audits the denied attempt', function (Role $role): void {
@@ -128,8 +128,8 @@ it('refuses every other role and audits the denied attempt', function (Role $rol
         ->and($audit[0]['subject_type'])->toBe('event')
         ->and($audit[0]['reason'])->toBe('events.save');
 })->with([
-    'coa_member' => Role::CoaMember,
-    'tvp_staff' => Role::TvpStaff,
+    'tabulator' => Role::Tabulator,
+    'publication' => Role::Publication,
     'volunteer' => Role::Volunteer,
 ]);
 
@@ -152,7 +152,7 @@ it('trims the event name', function (): void {
     Support::useEdition($edition);
     $category = CategoryFactory::new()->createOne();
 
-    $saved = app(SaveEventAction::class)->execute(Support::actor(Role::SsgOfficer), EventInputs::event($edition->id, $category->id, '  Badminton  '));
+    $saved = app(SaveEventAction::class)->execute(Support::actor(Role::Organizer), EventInputs::event($edition->id, $category->id, '  Badminton  '));
 
     expect($saved->name)->toBe('Badminton');
 });
@@ -161,7 +161,7 @@ it('rejects an invalid input without writing anything', function (Closure $input
     $edition = Support::edition();
     Support::useEdition($edition);
     $category = CategoryFactory::new()->createOne();
-    $actor = Support::actor(Role::SsgOfficer);
+    $actor = Support::actor(Role::Organizer);
 
     /** @var SaveEventData $data */
     $data = $input($edition->id, $category->id);
@@ -189,7 +189,7 @@ it('refuses a duplicate event name in the same edition with the validation messa
     $category = CategoryFactory::new()->createOne();
     Event::factory()->forEdition($edition->id)->inCategory($category->id)->create(['name' => 'Basketball']);
 
-    $attempt = fn (): mixed => app(SaveEventAction::class)->execute(Support::actor(Role::SsgOfficer), EventInputs::event($edition->id, $category->id));
+    $attempt = fn (): mixed => app(SaveEventAction::class)->execute(Support::actor(Role::Organizer), EventInputs::event($edition->id, $category->id));
 
     $exception = Thrown::by($attempt, DuplicateEventNameException::class);
 
@@ -206,7 +206,7 @@ it('accepts the same event name in another edition', function (): void {
     $category = CategoryFactory::new()->createOne();
     Event::factory()->forEdition($first->id)->inCategory($category->id)->create(['name' => 'Basketball']);
 
-    $saved = app(SaveEventAction::class)->execute(Support::actor(Role::SsgOfficer), EventInputs::event($second->id, $category->id));
+    $saved = app(SaveEventAction::class)->execute(Support::actor(Role::Organizer), EventInputs::event($second->id, $category->id));
 
     expect($saved->editionId)->toBe($second->id);
     assertDatabaseCount('events', 2);
@@ -219,7 +219,7 @@ it('restores a deleted event with the same name instead of failing', function ()
     $deleted = Event::factory()->forEdition($edition->id)->inCategory($category->id)->create(['name' => 'Basketball']);
     $deleted->delete();
 
-    $saved = app(SaveEventAction::class)->execute(Support::actor(Role::SsgOfficer), EventInputs::event($edition->id, $category->id, format: ScoringFormat::Rubric));
+    $saved = app(SaveEventAction::class)->execute(Support::actor(Role::Organizer), EventInputs::event($edition->id, $category->id, format: ScoringFormat::Rubric));
 
     expect($saved->id)->toBe($deleted->id)
         ->and($saved->scoringFormat)->toBe(ScoringFormat::Rubric);
@@ -239,7 +239,7 @@ it('updates an event and audits only the changed fields with their previous valu
     $event = Event::factory()->forEdition($edition->id)->inCategory($category->id)->create(['name' => 'Basketball']);
 
     $saved = app(SaveEventAction::class)->execute(
-        Support::actor(Role::SsgOfficer),
+        Support::actor(Role::Organizer),
         EventInputs::event($edition->id, $category->id, 'Basketball', $event->id, releaseDelay: 45),
     );
 
@@ -261,7 +261,7 @@ it('writes and audits nothing when the input equals the stored values', function
     $event = Event::factory()->forEdition($edition->id)->inCategory($category->id)->create(['name' => 'Basketball']);
 
     $saved = app(SaveEventAction::class)->execute(
-        Support::actor(Role::SsgOfficer),
+        Support::actor(Role::Organizer),
         EventInputs::event($edition->id, $category->id, 'Basketball', $event->id),
     );
 
@@ -274,7 +274,7 @@ it('does not seed entries again when an event is updated', function (): void {
     Support::useEdition($edition);
     $category = CategoryFactory::new()->createOne();
     DepartmentFactory::new()->count(2)->create();
-    $actor = Support::actor(Role::SsgOfficer);
+    $actor = Support::actor(Role::Organizer);
     $saved = app(SaveEventAction::class)->execute($actor, EventInputs::event($edition->id, $category->id));
 
     app(SaveEventAction::class)->execute($actor, EventInputs::event($edition->id, $category->id, 'Basketball (Men)', $saved->id));
@@ -287,7 +287,7 @@ it('reports an unknown event as not found', function (): void {
     Support::useEdition($edition);
     $category = CategoryFactory::new()->createOne();
 
-    $attempt = fn (): mixed => app(SaveEventAction::class)->execute(Support::actor(Role::SsgOfficer), EventInputs::event($edition->id, $category->id, id: 999));
+    $attempt = fn (): mixed => app(SaveEventAction::class)->execute(Support::actor(Role::Organizer), EventInputs::event($edition->id, $category->id, id: 999));
 
     expect($attempt)->toThrow(ModelNotFoundException::class);
 });
@@ -301,7 +301,7 @@ it('refuses to change the scoring format once a result is approved', function (C
     $event = $factory->createOne(['name' => 'Basketball']);
 
     $attempt = fn (): mixed => app(SaveEventAction::class)->execute(
-        Support::actor(Role::SsgOfficer),
+        Support::actor(Role::Organizer),
         EventInputs::event($edition->id, $category->id, 'Basketball', $event->id, ScoringFormat::Rubric),
     );
 
@@ -324,7 +324,7 @@ it('still lets an approved event change fields other than the scoring format', f
     $event = Event::factory()->forEdition($edition->id)->inCategory($category->id)->locked()->create(['name' => 'Basketball']);
 
     $saved = app(SaveEventAction::class)->execute(
-        Support::actor(Role::SsgOfficer),
+        Support::actor(Role::Organizer),
         EventInputs::event($edition->id, $category->id, 'Basketball', $event->id, releaseDelay: 15),
     );
 
@@ -349,7 +349,7 @@ it('refuses to change a scoring policy field once a result is approved', functio
         default => EventInputs::event($edition->id, $category->id, 'Basketball', $event->id, judged: true),
     };
 
-    $attempt = fn (): mixed => app(SaveEventAction::class)->execute(Support::actor(Role::SsgOfficer), $input);
+    $attempt = fn (): mixed => app(SaveEventAction::class)->execute(Support::actor(Role::Organizer), $input);
 
     $exception = Thrown::by($attempt, PointsTableLockedException::class);
 
@@ -380,7 +380,7 @@ it('lets the policy fields change while no result is approved yet', function ():
     Support::resultVersion($event->id);
 
     $saved = app(SaveEventAction::class)->execute(
-        Support::actor(Role::SsgOfficer),
+        Support::actor(Role::Organizer),
         EventInputs::event($edition->id, $category->id, 'Basketball', $event->id, tiePolicy: TiePolicy::ShareLower, forfeitPolicy: ForfeitPolicy::KeepRank, roundRule: RoundRule::SumOfRoundScores),
     );
 
@@ -397,7 +397,7 @@ it('refuses to switch an event between judged and not judged once it has a resul
     Support::resultVersion($event->id);
 
     $attempt = fn (): mixed => app(SaveEventAction::class)->execute(
-        Support::actor(Role::SsgOfficer),
+        Support::actor(Role::Organizer),
         EventInputs::event($edition->id, $category->id, 'Dance', $event->id, judged: ! $storedJudged),
     );
 
@@ -418,10 +418,10 @@ it('refuses the judged switch when the result guard reports a result and saves i
     $input = EventInputs::event($edition->id, $category->id, 'Dance', $event->id, judged: true);
 
     app()->instance(EventResultGuard::class, new FakeEventResultGuard(true));
-    expect(fn (): mixed => app(SaveEventAction::class)->execute(Support::actor(Role::SsgOfficer), $input))->toThrow(EventHasResultsException::class);
+    expect(fn (): mixed => app(SaveEventAction::class)->execute(Support::actor(Role::Organizer), $input))->toThrow(EventHasResultsException::class);
 
     app()->instance(EventResultGuard::class, new FakeEventResultGuard(false));
-    $saved = app(SaveEventAction::class)->execute(Support::actor(Role::SsgOfficer), $input);
+    $saved = app(SaveEventAction::class)->execute(Support::actor(Role::Organizer), $input);
 
     expect($saved->isJudged)->toBeTrue();
 });
@@ -434,7 +434,7 @@ it('does not ask the result guard when the judged flag stays as it is', function
     $guard = new RecordingEventResultGuard;
     app()->instance(EventResultGuard::class, $guard);
 
-    app(SaveEventAction::class)->execute(Support::actor(Role::SsgOfficer), EventInputs::event($edition->id, $category->id, 'Dance', $event->id, releaseDelay: 20));
+    app(SaveEventAction::class)->execute(Support::actor(Role::Organizer), EventInputs::event($edition->id, $category->id, 'Dance', $event->id, releaseDelay: 20));
 
     expect($guard->asked)->toBe([]);
 });
@@ -447,7 +447,7 @@ it('refuses to mark an event as not scored while it has a points table', functio
     PointsTableRow::factory()->forEvent($event->id)->ranked(1, '10.0')->create();
 
     $attempt = fn (): mixed => app(SaveEventAction::class)->execute(
-        Support::actor(Role::SsgOfficer),
+        Support::actor(Role::Organizer),
         EventInputs::event($edition->id, $category->id, 'Basketball', $event->id, scored: false),
     );
 
@@ -464,7 +464,7 @@ it('lets an event without a points table become not scored', function (): void {
     $event = Event::factory()->forEdition($edition->id)->inCategory($category->id)->create(['name' => 'Eucharistic Celebration']);
 
     $saved = app(SaveEventAction::class)->execute(
-        Support::actor(Role::SsgOfficer),
+        Support::actor(Role::Organizer),
         EventInputs::event($edition->id, $category->id, 'Eucharistic Celebration', $event->id, scored: false),
     );
 
@@ -481,7 +481,7 @@ it('announces a judged event after commit so Judging can create its setup', func
     });
 
     $saved = app(SaveEventAction::class)->execute(
-        Support::actor(Role::SsgOfficer),
+        Support::actor(Role::Organizer),
         EventInputs::event($edition->id, $category->id, 'Talent Show', format: ScoringFormat::Rubric, judged: true),
     );
 
@@ -500,7 +500,7 @@ it('does not announce an event that is not judged', function (): void {
         $received[] = $event;
     });
 
-    app(SaveEventAction::class)->execute(Support::actor(Role::SsgOfficer), EventInputs::event($edition->id, $category->id));
+    app(SaveEventAction::class)->execute(Support::actor(Role::Organizer), EventInputs::event($edition->id, $category->id));
 
     expect($received)->toBe([]);
 });
@@ -509,7 +509,7 @@ it('does not announce a judged event when nothing changed', function (): void {
     $edition = Support::edition();
     Support::useEdition($edition);
     $category = CategoryFactory::new()->createOne();
-    $actor = Support::actor(Role::SsgOfficer);
+    $actor = Support::actor(Role::Organizer);
     $saved = app(SaveEventAction::class)->execute($actor, EventInputs::event($edition->id, $category->id, 'Talent Show', format: ScoringFormat::Rubric, judged: true));
     $received = [];
     EventFacade::listen(JudgedEventSaved::class, function (JudgedEventSaved $event) use (&$received): void {
@@ -532,7 +532,7 @@ it('rolls the event back and announces nothing when the audit row cannot be writ
     });
 
     $attempt = fn (): mixed => app(SaveEventAction::class)->execute(
-        Support::actor(Role::SsgOfficer),
+        Support::actor(Role::Organizer),
         EventInputs::event($edition->id, $category->id, 'Talent Show', format: ScoringFormat::Rubric, judged: true),
     );
 
@@ -545,7 +545,7 @@ it('rolls the event back and announces nothing when the audit row cannot be writ
 it('refuses a scored event in a category without a weight when the edition uses percentage-based scoring', function (): void {
     $edition = Support::edition();
     Support::useEdition($edition);
-    $actor = Support::actor(Role::SsgOfficer);
+    $actor = Support::actor(Role::Organizer);
     $weighted = CategoryFactory::new()->createOne();
     $unweighted = CategoryFactory::new()->createOne();
     DB::table('editions')->where('id', $edition->id)->update(['overall_scoring_method' => 'percentage']);
@@ -575,7 +575,7 @@ it('accepts a scored event in any category when the edition uses accumulated poi
     Support::useEdition($edition);
     $category = CategoryFactory::new()->createOne();
 
-    $saved = app(SaveEventAction::class)->execute(Support::actor(Role::SsgOfficer), EventInputs::event($edition->id, $category->id));
+    $saved = app(SaveEventAction::class)->execute(Support::actor(Role::Organizer), EventInputs::event($edition->id, $category->id));
 
     expect($saved->isScored)->toBeTrue();
 });

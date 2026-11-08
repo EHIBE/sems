@@ -20,7 +20,7 @@ use function Pest\Laravel\assertModelExists;
 use function Pest\Laravel\assertModelMissing;
 
 it('deletes an unused category and audits its previous values', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     $category = Category::factory()->sortedAt(4)->create(['slug' => 'hiyas', 'name' => 'Hiyas', 'color_token' => 'red']);
 
     app(DeleteCategoryAction::class)->execute($user->toActorData(), $category->id);
@@ -50,12 +50,12 @@ it('lets an SSG officer and a JPG admin delete a category', function (User $user
 
     assertModelMissing($category);
 })->with([
-    'ssg_officer' => fn (): User => User::factory()->ssgOfficer()->create(),
-    'jpg_admin' => fn (): User => User::factory()->jpgAdmin()->create(),
+    'organizer' => fn (): User => User::factory()->organizer()->create(),
+    'admin' => fn (): User => User::factory()->admin()->create(),
 ]);
 
 it('refuses to delete a category that another table still references', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     $category = Category::factory()->create();
     EventFactory::new()->forEdition(EditionFactory::new()->real()->createOne()->id)->inCategory($category->id)->createOne();
 
@@ -73,7 +73,7 @@ it('refuses to delete a category that another table still references', function 
 });
 
 it('refuses to delete a category that carries an overall scoring weight', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     $category = Category::factory()->create();
     EditionCategoryWeightFactory::new()->createOne(['category_id' => $category->id, 'weight' => '100.00']);
 
@@ -105,13 +105,13 @@ it('refuses roles that may not manage the directory, keeps the category and audi
         'reason' => 'directory.manage',
     ]]);
 })->with([
-    'coa_member' => fn (): User => User::factory()->coaMember()->create(),
-    'tvp_staff' => fn (): User => User::factory()->tvpStaff()->create(),
+    'tabulator' => fn (): User => User::factory()->tabulator()->create(),
+    'publication' => fn (): User => User::factory()->publication()->create(),
     'volunteer' => fn (): User => User::factory()->volunteer()->create(),
 ]);
 
 it('reports an unknown category as not found without auditing', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
 
     $attempt = function () use ($user): void {
         app(DeleteCategoryAction::class)->execute($user->toActorData(), 999);

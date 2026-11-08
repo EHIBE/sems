@@ -28,7 +28,7 @@ final class JudgeTallyPhotoFactory extends Factory
             'judge_assignment_id' => JudgeAssignmentFactory::new(),
             'round_id' => RoundFactory::new(),
             'revision' => 1,
-            'entered_by' => UserFactory::new()->coaMember(),
+            'entered_by' => UserFactory::new()->tabulator(),
             'disk' => 'local',
             'path' => 'judging/tally/'.$name.'.jpg',
             'mime' => 'image/jpeg',

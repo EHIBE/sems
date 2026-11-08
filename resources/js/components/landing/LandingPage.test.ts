@@ -69,10 +69,10 @@ describe('LandingPage', () => {
         const markup = await render(snapshotFixture());
 
         for (const href of [
-            '/jpg',
-            '/ssg',
-            '/coa',
-            '/tvp',
+            '/admin',
+            '/organizer',
+            '/tabulator',
+            '/publication',
             '/volunteer',
             '/judge',
         ]) {

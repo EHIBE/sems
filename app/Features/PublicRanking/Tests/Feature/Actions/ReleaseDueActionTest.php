@@ -633,4 +633,4 @@ it('refuses everyone but the system and records the denied attempt', function (s
     expect(Releases::snapshotCount())->toBe(0);
     expect(file_exists($path))->toBeFalse();
     expect(resolve(ResultVersions::class)->find($versionId)?->publishedAt)->toBeNull();
-})->with(['jpg_admin', 'ssg_officer', 'coa_member', 'tvp_staff', 'volunteer', 'judge']);
+})->with(['admin', 'organizer', 'tabulator', 'publication', 'volunteer', 'judge']);

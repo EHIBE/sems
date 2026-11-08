@@ -7,7 +7,7 @@ use App\Features\Notifications\Enums\NotificationChannel;
 use App\Features\Notifications\Enums\NotificationType;
 use App\Features\Notifications\Models\NotificationLogEntry;
 use App\Features\Notifications\Tests\Support\NotificationWorld;
-use App\Filament\Jpg\Pages\NotificationLogPage;
+use App\Filament\Admin\Pages\NotificationLogPage;
 use App\Shared\Authorization\Role;
 use Carbon\CarbonImmutable;
 use Database\Factories\EditionFactory;
@@ -19,13 +19,13 @@ use function Pest\Laravel\actingAs;
 use function Pest\Laravel\get;
 
 beforeEach(function (): void {
-    Filament::setCurrentPanel('jpg');
+    Filament::setCurrentPanel('admin');
 });
 
-it('opens for the jpg administrator', function (): void {
-    actingAs(NotificationWorld::actor(Role::JpgAdmin));
+it('opens for the admin', function (): void {
+    actingAs(NotificationWorld::actor(Role::Admin));
 
-    get('/jpg/notification-log')
+    get('/admin/notification-log')
         ->assertOk()
         ->assertSee('Notification log');
 });
@@ -33,22 +33,22 @@ it('opens for the jpg administrator', function (): void {
 it('answers every other role with 403 at the panel door', function (Role $role): void {
     actingAs(NotificationWorld::actor($role));
 
-    get('/jpg/notification-log')->assertForbidden();
-})->with([Role::SsgOfficer, Role::CoaMember, Role::TvpStaff, Role::Volunteer]);
+    get('/admin/notification-log')->assertForbidden();
+})->with([Role::Organizer, Role::Tabulator, Role::Publication, Role::Volunteer]);
 
 it('sends a guest to the panel login', function (): void {
-    get('/jpg/notification-log')->assertRedirect('/jpg/login');
+    get('/admin/notification-log')->assertRedirect('/admin/login');
 });
 
-it('grants the page policy to the jpg administrator only', function (Role $role, bool $allowed): void {
+it('grants the page policy to the admin only', function (Role $role, bool $allowed): void {
     actingAs(NotificationWorld::actor($role));
 
     expect(NotificationLogPage::canAccess())->toBe($allowed);
 })->with([
-    'jpg_admin' => [Role::JpgAdmin, true],
-    'ssg_officer' => [Role::SsgOfficer, false],
-    'coa_member' => [Role::CoaMember, false],
-    'tvp_staff' => [Role::TvpStaff, false],
+    'admin' => [Role::Admin, true],
+    'organizer' => [Role::Organizer, false],
+    'tabulator' => [Role::Tabulator, false],
+    'publication' => [Role::Publication, false],
     'volunteer' => [Role::Volunteer, false],
 ]);
 
@@ -60,10 +60,10 @@ it('refuses to mount for a role outside the page policy', function (Role $role):
     actingAs(NotificationWorld::actor($role));
 
     Livewire::test(NotificationLogPage::class)->assertForbidden();
-})->with([Role::SsgOfficer, Role::CoaMember, Role::TvpStaff, Role::Volunteer]);
+})->with([Role::Organizer, Role::Tabulator, Role::Publication, Role::Volunteer]);
 
 it('lists the delivery attempts newest first', function (): void {
-    actingAs(NotificationWorld::actor(Role::JpgAdmin));
+    actingAs(NotificationWorld::actor(Role::Admin));
     $old = NotificationLogEntryFactory::new()->at(CarbonImmutable::parse('2026-12-14 01:00:00', 'UTC'))->createOne();
     $new = NotificationLogEntryFactory::new()->at(CarbonImmutable::parse('2026-12-14 05:00:00', 'UTC'))->createOne();
 
@@ -72,7 +72,7 @@ it('lists the delivery attempts newest first', function (): void {
 });
 
 it('filters by status, channel and type', function (): void {
-    actingAs(NotificationWorld::actor(Role::JpgAdmin));
+    actingAs(NotificationWorld::actor(Role::Admin));
     $sent = NotificationLogEntryFactory::new()->createOne();
     $failed = NotificationLogEntryFactory::new()->failed('Connection refused', 3)->onChannel(NotificationChannel::Reverb)->createOne();
     $skipped = NotificationLogEntryFactory::new()->skipped('Realtime notifications are switched off.')->ofType(NotificationType::ScheduleChanged)->createOne();
@@ -94,7 +94,7 @@ it('filters by status, channel and type', function (): void {
 });
 
 it('shows the edition name and the subject and filters by edition', function (): void {
-    actingAs(NotificationWorld::actor(Role::JpgAdmin));
+    actingAs(NotificationWorld::actor(Role::Admin));
     $rehearsal = EditionFactory::new()->rehearsal()->createOne();
     $real = EditionFactory::new()->real()->createOne();
     $inRehearsal = NotificationLogEntryFactory::new()->forEdition($rehearsal->id)->aboutSubject(4242)->createOne();
@@ -109,7 +109,7 @@ it('shows the edition name and the subject and filters by edition', function ():
 });
 
 it('filters by the date range in Asia/Manila', function (): void {
-    actingAs(NotificationWorld::actor(Role::JpgAdmin));
+    actingAs(NotificationWorld::actor(Role::Admin));
     $before = NotificationLogEntryFactory::new()->at(CarbonImmutable::parse('2026-12-13 15:00:00', 'UTC'))->createOne();
     $inside = NotificationLogEntryFactory::new()->at(CarbonImmutable::parse('2026-12-14 02:00:00', 'UTC'))->createOne();
     $after = NotificationLogEntryFactory::new()->at(CarbonImmutable::parse('2026-12-15 16:30:00', 'UTC'))->createOne();
@@ -121,7 +121,7 @@ it('filters by the date range in Asia/Manila', function (): void {
 });
 
 it('paginates the list at 25 rows by default', function (): void {
-    actingAs(NotificationWorld::actor(Role::JpgAdmin));
+    actingAs(NotificationWorld::actor(Role::Admin));
     $entries = [];
 
     for ($minute = 0; $minute < 30; $minute++) {
@@ -136,7 +136,7 @@ it('paginates the list at 25 rows by default', function (): void {
 });
 
 it('shows the error of a failed attempt and none of the message body', function (): void {
-    actingAs(NotificationWorld::actor(Role::JpgAdmin));
+    actingAs(NotificationWorld::actor(Role::Admin));
     NotificationLogEntryFactory::new()->failed('BroadcastException: Connection refused to [url]', 2)->createOne();
 
     Livewire::test(NotificationLogPage::class)
@@ -145,7 +145,7 @@ it('shows the error of a failed attempt and none of the message body', function 
 });
 
 it('has no create, edit or delete action', function (): void {
-    actingAs(NotificationWorld::actor(Role::JpgAdmin));
+    actingAs(NotificationWorld::actor(Role::Admin));
     $entry = NotificationLogEntryFactory::new()->createOne();
 
     $component = Livewire::test(NotificationLogPage::class);

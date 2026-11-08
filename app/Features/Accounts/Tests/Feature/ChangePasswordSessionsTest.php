@@ -25,8 +25,8 @@ function passwordChangeSession(string $id, ?int $userId): void
 }
 
 it('ends every other web session of the account and keeps the one that made the change', function (): void {
-    $user = User::factory()->coaMember()->createOne();
-    $someoneElse = User::factory()->coaMember()->createOne();
+    $user = User::factory()->tabulator()->createOne();
+    $someoneElse = User::factory()->tabulator()->createOne();
     $user->forceFill(['remember_token' => 'remember-cookie-token'])->save();
 
     passwordChangeSession('kept-session', $user->id);
@@ -47,7 +47,7 @@ it('ends every other web session of the account and keeps the one that made the 
 });
 
 it('leaves the web sessions alone when the change did not come from a web session', function (): void {
-    $user = User::factory()->coaMember()->createOne();
+    $user = User::factory()->tabulator()->createOne();
 
     passwordChangeSession('some-session', $user->id);
 

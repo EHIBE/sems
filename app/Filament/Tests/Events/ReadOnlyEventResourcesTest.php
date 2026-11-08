@@ -8,13 +8,13 @@ use App\Features\Events\Models\EventSession;
 use App\Features\Events\Models\PointsTableRow;
 use App\Features\Events\Models\VolunteerAssignment;
 use App\Features\Events\Tests\Support\EventsTestSupport as Support;
-use App\Filament\Coa\Resources\Events\EventReadOnlyResource as CoaResource;
-use App\Filament\Coa\Resources\Events\Pages\ListEvents as CoaList;
-use App\Filament\Coa\Resources\Events\Pages\ViewEvent as CoaView;
 use App\Filament\Components\Resources\EventReadOnlyResourceBase;
-use App\Filament\Tvp\Resources\Events\EventReadOnlyResource as TvpResource;
-use App\Filament\Tvp\Resources\Events\Pages\ListEvents as TvpList;
-use App\Filament\Tvp\Resources\Events\Pages\ViewEvent as TvpView;
+use App\Filament\Publication\Resources\Events\EventReadOnlyResource as PublicationResource;
+use App\Filament\Publication\Resources\Events\Pages\ListEvents as PublicationList;
+use App\Filament\Publication\Resources\Events\Pages\ViewEvent as PublicationView;
+use App\Filament\Tabulator\Resources\Events\EventReadOnlyResource as TabulatorResource;
+use App\Filament\Tabulator\Resources\Events\Pages\ListEvents as TabulatorList;
+use App\Filament\Tabulator\Resources\Events\Pages\ViewEvent as TabulatorView;
 use App\Shared\Authorization\Role;
 use Database\Factories\CategoryFactory;
 use Database\Factories\DepartmentFactory;
@@ -26,8 +26,8 @@ use Livewire\Livewire;
 use function Pest\Laravel\actingAs;
 
 dataset('read-only panels', [
-    'coa' => ['coa', Role::CoaMember, CoaResource::class, CoaList::class, CoaView::class],
-    'tvp' => ['tvp', Role::TvpStaff, TvpResource::class, TvpList::class, TvpView::class],
+    'tabulator' => ['tabulator', Role::Tabulator, TabulatorResource::class, TabulatorList::class, TabulatorView::class],
+    'publication' => ['publication', Role::Publication, PublicationResource::class, PublicationList::class, PublicationView::class],
 ]);
 
 it('lists the events of the current edition by name', function (string $panel, Role $role, string $resource, string $list): void {
@@ -139,11 +139,11 @@ it('offers no way to create, edit or delete an event', function (string $panel, 
 })->with('read-only panels');
 
 it('shows no event to a volunteer', function (): void {
-    Filament::setCurrentPanel('coa');
+    Filament::setCurrentPanel('tabulator');
     $edition = Support::edition();
     Support::useEdition($edition);
     actingAs(Support::user(Role::Volunteer));
 
-    expect(CoaResource::canViewAny())->toBeFalse()
-        ->and(TvpResource::canViewAny())->toBeFalse();
+    expect(TabulatorResource::canViewAny())->toBeFalse()
+        ->and(PublicationResource::canViewAny())->toBeFalse();
 });

@@ -82,7 +82,7 @@ final readonly class PublicRankingWorld
     {
         [$name, $team] = self::DEPARTMENTS[$code];
 
-        resolve(SaveDepartmentAction::class)->execute(UserFactory::new()->ssgOfficer()->createOne()->toActorData(), new SaveDepartmentData(
+        resolve(SaveDepartmentAction::class)->execute(UserFactory::new()->organizer()->createOne()->toActorData(), new SaveDepartmentData(
             id: $this->departments[$code],
             code: $newCode,
             name: $name,
@@ -95,7 +95,7 @@ final readonly class PublicRankingWorld
 
     public function renameCategory(string $name): void
     {
-        resolve(SaveCategoryAction::class)->execute(UserFactory::new()->ssgOfficer()->createOne()->toActorData(), new SaveCategoryData(
+        resolve(SaveCategoryAction::class)->execute(UserFactory::new()->organizer()->createOne()->toActorData(), new SaveCategoryData(
             id: $this->categoryId,
             slug: 'renamed-category',
             name: $name,

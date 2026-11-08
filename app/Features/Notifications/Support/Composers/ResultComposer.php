@@ -29,7 +29,7 @@ use App\Shared\Authorization\ActorData;
 
 final readonly class ResultComposer
 {
-    private const array STAFF = [RecipientGroup::Ssg, RecipientGroup::Coa, RecipientGroup::Tvp];
+    private const array STAFF = [RecipientGroup::Organizer, RecipientGroup::Tabulator, RecipientGroup::Publication];
 
     public function __construct(
         private ContextLoader $contexts,
@@ -86,8 +86,8 @@ final readonly class ResultComposer
             : $this->recipients->owner($event->volunteerUserId);
 
         return [
-            ...$this->plans->staff($context, $type, [RecipientGroup::Coa], "{$label} {$scope} is under review by {$claimedBy}.", $target),
-            ...$this->plans->staff($context, $type, [RecipientGroup::Tvp], $plain, $target),
+            ...$this->plans->staff($context, $type, [RecipientGroup::Tabulator], "{$label} {$scope} is under review by {$claimedBy}.", $target),
+            ...$this->plans->staff($context, $type, [RecipientGroup::Publication], $plain, $target),
             ...$this->plans->plan($context, $type, $volunteers, $plain, $target),
         ];
     }
@@ -214,7 +214,7 @@ final readonly class ResultComposer
 
         $target = new LinkTarget($event->versionId, $event->eventId);
 
-        return $this->plans->staff($context, NotificationType::ResultLateEvidence, [RecipientGroup::Coa], "A late photo was attached to the {$context->eventLabel()} result.", $target);
+        return $this->plans->staff($context, NotificationType::ResultLateEvidence, [RecipientGroup::Tabulator], "A late photo was attached to the {$context->eventLabel()} result.", $target);
     }
 
     /**

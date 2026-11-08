@@ -16,9 +16,9 @@ final readonly class VerificationAccess
         return $actor instanceof Actor ? $actor->toActorData() : $actor;
     }
 
-    public function isCoaMember(ActorData $actor): bool
+    public function isTabulator(ActorData $actor): bool
     {
-        return $actor->id !== null && $actor->hasRole(Role::CoaMember);
+        return $actor->id !== null && $actor->hasRole(Role::Tabulator);
     }
 
     public function isSystem(ActorData $actor): bool
@@ -28,6 +28,6 @@ final readonly class VerificationAccess
 
     public function canViewDecisions(ActorData $actor): bool
     {
-        return $actor->hasRole(Role::JpgAdmin, Role::SsgOfficer, Role::CoaMember, Role::TvpStaff);
+        return $actor->hasRole(Role::Admin, Role::Organizer, Role::Tabulator, Role::Publication);
     }
 }

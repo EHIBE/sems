@@ -65,9 +65,9 @@ function standingsOrder(StandingsData $standings): array
 
 it('records the decision, orders the tied departments and recomputes official and projected', function (): void {
     $world = standingsTiedWorld();
-    $coa = Users::with(Role::CoaMember);
+    $tabulator = Users::with(Role::Tabulator);
 
-    $recomputed = app(RecordTieDecisionAction::class)->execute($coa->toActorData(), standingsDecision($world, [Scene::CEAT, Scene::BC], [Scene::CEAT, Scene::BC]));
+    $recomputed = app(RecordTieDecisionAction::class)->execute($tabulator->toActorData(), standingsDecision($world, [Scene::CEAT, Scene::BC], [Scene::CEAT, Scene::BC]));
 
     expect($recomputed)->toHaveCount(2);
     expect(array_map(static fn (StandingsData $standings): StandingView => $standings->view, $recomputed))->toBe([StandingView::Official, StandingView::Projected]);
@@ -82,22 +82,22 @@ it('records the decision, orders the tied departments and recomputes official an
     expect($decision->edition_id)->toBe($world->editionId);
     expect($decision->department_ids)->toBe([Scene::BC, Scene::CEAT]);
     expect($decision->decided_order)->toBe([Scene::CEAT, Scene::BC]);
-    expect($decision->decided_by)->toBe($coa->toActorData()->id);
+    expect($decision->decided_by)->toBe($tabulator->toActorData()->id);
     expect($decision->reason)->toBe(STANDINGS_REASON);
     expect($decision->created_at)->toBeInstanceOf(CarbonImmutable::class);
 });
 
 it('writes the tie.decided audit row with the reason and the decided order', function (): void {
     $world = standingsTiedWorld();
-    $coa = Users::with(Role::CoaMember);
+    $tabulator = Users::with(Role::Tabulator);
 
-    app(RecordTieDecisionAction::class)->execute($coa->toActorData(), standingsDecision($world, [Scene::BC, Scene::CEAT], [Scene::CEAT, Scene::BC]));
+    app(RecordTieDecisionAction::class)->execute($tabulator->toActorData(), standingsDecision($world, [Scene::BC, Scene::CEAT], [Scene::CEAT, Scene::BC]));
 
     $decision = TieDecision::query()->sole();
     $audit = AuditLogReader::all('tie.decided');
 
     expect($audit)->toHaveCount(1);
-    expect($audit[0]['actor_id'])->toBe($coa->toActorData()->id);
+    expect($audit[0]['actor_id'])->toBe($tabulator->toActorData()->id);
     expect($audit[0]['subject_type'])->toBe('standing');
     expect($audit[0]['subject_id'])->toBe($decision->id);
     expect($audit[0]['edition_id'])->toBe($world->editionId);
@@ -114,7 +114,7 @@ it('stores a new official snapshot for the decision and a first projected one in
     app(RecomputeStandingsAction::class)->execute(ActorData::system(), $world->editionId, StandingView::Official);
     $before = StandingSnapshot::latestFor($world->editionId, StandingView::Official);
 
-    app(RecordTieDecisionAction::class)->execute(Users::actor(Role::CoaMember), standingsDecision($world, [Scene::BC, Scene::CEAT], [Scene::BC, Scene::CEAT]));
+    app(RecordTieDecisionAction::class)->execute(Users::actor(Role::Tabulator), standingsDecision($world, [Scene::BC, Scene::CEAT], [Scene::BC, Scene::CEAT]));
 
     $after = StandingSnapshot::latestFor($world->editionId, StandingView::Official);
 
@@ -128,7 +128,7 @@ it('announces both recomputed views as changed', function (): void {
     $world = standingsTiedWorld();
     Event::fake([StandingsRecomputed::class]);
 
-    app(RecordTieDecisionAction::class)->execute(Users::actor(Role::CoaMember), standingsDecision($world, [Scene::BC, Scene::CEAT], [Scene::CEAT, Scene::BC]));
+    app(RecordTieDecisionAction::class)->execute(Users::actor(Role::Tabulator), standingsDecision($world, [Scene::BC, Scene::CEAT], [Scene::CEAT, Scene::BC]));
 
     Event::assertDispatched(StandingsRecomputed::class, static fn (StandingsRecomputed $event): bool => $event->view === StandingView::Projected && $event->changed);
     Event::assertDispatched(StandingsRecomputed::class, static fn (StandingsRecomputed $event): bool => $event->view === StandingView::Official && $event->changed);
@@ -139,7 +139,7 @@ it('orders a three-way tie and gives the departments the ranks they occupy', fun
     $world->approve(StandingsWorld::BASKETBALL, [Scene::BC => 1, Scene::CEAT => 1, Scene::CEAS => 1, Scene::SHS => 4, Scene::CHS => 5]);
 
     $official = app(RecordTieDecisionAction::class)->execute(
-        Users::actor(Role::CoaMember),
+        Users::actor(Role::Tabulator),
         standingsDecision($world, [Scene::BC, Scene::CEAT, Scene::CEAS], [Scene::CEAS, Scene::BC, Scene::CEAT]),
     )[0];
 
@@ -154,7 +154,7 @@ it('keeps the decision for the released view too, which the public page is built
         CarbonImmutable::parse('2026-12-14 06:00:00', 'UTC'),
     );
 
-    app(RecordTieDecisionAction::class)->execute(Users::actor(Role::CoaMember), standingsDecision($world, [Scene::BC, Scene::CEAT], [Scene::CEAT, Scene::BC]));
+    app(RecordTieDecisionAction::class)->execute(Users::actor(Role::Tabulator), standingsDecision($world, [Scene::BC, Scene::CEAT], [Scene::CEAT, Scene::BC]));
     $released = app(RecomputeStandingsAction::class)->execute(ActorData::system(), $world->editionId, StandingView::Released)[0];
 
     expect(array_slice(standingsOrder($released), 0, 2, true))->toBe(['CEAT' => '1', 'BC' => '2']);
@@ -163,7 +163,7 @@ it('keeps the decision for the released view too, which the public page is built
 it('trims the reason before it stores it and accepts the shortest and the longest allowed', function (string $reason): void {
     $world = standingsTiedWorld();
 
-    app(RecordTieDecisionAction::class)->execute(Users::actor(Role::CoaMember), standingsDecision($world, [Scene::BC, Scene::CEAT], [Scene::CEAT, Scene::BC], "  {$reason}  "));
+    app(RecordTieDecisionAction::class)->execute(Users::actor(Role::Tabulator), standingsDecision($world, [Scene::BC, Scene::CEAT], [Scene::CEAT, Scene::BC], "  {$reason}  "));
 
     expect(TieDecision::query()->sole()->reason)->toBe($reason);
 })->with([
@@ -176,7 +176,7 @@ it('refuses a reason that is too short or too long and stores nothing', function
     $world = standingsTiedWorld();
 
     $attempt = static function () use ($world, $reason): void {
-        app(RecordTieDecisionAction::class)->execute(Users::actor(Role::CoaMember), standingsDecision($world, [Scene::BC, Scene::CEAT], [Scene::CEAT, Scene::BC], $reason));
+        app(RecordTieDecisionAction::class)->execute(Users::actor(Role::Tabulator), standingsDecision($world, [Scene::BC, Scene::CEAT], [Scene::CEAT, Scene::BC], $reason));
     };
 
     expect(Thrown::by($attempt, InvalidTieDecisionException::class)->problemExtensions()['rule'] ?? null)->toBe($rule);
@@ -194,7 +194,7 @@ it('refuses departments and an order that do not describe one group', function (
     $data = $spec->for($world);
 
     $attempt = static function () use ($data): void {
-        app(RecordTieDecisionAction::class)->execute(Users::actor(Role::CoaMember), $data);
+        app(RecordTieDecisionAction::class)->execute(Users::actor(Role::Tabulator), $data);
     };
 
     expect(Thrown::by($attempt, InvalidTieDecisionException::class)->problemExtensions()['rule'] ?? null)->toBe($rule);
@@ -214,7 +214,7 @@ it('refuses a group that is not tied in the latest official standings and rolls 
     $data = $spec->for($world);
 
     $attempt = static function () use ($data): void {
-        app(RecordTieDecisionAction::class)->execute(Users::actor(Role::CoaMember), $data);
+        app(RecordTieDecisionAction::class)->execute(Users::actor(Role::Tabulator), $data);
     };
 
     expect(Thrown::by($attempt, InvalidTieDecisionException::class)->problemExtensions()['rule'] ?? null)->toBe('not_a_tied_group');
@@ -233,7 +233,7 @@ it('refuses a decision when nothing is tied', function (): void {
     $world->approveExamples();
 
     $attempt = static function () use ($world): void {
-        app(RecordTieDecisionAction::class)->execute(Users::actor(Role::CoaMember), standingsDecision($world, [Scene::BC, Scene::CEAT], [Scene::CEAT, Scene::BC]));
+        app(RecordTieDecisionAction::class)->execute(Users::actor(Role::Tabulator), standingsDecision($world, [Scene::BC, Scene::CEAT], [Scene::CEAT, Scene::BC]));
     };
 
     Thrown::by($attempt, InvalidTieDecisionException::class);
@@ -242,11 +242,11 @@ it('refuses a decision when nothing is tied', function (): void {
 
 it('refuses a second decision for a group the first one already settled', function (): void {
     $world = standingsTiedWorld();
-    $coa = Users::actor(Role::CoaMember);
-    app(RecordTieDecisionAction::class)->execute($coa, standingsDecision($world, [Scene::BC, Scene::CEAT], [Scene::CEAT, Scene::BC]));
+    $tabulator = Users::actor(Role::Tabulator);
+    app(RecordTieDecisionAction::class)->execute($tabulator, standingsDecision($world, [Scene::BC, Scene::CEAT], [Scene::CEAT, Scene::BC]));
 
-    $attempt = static function () use ($coa, $world): void {
-        app(RecordTieDecisionAction::class)->execute($coa, standingsDecision($world, [Scene::BC, Scene::CEAT], [Scene::BC, Scene::CEAT]));
+    $attempt = static function () use ($tabulator, $world): void {
+        app(RecordTieDecisionAction::class)->execute($tabulator, standingsDecision($world, [Scene::BC, Scene::CEAT], [Scene::BC, Scene::CEAT]));
     };
 
     Thrown::by($attempt, InvalidTieDecisionException::class);
@@ -255,7 +255,7 @@ it('refuses a second decision for a group the first one already settled', functi
 
 it('keeps a stored decision for a group that is no longer tied and uses it again if the same tie returns', function (): void {
     $world = standingsTiedWorld();
-    app(RecordTieDecisionAction::class)->execute(Users::actor(Role::CoaMember), standingsDecision($world, [Scene::BC, Scene::CEAT], [Scene::CEAT, Scene::BC]));
+    app(RecordTieDecisionAction::class)->execute(Users::actor(Role::Tabulator), standingsDecision($world, [Scene::BC, Scene::CEAT], [Scene::CEAT, Scene::BC]));
     $recompute = app(RecomputeStandingsAction::class);
 
     $world->approve(StandingsWorld::BASKETBALL, [Scene::BC => 1, Scene::CEAT => 2, Scene::CEAS => 3, Scene::SHS => 4, Scene::CHS => 5], versionNumber: 2, corrected: true);
@@ -291,9 +291,9 @@ it('allows only COA to record a decision and audits every refusal', function (st
     expect($audit[0]['edition_id'])->toBe($world->editionId);
     expect($audit[0]['reason'])->toBe('standings.decide_tie');
 })->with([
-    'jpg_admin' => ['jpg_admin'],
-    'ssg_officer' => ['ssg_officer'],
-    'tvp_staff' => ['tvp_staff'],
+    'admin' => ['admin'],
+    'organizer' => ['organizer'],
+    'publication' => ['publication'],
     'volunteer' => ['volunteer'],
     'judge' => ['judge'],
     'system' => ['system'],
@@ -301,7 +301,7 @@ it('allows only COA to record a decision and audits every refusal', function (st
 
 it('refuses a COA actor that has no user id to record as the decider', function (): void {
     $world = standingsTiedWorld();
-    $anonymous = new ActorData(ActorKind::User, null, Role::CoaMember, 'Nobody');
+    $anonymous = new ActorData(ActorKind::User, null, Role::Tabulator, 'Nobody');
 
     $attempt = static function () use ($anonymous, $world): void {
         app(RecordTieDecisionAction::class)->execute($anonymous, standingsDecision($world, [Scene::BC, Scene::CEAT], [Scene::CEAT, Scene::BC]));
@@ -315,7 +315,7 @@ it('reports an unknown edition after the authorisation and stores nothing', func
     standingsTiedWorld();
 
     $attempt = static function (): void {
-        app(RecordTieDecisionAction::class)->execute(Users::actor(Role::CoaMember), new TieDecisionData(999_999, [1, 2], [2, 1], STANDINGS_REASON));
+        app(RecordTieDecisionAction::class)->execute(Users::actor(Role::Tabulator), new TieDecisionData(999_999, [1, 2], [2, 1], STANDINGS_REASON));
     };
 
     Thrown::by($attempt, EditionNotFoundException::class);
@@ -327,7 +327,7 @@ it('stores neither the decision nor any snapshot when the audit log is unavailab
     app()->instance(AuditRecorder::class, new FailingAuditRecorder);
 
     $attempt = static function () use ($world): void {
-        app(RecordTieDecisionAction::class)->execute(Users::actor(Role::CoaMember), standingsDecision($world, [Scene::BC, Scene::CEAT], [Scene::CEAT, Scene::BC]));
+        app(RecordTieDecisionAction::class)->execute(Users::actor(Role::Tabulator), standingsDecision($world, [Scene::BC, Scene::CEAT], [Scene::CEAT, Scene::BC]));
     };
 
     expect($attempt)->toThrow(RuntimeException::class, 'The audit log is unavailable.');
@@ -341,7 +341,7 @@ it('keeps decisions of one edition out of another', function (): void {
     $other->scoredEvent(StandingsWorld::BASKETBALL, 'Basketball');
     $other->approve(StandingsWorld::BASKETBALL, [Scene::BC => 1, Scene::CEAT => 1, Scene::CEAS => 3, Scene::SHS => 4, Scene::CHS => 5]);
 
-    app(RecordTieDecisionAction::class)->execute(Users::actor(Role::CoaMember), standingsDecision($other, [Scene::BC, Scene::CEAT], [Scene::CEAT, Scene::BC]));
+    app(RecordTieDecisionAction::class)->execute(Users::actor(Role::Tabulator), standingsDecision($other, [Scene::BC, Scene::CEAT], [Scene::CEAT, Scene::BC]));
 
     expect(TieDecision::query()->where('edition_id', $world->editionId)->count())->toBe(0);
     expect(TieDecision::query()->where('edition_id', $other->editionId)->count())->toBe(1);

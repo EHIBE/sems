@@ -28,19 +28,19 @@ function usableAccountPayload(User $user): array
 }
 
 it('lets an active staff account with its own password obtain a channel signature', function (): void {
-    $user = User::factory()->coaMember()->createOne();
+    $user = User::factory()->tabulator()->createOne();
 
     actingAs($user)->postJson('/broadcasting/auth', usableAccountPayload($user))->assertOk();
 });
 
 it('refuses a deactivated account that still holds a web session', function (): void {
-    $user = User::factory()->coaMember()->inactive()->createOne();
+    $user = User::factory()->tabulator()->inactive()->createOne();
 
     actingAs($user)->postJson('/broadcasting/auth', usableAccountPayload($user))->assertForbidden();
 });
 
 it('refuses an account that has not changed its issued password yet', function (): void {
-    $user = User::factory()->coaMember()->mustChangePassword()->createOne();
+    $user = User::factory()->tabulator()->mustChangePassword()->createOne();
 
     actingAs($user)->postJson('/broadcasting/auth', usableAccountPayload($user))->assertForbidden();
 });

@@ -137,7 +137,7 @@ it('lets only the system mark versions as published and audits the denied attemp
     expect($audit)->toHaveCount(1)
         ->and($audit[0]['reason'])->toBe('submissions.mark_published');
     expect(publishedAtOf($version->id))->toBeNull();
-})->with([Role::JpgAdmin, Role::SsgOfficer, Role::CoaMember, Role::TvpStaff, Role::Volunteer]);
+})->with([Role::Admin, Role::Organizer, Role::Tabulator, Role::Publication, Role::Volunteer]);
 
 it('rolls the publication back when an audit row cannot be written', function (): void {
     $event = SubmissionsWorld::event(entries: 2);

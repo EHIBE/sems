@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use App\Features\Notifications\Broadcasting\CoaChannel;
-use App\Features\Notifications\Broadcasting\JpgChannel;
+use App\Features\Notifications\Broadcasting\AdminChannel;
 use App\Features\Notifications\Broadcasting\JudgeChannel;
-use App\Features\Notifications\Broadcasting\SsgChannel;
-use App\Features\Notifications\Broadcasting\TvpChannel;
+use App\Features\Notifications\Broadcasting\OrganizerChannel;
+use App\Features\Notifications\Broadcasting\PublicationChannel;
+use App\Features\Notifications\Broadcasting\TabulatorChannel;
 use App\Features\Notifications\Broadcasting\UserChannel;
 use App\Features\Notifications\Tests\Support\NotificationWorld;
 use App\Shared\Authorization\Role;
@@ -62,7 +62,7 @@ it('has no second authorisation route under the api prefix', function (): void {
     $volunteer = NotificationWorld::token(Role::Volunteer, [TokenAbilities::VOLUNTEER]);
 
     withToken($volunteer->plainText)
-        ->postJson('/api/v1/broadcasting/auth', notificationsAuthPayload('role.coa.'.$editionId))
+        ->postJson('/api/v1/broadcasting/auth', notificationsAuthPayload('role.tabulator.'.$editionId))
         ->assertNotFound();
 });
 
@@ -72,19 +72,19 @@ it('registers the six channel patterns of docs/12 through routes/channels.php', 
 
     expect($patterns)->toBe([
         JudgeChannel::PATTERN,
-        CoaChannel::PATTERN,
-        JpgChannel::PATTERN,
-        SsgChannel::PATTERN,
-        TvpChannel::PATTERN,
+        AdminChannel::PATTERN,
+        OrganizerChannel::PATTERN,
+        PublicationChannel::PATTERN,
+        TabulatorChannel::PATTERN,
         UserChannel::PATTERN,
     ]);
 });
 
 it('authorises a staff session for the private channel of the role and edition', function (): void {
     $editionId = NotificationWorld::edition();
-    actingAs(NotificationWorld::actor(Role::CoaMember));
+    actingAs(NotificationWorld::actor(Role::Tabulator));
 
-    $response = postJson('/broadcasting/auth', notificationsAuthPayload('role.coa.'.$editionId));
+    $response = postJson('/broadcasting/auth', notificationsAuthPayload('role.tabulator.'.$editionId));
 
     $response->assertOk();
 
@@ -95,22 +95,22 @@ it('authorises a staff session for the private channel of the role and edition',
 
 it('answers the Echo handshake with a GET as well', function (): void {
     $editionId = NotificationWorld::edition();
-    actingAs(NotificationWorld::actor(Role::SsgOfficer));
+    actingAs(NotificationWorld::actor(Role::Organizer));
 
-    getJson('/broadcasting/auth?'.http_build_query(notificationsAuthPayload('role.ssg.'.$editionId)))->assertOk();
+    getJson('/broadcasting/auth?'.http_build_query(notificationsAuthPayload('role.organizer.'.$editionId)))->assertOk();
 });
 
 it('refuses a staff session for the channel of another role', function (string $channel): void {
     $editionId = NotificationWorld::edition();
-    actingAs(NotificationWorld::actor(Role::TvpStaff));
+    actingAs(NotificationWorld::actor(Role::Publication));
 
     postJson('/broadcasting/auth', notificationsAuthPayload(str_replace('{edition}', (string) $editionId, $channel)))->assertForbidden();
-})->with(['role.coa.{edition}', 'role.ssg.{edition}', 'role.jpg']);
+})->with(['role.tabulator.{edition}', 'role.organizer.{edition}', 'role.admin']);
 
 it('refuses a guest', function (): void {
     $editionId = NotificationWorld::edition();
 
-    postJson('/broadcasting/auth', notificationsAuthPayload('role.coa.'.$editionId))->assertUnauthorized();
+    postJson('/broadcasting/auth', notificationsAuthPayload('role.tabulator.'.$editionId))->assertUnauthorized();
 });
 
 it('authorises a volunteer bearer token for the own user channel only', function (): void {
@@ -130,7 +130,7 @@ it('refuses a volunteer bearer token on every staff channel', function (string $
     withToken($volunteer->plainText)
         ->postJson('/broadcasting/auth', notificationsAuthPayload(str_replace('{edition}', (string) $editionId, $channel)))
         ->assertForbidden();
-})->with(['role.coa.{edition}', 'role.ssg.{edition}', 'role.tvp.{edition}', 'role.jpg']);
+})->with(['role.tabulator.{edition}', 'role.organizer.{edition}', 'role.publication.{edition}', 'role.admin']);
 
 it('authorises a judge bearer token for the channel of the own seat of the event of the token', function (): void {
     $editionId = NotificationWorld::edition();
@@ -154,6 +154,6 @@ it('authorises a judge bearer token for the channel of the own seat of the event
 });
 
 it('refuses a request without a token or with an unknown token', function (): void {
-    postJson('/broadcasting/auth', notificationsAuthPayload('role.jpg'))->assertUnauthorized();
-    withToken('1|unknown-token')->postJson('/broadcasting/auth', notificationsAuthPayload('role.jpg'))->assertUnauthorized();
+    postJson('/broadcasting/auth', notificationsAuthPayload('role.admin'))->assertUnauthorized();
+    withToken('1|unknown-token')->postJson('/broadcasting/auth', notificationsAuthPayload('role.admin'))->assertUnauthorized();
 });

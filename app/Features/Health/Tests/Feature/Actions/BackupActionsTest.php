@@ -44,7 +44,7 @@ function healthTriggerBackup(ActorData $actor, BackupScope $scope = BackupScope:
 it('queues a full backup, audits it and marks it pending', function (): void {
     Bus::fake();
     HealthWorld::freezeClock();
-    $admin = Users::with(Role::JpgAdmin);
+    $admin = Users::with(Role::Admin);
 
     healthTriggerBackup($admin->toActorData());
 
@@ -64,7 +64,7 @@ it('queues a full backup, audits it and marks it pending', function (): void {
 it('queues a database only backup when asked', function (): void {
     Bus::fake();
 
-    healthTriggerBackup(Users::actor(Role::JpgAdmin), BackupScope::Database);
+    healthTriggerBackup(Users::actor(Role::Admin), BackupScope::Database);
 
     Bus::assertDispatched(RunBackupJob::class, static fn (RunBackupJob $job): bool => $job->scope === BackupScope::Database);
 
@@ -75,7 +75,7 @@ it('queues a database only backup when asked', function (): void {
 
 it('refuses a second backup while one is queued and keeps only the first audit row', function (): void {
     Bus::fake();
-    $admin = Users::actor(Role::JpgAdmin);
+    $admin = Users::actor(Role::Admin);
     healthTriggerBackup($admin);
 
     $exception = Attempt::failing(function () use ($admin): void {
@@ -89,7 +89,7 @@ it('refuses a second backup while one is queued and keeps only the first audit r
         ->and(AuditRows::count('backup.triggered'))->toBe(1);
 });
 
-it('refuses everyone but the jpg administrator and audits the attempt', function (string $name): void {
+it('refuses everyone but the admin and audits the attempt', function (string $name): void {
     Bus::fake();
     $actor = Users::named($name);
 
@@ -106,12 +106,12 @@ it('refuses everyone but the jpg administrator and audits the attempt', function
         ->and(Cache::has(HealthCacheKeys::BACKUP_REQUESTED))->toBeFalse();
 
     Bus::assertNotDispatched(RunBackupJob::class);
-})->with(['ssg_officer', 'coa_member', 'tvp_staff', 'volunteer', 'judge', 'system']);
+})->with(['organizer', 'tabulator', 'publication', 'volunteer', 'judge', 'system']);
 
 it('queues nothing and claims nothing when the audit row cannot be written', function (): void {
     Bus::fake();
     instance(AuditRecorder::class, new FailingAuditRecorder(resolve(AuditRecorder::class), AuditAction::BackupTriggered));
-    $admin = Users::actor(Role::JpgAdmin);
+    $admin = Users::actor(Role::Admin);
 
     $exception = Attempt::failing(function () use ($admin): void {
         healthTriggerBackup($admin);
@@ -248,7 +248,7 @@ it('refuses to queue a backup in production without an archive password and audi
     instance(BackupArchiveData::class, new BackupArchiveData(isProduction: true, hasPassword: false));
 
     $exception = Attempt::failing(function () use ($scope): void {
-        healthTriggerBackup(Users::actor(Role::JpgAdmin), $scope);
+        healthTriggerBackup(Users::actor(Role::Admin), $scope);
     }, InvalidHealthActionException::class);
 
     Bus::assertNotDispatched(RunBackupJob::class);
@@ -264,7 +264,7 @@ it('queues a backup in production once the archive has a password', function ():
     Bus::fake();
     instance(BackupArchiveData::class, new BackupArchiveData(isProduction: true, hasPassword: true));
 
-    healthTriggerBackup(Users::actor(Role::JpgAdmin));
+    healthTriggerBackup(Users::actor(Role::Admin));
 
     Bus::assertDispatchedTimes(RunBackupJob::class, 1);
 });
@@ -273,7 +273,7 @@ it('queues a backup outside production without an archive password', function ()
     Bus::fake();
     instance(BackupArchiveData::class, new BackupArchiveData(isProduction: false, hasPassword: false));
 
-    healthTriggerBackup(Users::actor(Role::JpgAdmin));
+    healthTriggerBackup(Users::actor(Role::Admin));
 
     Bus::assertDispatchedTimes(RunBackupJob::class, 1);
 });
@@ -283,7 +283,7 @@ it('still audits a denied attempt before it looks at the archive password', func
     instance(BackupArchiveData::class, new BackupArchiveData(isProduction: true, hasPassword: false));
 
     Attempt::failing(function (): void {
-        healthTriggerBackup(Users::actor(Role::SsgOfficer));
+        healthTriggerBackup(Users::actor(Role::Organizer));
     }, ForbiddenException::class);
 
     expect(AuditRows::count('auth.denied'))->toBe(1);
@@ -355,7 +355,7 @@ it('refuses everyone but the system to run the scheduled backup', function (stri
         ->and($rows[0]['reason'])->toBe('health.run_scheduled');
 
     Bus::assertNotDispatched(RunBackupJob::class);
-})->with(['jpg_admin', 'ssg_officer', 'coa_member', 'tvp_staff', 'volunteer', 'judge']);
+})->with(['admin', 'organizer', 'tabulator', 'publication', 'volunteer', 'judge']);
 
 it('queues the scheduled backup from the console command', function (): void {
     Bus::fake();

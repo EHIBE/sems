@@ -65,10 +65,10 @@ final class NotificationWorld
         $factory = UserFactory::new();
 
         return match ($role) {
-            Role::JpgAdmin => $factory->jpgAdmin()->createOne()->id,
-            Role::SsgOfficer => $factory->ssgOfficer()->createOne()->id,
-            Role::CoaMember => $factory->coaMember()->createOne()->id,
-            Role::TvpStaff => $factory->tvpStaff()->createOne()->id,
+            Role::Admin => $factory->admin()->createOne()->id,
+            Role::Organizer => $factory->organizer()->createOne()->id,
+            Role::Tabulator => $factory->tabulator()->createOne()->id,
+            Role::Publication => $factory->publication()->createOne()->id,
             Role::Volunteer => $factory->volunteer()->createOne()->id,
         };
     }
@@ -78,10 +78,10 @@ final class NotificationWorld
         $factory = UserFactory::new();
 
         return match ($role) {
-            Role::JpgAdmin => $factory->jpgAdmin()->createOne(),
-            Role::SsgOfficer => $factory->ssgOfficer()->createOne(),
-            Role::CoaMember => $factory->coaMember()->createOne(),
-            Role::TvpStaff => $factory->tvpStaff()->createOne(),
+            Role::Admin => $factory->admin()->createOne(),
+            Role::Organizer => $factory->organizer()->createOne(),
+            Role::Tabulator => $factory->tabulator()->createOne(),
+            Role::Publication => $factory->publication()->createOne(),
             Role::Volunteer => $factory->volunteer()->createOne(),
         };
     }
@@ -93,10 +93,10 @@ final class NotificationWorld
     {
         $factory = UserFactory::new();
         $user = match ($role) {
-            Role::JpgAdmin => $factory->jpgAdmin()->createOne(),
-            Role::SsgOfficer => $factory->ssgOfficer()->createOne(),
-            Role::CoaMember => $factory->coaMember()->createOne(),
-            Role::TvpStaff => $factory->tvpStaff()->createOne(),
+            Role::Admin => $factory->admin()->createOne(),
+            Role::Organizer => $factory->organizer()->createOne(),
+            Role::Tabulator => $factory->tabulator()->createOne(),
+            Role::Publication => $factory->publication()->createOne(),
             Role::Volunteer => $factory->volunteer()->createOne(),
         };
 

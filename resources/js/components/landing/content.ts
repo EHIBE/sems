@@ -97,10 +97,10 @@ export const FAQS: Faq[] = [
 ];
 
 export const STAFF_LINKS: NavLink[] = [
-    { href: '/jpg', label: 'JPG panel' },
-    { href: '/ssg', label: 'SSG panel' },
-    { href: '/coa', label: 'COA panel' },
-    { href: '/tvp', label: 'TVP panel' },
+    { href: '/admin', label: 'JPG panel' },
+    { href: '/organizer', label: 'SSG panel' },
+    { href: '/tabulator', label: 'COA panel' },
+    { href: '/publication', label: 'TVP panel' },
     { href: '/volunteer', label: 'Volunteer app' },
     { href: '/judge', label: 'Judge app' },
 ];

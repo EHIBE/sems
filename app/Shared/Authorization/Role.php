@@ -6,11 +6,23 @@ namespace App\Shared\Authorization;
 
 enum Role: string
 {
-    case JpgAdmin = 'jpg_admin';
-    case SsgOfficer = 'ssg_officer';
-    case CoaMember = 'coa_member';
-    case TvpStaff = 'tvp_staff';
+    case Admin = 'admin';
+    case Organizer = 'organizer';
+    case Tabulator = 'tabulator';
+    case Publication = 'publication';
     case Volunteer = 'volunteer';
+
+    private const array LEGACY_VALUES = [
+        'jpg_admin' => 'admin',
+        'ssg_officer' => 'organizer',
+        'coa_member' => 'tabulator',
+        'tvp_staff' => 'publication',
+    ];
+
+    public static function fromStored(string $value): ?self
+    {
+        return self::tryFrom(self::LEGACY_VALUES[$value] ?? $value);
+    }
 
     public function isStaff(): bool
     {
@@ -20,10 +32,10 @@ enum Role: string
     public function panelId(): ?string
     {
         return match ($this) {
-            self::JpgAdmin => 'jpg',
-            self::SsgOfficer => 'ssg',
-            self::CoaMember => 'coa',
-            self::TvpStaff => 'tvp',
+            self::Admin => 'admin',
+            self::Organizer => 'organizer',
+            self::Tabulator => 'tabulator',
+            self::Publication => 'publication',
             self::Volunteer => null,
         };
     }
@@ -31,10 +43,10 @@ enum Role: string
     public function label(): string
     {
         return match ($this) {
-            self::JpgAdmin => 'JPG administrator',
-            self::SsgOfficer => 'SSG officer',
-            self::CoaMember => 'COA member',
-            self::TvpStaff => 'TVP staff',
+            self::Admin => 'JPG administrator',
+            self::Organizer => 'SSG officer',
+            self::Tabulator => 'COA member',
+            self::Publication => 'TVP staff',
             self::Volunteer => 'Volunteer',
         };
     }

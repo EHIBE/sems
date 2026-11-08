@@ -108,7 +108,7 @@ it('answers 404 when the volunteer is not assigned and 403 for a staff account',
     $payload = ['event_entry_id' => $event->entryIds[0], 'reason' => 'No show'];
 
     Api::json('POST', forfeitUrl($event->eventId), $stranger->token, $payload, ['Idempotency-Key' => FORFEIT_KEY])->assertNotFound();
-    Api::json('POST', forfeitUrl($event->eventId), Api::staffToken(Role::SsgOfficer), $payload, ['Idempotency-Key' => 'b1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d'])->assertForbidden();
+    Api::json('POST', forfeitUrl($event->eventId), Api::staffToken(Role::Organizer), $payload, ['Idempotency-Key' => 'b1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d'])->assertForbidden();
     Api::json('POST', forfeitUrl($event->eventId), null, $payload, ['Idempotency-Key' => 'c1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d'])->assertUnauthorized();
     expect(ForfeitReport::query()->count())->toBe(0);
 });

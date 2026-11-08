@@ -96,13 +96,13 @@ it('names who decided, the round and the event in the activity feed with a fixed
     $roundId = VerificationWorld::round($event->eventId);
     $roundVersion = VerificationWorld::version($event, roundId: $roundId);
     $finalVersion = VerificationWorld::version($event, number: 2);
-    $coa = UserFactory::new()->coaMember()->createOne(['name' => 'Carla Coa']);
+    $tabulator = UserFactory::new()->tabulator()->createOne(['name' => 'Carla Tabulator']);
 
     foreach (range(1, 20) as $number) {
-        DecisionFactory::new()->forVersion($finalVersion)->decidedBy($coa->id)->note("More {$number}")->createOne();
+        DecisionFactory::new()->forVersion($finalVersion)->decidedBy($tabulator->id)->note("More {$number}")->createOne();
     }
 
-    DecisionFactory::new()->forVersion($finalVersion)->decidedBy($coa->id)->note('Final note')->createOne();
+    DecisionFactory::new()->forVersion($finalVersion)->decidedBy($tabulator->id)->note('Final note')->createOne();
     DecisionFactory::new()->forVersion($roundVersion)->decidedBy(null)->note('Round note')->createOne();
 
     $rows = array_values(resolve(ActivityFeed::class)->page(1, 25, false)->items());
@@ -111,7 +111,7 @@ it('names who decided, the round and the event in the activity feed with a fixed
     expect($rows[0]->reason)->toBe('Round note');
     expect($rows[0]->decidedBy)->toBe('System');
     expect($rows[0]->scopeLabel)->not->toBe('Final ranking');
-    expect($rows[1]->decidedBy)->toBe('Carla Coa');
+    expect($rows[1]->decidedBy)->toBe('Carla Tabulator');
     expect($rows[1]->scopeLabel)->toBe('Final ranking');
     expect($rows[1]->versionNumber)->toBe(2);
 

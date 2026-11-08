@@ -52,10 +52,10 @@ it('answers every edition ability through the gate for each role', function (Rol
         ->and($gate->allows('select', Edition::class))->toBe($canManage)
         ->and($gate->allows('delete', Edition::class))->toBeFalse();
 })->with([
-    'jpg_admin' => [Role::JpgAdmin, true, true],
-    'ssg_officer' => [Role::SsgOfficer, true, true],
-    'coa_member' => [Role::CoaMember, true, false],
-    'tvp_staff' => [Role::TvpStaff, true, false],
+    'admin' => [Role::Admin, true, true],
+    'organizer' => [Role::Organizer, true, true],
+    'tabulator' => [Role::Tabulator, true, false],
+    'publication' => [Role::Publication, true, false],
     'volunteer' => [Role::Volunteer, false, false],
 ]);
 
@@ -67,10 +67,10 @@ it('answers every tie-break ability through the gate for each role', function (R
         ->and($gate->allows('create', TieBreakRule::class))->toBeFalse()
         ->and($gate->allows('delete', TieBreakRule::class))->toBeFalse();
 })->with([
-    'ssg_officer' => [Role::SsgOfficer, true, true],
-    'jpg_admin' => [Role::JpgAdmin, true, false],
-    'coa_member' => [Role::CoaMember, true, false],
-    'tvp_staff' => [Role::TvpStaff, true, false],
+    'organizer' => [Role::Organizer, true, true],
+    'admin' => [Role::Admin, true, false],
+    'tabulator' => [Role::Tabulator, true, false],
+    'publication' => [Role::Publication, true, false],
     'volunteer' => [Role::Volunteer, false, false],
 ]);
 

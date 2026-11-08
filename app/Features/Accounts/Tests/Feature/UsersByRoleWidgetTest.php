@@ -6,8 +6,8 @@ use App\Features\Accounts\Models\User;
 use App\Features\Accounts\Support\AccountCounts;
 use App\Features\Accounts\Tests\Support\AccountsPlainText;
 use App\Features\Accounts\Tests\Support\AccountsTestSupport as Support;
-use App\Filament\Jpg\Resources\Users\UserResource;
-use App\Filament\Jpg\Widgets\UsersByRoleWidget;
+use App\Filament\Admin\Resources\Users\UserResource;
+use App\Filament\Admin\Widgets\UsersByRoleWidget;
 use App\Shared\Authorization\Role;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
@@ -15,47 +15,47 @@ use Livewire\Livewire;
 use function Pest\Laravel\actingAs;
 
 beforeEach(function (): void {
-    Filament::setCurrentPanel('jpg');
+    Filament::setCurrentPanel('admin');
 });
 
-it('is registered with the jpg panel only', function (): void {
-    expect(Filament::getPanel('jpg')->getWidgets())->toContain(UsersByRoleWidget::class)
-        ->and(Filament::getPanel('ssg')->getWidgets())->not->toContain(UsersByRoleWidget::class)
-        ->and(Filament::getPanel('coa')->getWidgets())->not->toContain(UsersByRoleWidget::class)
-        ->and(Filament::getPanel('tvp')->getWidgets())->not->toContain(UsersByRoleWidget::class);
+it('is registered with the admin panel only', function (): void {
+    expect(Filament::getPanel('admin')->getWidgets())->toContain(UsersByRoleWidget::class)
+        ->and(Filament::getPanel('organizer')->getWidgets())->not->toContain(UsersByRoleWidget::class)
+        ->and(Filament::getPanel('tabulator')->getWidgets())->not->toContain(UsersByRoleWidget::class)
+        ->and(Filament::getPanel('publication')->getWidgets())->not->toContain(UsersByRoleWidget::class);
 });
 
-it('is visible to the jpg administrator only', function (Role $role, bool $expected): void {
+it('is visible to the admin only', function (Role $role, bool $expected): void {
     actingAs(Support::userWithRole($role));
 
     expect(UsersByRoleWidget::canView())->toBe($expected);
 })->with([
-    'jpg administrator' => [Role::JpgAdmin, true],
-    'ssg officer' => [Role::SsgOfficer, false],
-    'coa member' => [Role::CoaMember, false],
-    'tvp staff' => [Role::TvpStaff, false],
+    'admin' => [Role::Admin, true],
+    'organizer' => [Role::Organizer, false],
+    'tabulator' => [Role::Tabulator, false],
+    'publication staff' => [Role::Publication, false],
     'volunteer' => [Role::Volunteer, false],
 ]);
 
 it('shows no figures to a role that may not see them even when the component is forced', function (Role $role): void {
     actingAs(Support::userWithRole($role));
-    User::factory()->coaMember()->count(3)->create();
+    User::factory()->tabulator()->count(3)->create();
 
     $text = AccountsPlainText::of(Livewire::test(UsersByRoleWidget::class)->html());
 
     expect($text)->not->toContain('COA members')
         ->and($text)->not->toContain('Inactive accounts');
 })->with([
-    'ssg officer' => [Role::SsgOfficer],
-    'coa member' => [Role::CoaMember],
-    'tvp staff' => [Role::TvpStaff],
+    'organizer' => [Role::Organizer],
+    'tabulator' => [Role::Tabulator],
+    'publication staff' => [Role::Publication],
     'volunteer' => [Role::Volunteer],
 ]);
 
 it('counts the accounts of every role and the inactive ones', function (): void {
-    actingAs(Support::userWithRole(Role::JpgAdmin));
-    User::factory()->coaMember()->count(2)->create();
-    User::factory()->tvpStaff()->inactive()->create();
+    actingAs(Support::userWithRole(Role::Admin));
+    User::factory()->tabulator()->count(2)->create();
+    User::factory()->publication()->inactive()->create();
     User::factory()->volunteer()->count(3)->create();
 
     $text = AccountsPlainText::of(Livewire::test(UsersByRoleWidget::class)->assertOk()->html());
@@ -72,28 +72,28 @@ it('counts the accounts of every role and the inactive ones', function (): void 
 });
 
 it('counts the accounts by role in one place', function (): void {
-    User::factory()->coaMember()->count(2)->create();
+    User::factory()->tabulator()->count(2)->create();
     User::factory()->volunteer()->create();
 
     $counts = AccountCounts::byRole();
 
-    expect($counts['coa_member'])->toBe(2)
+    expect($counts['tabulator'])->toBe(2)
         ->and($counts['volunteer'])->toBe(1)
-        ->and($counts['jpg_admin'])->toBe(0)
+        ->and($counts['admin'])->toBe(0)
         ->and(AccountCounts::inactive())->toBe(0);
 });
 
 it('links the staff role tiles to the filtered staff list and leaves the volunteer tile unlinked', function (): void {
-    actingAs(Support::userWithRole(Role::JpgAdmin));
+    actingAs(Support::userWithRole(Role::Admin));
 
     $html = Livewire::test(UsersByRoleWidget::class)->html();
-    $coaUrl = UserResource::getUrl('index', ['filters' => ['role' => ['value' => 'coa_member']]]);
+    $tabulatorUrl = UserResource::getUrl('index', ['filters' => ['role' => ['value' => 'tabulator']]]);
 
-    expect($html)->toContain(e($coaUrl));
+    expect($html)->toContain(e($tabulatorUrl));
 });
 
 it('shows a calm state when every account can sign in', function (): void {
-    actingAs(Support::userWithRole(Role::JpgAdmin));
+    actingAs(Support::userWithRole(Role::Admin));
 
     $text = AccountsPlainText::of(Livewire::test(UsersByRoleWidget::class)->html());
 
@@ -102,8 +102,8 @@ it('shows a calm state when every account can sign in', function (): void {
 });
 
 it('exposes no personal data in the rendered widget', function (): void {
-    actingAs(Support::userWithRole(Role::JpgAdmin));
-    $staff = User::factory()->coaMember()->create(['name' => 'Private Person', 'username' => 'private.person', 'email' => 'private@example.test']);
+    actingAs(Support::userWithRole(Role::Admin));
+    $staff = User::factory()->tabulator()->create(['name' => 'Private Person', 'username' => 'private.person', 'email' => 'private@example.test']);
 
     $html = Livewire::test(UsersByRoleWidget::class)->html();
 

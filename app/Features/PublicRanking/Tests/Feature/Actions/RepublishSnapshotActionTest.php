@@ -234,7 +234,7 @@ it('lets only the system republish and audits a refused attempt', function (): v
     $world = PublicRankingWorld::activeReal();
     Releases::afterReleasing($world);
 
-    $attempt = fn (): mixed => resolve(RepublishSnapshotAction::class)->execute(Releases::staff('ssg_officer'), RefreshAfterDirectoryChange::DEPARTMENT_REASON);
+    $attempt = fn (): mixed => resolve(RepublishSnapshotAction::class)->execute(Releases::staff('organizer'), RefreshAfterDirectoryChange::DEPARTMENT_REASON);
 
     expect($attempt)->toThrow(ForbiddenException::class)
         ->and(Releases::snapshotCount())->toBe(1)

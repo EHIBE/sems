@@ -27,7 +27,7 @@ it('applies every change at once, counts only the ones that changed and audits e
             new UpdateSettingData(SettingKey::VerificationClaimMinutes, 15),
             new UpdateSettingData(SettingKey::FlagMaintenanceBanner, true),
         ],
-        Actors::user(Role::JpgAdmin, 7),
+        Actors::user(Role::Admin, 7),
     );
 
     expect($applied)->toBe(2)
@@ -40,7 +40,7 @@ it('applies every change at once, counts only the ones that changed and audits e
 });
 
 it('applies nothing and returns zero for an empty list', function (): void {
-    $applied = app(ApplySettingChangesAction::class)->execute([], Actors::user(Role::JpgAdmin));
+    $applied = app(ApplySettingChangesAction::class)->execute([], Actors::user(Role::Admin));
 
     expect($applied)->toBe(0);
 
@@ -55,7 +55,7 @@ it('rolls back every change when a later one is invalid', function (): void {
             new UpdateSettingData(SettingKey::FlagMaintenanceBanner, true),
             new UpdateSettingData(SettingKey::VerificationSlaMinutes, -1),
         ],
-        Actors::user(Role::JpgAdmin),
+        Actors::user(Role::Admin),
     );
 
     expect($execute)->toThrow(InvalidSettingValueException::class)
@@ -71,7 +71,7 @@ it('refuses the whole list before any write when one key is outside the actor gr
             new UpdateSettingData(SettingKey::PrivacyNotice, 'Notice text'),
             new UpdateSettingData(SettingKey::VerificationSlaMinutes, 45),
         ],
-        Actors::user(Role::SsgOfficer, 3),
+        Actors::user(Role::Organizer, 3),
     );
 
     expect($execute)->toThrow(ForbiddenException::class);

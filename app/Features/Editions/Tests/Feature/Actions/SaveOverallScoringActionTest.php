@@ -57,7 +57,7 @@ function overallScoringScene(): array
 
 it('switches an edition to percentage-based scoring, stores the weights and audits before and after', function (): void {
     $scene = overallScoringScene();
-    $actor = Users::actor(Role::SsgOfficer);
+    $actor = Users::actor(Role::Organizer);
 
     $saved = app(SaveOverallScoringAction::class)->execute($actor, overallScoringInput(
         $scene['edition'],
@@ -88,7 +88,7 @@ it('switches an edition to percentage-based scoring, stores the weights and audi
 it('recomputes the official and projected standings in the same save', function (): void {
     $scene = overallScoringScene();
 
-    app(SaveOverallScoringAction::class)->execute(Users::actor(Role::SsgOfficer), overallScoringInput(
+    app(SaveOverallScoringAction::class)->execute(Users::actor(Role::Organizer), overallScoringInput(
         $scene['edition'],
         OverallScoringMethod::Percentage,
         [$scene['sports'] => 10000],
@@ -104,7 +104,7 @@ it('recomputes the official and projected standings in the same save', function 
 it('switches back to accumulated points and drops the weights', function (): void {
     $scene = overallScoringScene();
     $action = app(SaveOverallScoringAction::class);
-    $actor = Users::actor(Role::SsgOfficer);
+    $actor = Users::actor(Role::Organizer);
 
     $action->execute($actor, overallScoringInput($scene['edition'], OverallScoringMethod::Percentage, [$scene['sports'] => 10000]));
     $saved = $action->execute($actor, overallScoringInput($scene['edition'], OverallScoringMethod::Accumulated));
@@ -117,7 +117,7 @@ it('switches back to accumulated points and drops the weights', function (): voi
 it('writes nothing when the same method and weights are saved again', function (): void {
     $scene = overallScoringScene();
     $action = app(SaveOverallScoringAction::class);
-    $actor = Users::actor(Role::SsgOfficer);
+    $actor = Users::actor(Role::Organizer);
     $input = overallScoringInput($scene['edition'], OverallScoringMethod::Percentage, [$scene['sports'] => 10000]);
 
     $action->execute($actor, $input);
@@ -140,7 +140,7 @@ it('refuses weights that break a rule', function (string $case, string $message)
     };
 
     expect(fn (): OverallScoringData => app(SaveOverallScoringAction::class)->execute(
-        Users::actor(Role::SsgOfficer),
+        Users::actor(Role::Organizer),
         overallScoringInput($scene['edition'], OverallScoringMethod::Percentage, $weights),
     ))->toThrow(InvalidOverallScoringException::class, $message);
 
@@ -158,7 +158,7 @@ it('refuses the same category twice', function (): void {
     $scene = overallScoringScene();
 
     expect(fn (): OverallScoringData => app(SaveOverallScoringAction::class)->execute(
-        Users::actor(Role::SsgOfficer),
+        Users::actor(Role::Organizer),
         new SaveOverallScoringData($scene['edition'], OverallScoringMethod::Percentage, [
             new CategoryWeightInput($scene['sports'], 5000),
             new CategoryWeightInput($scene['sports'], 5000),
@@ -170,7 +170,7 @@ it('refuses weights for accumulated points', function (): void {
     $scene = overallScoringScene();
 
     expect(fn (): OverallScoringData => app(SaveOverallScoringAction::class)->execute(
-        Users::actor(Role::SsgOfficer),
+        Users::actor(Role::Organizer),
         overallScoringInput($scene['edition'], OverallScoringMethod::Accumulated, [$scene['sports'] => 10000]),
     ))->toThrow(InvalidOverallScoringException::class, 'take no category weights');
 });
@@ -178,7 +178,7 @@ it('refuses weights for accumulated points', function (): void {
 it('locks the method and weights once a result of the edition is approved and audits the refused change', function (): void {
     $scene = overallScoringScene();
     EventFactory::new()->forEdition($scene['edition'])->inCategory($scene['sports'])->locked()->createOne();
-    $actor = Users::actor(Role::SsgOfficer);
+    $actor = Users::actor(Role::Organizer);
 
     expect(fn (): OverallScoringData => app(SaveOverallScoringAction::class)->execute(
         $actor,
@@ -202,7 +202,7 @@ it('still accepts an unchanged save after the lock', function (): void {
     EventFactory::new()->forEdition($scene['edition'])->inCategory($scene['sports'])->locked()->createOne();
 
     $saved = app(SaveOverallScoringAction::class)->execute(
-        Users::actor(Role::SsgOfficer),
+        Users::actor(Role::Organizer),
         overallScoringInput($scene['edition'], OverallScoringMethod::Accumulated),
     );
 
@@ -219,11 +219,11 @@ it('refuses every role but an SSG officer and audits the denial', function (Role
 
     expect(AuditLogReader::all('auth.denied'))->toHaveCount(1);
     assertDatabaseCount('edition_category_weights', 0);
-})->with([Role::JpgAdmin, Role::CoaMember, Role::TvpStaff, Role::Volunteer]);
+})->with([Role::Admin, Role::Tabulator, Role::Publication, Role::Volunteer]);
 
 it('refuses an edition that does not exist', function (): void {
     expect(fn (): OverallScoringData => app(SaveOverallScoringAction::class)->execute(
-        Users::actor(Role::SsgOfficer),
+        Users::actor(Role::Organizer),
         overallScoringInput(999999, OverallScoringMethod::Accumulated),
     ))->toThrow(EditionNotFoundException::class);
 });

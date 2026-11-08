@@ -33,11 +33,11 @@ it('unlocks a locked judge with a reason, opens the next revision with a copy of
     $scene = JudgingWorld::scene();
     $seat = $scene->seat();
     JudgingFlow::scoreAndLock($scene, $seat, $scene->roundId(), [9000, 8000, 7000]);
-    $coa = JudgingWorld::coa();
+    $tabulator = JudgingWorld::tabulator();
     JudgingWorld::freezeClock('2026-12-14 09:30:00');
     Event::fake([JudgeUnlocked::class]);
 
-    $nextRevision = resolve(UnlockJudgeRoundAction::class)->execute($coa, new UnlockRoundData($seat->assignmentId, $scene->roundId(), '  The judge mixed up two entries.  '));
+    $nextRevision = resolve(UnlockJudgeRoundAction::class)->execute($tabulator, new UnlockRoundData($seat->assignmentId, $scene->roundId(), '  The judge mixed up two entries.  '));
 
     expect($nextRevision)->toBe(2);
 
@@ -46,7 +46,7 @@ it('unlocks a locked judge with a reason, opens the next revision with a copy of
     expect($lock->revision)->toBe(1);
     expect($lock->locked_at->toIso8601String())->toBe('2026-12-14T06:00:00+00:00');
     expect($lock->unlocked_at?->toIso8601String())->toBe('2026-12-14T09:30:00+00:00');
-    expect($lock->unlocked_by)->toBe($coa->id);
+    expect($lock->unlocked_by)->toBe($tabulator->id);
     expect($lock->unlock_reason)->toBe('The judge mixed up two entries.');
     expect(JudgeScore::query()->where('revision', 1)->count())->toBe(9);
     expect(JudgeScore::query()->where('revision', 2)->count())->toBe(9);
@@ -56,7 +56,7 @@ it('unlocks a locked judge with a reason, opens the next revision with a copy of
 
     expect($rows)->toHaveCount(1);
     expect($rows[0]['actor_type'])->toBe('user');
-    expect($rows[0]['actor_id'])->toBe($coa->id);
+    expect($rows[0]['actor_id'])->toBe($tabulator->id);
     expect($rows[0]['subject_type'])->toBe('judge_assignment');
     expect($rows[0]['subject_id'])->toBe($seat->assignmentId);
     expect($rows[0]['edition_id'])->toBe($scene->editionId);
@@ -70,7 +70,7 @@ it('unlocks a locked judge with a reason, opens the next revision with a copy of
             && $event->eventId === $scene->eventId
             && $event->roundId === $scene->roundId()
             && $event->judgeAssignmentId === $seat->assignmentId
-            && $event->unlockedByUserId === $coa->id
+            && $event->unlockedByUserId === $tabulator->id
             && $event->reason === 'The judge mixed up two entries.',
     );
 });
@@ -80,7 +80,7 @@ it('refuses a reason that is too short or too long and changes nothing', functio
     $seat = $scene->seat();
     JudgingFlow::scoreAndLock($scene, $seat, $scene->roundId(), [9000, 8000, 7000]);
 
-    $exception = Thrown::by(fn () => resolve(UnlockJudgeRoundAction::class)->execute(JudgingWorld::coa(), new UnlockRoundData($seat->assignmentId, $scene->roundId(), $reason)), InvalidJudgingActionException::class);
+    $exception = Thrown::by(fn () => resolve(UnlockJudgeRoundAction::class)->execute(JudgingWorld::tabulator(), new UnlockRoundData($seat->assignmentId, $scene->roundId(), $reason)), InvalidJudgingActionException::class);
 
     expect(array_keys(Problems::errors($exception)))->toBe(['reason']);
     expect(JudgeRoundLock::query()->sole()->unlocked_at)->toBeNull();
@@ -105,9 +105,9 @@ it('lets only COA unlock a judge', function (Role $role): void {
     expect(JudgeRoundLock::query()->sole()->unlocked_at)->toBeNull();
     expect(AuditRows::count('auth.denied'))->toBe(1);
 })->with([
-    'jpg_admin' => Role::JpgAdmin,
-    'ssg_officer' => Role::SsgOfficer,
-    'tvp_staff' => Role::TvpStaff,
+    'admin' => Role::Admin,
+    'organizer' => Role::Organizer,
+    'publication' => Role::Publication,
     'volunteer' => Role::Volunteer,
 ]);
 
@@ -117,12 +117,12 @@ it('refuses a judge that has not locked the round and a judge that was unlocked 
     $action = resolve(UnlockJudgeRoundAction::class);
     $input = new UnlockRoundData($seat->assignmentId, $scene->roundId(), 'The judge asked for another go.');
 
-    expect(Thrown::by(fn () => $action->execute(JudgingWorld::coa(), $input), InvalidJudgingActionException::class)->problemType())->toBe(ProblemType::ValidationFailed);
+    expect(Thrown::by(fn () => $action->execute(JudgingWorld::tabulator(), $input), InvalidJudgingActionException::class)->problemType())->toBe(ProblemType::ValidationFailed);
 
     JudgingFlow::scoreAndLock($scene, $seat, $scene->roundId(), [9000, 8000, 7000]);
-    $action->execute(JudgingWorld::coa(), $input);
+    $action->execute(JudgingWorld::tabulator(), $input);
 
-    expect(Thrown::by(fn () => $action->execute(JudgingWorld::coa(), $input), InvalidJudgingActionException::class)->problemType())->toBe(ProblemType::ValidationFailed);
+    expect(Thrown::by(fn () => $action->execute(JudgingWorld::tabulator(), $input), InvalidJudgingActionException::class)->problemType())->toBe(ProblemType::ValidationFailed);
     expect(AuditRows::count('judge.unlocked'))->toBe(1);
     expect(JudgeScore::query()->where('revision', 2)->count())->toBe(9);
 });
@@ -134,7 +134,7 @@ it('refuses to unlock a round whose tabulated result is already approved or reop
     $seat = $scene->seat();
 
     $exception = Thrown::by(
-        fn () => resolve(UnlockJudgeRoundAction::class)->execute(JudgingWorld::coa(), new UnlockRoundData($seat->assignmentId, $scene->roundId(), 'The judge wants to change a score.')),
+        fn () => resolve(UnlockJudgeRoundAction::class)->execute(JudgingWorld::tabulator(), new UnlockRoundData($seat->assignmentId, $scene->roundId(), 'The judge wants to change a score.')),
         InvalidJudgingActionException::class,
     );
 
@@ -152,7 +152,7 @@ it('unlocks a round whose tabulated result was rejected or is still waiting', fu
     Transitions::moveTo($scene, $state);
     $seat = $scene->seat();
 
-    resolve(UnlockJudgeRoundAction::class)->execute(JudgingWorld::coa(), new UnlockRoundData($seat->assignmentId, $scene->roundId(), 'The judge wants to change a score.'));
+    resolve(UnlockJudgeRoundAction::class)->execute(JudgingWorld::tabulator(), new UnlockRoundData($seat->assignmentId, $scene->roundId(), 'The judge wants to change a score.'));
 
     expect(JudgeRoundLock::query()->where('judge_assignment_id', $seat->assignmentId)->sole()->unlocked_at)->not->toBeNull();
 })->with([
@@ -169,13 +169,13 @@ it('refuses a removed judge, an unknown assignment, an unknown round and a round
     $action = resolve(UnlockJudgeRoundAction::class);
     $reason = 'The judge wants to change a score.';
 
-    expect(Thrown::by(fn () => $action->execute(JudgingWorld::coa(), new UnlockRoundData(987654, $scene->roundId(), $reason)), NotFoundException::class)->problemType())->toBe(ProblemType::NotFound);
-    expect(Thrown::by(fn () => $action->execute(JudgingWorld::coa(), new UnlockRoundData($seat->assignmentId, 987654, $reason)), NotFoundException::class)->problemType())->toBe(ProblemType::NotFound);
-    expect(Thrown::by(fn () => $action->execute(JudgingWorld::coa(), new UnlockRoundData($seat->assignmentId, $informational, $reason)), InvalidJudgingActionException::class)->problemType())->toBe(ProblemType::ValidationFailed);
+    expect(Thrown::by(fn () => $action->execute(JudgingWorld::tabulator(), new UnlockRoundData(987654, $scene->roundId(), $reason)), NotFoundException::class)->problemType())->toBe(ProblemType::NotFound);
+    expect(Thrown::by(fn () => $action->execute(JudgingWorld::tabulator(), new UnlockRoundData($seat->assignmentId, 987654, $reason)), NotFoundException::class)->problemType())->toBe(ProblemType::NotFound);
+    expect(Thrown::by(fn () => $action->execute(JudgingWorld::tabulator(), new UnlockRoundData($seat->assignmentId, $informational, $reason)), InvalidJudgingActionException::class)->problemType())->toBe(ProblemType::ValidationFailed);
 
     JudgeAssignment::query()->whereKey($seat->assignmentId)->update(['removed_at' => '2026-12-13 00:00:00']);
 
-    expect(Thrown::by(fn () => $action->execute(JudgingWorld::coa(), new UnlockRoundData($seat->assignmentId, $scene->roundId(), $reason)), InvalidJudgingActionException::class)->problemType())->toBe(ProblemType::ValidationFailed);
+    expect(Thrown::by(fn () => $action->execute(JudgingWorld::tabulator(), new UnlockRoundData($seat->assignmentId, $scene->roundId(), $reason)), InvalidJudgingActionException::class)->problemType())->toBe(ProblemType::ValidationFailed);
     expect(JudgeRoundLock::query()->sole()->unlocked_at)->toBeNull();
 });
 
@@ -186,7 +186,7 @@ it('refuses a round of another event', function (): void {
     JudgingFlow::scoreAndLock($scene, $seat, $scene->roundId(), [9000, 8000, 7000]);
 
     Thrown::by(
-        fn () => resolve(UnlockJudgeRoundAction::class)->execute(JudgingWorld::coa(), new UnlockRoundData($seat->assignmentId, $other->roundId(), 'The judge wants to change a score.')),
+        fn () => resolve(UnlockJudgeRoundAction::class)->execute(JudgingWorld::tabulator(), new UnlockRoundData($seat->assignmentId, $other->roundId(), 'The judge wants to change a score.')),
         NotFoundException::class,
     );
 
@@ -209,7 +209,7 @@ it('keeps a lock row from changing except for the one time unlock columns', func
     })->toThrow(ImmutableRecordException::class);
     expect(fn () => $lock->delete())->toThrow(ImmutableRecordException::class);
 
-    resolve(UnlockJudgeRoundAction::class)->execute(JudgingWorld::coa(), new UnlockRoundData($seat->assignmentId, $scene->roundId(), 'The judge wants to change a score.'));
+    resolve(UnlockJudgeRoundAction::class)->execute(JudgingWorld::tabulator(), new UnlockRoundData($seat->assignmentId, $scene->roundId(), 'The judge wants to change a score.'));
 
     $unlocked = JudgeRoundLock::query()->sole();
 

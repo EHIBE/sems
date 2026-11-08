@@ -52,10 +52,10 @@ it('answers the access matrix probes for every role', function (Role $role, bool
         ->and($gate->allows('triggerBackup', HealthCardData::class))->toBe($allowed)
         ->and($gate->allows('runScheduled', HealthCardData::class))->toBeFalse();
 })->with([
-    'jpg_admin' => [Role::JpgAdmin, true],
-    'ssg_officer' => [Role::SsgOfficer, false],
-    'coa_member' => [Role::CoaMember, false],
-    'tvp_staff' => [Role::TvpStaff, false],
+    'admin' => [Role::Admin, true],
+    'organizer' => [Role::Organizer, false],
+    'tabulator' => [Role::Tabulator, false],
+    'publication' => [Role::Publication, false],
     'volunteer' => [Role::Volunteer, false],
 ]);
 

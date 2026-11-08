@@ -51,18 +51,18 @@ function transitionInput(int $versionId, VersionTransition $transition, int $exp
 it('moves a version along the state machine only from the states the transition allows', function (VersionTransition $transition, VersionState $from, bool $allowed): void {
     $event = SubmissionsWorld::event(entries: 2);
     $version = ResultVersionFactory::new()->forEvent($event->eventId)->state(['state' => $from])->createOne();
-    $coa = SubmissionsWorld::user(Role::CoaMember);
+    $tabulator = SubmissionsWorld::user(Role::Tabulator);
     $action = app(TransitionResultVersionAction::class);
 
     if ($allowed) {
-        expect($action->execute($coa, transitionInput($version->id, $transition))->state)->toBe($transition->target());
+        expect($action->execute($tabulator, transitionInput($version->id, $transition))->state)->toBe($transition->target());
         expect(ResultVersion::query()->findOrFail($version->id)->state)->toBe($transition->target());
         expect(AuditRows::all())->toHaveCount(1);
 
         return;
     }
 
-    $exception = Thrown::by(fn () => $action->execute($coa, transitionInput($version->id, $transition)), VersionConflictException::class);
+    $exception = Thrown::by(fn () => $action->execute($tabulator, transitionInput($version->id, $transition)), VersionConflictException::class);
 
     expect(Problems::current($exception))->toBe(['version_number' => 1, 'state' => $from->value]);
     expect(ResultVersion::query()->findOrFail($version->id)->state)->toBe($from);
@@ -73,7 +73,7 @@ it('writes the audit action that names the transition', function (VersionTransit
     $event = SubmissionsWorld::event(entries: 2);
     $version = ResultVersionFactory::new()->forEvent($event->eventId)->state(['state' => $from])->createOne();
 
-    app(TransitionResultVersionAction::class)->execute(SubmissionsWorld::user(Role::CoaMember), transitionInput($version->id, $transition));
+    app(TransitionResultVersionAction::class)->execute(SubmissionsWorld::user(Role::Tabulator), transitionInput($version->id, $transition));
 
     $audit = AuditRows::all();
 
@@ -91,7 +91,7 @@ it('writes the reason of the transition into its audit row', function (VersionTr
     $version = ResultVersionFactory::new()->forEvent($event->eventId)->state(['state' => $from])->createOne();
     $reason = 'Scores do not add up with the sheet';
 
-    app(TransitionResultVersionAction::class)->execute(SubmissionsWorld::user(Role::CoaMember), transitionInput($version->id, $transition, reason: $reason));
+    app(TransitionResultVersionAction::class)->execute(SubmissionsWorld::user(Role::Tabulator), transitionInput($version->id, $transition, reason: $reason));
 
     $audit = AuditRows::all();
 
@@ -104,7 +104,7 @@ it('writes no reason into the audit row when none is given', function (VersionTr
     $event = SubmissionsWorld::event(entries: 2);
     $version = ResultVersionFactory::new()->forEvent($event->eventId)->state(['state' => $from])->createOne();
 
-    app(TransitionResultVersionAction::class)->execute(SubmissionsWorld::user(Role::CoaMember), transitionInput($version->id, $transition));
+    app(TransitionResultVersionAction::class)->execute(SubmissionsWorld::user(Role::Tabulator), transitionInput($version->id, $transition));
 
     $audit = AuditRows::all();
 
@@ -118,7 +118,7 @@ it('keeps the reason out of the stored version and out of the returned data', fu
     $version = ResultVersionFactory::new()->forEvent($event->eventId)->submitted()->withRemarks('Keep me')->createOne();
 
     $result = app(TransitionResultVersionAction::class)->execute(
-        SubmissionsWorld::user(Role::CoaMember),
+        SubmissionsWorld::user(Role::Tabulator),
         transitionInput($version->id, VersionTransition::Reject, reason: 'Photo is blurred'),
     );
 
@@ -145,7 +145,7 @@ it('stamps the approval time and the release time and stores them in UTC', funct
     $version = ResultVersionFactory::new()->forEvent($event->eventId)->underReview()->withRemarks('Keep me')->createOne();
 
     $result = app(TransitionResultVersionAction::class)->execute(
-        SubmissionsWorld::user(Role::CoaMember),
+        SubmissionsWorld::user(Role::Tabulator),
         new TransitionData($version->id, 1, VersionTransition::Approve, CarbonImmutable::parse('2026-12-14T16:05:00+08:00')),
     );
 
@@ -165,7 +165,7 @@ it('stamps the lock time and nothing else on a lock', function (): void {
     $event = SubmissionsWorld::event(entries: 2);
     $version = ResultVersionFactory::new()->forEvent($event->eventId)->approved()->createOne();
 
-    $result = app(TransitionResultVersionAction::class)->execute(SubmissionsWorld::user(Role::CoaMember), transitionInput($version->id, VersionTransition::Lock));
+    $result = app(TransitionResultVersionAction::class)->execute(SubmissionsWorld::user(Role::Tabulator), transitionInput($version->id, VersionTransition::Lock));
 
     expect($result->lockedAt?->toIso8601String())->toBe('2026-12-14T09:00:00+00:00');
     expect($result->state)->toBe(VersionState::Locked);
@@ -177,7 +177,7 @@ it('requires a release time to approve', function (VersionTransition $transition
     $version = ResultVersionFactory::new()->forEvent($event->eventId)->state(['state' => $from])->createOne();
 
     $exception = Thrown::by(
-        fn () => app(TransitionResultVersionAction::class)->execute(SubmissionsWorld::user(Role::CoaMember), new TransitionData($version->id, 1, $transition)),
+        fn () => app(TransitionResultVersionAction::class)->execute(SubmissionsWorld::user(Role::Tabulator), new TransitionData($version->id, 1, $transition)),
         InvalidResultException::class,
     );
 
@@ -194,7 +194,7 @@ it('answers 409 with the newest version of the scope when the expected number is
     $second = ResultVersionFactory::new()->forEvent($event->eventId)->numbered(2)->submitted()->createOne();
 
     $exception = Thrown::by(
-        fn () => app(TransitionResultVersionAction::class)->execute(SubmissionsWorld::user(Role::CoaMember), transitionInput($second->id, VersionTransition::Open, expected: 1)),
+        fn () => app(TransitionResultVersionAction::class)->execute(SubmissionsWorld::user(Role::Tabulator), transitionInput($second->id, VersionTransition::Open, expected: 1)),
         VersionConflictException::class,
     );
 
@@ -205,8 +205,8 @@ it('lets the second of two COA members who act at once see the current state', f
     $event = SubmissionsWorld::event(entries: 2);
     $version = ResultVersionFactory::new()->forEvent($event->eventId)->submitted()->createOne();
     $action = app(TransitionResultVersionAction::class);
-    $first = SubmissionsWorld::user(Role::CoaMember);
-    $second = SubmissionsWorld::user(Role::CoaMember);
+    $first = SubmissionsWorld::user(Role::Tabulator);
+    $second = SubmissionsWorld::user(Role::Tabulator);
 
     $action->execute($first, transitionInput($version->id, VersionTransition::Open));
 
@@ -222,7 +222,7 @@ it('keeps the scopes of one event apart when it looks for the newest version', f
     ResultVersionFactory::new()->forEvent($event->eventId)->forRound($roundId)->numbered(4)->submitted()->createOne();
 
     $exception = Thrown::by(
-        fn () => app(TransitionResultVersionAction::class)->execute(SubmissionsWorld::user(Role::CoaMember), transitionInput($final->id, VersionTransition::Open, expected: 3)),
+        fn () => app(TransitionResultVersionAction::class)->execute(SubmissionsWorld::user(Role::Tabulator), transitionInput($final->id, VersionTransition::Open, expected: 3)),
         VersionConflictException::class,
     );
 
@@ -235,7 +235,7 @@ it('lets a COA member and the system call it and refuses everyone else with an a
     $version = ResultVersionFactory::new()->forEvent($event->eventId)->submitted()->createOne();
     $action = app(TransitionResultVersionAction::class);
 
-    foreach ([Role::JpgAdmin, Role::SsgOfficer, Role::TvpStaff, Role::Volunteer] as $role) {
+    foreach ([Role::Admin, Role::Organizer, Role::Publication, Role::Volunteer] as $role) {
         $actor = $role === Role::Volunteer ? $volunteer : SubmissionsWorld::user($role);
 
         Thrown::by(fn () => $action->execute($actor, transitionInput($version->id, VersionTransition::Open)), ForbiddenException::class);
@@ -251,7 +251,7 @@ it('lets a COA member and the system call it and refuses everyone else with an a
 
 it('answers 404 for a version that does not exist', function (): void {
     $exception = Thrown::by(
-        fn () => app(TransitionResultVersionAction::class)->execute(SubmissionsWorld::user(Role::CoaMember), transitionInput(999999, VersionTransition::Open)),
+        fn () => app(TransitionResultVersionAction::class)->execute(SubmissionsWorld::user(Role::Tabulator), transitionInput(999999, VersionTransition::Open)),
         NotFoundException::class,
     );
 
@@ -263,7 +263,7 @@ it('leaves the version untouched when the audit row cannot be written', function
     $version = ResultVersionFactory::new()->forEvent($event->eventId)->submitted()->createOne();
     app()->instance(AuditRecorder::class, new FailingAuditRecorder);
 
-    expect(fn () => app(TransitionResultVersionAction::class)->execute(SubmissionsWorld::user(Role::CoaMember), transitionInput($version->id, VersionTransition::Open)))
+    expect(fn () => app(TransitionResultVersionAction::class)->execute(SubmissionsWorld::user(Role::Tabulator), transitionInput($version->id, VersionTransition::Open)))
         ->toThrow(RuntimeException::class);
 
     expect(ResultVersion::query()->findOrFail($version->id)->state)->toBe(VersionState::Submitted);

@@ -63,15 +63,15 @@ function reviseAsReopen(int $versionId, array $entries = [], int $expected = 1):
 
 it('stores a correction as a new approved version and supersedes the one under review', function (): void {
     [$event, $source] = revisionWorld();
-    $coa = SubmissionsWorld::user(Role::CoaMember);
+    $tabulator = SubmissionsWorld::user(Role::Tabulator);
     [$first, $second, $third] = $event->entryIds;
 
-    $result = app(CreateRevisionAction::class)->execute($coa, reviseAsCorrection($source->id, ResultInputs::ranked([$second, $first, $third])));
+    $result = app(CreateRevisionAction::class)->execute($tabulator, reviseAsCorrection($source->id, ResultInputs::ranked([$second, $first, $third])));
 
     expect($result->versionNumber)->toBe(2)
         ->and($result->state)->toBe(VersionState::Approved)
         ->and($result->corrected)->toBeTrue()
-        ->and($result->createdBy)->toBe($coa->id)
+        ->and($result->createdBy)->toBe($tabulator->id)
         ->and($result->clientUuid)->toBeNull()
         ->and($result->reopenedFromId)->toBeNull()
         ->and($result->photosExpected)->toBe(0)
@@ -87,16 +87,16 @@ it('stores a correction as a new approved version and supersedes the one under r
 
 it('audits a correction with the entries before and after and the supersession', function (): void {
     [$event, $source] = revisionWorld();
-    $coa = SubmissionsWorld::user(Role::CoaMember);
+    $tabulator = SubmissionsWorld::user(Role::Tabulator);
     [$first, $second, $third] = $event->entryIds;
 
-    $result = app(CreateRevisionAction::class)->execute($coa, reviseAsCorrection($source->id, ResultInputs::ranked([$second, $first, $third])));
+    $result = app(CreateRevisionAction::class)->execute($tabulator, reviseAsCorrection($source->id, ResultInputs::ranked([$second, $first, $third])));
 
     $corrected = AuditRows::all('result.corrected');
     $superseded = AuditRows::all('result.superseded');
 
     expect($corrected)->toHaveCount(1)
-        ->and($corrected[0]['actor_id'])->toBe($coa->id)
+        ->and($corrected[0]['actor_id'])->toBe($tabulator->id)
         ->and($corrected[0]['subject_id'])->toBe($result->id)
         ->and($corrected[0]['edition_id'])->toBe($event->editionId);
     expect($corrected[0]['before']['state'] ?? null)->toBe('under_review');
@@ -113,7 +113,7 @@ it('writes the reason of a correction into the correction row and the supersessi
     [$first, $second, $third] = $event->entryIds;
     $input = new RevisionData($source->id, 1, RevisionKind::Corrected, ResultInputs::ranked([$first, $third, $second]), null, CarbonImmutable::parse('2026-12-14T16:30:00+08:00'), $reason);
 
-    $result = app(CreateRevisionAction::class)->execute(SubmissionsWorld::user(Role::CoaMember), $input);
+    $result = app(CreateRevisionAction::class)->execute(SubmissionsWorld::user(Role::Tabulator), $input);
 
     $corrected = AuditRows::all('result.corrected');
     $superseded = AuditRows::all('result.superseded');
@@ -132,7 +132,7 @@ it('writes the reason of a reopen into its audit row', function (VersionState $s
     $reason = 'The referee reported a wrong rank';
 
     $result = app(CreateRevisionAction::class)->execute(
-        SubmissionsWorld::user(Role::CoaMember),
+        SubmissionsWorld::user(Role::Tabulator),
         new RevisionData($source->id, 1, RevisionKind::Reopened, [], null, null, $reason),
     );
 
@@ -151,16 +151,16 @@ it('writes the reason of a reopen into its audit row', function (VersionState $s
 it('writes no reason into the audit rows of a revision when none is given', function (): void {
     [$event, $under] = revisionWorld();
     $action = app(CreateRevisionAction::class);
-    $coa = SubmissionsWorld::user(Role::CoaMember);
+    $tabulator = SubmissionsWorld::user(Role::Tabulator);
 
-    $action->execute($coa, reviseAsCorrection($under->id, ResultInputs::ranked(array_reverse($event->entryIds))));
+    $action->execute($tabulator, reviseAsCorrection($under->id, ResultInputs::ranked(array_reverse($event->entryIds))));
 
     expect(AuditRows::all('result.corrected')[0]['reason'])->toBeNull();
     expect(AuditRows::all('result.superseded')[0]['reason'])->toBeNull();
 
     [, $approved] = revisionWorld(VersionState::Approved);
 
-    $action->execute($coa, reviseAsReopen($approved->id));
+    $action->execute($tabulator, reviseAsReopen($approved->id));
 
     expect(AuditRows::all('result.reopened')[0]['reason'])->toBeNull();
 });
@@ -178,7 +178,7 @@ it('refuses a correction without the data the new approved version needs', funct
     $entries = $case === 'no entries' ? [] : ResultInputs::ranked($event->entryIds);
     $input = new RevisionData($source->id, 1, RevisionKind::Corrected, $entries, null, $case === 'no release time' ? null : CarbonImmutable::parse('2026-12-14 08:30:00', 'UTC'));
 
-    $exception = Thrown::by(fn () => app(CreateRevisionAction::class)->execute(SubmissionsWorld::user(Role::CoaMember), $input), InvalidResultException::class);
+    $exception = Thrown::by(fn () => app(CreateRevisionAction::class)->execute(SubmissionsWorld::user(Role::Tabulator), $input), InvalidResultException::class);
 
     expect(array_keys(Problems::errors($exception)))->toBe([$field]);
     expect(ResultVersion::query()->count())->toBe(1);
@@ -192,7 +192,7 @@ it('validates the corrected entries like a submission', function (): void {
     [$first, $second] = $event->entryIds;
 
     $exception = Thrown::by(
-        fn () => app(CreateRevisionAction::class)->execute(SubmissionsWorld::user(Role::CoaMember), reviseAsCorrection($source->id, [
+        fn () => app(CreateRevisionAction::class)->execute(SubmissionsWorld::user(Role::Tabulator), reviseAsCorrection($source->id, [
             new ResultEntryData($first, EntryStatus::Competing, 1, null),
             new ResultEntryData($second, EntryStatus::Competing, 3, null),
             new ResultEntryData($event->entryIds[2], EntryStatus::Disqualified, null, null),
@@ -208,7 +208,7 @@ it('accepts a disqualification inside a correction', function (): void {
     [$event, $source] = revisionWorld();
     [$first, $second, $third] = $event->entryIds;
 
-    $result = app(CreateRevisionAction::class)->execute(SubmissionsWorld::user(Role::CoaMember), reviseAsCorrection($source->id, [
+    $result = app(CreateRevisionAction::class)->execute(SubmissionsWorld::user(Role::Tabulator), reviseAsCorrection($source->id, [
         new ResultEntryData($first, EntryStatus::Competing, 1, null),
         new ResultEntryData($second, EntryStatus::Competing, 2, null),
         new ResultEntryData($third, EntryStatus::Disqualified, null, null),
@@ -222,7 +222,7 @@ it('refuses a correction of a version that is not under review', function (Versi
     [$event, $source] = revisionWorld($state);
 
     $exception = Thrown::by(
-        fn () => app(CreateRevisionAction::class)->execute(SubmissionsWorld::user(Role::CoaMember), reviseAsCorrection($source->id, ResultInputs::ranked($event->entryIds))),
+        fn () => app(CreateRevisionAction::class)->execute(SubmissionsWorld::user(Role::Tabulator), reviseAsCorrection($source->id, ResultInputs::ranked($event->entryIds))),
         VersionConflictException::class,
     );
 
@@ -241,7 +241,7 @@ it('answers 409 with the newest version when the expected number is stale', func
     [$event, $source] = revisionWorld();
 
     $exception = Thrown::by(
-        fn () => app(CreateRevisionAction::class)->execute(SubmissionsWorld::user(Role::CoaMember), reviseAsCorrection($source->id, ResultInputs::ranked($event->entryIds), expected: 4)),
+        fn () => app(CreateRevisionAction::class)->execute(SubmissionsWorld::user(Role::Tabulator), reviseAsCorrection($source->id, ResultInputs::ranked($event->entryIds), expected: 4)),
         VersionConflictException::class,
     );
 
@@ -260,25 +260,25 @@ it('refuses every actor except COA and the system and audits the attempt', funct
     expect($audit)->toHaveCount(2)
         ->and($audit[0]['reason'])->toBe('submissions.revise');
     expect(ResultVersion::query()->count())->toBe(1);
-})->with([Role::JpgAdmin, Role::SsgOfficer, Role::TvpStaff, Role::Volunteer]);
+})->with([Role::Admin, Role::Organizer, Role::Publication, Role::Volunteer]);
 
 it('answers 404 for a source version that does not exist', function (): void {
-    $exception = Thrown::by(fn () => app(CreateRevisionAction::class)->execute(SubmissionsWorld::user(Role::CoaMember), reviseAsReopen(999999)), NotFoundException::class);
+    $exception = Thrown::by(fn () => app(CreateRevisionAction::class)->execute(SubmissionsWorld::user(Role::Tabulator), reviseAsReopen(999999)), NotFoundException::class);
 
     expect($exception->problemType()->status())->toBe(404);
 });
 
 it('reopens an approved or locked version as a new reopened copy and keeps the source official', function (VersionState $state): void {
     [$event, $source] = revisionWorld($state);
-    $coa = SubmissionsWorld::user(Role::CoaMember);
+    $tabulator = SubmissionsWorld::user(Role::Tabulator);
 
-    $result = app(CreateRevisionAction::class)->execute($coa, reviseAsReopen($source->id));
+    $result = app(CreateRevisionAction::class)->execute($tabulator, reviseAsReopen($source->id));
 
     expect($result->versionNumber)->toBe(2)
         ->and($result->state)->toBe(VersionState::Reopened)
         ->and($result->reopenedFromId)->toBe($source->id)
         ->and($result->corrected)->toBeFalse()
-        ->and($result->createdBy)->toBe($coa->id)
+        ->and($result->createdBy)->toBe($tabulator->id)
         ->and($result->clientUuid)->toBeNull()
         ->and($result->remarks)->toBe('Sheet photo pending')
         ->and(array_map(fn (ResultEntryData $entry): int => $entry->eventEntryId, $result->entries))->toBe($event->entryIds);
@@ -302,7 +302,7 @@ it('lets COA edit the entries of the reopened copy at once', function (): void {
     [$event, $source] = revisionWorld(VersionState::Approved);
 
     $result = app(CreateRevisionAction::class)->execute(
-        SubmissionsWorld::user(Role::CoaMember),
+        SubmissionsWorld::user(Role::Tabulator),
         reviseAsReopen($source->id, ResultInputs::ranked(array_reverse($event->entryIds))),
     );
 
@@ -312,11 +312,11 @@ it('lets COA edit the entries of the reopened copy at once', function (): void {
 it('refuses a second reopen while a reopened copy exists', function (): void {
     [, $source] = revisionWorld(VersionState::Approved);
     $action = app(CreateRevisionAction::class);
-    $coa = SubmissionsWorld::user(Role::CoaMember);
+    $tabulator = SubmissionsWorld::user(Role::Tabulator);
 
-    $action->execute($coa, reviseAsReopen($source->id));
+    $action->execute($tabulator, reviseAsReopen($source->id));
 
-    $exception = Thrown::by(fn () => $action->execute($coa, reviseAsReopen($source->id)), VersionConflictException::class);
+    $exception = Thrown::by(fn () => $action->execute($tabulator, reviseAsReopen($source->id)), VersionConflictException::class);
 
     expect(Problems::current($exception))->toBe(['version_number' => 2, 'state' => 'reopened']);
     expect(ResultVersion::query()->count())->toBe(2);
@@ -325,7 +325,7 @@ it('refuses a second reopen while a reopened copy exists', function (): void {
 it('refuses to reopen a version that is not approved or locked', function (VersionState $state): void {
     [, $source] = revisionWorld($state);
 
-    Thrown::by(fn () => app(CreateRevisionAction::class)->execute(SubmissionsWorld::user(Role::CoaMember), reviseAsReopen($source->id)), VersionConflictException::class);
+    Thrown::by(fn () => app(CreateRevisionAction::class)->execute(SubmissionsWorld::user(Role::Tabulator), reviseAsReopen($source->id)), VersionConflictException::class);
 
     expect(ResultVersion::query()->count())->toBe(1);
 })->with([
@@ -341,7 +341,7 @@ it('rolls the correction back when the audit row cannot be written', function ()
     [$event, $source] = revisionWorld();
     app()->instance(AuditRecorder::class, new FailingAuditRecorder);
 
-    expect(fn () => app(CreateRevisionAction::class)->execute(SubmissionsWorld::user(Role::CoaMember), reviseAsCorrection($source->id, ResultInputs::ranked($event->entryIds))))
+    expect(fn () => app(CreateRevisionAction::class)->execute(SubmissionsWorld::user(Role::Tabulator), reviseAsCorrection($source->id, ResultInputs::ranked($event->entryIds))))
         ->toThrow(RuntimeException::class);
 
     expect(ResultVersion::query()->findOrFail($source->id)->state)->toBe(VersionState::UnderReview)

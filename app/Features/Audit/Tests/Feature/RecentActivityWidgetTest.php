@@ -5,8 +5,8 @@ declare(strict_types=1);
 use App\Features\Accounts\Models\User;
 use App\Features\Audit\Models\AuditLogEntry;
 use App\Features\Audit\Tests\Support\AuditEntries;
-use App\Filament\Jpg\Resources\AuditLogs\AuditLogResource;
-use App\Filament\Jpg\Widgets\RecentActivityWidget;
+use App\Filament\Admin\Resources\AuditLogs\AuditLogResource;
+use App\Filament\Admin\Widgets\RecentActivityWidget;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditSubject;
 use App\Shared\Authorization\ActorKind;
@@ -23,10 +23,10 @@ function recentActivityUser(Role $role): User
     $factory = User::factory();
 
     return match ($role) {
-        Role::JpgAdmin => $factory->jpgAdmin()->create(),
-        Role::SsgOfficer => $factory->ssgOfficer()->create(),
-        Role::CoaMember => $factory->coaMember()->create(),
-        Role::TvpStaff => $factory->tvpStaff()->create(),
+        Role::Admin => $factory->admin()->create(),
+        Role::Organizer => $factory->organizer()->create(),
+        Role::Tabulator => $factory->tabulator()->create(),
+        Role::Publication => $factory->publication()->create(),
         Role::Volunteer => $factory->volunteer()->create(),
     };
 }
@@ -34,10 +34,10 @@ function recentActivityUser(Role $role): User
 /**
  * @return Testable<RecentActivityWidget>
  */
-function recentActivityWidget(Role $role = Role::JpgAdmin): Testable
+function recentActivityWidget(Role $role = Role::Admin): Testable
 {
     actingAs(recentActivityUser($role));
-    Filament::setCurrentPanel('jpg');
+    Filament::setCurrentPanel('admin');
 
     return Livewire::test(RecentActivityWidget::class);
 }
@@ -61,7 +61,7 @@ it('shows the action label, subject type, actor kind and time in Asia/Manila', f
         'occurred_at' => CarbonImmutable::parse('2026-12-10 16:30:00', 'UTC'),
         'actor_type' => ActorKind::Judge,
         'actor_id' => 7,
-        'action' => AuditAction::JudgeScoresEnteredByCoa,
+        'action' => AuditAction::JudgeScoresEnteredByTabulator,
         'subject_type' => AuditSubject::JudgeAssignment,
         'subject_id' => 41,
     ]);
@@ -120,30 +120,30 @@ it('loads once without polling', function (): void {
 
 it('shows the widget to the JPG administrator only', function (Role $role, bool $allowed): void {
     actingAs(recentActivityUser($role));
-    Filament::setCurrentPanel('jpg');
+    Filament::setCurrentPanel('admin');
 
     expect(RecentActivityWidget::canView())->toBe($allowed);
 })->with([
-    'jpg_admin' => [Role::JpgAdmin, true],
-    'ssg_officer' => [Role::SsgOfficer, false],
-    'coa_member' => [Role::CoaMember, false],
-    'tvp_staff' => [Role::TvpStaff, false],
+    'admin' => [Role::Admin, true],
+    'organizer' => [Role::Organizer, false],
+    'tabulator' => [Role::Tabulator, false],
+    'publication' => [Role::Publication, false],
     'volunteer' => [Role::Volunteer, false],
 ]);
 
 it('refuses the widget to every other role', function (Role $role): void {
     actingAs(recentActivityUser($role));
-    Filament::setCurrentPanel('jpg');
+    Filament::setCurrentPanel('admin');
     AuditEntries::create();
 
     Livewire::test(RecentActivityWidget::class)->assertForbidden();
-})->with([Role::SsgOfficer, Role::CoaMember, Role::TvpStaff, Role::Volunteer]);
+})->with([Role::Organizer, Role::Tabulator, Role::Publication, Role::Volunteer]);
 
 it('is registered in the JPG panel only', function (string $panel, bool $registered): void {
     expect(in_array(RecentActivityWidget::class, Filament::getPanel($panel)->getWidgets(), true))->toBe($registered);
 })->with([
-    'jpg' => ['jpg', true],
-    'ssg' => ['ssg', false],
-    'coa' => ['coa', false],
-    'tvp' => ['tvp', false],
+    'admin' => ['admin', true],
+    'organizer' => ['organizer', false],
+    'tabulator' => ['tabulator', false],
+    'publication' => ['publication', false],
 ]);

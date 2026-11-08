@@ -6,10 +6,10 @@ use App\Features\Health\Enums\HealthStatus;
 use App\Features\Health\Tests\Support\HealthWorld;
 use App\Features\Health\Tests\Support\QueueRows;
 use App\Features\Health\Tests\Support\Users;
+use App\Filament\Admin\Pages\BackupPage;
+use App\Filament\Admin\Pages\FailedJobsPage;
+use App\Filament\Admin\Pages\HealthPage;
 use App\Filament\Components\Panel\PanelNavigationGroup;
-use App\Filament\Jpg\Pages\BackupPage;
-use App\Filament\Jpg\Pages\FailedJobsPage;
-use App\Filament\Jpg\Pages\HealthPage;
 use App\Shared\Authorization\Role;
 use Filament\Facades\Filament;
 use Filament\Support\Contracts\HasColor;
@@ -23,7 +23,7 @@ use function Pest\Laravel\actingAs;
 
 beforeEach(function (): void {
     HealthWorld::freezeClock();
-    Filament::setCurrentPanel('jpg');
+    Filament::setCurrentPanel('admin');
     Storage::fake('backups');
 });
 
@@ -53,7 +53,7 @@ it('gives every health status a label, a colour and an icon', function (HealthSt
 ]);
 
 it('shows the nine cards in a grid that divides evenly', function (): void {
-    actingAs(Users::with(Role::JpgAdmin));
+    actingAs(Users::with(Role::Admin));
 
     Livewire::test(HealthPage::class)
         ->assertSee('Queue, scheduler, release, realtime, backup and disk readings.')
@@ -62,7 +62,7 @@ it('shows the nine cards in a grid that divides evenly', function (): void {
 
 it('shows the failed job name with its error under it and hides the id by default', function (): void {
     QueueRows::failed('uuid-1', displayName: 'App\\Jobs\\SendReminder');
-    actingAs(Users::with(Role::JpgAdmin));
+    actingAs(Users::with(Role::Admin));
 
     $component = Livewire::test(FailedJobsPage::class)
         ->assertSee('App\\Jobs\\SendReminder')
@@ -78,7 +78,7 @@ it('shows the failed job name with its error under it and hides the id by defaul
 });
 
 it('shows the backup disk state as a badge and describes the table', function (): void {
-    actingAs(Users::with(Role::JpgAdmin));
+    actingAs(Users::with(Role::Admin));
 
     Livewire::test(BackupPage::class)
         ->assertSee('Backup disks')

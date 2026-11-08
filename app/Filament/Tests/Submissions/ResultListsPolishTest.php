@@ -6,10 +6,10 @@ use App\Features\Submissions\Enums\VersionState;
 use App\Features\Submissions\Tests\Support\SubmissionsWorld;
 use App\Filament\Components\Labels\ResultLabels;
 use App\Filament\Components\Panel\PanelNavigationGroup;
-use App\Filament\Ssg\Resources\ResultMonitor\Pages\ListResultMonitor;
-use App\Filament\Ssg\Resources\ResultMonitor\ResultMonitorResource;
-use App\Filament\Tvp\Resources\ResultFeed\Pages\ListResultFeed;
-use App\Filament\Tvp\Resources\ResultFeed\ResultFeedResource;
+use App\Filament\Organizer\Resources\ResultMonitor\Pages\ListResultMonitor;
+use App\Filament\Organizer\Resources\ResultMonitor\ResultMonitorResource;
+use App\Filament\Publication\Resources\ResultFeed\Pages\ListResultFeed;
+use App\Filament\Publication\Resources\ResultFeed\ResultFeedResource;
 use Database\Factories\CategoryFactory;
 use Database\Factories\ResultVersionFactory;
 use Database\Factories\UserFactory;
@@ -52,9 +52,9 @@ it('puts both result screens in the Results navigation group', function (): void
 
 describe('result monitor', function (): void {
     beforeEach(function (): void {
-        Filament::setCurrentPanel('ssg');
+        Filament::setCurrentPanel('organizer');
         SubmissionsWorld::freezeClock('2026-12-14 06:30:00');
-        actingAs(UserFactory::new()->ssgOfficer()->createOne());
+        actingAs(UserFactory::new()->organizer()->createOne());
     });
 
     it('shows an empty state with an explanation', function (): void {
@@ -82,9 +82,9 @@ describe('result monitor', function (): void {
 
 describe('result feed', function (): void {
     beforeEach(function (): void {
-        Filament::setCurrentPanel('tvp');
+        Filament::setCurrentPanel('publication');
         SubmissionsWorld::freezeClock('2026-12-14 06:30:00');
-        actingAs(UserFactory::new()->tvpStaff()->createOne());
+        actingAs(UserFactory::new()->publication()->createOne());
     });
 
     it('shows an empty state with an explanation', function (): void {

@@ -161,7 +161,7 @@ final readonly class EnterJudgeScoresForAbsentJudgeAction
         $photo->save();
 
         $this->audit->execute(new AuditEntryData(
-            action: AuditAction::JudgeScoresEnteredByCoa,
+            action: AuditAction::JudgeScoresEnteredByTabulator,
             actor: $actor,
             subject: AuditSubject::JudgeAssignment,
             subjectId: $assignment->id,

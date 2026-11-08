@@ -21,9 +21,9 @@ use Tests\Support\Thrown;
 it('lets a COA member confirm or dismiss a reported forfeit once and audits the decision', function (ForfeitReportStatus $status, string $action): void {
     $event = SubmissionsWorld::event(entries: 2);
     $report = ForfeitReportFactory::new()->forEvent($event->eventId)->forEventEntry($event->entryIds[0])->createOne();
-    $coa = SubmissionsWorld::user(Role::CoaMember);
+    $tabulator = SubmissionsWorld::user(Role::Tabulator);
 
-    $resolved = app(ResolveForfeitReportAction::class)->execute($coa, $report->id, $status);
+    $resolved = app(ResolveForfeitReportAction::class)->execute($tabulator, $report->id, $status);
 
     expect($resolved->status)->toBe($status);
     expect(ForfeitReport::query()->findOrFail($report->id)->status)->toBe($status);
@@ -31,7 +31,7 @@ it('lets a COA member confirm or dismiss a reported forfeit once and audits the 
     $audit = AuditRows::all($action);
 
     expect($audit)->toHaveCount(1)
-        ->and($audit[0]['actor_id'])->toBe($coa->id)
+        ->and($audit[0]['actor_id'])->toBe($tabulator->id)
         ->and($audit[0]['subject_id'])->toBe($report->id)
         ->and($audit[0]['edition_id'])->toBe($event->editionId)
         ->and($audit[0]['before'])->toBe(['status' => 'reported'])
@@ -51,9 +51,9 @@ it('lets the system resolve a report', function (): void {
 
 it('answers 409 when the report was already resolved', function (ForfeitReportStatus $status): void {
     $report = ForfeitReportFactory::new()->state(['status' => $status])->createOne();
-    $coa = SubmissionsWorld::user(Role::CoaMember);
+    $tabulator = SubmissionsWorld::user(Role::Tabulator);
 
-    $exception = Thrown::by(fn () => app(ResolveForfeitReportAction::class)->execute($coa, $report->id, ForfeitReportStatus::Dismissed), VersionConflictException::class);
+    $exception = Thrown::by(fn () => app(ResolveForfeitReportAction::class)->execute($tabulator, $report->id, ForfeitReportStatus::Dismissed), VersionConflictException::class);
 
     expect($exception->problemType()->status())->toBe(409);
     expect(ForfeitReport::query()->findOrFail($report->id)->status)->toBe($status);
@@ -63,13 +63,13 @@ it('answers 409 when the report was already resolved', function (ForfeitReportSt
 it('refuses to resolve a report back to reported', function (): void {
     $report = ForfeitReportFactory::new()->createOne();
 
-    $exception = Thrown::by(fn () => app(ResolveForfeitReportAction::class)->execute(SubmissionsWorld::user(Role::CoaMember), $report->id, ForfeitReportStatus::Reported), InvalidResultException::class);
+    $exception = Thrown::by(fn () => app(ResolveForfeitReportAction::class)->execute(SubmissionsWorld::user(Role::Tabulator), $report->id, ForfeitReportStatus::Reported), InvalidResultException::class);
 
     expect($exception->problemType()->status())->toBe(422);
 });
 
 it('answers 404 for a report that does not exist', function (): void {
-    $exception = Thrown::by(fn () => app(ResolveForfeitReportAction::class)->execute(SubmissionsWorld::user(Role::CoaMember), 999999, ForfeitReportStatus::Confirmed), NotFoundException::class);
+    $exception = Thrown::by(fn () => app(ResolveForfeitReportAction::class)->execute(SubmissionsWorld::user(Role::Tabulator), 999999, ForfeitReportStatus::Confirmed), NotFoundException::class);
 
     expect($exception->problemType()->status())->toBe(404);
 });
@@ -85,13 +85,13 @@ it('refuses everyone except COA and the system and audits the denied attempt', f
     expect($audit)->toHaveCount(1)
         ->and($audit[0]['reason'])->toBe('submissions.resolve_forfeit');
     expect(ForfeitReport::query()->findOrFail($report->id)->status)->toBe(ForfeitReportStatus::Reported);
-})->with([Role::JpgAdmin, Role::SsgOfficer, Role::TvpStaff, Role::Volunteer]);
+})->with([Role::Admin, Role::Organizer, Role::Publication, Role::Volunteer]);
 
 it('keeps the report reported when the audit row cannot be written', function (): void {
     $report = ForfeitReportFactory::new()->createOne();
     app()->instance(AuditRecorder::class, new FailingAuditRecorder);
 
-    expect(fn () => app(ResolveForfeitReportAction::class)->execute(SubmissionsWorld::user(Role::CoaMember), $report->id, ForfeitReportStatus::Confirmed))->toThrow(RuntimeException::class);
+    expect(fn () => app(ResolveForfeitReportAction::class)->execute(SubmissionsWorld::user(Role::Tabulator), $report->id, ForfeitReportStatus::Confirmed))->toThrow(RuntimeException::class);
 
     expect(ForfeitReport::query()->findOrFail($report->id)->status)->toBe(ForfeitReportStatus::Reported);
 });

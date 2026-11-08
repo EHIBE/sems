@@ -53,10 +53,10 @@ it('shows the version COA corrected, but only in a scope the volunteer submitted
     $event = SubmissionsWorld::event(entries: 2);
     $other = SubmissionsWorld::event(entries: 2);
     $vic = SubmissionsWorld::volunteer($event->eventId);
-    $coa = SubmissionsWorld::user(Role::CoaMember);
+    $tabulator = SubmissionsWorld::user(Role::Tabulator);
     $original = ResultVersionFactory::new()->forEvent($event->eventId)->numbered(1)->byUser((int) $vic->id)->superseded()->createOne();
-    $corrected = ResultVersionFactory::new()->forEvent($event->eventId)->numbered(2)->byUser((int) $coa->id)->approved()->corrected()->createOne();
-    ResultVersionFactory::new()->forEvent($other->eventId)->numbered(1)->byUser((int) $coa->id)->approved()->corrected()->createOne();
+    $corrected = ResultVersionFactory::new()->forEvent($event->eventId)->numbered(2)->byUser((int) $tabulator->id)->approved()->corrected()->createOne();
+    ResultVersionFactory::new()->forEvent($other->eventId)->numbered(1)->byUser((int) $tabulator->id)->approved()->corrected()->createOne();
 
     $ids = volunteerHistoryIds(volunteerHistory($vic));
 
@@ -67,11 +67,11 @@ it('shows the version COA corrected, but only in a scope the volunteer submitted
 it('shows the approved revision of a reopen but never the reopened copy or a discarded one', function (): void {
     $event = SubmissionsWorld::event(entries: 2);
     $vic = SubmissionsWorld::volunteer($event->eventId);
-    $coa = SubmissionsWorld::user(Role::CoaMember);
+    $tabulator = SubmissionsWorld::user(Role::Tabulator);
     $original = ResultVersionFactory::new()->forEvent($event->eventId)->numbered(1)->byUser((int) $vic->id)->superseded()->createOne();
-    $revision = ResultVersionFactory::new()->forEvent($event->eventId)->numbered(2)->byUser((int) $coa->id)->approved()->state(['reopened_from_id' => $original->id])->createOne();
-    ResultVersionFactory::new()->forEvent($event->eventId)->numbered(3)->byUser((int) $coa->id)->reopened($revision->id)->createOne();
-    ResultVersionFactory::new()->forEvent($event->eventId)->numbered(4)->byUser((int) $coa->id)->discarded()->state(['reopened_from_id' => $revision->id])->createOne();
+    $revision = ResultVersionFactory::new()->forEvent($event->eventId)->numbered(2)->byUser((int) $tabulator->id)->approved()->state(['reopened_from_id' => $original->id])->createOne();
+    ResultVersionFactory::new()->forEvent($event->eventId)->numbered(3)->byUser((int) $tabulator->id)->reopened($revision->id)->createOne();
+    ResultVersionFactory::new()->forEvent($event->eventId)->numbered(4)->byUser((int) $tabulator->id)->discarded()->state(['reopened_from_id' => $revision->id])->createOne();
 
     $ids = volunteerHistoryIds(volunteerHistory($vic));
 
@@ -82,8 +82,8 @@ it('shows the approved revision of a reopen but never the reopened copy or a dis
 it('does not show a correction made before the volunteer submitted', function (): void {
     $event = SubmissionsWorld::event(entries: 2);
     $vic = SubmissionsWorld::volunteer($event->eventId);
-    $coa = SubmissionsWorld::user(Role::CoaMember);
-    ResultVersionFactory::new()->forEvent($event->eventId)->numbered(1)->byUser((int) $coa->id)->approved()->corrected()->createOne();
+    $tabulator = SubmissionsWorld::user(Role::Tabulator);
+    ResultVersionFactory::new()->forEvent($event->eventId)->numbered(1)->byUser((int) $tabulator->id)->approved()->corrected()->createOne();
     $mine = ResultVersionFactory::new()->forEvent($event->eventId)->numbered(2)->byUser((int) $vic->id)->submitted()->createOne();
 
     expect(volunteerHistoryIds(volunteerHistory($vic)))->toBe([$mine->id]);
@@ -185,7 +185,7 @@ it('refuses every actor except a volunteer to read the history and audits it', f
 
     expect($audit)->toHaveCount(1)
         ->and($audit[0]['reason'])->toBe('submissions.view_own_results');
-})->with([Role::JpgAdmin, Role::SsgOfficer, Role::CoaMember, Role::TvpStaff]);
+})->with([Role::Admin, Role::Organizer, Role::Tabulator, Role::Publication]);
 
 it('shows the latest version of each scope of an event to an assigned volunteer', function (): void {
     $event = SubmissionsWorld::event(entries: 2);
@@ -280,4 +280,4 @@ it('refuses the staff roles for the event detail', function (Role $role): void {
     Thrown::by(fn () => app(ShowVolunteerEventAction::class)->execute(SubmissionsWorld::user($role), $event->eventId), ForbiddenException::class);
 
     expect(AuditRows::all('auth.denied'))->toHaveCount(1);
-})->with([Role::JpgAdmin, Role::SsgOfficer, Role::CoaMember, Role::TvpStaff]);
+})->with([Role::Admin, Role::Organizer, Role::Tabulator, Role::Publication]);
