@@ -28,7 +28,8 @@ A result has one path: volunteer or judge, then COA verification, then a delayed
 
 - Five departments compete: BC Red Lions, CEAS Black Manta Rays, CEAT Orange Foxes, CHS White Wolves and SHS Yellow Tamaraws. Department colours are data, not interface chrome.
 - Events are sports, academic, socio-cultural and Hiyas ng NDDU events. Only the final ranking of an event moves the standings. Round results carry no points.
-- Surfaces: four Filament panels (`/jpg`, `/ssg`, `/coa`, `/tvp`), the volunteer app (`/volunteer`) and judge app (`/judge`) as offline-capable PWAs, and the public standings page (`/`) with a TV mode for screens.
+- Roles and panels have general names (D55): admin (JPG), organizer (SSG), tabulator (COA) and publication (TVP), plus a super administrator who edits branding (D57). The competing teams are NDDU's departments (D56). The names, logos and accents NDDU sees are branding settings, seeded with the NDDU values (D58).
+- Surfaces: four Filament panels (`/admin`, `/organizer`, `/tabulator`, `/publication`; `/jpg`, `/ssg`, `/coa`, `/tvp` until SEMS-33), the volunteer app (`/volunteer`) and judge app (`/judge`) as offline-capable PWAs, and the public standings page (`/`) with a TV mode for screens.
 - Volunteers work offline first: results wait in an outbox on the phone and are sent when a signal returns. Paper score sheets are photographed as audit evidence.
 - A rehearsal edition with fake data is used for training and never reaches the public page.
 
@@ -45,7 +46,7 @@ A result has one path: volunteer or judge, then COA verification, then a delayed
 ## Brand Commitments
 
 - Name: "Scoring and Event Monitoring System", short name SEMS (D47). App names: "SEMS Volunteer" and "SEMS Judge".
-- Interface chrome is NDDU green and gold (D16, UX-05). Filament panels keep NDDU green `#0B5D33` as their primary colour. Each panel carries its organisation colour as a 4 px top bar and its organisation logo on a white bib plate in the green header band (UX-06).
+- Interface chrome is NDDU green and gold (D16, UX-05). Filament panels keep NDDU green `#0B5D33` as their primary colour. Each panel carries its organisation colour (a branding accent since SEMS-33) as a 4 px top bar and its organisation logo on a white bib plate in the green header band (UX-06).
 - The NDDU seal and the SSG, COA, TVP and JPG logos are organisation marks with permission for use (OI-51, confirmed by the owner for the public page). They appear as organisation marks, never as the SEMS mark.
 - A SEMS mark of its own is the favicon, app icon, wordmark and panel brand (D48).
 - Voice: plain, direct and specific to intramurals, results and verification. No generic marketing copy.
