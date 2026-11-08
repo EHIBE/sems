@@ -4,9 +4,9 @@
 |---|---|
 | Topic | What changed between PRD v0.9 and the current docs, which defects were found, and which findings are still open |
 | Answers | What was wrong in v0.9. What was fixed and where it lives now. What was added. What was left open and why |
-| Owns IDs | `CL-01` to `CL-260` |
+| Owns IDs | `CL-01` to `CL-281` |
 | Related | [01-prd.md](01-prd.md), [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md) |
-| Status | One section per ticket, A to P. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. Section N is SEMS-18, 2026-11-02. Section O is SEMS-19, 2026-11-03. Section P is SEMS-20, 2026-11-06. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
+| Status | One section per ticket, A to R. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. Section N is SEMS-18, 2026-11-02. Section O is SEMS-19, 2026-11-03. Section P is SEMS-20, 2026-11-06. Section Q is SEMS-32, 2026-11-08. Section R is SEMS-33, 2026-11-09. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
 
 ## Version history
 
@@ -332,7 +332,7 @@ A local seeder now plays a whole intramurals through the real Actions so every s
 | ID | Change | Where |
 |---|---|---|
 | CL-154 | `DemoIntramuralsSeeder` builds the local demo edition `SEMS Demo Intramurals` (kind real, active) from the FLORA 2026 and SIDHI 2025 schedules: 59 events, 93 sessions, 18 demo accounts, 15 judge seats, and three days of history plus today through the real Actions, released only by `sems:release-due`. Local and testing only, refused beside another real edition and on a second run | [23-runbook.md](23-runbook.md#demo-data), [26-decisions.md](26-decisions.md) D50 |
-| CL-155 | Defect found by the simulation: COA could never lock a judged event whose only judged round is tabulated into the final ranking, because `LockReadiness` asked for a round result that no flow creates ("Round Final round has no approved result"). `RoundScope` moved from Judging to Scoring and gained `feedsFinalRanking()`, and `LockReadiness` skips such a round. The last judged round under `last_round_only` is covered the same way. Two regression tests failed before the fix | `app/Features/Scoring/Support/RoundScope.php`, `app/Features/Verification/Support/LockReadiness.php`, [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md) T8, [guides/role-coa.md](guides/role-coa.md) |
+| CL-155 | Defect found by the simulation: COA could never lock a judged event whose only judged round is tabulated into the final ranking, because `LockReadiness` asked for a round result that no flow creates ("Round Final round has no approved result"). `RoundScope` moved from Judging to Scoring and gained `feedsFinalRanking()`, and `LockReadiness` skips such a round. The last judged round under `last_round_only` is covered the same way. Two regression tests failed before the fix | `app/Features/Scoring/Support/RoundScope.php`, `app/Features/Verification/Support/LockReadiness.php`, [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md) T8, [guides/role-tabulator.md](guides/role-tabulator.md) |
 | CL-156 | `ScenarioClock` (a settable `Clock`) was added to the shared kernel. The seeder binds it only while it runs and restores the system clock afterwards. The branch review found that it returned Manila times, which Eloquent stores as wall time, so audit `occurred_at` and other raw clock columns were 8 hours late. It now returns UTC like `SystemClock`, with a test that an approval and its audit row agree | `app/Shared/Support/ScenarioClock.php`, D50 |
 | CL-157 | Local commands `sems:demo:advance` (one step per run through the real Actions) and `sems:demo:purge` (results and snapshots deleted, edition closed, demo notice cleared, demo accounts deactivated) were added in `routes/console.php`, with the audit action `demo.purged` (52 actions) | [23-runbook.md](23-runbook.md#commands-as-built), [07-data-model.md](07-data-model.md), [11-verification-and-audit.md](11-verification-and-audit.md) |
 | CL-158 | The demo schedule and every data quality resolution it applies were recorded, each ASSUMED for the demo only | [29-reference-data.md](29-reference-data.md#demo-schedule) |
@@ -377,9 +377,9 @@ Each edition now chooses how its overall standings are totalled: Accumulated poi
 | CL-181 | The terms Overall scoring method, Category weight, Category score and Overall score were added, and the stale assumption range "A1 to A15" now reads "A1 to A20" | [28-glossary.md](28-glossary.md) |
 | CL-182 | The pre-recipe check names the reverse contract pattern (a contract declared by the calling feature and bound by the other, as Editions `StandingsRefresh` is implemented by Standings `RecomputeAfterScoringChange`), and R-4 lists EX-A to EX-I with `ComputeOverallScoresTest` | [31-agent-recipes.md](31-agent-recipes.md) |
 | CL-183 | The task index gained a row for changing the overall scoring method or percentage standings, pointing to 09, D51, OI-99 to OI-102, 14, 16, the SSG guide and R-4 | [README.md](README.md) |
-| CL-184 | The SSG guide explains the two methods, how to choose Percentage-based and enter weights that total 100.00, the guards on events and categories, and the lock at the first approved result | [guides/role-ssg.md](guides/role-ssg.md) |
-| CL-185 | The COA guide explains how to read the overall score and the By category breakdown, and that approving the first result locks the method | [guides/role-coa.md](guides/role-coa.md) |
-| CL-186 | The TVP guide explains the overall score column and how to report a Percentage edition in percentage points | [guides/role-tvp.md](guides/role-tvp.md) |
+| CL-184 | The SSG guide explains the two methods, how to choose Percentage-based and enter weights that total 100.00, the guards on events and categories, and the lock at the first approved result | [guides/role-organizer.md](guides/role-organizer.md) |
+| CL-185 | The COA guide explains how to read the overall score and the By category breakdown, and that approving the first result locks the method | [guides/role-tabulator.md](guides/role-tabulator.md) |
+| CL-186 | The TVP guide explains the overall score column and how to report a Percentage edition in percentage points | [guides/role-publication.md](guides/role-publication.md) |
 | CL-187 | The result journey explains how a verified result moves the overall score in a Percentage edition, and that the public page shows the overall score but not the category breakdown | [guides/result-journey.md](guides/result-journey.md) |
 | CL-188 | `CLAUDE.md` was brought to the SEMS-18 state: state line, pending queue and drift | `CLAUDE.md` |
 | CL-189 | Editions owns `edition_category_weights` and the overall scoring method, its public contracts gained `OverallScoring`, `EditionScoringFacts` (implemented by Events) and `StandingsRefresh` (implemented by Standings), and Standings reads `OverallScoring`. No feature edge was added | [05-feature-map.md](05-feature-map.md) |
@@ -415,7 +415,7 @@ A department saved with new colours in SSG stayed white on the SSG dashboard and
 | CL-202 | The SEMS-19 tests and the two races SQLite cannot reproduce | [20-testing.md](20-testing.md) |
 | CL-203 | The public page row is limited to scoring and tie-break saves, and a new row covers department and category saves | [23-runbook.md](23-runbook.md) |
 | CL-204 | "Republish" added to the glossary, and the ticket template states the D52 exception | [28-glossary.md](28-glossary.md), [prompts/feature-prompt.md](prompts/feature-prompt.md) |
-| CL-205 | The SSG guide and the result journey say in plain words that a department or category save shows at once and releases nothing | [guides/role-ssg.md](guides/role-ssg.md), [guides/result-journey.md](guides/result-journey.md) |
+| CL-205 | The SSG guide and the result journey say in plain words that a department or category save shows at once and releases nothing | [guides/role-organizer.md](guides/role-organizer.md), [guides/result-journey.md](guides/result-journey.md) |
 
 Findings left open:
 
@@ -495,8 +495,45 @@ The owner could not sign in as a judge in the judge PWA. The local demo judges' 
 | ID | Change | Where |
 |---|---|---|
 | CL-255 | A right PIN after the sign-in window gets the generic 401 without counting toward the lockout and is audited as `assignment_expired` (D53) | [08-api.md](08-api.md), [10-judging-rules.md](10-judging-rules.md), [17-security.md](17-security.md) |
-| CL-256 | The PIN card shows until when sign-in works, or that it has ended | [10-judging-rules.md](10-judging-rules.md), [guides/role-ssg.md](guides/role-ssg.md) |
+| CL-256 | The PIN card shows until when sign-in works, or that it has ended | [10-judging-rules.md](10-judging-rules.md), [guides/role-organizer.md](guides/role-organizer.md) |
 | CL-257 | Demo judges past the window cannot sign in even with a fresh PIN, and how to get a working demo PIN; INC-03 says when no reset helps | [23-runbook.md](23-runbook.md) |
 | CL-258 | The judge guide says when sign-in closes | [guides/role-judge.md](guides/role-judge.md) |
 | CL-259 | D53 and the SEMS-32 clarification row | [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md) |
 | CL-260 | OI-144: whether COA or SSG want a different sign-in window | [27-open-items.md](27-open-items.md) |
+
+## R. SEMS-33 general names
+
+The owner asked for a system that another organisation could use, and answered "all defaults" on 2026-11-09 to the nine clarification decisions: a super administrator (1, 2), the payment-gateway Filament layout with model traits (3, 4), generic role and panel names (5), teams for departments (6), and branding with generic code defaults and NDDU seed data (7, 8, 9). The guides `role-coa.md`, `role-ssg.md` and `role-tvp.md` were renamed to `role-tabulator.md`, `role-organizer.md` and `role-publication.md`, and every link to them was fixed, including the historical rows of this file.
+
+| ID | Change | Where |
+|---|---|---|
+| CL-261 | Panel code in `app/Filament/<Panel>` and `app/Filament/Components`, forms and tables from model traits, discovery in `FeaturePanelProvider`, `FilamentLayoutTest`; the shared kernel lost `Filament` | [04-architecture.md](04-architecture.md), [05-feature-map.md](05-feature-map.md) |
+| CL-262 | Generic panel ids and paths, the landing and dashboard paths, the default login `/admin/login` | [04-architecture.md](04-architecture.md), [16-ux-and-ui.md](16-ux-and-ui.md) |
+| CL-263 | Panels served column, the Directory and Settings rows, FEA-08, FEA-10 and FEA-11 | [05-feature-map.md](05-feature-map.md) |
+| CL-264 | `users.role` values, `teams`, `team_id`, `team_ids`, `squad_name`, MySQL constraint names, codec version 3, hasher keys, `AuditSubject`, `Role`, branding keys and types, the two migrations and the seeder order | [07-data-model.md](07-data-model.md) |
+| CL-265 | Team and `squad_name` fields in the profile, volunteer event and judge round, `GET /api/v1/branding` and `GET /branding/{file}` | [08-api.md](08-api.md) |
+| CL-266 | Channel names `role.admin`, `role.organizer`, `role.tabulator`, `role.publication`, and `role.admin` admits `super_admin` | [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md) |
+| CL-267 | Recipient groups, the matrix column names, deep links to `/tabulator/...`, old links answer 404 | [13-notifications.md](13-notifications.md) |
+| CL-268 | `schema_version` 2, `team` and `squad_name`, the reader that accepts old documents, the republish reason `team_identity_changed`, the anchor of the republish section | [14-public-ranking.md](14-public-ranking.md) |
+| CL-269 | Roles table with the old values, `super_admin` and its rules, panel access by panel id, matrix columns and the branding row | [15-roles-and-permissions.md](15-roles-and-permissions.md) |
+| CL-270 | URL map, branded panel labels, logos and accents, the Branding page, class paths of `StaffPanel`, `SemsLogin`, `ResultPath` and `PanelNavigationGroup` | [16-ux-and-ui.md](16-ux-and-ui.md) |
+| CL-271 | SEC-13 super admin, SEC-14 branding, abuse cases AB14 to AB16, the branding asset, the panel paths of the CSP, and their tests | [17-security.md](17-security.md) |
+| CL-272 | Panel tests under `app/Filament`, the discovery spike rename, `TestCase` seeding, the migration tests, matrix actors, the layout arch rule | [20-testing.md](20-testing.md) |
+| CL-273 | `sems:staff:create` role values, the branding seed, the super administrator and `SEMS_SUPERADMIN_PASSWORD` | [23-runbook.md](23-runbook.md) |
+| CL-274 | ADR-44 and the ADR-34 internal namespaces | [25-adrs.md](25-adrs.md) |
+| CL-275 | D54 to D58 and the D22 note | [26-decisions.md](26-decisions.md) |
+| CL-276 | OI-145 to OI-148, the counts and the SEMS-33 interview row | [27-open-items.md](27-open-items.md) |
+| CL-277 | The generic role names next to the NDDU labels, team, squad name, super admin, branding, model trait | [28-glossary.md](28-glossary.md) |
+| CL-278 | Seeded roles, teams and the NDDU branding values | [29-reference-data.md](29-reference-data.md) |
+| CL-279 | R-2 for the `app/Filament` layout and the model traits, R-6 and R-7 renamed, the project agents in `.claude/agents` | [31-agent-recipes.md](31-agent-recipes.md) |
+| CL-280 | Map, task index rows for panels and branding, the naming convention, the renamed role guides | [README.md](README.md), [guides/overview.md](guides/overview.md), [guides/role-organizer.md](guides/role-organizer.md), [guides/role-tabulator.md](guides/role-tabulator.md), [guides/role-publication.md](guides/role-publication.md), [guides/developer-onboarding.md](guides/developer-onboarding.md), [guides/result-journey.md](guides/result-journey.md) |
+| CL-281 | Product, design and readme: general names with the NDDU labels, panel tokens `panel-admin`, `panel-organizer`, `panel-tabulator`, `panel-publication`, configurable accents, the code layout and setup steps; FR-ACC-004 and the panel paths, the scoring trigger field, the S6 spike result | [../PRODUCT.md](../PRODUCT.md), [../DESIGN.md](../DESIGN.md), [../README.md](../README.md), [02-functional-requirements.md](02-functional-requirements.md), [09-scoring-rules.md](09-scoring-rules.md), [21-delivery-plan.md](21-delivery-plan.md) |
+
+Found while writing and left as they are:
+
+| Finding | Where it is tracked |
+|---|---|
+| MySQL constraint names still say department | OI-145 |
+| Stored notifications link to old panel paths | OI-146 |
+| Installed PWA names do not follow branding | OI-147 |
+| The Word SSDLC sets use the old names | OI-148, drift 49 in `CLAUDE.md` |

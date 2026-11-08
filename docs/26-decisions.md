@@ -4,9 +4,9 @@
 |---|---|
 | Topic | Product and process decisions that are made and binding, with where each came from |
 | Answers | What was decided and by whom. Which ID a decision has. Which decisions were added after the PRD draft |
-| Owns IDs | `D1` to `D53` |
+| Owns IDs | `D1` to `D58` |
 | Related | [25-adrs.md](25-adrs.md) (architecture decisions), [27-open-items.md](27-open-items.md) (what is not decided) |
-| Status | D1 to D53, updated 2026-11-08 in SEMS-32. Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections M, N, O and Q |
+| Status | D1 to D58, updated 2026-11-09 in SEMS-33. Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections M, N, O, Q and R |
 
 A decision is changed only by a new decision that names the one it replaces. Unknowns are open items, not decisions.
 
@@ -46,7 +46,7 @@ Not decisions: the judging combination formula ("I'm not sure in this part. No g
 | D19 | MySQL 8.4 LTS in production and local. SQLite in memory for tests | TB-2 feature details |
 | D20 | University server with a VPS fallback. Laravel Cloud is not the target | TB-2 feature details |
 | D21 | Migrations and factories are central in `database/`. Tests live inside `app/Features/<Feature>/Tests` | TB-2 feature details |
-| D22 | Roles are `jpg_admin`, `ssg_officer`, `coa_member`, `tvp_staff`, `volunteer`. Judges are records with a per-event PIN | TB-2 feature details |
+| D22 | Roles are `jpg_admin`, `ssg_officer`, `coa_member`, `tvp_staff`, `volunteer`. Judges are records with a per-event PIN. The role values were renamed by D55 and `super_admin` was added by D57 | TB-2 feature details |
 | D23 | The documented JS toolchain is the installed one: TypeScript 5.9, vue-tsc 2.2, Vite 8 through vite-plus 0.3, Node 22 | TB-2 feature details |
 | D24 | PHPStan runs at level `max` | TB-2 feature details |
 | D25 | PHPDoc is used for analyser types only. No other code comments | TB-2 feature details |
@@ -58,7 +58,7 @@ Not decisions: the judging combination formula ("I'm not sure in this part. No g
 | D31 | Staffing hours are re-derived from the module table. The unsupported 212 h and 150 h figures are dropped | TB-2 clarification, 2026-10-09 |
 | D32 | Judge login is one login per event. Lockout counters live on `judges`. The lockout response is identical for real and unknown handles | TB-2 clarification, 2026-10-09 |
 | D33 | `event_sessions.ends_at` is nullable. SSG is asked for end times (OI-52) | TB-2 clarification, 2026-10-09 |
-| D34 | Two-factor sign-in applies to `jpg_admin`, `ssg_officer` and `coa_member`, at Release 2 | TB-2 clarification, 2026-10-09 |
+| D34 | Two-factor sign-in applies to `admin`, `organizer` and `tabulator`, at Release 2 | TB-2 clarification, 2026-10-09 |
 | D35 | The PWAs call routes through Wayfinder output shared by a `frontend/packages/api-client` package | TB-2 clarification, 2026-10-09 |
 | D36 | Docs live in numbered topic files `docs/NN-topic.md` with `docs/README.md` as the map. The PRD is `01-prd.md`. Historical inputs live in `docs/reference/` and never override the numbered docs | TB-2 clarification and feature details |
 
@@ -123,6 +123,18 @@ Not decisions: the judging combination formula ("I'm not sure in this part. No g
 | ID | Decision | Source |
 |---|---|---|
 | D53 | A right PIN for an assignment whose sign-in window (D42) has ended gets the same generic `401` as a wrong PIN, but does not count toward the PIN lockout, and its audit row has reason `assignment_expired`. The PIN card at assignment and at a PIN reset shows until when sign-in works, or that it has ended. The window itself is unchanged (OI-144) | SEMS-32 clarification. The owner reported that judge sign-in did not work and answered "all defaults" on 2026-11-08 |
+
+## From SEMS-33 (D54 to D58)
+
+The owner answered "all defaults" on 2026-11-09 to the SEMS-33 clarification, whose decisions 1 to 9 are recorded here.
+
+| ID | Decision | Source |
+|---|---|---|
+| D54 | Panel code moves to `app/Filament`, one folder per panel plus `app/Filament/Components`, and Filament forms, tables and infolists are built by traits on the feature models, following the team's payment-gateway layout (ADR-44). [Detail](#d54) | SEMS-33 decisions 3 and 4, 2026-11-09 |
+| D55 | The staff roles and panels get generic names: `admin` (`/admin`), `organizer` (`/organizer`), `tabulator` (`/tabulator`) and `publication` (`/publication`), replacing `admin`, `organizer`, `tabulator` and `tvp_staff` and the paths `/jpg`, `/ssg`, `/coa` and `/tvp`. The old paths get no redirect. [Detail](#d55) | SEMS-33 decision 5, 2026-11-09 |
+| D56 | Departments become teams and the team name becomes the squad name, in the schema, the API, the public document and the standings. Readers accept the old shapes. [Detail](#d56) | SEMS-33 decision 6, 2026-11-09 |
+| D57 | A `super_admin` role ("Super administrator") signs in to the admin panel, has every admin right plus branding, and is the only role that grants, changes, removes or manages a `super_admin`. The last active one cannot be removed. [Detail](#d57) | SEMS-33 decisions 1 and 2, 2026-11-09 |
+| D58 | Organisation, public page, panel and role names, the logos and the panel accents are branding settings that only a `super_admin` edits. The code defaults are generic, and the NDDU values are seed data. Panel paths stay fixed. [Detail](#d58) | SEMS-33 decisions 7, 8 and 9, 2026-11-09 |
 
 ## Details
 
@@ -260,3 +272,52 @@ Decision:
 - This relaxes the rule "the public snapshot is rebuilt only by the release command" (`CLAUDE.md`, [14-public-ranking.md](14-public-ranking.md)). Every number on the public page still changes only at a release run.
 - Wiring: the contract `DirectoryChangeFollowUp` in Directory (null default, FEA-12), implemented by PublicRanking, which reaches Standings. That needs the new edge PublicRanking to Directory, limited to Contracts and DTOs.
 - Alternatives shown to the owner and not chosen: a chain of three contracts (Directory to Events to Standings to PublicRanking) with no new edge; recomputing the released view on a department save, which could publish tie-break changes and tie decisions made after the last release (OI-102); writing the snapshot file inside the transaction instead of after the commit.
+
+### D54
+
+Decision:
+
+- Panel code lives in `app/Filament/{Admin,Organizer,Tabulator,Publication}/{Resources,Pages,Widgets,Livewire}` and `app/Filament/Components/<Kind>`. Each resource keeps its form in `Schemas/<Name>Form.php` and its table in `Tables/<Name>Table.php`, which call static methods of model traits in `app/Features/<Feature>/Models/Traits/{Forms,Tables,Infolists}`. The full rule set is ADR-44.
+- It replaces FEA-10 (one `Filament/<Panel>` subfolder per feature, TB-11). Duplicate panel helpers were merged.
+- The move changed no route, schema or ability
+
+### D55
+
+Decision:
+
+- Role values: `jpg_admin` to `admin`, `ssg_officer` to `organizer`, `coa_member` to `tabulator`, `tvp_staff` to `publication`. `volunteer` is unchanged. Labels in code: Administrator, Organizer, Tabulator, Publication staff.
+- Panel ids and paths: `jpg` to `admin` (`/admin`, still the default panel), `ssg` to `organizer`, `coa` to `tabulator`, `tvp` to `publication`. The providers are `AdminPanelProvider`, `OrganizerPanelProvider`, `TabulatorPanelProvider` and `PublicationPanelProvider`; the `StaffPanel` cases and the route names `filament.<panel>.*` follow.
+- Broadcast channels `role.admin`, `role.organizer.{edition}`, `role.tabulator.{edition}` and `role.publication.{edition}`, and the matching `RecipientGroup` values. The verification activity page slug `coa-activity` became `tabulator-activity`.
+- Migration `2026_11_08_181246_rename_staff_role_values_in_users_table` moves the stored `users.role` values and is reversible. Audit rows keep the values they were written with (append-only). `Role::fromStored` maps the old values, and the audit viewer shows role labels.
+- The old paths `/jpg`, `/ssg`, `/coa` and `/tvp` answer 404, and so do the deep links of database notifications stored before the change (OI-146). Nothing was in production.
+- The NDDU deployment keeps calling the roles JPG, SSG, COA and TVP through the branding labels (D58)
+
+### D56
+
+Decision:
+
+- Table `departments` to `teams`, column `team_name` to `squad_name` (labelled "Squad name"), `users.department_id` and `event_entries.department_id` to `team_id`, `tie_decisions.department_ids` to `team_ids`, in migration `2026_11_08_183750_rename_departments_to_teams`, which is reversible. On MySQL the foreign key constraints keep their names `users_department_id_foreign` and `event_entries_department_id_foreign` (OI-145).
+- API v1, the public JSON and the snapshot use `team` and `squad_name`. The public document carries `schema_version` 2 (`SnapshotBuilder::SCHEMA_VERSION`), and the public page's parser still reads a document with `department` and `team_name`.
+- `StandingsSnapshotCodec` writes version 3 with team keys and reads versions 1 and 2 with department keys. `StandingsInputHasher` keeps its canonical keys (`departments`, `team_name`, `department_by_entry`, `department_ids`), so a stored `inputs_hash` stays valid.
+- Audit: new rows use the subject `team`, and `AuditSubject::LegacyDepartment` (`department`) stays for old rows. A republish after a team change has the reason `team_identity_changed`, and old rows keep `department_identity_changed`.
+- The volunteer PWA still reads queued forfeit reports stored with `display.department`.
+- The NDDU deployment's teams are its academic departments, so its people may keep saying "department"
+
+### D57
+
+Decision:
+
+- Role `super_admin`, label "Super administrator", panel `admin`. `ActorData::hasRole` treats a `super_admin` as an `admin`, so it has every admin ability, receives what admins receive and joins `role.admin`. Only it edits branding (D58).
+- `UserPolicy::grantSuperAdmin`: only a `super_admin` or the system actor grants, changes or removes the role. Only a `super_admin` manages a `super_admin` account. `SuperAdminGuard` refuses to deactivate or demote the last active `super_admin`, with 403 and an `auth.denied` audit row.
+- Locally `LocalAccountsSeeder` creates Ehibe (`ehibe@ehibe.com`, username `ehibe`) with the password from `SEMS_SUPERADMIN_PASSWORD` (`config/sems.php`, `local_accounts.superadmin_password`), and creates nothing when it is empty. How the first `super_admin` is made on a real host is not written down; as built `sems:staff:create` accepts the role
+
+### D58
+
+Decision:
+
+- The Settings feature holds the branding keys `branding.*`: organisation name, short name, location and logo; public page title and logo; per panel label, name, description, logo and four accents; six role labels. New setting types `colour` (six-digit hex, validated, and the reader falls back to the default on a bad stored value) and `image` (a path `branding/<40 characters>.(png|jpg|webp)`, set only by an upload).
+- Six branding setting groups, edited only by a `super_admin` on the Branding page `/admin/branding` (`BrandingPage` through `EditsSettingGroups`). A denied open is audited.
+- Logos are uploaded by `UploadSettingImageAction` through `PhotoStore`, which accepts PNG for logos, re-encodes with GD, stores under a random name on the public disk and removes the old file after the commit, at most 10 uploads per minute per person. `GET /branding/{file}` serves them with the real content type and `nosniff`, and no `storage:link` is needed.
+- One reader, `App\Shared\Settings\Branding`, with `BrandingLabel`. `GET /api/v1/branding` publishes the names, labels, descriptions and logo URLs, and no personal data.
+- The code defaults are generic ("Host organisation", "Admin", "Organizer", "Tabulator", "Publication", no logos). The NDDU values are seeded by `BrandingSeeder` (texts through `BrandingTextSeeder`, logos copied from `public/images/brand` through the photo pipeline), which `DatabaseSeeder` calls. Running it twice changes nothing, and it never overwrites a value. Tests run with `BrandingTextSeeder` applied (`tests/TestCase.php`).
+- The panel URL paths stay fixed whatever the labels say
