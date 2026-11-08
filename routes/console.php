@@ -50,7 +50,7 @@ Artisan::command('sems:demo:purge {--force : Purge without asking}', function (D
     $deactivated = $purger->purge($edition);
     $this->call('sems:release-due');
     $this->info("The demo edition was purged and closed, and {$deactivated} demo accounts were deactivated.");
-    $this->warn('Deactivate demo.jpg from your own JPG account in the JPG panel: an admin cannot deactivate itself.');
+    $this->warn('Deactivate demo.jpg from another admin account in the admin panel: an admin cannot deactivate itself.');
 
     return Command::SUCCESS;
 })->purpose('Clear the local demo intramurals, close the demo edition and deactivate the demo accounts');

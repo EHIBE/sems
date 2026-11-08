@@ -139,6 +139,7 @@ final class FixtureStandings
             recentLimit: $recentLimit,
             noteHours: $noteHours,
             timezone: 'Asia/Manila',
+            tabulatorLabel: 'COA',
         );
     }
 

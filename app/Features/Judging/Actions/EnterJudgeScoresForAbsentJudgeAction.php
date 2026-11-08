@@ -36,6 +36,7 @@ use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\RequiresAbility;
 use App\Shared\Media\PhotoStore;
 use App\Shared\Media\StoredPhoto;
+use App\Shared\Settings\Branding;
 use App\Shared\Support\Clock;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\ConnectionInterface;
@@ -62,6 +63,7 @@ final readonly class EnterJudgeScoresForAbsentJudgeAction
         private Dispatcher $dispatcher,
         private Clock $clock,
         private ConnectionInterface $database,
+        private Branding $branding,
     ) {}
 
     /**
@@ -132,7 +134,7 @@ final readonly class EnterJudgeScoresForAbsentJudgeAction
         if ($latest instanceof JudgeRoundLock && $latest->isLocked()) {
             $latest->unlocked_at = $now;
             $latest->unlocked_by = $enteredBy;
-            $latest->unlock_reason = 'Replaced by a paper tally entered by COA: '.$reason;
+            $latest->unlock_reason = 'Replaced by a paper tally entered by '.$this->branding->panelLabel('tabulator').': '.$reason;
             $latest->save();
         }
 

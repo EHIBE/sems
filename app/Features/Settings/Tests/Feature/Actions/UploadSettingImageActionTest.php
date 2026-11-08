@@ -7,6 +7,7 @@ use App\Features\Settings\Actions\UploadSettingImageAction;
 use App\Features\Settings\Exceptions\ForbiddenException;
 use App\Features\Settings\Exceptions\InvalidSettingValueException;
 use App\Features\Settings\Models\Setting;
+use App\Shared\Authorization\Role;
 use App\Shared\Media\PhotoStore;
 use App\Shared\Media\PhotoTooLargeException;
 use App\Shared\Media\UnsupportedPhotoException;
@@ -16,6 +17,10 @@ use App\Shared\Settings\SettingsReader;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * @param  int<1, max>  $width
+ * @param  int<1, max>  $height
+ */
 function brandingPng(int $width = 4, int $height = 4): string
 {
     $image = imagecreatetruecolor($width, $height);
@@ -56,8 +61,8 @@ it('stores a re-encoded logo under a random name on the public disk and audits t
         ->and($path)->toMatch('/\Abranding\/[A-Za-z0-9]{40}\.png\z/')
         ->and(Storage::disk(Branding::DISK)->exists($path))->toBeTrue()
         ->and($audit)->not->toBeNull()
-        ->and(json_decode((string) $audit?->after, true))->toBe(['key' => SettingKey::BrandingTabulatorLogo->value, 'value' => $path])
-        ->and(strlen((string) $audit?->after))->toBeLessThan(300);
+        ->and(json_decode(is_string($audit?->after) ? $audit->after : '', true))->toBe(['key' => SettingKey::BrandingTabulatorLogo->value, 'value' => $path])
+        ->and(strlen(is_string($audit?->after) ? $audit->after : ''))->toBeLessThan(300);
 });
 
 it('removes the old logo after a replacement commits', function (): void {
@@ -98,8 +103,8 @@ it('refuses an SVG, a file that only claims to be a PNG and an oversized file, a
     'a file over the size limit' => [str_repeat('x', PhotoStore::MAX_BYTES + 1), PhotoTooLargeException::class],
 ]);
 
-it('lets only a super administrator upload a logo and audits the refusal', function (string $role): void {
-    $actor = User::factory()->{$role}()->create()->toActorData();
+it('lets only a super administrator upload a logo and audits the refusal', function (Role $role): void {
+    $actor = User::factory()->state(['role' => $role, 'email' => $role->value.'@example.test'])->createOne()->toActorData();
     $denials = DB::table('audit_log')->where('action', 'auth.denied')->count();
 
     expect(fn () => app(UploadSettingImageAction::class)->execute($actor, SettingKey::BrandingOrganisationLogo, brandingPng()))
@@ -108,7 +113,7 @@ it('lets only a super administrator upload a logo and audits the refusal', funct
     expect(Storage::disk(Branding::DISK)->allFiles())->toBe([])
         ->and(DB::table('audit_log')->where('action', 'auth.denied')->count())->toBe($denials + 1)
         ->and(Setting::query()->where('key', SettingKey::BrandingOrganisationLogo->value)->exists())->toBeFalse();
-})->with(['admin', 'organizer', 'tabulator', 'publication', 'volunteer']);
+})->with([Role::Admin, Role::Organizer, Role::Tabulator, Role::Publication, Role::Volunteer]);
 
 it('refuses an upload for a setting that is not an image', function (): void {
     expect(fn () => app(UploadSettingImageAction::class)->execute(brandingSuperAdmin()->toActorData(), SettingKey::BrandingAdminLabel, brandingPng()))

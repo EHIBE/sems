@@ -9,6 +9,7 @@ use App\Features\Settings\DTOs\UpdateSettingData;
 use App\Features\Settings\Exceptions\ForbiddenException;
 use App\Features\Settings\Exceptions\InvalidSettingValueException;
 use App\Features\Settings\Models\Setting;
+use App\Shared\Authorization\Role;
 use App\Shared\Settings\Branding;
 use App\Shared\Settings\SettingKey;
 use App\Shared\Settings\SettingsReader;
@@ -84,8 +85,8 @@ it('refuses an image setting that does not point at an uploaded logo', function 
     expect(fn () => brandingSave(SettingKey::BrandingTabulatorLogo, $path))->toThrow(InvalidSettingValueException::class);
 })->with(['../../.env', 'branding/../../.env', 'https://example.test/logo.png', 'branding/logo.svg']);
 
-it('lets only a super administrator change branding and audits a forged attempt', function (string $role): void {
-    $actor = User::factory()->{$role}()->create()->toActorData();
+it('lets only a super administrator change branding and audits a forged attempt', function (Role $role): void {
+    $actor = User::factory()->state(['role' => $role, 'email' => $role->value.'@example.test'])->createOne()->toActorData();
     $denials = DB::table('audit_log')->where('action', 'auth.denied')->count();
 
     expect(fn () => app(ApplySettingChangesAction::class)->execute([new UpdateSettingData(SettingKey::BrandingTabulatorLabel, 'Hijacked')], $actor))
@@ -93,15 +94,15 @@ it('lets only a super administrator change branding and audits a forged attempt'
 
     expect(app(Branding::class)->panelLabel('tabulator'))->toBe('COA')
         ->and(DB::table('audit_log')->where('action', 'auth.denied')->count())->toBe($denials + 1);
-})->with(['admin', 'organizer', 'tabulator', 'publication', 'volunteer']);
+})->with([Role::Admin, Role::Organizer, Role::Tabulator, Role::Publication, Role::Volunteer]);
 
 it('audits every branding change with its old and new value', function (): void {
     brandingSave(SettingKey::BrandingOrganizerLabel, 'Council');
 
     $row = DB::table('audit_log')->where('action', 'settings.updated')->latest('id')->first();
 
-    expect((string) $row?->before)->toContain('SSG')
-        ->and((string) $row?->after)->toContain('Council');
+    expect(is_string($row?->before) ? $row->before : '')->toContain('SSG')
+        ->and(is_string($row?->after) ? $row->after : '')->toContain('Council');
 });
 
 it('serves an uploaded logo with its content type and nosniff, and nothing else', function (): void {

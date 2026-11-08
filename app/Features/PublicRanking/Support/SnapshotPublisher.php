@@ -15,6 +15,7 @@ use App\Shared\Audit\AuditEntryData;
 use App\Shared\Audit\AuditRecorder;
 use App\Shared\Audit\AuditSubject;
 use App\Shared\Authorization\ActorData;
+use App\Shared\Settings\Branding;
 use Carbon\CarbonImmutable;
 
 final readonly class SnapshotPublisher
@@ -23,6 +24,7 @@ final readonly class SnapshotPublisher
         private SnapshotBuilder $builder,
         private PublicSnapshotSettings $settings,
         private AuditRecorder $audit,
+        private Branding $branding,
     ) {}
 
     public function store(
@@ -46,6 +48,7 @@ final readonly class SnapshotPublisher
             recentLimit: $this->settings->recentLimit,
             noteHours: $this->settings->correctionNoteHours,
             timezone: $this->settings->timezone,
+            tabulatorLabel: $this->branding->panelLabel('tabulator'),
         ));
 
         $snapshot = PublishedSnapshot::query()->create([

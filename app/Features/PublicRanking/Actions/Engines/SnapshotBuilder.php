@@ -20,9 +20,9 @@ final readonly class SnapshotBuilder
 {
     public const int SCHEMA_VERSION = 2;
 
-    private const string TIE_NOTE = '%s are tied on points and every tie-break rule. COA will decide.';
+    private const string TIE_NOTE = '%s are tied on points and every tie-break rule. %s will decide.';
 
-    private const string PERCENTAGE_TIE_NOTE = '%s are tied on the overall score and every tie-break rule. COA will decide.';
+    private const string PERCENTAGE_TIE_NOTE = '%s are tied on the overall score and every tie-break rule. %s will decide.';
 
     /**
      * @return SnapshotPayload
@@ -45,7 +45,7 @@ final readonly class SnapshotBuilder
         return $head + [
             'standings' => array_values(array_map($this->standing(...), $input->standings->rows)),
             'recent' => $this->recent($input),
-            'notes' => $this->notes($input->standings->rows, $percentage ? self::PERCENTAGE_TIE_NOTE : self::TIE_NOTE),
+            'notes' => $this->notes($input->standings->rows, $percentage ? self::PERCENTAGE_TIE_NOTE : self::TIE_NOTE, $input->tabulatorLabel),
         ];
     }
 
@@ -141,7 +141,7 @@ final readonly class SnapshotBuilder
      * @param  array<int, StandingRowData>  $rows
      * @return list<string>
      */
-    private function notes(array $rows, string $template): array
+    private function notes(array $rows, string $template, string $tabulatorLabel): array
     {
         /** @var array<int, list<string>> $groups */
         $groups = [];
@@ -158,7 +158,7 @@ final readonly class SnapshotBuilder
 
         foreach ($groups as $codes) {
             if (count($codes) > 1) {
-                $notes[] = sprintf($template, $this->joined($codes));
+                $notes[] = sprintf($template, $this->joined($codes), $tabulatorLabel);
             }
         }
 

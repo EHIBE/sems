@@ -26,6 +26,7 @@ use App\Features\Verification\Events\ResultOpenedForReview;
 use App\Features\Verification\Events\ResultRejected;
 use App\Features\Verification\Events\ResultReopened;
 use App\Shared\Authorization\ActorData;
+use App\Shared\Settings\Branding;
 
 final readonly class ResultComposer
 {
@@ -38,6 +39,7 @@ final readonly class ResultComposer
         private ActorLookup $actors,
         private EventCatalog $catalog,
         private DisplayTime $time,
+        private Branding $branding,
     ) {}
 
     /**
@@ -79,7 +81,7 @@ final readonly class ResultComposer
         $target = new LinkTarget($event->versionId, $event->eventId, $event->roundId);
         $type = NotificationType::ResultUnderReview;
         $claimant = $this->actors->find($event->claimedByUserId);
-        $claimedBy = $claimant instanceof ActorData ? $claimant->name : 'COA';
+        $claimedBy = $claimant instanceof ActorData ? $claimant->name : $this->branding->panelLabel('tabulator');
         $plain = "{$label} {$scope} is under review.";
         $volunteers = $event->volunteerUserId === null
             ? $this->recipients->assignedVolunteers($event->eventId)
@@ -138,9 +140,11 @@ final readonly class ResultComposer
         $changes = SummaryText::changes($event->changes);
         $changed = $changes === '' ? '' : " Changes: {$changes}.";
 
+        $tabulator = $this->branding->panelLabel('tabulator');
+
         return [
-            ...$this->plans->staff($context, $type, self::STAFF, "{$label} {$scope} corrected by COA.", $target),
-            ...$this->plans->plan($context, $type, $this->recipients->owner($event->volunteerUserId), "COA corrected your {$scope} for {$label}.{$changed} Reason: {$reason}", $target),
+            ...$this->plans->staff($context, $type, self::STAFF, "{$label} {$scope} corrected by {$tabulator}.", $target),
+            ...$this->plans->plan($context, $type, $this->recipients->owner($event->volunteerUserId), "{$tabulator} corrected your {$scope} for {$label}.{$changed} Reason: {$reason}", $target),
         ];
     }
 
@@ -182,7 +186,7 @@ final readonly class ResultComposer
         $scope = SummaryText::scope($event->roundId);
         $target = new LinkTarget($event->versionId, $event->eventId, $event->roundId);
 
-        return $this->plans->staff($context, NotificationType::ResultReopened, self::STAFF, "{$label} {$scope} reopened by COA.", $target);
+        return $this->plans->staff($context, NotificationType::ResultReopened, self::STAFF, "{$label} {$scope} reopened by {$this->branding->panelLabel('tabulator')}.", $target);
     }
 
     /**

@@ -25,7 +25,7 @@ final readonly class ActivityFeed
     ) {}
 
     /**
-     * @return LengthAwarePaginator<int, ActivityRowData> What COA decided in the current edition, newest first
+     * @return LengthAwarePaginator<int, ActivityRowData> What the tabulators decided in the current edition, newest first
      */
     public function page(int $page, int $perPage, bool $notesOnly): LengthAwarePaginator
     {

@@ -28,6 +28,11 @@ final class BrandingLabel
         return self::branding()->panelLabel('publication');
     }
 
+    public static function panel(string $panel): string
+    {
+        return self::branding()->panelLabel($panel);
+    }
+
     public static function role(Role $role): string
     {
         return self::branding()->roleLabel($role);

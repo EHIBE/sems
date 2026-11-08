@@ -45,10 +45,10 @@ enum Role: string
     {
         return match ($this) {
             self::SuperAdmin => 'Super administrator',
-            self::Admin => 'JPG administrator',
-            self::Organizer => 'SSG officer',
-            self::Tabulator => 'COA member',
-            self::Publication => 'TVP staff',
+            self::Admin => 'Administrator',
+            self::Organizer => 'Organizer',
+            self::Tabulator => 'Tabulator',
+            self::Publication => 'Publication staff',
             self::Volunteer => 'Volunteer',
         };
     }

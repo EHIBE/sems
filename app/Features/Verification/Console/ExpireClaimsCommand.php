@@ -12,7 +12,7 @@ final class ExpireClaimsCommand extends Command
 {
     protected $signature = 'sems:verification:expire-claims';
 
-    protected $description = 'Send results whose COA claim has expired back to the review queue';
+    protected $description = 'Send results whose review claim has expired back to the review queue';
 
     public function handle(ExpireClaimsAction $action): int
     {
