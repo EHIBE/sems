@@ -45,7 +45,17 @@ final class PinCard
             'name' => $issued->name,
             'affiliation' => $issued->affiliation,
             'pin' => $issued->pin,
+            'sign_in' => self::signInWindow($issued),
         ];
+    }
+
+    private static function signInWindow(IssuedPinData $issued): string
+    {
+        $until = $issued->signInUntil->setTimezone(config()->string('sems.display_timezone'))->format('d M Y, h:i A');
+
+        return $issued->signInEnded
+            ? "Sign-in for this event ended on {$until}. This PIN cannot sign in."
+            : "Sign-in works until {$until}.";
     }
 
     /**
@@ -69,6 +79,7 @@ final class PinCard
                     Text::make('Handle: '.$text('handle')),
                     Text::make($affiliation === '' ? 'No affiliation on record' : $affiliation),
                     Text::make($text('pin'))->size(TextSize::Large)->weight(FontWeight::ExtraBold)->fontFamily(FontFamily::Mono)->copyable(),
+                    Text::make($text('sign_in')),
                 ]),
         ];
     }
