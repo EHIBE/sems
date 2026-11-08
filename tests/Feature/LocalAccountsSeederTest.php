@@ -11,13 +11,13 @@ use function Pest\Laravel\postJson;
 use function Pest\Laravel\seed;
 
 beforeEach(function (): void {
-    config(['sems.local_accounts.password' => 'a-local-only-password']);
+    config(['sems.local_accounts.password' => 'a-local-only-password', 'sems.local_accounts.superadmin_password' => 'a-local-only-root-password']);
 });
 
 it('creates the four staff accounts and the four volunteer accounts with the agreed logins', function (): void {
     seed(LocalAccountsSeeder::class);
 
-    expect(User::query()->count())->toBe(8);
+    expect(User::query()->count())->toBe(9);
 
     $expected = [
         ['aa@aa.com', 'jpg', 'JPG', Role::Admin],
@@ -58,8 +58,29 @@ it('does not duplicate or reset accounts when it runs a second time', function (
     config(['sems.local_accounts.password' => 'another-password']);
     seed(LocalAccountsSeeder::class);
 
-    expect(User::query()->count())->toBe(8);
+    expect(User::query()->count())->toBe(9);
     expect(User::query()->where('email', 'aa@aa.com')->sole()->password)->toBe($before);
+});
+
+it('creates the super administrator with its own password from the environment', function (): void {
+    seed(LocalAccountsSeeder::class);
+
+    $superAdmin = User::query()->where('email', 'ehibe@ehibe.com')->sole();
+
+    expect($superAdmin->name)->toBe('Ehibe')
+        ->and($superAdmin->role)->toBe(Role::SuperAdmin)
+        ->and($superAdmin->active)->toBeTrue()
+        ->and($superAdmin->must_change_password)->toBeFalse()
+        ->and(Hash::check('a-local-only-root-password', $superAdmin->password))->toBeTrue()
+        ->and(Hash::check('a-local-only-password', $superAdmin->password))->toBeFalse();
+});
+
+it('creates nothing when no super administrator password is configured', function (): void {
+    config(['sems.local_accounts.superadmin_password' => '']);
+
+    seed(LocalAccountsSeeder::class);
+
+    expect(User::query()->count())->toBe(0);
 });
 
 it('creates nothing when no password is configured', function (): void {

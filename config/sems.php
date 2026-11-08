@@ -35,5 +35,6 @@ return [
 
     'local_accounts' => [
         'password' => env('SEMS_LOCAL_ACCOUNTS_PASSWORD'),
+        'superadmin_password' => env('SEMS_SUPERADMIN_PASSWORD'),
     ],
 ];

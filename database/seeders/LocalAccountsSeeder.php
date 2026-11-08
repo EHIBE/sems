@@ -22,6 +22,8 @@ final class LocalAccountsSeeder extends Seeder
 {
     private const array ENVIRONMENTS = ['local', 'testing'];
 
+    private const array SUPER_ADMIN = ['name' => 'Ehibe', 'username' => 'ehibe', 'email' => 'ehibe@ehibe.com'];
+
     private const array STAFF = [
         ['name' => 'JPG', 'username' => 'jpg', 'email' => 'aa@aa.com', 'role' => Role::Admin],
         ['name' => 'SSG', 'username' => 'ssg', 'email' => 'bb@bb.com', 'role' => Role::Organizer],
@@ -57,7 +59,16 @@ final class LocalAccountsSeeder extends Seeder
             return;
         }
 
-        DB::transaction(function () use ($password): void {
+        $superAdminPassword = config('sems.local_accounts.superadmin_password');
+
+        if (! is_string($superAdminPassword) || $superAdminPassword === '') {
+            $this->command->error('Set SEMS_SUPERADMIN_PASSWORD in .env first. The password is never stored in the repository.');
+
+            return;
+        }
+
+        DB::transaction(function () use ($password, $superAdminPassword): void {
+            $this->seedSuperAdmin($superAdminPassword);
             $this->seedAccounts($password);
         });
 
@@ -66,6 +77,22 @@ final class LocalAccountsSeeder extends Seeder
         }
 
         $this->command->info('Local accounts ready. Staff sign in with the email, volunteers with the username. Never run this on a real host.');
+    }
+
+    private function seedSuperAdmin(string $password): void
+    {
+        $row = self::SUPER_ADMIN;
+
+        if ($this->exists($row['username'], $row['email'])) {
+            $this->command->warn("Skipped {$row['email']}: the username or the email is already in use.");
+
+            return;
+        }
+
+        $created = resolve(CreateStaffUserAction::class)->execute(ActorData::system(), new NewStaffUserData($row['name'], $row['username'], $row['email'], Role::SuperAdmin));
+
+        $this->fixPassword($created, Role::SuperAdmin, $row['name'], $password);
+        $this->created[] = [Role::SuperAdmin->label(), $row['name'], $row['username'], $row['email']];
     }
 
     private function seedAccounts(string $password): void
