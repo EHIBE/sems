@@ -185,10 +185,10 @@ it('shows only the standings of the current edition', function (): void {
     StandingSnapshotFactory::new()->forEdition($other->id)->withPayload([
         'schema_version' => 1,
         'rows' => [[
-            'team_id' => 9,
-            'team_code' => 'ZZZ',
-            'team_name' => 'Other edition team',
-            'squad_name' => 'Other Team',
+            'department_id' => 9,
+            'department_code' => 'ZZZ',
+            'department_name' => 'Other edition team',
+            'team_name' => 'Other Team',
             'color_fill' => null,
             'color_text' => null,
             'color_outline' => null,
@@ -217,10 +217,10 @@ it('encodes team names that contain markup', function (): void {
     StandingSnapshotFactory::new()->forEdition($world->editionId)->withPayload([
         'schema_version' => 1,
         'rows' => [[
-            'team_id' => 1,
-            'team_code' => '<b>BC</b>',
-            'team_name' => 'Business',
-            'squad_name' => '<script>alert(1)</script>',
+            'department_id' => 1,
+            'department_code' => '<b>BC</b>',
+            'department_name' => 'Business',
+            'team_name' => '<script>alert(1)</script>',
             'color_fill' => null,
             'color_text' => null,
             'color_outline' => null,

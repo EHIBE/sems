@@ -6,6 +6,7 @@ namespace App\Features\Judging\Models\Traits\Forms;
 
 use App\Features\Judging\Enums\JudgeMethod;
 use App\Features\Judging\Support\FixedPoint;
+use App\Shared\Settings\BrandingLabel;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -35,7 +36,7 @@ trait JudgingSetupFormTrait
                         ->options(self::methodOptions())
                         ->prefixIcon(Heroicon::OutlinedCalculator)
                         ->disableOptionWhen(static fn (string $value): bool => $value !== JudgeMethod::Unset->value && ! (JudgeMethod::tryFrom($value)?->isImplemented() ?? false))
-                        ->helperText('Only the average method is available in this version. Every judged event shows "Method: not set" until SSG picks one.')
+                        ->helperText('Only the average method is available in this version. Every judged event shows "Method: not set" until '.BrandingLabel::organizer().' picks one.')
                         ->columnSpan(['default' => 1, 'md' => 2]),
                     TextInput::make('scale_min')
                         ->label('Minimum')

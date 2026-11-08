@@ -9,6 +9,7 @@ use App\Features\Accounts\Support\AccountCounts;
 use App\Filament\Admin\Resources\Users\UserResource;
 use App\Shared\Authorization\Actor;
 use App\Shared\Authorization\Role;
+use App\Shared\Settings\BrandingLabel;
 use Filament\Facades\Filament;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\Widget;
@@ -66,14 +67,7 @@ final class UsersByRoleWidget extends Widget
 
     private function roleHeading(Role $role): string
     {
-        return match ($role) {
-            Role::SuperAdmin => 'Super administrators',
-            Role::Admin => 'JPG administrators',
-            Role::Organizer => 'SSG officers',
-            Role::Tabulator => 'COA members',
-            Role::Publication => 'TVP staff',
-            Role::Volunteer => 'Volunteers',
-        };
+        return BrandingLabel::role($role);
     }
 
     private function listUrl(string $filter, string $value, bool $linkable): ?string

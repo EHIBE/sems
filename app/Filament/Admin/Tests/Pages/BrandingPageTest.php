@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Features\Accounts\Models\User;
 use App\Filament\Admin\Pages\BrandingPage;
+use App\Shared\Authorization\Role;
 use App\Shared\Settings\Branding;
 use App\Shared\Settings\SettingsReader;
 use Filament\Facades\Filament;
@@ -34,11 +35,11 @@ it('refuses the branding page to an admin and audits the refusal', function (): 
     expect(DB::table('audit_log')->where('action', 'auth.denied')->count())->toBe($denials + 1);
 });
 
-it('keeps every other panel role out of the admin panel and its branding page', function (string $role): void {
-    actingAs(User::factory()->{$role}()->create());
+it('keeps every other panel role out of the admin panel and its branding page', function (Role $role): void {
+    actingAs(User::factory()->state(['role' => $role, 'email' => $role->value.'@example.test'])->createOne());
 
     get('/admin/branding')->assertForbidden();
-})->with(['organizer', 'tabulator', 'publication']);
+})->with([Role::Organizer, Role::Tabulator, Role::Publication]);
 
 it('saves labels and colours, uploads a logo and shows them on the panel', function (): void {
     Storage::fake(Branding::DISK);

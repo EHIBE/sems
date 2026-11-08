@@ -11,6 +11,7 @@ use App\Filament\Components\Forms\FormValues;
 use App\Filament\Components\Notification\DetailedActionFeedback;
 use App\Filament\Components\Pages\UnlockRequestsPageBase;
 use App\Shared\Core\Problems\ProblemException;
+use App\Shared\Settings\BrandingLabel;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
@@ -34,7 +35,7 @@ final class UnlockRequestsPage extends UnlockRequestsPageBase
             ->color($approve ? 'warning' : 'gray')
             ->visible(fn (mixed $record): bool => self::allows('update') && is_array($record) && ($record['is_pending'] ?? false) === true)
             ->modalHeading(fn (mixed $record): string => ($approve ? 'Approve the request: ' : 'Decline the request: ').$this->labelOf($record))
-            ->modalDescription($approve ? 'The judge is unlocked and can edit the scores again. Your reason is recorded in the audit log.' : 'The judge stays locked. SSG sees your reason.')
+            ->modalDescription($approve ? 'The judge is unlocked and can edit the scores again. Your reason is recorded in the audit log.' : 'The judge stays locked. '.BrandingLabel::organizer().' sees your reason.')
             ->modalSubmitActionLabel($approve ? 'Approve and unlock' : 'Decline')
             ->schema([
                 Textarea::make('reason')

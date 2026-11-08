@@ -8,6 +8,7 @@ use App\Features\Directory\Contracts\CategoryList;
 use App\Features\Events\Contracts\EventResultGuard;
 use App\Features\Events\Models\Event;
 use App\Filament\Components\Labels\EventLabels;
+use App\Shared\Settings\BrandingLabel;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -143,6 +144,6 @@ trait EventFormTrait
 
     private static function lockedHint(?Event $record): ?string
     {
-        return self::isPolicyLocked($record) ? 'Locked: a result is already approved. Request a reopen from COA to change it.' : null;
+        return self::isPolicyLocked($record) ? 'Locked: a result is already approved. Request a reopen from '.BrandingLabel::tabulator().' to change it.' : null;
     }
 }

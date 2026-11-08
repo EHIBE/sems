@@ -16,6 +16,7 @@ use App\Filament\Components\Notification\DetailedActionFeedback;
 use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Shared\Authorization\Actor;
 use App\Shared\Core\Problems\ProblemException;
+use App\Shared\Settings\BrandingLabel;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -116,7 +117,7 @@ final class JudgeResetToolsPage extends Page implements HasTable
             ->defaultPaginationPageOption(25)
             ->emptyStateIcon(Heroicon::OutlinedKey)
             ->emptyStateHeading('No judges')
-            ->emptyStateDescription('A judge appears here once SSG assigns the judge to a judged event of the current edition.');
+            ->emptyStateDescription('A judge appears here once '.BrandingLabel::organizer().' assigns the judge to a judged event of the current edition.');
     }
 
     public function pinCardAction(): Action

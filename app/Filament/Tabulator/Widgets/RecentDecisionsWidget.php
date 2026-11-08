@@ -10,6 +10,7 @@ use App\Features\Verification\Models\Queries\ActivityFeed;
 use App\Filament\Components\Concerns\PanelAccess;
 use App\Filament\Components\Support\DisplayTimezone;
 use App\Filament\Tabulator\Pages\ReviewPage;
+use App\Shared\Settings\BrandingLabel;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -36,7 +37,7 @@ final class RecentDecisionsWidget extends TableWidget
     {
         return $table
             ->heading('Recent decisions')
-            ->description('The '.self::LIMIT.' latest decisions and notes of COA. Select one to open its result.')
+            ->description('The '.self::LIMIT.' latest decisions and notes of '.BrandingLabel::tabulator().'. Select one to open its result.')
             ->records(fn (): array => $this->records())
             ->columns([
                 TextColumn::make('event')
@@ -62,7 +63,7 @@ final class RecentDecisionsWidget extends TableWidget
             ->poll('30s')
             ->emptyStateIcon(Heroicon::OutlinedClipboardDocumentCheck)
             ->emptyStateHeading('No decisions yet')
-            ->emptyStateDescription('Decisions appear here as soon as COA opens, approves or rejects a result.');
+            ->emptyStateDescription('Decisions appear here as soon as '.BrandingLabel::tabulator().' opens, approves or rejects a result.');
     }
 
     /**

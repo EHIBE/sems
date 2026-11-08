@@ -7,6 +7,7 @@ namespace App\Features\Accounts\Models\Traits\Forms;
 use App\Features\Directory\Contracts\TeamList;
 use App\Filament\Components\Concerns\PanelActor;
 use App\Shared\Authorization\Role;
+use App\Shared\Settings\BrandingLabel;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
@@ -63,7 +64,7 @@ trait UserFormTrait
                         ->label('Role')
                         ->options(fn (): array => self::roleOptions(PanelActor::current()->hasRole(Role::SuperAdmin)))
                         ->prefixIcon(Heroicon::OutlinedKey)
-                        ->helperText('Only staff roles are listed. Volunteers are managed by the SSG.')
+                        ->helperText('Only staff roles are listed. Volunteers are managed by the '.BrandingLabel::organizer().'.')
                         ->required()
                         ->native(false)
                         ->columnSpanFull(),
@@ -78,7 +79,7 @@ trait UserFormTrait
     {
         return [
             Section::make('Identity')
-                ->description('The name shown to the SSG and the sign-in name the volunteer uses on the volunteer app.')
+                ->description('The name shown to the '.BrandingLabel::organizer().' and the sign-in name the volunteer uses on the volunteer app.')
                 ->icon(Heroicon::OutlinedIdentification)
                 ->columns(2)
                 ->schema([
@@ -125,7 +126,7 @@ trait UserFormTrait
 
         foreach (Role::cases() as $role) {
             if ($role->isStaff() && ($withSuperAdmin || $role !== Role::SuperAdmin)) {
-                $options[$role->value] = $role->label();
+                $options[$role->value] = BrandingLabel::role($role);
             }
         }
 

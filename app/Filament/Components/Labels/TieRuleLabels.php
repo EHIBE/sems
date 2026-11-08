@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Components\Labels;
 
 use App\Features\Editions\Enums\TieRuleType;
+use App\Shared\Settings\BrandingLabel;
 
 final class TieRuleLabels
 {
@@ -18,7 +19,7 @@ final class TieRuleLabels
             TieRuleType::EventRank => 'Better rank in an event',
             TieRuleType::CategoryPoints => 'More points in a category',
             TieRuleType::FewerForfeits => 'Fewer forfeits or disqualifications',
-            TieRuleType::Manual => 'Manual decision by COA',
+            TieRuleType::Manual => 'Manual decision by '.BrandingLabel::tabulator(),
         };
     }
 

@@ -22,6 +22,7 @@ use App\Filament\Components\Notification\VerificationActionFeedback;
 use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Filament\Components\Support\DisplayTimezone;
 use App\Shared\Core\Problems\ProblemException;
+use App\Shared\Settings\BrandingLabel;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
@@ -131,7 +132,7 @@ final class EventLifecyclePage extends Page implements HasTable
             ->paginationPageOptions([EventLifecycle::DEFAULT_PER_PAGE, 50, EventLifecycle::MAX_PER_PAGE])
             ->emptyStateIcon(Heroicon::OutlinedCalendarDays)
             ->emptyStateHeading('No events in this edition')
-            ->emptyStateDescription('SSG sets the events up before results can come in.');
+            ->emptyStateDescription(BrandingLabel::organizer().' sets the events up before results can come in.');
     }
 
     /**

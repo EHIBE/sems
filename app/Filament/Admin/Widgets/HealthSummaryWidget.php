@@ -14,6 +14,8 @@ use App\Filament\Admin\Pages\BackupPage;
 use App\Filament\Admin\Pages\FailedJobsPage;
 use App\Filament\Admin\Pages\HealthPage;
 use App\Filament\Components\Concerns\HealthPageAccess;
+use App\Shared\Authorization\Role;
+use App\Shared\Settings\BrandingLabel;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\Widget;
 
@@ -77,7 +79,7 @@ final class HealthSummaryWidget extends Widget
             return [[
                 'label' => 'System health',
                 'value' => 'Unavailable',
-                'detail' => 'The health readings are for the JPG administrator.',
+                'detail' => 'The health readings are for the '.BrandingLabel::role(Role::Admin).'.',
                 'tone' => null,
                 'icon' => Heroicon::OutlinedMinusCircle,
                 'url' => null,

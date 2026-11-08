@@ -18,6 +18,7 @@ use App\Filament\Components\Labels\StandingsLabels;
 use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Filament\Components\Support\DisplayTimezone;
 use App\Shared\Authorization\Actor;
+use App\Shared\Settings\BrandingLabel;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
@@ -160,7 +161,7 @@ abstract class StandingsPageBase extends Page implements HasTable
                     ->placeholder('-')
                     ->icon(fn (mixed $record): ?Heroicon => is_array($record) && ($record['status'] ?? null) !== null ? Heroicon::OutlinedScale : null)
                     ->color('warning')
-                    ->tooltip('Tied teams wait for a COA tie decision'),
+                    ->tooltip('Tied teams wait for a '.BrandingLabel::tabulator().' tie decision'),
             ])
             ->recordActions([$this->breakdownAction()])
             ->paginated(false)
@@ -237,7 +238,7 @@ abstract class StandingsPageBase extends Page implements HasTable
                 ->info()
                 ->visible(fn (): bool => $this->selectedStandings()?->isPercentage() === true),
             Callout::make('Tied teams')
-                ->description(fn (): string => 'No tie-break rule separates '.implode('; ', array_map(static fn (TiedGroupData $group): string => $group->label(), $this->tiedGroupsOf($this->selectedStandings()))).'. COA records a manual decision before the champion is certified.')
+                ->description(fn (): string => 'No tie-break rule separates '.implode('; ', array_map(static fn (TiedGroupData $group): string => $group->label(), $this->tiedGroupsOf($this->selectedStandings()))).'. '.BrandingLabel::tabulator().' records a manual decision before the champion is certified.')
                 ->icon(Heroicon::OutlinedScale)
                 ->warning()
                 ->visible(fn (): bool => $this->tiedGroupsOf($this->selectedStandings()) !== []),
@@ -252,7 +253,7 @@ abstract class StandingsPageBase extends Page implements HasTable
             : 'Nothing has been computed for this view yet.';
 
         return $this->selectedView() === StandingView::Projected
-            ? 'Projected standings add results that COA has not approved yet, so they can still change. '.$computed
+            ? 'Projected standings add results that '.BrandingLabel::tabulator().' has not approved yet, so they can still change. '.$computed
             : $computed;
     }
 

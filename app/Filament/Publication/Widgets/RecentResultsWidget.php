@@ -12,6 +12,7 @@ use App\Filament\Components\Concerns\ResultsWidgetAccess;
 use App\Filament\Components\Labels\ResultLabels;
 use App\Filament\Components\Queries\ResultListingContext;
 use App\Filament\Publication\Resources\ResultFeed\ResultFeedResource;
+use App\Shared\Settings\BrandingLabel;
 use Filament\Actions\Action;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -69,7 +70,7 @@ final class RecentResultsWidget extends TableWidget
             ]))
             ->paginated(false)
             ->emptyStateHeading('No approved results yet')
-            ->emptyStateDescription('Results appear here as soon as COA approves them.')
+            ->emptyStateDescription('Results appear here as soon as '.BrandingLabel::tabulator().' approves them.')
             ->emptyStateIcon(Heroicon::OutlinedTrophy);
     }
 

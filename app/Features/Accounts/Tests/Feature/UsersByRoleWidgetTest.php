@@ -43,7 +43,7 @@ it('shows no figures to a role that may not see them even when the component is 
 
     $text = AccountsPlainText::of(Livewire::test(UsersByRoleWidget::class)->html());
 
-    expect($text)->not->toContain('COA members')
+    expect($text)->not->toContain('COA member')
         ->and($text)->not->toContain('Inactive accounts');
 })->with([
     'organizer' => [Role::Organizer],
@@ -61,11 +61,11 @@ it('counts the accounts of every role and the inactive ones', function (): void 
     $text = AccountsPlainText::of(Livewire::test(UsersByRoleWidget::class)->assertOk()->html());
 
     expect($text)->toContain('Accounts by role')
-        ->and($text)->toContain('JPG administrators 1')
-        ->and($text)->toContain('SSG officers 0')
-        ->and($text)->toContain('COA members 2')
+        ->and($text)->toContain('JPG administrator 1')
+        ->and($text)->toContain('SSG officer 0')
+        ->and($text)->toContain('COA member 2')
         ->and($text)->toContain('TVP staff 1')
-        ->and($text)->toContain('Volunteers 3')
+        ->and($text)->toContain('Volunteer 3')
         ->and($text)->toContain('Inactive accounts 1')
         ->and($text)->toContain('Inactive accounts cannot sign in until reactivated.')
         ->and($text)->not->toContain('Runs the system and its settings');

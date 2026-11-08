@@ -9,6 +9,7 @@ use App\Filament\Admin\Resources\Users\UserResource;
 use App\Filament\Components\Actions\DeactivateAccountTableAction;
 use App\Filament\Components\Actions\ReactivateAccountTableAction;
 use App\Filament\Components\Actions\ResetPasswordTableAction;
+use App\Shared\Settings\BrandingLabel;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Support\Icons\Heroicon;
@@ -26,7 +27,7 @@ final class UserTable
             ->paginationPageOptions([25, 50, 100])
             ->emptyStateIcon(Heroicon::OutlinedUsers)
             ->emptyStateHeading('No staff accounts yet')
-            ->emptyStateDescription('Create the first staff account to give an SSG, COA or TVP member access to their panel.')
+            ->emptyStateDescription('Create the first staff account to give an '.BrandingLabel::organizer().', '.BrandingLabel::tabulator().' or '.BrandingLabel::publication().' member access to their panel.')
             ->emptyStateActions([
                 Action::make('create')
                     ->label('New staff account')

@@ -9,6 +9,7 @@ use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditSubject;
 use App\Shared\Authorization\ActorKind;
 use App\Shared\Authorization\Role;
+use App\Shared\Settings\BrandingLabel;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Str;
 
@@ -49,7 +50,7 @@ final class AuditLogLabels
     {
         $words = str_replace(['.', '_'], ' ', $action->value);
 
-        return preg_replace('/\bcoa\b/', 'COA', ucfirst($words)) ?? ucfirst($words);
+        return preg_replace_callback('/\bcoa\b/', BrandingLabel::tabulator(...), ucfirst($words)) ?? ucfirst($words);
     }
 
     public static function actionGroup(AuditAction $action): string
@@ -135,7 +136,7 @@ final class AuditLogLabels
 
         foreach ($values as $key => $value) {
             $role = $key === 'role' && is_string($value) ? Role::fromStored($value) : null;
-            $pairs[(string) $key] = $role instanceof Role ? $role->label() : self::text($value);
+            $pairs[(string) $key] = $role instanceof Role ? BrandingLabel::role($role) : self::text($value);
         }
 
         return $pairs;

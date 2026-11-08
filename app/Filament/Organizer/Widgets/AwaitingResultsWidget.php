@@ -9,6 +9,7 @@ use App\Filament\Components\Concerns\ResultsWidgetAccess;
 use App\Filament\Components\Queries\LatestStateCounts;
 use App\Filament\Components\Queries\ResultListingContext;
 use App\Filament\Organizer\Resources\ResultMonitor\ResultMonitorResource;
+use App\Shared\Settings\BrandingLabel;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\Widget;
 
@@ -39,7 +40,7 @@ final class AwaitingResultsWidget extends Widget
     {
         return [
             'heading' => 'Awaiting results',
-            'description' => 'Latest result of each event and round that still needs COA or the venue. Refreshes every 30 seconds.',
+            'description' => 'Latest result of each event and round that still needs '.BrandingLabel::tabulator().' or the venue. Refreshes every 30 seconds.',
             'pollingInterval' => $this->pollingInterval,
             'rows' => $this->rows(),
         ];
@@ -55,12 +56,13 @@ final class AwaitingResultsWidget extends Widget
         $underReview = $counts[VersionState::UnderReview->value] ?? 0;
         $rejected = $counts[VersionState::Rejected->value] ?? 0;
         $waiting = $submitted + $underReview;
+        $tabulator = BrandingLabel::tabulator();
 
         return [
             [
-                'label' => 'Waiting for COA',
+                'label' => 'Waiting for '.$tabulator,
                 'value' => (string) $waiting,
-                'detail' => $waiting === 0 ? 'Nothing is waiting for COA' : $submitted.' submitted, '.$underReview.' under review',
+                'detail' => $waiting === 0 ? 'Nothing is waiting for '.$tabulator : $submitted.' submitted, '.$underReview.' under review',
                 'tone' => $waiting === 0 ? 'success' : 'warning',
                 'icon' => $waiting === 0 ? Heroicon::OutlinedCheckCircle : Heroicon::OutlinedClock,
                 'url' => $this->monitorUrl(null),
@@ -70,7 +72,7 @@ final class AwaitingResultsWidget extends Widget
             [
                 'label' => 'Sent back',
                 'value' => (string) $rejected,
-                'detail' => $rejected === 0 ? 'No result is waiting for a new version' : 'Rejected by COA, the venue sends a new version',
+                'detail' => $rejected === 0 ? 'No result is waiting for a new version' : 'Rejected by '.$tabulator.', the venue sends a new version',
                 'tone' => $rejected === 0 ? null : 'danger',
                 'icon' => $rejected === 0 ? Heroicon::OutlinedArrowUturnLeft : Heroicon::OutlinedExclamationTriangle,
                 'url' => $this->monitorUrl(VersionState::Rejected),

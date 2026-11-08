@@ -8,6 +8,7 @@ use App\Features\Verification\DTOs\DecisionDayData;
 use App\Features\Verification\Models\Queries\DecisionTrend;
 use App\Filament\Components\Concerns\PanelAccess;
 use App\Filament\Components\Support\DisplayTimezone;
+use App\Shared\Settings\BrandingLabel;
 use BackedEnum;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\ChartWidget;
@@ -29,13 +30,16 @@ final class DecisionsOverTimeChart extends ChartWidget
 
     protected ?string $emptyStateHeading = 'No approvals or rejections yet';
 
-    protected ?string $emptyStateDescription = 'The chart fills in as COA approves and rejects results.';
-
     protected string|BackedEnum|null $emptyStateIcon = Heroicon::OutlinedChartBar;
 
     public static function canView(): bool
     {
         return PanelAccess::allows('review');
+    }
+
+    public function getEmptyStateDescription(): string
+    {
+        return 'The chart fills in as '.BrandingLabel::tabulator().' approves and rejects results.';
     }
 
     public function getHeading(): string

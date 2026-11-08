@@ -13,6 +13,7 @@ use App\Features\Verification\Support\Labels;
 use App\Filament\Components\Concerns\PanelAccess;
 use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Filament\Components\Support\DisplayTimezone;
+use App\Shared\Settings\BrandingLabel;
 use BackedEnum;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Callout;
@@ -36,10 +37,6 @@ abstract class VerificationActivityPageBase extends Page implements HasTable
 
     protected static string|UnitEnum|null $navigationGroup = PanelNavigationGroup::Verification;
 
-    protected static ?string $navigationLabel = 'COA activity';
-
-    protected static ?string $title = 'COA activity';
-
     protected static ?string $slug = 'tabulator-activity';
 
     protected static ?int $navigationSort = 3;
@@ -54,9 +51,19 @@ abstract class VerificationActivityPageBase extends Page implements HasTable
         abort_unless(static::canAccess(), 403);
     }
 
+    public static function getNavigationLabel(): string
+    {
+        return BrandingLabel::tabulator().' activity';
+    }
+
+    public function getTitle(): string
+    {
+        return BrandingLabel::tabulator().' activity';
+    }
+
     public function getSubheading(): ?string
     {
-        return 'Every decision and note COA recorded in this edition, newest first. Read-only.';
+        return 'Every decision and note '.BrandingLabel::tabulator().' recorded in this edition, newest first. Read-only.';
     }
 
     public function content(Schema $schema): Schema
@@ -104,15 +111,15 @@ abstract class VerificationActivityPageBase extends Page implements HasTable
             ->filters([
                 SelectFilter::make('kind')
                     ->label('Show')
-                    ->options(['notes' => 'COA notes only'])
+                    ->options(['notes' => BrandingLabel::tabulator().' notes only'])
                     ->placeholder('Every decision'),
             ])
             ->defaultPaginationPageOption(Decisions::DEFAULT_PER_PAGE)
             ->paginationPageOptions([Decisions::DEFAULT_PER_PAGE, 50, Decisions::MAX_PER_PAGE])
             ->poll('30s')
             ->emptyStateIcon(Heroicon::OutlinedClipboardDocumentCheck)
-            ->emptyStateHeading('No COA decisions yet')
-            ->emptyStateDescription('Decisions and notes appear here as COA reviews results.');
+            ->emptyStateHeading('No '.BrandingLabel::tabulator().' decisions yet')
+            ->emptyStateDescription('Decisions and notes appear here as '.BrandingLabel::tabulator().' reviews results.');
     }
 
     /**

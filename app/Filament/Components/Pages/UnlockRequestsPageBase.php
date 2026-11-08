@@ -11,6 +11,7 @@ use App\Features\Judging\Support\DisplayTime;
 use App\Features\Judging\Support\UnlockRequestBoard;
 use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Shared\Authorization\Actor;
+use App\Shared\Settings\BrandingLabel;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
@@ -71,7 +72,7 @@ abstract class UnlockRequestsPageBase extends Page implements HasTable
 
     public static function getNavigationBadgeTooltip(): ?string
     {
-        return 'Unlock requests waiting for COA';
+        return 'Unlock requests waiting for '.BrandingLabel::tabulator();
     }
 
     public function boot(UnlockRequestBoard $board): void
@@ -131,7 +132,7 @@ abstract class UnlockRequestsPageBase extends Page implements HasTable
             ->poll('30s')
             ->emptyStateIcon(Heroicon::OutlinedInboxArrowDown)
             ->emptyStateHeading('No unlock requests')
-            ->emptyStateDescription('A request from SSG to unlock a judge appears here until COA answers it.');
+            ->emptyStateDescription('A request from '.BrandingLabel::organizer().' to unlock a judge appears here until '.BrandingLabel::tabulator().' answers it.');
     }
 
     /**

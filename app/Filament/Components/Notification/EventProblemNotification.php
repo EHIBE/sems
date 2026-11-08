@@ -6,6 +6,7 @@ namespace App\Filament\Components\Notification;
 
 use App\Features\Events\Exceptions\PointsTableLockedException;
 use App\Shared\Core\Problems\ProblemException;
+use App\Shared\Settings\BrandingLabel;
 use Filament\Notifications\Notification;
 
 final class EventProblemNotification
@@ -20,7 +21,7 @@ final class EventProblemNotification
         if ($exception instanceof PointsTableLockedException) {
             return $notification
                 ->title('Locked by an approved result')
-                ->body($exception->problemDetail().'. Request a reopen from COA, then try again.')
+                ->body($exception->problemDetail().'. Request a reopen from '.BrandingLabel::tabulator().', then try again.')
                 ->persistent();
         }
 

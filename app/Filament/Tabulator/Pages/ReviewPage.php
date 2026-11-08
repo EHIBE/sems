@@ -43,7 +43,9 @@ use App\Filament\Components\Labels\StateColors;
 use App\Filament\Components\Notification\VerificationActionFeedback;
 use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Filament\Components\Support\DisplayTimezone;
+use App\Shared\Authorization\Role;
 use App\Shared\Core\Problems\ProblemException;
+use App\Shared\Settings\BrandingLabel;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
@@ -260,12 +262,12 @@ final class ReviewPage extends Page
         $until = DisplayTimezone::format($detail->claimExpiresAt, 'H:i');
 
         if (! $detail->claimActive) {
-            return Callout::make('The claim expired')->description('Any COA member can act on this result now.')->status('info');
+            return Callout::make('The claim expired')->description('Any '.BrandingLabel::role(Role::Tabulator).' can act on this result now.')->status('info');
         }
 
         return $this->isMyClaim($detail)
             ? Callout::make('You are reviewing this result')->description("Your claim runs until {$until}.")->status('info')
-            : Callout::make('Being reviewed by '.($detail->claimedByName ?? 'another COA member'))->description("Their claim runs until {$until}. You can act once it expires.")->status('warning');
+            : Callout::make('Being reviewed by '.($detail->claimedByName ?? 'another '.BrandingLabel::role(Role::Tabulator)))->description("Their claim runs until {$until}. You can act once it expires.")->status('warning');
     }
 
     private function summarySection(ReviewDetailData $detail): Section
@@ -307,7 +309,7 @@ final class ReviewPage extends Page
     private function rankingSection(ReviewDetailData $detail): Section
     {
         return Section::make('Submitted ranking')
-            ->description('The order the volunteer entered, with any change COA made.')
+            ->description('The order the volunteer entered, with any change '.BrandingLabel::tabulator().' made.')
             ->icon(Heroicon::OutlinedTrophy)
             ->schema([
                 UnorderedList::make(array_map($this->entryLine(...), $detail->entries))->columns(1),
@@ -420,7 +422,7 @@ final class ReviewPage extends Page
             ->icon(Heroicon::OutlinedArrowUturnLeft)
             ->color('gray')
             ->requiresConfirmation()
-            ->modalDescription('The result goes back to the queue for any COA member.')
+            ->modalDescription('The result goes back to the queue for any '.BrandingLabel::role(Role::Tabulator).'.')
             ->visible(fn (): bool => PanelAccess::allows('release') && $this->canReleaseClaim())
             ->action(function (ReleaseClaimAction $release): void {
                 $version = $this->loadedDetail()->version;
@@ -612,7 +614,7 @@ final class ReviewPage extends Page
             ->label('Add note')
             ->icon(Heroicon::OutlinedChatBubbleLeftEllipsis)
             ->color('gray')
-            ->modalDescription('SSG and TVP can read this note.')
+            ->modalDescription(BrandingLabel::organizer().' and '.BrandingLabel::publication().' can read this note.')
             ->schema([
                 Textarea::make('note')->label('Note')->required()->maxLength(ReasonRule::NOTE_MAXIMUM)->rows(3),
             ])

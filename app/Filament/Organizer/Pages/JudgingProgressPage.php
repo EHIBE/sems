@@ -12,6 +12,7 @@ use App\Filament\Components\Forms\FormValues;
 use App\Filament\Components\Notification\DetailedActionFeedback;
 use App\Filament\Components\Pages\JudgingProgressPageBase;
 use App\Shared\Core\Problems\ProblemException;
+use App\Shared\Settings\BrandingLabel;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -35,7 +36,7 @@ final class JudgingProgressPage extends JudgingProgressPageBase
             ->icon(Heroicon::OutlinedLockOpen)
             ->visible(fn (): bool => self::allows(JudgingSetup::class, 'requestUnlock'))
             ->modalHeading(fn (mixed $record): string => 'Request an unlock: '.$this->headingOf($record))
-            ->modalDescription('COA decides on the request. Name the judge and say why the round has to open again.')
+            ->modalDescription(BrandingLabel::tabulator().' decides on the request. Name the judge and say why the round has to open again.')
             ->modalSubmitActionLabel('Send request')
             ->schema(fn (mixed $record): array => [
                 Select::make('assignment_id')
@@ -60,7 +61,7 @@ final class JudgingProgressPage extends JudgingProgressPageBase
                     DetailedActionFeedback::halt($problemException);
                 }
 
-                Notification::make()->success()->title('Unlock requested')->body('COA can now answer the request.')->send();
+                Notification::make()->success()->title('Unlock requested')->body(BrandingLabel::tabulator().' can now answer the request.')->send();
             });
     }
 }

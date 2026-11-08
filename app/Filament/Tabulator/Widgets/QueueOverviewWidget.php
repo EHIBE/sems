@@ -12,6 +12,8 @@ use App\Features\Verification\Support\QueueAge;
 use App\Filament\Components\Concerns\PanelAccess;
 use App\Filament\Components\Labels\StateColors;
 use App\Filament\Tabulator\Pages\ReviewQueuePage;
+use App\Shared\Authorization\Role;
+use App\Shared\Settings\BrandingLabel;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\Widget;
 
@@ -42,7 +44,7 @@ final class QueueOverviewWidget extends Widget
     {
         return [
             'heading' => 'Verification queue',
-            'description' => 'What is waiting for COA review right now. Refreshes every 15 seconds.',
+            'description' => 'What is waiting for '.BrandingLabel::tabulator().' review right now. Refreshes every 15 seconds.',
             'pollingInterval' => $this->pollingInterval,
             'rows' => $this->rows(),
         ];
@@ -84,7 +86,7 @@ final class QueueOverviewWidget extends Widget
             [
                 'label' => 'Under review',
                 'value' => $this->countText(count($underReview)),
-                'detail' => $underReview === [] ? 'No claim is open' : 'Held by a COA member',
+                'detail' => $underReview === [] ? 'No claim is open' : 'Held by a '.BrandingLabel::role(Role::Tabulator),
                 'tone' => $underReview === [] ? null : 'warning',
                 'icon' => Heroicon::OutlinedEye,
                 'url' => $url,

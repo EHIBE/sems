@@ -14,6 +14,7 @@ use App\Features\Submissions\Support\SummaryText;
 use App\Filament\Components\Labels\ResultLabels;
 use App\Filament\Components\Labels\ResultPath;
 use App\Filament\Components\Queries\ResultListingContext;
+use App\Shared\Settings\BrandingLabel;
 use App\Shared\Support\Clock;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -213,7 +214,7 @@ trait ResultVersionTableTrait
 
     private static function ranks(ResultVersion $record, ResultListingContext $context): string
     {
-        return new SummaryText(DisplayTime::timezone())->ranks(self::lines($record, $context));
+        return new SummaryText(DisplayTime::timezone(), BrandingLabel::tabulator())->ranks(self::lines($record, $context));
     }
 
     private static function summary(ResultVersion $record, ResultListingContext $context): string
@@ -224,7 +225,7 @@ trait ResultVersionTableTrait
             return '';
         }
 
-        return new SummaryText(DisplayTime::timezone())->build(self::input($record, $context, $tag));
+        return new SummaryText(DisplayTime::timezone(), BrandingLabel::tabulator())->build(self::input($record, $context, $tag));
     }
 
     /**

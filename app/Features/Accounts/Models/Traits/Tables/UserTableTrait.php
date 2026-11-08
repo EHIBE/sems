@@ -7,6 +7,7 @@ namespace App\Features\Accounts\Models\Traits\Tables;
 use App\Features\Accounts\Models\User;
 use App\Features\Directory\Contracts\TeamList;
 use App\Shared\Authorization\Role;
+use App\Shared\Settings\BrandingLabel;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\Column;
 use Filament\Tables\Columns\IconColumn;
@@ -44,10 +45,10 @@ trait UserTableTrait
             TextColumn::make('role')
                 ->label('Role')
                 ->badge()
-                ->formatStateUsing(fn (Role $state): string => $state->label())
+                ->formatStateUsing(fn (Role $state): string => BrandingLabel::role($state))
                 ->color(fn (Role $state): string => self::roleColor($state))
                 ->icon(fn (Role $state): Heroicon => self::roleIcon($state))
-                ->tooltip(fn (Role $state): string => 'Opens the '.strtoupper($state->panelId() ?? '').' panel'),
+                ->tooltip(fn (Role $state): string => 'Opens the '.self::rolePanelLabel($state).' panel'),
             IconColumn::make('active')
                 ->label('Active')
                 ->boolean()
@@ -145,5 +146,12 @@ trait UserTableTrait
             Role::Publication => Heroicon::OutlinedTv,
             Role::Volunteer => Heroicon::OutlinedHandRaised,
         };
+    }
+
+    private static function rolePanelLabel(Role $role): string
+    {
+        $panel = $role->panelId();
+
+        return $panel === null ? '' : BrandingLabel::panel($panel);
     }
 }

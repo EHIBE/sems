@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Filament\Components\Labels\AuditLogLabels;
 use App\Shared\Authorization\Role;
+use App\Shared\Settings\BrandingLabel;
 
 it('reads a stored role value written before or after the rename as the same role', function (string $stored, Role $role): void {
     expect(Role::fromStored($stored))->toBe($role);
@@ -22,7 +23,7 @@ it('reads an unknown stored role as no role', function (): void {
 });
 
 it('shows the role label for old and new role values in an audit row', function (): void {
-    expect(AuditLogLabels::pairs(['username' => 'old.one', 'role' => 'coa_member']))->toBe(['username' => 'old.one', 'role' => Role::Tabulator->label()])
-        ->and(AuditLogLabels::pairs(['role' => 'tabulator']))->toBe(['role' => Role::Tabulator->label()])
+    expect(AuditLogLabels::pairs(['username' => 'old.one', 'role' => 'coa_member']))->toBe(['username' => 'old.one', 'role' => BrandingLabel::role(Role::Tabulator)])
+        ->and(AuditLogLabels::pairs(['role' => 'tabulator']))->toBe(['role' => BrandingLabel::role(Role::Tabulator)])
         ->and(AuditLogLabels::pairs(['role' => 'root']))->toBe(['role' => 'root']);
 });

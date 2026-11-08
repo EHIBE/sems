@@ -20,7 +20,9 @@ use App\Filament\Components\Labels\StateColors;
 use App\Filament\Components\Notification\VerificationActionFeedback;
 use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Filament\Components\Support\DisplayTimezone;
+use App\Shared\Authorization\Role;
 use App\Shared\Core\Problems\ProblemException;
+use App\Shared\Settings\BrandingLabel;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Pages\Page;
@@ -139,7 +141,7 @@ final class ReviewQueuePage extends Page implements HasTable
                     ->label('Reviewing')
                     ->icon(Heroicon::OutlinedEye)
                     ->iconColor('gray')
-                    ->tooltip('The COA member who holds the claim and when it runs out')
+                    ->tooltip('The '.BrandingLabel::role(Role::Tabulator).' who holds the claim and when it runs out')
                     ->toggleable(),
                 TextColumn::make('photos')
                     ->label('Photos')

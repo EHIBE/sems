@@ -10,6 +10,7 @@ use App\Filament\Components\Queries\EditionScope;
 use App\Filament\Components\Support\DisplayTimezone;
 use App\Filament\Organizer\Resources\Events\EventResource;
 use App\Shared\Authorization\Actor;
+use App\Shared\Settings\BrandingLabel;
 use App\Shared\Support\Clock;
 use Filament\Facades\Filament;
 use Filament\Support\Icons\Heroicon;
@@ -74,7 +75,7 @@ final class EventStatusOverviewWidget extends Widget
             $this->row('Scheduled today', (string) $today, $today === 0 ? 'Nothing on the schedule today' : 'Events with a session today', Heroicon::OutlinedCalendarDays, $url, $today === 0 ? null : 'info'),
             $this->row('Events', (string) $total, 'In '.$edition->name, Heroicon::OutlinedTrophy, $url),
             $this->row('Results approved', (string) $approved, $total === 0 ? 'No events yet' : 'Of '.$total.' events', Heroicon::OutlinedCheckBadge, $url),
-            $this->row('Locked', (string) $locked, 'Settings fixed by COA', Heroicon::OutlinedLockClosed, $url),
+            $this->row('Locked', (string) $locked, 'Settings fixed by '.BrandingLabel::tabulator(), Heroicon::OutlinedLockClosed, $url),
         ];
     }
 

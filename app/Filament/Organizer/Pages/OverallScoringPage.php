@@ -19,6 +19,7 @@ use App\Filament\Components\Notification\ProblemNotification;
 use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Shared\Authorization\Actor;
 use App\Shared\Core\Problems\ProblemException;
+use App\Shared\Settings\BrandingLabel;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
@@ -121,7 +122,7 @@ final class OverallScoringPage extends Page
                     ->icon(Heroicon::OutlinedLockClosed)
                     ->visible(fn (): bool => $this->isLocked)
                     ->schema([
-                        Text::make('Published numbers never change silently. Ask COA if the method must change.'),
+                        Text::make('Published numbers never change silently. Ask '.BrandingLabel::tabulator().' if the method must change.'),
                     ]),
                 Section::make('Method')
                     ->description('How the overall standings rank the teams.')

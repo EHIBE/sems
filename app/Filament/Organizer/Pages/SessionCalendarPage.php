@@ -17,7 +17,9 @@ use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Filament\Components\Queries\EditionScope;
 use App\Filament\Components\Support\DisplayTimezone;
 use App\Shared\Authorization\Actor;
+use App\Shared\Authorization\Role;
 use App\Shared\Core\Problems\ProblemException;
+use App\Shared\Settings\BrandingLabel;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -141,7 +143,7 @@ final class SessionCalendarPage extends Page implements HasTable
             ->label('Reschedule')
             ->icon(Heroicon::OutlinedClock)
             ->modalHeading('Reschedule session')
-            ->modalDescription('The change is logged, and SSG officers, assigned volunteers and judges, COA and TVP are notified.')
+            ->modalDescription('The change is logged, and '.BrandingLabel::role(Role::Organizer).'s, assigned volunteers and judges, '.BrandingLabel::tabulator().' and '.BrandingLabel::publication().' are notified.')
             ->fillForm(fn (EventSession $record): array => [
                 'venue_id' => $record->venue_id,
                 'starts_at' => $record->starts_at->utc()->format('Y-m-d H:i:s'),
