@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers\Filament;
 
-use App\Features\Submissions\Filament\Tvp\Resources\ResultFeedResource;
-use App\Features\Verification\Filament\Coa\Pages\ReviewQueuePage;
+use App\Filament\Coa\Pages\ReviewQueuePage;
+use App\Filament\Tvp\Resources\ResultFeed\ResultFeedResource;
 
 enum PanelLanding: string
 {

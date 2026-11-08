@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers\Filament;
 
-use App\Features\Editions\Filament\Jpg\Livewire\EditionSwitcher;
-use App\Shared\Filament\StaffPanel;
+use App\Filament\Components\Panel\StaffPanel;
+use App\Filament\Jpg\Livewire\EditionSwitcher;
 
 final class JpgPanelProvider extends FeaturePanelProvider
 {

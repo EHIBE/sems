@@ -6,10 +6,10 @@ use App\Features\Events\Enums\TiePolicy;
 use App\Features\Standings\DTOs\StandingsData;
 use App\Features\Standings\DTOs\TiedGroupData;
 use App\Features\Standings\Enums\StandingView;
-use App\Features\Standings\Filament\Support\TieDecisionFormData;
 use App\Features\Standings\Support\PointsText;
 use App\Features\Standings\Support\TiedGroups;
 use App\Features\Standings\Tests\Support\Scene;
+use App\Filament\Components\Forms\TieDecisionFormData;
 use Carbon\CarbonImmutable;
 
 it('writes points in tenths as decimal text without a float', function (int $tenths, string $text): void {

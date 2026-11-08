@@ -3,16 +3,16 @@
 declare(strict_types=1);
 
 use App\Features\Accounts\Models\User;
-use App\Features\Audit\Filament\Coa\Resources\AuditLogResource as CoaAuditLogResource;
-use App\Features\Audit\Filament\Coa\Resources\AuditLogResource\Pages\ListAuditLogEntries as CoaListAuditLogEntries;
-use App\Features\Audit\Filament\Jpg\Resources\AuditLogResource as JpgAuditLogResource;
-use App\Features\Audit\Filament\Jpg\Resources\AuditLogResource\Pages\ListAuditLogEntries as JpgListAuditLogEntries;
-use App\Features\Audit\Filament\Support\AuditLogLabels;
 use App\Features\Audit\Tests\Support\AuditEntries;
+use App\Filament\Coa\Resources\AuditLogs\AuditLogResource as CoaAuditLogResource;
+use App\Filament\Coa\Resources\AuditLogs\Pages\ListAuditLogEntries as CoaListAuditLogEntries;
+use App\Filament\Components\Labels\AuditLogLabels;
+use App\Filament\Components\Panel\PanelNavigationGroup;
+use App\Filament\Jpg\Resources\AuditLogs\AuditLogResource as JpgAuditLogResource;
+use App\Filament\Jpg\Resources\AuditLogs\Pages\ListAuditLogEntries as JpgListAuditLogEntries;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Authorization\ActorKind;
 use App\Shared\Authorization\Role;
-use App\Shared\Filament\PanelNavigationGroup;
 use Filament\Facades\Filament;
 use Filament\Support\Icons\Heroicon;
 use Livewire\Livewire;

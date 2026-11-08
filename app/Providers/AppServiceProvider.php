@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Filament\Components\Queries\CurrentEditionEvents;
+use App\Filament\Components\Queries\JudgedEventNames;
+use App\Filament\Components\Queries\ResultListingContext;
 use App\Shared\Http\RateLimiters;
 use App\Shared\Media\PhotoStore;
 use App\Shared\Support\Clock;
@@ -22,6 +25,9 @@ final class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(Clock::class, SystemClock::class);
+        $this->app->scoped(CurrentEditionEvents::class);
+        $this->app->scoped(JudgedEventNames::class);
+        $this->app->scoped(ResultListingContext::class);
 
         $this->app->bind(PhotoStore::class, function (Application $app): PhotoStore {
             $disk = config('sems.photos.disk');

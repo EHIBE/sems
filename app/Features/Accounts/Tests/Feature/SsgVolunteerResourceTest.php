@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use App\Features\Accounts\Filament\Ssg\Resources\VolunteerResource;
-use App\Features\Accounts\Filament\Ssg\Resources\VolunteerResource\Pages\CreateVolunteer;
-use App\Features\Accounts\Filament\Ssg\Resources\VolunteerResource\Pages\EditVolunteer;
-use App\Features\Accounts\Filament\Ssg\Resources\VolunteerResource\Pages\ListVolunteers;
 use App\Features\Accounts\Models\User;
 use App\Features\Accounts\Tests\Support\AccountsTestSupport as Support;
+use App\Filament\Ssg\Resources\Volunteers\Pages\CreateVolunteer;
+use App\Filament\Ssg\Resources\Volunteers\Pages\EditVolunteer;
+use App\Filament\Ssg\Resources\Volunteers\Pages\ListVolunteers;
+use App\Filament\Ssg\Resources\Volunteers\VolunteerResource;
 use App\Shared\Authorization\Role;
 use Filament\Actions\Exceptions\ActionNotResolvableException;
 use Filament\Facades\Filament;

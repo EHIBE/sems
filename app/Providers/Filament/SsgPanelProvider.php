@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers\Filament;
 
-use App\Features\Editions\Filament\Ssg\Livewire\EditionSwitcher;
-use App\Shared\Filament\StaffPanel;
+use App\Filament\Components\Panel\StaffPanel;
+use App\Filament\Ssg\Livewire\EditionSwitcher;
 
 final class SsgPanelProvider extends FeaturePanelProvider
 {

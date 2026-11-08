@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-use App\Features\Accounts\Filament\Support\SemsLogin;
 use App\Features\Accounts\Models\User;
 use App\Features\Editions\Models\Edition;
-use App\Features\Submissions\Filament\Tvp\Resources\ResultFeedResource;
-use App\Features\Verification\Filament\Coa\Pages\ReviewQueuePage;
+use App\Filament\Coa\Pages\ReviewQueuePage;
+use App\Filament\Components\Auth\SemsLogin;
+use App\Filament\Components\Panel\StaffPanel;
+use App\Filament\Tvp\Resources\ResultFeed\ResultFeedResource;
 use App\Providers\Filament\FeaturePanelProvider;
-use App\Shared\Filament\StaffPanel;
 use Filament\Facades\Filament;
 use Filament\Support\Colors\Color;
 use Filament\Support\View\Components\ButtonComponent;

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use App\Features\Accounts\Filament\Jpg\Resources\UserResource;
-use App\Features\Accounts\Filament\Jpg\Widgets\UsersByRoleWidget;
 use App\Features\Accounts\Models\User;
 use App\Features\Accounts\Support\AccountCounts;
 use App\Features\Accounts\Tests\Support\AccountsPlainText;
 use App\Features\Accounts\Tests\Support\AccountsTestSupport as Support;
+use App\Filament\Jpg\Resources\Users\UserResource;
+use App\Filament\Jpg\Widgets\UsersByRoleWidget;
 use App\Shared\Authorization\Role;
 use Filament\Facades\Filament;
 use Livewire\Livewire;

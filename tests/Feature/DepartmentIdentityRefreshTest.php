@@ -3,13 +3,13 @@
 declare(strict_types=1);
 
 use App\Features\Accounts\Models\User;
-use App\Features\Directory\Filament\Ssg\Resources\DepartmentResource\Pages\EditDepartment;
 use App\Features\PublicRanking\Tests\Support\FrozenClock;
 use App\Features\PublicRanking\Tests\Support\PublicRankingWorld;
 use App\Features\PublicRanking\Tests\Support\Releases;
 use App\Features\PublicRanking\Tests\Support\SnapshotPath;
 use App\Features\Standings\Actions\RecomputeStandingsAction;
-use App\Features\Standings\Filament\Ssg\Widgets\StandingsByDepartmentChart;
+use App\Filament\Ssg\Resources\Departments\Pages\EditDepartment;
+use App\Filament\Ssg\Widgets\StandingsByDepartmentChart;
 use App\Shared\Authorization\ActorData;
 use Filament\Facades\Filament;
 use Livewire\Livewire;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers\Filament;
 
-use App\Shared\Filament\StaffPanel;
+use App\Filament\Components\Panel\StaffPanel;
 
 final class CoaPanelProvider extends FeaturePanelProvider
 {

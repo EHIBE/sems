@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-use App\Features\Accounts\Filament\Coa\Pages\ChangePassword as CoaChangePassword;
-use App\Features\Accounts\Filament\Jpg\Pages\ChangePassword as JpgChangePassword;
-use App\Features\Accounts\Filament\Jpg\Resources\UserResource;
-use App\Features\Accounts\Filament\Jpg\Resources\UserResource\Pages\CreateUser;
-use App\Features\Accounts\Filament\Jpg\Resources\UserResource\Pages\EditUser;
-use App\Features\Accounts\Filament\Jpg\Resources\UserResource\Pages\ListUsers;
-use App\Features\Accounts\Filament\Ssg\Pages\ChangePassword as SsgChangePassword;
-use App\Features\Accounts\Filament\Ssg\Resources\VolunteerResource;
-use App\Features\Accounts\Filament\Ssg\Resources\VolunteerResource\Pages\CreateVolunteer;
-use App\Features\Accounts\Filament\Ssg\Resources\VolunteerResource\Pages\EditVolunteer;
-use App\Features\Accounts\Filament\Ssg\Resources\VolunteerResource\Pages\ListVolunteers;
-use App\Features\Accounts\Filament\Tvp\Pages\ChangePassword as TvpChangePassword;
 use App\Features\Accounts\Models\User;
 use App\Features\Accounts\Tests\Support\AccountsTableColumns;
 use App\Features\Accounts\Tests\Support\AccountsTestSupport as Support;
+use App\Filament\Coa\Pages\ChangePassword as CoaChangePassword;
+use App\Filament\Components\Panel\PanelNavigationGroup;
+use App\Filament\Jpg\Pages\ChangePassword as JpgChangePassword;
+use App\Filament\Jpg\Resources\Users\Pages\CreateUser;
+use App\Filament\Jpg\Resources\Users\Pages\EditUser;
+use App\Filament\Jpg\Resources\Users\Pages\ListUsers;
+use App\Filament\Jpg\Resources\Users\UserResource;
+use App\Filament\Ssg\Pages\ChangePassword as SsgChangePassword;
+use App\Filament\Ssg\Resources\Volunteers\Pages\CreateVolunteer;
+use App\Filament\Ssg\Resources\Volunteers\Pages\EditVolunteer;
+use App\Filament\Ssg\Resources\Volunteers\Pages\ListVolunteers;
+use App\Filament\Ssg\Resources\Volunteers\VolunteerResource;
+use App\Filament\Tvp\Pages\ChangePassword as TvpChangePassword;
 use App\Shared\Authorization\Role;
-use App\Shared\Filament\PanelNavigationGroup;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
 

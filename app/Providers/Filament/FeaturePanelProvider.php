@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Providers\Filament;
 
-use App\Features\Accounts\Filament\Support\RequirePasswordChange;
-use App\Features\Accounts\Filament\Support\SemsLogin;
 use App\Features\Editions\Contracts\CurrentEdition;
-use App\Shared\Filament\PanelNavigationGroup;
-use App\Shared\Filament\StaffPanel;
+use App\Filament\Components\Auth\RequirePasswordChange;
+use App\Filament\Components\Auth\SemsLogin;
+use App\Filament\Components\Panel\PanelNavigationGroup;
+use App\Filament\Components\Panel\StaffPanel;
 use Filament\Facades\Filament;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -132,6 +132,13 @@ abstract class FeaturePanelProvider extends PanelProvider
             $panel->default();
         }
 
-        return FeaturePanelDiscovery::register($panel, Str::studly($staffPanel->value));
+        $folder = Str::studly($staffPanel->value);
+        $namespace = 'App\\Filament\\'.$folder;
+
+        return $panel
+            ->discoverResources(in: app_path('Filament/'.$folder.'/Resources'), for: $namespace.'\\Resources')
+            ->discoverPages(in: app_path('Filament/'.$folder.'/Pages'), for: $namespace.'\\Pages')
+            ->discoverWidgets(in: app_path('Filament/'.$folder.'/Widgets'), for: $namespace.'\\Widgets')
+            ->discoverLivewireComponents(in: app_path('Filament/'.$folder.'/Livewire'), for: $namespace.'\\Livewire');
     }
 }

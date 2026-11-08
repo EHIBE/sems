@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use App\Features\Accounts\Models\User;
-use App\Features\Audit\Filament\Coa\Resources\AuditLogResource\Pages\ListAuditLogEntries as CoaListAuditLogEntries;
-use App\Features\Audit\Filament\Jpg\Resources\AuditLogResource\Pages\ListAuditLogEntries as JpgListAuditLogEntries;
 use App\Features\Audit\Models\AuditLogEntry;
 use App\Features\Audit\Tests\Support\AuditEntries;
+use App\Filament\Coa\Resources\AuditLogs\Pages\ListAuditLogEntries as CoaListAuditLogEntries;
+use App\Filament\Jpg\Resources\AuditLogs\Pages\ListAuditLogEntries as JpgListAuditLogEntries;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditEntryData;
 use App\Shared\Audit\AuditSubject;

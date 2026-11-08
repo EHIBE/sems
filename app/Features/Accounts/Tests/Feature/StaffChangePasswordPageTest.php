@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use App\Features\Accounts\Filament\Coa\Pages\ChangePassword as CoaChangePassword;
-use App\Features\Accounts\Filament\Jpg\Pages\ChangePassword as JpgChangePassword;
-use App\Features\Accounts\Filament\Ssg\Pages\ChangePassword as SsgChangePassword;
-use App\Features\Accounts\Filament\Support\RequirePasswordChange;
-use App\Features\Accounts\Filament\Tvp\Pages\ChangePassword as TvpChangePassword;
 use App\Features\Accounts\Tests\Support\AccountsTestSupport as Support;
+use App\Filament\Coa\Pages\ChangePassword as CoaChangePassword;
+use App\Filament\Components\Auth\RequirePasswordChange;
+use App\Filament\Jpg\Pages\ChangePassword as JpgChangePassword;
+use App\Filament\Ssg\Pages\ChangePassword as SsgChangePassword;
+use App\Filament\Tvp\Pages\ChangePassword as TvpChangePassword;
 use App\Shared\Authorization\Role;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Route;

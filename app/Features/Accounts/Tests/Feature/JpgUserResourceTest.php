@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use App\Features\Accounts\Filament\Jpg\Resources\UserResource;
-use App\Features\Accounts\Filament\Jpg\Resources\UserResource\Pages\CreateUser;
-use App\Features\Accounts\Filament\Jpg\Resources\UserResource\Pages\EditUser;
-use App\Features\Accounts\Filament\Jpg\Resources\UserResource\Pages\ListUsers;
 use App\Features\Accounts\Models\User;
 use App\Features\Accounts\Tests\Support\AccountsTestSupport as Support;
+use App\Filament\Jpg\Resources\Users\Pages\CreateUser;
+use App\Filament\Jpg\Resources\Users\Pages\EditUser;
+use App\Filament\Jpg\Resources\Users\Pages\ListUsers;
+use App\Filament\Jpg\Resources\Users\UserResource;
 use App\Shared\Authorization\Role;
 use Filament\Facades\Filament;
 use Livewire\Livewire;

@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use App\Features\Accounts\Models\User;
-use App\Features\Audit\Filament\Coa\Resources\AuditLogResource as CoaAuditLogResource;
-use App\Features\Audit\Filament\Coa\Resources\AuditLogResource\Pages\ListAuditLogEntries as CoaListAuditLogEntries;
-use App\Features\Audit\Filament\Jpg\Resources\AuditLogResource as JpgAuditLogResource;
-use App\Features\Audit\Filament\Jpg\Resources\AuditLogResource\Pages\ListAuditLogEntries as JpgListAuditLogEntries;
 use App\Features\Audit\Tests\Support\AuditEntries;
+use App\Filament\Coa\Resources\AuditLogs\AuditLogResource as CoaAuditLogResource;
+use App\Filament\Coa\Resources\AuditLogs\Pages\ListAuditLogEntries as CoaListAuditLogEntries;
+use App\Filament\Jpg\Resources\AuditLogs\AuditLogResource as JpgAuditLogResource;
+use App\Filament\Jpg\Resources\AuditLogs\Pages\ListAuditLogEntries as JpgListAuditLogEntries;
 use App\Shared\Authorization\Role;
 use Filament\Facades\Filament;
 use Livewire\Livewire;

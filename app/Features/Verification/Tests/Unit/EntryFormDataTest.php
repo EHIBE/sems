@@ -5,8 +5,8 @@ declare(strict_types=1);
 use App\Features\Scoring\Enums\EntryStatus;
 use App\Features\Submissions\DTOs\ResultEntryData;
 use App\Features\Verification\Exceptions\InvalidDecisionException;
-use App\Features\Verification\Filament\Support\EntryFormData;
 use App\Features\Verification\Tests\Support\Problems;
+use App\Filament\Components\Forms\EntryFormData;
 use Tests\Support\Thrown;
 
 it('turns entries into form rows and back without loss', function (): void {

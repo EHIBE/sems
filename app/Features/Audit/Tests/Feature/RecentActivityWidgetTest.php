@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use App\Features\Accounts\Models\User;
-use App\Features\Audit\Filament\Jpg\Resources\AuditLogResource;
-use App\Features\Audit\Filament\Jpg\Widgets\RecentActivityWidget;
 use App\Features\Audit\Models\AuditLogEntry;
 use App\Features\Audit\Tests\Support\AuditEntries;
+use App\Filament\Jpg\Resources\AuditLogs\AuditLogResource;
+use App\Filament\Jpg\Widgets\RecentActivityWidget;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditSubject;
 use App\Shared\Authorization\ActorKind;

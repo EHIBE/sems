@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use App\Features\Notifications\Enums\DeliveryStatus;
 use App\Features\Notifications\Enums\NotificationChannel;
-use App\Features\Notifications\Filament\Jpg\Pages\NotificationLogPage;
 use App\Features\Notifications\Tests\Support\NotificationWorld;
+use App\Filament\Components\Panel\PanelNavigationGroup;
+use App\Filament\Jpg\Pages\NotificationLogPage;
 use App\Shared\Authorization\Role;
-use App\Shared\Filament\PanelNavigationGroup;
 use Database\Factories\EditionFactory;
 use Database\Factories\NotificationLogEntryFactory;
 use Filament\Facades\Filament;
