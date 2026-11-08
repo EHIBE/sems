@@ -8,6 +8,8 @@ use App\Features\Judging\DTOs\CriterionData;
 use App\Features\Judging\DTOs\JudgingSetupData;
 use App\Features\Judging\DTOs\ScaleData;
 use App\Features\Judging\Enums\JudgeMethod;
+use App\Features\Judging\Models\Traits\Forms\JudgingSetupFormTrait;
+use App\Features\Judging\Models\Traits\Tables\JudgingSetupTableTrait;
 use App\Features\Judging\Support\FixedPoint;
 use Carbon\CarbonImmutable;
 use Database\Factories\JudgingSetupFactory;
@@ -40,6 +42,9 @@ final class JudgingSetup extends Model
 {
     /** @use HasFactory<JudgingSetupFactory> */
     use HasFactory;
+
+    use JudgingSetupFormTrait;
+    use JudgingSetupTableTrait;
 
     protected static function newFactory(): JudgingSetupFactory
     {
