@@ -18,7 +18,7 @@ Training runs on the Rehearsal edition in Phase 4 (Nov 28 to Dec 5), so every au
 | Judges | Short demo | 15 minutes | Handle and PIN, the scoring screen, the blind rule | Each judge scores a sample |
 | COA | Walkthrough | 45 minutes | The review queue, approve, reject, correct with a reason, reopen, the audit log | Each member completes the three actions |
 | SSG | Walkthrough | 30 minutes | Events, points, tie policy, the public delay, PIN reset | SSG sets one event up from scratch |
-| TVP | Walkthrough | 15 minutes | Read-only views and the labels | |
+| TVP | Walkthrough | 15 minutes | Read-only views and the labels | None set. OPS-02 requires one for every role (OI-130) |
 | JPG | Runbook drill | 60 minutes | The incident table, backup restore | One restore and one scheduler recovery |
 
 Materials: a one-page laminated cheat sheet per role, a short screen recording per role (made during the rehearsal), and a FAQ.

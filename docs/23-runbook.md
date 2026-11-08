@@ -162,7 +162,7 @@ The JPG panel Health page shows nine cards. Each links to the incident that usua
 | Release lag | An approved result is more than `health.release_lag_minutes` (5) past its release time | INC-01 |
 | Last release run | Informational. Shows when the public board was last released (a run that released a result, not a file repair) and when standings were last recomputed | INC-01 |
 | Reverb | The port does not answer | INC-08 |
-| Last backup | The newest archive is more than three intervals old, a disk is unreachable, or in production the archive has no password ("Not encrypted"). JPG gets a `backup_late` alert | INC-11, backup section above |
+| Last backup | The newest archive is more than three intervals old, a disk is unreachable, or in production the archive has no password ("Not encrypted"). JPG gets a `backup_late` alert. The card shows Warning once the newest archive is older than 1.5 intervals (`LastBackupQuery`) | INC-11, backup section above |
 | Disk free | 90 percent used or more (warning at 80). JPG gets a `disk_space_low` alert | INC-11 |
 | Versions | Informational. PHP, Laravel and application versions | none |
 
@@ -189,7 +189,7 @@ The same seven flows as [20-testing.md](20-testing.md).
 | INC-03 | A judge is locked out | SSG resets the PIN in the judging setup, or JPG resets the PIN or unlocks the account on the Judge reset tools page. A reset revokes the judge's tokens for that event | Issue a new token by logging in again with the new PIN | COA enters the scores from the paper tally (with its photo) |
 | INC-04 | A wrong result was published | COA reopens and corrects it | SSG announces the correction. The page shows the **Corrected** tag | None |
 | INC-05 | The server is down | Switch to the fallback VPS if prepared | Paper-only if there is no network | FB-3 |
-| INC-06 | Data looks suspect | Stop approvals | Restore to the last good backup and replay from the outboxes | FB-2 if the data cannot be trusted |
+| INC-06 | Data looks suspect | Stop approvals | Restore to the last good backup and replay from the outboxes. Note: restore step 8 says a device that already got an answer for an item will not send it again, so only items still unsent replay from an outbox, and the rest come from the paper sheets. Which reading holds is OI-142 | FB-2 if the data cannot be trusted |
 | INC-07 | PHP-FPM or MySQL is down | The page still serves the cached shell and the last snapshot (D27). Confirm with a browser | Restart PHP-FPM, then MySQL. Volunteers and judges keep queueing in their outboxes and sync when the API returns. Check `failed_jobs` after | FB-3 for COA tabulation if the outage lasts |
 | INC-08 | Reverb is down | Panels fall back to database notification polling. Volunteers fall back to status polling every 60 seconds | Restart Reverb through supervisor | None needed for correctness |
 | INC-09 | The queue is backed up or jobs are failing | Open the Failed jobs page in the JPG panel and retry. Each retry is audited | Check workers under supervisor (`sudo supervisorctl status`) and disk space | Run the release by hand for INC-01 |

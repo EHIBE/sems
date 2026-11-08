@@ -41,7 +41,7 @@ A version belongs to one scope: a round (`round_id` set) or the final ranking (`
 
 Superseded and Discarded are intentional history states, not dead ends.
 
-**What "immutable" means (D26).** The content of a version (`event_id`, `round_id`, `version_number`, `corrected`, `client_uuid`, `created_by`, `remarks`, `photos_expected`, `reopened_from_id`) and all of its `result_entries` never change once the version leaves Draft. Only the lifecycle columns change: `state`, `submitted_at`, `approved_at`, `release_at`, `published_at`, `locked_at`. Every lifecycle change is paired with an `audit_log` row in the same transaction. Every change from T2 onward is also paired with a `verification_decisions` row. T1 and T7 are volunteer or system actions and are recorded in the audit log only ([07-data-model.md](07-data-model.md)).
+**What "immutable" means (D26).** The content of a version (`event_id`, `round_id`, `version_number`, `corrected`, `client_uuid`, `created_by`, `remarks`, `photos_expected`, `reopened_from_id`) and all of its `result_entries` never change once the version leaves Draft. Only the lifecycle columns change: `state`, `submitted_at`, `approved_at`, `release_at`, `published_at`, `locked_at`. Every lifecycle change is paired with an `audit_log` row in the same transaction. Every change from T2 onward is also paired with a `verification_decisions` row. As built, for T13 and T14 that row and the claim deletion are not in the same transaction: the submit transaction writes the `result.superseded` audit row, and the queued listener `ReleaseClaimOnSupersede` writes the `superseded` decision and drops the claim after commit (`RecordSupersededAction`, three tries). T1 and T7 are volunteer or system actions and are recorded in the audit log only ([07-data-model.md](07-data-model.md)).
 
 Transitions marked "new row" insert a new version instead of changing the state of an existing one.
 
@@ -161,3 +161,5 @@ Audit action catalogue. Names marked `*` were proposals in TB-2 and are now impl
 | Setup | `event.created`*, `event.updated`*, `event.rescheduled`, `points_table.updated`*, `settings.updated`*, `edition.updated`* |
 | Standings and release | `standings.recomputed`*, `tie.decided`*, `release.run`* |
 | Local demo | `demo.purged`, written once by `sems:demo:purge` (D50) |
+
+As built `auth.lockout` is a case of `AuditAction` (and in the catalogue test) but nothing writes it. A judge PIN lockout writes `judge.lockout`. A volunteer sign-in that hits the `sems-login` limiter is refused with no lockout audit row (OI-141).

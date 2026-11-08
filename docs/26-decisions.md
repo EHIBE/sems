@@ -73,7 +73,7 @@ Not decisions: the judging combination formula ("I'm not sure in this part. No g
 | ID | Decision | Source |
 |---|---|---|
 | D38 | The shared kernel `app/Shared` holds the types every feature needs: roles, actors and token abilities, audit entry types and the recorder contract, settings keys and the reader contract, the clock, problem+json, HTTP middleware and limiters, the photo store and the rehearsal purge contract. [Detail](#d38) | TB-11 approval, recorded 2026-10-10 |
-| D39 | The allowed cross-feature dependencies are exactly the map in `tests/Architecture/FeatureMap.php`, and a test fails the build on any other import. [Detail](#d39) | Approval of two edges in TB-11, recorded 2026-10-10. Three edges added by the build |
+| D39 | The allowed cross-feature dependencies are exactly the map in `tests/Architecture/FeatureMap.php`, and a test fails the build on any other import. [Detail](#d39) | Approval of two edges in TB-11, recorded 2026-10-10. Six edges from three features added by the build |
 | D40 | `sems:rehearsal:reset` (`ResetRehearsalEditionAction`) may delete the rows of a rehearsal edition and no other edition. It runs the purgers of the features in `PurgeOrder` inside one transaction and writes one audit row. A real edition is refused. This is the one documented exception to the append-only rule for result data (D26). The scenario, accounts and audit rows stay | TB-11 approval, recorded 2026-10-10 |
 | D41 | Rehearsal point values are allowed in rehearsal editions only. `DemoRehearsalSeeder` gives each of its events a points table of 10.0, 8.0, 6.0, 4.0 and 2.0 for places 1 to 5. [Detail](#d41) | TB-11 user answer, recorded 2026-10-10 |
 | D42 | A judge token expires six hours after the end of the event's last session. [Detail](#d42) | TB-11 user answer, recorded 2026-10-10. The UTC storage was corrected in the TB-11 review pass |
@@ -146,7 +146,7 @@ Decision:
 
 - The allowed cross-feature dependencies are exactly the map in `tests/Architecture/FeatureMap.php`, and a test fails the build on any other import.
 - Two extensions to the TB-2 map are approved: Accounts to Directory and Submissions to Scoring.
-- Three more were added by the build and are **not yet confirmed**: Verification to Accounts, Notifications to Editions, Events and Judging, and Health to Submissions and Editions (OI-65)
+- Six more edges from three features were added by the build and are **not yet confirmed**: Verification to Accounts, Notifications to Editions, Events and Judging, and Health to Submissions and Editions (OI-65)
 
 ### D41
 

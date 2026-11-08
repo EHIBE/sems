@@ -6,7 +6,7 @@
 | Answers | What a feature must do and at which priority. Which scenario proves it. Which decision or open item shapes it |
 | Owns IDs | `FR-ACC-001` to `FR-AUD-005` (176 requirements across 13 modules) |
 | Related | [01-prd.md](01-prd.md) (scope), [03-non-functional-requirements.md](03-non-functional-requirements.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [20-testing.md](20-testing.md) |
-| Status | Checked against the code 2026-11-01. FR-SCR-019, FR-SCR-020 and FR-SET-010 added on 2026-11-02 (SEMS-18). FR-PUB-014 added on 2026-11-03 (SEMS-19). A row says "As built" where the code differs. History in [30-change-log.md](30-change-log.md) sections L, N and O |
+| Status | Checked against the code 2026-11-01. FR-SCR-019, FR-SCR-020 and FR-SET-010 added on 2026-11-02 (SEMS-18). FR-PUB-014 added on 2026-11-03 (SEMS-19). As built notes on FR-VOL-020, FR-VER-018 and FR-TVP-003 added on 2026-11-06 (SEMS-20). A row says "As built" where the code differs. History in [30-change-log.md](30-change-log.md) sections L, N and O |
 
 Priority labels: **M** = MVP, **R2** = Release 2, **S** = Stretch. Detail for data fields lives in [07-data-model.md](07-data-model.md). IDs follow `FR-<MODULE>-<number>` and are stable. Each Gherkin scenario has one named Pest test ([20-testing.md](20-testing.md)).
 
@@ -145,7 +145,7 @@ Full rules are in [scoring rules](09-scoring-rules.md).
 | FR-VOL-017 | Large tap targets (44 px minimum), high contrast, works at 360 px width | M |
 | FR-VOL-018 | If the same event is open by two volunteers, the second sees a "someone else submitted" notice | M |
 | FR-VOL-019 | Schedule change badge on affected events | M |
-| FR-VOL-020 | Install prompt and a one-page install guide for Android and iOS | R2 |
+| FR-VOL-020 | Install prompt and a one-page install guide for Android and iOS. As built both apps already have an install prompt (`frontend/apps/volunteer/src/shared/installPrompt.ts`, `frontend/apps/judge/src/shared/install.ts`). The one-page install guide does not exist, and whether it is still needed is OI-117 | R2 |
 
 **Acceptance criteria**
 
@@ -245,7 +245,7 @@ Scenario: Auto-tabulation
 | FR-VER-015 | SLA alert when any queue item is older than the threshold (default 30 minutes). Alert goes to COA channels | M |
 | FR-VER-016 | Champion certification view: final standings, per-category tables, audit summary, sign-off record | R2 |
 | FR-VER-017 | Dual sign-off setting `require_second_approver` (default off) | S |
-| FR-VER-018 | COA can attach a note visible to SSG and TVP on any result | M |
+| FR-VER-018 | COA can attach a note visible to SSG and TVP on any result. As built `AddNoteAction` stores the note as a `verification_decisions` row of type `note` with a `result.note_added` audit row, added from the COA review page, and SSG and TVP read it on their verification activity pages, built on the COA activity feed (`VerificationActivityPageBase`) | M |
 
 **Acceptance criteria**
 
@@ -277,7 +277,7 @@ Scenario: Non-COA cannot verify
 |---|---|---|
 | FR-TVP-001 | Live feed of every submission and status change with badges: Submitted, Under review, Verified, Corrected after verification | M |
 | FR-TVP-002 | Event result detail with a **Copy summary** button that produces caption-ready text (event, category, ranks, points if verified, status line) | M |
-| FR-TVP-003 | A persistent banner on unverified results: "Unverified. Can change." | M |
+| FR-TVP-003 | A persistent banner on unverified results: "Unverified. Can change." As built the TVP result feed (`ResultFeedResource`) shows the text in a per-row "Note" column instead of a banner. Whether that satisfies the requirement is OI-118 | M |
 | FR-TVP-004 | Filters by category, day and status | M |
 | FR-TVP-005 | Read-only. No write endpoint is reachable from the TVP role except its own notification preferences and the posted marker | M |
 | FR-TVP-006 | Overall projected standings view with a label that it includes unverified results | M |
