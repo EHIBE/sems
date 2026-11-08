@@ -74,7 +74,7 @@ When you save a change to a department's code, name, team name or colours, or re
 
 - Watch **Awaiting results** and the **Result monitor**.
 - Announce corrections when COA reopens a result.
-- Reset a judge's PIN from **Judging setup** when a judge is locked out.
+- Reset a judge's PIN from **Judging setup** when a judge is locked out. The PIN card says until when the judge can sign in. If it says sign-in has ended, the event is over and the new PIN cannot sign in.
 - Nobody changes standings by hand. If something looks wrong, tell COA.
 
 ## Closing the edition

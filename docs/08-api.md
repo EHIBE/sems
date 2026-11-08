@@ -55,7 +55,7 @@ Lockout and enumeration:
 
 1. Failed attempts are counted per handle. For a real handle the counter is persisted in `judges.failed_attempts` and `locked_until`, under a row lock. For an unknown handle the same count is kept in the cache, keyed on a hash of the handle and remembered for 30 days, so it does not decay sooner than the persisted counter of a real handle, which never decays on its own.
 2. After 5 failures the response is the same for real and unknown handles: `429` with `Retry-After` and one generic message. This satisfies FR-ACC-007 (a lockout and an unlock time) and the rule that login failures never reveal whether a handle exists.
-3. A wrong credential always returns the same `401` message, whatever the cause. A handle with no active assignment, and a PIN whose event has already ended, are answered like a wrong PIN.
+3. A wrong credential always returns the same `401` message, whatever the cause. A handle with no active assignment, and a PIN whose event has already ended, are answered like a wrong PIN. A right PIN whose event has ended does not count toward the lockout and is audited with reason `assignment_expired`, so a judge is never locked out for a right PIN (D53).
 4. A successful login resets the counter. An audit row is written for each failure and for each lockout.
 
 A lockout can be triggered by someone who knows a handle. SSG or JPG can unlock a judge, and the limiter also throttles per IP. This is recorded as abuse case AB7 in [17-security.md](17-security.md).
