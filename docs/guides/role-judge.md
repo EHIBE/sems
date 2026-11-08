@@ -35,7 +35,7 @@ After five wrong PINs in a row the handle is blocked for 15 minutes. SSG or JPG 
 
 | Problem | What to do |
 |---|---|
-| Your PIN does not work or the handle is blocked | Ask SSG or JPG for a reset, then sign in again |
+| Your PIN does not work or the handle is blocked | Ask SSG or JPG for a reset, then sign in again. Sign-in for an event closes six hours after its last session ends (at the end of that day plus six hours if the session has no end time), and after that no PIN works |
 | The app cannot connect | Keep scoring. Your scores wait in **Unsent scores** |
 | You cannot score at all | Score on the paper tally. COA enters it with a photo of the tally |
 

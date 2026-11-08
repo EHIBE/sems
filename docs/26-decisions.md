@@ -4,9 +4,9 @@
 |---|---|
 | Topic | Product and process decisions that are made and binding, with where each came from |
 | Answers | What was decided and by whom. Which ID a decision has. Which decisions were added after the PRD draft |
-| Owns IDs | `D1` to `D52` |
+| Owns IDs | `D1` to `D53` |
 | Related | [25-adrs.md](25-adrs.md) (architecture decisions), [27-open-items.md](27-open-items.md) (what is not decided) |
-| Status | D1 to D52, updated 2026-11-03 in SEMS-19. Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections M, N and O |
+| Status | D1 to D53, updated 2026-11-08 in SEMS-32. Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections M, N, O and Q |
 
 A decision is changed only by a new decision that names the one it replaces. Unknowns are open items, not decisions.
 
@@ -117,6 +117,12 @@ Not decisions: the judging combination formula ("I'm not sure in this part. No g
 | ID | Decision | Source |
 |---|---|---|
 | D52 | A saved change to a department's code, name, team name or colours, or to a category name, recomputes the staff standings and republishes the public snapshot at once, identity only. It relaxes the rule that only the release command rebuilds the public snapshot, and adds the feature edge PublicRanking to Directory (FEA-11). [Detail](#d52) | SEMS-19 clarification. The owner asked "the color should change" and answered "use defaults" on 2026-11-03, which approved the edge and this decision |
+
+## From SEMS-32 (D53)
+
+| ID | Decision | Source |
+|---|---|---|
+| D53 | A right PIN for an assignment whose sign-in window (D42) has ended gets the same generic `401` as a wrong PIN, but does not count toward the PIN lockout, and its audit row has reason `assignment_expired`. The PIN card at assignment and at a PIN reset shows until when sign-in works, or that it has ended. The window itself is unchanged (OI-144) | SEMS-32 clarification. The owner reported that judge sign-in did not work and answered "all defaults" on 2026-11-08 |
 
 ## Details
 

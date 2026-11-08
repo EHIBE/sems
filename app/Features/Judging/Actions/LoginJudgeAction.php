@@ -82,6 +82,13 @@ final readonly class LoginJudgeAction
             return $this->fail($judge, $now);
         }
 
+        if (! $match['expires_at']->greaterThan($now)) {
+            $judge->save();
+            $this->recordFailure($judge, 'assignment_expired');
+
+            return new InvalidCredentialsException;
+        }
+
         $judge->failed_attempts = 0;
         $judge->locked_until = null;
         $judge->save();
@@ -115,6 +122,8 @@ final readonly class LoginJudgeAction
             ->mapWithKeys(static fn (JudgingSetup $setup): array => [$setup->id => $setup->event_id])
             ->all();
 
+        $expired = null;
+
         foreach ($assignments as $assignment) {
             $eventId = $eventIds[$assignment->judging_setup_id] ?? null;
 
@@ -122,28 +131,23 @@ final readonly class LoginJudgeAction
                 continue;
             }
 
-            $expiresAt = $this->expiry->forEvent($eventId);
+            $match = ['event_id' => $eventId, 'assignment_id' => $assignment->id, 'expires_at' => $this->expiry->forEvent($eventId)];
 
-            if ($expiresAt->greaterThan($now)) {
-                return ['event_id' => $eventId, 'assignment_id' => $assignment->id, 'expires_at' => $expiresAt];
+            if ($match['expires_at']->greaterThan($now)) {
+                return $match;
             }
+
+            $expired ??= $match;
         }
 
-        return null;
+        return $expired;
     }
 
     private function fail(Judge $judge, CarbonImmutable $now): InvalidCredentialsException|JudgeLockedOutException
     {
         $judge->failed_attempts++;
 
-        $this->audit->execute(new AuditEntryData(
-            action: AuditAction::AuthLoginFailed,
-            actor: ActorData::system(),
-            subject: AuditSubject::Judge,
-            subjectId: $judge->id,
-            after: ['handle' => $judge->handle],
-            reason: 'wrong_pin',
-        ));
+        $this->recordFailure($judge, 'wrong_pin');
 
         if ($judge->failed_attempts < self::MAX_FAILURES) {
             $judge->save();
@@ -157,6 +161,18 @@ final readonly class LoginJudgeAction
         $this->recordLockout($judge->id, $judge->handle);
 
         return JudgeLockedOutException::retryAfter(self::LOCK_SECONDS);
+    }
+
+    private function recordFailure(Judge $judge, string $reason): void
+    {
+        $this->audit->execute(new AuditEntryData(
+            action: AuditAction::AuthLoginFailed,
+            actor: ActorData::system(),
+            subject: AuditSubject::Judge,
+            subjectId: $judge->id,
+            after: ['handle' => $judge->handle],
+            reason: $reason,
+        ));
     }
 
     private function attemptUnknown(string $handle, string $pin): InvalidCredentialsException|JudgeLockedOutException

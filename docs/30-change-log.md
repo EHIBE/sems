@@ -4,7 +4,7 @@
 |---|---|
 | Topic | What changed between PRD v0.9 and the current docs, which defects were found, and which findings are still open |
 | Answers | What was wrong in v0.9. What was fixed and where it lives now. What was added. What was left open and why |
-| Owns IDs | `CL-01` to `CL-254` |
+| Owns IDs | `CL-01` to `CL-260` |
 | Related | [01-prd.md](01-prd.md), [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md) |
 | Status | One section per ticket, A to P. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. Section N is SEMS-18, 2026-11-02. Section O is SEMS-19, 2026-11-03. Section P is SEMS-20, 2026-11-06. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
 
@@ -487,3 +487,16 @@ The owner asked for the full set of Secure Software Development Life Cycle docum
 | NPC registration, who the Data Protection Officer is, and whether SEMS must be registered | OI-122 (P1) |
 | Risk appetite, review cadence, incident and defect severity scales are not defined | OI-104 to OI-107 |
 | The Word set retells the numbered files, so it goes stale when one changes until it is rebuilt | Drift 49 in `CLAUDE.md` |
+
+## Q. SEMS-32 judge sign-in
+
+The owner could not sign in as a judge in the judge PWA. The local demo judges' events had ended more than six hours earlier, so D42 closed their sign-in, and a right PIN, even one fresh from a PIN reset, was answered and counted like a wrong PIN, toward the 15-minute lockout. The owner answered "all defaults" on 2026-11-08.
+
+| ID | Change | Where |
+|---|---|---|
+| CL-255 | A right PIN after the sign-in window gets the generic 401 without counting toward the lockout and is audited as `assignment_expired` (D53) | [08-api.md](08-api.md), [10-judging-rules.md](10-judging-rules.md), [17-security.md](17-security.md) |
+| CL-256 | The PIN card shows until when sign-in works, or that it has ended | [10-judging-rules.md](10-judging-rules.md), [guides/role-ssg.md](guides/role-ssg.md) |
+| CL-257 | Demo judges past the window cannot sign in even with a fresh PIN, and how to get a working demo PIN; INC-03 says when no reset helps | [23-runbook.md](23-runbook.md) |
+| CL-258 | The judge guide says when sign-in closes | [guides/role-judge.md](guides/role-judge.md) |
+| CL-259 | D53 and the SEMS-32 clarification row | [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md) |
+| CL-260 | OI-144: whether COA or SSG want a different sign-in window | [27-open-items.md](27-open-items.md) |

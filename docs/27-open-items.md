@@ -4,7 +4,7 @@
 |---|---|
 | Topic | Everything that is not decided, with a default, an owner and a date, plus the assumptions the docs rely on |
 | Answers | What is still unknown. What default the docs use meanwhile. Who must answer and by when. Which unknowns of the original brief map to which item |
-| Owns IDs | `OI-01` to `OI-143`, assumptions `A1` to `A20` |
+| Owns IDs | `OI-01` to `OI-144`, assumptions `A1` to `A20` |
 | Related | [26-decisions.md](26-decisions.md), [21-delivery-plan.md](21-delivery-plan.md) |
 | Status | 143 items, 141 open and 2 closed (OI-45, OI-80), updated 2026-11-06 in SEMS-20. Long entries have a detail section. No item is closed by guessing. History in [30-change-log.md](30-change-log.md) sections M, N and O |
 
@@ -157,6 +157,7 @@ Priority: **P1** blocks build or go-live. **P2** is needed before the freeze. **
 | OI-141 | The audit action `auth.lockout` exists in `AuditAction` and nothing writes it, so a volunteer sign-in that hits the limiter leaves no lockout audit row. A judge PIN lockout writes `judge.lockout`. Related to OI-87 | As built. Raised 2026-11-06 by SEMS-20 | JPG | Not set | P3 | Open |
 | OI-142 | The runbook's replay from volunteer outboxes (INC-06, R9) conflicts with restore step 8 of [23-runbook.md](23-runbook.md), where a phone that already got an answer for an item does not send it again | As built a sent item stays in the outbox, marked `sent` with the server's answer, for 7 days, and its photo is deleted when it is sent. The sync engine does not send a `sent` item again, so a replay covers unsent items only unless a tool resends the kept payloads. The rest come from paper. Raised 2026-11-06 by SEMS-20 | JPG | Dec 5 (NS-32) | P2 | Open |
 | OI-143 | `tests/Architecture/FeatureMap.php` does not classify `Support`, `Console`, `Jobs` or `Broadcasting`, so Judging and Verification import `Scoring\Support\RoundScope` without failing the test, and nine allowed edges to Audit or Settings are unused (FEA-11) | As built. Move `RoundScope` to a public namespace or classify `Support` in the map, and decide whether to drop the unused edges. Raised 2026-11-06 by SEMS-20 | JPG | Not set | P3 | Open |
+| OI-144 | Whether COA or SSG want judges to sign in before or after the D42 window (event's last session end plus 6 hours). SEMS-32 found that a judge whose window ended cannot sign in even with a fresh PIN | As built: D42 unchanged, the PIN card shows the window (D53). Raised 2026-11-08 by SEMS-32 | COA, SSG | Nov 20 | P3 | Open |
 
 ## Traceability from the unknowns of the original brief
 
@@ -194,6 +195,7 @@ The unknowns U1 to U12 were flagged in the source prompt (`docs/reference/trackb
 | SEMS-18 overall scoring method | Accumulated or Percentage per edition, the Percentage formula (M1 to M4 shown), rounding, empty categories, ties, the lock, who saves, where the setting lives, the public display | Owner answered "all defaults", 2026-11-02. Recorded as D51 with A17 to A20 ASSUMED. Confirmation is OI-99 to OI-102 |
 | SEMS-19 colour refresh | Wiring across the feature boundary, transaction and file write, which editions recompute, which edition republishes, what a republish contains, notifications, trigger fields, categories, audit, throttling, the local check | Owner answered "use defaults", 2026-11-03, which approved the edge PublicRanking to Directory. Recorded as D52. What the ticket left open is OI-103 |
 | SEMS-20 system design documents | Gaps and doc versus code differences found while writing the SSDLC documents: governance, risk and incident handling, monitoring, privacy records, release and deploy decisions, unused routes and columns, test gaps | Not asked. Recorded 2026-11-06 as OI-104 to OI-143, each with an owner and no answer |
+| SEMS-32 judge sign-in | A right PIN after the sign-in window counted toward the lockout, the window itself, how the owner gets fresh demo PINs | Answered 2026-11-08 ("all defaults"): D53, OI-144 |
 
 ## Assumptions
 

@@ -17,6 +17,7 @@ use App\Features\Judging\Support\JudgeSeats;
 use App\Features\Judging\Support\JudgingAuthorizer;
 use App\Features\Judging\Support\PinIssuer;
 use App\Features\Judging\Support\SetupReader;
+use App\Features\Judging\Support\TokenExpiry;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditEntryData;
 use App\Shared\Audit\AuditRecorder;
@@ -36,6 +37,7 @@ final readonly class AssignJudgeAction
         private JudgedEvents $judgedEvents,
         private SetupReader $setups,
         private PinIssuer $pins,
+        private TokenExpiry $expiry,
         private JudgeSeats $seats,
         private AuditRecorder $audit,
         private Clock $clock,
@@ -108,7 +110,9 @@ final readonly class AssignJudgeAction
             after: ['judge_id' => $judge->id, 'handle' => $judge->handle, 'event_id' => $event->id, 'new_judge' => ! $existing instanceof Judge],
         ));
 
-        return new IssuedPinData($assignment->id, $judge->id, $event->id, $event->name, $judge->handle, $judge->name, $judge->affiliation, $pin->plain);
+        $signInUntil = $this->expiry->forEvent($event->id);
+
+        return new IssuedPinData($assignment->id, $judge->id, $event->id, $event->name, $judge->handle, $judge->name, $judge->affiliation, $pin->plain, $signInUntil, ! $signInUntil->greaterThan($issuedAt));
     }
 
     private function newJudge(string $handle, AssignJudgeData $input): Judge

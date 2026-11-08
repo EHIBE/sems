@@ -119,7 +119,7 @@ it('resets a pin, shows the new one once and revokes the open session of the jud
     $pin = judgingShownPin($component);
 
     expect($pin)->toMatch('/^\d{6}$/');
-    $component->assertMountedActionModalSee([$pin, $seat->handle]);
+    $component->assertMountedActionModalSee([$pin, $seat->handle, 'Sign-in works until 15 Dec 2026, 12:00 AM.']);
     expect(JudgeAssignment::query()->findOrFail($seat->assignmentId)->pin_hash)->not->toBe($oldHash);
     expect(Hash::check($pin, JudgeAssignment::query()->findOrFail($seat->assignmentId)->pin_hash))->toBeTrue();
     expect(PersonalAccessToken::query()->count())->toBe(0);

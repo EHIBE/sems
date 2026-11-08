@@ -244,6 +244,17 @@ it('resets a pin, shows it once in a modal and keeps it out of storage', functio
     judgeToolsPage()->assertDontSee($pin)->assertSee('14 Dec 2026 14:00');
 });
 
+it('warns on the pin card that a reset pin cannot sign in once the event has ended', function (): void {
+    $scene = JudgingWorld::scene();
+    $seat = $scene->seat();
+    JudgingWorld::freezeClock('2026-12-14 16:00:01');
+    actingAs(JudgingPageUsers::with('jpg_admin'));
+
+    $component = judgeToolsPage()->callAction(TestAction::make('resetPin')->table((string) $seat->assignmentId));
+
+    $component->assertMountedActionModalSee([judgeToolsShownPin($component), 'Sign-in for this event ended on 15 Dec 2026, 12:00 AM. This PIN cannot sign in.']);
+});
+
 it('resets only the pin of the assignment it was called for when the judge sits on two events', function (): void {
     $first = JudgingWorld::scene(judges: 1, eventName: 'Hip-hop showdown');
     $second = JudgingWorld::scene(judges: 0, eventName: 'Folk dance');
