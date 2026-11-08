@@ -102,7 +102,7 @@ All channels derive from one notification object (`NotificationMessage`). The re
 | category | `Sports` |
 | status | `Verified` |
 | summary | One sentence, for example `Basketball final ranking verified. Public release at 16:05.` The event is named by its event name |
-| url | Deep link to the panel page or PWA screen, for example `/coa/review/502` for COA, `/volunteer/events/42` for a volunteer, `/judge/rounds/7` for a judge |
+| url | Deep link to the panel page or PWA screen, for example `/coa/review/502` for COA, `/volunteer/events/42` for a volunteer, `/judge/rounds/7` for a judge. As built `DeepLinks` turns the path into an absolute URL on the application URL (`UrlGenerator::to`), so the stored value is the full address, not the bare path |
 | occurred_at | ISO 8601 with offset +08:00 |
 
 Summaries are one line and never list scores. Reasons are cut at 200 characters, correction changes at 5 lines of 60 characters, and a health alert at 280. The `status` is a short label of the type (Submitted, Under review, Verified, Corrected, Rejected, Reopened, Late evidence, Forfeit reported, Locked, Tabulated, Blocked, Unlocked, Rescheduled, Released, Overdue, or the alert severity). The Filament database notification stores the title, body, status, icon and an Open button built from the same message, with the text escaped.

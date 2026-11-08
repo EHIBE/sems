@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1180" viewBox="0 0 1300 1180">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222222"/></marker></defs>
+<rect width="1300" height="1180" fill="#ffffff"/>
+<rect x="530" y="70" width="240" height="1040" rx="30" fill="#f2f2f2" stroke="#222222" stroke-width="3"/>
+<line x1="530" y1="120" x2="770" y2="120" stroke="#222222" stroke-width="2"/>
+<text x="650" y="105" font-family="Arial" font-size="26" font-weight="bold" fill="#1b5e20" text-anchor="middle">0</text>
+<text x="650" y="560" font-family="Arial" font-size="30" font-weight="bold" fill="#222222" text-anchor="middle">SEMS</text>
+<text x="650" y="594" font-family="Arial" font-size="24" fill="#222222" text-anchor="middle">Scoring and</text>
+<text x="650" y="628" font-family="Arial" font-size="24" fill="#222222" text-anchor="middle">Event</text>
+<text x="650" y="662" font-family="Arial" font-size="24" fill="#222222" text-anchor="middle">Monitoring</text>
+<text x="650" y="696" font-family="Arial" font-size="24" fill="#222222" text-anchor="middle">System</text>
+<rect x="20" y="135" width="230" height="110" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="135.0" y="198.0" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">SSG officer</text>
+<line x1="250" y1="166" x2="530" y2="166" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<line x1="530" y1="214" x2="250" y2="214" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="390" y="128" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">edition, events, points,</text>
+<text x="390" y="154" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">volunteers, judge seats</text>
+<text x="390" y="244" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">standings, result</text>
+<text x="390" y="270" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">monitor, notifications</text>
+<rect x="20" y="395" width="230" height="110" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="135.0" y="458.0" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">Volunteer</text>
+<line x1="250" y1="426" x2="530" y2="426" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<line x1="530" y1="474" x2="250" y2="474" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="390" y="388" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">results, photos,</text>
+<text x="390" y="414" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">forfeit reports</text>
+<text x="390" y="504" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">token, assignments,</text>
+<text x="390" y="530" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">result state</text>
+<rect x="20" y="655" width="230" height="110" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="135.0" y="718.0" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">Judge</text>
+<line x1="250" y1="686" x2="530" y2="686" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<line x1="530" y1="734" x2="250" y2="734" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="390" y="648" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">handle, PIN, scores,</text>
+<text x="390" y="674" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">round lock</text>
+<text x="390" y="764" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">token, round sheet,</text>
+<text x="390" y="790" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">own scores</text>
+<rect x="20" y="915" width="230" height="110" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="135.0" y="978.0" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">COA member</text>
+<line x1="250" y1="946" x2="530" y2="946" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<line x1="530" y1="994" x2="250" y2="994" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="390" y="908" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">claims, decisions,</text>
+<text x="390" y="934" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">corrections, reasons</text>
+<text x="390" y="1024" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">queue, versions,</text>
+<text x="390" y="1050" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">photos, standings</text>
+<rect x="1050" y="135" width="230" height="110" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="1165.0" y="198.0" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">JPG admin</text>
+<line x1="1050" y1="166" x2="770" y2="166" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<line x1="770" y1="214" x2="1050" y2="214" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="910" y="128" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">staff accounts, settings,</text>
+<text x="910" y="154" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">failed job retries</text>
+<text x="910" y="244" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">health cards, audit</text>
+<text x="910" y="270" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">log, backups</text>
+<rect x="1050" y="395" width="230" height="110" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="1165.0" y="458.0" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">TVP staff</text>
+<line x1="1050" y1="426" x2="770" y2="426" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<line x1="770" y1="474" x2="1050" y2="474" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="910" y="414" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">sign-in</text>
+<text x="910" y="504" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">live feed, standings,</text>
+<text x="910" y="530" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">notifications</text>
+<rect x="1050" y="655" width="230" height="110" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="1165.0" y="718.0" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">Public viewer</text>
+<line x1="1050" y1="686" x2="770" y2="686" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<line x1="770" y1="734" x2="1050" y2="734" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="910" y="648" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">page and file</text>
+<text x="910" y="674" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">requests</text>
+<text x="910" y="764" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">standings.json,</text>
+<text x="910" y="790" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">public page</text>
+<rect x="1050" y="915" width="230" height="110" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="1165.0" y="964.0" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">Password</text>
+<text x="1165.0" y="992.0" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">breach service</text>
+<line x1="770" y1="946" x2="1050" y2="946" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<line x1="1050" y1="994" x2="770" y2="994" stroke="#222222" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="910" y="908" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">first 5 characters of</text>
+<text x="910" y="934" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">a password's SHA-1 hash</text>
+<text x="910" y="1024" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">matching hash</text>
+<text x="910" y="1050" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">suffixes</text>
+<text x="650" y="1150" font-family="Arial" font-size="22" fill="#555555" text-anchor="middle">Gane and Sarson notation. The whole system is one process, numbered 0.</text>
+</svg>

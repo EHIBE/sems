@@ -1,0 +1,1022 @@
+{
+  "attachments": {
+    "feature": "Submissions",
+    "slug": "submissions",
+    "purpose": "One row per evidence photo of a result version (a score sheet or late evidence) or of a forfeit report.",
+    "append_only": "Insert-only; the model refuses every update and delete. Only the rehearsal purge removes rows (D40)",
+    "edition_scoped": "Through result_versions.event_id or forfeit_reports.event_id, then events.edition_id",
+    "personal_data": "Points to a photo file on the private disk. A score sheet can show handwriting, signatures and names (18-privacy.md)",
+    "checks": [
+      "MySQL check attachments_exactly_one_parent: exactly one of result_version_id and forfeit_report_id is set",
+      "MySQL check attachments_size_limit: size is at most 1,572,864 bytes (1.5 MB)",
+      "Foreign keys to result_versions and forfeit_reports, no cascade"
+    ],
+    "columns": {
+      "id": "Row id",
+      "result_version_id": "The result version the photo belongs to. Null when the photo belongs to a forfeit report",
+      "forfeit_report_id": "The forfeit report the photo belongs to. Null when the photo belongs to a result version",
+      "kind": "What the photo shows. AttachmentKind: score_sheet, late_evidence, forfeit_photo",
+      "disk": "Storage disk name. Always a private disk",
+      "path": "Path of the re-encoded file on that disk. Served only through an authorised route",
+      "mime": "Real content type after re-encoding: image/jpeg or image/webp",
+      "size": "File size in bytes",
+      "sha256": "SHA-256 of the stored file, 64 hex characters",
+      "created_at": "Insert time in UTC, from the Action's clock or the database default"
+    }
+  },
+  "audit_log": {
+    "feature": "Audit",
+    "slug": "audit",
+    "purpose": "The append-only trail of every state change and every denied privileged attempt, written in the same transaction as the change.",
+    "append_only": "Insert-only; the model refuses every update and delete, and no code path changes a row (AUD-02). The rehearsal and demo purges keep it",
+    "edition_scoped": "Directly through edition_id, which is null when no edition is resolved (for example a failed login)",
+    "personal_data": "Actor id, IP address and user agent of staff and token requests; before and after values can hold names",
+    "checks": [
+      "Foreign key edition_id to editions (added by migration 000410), no cascade",
+      "Indexes (edition_id, occurred_at), (subject_type, subject_id) and (action)"
+    ],
+    "columns": {
+      "id": "Row id",
+      "edition_id": "Edition the action belongs to. Null before an edition is resolved",
+      "occurred_at": "Server time of the action, UTC. Used instead of created_at",
+      "actor_type": "Who acted. ActorKind: user, judge, system",
+      "actor_id": "Id of the user or judge. Null for system",
+      "action": "AuditAction, a dotted name such as result.approved, auth.denied or release.run (52 values on 2026-11-05)",
+      "subject_type": "AuditSubject: user, judge, judge_assignment, judging_setup, edition, event, event_session, points_table, round, result_version, result_entry, forfeit_report, setting, department, category, venue, standing, release, backup, failed_job",
+      "subject_id": "Id of the subject record",
+      "before": "Changed fields before the action, as JSON. Never a secret",
+      "after": "Changed fields after the action, as JSON. Never a secret",
+      "reason": "Reason given by the actor. Required for reject, correct, reopen, discard, unlock, disqualify and photo waiver",
+      "ip": "Client IP address of a staff or token request, up to 45 characters",
+      "user_agent": "Client user agent of a staff or token request, cut at 512 characters"
+    }
+  },
+  "cache": {
+    "feature": "Framework",
+    "slug": "framework",
+    "purpose": "Laravel's database cache store (CACHE_STORE=database).",
+    "append_only": "No; Laravel writes and expires entries",
+    "edition_scoped": "Not edition data",
+    "personal_data": "None by design",
+    "checks": [
+      "Primary key on key",
+      "Index on expiration"
+    ],
+    "columns": {
+      "key": "Cache key, primary key",
+      "value": "Serialised cached value",
+      "expiration": "Unix time when the entry expires"
+    }
+  },
+  "cache_locks": {
+    "feature": "Framework",
+    "slug": "framework",
+    "purpose": "Atomic locks of the database cache store, used for example by the Idempotency-Key middleware and by withoutOverlapping schedules.",
+    "append_only": "No; locks are taken and released",
+    "edition_scoped": "Not edition data",
+    "personal_data": "None",
+    "checks": [
+      "Primary key on key",
+      "Index on expiration"
+    ],
+    "columns": {
+      "key": "Lock name, primary key",
+      "owner": "Random owner token of the process holding the lock",
+      "expiration": "Unix time when the lock lapses"
+    }
+  },
+  "categories": {
+    "feature": "Directory",
+    "slug": "directory",
+    "purpose": "The event categories of the intramurals (for example sports or literary), kept as data because the reference schedules use different sets.",
+    "append_only": "No; SSG edits them. Renaming one republishes the public snapshot identity (D52)",
+    "edition_scoped": "Global, shared by every edition",
+    "personal_data": "None",
+    "checks": [
+      "Unique slug",
+      "Deleting a category that an event, a tie-break rule or an edition category weight uses is refused by the foreign keys"
+    ],
+    "columns": {
+      "id": "Row id",
+      "slug": "Stable machine name, unique",
+      "name": "Display name shown on staff screens and the public page",
+      "color_token": "Name of the design token that colours the category",
+      "sort": "Display order, default 0",
+      "created_at": "Set by Laravel",
+      "updated_at": "Set by Laravel"
+    }
+  },
+  "criteria": {
+    "feature": "Judging",
+    "slug": "judging",
+    "purpose": "The weighted criteria of a judged event's judging setup.",
+    "append_only": "No; SSG edits them until scores exist",
+    "edition_scoped": "Through judging_setups.event_id, then events.edition_id",
+    "personal_data": "None",
+    "checks": [
+      "Unique (judging_setup_id, sequence)",
+      "MySQL check criteria_weight_range: weight above 0 and at most 100",
+      "Weights total 100, validated in the Action because the rule spans rows"
+    ],
+    "columns": {
+      "id": "Row id",
+      "judging_setup_id": "The judging setup the criterion belongs to",
+      "name": "Criterion name, for example a rubric line",
+      "weight": "Weight in percent, decimal(5,2)",
+      "sequence": "Order of the criterion on the score sheet",
+      "created_at": "Set by Laravel",
+      "updated_at": "Set by Laravel"
+    }
+  },
+  "departments": {
+    "feature": "Directory",
+    "slug": "directory",
+    "purpose": "The five competing departments with their team names and colours (D2).",
+    "append_only": "No; SSG edits them. The table has a soft delete column, but the SSG delete is a hard delete that the foreign keys refuse while entries or users reference the department",
+    "edition_scoped": "Global, shared by every edition",
+    "personal_data": "None",
+    "checks": [
+      "Unique code",
+      "The six-digit hex colour rule lives in the Filament form only; the columns have no check constraint (drift 48)"
+    ],
+    "columns": {
+      "id": "Row id",
+      "code": "Short code such as CHS, unique",
+      "name": "Full department name",
+      "team_name": "Team name, for example White Wolves",
+      "color_fill": "Fill colour as a hex string",
+      "color_text": "Text colour on the fill, hex string",
+      "color_outline": "Optional outline colour, hex string",
+      "logo_path": "Optional logo file path. Read by the directory list; no Action or form writes it on 2026-11-05",
+      "created_at": "Set by Laravel",
+      "updated_at": "Set by Laravel",
+      "deleted_at": "Soft delete column. No Action sets it on 2026-11-05, because the delete path is a hard delete"
+    }
+  },
+  "edition_category_weights": {
+    "feature": "Editions",
+    "slug": "editions",
+    "purpose": "The weight of each category in an edition that uses the percentage overall scoring method (D51).",
+    "append_only": "No; a save replaces every weight row of the edition in one transaction, until the first approved final ranking locks them",
+    "edition_scoped": "Directly through edition_id",
+    "personal_data": "None",
+    "checks": [
+      "Unique (edition_id, category_id)",
+      "MySQL check edition_category_weights_weight_range: weight above 0 and at most 100",
+      "Total of exactly 100.00 and a weight for every category with a scored event, validated in the Action"
+    ],
+    "columns": {
+      "id": "Row id",
+      "edition_id": "The edition the weight belongs to",
+      "category_id": "The weighted category",
+      "weight": "Weight in percent, decimal(5,2)",
+      "created_at": "Set by Laravel",
+      "updated_at": "Set by Laravel"
+    }
+  },
+  "editions": {
+    "feature": "Editions",
+    "slug": "editions",
+    "purpose": "One intramurals edition, real or rehearsal, with its dates, status, release delay and overall scoring method.",
+    "append_only": "No; SSG and JPG edit, activate and close editions. A closed edition never changes its standings",
+    "edition_scoped": "Is the edition itself",
+    "personal_data": "None",
+    "checks": [
+      "Stored generated active_real_slot with a unique index: at most one active real edition",
+      "MySQL check editions_overall_scoring_method: accumulated or percentage",
+      "Index (kind, status)"
+    ],
+    "columns": {
+      "id": "Row id",
+      "name": "Edition name, editable by SSG",
+      "year": "Year of the edition",
+      "starts_on": "First day, a date with no time",
+      "ends_on": "Last day, a date with no time",
+      "status": "EditionStatus: draft, active, closed",
+      "kind": "EditionKind: real, rehearsal. Rehearsal data never reaches the public page",
+      "release_delay_minutes": "Minutes between approval and public release, default 120",
+      "overall_scoring_method": "OverallScoringMethod: accumulated (default) or percentage. Locks at the first approved final ranking (D51)",
+      "active_real_slot": "Stored generated: 1 when kind is real and status is active, else null. Carries the one-active-real-edition rule",
+      "created_at": "Set by Laravel",
+      "updated_at": "Set by Laravel"
+    }
+  },
+  "event_entries": {
+    "feature": "Events",
+    "slug": "events",
+    "purpose": "One competing entry of a department in an event; a department can have several labelled entries.",
+    "append_only": "No; SSG edits entries until the event has results (D44). Soft deleted",
+    "edition_scoped": "Through events.edition_id",
+    "personal_data": "participant_names would hold participant names, but it stays empty (PRV-03, OI-40)",
+    "checks": [
+      "Stored generated label_key with unique (event_id, department_id, label_key)",
+      "Foreign keys to events and departments, no cascade"
+    ],
+    "columns": {
+      "id": "Row id",
+      "event_id": "The event",
+      "department_id": "The department that competes",
+      "label": "Optional label that tells several entries of one department apart",
+      "label_key": "Stored generated coalesce(label, ''), so the unique key also holds for unlabelled entries",
+      "participant_names": "Optional participant names. Not fillable through the model and written by no code on 2026-11-05",
+      "created_at": "Set by Laravel",
+      "updated_at": "Set by Laravel",
+      "deleted_at": "Soft delete time"
+    }
+  },
+  "event_sessions": {
+    "feature": "Events",
+    "slug": "events",
+    "purpose": "A scheduled time slot of an event at a venue.",
+    "append_only": "No; SSG reschedules sessions and each reschedule writes a schedule_changes row. Soft deleted",
+    "edition_scoped": "Through events.edition_id",
+    "personal_data": "None",
+    "checks": [
+      "Indexes (event_id, starts_at) and (starts_at)",
+      "Foreign keys to events and venues"
+    ],
+    "columns": {
+      "id": "Row id",
+      "event_id": "The event",
+      "venue_id": "Optional venue. Null when the source schedule names none",
+      "starts_at": "Start time, stored in UTC",
+      "ends_at": "Optional end time, UTC. Null because some schedules list only a start (D33, OI-52)",
+      "label": "Optional label, for example Round 1",
+      "day_number": "Optional intramurals day, decimal(3,1) because a schedule has a Day 0.5",
+      "created_at": "Set by Laravel",
+      "updated_at": "Set by Laravel",
+      "deleted_at": "Soft delete time"
+    }
+  },
+  "events": {
+    "feature": "Events",
+    "slug": "events",
+    "purpose": "One event of an edition with its category, scoring format and scoring policy.",
+    "append_only": "No; the scoring policy locks once the final ranking is approved (D44). official_version_id and locked_at are mutable pointers. Soft deleted, refused when the event has results",
+    "edition_scoped": "Directly through edition_id",
+    "personal_data": "None",
+    "checks": [
+      "Unique (edition_id, name)",
+      "Index (edition_id, category_id)",
+      "Foreign key official_version_id to result_versions, added after both tables exist (migration 000750)"
+    ],
+    "columns": {
+      "id": "Row id",
+      "edition_id": "The edition",
+      "category_id": "The category",
+      "name": "Event name, unique inside the edition",
+      "scoring_format": "ScoringFormat: rank_points, round_robin, rubric",
+      "is_scored": "False keeps ceremonies on the schedule without result entry. Default true",
+      "is_judged": "True when judges score the event. Default false",
+      "tie_policy": "TiePolicy for tied places: average (default), share_higher, share_lower",
+      "forfeit_policy": "ForfeitPolicy: close_gap (default) or keep_rank",
+      "round_rule": "RoundRule: none (default), last_round_only, sum_of_round_scores, weighted_rounds",
+      "release_delay_override": "Optional minutes that replace the edition release delay for this event",
+      "official_version_id": "Pointer to the official final ranking version (D28). Moved in the approval transaction",
+      "locked_at": "Time COA locked the event. Null while unlocked",
+      "created_at": "Set by Laravel",
+      "updated_at": "Set by Laravel",
+      "deleted_at": "Soft delete time"
+    }
+  },
+  "failed_jobs": {
+    "feature": "Framework",
+    "slug": "framework",
+    "purpose": "Queue jobs that failed after their last attempt. Health counts them and JPG can retry one.",
+    "append_only": "No; Laravel inserts, and a retry removes the row",
+    "edition_scoped": "Not edition data",
+    "personal_data": "The serialised payload can carry ids of users or records",
+    "checks": [
+      "Unique uuid",
+      "Index (connection, queue, failed_at)"
+    ],
+    "columns": {
+      "id": "Row id",
+      "uuid": "Job UUID, unique",
+      "connection": "Queue connection name",
+      "queue": "Queue name",
+      "payload": "Serialised job",
+      "exception": "Exception text of the last failure",
+      "failed_at": "Time of the failure, set by the database"
+    }
+  },
+  "forfeit_reports": {
+    "feature": "Submissions",
+    "slug": "submissions",
+    "purpose": "A volunteer's report that an entry forfeited an event, which COA confirms or dismisses.",
+    "append_only": "Content append-only; only status and updated_at may change, and the model refuses deletes. Only the rehearsal purge removes rows (D40)",
+    "edition_scoped": "Through events.edition_id",
+    "personal_data": "reported_by points to the volunteer; the reason is free text",
+    "checks": [
+      "Indexes (event_id) and (status, created_at)",
+      "Foreign keys to events, event_entries and users"
+    ],
+    "columns": {
+      "id": "Row id",
+      "event_id": "The event",
+      "event_entry_id": "The entry that forfeited",
+      "reported_by": "The volunteer who reported it",
+      "reason": "Reason given by the volunteer",
+      "status": "ForfeitReportStatus: reported, confirmed, dismissed",
+      "created_at": "Set by Laravel",
+      "updated_at": "Set by Laravel when the status changes"
+    }
+  },
+  "idempotency_keys": {
+    "feature": "Submissions",
+    "slug": "submissions",
+    "purpose": "The stored first answer for each Idempotency-Key a volunteer sent, so a retried create replays it instead of creating twice.",
+    "append_only": "Ephemeral; rows expire after seven days and are pruned daily, or deleted when an expired key is read",
+    "edition_scoped": "Not edition scoped",
+    "personal_data": "actor_id points to the volunteer; response_body holds the API answer, which can include ids and remarks",
+    "checks": [
+      "Unique key",
+      "Index (expires_at)",
+      "Foreign key actor_id to users"
+    ],
+    "columns": {
+      "id": "Row id",
+      "key": "The client's Idempotency-Key, a UUID v4, unique",
+      "actor_id": "The user who sent it",
+      "route": "Route name of the request",
+      "request_hash": "SHA-256 over route name, route parameters and canonical input. The same key with another payload, another route or another user is refused",
+      "response_status": "HTTP status of the first answer. A replay answers 200",
+      "response_body": "JSON body of the first answer, replayed on retry",
+      "expires_at": "Seven days after creation, UTC",
+      "created_at": "Insert time in UTC, from the Action's clock or the database default"
+    }
+  },
+  "job_batches": {
+    "feature": "Framework",
+    "slug": "framework",
+    "purpose": "Laravel's table for batched queue jobs.",
+    "append_only": "No; Laravel updates counters",
+    "edition_scoped": "Not edition data",
+    "personal_data": "None",
+    "checks": [
+      "Primary key on id"
+    ],
+    "columns": {
+      "id": "Batch id",
+      "name": "Batch name",
+      "total_jobs": "Number of jobs in the batch",
+      "pending_jobs": "Jobs still waiting",
+      "failed_jobs": "Jobs that failed",
+      "failed_job_ids": "Ids of the failed jobs",
+      "options": "Serialised batch options",
+      "cancelled_at": "Unix time of cancellation",
+      "created_at": "Unix time of creation",
+      "finished_at": "Unix time the batch finished"
+    }
+  },
+  "jobs": {
+    "feature": "Framework",
+    "slug": "framework",
+    "purpose": "Laravel's database queue (QUEUE_CONNECTION=database): notifications, broadcasts and backup jobs wait here.",
+    "append_only": "No; workers reserve and delete jobs",
+    "edition_scoped": "Not edition data",
+    "personal_data": "The serialised payload can carry ids of users or records",
+    "checks": [
+      "Index (queue)"
+    ],
+    "columns": {
+      "id": "Row id",
+      "queue": "Queue name",
+      "payload": "Serialised job",
+      "attempts": "Attempts so far",
+      "reserved_at": "Unix time a worker reserved the job",
+      "available_at": "Unix time the job may run",
+      "created_at": "Unix time the job was queued"
+    }
+  },
+  "judge_assignments": {
+    "feature": "Judging",
+    "slug": "judging",
+    "purpose": "A judge's seat on a judged event, with the hashed per-event PIN (D15).",
+    "append_only": "No; SSG resets PINs and can remove a judge who does not show",
+    "edition_scoped": "Through judging_setups.event_id, then events.edition_id",
+    "personal_data": "Links a judge to an event; pin_hash is a secret hash",
+    "checks": [
+      "Unique (judging_setup_id, judge_id)"
+    ],
+    "columns": {
+      "id": "Row id",
+      "judging_setup_id": "The judging setup of the event",
+      "judge_id": "The judge",
+      "pin_hash": "PIN hashed with the framework hasher. The PIN is shown once and never stored in clear",
+      "pin_issued_at": "Time the current PIN was issued",
+      "removed_at": "Time SSG removed the judge from the event. Null while seated",
+      "created_at": "Set by Laravel",
+      "updated_at": "Set by Laravel"
+    }
+  },
+  "judge_round_locks": {
+    "feature": "Judging",
+    "slug": "judging",
+    "purpose": "The record that a judge locked a revision of their scores for a round, and of a COA unlock.",
+    "append_only": "Insert-only except one unlock: unlocked_at, unlocked_by and unlock_reason are set once; the model refuses anything else and every delete. The rehearsal purge removes rows (D40)",
+    "edition_scoped": "Through rounds.event_id, then events.edition_id",
+    "personal_data": "unlocked_by points to a COA member",
+    "checks": [
+      "Unique judge_round_locks_natural_key (judge_assignment_id, round_id, revision): the lock is idempotent by its natural key",
+      "Index (round_id)"
+    ],
+    "columns": {
+      "id": "Row id",
+      "judge_assignment_id": "The judge seat",
+      "round_id": "The round",
+      "revision": "The score revision that was locked",
+      "locked_at": "Time of the lock, UTC",
+      "unlocked_at": "Time COA unlocked it. Set once",
+      "unlocked_by": "COA member who unlocked it",
+      "unlock_reason": "Reason for the unlock"
+    }
+  },
+  "judge_scores": {
+    "feature": "Judging",
+    "slug": "judging",
+    "purpose": "One judge's score for one entry on one criterion in one round, per revision.",
+    "append_only": "Draft rows of an unlocked revision are upserted; once the revision has a lock row the model refuses updates and deletes, and later edits insert revision + 1. The rehearsal purge removes rows (D40)",
+    "edition_scoped": "Through rounds.event_id, then events.edition_id",
+    "personal_data": "Tied to a judge seat, never shown to other judges or the public",
+    "checks": [
+      "Unique judge_scores_natural_key (judge_assignment_id, round_id, event_entry_id, criterion_id, revision)",
+      "Index (round_id, revision)"
+    ],
+    "columns": {
+      "id": "Row id",
+      "judge_assignment_id": "The judge seat",
+      "round_id": "The round",
+      "event_entry_id": "The entry being scored",
+      "criterion_id": "The criterion",
+      "revision": "Score revision, default 1",
+      "value": "The score, decimal(8,3)",
+      "created_at": "Set by Laravel",
+      "updated_at": "Set by Laravel"
+    }
+  },
+  "judge_tally_photos": {
+    "feature": "Judging",
+    "slug": "judging",
+    "purpose": "The photo of a paper tally that COA attaches when it enters the scores of an absent judge.",
+    "append_only": "Insert-only; the model refuses every update and delete. Only the rehearsal purge removes rows and their files (D40)",
+    "edition_scoped": "Through rounds.event_id, then events.edition_id",
+    "personal_data": "Photo of a paper tally that can show a judge's handwriting; entered_by points to a COA member",
+    "checks": [
+      "MySQL check judge_tally_photos_size_limit: size at most 1,572,864 bytes",
+      "Index (judge_assignment_id, round_id)"
+    ],
+    "columns": {
+      "id": "Row id",
+      "judge_assignment_id": "The absent judge's seat",
+      "round_id": "The round",
+      "revision": "The score revision the tally belongs to",
+      "entered_by": "COA member who entered the scores",
+      "disk": "Private storage disk",
+      "path": "File path on that disk",
+      "mime": "Content type of the stored photo",
+      "size": "Size in bytes",
+      "sha256": "SHA-256 of the stored file",
+      "created_at": "Insert time in UTC, from the Action's clock or the database default"
+    }
+  },
+  "judges": {
+    "feature": "Judging",
+    "slug": "judging",
+    "purpose": "A judge record with a public handle and the login lockout counters (D32).",
+    "append_only": "No; the lockout counters change on each login attempt",
+    "edition_scoped": "Global; reaches an edition through judge_assignments",
+    "personal_data": "Judge name and affiliation",
+    "checks": [
+      "Unique handle"
+    ],
+    "columns": {
+      "id": "Row id",
+      "name": "Judge's name. Never on the public page",
+      "handle": "Login handle, unique, for example HYS-J03",
+      "affiliation": "Optional affiliation",
+      "failed_attempts": "Failed PIN attempts counted for the lockout, default 0",
+      "locked_until": "End of the current lockout. Null when not locked",
+      "created_at": "Set by Laravel",
+      "updated_at": "Set by Laravel"
+    }
+  },
+  "judging_setups": {
+    "feature": "Judging",
+    "slug": "judging",
+    "purpose": "The judging method and score scale of one judged event.",
+    "append_only": "No; SSG edits it",
+    "edition_scoped": "Through events.edition_id",
+    "personal_data": "None",
+    "checks": [
+      "Unique event_id: one setup per event",
+      "MySQL check judging_setups_scale_valid: the three scale columns are all null, or all set with scale_max above scale_min and scale_step above 0"
+    ],
+    "columns": {
+      "id": "Row id",
+      "event_id": "The judged event",
+      "method": "JudgeMethod: average, trimmed_mean, rank_sum, unset (default). The method is not decided yet (OI-01)",
+      "scale_min": "Lowest allowed score, decimal(8,3)",
+      "scale_max": "Highest allowed score, decimal(8,3)",
+      "scale_step": "Score step, decimal(8,3)",
+      "created_at": "Set by Laravel",
+      "updated_at": "Set by Laravel"
+    }
+  },
+  "migrations": {
+    "feature": "Framework",
+    "slug": "framework",
+    "purpose": "Laravel's record of which migrations ran, in which batch.",
+    "append_only": "Written only by the migrator",
+    "edition_scoped": "Not edition data",
+    "personal_data": "None",
+    "checks": [
+      "Primary key on id"
+    ],
+    "columns": {
+      "id": "Row id",
+      "migration": "Migration file name",
+      "batch": "Batch number of the run that applied it"
+    }
+  },
+  "notification_log": {
+    "feature": "Notifications",
+    "slug": "notifications",
+    "purpose": "One row per notification target and channel attempt, sent, failed or skipped.",
+    "append_only": "Insert-only; the model refuses every update and delete. The rehearsal reset deletes the rows of its edition",
+    "edition_scoped": "Directly through edition_id, null for alerts that belong to no edition",
+    "personal_data": "recipient_id can point to a user",
+    "checks": [
+      "Foreign key edition_id to editions",
+      "Indexes (edition_id, created_at), (status, created_at), (notification_type, created_at)"
+    ],
+    "columns": {
+      "id": "Row id",
+      "edition_id": "Edition of the message. Null for JPG health alerts",
+      "notification_type": "NotificationType, for example result.approved or health.alert (17 values)",
+      "channel": "NotificationChannel: database and reverb are used; web_push, telegram, messenger and email are planned",
+      "recipient_type": "user, judge, or a role channel role.ssg, role.coa, role.tvp, role.jpg",
+      "recipient_id": "User id, judge assignment id, or edition id for a role channel. Null for role.jpg",
+      "subject_id": "Id of the record the message is about, for example the result version",
+      "status": "DeliveryStatus: sent, failed, skipped",
+      "attempts": "Queue attempt number that wrote the row, default 1",
+      "error": "Exception class and message with links replaced, cut at 500 characters, or the skip reason. Never a message body or secret",
+      "created_at": "Insert time in UTC, from the Action's clock or the database default"
+    }
+  },
+  "notifications": {
+    "feature": "Notifications",
+    "slug": "notifications",
+    "purpose": "Laravel's database notifications that the Filament bell in each panel reads.",
+    "append_only": "No; read_at is set when a user reads a notification",
+    "edition_scoped": "Not scoped by a column; the data names the subject",
+    "personal_data": "notifiable points to a user; data holds the message text",
+    "checks": [
+      "Primary key id, a UUID v5 of the delivery key and user id, written with insertOrIgnore so a retried job cannot duplicate it",
+      "Index (notifiable_type, notifiable_id)"
+    ],
+    "columns": {
+      "id": "UUID primary key",
+      "type": "Notification class name",
+      "notifiable_type": "Morph type of the recipient, a user",
+      "notifiable_id": "Id of the recipient",
+      "data": "JSON text of the message",
+      "read_at": "Time the user read it",
+      "created_at": "Set by Laravel",
+      "updated_at": "Set by Laravel"
+    }
+  },
+  "password_reset_tokens": {
+    "feature": "Framework",
+    "slug": "framework",
+    "purpose": "Laravel starter table for emailed password reset links. SEMS has no self-service reset, so nothing writes it.",
+    "append_only": "Not used",
+    "edition_scoped": "Not edition data",
+    "personal_data": "Would hold an email address",
+    "checks": [
+      "Primary key on email"
+    ],
+    "columns": {
+      "email": "Email address, primary key",
+      "token": "Hashed reset token",
+      "created_at": "Time the token was created"
+    }
+  },
+  "personal_access_tokens": {
+    "feature": "Accounts",
+    "slug": "accounts",
+    "purpose": "Sanctum API tokens of volunteers (users) and judges for the two PWAs.",
+    "append_only": "No; Sanctum updates last_used_at, and logout or deactivation deletes tokens",
+    "edition_scoped": "Not scoped by a column; a judge token's ability names one event",
+    "personal_data": "Links a token to a user or a judge; token is a SHA-256 hash, the plain token is shown once",
+    "checks": [
+      "Unique token",
+      "Index (tokenable_type, tokenable_id) and (expires_at)"
+    ],
+    "columns": {
+      "id": "Row id",
+      "tokenable_type": "Morph type of the holder: the User model or the Judge model",
+      "tokenable_id": "Id of the user or judge",
+      "name": "volunteer-pwa or judge-pwa",
+      "token": "Hash of the token. The plain text carries the prefix sems_",
+      "abilities": "JSON list of abilities: volunteer, or judge:event:{id}",
+      "last_used_at": "Last use, set by Sanctum",
+      "expires_at": "Volunteer: login plus 14 days. Judge: six hours after the end of the event's last session, or after 23:59:59 Manila on that session's day when it has no end time, or on the current day when the event has no session (D42). Stored in UTC",
+      "created_at": "Set by Laravel",
+      "updated_at": "Set by Laravel"
+    }
+  },
+  "points_table_rows": {
+    "feature": "Events",
+    "slug": "events",
+    "purpose": "The points an event awards for each final place, entered by SSG.",
+    "append_only": "No; editable until the final ranking is approved (D44)",
+    "edition_scoped": "Through events.edition_id",
+    "personal_data": "None",
+    "checks": [
+      "Unique (event_id, rank)",
+      "MySQL check points_table_rows_points_non_negative: points of 0 or more",
+      "Ranks start at 1 with no gap and points never rise down the table, validated in the Action"
+    ],
+    "columns": {
+      "id": "Row id",
+      "event_id": "The event",
+      "rank": "Final place, from 1",
+      "points": "Points for that place, decimal(6,1)",
+      "created_at": "Set by Laravel",
+      "updated_at": "Set by Laravel"
+    }
+  },
+  "published_snapshots": {
+    "feature": "PublicRanking",
+    "slug": "public-ranking",
+    "purpose": "Each version of the public standings document, written by the release command or by a department or category republish (D52).",
+    "append_only": "Insert-only; the model refuses every update and delete. Only the local demo purge removes rows (D50)",
+    "edition_scoped": "Directly through edition_id; only the active real edition publishes",
+    "personal_data": "None by rule (FR-PUB-012): department standings only",
+    "checks": [
+      "Unique (edition_id, version)"
+    ],
+    "columns": {
+      "id": "Row id",
+      "edition_id": "The edition",
+      "version": "Previous maximum plus one, read under a row lock",
+      "payload": "The public standings document, also written to storage/app/board/standings.json after commit",
+      "created_at": "Insert time in UTC, from the Action's clock or the database default"
+    }
+  },
+  "result_entries": {
+    "feature": "Submissions",
+    "slug": "submissions",
+    "purpose": "The rank, status and raw score of one entry inside one result version.",
+    "append_only": "Insert-only; the model refuses every update and delete. Only the rehearsal purge removes rows (D40)",
+    "edition_scoped": "Through result_versions.event_id, then events.edition_id",
+    "personal_data": "None",
+    "checks": [
+      "Unique (result_version_id, event_entry_id)",
+      "MySQL check result_entries_rank_matches_status: a competing entry has a rank of 1 or more, every other status has none"
+    ],
+    "columns": {
+      "id": "Row id",
+      "result_version_id": "The version the entry belongs to",
+      "event_entry_id": "The ranked entry",
+      "status": "EntryStatus: competing, forfeit, disqualified, no_show",
+      "rank": "Place, from 1. Null for every status except competing",
+      "raw_score": "Optional raw score, decimal(8,3)",
+      "created_at": "Insert time in UTC, from the Action's clock or the database default"
+    }
+  },
+  "result_versions": {
+    "feature": "Submissions",
+    "slug": "submissions",
+    "purpose": "One version of the result of an event's final ranking or of one round, moving through the COA verification lifecycle.",
+    "append_only": "Content append-only once submitted; only lifecycle columns move (D26). A version still in draft can change any column. The model refuses deletes, and only the rehearsal purge removes rows, clearing reopened_from_id first (D40)",
+    "edition_scoped": "Through events.edition_id",
+    "personal_data": "created_by points to the volunteer; remarks are free text",
+    "checks": [
+      "Stored generated scope_key with unique (event_id, scope_key, version_number)",
+      "Unique client_uuid",
+      "Indexes (state, submitted_at), (release_at, published_at), (created_by, submitted_at)",
+      "Self reference reopened_from_id to result_versions"
+    ],
+    "columns": {
+      "id": "Row id",
+      "event_id": "The event",
+      "round_id": "The round. Null means the event's final ranking (D28)",
+      "scope_key": "Stored generated coalesce(round_id, 0), so version numbers are unique per event and scope",
+      "version_number": "Increases by one per event and scope",
+      "state": "Lifecycle, mutable. VersionState: draft, submitted, under_review, rejected, approved, locked, reopened, superseded, discarded",
+      "corrected": "True on a version created by a COA correction",
+      "client_uuid": "UUID the PWA generated for the submission, unique. Null for system-made versions",
+      "created_by": "Volunteer who submitted it. Null when the system made it (tabulation)",
+      "remarks": "Optional remarks from the volunteer",
+      "client_created_at": "Device clock time. Display only, never used for ordering or rules",
+      "photos_expected": "Number of photos COA waits for before approval, default 0",
+      "reopened_from_id": "The version a reopen copied",
+      "submitted_at": "Lifecycle, set once on submit",
+      "approved_at": "Lifecycle, set once on approval",
+      "release_at": "Lifecycle, approval time plus the release delay",
+      "published_at": "Lifecycle, set once by the release command",
+      "locked_at": "Lifecycle, set once when COA locks the event",
+      "created_at": "Set by Laravel",
+      "updated_at": "Set by Laravel on each lifecycle change"
+    }
+  },
+  "rounds": {
+    "feature": "Scoring",
+    "slug": "scoring",
+    "purpose": "A round of an event, informational or judged, with its official version and performance order.",
+    "append_only": "No; SSG edits rounds, and official_version_id is a mutable pointer",
+    "edition_scoped": "Through events.edition_id",
+    "personal_data": "None",
+    "checks": [
+      "Unique (event_id, sequence)",
+      "Foreign key official_version_id to result_versions, added by migration 000750"
+    ],
+    "columns": {
+      "id": "Row id",
+      "event_id": "The event",
+      "name": "Round name",
+      "sequence": "Order of the round in the event",
+      "kind": "RoundKind: informational, judged. Locked once the event has a result (D44)",
+      "official_version_id": "Pointer to the official version of this round",
+      "entry_order": "JSON list of event_entries ids in performance order, validated in the Action",
+      "created_at": "Set by Laravel",
+      "updated_at": "Set by Laravel"
+    }
+  },
+  "schedule_changes": {
+    "feature": "Events",
+    "slug": "events",
+    "purpose": "The log of every reschedule of a session, with the values before and after.",
+    "append_only": "Insert-only; the model refuses every update and delete",
+    "edition_scoped": "Through event_sessions.event_id, then events.edition_id",
+    "personal_data": "changed_by points to the staff member",
+    "checks": [
+      "Index (event_session_id)"
+    ],
+    "columns": {
+      "id": "Row id",
+      "event_session_id": "The session that moved",
+      "changed_by": "Staff member who moved it",
+      "before": "Session values before the change, JSON",
+      "after": "Session values after the change, JSON",
+      "created_at": "Insert time in UTC, from the Action's clock or the database default"
+    }
+  },
+  "sessions": {
+    "feature": "Framework",
+    "slug": "framework",
+    "purpose": "Laravel's database session store for the four staff panels (SESSION_DRIVER=database).",
+    "append_only": "No; Laravel writes and expires sessions",
+    "edition_scoped": "Not edition data",
+    "personal_data": "User id, IP address and user agent of signed-in staff",
+    "checks": [
+      "Primary key on id",
+      "Indexes on user_id and last_activity. user_id has no foreign key"
+    ],
+    "columns": {
+      "id": "Session id",
+      "user_id": "Signed-in user, null for a guest",
+      "ip_address": "Client IP address",
+      "user_agent": "Client user agent",
+      "payload": "Serialised session data",
+      "last_activity": "Unix time of the last request"
+    }
+  },
+  "settings": {
+    "feature": "Settings",
+    "slug": "settings",
+    "purpose": "Thresholds, feature flags and texts that JPG and SSG change at run time, global or per edition.",
+    "append_only": "No; each change is audited as settings.updated",
+    "edition_scoped": "Optional: edition_id set for an edition value, null for a global value",
+    "personal_data": "None",
+    "checks": [
+      "Stored generated edition_scope with unique (edition_scope, key)",
+      "Foreign key edition_id to editions (added by migration 000410)"
+    ],
+    "columns": {
+      "id": "Row id",
+      "edition_id": "Edition the value applies to. Null for a global value",
+      "edition_scope": "Stored generated coalesce(edition_id, 0), so global keys stay unique",
+      "key": "SettingKey, for example verification.claim_minutes or privacy.notice (14 keys)",
+      "value": "The value as JSON. Defaults live in code",
+      "created_at": "Set by Laravel",
+      "updated_at": "Set by Laravel"
+    }
+  },
+  "standing_snapshots": {
+    "feature": "Standings",
+    "slug": "standings",
+    "purpose": "A computed standings table of an edition for one view; the latest row per edition and view is current.",
+    "append_only": "Insert-only; standings are never edited, only recomputed. The rehearsal purge removes rows",
+    "edition_scoped": "Directly through edition_id",
+    "personal_data": "None",
+    "checks": [
+      "Index (edition_id, view, computed_at)"
+    ],
+    "columns": {
+      "id": "Row id",
+      "edition_id": "The edition",
+      "view": "StandingView: official, projected, released",
+      "computed_at": "Time of the computation, UTC",
+      "rows": "JSON document with schema_version 1 or 2: per-department totals, medals, ranks and the per-event points breakdown",
+      "inputs_hash": "SHA-256 of the canonical inputs. A recompute with the same hash writes no new row",
+      "created_at": "Insert time in UTC, from the Action's clock or the database default"
+    }
+  },
+  "tabulations": {
+    "feature": "Judging",
+    "slug": "judging",
+    "purpose": "The result of combining the locked judge scores of a round, and the result version it produced.",
+    "append_only": "Insert-only; the model refuses every update and delete. Only the rehearsal purge removes rows (D40)",
+    "edition_scoped": "Through rounds.event_id, then events.edition_id",
+    "personal_data": "None",
+    "checks": [
+      "Index (round_id)"
+    ],
+    "columns": {
+      "id": "Row id",
+      "round_id": "The round",
+      "method": "JudgeMethod used",
+      "inputs_hash": "SHA-256 of the canonical inputs. The same inputs reuse the existing tabulation",
+      "output": "JSON of the computed ranking and scores",
+      "result_version_id": "The system-made result version it created",
+      "created_at": "Insert time in UTC, from the Action's clock or the database default"
+    }
+  },
+  "tie_break_rules": {
+    "feature": "Editions",
+    "slug": "editions",
+    "purpose": "The ordered tie-break list of an edition (D14).",
+    "append_only": "No; SSG saves the whole list, and a save recomputes standings",
+    "edition_scoped": "Directly through edition_id",
+    "personal_data": "None",
+    "checks": [
+      "Unique (edition_id, position)",
+      "MySQL check tie_break_rules_single_parameter: event_rank sets only param_event_id, category_points sets only param_category_id, other types set neither"
+    ],
+    "columns": {
+      "id": "Row id",
+      "edition_id": "The edition",
+      "position": "Order of the rule. total_points is always position 1",
+      "rule_type": "TieRuleType: total_points, gold_count, silver_count, bronze_count, event_rank, category_points, fewer_forfeits, manual",
+      "param_event_id": "Event compared by an event_rank rule",
+      "param_category_id": "Category compared by a category_points rule",
+      "created_at": "Set by Laravel",
+      "updated_at": "Set by Laravel"
+    }
+  },
+  "tie_decisions": {
+    "feature": "Standings",
+    "slug": "standings",
+    "purpose": "A manual order COA recorded for departments that every tie-break rule left tied.",
+    "append_only": "Insert-only; the model refuses every update and delete. The rehearsal purge removes rows",
+    "edition_scoped": "Directly through edition_id",
+    "personal_data": "decided_by points to the COA member",
+    "checks": [
+      "Index (edition_id)"
+    ],
+    "columns": {
+      "id": "Row id",
+      "edition_id": "The edition",
+      "department_ids": "JSON list of the tied department ids",
+      "decided_order": "JSON list of the same ids in the decided order",
+      "decided_by": "COA member who decided",
+      "reason": "Reason for the decision",
+      "created_at": "Insert time in UTC, from the Action's clock or the database default"
+    }
+  },
+  "unlock_requests": {
+    "feature": "Judging",
+    "slug": "judging",
+    "purpose": "SSG's request that COA unlock a judge's locked round, and COA's answer (OI-27 default design).",
+    "append_only": "One update only, while pending: the answer columns. The model refuses anything after that and every delete. The rehearsal purge removes rows (D40)",
+    "edition_scoped": "Through rounds.event_id, then events.edition_id",
+    "personal_data": "requested_by and answered_by point to staff; reasons are free text",
+    "checks": [
+      "Index (status, created_at)"
+    ],
+    "columns": {
+      "id": "Row id",
+      "judge_assignment_id": "The judge seat",
+      "round_id": "The round",
+      "requested_by": "SSG officer who asked",
+      "reason": "Why the unlock is needed",
+      "status": "UnlockRequestStatus: pending, approved, declined",
+      "answered_by": "COA member who answered",
+      "answered_at": "Time of the answer",
+      "answer_reason": "COA's reason",
+      "created_at": "Insert time in UTC, from the Action's clock or the database default"
+    }
+  },
+  "users": {
+    "feature": "Accounts",
+    "slug": "accounts",
+    "purpose": "Staff and volunteer accounts, each with exactly one role.",
+    "append_only": "No; JPG and SSG edit, deactivate and reactivate accounts. The table has a soft delete column, but no Action deletes a user on 2026-11-05",
+    "edition_scoped": "Global",
+    "personal_data": "Name, username, email, optional department, password hash",
+    "checks": [
+      "Unique username and unique email (email may be null)",
+      "Index (role)",
+      "Foreign key department_id to departments"
+    ],
+    "columns": {
+      "id": "Row id",
+      "name": "Display name",
+      "username": "Login name, unique, lower case, 3 to 64 characters of a-z 0-9 . _ - (enforced by the Actions)",
+      "email": "Email address, unique. Required for staff by validation, empty for volunteers",
+      "email_verified_at": "Starter column, unused",
+      "password": "Password hash. Generated passwords are shown once",
+      "role": "Role: jpg_admin, ssg_officer, coa_member, tvp_staff, volunteer (default)",
+      "department_id": "Optional department of a volunteer",
+      "active": "False blocks sign-in and revokes tokens and sessions. Default true. Deactivation replaces deletion",
+      "must_change_password": "True until the user changes a generated password. Default true",
+      "remember_token": "Laravel remember-me token. Starter column",
+      "created_at": "Set by Laravel",
+      "updated_at": "Set by Laravel",
+      "deleted_at": "Soft delete column. No Action sets it on 2026-11-05"
+    }
+  },
+  "venues": {
+    "feature": "Directory",
+    "slug": "directory",
+    "purpose": "The places where sessions happen.",
+    "append_only": "No; SSG edits them",
+    "edition_scoped": "Global, shared by every edition",
+    "personal_data": "None",
+    "checks": [
+      "Unique name",
+      "A venue that a session uses cannot be deleted (foreign key)"
+    ],
+    "columns": {
+      "id": "Row id",
+      "name": "Venue name, unique",
+      "notes": "Optional notes",
+      "created_at": "Set by Laravel",
+      "updated_at": "Set by Laravel"
+    }
+  },
+  "verification_claims": {
+    "feature": "Verification",
+    "slug": "verification",
+    "purpose": "The soft claim a COA member holds on a result version under review, so two members do not do the same work.",
+    "append_only": "Ephemeral; deleted on release, on expiry by sems:verification:expire-claims, or when a version is superseded",
+    "edition_scoped": "Through result_versions.event_id, then events.edition_id",
+    "personal_data": "claimed_by points to the COA member",
+    "checks": [
+      "Unique result_version_id: one claim per version",
+      "Index (expires_at)"
+    ],
+    "columns": {
+      "id": "Row id",
+      "result_version_id": "The claimed version",
+      "claimed_by": "COA member holding the claim",
+      "claimed_at": "Time of the claim, UTC",
+      "expires_at": "Claim time plus verification.claim_minutes (default 10)"
+    }
+  },
+  "verification_decisions": {
+    "feature": "Verification",
+    "slug": "verification",
+    "purpose": "One row per lifecycle transition from the first COA action onward, and per COA note.",
+    "append_only": "Insert-only; the model refuses every update and delete. Only the rehearsal purge removes rows",
+    "edition_scoped": "Through result_versions.event_id, then events.edition_id",
+    "personal_data": "decided_by points to the COA member; the reason is free text",
+    "checks": [
+      "Index (result_version_id)"
+    ],
+    "columns": {
+      "id": "Row id",
+      "result_version_id": "The version the decision is about",
+      "decided_by": "COA member. Null when the system acted (claim expiry, supersede)",
+      "decision": "VerificationDecision: opened, claim_expired, approved, corrected_approved, rejected, locked, reopened, reopen_approved, reopen_discarded, superseded, forfeit_confirmed, disqualified, photo_waived, note",
+      "from_state": "VersionState before the transition. Null for a note",
+      "to_state": "VersionState after the transition. Null for a note",
+      "reason": "Required for reject, correct, reopen, discard, disqualify and photo waiver",
+      "created_at": "Insert time in UTC, from the Action's clock or the database default"
+    }
+  },
+  "volunteer_assignments": {
+    "feature": "Events",
+    "slug": "events",
+    "purpose": "Which volunteers may submit results for an event, with at most one primary.",
+    "append_only": "No; SSG assigns and removes volunteers",
+    "edition_scoped": "Through events.edition_id",
+    "personal_data": "Links a volunteer to an event",
+    "checks": [
+      "Unique (event_id, user_id)",
+      "Stored generated primary_slot with unique (event_id, primary_slot): one primary volunteer per event"
+    ],
+    "columns": {
+      "id": "Row id",
+      "event_id": "The event",
+      "user_id": "The volunteer",
+      "is_primary": "True for the primary volunteer. Default false",
+      "primary_slot": "Stored generated: 1 when is_primary, else null. Carries the one-primary rule",
+      "created_at": "Set by Laravel",
+      "updated_at": "Set by Laravel"
+    }
+  }
+}

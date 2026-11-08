@@ -5,7 +5,7 @@
 | Topic | The record of architecture decisions with their status, reasons and rejected options |
 | Answers | Why a technology or structure was chosen. Which decision replaced which. What was rejected |
 | Owns IDs | `ADR-01` to `ADR-43` |
-| Related | [26-decisions.md](26-decisions.md) (product and process decisions D1 to D51), [06-tech-stack.md](06-tech-stack.md), [04-architecture.md](04-architecture.md) |
+| Related | [26-decisions.md](26-decisions.md) (product and process decisions D1 to D52), [06-tech-stack.md](06-tech-stack.md), [04-architecture.md](04-architecture.md) |
 | Status | ADR-01 to ADR-43, checked 2026-11-01. ADR-34 lists the SEMS-18 contracts (2026-11-02). ADR-39 notes the SEMS-19 republish (2026-11-03, D52). Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections L, N and O |
 
 A superseded ADR keeps its number and its text. The status column says what replaced it. IDs are never reused.

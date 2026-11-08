@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1400" viewBox="0 0 1300 1400">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" fill="#222222"/>
+</marker>
+</defs>
+<rect width="1300" height="1400" fill="#ffffff"/>
+
+<text x="40" y="30" font-family="Arial" font-size="24" font-weight="bold" fill="#222222">Ticket branch (developer machine)</text>
+<text x="720" y="30" font-family="Arial" font-size="24" font-weight="bold" fill="#222222">Gates and approvals</text>
+
+<rect x="40" y="50" width="560" height="100" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<text x="60" y="90" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">1. Ticket in Jira</text>
+<text x="60" y="128" font-family="Arial" font-size="22" fill="#222222">SEMS-# with the feature details</text>
+
+<line x1="320" y1="150" x2="320" y2="196" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="336" y="180" font-family="Arial" font-size="22" fill="#222222">read CLAUDE.md and docs</text>
+
+<rect x="40" y="200" width="560" height="130" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<text x="60" y="240" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">2. CLARIFY gate</text>
+<text x="60" y="278" font-family="Arial" font-size="22" fill="#222222">Numbered questions with defaults</text>
+<text x="60" y="312" font-family="Arial" font-size="22" fill="#222222">Work stops until the owner answers</text>
+
+<rect x="720" y="200" width="540" height="130" fill="#ffffff" stroke="#222222" stroke-width="2" stroke-dasharray="10 6"/>
+<text x="740" y="240" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">Owner</text>
+<text x="740" y="278" font-family="Arial" font-size="22" fill="#222222">Project lead, or SSG or COA for rules</text>
+<text x="740" y="312" font-family="Arial" font-size="22" fill="#222222">Answers or says "use defaults"</text>
+
+<line x1="600" y1="245" x2="716" y2="245" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="612" y="234" font-family="Arial" font-size="22" fill="#222222">asks</text>
+<line x1="720" y1="295" x2="604" y2="295" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="612" y="324" font-family="Arial" font-size="22" fill="#222222">answers</text>
+
+<line x1="320" y1="330" x2="320" y2="376" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="336" y="360" font-family="Arial" font-size="22" fill="#222222">answers recorded</text>
+
+<rect x="40" y="380" width="560" height="100" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<text x="60" y="420" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">3. Branch from main</text>
+<text x="60" y="458" font-family="Arial" font-size="22" fill="#222222">type/SEMS-#-short-name</text>
+
+<line x1="320" y1="480" x2="320" y2="526" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="336" y="510" font-family="Arial" font-size="22" fill="#222222">code and tests</text>
+
+<rect x="40" y="530" width="560" height="130" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<text x="60" y="570" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">4. Commit code and tests</text>
+<text x="60" y="608" font-family="Arial" font-size="22" fill="#222222">One logical change per commit</text>
+<text x="60" y="642" font-family="Arial" font-size="22" fill="#222222">Files staged by path</text>
+
+<rect x="720" y="465" width="540" height="160" fill="#f2f2f2" stroke="#222222" stroke-width="2"/>
+<text x="740" y="508" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">pre-commit hook</text>
+<text x="740" y="544" font-family="Arial" font-size="22" fill="#222222">Refuses a partly staged file</text>
+<text x="740" y="578" font-family="Arial" font-size="22" fill="#222222">Rector, ide-helper, Pint, vp check</text>
+<text x="740" y="610" font-family="Arial" font-size="22" fill="#222222">then re-stages the staged files</text>
+
+<rect x="720" y="645" width="540" height="100" fill="#f2f2f2" stroke="#222222" stroke-width="2"/>
+<text x="740" y="683" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">commit-msg hook</text>
+<text x="740" y="721" font-family="Arial" font-size="22" fill="#222222">Subject: type: [SEMS-#] Action item</text>
+
+<line x1="600" y1="560" x2="716" y2="560" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="616" y="549" font-family="Arial" font-size="22" fill="#222222">runs</text>
+<line x1="560" y1="660" x2="560" y2="695" stroke="#222222" stroke-width="2"/>
+<line x1="560" y1="695" x2="716" y2="695" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="600" y="724" font-family="Arial" font-size="22" fill="#222222">then</text>
+
+<line x1="320" y1="660" x2="320" y2="756" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="336" y="700" font-family="Arial" font-size="22" fill="#222222">same branch</text>
+<text x="40" y="720" font-family="Arial" font-size="22" fill="#555555">A failed hook: fix the cause,</text>
+<text x="40" y="746" font-family="Arial" font-size="22" fill="#555555">never skip it</text>
+
+<rect x="40" y="760" width="560" height="160" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<text x="60" y="800" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">5. Commit the docs</text>
+<text x="60" y="838" font-family="Arial" font-size="22" fill="#222222">The doc that owns each fact</text>
+<text x="60" y="870" font-family="Arial" font-size="22" fill="#222222">D, ADR, OI and change-log rows</text>
+<text x="60" y="902" font-family="Arial" font-size="22" fill="#222222">CLAUDE.md state, queue and drift</text>
+
+<line x1="320" y1="920" x2="320" y2="966" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="336" y="950" font-family="Arial" font-size="22" fill="#222222">git push</text>
+
+<rect x="40" y="970" width="560" height="100" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<text x="60" y="1010" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">6. Push the branch</text>
+<text x="60" y="1048" font-family="Arial" font-size="22" fill="#222222">Only after the full gate passes</text>
+
+<rect x="720" y="970" width="540" height="100" fill="#f2f2f2" stroke="#222222" stroke-width="2"/>
+<text x="740" y="1008" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">pre-push hook</text>
+<text x="740" y="1046" font-family="Arial" font-size="22" fill="#222222">composer ci:check, the full gate</text>
+
+<line x1="600" y1="1020" x2="716" y2="1020" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="616" y="1009" font-family="Arial" font-size="22" fill="#222222">runs</text>
+
+<line x1="320" y1="1070" x2="320" y2="1116" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="336" y="1100" font-family="Arial" font-size="22" fill="#222222">open on GitHub</text>
+
+<rect x="40" y="1120" width="560" height="100" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<text x="60" y="1160" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">7. Pull request</text>
+<text x="60" y="1198" font-family="Arial" font-size="22" fill="#222222">[SEMS-#] Type: Short title</text>
+
+<rect x="720" y="1100" width="540" height="200" fill="#d9d9d9" stroke="#222222" stroke-width="2"/>
+<text x="740" y="1136" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">GitHub Actions</text>
+<rect x="740" y="1150" width="500" height="64" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<text x="756" y="1191" font-family="Arial" font-size="22" fill="#222222">ci job: SQLite, composer ci:check</text>
+<rect x="740" y="1224" width="500" height="64" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<text x="756" y="1265" font-family="Arial" font-size="22" fill="#222222">mysql job: MySQL 8.4, full suite</text>
+
+<line x1="600" y1="1170" x2="716" y2="1170" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="608" y="1159" font-family="Arial" font-size="22" fill="#222222">triggers</text>
+
+<rect x="40" y="1280" width="560" height="100" fill="#ffffff" stroke="#1b5e20" stroke-width="4"/>
+<text x="60" y="1320" font-family="Arial" font-size="26" font-weight="bold" fill="#1b5e20">8. Merge into main</text>
+<text x="60" y="1358" font-family="Arial" font-size="22" fill="#222222">Merge pull request #N</text>
+
+<line x1="320" y1="1220" x2="320" y2="1276" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="336" y="1254" font-family="Arial" font-size="22" fill="#222222">lead reviews</text>
+
+<polyline points="990,1300 990,1330 604,1330" fill="none" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="700" y="1360" font-family="Arial" font-size="22" fill="#222222">both jobs green</text>
+</svg>

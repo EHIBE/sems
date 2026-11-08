@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1240" viewBox="0 0 1300 1240">
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222222"/></marker></defs>
+<rect x="0" y="0" width="1300" height="1240" fill="#ffffff"/>
+<text x="20" y="238" font-family="Arial" font-size="22" font-weight="bold" text-anchor="start" fill="#222222">From (row) uses</text>
+<text x="760.0" y="30" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" fill="#222222">To (column): may use its Actions, Contracts, DTOs, Enums, Events, Exceptions</text>
+<text x="292.0" y="240" font-family="Arial" font-size="22" text-anchor="start" fill="#222222" transform="rotate(-90 292.0 240)">Accounts</text>
+<text x="360.0" y="240" font-family="Arial" font-size="22" text-anchor="start" fill="#222222" transform="rotate(-90 360.0 240)">Editions</text>
+<text x="428.0" y="240" font-family="Arial" font-size="22" text-anchor="start" fill="#222222" transform="rotate(-90 428.0 240)">Directory</text>
+<text x="496.0" y="240" font-family="Arial" font-size="22" text-anchor="start" fill="#222222" transform="rotate(-90 496.0 240)">Settings</text>
+<text x="564.0" y="240" font-family="Arial" font-size="22" text-anchor="start" fill="#222222" transform="rotate(-90 564.0 240)">Audit</text>
+<text x="632.0" y="240" font-family="Arial" font-size="22" text-anchor="start" fill="#222222" transform="rotate(-90 632.0 240)">Events</text>
+<text x="700.0" y="240" font-family="Arial" font-size="22" text-anchor="start" fill="#222222" transform="rotate(-90 700.0 240)">Submissions</text>
+<text x="768.0" y="240" font-family="Arial" font-size="22" text-anchor="start" fill="#222222" transform="rotate(-90 768.0 240)">Scoring</text>
+<text x="836.0" y="240" font-family="Arial" font-size="22" text-anchor="start" fill="#222222" transform="rotate(-90 836.0 240)">Judging</text>
+<text x="904.0" y="240" font-family="Arial" font-size="22" text-anchor="start" fill="#222222" transform="rotate(-90 904.0 240)">Verification</text>
+<text x="972.0" y="240" font-family="Arial" font-size="22" text-anchor="start" fill="#222222" transform="rotate(-90 972.0 240)">Standings</text>
+<text x="1040.0" y="240" font-family="Arial" font-size="22" text-anchor="start" fill="#222222" transform="rotate(-90 1040.0 240)">PublicRanking</text>
+<text x="1108.0" y="240" font-family="Arial" font-size="22" text-anchor="start" fill="#222222" transform="rotate(-90 1108.0 240)">Notifications</text>
+<text x="1176.0" y="240" font-family="Arial" font-size="22" text-anchor="start" fill="#222222" transform="rotate(-90 1176.0 240)">Health</text>
+<text x="1244.0" y="240" font-family="Arial" font-size="22" text-anchor="start" fill="#222222" transform="rotate(-90 1244.0 240)">Reporting</text>
+<text x="20" y="284" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">Accounts</text>
+<rect x="250" y="250" width="68" height="52" rx="0" fill="#d9d9d9" stroke="#d9d9d9" stroke-width="2"/>
+<rect x="404.0" y="260.0" width="32" height="32" rx="3" fill="#1b5e20" stroke="#222222" stroke-width="2"/>
+<text x="420.0" y="284.0" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" fill="#ffffff">A</text>
+<text x="20" y="336" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">Editions</text>
+<rect x="318" y="302" width="68" height="52" rx="0" fill="#d9d9d9" stroke="#d9d9d9" stroke-width="2"/>
+<rect x="473.0" y="313.0" width="30" height="30" rx="3" fill="#ffffff" stroke="#555555" stroke-width="2" stroke-dasharray="12 8"/>
+<text x="20" y="388" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">Directory</text>
+<rect x="386" y="354" width="68" height="52" rx="0" fill="#d9d9d9" stroke="#d9d9d9" stroke-width="2"/>
+<text x="20" y="440" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">Settings</text>
+<rect x="454" y="406" width="68" height="52" rx="0" fill="#d9d9d9" stroke="#d9d9d9" stroke-width="2"/>
+<text x="20" y="492" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">Audit</text>
+<rect x="522" y="458" width="68" height="52" rx="0" fill="#d9d9d9" stroke="#d9d9d9" stroke-width="2"/>
+<text x="20" y="544" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">Events</text>
+<rect x="268.0" y="520.0" width="32" height="32" rx="3" fill="#222222" stroke="#222222" stroke-width="2"/>
+<rect x="336.0" y="520.0" width="32" height="32" rx="3" fill="#222222" stroke="#222222" stroke-width="2"/>
+<rect x="404.0" y="520.0" width="32" height="32" rx="3" fill="#222222" stroke="#222222" stroke-width="2"/>
+<rect x="541.0" y="521.0" width="30" height="30" rx="3" fill="#ffffff" stroke="#555555" stroke-width="2" stroke-dasharray="12 8"/>
+<rect x="590" y="510" width="68" height="52" rx="0" fill="#d9d9d9" stroke="#d9d9d9" stroke-width="2"/>
+<text x="20" y="596" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">Submissions</text>
+<rect x="268.0" y="572.0" width="32" height="32" rx="3" fill="#222222" stroke="#222222" stroke-width="2"/>
+<rect x="541.0" y="573.0" width="30" height="30" rx="3" fill="#ffffff" stroke="#555555" stroke-width="2" stroke-dasharray="12 8"/>
+<rect x="608.0" y="572.0" width="32" height="32" rx="3" fill="#222222" stroke="#222222" stroke-width="2"/>
+<rect x="658" y="562" width="68" height="52" rx="0" fill="#d9d9d9" stroke="#d9d9d9" stroke-width="2"/>
+<rect x="744.0" y="572.0" width="32" height="32" rx="3" fill="#1b5e20" stroke="#222222" stroke-width="2"/>
+<text x="760.0" y="596.0" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" fill="#ffffff">A</text>
+<text x="20" y="648" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">Scoring</text>
+<rect x="608.0" y="624.0" width="32" height="32" rx="3" fill="#222222" stroke="#222222" stroke-width="2"/>
+<rect x="726" y="614" width="68" height="52" rx="0" fill="#d9d9d9" stroke="#d9d9d9" stroke-width="2"/>
+<text x="20" y="700" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">Judging</text>
+<rect x="268.0" y="676.0" width="32" height="32" rx="3" fill="#222222" stroke="#222222" stroke-width="2"/>
+<rect x="541.0" y="677.0" width="30" height="30" rx="3" fill="#ffffff" stroke="#555555" stroke-width="2" stroke-dasharray="12 8"/>
+<rect x="608.0" y="676.0" width="32" height="32" rx="3" fill="#222222" stroke="#222222" stroke-width="2"/>
+<rect x="676.0" y="676.0" width="32" height="32" rx="3" fill="#222222" stroke="#222222" stroke-width="2"/>
+<rect x="744.0" y="676.0" width="32" height="32" rx="3" fill="#222222" stroke="#222222" stroke-width="2"/>
+<rect x="794" y="666" width="68" height="52" rx="0" fill="#d9d9d9" stroke="#d9d9d9" stroke-width="2"/>
+<text x="20" y="752" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">Verification</text>
+<rect x="268.0" y="728.0" width="32" height="32" rx="3" fill="#ffffff" stroke="#222222" stroke-width="3"/>
+<text x="284.0" y="752.0" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" fill="#222222">C</text>
+<rect x="336.0" y="728.0" width="32" height="32" rx="3" fill="#222222" stroke="#222222" stroke-width="2"/>
+<rect x="473.0" y="729.0" width="30" height="30" rx="3" fill="#ffffff" stroke="#555555" stroke-width="2" stroke-dasharray="12 8"/>
+<rect x="541.0" y="729.0" width="30" height="30" rx="3" fill="#ffffff" stroke="#555555" stroke-width="2" stroke-dasharray="12 8"/>
+<rect x="608.0" y="728.0" width="32" height="32" rx="3" fill="#222222" stroke="#222222" stroke-width="2"/>
+<rect x="676.0" y="728.0" width="32" height="32" rx="3" fill="#222222" stroke="#222222" stroke-width="2"/>
+<rect x="744.0" y="728.0" width="32" height="32" rx="3" fill="#222222" stroke="#222222" stroke-width="2"/>
+<rect x="862" y="718" width="68" height="52" rx="0" fill="#d9d9d9" stroke="#d9d9d9" stroke-width="2"/>
+<rect x="948.0" y="728.0" width="32" height="32" rx="3" fill="#222222" stroke="#222222" stroke-width="2"/>
+<text x="20" y="804" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">Standings</text>
+<rect x="336.0" y="780.0" width="32" height="32" rx="3" fill="#222222" stroke="#222222" stroke-width="2"/>
+<rect x="608.0" y="780.0" width="32" height="32" rx="3" fill="#222222" stroke="#222222" stroke-width="2"/>
+<rect x="676.0" y="780.0" width="32" height="32" rx="3" fill="#222222" stroke="#222222" stroke-width="2"/>
+<rect x="744.0" y="780.0" width="32" height="32" rx="3" fill="#222222" stroke="#222222" stroke-width="2"/>
+<rect x="930" y="770" width="68" height="52" rx="0" fill="#d9d9d9" stroke="#d9d9d9" stroke-width="2"/>
+<text x="20" y="856" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">PublicRanking</text>
+<rect x="336.0" y="832.0" width="32" height="32" rx="3" fill="#222222" stroke="#222222" stroke-width="2"/>
+<rect x="404.0" y="832.0" width="32" height="32" rx="3" fill="#1b5e20" stroke="#222222" stroke-width="2"/>
+<text x="420.0" y="856.0" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" fill="#ffffff">A</text>
+<rect x="473.0" y="833.0" width="30" height="30" rx="3" fill="#ffffff" stroke="#555555" stroke-width="2" stroke-dasharray="12 8"/>
+<rect x="541.0" y="833.0" width="30" height="30" rx="3" fill="#ffffff" stroke="#555555" stroke-width="2" stroke-dasharray="12 8"/>
+<rect x="676.0" y="832.0" width="32" height="32" rx="3" fill="#222222" stroke="#222222" stroke-width="2"/>
+<rect x="948.0" y="832.0" width="32" height="32" rx="3" fill="#222222" stroke="#222222" stroke-width="2"/>
+<rect x="998" y="822" width="68" height="52" rx="0" fill="#d9d9d9" stroke="#d9d9d9" stroke-width="2"/>
+<text x="20" y="908" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">Notifications</text>
+<rect x="268.0" y="884.0" width="32" height="32" rx="3" fill="#222222" stroke="#222222" stroke-width="2"/>
+<rect x="336.0" y="884.0" width="32" height="32" rx="3" fill="#ffffff" stroke="#222222" stroke-width="3"/>
+<text x="352.0" y="908.0" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" fill="#222222">C</text>
+<rect x="473.0" y="885.0" width="30" height="30" rx="3" fill="#ffffff" stroke="#555555" stroke-width="2" stroke-dasharray="12 8"/>
+<rect x="608.0" y="884.0" width="32" height="32" rx="3" fill="#ffffff" stroke="#222222" stroke-width="3"/>
+<text x="624.0" y="908.0" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" fill="#222222">C</text>
+<text x="692.0" y="908.0" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" fill="#555555">e</text>
+<rect x="812.0" y="884.0" width="32" height="32" rx="3" fill="#ffffff" stroke="#222222" stroke-width="3"/>
+<text x="828.0" y="908.0" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" fill="#222222">C</text>
+<text x="896.0" y="908.0" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" fill="#555555">e</text>
+<text x="1032.0" y="908.0" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" fill="#555555">e</text>
+<rect x="1066" y="874" width="68" height="52" rx="0" fill="#d9d9d9" stroke="#d9d9d9" stroke-width="2"/>
+<text x="1168.0" y="908.0" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" fill="#555555">e</text>
+<text x="20" y="960" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">Health</text>
+<rect x="336.0" y="936.0" width="32" height="32" rx="3" fill="#ffffff" stroke="#222222" stroke-width="3"/>
+<text x="352.0" y="960.0" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" fill="#222222">C</text>
+<rect x="676.0" y="936.0" width="32" height="32" rx="3" fill="#ffffff" stroke="#222222" stroke-width="3"/>
+<text x="692.0" y="960.0" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" fill="#222222">C</text>
+<text x="964.0" y="960.0" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" fill="#555555">e</text>
+<text x="1032.0" y="960.0" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" fill="#555555">e</text>
+<rect x="1134" y="926" width="68" height="52" rx="0" fill="#d9d9d9" stroke="#d9d9d9" stroke-width="2"/>
+<text x="20" y="1012" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">Reporting</text>
+<rect x="1202" y="978" width="68" height="52" rx="0" fill="#d9d9d9" stroke="#d9d9d9" stroke-width="2"/>
+<line x1="250" y1="250" x2="1270" y2="250" stroke="#222222" stroke-width="4"/>
+<line x1="250" y1="250" x2="250" y2="1030" stroke="#222222" stroke-width="4"/>
+<line x1="250" y1="302" x2="1270" y2="302" stroke="#d9d9d9" stroke-width="2"/>
+<line x1="318" y1="250" x2="318" y2="1030" stroke="#d9d9d9" stroke-width="2"/>
+<line x1="250" y1="354" x2="1270" y2="354" stroke="#d9d9d9" stroke-width="2"/>
+<line x1="386" y1="250" x2="386" y2="1030" stroke="#d9d9d9" stroke-width="2"/>
+<line x1="250" y1="406" x2="1270" y2="406" stroke="#d9d9d9" stroke-width="2"/>
+<line x1="454" y1="250" x2="454" y2="1030" stroke="#d9d9d9" stroke-width="2"/>
+<line x1="250" y1="458" x2="1270" y2="458" stroke="#d9d9d9" stroke-width="2"/>
+<line x1="522" y1="250" x2="522" y2="1030" stroke="#d9d9d9" stroke-width="2"/>
+<line x1="250" y1="510" x2="1270" y2="510" stroke="#222222" stroke-width="4"/>
+<line x1="590" y1="250" x2="590" y2="1030" stroke="#222222" stroke-width="4"/>
+<line x1="250" y1="562" x2="1270" y2="562" stroke="#d9d9d9" stroke-width="2"/>
+<line x1="658" y1="250" x2="658" y2="1030" stroke="#d9d9d9" stroke-width="2"/>
+<line x1="250" y1="614" x2="1270" y2="614" stroke="#d9d9d9" stroke-width="2"/>
+<line x1="726" y1="250" x2="726" y2="1030" stroke="#d9d9d9" stroke-width="2"/>
+<line x1="250" y1="666" x2="1270" y2="666" stroke="#d9d9d9" stroke-width="2"/>
+<line x1="794" y1="250" x2="794" y2="1030" stroke="#d9d9d9" stroke-width="2"/>
+<line x1="250" y1="718" x2="1270" y2="718" stroke="#222222" stroke-width="4"/>
+<line x1="862" y1="250" x2="862" y2="1030" stroke="#222222" stroke-width="4"/>
+<line x1="250" y1="770" x2="1270" y2="770" stroke="#d9d9d9" stroke-width="2"/>
+<line x1="930" y1="250" x2="930" y2="1030" stroke="#d9d9d9" stroke-width="2"/>
+<line x1="250" y1="822" x2="1270" y2="822" stroke="#d9d9d9" stroke-width="2"/>
+<line x1="998" y1="250" x2="998" y2="1030" stroke="#d9d9d9" stroke-width="2"/>
+<line x1="250" y1="874" x2="1270" y2="874" stroke="#d9d9d9" stroke-width="2"/>
+<line x1="1066" y1="250" x2="1066" y2="1030" stroke="#d9d9d9" stroke-width="2"/>
+<line x1="250" y1="926" x2="1270" y2="926" stroke="#d9d9d9" stroke-width="2"/>
+<line x1="1134" y1="250" x2="1134" y2="1030" stroke="#d9d9d9" stroke-width="2"/>
+<line x1="250" y1="978" x2="1270" y2="978" stroke="#d9d9d9" stroke-width="2"/>
+<line x1="1202" y1="250" x2="1202" y2="1030" stroke="#d9d9d9" stroke-width="2"/>
+<line x1="250" y1="1030" x2="1270" y2="1030" stroke="#222222" stroke-width="4"/>
+<line x1="1270" y1="250" x2="1270" y2="1030" stroke="#222222" stroke-width="4"/>
+<rect x="252" y="980" width="948" height="48" rx="0" fill="#f2f2f2" stroke="#f2f2f2" stroke-width="2"/>
+<text x="262" y="1012" font-family="Arial" font-size="22" font-style="italic" text-anchor="start" fill="#222222">Read side: may use the public namespaces of every feature. Not built</text>
+<line x1="20" y1="510" x2="250" y2="510" stroke="#222222" stroke-width="4"/>
+<line x1="20" y1="718" x2="250" y2="718" stroke="#222222" stroke-width="4"/>
+<rect x="24" y="1064" width="32" height="32" rx="3" fill="#222222" stroke="#222222" stroke-width="2"/>
+<text x="70" y="1088" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">In the first map and imported today (24)</text>
+<rect x="24" y="1114" width="32" height="32" rx="3" fill="#1b5e20" stroke="#222222" stroke-width="2"/>
+<text x="40" y="1138" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" fill="#ffffff">A</text>
+<text x="70" y="1138" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">Added later, approved and imported (D39, D52) (3)</text>
+<rect x="24" y="1164" width="32" height="32" rx="3" fill="#ffffff" stroke="#222222" stroke-width="3"/>
+<text x="40" y="1188" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" fill="#222222">C</text>
+<text x="70" y="1188" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">Added by the build, to confirm (OI-65) (5)</text>
+<rect x="665" y="1065" width="30" height="30" rx="3" fill="#ffffff" stroke="#555555" stroke-width="2" stroke-dasharray="12 8"/>
+<text x="710" y="1088" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">Allowed, not imported today (9)</text>
+<text x="680" y="1138" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" fill="#555555">e</text>
+<text x="710" y="1138" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">Events only, through the listener rule</text>
+<rect x="664" y="1164" width="32" height="32" rx="0" fill="#d9d9d9" stroke="#d9d9d9" stroke-width="2"/>
+<text x="710" y="1188" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">Same feature. Thick lines separate the tiers</text>
+</svg>

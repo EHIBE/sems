@@ -2,7 +2,7 @@
 
 Map of which file answers which question. The numbered files are written for AI readers first: one topic per file, stable IDs, tables, Mermaid, no duplicated facts. Link instead of repeating. Human readers start at [For human readers](#for-human-readers).
 
-Status: map and read order checked 2026-11-01 (SEMS-16). Task index row for the overall scoring method added 2026-11-02 (SEMS-18), and for department and category identity 2026-11-03 (SEMS-19). History in [30-change-log.md](30-change-log.md) sections L, N and O.
+Status: map and read order checked 2026-11-01 (SEMS-16). Task index row for the overall scoring method added 2026-11-02 (SEMS-18), and for department and category identity 2026-11-03 (SEMS-19). The Word SSDLC set in `ssdlc/` and its map and reader rows added 2026-11-06 (SEMS-20). History in [30-change-log.md](30-change-log.md) sections L, N and O.
 
 ## Read order for a task
 
@@ -35,6 +35,7 @@ Which files to read for a kind of task, in order. Code paths are the places to r
 | Dependencies | [06-tech-stack.md](06-tech-stack.md), the drift list in [../CLAUDE.md](../CLAUDE.md) | `composer.json`, `composer.lock`, `package.json`, `package-lock.json` |
 | Planning, status or next steps | [21-delivery-plan.md](21-delivery-plan.md) (plan to the event), [22-risks-and-contingencies.md](22-risks-and-contingencies.md), [27-open-items.md](27-open-items.md), [26-decisions.md](26-decisions.md) | none |
 | Docs work | This map, [28-glossary.md](28-glossary.md), [30-change-log.md](30-change-log.md), [prompts/feature-prompt.md](prompts/feature-prompt.md) | none |
+| Rebuild or change the Word SSDLC documents | [ssdlc/source/AUTHORING.md](ssdlc/source/AUTHORING.md), then the numbered file that owns the changed fact | `docs/ssdlc/source` (outlines, figures, `build.py`, `finalize.py`, `check.py`), `docs/format/document-format.docx` |
 
 ## Which file answers which question
 
@@ -75,6 +76,7 @@ Which files to read for a kind of task, in order. Code paths are the places to r
 | How to add an endpoint, a panel action, an Action, an engine, a migration, a channel, a matrix row, a PWA screen or a command | [31-agent-recipes.md](31-agent-recipes.md) |
 | What were the original inputs | [reference/README.md](reference/README.md) |
 | Which prompt template starts a ticket | [prompts/feature-prompt.md](prompts/feature-prompt.md) |
+| Where the formal SSDLC documents are (charter, SRS, design, database, interfaces, threat model, risk, privacy, tests, operations) | [ssdlc/](ssdlc/), starting at `00-sems-document-register.docx` |
 
 ## For human readers
 
@@ -93,6 +95,8 @@ Plain-language guides in [guides/](guides/). Each names its reader in the first 
 | Anyone asking how a score reaches the board | [guides/result-journey.md](guides/result-journey.md) |
 | New JPG developers | [guides/developer-onboarding.md](guides/developer-onboarding.md) |
 | Whoever deploys or restores | [guides/deploy-and-restore.md](guides/deploy-and-restore.md) |
+| Anyone who wants the short version: charter, system design, UI and UX, risk and contingency, tests, UAT | The six Word documents in [ssdlc-essentials/](ssdlc-essentials/), 278 pages in all. The charter, system design (150 pages, with screenshots) and risk plan follow the owner's model compilation in that folder |
+| SSG, COA, TVP, NDDU IT, the Data Protection Officer and reviewers who want the formal documents | The 22 Word documents in [ssdlc/](ssdlc/), Arial on the JPG template, starting at `00-sems-document-register.docx`. They retell the numbered files and are rebuilt when one changes |
 
 Everything else in this folder is written for AI agents and developers first: the numbered files `01` to `31`, the [prompts/](prompts/) template and [reference/](reference/) (historical input).
 

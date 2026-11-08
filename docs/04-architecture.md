@@ -7,7 +7,7 @@
 | Owns IDs | Rules `ARC-01` to `ARC-19` |
 | Decisions | ADR-01, ADR-03, ADR-08, ADR-09, ADR-16, ADR-20, ADR-25, ADR-27, ADR-28, ADR-33 to ADR-43 in [25-adrs.md](25-adrs.md). D38, D39, D43 in [26-decisions.md](26-decisions.md) |
 | Related | [05-feature-map.md](05-feature-map.md) (features and contracts), [07-data-model.md](07-data-model.md), [08-api.md](08-api.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) |
-| Status | Matches the code as of 2026-11-01, after SEMS-15, and the SEMS-19 Directory follow-up as of 2026-11-03. Where they differ the code wins. History in [30-change-log.md](30-change-log.md) sections L and O (SEMS-19) |
+| Status | Matches the code as of 2026-11-01, after SEMS-15, and the SEMS-19 Directory follow-up as of 2026-11-03, with the SEMS-20 corrections of 2026-11-06. Where they differ the code wins. History in [30-change-log.md](30-change-log.md) sections L and O (SEMS-19) |
 
 ## Style
 
@@ -132,8 +132,8 @@ The stale shell was not tested against a stopped PHP-FPM on a host, so spike S5 
 | Entry point (parse, authorise, delegate, respond) | Invokable controllers in `Api/Controllers`. Filament resources, pages and actions in `Filament/<Panel>`. Console commands. The Inertia route of the public page (`RankingPageController`, registered by the PublicRanking provider) | Business rules |
 | Validation | Form Requests in `Api/Requests`. Filament form rules. DTO construction | Models, Actions (Actions receive already valid DTOs and still guard state) |
 | Authorisation | Policies and access classes in `Policies`. `User::canAccessPanel` per panel id. Sanctum abilities. Every privileged Action carries `#[RequiresAbility]` and calls its feature authorizer (`Support/<Feature>Authorizer`), or in Directory and Scoring an access class in `Policies` (`DirectoryAccess`, `RoundAccess`), which uses `Gate::forUser($actor)` and writes an `auth.denied` audit row before it throws | Hidden buttons as the only control |
-| Business logic | Action classes in `Actions`. Pure engines in `Actions/Engines` (`ComputeEventPoints`, `ValidateRanking`, `ComputeStandings`, `TabulateAverage`, `SnapshotBuilder`) | Controllers, Filament classes, Vue components, Eloquent models |
-| Persistence | Eloquent models in `Models`. Contract implementations and read-side query objects in `Models/Queries`. Migrations, factories and seeders in central `database/` | Cross-feature relations (see [05-feature-map.md](05-feature-map.md)) |
+| Business logic | Action classes in `Actions`. Pure engines in `Actions/Engines` (seven as built: `ComputeEventPoints`, `ValidateRanking`, `ComputeStandings`, `ComputeOverallScores`, `TabulateAverage`, `SnapshotBuilder`, `RefreshDirectoryIdentity`) | Controllers, Filament classes, Vue components, Eloquent models |
+| Persistence | Eloquent models in `Models`. Contract implementations and read-side query objects in `Models/Queries`, except three implementations that live in `Support` (ARC-19). Migrations, factories and seeders in central `database/` | Cross-feature relations (see [05-feature-map.md](05-feature-map.md)) |
 | Presentation | API Resources (allow-list serialisers) in `Api/Resources`. Filament tables and forms. Vue pages and components | Raw model serialisation |
 
 ## Rules
@@ -158,7 +158,7 @@ The stale shell was not tested against a stopped PHP-FPM on a host, so spike S5 
 | ARC-16 | An Action receives the actor as `ActorData`: a user, a judge or the system. Console commands call Actions as `ActorData::system()`, and the scheduler only runs those commands. The one exception is the scheduler heartbeat, which has no privilege and takes no actor. Authorisation goes through the feature's authorizer, so every denial is audited before the exception |
 | ARC-17 | A pure engine lives in `Actions/Engines`, is `final`, and has one public `execute`. The hygiene test rejects facades, `Illuminate\Database`, `Str`, Carbon, the clock, `config()`, `app()`, time functions and random functions in `Engines` folders |
 | ARC-18 | API routes are declared in the feature's `Api/routes.php` and registered by its provider through `ApiRouteGroup::register`, with the named throttles `sems-login`, `sems-api-write` and `sems-api-read`. Apart from the Filament panels and the framework's own routes (`/up`, `/broadcasting/auth`, Livewire), the only routes outside that group are the public ranking routes `/` and `/board/standings.json` and the staff attachment route `/staff/attachments/{attachment}`, which the PublicRanking and Submissions providers load (`Api/public-routes.php`, `Api/staff-routes.php`), and the session-less PWA shell routes `/volunteer/{path?}` and `/judge/{path?}` in `routes/web.php` (`PwaShellController`, the fallback when nginx does not serve the shell) |
-| ARC-19 | A contract in `Contracts` is implemented in `Models/Queries` by an `Eloquent<Name>` class and bound in the feature provider. A feature that needs a fact only a higher feature knows declares the contract with a null default, and the higher feature rebinds it (FEA-12). Example: Directory's `DirectoryChangeFollowUp` (null default `NoDirectoryFollowUp`, rebound by PublicRanking, D52) |
+| ARC-19 | A contract in `Contracts` is implemented in `Models/Queries` by an `Eloquent<Name>` class and bound in the feature provider. A feature that needs a fact only a higher feature knows declares the contract with a null default, and the higher feature rebinds it (FEA-12). Example: Directory's `DirectoryChangeFollowUp` (null default `NoDirectoryFollowUp`, rebound by PublicRanking, D52). As built three implementations are not in `Models/Queries` and carry no `Eloquent` prefix: `NoDirectoryFollowUp` (Directory), `RefreshAfterDirectoryChange` (PublicRanking) and `RecomputeAfterScoringChange` (Standings, implements `StandingsRefresh`) live in each feature's `Support` |
 
 SOLID mapped to this codebase:
 
@@ -204,12 +204,12 @@ app/
     Audit/                            AuditAction, AuditSubject, AuditEntryData, AuditRecorder
     Filament/                         StaffPanel (the four panels: label, organisation, purpose, logo path, accent), PanelAccent, PanelNavigationGroup
     Authorization/                    Role, ActorKind, ActorData, Actor, TokenBearer, PasswordChangeAware, ActivityAware, TokenAbilities, RequiresAbility
-    Core/                             Problems (RFC 9457), Exceptions
+    Core/                             Problems (RFC 9457, also RecordInUseException and PasswordChangeRequiredException), Exceptions (ImmutableRecordException)
     Http/                             ApiRouteGroup, RateLimiters, PwaShellController, Middleware (AssignRequestId, SecurityHeaders, EnsurePasswordChanged, EnsureUsableStaffAccount)
     Media/                            PhotoStore, StoredPhoto
     Rehearsal/                        RehearsalPurger, PurgeOrder
     Settings/                         SettingKey, SettingType, SettingsReader
-    Support/                          Clock, SystemClock
+    Support/                          Clock, SystemClock, ScenarioClock (demo data, D50)
   Providers/
     AppServiceProvider.php
     Filament/                         FeaturePanelProvider (abstract), FeaturePanelDiscovery, PanelDashboard, PanelLanding, RedirectToLandingPage, Jpg, Ssg, Coa and Tvp panel providers

@@ -1,0 +1,173 @@
+{
+ "table": {
+  "schema": "sems",
+  "name": "forfeit_reports",
+  "schema_qualified_name": "sems.forfeit_reports",
+  "columns": 8,
+  "comment": "",
+  "collation": "utf8mb4_unicode_ci",
+  "engine": "InnoDB"
+ },
+ "columns": [
+  {
+   "column": "id",
+   "attributes": {
+    "0": "bigint",
+    "2": "autoincrement"
+   },
+   "default": null,
+   "type": "bigint unsigned"
+  },
+  {
+   "column": "event_id",
+   "attributes": [
+    "bigint"
+   ],
+   "default": null,
+   "type": "bigint unsigned"
+  },
+  {
+   "column": "event_entry_id",
+   "attributes": [
+    "bigint"
+   ],
+   "default": null,
+   "type": "bigint unsigned"
+  },
+  {
+   "column": "reported_by",
+   "attributes": [
+    "bigint"
+   ],
+   "default": null,
+   "type": "bigint unsigned"
+  },
+  {
+   "column": "reason",
+   "attributes": {
+    "0": "text",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "text"
+  },
+  {
+   "column": "status",
+   "attributes": {
+    "0": "varchar",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "varchar(255)"
+  },
+  {
+   "column": "created_at",
+   "attributes": {
+    "0": "timestamp",
+    "3": "nullable"
+   },
+   "default": null,
+   "type": "timestamp"
+  },
+  {
+   "column": "updated_at",
+   "attributes": {
+    "0": "timestamp",
+    "3": "nullable"
+   },
+   "default": null,
+   "type": "timestamp"
+  }
+ ],
+ "indexes": [
+  {
+   "name": "forfeit_reports_event_entry_id_foreign",
+   "columns": [
+    "event_entry_id"
+   ],
+   "attributes": [
+    "btree"
+   ]
+  },
+  {
+   "name": "forfeit_reports_event_id_index",
+   "columns": [
+    "event_id"
+   ],
+   "attributes": [
+    "btree"
+   ]
+  },
+  {
+   "name": "forfeit_reports_reported_by_foreign",
+   "columns": [
+    "reported_by"
+   ],
+   "attributes": [
+    "btree"
+   ]
+  },
+  {
+   "name": "forfeit_reports_status_created_at_index",
+   "columns": [
+    "status",
+    "created_at"
+   ],
+   "attributes": [
+    "btree",
+    "compound"
+   ]
+  },
+  {
+   "name": "primary",
+   "columns": [
+    "id"
+   ],
+   "attributes": {
+    "0": "btree",
+    "3": "primary"
+   }
+  }
+ ],
+ "foreign_keys": [
+  {
+   "name": "forfeit_reports_event_entry_id_foreign",
+   "columns": [
+    "event_entry_id"
+   ],
+   "foreign_schema": "sems",
+   "foreign_table": "event_entries",
+   "foreign_columns": [
+    "id"
+   ],
+   "on_update": "no action",
+   "on_delete": "no action"
+  },
+  {
+   "name": "forfeit_reports_event_id_foreign",
+   "columns": [
+    "event_id"
+   ],
+   "foreign_schema": "sems",
+   "foreign_table": "events",
+   "foreign_columns": [
+    "id"
+   ],
+   "on_update": "no action",
+   "on_delete": "no action"
+  },
+  {
+   "name": "forfeit_reports_reported_by_foreign",
+   "columns": [
+    "reported_by"
+   ],
+   "foreign_schema": "sems",
+   "foreign_table": "users",
+   "foreign_columns": [
+    "id"
+   ],
+   "on_update": "no action",
+   "on_delete": "no action"
+  }
+ ]
+}

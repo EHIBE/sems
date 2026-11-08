@@ -1,0 +1,99 @@
+{
+ "table": {
+  "schema": "sems",
+  "name": "sessions",
+  "schema_qualified_name": "sems.sessions",
+  "columns": 6,
+  "comment": "",
+  "collation": "utf8mb4_unicode_ci",
+  "engine": "InnoDB"
+ },
+ "columns": [
+  {
+   "column": "id",
+   "attributes": {
+    "0": "varchar",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "varchar(255)"
+  },
+  {
+   "column": "user_id",
+   "attributes": {
+    "0": "bigint",
+    "3": "nullable"
+   },
+   "default": null,
+   "type": "bigint unsigned"
+  },
+  {
+   "column": "ip_address",
+   "attributes": {
+    "0": "varchar",
+    "3": "nullable",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "varchar(45)"
+  },
+  {
+   "column": "user_agent",
+   "attributes": {
+    "0": "text",
+    "3": "nullable",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "text"
+  },
+  {
+   "column": "payload",
+   "attributes": {
+    "0": "longtext",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "longtext"
+  },
+  {
+   "column": "last_activity",
+   "attributes": [
+    "int"
+   ],
+   "default": null,
+   "type": "int"
+  }
+ ],
+ "indexes": [
+  {
+   "name": "primary",
+   "columns": [
+    "id"
+   ],
+   "attributes": {
+    "0": "btree",
+    "3": "primary"
+   }
+  },
+  {
+   "name": "sessions_last_activity_index",
+   "columns": [
+    "last_activity"
+   ],
+   "attributes": [
+    "btree"
+   ]
+  },
+  {
+   "name": "sessions_user_id_index",
+   "columns": [
+    "user_id"
+   ],
+   "attributes": [
+    "btree"
+   ]
+  }
+ ],
+ "foreign_keys": []
+}

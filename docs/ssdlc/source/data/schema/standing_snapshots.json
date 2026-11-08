@@ -1,0 +1,111 @@
+{
+ "table": {
+  "schema": "sems",
+  "name": "standing_snapshots",
+  "schema_qualified_name": "sems.standing_snapshots",
+  "columns": 7,
+  "comment": "",
+  "collation": "utf8mb4_unicode_ci",
+  "engine": "InnoDB"
+ },
+ "columns": [
+  {
+   "column": "id",
+   "attributes": {
+    "0": "bigint",
+    "2": "autoincrement"
+   },
+   "default": null,
+   "type": "bigint unsigned"
+  },
+  {
+   "column": "edition_id",
+   "attributes": [
+    "bigint"
+   ],
+   "default": null,
+   "type": "bigint unsigned"
+  },
+  {
+   "column": "view",
+   "attributes": {
+    "0": "varchar",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "varchar(255)"
+  },
+  {
+   "column": "computed_at",
+   "attributes": [
+    "timestamp"
+   ],
+   "default": null,
+   "type": "timestamp"
+  },
+  {
+   "column": "rows",
+   "attributes": [
+    "json"
+   ],
+   "default": null,
+   "type": "json"
+  },
+  {
+   "column": "inputs_hash",
+   "attributes": {
+    "0": "char",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "char(64)"
+  },
+  {
+   "column": "created_at",
+   "attributes": [
+    "timestamp"
+   ],
+   "default": "CURRENT_TIMESTAMP",
+   "type": "timestamp"
+  }
+ ],
+ "indexes": [
+  {
+   "name": "primary",
+   "columns": [
+    "id"
+   ],
+   "attributes": {
+    "0": "btree",
+    "3": "primary"
+   }
+  },
+  {
+   "name": "standing_snapshots_edition_id_view_computed_at_index",
+   "columns": [
+    "edition_id",
+    "view",
+    "computed_at"
+   ],
+   "attributes": [
+    "btree",
+    "compound"
+   ]
+  }
+ ],
+ "foreign_keys": [
+  {
+   "name": "standing_snapshots_edition_id_foreign",
+   "columns": [
+    "edition_id"
+   ],
+   "foreign_schema": "sems",
+   "foreign_table": "editions",
+   "foreign_columns": [
+    "id"
+   ],
+   "on_update": "no action",
+   "on_delete": "no action"
+  }
+ ]
+}

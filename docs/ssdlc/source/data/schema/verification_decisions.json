@@ -1,0 +1,144 @@
+{
+ "table": {
+  "schema": "sems",
+  "name": "verification_decisions",
+  "schema_qualified_name": "sems.verification_decisions",
+  "columns": 8,
+  "comment": "",
+  "collation": "utf8mb4_unicode_ci",
+  "engine": "InnoDB"
+ },
+ "columns": [
+  {
+   "column": "id",
+   "attributes": {
+    "0": "bigint",
+    "2": "autoincrement"
+   },
+   "default": null,
+   "type": "bigint unsigned"
+  },
+  {
+   "column": "result_version_id",
+   "attributes": [
+    "bigint"
+   ],
+   "default": null,
+   "type": "bigint unsigned"
+  },
+  {
+   "column": "decided_by",
+   "attributes": {
+    "0": "bigint",
+    "3": "nullable"
+   },
+   "default": null,
+   "type": "bigint unsigned"
+  },
+  {
+   "column": "decision",
+   "attributes": {
+    "0": "varchar",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "varchar(255)"
+  },
+  {
+   "column": "from_state",
+   "attributes": {
+    "0": "varchar",
+    "3": "nullable",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "varchar(255)"
+  },
+  {
+   "column": "to_state",
+   "attributes": {
+    "0": "varchar",
+    "3": "nullable",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "varchar(255)"
+  },
+  {
+   "column": "reason",
+   "attributes": {
+    "0": "text",
+    "3": "nullable",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "text"
+  },
+  {
+   "column": "created_at",
+   "attributes": [
+    "timestamp"
+   ],
+   "default": "CURRENT_TIMESTAMP",
+   "type": "timestamp"
+  }
+ ],
+ "indexes": [
+  {
+   "name": "primary",
+   "columns": [
+    "id"
+   ],
+   "attributes": {
+    "0": "btree",
+    "3": "primary"
+   }
+  },
+  {
+   "name": "verification_decisions_decided_by_foreign",
+   "columns": [
+    "decided_by"
+   ],
+   "attributes": [
+    "btree"
+   ]
+  },
+  {
+   "name": "verification_decisions_result_version_id_index",
+   "columns": [
+    "result_version_id"
+   ],
+   "attributes": [
+    "btree"
+   ]
+  }
+ ],
+ "foreign_keys": [
+  {
+   "name": "verification_decisions_decided_by_foreign",
+   "columns": [
+    "decided_by"
+   ],
+   "foreign_schema": "sems",
+   "foreign_table": "users",
+   "foreign_columns": [
+    "id"
+   ],
+   "on_update": "no action",
+   "on_delete": "no action"
+  },
+  {
+   "name": "verification_decisions_result_version_id_foreign",
+   "columns": [
+    "result_version_id"
+   ],
+   "foreign_schema": "sems",
+   "foreign_table": "result_versions",
+   "foreign_columns": [
+    "id"
+   ],
+   "on_update": "no action",
+   "on_delete": "no action"
+  }
+ ]
+}

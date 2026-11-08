@@ -1,0 +1,8 @@
+[
+  {"id": "01", "file": "01-sems-project-charter", "title": "Project Charter", "phase": "Initiation", "audience": "SSG, COA, TVP, NDDU IT, JPG", "owner": "Project Lead, JPG"},
+  {"id": "02", "file": "02-sems-system-design-document", "title": "System Design Document", "phase": "Design", "audience": "JPG developers, NDDU IT, the next maintainer", "owner": "Project Lead, JPG"},
+  {"id": "03", "file": "03-sems-ui-ux-design", "title": "UI and UX Design", "phase": "Design", "audience": "SSG, COA, TVP, JPG developers", "owner": "Project Lead, JPG"},
+  {"id": "04", "file": "04-sems-risk-management-and-contingency-plan", "title": "Risk Management and Contingency Plan", "phase": "Planning and Operations", "audience": "SSG, COA, TVP, NDDU IT, JPG", "owner": "Project Lead, JPG"},
+  {"id": "05", "file": "05-sems-test-plan-and-results", "title": "Test Plan and Results", "phase": "Testing", "audience": "JPG developers, COA, NDDU IT, quality reviewers", "owner": "Project Lead, JPG"},
+  {"id": "06", "file": "06-sems-user-acceptance-test-plan", "title": "User Acceptance Test Plan", "phase": "Testing and Acceptance", "audience": "SSG, COA, TVP, volunteers, judges, JPG", "owner": "Project Lead, JPG"}
+]

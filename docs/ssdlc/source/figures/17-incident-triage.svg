@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1480" viewBox="0 0 1300 1480">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#222222"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1300" height="1480" fill="#ffffff"/>
+
+  <g font-family="Arial" fill="#222222">
+    <rect x="60" y="20" width="540" height="100" rx="10" fill="#f2f2f2" stroke="#222222" stroke-width="3"/>
+    <text x="330" y="60" font-size="26" font-weight="bold" text-anchor="middle">Signal</text>
+    <text x="330" y="96" font-size="22" text-anchor="middle">Health card, alert, audit row or a person</text>
+
+    <line x1="330" y1="120" x2="330" y2="168" stroke="#222222" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="345" y="152" font-size="22">reaches the incident lead</text>
+
+    <rect x="60" y="172" width="540" height="96" rx="10" fill="#ffffff" stroke="#1b5e20" stroke-width="4"/>
+    <text x="330" y="210" font-size="26" font-weight="bold" text-anchor="middle">Incident lead confirms it</text>
+    <text x="330" y="246" font-size="22" text-anchor="middle">and names a severity, S1 to S4</text>
+
+    <line x1="330" y1="268" x2="330" y2="300" stroke="#222222" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="345" y="293" font-size="22">asks in this order</text>
+  </g>
+
+  <g font-family="Arial" fill="#222222" font-size="22">
+    <polygon points="330,302 560,367 330,432 100,367" fill="#ffffff" stroke="#222222" stroke-width="3"/>
+    <text x="330" y="375" text-anchor="middle">Board not updating?</text>
+    <polygon points="330,467 560,532 330,597 100,532" fill="#ffffff" stroke="#222222" stroke-width="3"/>
+    <text x="330" y="540" text-anchor="middle">Volunteers cannot send?</text>
+    <polygon points="330,632 560,697 330,762 100,697" fill="#ffffff" stroke="#222222" stroke-width="3"/>
+    <text x="330" y="705" text-anchor="middle">A judge locked out?</text>
+    <polygon points="330,797 560,862 330,927 100,862" fill="#ffffff" stroke="#222222" stroke-width="3"/>
+    <text x="330" y="870" text-anchor="middle">Wrong result published?</text>
+    <polygon points="330,962 560,1027 330,1092 100,1027" fill="#ffffff" stroke="#222222" stroke-width="3"/>
+    <text x="330" y="1035" text-anchor="middle">Server, PHP or MySQL down?</text>
+    <polygon points="330,1127 560,1192 330,1257 100,1192" fill="#ffffff" stroke="#222222" stroke-width="3"/>
+    <text x="330" y="1200" text-anchor="middle">Security or data in doubt?</text>
+
+    <line x1="330" y1="432" x2="330" y2="465" stroke="#222222" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="345" y="456">no</text>
+    <line x1="330" y1="597" x2="330" y2="630" stroke="#222222" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="345" y="621">no</text>
+    <line x1="330" y1="762" x2="330" y2="795" stroke="#222222" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="345" y="786">no</text>
+    <line x1="330" y1="927" x2="330" y2="960" stroke="#222222" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="345" y="951">no</text>
+    <line x1="330" y1="1092" x2="330" y2="1125" stroke="#222222" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="345" y="1116">no</text>
+    <line x1="330" y1="1257" x2="330" y2="1318" stroke="#222222" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="345" y="1296">no</text>
+
+    <line x1="560" y1="367" x2="678" y2="367" stroke="#222222" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="600" y="355">yes</text>
+    <line x1="560" y1="532" x2="678" y2="532" stroke="#222222" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="600" y="520">yes</text>
+    <line x1="560" y1="697" x2="678" y2="697" stroke="#222222" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="600" y="685">yes</text>
+    <line x1="560" y1="862" x2="678" y2="862" stroke="#222222" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="600" y="850">yes</text>
+    <line x1="560" y1="1027" x2="678" y2="1027" stroke="#222222" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="600" y="1015">yes</text>
+    <line x1="560" y1="1192" x2="678" y2="1192" stroke="#222222" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="600" y="1180">yes</text>
+  </g>
+
+  <g font-family="Arial" fill="#222222">
+    <rect x="680" y="322" width="500" height="90" rx="8" fill="#f2f2f2" stroke="#222222" stroke-width="3"/>
+    <text x="700" y="358" font-size="26" font-weight="bold">INC-01</text>
+    <text x="700" y="392" font-size="22">Run sems:release-due by hand</text>
+    <rect x="680" y="487" width="500" height="90" rx="8" fill="#f2f2f2" stroke="#222222" stroke-width="3"/>
+    <text x="700" y="523" font-size="26" font-weight="bold">INC-02</text>
+    <text x="700" y="557" font-size="22">Sync now on the phone, else paper</text>
+    <rect x="680" y="652" width="500" height="90" rx="8" fill="#f2f2f2" stroke="#222222" stroke-width="3"/>
+    <text x="700" y="688" font-size="26" font-weight="bold">INC-03</text>
+    <text x="700" y="722" font-size="22">SSG or JPG resets the PIN</text>
+    <rect x="680" y="817" width="500" height="90" rx="8" fill="#f2f2f2" stroke="#222222" stroke-width="3"/>
+    <text x="700" y="853" font-size="26" font-weight="bold">INC-04</text>
+    <text x="700" y="887" font-size="22">COA reopens and corrects, SSG announces</text>
+    <rect x="680" y="982" width="500" height="90" rx="8" fill="#f2f2f2" stroke="#222222" stroke-width="3"/>
+    <text x="700" y="1018" font-size="26" font-weight="bold">INC-05 or INC-07</text>
+    <text x="700" y="1052" font-size="22">Fallback VPS, or restart PHP-FPM, MySQL</text>
+    <rect x="680" y="1147" width="500" height="90" rx="8" fill="#f2f2f2" stroke="#222222" stroke-width="3"/>
+    <text x="700" y="1183" font-size="26" font-weight="bold">INC-12 or INC-06</text>
+    <text x="700" y="1217" font-size="22">Stop approvals, contain, breach steps</text>
+
+    <rect x="60" y="1320" width="540" height="130" rx="8" fill="#f2f2f2" stroke="#222222" stroke-width="3"/>
+    <text x="80" y="1356" font-size="26" font-weight="bold">Runbook incident table</text>
+    <text x="80" y="1392" font-size="22">INC-08 Reverb, INC-09 queue,</text>
+    <text x="80" y="1424" font-size="22">INC-10 lost phone, INC-11 disk</text>
+
+    <line x1="1180" y1="367" x2="1240" y2="367" stroke="#555555" stroke-width="2"/>
+    <line x1="1180" y1="532" x2="1240" y2="532" stroke="#555555" stroke-width="2"/>
+    <line x1="1180" y1="697" x2="1240" y2="697" stroke="#555555" stroke-width="2"/>
+    <line x1="1180" y1="862" x2="1240" y2="862" stroke="#555555" stroke-width="2"/>
+    <line x1="1180" y1="1027" x2="1240" y2="1027" stroke="#555555" stroke-width="2"/>
+    <line x1="1180" y1="1192" x2="1240" y2="1192" stroke="#555555" stroke-width="2"/>
+    <line x1="600" y1="1385" x2="660" y2="1385" stroke="#555555" stroke-width="2"/>
+    <line x1="660" y1="1385" x2="660" y2="1300" stroke="#555555" stroke-width="2"/>
+    <line x1="660" y1="1300" x2="1240" y2="1300" stroke="#555555" stroke-width="2"/>
+    <line x1="1240" y1="367" x2="1240" y2="1300" stroke="#555555" stroke-width="2"/>
+    <line x1="1240" y1="1300" x2="1240" y2="1328" stroke="#222222" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="1228" y="1290" font-size="22" text-anchor="end">after the playbook</text>
+
+    <rect x="680" y="1330" width="580" height="130" rx="8" fill="#ffffff" stroke="#1b5e20" stroke-width="4"/>
+    <text x="700" y="1366" font-size="22"><tspan font-weight="bold">Fixed:</tspan> record it and the times.</text>
+    <text x="700" y="1400" font-size="22"><tspan font-weight="bold">Not fixed:</tspan> the incident lead</text>
+    <text x="700" y="1432" font-size="22">declares a fallback level, FB-1 to FB-3</text>
+  </g>
+</svg>

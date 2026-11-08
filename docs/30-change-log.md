@@ -4,9 +4,9 @@
 |---|---|
 | Topic | What changed between PRD v0.9 and the current docs, which defects were found, and which findings are still open |
 | Answers | What was wrong in v0.9. What was fixed and where it lives now. What was added. What was left open and why |
-| Owns IDs | `CL-01` to `CL-205` |
+| Owns IDs | `CL-01` to `CL-254` |
 | Related | [01-prd.md](01-prd.md), [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md) |
-| Status | One section per ticket, A to O. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. Section N is SEMS-18, 2026-11-02. Section O is SEMS-19, 2026-11-03. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
+| Status | One section per ticket, A to P. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. Section N is SEMS-18, 2026-11-02. Section O is SEMS-19, 2026-11-03. Section P is SEMS-20, 2026-11-06. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
 
 ## Version history
 
@@ -424,3 +424,66 @@ Findings left open:
 | Closed editions keep their old department identity, and a republish sends TVP no note | OI-103 |
 | A release that computed its standings before a department save committed publishes one version with the old identity, and neither race is tested | Drift 47 in `CLAUDE.md` |
 | The department colour columns have no storage check on the hex format | Drift 48 in `CLAUDE.md` |
+
+## P. SEMS-20 SSDLC Word documents
+
+The owner asked for the full set of Secure Software Development Life Cycle documents as Word files on the JPG template, written for people: Arial 12 pt, double spaced, 1 inch margins, the JPG logo in the header, diagrams, no em dash. The set has 22 documents, from the document register and the project charter to the system design, database design, interface control, threat model, risk register, privacy impact assessment, test plan, traceability matrix, operations plans and a catalogue of every automated test. Each document is built from an outline in `docs/ssdlc/source` that retells the numbered files and the code; the numbered files stay the owners of every fact. Writing the set found differences between the docs and the code, fixed in the owning files below, and 40 gaps no open item covered, now OI-104 to OI-143.
+
+| ID | Change | Where |
+|---|---|---|
+| CL-206 | The JPG Word template is committed. It is the house style of every Word document: US Letter, 1 inch margins, the JPG logo in the header | `docs/format/document-format.docx` |
+| CL-207 | The build sources of the Word set: the writing rules, one outline per document, the SVG figures, the schema dump and annotations, and the scripts that render the figures, generate the data dictionary, the ERDs and the test catalogue, assemble each document on the template, update its fields in Word and check the format rules | `docs/ssdlc/source/` |
+| CL-208 | Document 00, Document Register, version 1.0, draft for review (All phases) | `docs/ssdlc/00-sems-document-register.docx` |
+| CL-209 | Document 01, Project Charter, version 1.0, draft for review (Initiation) | `docs/ssdlc/01-sems-project-charter.docx` |
+| CL-210 | Document 02, Feasibility Study, version 1.0, draft for review (Initiation) | `docs/ssdlc/02-sems-feasibility-study.docx` |
+| CL-211 | Document 03, Stakeholder and Communication Plan, version 1.0, draft for review (Initiation and Planning) | `docs/ssdlc/03-sems-stakeholder-and-communication-plan.docx` |
+| CL-212 | Document 04, Software Requirements Specification, version 1.0, draft for review (Requirements) | `docs/ssdlc/04-sems-software-requirements-specification.docx` |
+| CL-213 | Document 05, Security Requirements Specification, version 1.0, draft for review (Requirements) | `docs/ssdlc/05-sems-security-requirements-specification.docx` |
+| CL-214 | Document 06, System Design Document, version 1.0, draft for review (Design) | `docs/ssdlc/06-sems-system-design-document.docx` |
+| CL-215 | Document 07, Database Design Document, version 1.0, draft for review (Design) | `docs/ssdlc/07-sems-database-design-document.docx` |
+| CL-216 | Document 08, Interface Control Document, version 1.0, draft for review (Design) | `docs/ssdlc/08-sems-interface-control-document.docx` |
+| CL-217 | Document 09, Threat Model, version 1.0, draft for review (Design) | `docs/ssdlc/09-sems-threat-model.docx` |
+| CL-218 | Document 10, Risk Management Plan and Register, version 1.0, draft for review (Planning, carried through every phase) | `docs/ssdlc/10-sems-risk-management-plan-and-register.docx` |
+| CL-219 | Document 11, Privacy Impact Assessment, version 1.0, draft for review (Requirements and Design) | `docs/ssdlc/11-sems-privacy-impact-assessment.docx` |
+| CL-220 | Document 12, Secure Development Standard, version 1.0, draft for review (Implementation) | `docs/ssdlc/12-sems-secure-development-standard.docx` |
+| CL-221 | Document 13, Test Plan, version 1.0, draft for review (Testing) | `docs/ssdlc/13-sems-test-plan.docx` |
+| CL-222 | Document 14, Requirements Traceability Matrix, version 1.0, draft for review (Requirements through Testing) | `docs/ssdlc/14-sems-requirements-traceability-matrix.docx` |
+| CL-223 | Document 15, Configuration and Change Management Plan, version 1.0, draft for review (Implementation and Maintenance) | `docs/ssdlc/15-sems-configuration-and-change-management-plan.docx` |
+| CL-224 | Document 16, Deployment and Release Plan, version 1.0, draft for review (Deployment) | `docs/ssdlc/16-sems-deployment-and-release-plan.docx` |
+| CL-225 | Document 17, Incident Response and Continuity Plan, version 1.0, draft for review (Operations) | `docs/ssdlc/17-sems-incident-response-and-continuity-plan.docx` |
+| CL-226 | Document 18, User Acceptance Test Plan, version 1.0, draft for review (Testing and Acceptance) | `docs/ssdlc/18-sems-user-acceptance-test-plan.docx` |
+| CL-227 | Document 19, Training, Handover and Maintenance Plan, version 1.0, draft for review (Operations and Retirement) | `docs/ssdlc/19-sems-training-handover-and-maintenance-plan.docx` |
+| CL-228 | Document 20, Security Review and Risk Acceptance, version 1.0, draft for review (Release) | `docs/ssdlc/20-sems-security-review-and-risk-acceptance.docx` |
+| CL-229 | Document 21, Test Case Catalogue, version 1.0, draft for review (Testing) | `docs/ssdlc/21-sems-test-case-catalogue.docx` |
+| CL-230 | As-built notes on FR-VOL-020 (install prompt exists, guide does not), FR-TVP-003 (a per-row Note column, not a banner) and FR-VER-018 (a note is a verification decision with an audit row) | [02-functional-requirements.md](02-functional-requirements.md) |
+| CL-231 | Seven pure engines, not five (ComputeOverallScores, RefreshDirectoryIdentity); ScenarioClock in the shared kernel; two exceptions live in Core/Problems; ARC-19 notes the contract implementations kept in Support | [04-architecture.md](04-architecture.md) |
+| CL-232 | Seven engines in FEA-06 and the feature rows; FEA-11 notes that the architecture test does not classify Support, Console, Jobs or Broadcasting and that nine allowed edges are unused | [05-feature-map.md](05-feature-map.md) |
+| CL-233 | Generated columns are nullable in the live schema; an expired idempotency key is also deleted on reuse; created_at comes from the injected clock; SQLite lacks the foreign key indexes; DM-04 has an as-built note (OI-112); the T13 and T14 decision row is written after commit | [07-data-model.md](07-data-model.md) |
+| CL-234 | The framework routes /sanctum/csrf-cookie and /storage/{path} are listed | [08-api.md](08-api.md) |
+| CL-235 | Stored tie decisions apply after the last rule even without a manual rule | [09-scoring-rules.md](09-scoring-rules.md) |
+| CL-236 | A judge cannot be unlocked once any version of the scope is Approved, Locked or Reopened (OfficialResultGuard) | [10-judging-rules.md](10-judging-rules.md) |
+| CL-237 | The T13 and T14 superseded decision is written by a queued listener after commit; auth.lockout is never written | [11-verification-and-audit.md](11-verification-and-audit.md) |
+| CL-238 | OFF-03 lists what the PWA session really stores; a sent outbox item keeps its row and answer for 7 days | [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md) |
+| CL-239 | The notification url is an absolute URL built from the application URL | [13-notifications.md](13-notifications.md) |
+| CL-240 | categories[] is marked not built; the shared client standings schema lags the D51 document | [14-public-ranking.md](14-public-ranking.md) |
+| CL-241 | The public page sets no XSRF cookie; SecurityHeadersTest covers headers, CSP and the request id only; auth.lockout is never written | [17-security.md](17-security.md) |
+| CL-242 | What stays on a phone after sign-out, and five data rows added to the inventory (free-text fields, notifications, idempotency response bodies, password reset tokens, the typed sign-in identifier) | [18-privacy.md](18-privacy.md) |
+| CL-243 | Enforcing the CSP is a code change and a deploy, because csp_report_only is hard-coded and has no report endpoint (NS-16) | [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [21-delivery-plan.md](21-delivery-plan.md) |
+| CL-244 | VersionStateMachineTest is a table-driven test over the source states of T2 to T14; the CI job most likely runs Pest on a SQLite file (TST-03), read from the files | [20-testing.md](20-testing.md) |
+| CL-245 | The backup card shows Warning after 1.5 intervals; the outbox replay of INC-06 and R9 conflicts with restore step 8 (OI-142) | [22-risks-and-contingencies.md](22-risks-and-contingencies.md), [23-runbook.md](23-runbook.md) |
+| CL-246 | The TVP proof step is missing from the training table (OI-130) | [24-training-and-handover.md](24-training-and-handover.md) |
+| CL-247 | Decisions run D1 to D52 | [25-adrs.md](25-adrs.md) |
+| CL-248 | D39 counts six build-added edges from three features, not three | [26-decisions.md](26-decisions.md) |
+| CL-249 | OI-104 to OI-143 added from the gaps the Word set exposed, OI-65 counts six edges, the register reads 143 items with 141 open | [27-open-items.md](27-open-items.md) |
+| CL-250 | The hooks need npm run prepare or composer setup, because .npmrc sets ignore-scripts; the ticket template no longer claims an XSRF cookie on the public page | [../README.md](../README.md), [prompts/feature-prompt.md](prompts/feature-prompt.md) |
+| CL-251 | Map rows for the Word set and a row for human readers | [README.md](README.md) |
+| CL-252 | The essentials set: six concise Word documents (project charter, system design, UI and UX, risk management and contingency, test plan and results, UAT plan), 110 pages, built with the compact layout (header and footer 1 inch from the edge, logo anchored to the page corner, first-line indents, chapters that flow on) after the owner found the full set too detailed | `docs/ssdlc-essentials/` |
+| CL-253 | A reader row for the essentials set | [README.md](README.md) |
+| CL-254 | The essentials charter, system design document and risk plan rewritten in the structure of the owner's model compilation (`01 PROJECT DOCUMENTATION COMPILATION.docx`): the charter gains problem statement, limitations, deliverables by phase, current and proposed business process, forms, tech stack, cost plan and stakeholder register; the SDD gains SDLC method, use cases, four swimlane diagrams, layered architecture, a table-by-table database definition, the scoring engine, a data flow diagram with process and data flow definitions, and 15 screenshots of the local demo build; the risk plan covers RSK-001 to RSK-020 each with assessment and avoidance, reduction, transfer, acceptance and recovery | `docs/ssdlc-essentials/` |
+
+| Finding | Open item |
+|---|---|
+| Nobody is named to pay for the fallback VPS, the domain, off-site backups or printing | OI-119 (P1) |
+| NPC registration, who the Data Protection Officer is, and whether SEMS must be registered | OI-122 (P1) |
+| Risk appetite, review cadence, incident and defect severity scales are not defined | OI-104 to OI-107 |
+| The Word set retells the numbered files, so it goes stale when one changes until it is rebuilt | Drift 49 in `CLAUDE.md` |

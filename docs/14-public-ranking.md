@@ -84,7 +84,7 @@ Target: under 8 KB gzip (NFR-PERF-005). The earlier estimate of about 20 KB unco
 | `scoring_method` | `"percentage"`, written after `final`, only when the edition uses the percentage method ([09-scoring-rules.md](09-scoring-rules.md#overall-standings), D51). Absent for an accumulated edition |
 | `standings[]` | `rank`, `department` (`code`, `name`, `team_name`, `colors` with `fill`, `text`, `outline`), `points` (a number with one decimal, the raw points in both methods), `score_percent` (percentage editions only, after `points`: the overall score, a number with up to two decimals), `gold`, `silver`, `bronze`, `events_counted`, `tied` |
 | `recent[]` | Last 20 released final rankings, newest first: `event`, `category`, `ranks[]` (`rank`, `code`), `released_at`, `corrected`, `previous_ranks[]` while the correction is less than 24 hours old (`sems.public_snapshot.correction_note_hours`) |
-| `categories[]` | R2 per-category standings. Not built |
+| `categories[]` | R2 per-category standings. **Not built:** `SnapshotBuilder` never writes this key, so no published document contains it |
 | `notes[]` | One sentence per group of tied departments: "BC and CEAT are tied on points and every tie-break rule. COA will decide." In a percentage edition: "BC and CEAT are tied on the overall score and every tie-break rule. COA will decide." |
 
 Backward compatibility (SEMS-18):
@@ -92,6 +92,7 @@ Backward compatibility (SEMS-18):
 - An accumulated document is byte for byte what it was before SEMS-18. No field was removed or renamed.
 - Clients read a missing `scoring_method` as accumulated.
 - Clients refuse a document with an unknown `scoring_method`, or a percentage document with a standing that has no `score_percent`. The page treats that as a fetch error and keeps the last data.
+- As built the shared client schema `publicStandingsSchema` in `frontend/packages/api-client` (`src/schemas/public.ts`) is behind this document: its `edition` has `name` and `year` but no `id`, and it has no `scoring_method` and no `score_percent`. Zod drops the unknown keys rather than failing, so it would read a percentage document as an accumulated one. Only the client's `publicStandings` call uses it, and no app calls that today: the public page reads the document with its own parser (`resources/js/components/public/snapshot.ts`). Updating or removing it is OI-134.
 
 The HTTP `ETag` is `"v{version}-{first 12 hex characters of the SHA-256 of the body}"`. The earlier PRD draft named the time field `updated_at` in one place and `generated_at` plus a body `etag` in another. `generated_at` and `version` are the canonical names. The `etag` is an HTTP header only.
 

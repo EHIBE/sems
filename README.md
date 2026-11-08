@@ -139,11 +139,12 @@ This only works when `APP_ENV` is `local` or `testing`. Staff sign in with the e
 
 ```bash
 npm install
+npm run prepare
 npm run build
 npm run build:pwa
 ```
 
-`npm run build` builds the public page. `npm run build:pwa` builds the volunteer and judge apps.
+`npm run prepare` registers the git hooks. `npm run build` builds the public page. `npm run build:pwa` builds the volunteer and judge apps.
 
 **8. Start everything**
 
@@ -239,7 +240,7 @@ A commit-message check runs on every commit and will refuse a message in the wro
 
 ### Git hooks
 
-Running `npm install` sets up the git hooks. Before each commit they tidy and check your code, and before each push they run the full check. If a hook fails, read the message and fix the cause. Please do not bypass it.
+`npm install` does not set up the git hooks, because `.npmrc` sets `ignore-scripts=true` and npm skips the `prepare` script. Run `npm run prepare` once, or `composer setup`, which runs it for you. Before each commit they tidy and check your code, and before each push they run the full check. If a hook fails, read the message and fix the cause. Please do not bypass it.
 
 ### Before you open a pull request
 

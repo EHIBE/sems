@@ -1,0 +1,95 @@
+{
+ "table": {
+  "schema": "sems",
+  "name": "jobs",
+  "schema_qualified_name": "sems.jobs",
+  "columns": 7,
+  "comment": "",
+  "collation": "utf8mb4_unicode_ci",
+  "engine": "InnoDB"
+ },
+ "columns": [
+  {
+   "column": "id",
+   "attributes": {
+    "0": "bigint",
+    "2": "autoincrement"
+   },
+   "default": null,
+   "type": "bigint unsigned"
+  },
+  {
+   "column": "queue",
+   "attributes": {
+    "0": "varchar",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "varchar(255)"
+  },
+  {
+   "column": "payload",
+   "attributes": {
+    "0": "longtext",
+    "4": "utf8mb4_unicode_ci"
+   },
+   "default": null,
+   "type": "longtext"
+  },
+  {
+   "column": "attempts",
+   "attributes": [
+    "smallint"
+   ],
+   "default": null,
+   "type": "smallint unsigned"
+  },
+  {
+   "column": "reserved_at",
+   "attributes": {
+    "0": "int",
+    "3": "nullable"
+   },
+   "default": null,
+   "type": "int unsigned"
+  },
+  {
+   "column": "available_at",
+   "attributes": [
+    "int"
+   ],
+   "default": null,
+   "type": "int unsigned"
+  },
+  {
+   "column": "created_at",
+   "attributes": [
+    "int"
+   ],
+   "default": null,
+   "type": "int unsigned"
+  }
+ ],
+ "indexes": [
+  {
+   "name": "jobs_queue_index",
+   "columns": [
+    "queue"
+   ],
+   "attributes": [
+    "btree"
+   ]
+  },
+  {
+   "name": "primary",
+   "columns": [
+    "id"
+   ],
+   "attributes": {
+    "0": "btree",
+    "3": "primary"
+   }
+  }
+ ],
+ "foreign_keys": []
+}

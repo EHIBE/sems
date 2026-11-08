@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="900" viewBox="0 0 1300 900">
+<rect width="1300" height="900" fill="#ffffff"/>
+<rect x="20" y="20" width="450" height="640" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<rect x="20" y="20" width="450" height="84" fill="#1b5e20" stroke="#222222" stroke-width="2"/>
+<text x="36" y="54" font-family="Arial" font-size="28" font-weight="bold" fill="#ffffff">MVP</text>
+<text x="36" y="88" font-family="Arial" font-size="22" fill="#ffffff">Built in code, except MVP-14</text>
+<text x="36" y="140" font-family="Arial" font-size="22" fill="#222222">MVP-1 Editions, events, points</text>
+<text x="36" y="177" font-family="Arial" font-size="22" fill="#222222">MVP-2 Rounds</text>
+<text x="36" y="214" font-family="Arial" font-size="22" fill="#222222">MVP-3 Volunteer PWA</text>
+<text x="36" y="251" font-family="Arial" font-size="22" fill="#222222">MVP-4 COA verification</text>
+<text x="36" y="288" font-family="Arial" font-size="22" fill="#222222">MVP-5 Standings engine</text>
+<text x="36" y="325" font-family="Arial" font-size="22" fill="#222222">MVP-6 TVP panel</text>
+<text x="36" y="362" font-family="Arial" font-size="22" fill="#222222">MVP-7 SSG panel</text>
+<text x="36" y="399" font-family="Arial" font-size="22" fill="#222222">MVP-8 Judge PWA (first cut)</text>
+<text x="36" y="436" font-family="Arial" font-size="22" fill="#222222">MVP-9 In-app notifications</text>
+<text x="36" y="473" font-family="Arial" font-size="22" fill="#222222">MVP-10 Public ranking page</text>
+<text x="36" y="510" font-family="Arial" font-size="22" fill="#222222">MVP-11 JPG panel</text>
+<text x="36" y="547" font-family="Arial" font-size="22" fill="#222222">MVP-12 Rehearsal edition</text>
+<text x="36" y="584" font-family="Arial" font-size="22" fill="#222222">MVP-13 Backups, HTTPS, deploy</text>
+<text x="36" y="621" font-family="Arial" font-size="22" fill="#222222">MVP-14 Paper kit (not code)</text>
+<rect x="490" y="20" width="390" height="640" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<rect x="490" y="20" width="390" height="84" fill="#d9d9d9" stroke="#222222" stroke-width="2"/>
+<text x="506" y="54" font-family="Arial" font-size="28" font-weight="bold" fill="#222222">Release 2</text>
+<text x="506" y="88" font-family="Arial" font-size="22" fill="#222222">Only on a green Nov 20</text>
+<text x="506" y="140" font-family="Arial" font-size="22" fill="#222222">R2-1 Round-robin standings</text>
+<text x="506" y="177" font-family="Arial" font-size="22" fill="#222222">R2-2 Rank sum, trimmed mean</text>
+<text x="506" y="214" font-family="Arial" font-size="22" fill="#222222">R2-3 Telegram bot</text>
+<text x="506" y="251" font-family="Arial" font-size="22" fill="#222222">R2-4 Web push</text>
+<text x="506" y="288" font-family="Arial" font-size="22" fill="#222222">R2-5 CSV schedule import</text>
+<text x="506" y="325" font-family="Arial" font-size="22" fill="#222222">R2-6 Exports and audit export</text>
+<text x="506" y="362" font-family="Arial" font-size="22" fill="#222222">R2-7 Per-category champions</text>
+<text x="506" y="399" font-family="Arial" font-size="22" fill="#222222">R2-8 Multi-stage Hiyas</text>
+<text x="506" y="436" font-family="Arial" font-size="22" fill="#222222">Two-factor sign-in (D34)</text>
+<rect x="900" y="20" width="380" height="640" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<rect x="900" y="20" width="380" height="84" fill="#f2f2f2" stroke="#222222" stroke-width="2"/>
+<text x="916" y="54" font-family="Arial" font-size="28" font-weight="bold" fill="#222222">Stretch</text>
+<text x="916" y="88" font-family="Arial" font-size="22" fill="#222222">No commitment</text>
+<text x="916" y="140" font-family="Arial" font-size="22" fill="#222222">S-1 Messenger posting</text>
+<text x="916" y="177" font-family="Arial" font-size="22" fill="#222222">S-2 Email notifications</text>
+<text x="916" y="214" font-family="Arial" font-size="22" fill="#222222">S-3 Pubmat export</text>
+<text x="916" y="251" font-family="Arial" font-size="22" fill="#222222">S-4 COA dual sign-off</text>
+<text x="916" y="288" font-family="Arial" font-size="22" fill="#222222">S-5 Score sheet generator</text>
+<text x="916" y="325" font-family="Arial" font-size="22" fill="#222222">S-6 Audit hash chain</text>
+<rect x="20" y="690" width="1260" height="190" fill="#f2f2f2" stroke="#222222" stroke-width="2" stroke-dasharray="10 6"/>
+<text x="36" y="730" font-family="Arial" font-size="28" font-weight="bold" fill="#222222">Out of scope (non-goals NG1 to NG7)</text>
+<text x="36" y="772" font-family="Arial" font-size="22" fill="#222222">Live scores per play, ticketing, attendance, student accounts,</text>
+<text x="36" y="808" font-family="Arial" font-size="22" fill="#222222">native apps, referee accounts, elimination bracket engines.</text>
+<text x="36" y="844" font-family="Arial" font-size="22" fill="#222222">Referees stay on paper, and the paper score sheet stays as evidence.</text>
+</svg>

@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1452" viewBox="0 0 1300 1452">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#222222"/></marker></defs>
+<rect width="1300" height="1452" fill="#ffffff"/>
+<line x1="120" y1="112" x2="120" y2="1436" stroke="#555555" stroke-width="2" stroke-dasharray="6 6"/>
+<rect x="20" y="20" width="200" height="92" fill="#d9d9d9" stroke="#222222" stroke-width="2"/>
+<text x="120" y="58" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">COA member</text>
+<text x="120" y="92" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">ReviewPage</text>
+<line x1="332" y1="112" x2="332" y2="1436" stroke="#555555" stroke-width="2" stroke-dasharray="6 6"/>
+<rect x="232" y="20" width="200" height="92" fill="#d9d9d9" stroke="#222222" stroke-width="2"/>
+<text x="332" y="58" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">Verification</text>
+<text x="332" y="92" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">Actions</text>
+<line x1="544" y1="112" x2="544" y2="1436" stroke="#555555" stroke-width="2" stroke-dasharray="6 6"/>
+<rect x="444" y="20" width="200" height="92" fill="#d9d9d9" stroke="#222222" stroke-width="2"/>
+<text x="544" y="58" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">Submissions</text>
+<text x="544" y="92" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">Actions</text>
+<line x1="756" y1="112" x2="756" y2="1436" stroke="#555555" stroke-width="2" stroke-dasharray="6 6"/>
+<rect x="656" y="20" width="200" height="92" fill="#d9d9d9" stroke="#222222" stroke-width="2"/>
+<text x="756" y="58" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">Events and</text>
+<text x="756" y="92" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">Scoring</text>
+<line x1="968" y1="112" x2="968" y2="1436" stroke="#555555" stroke-width="2" stroke-dasharray="6 6"/>
+<rect x="868" y="20" width="200" height="92" fill="#d9d9d9" stroke="#222222" stroke-width="2"/>
+<text x="968" y="58" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">Standings</text>
+<text x="968" y="92" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="middle">Recompute</text>
+<line x1="1180" y1="112" x2="1180" y2="1436" stroke="#555555" stroke-width="2" stroke-dasharray="6 6"/>
+<rect x="1080" y="20" width="200" height="92" fill="#d9d9d9" stroke="#222222" stroke-width="2"/>
+<text x="1180" y="58" font-family="Arial" font-size="24" font-weight="bold" fill="#222222" text-anchor="middle">MySQL</text>
+<line x1="14" y1="144" x2="1286" y2="144" stroke="#555555" stroke-width="2" stroke-dasharray="4 6"/>
+<rect x="24" y="126" width="78" height="34" fill="#1b5e20"/>
+<text x="34" y="151" font-family="Arial" font-size="22" font-weight="bold" fill="#ffffff" text-anchor="start">Claim</text>
+<line x1="120" y1="210" x2="326" y2="210" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="42" y="172" width="368" height="30" fill="#ffffff"/>
+<text x="46" y="196" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">open (version, expected number)</text>
+<line x1="332" y1="268" x2="1174" y2="268" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="578" y="230" width="356" height="30" fill="#ffffff"/>
+<text x="582" y="254" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">lock version row and claim row</text>
+<line x1="332" y1="326" x2="538" y2="326" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="254" y="288" width="368" height="30" fill="#ffffff"/>
+<text x="258" y="312" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">Open: state Under review, audit</text>
+<line x1="332" y1="384" x2="1174" y2="384" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="561" y="346" width="391" height="30" fill="#ffffff"/>
+<text x="565" y="370" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">claim for 10 min, decision opened</text>
+<line x1="14" y1="420" x2="1286" y2="420" stroke="#555555" stroke-width="2" stroke-dasharray="4 6"/>
+<rect x="24" y="402" width="101" height="34" fill="#1b5e20"/>
+<text x="34" y="427" font-family="Arial" font-size="22" font-weight="bold" fill="#ffffff" text-anchor="start">Approve</text>
+<line x1="120" y1="486" x2="326" y2="486" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="77" y="448" width="298" height="30" fill="#ffffff"/>
+<text x="81" y="472" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">approve (expected number)</text>
+<line x1="332" y1="544" x2="1174" y2="544" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="514" y="506" width="484" height="30" fill="#ffffff"/>
+<text x="518" y="530" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">lock; check state, number, holder, photos</text>
+<line x1="332" y1="602" x2="538" y2="602" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="243" y="564" width="391" height="30" fill="#ffffff"/>
+<text x="247" y="588" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">Approve, release_at = now + delay</text>
+<line x1="332" y1="660" x2="750" y2="660" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="395" y="622" width="298" height="30" fill="#ffffff"/>
+<text x="399" y="646" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">move the official pointer</text>
+<line x1="332" y1="718" x2="962" y2="718" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="472" y="680" width="356" height="30" fill="#ffffff"/>
+<text x="476" y="704" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">recompute (final ranking only)</text>
+<line x1="968" y1="776" x2="1174" y2="776" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="867" y="738" width="414" height="30" fill="#ffffff"/>
+<text x="871" y="762" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">snapshot row if inputs_hash changed</text>
+<line x1="332" y1="834" x2="1174" y2="834" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="537" y="796" width="437" height="30" fill="#ffffff"/>
+<text x="541" y="820" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">drop claim, decision approved, commit</text>
+<line x1="332" y1="892" x2="126" y2="892" stroke="#222222" stroke-width="2" stroke-dasharray="10 7" marker-end="url(#arrow)"/>
+<rect x="65" y="854" width="321" height="30" fill="#ffffff"/>
+<text x="69" y="878" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">ResultApproved after commit</text>
+<line x1="14" y1="928" x2="1286" y2="928" stroke="#555555" stroke-width="2" stroke-dasharray="4 6"/>
+<rect x="24" y="910" width="368" height="34" fill="#1b5e20"/>
+<text x="34" y="935" font-family="Arial" font-size="22" font-weight="bold" fill="#ffffff" text-anchor="start">Reject, or correct and approve</text>
+<line x1="120" y1="994" x2="326" y2="994" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="25" y="956" width="402" height="30" fill="#ffffff"/>
+<text x="29" y="980" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">reject with a reason of 10 or more</text>
+<line x1="332" y1="1052" x2="538" y2="1052" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="289" y="1014" width="298" height="30" fill="#ffffff"/>
+<text x="293" y="1038" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">Reject; decision rejected</text>
+<line x1="120" y1="1110" x2="326" y2="1110" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="31" y="1072" width="391" height="30" fill="#ffffff"/>
+<text x="35" y="1096" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">correct: new entries and a reason</text>
+<line x1="332" y1="1168" x2="538" y2="1168" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="237" y="1130" width="402" height="30" fill="#ffffff"/>
+<text x="241" y="1154" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">CreateRevision: new row, corrected</text>
+<line x1="544" y1="1226" x2="1174" y2="1226" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="614" y="1188" width="495" height="30" fill="#ffffff"/>
+<text x="618" y="1212" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">old row Superseded, audit result.corrected</text>
+<line x1="332" y1="1284" x2="750" y2="1284" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="320" y="1246" width="449" height="30" fill="#ffffff"/>
+<text x="324" y="1270" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">pointer to the new row, then recompute</text>
+<rect x="25" y="1314" width="1251" height="76" fill="#f2f2f2" stroke="#555555" stroke-width="2"/>
+<text x="37" y="1340" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">A second member who acts at the same moment waits on the row lock, then gets</text>
+<text x="37" y="1370" font-family="Arial" font-size="22" font-weight="normal" fill="#222222" text-anchor="start">409 version-conflict, shown in the panel as Already handled</text>
+</svg>

@@ -200,7 +200,7 @@ Controls and abuse cases AB1 to AB11 live in `docs/17-security.md`. Read it befo
 ### A07 Authentication Failures
 
 - Use the existing systems only: Filament session auth on the `web` guard for panels, Sanctum tokens with abilities and expiry for the PWAs, the judge handle and PIN login.
-- CSRF: panels carry `PreventRequestForgery` and `AuthenticateSession` from `FeaturePanelProvider`, and Inertia uses the XSRF cookie. Token API routes carry no cookies. The public page `/` is session-less and must never gain a state-changing route.
+- CSRF: panels carry `PreventRequestForgery` and `AuthenticateSession` from `FeaturePanelProvider`. The only Inertia page `/` runs without a session or CSRF middleware, so it sets no XSRF cookie. Token API routes carry no cookies. The public page `/` is session-less and must never gain a state-changing route.
 - Sessions regenerate on login and privilege change. Deactivation, role change and password reset revoke tokens and sessions through `AccountAccessRevoker`. `must_change_password` limits the account to `/me`, `/me/password` and logout.
 - One generic message for every login and PIN failure. Never reveal whether an account or handle exists, including through timing or lockout behaviour.
 

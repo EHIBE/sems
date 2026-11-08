@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1490" viewBox="0 0 1300 1490">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#222222"/>
+</marker>
+</defs>
+<rect width="1300" height="1490" fill="#ffffff"/>
+
+<rect x="300" y="20" width="700" height="100" fill="#f2f2f2" stroke="#222222" stroke-width="2"/>
+<text x="650" y="60" font-family="Arial" font-size="26" font-weight="bold" fill="#222222" text-anchor="middle">Developer runs git commit</text>
+<text x="650" y="96" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">Hooks are never skipped: no --no-verify, no HUSKY=0</text>
+
+<line x1="650" y1="120" x2="650" y2="172" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="670" y="154" font-family="Arial" font-size="22" fill="#222222">staged files</text>
+
+<rect x="150" y="175" width="1000" height="200" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<rect x="150" y="175" width="1000" height="52" fill="#1b5e20" stroke="#222222" stroke-width="2"/>
+<text x="170" y="210" font-family="Arial" font-size="26" font-weight="bold" fill="#ffffff">1. pre-commit hook</text>
+<text x="170" y="262" font-family="Arial" font-size="22" fill="#222222">Refuses a file that has both staged and unstaged changes</text>
+<text x="170" y="296" font-family="Arial" font-size="22" fill="#222222">npm run pre-commit: Rector, ide-helper:generate, ide-helper:models -RW,</text>
+<text x="170" y="330" font-family="Arial" font-size="22" fill="#222222">Pint, vp check --fix</text>
+<text x="170" y="362" font-family="Arial" font-size="22" fill="#222222">Re-stages only the files that were already staged</text>
+
+<line x1="650" y1="375" x2="650" y2="427" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="670" y="409" font-family="Arial" font-size="22" fill="#222222">commit message</text>
+
+<rect x="150" y="430" width="1000" height="150" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<rect x="150" y="430" width="1000" height="52" fill="#1b5e20" stroke="#222222" stroke-width="2"/>
+<text x="170" y="465" font-family="Arial" font-size="26" font-weight="bold" fill="#ffffff">2. commit-msg hook</text>
+<text x="170" y="518" font-family="Arial" font-size="22" fill="#222222">Subject must read: type: [SEMS-#] Action item</text>
+<text x="170" y="552" font-family="Arial" font-size="22" fill="#222222">Merge, Revert, fixup! and squash! subjects are exempt</text>
+
+<line x1="650" y1="580" x2="650" y2="632" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="670" y="614" font-family="Arial" font-size="22" fill="#222222">local commit, then git push</text>
+
+<rect x="40" y="635" width="1220" height="330" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<rect x="40" y="635" width="1220" height="52" fill="#1b5e20" stroke="#222222" stroke-width="2"/>
+<text x="60" y="670" font-family="Arial" font-size="26" font-weight="bold" fill="#ffffff">3. pre-push hook: npm run ci:check, which is composer ci:check</text>
+
+<rect x="60" y="710" width="340" height="235" fill="#f2f2f2" stroke="#555555" stroke-width="2"/>
+<text x="80" y="746" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">composer check</text>
+<text x="80" y="784" font-family="Arial" font-size="22" fill="#222222">Rector dry run</text>
+<text x="80" y="816" font-family="Arial" font-size="22" fill="#222222">Pint in test mode</text>
+<text x="80" y="848" font-family="Arial" font-size="22" fill="#222222">PHPStan level max</text>
+<text x="80" y="880" font-family="Arial" font-size="22" fill="#222222">vp check</text>
+<text x="80" y="912" font-family="Arial" font-size="22" fill="#222222">vue-tsc on every workspace</text>
+
+<line x1="400" y1="828" x2="477" y2="828" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="410" y="815" font-family="Arial" font-size="22" fill="#222222">pass</text>
+
+<rect x="480" y="710" width="340" height="235" fill="#f2f2f2" stroke="#555555" stroke-width="2"/>
+<text x="500" y="746" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">npm test</text>
+<text x="500" y="784" font-family="Arial" font-size="22" fill="#222222">Vitest through</text>
+<text x="500" y="816" font-family="Arial" font-size="22" fill="#222222">vp test run</text>
+<text x="500" y="848" font-family="Arial" font-size="22" fill="#222222">Node environment,</text>
+<text x="500" y="880" font-family="Arial" font-size="22" fill="#222222">no DOM (OI-74)</text>
+
+<line x1="820" y1="828" x2="897" y2="828" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="830" y="815" font-family="Arial" font-size="22" fill="#222222">pass</text>
+
+<rect x="900" y="710" width="340" height="235" fill="#f2f2f2" stroke="#555555" stroke-width="2"/>
+<text x="920" y="746" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">composer test</text>
+<text x="920" y="784" font-family="Arial" font-size="22" fill="#222222">config:clear,</text>
+<text x="920" y="816" font-family="Arial" font-size="22" fill="#222222">route:clear,</text>
+<text x="920" y="848" font-family="Arial" font-size="22" fill="#222222">event:clear, then</text>
+<text x="920" y="880" font-family="Arial" font-size="22" fill="#222222">php artisan test</text>
+<text x="920" y="912" font-family="Arial" font-size="22" fill="#222222">(Pest, SQLite)</text>
+
+<line x1="650" y1="965" x2="650" y2="1017" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="670" y="999" font-family="Arial" font-size="22" fill="#222222">commits reach GitHub</text>
+
+<rect x="40" y="1020" width="1220" height="320" fill="#ffffff" stroke="#222222" stroke-width="2" stroke-dasharray="12 8"/>
+<text x="60" y="1058" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">4. GitHub Actions: tests.yml, on push to main and on pull requests</text>
+
+<rect x="80" y="1080" width="520" height="230" fill="#f2f2f2" stroke="#555555" stroke-width="2"/>
+<text x="100" y="1116" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">Job ci (SQLite, 45 min)</text>
+<text x="100" y="1156" font-family="Arial" font-size="22" fill="#222222">Create database/database.sqlite</text>
+<text x="100" y="1190" font-family="Arial" font-size="22" fill="#222222">composer setup</text>
+<text x="100" y="1224" font-family="Arial" font-size="22" fill="#222222">composer ci:check, the same gate</text>
+<text x="100" y="1258" font-family="Arial" font-size="22" fill="#222222">as the pre-push hook</text>
+
+<rect x="700" y="1080" width="520" height="230" fill="#f2f2f2" stroke="#555555" stroke-width="2"/>
+<text x="720" y="1116" font-family="Arial" font-size="26" font-weight="bold" fill="#222222">Job mysql (MySQL 8.4, 90 min)</text>
+<text x="720" y="1156" font-family="Arial" font-size="22" fill="#222222">composer install, npm ci,</text>
+<text x="720" y="1190" font-family="Arial" font-size="22" fill="#222222">npm run build</text>
+<text x="720" y="1224" font-family="Arial" font-size="22" fill="#222222">migrate:fresh --seed --force</text>
+<text x="720" y="1258" font-family="Arial" font-size="22" fill="#222222">php artisan test --compact</text>
+
+<line x1="340" y1="1310" x2="520" y2="1387" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="330" y="1368" font-family="Arial" font-size="22" fill="#222222">green</text>
+<line x1="960" y1="1310" x2="780" y2="1387" stroke="#222222" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="920" y="1368" font-family="Arial" font-size="22" fill="#222222">green</text>
+
+<rect x="300" y="1390" width="700" height="90" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<text x="650" y="1426" font-family="Arial" font-size="26" font-weight="bold" fill="#222222" text-anchor="middle">Pull request merged into main</text>
+<text x="650" y="1462" font-family="Arial" font-size="22" fill="#222222" text-anchor="middle">Required check on main is an owner setting (drift 21)</text>
+</svg>

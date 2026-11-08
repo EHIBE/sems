@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1090" viewBox="0 0 1300 1090">
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222222"/></marker></defs>
+<rect x="0" y="0" width="1300" height="1090" fill="#ffffff"/>
+<rect x="340" y="30" width="280" height="140" rx="6" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<text x="354" y="64" font-family="Arial" font-size="26" font-weight="bold" text-anchor="start" fill="#222222">Public viewers</text>
+<text x="354" y="95" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">Phones and TV</text>
+<text x="354" y="122" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">screens, no sign-in</text>
+<rect x="680" y="30" width="280" height="140" rx="6" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<text x="694" y="64" font-family="Arial" font-size="26" font-weight="bold" text-anchor="start" fill="#222222">Volunteers</text>
+<text x="694" y="95" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">SEMS Volunteer PWA,</text>
+<text x="694" y="122" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">token: volunteer</text>
+<rect x="1000" y="30" width="280" height="140" rx="6" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<text x="1014" y="64" font-family="Arial" font-size="26" font-weight="bold" text-anchor="start" fill="#222222">Judges</text>
+<text x="1014" y="95" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">SEMS Judge PWA,</text>
+<text x="1014" y="122" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">handle and PIN</text>
+<rect x="20" y="430" width="200" height="210" rx="6" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<text x="34" y="464" font-family="Arial" font-size="26" font-weight="bold" text-anchor="start" fill="#222222">Staff</text>
+<text x="34" y="495" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">JPG, SSG,</text>
+<text x="34" y="522" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">COA, TVP</text>
+<text x="34" y="549" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">Filament</text>
+<text x="34" y="576" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">panels, session</text>
+<rect x="360" y="430" width="880" height="210" rx="6" fill="#ffffff" stroke="#1b5e20" stroke-width="5"/>
+<text x="374" y="464" font-family="Arial" font-size="26" font-weight="bold" text-anchor="start" fill="#222222">SEMS</text>
+<text x="374" y="495" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">Scoring and Event Monitoring System</text>
+<text x="374" y="522" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">One Laravel application on one server: four panels,</text>
+<text x="374" y="549" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">REST API /api/v1, public page /, Reverb, scheduler</text>
+<polyline points="380,170 380,428" fill="none" stroke="#222222" stroke-width="2.5" marker-end="url(#head)"/>
+<text x="392" y="230" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">reads released</text>
+<text x="392" y="256" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">standings: page,</text>
+<text x="392" y="282" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">then a poll</text>
+<text x="392" y="308" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">every 30 s</text>
+<polyline points="720,170 720,428" fill="none" stroke="#222222" stroke-width="2.5" marker-end="url(#head)"/>
+<text x="732" y="230" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">results, photos,</text>
+<text x="732" y="256" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">forfeit reports</text>
+<text x="732" y="282" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">over HTTPS with</text>
+<text x="732" y="308" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">a bearer token</text>
+<polyline points="1040,170 1040,428" fill="none" stroke="#222222" stroke-width="2.5" marker-end="url(#head)"/>
+<text x="1052" y="230" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">scores and</text>
+<text x="1052" y="256" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">round locks,</text>
+<text x="1052" y="282" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">token per event</text>
+<polyline points="220,500 358,500" fill="none" stroke="#222222" stroke-width="2.5" marker-end="url(#head)"/>
+<text x="230" y="418" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">manage,</text>
+<text x="230" y="444" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">verify,</text>
+<text x="230" y="470" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">monitor</text>
+<polyline points="360,580 222,580" fill="none" stroke="#222222" stroke-width="2.5" marker-end="url(#head)"/>
+<text x="228" y="612" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">notifications</text>
+<rect x="20" y="800" width="290" height="170" rx="6" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<text x="34" y="834" font-family="Arial" font-size="26" font-weight="bold" text-anchor="start" fill="#222222">NDDU IT host</text>
+<text x="34" y="865" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">Server, TLS, DNS.</text>
+<text x="34" y="892" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">Not decided yet</text>
+<text x="34" y="919" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">(OI-35, OI-36)</text>
+<rect x="340" y="800" width="290" height="170" rx="6" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+<text x="354" y="834" font-family="Arial" font-size="26" font-weight="bold" text-anchor="start" fill="#222222">Password breach</text>
+<text x="354" y="865" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">range API, used in</text>
+<text x="354" y="892" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">production only</text>
+<rect x="660" y="800" width="290" height="170" rx="6" fill="#ffffff" stroke="#222222" stroke-width="2" stroke-dasharray="12 8"/>
+<text x="674" y="834" font-family="Arial" font-size="26" font-weight="bold" text-anchor="start" fill="#222222">Off-server backup</text>
+<text x="674" y="865" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">storage. Not chosen</text>
+<text x="674" y="892" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">(OI-79)</text>
+<rect x="980" y="800" width="300" height="170" rx="6" fill="#ffffff" stroke="#222222" stroke-width="2" stroke-dasharray="12 8"/>
+<text x="994" y="834" font-family="Arial" font-size="26" font-weight="bold" text-anchor="start" fill="#222222">Telegram, push,</text>
+<text x="994" y="865" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">email. Release 2,</text>
+<text x="994" y="892" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">not built (OI-67)</text>
+<polyline points="165,798 165,720 420,720 420,642" fill="none" stroke="#222222" stroke-width="2.5" marker-end="url(#head)"/>
+<text x="176" y="708" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">hosts the server</text>
+<polyline points="485,640 485,798" fill="none" stroke="#222222" stroke-width="2.5" marker-end="url(#head)"/>
+<text x="497" y="700" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">hash prefix of</text>
+<text x="497" y="726" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">a new password</text>
+<polyline points="805,640 805,798" fill="none" stroke="#222222" stroke-width="2.5" stroke-dasharray="12 8" marker-end="url(#head)"/>
+<text x="817" y="700" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">encrypted</text>
+<text x="817" y="726" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">archives</text>
+<polyline points="1130,640 1130,798" fill="none" stroke="#222222" stroke-width="2.5" stroke-dasharray="12 8" marker-end="url(#head)"/>
+<text x="1142" y="700" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">notifications</text>
+<line x1="20" y1="1030" x2="90" y2="1030" stroke="#222222" stroke-width="2"/>
+<text x="100" y="1038" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">built</text>
+<line x1="200" y1="1030" x2="270" y2="1030" stroke="#222222" stroke-width="2" stroke-dasharray="12 8"/>
+<text x="280" y="1038" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">planned or not chosen</text>
+<rect x="560" y="1012" width="60" height="36" rx="6" fill="#ffffff" stroke="#1b5e20" stroke-width="5"/>
+<text x="632" y="1038" font-family="Arial" font-size="22" text-anchor="start" fill="#222222">the system described in this document</text>
+</svg>

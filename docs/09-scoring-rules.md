@@ -175,7 +175,7 @@ SSG orders the list (D14). `event_rank` and `category_points` take their paramet
 | `fewer_forfeits` | Fewer forfeit or disqualified entries first |
 | `manual` | COA decides. Stored decision with reason (`tie_decisions`) |
 
-If every rule is exhausted and a tie remains, the department rows show "Tied" and COA must record a manual decision before the champion certification.
+If every rule is exhausted and a tie remains, the department rows show "Tied" and COA must record a manual decision before the champion certification. As built `TieBreakOrdering` applies the stored tie decisions at the position of a `manual` rule when the list has one, and after the last rule when it has none, so a recorded decision breaks the remaining tie even in a list without a `manual` rule.
 
 Saving the tie-break list recomputes the official and projected standings in the same transaction (fixed in SEMS-18; before it, a changed list showed only after the next approval, tie decision or COA recompute). The list has no lock, so a change after a release moves the public order at the next release run that publishes a result (OI-102).
 

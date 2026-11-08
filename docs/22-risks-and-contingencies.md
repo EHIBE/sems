@@ -47,7 +47,7 @@ Scale: likelihood and impact L, M, H. Risks R1 to R15 are from the PRD. R16 and 
 | R6 | Wrong result approved | L | H | Corrections with audit, reopen flow | Reopen, supersede, announce | COA |
 | R7 | Early leak of results | M | M | Release delay and scheduler | Disable public page, post manually | SSG |
 | R8 | Scheduler or queue dies on event day | M | H | Health alerts, supervisor restarts | Run `sems:release-due` manually, runbook step | JPG |
-| R9 | Data loss | L | H | Backups every 15 minutes on event days, restore test | Restore, replay from volunteer outboxes | JPG |
+| R9 | Data loss | L | H | Backups every 15 minutes on event days, restore test | Restore, replay from volunteer outboxes. A synced item does not resend after a restore ([23-runbook.md](23-runbook.md) restore step 8), so the replay covers unsent items only (OI-142) | JPG |
 | R10 | Privacy complaint | L | M | Minimal data, notice, DPO involved | Take down the page, follow the breach response in [18-privacy.md](18-privacy.md) | SSG |
 | R11 | Scope creep from late requests | H | M | Freeze Nov 27, change control by SSG and JPG | Defer to next edition | JPG |
 | R12 | Key person unavailable | M | H | Two JPG accounts, runbook, handover doc | Fallback B | SSG |

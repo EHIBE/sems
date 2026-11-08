@@ -16,7 +16,7 @@
 | DM-01 | Ids are `bigint unsigned` auto-increment. Tables have `created_at` and `updated_at` unless listed as insert-only, in which case they have `created_at` only |
 | DM-02 | Time is stored in UTC and displayed in Asia/Manila. `config/app.php` keeps the timezone at UTC. Conversion happens in the presentation layer |
 | DM-03 | Points are `decimal(6,1)`. Raw scores are `decimal(8,3)`. Never `float` |
-| DM-04 | Soft deletes apply to `users`, `events`, `event_sessions`, `event_entries` and `departments`. Deleting any of them is blocked when results exist |
+| DM-04 | Soft deletes apply to `users`, `events`, `event_sessions`, `event_entries` and `departments`. Deleting any of them is blocked when results exist. As built the five tables have a `deleted_at` column, but `DeleteDepartmentAction` calls `forceDelete()` and relies on the foreign keys to refuse a department that is still referenced (`RecordInUseException`), and no Action deletes a user: accounts are deactivated. Changing the rule or the code is OI-112 |
 | DM-05 | Every validation rule is backed by a storage constraint where the engine allows it: unique, foreign key, not null, check |
 | DM-06 | Index every column used in lookups, joins and sorting. Edition-scoped lists index `edition_id` first |
 | DM-07 | A unique key over a nullable column does not stop duplicates (NULLs are distinct in MySQL and SQLite). Where uniqueness must hold for NULL, a stored generated key column carries it. See the generated columns section |
@@ -427,7 +427,7 @@ erDiagram
 
 ## Data dictionary
 
-`PK` primary key, `FK` foreign key, `UK` unique. "Null" is `yes` when the column accepts NULL. Standard columns (`id`, `created_at`, `updated_at`) are implied unless the table is marked insert-only. Types are Laravel schema types. Values for enum columns are in the enums section. Every foreign key is a plain `references` constraint with no cascade, so a parent row with children cannot be deleted. Insert-only tables have `created_at` only (set by the database), except `audit_log`, which has `occurred_at`, and `verification_claims` and `judge_round_locks`, which have their own time columns and no standard timestamps. `unlock_requests` and `idempotency_keys` also have `created_at` only, although an unlock request is updated once when COA answers it.
+`PK` primary key, `FK` foreign key, `UK` unique. "Null" is `yes` when the column accepts NULL. Standard columns (`id`, `created_at`, `updated_at`) are implied unless the table is marked insert-only. Types are Laravel schema types. Values for enum columns are in the enums section. Every foreign key is a plain `references` constraint with no cascade, so a parent row with children cannot be deleted. Insert-only tables have `created_at` only (set by the database; as built most Actions and writers pass `created_at` from the injected `Clock`, and the database default is the fallback), except `audit_log`, which has `occurred_at`, and `verification_claims` and `judge_round_locks`, which have their own time columns and no standard timestamps. `unlock_requests` and `idempotency_keys` also have `created_at` only, although an unlock request is updated once when COA answers it.
 
 ### Accounts
 
@@ -547,7 +547,7 @@ Rules for the overall scoring column and the weights:
 | `event_id` | bigint | no | FK `events` |
 | `department_id` | bigint | no | FK `departments` |
 | `label` | string | yes | Distinguishes several entries of one department |
-| `label_key` | string | no | Stored generated `COALESCE(label, '')`. UK (`event_id`, `department_id`, `label_key`) |
+| `label_key` | string | yes (live schema) | Stored generated `COALESCE(label, '')`. The live schema marks it nullable, and the `COALESCE` means it is never NULL in practice. UK (`event_id`, `department_id`, `label_key`) |
 | `participant_names` | text | yes | Not used unless SSG supplies rosters (OI-40). Personal data, see [18-privacy.md](18-privacy.md) |
 | `deleted_at` | timestamp | yes | Soft delete |
 
@@ -580,7 +580,7 @@ There is no `round_results` table. Round results are `result_entries` under a `r
 |---|---|---|---|---|
 | `event_id` | bigint | no | no | FK `events` |
 | `round_id` | bigint | yes | no | FK `rounds`. NULL means the final ranking of the event (D28) |
-| `scope_key` | bigint | no | n/a | Stored generated `COALESCE(round_id, 0)` |
+| `scope_key` | bigint | yes (live schema) | n/a | Stored generated `COALESCE(round_id, 0)`. The live schema marks it nullable, and the `COALESCE` means it is never NULL in practice |
 | `version_number` | unsigned int | no | no | UK (`event_id`, `scope_key`, `version_number`). Monotonic per event and scope |
 | `state` | string | no | **yes** | `VersionState`. Lifecycle ([11-verification-and-audit.md](11-verification-and-audit.md)). Index (`state`, `submitted_at`). Also indexed: (`created_by`, `submitted_at`) for the volunteer history |
 | `corrected` | boolean | no | no | True on a version created by a COA correction |
@@ -622,7 +622,7 @@ There is no `round_results` table. Round results are `result_entries` under a `r
 | `request_hash` | char(64) | no | SHA-256 over the route name, route parameters and the canonical input (uploaded files by content hash). Detects the same key with a different payload (422) |
 | `response_status` | unsigned smallint | no | The status of the first answer. A replay answers 200 |
 | `response_body` | json | no | Replayed on a retry with the same key and payload |
-| `expires_at` | timestamp | no | Seven days after creation. Index. Removed by `sems:idempotency:prune`, daily |
+| `expires_at` | timestamp | no | Seven days after creation. Index. Removed by `sems:idempotency:prune`, daily. As built `EnforceIdempotency` also deletes an expired key when the same key is sent again, and then treats the request as new |
 
 The earlier PRD draft stored a `response_hash`. A hash cannot be replayed, so `request_hash`, `response_status` and `response_body` replace it.
 
@@ -746,7 +746,7 @@ The `prev_hash` and `hash` columns of the stretch hash chain (S-6) are not built
 
 **`notification_preferences`** and **`push_subscriptions`**: Release 2. No migration exists. The planned shape stays as designed: `notification_preferences` has `user_id` FK, `channel`, `notification_type`, `enabled` boolean with UK (`user_id`, `channel`, `notification_type`), and `push_subscriptions` is the web push package's standard table (`subscribable_type`, `subscribable_id`, `endpoint` UK, keys).
 
-**`settings`**: `edition_id` FK nullable (added by migration `000410`), `edition_scope` bigint stored generated `COALESCE(edition_id, 0)`, `key` string, `value` json. UK (`edition_scope`, `key`). The keys are the cases of the `SettingKey` enum, with the defaults in code:
+**`settings`**: `edition_id` FK nullable (added by migration `000410`), `edition_scope` bigint stored generated `COALESCE(edition_id, 0)` (nullable in the live schema, never NULL in practice), `key` string, `value` json. UK (`edition_scope`, `key`). The keys are the cases of the `SettingKey` enum, with the defaults in code:
 
 | Key | Type | Default | Used for |
 |---|---|---|---|
@@ -784,7 +784,7 @@ Created on MySQL 8.4 only (DM-08). On SQLite the Action enforces the same rule a
 
 ## Generated columns
 
-Five tables use a stored generated column to give NULL-aware uniqueness or a one-per-group guarantee.
+Five tables use a stored generated column to give NULL-aware uniqueness or a one-per-group guarantee. In the live schema the `edition_scope`, `label_key` and `scope_key` columns are nullable, because `storedAs()` adds no NOT NULL, and their `COALESCE` means they never hold NULL in practice.
 
 | Table | Generated column | Expression | Constraint it carries |
 |---|---|---|---|
@@ -834,7 +834,7 @@ D26: **content is append-only, lifecycle is a projection.** The rule that was wr
 | Data | Policy |
 |---|---|
 | `result_versions` content columns, `result_entries`, `attachments` | Never updated after the version leaves Draft. A volunteer edit inside the edit window, a COA correction and a reopen each insert a **new** version row. The previous Submitted or Approved version becomes Superseded (lifecycle change) |
-| `result_versions` lifecycle columns (`state`, `submitted_at`, `approved_at`, `release_at`, `published_at`, `locked_at`) | The only mutable columns. Each is written once or moves forward along the state machine. Every change is paired with an `audit_log` row in the same transaction, and every change from the first COA action onward also with an append-only `verification_decisions` row (T1 and T7 are volunteer or system actions, audited only) |
+| `result_versions` lifecycle columns (`state`, `submitted_at`, `approved_at`, `release_at`, `published_at`, `locked_at`) | The only mutable columns. Each is written once or moves forward along the state machine. Every change is paired with an `audit_log` row in the same transaction, and every change from the first COA action onward also with an append-only `verification_decisions` row (T1 and T7 are volunteer or system actions, audited only). As built T13 and T14 differ: the `result.superseded` audit row is written in the submit transaction, and the `superseded` decision row and the claim deletion are written after commit by the queued listener `ReleaseClaimOnSupersede` (`RecordSupersededAction`, three tries) |
 | `events.official_version_id`, `rounds.official_version_id` | Mutable pointers. Updated inside the same transaction as the approval, correction or reopen that moves them |
 | `verification_decisions`, `tie_decisions`, `audit_log`, `schedule_changes`, `tabulations`, `standing_snapshots`, `published_snapshots`, `notification_log`, `judge_tally_photos` | Insert-only. No update or delete path, and the model refuses both |
 | `forfeit_reports` | Only `status` (and `updated_at`) may change. The model refuses any other update and every delete |
@@ -870,7 +870,7 @@ How it is enforced:
 | Check constraints | `DB::statement` behind a MySQL driver guard, see [Check constraints](#check-constraints). Applied migrations are not edited, so a new rule is a new migration |
 | JSON | `json` columns work on both engines. SQLite stores them as text |
 | Decimals | SQLite has no true decimal type. Engines compute with integer tenths and thousandths internally and convert at the boundary, and tests assert exact values ([09-scoring-rules.md](09-scoring-rules.md)) |
-| Indexes on foreign keys | Laravel `foreignId()->constrained()` creates the index on MySQL. Add explicit composite indexes where the dictionary lists them |
+| Indexes on foreign keys | Laravel `foreignId()->constrained()` creates the index on MySQL. Add explicit composite indexes where the dictionary lists them. The single-column foreign key indexes are created automatically by MySQL (InnoDB indexes every foreign key) and not by SQLite, so a test run on SQLite has no index on a foreign key column that no explicit index covers |
 | Seeders | `DatabaseSeeder` calls `LocalAccountsSeeder` (which does nothing unless `APP_ENV` is `local` or `testing`), then `DepartmentSeeder`, `CategorySeeder` and `VenueSeeder`, which load the reference data of [29-reference-data.md](29-reference-data.md) idempotently (`updateOrCreate` and `firstOrCreate`). `DemoRehearsalSeeder` is not called by `DatabaseSeeder`. It creates one rehearsal edition with its scenario, four staff accounts, volunteers, judges and a judged event, through the same Actions the panels use, prints the generated passwords and PINs once and stores no secret ([23-runbook.md](23-runbook.md)). It refuses to run when a rehearsal edition exists. `DemoIntramuralsSeeder` is not called by `DatabaseSeeder` either. It runs only when `APP_ENV` is `local` or `testing` and builds the real-kind demo edition of D50 through the Actions ([23-runbook.md](23-runbook.md#demo-data)) |
 | Factories | One per model in `database/factories`, used by the tests (TST-04) |
 

@@ -15,7 +15,7 @@
 |---|---|
 | TST-01 | Pest 5 is the PHP test runner. Most tests are feature tests. Create them with `php artisan make:test --pest` |
 | TST-02 | Feature tests live in `app/Features/<Feature>/Tests`, with `Feature`, `Unit` and `Support` folders. Cross-feature tests (architecture, access matrix, spikes, end to end, browser) stay in root `tests/` by default (OI-53) |
-| TST-03 | Tests use SQLite in memory (`phpunit.xml`: `DB_DATABASE=:memory:`, array cache and session, sync queue, array mail, null broadcast). A CI job, `mysql`, also runs the migrations and the whole suite on MySQL 8.4 to catch engine differences such as generated columns |
+| TST-03 | Tests use SQLite in memory (`phpunit.xml`: `DB_DATABASE=:memory:`, array cache and session, sync queue, array mail, null broadcast). As read from the files, not observed in a run: the `<env>` entries of `phpunit.xml` carry no `force="true"`, so a value already set in the environment wins, and the CI job `ci` sets `DB_DATABASE` to `database/database.sqlite` in the workspace, so that job most likely runs the suite on a SQLite file rather than in memory. A CI job, `mysql`, also runs the migrations and the whole suite on MySQL 8.4 to catch engine differences such as generated columns |
 | TST-04 | Models in tests come from the central factories in `database/factories`. Use a factory's custom states before setting attributes by hand. Faker is `fake()`, which is the existing convention |
 | TST-05 | A behaviour covered by a test is not re-checked with a verification script or tinker |
 | TST-06 | Run the narrowest set of tests that covers the change first, then the wider suite. Tests are re-run after each change to them |
@@ -134,7 +134,7 @@ Table-driven from the transition table T1 to T14 in [11-verification-and-audit.m
 6. Approval is refused while photos are pending unless a photo waiver exists.
 7. A volunteer edit inside the window creates a new version and supersedes the old one (T13). After the window it is refused.
 
-As built, these checks are one Action test per transition under `app/Features/Verification/Tests/Feature/Actions` and `app/Features/Submissions/Tests/Feature/Actions` (open, claim and expiry, approve, correct, reject, lock, reopen and its two outcomes, supersede, photo waiver, note, edit and submit), the model immutability tests, and `LifecycleIntegrationTest.php`, which walks one result through the lifecycle. There is no single table-driven test over T1 to T14.
+As built, these checks are one Action test per transition under `app/Features/Verification/Tests/Feature/Actions` and `app/Features/Submissions/Tests/Feature/Actions` (open, claim and expiry, approve, correct, reject, lock, reopen and its two outcomes, supersede, photo waiver, note, edit and submit), the model immutability tests, and `LifecycleIntegrationTest.php`, which walks one result through the lifecycle. One table-driven test exists: `app/Features/Submissions/Tests/Unit/VersionStateMachineTest.php` checks, from a dataset, the allowed source states and the target state of T2, T3, T4, T6, T8, T10, T11 and T12 to T14, that no transition leaves a terminal state, and the revision targets. It does not check side effects (decision rows, audit rows, events) or roles, which the Action tests above cover.
 
 ## API and security tests
 
