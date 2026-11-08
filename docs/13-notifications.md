@@ -7,7 +7,7 @@
 | Owns IDs | Rules `NTF-01` to `NTF-08`. Requirements are `FR-NTF-*` in [02-functional-requirements.md](02-functional-requirements.md) |
 | Decisions | D3 (notifications through all four channels), ADR-17 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [05-feature-map.md](05-feature-map.md) (domain events), [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md), [18-privacy.md](18-privacy.md) |
-| Status | Reverb and database notifications are built. Web push, Telegram, Messenger, email, preferences and the digest are not (OI-67). Checked 2026-11-01, the SEMS-19 republish on 2026-11-03. History in [30-change-log.md](30-change-log.md) sections L and O (SEMS-19) |
+| Status | Reverb and database notifications are built. Web push, Telegram, Messenger, email, preferences and the digest are not (OI-67). Checked 2026-11-01, the SEMS-19 republish on 2026-11-03, channel names, recipient groups and deep links on 2026-11-09 (SEMS-33, D55). History in [30-change-log.md](30-change-log.md) sections L and O (SEMS-19) |
 
 ## Rules
 
@@ -17,8 +17,8 @@
 | NTF-02 | Notifications are produced by listeners on domain events ([05-feature-map.md](05-feature-map.md)). The Notifications feature never reaches into another feature's models. It reads other features through contracts and listens to their public events |
 | NTF-03 | Listeners are queued. Events dispatch after commit, so nothing is sent before the transaction commits |
 | NTF-04 | Notifications from a rehearsal edition never use real Telegram groups, push endpoints or email (FR-NTF-012). In-app delivery inside the rehearsal is allowed. `ChannelPolicy` allows the two in-app channels in a rehearsal and refuses every channel whose `isExternal()` is true. A refused adapter writes a `skipped` row. No external adapter exists yet |
-| NTF-05 | The core path needs no outside service: Reverb, the database notification, and the TVP feed. A chat app is an enhancement |
-| NTF-06 | COA queue-age (SLA) alerts cannot be muted by COA members (FR-NTF-008). No mute exists, because `notification_preferences` is not built |
+| NTF-05 | The core path needs no outside service: Reverb, the database notification, and the publication live feed. A chat app is an enhancement |
+| NTF-06 | Tabulator queue-age (SLA) alerts cannot be muted by tabulators (FR-NTF-008). No mute exists, because `notification_preferences` is not built |
 | NTF-07 | Every channel attempt writes `notification_log` rows with status, attempts and error (FR-NTF-009). The log never stores secrets or message bodies beyond the type and the subject id |
 | NTF-08 | Judges and volunteers receive only notifications about their own work. Judges never receive scores, totals or other judges' progress |
 
@@ -37,21 +37,21 @@ flowchart LR
     B --> L
 ```
 
-1. A domain event of another feature is dispatched after its transaction commits. `NotificationsFeatureProvider` listens to the 17 classes in `NotifiedEvents`: `ResultSubmitted`, `ForfeitReported`, `LateEvidenceAttached` (Submissions), `ResultOpenedForReview`, `ResultApproved`, `ResultCorrected`, `ResultRejected`, `ResultReopened`, `ResultLocked`, `QueueAgeExceeded` (Verification), `JudgeRoundLocked`, `RoundTabulated`, `JudgeUnlocked`, `TabulationBlocked` (Judging), `ScheduleChanged` (Events), `ReleaseCompleted` (PublicRanking) and `JpgAlertRaised` (Health).
+1. A domain event of another feature is dispatched after its transaction commits. `NotificationsFeatureProvider` listens to the 17 classes in `NotifiedEvents`: `ResultSubmitted`, `ForfeitReported`, `LateEvidenceAttached` (Submissions), `ResultOpenedForReview`, `ResultApproved`, `ResultCorrected`, `ResultRejected`, `ResultReopened`, `ResultLocked`, `QueueAgeExceeded` (Verification), `JudgeRoundLocked`, `RoundTabulated`, `JudgeUnlocked`, `TabulationBlocked` (Judging), `ScheduleChanged` (Events), `ReleaseCompleted` (PublicRanking) and `AdminAlertRaised` (Health).
 2. `PrepareNotificationsOnDomainEvent` (queued after commit) calls `NotifyAction`. The composers (`ResultComposer`, `JudgingComposer`, `OperationsComposer`) load the edition and event through contracts and build one `PlannedNotification` for each audience: the staff roles, the owning volunteer, the assigned volunteers, the judge seat or the assigned judges. An audience with no recipients is dropped. A plan carries a random delivery key, the message, the audience, whether the edition is a rehearsal, and the subject id.
 3. `NotifyAction` dispatches `NotificationPrepared` for each plan. Two queued listeners handle it independently, so a failure of one channel does not block the other:
    - `StoreDatabaseNotificationsOnPrepared` writes a Filament database notification for each user in the audience (`notifications` table, one row per user, an id derived from the delivery key and the user so a retry cannot duplicate), then dispatches `DatabaseNotificationsStored` to each `user.{id}` channel so open panels refetch the bell.
-   - `BroadcastRealtimeOnPrepared` publishes `BroadcastNotification` to the private channel of the audience: `role.{coa|ssg|tvp}.{edition}` or `role.jpg` for staff, `user.{id}` for volunteers, `judge.{assignment}` for judges. Up to 100 channels go in one call ([12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md)).
+   - `BroadcastRealtimeOnPrepared` publishes `BroadcastNotification` to the private channel of the audience: `role.{tabulator|organizer|publication}.{edition}` or `role.admin` for staff (the `RecipientGroup` values `tabulator`, `organizer`, `publication`, `admin`), `user.{id}` for volunteers, `judge.{assignment}` for judges. Up to 100 channels go in one call ([12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md)).
 4. Each channel step goes through `DeliveryAttempt`, which writes the `notification_log` rows: `sent`, `failed` (then the exception is rethrown so the queue retries) or `skipped` with the reason.
-5. The three listeners and the `DatabaseNotificationsStored` broadcast are queued after commit with `tries` 3 and `backoff` 5 s then 15 s. A job that fails all three times lands in `failed_jobs`, where the JPG panel lists it and a retry action puts it back ([23-runbook.md](23-runbook.md)).
+5. The three listeners and the `DatabaseNotificationsStored` broadcast are queued after commit with `tries` 3 and `backoff` 5 s then 15 s. A job that fails all three times lands in `failed_jobs`, where the admin panel lists it and a retry action puts it back ([23-runbook.md](23-runbook.md)).
 
 The feature flags `flags.notifications.database` and `flags.notifications.reverb` (settings, default on) switch each channel off per edition or globally. A switched-off channel writes `skipped` rows.
 
 ## Events and recipients
 
-"Yes" means the role is notified. The domain event that triggers each row is in [05-feature-map.md](05-feature-map.md). The type column is the `NotificationType` value that appears in `notification_log` and in the realtime message name.
+"Yes" means the role is notified. The NDDU labels of the staff columns are SSG (organizer), COA (tabulator), TVP (publication) and JPG (admin). A `super_admin` gets what an admin gets. The domain event that triggers each row is in [05-feature-map.md](05-feature-map.md). The type column is the `NotificationType` value that appears in `notification_log` and in the realtime message name.
 
-| Event | Type | SSG | COA | TVP | Volunteer (owner) | Judge | JPG |
+| Event | Type | Organizer | Tabulator | Publication | Volunteer (owner) | Judge | Admin |
 |---|---|---|---|---|---|---|---|
 | Result submitted | `result.submitted` | Yes | Yes | Yes | Confirmation | - | - |
 | Result under review | `result.under_review` | - | Yes (claimant shown) | Yes | Yes (the owner, or the assigned volunteers when there is none) | - | - |
@@ -73,7 +73,7 @@ The feature flags `flags.notifications.database` and `flags.notifications.reverb
 
 The queue-age and health alerts repeat at most every 30 minutes while the condition lasts. Their thresholds are the settings `verification.sla_minutes` (30), `health.release_lag_minutes` (5), `health.failed_jobs_threshold` (1) and `health.scheduler_stale_minutes` (3) ([07-data-model.md](07-data-model.md)).
 
-`health.alert` has five kinds (`AlertKind`): `release_lag`, `failed_jobs`, `scheduler_stale`, `backup_late` and `disk_space_low`. `sems:health:check` raises a kind when its card is Critical, and the 30-minute de-duplication is per kind. The late-backup kind comes from the Last backup card, which is Critical when the newest archive is more than three intervals old, when a backup disk is unreachable, and in production when the archive has no password ("Not encrypted"). The disk kind comes from the Disk free card, which is Critical at 90 percent used. All five go to JPG only, through the same `JpgAlertRaised` event and the same `System alert` notification ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md)).
+`health.alert` has five kinds (`AlertKind`): `release_lag`, `failed_jobs`, `scheduler_stale`, `backup_late` and `disk_space_low`. `sems:health:check` raises a kind when its card is Critical, and the 30-minute de-duplication is per kind. The late-backup kind comes from the Last backup card, which is Critical when the newest archive is more than three intervals old, when a backup disk is unreachable, and in production when the archive has no password ("Not encrypted"). The disk kind comes from the Disk free card, which is Critical at 90 percent used. All five go to JPG only, through the same `AdminAlertRaised` event and the same `System alert` notification ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md)).
 
 `ReleaseCompleted` is dispatched only when a release run released at least one version. A run that only repairs the snapshot file, or stores the final snapshot of a closed edition, sends nothing. Since SEMS-19 the same holds for the republish after a department or category change (`RepublishSnapshotAction`, D52): it releases no version (`versions_released` 0), so it dispatches no `ReleaseCompleted`, no "Public release done" notification and no `release.completed` broadcast. In both cases nothing is sent, so there is no "0 results released" message and Health's last release time moves only on a real release. Known limitation: when a release commits and the file write then fails, the next run repairs the file and no `ReleaseCompleted` is sent for that release ([14-public-ranking.md](14-public-ranking.md)).
 
@@ -102,7 +102,7 @@ All channels derive from one notification object (`NotificationMessage`). The re
 | category | `Sports` |
 | status | `Verified` |
 | summary | One sentence, for example `Basketball final ranking verified. Public release at 16:05.` The event is named by its event name |
-| url | Deep link to the panel page or PWA screen, for example `/coa/review/502` for COA, `/volunteer/events/42` for a volunteer, `/judge/rounds/7` for a judge. As built `DeepLinks` turns the path into an absolute URL on the application URL (`UrlGenerator::to`), so the stored value is the full address, not the bare path |
+| url | Deep link to the panel page or PWA screen, for example `/tabulator/review/502` for a tabulator, `/volunteer/events/42` for a volunteer, `/judge/rounds/7` for a judge. As built `DeepLinks` turns the path into an absolute URL on the application URL (`UrlGenerator::to`), so the stored value is the full address, not the bare path. Notifications stored before SEMS-33 keep links to the old paths (`/coa/...`), which now answer 404 (OI-146) |
 | occurred_at | ISO 8601 with offset +08:00 |
 
 Summaries are one line and never list scores. Reasons are cut at 200 characters, correction changes at 5 lines of 60 characters, and a health alert at 280. The `status` is a short label of the type (Submitted, Under review, Verified, Corrected, Rejected, Reopened, Late evidence, Forfeit reported, Locked, Tabulated, Blocked, Unlocked, Rescheduled, Released, Overdue, or the alert severity). The Filament database notification stores the title, body, status, icon and an Open button built from the same message, with the text escaped.
@@ -127,7 +127,7 @@ Verified by COA at 14:05. Public release at 16:05.
 | Digest | More than 5 events to one channel in 30 seconds become one digest line (R2). Not built |
 | Fallback order for staff | Reverb socket, then Filament database notification polling (30 s), then Telegram, then email. The first two are built |
 | Fallback order for volunteers | Reverb socket while the app is open, then web push (R2), then the app's own status polling every 60 seconds. The socket and the polling are built |
-| Delivery log | One row per target and channel attempt with status and error, listed in the JPG panel (Notification log) and deleted with the rehearsal edition on reset |
+| Delivery log | One row per target and channel attempt with status and error, listed in the admin panel (Notification log) and deleted with the rehearsal edition on reset |
 | Rehearsal | Notifications from rehearsal editions never use real Telegram groups or push endpoints (`ChannelPolicy`) |
 
 ## Not built

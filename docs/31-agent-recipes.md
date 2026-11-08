@@ -6,9 +6,9 @@
 | Answers | Which files to create or touch to add an API endpoint, a Filament action, an Action, an engine, a migration, a channel, an access-matrix row, a PWA screen or a scheduled command. Which tests prove it. Which registration step is easy to miss |
 | Owns IDs | none. The rules these recipes follow are owned by [04-architecture.md](04-architecture.md) (ARC), [05-feature-map.md](05-feature-map.md) (FEA), [08-api.md](08-api.md) (API, PT), [15-roles-and-permissions.md](15-roles-and-permissions.md) (ACL) and [20-testing.md](20-testing.md) (TST) |
 | Related | [../CLAUDE.md](../CLAUDE.md) (binding constraints), [README.md](README.md) (task-to-files index) |
-| Status | Written 2026-11-01 (SEMS-16) from the code. R-11 added in SEMS-17. The reverse contract check and the EX-H and EX-I golden tests added in SEMS-18 (2026-11-02). Every path below was checked to exist on the date it was added |
+| Status | Written 2026-11-01 (SEMS-16) from the code. R-11 added in SEMS-17. The reverse contract check and the EX-H and EX-I golden tests added in SEMS-18 (2026-11-02). R-2 rewritten for the `app/Filament` layout and the model traits, R-6 and R-7 renamed, and the project agents added in SEMS-33 (2026-11-09). Every path below was checked to exist on the date it was added |
 
-Paths are shortened: `F/<Feature>` is `app/Features/<Feature>`, `S/` is `app/Shared/`. Each recipe names one reference example. Copy its shape, not its domain logic. Create PHP files with `php artisan make:<type> --no-interaction` and move them into the feature folder. Run `vendor/bin/pint --dirty --format agent` after any PHP change, then the narrowest tests.
+Paths are shortened: `F/<Feature>` is `app/Features/<Feature>`, `S/` is `app/Shared/`, `P/<Panel>` is `app/Filament/<Panel>` and `C/<Kind>` is `app/Filament/Components/<Kind>`. Each recipe names one reference example. Copy its shape, not its domain logic. Create PHP files with `php artisan make:<type> --no-interaction` and move them into the feature folder. Run `vendor/bin/pint --dirty --format agent` after any PHP change, then the narrowest tests.
 
 ## Before any recipe
 
@@ -19,6 +19,7 @@ Paths are shortened: `F/<Feature>` is `app/Features/<Feature>`, `S/` is `app/Sha
 | Which requirement IDs the change maps to | [02-functional-requirements.md](02-functional-requirements.md) |
 | Whether an open item blocks it | [27-open-items.md](27-open-items.md) |
 | Which project skill to load | `laravel-best-practices` (PHP), `testing-best-practices` (tests), `inertia-vue-development` (the public page), `wayfinder-development` (frontend calls), `tailwindcss-development` (classes) |
+| Which project agent fits (when the user asks for agents) | The tracked agents in `.claude/agents` (SEMS-33): `sems-explorer` (read-only reach finder before a rename), `sems-backend` (Actions, engines, DTOs, policies, API), `sems-filament` (panel code and model traits), `sems-frontend` (Vue, PWAs), `sems-data` (migrations, factories, seeders), `sems-tests` (Pest and Vitest), `sems-security` and `sems-reviewer` (read-only reviews), `sems-docs` (these docs), `sems-gate` (the quality gates). `.gitignore` ignores `/.claude/*` except `/.claude/agents/` |
 
 ## R-1 API endpoint under `/api/v1`
 
@@ -43,18 +44,19 @@ Easy to miss: the access-matrix row, the Wayfinder regeneration, the `Retry-Afte
 
 ## R-2 Filament action in a panel
 
-Reference: COA approve on `F/Verification/Filament/Coa/Pages/ReviewPage.php`, method `approveAction()`.
+Reference: the tabulator approve on `P/Tabulator/Pages/ReviewPage.php`, method `approveAction()`. For a resource: `P/Organizer/Resources/Teams/` (`TeamResource.php`, `Schemas/TeamForm.php`, `Tables/TeamTable.php`) with `F/Directory/Models/Traits/Forms/TeamFormTrait.php` and `Tables/TeamTableTrait.php`.
 
 | Step | What to do |
 |---|---|
-| 1 | Put the page or resource in `F/<Feature>/Filament/<Panel>/{Pages,Resources,Widgets}`. `FeaturePanelDiscovery` (called from `app/Providers/Filament/FeaturePanelProvider.php`) finds it. `Filament/Support` is not discovered, so shared helpers go there |
+| 1 | Put the page in `P/<Panel>/Pages`, the widget in `P/<Panel>/Widgets`, the Livewire component in `P/<Panel>/Livewire`, or the resource in `P/<Panel>/Resources/<Plural>/` with `<Name>Resource.php`, `Pages`, `Schemas/<Name>Form.php`, `Tables/<Name>Table.php` and `RelationManagers`. `app/Providers/Filament/FeaturePanelProvider.php` discovers those four folders. Anything two panels share goes in `C/<Kind>` (for example `C/Concerns`, `C/Notification`, `C/Pages` for a page base class), which is not discovered (ADR-44) |
+| 1a | Build the fields and columns on the model: a trait `F/<Feature>/Models/Traits/Forms/<Model>FormTrait.php` with `public static function getForm(): array` (or a named variant such as `getVolunteerForm`), `Tables/<Model>TableTrait.php` with `getTableSchema` and `getFilters`, `Infolists/<Model>InfolistTrait.php` with `getInfolist`, used by the model. `Schemas/<Name>Form.php` and `Tables/<Name>Table.php` are a thin `configure()` that calls them. A trait never writes and never calls an Action (`tests/Architecture/FilamentLayoutTest.php`) |
 | 2 | Inject the Action into the action closure: `->action(function (ApproveResultAction $approve) { ... })`. The container resolves it (spike S2, `tests/Spikes/FilamentActionInjectionTest.php`). Never call `app()` |
-| 3 | Pass the actor from the panel helper (`PanelActor::current()` in Verification). Never take a role or a user id from Livewire state |
-| 4 | Gate visibility with the policy (`PanelAccess::allows('approve')`). This only hides the button. The Action authorises again (R-3), because Livewire calls are forgeable |
-| 5 | Turn a `ProblemException` into a notification and halt (`ReviewPage::guarded()` with `ActionFeedback::halt()`). On success send `Notification::make()->success()` |
+| 3 | Pass the actor from the panel helper (`C/Concerns/PanelActor::current()`). Never take a role or a user id from Livewire state |
+| 4 | Gate visibility with the policy (`C/Concerns/PanelAccess::allows('approve')`). This only hides the button. The Action authorises again (R-3), because Livewire calls are forgeable |
+| 5 | Turn a `ProblemException` into a notification and halt (`ReviewPage::guarded()` with `C/Notification/VerificationActionFeedback::halt()`). On success send `Notification::make()->success()` |
 | 6 | Lock ids that must not change with `#[Locked]` on Livewire properties |
 
-Tests (copy `F/Verification/Tests/Feature/Filament/ReviewPageTest.php`): `Livewire::test(...)->callAction('approve')->assertNotified(...)`, a visibility dataset per state with `assertActionVisible` and `assertActionHidden`, and the domain refusal shown as a notification.
+Tests (copy `P/Tabulator/Tests/Pages/ReviewPageTest.php`, and for a resource `P/Organizer/Tests/Resources/Teams/TeamResourceTest.php`). Put them in `P/<Panel>/Tests`, never inside `Resources`, `Pages`, `Widgets` or `Livewire`, which the panel discovers (`StructureTest`): `Livewire::test(...)->callAction('approve')->assertNotified(...)`, a visibility dataset per state with `assertActionVisible` and `assertActionHidden`, and the domain refusal shown as a notification.
 
 ## R-3 Action
 
@@ -101,7 +103,7 @@ Tests: the model's immutability in `F/<Feature>/Tests/Feature/Models`, a portabi
 
 ## R-6 Broadcast channel
 
-Reference: `F/Notifications/Broadcasting/CoaChannel.php` on `EditionRoleChannel`.
+Reference: `F/Notifications/Broadcasting/TabulatorChannel.php` on `EditionRoleChannel`.
 
 | Step | What to do |
 |---|---|
@@ -119,11 +121,11 @@ Every new ability and every new authenticated route needs a row in `tests/Access
 ```php
 MatrixRow::route('api.volunteer.results.store', ['volunteer'],
     fn (User $actor): bool => self::apiAllows($actor, 'api.volunteer.results.store')),
-MatrixRow::ability('verification.approve', ['coa_member'],
+MatrixRow::ability('verification.approve', ['tabulator'],
     fn (User $actor): bool => Gate::forUser($actor)->allows('approve', Decision::class)),
 ```
 
-`AccessMatrixCoverageTest.php` fails when an Action carries a `#[RequiresAbility]` or a route carries `auth`, `can:` or an ability middleware without a row (`ProtectedSurface.php` collects them). `AbilityMatrixTest.php` and `RouteMatrixTest.php` run every actor against every row. Panel entry is tested apart in `F/Accounts/Tests/Feature/PanelAccessTest.php`.
+`AccessMatrixCoverageTest.php` fails when an Action carries a `#[RequiresAbility]` or a route carries `auth`, `can:` or an ability middleware without a row (`ProtectedSurface.php` collects them). `AbilityMatrixTest.php` and `RouteMatrixTest.php` run every actor against every row. A row that allows `admin` also allows `super_admin` (`MatrixRow`). Panel entry is tested apart in `F/Accounts/Tests/Feature/PanelAccessTest.php`.
 
 ## R-8 PWA screen
 

@@ -7,7 +7,7 @@
 | Owns IDs | Rules `RT-01` to `RT-06`, `OFF-01` to `OFF-12` |
 | Decisions | D4 (PWAs offline-capable), D26, D28, D32, ADR-06, ADR-09, ADR-12 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [08-api.md](08-api.md), [11-verification-and-audit.md](11-verification-and-audit.md), [13-notifications.md](13-notifications.md), [03-non-functional-requirements.md](03-non-functional-requirements.md) |
-| Status | Checked against the code 2026-11-01. Verified with fakes only: not on a phone, IndexedDB, a real websocket or nginx (S3, S5). History in [30-change-log.md](30-change-log.md) section L |
+| Status | Checked against the code 2026-11-01. Verified with fakes only: not on a phone, IndexedDB, a real websocket or nginx (S3, S5). Channel names as of 2026-11-09 (SEMS-33, D55). History in [30-change-log.md](30-change-log.md) sections L and R |
 
 ## Realtime with Reverb
 
@@ -15,19 +15,19 @@ Reverb 1.12.0 runs as its own process (`php artisan reverb:start`, supervisor pr
 
 | Channel | Type | Who | Messages published |
 |---|---|---|---|
-| `role.coa.{edition}` | private | COA members | Every notification type except `health.alert` |
-| `role.ssg.{edition}` | private | SSG officers | Every type except `result.under_review`, `result.late_evidence` and `health.alert` |
-| `role.tvp.{edition}` | private | TVP staff | `result.submitted`, `result.under_review`, `result.approved`, `result.corrected`, `result.rejected`, `result.reopened`, `result.locked`, `forfeit.reported`, `judging.round_locked`, `judging.round_tabulated`, `schedule.changed`, `release.completed` |
-| `role.jpg` | private | JPG | `health.alert` |
+| `role.tabulator.{edition}` | private | Tabulators (NDDU: COA members) | Every notification type except `health.alert` |
+| `role.organizer.{edition}` | private | Organizers (NDDU: SSG officers) | Every type except `result.under_review`, `result.late_evidence` and `health.alert` |
+| `role.publication.{edition}` | private | Publication staff (NDDU: TVP staff) | `result.submitted`, `result.under_review`, `result.approved`, `result.corrected`, `result.rejected`, `result.reopened`, `result.locked`, `forfeit.reported`, `judging.round_locked`, `judging.round_tabulated`, `schedule.changed`, `release.completed` |
+| `role.admin` | private | Admins and super admins (NDDU: JPG) | `health.alert` |
 | `user.{id}` | private | One staff user or volunteer | The messages for that user (a volunteer's confirmation, review, approval, correction, rejection, forfeit and schedule messages), and `database-notifications.sent`, an empty message that makes the Filament bell refetch |
 | `judge.{assignment}` | private | One judge seat | `judging.round_locked` (confirmation), `judging.unlocked`, `schedule.changed` |
-| `presence-coa-queue.{edition}` | presence (R2) | COA | Who is online and who claimed what. Not built |
+| `presence-coa-queue.{edition}` | presence (R2) | Tabulators | Who is online and who claimed what. Not built |
 
-The message name is the notification type (`result.approved`). The payload is the notification object of [13-notifications.md](13-notifications.md): `type`, `edition`, `event`, `category`, `status`, `summary`, `url`, `occurred_at`. A judge message never carries scores, totals or other judges' progress (NTF-08).
+Until SEMS-33 the role channels were `role.coa.{edition}`, `role.ssg.{edition}`, `role.tvp.{edition}` and `role.jpg`. The message name is the notification type (`result.approved`). The payload is the notification object of [13-notifications.md](13-notifications.md): `type`, `edition`, `event`, `category`, `status`, `summary`, `url`, `occurred_at`. A judge message never carries scores, totals or other judges' progress (NTF-08).
 
 | ID | Rule |
 |---|---|
-| RT-01 | Authorisation lives in `routes/channels.php`, which registers the six channel classes of `app/Features/Notifications/Broadcasting`. A role channel admits a signed-in staff user of that role when the edition exists. `role.jpg` admits `jpg_admin`. `user.{id}` admits only that id, and only for a user (not a judge). `judge.{assignment}` admits only a judge token that holds `judge:event:{id}` for the event of that seat and belongs to the seat's judge. A volunteer token is refused on every staff channel. Tests: `app/Features/Notifications/Tests/Feature/BroadcastAuthEndpointsTest.php` |
+| RT-01 | Authorisation lives in `routes/channels.php`, which registers the six channel classes of `app/Features/Notifications/Broadcasting`. A role channel admits a signed-in staff user of that role when the edition exists. `role.admin` admits `admin` and `super_admin` (`ActorData::hasRole`, D57). `user.{id}` admits only that id, and only for a user (not a judge). `judge.{assignment}` admits only a judge token that holds `judge:event:{id}` for the event of that seat and belongs to the seat's judge. A volunteer token is refused on every staff channel. Tests: `app/Features/Notifications/Tests/Feature/BroadcastAuthEndpointsTest.php` |
 | RT-02 | Panels authenticate `/broadcasting/auth` with the session and PWAs with the bearer token, on one route: `bootstrap/app.php` registers the route (`POST` and `GET`) with the middleware group `web`, `auth:web,sanctum` and `EnsureUsableStaffAccount`. The last one answers 403 for an account that is deactivated or must change its password, even while its session or remember cookie still works (ADR-41). Spike S1 therefore resolved to one route, and a test proves there is no second one under `/api`. The apps send to it through the literal `BROADCASTING_AUTH_PATH` of `@sems/api-client`, because the framework route has no name and Wayfinder cannot generate a function for it. `tests/Feature/Shared/BroadcastingAuthPathTest.php` reads the literal and fails when it is not a registered `POST` route. The route is in the `web` group, so the request-forgery middleware applies. A PWA POST that carries only a bearer token passes through the `Sec-Fetch-Site: same-origin` allowance of that middleware, which a browser sends for a same-origin fetch. The test suite cannot exercise this (the middleware skips itself under unit tests), and it was not checked in a real browser |
 | RT-03 | `BroadcastNotification` implements `ShouldBroadcastNow` and is dispatched from a queued listener, so the publish happens in a worker and never in the request. `DatabaseNotificationsStored` implements `ShouldBroadcast` (queued, 3 tries, backoff 5 then 15 s). Both are `ShouldDispatchAfterCommit`. The queue worker must be running |
 | RT-04 | Echo reconnects automatically. After a reconnect the client fetches state since its last seen cursor, so a missed socket message never causes a missed status. The history endpoint accepts a `since` date ([08-api.md](08-api.md)). While the socket is not connected the volunteer app also polls every 60 seconds |
@@ -49,8 +49,8 @@ Both apps are built on `@sems/offline-queue`. The volunteer app uses the databas
 | OFF-05 | Photos | Stored as Blobs in the `blobs` table, referenced by `blobRef`. Resized client-side with a canvas: longest edge 1600 px, JPEG quality 0.7, then 0.6, 0.5 and 0.4 until the file is at most 1.5 MB (target 300 to 500 KB, FR-VOL-006). Only JPEG and WebP, at most 3 per result. No extra dependency |
 | OFF-06 | Sync engine | Single flight per owner, guarded by the Web Locks API (`ifAvailable`, with an in-process lock where the API is missing) so two tabs do not both send. Items go FIFO per event, a child waits until its parent is `sent`, and a `judge_lock` waits while a `judge_scores` item of the same event needs a fix. Backoff 2, 5, 15, 30, 60 s with a random spread of plus or minus 20 percent. A `Retry-After` is honoured up to 900 s. At most 500 items per run |
 | OFF-07 | Triggers | App open, the `online` event, tab becomes visible, manual **Sync now**, a 30 s timer while visible, and a wake-up at the next retry time. Background Sync is **not** registered. The design never depended on it |
-| OFF-08 | Ordering of a result | 1) create the result with `photos_expected = n`. 2) upload each photo with its own idempotency key, as a child item of the result. COA sees "photos pending" until all arrive |
-| OFF-09 | Photo failure | COA can approve only after the photos arrive, or after recording a photo waiver with a reason ([11-verification-and-audit.md](11-verification-and-audit.md)) |
+| OFF-08 | Ordering of a result | 1) create the result with `photos_expected = n`. 2) upload each photo with its own idempotency key, as a child item of the result. The tabulator sees "photos pending" until all arrive |
+| OFF-09 | Photo failure | A tabulator can approve only after the photos arrive, or after recording a photo waiver with a reason ([11-verification-and-audit.md](11-verification-and-audit.md)) |
 | OFF-10 | Owner binding | The outbox stores the owner: `volunteer:{userId}` for a volunteer, `judge:{eventId}:{handle}` for a judge, because a judge token is per event (D32). Items sync only under the same owner's token. Another login on the same device sees an empty outbox and the old items stay |
 | OFF-11 | Token expiry | A 401 during sync pauses the queue and asks the owner to sign in again. Idempotency keys stay valid, and the engine resumes after sign-in |
 | OFF-12 | Clock | `client_created_at` is display only. The server stamps `submitted_at` |
@@ -65,7 +65,7 @@ A volunteer edit inside the edit window sends `PUT /volunteer/results/{version}`
 
 A result for a round carries `round_id`. A result for the final ranking carries `round_id: null` (D28).
 
-**Judge app.** Scores are drafted on the device (`draft:{round}` in `results_cache`) and saved to the outbox as one coalesced `judge_scores` item per round after an 800 ms pause. The round list and the lock state are refreshed every 30 seconds while online. The lock is a `judge_lock` item that runs after the scores. A locked round is read-only on the device until COA unlocks it, which arrives as `judging.unlocked` on the judge channel and in the next refresh.
+**Judge app.** Scores are drafted on the device (`draft:{round}` in `results_cache`) and saved to the outbox as one coalesced `judge_scores` item per round after an 800 ms pause. The round list and the lock state are refreshed every 30 seconds while online. The lock is a `judge_lock` item that runs after the scores. A locked round is read-only on the device until a tabulator unlocks it, which arrives as `judging.unlocked` on the judge channel and in the next refresh.
 
 ## Offline flow
 
@@ -104,7 +104,7 @@ flowchart TD
 | Judge scores | The revision is ahead of the server | 422 on `revision` | `validation-failed` (PT-05) |
 | Judge lock | A score is missing | 422 | `validation-failed` (PT-05) |
 | Judge lock (replay) | Already locked at this revision | 200, no change | none |
-| Attachment upload | Result already Approved or Locked | 201, accepted as late evidence, COA is notified | none |
+| Attachment upload | Result already Approved or Locked | 201, accepted as late evidence, the tabulators are notified | none |
 | Attachment upload | More than 3 photos, or the result is not awaiting review or official | 422 or 409 | `validation-failed` (PT-05) or `version-conflict` (PT-03) |
 | Attachment upload | Over 1.5 MB, or not JPEG or WebP | 413 or 415. The item goes to `needs_fix` | `payload-too-large` (PT-09), `unsupported-media-type` (PT-10) |
 | Forfeit report or attachment upload | The edition is closed, or the volunteer is no longer assigned | 409 with `retryable: false`, or 404. The item goes to `needs_fix` | `version-conflict` (PT-03), `not-found` (PT-07) |

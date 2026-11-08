@@ -6,7 +6,7 @@
 | Answers | Who decides what. What to check at T minus 1 day and T minus 2 hours. What to do for each incident. When to declare a fallback. What the paper kit holds |
 | Owns IDs | Incidents `INC-01` to `INC-12`, checks `CHK-01` to `CHK-07` |
 | Related | [22-risks-and-contingencies.md](22-risks-and-contingencies.md) (fallback ladder), [20-testing.md](20-testing.md) (the seven hand-checked flows), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [24-training-and-handover.md](24-training-and-handover.md) |
-| Status | Commands checked against the code 2026-11-01, the demo data section and commands added in SEMS-17, the overall scoring section and the paper kit tally added in SEMS-18 (2026-11-02), the department save row added in SEMS-19 (2026-11-03). **No step has been rehearsed on a host.** Names and phone numbers are filled in before the event. History in [30-change-log.md](30-change-log.md) sections L, M, N and O |
+| Status | Commands checked against the code 2026-11-01, the demo data section and commands added in SEMS-17, the overall scoring section and the paper kit tally added in SEMS-18 (2026-11-02), the department save row added in SEMS-19 (2026-11-03), the role values, the branding seed and the super administrator added in SEMS-33 (2026-11-09). **No step has been rehearsed on a host.** Names and phone numbers are filled in before the event. History in [30-change-log.md](30-change-log.md) sections L, M, N and O |
 
 ## Roles
 
@@ -49,24 +49,30 @@ Run from `/var/www/sems/current` as the web user (`sudo -u www-data php artisan 
 | `sems:rehearsal:reset` | `{edition?}` (id, optional when exactly one rehearsal edition exists), `--force` | Deletes every result of a rehearsal edition and restarts its scenario. Asks for confirmation unless `--force`. Refuses an edition that is not a rehearsal. Photo files are deleted after the transaction commits, so a failure leaves rows and files together and the command can be run again. Prints `Rehearsal edition "..." was reset (N data groups cleared).` | By hand. What it clears is listed in [07-data-model.md](07-data-model.md). Accounts stay |
 | `sems:demo:advance` | none | Moves the local demo edition one step through the real Actions: approves the oldest result under review, else opens the oldest submitted result, else lets the next judge of a judged round in progress score and lock, else submits the final ranking of the next scheduled event. Prints the step, or `The demo has nothing left to advance.` | Local only (`APP_ENV` `local` or `testing`), never scheduled. Needs the active demo edition ([Demo data](#demo-data)) |
 | `sems:demo:purge` | `--force` | Deletes every result and published snapshot of the demo edition, closes it, clears the demo privacy notice and deactivates the demo accounts except `demo.jpg`. Asks for confirmation unless `--force`, then runs `sems:release-due` to remove the snapshot file | Local only. Writes one `demo.purged` audit row. Deactivate `demo.jpg` from another JPG account |
-| `sems:staff:create` | `{role}` (`jpg_admin`, `ssg_officer`, `coa_member`, `tvp_staff`), `{name}`, `{username}`, `{email}` | Creates a staff account and prints its generated password once. The user must change it at first sign-in | By hand, for the first JPG account. Later accounts are made in the JPG panel |
+| `sems:staff:create` | `{role}` (`admin`, `organizer`, `tabulator`, `publication`; `jpg_admin`, `ssg_officer`, `coa_member` and `tvp_staff` until SEMS-33), `{name}`, `{username}`, `{email}` | Creates a staff account and prints its generated password once. The user must change it at first sign-in. As built it also accepts `super_admin`, though its help text does not say so ([15-roles-and-permissions.md](15-roles-and-permissions.md#super-admin-rules)) | By hand, for the first admin account. Later accounts are made in the admin panel |
 | `sems:audit:verify` | not built | The audit hash chain check (stretch S-6) | Not built |
 
 Framework commands the team uses: `php artisan migrate --force`, `php artisan db:seed` (reference data), `php artisan queue:restart`, `php artisan queue:retry {uuid}` (the Failed jobs page does the same with an audit row), `php artisan down` and `up`, and `sudo supervisorctl status`.
 
 The password and the PINs that these commands and the seeder print are shown once and stored only as hashes. Copy them to the person at once and do not paste them into chat.
 
+## Branding
+
+The names, labels, logos and accents on the panels, the login and the public page are branding settings (D58). `php artisan db:seed` (through `DatabaseSeeder`) runs `BrandingSeeder`: `BrandingTextSeeder` writes the NDDU texts and accents (JPG, SSG, COA, TVP, "NDDU Intramurals") and the seeder copies the logos from `public/images/brand` through the photo pipeline to the public disk. A key that already has a value is left alone, so a second run changes nothing and never overwrites what a super administrator saved. Without the seed the code defaults are generic ("Admin", "Organizer", "Tabulator", "Publication", no logos).
+
+To change branding, a `super_admin` opens `/admin/branding` ([16-ux-and-ui.md](16-ux-and-ui.md)). Logos are served at `/branding/{file}`, so no `storage:link` is needed.
+
 ## Rehearsal data
 
-`php artisan db:seed` loads the reference data (departments, categories, venues). `php artisan db:seed --class=DemoRehearsalSeeder` then builds the demo day through the same Actions the panels use. It needs the reference data first and refuses to run when a rehearsal edition already exists (use `sems:rehearsal:reset`). The whole seeding runs in one database transaction, so a failure leaves nothing half-built, and it creates the judged round with `Round::query()->create` and not a factory, so it also runs after `composer install --no-dev`.
+`php artisan db:seed` loads the branding (`BrandingSeeder`, D58) and the reference data (teams, categories, venues). `php artisan db:seed --class=DemoRehearsalSeeder` then builds the demo day through the same Actions the panels use. It needs the reference data first and refuses to run when a rehearsal edition already exists (use `sems:rehearsal:reset`). The whole seeding runs in one database transaction, so a failure leaves nothing half-built, and it creates the judged round with `Round::query()->create` and not a factory, so it also runs after `composer install --no-dev`.
 
-`php artisan db:seed --class=LocalAccountsSeeder` creates fixed local logins for the four staff roles and four volunteers (emails `aa@aa.com` to `hh@hh.com`, usernames `jpg`, `ssg`, `coa`, `tvp`, `volunteer1` to `volunteer4`). The password is read from `SEMS_LOCAL_ACCOUNTS_PASSWORD` in `.env`, never from the repository, and the seeder refuses to run unless `APP_ENV` is `local` or `testing`. Staff sign in to the panels with the email, volunteers to the app with the username. It skips an account whose username or email already exists.
+`php artisan db:seed --class=LocalAccountsSeeder` creates fixed local logins for the four staff roles (`admin`, `organizer`, `tabulator`, `publication`) and four volunteers (emails `aa@aa.com` to `hh@hh.com`, usernames `jpg`, `ssg`, `coa`, `tvp`, `volunteer1` to `volunteer4`), and one `super_admin`, Ehibe (email `ehibe@ehibe.com`, username `ehibe`, D57). The password is read from `SEMS_LOCAL_ACCOUNTS_PASSWORD` in `.env` and the super administrator's from `SEMS_SUPERADMIN_PASSWORD` (through `config/sems.php`, `local_accounts.superadmin_password`), never from the repository. The seeder creates nothing when either is empty, and refuses to run unless `APP_ENV` is `local` or `testing`. Staff sign in to the panels with the email, volunteers to the app with the username. It skips an account whose username or email already exists.
 
 | Created | Detail |
 |---|---|
 | Edition | `SEMS rehearsal`, kind rehearsal, three days from today, release delay 2 minutes |
 | Staff | `rehearsal.jpg`, `rehearsal.ssg`, `rehearsal.coa`, `rehearsal.tvp`, each with a generated password |
-| Volunteers | One per department, `rehearsal.<code>` in lower case, each assigned to one event |
+| Volunteers | One per team, `rehearsal.<code>` in lower case, each assigned to one event |
 | Events | Five rank events (`Rehearsal Basketball`, `Volleyball`, `Chess`, `Quiz Bee`, `Dance Showdown`) with sessions and a demo points table, and one judged event `Rehearsal Hiyas` with a judged final round |
 | Judges | `RHS-J01`, `RHS-J02`, `RHS-J03` with PINs, a 0 to 10 scale in steps of 0.5 and three criteria weighted 30, 40 and 30 |
 
@@ -82,7 +88,7 @@ Guards. It refuses, and changes nothing, unless `APP_ENV` is `local` or `testing
 |---|---|
 | Edition | `SEMS Demo Intramurals`, kind real, active, Day 0 to Day 5 with today as Day 3 (Asia/Manila), release delay 120 minutes, tie-break rules `total_points` then `manual` |
 | Staff | `demo.jpg`, `demo.ssg1`, `demo.ssg2`, `demo.coa1` to `demo.coa3`, `demo.tvp1`, `demo.tvp2`, emails `<username>@demo.example.test`, generated passwords |
-| Volunteers | Two per department, `demo.<code>1` and `demo.<code>2`, one primary volunteer per scored event |
+| Volunteers | Two per team, `demo.<code>1` and `demo.<code>2`, one primary volunteer per scored event |
 | Events | 59 events from the FLORA 2026 and SIDHI 2025 schedules ([29-reference-data.md](29-reference-data.md#demo-schedule)): 52 scored, 7 not scored, 93 sessions, the demo points table 10, 8, 6, 4, 2, tie policy `average`, forfeit policy `close_gap` |
 | Judged events | Vocal Solo, Dance Battle Rumble, Sabayang Pagbigkas, Hiyas ng NDDU and Battle of the Bands: method `average`, criteria Technique 30, Performance 40, Overall impact 30, scale 0 to 10 in steps of 0.5, one judged final round, three judges each (`DMO-<code>-J1` to `J3`) |
 | Days 0 to 2 | 18 final rankings approved and released, and the Debate round results for Rounds 1 and 2 and Rounds 3 and 4 approved. Covers a forfeit reported and confirmed, a rejection and resubmission, a COA correction, a reopen approved (Barrio Fiesta, Corrected tag) and a reopen discarded, a volunteer edit inside the window, a photo waiver, a COA note, two judged rounds scored, locked and tabulated, two locked events, and a standings tie decided by COA after Tekken 8 |

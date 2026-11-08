@@ -6,12 +6,29 @@
 | Answers | What a word means here. Which word to use for a domain concept. What an ID prefix stands for |
 | Owns IDs | none |
 | Related | [README.md](README.md), [05-feature-map.md](05-feature-map.md) |
-| Status | Checked 2026-11-01, overall scoring terms added 2026-11-02 (SEMS-18), "Republish" added 2026-11-03 (SEMS-19). Code names, variables and UI copy use these domain terms. History in [30-change-log.md](30-change-log.md) sections L, N and O |
+| Status | Checked 2026-11-01, overall scoring terms added 2026-11-02 (SEMS-18), "Republish" added 2026-11-03 (SEMS-19). Generic role and panel names, team, squad name, super admin and branding added 2026-11-09 (SEMS-33). Code names, variables and UI copy use these domain terms. History in [30-change-log.md](30-change-log.md) sections L, N, O and R |
 
 ## Organisations and people
 
+The system names its roles generically (D55). The NDDU deployment labels them with its organisations, through the branding role and panel labels (D58), and the numbered docs often use those labels in prose:
+
+| Generic role and panel | NDDU label |
+|---|---|
+| Admin (`admin`, `/admin`) | JPG |
+| Organizer (`organizer`, `/organizer`) | SSG |
+| Tabulator (`tabulator`, `/tabulator`) | COA |
+| Publication (`publication`, `/publication`) | TVP |
+| Team | Department |
+| Squad name | Team name (for example "Red Lions") |
+
 | Term | Meaning |
 |---|---|
+| Super admin | The `super_admin` role ("Super administrator", D57). Signs in to the admin panel, has every admin right, edits branding and alone manages `super_admin` accounts. The last active one cannot be removed |
+| Admin | The `admin` role, the technical operator (accounts, settings, health). JPG in the NDDU deployment. `jpg_admin` until SEMS-33 |
+| Organizer | The `organizer` role, which owns events, points, schedules and volunteers. SSG in the NDDU deployment. `ssg_officer` until SEMS-33 |
+| Tabulator | The `tabulator` role, the sole verifier of results. COA in the NDDU deployment. `coa_member` until SEMS-33 |
+| Publication | The `publication` role ("Publication staff"), with read access, posts first. TVP in the NDDU deployment. `tvp_staff` until SEMS-33 |
+| Branding | The settings that name the organisation, the public page, each panel and each role, and hold the logos and the panel accents (D58). Edited by a super admin on the Branding page. Generic in code, NDDU values seeded |
 | NDDU | Notre Dame of Dadiangas University, General Santos City |
 | SEMS | Scoring and Event Monitoring System, the product. Formerly TrackBase USS (Unified Scoring System) |
 | JPG | Junior Programmers Group, the builder and technical admin |
@@ -23,7 +40,9 @@
 | Volunteer | A student from the SSG Volunteering Committee who enters results. Has an account |
 | Judge | A person who scores a judged event. A record with a handle and a per-event PIN, not a user account |
 | Referee, scoring-man | Hired per event to fill in the paper score sheet. Does not use the system |
-| Department | One of the five competing colleges or schools: BC, CEAS, CEAT, CHS, SHS |
+| Team | A competing unit of an edition, stored in `teams` (D56). In the NDDU deployment the teams are the five departments, the competing colleges or schools: BC, CEAS, CEAT, CHS, SHS. `departments` until SEMS-33 |
+| Squad name | A team's display name next to its code, column `squad_name`, shown as "Squad name" (for example "Red Lions"). `team_name` until SEMS-33 |
+| Department | The NDDU word for a team. In code and data since SEMS-33 it survives only in old audit rows (`department`), old reasons (`department_identity_changed`), old documents and the canonical keys of `StandingsInputHasher` |
 
 ## Competition terms
 
@@ -37,12 +56,12 @@
 | Rehearsal edition | A fake edition for training and testing. Never public |
 | Event | A competition that earns points (for example Basketball) |
 | Session, match | A scheduled occurrence of an event (date, time, venue) |
-| Entry | A competing unit in an event, by default one per department |
+| Entry | A competing unit in an event, by default one per team |
 | Round | A stage inside an event. Verified and shown to staff, never worth points |
 | Scope | The round, or the final ranking, that a result version belongs to |
 | Final ranking | The ranks in the official version with no round. The only input to standings |
 | Points table | Per event, rank to points. Set by SSG |
-| Standings | Department points, and in Percentage mode the overall score, derived only from official final rankings |
+| Standings | Team points, and in Percentage mode the overall score, derived only from official final rankings |
 | Official, projected, released | The three standings views: approved or locked only, plus submitted and under review, and published only (the public page) |
 | Verified | The label TVP and the notifications use for a result in state Approved or Locked. The state name is Approved |
 | Unlock (round) | COA reopens a judge's locked round, with a reason. The judge's next edits become the next revision |
@@ -76,7 +95,7 @@ Filipino terms in the schedules. The readings are plain-language, not official d
 | Release | Making an approved result visible on the public page after the delay |
 | Release delay | Time between approval and release. Default 120 minutes, set by SSG |
 | Snapshot | The static `standings.json` file the public page reads |
-| Republish | A new public snapshot version with the same released results and refreshed department or category identity, written after a department or category save (D52). Not a release: nothing new becomes visible |
+| Republish | A new public snapshot version with the same released results and refreshed team or category identity, written after a team or category save (D52). Not a release: nothing new becomes visible |
 | Idempotency key | A unique key that makes a replayed request safe |
 | Outbox | The offline queue of unsent submissions on a device |
 | Fallback A, B, paper-only | The contingency levels FB-1, FB-2 and FB-3. FB-0 is normal operation |
@@ -87,14 +106,15 @@ Filipino terms in the schedules. The readings are plain-language, not official d
 
 | Term | Meaning |
 |---|---|
-| Feature | A vertical slice that owns its actions, models, API, Filament classes, enums, DTOs, events and provider |
+| Feature | A vertical slice that owns its actions, models, API, enums, DTOs, events and provider. Its panel classes live in `app/Filament` (ADR-44) |
+| Model trait | A trait in `app/Features/<Feature>/Models/Traits/{Forms,Tables,Infolists}` that builds a model's Filament form, table or infolist as static methods (`getForm`, `getTableSchema`, `getFilters`, `getInfolist`), called by the panel's `Schemas` and `Tables` classes (ADR-44) |
 | Feature-Action | The style where each use case is an Action class called by every entry point |
 | Action | A class ending in `Action` with one public `execute`. Holds business logic and one transaction |
 | Contract | An interface or DTO another feature may depend on |
 | DTO | A readonly data object passed between layers |
 | Pure engine | A function of plain data with no database, clock or randomness |
 | Entry point | A controller, Filament class, console command or Inertia route that parses, authorises and delegates |
-| Panel | A Filament admin area with its own provider, path and role |
+| Panel | A Filament admin area with its own provider, path and role: `admin`, `organizer`, `tabulator`, `publication`. Its code is in `app/Filament/<Panel>` |
 | PWA | Progressive Web App. Here the volunteer and judge apps |
 | Inertia | The adapter that renders Vue pages from Laravel routes. Used for the public page |
 | Wayfinder | The generator of typed route and action functions for the frontend |
