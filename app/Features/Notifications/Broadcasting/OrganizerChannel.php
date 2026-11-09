@@ -8,7 +8,7 @@ use App\Shared\Authorization\Role;
 
 final readonly class OrganizerChannel extends EditionRoleChannel
 {
-    public const string PATTERN = ChannelName::SSG_PATTERN;
+    public const string PATTERN = ChannelName::ORGANIZER_PATTERN;
 
     protected function role(): Role
     {

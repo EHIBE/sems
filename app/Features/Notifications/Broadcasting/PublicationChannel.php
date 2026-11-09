@@ -8,7 +8,7 @@ use App\Shared\Authorization\Role;
 
 final readonly class PublicationChannel extends EditionRoleChannel
 {
-    public const string PATTERN = ChannelName::TVP_PATTERN;
+    public const string PATTERN = ChannelName::PUBLICATION_PATTERN;
 
     protected function role(): Role
     {

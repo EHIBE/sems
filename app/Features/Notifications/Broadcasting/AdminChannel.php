@@ -9,7 +9,7 @@ use App\Shared\Authorization\Role;
 
 final readonly class AdminChannel
 {
-    public const string PATTERN = ChannelName::JPG_PATTERN;
+    public const string PATTERN = ChannelName::ADMIN_PATTERN;
 
     public function join(?object $user): bool
     {

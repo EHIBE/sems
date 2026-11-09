@@ -8,7 +8,7 @@ use App\Shared\Authorization\Role;
 
 final readonly class TabulatorChannel extends EditionRoleChannel
 {
-    public const string PATTERN = ChannelName::COA_PATTERN;
+    public const string PATTERN = ChannelName::TABULATOR_PATTERN;
 
     protected function role(): Role
     {

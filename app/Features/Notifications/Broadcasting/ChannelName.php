@@ -8,13 +8,13 @@ use App\Features\Notifications\Enums\RecipientGroup;
 
 final class ChannelName
 {
-    public const string COA_PATTERN = 'role.tabulator.{edition}';
+    public const string TABULATOR_PATTERN = 'role.tabulator.{edition}';
 
-    public const string SSG_PATTERN = 'role.organizer.{edition}';
+    public const string ORGANIZER_PATTERN = 'role.organizer.{edition}';
 
-    public const string TVP_PATTERN = 'role.publication.{edition}';
+    public const string PUBLICATION_PATTERN = 'role.publication.{edition}';
 
-    public const string JPG_PATTERN = 'role.admin';
+    public const string ADMIN_PATTERN = 'role.admin';
 
     public const string USER_PATTERN = 'user.{id}';
 
@@ -23,7 +23,7 @@ final class ChannelName
     public static function role(RecipientGroup $group, ?int $editionId): ?string
     {
         if ($group === RecipientGroup::Admin) {
-            return self::JPG_PATTERN;
+            return self::ADMIN_PATTERN;
         }
 
         if ($editionId === null) {
