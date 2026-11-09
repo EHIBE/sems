@@ -61,6 +61,7 @@ it('counts the accounts of every role and the inactive ones', function (): void 
     $text = AccountsPlainText::of(Livewire::test(UsersByRoleWidget::class)->assertOk()->html());
 
     expect($text)->toContain('Accounts by role')
+        ->and($text)->toContain('Super administrator 0')
         ->and($text)->toContain('JPG administrator 1')
         ->and($text)->toContain('SSG officer 0')
         ->and($text)->toContain('COA member 2')

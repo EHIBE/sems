@@ -49,7 +49,7 @@ final class UsersByRoleWidget extends Widget
         $counts = AccountCounts::byRole();
         $inactive = AccountCounts::inactive();
 
-        foreach ([Role::Admin, Role::Organizer, Role::Tabulator, Role::Publication, Role::Volunteer] as $role) {
+        foreach (Role::cases() as $role) {
             $data['rows'][] = [
                 'label' => $this->roleHeading($role),
                 'value' => $counts[$role->value] ?? 0,
