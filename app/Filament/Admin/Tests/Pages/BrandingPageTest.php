@@ -66,6 +66,24 @@ it('saves labels and colours, uploads a logo and shows them on the panel', funct
     get('/tabulator/login')->assertSee('Audit Board')->assertSee((string) $branding->panelLogoUrl('tabulator'), false);
 });
 
+it('saves no label when a logo that passed the form cannot be decoded', function (): void {
+    Storage::fake(Branding::DISK);
+    actingAs(User::factory()->superAdmin()->create());
+    Filament::setCurrentPanel('admin');
+    $truncated = substr((string) UploadedFile::fake()->image('logo.png', 8, 8)->getContent(), 0, 40);
+
+    Livewire::test(BrandingPage::class)
+        ->set('data.branding_panel_tabulator_label', 'Audit Board')
+        ->set('data.branding_panel_tabulator_logo', UploadedFile::fake()->createWithContent('logo.png', $truncated))
+        ->call('save')
+        ->assertNotified('Settings not saved');
+
+    app(SettingsReader::class)->flush();
+
+    expect(app(Branding::class)->panelLabel('tabulator'))->not->toBe('Audit Board')
+        ->and(Storage::disk(Branding::DISK)->allFiles())->toBe([]);
+});
+
 it('does not save a colour with css in it from the form', function (): void {
     actingAs(User::factory()->superAdmin()->create());
     Filament::setCurrentPanel('admin');

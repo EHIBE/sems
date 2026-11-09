@@ -127,16 +127,22 @@ trait EditsSettingGroups
             RateLimiter::hit($limiterKey);
         }
 
+        $saved = 0;
+
         try {
+            foreach ($uploads as [$key, $file]) {
+                $uploadSettingImage->execute($actor, $key, (string) $file->get());
+                $saved++;
+            }
+
             if ($changes !== []) {
                 $applySettingChanges->execute($changes, $actor);
             }
-
-            foreach ($uploads as [$key, $file]) {
-                $uploadSettingImage->execute($actor, $key, (string) $file->get());
-            }
         } catch (ForbiddenException|InvalidSettingValueException|UnsupportedPhotoException|PhotoTooLargeException $exception) {
-            Notification::make()->danger()->title('Settings not saved')->body($exception->getMessage())->send();
+            Notification::make()->danger()
+                ->title($saved === 0 ? 'Settings not saved' : $saved.' of '.count($uploads).' logos saved, nothing else was saved')
+                ->body($exception->getMessage())
+                ->send();
 
             return;
         }
