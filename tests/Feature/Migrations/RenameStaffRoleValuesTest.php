@@ -9,9 +9,11 @@ use function Pest\Laravel\artisan;
 
 const RENAME_STAFF_ROLES_MIGRATION = 'database/migrations/2026_11_08_181246_rename_staff_role_values_in_users_table.php';
 
-function runRenameStaffRoles(string $command): void
+const DEMOTE_SUPER_ADMINS_MIGRATION = 'database/migrations/2026_11_09_141827_demote_super_admins_before_staff_role_rollback.php';
+
+function runRoleMigration(string $command, string $migration = RENAME_STAFF_ROLES_MIGRATION): void
 {
-    $pending = artisan($command, ['--path' => base_path(RENAME_STAFF_ROLES_MIGRATION), '--realpath' => true]);
+    $pending = artisan($command, ['--path' => base_path($migration), '--realpath' => true]);
 
     if (! $pending instanceof PendingCommand) {
         throw new LogicException('The migration command did not run.');
@@ -42,7 +44,7 @@ function insertAccount(string $email, string $role): int
 }
 
 it('moves every stored staff role to its new value and keeps each account', function (): void {
-    runRenameStaffRoles('migrate:rollback');
+    runRoleMigration('migrate:rollback');
 
     $ids = [
         'a@example.test' => insertAccount('a@example.test', 'jpg_admin'),
@@ -52,7 +54,7 @@ it('moves every stored staff role to its new value and keeps each account', func
         'e@example.test' => insertAccount('e@example.test', 'volunteer'),
     ];
 
-    runRenameStaffRoles('migrate');
+    runRoleMigration('migrate');
 
     expect(storedRolesByEmail())->toBe([
         'a@example.test' => 'admin',
@@ -75,7 +77,7 @@ it('moves the roles back on rollback', function (): void {
     insertAccount('d@example.test', 'publication');
     insertAccount('e@example.test', 'volunteer');
 
-    runRenameStaffRoles('migrate:rollback');
+    runRoleMigration('migrate:rollback');
 
     expect(storedRolesByEmail())->toBe([
         'a@example.test' => 'jpg_admin',
@@ -85,5 +87,21 @@ it('moves the roles back on rollback', function (): void {
         'e@example.test' => 'volunteer',
     ]);
 
-    runRenameStaffRoles('migrate');
+    runRoleMigration('migrate');
+});
+
+it('demotes a super administrator to an administrator before the roles move back', function (): void {
+    insertAccount('a@example.test', 'super_admin');
+    insertAccount('b@example.test', 'admin');
+
+    runRoleMigration('migrate:rollback', DEMOTE_SUPER_ADMINS_MIGRATION);
+    runRoleMigration('migrate:rollback');
+
+    expect(storedRolesByEmail())->toBe([
+        'a@example.test' => 'jpg_admin',
+        'b@example.test' => 'jpg_admin',
+    ]);
+
+    runRoleMigration('migrate');
+    runRoleMigration('migrate', DEMOTE_SUPER_ADMINS_MIGRATION);
 });
