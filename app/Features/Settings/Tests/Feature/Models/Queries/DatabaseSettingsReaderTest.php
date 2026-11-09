@@ -8,6 +8,7 @@ use App\Features\Settings\Tests\Support\EditionRows;
 use App\Shared\Settings\SettingKey;
 use App\Shared\Settings\SettingsReader;
 use App\Shared\Settings\SettingType;
+use Illuminate\Support\Facades\DB;
 
 it('returns the documented default when nothing is stored', function (SettingKey $key, int|bool|string $default): void {
     $reader = app(SettingsReader::class);
@@ -115,3 +116,23 @@ it('serves the first read for the rest of the request until it is flushed', func
 it('shares one reader between the contract and the concrete class within a request', function (): void {
     expect(app(SettingsReader::class))->toBe(app(DatabaseSettingsReader::class));
 });
+
+it('reads every global setting of a request with one query', function (): void {
+    Setting::query()->updateOrCreate(['key' => 'branding.organisation.name', 'edition_id' => null], ['value' => 'Org']);
+    $reader = app(DatabaseSettingsReader::class);
+    DB::enableQueryLog();
+
+    $reader->string(SettingKey::BrandingOrganisationName);
+    $reader->string(SettingKey::BrandingPublicTitle);
+    $reader->string(SettingKey::BrandingOrganisationLogo);
+    $reader->integer(SettingKey::VerificationSlaMinutes);
+
+    expect(DB::getQueryLog())->toHaveCount(1)
+        ->and($reader->string(SettingKey::BrandingOrganisationName))->toBe('Org');
+});
+
+it('ignores a stored logo path that does not name an uploaded logo', function (string $path): void {
+    Setting::query()->updateOrCreate(['key' => 'branding.organisation.logo', 'edition_id' => null], ['value' => $path]);
+
+    expect(app(SettingsReader::class)->string(SettingKey::BrandingOrganisationLogo))->toBe('');
+})->with(['../../.env', 'branding/../../.env', 'https://example.test/logo.png', 'branding/logo.svg']);

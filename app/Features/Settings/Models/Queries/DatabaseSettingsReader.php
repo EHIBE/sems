@@ -18,6 +18,8 @@ final class DatabaseSettingsReader implements SettingsReader
      */
     private array $resolved = [];
 
+    private bool $globalsLoaded = false;
+
     public function integer(SettingKey $key, ?int $editionId = null): int
     {
         $this->assertType($key, SettingType::Integer);
@@ -52,12 +54,17 @@ final class DatabaseSettingsReader implements SettingsReader
             return (string) $key->defaultValue();
         }
 
+        if ($key->type() === SettingType::Image && $value !== '' && preg_match(UpdateSettingData::IMAGE_PATH_PATTERN, $value) !== 1) {
+            return (string) $key->defaultValue();
+        }
+
         return $value;
     }
 
     public function flush(): void
     {
         $this->resolved = [];
+        $this->globalsLoaded = false;
     }
 
     private function resolve(SettingKey $key, ?int $editionId): mixed
@@ -68,6 +75,12 @@ final class DatabaseSettingsReader implements SettingsReader
             return $this->resolved[$cacheKey];
         }
 
+        if ($editionId === null) {
+            $this->loadGlobals();
+
+            return $this->resolved[$cacheKey] ?? null;
+        }
+
         $rows = Setting::query()
             ->where('key', $key->value)
             ->whereIn('edition_scope', [$editionId ?? 0, 0])
@@ -76,6 +89,19 @@ final class DatabaseSettingsReader implements SettingsReader
         $row = $rows->firstWhere('edition_id', $editionId) ?? $rows->firstWhere('edition_id', null);
 
         return $this->resolved[$cacheKey] = $row?->value;
+    }
+
+    private function loadGlobals(): void
+    {
+        if ($this->globalsLoaded) {
+            return;
+        }
+
+        foreach (Setting::query()->whereNull('edition_id')->get() as $row) {
+            $this->resolved[$row->key.'|0'] = $row->value;
+        }
+
+        $this->globalsLoaded = true;
     }
 
     private function assertType(SettingKey $key, SettingType $expected): void
