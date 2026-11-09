@@ -48,7 +48,7 @@ final readonly class UpdateStaffUserAction
         $roleChanged = $data->role !== $user->role;
 
         if ($roleChanged && $actor->kind === ActorKind::User && $actor->id === $user->id) {
-            throw ForbiddenAccountOperationException::changingOwnRole();
+            $this->superAdmins->refuse($actor, $user, ForbiddenAccountOperationException::changingOwnRole());
         }
 
         if ($roleChanged && ($data->role === Role::SuperAdmin || $user->role === Role::SuperAdmin)) {

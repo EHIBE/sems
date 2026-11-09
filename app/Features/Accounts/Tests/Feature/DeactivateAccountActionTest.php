@@ -97,7 +97,8 @@ it('refuses to deactivate the own account', function (): void {
     expect(fn () => app(DeactivateAccountAction::class)->execute($admin->toActorData(), new AccountTargetData($admin->id)))
         ->toThrow(ForbiddenAccountOperationException::class, 'You cannot deactivate your own account.');
 
-    expect($admin->refresh()->active)->toBeTrue();
+    expect($admin->refresh()->active)->toBeTrue()
+        ->and(Support::audit('auth.denied'))->toHaveCount(1);
 });
 
 it('does nothing for an account that is already inactive', function (): void {

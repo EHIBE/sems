@@ -83,7 +83,8 @@ it('lets an administrator rename themself but not change their own role', functi
         ->toThrow(ForbiddenAccountOperationException::class, 'You cannot change your own role.');
 
     expect($admin->refresh()->role)->toBe(Role::Admin)
-        ->and($admin->name)->toBe('Renamed Admin');
+        ->and($admin->name)->toBe('Renamed Admin')
+        ->and(Support::audit('auth.denied'))->toHaveCount(1);
 });
 
 it('refuses every other role and audits the denial', function (Role $role): void {

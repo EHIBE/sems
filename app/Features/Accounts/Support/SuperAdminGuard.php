@@ -47,15 +47,20 @@ final readonly class SuperAdminGuard
         try {
             return $change();
         } catch (ForbiddenAccountOperationException $forbiddenAccountOperationException) {
-            $this->audit->execute(new AuditEntryData(
-                action: AuditAction::AuthDenied,
-                actor: $actor,
-                subject: AuditSubject::User,
-                subjectId: $user->id,
-                reason: 'Refused: '.$forbiddenAccountOperationException->problemDetail(),
-            ));
-
-            throw $forbiddenAccountOperationException;
+            $this->refuse($actor, $user, $forbiddenAccountOperationException);
         }
+    }
+
+    public function refuse(ActorData $actor, User $user, ForbiddenAccountOperationException $refusal): never
+    {
+        $this->audit->execute(new AuditEntryData(
+            action: AuditAction::AuthDenied,
+            actor: $actor,
+            subject: AuditSubject::User,
+            subjectId: $user->id,
+            reason: 'Refused: '.$refusal->problemDetail(),
+        ));
+
+        throw $refusal;
     }
 }

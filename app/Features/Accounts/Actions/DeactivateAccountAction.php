@@ -37,7 +37,7 @@ final readonly class DeactivateAccountAction
         $this->authorizer->authorize($actor, 'deactivate', $user);
 
         if ($actor->kind === ActorKind::User && $actor->id === $user->id) {
-            throw ForbiddenAccountOperationException::deactivatingOwnAccount();
+            $this->superAdmins->refuse($actor, $user, ForbiddenAccountOperationException::deactivatingOwnAccount());
         }
 
         if (! $user->active) {
