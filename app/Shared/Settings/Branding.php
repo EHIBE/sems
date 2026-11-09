@@ -39,7 +39,7 @@ final readonly class Branding
 
     public function organisationLogoUrl(): ?string
     {
-        return $this->logoUrl(SettingKey::BrandingOrganisationLogo);
+        return $this->logoUrlFor(SettingKey::BrandingOrganisationLogo);
     }
 
     public function publicTitle(): string
@@ -49,7 +49,7 @@ final readonly class Branding
 
     public function publicLogoUrl(): ?string
     {
-        return $this->logoUrl(SettingKey::BrandingPublicLogo);
+        return $this->logoUrlFor(SettingKey::BrandingPublicLogo);
     }
 
     public function panelLabel(string $panel): string
@@ -69,7 +69,7 @@ final readonly class Branding
 
     public function panelLogoUrl(string $panel): ?string
     {
-        return $this->logoUrl(SettingKey::panel($panel, 'logo'));
+        return $this->logoUrlFor(SettingKey::panel($panel, 'logo'));
     }
 
     /**
@@ -132,7 +132,7 @@ final readonly class Branding
         return $value === '' ? (string) $key->defaultValue() : $value;
     }
 
-    private function logoUrl(SettingKey $key): ?string
+    public function logoUrlFor(SettingKey $key): ?string
     {
         $path = $this->settings->string($key);
 

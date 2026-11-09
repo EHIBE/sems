@@ -17,6 +17,7 @@ use App\Shared\Authorization\ActorData;
 use App\Shared\Media\PhotoStore;
 use App\Shared\Media\PhotoTooLargeException;
 use App\Shared\Media\UnsupportedPhotoException;
+use App\Shared\Settings\Branding;
 use App\Shared\Settings\SettingKey;
 use App\Shared\Settings\SettingsReader;
 use App\Shared\Settings\SettingType;
@@ -32,6 +33,7 @@ use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Form;
+use Filament\Schemas\Components\Image;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -262,7 +264,12 @@ trait EditsSettingGroups
                 ->acceptedFileTypes(array_keys(PhotoStore::LOGO_TYPES))
                 ->maxSize(intdiv(PhotoStore::MAX_BYTES, 1024))
                 ->storeFiles(false)
-                ->helperText('PNG, JPEG or WebP, at most 1.5 MB. Leave empty to keep the current logo.'),
+                ->helperText('PNG, JPEG or WebP, at most 1.5 MB. Leave empty to keep the current logo.')
+                ->belowContent(function (Branding $branding) use ($key): array {
+                    $url = $branding->logoUrlFor($key);
+
+                    return $url === null ? ['No logo uploaded yet.'] : [Image::make($url, 'Current '.lcfirst($key->label()))->imageHeight('4rem')];
+                }),
         };
     }
 

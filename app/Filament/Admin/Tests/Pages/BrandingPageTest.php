@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Features\Accounts\Models\User;
+use App\Features\Settings\Models\Setting;
 use App\Filament\Admin\Pages\BrandingPage;
 use App\Shared\Authorization\Role;
 use App\Shared\Settings\Branding;
@@ -24,6 +25,18 @@ it('opens the branding page for the super administrator', function (): void {
         ->assertSee('Organisation and public page')
         ->assertSee('Tabulator panel')
         ->assertSee('Role labels');
+});
+
+it('shows the current logo under its upload field', function (): void {
+    $path = 'branding/'.str_repeat('a', 40).'.png';
+    Storage::disk(Branding::DISK)->put($path, UploadedFile::fake()->image('logo.png', 8, 8)->getContent());
+    Setting::query()->updateOrCreate(['key' => 'branding.panel.tabulator.logo', 'edition_id' => null], ['value' => $path]);
+    actingAs(User::factory()->superAdmin()->create());
+
+    get('/admin/branding')
+        ->assertOk()
+        ->assertSee(route(Branding::LOGO_ROUTE, ['file' => basename($path)]), false)
+        ->assertSee('No logo uploaded yet.');
 });
 
 it('refuses the branding page to an admin and audits the refusal', function (): void {
