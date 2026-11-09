@@ -24,7 +24,7 @@ The target is a **university server** with a **VPS fallback** (D20, ADR-22). Lar
 | INF-05 | Database backups run every 15 minutes on event days and nightly before them, off the server and encrypted. A restore is rehearsed. As built: nightly `backup:run` is scheduled, the 15-minute database backup is gated by the setting `flags.backup.frequent` (off by default), the archive is encrypted when `SEMS_BACKUP_ARCHIVE_PASSWORD` is set (an empty value in production is flagged and refused where the application starts the run, OI-83), and the only destination that exists without more work is a folder on the same server. See [Backups and restore](#backups-and-restore) |
 | INF-06 | Secrets live only in the server `.env` and are rotated after the event |
 | INF-07 | A database restore point is taken before every migration on a deploy. `deploy.sh` runs `backup:run --only-db --disable-notifications --isolated` from the currently live release before it migrates, so the very first deploy has none |
-| INF-08 | The release artefact excludes dev dependencies and `app/Features/*/Tests`. `deploy.sh` runs `composer install --no-dev` and then removes the feature test folders |
+| INF-08 | The release artefact excludes dev dependencies and every `Tests` folder under `app/`. `deploy.sh` runs `composer install --no-dev` and then removes the feature and panel test folders |
 | INF-09 | Production sets `APP_DEBUG=false`. The session cookie is Secure by default when `APP_ENV` is `production` (`config/session.php`), and `SESSION_SECURE_COOKIE=true` in the server `.env` says it outright |
 | INF-10 | No deploys from the code freeze (Nov 27) except fixes approved by COA and the SSG liaison |
 
@@ -225,7 +225,7 @@ Local drift: `.env.example` uses `mysql` since TB-11, so the sqlite default is g
 | 1 | Check that the release has `artisan`, that `shared/.env` exists, and that the three build folders exist |
 | 2 | Link `shared/.env` and `shared/storage` into the release |
 | 3 | `composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist` |
-| 4 | Remove `app/Features/*/Tests` |
+| 4 | Remove every `Tests` folder under `app/` |
 | 5 | If a `current` release exists, take a database restore point with `backup:run --only-db --disable-notifications --isolated` from it |
 | 6 | `php artisan migrate --force` |
 | 7 | `php artisan optimize` and `php artisan filament:optimize` |

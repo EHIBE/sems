@@ -233,7 +233,7 @@ Decisions: migrations, factories and seeders stay central in `database/` so orde
 
 Panel tests live in `app/Filament/<Panel>/Tests`, `app/Filament/Components/<Kind>/Tests` and `app/Filament/Tests`, never inside a folder the panel provider discovers, because Filament loads every file there (`StructureTest`, ADR-44).
 
-Deployment note: because feature tests live under `app/`, `deploy/deploy.sh` removes `app/Features/*/Tests` from the release before it optimises (`rm -rf app/Features/*/Tests`). As built it does not remove the panel tests under `app/Filament`, so they ship in the release; no panel discovers them.
+Deployment note: because tests live under `app/`, `deploy/deploy.sh` removes every `Tests` folder under `app/` (the feature tests and the panel tests under `app/Filament`) from the release before it optimises.
 
 ## Panels and Filament placement
 
