@@ -32,7 +32,7 @@ it('creates every staff role', function (string $role): void {
 
     expect($result['exit'])->toBe(0)
         ->and(User::query()->where('role', $role)->count())->toBe(1);
-})->with(['admin', 'organizer', 'tabulator', 'publication']);
+})->with(['super_admin', 'admin', 'organizer', 'tabulator', 'publication']);
 
 it('records the creation as the system actor and keeps the password out of the audit log', function (): void {
     $result = Support::runStaffCommand(['role' => 'tabulator', 'name' => 'Cora', 'username' => 'cora', 'email' => 'cora@example.test']);
