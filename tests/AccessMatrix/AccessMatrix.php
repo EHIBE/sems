@@ -76,6 +76,16 @@ final class AccessMatrix
                 fn (User $actor): bool => Gate::forUser($actor)->allows('update', [Setting::class, SettingGroup::Flags]),
             ),
             MatrixRow::ability(
+                'settings.update.branding',
+                ['super_admin'],
+                fn (User $actor): bool => array_any(SettingGroup::branding(), fn (SettingGroup $group): bool => Gate::forUser($actor)->allows('update', [Setting::class, $group]) || Gate::forUser($actor)->allows('view', [Setting::class, $group])),
+            ),
+            MatrixRow::ability(
+                'accounts.grant_super_admin',
+                ['super_admin'],
+                fn (User $actor): bool => Gate::forUser($actor->toActorData())->allows('grantSuperAdmin', User::class),
+            ),
+            MatrixRow::ability(
                 'audit.view',
                 ['admin', 'tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('viewAny', AuditLogEntry::class),
