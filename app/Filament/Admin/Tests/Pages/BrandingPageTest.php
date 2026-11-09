@@ -70,7 +70,7 @@ it('saves no label when a logo that passed the form cannot be decoded', function
     Storage::fake(Branding::DISK);
     actingAs(User::factory()->superAdmin()->create());
     Filament::setCurrentPanel('admin');
-    $truncated = substr((string) UploadedFile::fake()->image('logo.png', 8, 8)->getContent(), 0, 40);
+    $truncated = substr(UploadedFile::fake()->image('logo.png', 8, 8)->getContent(), 0, 40);
 
     Livewire::test(BrandingPage::class)
         ->set('data.branding_panel_tabulator_label', 'Audit Board')

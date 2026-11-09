@@ -83,7 +83,7 @@ final class DatabaseSettingsReader implements SettingsReader
 
         $rows = Setting::query()
             ->where('key', $key->value)
-            ->whereIn('edition_scope', [$editionId ?? 0, 0])
+            ->whereIn('edition_scope', [$editionId, 0])
             ->get();
 
         $row = $rows->firstWhere('edition_id', $editionId) ?? $rows->firstWhere('edition_id', null);
