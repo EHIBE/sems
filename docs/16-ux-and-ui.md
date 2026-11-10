@@ -7,7 +7,7 @@
 | Owns IDs | Screens `SC-*`, rules `UX-01` to `UX-06` |
 | Decisions | D16, D18, D48, D51 in [26-decisions.md](26-decisions.md). Open: OI-23 (official colours), OI-51 (logo permission), OI-89 (logo clear space, minimum size and misuse), OI-90 (empty privacy notice) |
 | Related | [14-public-ranking.md](14-public-ranking.md), [02-functional-requirements.md](02-functional-requirements.md), [03-non-functional-requirements.md](03-non-functional-requirements.md), [../DESIGN.md](../DESIGN.md) (design system record), [../PRODUCT.md](../PRODUCT.md) (product record for design work) |
-| Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01, and the overall scoring screens added on 2026-11-02 (SEMS-18). Panel paths, panel code paths, the Branding page and branded labels, logos and accents as of 2026-11-09 (SEMS-33, D55, D58). History in [30-change-log.md](30-change-log.md) sections L and N |
+| Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01, and the overall scoring screens added on 2026-11-02 (SEMS-18). Panel paths, panel code paths, the Branding page and branded labels, logos and accents as of 2026-11-09 (SEMS-33, D55, D58). The PWA laptop layout as of 2026-11-10 (SEMS-35, D60). History in [30-change-log.md](30-change-log.md) sections L and N |
 
 ## Rules
 
@@ -451,6 +451,22 @@ The shell, login, rehearsal band, result path, reading rows and accents are desc
 | Kit changes | Stepper labelled through `aria-labelledby`, hints at 16 px, a visible border on secondary buttons, Locked in a neutral tone, a hatched rehearsal `Banner` | Same kit |
 
 Not verified on any surface: real phones, screen readers, sunlight, keyboard-only use and 200% zoom.
+
+## Laptop layout of the PWAs (SEMS-35)
+
+D60. Below 1024 px (`lg`) both apps render exactly as before. From 1024 px:
+
+| Area | Volunteer | Judge |
+|---|---|---|
+| Shell | `AppShell`: header row and page at 72rem with 40 px gutters, a 15rem side rail replaces the bottom bar (the same `nav` element), toasts drop their nav offset | Same kit |
+| Navigation | Events, Queue, History, Account as rail rows, badge at the row end | Rounds, Unsent scores, Account as rail rows |
+| Home | My events: the lane rows in two columns (`laneGridClasses`) | My rounds: the same two columns |
+| Work screen | Result form (SC-VOL-04): an entries pane (alerts, ranking, who competed, scores) and a sticky pane (remarks, photos, Review, report a forfeit), both inside one `form`. The review step is capped at 42rem | Score entry: a criteria pane and a sticky pane (total, save line, previous and next entry or review), the entry links stacked |
+| Forms | Account and forfeit at 42rem | Account at 42rem |
+| Sign in | `AuthFrame` is a centred card, 28rem; privacy 42rem; change password 28rem | Same; the PIN field keeps its phone size |
+| Unchanged | Event detail, queue, history and not found use the wider column as they are | Round, review and lock, unsent scores, not found |
+
+Kept from the phone: DOM order (the rail is reached by Tab after the page), touch sizes, focus rings, safe areas, the result path, the blind score sheet (no extra data on a wide screen). Not built, because the owner chose the smaller scope on 2026-11-10: the `Sheet` as a centred dialog (no screen uses `Sheet`), the event detail split, one-line queue and history rows, a sticky lock pane on review (OI-151). Seen in headless Chrome at 390, 768, 1280, 1366 and 1920 px, light and dark, 200% zoom and reduced motion, not on real laptops, touch laptops or tablets (OI-150).
 
 ## Overall scoring screens (SEMS-18)
 

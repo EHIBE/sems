@@ -290,215 +290,232 @@ onBeforeUnmount(() => {
                         :editing="form.mode.kind === 'edit'"
                         @check="form.updateChecked"
                         @back="form.backToForm"
+                        class="lg:max-w-2xl"
                         @send="send"
                     />
 
                     <form
                         v-else
-                        class="grid gap-6"
+                        class="grid gap-6 lg:grid-cols-[3fr_2fr] lg:items-start lg:gap-10"
                         novalidate
+                        data-testid="result-form"
                         @submit.prevent="form.review()"
                     >
-                        <Alert
-                            v-if="form.mode.kind === 'edit'"
-                            tone="info"
-                            title="Editing a sent result"
+                        <div
+                            class="contents lg:grid lg:min-w-0 lg:gap-6"
+                            data-pane="entries"
                         >
-                            Sending this replaces the version you sent a moment
-                            ago.
-                        </Alert>
-                        <Alert
-                            v-if="form.mode.kind === 'fix'"
-                            tone="warning"
-                            title="This needs a fix"
-                        >
-                            {{
-                                form.submitError ??
-                                'Check the highlighted entries and send it again.'
-                            }}
-                        </Alert>
-                        <Alert
-                            v-if="form.rejectionReason !== null"
-                            tone="warning"
-                            :title="`${tabulator()} sent this back`"
-                            data-testid="rejection"
-                        >
-                            {{ form.rejectionReason }}
-                        </Alert>
-                        <Alert v-if="form.restoredAt !== null" tone="info">
-                            Your unsent entries from
-                            {{ formatWhen(new Date(form.restoredAt)) }}
-                            were restored.
-                        </Alert>
-                        <Alert
-                            v-if="
-                                form.showErrors && form.validation?.ok === false
-                            "
-                            tone="danger"
-                        >
-                            Some entries need attention. They are marked below.
-                        </Alert>
-
-                        <section
-                            class="grid gap-3"
-                            aria-labelledby="rank-heading"
-                        >
-                            <h2
-                                id="rank-heading"
-                                class="text-xl font-extrabold tracking-tight"
+                            <Alert
+                                v-if="form.mode.kind === 'edit'"
+                                tone="info"
+                                title="Editing a sent result"
                             >
-                                Ranking
-                            </h2>
-                            <FormField label="How do you want to rank?" group>
-                                <RadioGroup
-                                    :model-value="draft.rankMode"
-                                    :options="rankModes"
-                                    label="How do you want to rank?"
-                                    @update:model-value="setMode"
-                                />
-                            </FormField>
-                            <RankPicker
-                                v-if="draft.rankMode === 'pick'"
-                                :entries="entries"
-                                :drafts="draft.entries"
-                                :errors="errors.entries"
-                                :server-errors="form.serverErrors"
-                                @rank="form.updateRank"
-                            />
-                            <RankReorder
-                                v-else
-                                :entries="entries"
-                                :drafts="draft.entries"
-                                :errors="errors.entries"
-                                :server-errors="form.serverErrors"
-                                @order="form.moveCompeting"
-                                @tie="form.updateTie"
-                                @use-order="form.rankAsShown"
-                            />
-                        </section>
-
-                        <section
-                            class="border-lane grid gap-3 border-y py-3"
-                            aria-labelledby="status-heading"
-                            data-testid="who-competed"
-                        >
-                            <div
-                                class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2"
+                                Sending this replaces the version you sent a
+                                moment ago.
+                            </Alert>
+                            <Alert
+                                v-if="form.mode.kind === 'fix'"
+                                tone="warning"
+                                title="This needs a fix"
                             >
-                                <div class="grid min-w-0 gap-0.5">
-                                    <h2
-                                        id="status-heading"
-                                        class="text-lg font-extrabold"
-                                    >
-                                        Who competed
-                                    </h2>
-                                    <p
-                                        class="text-base"
-                                        data-testid="who-competed-summary"
-                                    >
-                                        {{ competedSummary }}
-                                    </p>
-                                </div>
-                                <Button
-                                    variant="outline"
-                                    :aria-expanded="statusesOpen"
-                                    aria-controls="entry-statuses"
-                                    @click="statusesOpen = !statusesOpen"
+                                {{
+                                    form.submitError ??
+                                    'Check the highlighted entries and send it again.'
+                                }}
+                            </Alert>
+                            <Alert
+                                v-if="form.rejectionReason !== null"
+                                tone="warning"
+                                :title="`${tabulator()} sent this back`"
+                                data-testid="rejection"
+                            >
+                                {{ form.rejectionReason }}
+                            </Alert>
+                            <Alert v-if="form.restoredAt !== null" tone="info">
+                                Your unsent entries from
+                                {{ formatWhen(new Date(form.restoredAt)) }}
+                                were restored.
+                            </Alert>
+                            <Alert
+                                v-if="
+                                    form.showErrors &&
+                                    form.validation?.ok === false
+                                "
+                                tone="danger"
+                            >
+                                Some entries need attention. They are marked
+                                below.
+                            </Alert>
+
+                            <section
+                                class="grid gap-3"
+                                aria-labelledby="rank-heading"
+                            >
+                                <h2
+                                    id="rank-heading"
+                                    class="text-xl font-extrabold tracking-tight"
                                 >
-                                    {{ statusesOpen ? 'Done' : 'Change' }}
-                                </Button>
-                            </div>
-                            <div v-if="statusesOpen" id="entry-statuses">
-                                <EntryStatusList
-                                    :entries="entries"
-                                    :drafts="draft.entries"
-                                    @change="form.updateStatus"
-                                />
-                            </div>
-                        </section>
-
-                        <details class="group border-lane border-y py-3">
-                            <summary
-                                class="min-h-tap flex cursor-pointer list-none items-center gap-2 text-lg font-extrabold [&::-webkit-details-marker]:hidden"
-                            >
-                                <ChevronRight
-                                    aria-hidden="true"
-                                    class="ease-sems size-5 shrink-0 transition-transform duration-180 group-open:rotate-90 motion-reduce:transition-none"
-                                />
-                                Scores (optional)
-                            </summary>
-                            <div class="mt-3">
-                                <ScoreFields
+                                    Ranking
+                                </h2>
+                                <FormField
+                                    label="How do you want to rank?"
+                                    group
+                                >
+                                    <RadioGroup
+                                        :model-value="draft.rankMode"
+                                        :options="rankModes"
+                                        label="How do you want to rank?"
+                                        @update:model-value="setMode"
+                                    />
+                                </FormField>
+                                <RankPicker
+                                    v-if="draft.rankMode === 'pick'"
                                     :entries="entries"
                                     :drafts="draft.entries"
                                     :errors="errors.entries"
-                                    @score="form.updateRawScore"
+                                    :server-errors="form.serverErrors"
+                                    @rank="form.updateRank"
                                 />
+                                <RankReorder
+                                    v-else
+                                    :entries="entries"
+                                    :drafts="draft.entries"
+                                    :errors="errors.entries"
+                                    :server-errors="form.serverErrors"
+                                    @order="form.moveCompeting"
+                                    @tie="form.updateTie"
+                                    @use-order="form.rankAsShown"
+                                />
+                            </section>
+
+                            <section
+                                class="border-lane grid gap-3 border-y py-3"
+                                aria-labelledby="status-heading"
+                                data-testid="who-competed"
+                            >
+                                <div
+                                    class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2"
+                                >
+                                    <div class="grid min-w-0 gap-0.5">
+                                        <h2
+                                            id="status-heading"
+                                            class="text-lg font-extrabold"
+                                        >
+                                            Who competed
+                                        </h2>
+                                        <p
+                                            class="text-base"
+                                            data-testid="who-competed-summary"
+                                        >
+                                            {{ competedSummary }}
+                                        </p>
+                                    </div>
+                                    <Button
+                                        variant="outline"
+                                        :aria-expanded="statusesOpen"
+                                        aria-controls="entry-statuses"
+                                        @click="statusesOpen = !statusesOpen"
+                                    >
+                                        {{ statusesOpen ? 'Done' : 'Change' }}
+                                    </Button>
+                                </div>
+                                <div v-if="statusesOpen" id="entry-statuses">
+                                    <EntryStatusList
+                                        :entries="entries"
+                                        :drafts="draft.entries"
+                                        @change="form.updateStatus"
+                                    />
+                                </div>
+                            </section>
+
+                            <details class="group border-lane border-y py-3">
+                                <summary
+                                    class="min-h-tap flex cursor-pointer list-none items-center gap-2 text-lg font-extrabold [&::-webkit-details-marker]:hidden"
+                                >
+                                    <ChevronRight
+                                        aria-hidden="true"
+                                        class="ease-sems size-5 shrink-0 transition-transform duration-180 group-open:rotate-90 motion-reduce:transition-none"
+                                    />
+                                    Scores (optional)
+                                </summary>
+                                <div class="mt-3">
+                                    <ScoreFields
+                                        :entries="entries"
+                                        :drafts="draft.entries"
+                                        :errors="errors.entries"
+                                        @score="form.updateRawScore"
+                                    />
+                                </div>
+                            </details>
+                        </div>
+
+                        <div
+                            class="contents lg:sticky lg:top-24 lg:-m-1 lg:grid lg:max-h-[calc(100dvh-7rem)] lg:min-w-0 lg:gap-6 lg:overflow-y-auto lg:p-1"
+                            data-pane="send"
+                        >
+                            <section
+                                class="grid gap-3"
+                                aria-labelledby="remarks-heading"
+                            >
+                                <h2
+                                    id="remarks-heading"
+                                    class="text-xl font-extrabold tracking-tight"
+                                >
+                                    Remarks
+                                </h2>
+                                <FormField
+                                    :label="`Remarks for ${tabulator()} (optional)`"
+                                    :hint="`${remarksLength} of ${MAX_REMARKS_LENGTH} characters`"
+                                    :error="errors.remarks"
+                                >
+                                    <Textarea
+                                        :model-value="draft.remarks"
+                                        :rows="3"
+                                        @update:model-value="form.updateRemarks"
+                                    />
+                                </FormField>
+                            </section>
+
+                            <section
+                                class="grid gap-3"
+                                aria-labelledby="photo-heading"
+                            >
+                                <h2
+                                    id="photo-heading"
+                                    class="text-xl font-extrabold tracking-tight"
+                                >
+                                    Score sheet photos
+                                </h2>
+                                <PhotoPicker
+                                    :photos="draft.photos"
+                                    :queued="queuedPhotos"
+                                    :slots="form.photoSlots"
+                                    :error="form.photoError ?? errors.photos"
+                                    :preview="form.previewOf"
+                                    @add="addPhotos"
+                                    @remove="removePhoto"
+                                />
+                            </section>
+
+                            <div class="grid gap-2">
+                                <Button type="submit" size="lg" block>
+                                    Review
+                                </Button>
+                                <RouterLink
+                                    :to="{
+                                        name: 'forfeit',
+                                        params: { eventId: props.eventId },
+                                    }"
+                                    :class="
+                                        buttonVariants({
+                                            variant: 'ghost',
+                                            block: true,
+                                        })
+                                    "
+                                >
+                                    Report a forfeit instead
+                                </RouterLink>
                             </div>
-                        </details>
-
-                        <section
-                            class="grid gap-3"
-                            aria-labelledby="remarks-heading"
-                        >
-                            <h2
-                                id="remarks-heading"
-                                class="text-xl font-extrabold tracking-tight"
-                            >
-                                Remarks
-                            </h2>
-                            <FormField
-                                :label="`Remarks for ${tabulator()} (optional)`"
-                                :hint="`${remarksLength} of ${MAX_REMARKS_LENGTH} characters`"
-                                :error="errors.remarks"
-                            >
-                                <Textarea
-                                    :model-value="draft.remarks"
-                                    :rows="3"
-                                    @update:model-value="form.updateRemarks"
-                                />
-                            </FormField>
-                        </section>
-
-                        <section
-                            class="grid gap-3"
-                            aria-labelledby="photo-heading"
-                        >
-                            <h2
-                                id="photo-heading"
-                                class="text-xl font-extrabold tracking-tight"
-                            >
-                                Score sheet photos
-                            </h2>
-                            <PhotoPicker
-                                :photos="draft.photos"
-                                :queued="queuedPhotos"
-                                :slots="form.photoSlots"
-                                :error="form.photoError ?? errors.photos"
-                                :preview="form.previewOf"
-                                @add="addPhotos"
-                                @remove="removePhoto"
-                            />
-                        </section>
-
-                        <div class="grid gap-2">
-                            <Button type="submit" size="lg" block>
-                                Review
-                            </Button>
-                            <RouterLink
-                                :to="{
-                                    name: 'forfeit',
-                                    params: { eventId: props.eventId },
-                                }"
-                                :class="
-                                    buttonVariants({
-                                        variant: 'ghost',
-                                        block: true,
-                                    })
-                                "
-                            >
-                                Report a forfeit instead
-                            </RouterLink>
                         </div>
                     </form>
                 </template>

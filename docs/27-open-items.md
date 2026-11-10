@@ -4,9 +4,9 @@
 |---|---|
 | Topic | Everything that is not decided, with a default, an owner and a date, plus the assumptions the docs rely on |
 | Answers | What is still unknown. What default the docs use meanwhile. Who must answer and by when. Which unknowns of the original brief map to which item |
-| Owns IDs | `OI-01` to `OI-149`, assumptions `A1` to `A20` |
+| Owns IDs | `OI-01` to `OI-151`, assumptions `A1` to `A20` |
 | Related | [26-decisions.md](26-decisions.md), [21-delivery-plan.md](21-delivery-plan.md) |
-| Status | 149 items, 147 open and 2 closed (OI-45, OI-80), updated 2026-11-10 in SEMS-34. Long entries have a detail section. No item is closed by guessing. History in [30-change-log.md](30-change-log.md) sections M, N, O, Q and R |
+| Status | 151 items, 149 open and 2 closed (OI-45, OI-80), updated 2026-11-10 in SEMS-35. Long entries have a detail section. No item is closed by guessing. History in [30-change-log.md](30-change-log.md) sections M, N, O, Q and R |
 
 Priority: **P1** blocks build or go-live. **P2** is needed before the freeze. **P3** can wait. Status is Open unless stated. An open item is never closed by guessing. It is closed by an answer from its owner, which then becomes a decision in [26-decisions.md](26-decisions.md).
 
@@ -163,6 +163,8 @@ Priority: **P1** blocks build or go-live. **P2** is needed before the freeze. **
 | OI-147 | The installed PWA names stay "SEMS Volunteer" and "SEMS Judge", because the manifests are built ahead of time and do not read the branding (D58) | Keep the names. Raised 2026-11-09 by SEMS-33 | JPG | Not set | P3 | Open |
 | OI-148 | The Word SSDLC sets in `docs/ssdlc` and `docs/ssdlc-essentials` still use JPG, SSG, COA and TVP as role names and say departments where the system now says teams (D55, D56) | Rebuild them after the event. Raised 2026-11-09 by SEMS-33 | JPG | After the event | P3 | Open |
 | OI-149 | Two staff texts still read as if a withheld result (D59) waits for its release time: the edition close refusal says "N approved results are waiting for release", and the three-step result path marks Released as the current step | As built. Change the wording if the tabulator or organizer find it confusing. Raised 2026-11-10 by SEMS-34 | JPG | Not set | P3 | Open |
+| OI-150 | The PWA laptop layout (D60) was seen only in headless Chrome screenshots. Not checked on real laptops, touch laptops, tablets or with a screen reader. The volunteer event detail, result form and forfeit screens were not seen with data, because the local volunteer has no assignment | Check on the rehearsal laptops (NS-13 to NS-19) | JPG | Before the freeze | P2 | Open |
+| OI-151 | Left out of the laptop layout by the smaller scope the owner chose on 2026-11-10: the event detail in two columns, one-line queue and history rows, a sticky lock pane on review, the `Sheet` as a centred dialog. The side rail also comes after the page in the Tab order, and the sticky rail and side panes use a fixed offset under the header, so a tall offline or update banner can cover their top while the page scrolls | Build any of them if volunteers, judges or JPG ask | JPG | Not set | P3 | Open |
 
 ## Traceability from the unknowns of the original brief
 

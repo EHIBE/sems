@@ -4,9 +4,9 @@
 |---|---|
 | Topic | What changed between PRD v0.9 and the current docs, which defects were found, and which findings are still open |
 | Answers | What was wrong in v0.9. What was fixed and where it lives now. What was added. What was left open and why |
-| Owns IDs | `CL-01` to `CL-290` |
+| Owns IDs | `CL-01` to `CL-295` |
 | Related | [01-prd.md](01-prd.md), [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md) |
-| Status | One section per ticket, A to S. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. Section N is SEMS-18, 2026-11-02. Section O is SEMS-19, 2026-11-03. Section P is SEMS-20, 2026-11-06. Section Q is SEMS-32, 2026-11-08. Section R is SEMS-33, 2026-11-09. Section S is SEMS-34, 2026-11-10. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
+| Status | One section per ticket, A to T. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. Section N is SEMS-18, 2026-11-02. Section O is SEMS-19, 2026-11-03. Section P is SEMS-20, 2026-11-06. Section Q is SEMS-32, 2026-11-08. Section R is SEMS-33, 2026-11-09. Section S is SEMS-34, 2026-11-10. Section T is SEMS-35, 2026-11-10. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
 
 ## Version history
 
@@ -553,3 +553,15 @@ The owner asked for an option for the tabulator not to post a verified result, w
 | CL-288 | Who withholds and publishes, the modal checkbox, Publish now and the Publication badges | [15-roles-and-permissions.md](15-roles-and-permissions.md), [16-ux-and-ui.md](16-ux-and-ui.md) |
 | CL-289 | AB17, the end-to-end test row, the glossary term "Not published", OI-149 | [17-security.md](17-security.md), [20-testing.md](20-testing.md), [28-glossary.md](28-glossary.md), [27-open-items.md](27-open-items.md) |
 | CL-290 | The tabulator, organizer and publication guides and the result journey | [guides/role-tabulator.md](guides/role-tabulator.md), [guides/role-organizer.md](guides/role-organizer.md), [guides/role-publication.md](guides/role-publication.md), [guides/result-journey.md](guides/result-journey.md) |
+
+## T. SEMS-35 laptop layout of the PWAs
+
+The owner asked for a laptop version of the volunteer and judge apps that keeps the phone view as it is, answered "all defaults" to the prompt's questions, and then chose the smaller scope (shell, rail and the key screens) on 2026-11-10.
+
+| ID | Change | Where |
+|---|---|---|
+| CL-291 | D60, the PWA laptop layout | [26-decisions.md](26-decisions.md) |
+| CL-292 | The laptop layout section and the status line | [16-ux-and-ui.md](16-ux-and-ui.md) |
+| CL-293 | Layout and the PWA nav component as built from 1024 px | [../DESIGN.md](../DESIGN.md) |
+| CL-294 | OI-150 (real laptop checks) and OI-151 (left out of the smaller scope) | [27-open-items.md](27-open-items.md) |
+| CL-295 | Using the apps on a laptop | [guides/role-volunteer.md](guides/role-volunteer.md), [guides/role-judge.md](guides/role-judge.md) |

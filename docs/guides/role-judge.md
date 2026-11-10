@@ -25,6 +25,8 @@ After five wrong PINs in a row the handle is blocked for 15 minutes. SSG or JPG 
 | **Unsent scores** | Scores waiting for a signal. They send by themselves when you are back online |
 | **Account** | Sign out |
 
+On a laptop or a wide window the menu moves from the bottom of the screen to the left side. On the score entry screen your total and the **Next entry** (or review) button stay in view to the right of the criteria. **Lock this round?** is at the end of the review list, as on a phone.
+
 ## Scoring
 
 1. Score every entry. You can change a score any time before you lock.

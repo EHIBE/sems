@@ -323,7 +323,9 @@ Soft pairs, each `-ink` on its own `-bg`, all tested at 4.5:1: `success-*`, `war
 
 ## Layout
 
-The PWAs are one centred column (max 48rem, 16 px side padding, 24 px from 768 px) under a sticky infield header at least 56 px tall, with an optional sticky bottom navigation; safe-area insets are respected. Lists run edge to edge inside the column as lane rows.
+The PWAs are one centred column (max 48rem, 16 px side padding, 24 px from 768 px) under a sticky infield header at least 56 px tall, with an optional sticky bottom navigation; safe-area insets are respected. Lists run edge to edge inside the column as lane rows. Below 1024 px this is the whole layout, phones and tablets alike.
+
+From 1024 px (D60) the PWAs have a laptop layout. The header row and the page widen to 72rem with 40 px gutters. When a screen has navigation, the shell becomes a grid: a 15rem side rail on the left (the same `nav` element as the bottom bar, raised surface, a 1 px rule on its inner edge, items sticky under the header) and the page column on the right; the bottom bar is gone, so one `nav` exists at every width. In the DOM the rail stays after `main`, so Tab reaches the page before the rail, as on a phone. Screens without navigation (sign in, privacy, change password) sit in a centred card on the page ground, 28rem wide (42rem for the privacy notice). Account and forfeit stay at 42rem. The home lists (volunteer events, judge rounds) run as two columns of lane rows (`laneGridClasses`). Two screens split into panes: the volunteer result form (3fr entries pane, 2fr sticky pane with remarks, photos and Review) and the judge score entry (2fr criteria, 1fr sticky pane with the total and the entry links). The panes are `display: contents` wrappers on a phone, so the phone order and boxes are unchanged. At 200% zoom a 1280 px laptop falls back to the phone layout.
 
 The public page is centred at max 80rem with gutters of 16 px, 24 px from 640 px and 40 px from 1024 px. On phones the five lanes fill the first screen under the header and edition stamp. From 1024 px the field splits into an asymmetric two-column grid (0.85fr to 2.15fr, 4rem gap) with the heading block on the left and the lanes on the right; the recent-results section uses the same split with a sticky heading. Lanes share one subgrid so every lane's finish line sits at the same x. TV mode (`?tv=1`) is full-bleed infield with five lanes filling the viewport height and every size in `vh`.
 
@@ -378,7 +380,7 @@ Square-shouldered, bold and big enough for a thumb in sunlight.
 ### Navigation
 
 - **PWA header:** the infield band, sticky, with the SEMS wordmark in `infield-ink`, an app label after a muted vertical rule, a title at 1.125rem 800 and one sync pill, closed by two painted lane lines (`infield-line` at 25%, 4 px apart).
-- **PWA bottom nav:** at least 64 px tall; the active item has a 4 px top bar and soft fill in the app accent, bold accent text.
+- **PWA bottom nav:** at least 64 px tall; the active item has a 4 px top bar and soft fill in the app accent, bold accent text. From 1024 px the same items are rows in the side rail: icon, label, the count badge at the row end, at least 48 px tall, labels never truncated; the active row has a 1 px accent outline (not a side stripe), soft fill and bold accent text, and `aria-current="page"` as before.
 - **Public header:** the infield band with the wordmark, nav links underlined 2 px on hover and on the current section, and outlined 44 px buttons.
 - **Panel header band:** see below. The active sidebar item is a 10% tint of the organisation accent with the organisation ink at weight 600.
 

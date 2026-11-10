@@ -5,6 +5,7 @@ import {
     EmptyState,
     ErrorState,
     IconButton,
+    laneGridClasses,
     LaneList,
     SkeletonRows,
     Tabs,
@@ -165,6 +166,7 @@ onMounted(() => {
                         <LaneList
                             v-else-if="home.buckets[bucket].items.length > 0"
                             :label="`${LABELS[bucket]} events`"
+                            :class="laneGridClasses"
                         >
                             <EventCard
                                 v-for="item in home.buckets[bucket].items"

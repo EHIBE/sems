@@ -123,7 +123,7 @@ onBeforeUnmount(() => {
         :back="backTarget"
         :nav="false"
     >
-        <div class="grid gap-5">
+        <div class="grid gap-5 lg:max-w-2xl">
             <SkeletonRows
                 v-if="forfeit.load === 'loading' || forfeit.load === 'idle'"
                 :rows="3"
