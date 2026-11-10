@@ -149,3 +149,24 @@ it('asks the database the same number of questions for five rows as for twenty',
 
     expect($twenty)->toBe($five);
 });
+
+it('names the rounds of waiting results in many events with a fixed number of queries', function (): void {
+    VerificationWorld::freezeClock('2026-12-14 06:00:00');
+    $addEvent = static function (): void {
+        $event = VerificationWorld::event();
+        VerificationWorld::version($event, roundId: VerificationWorld::round($event->eventId));
+    };
+
+    $addEvent();
+    verificationQueue();
+    $one = QueryCounter::during(static fn (): array => verificationQueue());
+
+    foreach (range(1, 10) as $ignored) {
+        $addEvent();
+    }
+
+    $eleven = QueryCounter::during(static fn (): array => verificationQueue());
+
+    expect($eleven)->toBe($one);
+    expect($eleven)->toBeLessThanOrEqual(8);
+});

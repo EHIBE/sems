@@ -95,7 +95,7 @@ final readonly class Decisions
         }
 
         $paginator = $query->orderByDesc('id')->paginate($perPage, ['*'], 'page', $page);
-        $known = $this->versionsOf($paginator->items());
+        $known = $this->versions->findMany(array_map(static fn (Decision $decision): int => $decision->result_version_id, $paginator->items()));
         $rows = [];
 
         foreach ($paginator->items() as $decision) {
@@ -107,27 +107,6 @@ final readonly class Decisions
         }
 
         return new LengthAwarePaginator($rows, $paginator->total(), $perPage, $page);
-    }
-
-    /**
-     * @param  array<int, Decision>  $decisions
-     * @return array<int, ResultVersionData>
-     */
-    private function versionsOf(array $decisions): array
-    {
-        $known = [];
-
-        foreach ($decisions as $decision) {
-            if (! isset($known[$decision->result_version_id])) {
-                $version = $this->versions->find($decision->result_version_id);
-
-                if ($version instanceof ResultVersionData) {
-                    $known[$version->id] = $version;
-                }
-            }
-        }
-
-        return $known;
     }
 
     private function row(Decision $decision, ResultVersionData $version): DecisionFeedRowData
