@@ -13,13 +13,14 @@ import {
     staleMinutes,
 } from '@/components/public/snapshot';
 import StatusBanners from '@/components/public/StatusBanners.vue';
-import type { Department, Snapshot } from '@/components/public/types';
+import type { Team, Snapshot } from '@/components/public/types';
 import { calm } from '@/components/public/motion';
 import TrackArt from '@/components/public/TrackArt.vue';
 import { usePageMotion } from '@/components/public/usePageMotion';
 import { useSnapshotPolling } from '@/components/public/useSnapshotPolling';
 import { useTheme } from '@/components/public/useTheme';
 import Wordmark from '@/components/public/Wordmark.vue';
+import { DEFAULT_PAGE_BRANDING, type PageBranding } from './branding';
 import { NAV_LINKS } from './content';
 import FaqSection from './FaqSection.vue';
 import LandingFooter from './LandingFooter.vue';
@@ -30,12 +31,16 @@ const AWAKE_MS = 3000;
 const RACE_MS = 2200;
 const JUST_NOW_MS = 60_000;
 
-const props = defineProps<{
-    initial: Snapshot | null;
-    endpoint: string;
-    now?: number;
-    tv?: boolean;
-}>();
+const props = withDefaults(
+    defineProps<{
+        initial: Snapshot | null;
+        endpoint: string;
+        branding?: PageBranding;
+        now?: number;
+        tv?: boolean;
+    }>(),
+    { branding: () => DEFAULT_PAGE_BRANDING },
+);
 
 const polling = useSnapshotPolling({
     endpoint: props.endpoint,
@@ -68,7 +73,7 @@ const motion = usePageMotion(() =>
 );
 
 const title = computed(
-    () => snapshot.value?.edition.name ?? 'NDDU Intramurals',
+    () => snapshot.value?.edition.name ?? props.branding.public.title,
 );
 const updatedAt = computed(() =>
     snapshot.value === null
@@ -124,11 +129,11 @@ const scoringMethod = computed(
 const raceLine = computed(() =>
     raceSummary(snapshot.value?.standings ?? [], scoringMethod.value),
 );
-const departments = computed(() => {
-    const byCode: Record<string, Department> = {};
+const teams = computed(() => {
+    const byCode: Record<string, Team> = {};
 
     for (const row of snapshot.value?.standings ?? []) {
-        byCode[row.department.code] = row.department;
+        byCode[row.team.code] = row.team;
     }
 
     return byCode;
@@ -370,7 +375,7 @@ onBeforeUnmount(() => {
                                 :method="scoringMethod"
                             />
                             <p v-else class="pub-empty pub-empty-title">
-                                No department has points yet.
+                                No team has points yet.
                             </p>
                             <ul
                                 v-if="snapshot.notes.length > 0"
@@ -421,7 +426,7 @@ onBeforeUnmount(() => {
                         <RecentResults
                             v-if="snapshot.recent.length > 0"
                             :results="snapshot.recent"
-                            :departments="departments"
+                            :teams="teams"
                             :now-ms="nowMs"
                         />
                         <p v-else class="pub-lede">
@@ -429,11 +434,11 @@ onBeforeUnmount(() => {
                         </p>
                     </div>
                 </section>
-                <OrganisationsSection />
-                <FaqSection />
+                <OrganisationsSection :branding="branding" />
+                <FaqSection :branding="branding" />
             </template>
         </main>
 
-        <LandingFooter v-if="!tv" :title="title" />
+        <LandingFooter v-if="!tv" :title="title" :branding="branding" />
     </div>
 </template>

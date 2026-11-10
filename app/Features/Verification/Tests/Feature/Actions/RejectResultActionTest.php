@@ -32,12 +32,12 @@ function verificationRejectAction(): RejectResultAction
 it('rejects a result under review, sends it back with the reason and drops the claim', function (): void {
     Event::fake([ResultRejected::class]);
     $event = VerificationWorld::event();
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     $volunteerId = VerificationWorld::volunteerId();
     $versionId = VerificationWorld::version($event, createdBy: $volunteerId);
-    VerificationWorld::open($coa, $versionId);
+    VerificationWorld::open($tabulator, $versionId);
 
-    $rejected = verificationRejectAction()->execute($coa, new RejectResultData($versionId, 1, VERIFICATION_REJECTION_REASON));
+    $rejected = verificationRejectAction()->execute($tabulator, new RejectResultData($versionId, 1, VERIFICATION_REJECTION_REASON));
 
     expect($rejected->state)->toBe(VersionState::Rejected);
     expect(Claim::query()->count())->toBe(0);
@@ -45,7 +45,7 @@ it('rejects a result under review, sends it back with the reason and drops the c
     $decision = Decision::query()->where('decision', VerificationDecision::Rejected->value)->sole();
 
     expect($decision->reason)->toBe(VERIFICATION_REJECTION_REASON);
-    expect($decision->decided_by)->toBe($coa->id);
+    expect($decision->decided_by)->toBe($tabulator->id);
     expect($decision->from_state)->toBe(VersionState::UnderReview);
     expect($decision->to_state)->toBe(VersionState::Rejected);
 
@@ -57,7 +57,7 @@ it('rejects a result under review, sends it back with the reason and drops the c
     Event::assertDispatched(
         ResultRejected::class,
         static fn (ResultRejected $dispatched): bool => $dispatched->volunteerUserId === $volunteerId
-            && $dispatched->rejectedByUserId === $coa->id
+            && $dispatched->rejectedByUserId === $tabulator->id
             && $dispatched->reason === VERIFICATION_REJECTION_REASON
             && $dispatched->versionId === $versionId,
     );
@@ -67,7 +67,7 @@ it('rejects a result that is still in the queue without a claim', function (): v
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event);
 
-    $rejected = verificationRejectAction()->execute(Users::coa(), new RejectResultData($versionId, 1, VERIFICATION_REJECTION_REASON));
+    $rejected = verificationRejectAction()->execute(Users::tabulator(), new RejectResultData($versionId, 1, VERIFICATION_REJECTION_REASON));
 
     expect($rejected->state)->toBe(VersionState::Rejected);
 
@@ -81,7 +81,7 @@ it('rejects a round result too', function (): void {
     $roundId = VerificationWorld::round($event->eventId);
     $versionId = VerificationWorld::version($event, roundId: $roundId);
 
-    $rejected = verificationRejectAction()->execute(Users::coa(), new RejectResultData($versionId, 1, VERIFICATION_REJECTION_REASON));
+    $rejected = verificationRejectAction()->execute(Users::tabulator(), new RejectResultData($versionId, 1, VERIFICATION_REJECTION_REASON));
 
     expect($rejected->roundId)->toBe($roundId);
     expect($rejected->state)->toBe(VersionState::Rejected);
@@ -91,7 +91,7 @@ it('asks for a reason of at least ten characters', function (?string $reason): v
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event);
 
-    $exception = Thrown::by(fn (): ResultVersionData => verificationRejectAction()->execute(Users::coa(), new RejectResultData($versionId, 1, $reason)), InvalidDecisionException::class);
+    $exception = Thrown::by(fn (): ResultVersionData => verificationRejectAction()->execute(Users::tabulator(), new RejectResultData($versionId, 1, $reason)), InvalidDecisionException::class);
 
     expect(Problems::errors($exception))->toHaveKey('reason');
     expect(VerificationWorld::stateOf($versionId))->toBe('submitted');
@@ -105,9 +105,9 @@ it('asks for a reason of at least ten characters', function (?string $reason): v
 it('makes a member wait while another member holds the claim', function (): void {
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event);
-    VerificationWorld::open(Users::coa(), $versionId);
+    VerificationWorld::open(Users::tabulator(), $versionId);
 
-    Thrown::by(fn (): ResultVersionData => verificationRejectAction()->execute(Users::coa(), new RejectResultData($versionId, 1, VERIFICATION_REJECTION_REASON)), ClaimHeldException::class);
+    Thrown::by(fn (): ResultVersionData => verificationRejectAction()->execute(Users::tabulator(), new RejectResultData($versionId, 1, VERIFICATION_REJECTION_REASON)), ClaimHeldException::class);
 
     expect(VerificationWorld::stateOf($versionId))->toBe('under_review');
 });
@@ -116,18 +116,18 @@ it('lets any member reject once the claim has expired', function (): void {
     $clock = VerificationWorld::freezeClock('2026-12-14 06:00:00');
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event);
-    VerificationWorld::open(Users::coa(), $versionId);
+    VerificationWorld::open(Users::tabulator(), $versionId);
     $clock->advance('+10 minutes');
 
-    expect(verificationRejectAction()->execute(Users::coa(), new RejectResultData($versionId, 1, VERIFICATION_REJECTION_REASON))->state)->toBe(VersionState::Rejected);
+    expect(verificationRejectAction()->execute(Users::tabulator(), new RejectResultData($versionId, 1, VERIFICATION_REJECTION_REASON))->state)->toBe(VersionState::Rejected);
 });
 
 it('shows the second member that the result was already rejected', function (): void {
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event);
-    verificationRejectAction()->execute(Users::coa(), new RejectResultData($versionId, 1, VERIFICATION_REJECTION_REASON));
+    verificationRejectAction()->execute(Users::tabulator(), new RejectResultData($versionId, 1, VERIFICATION_REJECTION_REASON));
 
-    $exception = Thrown::by(fn (): ResultVersionData => verificationRejectAction()->execute(Users::coa(), new RejectResultData($versionId, 1, VERIFICATION_REJECTION_REASON)), VersionConflictException::class);
+    $exception = Thrown::by(fn (): ResultVersionData => verificationRejectAction()->execute(Users::tabulator(), new RejectResultData($versionId, 1, VERIFICATION_REJECTION_REASON)), VersionConflictException::class);
 
     expect(Problems::current($exception))->toBe(['version_number' => 1, 'state' => 'rejected']);
     expect(Decision::query()->count())->toBe(1);
@@ -137,7 +137,7 @@ it('refuses to reject an approved result', function (): void {
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event, VersionState::Approved);
 
-    $exception = Thrown::by(fn (): ResultVersionData => verificationRejectAction()->execute(Users::coa(), new RejectResultData($versionId, 1, VERIFICATION_REJECTION_REASON)), VersionConflictException::class);
+    $exception = Thrown::by(fn (): ResultVersionData => verificationRejectAction()->execute(Users::tabulator(), new RejectResultData($versionId, 1, VERIFICATION_REJECTION_REASON)), VersionConflictException::class);
 
     expect(Problems::current($exception))->toBe(['version_number' => 1, 'state' => 'approved']);
 });
@@ -153,13 +153,13 @@ it('refuses every actor but a COA member and writes a denied attempt', function 
     expect($denied)->toHaveCount(1);
     expect($denied[0]['reason'])->toBe('verification.reject');
     expect(VerificationWorld::stateOf($versionId))->toBe('submitted');
-})->with(['jpg_admin', 'ssg_officer', 'tvp_staff', 'volunteer', 'system', 'judge']);
+})->with(['admin', 'organizer', 'publication', 'volunteer', 'system', 'judge']);
 
 it('feeds the reason back to the volunteer through the rejection reasons contract', function (): void {
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event);
     $other = VerificationWorld::version($event, number: 2, createdBy: VerificationWorld::volunteerId());
-    verificationRejectAction()->execute(Users::coa(), new RejectResultData($versionId, 1, VERIFICATION_REJECTION_REASON));
+    verificationRejectAction()->execute(Users::tabulator(), new RejectResultData($versionId, 1, VERIFICATION_REJECTION_REASON));
 
     expect(resolve(RejectionReasons::class)->forVersions([$versionId, $other]))->toBe([$versionId => VERIFICATION_REJECTION_REASON]);
 });

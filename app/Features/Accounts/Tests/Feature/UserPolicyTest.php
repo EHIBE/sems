@@ -11,10 +11,12 @@ use Illuminate\Support\Facades\Gate;
 
 it('allows an ability to the roles the access matrix names and to nobody else', function (string $ability, string $target, array $allowed): void {
     $subject = match ($target) {
-        'staff' => User::factory()->coaMember()->create(),
+        'staff' => User::factory()->tabulator()->create(),
         'volunteer' => User::factory()->volunteer()->create(),
         default => User::class,
     };
+
+    $allowed = in_array('admin', $allowed, true) ? [...$allowed, 'super_admin'] : $allowed;
 
     foreach (Role::cases() as $role) {
         $actor = Support::userWithRole($role);
@@ -25,30 +27,30 @@ it('allows an ability to the roles the access matrix names and to nobody else', 
 
     expect(Gate::forUser(null)->allows($ability, $subject))->toBeFalse();
 })->with([
-    'viewAny' => ['viewAny', 'class', ['jpg_admin', 'ssg_officer', 'coa_member']],
-    'viewAnyStaff' => ['viewAnyStaff', 'class', ['jpg_admin']],
-    'viewAnyVolunteer' => ['viewAnyVolunteer', 'class', ['jpg_admin', 'ssg_officer', 'coa_member']],
+    'viewAny' => ['viewAny', 'class', ['admin', 'organizer', 'tabulator']],
+    'viewAnyStaff' => ['viewAnyStaff', 'class', ['admin']],
+    'viewAnyVolunteer' => ['viewAnyVolunteer', 'class', ['admin', 'organizer', 'tabulator']],
     'create' => ['create', 'class', []],
-    'createStaff' => ['createStaff', 'class', ['jpg_admin']],
-    'createVolunteer' => ['createVolunteer', 'class', ['jpg_admin', 'ssg_officer']],
+    'createStaff' => ['createStaff', 'class', ['admin']],
+    'createVolunteer' => ['createVolunteer', 'class', ['admin', 'organizer']],
     'deleteAny' => ['deleteAny', 'class', []],
     'forceDeleteAny' => ['forceDeleteAny', 'class', []],
     'restoreAny' => ['restoreAny', 'class', []],
     'reorder' => ['reorder', 'class', []],
-    'view staff' => ['view', 'staff', ['jpg_admin']],
-    'update staff' => ['update', 'staff', ['jpg_admin']],
-    'deactivate staff' => ['deactivate', 'staff', ['jpg_admin']],
-    'reactivate staff' => ['reactivate', 'staff', ['jpg_admin']],
-    'resetPassword staff' => ['resetPassword', 'staff', ['jpg_admin']],
+    'view staff' => ['view', 'staff', ['admin']],
+    'update staff' => ['update', 'staff', ['admin']],
+    'deactivate staff' => ['deactivate', 'staff', ['admin']],
+    'reactivate staff' => ['reactivate', 'staff', ['admin']],
+    'resetPassword staff' => ['resetPassword', 'staff', ['admin']],
     'delete staff' => ['delete', 'staff', []],
     'forceDelete staff' => ['forceDelete', 'staff', []],
     'restore staff' => ['restore', 'staff', []],
     'replicate staff' => ['replicate', 'staff', []],
-    'view volunteer' => ['view', 'volunteer', ['jpg_admin', 'ssg_officer', 'coa_member']],
-    'update volunteer' => ['update', 'volunteer', ['jpg_admin', 'ssg_officer']],
-    'deactivate volunteer' => ['deactivate', 'volunteer', ['jpg_admin', 'ssg_officer']],
-    'reactivate volunteer' => ['reactivate', 'volunteer', ['jpg_admin', 'ssg_officer']],
-    'resetPassword volunteer' => ['resetPassword', 'volunteer', ['jpg_admin', 'ssg_officer']],
+    'view volunteer' => ['view', 'volunteer', ['admin', 'organizer', 'tabulator']],
+    'update volunteer' => ['update', 'volunteer', ['admin', 'organizer']],
+    'deactivate volunteer' => ['deactivate', 'volunteer', ['admin', 'organizer']],
+    'reactivate volunteer' => ['reactivate', 'volunteer', ['admin', 'organizer']],
+    'resetPassword volunteer' => ['resetPassword', 'volunteer', ['admin', 'organizer']],
     'delete volunteer' => ['delete', 'volunteer', []],
     'forceDelete volunteer' => ['forceDelete', 'volunteer', []],
     'restore volunteer' => ['restore', 'volunteer', []],
@@ -72,15 +74,15 @@ it('lets every account change only its own password', function (Role $role): voi
         ->and(Gate::forUser($user)->allows('changePassword', $other))->toBeFalse()
         ->and(Gate::forUser(null)->allows('changePassword', $user))->toBeFalse();
 })->with([
-    'jpg administrator' => [Role::JpgAdmin],
-    'ssg officer' => [Role::SsgOfficer],
-    'coa member' => [Role::CoaMember],
-    'tvp staff' => [Role::TvpStaff],
+    'admin' => [Role::Admin],
+    'organizer' => [Role::Organizer],
+    'tabulator' => [Role::Tabulator],
+    'publication staff' => [Role::Publication],
     'volunteer' => [Role::Volunteer],
 ]);
 
 it('treats an actor snapshot like the signed-in account', function (): void {
-    $admin = Support::userWithRole(Role::JpgAdmin);
+    $admin = Support::userWithRole(Role::Admin);
     $volunteer = User::factory()->volunteer()->create();
 
     expect(Gate::forUser($admin->toActorData())->allows('update', $volunteer))->toBeTrue()

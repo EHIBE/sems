@@ -21,10 +21,10 @@ use Illuminate\Support\Facades\Gate;
 function schedulePolicyRows(): array
 {
     return [
-        'jpg_admin' => [Role::JpgAdmin, true, true, true, false],
-        'ssg_officer' => [Role::SsgOfficer, true, true, true, true],
-        'coa_member' => [Role::CoaMember, true, false, false, false],
-        'tvp_staff' => [Role::TvpStaff, true, false, false, false],
+        'admin' => [Role::Admin, true, true, true, false],
+        'organizer' => [Role::Organizer, true, true, true, true],
+        'tabulator' => [Role::Tabulator, true, false, false, false],
+        'publication' => [Role::Publication, true, false, false, false],
         'volunteer' => [Role::Volunteer, false, false, false, false],
     ];
 }
@@ -35,10 +35,10 @@ function schedulePolicyRows(): array
 function scoringPolicyRows(): array
 {
     return [
-        'jpg_admin' => [Role::JpgAdmin, true, false, false, false],
-        'ssg_officer' => [Role::SsgOfficer, true, true, true, true],
-        'coa_member' => [Role::CoaMember, true, false, false, false],
-        'tvp_staff' => [Role::TvpStaff, true, false, false, false],
+        'admin' => [Role::Admin, true, false, false, false],
+        'organizer' => [Role::Organizer, true, true, true, true],
+        'tabulator' => [Role::Tabulator, true, false, false, false],
+        'publication' => [Role::Publication, true, false, false, false],
         'volunteer' => [Role::Volunteer, false, false, false, false],
     ];
 }
@@ -94,10 +94,10 @@ it('lets staff view any record and a volunteer only the records of an assigned e
 
     expect(Gate::forUser($volunteer)->allows('view', $model))->toBeTrue()
         ->and(Gate::forUser($stranger)->allows('view', $model))->toBeFalse()
-        ->and(Gate::forUser(Support::user(Role::TvpStaff))->allows('view', $model))->toBeTrue()
-        ->and(Gate::forUser(Support::user(Role::CoaMember))->allows('view', $model))->toBeTrue()
-        ->and(Gate::forUser(Support::user(Role::SsgOfficer))->allows('view', $model))->toBeTrue()
-        ->and(Gate::forUser(Support::user(Role::JpgAdmin))->allows('view', $model))->toBeTrue()
+        ->and(Gate::forUser(Support::user(Role::Publication))->allows('view', $model))->toBeTrue()
+        ->and(Gate::forUser(Support::user(Role::Tabulator))->allows('view', $model))->toBeTrue()
+        ->and(Gate::forUser(Support::user(Role::Organizer))->allows('view', $model))->toBeTrue()
+        ->and(Gate::forUser(Support::user(Role::Admin))->allows('view', $model))->toBeTrue()
         ->and(Gate::allows('view', $model))->toBeFalse();
 })->with([
     'event' => fn (Event $event): Model => $event,
@@ -113,17 +113,17 @@ it('lets a volunteer view only an own assignment while staff view any', function
 
     expect(Gate::forUser($volunteer)->allows('view', $assignment))->toBeTrue()
         ->and(Gate::forUser($stranger)->allows('view', $assignment))->toBeFalse()
-        ->and(Gate::forUser(Support::user(Role::SsgOfficer))->allows('view', $assignment))->toBeTrue()
+        ->and(Gate::forUser(Support::user(Role::Organizer))->allows('view', $assignment))->toBeTrue()
         ->and(Gate::allows('view', $assignment))->toBeFalse();
 });
 
 it('lets only a volunteer list the own assignments', function (Role $role, bool $allowed): void {
     expect(Gate::forUser(Support::user($role))->allows('viewOwn', VolunteerAssignment::class))->toBe($allowed);
 })->with([
-    'jpg_admin' => [Role::JpgAdmin, false],
-    'ssg_officer' => [Role::SsgOfficer, false],
-    'coa_member' => [Role::CoaMember, false],
-    'tvp_staff' => [Role::TvpStaff, false],
+    'admin' => [Role::Admin, false],
+    'organizer' => [Role::Organizer, false],
+    'tabulator' => [Role::Tabulator, false],
+    'publication' => [Role::Publication, false],
     'volunteer' => [Role::Volunteer, true],
 ]);
 
@@ -133,11 +133,11 @@ it('lets only COA and the system move the result pointers of an event', function
     expect($gate->allows('setOfficialVersion', Event::class))->toBe($allowed)
         ->and($gate->allows('markLocked', Event::class))->toBe($allowed);
 })->with([
-    'coa_member' => [fn (): ActorData => Support::actor(Role::CoaMember), true],
+    'tabulator' => [fn (): ActorData => Support::actor(Role::Tabulator), true],
     'system' => [ActorData::system(), true],
-    'ssg_officer' => [fn (): ActorData => Support::actor(Role::SsgOfficer), false],
-    'jpg_admin' => [fn (): ActorData => Support::actor(Role::JpgAdmin), false],
-    'tvp_staff' => [fn (): ActorData => Support::actor(Role::TvpStaff), false],
+    'organizer' => [fn (): ActorData => Support::actor(Role::Organizer), false],
+    'admin' => [fn (): ActorData => Support::actor(Role::Admin), false],
+    'publication' => [fn (): ActorData => Support::actor(Role::Publication), false],
     'volunteer' => [fn (): ActorData => Support::actor(Role::Volunteer), false],
     'judge' => [fn (): ActorData => new ActorData(ActorKind::Judge, 1, null, 'HYS-J03'), false],
 ]);
@@ -147,4 +147,4 @@ it('answers the same for a user and for the actor data of that user', function (
 
     expect(Gate::forUser($user->toActorData())->allows('create', Event::class))->toBe(Gate::forUser($user)->allows('create', Event::class))
         ->and(Gate::forUser($user->toActorData())->allows('update', PointsTableRow::class))->toBe(Gate::forUser($user)->allows('update', PointsTableRow::class));
-})->with([Role::JpgAdmin, Role::SsgOfficer, Role::CoaMember, Role::TvpStaff, Role::Volunteer]);
+})->with([Role::Admin, Role::Organizer, Role::Tabulator, Role::Publication, Role::Volunteer]);

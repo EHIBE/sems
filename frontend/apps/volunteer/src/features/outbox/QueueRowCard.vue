@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tabulator } from '../../shared/branding';
 import {
     Button,
     buttonVariants,
@@ -62,9 +63,9 @@ const pill = computed<{ state: SyncPillState; label: string }>(() => {
 const hint = computed(() => {
     switch (props.row.category) {
         case 'conflict':
-            return 'Someone else already sent this result. Show this to COA if yours is different.';
+            return `Someone else already sent this result. Show this to ${tabulator()} if yours is different.`;
         case 'edit-window':
-            return 'The edit window has closed. Ask COA to correct the result.';
+            return `The edit window has closed. Ask ${tabulator()} to correct the result.`;
         case 'forbidden':
         case 'not-found':
             return 'This can no longer be sent from your account.';

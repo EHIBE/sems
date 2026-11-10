@@ -32,11 +32,11 @@ final class VolunteerAssignmentPolicy extends EventsPolicy
 
     public function create(Actor|ActorData $actor): bool
     {
-        return $this->access->isSsgOfficer($this->access->data($actor));
+        return $this->access->isOrganizer($this->access->data($actor));
     }
 
     public function update(Actor|ActorData $actor): bool
     {
-        return $this->access->isSsgOfficer($this->access->data($actor));
+        return $this->access->isOrganizer($this->access->data($actor));
     }
 }

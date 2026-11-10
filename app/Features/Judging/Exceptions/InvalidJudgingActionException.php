@@ -6,6 +6,7 @@ namespace App\Features\Judging\Exceptions;
 
 use App\Shared\Core\Problems\ProblemException;
 use App\Shared\Core\Problems\ProblemType;
+use App\Shared\Settings\BrandingLabel;
 
 final class InvalidJudgingActionException extends ProblemException
 {
@@ -50,7 +51,7 @@ final class InvalidJudgingActionException extends ProblemException
     {
         return self::forField(
             'assignment',
-            'A round of this event has already opened, because a judge has saved scores. Ask COA to enter the missing scores from the paper tally.',
+            'A round of this event has already opened, because a judge has saved scores. Ask '.BrandingLabel::tabulator().' to enter the missing scores from the paper tally.',
             'The judge cannot be removed.',
         );
     }
@@ -91,12 +92,12 @@ final class InvalidJudgingActionException extends ProblemException
 
     public static function requestAlreadyPending(): self
     {
-        return self::forField('round', 'An unlock request for this judge and round is already waiting for COA.', 'The unlock request cannot be filed.');
+        return self::forField('round', 'An unlock request for this judge and round is already waiting for '.BrandingLabel::tabulator().'.', 'The unlock request cannot be filed.');
     }
 
     public static function requestAlreadyAnswered(): self
     {
-        return self::forField('request', 'COA has already answered this request.', 'The unlock request cannot be answered again.');
+        return self::forField('request', BrandingLabel::tabulator().' has already answered this request.', 'The unlock request cannot be answered again.');
     }
 
     public static function photoRequired(): self

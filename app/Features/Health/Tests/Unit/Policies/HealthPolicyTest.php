@@ -17,7 +17,7 @@ function healthActor(string $name): ActorData
     };
 }
 
-it('lets only the jpg administrator see and use the operations pages', function (string $name, bool $allowed): void {
+it('lets only the admin see and use the operations pages', function (string $name, bool $allowed): void {
     $policy = new HealthPolicy(new HealthAccess);
     $actor = healthActor($name);
 
@@ -25,10 +25,10 @@ it('lets only the jpg administrator see and use the operations pages', function 
         ->and($policy->retryJob($actor))->toBe($allowed)
         ->and($policy->triggerBackup($actor))->toBe($allowed);
 })->with([
-    'jpg_admin' => ['jpg_admin', true],
-    'ssg_officer' => ['ssg_officer', false],
-    'coa_member' => ['coa_member', false],
-    'tvp_staff' => ['tvp_staff', false],
+    'admin' => ['admin', true],
+    'organizer' => ['organizer', false],
+    'tabulator' => ['tabulator', false],
+    'publication' => ['publication', false],
     'volunteer' => ['volunteer', false],
     'judge' => ['judge', false],
     'system' => ['system', false],
@@ -40,10 +40,10 @@ it('lets only the system run the scheduled checks and backups', function (string
     expect($policy->runScheduled(healthActor($name)))->toBe($allowed);
 })->with([
     'system' => ['system', true],
-    'jpg_admin' => ['jpg_admin', false],
-    'ssg_officer' => ['ssg_officer', false],
-    'coa_member' => ['coa_member', false],
-    'tvp_staff' => ['tvp_staff', false],
+    'admin' => ['admin', false],
+    'organizer' => ['organizer', false],
+    'tabulator' => ['tabulator', false],
+    'publication' => ['publication', false],
     'volunteer' => ['volunteer', false],
     'judge' => ['judge', false],
 ]);

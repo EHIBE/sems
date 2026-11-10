@@ -34,31 +34,36 @@ final class UserFactory extends Factory
             'email_verified_at' => null,
             'password' => self::$password ??= Hash::make('password'),
             'role' => Role::Volunteer,
-            'department_id' => null,
+            'team_id' => null,
             'active' => true,
             'must_change_password' => false,
             'remember_token' => Str::random(10),
         ];
     }
 
-    public function jpgAdmin(): static
+    public function superAdmin(): static
     {
-        return $this->staff(Role::JpgAdmin);
+        return $this->staff(Role::SuperAdmin);
     }
 
-    public function ssgOfficer(): static
+    public function admin(): static
     {
-        return $this->staff(Role::SsgOfficer);
+        return $this->staff(Role::Admin);
     }
 
-    public function coaMember(): static
+    public function organizer(): static
     {
-        return $this->staff(Role::CoaMember);
+        return $this->staff(Role::Organizer);
     }
 
-    public function tvpStaff(): static
+    public function tabulator(): static
     {
-        return $this->staff(Role::TvpStaff);
+        return $this->staff(Role::Tabulator);
+    }
+
+    public function publication(): static
+    {
+        return $this->staff(Role::Publication);
     }
 
     public function volunteer(): static
@@ -76,9 +81,9 @@ final class UserFactory extends Factory
         return $this->state(fn (array $attributes): array => ['must_change_password' => true]);
     }
 
-    public function inDepartment(int $departmentId): static
+    public function inTeam(int $teamId): static
     {
-        return $this->state(fn (array $attributes): array => ['department_id' => $departmentId]);
+        return $this->state(fn (array $attributes): array => ['team_id' => $teamId]);
     }
 
     private function staff(Role $role): static

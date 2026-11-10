@@ -19,6 +19,11 @@ final class ForbiddenAccountOperationException extends ProblemException
         return new self('You cannot change your own role.');
     }
 
+    public static function removingLastSuperAdmin(): self
+    {
+        return new self('The last active super administrator cannot be deactivated or given another role.');
+    }
+
     public function problemType(): ProblemType
     {
         return ProblemType::Forbidden;

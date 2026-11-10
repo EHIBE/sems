@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { FAQS } from './content';
+import { computed } from 'vue';
+import type { PageBranding } from './branding';
+import { faqs } from './content';
+
+const props = defineProps<{
+    branding: PageBranding;
+}>();
+
+const questions = computed(() => faqs(props.branding));
 </script>
 
 <template>
@@ -8,7 +16,7 @@ import { FAQS } from './content';
             <h2 id="faq-heading" class="pub-h2">Questions</h2>
             <div class="pub-faq">
                 <details
-                    v-for="faq in FAQS"
+                    v-for="faq in questions"
                     :key="faq.question"
                     class="pub-faq-item"
                 >

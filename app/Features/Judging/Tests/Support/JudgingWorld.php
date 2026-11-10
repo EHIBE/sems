@@ -16,7 +16,6 @@ use App\Shared\Authorization\TokenAbilities;
 use App\Shared\Support\Clock;
 use Carbon\CarbonImmutable;
 use Database\Factories\CriterionFactory;
-use Database\Factories\DepartmentFactory;
 use Database\Factories\EditionFactory;
 use Database\Factories\EventEntryFactory;
 use Database\Factories\EventFactory;
@@ -26,6 +25,7 @@ use Database\Factories\JudgeFactory;
 use Database\Factories\JudgeRoundLockFactory;
 use Database\Factories\JudgingSetupFactory;
 use Database\Factories\RoundFactory;
+use Database\Factories\TeamFactory;
 use Database\Factories\UserFactory;
 
 final class JudgingWorld
@@ -34,7 +34,7 @@ final class JudgingWorld
 
     private const string EDITION_KEY = 'judging.tests.edition_id';
 
-    private const string DEPARTMENTS_KEY = 'judging.tests.department_ids';
+    private const string TEAMS_KEY = 'judging.tests.team_ids';
 
     private const array CODES = ['BC', 'CEAT', 'CEAS', 'SHS', 'CHS', 'XA', 'XB', 'XC'];
 
@@ -92,7 +92,7 @@ final class JudgingWorld
         $codes = [];
 
         foreach (array_slice(self::CODES, 0, $entries) as $code) {
-            $entryId = EventEntryFactory::new()->forEvent($eventId)->forDepartment(self::department($code))->createOne()->id;
+            $entryId = EventEntryFactory::new()->forEvent($eventId)->forTeam(self::team($code))->createOne()->id;
             $entryIds[] = $entryId;
             $codes[$entryId] = $code;
         }
@@ -193,27 +193,27 @@ final class JudgingWorld
     }
 
     /**
-     * @return array<int, string> The department name of each entry, keyed by entry id
+     * @return array<int, string> The team name of each entry, keyed by entry id
      */
-    public static function departmentNames(Scene $scene): array
+    public static function teamNames(Scene $scene): array
     {
         $names = [];
 
         foreach (resolve(EventCatalog::class)->entries($scene->eventId) as $entry) {
-            $names[$entry->id] = $entry->departmentName;
+            $names[$entry->id] = $entry->teamName;
         }
 
         return $names;
     }
 
-    public static function coa(): ActorData
+    public static function tabulator(): ActorData
     {
-        return self::user(Role::CoaMember);
+        return self::user(Role::Tabulator);
     }
 
-    public static function ssg(): ActorData
+    public static function organizer(): ActorData
     {
-        return self::user(Role::SsgOfficer);
+        return self::user(Role::Organizer);
     }
 
     public static function user(Role $role): ActorData
@@ -221,19 +221,20 @@ final class JudgingWorld
         $factory = UserFactory::new();
 
         $user = match ($role) {
-            Role::JpgAdmin => $factory->jpgAdmin()->createOne(),
-            Role::SsgOfficer => $factory->ssgOfficer()->createOne(),
-            Role::CoaMember => $factory->coaMember()->createOne(),
-            Role::TvpStaff => $factory->tvpStaff()->createOne(),
+            Role::SuperAdmin => $factory->superAdmin()->createOne(),
+            Role::Admin => $factory->admin()->createOne(),
+            Role::Organizer => $factory->organizer()->createOne(),
+            Role::Tabulator => $factory->tabulator()->createOne(),
+            Role::Publication => $factory->publication()->createOne(),
             Role::Volunteer => $factory->volunteer()->createOne(),
         };
 
         return $user->toActorData();
     }
 
-    private static function department(string $code): int
+    private static function team(string $code): int
     {
-        $known = app()->bound(self::DEPARTMENTS_KEY) ? app()->make(self::DEPARTMENTS_KEY) : [];
+        $known = app()->bound(self::TEAMS_KEY) ? app()->make(self::TEAMS_KEY) : [];
         $ids = [];
 
         foreach (is_array($known) ? $known : [] as $knownCode => $knownId) {
@@ -246,9 +247,9 @@ final class JudgingWorld
             return $ids[$code];
         }
 
-        $ids[$code] = DepartmentFactory::new()->createOne(['code' => $code, 'team_name' => $code.' team'])->id;
+        $ids[$code] = TeamFactory::new()->createOne(['code' => $code, 'squad_name' => $code.' team'])->id;
 
-        app()->instance(self::DEPARTMENTS_KEY, $ids);
+        app()->instance(self::TEAMS_KEY, $ids);
 
         return $ids[$code];
     }

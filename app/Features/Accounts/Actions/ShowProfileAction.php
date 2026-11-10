@@ -12,7 +12,7 @@ use App\Shared\Authorization\ActorKind;
 
 final readonly class ShowProfileAction
 {
-    private const array COLUMNS = ['id', 'name', 'username', 'role', 'department_id', 'must_change_password'];
+    private const array COLUMNS = ['id', 'name', 'username', 'role', 'team_id', 'must_change_password'];
 
     public function __construct(private ProfileFactory $profiles) {}
 

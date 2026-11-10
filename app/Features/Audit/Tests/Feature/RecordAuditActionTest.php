@@ -27,7 +27,7 @@ it('resolves the audit recorder contract to the record audit action', function (
 
 it('stores every field of the entry together with the request address and user agent', function (): void {
     $editionId = AuditEntries::editionId();
-    $actor = new ActorData(ActorKind::User, 12, Role::CoaMember, 'Maria Santos');
+    $actor = new ActorData(ActorKind::User, 12, Role::Tabulator, 'Maria Santos');
 
     AuditEntries::recorder(app(Clock::class), '198.51.100.23', 'Mozilla/5.0 (Pest)')->execute(new AuditEntryData(
         action: AuditAction::ResultCorrected,
@@ -58,7 +58,7 @@ it('stores every field of the entry together with the request address and user a
 it('never stores the name of the actor', function (): void {
     AuditEntries::recorder(app(Clock::class))->execute(new AuditEntryData(
         action: AuditAction::ResultApproved,
-        actor: new ActorData(ActorKind::User, 12, Role::CoaMember, 'Maria Santos'),
+        actor: new ActorData(ActorKind::User, 12, Role::Tabulator, 'Maria Santos'),
     ));
 
     $stored = json_encode(DB::table('audit_log')->first(), JSON_THROW_ON_ERROR);

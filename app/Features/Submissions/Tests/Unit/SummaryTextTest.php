@@ -30,7 +30,7 @@ function summaryInput(SummaryTag $tag, ?CarbonImmutable $at = null, ?CarbonImmut
 }
 
 it('writes the verified template of the notification document in Manila time', function (): void {
-    $text = new SummaryText('Asia/Manila')->build(summaryInput(
+    $text = new SummaryText('Asia/Manila', 'COA')->build(summaryInput(
         SummaryTag::Verified,
         CarbonImmutable::parse('2026-12-14 06:05:00', 'UTC'),
         CarbonImmutable::parse('2026-12-14 08:05:00', 'UTC'),
@@ -40,7 +40,7 @@ it('writes the verified template of the notification document in Manila time', f
 });
 
 it('tags a correction and says it was corrected', function (): void {
-    $text = new SummaryText('Asia/Manila')->build(summaryInput(
+    $text = new SummaryText('Asia/Manila', 'COA')->build(summaryInput(
         SummaryTag::Corrected,
         CarbonImmutable::parse('2026-12-14 06:05:00', 'UTC'),
         CarbonImmutable::parse('2026-12-14 08:05:00', 'UTC'),
@@ -51,7 +51,7 @@ it('tags a correction and says it was corrected', function (): void {
 });
 
 it('warns that an unverified result can change', function (SummaryTag $tag, string $line): void {
-    $text = new SummaryText('Asia/Manila')->build(summaryInput($tag, CarbonImmutable::parse('2026-12-14 06:02:00', 'UTC')));
+    $text = new SummaryText('Asia/Manila', 'COA')->build(summaryInput($tag, CarbonImmutable::parse('2026-12-14 06:02:00', 'UTC')));
 
     expect($text)->toStartWith('['.$tag->label().'] Basketball (Sports)');
     expect(str_ends_with($text, $line))->toBeTrue();
@@ -62,13 +62,13 @@ it('warns that an unverified result can change', function (SummaryTag $tag, stri
 ]);
 
 it('leaves out the release sentence when no release time is known', function (): void {
-    $text = new SummaryText('Asia/Manila')->build(summaryInput(SummaryTag::Verified, CarbonImmutable::parse('2026-12-14 06:05:00', 'UTC')));
+    $text = new SummaryText('Asia/Manila', 'COA')->build(summaryInput(SummaryTag::Verified, CarbonImmutable::parse('2026-12-14 06:05:00', 'UTC')));
 
     expect($text)->toEndWith('Verified by COA at 14:05.');
 });
 
 it('names the scope of a round result in the headline', function (): void {
-    $text = new SummaryText('Asia/Manila')->build(summaryInput(SummaryTag::Submitted, null, null, 'Round 2'));
+    $text = new SummaryText('Asia/Manila', 'COA')->build(summaryInput(SummaryTag::Submitted, null, null, 'Round 2'));
 
     expect($text)->toStartWith('[SUBMITTED] Basketball - Round 2 (Sports)')
         ->toContain('Submitted. Unverified, can change.');
@@ -83,12 +83,12 @@ it('shares a rank between tied entries and lists the ones without a rank last', 
         new SummaryLine('CEAS', EntryStatus::Disqualified, null),
     ], null, null);
 
-    expect(new SummaryText('Asia/Manila')->ranks($input->lines))
+    expect(new SummaryText('Asia/Manila', 'COA')->ranks($input->lines))
         ->toBe('1 SHS, 2 BC, 2 CEAT, CEAS (disqualified), CHS (forfeit)');
 });
 
 it('writes a no show as two words', function (): void {
-    expect(new SummaryText('Asia/Manila')->ranks([new SummaryLine('BC', EntryStatus::NoShow, null)]))->toBe('BC (no show)');
+    expect(new SummaryText('Asia/Manila', 'COA')->ranks([new SummaryLine('BC', EntryStatus::NoShow, null)]))->toBe('BC (no show)');
 });
 
 it('maps every version state to a tag or to none', function (VersionState $state, bool $corrected, ?SummaryTag $expected): void {

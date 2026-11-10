@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Features\Audit\Models;
 
+use App\Features\Audit\Models\Traits\Infolists\AuditLogEntryInfolistTrait;
+use App\Features\Audit\Models\Traits\Tables\AuditLogEntryTableTrait;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditSubject;
 use App\Shared\Authorization\ActorKind;
@@ -45,6 +47,9 @@ use Illuminate\Database\Eloquent\Model;
 ])]
 final class AuditLogEntry extends Model
 {
+    use AuditLogEntryInfolistTrait;
+    use AuditLogEntryTableTrait;
+
     public $timestamps = false;
 
     protected $table = 'audit_log';

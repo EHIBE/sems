@@ -32,11 +32,11 @@ it('locks the final ranking and the event', function (): void {
     Event::fake([ResultLocked::class]);
     VerificationWorld::freezeClock('2026-12-14 09:00:00');
     $event = VerificationWorld::event();
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     $final = VerificationWorld::version($event, VersionState::Approved);
     VerificationWorld::point($event->eventId, $final);
 
-    $locked = verificationLockAction()->execute($coa, $event->eventId);
+    $locked = verificationLockAction()->execute($tabulator, $event->eventId);
 
     expect($locked)->toHaveCount(1);
     expect($locked[0]->id)->toBe($final);
@@ -47,7 +47,7 @@ it('locks the final ranking and the event', function (): void {
     $decision = Decision::query()->sole();
 
     expect($decision->decision)->toBe(VerificationDecision::Locked);
-    expect($decision->decided_by)->toBe($coa->id);
+    expect($decision->decided_by)->toBe($tabulator->id);
     expect($decision->from_state)->toBe(VersionState::Approved);
     expect($decision->to_state)->toBe(VersionState::Locked);
     expect(AuditRows::actions())->toBe(['result.locked', 'event.updated']);
@@ -57,7 +57,7 @@ it('locks the final ranking and the event', function (): void {
         static fn (ResultLocked $dispatched): bool => $dispatched->versionId === $final
             && $dispatched->eventId === $event->eventId
             && $dispatched->editionId === $event->editionId
-            && $dispatched->lockedByUserId === $coa->id,
+            && $dispatched->lockedByUserId === $tabulator->id,
     );
 });
 
@@ -72,7 +72,7 @@ it('locks every approved round result with the final ranking', function (): void
     VerificationWorld::pointRound($roundOne, $firstResult);
     VerificationWorld::pointRound($roundTwo, $secondResult);
 
-    $locked = verificationLockAction()->execute(Users::coa(), $event->eventId);
+    $locked = verificationLockAction()->execute(Users::tabulator(), $event->eventId);
 
     expect(array_map(static fn (ResultVersionData $version): int => $version->id, $locked))->toBe([$final, $firstResult, $secondResult]);
     expect(VerificationWorld::stateOf($final))->toBe('locked');
@@ -87,7 +87,7 @@ it('locks a judged event whose only judged round is tabulated into the final ran
     $final = VerificationWorld::version($event, VersionState::Approved);
     VerificationWorld::point($event->eventId, $final);
 
-    $locked = verificationLockAction()->execute(Users::coa(), $event->eventId);
+    $locked = verificationLockAction()->execute(Users::tabulator(), $event->eventId);
 
     expect(array_map(static fn (ResultVersionData $version): int => $version->id, $locked))->toBe([$final]);
     expect(VerificationWorld::stateOf($final))->toBe('locked');
@@ -102,7 +102,7 @@ it('locks a judged event whose last judged round feeds the final ranking and sti
     $final = VerificationWorld::version($event, VersionState::Approved);
     VerificationWorld::point($event->eventId, $final);
 
-    $exception = Thrown::by(fn (): array => verificationLockAction()->execute(Users::coa(), $event->eventId), LockBlockedException::class);
+    $exception = Thrown::by(fn (): array => verificationLockAction()->execute(Users::tabulator(), $event->eventId), LockBlockedException::class);
 
     expect($exception->problemDetail())->toContain('Round Preliminary has no approved result');
     expect($exception->problemDetail())->not->toContain('Finals night');
@@ -110,7 +110,7 @@ it('locks a judged event whose last judged round feeds the final ranking and sti
     $heatResult = VerificationWorld::version($event, VersionState::Approved, roundId: $heat);
     VerificationWorld::pointRound($heat, $heatResult);
 
-    expect(verificationLockAction()->execute(Users::coa(), $event->eventId))->toHaveCount(2);
+    expect(verificationLockAction()->execute(Users::tabulator(), $event->eventId))->toHaveCount(2);
 });
 
 it('refuses to lock while a defined round has no result at all and locks nothing', function (): void {
@@ -122,7 +122,7 @@ it('refuses to lock while a defined round has no result at all and locks nothing
     VerificationWorld::point($event->eventId, $final);
     VerificationWorld::pointRound($roundOne, $firstResult);
 
-    $exception = Thrown::by(fn (): array => verificationLockAction()->execute(Users::coa(), $event->eventId), LockBlockedException::class);
+    $exception = Thrown::by(fn (): array => verificationLockAction()->execute(Users::tabulator(), $event->eventId), LockBlockedException::class);
 
     expect($exception->problemExtensions()['blocking'] ?? null)->toBe(['Round Heat 2 has no approved result']);
     expect($exception->problemType()->status())->toBe(409);
@@ -137,7 +137,7 @@ it('names every blocking round and the missing final ranking together', function
     VerificationWorld::round($event->eventId, 1, name: 'Heat 1');
     VerificationWorld::round($event->eventId, 2, name: 'Heat 2');
 
-    $exception = Thrown::by(fn (): array => verificationLockAction()->execute(Users::coa(), $event->eventId), LockBlockedException::class);
+    $exception = Thrown::by(fn (): array => verificationLockAction()->execute(Users::tabulator(), $event->eventId), LockBlockedException::class);
 
     expect($exception->problemExtensions()['blocking'] ?? null)->toBe([
         'The final ranking has no approved result',
@@ -149,7 +149,7 @@ it('names every blocking round and the missing final ranking together', function
 it('refuses to lock an event without a final ranking', function (): void {
     $event = VerificationWorld::event();
 
-    $exception = Thrown::by(fn (): array => verificationLockAction()->execute(Users::coa(), $event->eventId), LockBlockedException::class);
+    $exception = Thrown::by(fn (): array => verificationLockAction()->execute(Users::tabulator(), $event->eventId), LockBlockedException::class);
 
     expect($exception->problemExtensions()['blocking'] ?? null)->toBe(['The final ranking has no approved result']);
     expect($exception->problemType()->status())->toBe(409);
@@ -160,7 +160,7 @@ it('refuses to lock while the final ranking is still waiting for COA', function 
     $event = VerificationWorld::event();
     VerificationWorld::version($event, $state);
 
-    $exception = Thrown::by(fn (): array => verificationLockAction()->execute(Users::coa(), $event->eventId), LockBlockedException::class);
+    $exception = Thrown::by(fn (): array => verificationLockAction()->execute(Users::tabulator(), $event->eventId), LockBlockedException::class);
 
     expect($exception->problemExtensions()['blocking'] ?? null)->toBe([$phrase]);
     expect(Decision::query()->count())->toBe(0);
@@ -178,7 +178,7 @@ it('refuses to lock while a round result is not approved and locks nothing', fun
     VerificationWorld::point($event->eventId, $final);
     VerificationWorld::version($event, $state, roundId: $round);
 
-    $exception = Thrown::by(fn (): array => verificationLockAction()->execute(Users::coa(), $event->eventId), LockBlockedException::class);
+    $exception = Thrown::by(fn (): array => verificationLockAction()->execute(Users::tabulator(), $event->eventId), LockBlockedException::class);
 
     expect($exception->problemExtensions()['blocking'] ?? null)->toBe(['Round Semifinal has no approved result']);
     expect(VerificationWorld::stateOf($final))->toBe('approved');
@@ -195,7 +195,7 @@ it('refuses to lock while a newer result is waiting beside the approved one', fu
     VerificationWorld::point($event->eventId, $final);
     VerificationWorld::version($event, VersionState::Reopened, number: 2, reopenedFrom: $final);
 
-    $exception = Thrown::by(fn (): array => verificationLockAction()->execute(Users::coa(), $event->eventId), LockBlockedException::class);
+    $exception = Thrown::by(fn (): array => verificationLockAction()->execute(Users::tabulator(), $event->eventId), LockBlockedException::class);
 
     expect($exception->problemExtensions()['blocking'] ?? null)->toBe(['The final ranking has a newer result that is Reopened']);
 });
@@ -206,7 +206,7 @@ it('locks when the newest result is a discarded reopen of the approved one', fun
     VerificationWorld::point($event->eventId, $final);
     VerificationWorld::version($event, VersionState::Discarded, number: 2, reopenedFrom: $final);
 
-    $locked = verificationLockAction()->execute(Users::coa(), $event->eventId);
+    $locked = verificationLockAction()->execute(Users::tabulator(), $event->eventId);
 
     expect($locked[0]->id)->toBe($final);
 });
@@ -215,9 +215,9 @@ it('refuses to lock an event that is already locked', function (): void {
     $event = VerificationWorld::event();
     $final = VerificationWorld::version($event, VersionState::Approved);
     VerificationWorld::point($event->eventId, $final);
-    verificationLockAction()->execute(Users::coa(), $event->eventId);
+    verificationLockAction()->execute(Users::tabulator(), $event->eventId);
 
-    $exception = Thrown::by(fn (): array => verificationLockAction()->execute(Users::coa(), $event->eventId), LockBlockedException::class);
+    $exception = Thrown::by(fn (): array => verificationLockAction()->execute(Users::tabulator(), $event->eventId), LockBlockedException::class);
 
     expect($exception->getMessage())->toBe('The event is already locked.');
     expect(Decision::query()->count())->toBe(1);
@@ -228,14 +228,14 @@ it('marks the event as locked when its results are already locked and the event 
     $final = VerificationWorld::version($event, VersionState::Locked);
     VerificationWorld::point($event->eventId, $final);
 
-    $locked = verificationLockAction()->execute(Users::coa(), $event->eventId);
+    $locked = verificationLockAction()->execute(Users::tabulator(), $event->eventId);
 
     expect($locked)->toBe([]);
     expect(VerificationWorld::lockedAt($event->eventId))->not->toBeNull();
 });
 
 it('answers not found for an event that does not exist', function (): void {
-    $exception = Thrown::by(fn (): array => verificationLockAction()->execute(Users::coa(), 999999), NotFoundException::class);
+    $exception = Thrown::by(fn (): array => verificationLockAction()->execute(Users::tabulator(), 999999), NotFoundException::class);
 
     expect($exception->problemType()->status())->toBe(404);
 });
@@ -254,7 +254,7 @@ it('refuses every actor but a COA member and audits the denial against the event
     expect($denied[0]['subject_id'])->toBe($event->eventId);
     expect($denied[0]['reason'])->toBe('verification.lock');
     expect(VerificationWorld::stateOf($final))->toBe('approved');
-})->with(['jpg_admin', 'ssg_officer', 'tvp_staff', 'volunteer', 'system', 'judge']);
+})->with(['admin', 'organizer', 'publication', 'volunteer', 'system', 'judge']);
 
 it('locks nothing when the event cannot be marked as locked', function (): void {
     Event::fake([ResultLocked::class]);
@@ -263,7 +263,7 @@ it('locks nothing when the event cannot be marked as locked', function (): void 
     VerificationWorld::point($event->eventId, $final);
     app()->instance(AuditRecorder::class, new FailingAuditRecorder(resolve(AuditRecorder::class), AuditAction::EventUpdated));
 
-    expect(fn (): array => verificationLockAction()->execute(Users::coa(), $event->eventId))->toThrow(RuntimeException::class);
+    expect(fn (): array => verificationLockAction()->execute(Users::tabulator(), $event->eventId))->toThrow(RuntimeException::class);
 
     expect(VerificationWorld::stateOf($final))->toBe('approved');
     expect(VerificationWorld::lockedAt($event->eventId))->toBeNull();

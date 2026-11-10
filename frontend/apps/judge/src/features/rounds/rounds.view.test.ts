@@ -637,7 +637,7 @@ describe('score entry for screen readers', () => {
         expect(text).toContain('Send now');
     });
 
-    it('heads the sheet with the bib and team name, then the position', async () => {
+    it('heads the sheet with the bib and squad name, then the position', async () => {
         const { html, text } = await renderPath(
             createWorld(),
             '/rounds/7/entries/32',

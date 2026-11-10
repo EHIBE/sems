@@ -72,7 +72,7 @@ it('creates the setup when SSG saves a judged event through the Events action', 
     $editionId = JudgingWorld::activeEdition();
     $category = CategoryFactory::new()->createOne();
 
-    $event = resolve(SaveEventAction::class)->execute(JudgingWorld::ssg(), new SaveEventData(
+    $event = resolve(SaveEventAction::class)->execute(JudgingWorld::organizer(), new SaveEventData(
         id: null,
         editionId: $editionId,
         categoryId: $category->id,
@@ -93,7 +93,7 @@ it('does not create a setup for an event that is not judged', function (): void 
     $editionId = JudgingWorld::activeEdition();
     $category = CategoryFactory::new()->createOne();
 
-    resolve(SaveEventAction::class)->execute(JudgingWorld::ssg(), new SaveEventData(
+    resolve(SaveEventAction::class)->execute(JudgingWorld::organizer(), new SaveEventData(
         id: null,
         editionId: $editionId,
         categoryId: $category->id,
@@ -120,10 +120,10 @@ it('keeps the creation of a setup out of reach of anyone but the system', functi
     expect(JudgingSetup::query()->count())->toBe(0);
     expect(AuditRows::count('auth.denied'))->toBe(1);
 })->with([
-    'jpg_admin' => Role::JpgAdmin,
-    'ssg_officer' => Role::SsgOfficer,
-    'coa_member' => Role::CoaMember,
-    'tvp_staff' => Role::TvpStaff,
+    'admin' => Role::Admin,
+    'organizer' => Role::Organizer,
+    'tabulator' => Role::Tabulator,
+    'publication' => Role::Publication,
     'volunteer' => Role::Volunteer,
 ]);
 

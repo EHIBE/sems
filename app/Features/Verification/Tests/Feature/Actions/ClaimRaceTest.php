@@ -31,13 +31,13 @@ function verificationRace(string $scenario): array
 {
     VerificationWorld::freezeClock('2026-12-14 06:00:00');
     $event = VerificationWorld::event();
-    $rival = Users::coa();
-    $actor = Users::coa();
+    $rival = Users::tabulator();
+    $actor = Users::tabulator();
     $versionId = VerificationWorld::version($event, photosExpected: $scenario === 'waive' ? 2 : 0);
     $rivalClaimEnds = '2026-12-14T06:10:00+00:00';
 
     if ($scenario === 'approve' || $scenario === 'correct') {
-        VerificationWorld::open(Users::coa(), $versionId);
+        VerificationWorld::open(Users::tabulator(), $versionId);
         VerificationWorld::freezeClock('2026-12-14 06:30:00');
         $rivalClaimEnds = '2026-12-14T06:40:00+00:00';
     }

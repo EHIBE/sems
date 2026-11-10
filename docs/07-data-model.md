@@ -7,7 +7,7 @@
 | Owns IDs | Rules `DM-01` to `DM-13` |
 | Decisions | D19, D21, D26, D28, D32, D33, D51 in [26-decisions.md](26-decisions.md) |
 | Related | [05-feature-map.md](05-feature-map.md) (table ownership), [11-verification-and-audit.md](11-verification-and-audit.md), [08-api.md](08-api.md) |
-| Status | Matches the 45 migrations and the models as of 2026-11-02. SEMS-19 (2026-11-03) changed no schema. History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18) and O (SEMS-19) |
+| Status | Matches the 47 migrations and the models as of 2026-11-09. SEMS-19 (2026-11-03) changed no schema. SEMS-33 renamed the stored staff roles and `departments` to `teams` (D55, D56) and added the branding settings (D58). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19) and R (SEMS-33) |
 
 ## Rules
 
@@ -16,7 +16,7 @@
 | DM-01 | Ids are `bigint unsigned` auto-increment. Tables have `created_at` and `updated_at` unless listed as insert-only, in which case they have `created_at` only |
 | DM-02 | Time is stored in UTC and displayed in Asia/Manila. `config/app.php` keeps the timezone at UTC. Conversion happens in the presentation layer |
 | DM-03 | Points are `decimal(6,1)`. Raw scores are `decimal(8,3)`. Never `float` |
-| DM-04 | Soft deletes apply to `users`, `events`, `event_sessions`, `event_entries` and `departments`. Deleting any of them is blocked when results exist. As built the five tables have a `deleted_at` column, but `DeleteDepartmentAction` calls `forceDelete()` and relies on the foreign keys to refuse a department that is still referenced (`RecordInUseException`), and no Action deletes a user: accounts are deactivated. Changing the rule or the code is OI-112 |
+| DM-04 | Soft deletes apply to `users`, `events`, `event_sessions`, `event_entries` and `teams`. Deleting any of them is blocked when results exist. As built the five tables have a `deleted_at` column, but `DeleteTeamAction` calls `forceDelete()` and relies on the foreign keys to refuse a department that is still referenced (`RecordInUseException`), and no Action deletes a user: accounts are deactivated. Changing the rule or the code is OI-112 |
 | DM-05 | Every validation rule is backed by a storage constraint where the engine allows it: unique, foreign key, not null, check |
 | DM-06 | Index every column used in lookups, joins and sorting. Edition-scoped lists index `edition_id` first |
 | DM-07 | A unique key over a nullable column does not stop duplicates (NULLs are distinct in MySQL and SQLite). Where uniqueness must hold for NULL, a stored generated key column carries it. See the generated columns section |
@@ -33,7 +33,7 @@ Attributes are left out here. They are in the cluster diagrams and the dictionar
 
 ```mermaid
 erDiagram
-    DEPARTMENTS |o--o{ USERS : "optional department"
+    TEAMS |o--o{ USERS : "optional team"
     USERS ||--o{ PERSONAL_ACCESS_TOKENS : tokenable
     EDITIONS ||--o{ EVENTS : has
     EDITIONS ||--o{ TIE_BREAK_RULES : orders
@@ -54,7 +54,7 @@ erDiagram
     EVENT_SESSIONS ||--o{ SCHEDULE_CHANGES : logs
     USERS ||--o{ SCHEDULE_CHANGES : changed_by
     EVENTS ||--o{ EVENT_ENTRIES : includes
-    DEPARTMENTS ||--o{ EVENT_ENTRIES : competes
+    TEAMS ||--o{ EVENT_ENTRIES : competes
     EVENTS ||--o{ POINTS_TABLE_ROWS : defines
     EVENTS ||--o{ VOLUNTEER_ASSIGNMENTS : assigns
     USERS ||--o{ VOLUNTEER_ASSIGNMENTS : works
@@ -112,7 +112,7 @@ erDiagram
         string username UK
         string email UK "nullable"
         string role "Role enum"
-        bigint department_id FK "nullable"
+        bigint team_id FK "nullable"
         boolean active
     }
     PERSONAL_ACCESS_TOKENS {
@@ -150,7 +150,7 @@ erDiagram
         bigint edition_scope "generated"
         string key
     }
-    DEPARTMENTS {
+    TEAMS {
         bigint id PK
         string code UK
     }
@@ -162,7 +162,7 @@ erDiagram
         bigint id PK
         string name UK
     }
-    DEPARTMENTS |o--o{ USERS : "optional"
+    TEAMS |o--o{ USERS : "optional"
     USERS ||--o{ PERSONAL_ACCESS_TOKENS : tokenable
     EDITIONS ||--o{ TIE_BREAK_RULES : orders
     EDITIONS ||--o{ EDITION_CATEGORY_WEIGHTS : weights
@@ -193,7 +193,7 @@ erDiagram
     EVENT_ENTRIES {
         bigint id PK
         bigint event_id FK
-        bigint department_id FK
+        bigint team_id FK
         string label "nullable"
     }
     POINTS_TABLE_ROWS {
@@ -225,7 +225,7 @@ erDiagram
     EVENTS ||--o{ EVENT_SESSIONS : schedules
     VENUES |o--o{ EVENT_SESSIONS : hosts
     EVENTS ||--o{ EVENT_ENTRIES : includes
-    DEPARTMENTS ||--o{ EVENT_ENTRIES : competes
+    TEAMS ||--o{ EVENT_ENTRIES : competes
     EVENTS ||--o{ POINTS_TABLE_ROWS : defines
     EVENTS ||--o{ VOLUNTEER_ASSIGNMENTS : assigns
     USERS ||--o{ VOLUNTEER_ASSIGNMENTS : works
@@ -427,7 +427,7 @@ erDiagram
 
 ## Data dictionary
 
-`PK` primary key, `FK` foreign key, `UK` unique. "Null" is `yes` when the column accepts NULL. Standard columns (`id`, `created_at`, `updated_at`) are implied unless the table is marked insert-only. Types are Laravel schema types. Values for enum columns are in the enums section. Every foreign key is a plain `references` constraint with no cascade, so a parent row with children cannot be deleted. Insert-only tables have `created_at` only (set by the database; as built most Actions and writers pass `created_at` from the injected `Clock`, and the database default is the fallback), except `audit_log`, which has `occurred_at`, and `verification_claims` and `judge_round_locks`, which have their own time columns and no standard timestamps. `unlock_requests` and `idempotency_keys` also have `created_at` only, although an unlock request is updated once when COA answers it.
+`PK` primary key, `FK` foreign key, `UK` unique. "Null" is `yes` when the column accepts NULL. Standard columns (`id`, `created_at`, `updated_at`) are implied unless the table is marked insert-only. Types are Laravel schema types. Values for enum columns are in the enums section. Every foreign key is a plain `references` constraint with no cascade, so a parent row with children cannot be deleted. Insert-only tables have `created_at` only (set by the database; as built most Actions and writers pass `created_at` from the injected `Clock`, and the database default is the fallback), except `audit_log`, which has `occurred_at`, and `verification_claims` and `judge_round_locks`, which have their own time columns and no standard timestamps. `unlock_requests` and `idempotency_keys` also have `created_at` only, although an unlock request is updated once when a tabulator answers it.
 
 ### Accounts
 
@@ -441,8 +441,8 @@ erDiagram
 | `email_verified_at` | timestamp | yes | Starter column, unused |
 | `password` | string | no | `hashed` cast. Initial passwords are generated and shown once |
 | `remember_token` | string | yes | Starter column |
-| `role` | string | no | `Role` enum, exactly one per user (FR-ACC-001). Default `volunteer`. Index. A `users.role` column was built, not `spatie/laravel-permission` (OI-56 stays open) |
-| `department_id` | bigint | yes | FK `departments`. Optional department for volunteers (FR-ACC-002) |
+| `role` | string | no | `Role` enum, exactly one per user (FR-ACC-001). Default `volunteer`. Index. Migration `2026_11_08_181246` moved the stored `jpg_admin`, `ssg_officer`, `coa_member` and `tvp_staff` to `admin`, `organizer`, `tabulator` and `publication` (reversible, D55). A `users.role` column was built, not `spatie/laravel-permission` (OI-56 stays open) |
+| `team_id` | bigint | yes | FK `teams`. Optional team for volunteers (FR-ACC-002). Named `department_id` until SEMS-33. On MySQL the constraint keeps the name `users_department_id_foreign` (OI-145) |
 | `active` | boolean | no | Default true. Deactivation revokes all tokens and ends sessions (FR-ACC-010) |
 | `must_change_password` | boolean | no | Default true for generated passwords (FR-ACC-008) |
 | `deleted_at` | timestamp | yes | Soft delete, blocked when results exist |
@@ -466,13 +466,13 @@ Other starter tables owned by no feature: `password_reset_tokens`, `sessions`, `
 
 | Column | Type | Null | Notes |
 |---|---|---|---|
-| `name` | string | no | Editable by SSG (FR-SET-001) |
+| `name` | string | no | Editable by the organizer (FR-SET-001) |
 | `year` | smallint | no | |
 | `starts_on`, `ends_on` | date | no | |
 | `status` | string | no | `EditionStatus` |
 | `kind` | string | no | `EditionKind` |
 | `release_delay_minutes` | unsigned smallint | no | Default 120 |
-| `overall_scoring_method` | string(20) | no | `OverallScoringMethod`, default `accumulated`. MySQL check `editions_overall_scoring_method`. Set only on the SSG page "Overall scoring", locked at the first approved final ranking of the edition (FR-SET-010, D51). Migration `2026_11_02_092123` |
+| `overall_scoring_method` | string(20) | no | `OverallScoringMethod`, default `accumulated`. MySQL check `editions_overall_scoring_method`. Set only on the organizer page "Overall scoring", locked at the first approved final ranking of the edition (FR-SET-010, D51). Migration `2026_11_02_092123` |
 | `active_real_slot` | unsigned tinyint | yes | Stored generated: 1 when `kind = real` and `status = active`, else NULL. Unique, so at most one active real edition exists (FR-EVT-002). Index (`kind`, `status`) |
 
 **`tie_break_rules`**
@@ -503,7 +503,7 @@ Rules for the overall scoring column and the weights:
 
 ### Directory
 
-**`departments`**: `code` string UK, `name`, `team_name`, `color_fill`, `color_text`, `color_outline` (nullable), `logo_path` (nullable). Soft deletes.
+**`teams`**: `code` string UK, `name`, `squad_name` (labelled "Squad name"), `color_fill`, `color_text`, `color_outline` (nullable), `logo_path` (nullable). Soft deletes. Until SEMS-33 the table was `departments` and `squad_name` was `team_name` (migration `2026_11_08_183750`, reversible, D56). The NDDU deployment's teams are its academic departments.
 
 **`categories`**: `slug` string UK, `name`, `color_token`, `sort` unsigned smallint. Categories are data, not an enum, because the two reference schedules use different category sets ([29-reference-data.md](29-reference-data.md)). A category that an edition category weight references cannot be deleted (the foreign key refuses it).
 
@@ -525,7 +525,7 @@ Rules for the overall scoring column and the weights:
 | `round_rule` | string | no | `RoundRule`, default `none` |
 | `release_delay_override` | unsigned smallint | yes | Minutes. Overrides the edition delay |
 | `official_version_id` | bigint | yes | FK `result_versions`. Points at the official **final ranking** version only (D28). Mutable pointer |
-| `locked_at` | timestamp | yes | Set when COA locks the event |
+| `locked_at` | timestamp | yes | Set when a tabulator locks the event |
 | `deleted_at` | timestamp | yes | Soft delete |
 
 **`event_sessions`**
@@ -545,10 +545,10 @@ Rules for the overall scoring column and the weights:
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | `event_id` | bigint | no | FK `events` |
-| `department_id` | bigint | no | FK `departments` |
-| `label` | string | yes | Distinguishes several entries of one department |
-| `label_key` | string | yes (live schema) | Stored generated `COALESCE(label, '')`. The live schema marks it nullable, and the `COALESCE` means it is never NULL in practice. UK (`event_id`, `department_id`, `label_key`) |
-| `participant_names` | text | yes | Not used unless SSG supplies rosters (OI-40). Personal data, see [18-privacy.md](18-privacy.md) |
+| `team_id` | bigint | no | FK `teams`. Named `department_id` until SEMS-33. On MySQL the constraint keeps the name `event_entries_department_id_foreign` (OI-145) |
+| `label` | string | yes | Distinguishes several entries of one team |
+| `label_key` | string | yes (live schema) | Stored generated `COALESCE(label, '')`. The live schema marks it nullable, and the `COALESCE` means it is never NULL in practice. UK (`event_id`, `team_id`, `label_key`) |
+| `participant_names` | text | yes | Not used unless the organizer supplies rosters (OI-40). Personal data, see [18-privacy.md](18-privacy.md) |
 | `deleted_at` | timestamp | yes | Soft delete |
 
 **`points_table_rows`**: `event_id` FK, `rank` unsigned smallint, `points` decimal(6,1). UK (`event_id`, `rank`). MySQL check `points_table_rows_points_non_negative` (`points >= 0`). Contiguity from 1 and non-increasing order are validated in the Action (they span rows).
@@ -583,12 +583,12 @@ There is no `round_results` table. Round results are `result_entries` under a `r
 | `scope_key` | bigint | yes (live schema) | n/a | Stored generated `COALESCE(round_id, 0)`. The live schema marks it nullable, and the `COALESCE` means it is never NULL in practice |
 | `version_number` | unsigned int | no | no | UK (`event_id`, `scope_key`, `version_number`). Monotonic per event and scope |
 | `state` | string | no | **yes** | `VersionState`. Lifecycle ([11-verification-and-audit.md](11-verification-and-audit.md)). Index (`state`, `submitted_at`). Also indexed: (`created_by`, `submitted_at`) for the volunteer history |
-| `corrected` | boolean | no | no | True on a version created by a COA correction |
-| `client_uuid` | uuid | yes | no | UK. Null for system-made versions (judging tabulation, COA correction). The same value sent with different content is refused with `idempotency-key-reused` ([08-api.md](08-api.md)) |
+| `corrected` | boolean | no | no | True on a version created by a tabulator correction |
+| `client_uuid` | uuid | yes | no | UK. Null for system-made versions (judging tabulation, tabulator correction). The same value sent with different content is refused with `idempotency-key-reused` ([08-api.md](08-api.md)) |
 | `created_by` | bigint | yes | no | FK `users`. Null for the system (tabulation) |
 | `remarks` | text | yes | no | |
 | `client_created_at` | timestamp | yes | no | Device clock time of the submission. Display only, never used for ordering or rules ([08-api.md](08-api.md)) |
-| `photos_expected` | unsigned tinyint | no | no | Default 0. COA waits for the photos or records a photo waiver (FR-VER-004, [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md)) |
+| `photos_expected` | unsigned tinyint | no | no | Default 0. The tabulator waits for the photos or records a photo waiver (FR-VER-004, [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md)) |
 | `reopened_from_id` | bigint | yes | no | FK `result_versions`, self reference |
 | `submitted_at` | timestamp | yes | **yes** | Set once on Draft to Submitted |
 | `approved_at` | timestamp | yes | **yes** | Set once on approval |
@@ -596,7 +596,7 @@ There is no `round_results` table. Round results are `result_entries` under a `r
 | `published_at` | timestamp | yes | **yes** | Set once by the release command |
 | `locked_at` | timestamp | yes | **yes** | Set once on lock |
 
-**`result_entries`** (insert-only, children of a version): `result_version_id` FK, `event_entry_id` FK, `status` (`EntryStatus`), `rank` unsigned smallint nullable (null for forfeit, disqualified, no show), `raw_score` decimal(8,3) nullable. UK (`result_version_id`, `event_entry_id`). MySQL check `result_entries_rank_matches_status`: a `competing` entry has a rank of 1 or more and every other status has none. There is no `points_awarded` column: points are derived by the pure engine (FR-SCR-010), and a stored value on an immutable row would go stale if COA reopens and unlocks the points table. The per-event points breakdown is stored in `standing_snapshots.rows`.
+**`result_entries`** (insert-only, children of a version): `result_version_id` FK, `event_entry_id` FK, `status` (`EntryStatus`), `rank` unsigned smallint nullable (null for forfeit, disqualified, no show), `raw_score` decimal(8,3) nullable. UK (`result_version_id`, `event_entry_id`). MySQL check `result_entries_rank_matches_status`: a `competing` entry has a rank of 1 or more and every other status has none. There is no `points_awarded` column: points are derived by the pure engine (FR-SCR-010), and a stored value on an immutable row would go stale if a tabulator reopens and unlocks the points table. The per-event points breakdown is stored in `standing_snapshots.rows`.
 
 **`attachments`** (insert-only)
 
@@ -636,7 +636,7 @@ The earlier PRD draft stored a `response_hash`. A hash cannot be replayed, so `r
 |---|---|---|---|
 | `result_version_id` | bigint | no | FK. Index |
 | `decided_by` | bigint | yes | FK `users`. Null when the system acts (claim expiry, supersede) |
-| `decision` | string | no | `VerificationDecision`. One row per lifecycle transition and per COA note |
+| `decision` | string | no | `VerificationDecision`. One row per lifecycle transition and per tabulator note |
 | `from_state`, `to_state` | string | yes | `VersionState`. Null for a note |
 | `reason` | text | yes | Required for reject, correct, reopen, discard, disqualify, photo waiver |
 
@@ -656,28 +656,28 @@ The earlier PRD draft stored a `response_hash`. A hash cannot be replayed, so `r
 | `judge_id` | bigint | no | FK `judges` |
 | `pin_hash` | string | no | Hashed with the framework hasher. The PIN is generated, shown once at assignment or reset, and never stored in clear text |
 | `pin_issued_at` | timestamp | no | |
-| `removed_at` | timestamp | yes | SSG removal of a judge who does not show. Audited ([10-judging-rules.md](10-judging-rules.md)) |
+| `removed_at` | timestamp | yes | Organizer removal of a judge who does not show. Audited ([10-judging-rules.md](10-judging-rules.md)) |
 
-**`judge_scores`**: `judge_assignment_id` FK, `round_id` FK, `event_entry_id` FK, `criterion_id` FK, `revision` unsigned smallint (default 1), `value` decimal(8,3). UK `judge_scores_natural_key` (`judge_assignment_id`, `round_id`, `event_entry_id`, `criterion_id`, `revision`). Index (`round_id`, `revision`). Rows of the current unlocked revision are draft and upserted. Once the revision is locked the rows never change. After a COA unlock the judge's edits insert rows with `revision + 1`, copied from the locked revision first.
+**`judge_scores`**: `judge_assignment_id` FK, `round_id` FK, `event_entry_id` FK, `criterion_id` FK, `revision` unsigned smallint (default 1), `value` decimal(8,3). UK `judge_scores_natural_key` (`judge_assignment_id`, `round_id`, `event_entry_id`, `criterion_id`, `revision`). Index (`round_id`, `revision`). Rows of the current unlocked revision are draft and upserted. Once the revision is locked the rows never change. After a tabulator unlock the judge's edits insert rows with `revision + 1`, copied from the locked revision first.
 
 **`judge_round_locks`**: `judge_assignment_id` FK, `round_id` FK, `revision` unsigned smallint, `locked_at`, `unlocked_at` nullable (set once), `unlocked_by` FK `users` nullable, `unlock_reason` text nullable. UK `judge_round_locks_natural_key` (`judge_assignment_id`, `round_id`, `revision`). Index (`round_id`). No standard timestamps.
 
 **`tabulations`** (insert-only): `round_id` FK, `method`, `inputs_hash` char(64), `output` json, `result_version_id` FK. Index (`round_id`).
 
-**`judge_tally_photos`** (insert-only). The photo of the paper tally that COA attaches when it enters the scores of an absent judge (FR-JDG-016). It is not in `attachments` (OI-55).
+**`judge_tally_photos`** (insert-only). The photo of the paper tally that a tabulator attaches when it enters the scores of an absent judge (FR-JDG-016). It is not in `attachments` (OI-55).
 
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | `judge_assignment_id` | bigint | no | FK `judge_assignments`. Index (`judge_assignment_id`, `round_id`) |
 | `round_id` | bigint | no | FK `rounds` |
 | `revision` | unsigned smallint | no | The score revision the tally belongs to |
-| `entered_by` | bigint | no | FK `users`. The COA member who entered the scores |
+| `entered_by` | bigint | no | FK `users`. The tabulator who entered the scores |
 | `disk`, `path` | string | no | Private disk only |
 | `mime` | string | no | |
 | `size` | unsigned int | no | MySQL check `judge_tally_photos_size_limit` (at most 1,572,864) |
 | `sha256` | char(64) | no | |
 
-**`unlock_requests`**: the SSG request that COA unlocks a judge's locked round. The design is the default one named in OI-27: a record that COA answers.
+**`unlock_requests`**: the organizer request that a tabulator unlocks a judge's locked round. The design is the default one named in OI-27: a record that a tabulator answers.
 
 | Column | Type | Null | Notes |
 |---|---|---|---|
@@ -686,7 +686,7 @@ The earlier PRD draft stored a `response_hash`. A hash cannot be replayed, so `r
 | `requested_by` | bigint | no | FK `users` |
 | `reason` | text | no | |
 | `status` | string | no | `UnlockRequestStatus`: `pending`, `approved`, `declined`. Index (`status`, `created_at`) |
-| `answered_by` | bigint | yes | FK `users`. Set with `answered_at` and `answer_reason` when COA answers |
+| `answered_by` | bigint | yes | FK `users`. Set with `answered_at` and `answer_reason` when a tabulator answers |
 | `answered_at` | timestamp | yes | |
 | `answer_reason` | text | yes | |
 
@@ -694,20 +694,21 @@ A request changes once, from `pending` to an answer. An answered request cannot 
 
 ### Standings and publication
 
-**`standing_snapshots`** (insert-only): `edition_id` FK, `view` (`StandingView`), `computed_at`, `rows` json (per-department totals and the per-event points breakdown), `inputs_hash` char(64). Index (`edition_id`, `view`, `computed_at`). The latest row per (edition, view) is current. Standings are never edited, only recomputed.
+**`standing_snapshots`** (insert-only): `edition_id` FK, `view` (`StandingView`), `computed_at`, `rows` json (per-team totals and the per-event points breakdown), `inputs_hash` char(64). Index (`edition_id`, `view`, `computed_at`). The latest row per (edition, view) is current. Standings are never edited, only recomputed.
 
 The `rows` document carries `StandingsSnapshotCodec::SCHEMA_VERSION`:
 
 | Version | Content |
 |---|---|
-| 1 | `schema_version`, `rows` (department, rank, `total_points_tenths`, medals, `events_counted`, `forfeit_count`, `tied`, per-event `lines`) and `events` (the released final rankings). Still readable, and read as `accumulated` |
-| 2 (written since SEMS-18) | Version 1 plus top-level `scoring_method`, and per row `score_hundredths` (null for `accumulated`) and `category_scores` (empty for `accumulated`) |
+| 1 | `schema_version`, `rows` (department keys, rank, `total_points_tenths`, medals, `events_counted`, `forfeit_count`, `tied`, per-event `lines`) and `events` (the released final rankings). Still readable, and read as `accumulated` |
+| 2 (written from SEMS-18 to SEMS-33) | Version 1 plus top-level `scoring_method`, and per row `score_hundredths` (null for `accumulated`) and `category_scores` (empty for `accumulated`). Still readable |
+| 3 (written since SEMS-33) | Version 2 with team keys: `team_id`, `team_code`, `team_name` and `squad_name` in place of `department_id`, `department_code`, `department_name` and `team_name`. Versions 1 and 2 are read with their department keys (D56) |
 
-Each entry of `category_scores` holds `category_id`, `category_name`, `weight_hundredths`, `points_tenths`, `score_hundredths` and `contribution_hundredths`. Any other version, or a version 2 document without `scoring_method`, is refused with `CorruptSnapshotException`. The `inputs_hash` of an `accumulated` edition is the same as before SEMS-18. A `percentage` edition adds an `overall_scoring` block (method, and each weight's category id, name and hundredths), so a changed method, weight or weighted category name changes the hash.
+Each entry of `category_scores` holds `category_id`, `category_name`, `weight_hundredths`, `points_tenths`, `score_hundredths` and `contribution_hundredths`. Any other version, or a version 2 or 3 document without `scoring_method`, is refused with `CorruptSnapshotException`. The `inputs_hash` of an `accumulated` edition is the same as before SEMS-18. A `percentage` edition adds an `overall_scoring` block (method, and each weight's category id, name and hundredths), so a changed method, weight or weighted category name changes the hash. `StandingsInputHasher` keeps its canonical keys (`departments`, `team_name`, `department_by_entry`, `department_ids`) after the SEMS-33 rename, so a stored `inputs_hash` stays valid (D56).
 
-**`tie_decisions`** (insert-only): `edition_id` FK, `department_ids` json, `decided_order` json, `decided_by` FK `users`, `reason` text.
+**`tie_decisions`** (insert-only): `edition_id` FK, `team_ids` json (named `department_ids` until SEMS-33), `decided_order` json, `decided_by` FK `users`, `reason` text.
 
-**`published_snapshots`** (insert-only): `edition_id` FK, `version` unsigned int, `payload` json (the document in [14-public-ranking.md](14-public-ranking.md)). UK (`edition_id`, `version`). The version is the previous maximum plus one, and the same document is written to `storage/app/board/standings.json`. Since SEMS-19 a department or category save can also append a row (`RepublishSnapshotAction`, D52): a new version with the same released content and only the department and category identity refreshed, audited as `release.run` with `versions_released` 0 and the reason `department_identity_changed` or `category_name_changed` ([14-public-ranking.md](14-public-ranking.md#republish-after-a-department-or-category-change)).
+**`published_snapshots`** (insert-only): `edition_id` FK, `version` unsigned int, `payload` json (the document in [14-public-ranking.md](14-public-ranking.md)). UK (`edition_id`, `version`). The version is the previous maximum plus one, and the same document is written to `storage/app/board/standings.json`. Since SEMS-19 a team or category save can also append a row (`RepublishSnapshotAction`, D52): a new version with the same released content and only the team and category identity refreshed, audited as `release.run` with `versions_released` 0 and the reason `team_identity_changed` (`department_identity_changed` on rows before SEMS-33) or `category_name_changed` ([14-public-ranking.md](14-public-ranking.md#republish-after-a-team-or-category-change)). The document carries `schema_version` 2 since SEMS-33.
 
 ### Audit, notifications, settings
 
@@ -732,11 +733,11 @@ The `prev_hash` and `hash` columns of the stretch hash chain (S-6) are not built
 
 | Column | Type | Null | Notes |
 |---|---|---|---|
-| `edition_id` | bigint | yes | FK `editions`. Null for alerts that belong to no edition (JPG health alerts). Index (`edition_id`, `created_at`). Rehearsal reset deletes the rows of its edition |
+| `edition_id` | bigint | yes | FK `editions`. Null for alerts that belong to no edition (admin health alerts). Index (`edition_id`, `created_at`). Rehearsal reset deletes the rows of its edition |
 | `notification_type` | string | no | `NotificationType` value, for example `result.approved`. Index (`notification_type`, `created_at`) |
 | `channel` | string | no | `NotificationChannel`: `database` and `reverb` are used. The other cases name the channels of Release 2 and Stretch |
-| `recipient_type` | string | no | `user`, `judge`, or `role.ssg`, `role.coa`, `role.tvp`, `role.jpg` for a role channel |
-| `recipient_id` | bigint | yes | The user id, the judge assignment id, or the edition id for a role channel (null for `role.jpg`) |
+| `recipient_type` | string | no | `user`, `judge`, or `role.organizer`, `role.tabulator`, `role.publication`, `role.admin` for a role channel (`role.ssg`, `role.coa`, `role.tvp`, `role.jpg` on rows before SEMS-33) |
+| `recipient_id` | bigint | yes | The user id, the judge assignment id, or the edition id for a role channel (null for `role.admin`) |
 | `subject_id` | bigint | yes | The record the message is about, for example the result version id |
 | `status` | string | no | `DeliveryStatus`: `sent`, `failed`, `skipped`. Index (`status`, `created_at`) |
 | `attempts` | unsigned smallint | no | Default 1. The queue attempt number that produced the row |
@@ -751,7 +752,7 @@ The `prev_hash` and `hash` columns of the stretch hash chain (S-6) are not built
 | Key | Type | Default | Used for |
 |---|---|---|---|
 | `verification.sla_minutes` | integer | 30 | Queue age alert threshold |
-| `verification.claim_minutes` | integer | 10 | COA claim expiry |
+| `verification.claim_minutes` | integer | 10 | Tabulator claim expiry |
 | `submissions.edit_window_minutes` | integer | 10 | Volunteer edit window |
 | `accounts.idle_timeout_minutes` | integer | 120 | Panel idle timeout |
 | `health.failed_jobs_threshold` | integer | 1 | Failed jobs alert |
@@ -764,6 +765,20 @@ The `prev_hash` and `hash` columns of the stretch hash chain (S-6) are not built
 | `flags.backup.frequent` | boolean | false | Backup every 15 minutes |
 | `privacy.notice` | string | empty | Privacy notice text |
 | `maintenance.banner_text` | string | empty | Maintenance banner text |
+| `branding.*` (44 keys) | string, colour or image | Generic, see below | Organisation, public page, panel and role names, logos and accents (D58) |
+
+Branding keys (SEMS-33, D58) are global (`edition_id` null) and only a `super_admin` edits them, on the Branding page. The code defaults are generic names (for example "Host organisation", "Admin", "Tabulation committee"), no logo, and accents equal to the NDDU accents. `BrandingSeeder` writes the NDDU values ([29-reference-data.md](29-reference-data.md#branding)).
+
+| Keys | Type |
+|---|---|
+| `branding.organisation.name`, `.short_name`, `.location`, `branding.public.title` | string |
+| `branding.organisation.logo`, `branding.public.logo` | image |
+| `branding.panel.<panel>.label`, `.name`, `.description`, for `admin`, `organizer`, `tabulator` and `publication` | string |
+| `branding.panel.<panel>.logo` | image |
+| `branding.panel.<panel>.accent`, `.accent_ink`, `.accent_dark_ink`, `.accent_dark_tint` | colour |
+| `branding.role.<role>.label`, for `super_admin`, `admin`, `organizer`, `tabulator`, `publication` and `volunteer` | string |
+
+A `colour` value is a six-digit hex such as `#243E64`, validated on save, and the reader falls back to the default for a stored value that is not one. An `image` value is a path `branding/<40 letters and digits>.png`, `.jpg` or `.webp` on the public disk, set only by an upload ([17-security.md](17-security.md)). Setting groups (`SettingGroup`): `thresholds`, `flags`, `privacy`, and the six branding groups `branding_organisation`, `branding_admin`, `branding_organizer`, `branding_tabulator`, `branding_publication` and `branding_roles`.
 
 ## Check constraints
 
@@ -790,7 +805,7 @@ Five tables use a stored generated column to give NULL-aware uniqueness or a one
 |---|---|---|---|
 | `editions` | `active_real_slot` | `case when kind = 'real' and status = 'active' then 1 else null end` | UK, at most one active real edition |
 | `settings` | `edition_scope` | `coalesce(edition_id, 0)` | UK (`edition_scope`, `key`), global keys stay unique |
-| `event_entries` | `label_key` | `coalesce(label, '')` | UK (`event_id`, `department_id`, `label_key`) |
+| `event_entries` | `label_key` | `coalesce(label, '')` | UK (`event_id`, `team_id`, `label_key`) |
 | `volunteer_assignments` | `primary_slot` | `case when is_primary then 1 else null end` | UK (`event_id`, `primary_slot`), one primary per event |
 | `result_versions` | `scope_key` | `coalesce(round_id, 0)` | UK (`event_id`, `scope_key`, `version_number`), version numbers per event and scope |
 
@@ -802,7 +817,7 @@ Backed string enums, cases in TitleCase, values in snake_case ([04-architecture.
 
 | Enum | Values |
 |---|---|
-| `Role` | `jpg_admin`, `ssg_officer`, `coa_member`, `tvp_staff`, `volunteer`. Judges are records, not roles |
+| `Role` | `super_admin`, `admin`, `organizer`, `tabulator`, `publication`, `volunteer`. Judges are records, not roles. `Role::fromStored` maps the values before SEMS-33 (`jpg_admin`, `ssg_officer`, `coa_member`, `tvp_staff`), which old audit rows keep (D55) |
 | `EditionKind` | `real`, `rehearsal` |
 | `EditionStatus` | `draft`, `active`, `closed` |
 | `OverallScoringMethod` | `accumulated` (default, label "Accumulated points"), `percentage` (label "Percentage-based"). Stored in `editions.overall_scoring_method` (D51) |
@@ -822,7 +837,7 @@ Backed string enums, cases in TitleCase, values in snake_case ([04-architecture.
 | `UnlockRequestStatus` | `pending`, `approved`, `declined` |
 | `ActorKind` | `user`, `judge`, `system`. Stored in `audit_log.actor_type` |
 | `AuditAction` | Dotted names that group by subject: `result.submitted`, `result.opened`, `result.claim_expired`, `result.approved`, `result.corrected`, `result.rejected`, `result.locked`, `result.reopened`, `result.reopen_approved`, `result.reopen_discarded`, `result.superseded`, `result.note_added`, `result.photo_waived`, `result.photo_attached`, `result.published`, `forfeit.reported`, `forfeit.confirmed`, `forfeit.dismissed`, `forfeit.photo_attached`, `entry.disqualified`, `judge.locked`, `judge.unlocked`, `judge.assigned`, `judge.assignment_removed`, `judge.scores_entered_by_coa`, `judge.pin_reset`, `judge.lockout`, `judge.unlock_requested`, `judge.unlock_request_answered`, `judging.setup_updated`, `auth.login_failed`, `auth.lockout`, `auth.denied`, `account.created`, `account.updated`, `account.deactivated`, `account.password_reset`, `event.created`, `event.updated`, `event.rescheduled`, `points_table.updated`, `round.updated`, `settings.updated`, `edition.updated`, `directory.updated`, `standings.recomputed`, `tie.decided`, `release.run`, `rehearsal.reset`, `demo.purged`, `backup.triggered`, `job.retried` |
-| `AuditSubject` | `user`, `judge`, `judge_assignment`, `judging_setup`, `edition`, `event`, `event_session`, `points_table`, `round`, `result_version`, `result_entry`, `forfeit_report`, `setting`, `department`, `category`, `venue`, `standing`, `release`, `backup`, `failed_job` |
+| `AuditSubject` | `user`, `judge`, `judge_assignment`, `judging_setup`, `edition`, `event`, `event_session`, `points_table`, `round`, `result_version`, `result_entry`, `forfeit_report`, `setting`, `team`, `department` (`LegacyDepartment`, kept for audit rows written before SEMS-33; new rows use `team`), `category`, `venue`, `standing`, `release`, `backup`, `failed_job` |
 | `NotificationType` | `result.submitted`, `result.under_review`, `result.approved`, `result.corrected`, `result.rejected`, `result.reopened`, `result.locked`, `result.late_evidence`, `forfeit.reported`, `judging.round_locked`, `judging.round_tabulated`, `judging.tabulation_blocked`, `judging.unlocked`, `schedule.changed`, `release.completed`, `verification.queue_age_exceeded`, `health.alert` |
 | `NotificationChannel` | `database`, `reverb`, `web_push`, `telegram`, `messenger`, `email`. Only the first two are used. The rest are the planned channels, and `isExternal()` is true for them (NTF-04) |
 | `DeliveryStatus` | `sent`, `failed`, `skipped` |
@@ -833,15 +848,15 @@ D26: **content is append-only, lifecycle is a projection.** The rule that was wr
 
 | Data | Policy |
 |---|---|
-| `result_versions` content columns, `result_entries`, `attachments` | Never updated after the version leaves Draft. A volunteer edit inside the edit window, a COA correction and a reopen each insert a **new** version row. The previous Submitted or Approved version becomes Superseded (lifecycle change) |
-| `result_versions` lifecycle columns (`state`, `submitted_at`, `approved_at`, `release_at`, `published_at`, `locked_at`) | The only mutable columns. Each is written once or moves forward along the state machine. Every change is paired with an `audit_log` row in the same transaction, and every change from the first COA action onward also with an append-only `verification_decisions` row (T1 and T7 are volunteer or system actions, audited only). As built T13 and T14 differ: the `result.superseded` audit row is written in the submit transaction, and the `superseded` decision row and the claim deletion are written after commit by the queued listener `ReleaseClaimOnSupersede` (`RecordSupersededAction`, three tries) |
+| `result_versions` content columns, `result_entries`, `attachments` | Never updated after the version leaves Draft. A volunteer edit inside the edit window, a tabulator correction and a reopen each insert a **new** version row. The previous Submitted or Approved version becomes Superseded (lifecycle change) |
+| `result_versions` lifecycle columns (`state`, `submitted_at`, `approved_at`, `release_at`, `published_at`, `locked_at`) | The only mutable columns. Each is written once or moves forward along the state machine. Every change is paired with an `audit_log` row in the same transaction, and every change from the first tabulator action onward also with an append-only `verification_decisions` row (T1 and T7 are volunteer or system actions, audited only). As built T13 and T14 differ: the `result.superseded` audit row is written in the submit transaction, and the `superseded` decision row and the claim deletion are written after commit by the queued listener `ReleaseClaimOnSupersede` (`RecordSupersededAction`, three tries) |
 | `events.official_version_id`, `rounds.official_version_id` | Mutable pointers. Updated inside the same transaction as the approval, correction or reopen that moves them |
 | `verification_decisions`, `tie_decisions`, `audit_log`, `schedule_changes`, `tabulations`, `standing_snapshots`, `published_snapshots`, `notification_log`, `judge_tally_photos` | Insert-only. No update or delete path, and the model refuses both |
 | `forfeit_reports` | Only `status` (and `updated_at`) may change. The model refuses any other update and every delete |
 | `unlock_requests` | One update only, while `pending`: the answer columns (`status`, `answered_by`, `answered_at`, `answer_reason`). The model refuses anything after that and every delete |
 | `judge_scores`, `judge_round_locks` | Draft scores of an unlocked revision are mutable. A locked revision never changes (the model refuses an update or delete of a score whose revision has a lock row, also after that lock was unlocked). Unlock sets `unlocked_at`, `unlocked_by` and `unlock_reason` once, and later edits create a new revision |
 | `verification_claims`, `idempotency_keys` | Ephemeral. Claims are deleted on release or expiry (`sems:verification:expire-claims`). Keys expire after 7 days (`sems:idempotency:prune`) |
-| `events`, `event_sessions`, `event_entries`, `departments`, `users` | Soft delete. Blocked when results exist |
+| `events`, `event_sessions`, `event_entries`, `teams`, `users` | Soft delete. Blocked when results exist |
 | Rehearsal edition data | Deleted by `sems:rehearsal:reset`: the results, verification claims and decisions, judge scores, locks, tally photos, unlock requests, tabulations, standing snapshots, tie decisions, the notification log of the edition, the photo files (deleted after the transaction commits) and the official pointers. The scenario (events, entries, points tables, assignments, rounds, judges) stays, and so does the audit log, which gets one `rehearsal.reset` row |
 | Photos | Kept for the retention period (OI-25), then deleted by a scheduled command for archived editions. That command is not built. The rehearsal reset is the only job that deletes photo files |
 
@@ -854,9 +869,9 @@ How it is enforced:
 ## Edition scoping and multi-edition design
 
 - `edition_id` is carried directly by `events`, `tie_break_rules`, `edition_category_weights`, `settings` (optional), `standing_snapshots`, `published_snapshots`, `tie_decisions`, `audit_log` (optional) and `notification_log` (optional). Everything else reaches an edition through its event.
-- Global tables are `departments`, `categories` and `venues`. Per-edition overrides, such as a changed department colour, would go in an `edition_departments` table. They are not needed in MVP because departments are fixed (D2).
+- Global tables are `teams`, `categories` and `venues`. Per-edition overrides, such as a changed team colour, would go in an `edition_teams` table. They are not needed in MVP because teams are fixed (D2).
 - A scope applies the current edition to every edition-specific query. Rehearsal editions use the same code path with `kind = rehearsal`. Rehearsal data never reaches the public snapshot or external channels.
-- The current edition is `CurrentEdition::resolve()`: the edition a JPG or SSG user selected in the switcher, else the active real edition, else the only rehearsal edition that is not closed while `flags.rehearsal_visible` is on (D45, ASSUMED). `activeReal()` is real-only and is what the public page, the release run and Health use.
+- The current edition is `CurrentEdition::resolve()`: the edition an admin or organizer user selected in the switcher, else the active real edition, else the only rehearsal edition that is not closed while `flags.rehearsal_visible` is on (D45, ASSUMED). `activeReal()` is real-only and is what the public page, the release run and Health use.
 - The public page serves the single active real edition. A closed real edition keeps its last snapshot and shows a Final badge, and no new release runs ([14-public-ranking.md](14-public-ranking.md)).
 - Next year: clone events (R2) and start a new edition. Old editions stay readable and archived.
 
@@ -865,15 +880,15 @@ How it is enforced:
 | Topic | Note |
 |---|---|
 | Starter migrations | `0001_01_01_000000_create_users_table` (also `password_reset_tokens` and `sessions`), `..._create_cache_table` and `..._create_jobs_table` are applied. They are never edited. Migration `000200` changes `users` |
-| Order as built | `2026_10_10_0001xx` directory tables, `000200` and `000210` accounts and tokens, `000300` and `000310` settings and audit log, `000400` editions, `000410` the edition foreign keys of settings and audit log, `0005xx` events, sessions, entries, points table, volunteer assignments, schedule changes and tie-break rules, `000600` rounds, `0007xx` result versions, entries, forfeit reports, attachments and idempotency keys, `000750` the circular pointers, `0008xx` verification, `0009xx` judging, `0010xx` standing snapshots and tie decisions, `0011xx` published snapshots, `0012xx` the notification log and the notifications table, then in SEMS-18 `2026_11_02_092123` (the overall scoring column of `editions`) and `2026_11_02_092125` (`edition_category_weights`) |
+| Order as built | `2026_10_10_0001xx` directory tables, `000200` and `000210` accounts and tokens, `000300` and `000310` settings and audit log, `000400` editions, `000410` the edition foreign keys of settings and audit log, `0005xx` events, sessions, entries, points table, volunteer assignments, schedule changes and tie-break rules, `000600` rounds, `0007xx` result versions, entries, forfeit reports, attachments and idempotency keys, `000750` the circular pointers, `0008xx` verification, `0009xx` judging, `0010xx` standing snapshots and tie decisions, `0011xx` published snapshots, `0012xx` the notification log and the notifications table, then in SEMS-18 `2026_11_02_092123` (the overall scoring column of `editions`) and `2026_11_02_092125` (`edition_category_weights`), and in SEMS-33 `2026_11_08_181246` (stored staff role values), `2026_11_08_183750` (`departments` to `teams`) and `2026_11_09_141827` (no change on the way up; on rollback it turns `super_admin` into `admin` first, so the older code, which has no super administrator, can read every account). All three are reversible and tested in `tests/Feature/Migrations` |
 | Circular foreign key | `events` and `rounds` point at `result_versions` and `result_versions` points back at them. Migration `000750` adds both pointer foreign keys with `Schema::table` after the three tables exist. It runs on both engines and the S8 test proves the pointer is enforced |
 | Check constraints | `DB::statement` behind a MySQL driver guard, see [Check constraints](#check-constraints). Applied migrations are not edited, so a new rule is a new migration |
 | JSON | `json` columns work on both engines. SQLite stores them as text |
 | Decimals | SQLite has no true decimal type. Engines compute with integer tenths and thousandths internally and convert at the boundary, and tests assert exact values ([09-scoring-rules.md](09-scoring-rules.md)) |
 | Indexes on foreign keys | Laravel `foreignId()->constrained()` creates the index on MySQL. Add explicit composite indexes where the dictionary lists them. The single-column foreign key indexes are created automatically by MySQL (InnoDB indexes every foreign key) and not by SQLite, so a test run on SQLite has no index on a foreign key column that no explicit index covers |
-| Seeders | `DatabaseSeeder` calls `LocalAccountsSeeder` (which does nothing unless `APP_ENV` is `local` or `testing`), then `DepartmentSeeder`, `CategorySeeder` and `VenueSeeder`, which load the reference data of [29-reference-data.md](29-reference-data.md) idempotently (`updateOrCreate` and `firstOrCreate`). `DemoRehearsalSeeder` is not called by `DatabaseSeeder`. It creates one rehearsal edition with its scenario, four staff accounts, volunteers, judges and a judged event, through the same Actions the panels use, prints the generated passwords and PINs once and stores no secret ([23-runbook.md](23-runbook.md)). It refuses to run when a rehearsal edition exists. `DemoIntramuralsSeeder` is not called by `DatabaseSeeder` either. It runs only when `APP_ENV` is `local` or `testing` and builds the real-kind demo edition of D50 through the Actions ([23-runbook.md](23-runbook.md#demo-data)) |
+| Seeders | `DatabaseSeeder` calls `BrandingSeeder` (the NDDU branding, D58), `LocalAccountsSeeder` (which does nothing unless `APP_ENV` is `local` or `testing`), then `TeamSeeder`, `CategorySeeder` and `VenueSeeder`, which load the reference data of [29-reference-data.md](29-reference-data.md) idempotently (`updateOrCreate` and `firstOrCreate`). `DemoRehearsalSeeder` is not called by `DatabaseSeeder`. It creates one rehearsal edition with its scenario, four staff accounts, volunteers, judges and a judged event, through the same Actions the panels use, prints the generated passwords and PINs once and stores no secret ([23-runbook.md](23-runbook.md)). It refuses to run when a rehearsal edition exists. `DemoIntramuralsSeeder` is not called by `DatabaseSeeder` either. It runs only when `APP_ENV` is `local` or `testing` and builds the real-kind demo edition of D50 through the Actions ([23-runbook.md](23-runbook.md#demo-data)) |
 | Factories | One per model in `database/factories`, used by the tests (TST-04) |
 
 ## Open items that touch the model
 
-OI-27 (SSG's request to unlock a judge: `unlock_requests` was built on the default design, a request record that COA answers, so the item now awaits confirmation of that design), OI-52 (events without an end time: `ends_at` is nullable as built), OI-54 (duplicate event names: the unique key is built), OI-55 (evidence for forfeit and paper-tally photos: forfeit photos use `attachments.forfeit_report_id` and tally photos use `judge_tally_photos`, as built), OI-56 (role storage: the `users.role` column is built), OI-57 (rounding of average tie points), OI-99 (the percentage formula and rounding that use `edition_category_weights`), OI-100 (who may change the method or weights after the lock), OI-101 (which categories carry a weight in 2026, and whether a weight of 0 is allowed; the check constraint refuses 0 today). All are in [27-open-items.md](27-open-items.md).
+OI-27 (the organizer's request to unlock a judge: `unlock_requests` was built on the default design, a request record that a tabulator answers, so the item now awaits confirmation of that design), OI-52 (events without an end time: `ends_at` is nullable as built), OI-54 (duplicate event names: the unique key is built), OI-55 (evidence for forfeit and paper-tally photos: forfeit photos use `attachments.forfeit_report_id` and tally photos use `judge_tally_photos`, as built), OI-56 (role storage: the `users.role` column is built), OI-57 (rounding of average tie points), OI-99 (the percentage formula and rounding that use `edition_category_weights`), OI-100 (who may change the method or weights after the lock), OI-101 (which categories carry a weight in 2026, and whether a weight of 0 is allowed; the check constraint refuses 0 today), OI-145 (MySQL foreign key names that still say department). All are in [27-open-items.md](27-open-items.md).

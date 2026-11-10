@@ -2,7 +2,7 @@
 
 Map of which file answers which question. The numbered files are written for AI readers first: one topic per file, stable IDs, tables, Mermaid, no duplicated facts. Link instead of repeating. Human readers start at [For human readers](#for-human-readers).
 
-Status: map and read order checked 2026-11-01 (SEMS-16). Task index row for the overall scoring method added 2026-11-02 (SEMS-18), and for department and category identity 2026-11-03 (SEMS-19). The Word SSDLC set in `ssdlc/` and its map and reader rows added 2026-11-06 (SEMS-20). History in [30-change-log.md](30-change-log.md) sections L, N and O.
+Status: map and read order checked 2026-11-01 (SEMS-16). Task index row for the overall scoring method added 2026-11-02 (SEMS-18), and for department and category identity 2026-11-03 (SEMS-19). The Word SSDLC set in `ssdlc/` and its map and reader rows added 2026-11-06 (SEMS-20). Panel code paths, generic role names, teams, branding and the renamed role guides 2026-11-09 (SEMS-33). History in [30-change-log.md](30-change-log.md) sections L, N, O and R.
 
 ## Read order for a task
 
@@ -17,11 +17,12 @@ Which files to read for a kind of task, in order. Code paths are the places to r
 | Task | Docs to read | Code to read first |
 |---|---|---|
 | Add or change an API endpoint | [08-api.md](08-api.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md), [31-agent-recipes.md](31-agent-recipes.md) R-1 and R-7 | The feature's `Api/routes.php`, `Api/Requests`, `Api/Controllers`, `Api/Resources`, `tests/AccessMatrix/AccessMatrix.php`, `frontend/packages/api-client/src` |
-| Add or change a panel screen or action | [16-ux-and-ui.md](16-ux-and-ui.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [../DESIGN.md](../DESIGN.md), R-2 | The feature's `Filament/<Panel>`, `Filament/Support`, `app/Providers/Filament`, `app/Shared/Filament`, `resources/views/filament`, `resources/css/filament/panel/theme.css` |
+| Add or change a panel screen or action | [16-ux-and-ui.md](16-ux-and-ui.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [../DESIGN.md](../DESIGN.md), [25-adrs.md](25-adrs.md) ADR-44, R-2 | `app/Filament/<Panel>`, `app/Filament/Components`, the feature's `Models/Traits/{Forms,Tables,Infolists}`, `app/Providers/Filament`, `resources/views/filament`, `resources/css/filament/panel/theme.css`, `tests/Architecture/FilamentLayoutTest.php` |
+| Change branding (names, labels, logos, accents) or the super admin | [26-decisions.md](26-decisions.md) D57 and D58, [07-data-model.md](07-data-model.md), [17-security.md](17-security.md) SEC-13 and SEC-14, [15-roles-and-permissions.md](15-roles-and-permissions.md) | `app/Shared/Settings` (`SettingKey`, `Branding`, `BrandingLabel`), `app/Features/Settings`, `app/Filament/Admin/Pages/BrandingPage.php`, `app/Filament/Components/Concerns/EditsSettingGroups.php`, `database/seeders/BrandingSeeder.php`, `app/Features/Accounts/Policies/UserPolicy.php` |
 | Change a business rule | [02-functional-requirements.md](02-functional-requirements.md), the rule file (09, 10 or 11), [26-decisions.md](26-decisions.md), R-3 | The feature's `Actions`, `Support/<Feature>Authorizer`, `Policies`, the `World` builder in `Tests/Support` |
 | Change scoring, standings or tabulation | [09-scoring-rules.md](09-scoring-rules.md), [10-judging-rules.md](10-judging-rules.md), R-4 | `Actions/Engines` of Scoring, Standings, Judging and PublicRanking, and their `Tests/Unit/Engines` |
-| Change the overall scoring method or percentage standings (Accumulated or Percentage, category weights) | [09-scoring-rules.md](09-scoring-rules.md), [26-decisions.md](26-decisions.md) D51, [27-open-items.md](27-open-items.md) OI-99 to OI-102, [14-public-ranking.md](14-public-ranking.md), [16-ux-and-ui.md](16-ux-and-ui.md), [guides/role-ssg.md](guides/role-ssg.md), R-4 | `app/Features/Editions/Actions/SaveOverallScoringAction.php`, `app/Features/Editions/Contracts`, `app/Features/Standings/Actions/Engines/ComputeOverallScores.php`, `app/Features/PublicRanking`, `resources/js/components/public` |
-| Change how a department or category change reaches the standings and the public page (colours, names, republish) | [14-public-ranking.md](14-public-ranking.md), [26-decisions.md](26-decisions.md) D52, [05-feature-map.md](05-feature-map.md), [09-scoring-rules.md](09-scoring-rules.md), [guides/role-ssg.md](guides/role-ssg.md) | `app/Features/Directory/Actions`, `app/Features/Directory/Contracts/DirectoryChangeFollowUp.php`, `app/Features/PublicRanking/Support/RefreshAfterDirectoryChange.php`, `app/Features/PublicRanking/Actions/RepublishSnapshotAction.php` |
+| Change the overall scoring method or percentage standings (Accumulated or Percentage, category weights) | [09-scoring-rules.md](09-scoring-rules.md), [26-decisions.md](26-decisions.md) D51, [27-open-items.md](27-open-items.md) OI-99 to OI-102, [14-public-ranking.md](14-public-ranking.md), [16-ux-and-ui.md](16-ux-and-ui.md), [guides/role-organizer.md](guides/role-organizer.md), R-4 | `app/Features/Editions/Actions/SaveOverallScoringAction.php`, `app/Features/Editions/Contracts`, `app/Features/Standings/Actions/Engines/ComputeOverallScores.php`, `app/Features/PublicRanking`, `resources/js/components/public` |
+| Change how a team or category change reaches the standings and the public page (colours, names, republish) | [14-public-ranking.md](14-public-ranking.md), [26-decisions.md](26-decisions.md) D52, [05-feature-map.md](05-feature-map.md), [09-scoring-rules.md](09-scoring-rules.md), [guides/role-organizer.md](guides/role-organizer.md) | `app/Features/Directory/Actions`, `app/Features/Directory/Contracts/DirectoryChangeFollowUp.php`, `app/Features/PublicRanking/Support/RefreshAfterDirectoryChange.php`, `app/Features/PublicRanking/Actions/RepublishSnapshotAction.php` |
 | Change the result lifecycle or verification | [11-verification-and-audit.md](11-verification-and-audit.md), [07-data-model.md](07-data-model.md) | `app/Features/Submissions`, `app/Features/Verification`, `tests/Feature/EndToEndTest.php` |
 | Add a table or column | [07-data-model.md](07-data-model.md), [05-feature-map.md](05-feature-map.md), R-5 | `database/migrations`, the feature's `Models`, `database/factories`, `tests/Spikes/SchemaPortabilityTest.php` |
 | Realtime, channels or offline sync | [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md), [13-notifications.md](13-notifications.md), R-6 | `routes/channels.php`, `app/Features/Notifications`, `frontend/packages/echo`, `frontend/packages/offline-queue` |
@@ -71,9 +72,9 @@ Which files to read for a kind of task, in order. Code paths are the places to r
 | What is decided, and under which ID | [26-decisions.md](26-decisions.md) |
 | What is not decided yet | [27-open-items.md](27-open-items.md) |
 | What does a word or an ID prefix mean | [28-glossary.md](28-glossary.md) |
-| Which departments, venues and schedules seed the system | [29-reference-data.md](29-reference-data.md) |
+| Which teams, venues, branding and schedules seed the system | [29-reference-data.md](29-reference-data.md) |
 | What changed from the first PRD draft and why | [30-change-log.md](30-change-log.md) |
-| How to add an endpoint, a panel action, an Action, an engine, a migration, a channel, a matrix row, a PWA screen or a command | [31-agent-recipes.md](31-agent-recipes.md) |
+| How to add an endpoint, a panel action, an Action, an engine, a migration, a channel, a matrix row, a PWA screen or a command, and which project agent (`.claude/agents`) fits a task | [31-agent-recipes.md](31-agent-recipes.md) |
 | What were the original inputs | [reference/README.md](reference/README.md) |
 | Which prompt template starts a ticket | [prompts/feature-prompt.md](prompts/feature-prompt.md) |
 | Where the formal SSDLC documents are (charter, SRS, design, database, interfaces, threat model, risk, privacy, tests, operations) | [ssdlc/](ssdlc/), starting at `00-sems-document-register.docx` |
@@ -86,9 +87,9 @@ Plain-language guides in [guides/](guides/). Each names its reader in the first 
 |---|---|
 | Anyone new | [guides/overview.md](guides/overview.md) |
 | SSG, COA and TVP leads, JPG | [guides/roadmap.md](guides/roadmap.md) |
-| SSG officers | [guides/role-ssg.md](guides/role-ssg.md) |
-| COA members | [guides/role-coa.md](guides/role-coa.md) |
-| TVP staff | [guides/role-tvp.md](guides/role-tvp.md) |
+| Organizers (NDDU: SSG officers) | [guides/role-organizer.md](guides/role-organizer.md) |
+| Tabulators (NDDU: COA members) | [guides/role-tabulator.md](guides/role-tabulator.md) |
+| Publication staff (NDDU: TVP staff) | [guides/role-publication.md](guides/role-publication.md) |
 | Volunteers | [guides/role-volunteer.md](guides/role-volunteer.md) |
 | Judges | [guides/role-judge.md](guides/role-judge.md) |
 | Event-day operators | [guides/event-day-checklist.md](guides/event-day-checklist.md) |
@@ -111,4 +112,5 @@ Everything else in this folder is written for AI agents and developers first: th
 | Tables and Mermaid | Prefer tables to prose. Diagrams are Mermaid, one claim per diagram, every arrow labelled |
 | Code and docs disagree | The code wins for what exists. The docs win for intent. Report the difference and record it in the drift list in [../CLAUDE.md](../CLAUDE.md) |
 | Historical inputs | Everything in `reference/` is historical and never overrides a numbered file |
+| Role and organisation names | Code, data and paths use the generic roles `super_admin`, `admin`, `organizer`, `tabulator`, `publication` and the word team (D55 to D57). Prose may use the NDDU labels JPG, SSG, COA and TVP and the word department for the same things, as the deployment does through its branding ([28-glossary.md](28-glossary.md)). Change-log and decision rows keep the names of their time |
 | Human guides | Files in `guides/` explain, they never own a fact. A fact changes in its numbered file first, then the guide that repeats it in plain words. Internal IDs go in the closing "Sources" line only |

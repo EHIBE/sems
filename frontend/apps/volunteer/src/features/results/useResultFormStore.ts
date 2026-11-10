@@ -1,3 +1,4 @@
+import { tabulator } from '../../shared/branding';
 import type { VolunteerEvent } from '@sems/api-client';
 import { PHOTO_MAX_PER_PARENT, type Unsubscribe } from '@sems/offline-queue';
 import { defineStore } from 'pinia';
@@ -243,7 +244,9 @@ export const useResultFormStore = defineStore('result-form', () => {
         const state = scopeStateFor(roundId);
 
         if (state === null || state.edit === null) {
-            fail('The edit window has closed. Ask COA to correct the result.');
+            fail(
+                `The edit window has closed. Ask ${tabulator()} to correct the result.`,
+            );
 
             return;
         }

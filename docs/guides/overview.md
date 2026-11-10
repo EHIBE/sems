@@ -14,11 +14,14 @@ The idea is simple. A result is entered once at the venue, checked once by COA, 
 |---|---|---|
 | Volunteer | The volunteer app on their phone (`/volunteer`) | Send the final ranking of their event, with a photo of the score sheet. Works offline and sends when the signal returns |
 | Judge | The judge app on their phone (`/judge`) | Score each entry of a judged event (for example a pageant) with a handle and a PIN. Judges never see each other's scores |
-| COA member | The COA panel (`/coa`) | Check each result, then approve, correct, reject, lock or reopen it. Only COA can do this |
-| SSG officer | The SSG panel (`/ssg`) | Set up the edition, events, points tables, volunteers and judges. Watch the results come in |
-| TVP staff | The TVP panel (`/tvp`) | Follow the live feed and the standings, and copy summaries for posts |
-| JPG | The JPG panel (`/jpg`) | Run the system: accounts, health, backups, settings |
-| Anyone | The public page (`/`) | See the department standings once results are released |
+| COA member | The COA panel (`/tabulator`) | Check each result, then approve, correct, reject, lock or reopen it. Only COA can do this |
+| SSG officer | The SSG panel (`/organizer`) | Set up the edition, events, points tables, volunteers and judges. Watch the results come in |
+| TVP staff | The TVP panel (`/publication`) | Follow the live feed and the standings, and copy summaries for posts |
+| JPG | The JPG panel (`/admin`) | Run the system: accounts, health, backups, settings |
+| Super administrator | The JPG panel (`/admin`) | Everything JPG does, plus the names, logos and colours the system shows (**Branding**), and the other super administrator accounts |
+| Anyone | The public page (`/`) | See the team (department) standings once results are released |
+
+The system itself uses general names, so another school could use it: the admin, organizer, tabulator and publication panels. At NDDU they carry the JPG, SSG, COA and TVP names and logos, and the competing teams are the departments.
 
 ## How the pieces fit
 
@@ -44,9 +47,9 @@ As of 1 November 2026 the system is built and tested on the developers' machines
 
 | You are | Read |
 |---|---|
-| SSG officer | [SSG guide](role-ssg.md) |
-| COA member | [COA guide](role-coa.md) |
-| TVP staff | [TVP guide](role-tvp.md) |
+| SSG officer | [SSG guide](role-organizer.md) |
+| COA member | [COA guide](role-tabulator.md) |
+| TVP staff | [TVP guide](role-publication.md) |
 | Volunteer | [Volunteer guide](role-volunteer.md) |
 | Judge | [Judge guide](role-judge.md) |
 | Event-day operator | [Event-day checklist](event-day-checklist.md) |
@@ -54,4 +57,4 @@ As of 1 November 2026 the system is built and tested on the developers' machines
 | New JPG developer | [Developer onboarding](developer-onboarding.md) |
 | Whoever deploys or restores | [Deploy and restore](deploy-and-restore.md) |
 
-Sources: [01-prd.md](../01-prd.md), [04-architecture.md](../04-architecture.md), [15-roles-and-permissions.md](../15-roles-and-permissions.md), [21-delivery-plan.md](../21-delivery-plan.md), D1 to D17.
+Sources: [01-prd.md](../01-prd.md), [04-architecture.md](../04-architecture.md), [15-roles-and-permissions.md](../15-roles-and-permissions.md), [21-delivery-plan.md](../21-delivery-plan.md), D1 to D17, D55 to D58.

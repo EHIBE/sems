@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use App\Features\Accounts\Filament\Coa\Pages\ChangePassword as CoaChangePassword;
-use App\Features\Accounts\Filament\Jpg\Pages\ChangePassword as JpgChangePassword;
-use App\Features\Accounts\Filament\Ssg\Pages\ChangePassword as SsgChangePassword;
-use App\Features\Accounts\Filament\Support\RequirePasswordChange;
-use App\Features\Accounts\Filament\Tvp\Pages\ChangePassword as TvpChangePassword;
 use App\Features\Accounts\Tests\Support\AccountsTestSupport as Support;
+use App\Filament\Admin\Pages\ChangePassword as AdminChangePassword;
+use App\Filament\Components\Auth\RequirePasswordChange;
+use App\Filament\Organizer\Pages\ChangePassword as OrganizerChangePassword;
+use App\Filament\Publication\Pages\ChangePassword as PublicationChangePassword;
+use App\Filament\Tabulator\Pages\ChangePassword as TabulatorChangePassword;
 use App\Shared\Authorization\Role;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Route;
@@ -28,12 +28,12 @@ it('opens the change password page of the panel for its own role only', function
 
     get('/'.$panelId.'/change-password')->assertStatus($status);
 })->with([
-    'jpg administrator on jpg' => [Role::JpgAdmin, 'jpg', 200],
-    'ssg officer on ssg' => [Role::SsgOfficer, 'ssg', 200],
-    'coa member on coa' => [Role::CoaMember, 'coa', 200],
-    'tvp staff on tvp' => [Role::TvpStaff, 'tvp', 200],
-    'ssg officer on coa' => [Role::SsgOfficer, 'coa', 403],
-    'volunteer on jpg' => [Role::Volunteer, 'jpg', 403],
+    'admin on admin' => [Role::Admin, 'admin', 200],
+    'organizer on organizer' => [Role::Organizer, 'organizer', 200],
+    'tabulator on tabulator' => [Role::Tabulator, 'tabulator', 200],
+    'publication staff on publication' => [Role::Publication, 'publication', 200],
+    'organizer on tabulator' => [Role::Organizer, 'tabulator', 403],
+    'volunteer on admin' => [Role::Volunteer, 'admin', 403],
 ]);
 
 it('changes the own password through the action, clears the flag and keeps the session valid', function (string $panelId, Role $role, string $page): void {
@@ -56,18 +56,18 @@ it('changes the own password through the action, clears the flag and keeps the s
         ->and(Support::audit('account.updated'))->toHaveCount(1)
         ->and(Support::audit('account.updated')[0]['actor_id'])->toBe($user->id);
 })->with([
-    'jpg' => ['jpg', Role::JpgAdmin, JpgChangePassword::class],
-    'ssg' => ['ssg', Role::SsgOfficer, SsgChangePassword::class],
-    'coa' => ['coa', Role::CoaMember, CoaChangePassword::class],
-    'tvp' => ['tvp', Role::TvpStaff, TvpChangePassword::class],
+    'admin' => ['admin', Role::Admin, AdminChangePassword::class],
+    'organizer' => ['organizer', Role::Organizer, OrganizerChangePassword::class],
+    'tabulator' => ['tabulator', Role::Tabulator, TabulatorChangePassword::class],
+    'publication' => ['publication', Role::Publication, PublicationChangePassword::class],
 ]);
 
 it('shows errors on the right fields and changes nothing', function (array $input, string $field): void {
-    Filament::setCurrentPanel('coa');
-    $user = Support::userWithRole(Role::CoaMember);
+    Filament::setCurrentPanel('tabulator');
+    $user = Support::userWithRole(Role::Tabulator);
     actingAs($user);
 
-    Livewire::test(CoaChangePassword::class)
+    Livewire::test(TabulatorChangePassword::class)
         ->fillForm($input)
         ->call('save')
         ->assertHasFormErrors([$field]);
@@ -83,11 +83,11 @@ it('shows errors on the right fields and changes nothing', function (array $inpu
 
 it('applies the configured password rule to the new password', function (): void {
     Password::defaults(static fn (): Password => Password::min(12)->mixedCase()->letters()->numbers()->symbols());
-    Filament::setCurrentPanel('tvp');
-    $user = Support::userWithRole(Role::TvpStaff);
+    Filament::setCurrentPanel('publication');
+    $user = Support::userWithRole(Role::Publication);
     actingAs($user);
 
-    Livewire::test(TvpChangePassword::class)
+    Livewire::test(PublicationChangePassword::class)
         ->fillForm(['current_password' => 'password', 'password' => 'weakpass', 'password_confirmation' => 'weakpass'])
         ->call('save')
         ->assertHasFormErrors(['password']);
@@ -97,29 +97,29 @@ it('applies the configured password rule to the new password', function (): void
 
 it('sends a staff user who must change the password to the change password page', function (): void {
     Route::middleware(['web', 'auth', RequirePasswordChange::class])->get('/probe/coa-area', fn (): string => 'ok');
-    Filament::setCurrentPanel('coa');
-    $coa = Support::userWithRole(Role::CoaMember);
-    $coa->forceFill(['must_change_password' => true])->save();
-    actingAs($coa);
+    Filament::setCurrentPanel('tabulator');
+    $tabulator = Support::userWithRole(Role::Tabulator);
+    $tabulator->forceFill(['must_change_password' => true])->save();
+    actingAs($tabulator);
 
-    get('/probe/coa-area')->assertRedirect(route('filament.coa.pages.change-password'));
-    get('/coa/change-password')->assertOk();
+    get('/probe/coa-area')->assertRedirect(route('filament.tabulator.pages.change-password'));
+    get('/tabulator/change-password')->assertOk();
 });
 
 it('lets a staff user who already changed the password through', function (): void {
     Route::middleware(['web', 'auth', RequirePasswordChange::class])->get('/probe/coa-area', fn (): string => 'ok');
-    Filament::setCurrentPanel('coa');
-    actingAs(Support::userWithRole(Role::CoaMember));
+    Filament::setCurrentPanel('tabulator');
+    actingAs(Support::userWithRole(Role::Tabulator));
 
     get('/probe/coa-area')->assertOk();
 });
 
 it('lets the sign out and the page requests of the form pass while the password is pending', function (): void {
     Route::middleware(['web', 'auth', RequirePasswordChange::class])->post('/probe/coa-area', fn (): string => 'ok');
-    Filament::setCurrentPanel('coa');
-    $coa = Support::userWithRole(Role::CoaMember);
-    $coa->forceFill(['must_change_password' => true])->save();
-    actingAs($coa);
+    Filament::setCurrentPanel('tabulator');
+    $tabulator = Support::userWithRole(Role::Tabulator);
+    $tabulator->forceFill(['must_change_password' => true])->save();
+    actingAs($tabulator);
 
     post('/probe/coa-area')->assertOk();
 });

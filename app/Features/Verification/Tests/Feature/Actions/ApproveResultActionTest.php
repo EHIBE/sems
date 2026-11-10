@@ -37,11 +37,11 @@ it('approves a result, releases it after the edition delay and makes it the offi
     Event::fake([ResultApproved::class]);
     VerificationWorld::freezeClock('2026-12-14 06:00:00');
     $event = VerificationWorld::event();
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     $versionId = VerificationWorld::version($event);
-    VerificationWorld::open($coa, $versionId);
+    VerificationWorld::open($tabulator, $versionId);
 
-    $approved = verificationApproveAction()->execute($coa, new ApproveResultData($versionId, 1));
+    $approved = verificationApproveAction()->execute($tabulator, new ApproveResultData($versionId, 1));
 
     expect($approved->state)->toBe(VersionState::Approved);
     expect($approved->approvedAt?->toIso8601String())->toBe('2026-12-14T06:00:00+00:00');
@@ -59,14 +59,14 @@ it('approves a result, releases it after the edition delay and makes it the offi
 
     expect($approval->from_state)->toBe(VersionState::UnderReview);
     expect($approval->to_state)->toBe(VersionState::Approved);
-    expect($approval->decided_by)->toBe($coa->id);
+    expect($approval->decided_by)->toBe($tabulator->id);
 
     expect(AuditRows::actions())->toBe(['result.opened', 'result.approved', 'event.updated', 'standings.recomputed', 'standings.recomputed']);
 
     Event::assertDispatched(
         ResultApproved::class,
         static fn (ResultApproved $dispatched): bool => $dispatched->versionId === $versionId
-            && $dispatched->approvedByUserId === $coa->id
+            && $dispatched->approvedByUserId === $tabulator->id
             && $dispatched->eventId === $event->eventId
             && $dispatched->editionId === $event->editionId
             && $dispatched->releaseAt->toIso8601String() === '2026-12-14T08:00:00+00:00'
@@ -77,11 +77,11 @@ it('approves a result, releases it after the edition delay and makes it the offi
 
 it('recomputes the official standings so the approved ranking counts', function (): void {
     $event = VerificationWorld::event(entries: 3);
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     $versionId = VerificationWorld::version($event);
-    VerificationWorld::open($coa, $versionId);
+    VerificationWorld::open($tabulator, $versionId);
 
-    verificationApproveAction()->execute($coa, new ApproveResultData($versionId, 1));
+    verificationApproveAction()->execute($tabulator, new ApproveResultData($versionId, 1));
 
     $standings = resolve(StandingsQuery::class);
 
@@ -93,11 +93,11 @@ it('uses the release delay of the event when it has one and the edition default 
     VerificationWorld::freezeClock('2026-12-14 06:00:00');
     $editionId = VerificationWorld::activeEdition($editionDelay);
     $event = VerificationWorld::event($editionId, releaseDelayOverride: $override);
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     $versionId = VerificationWorld::version($event);
-    VerificationWorld::open($coa, $versionId);
+    VerificationWorld::open($tabulator, $versionId);
 
-    $approved = verificationApproveAction()->execute($coa, new ApproveResultData($versionId, 1));
+    $approved = verificationApproveAction()->execute($tabulator, new ApproveResultData($versionId, 1));
 
     expect($approved->releaseAt?->toIso8601String())->toBe($expected);
 })->with([
@@ -110,11 +110,11 @@ it('uses the release delay of the event when it has one and the edition default 
 it('points the round at a round result and leaves the final ranking and the standings alone', function (): void {
     $event = VerificationWorld::event();
     $roundId = VerificationWorld::round($event->eventId);
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     $versionId = VerificationWorld::version($event, roundId: $roundId);
-    VerificationWorld::open($coa, $versionId);
+    VerificationWorld::open($tabulator, $versionId);
 
-    $approved = verificationApproveAction()->execute($coa, new ApproveResultData($versionId, 1));
+    $approved = verificationApproveAction()->execute($tabulator, new ApproveResultData($versionId, 1));
 
     expect($approved->roundId)->toBe($roundId);
     expect(VerificationWorld::roundOfficialVersion($roundId))->toBe($versionId);
@@ -127,11 +127,11 @@ it('refuses a round result whose round belongs to another event and changes noth
     $event = VerificationWorld::event();
     $other = VerificationWorld::event();
     $foreignRound = VerificationWorld::round($other->eventId);
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     $versionId = VerificationWorld::version($event, roundId: $foreignRound);
-    VerificationWorld::open($coa, $versionId);
+    VerificationWorld::open($tabulator, $versionId);
 
-    $exception = Thrown::by(fn (): ResultVersionData => verificationApproveAction()->execute($coa, new ApproveResultData($versionId, 1)), ScopeMismatchException::class);
+    $exception = Thrown::by(fn (): ResultVersionData => verificationApproveAction()->execute($tabulator, new ApproveResultData($versionId, 1)), ScopeMismatchException::class);
 
     expect($exception->problemType()->status())->toBe(422);
     expect(VerificationWorld::stateOf($versionId))->toBe('under_review');
@@ -143,8 +143,8 @@ it('refuses a round result whose round belongs to another event and changes noth
 it('makes a member wait while another member holds the claim and lets the holder through', function (): void {
     $clock = VerificationWorld::freezeClock('2026-12-14 06:00:00');
     $event = VerificationWorld::event();
-    $holder = Users::coa();
-    $other = Users::coa();
+    $holder = Users::tabulator();
+    $other = Users::tabulator();
     $versionId = VerificationWorld::version($event);
     VerificationWorld::open($holder, $versionId);
     $clock->advance('+5 minutes');
@@ -158,8 +158,8 @@ it('makes a member wait while another member holds the claim and lets the holder
 it('lets any COA member approve once the claim has expired', function (): void {
     $clock = VerificationWorld::freezeClock('2026-12-14 06:00:00');
     $event = VerificationWorld::event();
-    $holder = Users::coa();
-    $other = Users::coa();
+    $holder = Users::tabulator();
+    $other = Users::tabulator();
     $versionId = VerificationWorld::version($event);
     VerificationWorld::open($holder, $versionId);
     $clock->advance('+10 minutes');
@@ -173,12 +173,12 @@ it('lets any COA member approve once the claim has expired', function (): void {
 
 it('waits for the score-sheet photos unless a waiver exists', function (): void {
     $event = VerificationWorld::event();
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     $versionId = VerificationWorld::version($event, photosExpected: 2);
-    VerificationWorld::open($coa, $versionId);
+    VerificationWorld::open($tabulator, $versionId);
     VerificationWorld::attach($versionId, 1);
 
-    $exception = Thrown::by(fn (): ResultVersionData => verificationApproveAction()->execute($coa, new ApproveResultData($versionId, 1)), PhotosPendingException::class);
+    $exception = Thrown::by(fn (): ResultVersionData => verificationApproveAction()->execute($tabulator, new ApproveResultData($versionId, 1)), PhotosPendingException::class);
 
     expect(Problems::errors($exception))->toHaveKey('photos');
     expect($exception->problemType()->status())->toBe(422);
@@ -186,23 +186,23 @@ it('waits for the score-sheet photos unless a waiver exists', function (): void 
 
     VerificationWorld::attach($versionId, 1);
 
-    expect(verificationApproveAction()->execute($coa, new ApproveResultData($versionId, 1))->state)->toBe(VersionState::Approved);
+    expect(verificationApproveAction()->execute($tabulator, new ApproveResultData($versionId, 1))->state)->toBe(VersionState::Approved);
 });
 
 it('approves without the photos once COA waived them', function (): void {
     $event = VerificationWorld::event();
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     $versionId = VerificationWorld::version($event, photosExpected: 3);
-    VerificationWorld::open($coa, $versionId);
+    VerificationWorld::open($tabulator, $versionId);
     DecisionFactory::new()->forVersion($versionId)->photoWaived('The sheet photo was lost in the rain.')->createOne();
 
-    expect(verificationApproveAction()->execute($coa, new ApproveResultData($versionId, 1))->state)->toBe(VersionState::Approved);
+    expect(verificationApproveAction()->execute($tabulator, new ApproveResultData($versionId, 1))->state)->toBe(VersionState::Approved);
 });
 
 it('shows the second member the current state when the result was already handled', function (): void {
     $event = VerificationWorld::event();
-    $first = Users::coa();
-    $second = Users::coa();
+    $first = Users::tabulator();
+    $second = Users::tabulator();
     $versionId = VerificationWorld::version($event);
     VerificationWorld::open($first, $versionId);
     verificationApproveAction()->execute($first, new ApproveResultData($versionId, 1));
@@ -216,12 +216,12 @@ it('shows the second member the current state when the result was already handle
 
 it('answers with the newest version when the expected number is stale', function (): void {
     $event = VerificationWorld::event();
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     VerificationWorld::version($event, VersionState::Rejected);
     $second = VerificationWorld::version($event, number: 2);
-    VerificationWorld::open($coa, $second, 2);
+    VerificationWorld::open($tabulator, $second, 2);
 
-    $exception = Thrown::by(fn (): ResultVersionData => verificationApproveAction()->execute($coa, new ApproveResultData($second, 1)), VersionConflictException::class);
+    $exception = Thrown::by(fn (): ResultVersionData => verificationApproveAction()->execute($tabulator, new ApproveResultData($second, 1)), VersionConflictException::class);
 
     expect(Problems::current($exception))->toBe(['version_number' => 2, 'state' => 'under_review']);
 });
@@ -230,7 +230,7 @@ it('refuses to approve a result nobody opened', function (): void {
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event);
 
-    $exception = Thrown::by(fn (): ResultVersionData => verificationApproveAction()->execute(Users::coa(), new ApproveResultData($versionId, 1)), VersionConflictException::class);
+    $exception = Thrown::by(fn (): ResultVersionData => verificationApproveAction()->execute(Users::tabulator(), new ApproveResultData($versionId, 1)), VersionConflictException::class);
 
     expect(Problems::current($exception))->toBe(['version_number' => 1, 'state' => 'submitted']);
 });
@@ -238,7 +238,7 @@ it('refuses to approve a result nobody opened', function (): void {
 it('refuses every actor but a COA member and writes a denied attempt', function (string $name): void {
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event);
-    VerificationWorld::open(Users::coa(), $versionId);
+    VerificationWorld::open(Users::tabulator(), $versionId);
 
     Thrown::by(fn (): ResultVersionData => verificationApproveAction()->execute(Users::named($name), new ApproveResultData($versionId, 1)), ForbiddenException::class);
 
@@ -249,17 +249,17 @@ it('refuses every actor but a COA member and writes a denied attempt', function 
     expect($denied[0]['subject_id'])->toBe($versionId);
     expect(VerificationWorld::stateOf($versionId))->toBe('under_review');
     expect(VerificationWorld::officialVersion($event->eventId))->toBeNull();
-})->with(['jpg_admin', 'ssg_officer', 'tvp_staff', 'volunteer', 'system', 'judge']);
+})->with(['admin', 'organizer', 'publication', 'volunteer', 'system', 'judge']);
 
 it('rolls everything back when the last step fails', function (): void {
     Event::fake([ResultApproved::class]);
     $event = VerificationWorld::event();
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     $versionId = VerificationWorld::version($event);
-    VerificationWorld::open($coa, $versionId);
+    VerificationWorld::open($tabulator, $versionId);
     app()->instance(AuditRecorder::class, new FailingAuditRecorder(resolve(AuditRecorder::class), AuditAction::StandingsRecomputed));
 
-    expect(fn (): ResultVersionData => verificationApproveAction()->execute($coa, new ApproveResultData($versionId, 1)))->toThrow(RuntimeException::class);
+    expect(fn (): ResultVersionData => verificationApproveAction()->execute($tabulator, new ApproveResultData($versionId, 1)))->toThrow(RuntimeException::class);
 
     expect(VerificationWorld::stateOf($versionId))->toBe('under_review');
     expect(VerificationWorld::officialVersion($event->eventId))->toBeNull();

@@ -19,5 +19,6 @@ final readonly class SnapshotInput
         public int $recentLimit,
         public int $noteHours,
         public string $timezone,
+        public string $tabulatorLabel,
     ) {}
 }

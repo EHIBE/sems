@@ -29,15 +29,15 @@ final readonly class SaveEntriesData
             }
 
             /** @var array<string, mixed> $row */
-            $department = Arr::get($row, 'department_id');
+            $team = Arr::get($row, 'team_id');
             $label = Arr::get($row, 'label');
 
-            if (! is_int($department) && (! is_string($department) || ! ctype_digit($department))) {
+            if (! is_int($team) && (! is_string($team) || ! ctype_digit($team))) {
                 continue;
             }
 
             $entries[] = new EntryInputData(
-                departmentId: (int) $department,
+                teamId: (int) $team,
                 label: is_string($label) ? $label : null,
             );
         }

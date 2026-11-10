@@ -14,7 +14,7 @@ use function Pest\Laravel\get;
 $panelCases = [];
 
 foreach (Role::cases() as $role) {
-    foreach (['jpg', 'ssg', 'coa', 'tvp'] as $panelId) {
+    foreach (['admin', 'organizer', 'tabulator', 'publication'] as $panelId) {
         foreach ([true, false] as $active) {
             $panelCases[$role->value.' on '.$panelId.($active ? ' while active' : ' while inactive')] = [
                 $role,
@@ -39,25 +39,25 @@ it('shows a volunteer a 403 page on every panel', function (string $path): void 
     actingAs(Support::userWithRole(Role::Volunteer));
 
     get($path)->assertForbidden();
-})->with(['/jpg', '/ssg', '/coa', '/tvp']);
+})->with(['/admin', '/organizer', '/tabulator', '/publication']);
 
 it('closes the panels of the other roles to a staff user', function (Role $role, string $path): void {
     actingAs(Support::userWithRole($role));
 
     get($path)->assertForbidden();
 })->with([
-    'ssg officer on coa' => [Role::SsgOfficer, '/coa'],
-    'coa member on ssg' => [Role::CoaMember, '/ssg'],
-    'tvp staff on jpg' => [Role::TvpStaff, '/jpg'],
-    'jpg administrator on coa' => [Role::JpgAdmin, '/coa'],
+    'organizer on tabulator' => [Role::Organizer, '/tabulator'],
+    'tabulator on organizer' => [Role::Tabulator, '/organizer'],
+    'publication staff on admin' => [Role::Publication, '/admin'],
+    'admin on tabulator' => [Role::Admin, '/tabulator'],
 ]);
 
 it('closes a panel to a deactivated staff user', function (): void {
-    $coa = User::factory()->coaMember()->inactive()->create();
+    $tabulator = User::factory()->tabulator()->inactive()->create();
 
-    actingAs($coa);
+    actingAs($tabulator);
 
-    get('/coa')->assertForbidden();
+    get('/tabulator')->assertForbidden();
 });
 
 it('lets an active staff user open the panel of their role', function (Role $role, string $path): void {
@@ -65,8 +65,8 @@ it('lets an active staff user open the panel of their role', function (Role $rol
 
     followingRedirects()->get($path)->assertOk();
 })->with([
-    'jpg administrator' => [Role::JpgAdmin, '/jpg'],
-    'ssg officer' => [Role::SsgOfficer, '/ssg'],
-    'coa member' => [Role::CoaMember, '/coa'],
-    'tvp staff' => [Role::TvpStaff, '/tvp'],
+    'admin' => [Role::Admin, '/admin'],
+    'organizer' => [Role::Organizer, '/organizer'],
+    'tabulator' => [Role::Tabulator, '/tabulator'],
+    'publication staff' => [Role::Publication, '/publication'],
 ]);

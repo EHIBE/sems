@@ -12,13 +12,13 @@ use Illuminate\Notifications\DatabaseNotification;
 it('marks the notifications of a rehearsal edition as rehearsal', function (): void {
     $rehearsal = MatrixWorld::create(rehearsal: true);
 
-    expect(Plans::plan(Plans::compose($rehearsal->event('result_approved')), 'coa')->isRehearsal)->toBeTrue();
+    expect(Plans::plan(Plans::compose($rehearsal->event('result_approved')), 'tabulator')->isRehearsal)->toBeTrue();
 });
 
 it('marks the notifications of a real edition as real', function (): void {
     $real = MatrixWorld::create();
 
-    expect(Plans::plan(Plans::compose($real->event('result_approved')), 'coa')->isRehearsal)->toBeFalse();
+    expect(Plans::plan(Plans::compose($real->event('result_approved')), 'tabulator')->isRehearsal)->toBeFalse();
 });
 
 it('delivers a rehearsal notification in app on the database and the private channels', function (): void {
@@ -28,7 +28,7 @@ it('delivers a rehearsal notification in app on the database and the private cha
     event($world->event('result_approved'));
 
     expect(DatabaseNotification::query()->count())->toBe(4);
-    expect($broadcaster->channelNames())->toContain('private-role.coa.'.$world->editionId);
+    expect($broadcaster->channelNames())->toContain('private-role.tabulator.'.$world->editionId);
 });
 
 it('logs no external channel attempt for a rehearsal edition', function (): void {

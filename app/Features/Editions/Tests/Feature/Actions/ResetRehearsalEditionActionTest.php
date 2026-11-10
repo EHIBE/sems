@@ -64,15 +64,15 @@ it('lets the system, an SSG officer and a JPG admin reset a rehearsal edition', 
     $edition = Edition::factory()->rehearsal()->createOne();
     $actor = match ($who) {
         'system' => ActorData::system(),
-        'ssg_officer' => Users::actor(Role::SsgOfficer),
-        default => Users::actor(Role::JpgAdmin),
+        'organizer' => Users::actor(Role::Organizer),
+        default => Users::actor(Role::Admin),
     };
 
     $purged = resetRehearsalAction([])->execute($actor, $edition->id);
 
     expect($purged)->toBe(0);
     expect(AuditLogReader::all()[0]['action'])->toBe('rehearsal.reset');
-})->with(['system', 'ssg_officer', 'jpg_admin']);
+})->with(['system', 'organizer', 'admin']);
 
 it('refuses everyone else and audits the attempt without running a purger', function (Role $role): void {
     $edition = Edition::factory()->rehearsal()->createOne();
@@ -88,8 +88,8 @@ it('refuses everyone else and audits the attempt without running a purger', func
     expect($log->calls)->toBe([]);
     expect(AuditLogReader::all()[0]['action'])->toBe('auth.denied');
 })->with([
-    'coa_member' => Role::CoaMember,
-    'tvp_staff' => Role::TvpStaff,
+    'tabulator' => Role::Tabulator,
+    'publication' => Role::Publication,
     'volunteer' => Role::Volunteer,
 ]);
 

@@ -49,7 +49,7 @@ it('breaks the overall score down by category in example H', function (): void {
     expect(Scene::row($result, 'BC')->totalPointsTenths)->toBe(554000);
 });
 
-it('gives every department that leads a category the full weight of it', function (): void {
+it('gives every team that leads a category the full weight of it', function (): void {
     $result = Scene::compute(WorkedExamples::exampleH(), scoring: Scene::percentage(WorkedExamples::weights(2500, 2500, 2500, 2500)));
 
     $socioCultural = static fn (string $code): int => Scene::row($result, $code)->categoryScores[2]->contributionHundredths;
@@ -105,7 +105,7 @@ it('rounds each contribution half up in integer hundredths of a percent', functi
     expect($scores[Scene::CEAT]->categories[1]->contributionHundredths)->toBe(0);
 });
 
-it('gives the same scores whatever order the weights and departments arrive in', function (): void {
+it('gives the same scores whatever order the weights and teams arrive in', function (): void {
     $weights = [new CategoryWeightData(1, 'Sports', 4000), new CategoryWeightData(2, 'Academic', 3500), new CategoryWeightData(3, 'Hiyas', 2500)];
     $tenths = [Scene::BC => [1 => 70, 2 => 10], Scene::CEAT => [1 => 30, 3 => 90], Scene::CEAS => [2 => 40, 3 => 15]];
     $engine = new ComputeOverallScores;
@@ -113,7 +113,7 @@ it('gives the same scores whatever order the weights and departments arrive in',
     $forward = $engine->execute($tenths, $weights);
     $backward = $engine->execute(array_reverse($tenths, true), array_reverse($weights));
 
-    foreach ($forward as $departmentId => $score) {
-        expect($backward[$departmentId])->toEqual($score);
+    foreach ($forward as $teamId => $score) {
+        expect($backward[$teamId])->toEqual($score);
     }
 });

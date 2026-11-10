@@ -288,7 +288,7 @@ it('lets SSG or JPG unlock a locked handle at once', function (): void {
     $seat = $scene->seat();
     judgingFailures($scene, $seat->handle, 5);
 
-    resolve(UnlockJudgeAccountAction::class)->execute(JudgingWorld::ssg(), $seat->judgeId);
+    resolve(UnlockJudgeAccountAction::class)->execute(JudgingWorld::organizer(), $seat->judgeId);
 
     expect(resolve(LoginJudgeAction::class)->execute(judgingLogin($seat->handle, $seat->pin))->handle)->toBe($seat->handle);
 });

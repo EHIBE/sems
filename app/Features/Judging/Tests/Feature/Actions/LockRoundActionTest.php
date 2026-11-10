@@ -209,10 +209,10 @@ it('keeps a lock out of reach of anyone but a judge', function (): void {
     $scene = JudgingWorld::scene();
     $seat = $scene->seat();
     JudgingFlow::save($seat, $scene->roundId(), $scene->scores(8000));
-    $coa = JudgingWorld::user(Role::CoaMember);
+    $tabulator = JudgingWorld::user(Role::Tabulator);
 
     $exception = Thrown::by(
-        fn () => resolve(LockRoundAction::class)->execute($coa, new LockRoundData($seat->context(), $scene->roundId())),
+        fn () => resolve(LockRoundAction::class)->execute($tabulator, new LockRoundData($seat->context(), $scene->roundId())),
         ForbiddenException::class,
     );
 

@@ -9,10 +9,10 @@ final readonly class EntryData
     public function __construct(
         public int $id,
         public int $eventId,
-        public int $departmentId,
-        public string $departmentCode,
-        public string $departmentName,
+        public int $teamId,
+        public string $teamCode,
         public string $teamName,
+        public string $squadName,
         public ?string $label,
         public ?string $colorFill = null,
         public ?string $colorText = null,

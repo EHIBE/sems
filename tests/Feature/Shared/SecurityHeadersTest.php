@@ -25,7 +25,7 @@ it('sends a strict report-only policy for the public page', function (): void {
 });
 
 it('allows what the panels need in their own policy', function (): void {
-    $policy = (string) get('/jpg/login')->headers->get('Content-Security-Policy-Report-Only');
+    $policy = (string) get('/admin/login')->headers->get('Content-Security-Policy-Report-Only');
 
     expect($policy)->toContain("'unsafe-eval'")
         ->and($policy)->toContain("frame-ancestors 'none'");

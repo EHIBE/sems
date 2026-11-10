@@ -11,7 +11,7 @@ final class NotificationLogEntryPolicy
 {
     public function viewAny(Actor $user): bool
     {
-        return $user->toActorData()->hasRole(Role::JpgAdmin);
+        return $user->toActorData()->hasRole(Role::Admin);
     }
 
     public function view(Actor $user): bool

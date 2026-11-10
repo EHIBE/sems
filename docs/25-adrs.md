@@ -4,9 +4,9 @@
 |---|---|
 | Topic | The record of architecture decisions with their status, reasons and rejected options |
 | Answers | Why a technology or structure was chosen. Which decision replaced which. What was rejected |
-| Owns IDs | `ADR-01` to `ADR-43` |
-| Related | [26-decisions.md](26-decisions.md) (product and process decisions D1 to D52), [06-tech-stack.md](06-tech-stack.md), [04-architecture.md](04-architecture.md) |
-| Status | ADR-01 to ADR-43, checked 2026-11-01. ADR-34 lists the SEMS-18 contracts (2026-11-02). ADR-39 notes the SEMS-19 republish (2026-11-03, D52). Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections L, N and O |
+| Owns IDs | `ADR-01` to `ADR-44` |
+| Related | [26-decisions.md](26-decisions.md) (product and process decisions D1 to D58), [06-tech-stack.md](06-tech-stack.md), [04-architecture.md](04-architecture.md) |
+| Status | ADR-01 to ADR-44, checked 2026-11-01. ADR-34 lists the SEMS-18 contracts (2026-11-02). ADR-39 notes the SEMS-19 republish (2026-11-03, D52). ADR-44 moves the panel code to `app/Filament` (2026-11-09, SEMS-33, D54). Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections L, N, O and R |
 
 A superseded ADR keeps its number and its text. The status column says what replaced it. IDs are never reused.
 
@@ -80,6 +80,12 @@ The off-server destination is not chosen (OI-79), so by default the archives sta
 | ADR-42 | Accepted | The Verification Actions that change a result take the row lock of the result version before they decide. `ApproveResultAction`, `CorrectResultAction`, `RejectResultAction`, `WaivePhotosAction`, `OpenResultAction` and `ReleaseClaimAction` read the version through `Subjects::lockedVersion`, which calls `ResultVersions::findForUpdate` (`SELECT ... FOR UPDATE`), and the claim through `Claims::findForUpdate`. [Detail](#adr-42) | Checking the expected number on an unlocked read leaves a window in which two members both pass the check and both write. The lock closes the window at the cost of one row lock per decision | Optimistic concurrency alone (the TB-2 text) |
 | ADR-43 | Accepted | Revoking access rotates the remember token and ends web sessions. `AccountAccessRevoker::revoke` deletes the account's tokens, and with `endSessions` (the default) deletes its rows in `sessions` and replaces `remember_token`. [Detail](#adr-43) | A remember cookie outlives a deleted session. After a password change, an old session on another device must not stay signed in | Deleting the current session as well, which would sign the person out of the page they just used |
 
+## Decisions added in SEMS-33
+
+| ADR | Status | Decision | Reason | Rejected options |
+|---|---|---|---|---|
+| ADR-44 | Accepted. Amends ADR-01 and ADR-34 for panel code, replaces the TB-11 rule FEA-10 | Panel code lives in `app/Filament/{Admin,Organizer,Tabulator,Publication}` and `app/Filament/Components/<Kind>`, and the Filament forms, tables and infolists are built by traits on the feature's models. [Detail](#adr-44) | The owner asked for the layout of the team's payment-gateway project (decisions 3 and 4, 2026-11-09, D54). One folder per panel makes each panel readable on its own, and shared helpers that had been copied across features are merged once | Keeping `app/Features/*/Filament/<Panel>` with `FeaturePanelDiscovery` (the TB-11 layout). Putting the form and table definitions in the resource classes instead of the model traits |
+
 ## Details
 
 The full text of each ADR whose cells were too long for its table. The table keeps the first sentence.
@@ -111,7 +117,7 @@ Reason:
 Decision:
 
 - The allowed cross-feature dependencies are the map in `tests/Architecture/FeatureMap.php`.
-- For every feature, a generated `arch()` test forbids the internal namespaces (`Api`, `Filament`, `Listeners`, `Models`, `Policies`, `Providers`) of every other feature, and forbids the public namespaces (`Actions`, `Contracts`, `DTOs`, `Enums`, `Events`, `Exceptions`) of every feature the map does not list for it.
+- For every feature, a generated `arch()` test forbids the internal namespaces (`Api`, `Listeners`, `Models`, `Policies`, `Providers`; `Filament` until SEMS-33, ADR-44) of every other feature, and forbids the public namespaces (`Actions`, `Contracts`, `DTOs`, `Enums`, `Events`, `Exceptions`) of every feature the map does not list for it.
 - Notifications and Health may import the `Events` of any feature.
 - Where a lower feature must ask a question only a higher feature can answer, it declares the contract and binds a null default, and the higher feature rebinds it in `boot` (`EventResultGuard`, `RejectionReasons`, `EditionCloseGuard`).
 - SEMS-18 (D51) uses the same rule without a new edge. Editions declares `OverallScoring` (bound in Editions), `EditionScoringFacts` (bound by Events to `EloquentEditionScoringFacts`) and `StandingsRefresh` (bound by Standings to `RecomputeAfterScoringChange`). The last two have no null default in Editions, so a missing binding fails when the Action is resolved instead of saving without its checks or its recompute.
@@ -173,7 +179,7 @@ Decision:
 - A run that finds no snapshot of the current edition removes the file and writes a `release.run` audit row (reason `snapshot_file_removed`).
 - When the edition is closed it writes one final snapshot. `/board/standings.json` is served by nginx from the file and falls back to the application on a 404, which answers from the file only when its `edition.id` is the current edition's, then from the newest row, then 404.
 - A rehearsal edition is never released
-- Since D52 (SEMS-19) a department or category save also appends a `published_snapshots` row through `RepublishSnapshotAction`: the last released standings with only the department and category identity refreshed, written through the same atomic file path, with no `ReleaseCompleted` ([14-public-ranking.md](14-public-ranking.md#republish-after-a-department-or-category-change))
+- Since D52 (SEMS-19) a department or category save also appends a `published_snapshots` row through `RepublishSnapshotAction`: the last released standings with only the department and category identity refreshed, written through the same atomic file path, with no `ReleaseCompleted` ([14-public-ranking.md](14-public-ranking.md#republish-after-a-team-or-category-change))
 
 ### ADR-40
 
@@ -210,3 +216,15 @@ Decision:
 - Deactivation, a role change and a password reset use it.
 - A password change from the panel (`ChangePasswordAction` with `ChangePasswordData::keepSessionId`) ends every other web session of the account and rotates the remember token, and keeps the current session.
 - A password change through the API carries a token id instead (`keepTokenId`) and leaves the web sessions alone, because a volunteer has none
+
+### ADR-44
+
+Decision:
+
+- Panel code moved out of `app/Features/*/Filament` into `app/Filament/<Panel>/{Resources,Pages,Widgets,Livewire}` for the panels `Admin`, `Organizer`, `Tabulator` and `Publication`, and into `app/Filament/Components/<Kind>` for what panels share (`Actions`, `Auth`, `Concerns`, `Filters`, `Forms`, `Infolists`, `Labels`, `Livewire`, `Notification`, `Pages`, `Panel`, `Queries`, `Resources`, `Support`, `Tables`, `Widgets`). `app/Shared/Filament` moved to `app/Filament/Components/Panel`.
+- A resource is `Resources/<Plural>/` with `<Name>Resource.php`, `Pages`, `Schemas/<Name>Form.php`, `Tables/<Name>Table.php` and `RelationManagers`. `Schemas` and `Tables` hold a thin `configure()` that calls static methods of the model (`getForm`, `getTableSchema`, `getFilters`, `getInfolist`, and named variants such as `getVolunteerForm`), defined in `app/Features/<Feature>/Models/Traits/{Forms,Tables,Infolists}/<Model>{Form,Table,Infolist}Trait.php`.
+- `FeaturePanelDiscovery` was deleted. `App\Providers\Filament\FeaturePanelProvider` discovers `app/Filament/<Panel>/{Resources,Pages,Widgets,Livewire}`. `tests/Spikes/FeaturePanelDiscoveryTest.php` became `tests/Spikes/PanelFolderDiscoveryTest.php`.
+- Panel tests live in `app/Filament/<Panel>/Tests`, `app/Filament/Components/<Kind>/Tests` and `app/Filament/Tests`, never in a discovered folder, because Filament loads every file there. `StructureTest` enforces it.
+- `tests/Architecture/FilamentLayoutTest.php`: `App\Filament` never uses `DB`, `ConnectionInterface` or `AuditRecorder`; a feature reaches `App\Filament` only from its `Models\Traits`; model traits never write and never call the feature's Actions. `ClassRules::forbiddenGlobalFolders` no longer lists `Filament`, and `FeatureMap` no longer counts `Filament` as a feature-internal namespace.
+- Duplicate helpers were merged on the way: `PanelActor`, `HaltsOnProblem`, the problem notifications (`ProblemNotification`, `EventProblemNotification`, `DetailedProblemNotification`) and the action feedback classes (`ActionFeedback` and its variants).
+- Panel code is no longer inside a feature, so the feature isolation test does not cover it. It reads feature models directly and must write only through Actions, which `FilamentLayoutTest` enforces

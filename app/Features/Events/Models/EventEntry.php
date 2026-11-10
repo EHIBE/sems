@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /**
  * @property int $id
  * @property int $event_id
- * @property int $department_id
+ * @property int $team_id
  * @property string|null $label
  * @property string|null $label_key
  * @property string|null $participant_names
@@ -31,7 +31,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  *
  * @mixin \Eloquent
  */
-#[Fillable(['event_id', 'department_id', 'label'])]
+#[Fillable(['event_id', 'team_id', 'label'])]
 final class EventEntry extends Model
 {
     /** @use HasFactory<EventEntryFactory> */
@@ -61,7 +61,7 @@ final class EventEntry extends Model
     {
         return [
             'event_id' => 'integer',
-            'department_id' => 'integer',
+            'team_id' => 'integer',
         ];
     }
 }

@@ -12,13 +12,15 @@
     <span class="sems-band-rule" aria-hidden="true"></span>
 
     <span class="sems-bib-plate sems-band-plate">
-        <img
-            src="{{ asset($staffPanel->logoPath()) }}"
-            alt="{{ $staffPanel->organisation() }} logo"
-            class="sems-band-org-logo"
-            width="160"
-            height="160"
-        />
+        @if ($staffPanel->logoUrl() !== null)
+            <img
+                src="{{ $staffPanel->logoUrl() }}"
+                alt="{{ $staffPanel->organisation() }} logo"
+                class="sems-band-org-logo"
+                width="160"
+                height="160"
+            />
+        @endif
     </span>
 
     <span class="sems-band-text">

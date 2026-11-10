@@ -12,6 +12,20 @@ enum SettingGroup: string
     case Thresholds = 'thresholds';
     case Flags = 'flags';
     case Privacy = 'privacy';
+    case BrandingOrganisation = 'branding_organisation';
+    case BrandingAdmin = 'branding_admin';
+    case BrandingOrganizer = 'branding_organizer';
+    case BrandingTabulator = 'branding_tabulator';
+    case BrandingPublication = 'branding_publication';
+    case BrandingRoles = 'branding_roles';
+
+    /**
+     * @return array<int, self>
+     */
+    public static function branding(): array
+    {
+        return [self::BrandingOrganisation, self::BrandingAdmin, self::BrandingOrganizer, self::BrandingTabulator, self::BrandingPublication, self::BrandingRoles];
+    }
 
     /**
      * @return array<int, SettingKey>
@@ -39,6 +53,7 @@ enum SettingGroup: string
             self::Privacy => [
                 SettingKey::PrivacyNotice,
             ],
+            default => array_values(array_filter(SettingKey::cases(), fn (SettingKey $key): bool => self::forKey($key) === $this)),
         };
     }
 
@@ -48,13 +63,18 @@ enum SettingGroup: string
     public function editors(): array
     {
         return match ($this) {
-            self::Thresholds, self::Flags => [Role::JpgAdmin],
-            self::Privacy => [Role::SsgOfficer, Role::JpgAdmin],
+            self::Thresholds, self::Flags => [Role::Admin],
+            self::Privacy => [Role::Organizer, Role::Admin],
+            default => [Role::SuperAdmin],
         };
     }
 
     public static function forKey(SettingKey $key): self
     {
+        if ($key->isBranding()) {
+            return self::brandingGroupOf($key);
+        }
+
         return match ($key) {
             SettingKey::VerificationSlaMinutes,
             SettingKey::VerificationClaimMinutes,
@@ -63,13 +83,8 @@ enum SettingGroup: string
             SettingKey::HealthFailedJobsThreshold,
             SettingKey::HealthReleaseLagMinutes,
             SettingKey::HealthSchedulerStaleMinutes => self::Thresholds,
-            SettingKey::FlagReverbNotifications,
-            SettingKey::FlagDatabaseNotifications,
-            SettingKey::FlagRehearsalVisible,
-            SettingKey::FlagMaintenanceBanner,
-            SettingKey::MaintenanceBannerText,
-            SettingKey::FlagFrequentBackups => self::Flags,
             SettingKey::PrivacyNotice => self::Privacy,
+            default => self::Flags,
         };
     }
 
@@ -79,6 +94,12 @@ enum SettingGroup: string
             self::Thresholds => 'Timeouts and thresholds',
             self::Flags => 'Feature flags',
             self::Privacy => 'Privacy notice',
+            self::BrandingOrganisation => 'Organisation and public page',
+            self::BrandingAdmin => 'Admin panel',
+            self::BrandingOrganizer => 'Organizer panel',
+            self::BrandingTabulator => 'Tabulator panel',
+            self::BrandingPublication => 'Publication panel',
+            self::BrandingRoles => 'Role labels',
         };
     }
 
@@ -88,6 +109,21 @@ enum SettingGroup: string
             self::Thresholds => 'Timeouts and alert thresholds used by the system.',
             self::Flags => 'Switch notification channels, rehearsal visibility, the maintenance banner and frequent backups on or off.',
             self::Privacy => 'Shown on the staff login page, on the first login of volunteers and judges, and in the public page footer.',
+            self::BrandingOrganisation => 'The host organisation, and the title and logo of the public standings page.',
+            self::BrandingRoles => 'How each role is named on staff screens, in the volunteer and judge apps and on the public page.',
+            default => 'The name, description, logo and accent colours people see on this panel.',
+        };
+    }
+
+    private static function brandingGroupOf(SettingKey $key): self
+    {
+        return match (true) {
+            str_starts_with($key->value, 'branding.panel.admin.') => self::BrandingAdmin,
+            str_starts_with($key->value, 'branding.panel.organizer.') => self::BrandingOrganizer,
+            str_starts_with($key->value, 'branding.panel.tabulator.') => self::BrandingTabulator,
+            str_starts_with($key->value, 'branding.panel.publication.') => self::BrandingPublication,
+            str_starts_with($key->value, 'branding.role.') => self::BrandingRoles,
+            default => self::BrandingOrganisation,
         };
     }
 }

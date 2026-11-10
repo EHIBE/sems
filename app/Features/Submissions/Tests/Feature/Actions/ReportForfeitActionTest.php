@@ -154,7 +154,7 @@ it('refuses the staff roles and audits the denied attempt', function (Role $role
 
     expect($audit)->toHaveCount(1)
         ->and($audit[0]['reason'])->toBe('submissions.report_forfeit');
-})->with([Role::JpgAdmin, Role::SsgOfficer, Role::CoaMember, Role::TvpStaff]);
+})->with([Role::Admin, Role::Organizer, Role::Tabulator, Role::Publication]);
 
 it('rolls the report back and dispatches nothing when the audit row cannot be written', function (): void {
     Event::fake([ForfeitReported::class]);

@@ -6,22 +6,22 @@ import {
     idSchema,
 } from './common';
 
-export const departmentColorsSchema = z.object({
+export const teamColorsSchema = z.object({
     fill: z.string().nullable(),
     text: z.string().nullable(),
     outline: z.string().nullable(),
 });
 
-export const publicDepartmentSchema = z.object({
+export const publicTeamSchema = z.object({
     code: z.string(),
     name: z.string(),
-    team_name: z.string(),
-    colors: departmentColorsSchema,
+    squad_name: z.string(),
+    colors: teamColorsSchema,
 });
 
 export const publicStandingSchema = z.object({
     rank: idSchema,
-    department: publicDepartmentSchema,
+    team: publicTeamSchema,
     points: decimalSchema,
     gold: countSchema,
     silver: countSchema,

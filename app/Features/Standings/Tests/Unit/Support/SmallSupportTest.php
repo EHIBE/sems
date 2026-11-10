@@ -6,10 +6,10 @@ use App\Features\Events\Enums\TiePolicy;
 use App\Features\Standings\DTOs\StandingsData;
 use App\Features\Standings\DTOs\TiedGroupData;
 use App\Features\Standings\Enums\StandingView;
-use App\Features\Standings\Filament\Support\TieDecisionFormData;
 use App\Features\Standings\Support\PointsText;
 use App\Features\Standings\Support\TiedGroups;
 use App\Features\Standings\Tests\Support\Scene;
+use App\Filament\Components\Forms\TieDecisionFormData;
 use Carbon\CarbonImmutable;
 
 it('writes points in tenths as decimal text without a float', function (int $tenths, string $text): void {
@@ -24,7 +24,7 @@ it('writes points in tenths as decimal text without a float', function (int $ten
     'a correction' => [-15, '-1.5'],
 ]);
 
-it('finds the groups of departments that share a rank and no rule separates', function (): void {
+it('finds the groups of teams that share a rank and no rule separates', function (): void {
     $result = Scene::compute([Scene::event(1, [Scene::BC => 1, Scene::CEAT => 1, Scene::CEAS => 3, Scene::SHS => 4, Scene::CHS => 4], Scene::points(10, 10, 6, 4, 4), tie: TiePolicy::ShareHigher)]);
     $standings = new StandingsData(1, StandingView::Official, CarbonImmutable::parse('2026-12-14 04:00:00', 'UTC'), str_repeat('a', 64), $result->rows, $result->events);
 
@@ -32,7 +32,7 @@ it('finds the groups of departments that share a rank and no rule separates', fu
 
     expect(array_map(static fn (TiedGroupData $group): string => $group->label(), $groups))->toBe(['Rank 1: BC, CEAT', 'Rank 4: SHS, CHS']);
     expect(array_map(static fn (TiedGroupData $group): string => $group->key(), $groups))->toBe(['1,2', '4,5']);
-    expect(array_map(static fn (TiedGroupData $group): string => implode(',', $group->departmentIds), $groups))->toBe(['1,2', '4,5']);
+    expect(array_map(static fn (TiedGroupData $group): string => implode(',', $group->teamIds), $groups))->toBe(['1,2', '4,5']);
     expect($standings->hasTie())->toBeTrue();
 });
 
@@ -56,14 +56,14 @@ it('reads whole numbers out of a form value the way the repeater and the select 
 ]);
 
 it('builds the tie decision from the form state and turns a reason that is not text into an empty one', function (): void {
-    $data = TieDecisionFormData::from(7, ['group' => '2,5', 'order' => ['k1' => ['department_id' => 5], 'k2' => ['department_id' => '2']], 'reason' => 'COA reviewed the photographed sheets.']);
+    $data = TieDecisionFormData::from(7, ['group' => '2,5', 'order' => ['k1' => ['team_id' => 5], 'k2' => ['team_id' => '2']], 'reason' => 'COA reviewed the photographed sheets.']);
 
     expect($data->editionId)->toBe(7);
-    expect($data->departmentIds)->toBe([2, 5]);
+    expect($data->teamIds)->toBe([2, 5]);
     expect($data->decidedOrder)->toBe([5, 2]);
     expect($data->reason)->toBe('COA reviewed the photographed sheets.');
-    expect(TieDecisionFormData::from(7, ['order' => [5, '2', ['department_id' => 'x'], ['other' => 1], null]])->decidedOrder)->toBe([5, 2]);
+    expect(TieDecisionFormData::from(7, ['order' => [5, '2', ['team_id' => 'x'], ['other' => 1], null]])->decidedOrder)->toBe([5, 2]);
     expect(TieDecisionFormData::from(7, ['order' => 'not a list'])->decidedOrder)->toBe([]);
     expect(TieDecisionFormData::from(7, ['reason' => ['not', 'text']])->reason)->toBe('');
-    expect(TieDecisionFormData::from(7, [])->departmentIds)->toBe([]);
+    expect(TieDecisionFormData::from(7, [])->teamIds)->toBe([]);
 });

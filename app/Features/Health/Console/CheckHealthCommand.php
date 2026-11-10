@@ -12,7 +12,7 @@ final class CheckHealthCommand extends Command
 {
     protected $signature = 'sems:health:check';
 
-    protected $description = 'Alert JPG when the release lags, jobs fail or the scheduler stops';
+    protected $description = 'Alert the admins when the release lags, jobs fail or the scheduler stops';
 
     public function handle(EvaluateHealthAlertsAction $action): int
     {

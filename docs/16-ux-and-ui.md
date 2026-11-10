@@ -7,7 +7,7 @@
 | Owns IDs | Screens `SC-*`, rules `UX-01` to `UX-06` |
 | Decisions | D16, D18, D48, D51 in [26-decisions.md](26-decisions.md). Open: OI-23 (official colours), OI-51 (logo permission), OI-89 (logo clear space, minimum size and misuse), OI-90 (empty privacy notice) |
 | Related | [14-public-ranking.md](14-public-ranking.md), [02-functional-requirements.md](02-functional-requirements.md), [03-non-functional-requirements.md](03-non-functional-requirements.md), [../DESIGN.md](../DESIGN.md) (design system record), [../PRODUCT.md](../PRODUCT.md) (product record for design work) |
-| Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01, and the overall scoring screens added on 2026-11-02 (SEMS-18). History in [30-change-log.md](30-change-log.md) sections L and N |
+| Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01, and the overall scoring screens added on 2026-11-02 (SEMS-18). Panel paths, panel code paths, the Branding page and branded labels, logos and accents as of 2026-11-09 (SEMS-33, D55, D58). History in [30-change-log.md](30-change-log.md) sections L and N |
 
 ## Rules
 
@@ -18,16 +18,17 @@
 | UX-03 | Status is always visible. Badges use text plus icon plus colour |
 | UX-04 | Unverified is loud. Staff screens mark it clearly. The public page never shows it |
 | UX-05 | UI chrome is NDDU green and gold. Team colours carry data only (D16) |
-| UX-06 | Filament panels keep NDDU green as the primary colour. Each panel gets a 4 px top bar in its organisation colour and its organisation logo. As built in SEMS-15 the logo sits on a white bib plate in the green header band (`resources/views/filament/panel/band.blade.php`), not in the sidebar. A panel provider sets this with `colors()`, `brandLogo()`, `viteTheme()` and render hooks (all exist in the installed Filament 5.10.1) |
+| UX-06 | Filament panels keep NDDU green as the primary colour. Each panel gets a 4 px top bar in its accent colour and its organisation logo, both from branding since SEMS-33 (D58). As built in SEMS-15 the logo sits on a white bib plate in the green header band (`resources/views/filament/panel/band.blade.php`), not in the sidebar. A panel provider sets this with `colors()`, `brandLogo()`, `viteTheme()` and render hooks (all exist in the installed Filament 5.10.1) |
 
 ## URL map
 
 | Surface | Path on one domain (example `sems.nddu.edu.ph`, OI-26) |
 |---|---|
-| JPG panel | `/jpg` |
-| SSG panel | `/ssg` |
-| COA panel | `/coa` |
-| TVP panel | `/tvp` |
+| Admin panel (NDDU: JPG) | `/admin`, `/jpg` until SEMS-33 |
+| Organizer panel (NDDU: SSG) | `/organizer`, `/ssg` until SEMS-33 |
+| Tabulator panel (NDDU: COA) | `/tabulator`, `/coa` until SEMS-33 |
+| Publication panel (NDDU: TVP) | `/publication`, `/tvp` until SEMS-33 |
+| Branding logos | `/branding/{file}` |
 | Volunteer PWA | `/volunteer` |
 | Judge PWA | `/judge` |
 | Public page (Inertia) | `/` (root) |
@@ -86,15 +87,15 @@ One domain removes CORS problems and lets cookie sessions and tokens coexist.
 | SC-PUB-01 | Public | Standings and recent results | Anyone | M |
 | SC-PUB-02 | Public | Category tabs | Anyone | R2 |
 
-Built screens that have no SC id yet (read from `app/Features/*/Filament/<Panel>` and the PWA routers on 2026-11-01). The on-screen labels are in quotes.
+Built screens that have no SC id yet (read from `app/Filament/<Panel>` and the PWA routers on 2026-11-01, paths and the Branding page re-read 2026-11-09). The SC ids keep their organisation prefixes (SC-SSG, SC-COA, SC-TVP, SC-JPG), which name the organizer, tabulator, publication and admin panels. The on-screen labels are in quotes.
 
 | Surface | Screens |
 |---|---|
 | Every panel | "Change password" (`/{panel}/change-password`), the notification bell, the dashboard |
-| JPG | "System health", "Backups", "Failed jobs", "Notification log", "Audit log", "System settings" |
-| SSG | "Rounds", "Standings" (Official and Projected tabs), "COA activity", "Judging progress", "Unlock requests", "Privacy notice", "Sessions calendar" |
-| COA | "Event lifecycle", "Events" (read-only), "Unlock requests", "Dashboard" (`/coa/dashboard`) |
-| TVP | "Events" (read-only), "Judging progress" (read-only), "COA activity", "Dashboard" (`/tvp/dashboard`) |
+| JPG | "System health", "Backups", "Failed jobs", "Notification log", "Audit log", "System settings", "Branding" (`/admin/branding`, `super_admin` only, D58) |
+| SSG | "Rounds", "Standings" (Official and Projected tabs), "COA activity" (`/organizer/tabulator-activity`, labelled with the tabulator panel label from branding), "Judging progress", "Unlock requests", "Privacy notice", "Sessions calendar" |
+| COA | "Event lifecycle", "Events" (read-only), "Unlock requests", "Dashboard" (`/tabulator/dashboard`) |
+| TVP | "Events" (read-only), "Judging progress" (read-only), "COA activity", "Dashboard" (`/publication/dashboard`) |
 | Volunteer app | "Change password", "Privacy notice", "Account", "History". The outbox is labelled "Queue" (`/queue`) and the home screen "My events" |
 | Judge app | "Privacy notice", "Account", and the outbox labelled "Unsent scores" (`/queue`) |
 
@@ -102,10 +103,10 @@ Labels that differ from the inventory above: SC-SSG-09 is "Result monitor", SC-T
 
 ## Navigation rules
 
-- COA panel opens on the queue. A badge on the menu shows the count, in the warning colour when a result is overdue. As built since SEMS-15 `/coa` redirects to the verification queue (`/coa/queue`) and the COA dashboard is at `/coa/dashboard`.
-- SSG panel opens on the dashboard with "awaiting results" highlighted. As built the "Awaiting results" widget is the first one on `/ssg`.
-- TVP panel opens on the live feed. As built since SEMS-15 `/tvp` redirects to the live feed (`/tvp/result-feed`) and the TVP dashboard is at `/tvp/dashboard`.
-- JPG panel opens on its dashboard at `/jpg`, led by the health widget.
+- COA panel opens on the queue. A badge on the menu shows the count, in the warning colour when a result is overdue. As built since SEMS-15 `/tabulator` redirects to the verification queue (`/tabulator/queue`) and the COA dashboard is at `/tabulator/dashboard`.
+- SSG panel opens on the dashboard with "awaiting results" highlighted. As built the "Awaiting results" widget is the first one on `/organizer`.
+- TVP panel opens on the live feed. As built since SEMS-15 `/publication` redirects to the live feed (`/publication/result-feed`) and the TVP dashboard is at `/publication/dashboard`.
+- JPG panel opens on its dashboard at `/admin`, led by the health widget.
 - Volunteer PWA opens on Today. A sticky banner shows the outbox count when above zero.
 - Judge PWA opens on the one active round when only one exists.
 
@@ -155,7 +156,7 @@ Brand gold on white as text is 2.52, so gold is never used as text on white. Bra
 | `brand-green` | `#3DBE7A` | 7.79 |
 | `brand-gold` | `#E8B04A` | 9.46 |
 
-**Panel identity cue (subtle, D16).** All panels keep NDDU green as the primary color. Each panel gets a 4 px top bar and its org logo, which is in the header band since SEMS-15 (UX-06). The table below is the TB-2 proposal. The built values are in `App\Shared\Filament\StaffPanel::accent()` and in the section "Staff panel polish" below: the SSG bar is `#FFC000`, not `#348BCD`.
+**Panel identity cue (subtle, D16).** All panels keep NDDU green as the primary color. Each panel gets a 4 px top bar and its org logo, which is in the header band since SEMS-15 (UX-06). The table below is the TB-2 proposal. The built values come from the branding accents since SEMS-33 (D58), read by `App\Filament\Components\Panel\StaffPanel::accent()`, and are in the section "Staff panel polish" below: the SSG bar is `#FFC000`, not `#348BCD`.
 
 | Panel | Bar color | Source | Contrast on white |
 |---|---|---|---|
@@ -317,30 +318,34 @@ Recent results
 
 ## Staff panel polish (TB-11)
 
-The four Filament panels share one theme, `resources/css/filament/panel/theme.css`, registered with `viteTheme()` in `FeaturePanelProvider`. Since SEMS-15 each panel provider names only a case of `App\Shared\Filament\StaffPanel` (`jpg`, `ssg`, `coa`, `tvp`), which gives the label, the organisation name, the one-line purpose shown on the login, the organisation logo path (`public/images/brand/<panel>.png`) and a `PanelAccent` (`App\Shared\Filament\PanelAccent`: accent, ink for text in light mode, ink for text in dark mode, tint for the dark active item). The provider injects those values as CSS variables (`--sems-accent`, `--sems-accent-ink`, `--sems-accent-dark-tint`) and nothing from a request reaches a style.
+The four Filament panels share one theme, `resources/css/filament/panel/theme.css`, registered with `viteTheme()` in `FeaturePanelProvider`. Each panel provider names only a case of `App\Filament\Components\Panel\StaffPanel` (`admin`, `organizer`, `tabulator`, `publication`; `jpg`, `ssg`, `coa`, `tvp` until SEMS-33), which gives the label, the organisation name, the one-line purpose shown on the login, the organisation logo URL and a `PanelAccent` (`App\Filament\Components\Panel\PanelAccent`: accent, ink for text in light mode, ink for text in dark mode, tint for the dark active item). Since SEMS-33 all five come from the branding settings through the `Branding` reader (D58), so a `super_admin` changes them on the Branding page without a deploy; until SEMS-33 they were constants and the logos were `public/images/brand/<panel>.png`. A stored accent that is not a six-digit hex falls back to the default. The provider injects those values as CSS variables (`--sems-accent`, `--sems-accent-ink`, `--sems-accent-dark-tint`) and nothing from a request reaches a style.
+
+The defaults in `SettingKey` and the NDDU seed (`BrandingTextSeeder`) hold the same accents:
 
 | Panel | Accent | Ink in light | Ink in dark | Dark tint |
 |---|---|---|---|---|
-| jpg | `#6E0201` | `#6E0201` | `#EC7A7A` | `#EC7A7A` |
-| ssg | `#FFC000` | `#8A5A0B` | `#F3F1EA` | `#FFC000` |
-| coa | `#243E64` | `#243E64` | `#7FA6DB` | `#7FA6DB` |
-| tvp | `#63041C` | `#63041C` | `#EA8299` | `#EA8299` |
+| admin (NDDU: JPG) | `#6E0201` | `#6E0201` | `#EC7A7A` | `#EC7A7A` |
+| organizer (NDDU: SSG) | `#FFC000` | `#8A5A0B` | `#F3F1EA` | `#FFC000` |
+| tabulator (NDDU: COA) | `#243E64` | `#243E64` | `#7FA6DB` | `#7FA6DB` |
+| publication (NDDU: TVP) | `#63041C` | `#63041C` | `#EA8299` | `#EA8299` |
 
 The accent is the 4 px top border of the header band and of the login layout, and the tint and ink of the active sidebar item. SSG yellow is never used as text: its ink is `#8A5A0B` in light mode and `#F3F1EA` in dark mode, and `#FFC000` stays a fill (the top bar and the dark tint). SEMS-15 changed the dark inks of JPG from `#E05A5A` to `#EC7A7A` and of TVP from `#E0708A` to `#EA8299`, so their text reaches 4.5:1 on the dark sidebar (the handoff's figure; no contrast test covers the panel theme). The SSG accent stays `#FFC000`, the provider value the owner kept in TB-11, and the TB-2 docs value `#348BCD` stays superseded. SEMS-15 removed the side stripes, glass card, glows, gradients and dot pattern of the TB-11 theme. Hover motion is switched off under `prefers-reduced-motion`.
 
-**Header band.** The Filament topbar is the green infield band (`--sems-infield`). The render hook `TOPBAR_LOGO_AFTER` draws `resources/views/filament/panel/band.blade.php`: the light-on-green SEMS lockup as a link home, a white rule, the organisation logo on a white bib plate, the panel label with the organisation name (the name is shown from 40rem up) and the current edition name (a rehearsal is marked by the hatched rehearsal band below, not in this line). Filament's own logo is hidden in the topbar. The edition switcher lists each edition by name only, and adds "(type, status)" only when two editions share a name; it sizes to its content up to 16rem from 1024 px. Below 48rem the global search collapses to a 44 px search button that expands on focus. The organisation logo therefore shows in every panel, which closes the old "logo in the sidebar is not built" gap. The sidebar shows no organisation logo; `sidebar-organisation.blade.php` was deleted in SEMS-15.
+**Header band.** The Filament topbar is the green infield band (`--sems-infield`). The render hook `TOPBAR_LOGO_AFTER` draws `resources/views/filament/panel/band.blade.php`: the light-on-green SEMS lockup as a link home, a white rule, the organisation logo on a white bib plate (from branding, none when no logo is set), the panel label with the organisation name (the name is shown from 40rem up) and the current edition name (a rehearsal is marked by the hatched rehearsal band below, not in this line). Filament's own logo is hidden in the topbar. The edition switcher lists each edition by name only, and adds "(type, status)" only when two editions share a name; it sizes to its content up to 16rem from 1024 px. Below 48rem the global search collapses to a 44 px search button that expands on focus. The organisation logo therefore shows in every panel, which closes the old "logo in the sidebar is not built" gap. The sidebar shows no organisation logo; `sidebar-organisation.blade.php` was deleted in SEMS-15.
 
 **Rehearsal band.** When `CurrentEdition::resolve()` is a rehearsal edition, `TOPBAR_AFTER` adds `resources/views/filament/panel/rehearsal-band.blade.php`: a hatched band in the rehearsal tokens with the text "Rehearsal edition: training data, never published". It is the one rehearsal marker in the panels. The "(Rehearsal)" suffix that `EditionLabel` added to widget headings was removed with the class in SEMS-15.
 
-**Login (SemsLogin).** Every panel uses `App\Features\Accounts\Filament\Support\SemsLogin` with the view `resources/views/filament/auth/login.blade.php`. A green band on the left (on top on a phone) carries the dark-ground SEMS lockup, the organisation logo on a bib plate, the organisation name and its purpose. The form is headed "Sign in to SEMS JPG" (or SSG, COA, TVP). Under the form a "Privacy notice" block shows the `PrivacyNotice` setting. The block is not rendered while the trimmed notice is empty, and a database error while reading it is reported and treated as empty. A guest who opens a protected non-panel page is sent to the default panel's login (`/jpg/login`).
+**Login (SemsLogin).** Every panel uses `App\Filament\Components\Auth\SemsLogin` with the view `resources/views/filament/auth/login.blade.php`. A green band on the left (on top on a phone) carries the dark-ground SEMS lockup, the organisation logo on a bib plate, the organisation name and its purpose. The form is headed "Sign in to SEMS " plus the panel label from branding ("Sign in to SEMS JPG", or SSG, COA, TVP, in the NDDU deployment). Under the form a "Privacy notice" block shows the `PrivacyNotice` setting. The block is not rendered while the trimmed notice is empty, and a database error while reading it is reported and treated as empty. A guest who opens a protected non-panel page is sent to the default panel's login (`/admin/login`).
 
-**Result path on staff screens.** A result's progress is drawn as three numbered checkpoints, Sent, Verified and Released, by `resources/views/filament/components/result-path.blade.php`. `App\Features\Submissions\Enums\ResultPathStep::of()` maps the version state: Submitted and Under review make Verified the current step, Approved and Locked make Released the current step until the version is published, and then all three are done. Draft, Rejected, Reopened, Superseded and Discarded show no path. A done step is a green numbered disc, the current step a gold disc with `aria-current="step"`, a later step an outlined disc, and each step carries a screen-reader suffix (done, current step, not yet). `App\Features\Submissions\Filament\Support\ResultPath::of()` renders it as the description under the State badge of the SSG result monitor and under the Status badge of the TVP live feed. The COA verification queue renders the same view from `ResultPathStep`.
+**Branding page (SEMS-33, D58).** `App\Filament\Admin\Pages\BrandingPage` at `/admin/branding`, navigation group System, label "Branding", visible and usable only by a `super_admin`. It edits the six branding setting groups through `EditsSettingGroups`, one section per group: organisation and public page, one per panel (label, organisation name, description, logo, four accents) and the role labels. Texts are text inputs with a length limit, colours a colour picker that keeps a six-digit hex, logos a file upload ("PNG, JPEG or WebP, at most 1.5 MB. Leave empty to keep the current logo."). A save goes through `ApplySettingChangesAction` and `UploadSettingImageAction` ([17-security.md](17-security.md)). A denied open is answered 403 and audited. The panel label, name, description, logo and accent, the role labels and the tabulator label in "COA activity" follow a save on the next page load.
+
+**Result path on staff screens.** A result's progress is drawn as three numbered checkpoints, Sent, Verified and Released, by `resources/views/filament/components/result-path.blade.php`. `App\Features\Submissions\Enums\ResultPathStep::of()` maps the version state: Submitted and Under review make Verified the current step, Approved and Locked make Released the current step until the version is published, and then all three are done. Draft, Rejected, Reopened, Superseded and Discarded show no path. A done step is a green numbered disc, the current step a gold disc with `aria-current="step"`, a later step an outlined disc, and each step carries a screen-reader suffix (done, current step, not yet). `App\Filament\Components\Labels\ResultPath::of()` renders it as the description under the State badge of the SSG result monitor and under the Status badge of the TVP live feed. The COA verification queue renders the same view from `ResultPathStep`.
 
 **Reading rows.** The stat cards of the dashboards were replaced by reading rows (`resources/views/filament/widgets/reading-rows.blade.php` and `reading-row-body.blade.php`): one row per figure, ruled by the lane colour, at least 48 px tall, a link where the figure has a screen, and a red ("loud") background for a Critical health card and for an overdue COA queue age. The SSG event status overview and awaiting results, the COA queue overview, the JPG health summary and the release status widget (`ReleaseStatusWidgetBase`) use it.
 
-**Navigation.** Groups are the cases of `App\Shared\Filament\PanelNavigationGroup`, registered once in the shared provider in this order: Verification, Results, Events, Judging, Directory, Edition, Accounts, System. Live count badges: review queue (waiting results) and unlock requests (pending).
+**Navigation.** Groups are the cases of `App\Filament\Components\Panel\PanelNavigationGroup`, registered once in the shared provider in this order: Verification, Results, Events, Judging, Directory, Edition, Accounts, System. Live count badges: review queue (waiting results) and unlock requests (pending).
 
-**Dashboards.** Every panel uses `PanelDashboard` (grid 1 column, 2 from `md`, 3 from `xl`). JPG and SSG open on it at the panel root. Since SEMS-15 the COA and TVP dashboards are at `/coa/dashboard` and `/tvp/dashboard`, because the panel root redirects to the landing page (`App\Providers\Filament\PanelLanding`: the COA verification queue and the TVP live feed). Widgets live in the feature that owns the data, in `Filament/<Panel>/Widgets`, and are discovered per panel. Edition-scoped widgets resolve the current edition. Since SEMS-15 they carry no "(Rehearsal)" suffix, because the header band names the edition and the rehearsal band marks a rehearsal. Queues, standings and the release status widget poll every 15 to 30 s, the rest load once. A widget re-checks its policy in `canView()` and when loading data and fails to an empty state.
+**Dashboards.** Every panel uses `PanelDashboard` (grid 1 column, 2 from `md`, 3 from `xl`). JPG and SSG open on it at the panel root. Since SEMS-15 the COA and TVP dashboards are at `/tabulator/dashboard` and `/publication/dashboard`, because the panel root redirects to the landing page (`App\Providers\Filament\PanelLanding`: the COA verification queue and the TVP live feed). Widgets live in `app/Filament/<Panel>/Widgets`, with shared bases in `app/Filament/Components/Widgets`, and are discovered per panel (ADR-44). Edition-scoped widgets resolve the current edition. Since SEMS-15 they carry no "(Rehearsal)" suffix, because the header band names the edition and the rehearsal band marks a rehearsal. Queues, standings and the release status widget poll every 15 to 30 s, the rest load once. A widget re-checks its policy in `canView()` and when loading data and fails to an empty state.
 
 | Panel | Widgets, in their order on the dashboard (SEMS-15) |
 |---|---|
@@ -427,7 +432,7 @@ The PWA install icons (transparent 64, 192 and 512 px, maskable, apple) are gene
 
 ### Staff panels
 
-The shell, login, rehearsal band, result path, reading rows and accents are described in "Staff panel polish (TB-11)" above, which was updated in place for SEMS-15. In short: the green header band carries the SEMS lockup, the organisation logo on a bib plate, the panel and organisation name and the edition. COA opens on the verification queue and TVP on the live feed, and their dashboards moved to `/coa/dashboard` and `/tvp/dashboard`. SSG yellow is never text. Filament `spa()` stays off.
+The shell, login, rehearsal band, result path, reading rows and accents are described in "Staff panel polish (TB-11)" above, which was updated in place for SEMS-15. In short: the green header band carries the SEMS lockup, the organisation logo on a bib plate, the panel and organisation name and the edition. COA opens on the verification queue and TVP on the live feed, and their dashboards moved to `/tabulator/dashboard` and `/publication/dashboard`. SSG yellow is never text. Filament `spa()` stays off.
 
 ### Volunteer and judge apps
 
@@ -451,7 +456,7 @@ As built on branch `feature/SEMS-18-accumulated-vs-percentage-interface`, 2026-1
 
 | Surface | What changed |
 |---|---|
-| SSG "Overall scoring" page (SC-SSG-12) | `/ssg/overall-scoring`, Edition group, between "Editions" and "Tie-break rules" |
+| SSG "Overall scoring" page (SC-SSG-12) | `/organizer/overall-scoring`, Edition group, between "Editions" and "Tie-break rules" |
 | SSG edition list | A toggleable "Overall scoring" badge column, tooltip "Set on the Overall scoring page" |
 | Staff standings (COA, SSG, TVP) | In Percentage mode: a callout, an "Overall score" column and a breakdown by category |
 | SSG dashboard chart | "Official overall score by department" in Percentage mode |

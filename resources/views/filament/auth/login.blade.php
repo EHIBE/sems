@@ -18,13 +18,15 @@
 
             <div class="sems-login-org">
                 <span class="sems-bib-plate sems-login-plate">
-                    <img
-                        src="{{ asset($staffPanel->logoPath()) }}"
-                        alt="{{ $staffPanel->organisation() }} logo"
-                        class="sems-login-org-logo"
-                        width="160"
-                        height="160"
-                    />
+                    @if ($staffPanel->logoUrl() !== null)
+                        <img
+                            src="{{ $staffPanel->logoUrl() }}"
+                            alt="{{ $staffPanel->organisation() }} logo"
+                            class="sems-login-org-logo"
+                            width="160"
+                            height="160"
+                        />
+                    @endif
                 </span>
 
                 <div class="sems-login-org-text">

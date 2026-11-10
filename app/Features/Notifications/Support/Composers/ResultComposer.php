@@ -26,10 +26,11 @@ use App\Features\Verification\Events\ResultOpenedForReview;
 use App\Features\Verification\Events\ResultRejected;
 use App\Features\Verification\Events\ResultReopened;
 use App\Shared\Authorization\ActorData;
+use App\Shared\Settings\Branding;
 
 final readonly class ResultComposer
 {
-    private const array STAFF = [RecipientGroup::Ssg, RecipientGroup::Coa, RecipientGroup::Tvp];
+    private const array STAFF = [RecipientGroup::Organizer, RecipientGroup::Tabulator, RecipientGroup::Publication];
 
     public function __construct(
         private ContextLoader $contexts,
@@ -38,6 +39,7 @@ final readonly class ResultComposer
         private ActorLookup $actors,
         private EventCatalog $catalog,
         private DisplayTime $time,
+        private Branding $branding,
     ) {}
 
     /**
@@ -79,15 +81,15 @@ final readonly class ResultComposer
         $target = new LinkTarget($event->versionId, $event->eventId, $event->roundId);
         $type = NotificationType::ResultUnderReview;
         $claimant = $this->actors->find($event->claimedByUserId);
-        $claimedBy = $claimant instanceof ActorData ? $claimant->name : 'COA';
+        $claimedBy = $claimant instanceof ActorData ? $claimant->name : $this->branding->panelLabel('tabulator');
         $plain = "{$label} {$scope} is under review.";
         $volunteers = $event->volunteerUserId === null
             ? $this->recipients->assignedVolunteers($event->eventId)
             : $this->recipients->owner($event->volunteerUserId);
 
         return [
-            ...$this->plans->staff($context, $type, [RecipientGroup::Coa], "{$label} {$scope} is under review by {$claimedBy}.", $target),
-            ...$this->plans->staff($context, $type, [RecipientGroup::Tvp], $plain, $target),
+            ...$this->plans->staff($context, $type, [RecipientGroup::Tabulator], "{$label} {$scope} is under review by {$claimedBy}.", $target),
+            ...$this->plans->staff($context, $type, [RecipientGroup::Publication], $plain, $target),
             ...$this->plans->plan($context, $type, $volunteers, $plain, $target),
         ];
     }
@@ -138,9 +140,11 @@ final readonly class ResultComposer
         $changes = SummaryText::changes($event->changes);
         $changed = $changes === '' ? '' : " Changes: {$changes}.";
 
+        $tabulator = $this->branding->panelLabel('tabulator');
+
         return [
-            ...$this->plans->staff($context, $type, self::STAFF, "{$label} {$scope} corrected by COA.", $target),
-            ...$this->plans->plan($context, $type, $this->recipients->owner($event->volunteerUserId), "COA corrected your {$scope} for {$label}.{$changed} Reason: {$reason}", $target),
+            ...$this->plans->staff($context, $type, self::STAFF, "{$label} {$scope} corrected by {$tabulator}.", $target),
+            ...$this->plans->plan($context, $type, $this->recipients->owner($event->volunteerUserId), "{$tabulator} corrected your {$scope} for {$label}.{$changed} Reason: {$reason}", $target),
         ];
     }
 
@@ -182,7 +186,7 @@ final readonly class ResultComposer
         $scope = SummaryText::scope($event->roundId);
         $target = new LinkTarget($event->versionId, $event->eventId, $event->roundId);
 
-        return $this->plans->staff($context, NotificationType::ResultReopened, self::STAFF, "{$label} {$scope} reopened by COA.", $target);
+        return $this->plans->staff($context, NotificationType::ResultReopened, self::STAFF, "{$label} {$scope} reopened by {$this->branding->panelLabel('tabulator')}.", $target);
     }
 
     /**
@@ -214,7 +218,7 @@ final readonly class ResultComposer
 
         $target = new LinkTarget($event->versionId, $event->eventId);
 
-        return $this->plans->staff($context, NotificationType::ResultLateEvidence, [RecipientGroup::Coa], "A late photo was attached to the {$context->eventLabel()} result.", $target);
+        return $this->plans->staff($context, NotificationType::ResultLateEvidence, [RecipientGroup::Tabulator], "A late photo was attached to the {$context->eventLabel()} result.", $target);
     }
 
     /**
@@ -229,8 +233,8 @@ final readonly class ResultComposer
         }
 
         $label = $context->eventLabel();
-        $department = $this->departmentOf($event->eventId, $event->eventEntryId);
-        $subject = $department === null ? "in {$label}" : "for {$department} in {$label}";
+        $team = $this->teamOf($event->eventId, $event->eventEntryId);
+        $subject = $team === null ? "in {$label}" : "for {$team} in {$label}";
         $target = new LinkTarget(null, $event->eventId, null, $event->forfeitReportId);
         $type = NotificationType::ForfeitReported;
 
@@ -240,11 +244,11 @@ final readonly class ResultComposer
         ];
     }
 
-    private function departmentOf(int $eventId, int $entryId): ?string
+    private function teamOf(int $eventId, int $entryId): ?string
     {
         foreach ($this->catalog->entries($eventId) as $entry) {
             if ($entry->id === $entryId) {
-                return $entry->departmentCode;
+                return $entry->teamCode;
             }
         }
 

@@ -6,12 +6,12 @@ namespace App\Features\Accounts\Support;
 
 use App\Features\Accounts\DTOs\ProfileData;
 use App\Features\Accounts\Models\User;
-use App\Features\Directory\Contracts\DepartmentList;
+use App\Features\Directory\Contracts\TeamList;
 use App\Shared\Authorization\ActorData;
 
 final readonly class ProfileFactory
 {
-    public function __construct(private DepartmentList $departments) {}
+    public function __construct(private TeamList $teams) {}
 
     /**
      * @param  array<int, string>  $abilities
@@ -26,7 +26,7 @@ final readonly class ProfileFactory
             name: $actor->name,
             username: $user->username,
             role: $actor->role,
-            department: $user->department_id === null ? null : $this->departments->find($user->department_id),
+            team: $user->team_id === null ? null : $this->teams->find($user->team_id),
             mustChangePassword: $user->must_change_password,
             abilities: $abilities,
         );
@@ -43,7 +43,7 @@ final readonly class ProfileFactory
             name: $actor->name,
             username: null,
             role: $actor->role,
-            department: null,
+            team: null,
             mustChangePassword: false,
             abilities: $abilities,
         );

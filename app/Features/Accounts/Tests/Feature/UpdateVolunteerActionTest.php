@@ -14,39 +14,43 @@ use Illuminate\Validation\ValidationException;
 use function Pest\Laravel\assertDatabaseHas;
 
 beforeEach(function (): void {
-    Support::bindDepartments();
+    Support::bindTeams();
 });
 
-it('lets the ssg officer and the jpg administrator edit a volunteer', function (Role $role): void {
-    $departmentId = Support::department('SHS');
+it('lets the organizer and the admin edit a volunteer', function (Role $role): void {
+    $teamId = Support::team('SHS');
     $actor = Support::userWithRole($role);
     $volunteer = User::factory()->volunteer()->create(['name' => 'Old Name', 'username' => 'old.name']);
 
-    app(UpdateVolunteerAction::class)->execute($actor->toActorData(), new UpdateVolunteerData($volunteer->id, ' New Name ', 'New.Name', $departmentId));
+    app(UpdateVolunteerAction::class)->execute($actor->toActorData(), new UpdateVolunteerData($volunteer->id, ' New Name ', 'New.Name', $teamId));
 
-    assertDatabaseHas('users', ['id' => $volunteer->id, 'name' => 'New Name', 'username' => 'new.name', 'department_id' => $departmentId]);
+    assertDatabaseHas('users', ['id' => $volunteer->id, 'name' => 'New Name', 'username' => 'new.name', 'team_id' => $teamId]);
 })->with([
-    'ssg officer' => [Role::SsgOfficer],
-    'jpg administrator' => [Role::JpgAdmin],
+    'organizer' => [Role::Organizer],
+    'admin' => [Role::Admin],
 ]);
 
 it('records the changed fields before and after', function (): void {
-    $departmentId = Support::department('SHS');
-    $officer = Support::userWithRole(Role::SsgOfficer);
+    $teamId = Support::team('SHS');
+    $officer = Support::userWithRole(Role::Organizer);
     $volunteer = User::factory()->volunteer()->create(['name' => 'Vic', 'username' => 'vic']);
 
-    app(UpdateVolunteerAction::class)->execute($officer->toActorData(), new UpdateVolunteerData($volunteer->id, 'Vic', 'vic', $departmentId));
+    app(UpdateVolunteerAction::class)->execute($officer->toActorData(), new UpdateVolunteerData($volunteer->id, 'Vic', 'vic', $teamId));
 
     $rows = Support::audit('account.updated');
+    $before = $rows[0]['before'] ?? [];
+    $after = $rows[0]['after'] ?? [];
+    ksort($before);
+    ksort($after);
 
     expect($rows)->toHaveCount(1)
         ->and($rows[0]['actor_id'])->toBe($officer->id)
-        ->and($rows[0]['before'])->toBe(['name' => 'Vic', 'username' => 'vic', 'department_id' => null])
-        ->and($rows[0]['after'])->toBe(['name' => 'Vic', 'username' => 'vic', 'department_id' => $departmentId]);
+        ->and($before)->toBe(['name' => 'Vic', 'team_id' => null, 'username' => 'vic'])
+        ->and($after)->toBe(['name' => 'Vic', 'team_id' => $teamId, 'username' => 'vic']);
 });
 
 it('keeps the sign-in of a volunteer whose details change', function (): void {
-    $officer = Support::userWithRole(Role::SsgOfficer);
+    $officer = Support::userWithRole(Role::Organizer);
     $volunteer = User::factory()->volunteer()->create(['username' => 'vic']);
     $token = Support::token($volunteer);
 
@@ -55,18 +59,18 @@ it('keeps the sign-in of a volunteer whose details change', function (): void {
     Support::get('/api/v1/me', $token)->assertOk()->assertJsonPath('username', 'vic.reyes');
 });
 
-it('can remove the department of a volunteer', function (): void {
-    $departmentId = Support::department();
-    $officer = Support::userWithRole(Role::SsgOfficer);
-    $volunteer = User::factory()->volunteer()->inDepartment($departmentId)->create();
+it('can remove the team of a volunteer', function (): void {
+    $teamId = Support::team();
+    $officer = Support::userWithRole(Role::Organizer);
+    $volunteer = User::factory()->volunteer()->inTeam($teamId)->create();
 
     app(UpdateVolunteerAction::class)->execute($officer->toActorData(), new UpdateVolunteerData($volunteer->id, $volunteer->name, $volunteer->username, null));
 
-    expect($volunteer->refresh()->department_id)->toBeNull();
+    expect($volunteer->refresh()->team_id)->toBeNull();
 });
 
 it('writes nothing when nothing changes', function (): void {
-    $officer = Support::userWithRole(Role::SsgOfficer);
+    $officer = Support::userWithRole(Role::Organizer);
     $volunteer = User::factory()->volunteer()->create();
 
     app(UpdateVolunteerAction::class)->execute($officer->toActorData(), new UpdateVolunteerData($volunteer->id, $volunteer->name, $volunteer->username, null));
@@ -84,26 +88,26 @@ it('refuses the roles that may not manage volunteers and audits the denial', fun
     expect($volunteer->refresh()->name)->toBe('Vic')
         ->and(Support::audit('auth.denied'))->toHaveCount(1);
 })->with([
-    'coa member' => [Role::CoaMember],
-    'tvp staff' => [Role::TvpStaff],
+    'tabulator' => [Role::Tabulator],
+    'publication staff' => [Role::Publication],
     'volunteer' => [Role::Volunteer],
 ]);
 
 it('does not find a staff account through the volunteer action', function (): void {
-    $officer = Support::userWithRole(Role::SsgOfficer);
-    $staff = User::factory()->coaMember()->create();
+    $officer = Support::userWithRole(Role::Organizer);
+    $staff = User::factory()->tabulator()->create();
 
     expect(fn () => app(UpdateVolunteerAction::class)->execute($officer->toActorData(), new UpdateVolunteerData($staff->id, 'Name', 'coa.x', null)))
         ->toThrow(ModelNotFoundException::class);
 });
 
-it('rejects a department that does not exist, a taken username and a bad name', function (UpdateVolunteerData $data, string $field): void {
-    $officer = User::factory()->ssgOfficer()->create(['username' => 'ssg.lead']);
+it('rejects a team that does not exist, a taken username and a bad name', function (UpdateVolunteerData $data, string $field): void {
+    $officer = User::factory()->organizer()->create(['username' => 'ssg.lead']);
     User::factory()->volunteer()->create(['username' => 'taken']);
     $volunteer = User::factory()->volunteer()->create(['username' => 'vic']);
 
     try {
-        app(UpdateVolunteerAction::class)->execute($officer->toActorData(), new UpdateVolunteerData($volunteer->id, $data->name, $data->username, $data->departmentId));
+        app(UpdateVolunteerAction::class)->execute($officer->toActorData(), new UpdateVolunteerData($volunteer->id, $data->name, $data->username, $data->teamId));
         $errors = [];
     } catch (ValidationException $validationException) {
         $errors = array_keys($validationException->errors());
@@ -111,14 +115,14 @@ it('rejects a department that does not exist, a taken username and a bad name', 
 
     expect($errors)->toBe([$field]);
 })->with([
-    'unknown department' => [new UpdateVolunteerData(0, 'Vic', 'vic', 999), 'department_id'],
+    'unknown team' => [new UpdateVolunteerData(0, 'Vic', 'vic', 999), 'team_id'],
     'taken username' => [new UpdateVolunteerData(0, 'Vic', 'Taken', null), 'username'],
     'staff username' => [new UpdateVolunteerData(0, 'Vic', 'ssg.lead', null), 'username'],
     'empty name' => [new UpdateVolunteerData(0, '', 'vic', null), 'name'],
 ]);
 
 it('accepts the volunteer own username', function (): void {
-    $officer = Support::userWithRole(Role::SsgOfficer);
+    $officer = Support::userWithRole(Role::Organizer);
     $volunteer = User::factory()->volunteer()->create(['username' => 'vic']);
 
     app(UpdateVolunteerAction::class)->execute($officer->toActorData(), new UpdateVolunteerData($volunteer->id, 'Vic Reyes', 'VIC', null));

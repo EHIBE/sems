@@ -11,6 +11,7 @@ export interface ApiGateway {
     >;
     readonly me: ApiClient['me'];
     readonly privacyNotice: ApiClient['privacyNotice'];
+    readonly branding: ApiClient['branding'];
     readonly volunteer: ApiClient['volunteer'];
 }
 
@@ -30,6 +31,7 @@ export function createApiGateway(options: ApiClientOptions): ApiGateway {
         auth: { ...client.auth },
         me: (call) => client.me(call),
         privacyNotice: (call) => client.privacyNotice(call),
+        branding: (call) => client.branding(call),
         volunteer: { ...client.volunteer },
     };
 }

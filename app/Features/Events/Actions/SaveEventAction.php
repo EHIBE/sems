@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Events\Actions;
 
 use App\Features\Directory\Contracts\CategoryList;
-use App\Features\Directory\Contracts\DepartmentList;
+use App\Features\Directory\Contracts\TeamList;
 use App\Features\Editions\Contracts\CurrentEdition;
 use App\Features\Editions\Contracts\OverallScoring;
 use App\Features\Editions\DTOs\CategoryWeightData;
@@ -47,7 +47,7 @@ final readonly class SaveEventAction
         private ConnectionInterface $database,
         private AuditRecorder $audit,
         private CategoryList $categories,
-        private DepartmentList $departments,
+        private TeamList $teams,
         private CurrentEdition $editions,
         private Dispatcher $dispatcher,
         private Clock $clock,
@@ -245,10 +245,10 @@ final readonly class SaveEventAction
         $now = $this->clock->now();
         $rows = [];
 
-        foreach ($this->departments->all() as $department) {
+        foreach ($this->teams->all() as $team) {
             $rows[] = [
                 'event_id' => $event->id,
-                'department_id' => $department->id,
+                'team_id' => $team->id,
                 'label' => null,
                 'created_at' => $now,
                 'updated_at' => $now,

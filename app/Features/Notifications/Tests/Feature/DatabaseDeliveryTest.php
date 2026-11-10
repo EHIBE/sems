@@ -22,14 +22,14 @@ use function Pest\Laravel\actingAs;
 
 it('stores the Filament database payload for every user of the role', function (): void {
     $world = MatrixWorld::create();
-    $secondCoa = NotificationWorld::user(Role::CoaMember);
-    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'coa');
+    $secondTabulator = NotificationWorld::user(Role::Tabulator);
+    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'tabulator');
 
     resolve(StoreDatabaseNotificationsAction::class)->execute($plan, 1);
 
     expect(DatabaseNotification::query()->count())->toBe(2);
 
-    $record = DatabaseNotification::query()->where('notifiable_id', $world->coa)->sole();
+    $record = DatabaseNotification::query()->where('notifiable_id', $world->tabulator)->sole();
     /** @var array<string, mixed> $data */
     $data = $record->data;
 
@@ -42,33 +42,33 @@ it('stores the Filament database payload for every user of the role', function (
     expect($data['status'])->toBe('success');
     expect($data['duration'])->toBe('persistent');
     expect($data)->not->toHaveKey('id');
-    expect(DatabaseNotification::query()->where('notifiable_id', $secondCoa)->exists())->toBeTrue();
+    expect(DatabaseNotification::query()->where('notifiable_id', $secondTabulator)->exists())->toBeTrue();
 });
 
 it('links the notification to the page of the recipient surface', function (): void {
     $world = MatrixWorld::create();
-    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'coa');
+    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'tabulator');
 
     resolve(StoreDatabaseNotificationsAction::class)->execute($plan, 1);
 
     /** @var array<string, mixed> $data */
-    $data = DatabaseNotification::query()->where('notifiable_id', $world->coa)->sole()->data;
+    $data = DatabaseNotification::query()->where('notifiable_id', $world->tabulator)->sole()->data;
     $actions = $data['actions'];
 
     expect($actions)->toBeArray();
-    expect(json_encode($actions, JSON_THROW_ON_ERROR))->toContain(str_replace('/', '\/', '/coa/review/'.MatrixWorld::VERSION_ID));
+    expect(json_encode($actions, JSON_THROW_ON_ERROR))->toContain(str_replace('/', '\/', '/tabulator/review/'.MatrixWorld::VERSION_ID));
 });
 
 it('stores user text escaped so that markup in an event name is never rendered', function (): void {
     $world = MatrixWorld::create();
     $eventId = NotificationWorld::event($world->editionId, '<script>alert(1)</script> Cup');
-    $event = new ResultApproved($world->editionId, $eventId, null, MatrixWorld::VERSION_ID, 1, $world->coa, null, CarbonImmutable::parse('2026-12-14 08:05:00', 'UTC'), false);
-    $plan = Plans::plan(Plans::compose($event), 'coa');
+    $event = new ResultApproved($world->editionId, $eventId, null, MatrixWorld::VERSION_ID, 1, $world->tabulator, null, CarbonImmutable::parse('2026-12-14 08:05:00', 'UTC'), false);
+    $plan = Plans::plan(Plans::compose($event), 'tabulator');
 
     resolve(StoreDatabaseNotificationsAction::class)->execute($plan, 1);
 
     /** @var array<string, mixed> $data */
-    $data = DatabaseNotification::query()->where('notifiable_id', $world->coa)->sole()->data;
+    $data = DatabaseNotification::query()->where('notifiable_id', $world->tabulator)->sole()->data;
 
     expect($data['title'])->toBe('Result verified: &lt;script&gt;alert(1)&lt;/script&gt; Cup');
     expect($data['body'])->not->toContain('<script>');
@@ -76,7 +76,7 @@ it('stores user text escaped so that markup in an event name is never rendered',
 
 it('stores a replayed delivery once and logs both attempts', function (): void {
     $world = MatrixWorld::create();
-    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'coa');
+    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'tabulator');
     $action = resolve(StoreDatabaseNotificationsAction::class);
 
     $action->execute($plan, 1);
@@ -117,7 +117,7 @@ it('logs one sent row per user and never the summary of the notice', function ()
 it('stores nothing and logs the recipients as skipped when database notifications are switched off', function (): void {
     $world = MatrixWorld::create();
     NotificationWorld::flags(reverb: true, database: false);
-    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'tvp');
+    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'publication');
 
     resolve(StoreDatabaseNotificationsAction::class)->execute($plan, 1);
 
@@ -127,13 +127,13 @@ it('stores nothing and logs the recipients as skipped when database notification
 
     expect($row->status)->toBe(DeliveryStatus::Skipped);
     expect($row->channel)->toBe(NotificationChannel::Database);
-    expect($row->recipient_id)->toBe($world->tvp);
+    expect($row->recipient_id)->toBe($world->publication);
     expect($row->error)->toBe(StoreDatabaseNotificationsAction::DISABLED_REASON);
 });
 
 it('logs a failed attempt and lets the queue retry when the user model is not configured', function (): void {
     $world = MatrixWorld::create();
-    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'coa');
+    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'tabulator');
     config(['auth.providers.users.model' => null]);
 
     $attempt = function () use ($plan): void {
@@ -151,19 +151,19 @@ it('logs a failed attempt and lets the queue retry when the user model is not co
 });
 
 it('shows the notification in the bell of its recipient only', function (): void {
-    Filament::setCurrentPanel('coa');
+    Filament::setCurrentPanel('tabulator');
     $world = MatrixWorld::create();
-    $coa = NotificationWorld::actor(Role::CoaMember);
-    $tvp = NotificationWorld::actor(Role::TvpStaff);
-    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'coa');
+    $tabulator = NotificationWorld::actor(Role::Tabulator);
+    $publication = NotificationWorld::actor(Role::Publication);
+    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'tabulator');
     resolve(StoreDatabaseNotificationsAction::class)->execute($plan, 1);
 
-    actingAs($coa);
+    actingAs($tabulator);
     Livewire::test(DatabaseNotifications::class)
         ->assertSee('Result verified')
         ->assertSee('Basketball final ranking verified.');
 
-    actingAs($tvp);
+    actingAs($publication);
     Livewire::test(DatabaseNotifications::class)
         ->assertDontSee('Result verified');
 });

@@ -18,7 +18,7 @@ final readonly class SubmissionsAccess
 
     public function isStaff(ActorData $actor): bool
     {
-        return $actor->hasRole(Role::JpgAdmin, Role::SsgOfficer, Role::CoaMember, Role::TvpStaff);
+        return $actor->hasRole(Role::Admin, Role::Organizer, Role::Tabulator, Role::Publication);
     }
 
     public function isVolunteer(ActorData $actor): bool
@@ -31,9 +31,9 @@ final readonly class SubmissionsAccess
         return $actor->kind === ActorKind::System;
     }
 
-    public function isCoaOrSystem(ActorData $actor): bool
+    public function isTabulatorOrSystem(ActorData $actor): bool
     {
-        return $actor->hasRole(Role::CoaMember) || $this->isSystem($actor);
+        return $actor->hasRole(Role::Tabulator) || $this->isSystem($actor);
     }
 
     public function isVolunteerOrSystem(ActorData $actor): bool

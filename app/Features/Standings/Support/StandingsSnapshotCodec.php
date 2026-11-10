@@ -21,9 +21,18 @@ use Carbon\Exceptions\InvalidFormatException;
 
 final readonly class StandingsSnapshotCodec
 {
-    public const int SCHEMA_VERSION = 2;
+    public const int SCHEMA_VERSION = 3;
 
     private const int FIRST_SCHEMA_VERSION = 1;
+
+    private const int FIRST_SCORED_SCHEMA_VERSION = 2;
+
+    private const array LEGACY_KEYS = [
+        'team_id' => 'department_id',
+        'team_code' => 'department_code',
+        'team_name' => 'department_name',
+        'squad_name' => 'team_name',
+    ];
 
     /**
      * @return array<string, mixed>
@@ -46,15 +55,16 @@ final readonly class StandingsSnapshotCodec
         $reader = new SnapshotReader($payload, 'snapshot');
         $version = $reader->int('schema_version');
 
-        if ($version !== self::SCHEMA_VERSION && $version !== self::FIRST_SCHEMA_VERSION) {
+        if ($version < self::FIRST_SCHEMA_VERSION || $version > self::SCHEMA_VERSION) {
             throw CorruptSnapshotException::unsupportedVersion($version);
         }
 
-        $scored = $version === self::SCHEMA_VERSION;
+        $scored = $version >= self::FIRST_SCORED_SCHEMA_VERSION;
+        $legacy = $version < self::SCHEMA_VERSION;
 
         return new ComputeStandingsResult(
-            rows: array_map(fn (SnapshotReader $row): StandingRowData => $this->decodeRow($row, $scored), $reader->items('rows')),
-            events: array_map($this->decodeEvent(...), $reader->items('events')),
+            rows: array_map(fn (SnapshotReader $row): StandingRowData => $this->decodeRow($row, $scored, $legacy), $reader->items('rows')),
+            events: array_map(fn (SnapshotReader $event): StandingEventData => $this->decodeEvent($event, $legacy), $reader->items('events')),
             method: $scored ? $reader->enum('scoring_method', OverallScoringMethod::class) : OverallScoringMethod::Accumulated,
         );
     }
@@ -80,10 +90,10 @@ final readonly class StandingsSnapshotCodec
     private function encodeRow(StandingRowData $row): array
     {
         return [
-            'department_id' => $row->departmentId,
-            'department_code' => $row->departmentCode,
-            'department_name' => $row->departmentName,
+            'team_id' => $row->teamId,
+            'team_code' => $row->teamCode,
             'team_name' => $row->teamName,
+            'squad_name' => $row->squadName,
             'color_fill' => $row->colorFill,
             'color_text' => $row->colorText,
             'color_outline' => $row->colorOutline,
@@ -156,19 +166,19 @@ final readonly class StandingsSnapshotCodec
     private function encodeRank(EventRankData $rank): array
     {
         return [
-            'department_id' => $rank->departmentId,
-            'department_code' => $rank->departmentCode,
+            'team_id' => $rank->teamId,
+            'team_code' => $rank->teamCode,
             'rank' => $rank->rank,
         ];
     }
 
-    private function decodeRow(SnapshotReader $row, bool $scored): StandingRowData
+    private function decodeRow(SnapshotReader $row, bool $scored, bool $legacy): StandingRowData
     {
         return new StandingRowData(
-            departmentId: $row->int('department_id'),
-            departmentCode: $row->string('department_code'),
-            departmentName: $row->string('department_name'),
-            teamName: $row->string('team_name'),
+            teamId: $row->int($this->key('team_id', $legacy)),
+            teamCode: $row->string($this->key('team_code', $legacy)),
+            teamName: $row->string($this->key('team_name', $legacy)),
+            squadName: $row->string($this->key('squad_name', $legacy)),
             colorFill: $row->nullableString('color_fill'),
             colorText: $row->nullableString('color_text'),
             colorOutline: $row->nullableString('color_outline'),
@@ -211,7 +221,7 @@ final readonly class StandingsSnapshotCodec
         );
     }
 
-    private function decodeEvent(SnapshotReader $event): StandingEventData
+    private function decodeEvent(SnapshotReader $event, bool $legacy): StandingEventData
     {
         return new StandingEventData(
             eventId: $event->int('event_id'),
@@ -221,18 +231,23 @@ final readonly class StandingsSnapshotCodec
             versionNumber: $event->int('version_number'),
             corrected: $event->bool('corrected'),
             releasedAt: $this->moment($event->nullableString('released_at')),
-            ranks: array_map($this->decodeRank(...), $event->items('ranks')),
-            previousRanks: array_map($this->decodeRank(...), $event->items('previous_ranks')),
+            ranks: array_map(fn (SnapshotReader $rank): EventRankData => $this->decodeRank($rank, $legacy), $event->items('ranks')),
+            previousRanks: array_map(fn (SnapshotReader $rank): EventRankData => $this->decodeRank($rank, $legacy), $event->items('previous_ranks')),
         );
     }
 
-    private function decodeRank(SnapshotReader $rank): EventRankData
+    private function decodeRank(SnapshotReader $rank, bool $legacy): EventRankData
     {
         return new EventRankData(
-            departmentId: $rank->int('department_id'),
-            departmentCode: $rank->string('department_code'),
+            teamId: $rank->int($this->key('team_id', $legacy)),
+            teamCode: $rank->string($this->key('team_code', $legacy)),
             rank: $rank->int('rank'),
         );
+    }
+
+    private function key(string $name, bool $legacy): string
+    {
+        return $legacy ? self::LEGACY_KEYS[$name] : $name;
     }
 
     private function moment(?string $value): ?CarbonImmutable

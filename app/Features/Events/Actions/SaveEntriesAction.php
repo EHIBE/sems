@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Features\Events\Actions;
 
-use App\Features\Directory\Contracts\DepartmentList;
-use App\Features\Directory\DTOs\DepartmentData;
+use App\Features\Directory\Contracts\TeamList;
+use App\Features\Directory\DTOs\TeamData;
 use App\Features\Events\Contracts\EventResultGuard;
 use App\Features\Events\DTOs\EntryData;
 use App\Features\Events\DTOs\EntryInputData;
@@ -35,7 +35,7 @@ final readonly class SaveEntriesAction
         private EventAuthorizer $authorizer,
         private ConnectionInterface $database,
         private AuditRecorder $audit,
-        private DepartmentList $departments,
+        private TeamList $teams,
         private Clock $clock,
         private EventResultGuard $results,
     ) {}
@@ -54,8 +54,8 @@ final readonly class SaveEntriesAction
             $input->eventId,
         );
 
-        $departments = $this->departmentsById();
-        $desired = $this->desiredEntries($input->entries, $departments);
+        $teams = $this->teamsById();
+        $desired = $this->desiredEntries($input->entries, $teams);
 
         if ($this->removals($input->eventId, $desired) !== []) {
             $this->authorizer->authorize(
@@ -68,18 +68,18 @@ final readonly class SaveEntriesAction
             );
         }
 
-        return $this->database->transaction(fn (): array => $this->sync($actor, $input->eventId, $desired, $departments));
+        return $this->database->transaction(fn (): array => $this->sync($actor, $input->eventId, $desired, $teams));
     }
 
     /**
-     * @return array<int, DepartmentData>
+     * @return array<int, TeamData>
      */
-    private function departmentsById(): array
+    private function teamsById(): array
     {
         $byId = [];
 
-        foreach ($this->departments->all() as $department) {
-            $byId[$department->id] = $department;
+        foreach ($this->teams->all() as $team) {
+            $byId[$team->id] = $team;
         }
 
         return $byId;
@@ -87,16 +87,16 @@ final readonly class SaveEntriesAction
 
     /**
      * @param  array<int, EntryInputData>  $entries
-     * @param  array<int, DepartmentData>  $departments
+     * @param  array<int, TeamData>  $teams
      * @return array<string, EntryInputData>
      */
-    private function desiredEntries(array $entries, array $departments): array
+    private function desiredEntries(array $entries, array $teams): array
     {
         $desired = [];
 
         foreach ($entries as $entry) {
-            if (! isset($departments[$entry->departmentId])) {
-                throw EventValidationException::field('entries', 'A selected department does not exist.');
+            if (! isset($teams[$entry->teamId])) {
+                throw EventValidationException::field('entries', 'A selected team does not exist.');
             }
 
             $label = $entry->label === null || trim($entry->label) === '' ? null : trim($entry->label);
@@ -105,13 +105,13 @@ final readonly class SaveEntriesAction
                 throw EventValidationException::field('entries', 'An entry label must be at most 255 characters.');
             }
 
-            $key = $this->key($entry->departmentId, $label);
+            $key = $this->key($entry->teamId, $label);
 
             if (isset($desired[$key])) {
-                throw EventValidationException::field('entries', 'A department can have only one entry without a label and one entry per distinct label.');
+                throw EventValidationException::field('entries', 'A team can have only one entry without a label and one entry per distinct label.');
             }
 
-            $desired[$key] = new EntryInputData($entry->departmentId, $label);
+            $desired[$key] = new EntryInputData($entry->teamId, $label);
         }
 
         return $desired;
@@ -127,10 +127,10 @@ final readonly class SaveEntriesAction
 
         $entries = EventEntry::query()
             ->where('event_id', $eventId)
-            ->get(['id', 'event_id', 'department_id', 'label']);
+            ->get(['id', 'event_id', 'team_id', 'label']);
 
         foreach ($entries as $entry) {
-            $key = $this->key($entry->department_id, $entry->label);
+            $key = $this->key($entry->team_id, $entry->label);
 
             if (! isset($desired[$key])) {
                 $removals[$key] = $entry;
@@ -142,10 +142,10 @@ final readonly class SaveEntriesAction
 
     /**
      * @param  array<string, EntryInputData>  $desired
-     * @param  array<int, DepartmentData>  $departments
+     * @param  array<int, TeamData>  $teams
      * @return array<int, EntryData>
      */
-    private function sync(ActorData $actor, int $eventId, array $desired, array $departments): array
+    private function sync(ActorData $actor, int $eventId, array $desired, array $teams): array
     {
         $event = Event::query()->lockForUpdate()->findOrFail($eventId);
 
@@ -153,10 +153,10 @@ final readonly class SaveEntriesAction
 
         $stored = EventEntry::withTrashed()
             ->where('event_id', $event->id)
-            ->get(['id', 'event_id', 'department_id', 'label', 'deleted_at']);
+            ->get(['id', 'event_id', 'team_id', 'label', 'deleted_at']);
 
         foreach ($stored as $entry) {
-            $existing[$this->key($entry->department_id, $entry->label)] = $entry;
+            $existing[$this->key($entry->team_id, $entry->label)] = $entry;
         }
 
         $removed = [];
@@ -177,7 +177,7 @@ final readonly class SaveEntriesAction
         $added = array_diff_key($desired, $existing);
 
         if ($removed === [] && $restored === [] && $added === []) {
-            return $this->current($event->id, $departments);
+            return $this->current($event->id, $teams);
         }
 
         if ($event->hasApprovedResult()) {
@@ -205,7 +205,7 @@ final readonly class SaveEntriesAction
 
         $this->insert($event->id, $added);
 
-        $entries = $this->current($event->id, $departments);
+        $entries = $this->current($event->id, $teams);
 
         $this->audit->execute(new AuditEntryData(
             action: AuditAction::EventUpdated,
@@ -215,7 +215,7 @@ final readonly class SaveEntriesAction
             editionId: $event->edition_id,
             before: ['entries' => $before],
             after: ['entries' => array_map(
-                static fn (EntryData $entry): array => ['department_id' => $entry->departmentId, 'label' => $entry->label],
+                static fn (EntryData $entry): array => ['team_id' => $entry->teamId, 'label' => $entry->label],
                 $entries,
             )],
         ));
@@ -238,7 +238,7 @@ final readonly class SaveEntriesAction
         foreach ($added as $entry) {
             $rows[] = [
                 'event_id' => $eventId,
-                'department_id' => $entry->departmentId,
+                'team_id' => $entry->teamId,
                 'label' => $entry->label,
                 'created_at' => $now,
                 'updated_at' => $now,
@@ -249,22 +249,22 @@ final readonly class SaveEntriesAction
     }
 
     /**
-     * @param  array<int, DepartmentData>  $departments
+     * @param  array<int, TeamData>  $teams
      * @return array<int, EntryData>
      */
-    private function current(int $eventId, array $departments): array
+    private function current(int $eventId, array $teams): array
     {
         $entries = [];
 
-        foreach (EventEntry::query()->where('event_id', $eventId)->get(['id', 'event_id', 'department_id', 'label']) as $entry) {
-            if (isset($departments[$entry->department_id])) {
-                $entries[] = EntryMapper::toData($entry, $departments[$entry->department_id]);
+        foreach (EventEntry::query()->where('event_id', $eventId)->get(['id', 'event_id', 'team_id', 'label']) as $entry) {
+            if (isset($teams[$entry->team_id])) {
+                $entries[] = EntryMapper::toData($entry, $teams[$entry->team_id]);
             }
         }
 
         usort(
             $entries,
-            static fn (EntryData $left, EntryData $right): int => [$left->departmentCode, $left->label ?? ''] <=> [$right->departmentCode, $right->label ?? ''],
+            static fn (EntryData $left, EntryData $right): int => [$left->teamCode, $left->label ?? ''] <=> [$right->teamCode, $right->label ?? ''],
         );
 
         return $entries;
@@ -272,26 +272,26 @@ final readonly class SaveEntriesAction
 
     /**
      * @param  array<string, EventEntry>  $entries
-     * @return array<int, array{department_id: int, label: string|null}>
+     * @return array<int, array{team_id: int, label: string|null}>
      */
     private function describe(array $entries): array
     {
         $rows = [];
 
         foreach ($entries as $entry) {
-            $rows[] = ['department_id' => $entry->department_id, 'label' => $entry->label];
+            $rows[] = ['team_id' => $entry->team_id, 'label' => $entry->label];
         }
 
         usort(
             $rows,
-            static fn (array $left, array $right): int => [$left['department_id'], $left['label'] ?? ''] <=> [$right['department_id'], $right['label'] ?? ''],
+            static fn (array $left, array $right): int => [$left['team_id'], $left['label'] ?? ''] <=> [$right['team_id'], $right['label'] ?? ''],
         );
 
         return $rows;
     }
 
-    private function key(int $departmentId, ?string $label): string
+    private function key(int $teamId, ?string $label): string
     {
-        return $departmentId.'|'.mb_strtolower($label ?? '');
+        return $teamId.'|'.mb_strtolower($label ?? '');
     }
 }

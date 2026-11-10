@@ -45,7 +45,7 @@ it('is refused to every user role and leaves an audit row', function (Role $role
 
     expect(IdempotencyKey::query()->whereKey($key->id)->exists())->toBeTrue();
     expect(AuditRows::all('auth.denied'))->toHaveCount(1);
-})->with([Role::JpgAdmin, Role::SsgOfficer, Role::CoaMember, Role::TvpStaff, Role::Volunteer]);
+})->with([Role::Admin, Role::Organizer, Role::Tabulator, Role::Publication, Role::Volunteer]);
 
 it('runs from the console command as the system', function (): void {
     IdempotencyKeyFactory::new()->expiredAt(CarbonImmutable::parse('2026-12-01 00:00:00', 'UTC'))->createOne();

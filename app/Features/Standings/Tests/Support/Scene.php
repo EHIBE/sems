@@ -18,9 +18,9 @@ use App\Features\Standings\Actions\Engines\ComputeOverallScores;
 use App\Features\Standings\Actions\Engines\ComputeStandings;
 use App\Features\Standings\DTOs\ComputeStandingsInput;
 use App\Features\Standings\DTOs\ComputeStandingsResult;
-use App\Features\Standings\DTOs\StandingDepartmentInput;
 use App\Features\Standings\DTOs\StandingEventInput;
 use App\Features\Standings\DTOs\StandingRowData;
+use App\Features\Standings\DTOs\StandingTeamInput;
 use App\Features\Standings\DTOs\TieDecisionInput;
 use App\Features\Standings\Enums\StandingView;
 use App\Features\Standings\Support\TieBreakOrdering;
@@ -45,22 +45,22 @@ final class Scene
     }
 
     /**
-     * @return array<int, StandingDepartmentInput>
+     * @return array<int, StandingTeamInput>
      */
-    public static function departments(): array
+    public static function teams(): array
     {
         return [
-            self::BC => self::department(self::BC, 'BC', 'Business College', 'Red Lions', '#C8102E'),
-            self::CEAT => self::department(self::CEAT, 'CEAT', 'Engineering, Architecture and Technology', 'Orange Foxes', '#F28C28'),
-            self::CEAS => self::department(self::CEAS, 'CEAS', 'Arts and Sciences', 'Black Mantas', '#111111'),
-            self::SHS => self::department(self::SHS, 'SHS', 'Senior High School', 'Blue Hawks', '#1D4ED8'),
-            self::CHS => self::department(self::CHS, 'CHS', 'Cooperative High School', 'Green Wolves', '#15803D'),
+            self::BC => self::team(self::BC, 'BC', 'Business College', 'Red Lions', '#C8102E'),
+            self::CEAT => self::team(self::CEAT, 'CEAT', 'Engineering, Architecture and Technology', 'Orange Foxes', '#F28C28'),
+            self::CEAS => self::team(self::CEAS, 'CEAS', 'Arts and Sciences', 'Black Mantas', '#111111'),
+            self::SHS => self::team(self::SHS, 'SHS', 'Senior High School', 'Blue Hawks', '#1D4ED8'),
+            self::CHS => self::team(self::CHS, 'CHS', 'Cooperative High School', 'Green Wolves', '#15803D'),
         ];
     }
 
-    public static function department(int $id, string $code, string $name, string $teamName, ?string $fill = null): StandingDepartmentInput
+    public static function team(int $id, string $code, string $name, string $squadName, ?string $fill = null): StandingTeamInput
     {
-        return new StandingDepartmentInput($id, $code, $name, $teamName, $fill, '#FFFFFF', null);
+        return new StandingTeamInput($id, $code, $name, $squadName, $fill, '#FFFFFF', null);
     }
 
     /**
@@ -86,10 +86,10 @@ final class Scene
     }
 
     /**
-     * @param  array<int, int|EntryStatus>  $placements  Department id to rank, or to a status that does not compete
+     * @param  array<int, int|EntryStatus>  $placements  Team id to rank, or to a status that does not compete
      * @param  array<int, int>|null  $table  Points in tenths keyed by rank, the 10, 8, 6, 4, 2 table when null
      * @param  array<int, int|EntryStatus>  $previous  Placements of the version published before a correction
-     * @param  array<int, int>|null  $departmentByEntry  Department id keyed by entry id, derived from the placements when null
+     * @param  array<int, int>|null  $teamByEntry  Team id keyed by entry id, derived from the placements when null
      */
     public static function event(
         int $id,
@@ -105,13 +105,13 @@ final class Scene
         int $versionNumber = 1,
         bool $corrected = false,
         array $previous = [],
-        ?array $departmentByEntry = null,
+        ?array $teamByEntry = null,
     ): StandingEventInput {
-        if ($departmentByEntry === null) {
-            $departmentByEntry = [];
+        if ($teamByEntry === null) {
+            $teamByEntry = [];
 
-            foreach (array_keys($placements + $previous) as $departmentId) {
-                $departmentByEntry[self::entryId($id, $departmentId)] = $departmentId;
+            foreach (array_keys($placements + $previous) as $teamId) {
+                $teamByEntry[self::entryId($id, $teamId)] = $teamId;
             }
         }
 
@@ -123,7 +123,7 @@ final class Scene
             tiePolicy: $tie,
             forfeitPolicy: $forfeit,
             tenthsByRank: $table ?? self::points(10, 8, 6, 4, 2),
-            departmentByEntry: $departmentByEntry,
+            teamByEntry: $teamByEntry,
             versionId: $versionId ?? $id * 10,
             versionNumber: $versionNumber,
             corrected: $corrected,
@@ -133,9 +133,9 @@ final class Scene
         );
     }
 
-    public static function entryId(int $eventId, int $departmentId): int
+    public static function entryId(int $eventId, int $teamId): int
     {
-        return $eventId * 1000 + $departmentId;
+        return $eventId * 1000 + $teamId;
     }
 
     /**
@@ -146,10 +146,10 @@ final class Scene
     {
         $entries = [];
 
-        foreach ($placements as $departmentId => $placement) {
+        foreach ($placements as $teamId => $placement) {
             $entries[] = $placement instanceof EntryStatus
-                ? new EntryResultData(self::entryId($eventId, $departmentId), $placement, null)
-                : new EntryResultData(self::entryId($eventId, $departmentId), EntryStatus::Competing, $placement);
+                ? new EntryResultData(self::entryId($eventId, $teamId), $placement, null)
+                : new EntryResultData(self::entryId($eventId, $teamId), EntryStatus::Competing, $placement);
         }
 
         return $entries;
@@ -159,19 +159,19 @@ final class Scene
      * @param  array<int, StandingEventInput>  $events
      * @param  array<int, TieBreakRuleData>|null  $rules
      * @param  array<int, TieDecisionInput>  $decisions
-     * @param  array<int, StandingDepartmentInput>|null  $departments
+     * @param  array<int, StandingTeamInput>|null  $teams
      */
     public static function input(
         array $events,
         ?array $rules = null,
         array $decisions = [],
         StandingView $view = StandingView::Official,
-        ?array $departments = null,
+        ?array $teams = null,
         ?OverallScoringData $scoring = null,
     ): ComputeStandingsInput {
         return new ComputeStandingsInput(
             $view,
-            $departments ?? self::departments(),
+            $teams ?? self::teams(),
             $events,
             $rules ?? self::rules(TieRuleType::TotalPoints),
             $decisions,
@@ -217,20 +217,20 @@ final class Scene
     }
 
     /**
-     * @return list<array{department_id: int}> The state the decided-order repeater of the tie decision form holds
+     * @return list<array{team_id: int}> The state the decided-order repeater of the tie decision form holds
      */
-    public static function orderItems(int ...$departmentIds): array
+    public static function orderItems(int ...$teamIds): array
     {
-        return array_map(static fn (int $departmentId): array => ['department_id' => $departmentId], array_values($departmentIds));
+        return array_map(static fn (int $teamId): array => ['team_id' => $teamId], array_values($teamIds));
     }
 
     /**
-     * @param  array<int, int>  $departmentIds
+     * @param  array<int, int>  $teamIds
      * @param  array<int, int>  $decidedOrder
      */
-    public static function decision(int $id, array $departmentIds, array $decidedOrder): TieDecisionInput
+    public static function decision(int $id, array $teamIds, array $decidedOrder): TieDecisionInput
     {
-        return new TieDecisionInput($id, $departmentIds, $decidedOrder);
+        return new TieDecisionInput($id, $teamIds, $decidedOrder);
     }
 
     /**
@@ -244,14 +244,14 @@ final class Scene
     }
 
     /**
-     * @return array<string, int|null> Overall score in hundredths of a percent keyed by department code
+     * @return array<string, int|null> Overall score in hundredths of a percent keyed by team code
      */
     public static function scores(ComputeStandingsResult $result): array
     {
         $scores = [];
 
         foreach ($result->rows as $row) {
-            $scores[$row->departmentCode] = $row->scoreHundredths;
+            $scores[$row->teamCode] = $row->scoreHundredths;
         }
 
         return $scores;
@@ -299,7 +299,7 @@ final class Scene
         $summary = [];
 
         foreach ($rows as $row) {
-            $summary[$row->departmentCode] = self::expect(
+            $summary[$row->teamCode] = self::expect(
                 $row->rank,
                 $row->totalPointsTenths,
                 $row->gold,
@@ -319,7 +319,7 @@ final class Scene
      */
     public static function order(ComputeStandingsResult $result): array
     {
-        return array_values(array_map(static fn (StandingRowData $row): string => $row->departmentCode, $result->rows));
+        return array_values(array_map(static fn (StandingRowData $row): string => $row->teamCode, $result->rows));
     }
 
     /**
@@ -330,7 +330,7 @@ final class Scene
         $ranks = [];
 
         foreach ($result->rows as $row) {
-            $ranks[$row->departmentCode] = $row->rank;
+            $ranks[$row->teamCode] = $row->rank;
         }
 
         return $ranks;
@@ -344,7 +344,7 @@ final class Scene
         $totals = [];
 
         foreach ($result->rows as $row) {
-            $totals[$row->departmentCode] = $row->totalPointsTenths;
+            $totals[$row->teamCode] = $row->totalPointsTenths;
         }
 
         return $totals;
@@ -359,7 +359,7 @@ final class Scene
 
         foreach ($result->rows as $row) {
             if ($row->tied) {
-                $codes[] = $row->departmentCode;
+                $codes[] = $row->teamCode;
             }
         }
 
@@ -369,7 +369,7 @@ final class Scene
     public static function row(ComputeStandingsResult $result, string $code): StandingRowData
     {
         foreach ($result->rows as $row) {
-            if ($row->departmentCode === $code) {
+            if ($row->teamCode === $code) {
                 return $row;
             }
         }

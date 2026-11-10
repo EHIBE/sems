@@ -52,7 +52,7 @@ it('publishes a due final ranking, recomputes the released standings and writes 
     expect($payload['version'])->toBe(1);
     expect($payload['final'])->toBeFalse();
     expect($payload['generated_at'])->toBe('2026-12-14T16:00:00+08:00');
-    expect(data_get($payload, 'standings.*.department.code'))->toBe(['BC', 'CEAT', 'CEAS', 'SHS', 'CHS']);
+    expect(data_get($payload, 'standings.*.team.code'))->toBe(['BC', 'CEAT', 'CEAS', 'SHS', 'CHS']);
     expect(data_get($payload, 'standings.*.rank'))->toBe([1, 2, 3, 4, 5]);
     expect(data_get($payload, 'standings.*.points'))->toEqual([10.0, 8.0, 6.0, 4.0, 2.0]);
     expect(data_get($payload, 'recent.0.event'))->toBe('Basketball');
@@ -100,7 +100,7 @@ it('records one audit row for the run next to the publication and the recomputat
     expect($runs[0]['before'])->toBeNull();
     expect(data_get($runs[0], 'after.version'))->toBe(1);
     expect(data_get($runs[0], 'after.versions_released'))->toBe(1);
-    expect(data_get($runs[0], 'after.departments'))->toBe(5);
+    expect(data_get($runs[0], 'after.teams'))->toBe(5);
     expect(data_get($runs[0], 'after.events_listed'))->toBe(1);
     expect(data_get($runs[0], 'after.final'))->toBeFalse();
     expect(AuditRows::all('result.published'))->toHaveCount(1);
@@ -172,7 +172,7 @@ it('keeps the results of a rehearsal edition away from the release of the active
 
     expect($result->versionsReleased)->toBe(1);
     expect(data_get($payload, 'recent.*.event'))->toBe(['Basketball']);
-    expect(data_get($payload, 'standings.0.department.code'))->toBe('BC');
+    expect(data_get($payload, 'standings.0.team.code'))->toBe('BC');
     expect(resolve(ResultVersions::class)->find($rehearsalVersion)?->publishedAt)->toBeNull();
     expect(file_exists($path))->toBeTrue();
 });
@@ -262,7 +262,7 @@ it('shows a correction as corrected with the previous ranks, and only after the 
     $held = Releases::run();
 
     expect($held->outcome)->toBe(ReleaseOutcome::Idle);
-    expect(data_get(Releases::fileDocument($path), 'standings.0.department.code'))->toBe('BC');
+    expect(data_get(Releases::fileDocument($path), 'standings.0.team.code'))->toBe('BC');
     expect(data_get(Releases::fileDocument($path), 'recent.0.corrected'))->toBeFalse();
 
     $clock->advanceSeconds(7200);
@@ -272,7 +272,7 @@ it('shows a correction as corrected with the previous ranks, and only after the 
 
     expect($released->outcome)->toBe(ReleaseOutcome::Released);
     expect($released->version)->toBe(2);
-    expect(data_get($document, 'standings.0.department.code'))->toBe('CEAT');
+    expect(data_get($document, 'standings.0.team.code'))->toBe('CEAT');
     expect(data_get($document, 'standings.0.points'))->toEqual(10.0);
     expect(data_get($document, 'standings.1.points'))->toEqual(8.0);
     expect(data_get($document, 'recent.0.corrected'))->toBeTrue();
@@ -480,7 +480,7 @@ it('releases the first result of the new edition after the file of the earlier e
     expect($result->version)->toBe(1);
     expect(data_get($document, 'edition.id'))->toBe($newEdition->id);
     expect($document['final'])->toBeFalse();
-    expect(data_get($document, 'standings.0.department.code'))->toBe('CEAT');
+    expect(data_get($document, 'standings.0.team.code'))->toBe('CEAT');
 });
 
 it('replaces the file of the earlier edition when the new edition releases before it was removed', function (): void {
@@ -633,4 +633,4 @@ it('refuses everyone but the system and records the denied attempt', function (s
     expect(Releases::snapshotCount())->toBe(0);
     expect(file_exists($path))->toBeFalse();
     expect(resolve(ResultVersions::class)->find($versionId)?->publishedAt)->toBeNull();
-})->with(['jpg_admin', 'ssg_officer', 'coa_member', 'tvp_staff', 'volunteer', 'judge']);
+})->with(['admin', 'organizer', 'tabulator', 'publication', 'volunteer', 'judge']);

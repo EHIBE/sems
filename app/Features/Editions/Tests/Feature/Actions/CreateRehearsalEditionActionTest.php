@@ -20,7 +20,7 @@ use function Pest\Laravel\assertDatabaseCount;
 use function Pest\Laravel\assertDatabaseHas;
 
 it('creates a draft rehearsal edition and audits it', function (): void {
-    $actor = Users::actor(Role::SsgOfficer);
+    $actor = Users::actor(Role::Organizer);
 
     $created = app(CreateRehearsalEditionAction::class)->execute($actor, Inputs::rehearsal());
 
@@ -63,12 +63,12 @@ it('lets an SSG officer and a JPG admin create a rehearsal edition', function (R
 
     assertDatabaseHas('editions', ['id' => $created->id, 'kind' => 'rehearsal']);
 })->with([
-    'ssg_officer' => Role::SsgOfficer,
-    'jpg_admin' => Role::JpgAdmin,
+    'organizer' => Role::Organizer,
+    'admin' => Role::Admin,
 ]);
 
 it('allows any number of rehearsal editions', function (): void {
-    $actor = Users::actor(Role::SsgOfficer);
+    $actor = Users::actor(Role::Organizer);
 
     app(CreateRehearsalEditionAction::class)->execute($actor, Inputs::rehearsal(name: 'Run one'));
     app(CreateRehearsalEditionAction::class)->execute($actor, Inputs::rehearsal(name: 'Run two'));
@@ -78,7 +78,7 @@ it('allows any number of rehearsal editions', function (): void {
 
 it('applies the same edition rules as a normal save', function (): void {
     $attempt = fn (): mixed => app(CreateRehearsalEditionAction::class)->execute(
-        Users::actor(Role::SsgOfficer),
+        Users::actor(Role::Organizer),
         Inputs::rehearsal(startsOn: '2026-12-05', endsOn: '2026-11-28'),
     );
 
@@ -107,8 +107,8 @@ it('refuses roles that may not manage editions and audits exactly one denied att
         'reason' => 'editions.manage: createRehearsal',
     ]]));
 })->with([
-    'coa_member' => fn (): ActorData => Users::actor(Role::CoaMember),
-    'tvp_staff' => fn (): ActorData => Users::actor(Role::TvpStaff),
+    'tabulator' => fn (): ActorData => Users::actor(Role::Tabulator),
+    'publication' => fn (): ActorData => Users::actor(Role::Publication),
     'volunteer' => fn (): ActorData => Users::actor(Role::Volunteer),
     'judge' => fn (): ActorData => Users::judge(),
     'system' => ActorData::system(),

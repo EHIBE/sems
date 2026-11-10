@@ -16,7 +16,7 @@ use App\Features\Events\Enums\ScoringFormat;
 use App\Features\Events\Enums\TiePolicy;
 use App\Features\Scoring\Enums\EntryStatus;
 use App\Features\Standings\Actions\RecomputeStandingsAction;
-use App\Features\Standings\DTOs\StandingDepartmentInput;
+use App\Features\Standings\DTOs\StandingTeamInput;
 use App\Features\Submissions\Contracts\OfficialResults;
 use App\Features\Submissions\DTOs\OfficialResultData;
 use App\Features\Submissions\DTOs\ResultEntryData;
@@ -111,7 +111,7 @@ final readonly class StandingsWorld
 
     /**
      * @param  array<int, int>|null  $table  Points in tenths keyed by rank, the 10, 8, 6, 4, 2 table when null
-     * @param  array<int, int>|null  $departmentIds
+     * @param  array<int, int>|null  $teamIds
      */
     public function scoredEvent(
         int $eventId,
@@ -122,7 +122,7 @@ final readonly class StandingsWorld
         TiePolicy $tie = TiePolicy::Average,
         ForfeitPolicy $forfeit = ForfeitPolicy::CloseGap,
         bool $scored = true,
-        ?array $departmentIds = null,
+        ?array $teamIds = null,
         ?int $editionId = null,
     ): void {
         $this->events->add(
@@ -142,7 +142,7 @@ final readonly class StandingsWorld
                 officialVersionId: null,
                 lockedAt: null,
             ),
-            $this->entries($eventId, $departmentIds ?? array_keys(Scene::departments())),
+            $this->entries($eventId, $teamIds ?? array_keys(Scene::teams())),
             $table ?? Scene::points(10, 8, 6, 4, 2),
         );
     }
@@ -165,7 +165,7 @@ final readonly class StandingsWorld
     }
 
     /**
-     * @param  array<int, int|EntryStatus>  $placements  Department id to rank, or to a status that does not compete
+     * @param  array<int, int|EntryStatus>  $placements  Team id to rank, or to a status that does not compete
      */
     public function approve(int $eventId, array $placements, int $versionNumber = 1, bool $corrected = false): void
     {
@@ -206,35 +206,35 @@ final readonly class StandingsWorld
     }
 
     /**
-     * @param  array<int, int>  $departmentIds
+     * @param  array<int, int>  $teamIds
      * @return array<int, EntryData>
      */
-    private function entries(int $eventId, array $departmentIds): array
+    private function entries(int $eventId, array $teamIds): array
     {
         $entries = [];
 
-        foreach ($departmentIds as $departmentId) {
-            $department = Scene::departments()[$departmentId];
+        foreach ($teamIds as $teamId) {
+            $team = Scene::teams()[$teamId];
 
-            $entries[] = $this->entry($eventId, $department);
+            $entries[] = $this->entry($eventId, $team);
         }
 
         return $entries;
     }
 
-    private function entry(int $eventId, StandingDepartmentInput $department): EntryData
+    private function entry(int $eventId, StandingTeamInput $team): EntryData
     {
         return new EntryData(
-            id: Scene::entryId($eventId, $department->id),
+            id: Scene::entryId($eventId, $team->id),
             eventId: $eventId,
-            departmentId: $department->id,
-            departmentCode: $department->code,
-            departmentName: $department->name,
-            teamName: $department->teamName,
+            teamId: $team->id,
+            teamCode: $team->code,
+            teamName: $team->name,
+            squadName: $team->squadName,
             label: null,
-            colorFill: $department->colorFill,
-            colorText: $department->colorText,
-            colorOutline: $department->colorOutline,
+            colorFill: $team->colorFill,
+            colorText: $team->colorText,
+            colorOutline: $team->colorOutline,
         );
     }
 
@@ -273,10 +273,10 @@ final readonly class StandingsWorld
     {
         $entries = [];
 
-        foreach ($placements as $departmentId => $placement) {
+        foreach ($placements as $teamId => $placement) {
             $entries[] = $placement instanceof EntryStatus
-                ? new ResultEntryData(Scene::entryId($eventId, $departmentId), $placement, null, null)
-                : new ResultEntryData(Scene::entryId($eventId, $departmentId), EntryStatus::Competing, $placement, null);
+                ? new ResultEntryData(Scene::entryId($eventId, $teamId), $placement, null, null)
+                : new ResultEntryData(Scene::entryId($eventId, $teamId), EntryStatus::Competing, $placement, null);
         }
 
         return $entries;

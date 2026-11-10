@@ -11,7 +11,7 @@ final class AuditLogEntryPolicy
 {
     public function viewAny(Actor $user): bool
     {
-        return $user->toActorData()->hasRole(Role::CoaMember, Role::JpgAdmin);
+        return $user->toActorData()->hasRole(Role::Tabulator, Role::Admin);
     }
 
     public function view(Actor $user): bool

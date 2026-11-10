@@ -49,6 +49,7 @@ import {
     judgeMyScoresJson,
     judgeRoundJson,
     judgeScoresSavedJson,
+    ndduBrandingJson,
     privacyNoticeJson,
     profileJson,
     publicStandingsJson,
@@ -481,6 +482,22 @@ const cases: Case[] = [
         check: (result) => {
             expect(result).toEqual({
                 notice: 'We collect only what the event needs.',
+            });
+        },
+    },
+    {
+        name: 'branding',
+        method: 'GET',
+        path: '/api/v1/branding',
+        auth: false,
+        creates: false,
+        body: 'none',
+        success: () => jsonResponse(ndduBrandingJson()),
+        call: (client, options) => client.branding(options),
+        check: (result) => {
+            expect(result).toMatchObject({
+                public: { title: 'NDDU Intramurals' },
+                panels: { tabulator: { label: 'COA' } },
             });
         },
     },

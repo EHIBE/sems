@@ -49,10 +49,10 @@ final readonly class DemoAdvancer
             return null;
         }
 
-        $coa = $this->claimant($version->id) ?? $world->cast->coa($record->spec->index);
-        $this->steps->approve($coa, $version);
+        $tabulator = $this->claimant($version->id) ?? $world->cast->tabulator($record->spec->index);
+        $this->steps->approve($tabulator, $version);
 
-        return $coa->name.' approved '.$this->label($record, $version).'.';
+        return $tabulator->name.' approved '.$this->label($record, $version).'.';
     }
 
     private function openSubmitted(DemoWorld $world): ?string
@@ -63,10 +63,10 @@ final readonly class DemoAdvancer
             return null;
         }
 
-        $coa = $world->cast->coa($record->spec->index);
-        $this->steps->open($coa, $version);
+        $tabulator = $world->cast->tabulator($record->spec->index);
+        $this->steps->open($tabulator, $version);
 
-        return $coa->name.' opened '.$this->label($record, $version).' for review.';
+        return $tabulator->name.' opened '.$this->label($record, $version).' for review.';
     }
 
     private function continueJudging(DemoWorld $world): ?string

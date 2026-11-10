@@ -16,6 +16,7 @@ use App\Shared\Audit\AuditRecorder;
 use App\Shared\Audit\AuditSubject;
 use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\RequiresAbility;
+use App\Shared\Authorization\Role;
 use Illuminate\Contracts\Validation\Factory as ValidationFactory;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Validation\ValidationException;
@@ -39,6 +40,10 @@ final readonly class CreateStaffUserAction
             throw ValidationException::withMessages(['role' => ['A staff account needs a staff role.']]);
         }
 
+        if ($data->role === Role::SuperAdmin) {
+            $this->authorizer->authorize($actor, 'grantSuperAdmin', User::class);
+        }
+
         $name = trim($data->name);
         $username = AccountRules::normalizeUsername($data->username);
         $email = AccountRules::normalizeEmail($data->email);
@@ -54,7 +59,7 @@ final readonly class CreateStaffUserAction
             $user = new User;
             $user->fill(['name' => $name, 'username' => $username, 'email' => $email, 'password' => $password]);
             $user->role = $data->role;
-            $user->department_id = null;
+            $user->team_id = null;
             $user->active = true;
             $user->must_change_password = true;
             $user->save();

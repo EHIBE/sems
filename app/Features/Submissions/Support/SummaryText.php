@@ -11,7 +11,7 @@ final readonly class SummaryText
 {
     private const string TIME_FORMAT = 'H:i';
 
-    public function __construct(private string $timezone) {}
+    public function __construct(private string $timezone, private string $tabulatorLabel) {}
 
     public function build(SummaryInput $input): string
     {
@@ -67,10 +67,10 @@ final readonly class SummaryText
     {
         return match ($input->tag) {
             SummaryTag::Submitted => $this->submitted($input->at),
-            SummaryTag::UnderReview => 'Under review by COA. Unverified, can change.',
+            SummaryTag::UnderReview => 'Under review by '.$this->tabulatorLabel.'. Unverified, can change.',
             SummaryTag::Verified => $this->verified('Verified', $input),
             SummaryTag::Corrected => $this->verified('Corrected and verified', $input),
-            SummaryTag::Rejected => 'Rejected by COA. Sent back to the volunteer.',
+            SummaryTag::Rejected => 'Rejected by '.$this->tabulatorLabel.'. Sent back to the volunteer.',
         };
     }
 
@@ -81,7 +81,7 @@ final readonly class SummaryText
 
     private function verified(string $verb, SummaryInput $input): string
     {
-        $decision = $input->at instanceof CarbonImmutable ? "{$verb} by COA at {$this->time($input->at)}." : "{$verb} by COA.";
+        $decision = $input->at instanceof CarbonImmutable ? "{$verb} by {$this->tabulatorLabel} at {$this->time($input->at)}." : "{$verb} by {$this->tabulatorLabel}.";
 
         if (! $input->releaseAt instanceof CarbonImmutable) {
             return $decision;

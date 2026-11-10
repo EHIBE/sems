@@ -26,7 +26,7 @@ final readonly class MatrixRow
      */
     public static function ability(string $ability, array $allowed, Closure $probe): self
     {
-        return new self('ability', $ability, $allowed, $probe);
+        return new self('ability', $ability, self::withSuperAdmin($allowed), $probe);
     }
 
     /**
@@ -35,6 +35,19 @@ final readonly class MatrixRow
      */
     public static function route(string $routeName, array $allowed, Closure $probe): self
     {
-        return new self('route', $routeName, $allowed, $probe);
+        return new self('route', $routeName, self::withSuperAdmin($allowed), $probe);
+    }
+
+    /**
+     * @param  array<int, string>  $allowed
+     * @return array<int, string>
+     */
+    private static function withSuperAdmin(array $allowed): array
+    {
+        if (! in_array('admin', $allowed, true) || in_array('super_admin', $allowed, true)) {
+            return $allowed;
+        }
+
+        return [...$allowed, 'super_admin'];
     }
 }

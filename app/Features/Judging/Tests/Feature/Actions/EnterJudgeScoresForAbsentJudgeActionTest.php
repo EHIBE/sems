@@ -51,10 +51,10 @@ function judgingTally(Scene $scene, Seat $seat, ?array $scores = null, string $r
 it('enters the scores of an absent judge from the paper tally and locks them', function (): void {
     $scene = JudgingWorld::scene();
     $seat = $scene->seat(2);
-    $coa = JudgingWorld::coa();
+    $tabulator = JudgingWorld::tabulator();
     Event::fake([JudgeRoundLocked::class]);
 
-    $revision = resolve(EnterJudgeScoresForAbsentJudgeAction::class)->execute($coa, judgingTally($scene, $seat));
+    $revision = resolve(EnterJudgeScoresForAbsentJudgeAction::class)->execute($tabulator, judgingTally($scene, $seat));
 
     expect($revision)->toBe(1);
     expect(JudgeScore::query()->where('judge_assignment_id', $seat->assignmentId)->where('revision', 1)->count())->toBe(9);
@@ -70,7 +70,7 @@ it('enters the scores of an absent judge from the paper tally and locks them', f
     expect($photo->judge_assignment_id)->toBe($seat->assignmentId);
     expect($photo->round_id)->toBe($scene->roundId());
     expect($photo->revision)->toBe(1);
-    expect($photo->entered_by)->toBe($coa->id);
+    expect($photo->entered_by)->toBe($tabulator->id);
     expect($photo->disk)->toBe('local');
     expect($photo->mime)->toBe('image/jpeg');
     expect($photo->sha256)->toMatch('/^[0-9a-f]{64}$/');
@@ -80,7 +80,7 @@ it('enters the scores of an absent judge from the paper tally and locks them', f
     $rows = AuditRows::all('judge.scores_entered_by_coa');
 
     expect($rows)->toHaveCount(1);
-    expect($rows[0]['actor_id'])->toBe($coa->id);
+    expect($rows[0]['actor_id'])->toBe($tabulator->id);
     expect($rows[0]['subject_type'])->toBe('judge_assignment');
     expect($rows[0]['subject_id'])->toBe($seat->assignmentId);
     expect($rows[0]['reason'])->toBe('The judge lost the tablet; the paper tally is attached.');
@@ -97,7 +97,7 @@ it('tabulates the round when the paper tally completes it', function (): void {
     JudgingFlow::scoreAndLock($scene, $scene->seat(0), $scene->roundId(), [9000, 8000, 7000]);
     JudgingFlow::scoreAndLock($scene, $scene->seat(1), $scene->roundId(), [9000, 8000, 7000]);
 
-    resolve(EnterJudgeScoresForAbsentJudgeAction::class)->execute(JudgingWorld::coa(), judgingTally($scene, $scene->seat(2)));
+    resolve(EnterJudgeScoresForAbsentJudgeAction::class)->execute(JudgingWorld::tabulator(), judgingTally($scene, $scene->seat(2)));
 
     expect(Tabulation::query()->count())->toBe(1);
     expect(JudgingFlow::versions($scene))->toHaveCount(1);
@@ -108,9 +108,9 @@ it('corrects a judge who already locked by writing the next revision', function 
     $seat = $scene->seat(0);
     JudgingFlow::everyoneLocks($scene, $scene->roundId(), [9000, 8000, 7000]);
     $revisionOne = DB::table('judge_scores')->where('judge_assignment_id', $seat->assignmentId)->where('revision', 1)->orderBy('id')->pluck('value')->all();
-    $coa = JudgingWorld::coa();
+    $tabulator = JudgingWorld::tabulator();
 
-    resolve(EnterJudgeScoresForAbsentJudgeAction::class)->execute($coa, judgingTally($scene, $seat, $scene->scoresPerEntry([5000, 5000, 5000]), 'The paper tally shows other scores.'));
+    resolve(EnterJudgeScoresForAbsentJudgeAction::class)->execute($tabulator, judgingTally($scene, $seat, $scene->scoresPerEntry([5000, 5000, 5000]), 'The paper tally shows other scores.'));
 
     $locks = JudgeRoundLock::query()->where('judge_assignment_id', $seat->assignmentId)->orderBy('revision')->get();
 
@@ -119,7 +119,7 @@ it('corrects a judge who already locked by writing the next revision', function 
 
     expect($locks)->toHaveCount(2);
     expect($first->unlocked_at)->not->toBeNull();
-    expect($first->unlocked_by)->toBe($coa->id);
+    expect($first->unlocked_by)->toBe($tabulator->id);
     expect($first->unlock_reason)->toBe('Replaced by a paper tally entered by COA: The paper tally shows other scores.');
     expect($second->revision)->toBe(2);
     expect($second->unlocked_at)->toBeNull();
@@ -137,7 +137,7 @@ it('refuses a tally that does not cover every entry and criterion before it stor
     $seat = $scene->seat(2);
 
     $exception = Thrown::by(
-        fn () => resolve(EnterJudgeScoresForAbsentJudgeAction::class)->execute(JudgingWorld::coa(), judgingTally($scene, $seat, array_slice($scene->scores(8000), 0, 8))),
+        fn () => resolve(EnterJudgeScoresForAbsentJudgeAction::class)->execute(JudgingWorld::tabulator(), judgingTally($scene, $seat, array_slice($scene->scores(8000), 0, 8))),
         InvalidScoresException::class,
     );
 
@@ -154,7 +154,7 @@ it('refuses a value outside the scale or off the step', function (): void {
     $scores[1] = new ScoreInputData($scores[1]->eventEntryId, $scores[1]->criterionId, 8200);
 
     $exception = Thrown::by(
-        fn () => resolve(EnterJudgeScoresForAbsentJudgeAction::class)->execute(JudgingWorld::coa(), judgingTally($scene, $scene->seat(2), $scores)),
+        fn () => resolve(EnterJudgeScoresForAbsentJudgeAction::class)->execute(JudgingWorld::tabulator(), judgingTally($scene, $scene->seat(2), $scores)),
         InvalidScoresException::class,
     );
 
@@ -167,10 +167,10 @@ it('requires a photo, a real photo and a reason', function (): void {
     $seat = $scene->seat(2);
     $action = resolve(EnterJudgeScoresForAbsentJudgeAction::class);
 
-    expect(Thrown::by(fn () => $action->execute(JudgingWorld::coa(), new EnterScoresData($seat->assignmentId, $scene->roundId(), $scene->scores(8000), 'The paper tally is attached.', '')), InvalidJudgingActionException::class)->problemDetail())->toBe('The scores cannot be entered.');
-    expect(Thrown::by(fn () => $action->execute(JudgingWorld::coa(), judgingTally($scene, $seat, null, 'short')), InvalidJudgingActionException::class)->problemDetail())->toBe('The reason is too short.');
-    expect(Thrown::by(fn () => $action->execute(JudgingWorld::coa(), judgingTally($scene, $seat, null, 'The paper tally is attached.', TallyPhotos::notAPhoto())), UnsupportedPhotoException::class)->problemType())->toBe(ProblemType::UnsupportedMediaType);
-    expect(Thrown::by(fn () => $action->execute(JudgingWorld::coa(), judgingTally($scene, $seat, null, 'The paper tally is attached.', str_repeat('x', PhotoStore::MAX_BYTES + 1))), PhotoTooLargeException::class)->problemType())->toBe(ProblemType::PayloadTooLarge);
+    expect(Thrown::by(fn () => $action->execute(JudgingWorld::tabulator(), new EnterScoresData($seat->assignmentId, $scene->roundId(), $scene->scores(8000), 'The paper tally is attached.', '')), InvalidJudgingActionException::class)->problemDetail())->toBe('The scores cannot be entered.');
+    expect(Thrown::by(fn () => $action->execute(JudgingWorld::tabulator(), judgingTally($scene, $seat, null, 'short')), InvalidJudgingActionException::class)->problemDetail())->toBe('The reason is too short.');
+    expect(Thrown::by(fn () => $action->execute(JudgingWorld::tabulator(), judgingTally($scene, $seat, null, 'The paper tally is attached.', TallyPhotos::notAPhoto())), UnsupportedPhotoException::class)->problemType())->toBe(ProblemType::UnsupportedMediaType);
+    expect(Thrown::by(fn () => $action->execute(JudgingWorld::tabulator(), judgingTally($scene, $seat, null, 'The paper tally is attached.', str_repeat('x', PhotoStore::MAX_BYTES + 1))), PhotoTooLargeException::class)->problemType())->toBe(ProblemType::PayloadTooLarge);
 
     expect(JudgeScore::query()->count())->toBe(0);
     expect(JudgeRoundLock::query()->count())->toBe(0);
@@ -184,7 +184,7 @@ it('removes the stored photo when the tally is refused after the photo was store
     Transitions::moveTo($scene, VersionState::Approved);
 
     $exception = Thrown::by(
-        fn () => resolve(EnterJudgeScoresForAbsentJudgeAction::class)->execute(JudgingWorld::coa(), judgingTally($scene, $seat)),
+        fn () => resolve(EnterJudgeScoresForAbsentJudgeAction::class)->execute(JudgingWorld::tabulator(), judgingTally($scene, $seat)),
         InvalidJudgingActionException::class,
     );
 
@@ -199,7 +199,7 @@ it('refuses a removed judge and removes the stored photo', function (): void {
     $seat = $scene->seat(2);
     JudgeAssignment::query()->whereKey($seat->assignmentId)->update(['removed_at' => '2026-12-13 00:00:00']);
 
-    Thrown::by(fn () => resolve(EnterJudgeScoresForAbsentJudgeAction::class)->execute(JudgingWorld::coa(), judgingTally($scene, $seat)), InvalidJudgingActionException::class);
+    Thrown::by(fn () => resolve(EnterJudgeScoresForAbsentJudgeAction::class)->execute(JudgingWorld::tabulator(), judgingTally($scene, $seat)), InvalidJudgingActionException::class);
 
     expect(Storage::disk('local')->allFiles())->toBe([]);
     expect(JudgeScore::query()->count())->toBe(0);
@@ -216,15 +216,15 @@ it('lets only COA enter scores for a judge', function (Role $role): void {
     expect(Storage::disk('local')->allFiles())->toBe([]);
     expect(AuditRows::count('auth.denied'))->toBe(1);
 })->with([
-    'jpg_admin' => Role::JpgAdmin,
-    'ssg_officer' => Role::SsgOfficer,
-    'tvp_staff' => Role::TvpStaff,
+    'admin' => Role::Admin,
+    'organizer' => Role::Organizer,
+    'publication' => Role::Publication,
     'volunteer' => Role::Volunteer,
 ]);
 
 it('keeps a tally photo from changing or being deleted', function (): void {
     $scene = JudgingWorld::scene();
-    resolve(EnterJudgeScoresForAbsentJudgeAction::class)->execute(JudgingWorld::coa(), judgingTally($scene, $scene->seat(2)));
+    resolve(EnterJudgeScoresForAbsentJudgeAction::class)->execute(JudgingWorld::tabulator(), judgingTally($scene, $scene->seat(2)));
     $photo = JudgeTallyPhoto::query()->sole();
 
     expect(function () use ($photo): void {

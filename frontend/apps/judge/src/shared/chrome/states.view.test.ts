@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs';
 import type { Pinia } from 'pinia';
-import { beforeEach, describe, expect, it } from 'vite-plus/test';
+import { DEFAULT_BRANDING } from '@sems/api-client';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { useRoundStore } from '../../features/rounds/useRoundStore';
 import { FakeBackend, seedRound } from '../../testing/backend';
+import { branding } from '../branding';
 import { createWorld, renderPath, settle, tagsWith } from '../../testing/world';
 import {
     captureInstallPrompt,
@@ -308,5 +310,67 @@ describe('install prompt', () => {
             'href="%BASE_URL%apple-touch-icon-180x180.png?v=3"',
         );
         expect(index).not.toMatch(/href="\/(?:judge\/)?favicon/);
+    });
+});
+
+describe('judge chrome branding', () => {
+    const nddu = branding.value;
+
+    afterEach(() => {
+        branding.value = nddu;
+    });
+
+    it('names the branded tabulator on the locked notice', async () => {
+        branding.value = {
+            ...nddu,
+            panels: {
+                ...nddu.panels,
+                tabulator: {
+                    label: 'RAD',
+                    name: 'Results Audit Desk',
+                    description: '',
+                    logo_url: null,
+                },
+            },
+        };
+        const backend = new FakeBackend();
+
+        backend.fillAll(7, 8500);
+        backend.lockExternally(7);
+
+        const { text } = await renderPath(
+            createWorld(backend),
+            '/rounds/7/review',
+            {
+                prepare: async (pinia) => {
+                    await openRound(pinia);
+                },
+            },
+        );
+
+        expect(text).toContain(
+            'Only the Results Audit Desk (RAD) can reopen a round.',
+        );
+        expect(text).not.toContain('COA');
+    });
+
+    it('falls back to the generic tabulator name without branding', async () => {
+        branding.value = DEFAULT_BRANDING;
+        const backend = new FakeBackend();
+
+        backend.fillAll(7, 8500);
+        backend.lockExternally(7);
+
+        const { text } = await renderPath(
+            createWorld(backend),
+            '/rounds/7/review',
+            {
+                prepare: async (pinia) => {
+                    await openRound(pinia);
+                },
+            },
+        );
+
+        expect(text).toContain('Only the Tabulator can reopen a round.');
     });
 });

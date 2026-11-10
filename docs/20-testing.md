@@ -7,7 +7,7 @@
 | Owns IDs | Rules `TST-01` to `TST-13` |
 | Decisions | D21, D24, D37, D51, ADR-16, ADR-19, ADR-32 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [05-feature-map.md](05-feature-map.md), [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md) |
-| Status | Matches the hooks, the gate and CI as of 2026-11-01. Every count carries its date. The SEMS-18 tests were added on 2026-11-02, the SEMS-19 tests on 2026-11-03. History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18) and O (SEMS-19) |
+| Status | Matches the hooks, the gate and CI as of 2026-11-01. Every count carries its date. The SEMS-18 tests were added on 2026-11-02, the SEMS-19 tests on 2026-11-03. The SEMS-33 panel test layout, migration tests, TestCase seeding and matrix actors on 2026-11-09. History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18) and O (SEMS-19) |
 
 ## Rules
 
@@ -34,12 +34,14 @@
 | Suite | Folders | Contents |
 |---|---|---|
 | Unit | `tests/Unit`, `app/Features/*/Tests/Unit` | Pure engines, DTOs, value objects, policies without a database. 75 files in the features (2026-11-02, after SEMS-18) |
-| Feature | `tests/Feature`, `app/Features/*/Tests/Feature` | Actions, models and constraints, policies, API endpoints, console commands, providers, Filament pages. 264 files in the features (2026-11-02, after SEMS-18). `tests/Feature` holds the end-to-end flows and the shared kernel tests (below) |
+| Feature | `tests/Feature`, `app/Features/*/Tests/Feature`, `app/Filament` | Actions, models and constraints, policies, API endpoints, console commands, providers, Filament pages (since SEMS-33 under `app/Filament`). 264 files in the features (2026-11-02, after SEMS-18). `tests/Feature` holds the end-to-end flows and the shared kernel tests (below) |
 | Architecture | `tests/Architecture` | `arch()` rules, the feature dependency map and a scan that no raw SQL string aliases a column to a MySQL reserved word (`RawSqlTest`), no database |
 | AccessMatrix | `tests/AccessMatrix` | The role by ability and role by route matrix |
-| Spikes | `tests/Spikes` | The Phase 0 spikes kept as tests: S2 (Filament action closure injection), S6 (panel discovery per feature folder) and S8 (generated columns and circular foreign keys) |
+| Spikes | `tests/Spikes` | The Phase 0 spikes kept as tests: S2 (Filament action closure injection), S6 (panel discovery, since SEMS-33 per panel folder in `PanelFolderDiscoveryTest`, which replaced `FeaturePanelDiscoveryTest`) and S8 (generated columns and circular foreign keys) |
 
-The Pest binding covers `Feature`, `AccessMatrix`, `Spikes` and `../app/Features/*/Tests/Feature`, so the unit and architecture suites run without a database. Root `tests/` also has `Fixtures` (a fake feature and a fake protected action used to prove the arch and matrix tests detect violations), `Support` and the base `TestCase`. On 2026-11-01 the repository had 334 `*Test.php` files under `app/Features` (72 unit, 262 feature) and 28 under `tests/` (4 architecture, 3 access matrix, 3 spikes, 16 feature, 2 unit). SEMS-17 added two files under `tests/Feature`, so on 2026-11-01 after SEMS-17 there were 30 under `tests/` (18 feature) and still 334 under `app/Features`. SEMS-18 added five files under `app/Features` (three unit, two feature), so on 2026-11-02 there were 339 (75 unit, 264 feature) and still 30 under `tests/`. Earlier counts are in [30-change-log.md](30-change-log.md).
+The Pest binding covers `Feature`, `AccessMatrix`, `Spikes`, `../app/Features/*/Tests/Feature` and `../app/Filament`, so the unit and architecture suites run without a database. `Tests\TestCase` carries `#[Seeder(BrandingTextSeeder::class)]`, so every database test starts with the NDDU branding texts and the panel labels read JPG, SSG, COA and TVP (D58).
+
+Panel tests (SEMS-33, ADR-44) live in `app/Filament/<Panel>/Tests`, `app/Filament/Components/<Kind>/Tests` and `app/Filament/Tests/<Feature>`. They never sit in `Resources`, `Pages`, `Widgets` or `Livewire` of a panel folder, because the panel provider discovers every class there; `StructureTest` ("keeps tests out of the folders panel discovery loads") fails the build if one does. On 2026-11-09 there were 57 `*Test.php` files under `app/Filament`. Root `tests/` also has `Fixtures` (a fake feature and a fake protected action used to prove the arch and matrix tests detect violations), `Support` and the base `TestCase`. On 2026-11-01 the repository had 334 `*Test.php` files under `app/Features` (72 unit, 262 feature) and 28 under `tests/` (4 architecture, 3 access matrix, 3 spikes, 16 feature, 2 unit). SEMS-17 added two files under `tests/Feature`, so on 2026-11-01 after SEMS-17 there were 30 under `tests/` (18 feature) and still 334 under `app/Features`. SEMS-18 added five files under `app/Features` (three unit, two feature), so on 2026-11-02 there were 339 (75 unit, 264 feature) and still 30 under `tests/`. Earlier counts are in [30-change-log.md](30-change-log.md).
 
 Each feature keeps its own `Tests/Support` folder with a "world" builder (for example `VerificationWorld`, `JudgeApi`, `PublicRankingWorld`) so a test states only what differs. Models come from the factories in `database/factories`.
 
@@ -56,8 +58,10 @@ Each feature keeps its own `Tests/Support` folder with a "world" builder (for ex
 | `Shared/BroadcastingAuthPathTest.php` | The literal `BROADCASTING_AUTH_PATH` of `@sems/api-client` is a registered `POST` route |
 | `DemoIntramuralsSeederTest.php` | The demo intramurals seeder (D50): exact counts, every promised result state, the audit actions used, releases only past `release_at` through `sems:release-due`, standings equal to a fresh recompute, no clear-text secret, a staff, volunteer and judge sign-in and a refused judge of a past event, the privacy notice seeded only when empty, refusal on a second run, in `production` and beside another real edition, a rehearsal kept out of the snapshot, and every panel, review and event page rendering with the data |
 | `DemoIntramuralsCommandsTest.php` | `sems:demo:advance` approves, then opens, one step per run, finishes the judged round in progress and plays the intramurals to the end, and refuses outside `local` and `testing` or without a demo edition. `sems:demo:purge` clears the results and snapshots, closes the edition, clears the demo notice, deactivates the demo accounts and keeps the rehearsal and the audit rows, and refuses in `production` |
-| `DepartmentIdentityRefreshTest.php` | SSG changes CHS to blue on the real Filament page, and the SSG chart and the public board show it at once. A TVP user's forged edit is refused (403) and changes nothing (D52) |
-| `LocalAccountsSeederTest.php` | The local accounts seeder refuses outside `local` and `testing`, reads its password from the environment and skips existing accounts |
+| `TeamIdentityRefreshTest.php` | SSG changes CHS to blue on the real Filament page, and the SSG chart and the public board show it at once. A TVP user's forged edit is refused (403) and changes nothing (D52) |
+| `LocalAccountsSeederTest.php` | The local accounts seeder refuses outside `local` and `testing`, reads its password from the environment and skips existing accounts. Since SEMS-33 it also seeds the `super_admin` from `SEMS_SUPERADMIN_PASSWORD` and creates nothing when that is empty |
+| `Migrations/RenameStaffRoleValuesTest.php` | The SEMS-33 role migration moves `jpg_admin`, `ssg_officer`, `coa_member` and `tvp_staff` to the new values and back (D55) |
+| `Migrations/RenameDepartmentsToTeamsTest.php` | The SEMS-33 rename of `departments` to `teams` and its columns, and back (D56) |
 | `Shared/PanelShellTest.php`, `Shared/PwaShellTest.php` | The panel shell and the session-less PWA shell routes |
 | `Shared/*` (the rest) | Photo store, problem+json renderer, public page without cookies, rate limiters, security headers. `ExampleTest.php` is the starter kit's smoke test |
 
@@ -98,7 +102,7 @@ The worked examples EX-A to EX-I in [09-scoring-rules.md](09-scoring-rules.md) a
 | Determinism | The same inputs give the same output and the same `inputs_hash` |
 | Accumulated hash pinned | The `inputs_hash` of an Accumulated edition is the value it had before the overall scoring method existed. A test pins the literal value, so stored hashes stay valid (D51) |
 | Percentage hash | In Percentage mode a change of the method, of a weight or of a weighted category's name changes the `inputs_hash` |
-| Order independence | Shuffling input rows does not change standings. In Percentage mode the order of the weights and of the departments does not change any score |
+| Order independence | Shuffling input rows does not change standings. In Percentage mode the order of the weights and of the teams does not change any score |
 | Conservation under ties | With the `average` policy, the sum of points awarded across tied places equals the sum of those places' configured points whenever the mean is a multiple of 0.1. For other means the rounding rule applies (OI-57, EX-G) and the sum is within 0.05 per tied entry |
 | Forfeit | A forfeit gets 0 points and no rank, and the others stay contiguous under `close_gap` |
 | Round isolation | Round results never change standings |
@@ -114,7 +118,7 @@ As built (`tests/AccessMatrix`):
 
 | File | What it does |
 |---|---|
-| `AccessMatrix.php` | The data: a `MatrixRow` per ability (77 rows at the time of TB-11, 78 since SEMS-18 added `editions.overall_scoring.manage`) and per authenticated API route (18 rows), each with the actors allowed (`jpg_admin`, `ssg_officer`, `coa_member`, `tvp_staff`, `volunteer`, `judge`, `guest`) and a probe closure that exercises the real policy or route |
+| `AccessMatrix.php` | The data: a `MatrixRow` per ability (77 rows at the time of TB-11, 78 since SEMS-18 added `editions.overall_scoring.manage`) and per authenticated API route (18 rows), each with the actors allowed (`super_admin`, `admin`, `organizer`, `tabulator`, `publication`, `volunteer`, `judge`, `guest`; a row that allows `admin` also allows `super_admin`, `MatrixRow`) and a probe closure that exercises the real policy or route |
 | `AbilityMatrixTest.php` | Every ability row against every `Role`: allowed exactly as listed, denied otherwise |
 | `RouteMatrixTest.php` | Every authenticated route against every `Role` with a bearer token, allowed exactly as listed, and every route answers a guest with 401. The positive judge case is covered by the judge API tests (`JudgeTokenScopingApiTest` and the others in `app/Features/Judging/Tests/Feature/Api`), because a judge is not a `Role` |
 | `AccessMatrixCoverageTest.php` | Scans `app/Features` for every `#[RequiresAbility]` and the route table for every `auth:sanctum` route and fails on any that has no row. Two self-tests prove a missing ability and a missing route are caught |
@@ -163,40 +167,41 @@ Tests added by SEMS-18 for the overall scoring method (D51, FR-SCR-019, FR-SCR-0
 | `app/Features/Standings/Tests/Unit/Support/StandingsInputHasherTest.php` | The Accumulated hash pinned to its earlier value. A changed weight or weighted category name changes the hash |
 | `app/Features/Standings/Tests/Unit/Support/StandingsSnapshotCodecTest.php` | A version 1 payload reads as Accumulated, a version 2 round trip, a version 2 payload without a method is refused |
 | `app/Features/Editions/Tests/Feature/Actions/SaveOverallScoringActionTest.php` | Save, audit, recompute, switching back to Accumulated, a no-op save, every validation rule, the lock and its `auth.denied` row, roles, an unknown edition |
-| `app/Features/Editions/Tests/Feature/Filament/Ssg/Pages/OverallScoringPageTest.php` | The Livewire page: the panel door, the default method, save and audit, the stored values, a refused total, the lock, a forged save after the lock, a forged edition id, no edition |
+| `app/Filament/Organizer/Tests/Pages/OverallScoringPageTest.php` | The Livewire page: the panel door, the default method, save and audit, the stored values, a refused total, the lock, a forged save after the lock, a forged edition id, no edition |
 | `app/Features/Editions/Tests/Unit/Policies/OverallScoringPolicyTest.php` and `Tests/Unit/Support/WeightFormatTest.php` | Who views and who saves. Weights to and from hundredths |
 | `app/Features/Events/Tests/Feature/Actions/SaveEventActionTest.php` | A scored event in a category without a weight is refused in Percentage mode and accepted in Accumulated mode |
 | `app/Features/Editions/Tests/Feature/Actions/SaveTieBreakRulesActionTest.php` | A changed tie-break list recomputes the official and projected standings |
 | `app/Features/Directory/Tests/Feature/Actions/DeleteCategoryActionTest.php` | A category that carries a weight cannot be deleted |
-| `app/Features/Standings/Tests/Feature/Filament/StandingsPagesTest.php` and `PanelWidgetsTest.php` | The staff pages rank by the overall score and break it down by category, no score column for Accumulated, the TVP preview and the SSG chart |
+| `app/Filament/Tests/Standings/StandingsPagesTest.php` and `PanelWidgetsTest.php` | The staff pages rank by the overall score and break it down by category, no score column for Accumulated, the TVP preview and the SSG chart |
 | `app/Features/PublicRanking/Tests/Unit/Engines/SnapshotBuilderTest.php` and `Tests/Feature/Actions/ReleaseDueActionTest.php` | A Percentage document adds the method and each `score_percent`, an Accumulated document leaves both out, and a release publishes the overall score next to the points |
 | `resources/js/components/public/snapshot.test.ts` and `Scoreboard.test.ts` (Vitest) | Parsing with and without a method, refusal of an unknown method, a non-numeric score or a percentage row without a score, the race sentence in percentage points, the lanes on the overall score, no method text for Accumulated |
 
-Tests added by SEMS-19 for the department and category identity refresh (D52, FR-PUB-014):
+Tests added by SEMS-19 for the team and category identity refresh (D52, FR-PUB-014):
 
 | File | Covers |
 |---|---|
-| `app/Features/Directory/Tests/Feature/Actions/SaveDepartmentActionTest.php` and `SaveCategoryActionTest.php` | The follow-up is called once on a real change, never for a new record or a save with no change (a category: never when the name stays), and a failing follow-up rolls the save and its audit row back |
+| `app/Features/Directory/Tests/Feature/Actions/SaveTeamActionTest.php` and `SaveCategoryActionTest.php` | The follow-up is called once on a real change, never for a new record or a save with no change (a category: never when the name stays), and a failing follow-up rolls the save and its audit row back |
 | `app/Features/Directory/Tests/Feature/Providers/DirectoryFeatureProviderTest.php` | The do-nothing default `NoDirectoryFollowUp` |
 | `app/Features/PublicRanking/Tests/Feature/Support/RefreshAfterDirectoryChangeTest.php` | The app binds `RefreshAfterDirectoryChange`. Official and projected standings show the new colours with rank and points unchanged. A rehearsal and a draft edition with standings are recomputed. A closed edition and an edition without standings are untouched. A category rename recomputes |
 | `app/Features/PublicRanking/Tests/Feature/Actions/RepublishSnapshotActionTest.php` | A new version with the new colours and an otherwise identical document, the file equals the row, the released standings are not recomputed, a `release.run` audit row with the reason and `versions_released` 0, no `ReleaseCompleted`. A result with a future `release_at` is never published. A code rename reaches `recent[].ranks` and a category rename reaches `recent[].category`. Board and API serve the new version with a new ETag. A rehearsal is never published, a closed edition's final snapshot is untouched, nothing before the first release. Only the system may republish (audited `auth.denied`). A failing file write is reported, the save stays, and the next release run repairs the file |
 | `app/Features/PublicRanking/Tests/Unit/Engines/RefreshDirectoryIdentityTest.php` | The pure identity engine |
-| `tests/Feature/DepartmentIdentityRefreshTest.php` | See the table of `tests/Feature` above |
+| `tests/Feature/TeamIdentityRefreshTest.php` | See the table of `tests/Feature` above |
 
-Not tested, because SQLite cannot run two transactions at once: the conflict refusal when a release commits during a department save, and a release that computed its standings before the save committed and then publishes one version with the old identity (drift 47 in `CLAUDE.md`).
+Not tested, because SQLite cannot run two transactions at once: the conflict refusal when a release commits during a team save, and a release that computed its standings before the save committed and then publishes one version with the old identity (drift 47 in `CLAUDE.md`).
 
 ## Architecture tests
 
 | Test | Rule |
 |---|---|
-| Feature isolation | One `arch()` expectation per feature. `tests/Architecture/FeatureMap.php` holds the allowed dependencies. The internal namespaces of any other feature (`Api`, `Filament`, `Listeners`, `Models`, `Policies`, `Providers`) are never usable. The public namespaces (`Actions`, `Contracts`, `DTOs`, `Enums`, `Events`, `Exceptions`) are usable only for a declared dependency, and `Notifications` and `Health` may use the `Events` of any feature. `App\Shared` never depends on a feature (FEA-01) |
+| Feature isolation | One `arch()` expectation per feature. `tests/Architecture/FeatureMap.php` holds the allowed dependencies. The internal namespaces of any other feature (`Api`, `Listeners`, `Models`, `Policies`, `Providers`) are never usable. The public namespaces (`Actions`, `Contracts`, `DTOs`, `Enums`, `Events`, `Exceptions`) are usable only for a declared dependency, and `Notifications` and `Health` may use the `Events` of any feature. `App\Shared` never depends on a feature (FEA-01) |
 | Actions | `final`, name ends in `Action`, exactly one public method `execute` |
 | Engines | `final`, exactly one public method `execute`. The classes in `Actions/Engines` of Scoring, Standings, Judging and PublicRanking use no facade, database, clock, `Str`, `now()`, `time()`, `date()` or random function |
 | Controllers | `final`, invokable, no other public method |
 | Events | Implement `ShouldDispatchAfterCommit` |
 | Listeners | Implement `ShouldQueue` |
 | DTOs | `final` and `readonly` (or every property readonly) |
-| Classes | Concrete feature and shared classes are `final`. Every feature provider is in `bootstrap/providers.php`. The horizontal layer folders (`app/Models`, `app/Services` and similar) stay empty |
+| Classes | Concrete feature and shared classes are `final`. Every feature provider is in `bootstrap/providers.php`. The horizontal layer folders (`app/Models`, `app/Services` and similar) stay empty. No test sits in a folder a panel discovers |
+| Panel layout (SEMS-33) | `tests/Architecture/FilamentLayoutTest.php`: `App\Filament` never uses `DB`, `ConnectionInterface` or `AuditRecorder`; a feature reaches `App\Filament` only from its `Models\Traits` and its tests; model traits never use `DB`, `ConnectionInterface`, `AuditRecorder` or the feature's `Actions` (ADR-44) |
 | Config | No `env()` in `App` |
 | Hygiene | `App` declares `strict_types`. No `dd`, `ddd`, `dump`, `var_dump` or `ray` |
 
@@ -267,7 +272,7 @@ Automated coverage of these flows at the time of TB-11: flow 1 by the frontend s
 
 ## Rehearsal edition
 
-The Rehearsal edition kind (FR-SET-004, [07-data-model.md](07-data-model.md)) runs a mock full day with fake events and fake accounts on the five real departments (D2), using real devices and real staff roles. For a local demo with live-looking history, `DemoIntramuralsSeeder` builds a separate local demo edition ([23-runbook.md](23-runbook.md#demo-data), D50). The delivery plan puts it in Phase 4, after the Nov 27 freeze, with the exit "clean rehearsal" on Dec 5, one week before the event ([21-delivery-plan.md](21-delivery-plan.md)). A smaller dry run on staging happens at the Nov 20 checkpoint. The earlier PRD draft said the clean rehearsal was due "at least one week before the freeze (Nov 20)", which contradicted the plan. The corrected reading is one week before the event.
+The Rehearsal edition kind (FR-SET-004, [07-data-model.md](07-data-model.md)) runs a mock full day with fake events and fake accounts on the five real teams (the NDDU departments, D2), using real devices and real staff roles. For a local demo with live-looking history, `DemoIntramuralsSeeder` builds a separate local demo edition ([23-runbook.md](23-runbook.md#demo-data), D50). The delivery plan puts it in Phase 4, after the Nov 27 freeze, with the exit "clean rehearsal" on Dec 5, one week before the event ([21-delivery-plan.md](21-delivery-plan.md)). A smaller dry run on staging happens at the Nov 20 checkpoint. The earlier PRD draft said the clean rehearsal was due "at least one week before the freeze (Nov 20)", which contradicted the plan. The corrected reading is one week before the event.
 
 ## Definition of done
 

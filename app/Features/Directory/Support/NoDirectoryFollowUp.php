@@ -8,7 +8,7 @@ use App\Features\Directory\Contracts\DirectoryChangeFollowUp;
 
 final readonly class NoDirectoryFollowUp implements DirectoryChangeFollowUp
 {
-    public function afterDepartmentChange(): void {}
+    public function afterTeamChange(): void {}
 
     public function afterCategoryChange(): void {}
 }

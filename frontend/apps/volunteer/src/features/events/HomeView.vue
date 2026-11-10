@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { admin } from '../../shared/branding';
 import type { VolunteerBucket } from '@sems/api-client';
 import {
     EmptyState,
@@ -60,7 +61,7 @@ const EMPTY: Record<
     upcoming: {
         title: 'Nothing coming up',
         text: 'Your later events show up here once they are scheduled.',
-        next: 'Ask JPG if you expected an event here.',
+        next: `Ask ${admin()} if you expected an event here.`,
     },
     finished: {
         title: 'Nothing finished yet',

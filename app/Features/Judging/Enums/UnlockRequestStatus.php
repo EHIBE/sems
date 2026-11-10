@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Judging\Enums;
 
+use App\Shared\Settings\BrandingLabel;
 use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasIcon;
 use Filament\Support\Contracts\HasLabel;
@@ -18,7 +19,7 @@ enum UnlockRequestStatus: string implements HasColor, HasIcon, HasLabel
     public function label(): string
     {
         return match ($this) {
-            self::Pending => 'Waiting for COA',
+            self::Pending => 'Waiting for '.BrandingLabel::tabulator(),
             self::Approved => 'Approved',
             self::Declined => 'Declined',
         };

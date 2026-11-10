@@ -112,7 +112,7 @@ it('falls back to the newest snapshot of the database when the file is missing',
     $response->assertOk();
 
     expect(Releases::decode($response->getContent())['version'])->toBe(1);
-    expect(data_get(Releases::decode($response->getContent()), 'standings.0.department.code'))->toBe('BC');
+    expect(data_get(Releases::decode($response->getContent()), 'standings.0.team.code'))->toBe('BC');
 });
 
 it('falls back to the database when the file is damaged', function (): void {
@@ -233,6 +233,6 @@ it('carries the edition id only at the edition of the document', function (): vo
 
     expect(data_get($document, 'edition.id'))->toBe($world->editionId);
     expect(PayloadKeys::violations($document))->toBe([]);
-    expect(PayloadKeys::violations(['standings' => [['department' => ['id' => 5]]]]))->toBe(['standings.0.department.id']);
+    expect(PayloadKeys::violations(['standings' => [['team' => ['id' => 5]]]]))->toBe(['standings.0.team.id']);
     expect(PayloadKeys::violations(['user' => ['id' => 5]]))->toBe(['user', 'user.id']);
 });

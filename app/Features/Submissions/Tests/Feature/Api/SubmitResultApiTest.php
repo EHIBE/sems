@@ -414,7 +414,7 @@ it('answers 403 and audits a staff account even when its token carries the volun
     expect($audit)->toHaveCount(1)
         ->and($audit[0]['reason'])->toBe('submissions.submit');
     expect(ResultVersion::query()->count())->toBe(0);
-})->with([Role::JpgAdmin, Role::SsgOfficer, Role::CoaMember, Role::TvpStaff]);
+})->with([Role::Admin, Role::Organizer, Role::Tabulator, Role::Publication]);
 
 it('blocks a volunteer who still has to change the password', function (): void {
     $event = SubmissionsWorld::event(entries: 2);

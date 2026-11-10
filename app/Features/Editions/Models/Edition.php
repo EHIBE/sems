@@ -9,6 +9,8 @@ use App\Features\Editions\Enums\EditionKind;
 use App\Features\Editions\Enums\EditionStatus;
 use App\Features\Editions\Enums\OverallScoringMethod;
 use App\Features\Editions\Models\Casts\DateOnly;
+use App\Features\Editions\Models\Traits\Forms\EditionFormTrait;
+use App\Features\Editions\Models\Traits\Tables\EditionTableTrait;
 use Carbon\CarbonImmutable;
 use Database\Factories\EditionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -36,6 +38,9 @@ use Illuminate\Database\Eloquent\Model;
 #[Fillable(['name', 'year', 'starts_on', 'ends_on', 'status', 'kind', 'release_delay_minutes', 'overall_scoring_method'])]
 final class Edition extends Model
 {
+    use EditionFormTrait;
+    use EditionTableTrait;
+
     /** @use HasFactory<EditionFactory> */
     use HasFactory;
 

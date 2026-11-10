@@ -31,8 +31,8 @@ echo "Installing production dependencies"
 cd "${RELEASE_DIR}"
 composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
 
-echo "Removing feature tests from the release"
-rm -rf app/Features/*/Tests
+echo "Removing tests from the release"
+find app -type d -name Tests -prune -exec rm -rf {} +
 
 echo "Taking a database restore point"
 if [ -L "${CURRENT_LINK}" ]; then

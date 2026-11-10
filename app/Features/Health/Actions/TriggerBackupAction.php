@@ -17,6 +17,7 @@ use App\Shared\Audit\AuditRecorder;
 use App\Shared\Audit\AuditSubject;
 use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\RequiresAbility;
+use App\Shared\Settings\Branding;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Database\ConnectionInterface;
 
@@ -30,6 +31,7 @@ final readonly class TriggerBackupAction
         private BackupQueueMarker $marker,
         private BackupArchiveData $archive,
         private Dispatcher $bus,
+        private Branding $branding,
     ) {}
 
     public function execute(ActorData $actor, BackupScope $scope): void
@@ -46,7 +48,7 @@ final readonly class TriggerBackupAction
                 actor: $actor,
                 subject: AuditSubject::Backup,
                 after: ['scope' => $scope->value],
-                reason: 'Backup started from the JPG panel',
+                reason: 'Backup started from the '.$this->branding->panelLabel('admin').' panel',
             ));
 
             if (! $this->marker->claim()) {

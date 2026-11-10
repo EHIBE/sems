@@ -10,7 +10,7 @@ use App\Features\Accounts\Models\User;
 use App\Features\Accounts\Support\AccountAuthorizer;
 use App\Features\Accounts\Support\AccountRules;
 use App\Features\Accounts\Support\PasswordGenerator;
-use App\Features\Directory\Contracts\DepartmentList;
+use App\Features\Directory\Contracts\TeamList;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditEntryData;
 use App\Shared\Audit\AuditRecorder;
@@ -28,7 +28,7 @@ final readonly class CreateVolunteerAction
     public function __construct(
         private AccountAuthorizer $authorizer,
         private ValidationFactory $validator,
-        private DepartmentList $departments,
+        private TeamList $teams,
         private PasswordGenerator $passwords,
         private ConnectionInterface $db,
         private AuditRecorder $audit,
@@ -38,8 +38,8 @@ final readonly class CreateVolunteerAction
     {
         $this->authorizer->authorize($actor, 'createVolunteer', User::class);
 
-        if ($data->departmentId !== null && ! $this->departments->exists($data->departmentId)) {
-            throw ValidationException::withMessages(['department_id' => ['The selected department does not exist.']]);
+        if ($data->teamId !== null && ! $this->teams->exists($data->teamId)) {
+            throw ValidationException::withMessages(['team_id' => ['The selected team does not exist.']]);
         }
 
         $name = trim($data->name);
@@ -57,7 +57,7 @@ final readonly class CreateVolunteerAction
             $user = new User;
             $user->fill(['name' => $name, 'username' => $username, 'email' => $email, 'password' => $password]);
             $user->role = Role::Volunteer;
-            $user->department_id = $data->departmentId;
+            $user->team_id = $data->teamId;
             $user->active = true;
             $user->must_change_password = true;
             $user->save();
@@ -70,7 +70,7 @@ final readonly class CreateVolunteerAction
                 after: [
                     'username' => $username,
                     'role' => Role::Volunteer->value,
-                    'department_id' => $data->departmentId,
+                    'team_id' => $data->teamId,
                     'active' => true,
                 ],
             ));

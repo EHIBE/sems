@@ -22,7 +22,7 @@ it('gathers everything the review page shows about a result', function (): void 
     $volunteer = UserFactory::new()->volunteer()->createOne(['name' => 'Vic Volunteer']);
     $versionId = VerificationWorld::version($event, photosExpected: 2, createdBy: $volunteer->id);
     VerificationWorld::attach($versionId, 1);
-    $holder = UserFactory::new()->coaMember()->createOne(['name' => 'Carla Coa']);
+    $holder = UserFactory::new()->tabulator()->createOne(['name' => 'Carla Tabulator']);
     VerificationWorld::open($holder->toActorData(), $versionId);
     DecisionFactory::new()->forVersion($versionId)->decidedBy($holder->id)->note('Referee confirmed.')->createOne();
     $report = ForfeitReportFactory::new()->forEvent($event->eventId)->forEventEntry($ceat)->withReason('No show at the court.')->createOne();
@@ -34,7 +34,7 @@ it('gathers everything the review page shows about a result', function (): void 
     expect($detail?->event->id)->toBe($event->eventId);
     expect($detail?->scopeLabel)->toBe('Final ranking');
     expect($detail?->volunteerName)->toBe('Vic Volunteer');
-    expect($detail?->claimedByName)->toBe('Carla Coa');
+    expect($detail?->claimedByName)->toBe('Carla Tabulator');
     expect($detail?->claimedById)->toBe($holder->id);
     expect($detail?->claimActive)->toBeTrue();
     expect($detail?->photosWaived)->toBeFalse();
@@ -43,7 +43,7 @@ it('gathers everything the review page shows about a result', function (): void 
     expect($detail?->entryLabels[$bc])->toBe('BC BC team');
     expect(array_map(static fn ($line): string => $line->label, $detail->entries ?? []))->toBe(['BC BC team', 'CEAT CEAT team', 'CEAS CEAS team']);
     expect(array_map(static fn ($decision): string => $decision->decision->value, $detail->decisions ?? []))->toBe(['opened', 'note']);
-    expect($detail?->actorNames[$holder->id])->toBe('Carla Coa');
+    expect($detail?->actorNames[$holder->id])->toBe('Carla Tabulator');
 });
 
 it('knows nothing about results of other editions or that do not exist', function (): void {
@@ -59,10 +59,10 @@ it('compares a corrected result with the one it replaced and keeps the photos of
     [$bc, $ceat, $ceas] = $event->entryIds;
     $original = VerificationWorld::version($event, photosExpected: 1);
     VerificationWorld::attach($original, 1);
-    $coa = Users::coa();
-    VerificationWorld::open($coa, $original);
+    $tabulator = Users::tabulator();
+    VerificationWorld::open($tabulator, $original);
 
-    $corrected = resolve(CorrectResultAction::class)->execute($coa, new CorrectResultData($original, 1, VerificationWorld::ranking($ceat, $bc, $ceas), 'The sheet shows CEAT first.'));
+    $corrected = resolve(CorrectResultAction::class)->execute($tabulator, new CorrectResultData($original, 1, VerificationWorld::ranking($ceat, $bc, $ceas), 'The sheet shows CEAT first.'));
     $detail = resolve(ReviewDetail::class)->for($corrected->id);
 
     expect(array_map(static fn ($line): ?string => $line->change, $detail->entries ?? []))->toBe(['Was rank 2', 'Was rank 1', null]);
@@ -95,7 +95,7 @@ it('reports an active waiver and an expired claim', function (): void {
     $clock = VerificationWorld::freezeClock('2026-12-14 06:00:00');
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event, photosExpected: 1);
-    VerificationWorld::open(Users::coa(), $versionId);
+    VerificationWorld::open(Users::tabulator(), $versionId);
     DecisionFactory::new()->forVersion($versionId)->photoWaived('The photo was lost.')->createOne();
     $clock->advance('+11 minutes');
 

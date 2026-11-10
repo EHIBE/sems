@@ -64,10 +64,10 @@ it('asks the database one question', function (): void {
 it('stops the real delete event action once a submission exists', function (): void {
     $event = SubmissionsWorld::event(entries: 2);
     $volunteer = SubmissionsWorld::volunteer($event->eventId);
-    $ssg = SubmissionsWorld::user(Role::SsgOfficer);
+    $organizer = SubmissionsWorld::user(Role::Organizer);
     app(SubmitResultAction::class)->execute($volunteer, ResultInputs::newResult($event->eventId, ResultInputs::ranked($event->entryIds)));
 
-    $exception = Thrown::by(fn () => app(DeleteEventAction::class)->execute($ssg, $event->eventId), EventHasResultsException::class);
+    $exception = Thrown::by(fn () => app(DeleteEventAction::class)->execute($organizer, $event->eventId), EventHasResultsException::class);
 
     expect($exception->problemType()->status())->toBe(422);
     expect(Event::query()->whereKey($event->eventId)->exists())->toBeTrue();
@@ -75,9 +75,9 @@ it('stops the real delete event action once a submission exists', function (): v
 
 it('lets the real delete event action remove an event that has no results', function (): void {
     $event = SubmissionsWorld::event(entries: 2);
-    $ssg = SubmissionsWorld::user(Role::SsgOfficer);
+    $organizer = SubmissionsWorld::user(Role::Organizer);
 
-    app(DeleteEventAction::class)->execute($ssg, $event->eventId);
+    app(DeleteEventAction::class)->execute($organizer, $event->eventId);
 
     expect(Event::query()->whereKey($event->eventId)->exists())->toBeFalse();
 });

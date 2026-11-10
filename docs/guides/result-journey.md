@@ -42,7 +42,7 @@ Judged events take a different first step. Each judge scores every entry in the 
 | A mistake is found after approval or release | COA **reopens** the result with a written justification, fixes it and approves it again. The public page shows a **Corrected** tag |
 | A judge needs to change locked scores | COA unlocks that judge's round with a reason, the judge changes and locks again, and the round is tabulated again |
 | An event is finished | COA **locks** it. It can only change again through a reopen |
-| SSG changes a department's colours or names, or a category name | Staff screens and the public page update at once. Nothing is released, and points and ranks stay the same. A closed edition keeps its old look |
+| SSG changes a team's (department's) colours or names, or a category name | Staff screens and the public page update at once. Nothing is released, and points and ranks stay the same. A closed edition keeps its old look |
 
 Nothing is ever overwritten. Every version and every decision is kept with who did it, when, and why. COA and JPG can read that history in the audit log.
 

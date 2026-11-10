@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { organizer } from '../../shared/branding';
 import {
     Alert,
     Button,
@@ -61,7 +62,7 @@ onMounted(load);
                 v-else-if="blank"
                 data-testid="notice-blank"
                 title="The privacy notice is not available yet"
-                description="Ask SSG to add it, then tap Try again."
+                :description="`Ask ${organizer()} to add it, then tap Try again.`"
                 :icon="FileX"
                 action-label="Try again"
                 @action="load"

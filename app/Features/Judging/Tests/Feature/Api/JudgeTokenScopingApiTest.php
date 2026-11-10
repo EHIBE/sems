@@ -93,10 +93,10 @@ it('answers 403 to a volunteer token and audits the attempt', function (string $
 
 it('answers 403 to a staff token', function (): void {
     $scene = JudgingWorld::scene();
-    $coa = UserFactory::new()->coaMember()->createOne();
+    $tabulator = UserFactory::new()->tabulator()->createOne();
 
-    JudgeApi::json('GET', JudgeApi::url('api.judge.assignments'), $coa->createToken('staff', ['volunteer'])->plainTextToken)->assertForbidden();
-    JudgeApi::json('GET', JudgeApi::url('api.judge.rounds.show', $scene->roundId()), $coa->createToken('staff', ['*'])->plainTextToken)->assertForbidden();
+    JudgeApi::json('GET', JudgeApi::url('api.judge.assignments'), $tabulator->createToken('staff', ['volunteer'])->plainTextToken)->assertForbidden();
+    JudgeApi::json('GET', JudgeApi::url('api.judge.rounds.show', $scene->roundId()), $tabulator->createToken('staff', ['*'])->plainTextToken)->assertForbidden();
 });
 
 it('answers 404 for a round of another event and audits it', function (string $method, string $name): void {
@@ -141,7 +141,7 @@ it('stops a token for good when the pin is reset', function (): void {
     $token = JudgingWorld::token($seat);
 
     JudgeApi::json('GET', JudgeApi::url('api.judge.assignments'), $token)->assertOk();
-    resolve(ResetJudgePinAction::class)->execute(JudgingWorld::ssg(), $seat->assignmentId);
+    resolve(ResetJudgePinAction::class)->execute(JudgingWorld::organizer(), $seat->assignmentId);
 
     JudgeApi::json('GET', JudgeApi::url('api.judge.assignments'), $token)->assertUnauthorized();
 });

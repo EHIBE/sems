@@ -9,7 +9,7 @@ final readonly class NewVolunteerData
     public function __construct(
         public string $name,
         public string $username,
-        public ?int $departmentId = null,
+        public ?int $teamId = null,
         public ?string $email = null,
     ) {}
 }

@@ -24,7 +24,7 @@ use Tests\Support\Thrown;
 use function Pest\Laravel\assertDatabaseCount;
 
 it('moves a session to another venue, logs the change and announces it after commit', function (): void {
-    $actor = Support::actor(Role::SsgOfficer);
+    $actor = Support::actor(Role::Organizer);
     $event = Event::factory()->create(['name' => 'Volleyball']);
     $covered = VenueFactory::new()->createOne(['name' => 'Covered Area 2']);
     $field = VenueFactory::new()->createOne(['name' => 'Open Field']);
@@ -75,7 +75,7 @@ it('moves a session to another venue, logs the change and announces it after com
 it('stores a new time as UTC whatever offset the input carries', function (): void {
     $session = EventSession::factory()->startingAt('2026-12-14 01:00:00')->create();
 
-    app(RescheduleSessionAction::class)->execute(Support::actor(Role::SsgOfficer), new RescheduleSessionData(
+    app(RescheduleSessionAction::class)->execute(Support::actor(Role::Organizer), new RescheduleSessionData(
         $session->id,
         null,
         CarbonImmutable::parse('2026-12-14 14:30:00', 'Asia/Manila'),
@@ -95,7 +95,7 @@ it('does nothing when the session already has that placement', function (): void
         $announced[] = $changed;
     });
 
-    app(RescheduleSessionAction::class)->execute(Support::actor(Role::SsgOfficer), new RescheduleSessionData(
+    app(RescheduleSessionAction::class)->execute(Support::actor(Role::Organizer), new RescheduleSessionData(
         $session->id,
         null,
         CarbonImmutable::parse('2026-12-14 01:00:00', 'UTC'),
@@ -119,8 +119,8 @@ it('lets an SSG officer and a JPG admin reschedule', function (Role $role): void
 
     assertDatabaseCount('schedule_changes', 1);
 })->with([
-    'ssg_officer' => Role::SsgOfficer,
-    'jpg_admin' => Role::JpgAdmin,
+    'organizer' => Role::Organizer,
+    'admin' => Role::Admin,
 ]);
 
 it('refuses the other roles, audits the attempt and changes nothing', function (Role $role): void {
@@ -145,14 +145,14 @@ it('refuses the other roles, audits the attempt and changes nothing', function (
         ->and($audit[0]['subject_id'])->toBe($session->id)
         ->and($audit[0]['reason'])->toBe('events.sessions.reschedule');
 })->with([
-    'coa_member' => Role::CoaMember,
-    'tvp_staff' => Role::TvpStaff,
+    'tabulator' => Role::Tabulator,
+    'publication' => Role::Publication,
     'volunteer' => Role::Volunteer,
 ]);
 
 it('rejects an unknown venue and an end that is not after the start', function (Closure $input, string $field): void {
     $session = EventSession::factory()->startingAt('2026-12-14 01:00:00')->create();
-    $actor = Support::actor(Role::SsgOfficer);
+    $actor = Support::actor(Role::Organizer);
 
     /** @var RescheduleSessionData $data */
     $data = $input($session->id);
@@ -170,7 +170,7 @@ it('rejects an unknown venue and an end that is not after the start', function (
 ]);
 
 it('reports an unknown session as not found', function (): void {
-    $attempt = fn (): mixed => app(RescheduleSessionAction::class)->execute(Support::actor(Role::SsgOfficer), new RescheduleSessionData(
+    $attempt = fn (): mixed => app(RescheduleSessionAction::class)->execute(Support::actor(Role::Organizer), new RescheduleSessionData(
         999,
         null,
         CarbonImmutable::parse('2026-12-14 02:00:00', 'UTC'),
@@ -185,7 +185,7 @@ it('reports a session of a deleted event as not found', function (): void {
     $session = EventSession::factory()->forEvent($event->id)->create();
     $event->delete();
 
-    $attempt = fn (): mixed => app(RescheduleSessionAction::class)->execute(Support::actor(Role::SsgOfficer), new RescheduleSessionData(
+    $attempt = fn (): mixed => app(RescheduleSessionAction::class)->execute(Support::actor(Role::Organizer), new RescheduleSessionData(
         $session->id,
         null,
         CarbonImmutable::parse('2026-12-14 09:00:00', 'UTC'),
@@ -197,7 +197,7 @@ it('reports a session of a deleted event as not found', function (): void {
 
 it('rolls the session, the change log and the announcement back when the audit row cannot be written', function (): void {
     $session = EventSession::factory()->startingAt('2026-12-14 01:00:00')->create();
-    $actor = Support::actor(Role::SsgOfficer);
+    $actor = Support::actor(Role::Organizer);
     app()->instance(AuditRecorder::class, new FailingAuditRecorder);
     $announced = [];
     EventFacade::listen(ScheduleChanged::class, function (ScheduleChanged $changed) use (&$announced): void {

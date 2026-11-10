@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Database\Seeders\Demo;
 
 use App\Features\Directory\Models\Category;
-use App\Features\Directory\Models\Department;
+use App\Features\Directory\Models\Team;
 use App\Features\Directory\Models\Venue;
 use App\Features\Editions\Actions\ActivateEditionAction;
 use App\Features\Editions\Actions\SaveEditionAction;
@@ -73,8 +73,8 @@ final readonly class DemoSchedule
 
     public function build(DemoCast $cast, DemoCalendar $calendar, DemoCredentials $credentials): DemoWorld
     {
-        $editionId = $this->edition($cast->ssg, $calendar);
-        $this->activateEdition->execute($cast->ssg, $editionId);
+        $editionId = $this->edition($cast->organizer, $calendar);
+        $this->activateEdition->execute($cast->organizer, $editionId);
         $events = [];
 
         foreach (DemoScenario::events() as $spec) {
@@ -84,9 +84,9 @@ final readonly class DemoSchedule
         return new DemoWorld($editionId, $cast, $calendar, $events);
     }
 
-    private function edition(ActorData $ssg, DemoCalendar $calendar): int
+    private function edition(ActorData $organizer, DemoCalendar $calendar): int
     {
-        $edition = $this->saveEdition->execute($ssg, new SaveEditionData(
+        $edition = $this->saveEdition->execute($organizer, new SaveEditionData(
             null,
             DemoScenario::EDITION_NAME,
             (int) $calendar->day(DemoScenario::TODAY_DAY)->format('Y'),
@@ -96,7 +96,7 @@ final readonly class DemoSchedule
             EditionKind::Real,
         ));
 
-        $this->saveTieBreakRules->execute($ssg, new SaveTieBreakRulesData($edition->id, [
+        $this->saveTieBreakRules->execute($organizer, new SaveTieBreakRulesData($edition->id, [
             new TieBreakRuleData(1, TieRuleType::TotalPoints),
             new TieBreakRuleData(2, TieRuleType::Manual),
         ]));
@@ -106,7 +106,7 @@ final readonly class DemoSchedule
 
     private function event(DemoCast $cast, int $editionId, DemoCalendar $calendar, DemoEventSpec $spec, DemoCredentials $credentials): DemoEventRecord
     {
-        $event = $this->saveEvent->execute($cast->ssg, new SaveEventData(
+        $event = $this->saveEvent->execute($cast->organizer, new SaveEventData(
             null,
             $editionId,
             $this->categoryId($spec->category),
@@ -121,7 +121,7 @@ final readonly class DemoSchedule
         ));
 
         foreach ($spec->sessions as $session) {
-            $this->session($cast->ssg, $event->id, $calendar, $session);
+            $this->session($cast->organizer, $event->id, $calendar, $session);
         }
 
         $volunteer = $cast->volunteerFor($spec->index);
@@ -130,28 +130,28 @@ final readonly class DemoSchedule
             return new DemoEventRecord($spec, $event->id, [], $volunteer, [], null, []);
         }
 
-        $this->savePointsTable->execute($cast->ssg, new SavePointsTableData($event->id, $this->pointsRows()));
-        $this->assignVolunteers->execute($cast->ssg, new AssignVolunteersData($event->id, [new VolunteerInputData((int) $volunteer->id, true)]));
+        $this->savePointsTable->execute($cast->organizer, new SavePointsTableData($event->id, $this->pointsRows()));
+        $this->assignVolunteers->execute($cast->organizer, new AssignVolunteersData($event->id, [new VolunteerInputData((int) $volunteer->id, true)]));
 
         $roundIds = [];
 
         foreach ($spec->rounds as $round) {
-            $roundIds[$round->name] = $this->saveRound->execute($cast->ssg, new SaveRoundData(null, $event->id, $round->name, $round->sequence, RoundKind::Informational, []))->id;
+            $roundIds[$round->name] = $this->saveRound->execute($cast->organizer, new SaveRoundData(null, $event->id, $round->name, $round->sequence, RoundKind::Informational, []))->id;
         }
 
         if (! $spec->isJudged) {
             return new DemoEventRecord($spec, $event->id, $this->entryIds($event->id), $volunteer, $roundIds, null, []);
         }
 
-        $judgedRoundId = $this->saveRound->execute($cast->ssg, new SaveRoundData(null, $event->id, self::JUDGED_ROUND_NAME, 1, RoundKind::Judged, []))->id;
+        $judgedRoundId = $this->saveRound->execute($cast->organizer, new SaveRoundData(null, $event->id, self::JUDGED_ROUND_NAME, 1, RoundKind::Judged, []))->id;
         $judges = $this->judging($cast, $editionId, $event, $credentials);
 
         return new DemoEventRecord($spec, $event->id, $this->entryIds($event->id), $volunteer, $roundIds, $judgedRoundId, $judges);
     }
 
-    private function session(ActorData $ssg, int $eventId, DemoCalendar $calendar, DemoSessionSpec $session): void
+    private function session(ActorData $organizer, int $eventId, DemoCalendar $calendar, DemoSessionSpec $session): void
     {
-        $this->saveSession->execute($ssg, new SaveSessionData(
+        $this->saveSession->execute($organizer, new SaveSessionData(
             null,
             $eventId,
             $session->venue === null ? null : $this->venueId($session->venue),
@@ -175,7 +175,7 @@ final readonly class DemoSchedule
             $criteria[] = new CriterionInputData(null, $criterion['name'], $criterion['weightHundredths']);
         }
 
-        $this->saveJudgingSetup->execute($cast->ssg, new SaveJudgingSetupData(
+        $this->saveJudgingSetup->execute($cast->organizer, new SaveJudgingSetupData(
             $event->id,
             JudgeMethod::Average,
             new ScaleData(self::SCALE_MIN_THOUSANDTHS, self::SCALE_MAX_THOUSANDTHS, self::SCALE_STEP_THOUSANDTHS),
@@ -186,7 +186,7 @@ final readonly class DemoSchedule
         $judges = [];
 
         foreach (self::ORDINALS as $seat => $ordinal) {
-            $issued = $this->assignJudge->execute($cast->ssg, new AssignJudgeData(
+            $issued = $this->assignJudge->execute($cast->organizer, new AssignJudgeData(
                 $event->id,
                 $panel.'-J'.($seat + 1),
                 'Demo Judge '.$event->name.' '.$ordinal,
@@ -219,12 +219,12 @@ final readonly class DemoSchedule
      */
     private function entryIds(int $eventId): array
     {
-        $codes = Department::query()->pluck('code', 'id');
+        $codes = Team::query()->pluck('code', 'id');
         $ids = [];
 
-        foreach (EventEntry::query()->where('event_id', $eventId)->get(['id', 'department_id']) as $entry) {
-            $code = $codes->get($entry->department_id);
-            $ids[is_string($code) ? $code : throw new RuntimeException('An entry has an unknown department.')] = $entry->id;
+        foreach (EventEntry::query()->where('event_id', $eventId)->get(['id', 'team_id']) as $entry) {
+            $code = $codes->get($entry->team_id);
+            $ids[is_string($code) ? $code : throw new RuntimeException('An entry has an unknown team.')] = $entry->id;
         }
 
         return $ids;

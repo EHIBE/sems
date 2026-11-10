@@ -54,12 +54,12 @@ final readonly class ResultVersionPolicy
 
     public function transition(Actor|ActorData $actor): bool
     {
-        return $this->access->isCoaOrSystem($this->access->data($actor));
+        return $this->access->isTabulatorOrSystem($this->access->data($actor));
     }
 
     public function revise(Actor|ActorData $actor): bool
     {
-        return $this->access->isCoaOrSystem($this->access->data($actor));
+        return $this->access->isTabulatorOrSystem($this->access->data($actor));
     }
 
     public function markPublished(Actor|ActorData $actor): bool

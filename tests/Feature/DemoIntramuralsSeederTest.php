@@ -11,6 +11,7 @@ use App\Features\Standings\DTOs\StandingsData;
 use App\Features\Standings\Enums\StandingView;
 use App\Features\Submissions\Models\ResultVersion;
 use App\Shared\Authorization\ActorData;
+use App\Shared\Settings\Branding;
 use App\Shared\Settings\SettingKey;
 use App\Shared\Settings\SettingsReader;
 use Carbon\Carbon;
@@ -25,6 +26,7 @@ use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Symfony\Component\Console\Output\BufferedOutput;
 
 use function Pest\Laravel\actingAs;
@@ -33,6 +35,7 @@ use function Pest\Laravel\seed;
 use function Pest\Laravel\withToken;
 
 beforeEach(function (): void {
+    Storage::fake(Branding::DISK);
     seed(DatabaseSeeder::class);
 });
 
@@ -217,19 +220,19 @@ it('keeps the standings equal to a fresh recompute', function (): void {
 it('stores no clear-text password or PIN and lets a staff member, a volunteer and a judge sign in', function (): void {
     $output = demoSeedOutput();
 
-    $ssgPassword = demoSecret($output, 'demo.ssg1');
+    $organizerPassword = demoSecret($output, 'demo.ssg1');
     $volunteerPassword = demoSecret($output, 'demo.bc1');
     $judgePin = demoSecret($output, 'DMO-HYS-J1');
 
     foreach (['users', 'judge_assignments', 'judges', 'audit_log'] as $table) {
         $dump = (string) json_encode(DB::table($table)->get()->all());
 
-        expect(str_contains($dump, $ssgPassword))->toBeFalse();
+        expect(str_contains($dump, $organizerPassword))->toBeFalse();
         expect(str_contains($dump, $volunteerPassword))->toBeFalse();
         expect(str_contains($dump, '"'.$judgePin.'"'))->toBeFalse();
     }
 
-    expect(Auth::guard('web')->attempt(['email' => 'demo.ssg1@demo.example.test', 'password' => $ssgPassword]))->toBeTrue();
+    expect(Auth::guard('web')->attempt(['email' => 'demo.ssg1@demo.example.test', 'password' => $organizerPassword]))->toBeTrue();
 
     Carbon::setTestNow(demoFirstDay()->addDays(DemoScenario::TODAY_DAY)->setTime(12, 0));
 
@@ -307,10 +310,10 @@ it('renders every panel page with the demo data for the role that owns it', func
         actingAs($user)->get('/'.$panel.'/'.$path)->assertOk();
     }
 })->with([
-    'jpg' => ['demo.jpg', 'jpg', ',audit-log,backups,failed-jobs,health,judge-reset-tools,notification-log,staff-users,system-settings'],
-    'ssg' => ['demo.ssg1', 'ssg', ',coa-activity,editions,events,judging-progress,judging-setups,result-monitor,rounds,sessions-calendar,standings,tie-break-rules,unlock-requests,volunteers,privacy-notice'],
-    'coa' => ['demo.coa1', 'coa', 'dashboard,audit-log,event-lifecycle,events,judging-progress,queue,standings,unlock-requests'],
-    'tvp' => ['demo.tvp1', 'tvp', 'dashboard,coa-activity,events,judging-progress,result-feed,standings'],
+    'admin' => ['demo.jpg', 'admin', ',audit-log,backups,failed-jobs,health,judge-reset-tools,notification-log,staff-users,system-settings'],
+    'organizer' => ['demo.ssg1', 'organizer', ',tabulator-activity,editions,events,judging-progress,judging-setups,result-monitor,rounds,sessions-calendar,standings,tie-break-rules,unlock-requests,volunteers,privacy-notice'],
+    'tabulator' => ['demo.coa1', 'tabulator', 'dashboard,audit-log,event-lifecycle,events,judging-progress,queue,standings,unlock-requests'],
+    'publication' => ['demo.tvp1', 'publication', 'dashboard,tabulator-activity,events,judging-progress,result-feed,standings'],
 ]);
 
 it('renders the review page of every demo result version and the event pages of the busiest events', function (): void {
@@ -324,14 +327,14 @@ it('renders the review page of every demo result version and the event pages of 
     };
 
     foreach (ResultVersion::query()->orderBy('id')->get(['id']) as $version) {
-        $visit('demo.coa2', '/coa/review/'.$version->id);
+        $visit('demo.coa2', '/tabulator/review/'.$version->id);
     }
 
     foreach (['Debate', 'Barrio Fiesta', 'Hiyas ng NDDU', 'Sabayang Pagbigkas', 'Stumble Guys', 'Trailer Making: Drama Parody'] as $name) {
         $eventId = Event::query()->where('name', $name)->firstOrFail()->id;
 
-        $visit('demo.coa2', '/coa/events/'.$eventId);
-        $visit('demo.tvp1', '/tvp/events/'.$eventId);
-        $visit('demo.ssg1', '/ssg/events/'.$eventId.'/edit');
+        $visit('demo.coa2', '/tabulator/events/'.$eventId);
+        $visit('demo.tvp1', '/publication/events/'.$eventId);
+        $visit('demo.ssg1', '/organizer/events/'.$eventId.'/edit');
     }
 });

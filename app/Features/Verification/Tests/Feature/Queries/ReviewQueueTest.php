@@ -84,14 +84,14 @@ it('names the round and the volunteer and shows an active claim only', function 
     $roundId = VerificationWorld::round($event->eventId, name: 'Semifinal');
     $vic = UserFactory::new()->volunteer()->createOne(['name' => 'Vic Volunteer']);
     $versionId = VerificationWorld::version($event, roundId: $roundId, createdBy: $vic->id);
-    $holder = UserFactory::new()->coaMember()->createOne(['name' => 'Carla Coa']);
+    $holder = UserFactory::new()->tabulator()->createOne(['name' => 'Carla Tabulator']);
     VerificationWorld::open($holder->toActorData(), $versionId);
 
     $row = verificationQueue()[0];
 
     expect($row->scopeLabel)->toBe('Semifinal');
     expect($row->volunteerName)->toBe('Vic Volunteer');
-    expect($row->claimedByName)->toBe('Carla Coa');
+    expect($row->claimedByName)->toBe('Carla Tabulator');
     expect($row->claimExpiresAt?->toIso8601String())->toBe('2026-12-14T06:10:00+00:00');
 
     $clock->advance('+11 minutes');

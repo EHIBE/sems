@@ -13,7 +13,6 @@ use App\Features\Submissions\Contracts\RejectionReasons;
 use App\Features\Submissions\Contracts\ReleasableResults;
 use App\Features\Submissions\Contracts\ResultVersions;
 use App\Features\Submissions\Contracts\VersionAttachments;
-use App\Features\Submissions\Filament\Support\ResultListingContext;
 use App\Features\Submissions\Models\Attachment;
 use App\Features\Submissions\Models\ForfeitReport;
 use App\Features\Submissions\Models\IdempotencyKey;
@@ -46,7 +45,6 @@ final class SubmissionsFeatureProvider extends ServiceProvider
         $this->app->bind(VersionAttachments::class, EloquentVersionAttachments::class);
         $this->app->bind(PendingForfeitReports::class, EloquentPendingForfeitReports::class);
         $this->app->bind(RejectionReasons::class, NoRejectionReasons::class);
-        $this->app->scoped(ResultListingContext::class);
 
         $this->app->tag([PurgeResultsAction::class], RehearsalPurger::class);
     }

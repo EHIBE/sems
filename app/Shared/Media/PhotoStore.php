@@ -19,11 +19,17 @@ final readonly class PhotoStore
 
     private const array QUALITIES = [85, 70, 55];
 
-    private const array ALLOWED = ['image/jpeg' => 'jpg', 'image/webp' => 'webp'];
+    public const array PHOTO_TYPES = ['image/jpeg' => 'jpg', 'image/webp' => 'webp'];
 
+    public const array LOGO_TYPES = ['image/png' => 'png', 'image/jpeg' => 'jpg', 'image/webp' => 'webp'];
+
+    /**
+     * @param  array<string, string>  $allowed  File extension by accepted content type
+     */
     public function __construct(
         private Filesystems $filesystems,
         private string $disk = 'local',
+        private array $allowed = self::PHOTO_TYPES,
     ) {}
 
     public function store(string $bytes, string $directory): StoredPhoto
@@ -36,7 +42,7 @@ final readonly class PhotoStore
         $image = $this->decode($bytes, $mime);
         $encoded = $this->encode($image, $mime);
 
-        $path = trim($directory, '/').'/'.Str::random(40).'.'.self::ALLOWED[$mime];
+        $path = trim($directory, '/').'/'.Str::random(40).'.'.$this->allowed[$mime];
 
         if (! $this->filesystems->disk($this->disk)->put($path, $encoded)) {
             throw new RuntimeException('The photo could not be stored.');
@@ -54,7 +60,7 @@ final readonly class PhotoStore
     {
         $mime = new finfo(FILEINFO_MIME_TYPE)->buffer($bytes);
 
-        if ($mime === false || ! array_key_exists($mime, self::ALLOWED)) {
+        if ($mime === false || ! array_key_exists($mime, $this->allowed)) {
             throw UnsupportedPhotoException::notAPhoto();
         }
 
@@ -124,6 +130,10 @@ final readonly class PhotoStore
 
     private function encode(GdImage $image, string $mime): string
     {
+        if ($mime === 'image/png') {
+            return $this->encodePng($image);
+        }
+
         foreach (self::QUALITIES as $quality) {
             ob_start();
             $written = $mime === 'image/jpeg' ? imagejpeg($image, null, $quality) : imagewebp($image, null, $quality);
@@ -135,5 +145,19 @@ final readonly class PhotoStore
         }
 
         throw PhotoTooLargeException::exceeding(self::MAX_BYTES);
+    }
+
+    private function encodePng(GdImage $image): string
+    {
+        imagesavealpha($image, true);
+        ob_start();
+        $written = imagepng($image, null, 9);
+        $encoded = (string) ob_get_clean();
+
+        if (! $written || strlen($encoded) > self::MAX_BYTES) {
+            throw PhotoTooLargeException::exceeding(self::MAX_BYTES);
+        }
+
+        return $encoded;
     }
 }

@@ -77,7 +77,7 @@ it('lists the counted rankings of the edition, newest version first, with their 
         'Basketball/Sports/v1',
     ]);
 
-    expect(array_map(static fn (EventRankData $rank): string => $rank->rank.$rank->departmentCode, $official->events[1]->ranks))->toBe(['1CEAT', '2BC', '2CEAS', '4SHS', '5CHS']);
+    expect(array_map(static fn (EventRankData $rank): string => $rank->rank.$rank->teamCode, $official->events[1]->ranks))->toBe(['1CEAT', '2BC', '2CEAS', '4SHS', '5CHS']);
 });
 
 it('feeds each view with its own results: official counts approved, projected adds submitted, released only what was published', function (): void {
@@ -146,8 +146,8 @@ it('carries the ranks of the version published before a correction', function ()
 
     $released = app(RecomputeStandingsAction::class)->execute(ActorData::system(), $world->editionId, StandingView::Released)[0];
 
-    expect(array_map(static fn (EventRankData $rank): string => $rank->rank.$rank->departmentCode, $released->events[0]->ranks))->toBe(['1CEAT', '2BC', '3CEAS', '4SHS', '5CHS']);
-    expect(array_map(static fn (EventRankData $rank): string => $rank->rank.$rank->departmentCode, $released->events[0]->previousRanks))->toBe(['1BC', '2CEAT', '3CEAS', '4SHS', '5CHS']);
+    expect(array_map(static fn (EventRankData $rank): string => $rank->rank.$rank->teamCode, $released->events[0]->ranks))->toBe(['1CEAT', '2BC', '3CEAS', '4SHS', '5CHS']);
+    expect(array_map(static fn (EventRankData $rank): string => $rank->rank.$rank->teamCode, $released->events[0]->previousRanks))->toBe(['1BC', '2CEAT', '3CEAS', '4SHS', '5CHS']);
 });
 
 it('recomputes official and projected when no view is named and honours the order and the repeats of the views named', function (): void {
@@ -170,9 +170,9 @@ it('asks the official results for the view it computes', function (): void {
     expect($world->results->askedViews)->toBe([ResultView::Released, ResultView::Official]);
 });
 
-it('lists a department that only has entries without a result, with zero points after the others and tied among themselves', function (): void {
+it('lists a team that only has entries without a result, with zero points after the others and tied among themselves', function (): void {
     $world = StandingsWorld::build();
-    $world->scoredEvent(StandingsWorld::BASKETBALL, 'Basketball', departmentIds: [Scene::BC, Scene::CEAT]);
+    $world->scoredEvent(StandingsWorld::BASKETBALL, 'Basketball', teamIds: [Scene::BC, Scene::CEAT]);
     $world->scoredEvent(StandingsWorld::VOLLEYBALL, 'Volleyball');
     $world->approve(StandingsWorld::BASKETBALL, [Scene::BC => 1, Scene::CEAT => 2]);
 
@@ -280,7 +280,7 @@ it('writes one standings.recomputed audit row for each snapshot it stores and no
     $world = StandingsWorld::standard();
     $world->approveExamples();
 
-    $actor = Users::actor(Role::CoaMember);
+    $actor = Users::actor(Role::Tabulator);
 
     app(RecomputeStandingsAction::class)->execute($actor, $world->editionId);
     app(RecomputeStandingsAction::class)->execute($actor, $world->editionId);
@@ -300,7 +300,7 @@ it('writes one standings.recomputed audit row for each snapshot it stores and no
         'view' => 'official',
         'snapshot_id' => $snapshot?->id,
         'inputs_hash' => $snapshot?->inputs_hash,
-        'departments' => 5,
+        'teams' => 5,
         'events_counted' => 3,
     ]));
     expect($audit[1]['after']['view'] ?? null)->toBe('projected');
@@ -376,17 +376,17 @@ it('allows only COA and the system to recompute', function (string $actorName, b
     expect($audit[0]['reason'])->toBe('standings.recompute');
 })->with([
     'system' => ['system', true],
-    'coa_member' => ['coa_member', true],
-    'jpg_admin' => ['jpg_admin', false],
-    'ssg_officer' => ['ssg_officer', false],
-    'tvp_staff' => ['tvp_staff', false],
+    'tabulator' => ['tabulator', true],
+    'admin' => ['admin', false],
+    'organizer' => ['organizer', false],
+    'publication' => ['publication', false],
     'volunteer' => ['volunteer', false],
     'judge' => ['judge', false],
 ]);
 
 it('refuses an unauthorised actor before it looks at the edition and audits the denial without the unknown edition', function (): void {
     $attempt = static function (): void {
-        app(RecomputeStandingsAction::class)->execute(Users::actor(Role::TvpStaff), 999_999);
+        app(RecomputeStandingsAction::class)->execute(Users::actor(Role::Publication), 999_999);
     };
 
     Thrown::by($attempt, ForbiddenException::class);
@@ -439,9 +439,9 @@ it('rolls the official snapshot back when the projected view cannot be computed'
     expect(AuditLogReader::all())->toBe([]);
 });
 
-it('fails on an entry that belongs to no department instead of leaving it out', function (): void {
+it('fails on an entry that belongs to no team instead of leaving it out', function (): void {
     $world = StandingsWorld::build();
-    $world->scoredEvent(StandingsWorld::BASKETBALL, 'Basketball', departmentIds: [Scene::BC, Scene::CEAT]);
+    $world->scoredEvent(StandingsWorld::BASKETBALL, 'Basketball', teamIds: [Scene::BC, Scene::CEAT]);
     $world->approve(StandingsWorld::BASKETBALL, [Scene::BC => 1, Scene::CEAT => 2, Scene::CEAS => 3]);
 
     $attempt = static function () use ($world): void {

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use App\Features\Events\Events\ScheduleChanged;
-use App\Features\Health\Events\JpgAlertRaised;
+use App\Features\Health\Events\AdminAlertRaised;
 use App\Features\Judging\Contracts\JudgeSeats;
 use App\Features\Judging\Events\JudgeRoundLocked;
 use App\Features\Judging\Events\JudgeUnlocked;
@@ -54,7 +54,7 @@ it('is listed in the bootstrap providers', function (): void {
 it('listens to the seventeen domain events of the other features', function (): void {
     $expected = [
         ScheduleChanged::class,
-        JpgAlertRaised::class,
+        AdminAlertRaised::class,
         JudgeRoundLocked::class,
         JudgeUnlocked::class,
         RoundTabulated::class,
@@ -115,7 +115,7 @@ it('fans a prepared notification out to the database and the realtime listener',
 
     Queue::fake();
     $world = MatrixWorld::create();
-    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'coa');
+    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'tabulator');
 
     event(new NotificationPrepared($plan));
 
@@ -130,7 +130,7 @@ it('declares both wire events as broadcast events that dispatch after commit', f
     expect($reflection->implementsInterface(ShouldDispatchAfterCommit::class))->toBeTrue();
 })->with([BroadcastNotification::class, DatabaseNotificationsStored::class]);
 
-it('registers the log policy so that only the jpg administrator may view the log', function (): void {
+it('registers the log policy so that only the admin may view the log', function (): void {
     $policy = Gate::getPolicyFor(NotificationLogEntry::class);
 
     expect($policy instanceof NotificationLogEntryPolicy)->toBeTrue();

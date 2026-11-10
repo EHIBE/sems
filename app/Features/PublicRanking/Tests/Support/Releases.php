@@ -24,7 +24,7 @@ final class Releases
 
     public static function close(int $editionId): void
     {
-        resolve(CloseEditionAction::class)->execute(self::staff('ssg_officer'), $editionId);
+        resolve(CloseEditionAction::class)->execute(self::staff('organizer'), $editionId);
     }
 
     public static function afterReleasing(PublicRankingWorld $world, string $event = 'Basketball'): void
@@ -109,10 +109,10 @@ final class Releases
         $factory = UserFactory::new();
 
         $user = match ($role) {
-            'jpg_admin' => $factory->jpgAdmin()->createOne(),
-            'ssg_officer' => $factory->ssgOfficer()->createOne(),
-            'coa_member' => $factory->coaMember()->createOne(),
-            'tvp_staff' => $factory->tvpStaff()->createOne(),
+            'admin' => $factory->admin()->createOne(),
+            'organizer' => $factory->organizer()->createOne(),
+            'tabulator' => $factory->tabulator()->createOne(),
+            'publication' => $factory->publication()->createOne(),
             default => $factory->volunteer()->createOne(),
         };
 

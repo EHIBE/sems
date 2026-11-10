@@ -35,12 +35,12 @@ final class RandomScene
 
     private static function event(Shuffle $random, int $id): StandingEventInput
     {
-        $departmentIds = array_slice($random->list(array_keys(Scene::departments())), 0, $random->between(3, 5));
+        $teamIds = array_slice($random->list(array_keys(Scene::teams())), 0, $random->between(3, 5));
 
         return Scene::event(
             id: $id,
-            placements: self::placements($random, $departmentIds),
-            table: self::table($random, count($departmentIds)),
+            placements: self::placements($random, $teamIds),
+            table: self::table($random, count($teamIds)),
             categoryId: $random->between(1, self::CATEGORIES),
             tie: [TiePolicy::Average, TiePolicy::ShareHigher, TiePolicy::ShareLower][$random->below(3)],
             forfeit: [ForfeitPolicy::CloseGap, ForfeitPolicy::KeepRank][$random->below(2)],
@@ -48,26 +48,26 @@ final class RandomScene
     }
 
     /**
-     * @param  array<int, int>  $departmentIds
+     * @param  array<int, int>  $teamIds
      * @return array<int, int|EntryStatus>
      */
-    private static function placements(Shuffle $random, array $departmentIds): array
+    private static function placements(Shuffle $random, array $teamIds): array
     {
         $placements = [];
         $rank = 0;
         $position = 0;
         $statuses = [EntryStatus::Forfeit, EntryStatus::Disqualified, EntryStatus::NoShow];
 
-        foreach ($departmentIds as $departmentId) {
+        foreach ($teamIds as $teamId) {
             if ($random->chance(15)) {
-                $placements[$departmentId] = $statuses[$random->below(3)];
+                $placements[$teamId] = $statuses[$random->below(3)];
 
                 continue;
             }
 
             $position++;
             $rank = $position > 1 && $random->chance(25) ? $rank : $position;
-            $placements[$departmentId] = $rank;
+            $placements[$teamId] = $rank;
         }
 
         return $placements;

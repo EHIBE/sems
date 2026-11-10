@@ -27,24 +27,24 @@ it('applies every change at once, counts only the ones that changed and audits e
             new UpdateSettingData(SettingKey::VerificationClaimMinutes, 15),
             new UpdateSettingData(SettingKey::FlagMaintenanceBanner, true),
         ],
-        Actors::user(Role::JpgAdmin, 7),
+        Actors::user(Role::Admin, 7),
     );
 
     expect($applied)->toBe(2)
         ->and($reader->integer(SettingKey::VerificationClaimMinutes))->toBe(15)
         ->and($reader->boolean(SettingKey::FlagMaintenanceBanner))->toBeTrue();
 
-    assertDatabaseCount('settings', 3);
+    expect(Setting::query()->where('key', 'not like', 'branding.%')->count())->toBe(3);
     assertDatabaseCount('audit_log', 2);
     assertDatabaseHas('audit_log', ['action' => 'settings.updated', 'actor_id' => 7, 'reason' => null]);
 });
 
 it('applies nothing and returns zero for an empty list', function (): void {
-    $applied = app(ApplySettingChangesAction::class)->execute([], Actors::user(Role::JpgAdmin));
+    $applied = app(ApplySettingChangesAction::class)->execute([], Actors::user(Role::Admin));
 
     expect($applied)->toBe(0);
 
-    assertDatabaseCount('settings', 0);
+    expect(Setting::query()->where('key', 'not like', 'branding.%')->count())->toBe(0);
     assertDatabaseCount('audit_log', 0);
 });
 
@@ -55,13 +55,13 @@ it('rolls back every change when a later one is invalid', function (): void {
             new UpdateSettingData(SettingKey::FlagMaintenanceBanner, true),
             new UpdateSettingData(SettingKey::VerificationSlaMinutes, -1),
         ],
-        Actors::user(Role::JpgAdmin),
+        Actors::user(Role::Admin),
     );
 
     expect($execute)->toThrow(InvalidSettingValueException::class)
         ->and(app(SettingsReader::class)->integer(SettingKey::VerificationClaimMinutes))->toBe(10);
 
-    assertDatabaseCount('settings', 0);
+    expect(Setting::query()->where('key', 'not like', 'branding.%')->count())->toBe(0);
     assertDatabaseCount('audit_log', 0);
 });
 
@@ -71,12 +71,12 @@ it('refuses the whole list before any write when one key is outside the actor gr
             new UpdateSettingData(SettingKey::PrivacyNotice, 'Notice text'),
             new UpdateSettingData(SettingKey::VerificationSlaMinutes, 45),
         ],
-        Actors::user(Role::SsgOfficer, 3),
+        Actors::user(Role::Organizer, 3),
     );
 
     expect($execute)->toThrow(ForbiddenException::class);
 
-    assertDatabaseCount('settings', 0);
+    expect(Setting::query()->where('key', 'not like', 'branding.%')->count())->toBe(0);
     assertDatabaseMissing('audit_log', ['action' => 'settings.updated']);
     assertDatabaseCount('audit_log', 1);
     assertDatabaseHas('audit_log', [

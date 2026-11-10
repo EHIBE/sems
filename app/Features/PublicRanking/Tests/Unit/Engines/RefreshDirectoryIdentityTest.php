@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Features\Directory\DTOs\DepartmentData;
+use App\Features\Directory\DTOs\TeamData;
 use App\Features\Editions\Enums\OverallScoringMethod;
 use App\Features\PublicRanking\Actions\Engines\RefreshDirectoryIdentity;
 use App\Features\PublicRanking\Tests\Support\FixtureStandings;
@@ -10,13 +10,13 @@ use App\Features\Standings\DTOs\EventRankData;
 use App\Features\Standings\DTOs\StandingRowData;
 use App\Features\Standings\DTOs\StandingsData;
 
-function blueHealthSciences(): DepartmentData
+function blueHealthSciences(): TeamData
 {
-    return new DepartmentData(
+    return new TeamData(
         id: 5,
         code: 'HS',
         name: 'College of Health and Sciences',
-        teamName: 'Blue Wolves',
+        squadName: 'Blue Wolves',
         colorFill: '#1D4ED8',
         colorText: '#FFFFFF',
         colorOutline: null,
@@ -49,20 +49,20 @@ function releasedWithCorrection(): StandingsData
  */
 function rankCodes(array $ranks): array
 {
-    return array_values(array_map(static fn (EventRankData $rank): array => [$rank->rank, $rank->departmentCode], $ranks));
+    return array_values(array_map(static fn (EventRankData $rank): array => [$rank->rank, $rank->teamCode], $ranks));
 }
 
-it('replaces the identity of each known department and keeps every number', function (): void {
+it('replaces the identity of each known team and keeps every number', function (): void {
     $released = releasedWithCorrection();
 
     $refreshed = new RefreshDirectoryIdentity()->execute($released, [5 => blueHealthSciences()], []);
 
     $health = $refreshed->rows[1];
 
-    expect($health->departmentId)->toBe(5)
-        ->and($health->departmentCode)->toBe('HS')
-        ->and($health->departmentName)->toBe('College of Health and Sciences')
-        ->and($health->teamName)->toBe('Blue Wolves')
+    expect($health->teamId)->toBe(5)
+        ->and($health->teamCode)->toBe('HS')
+        ->and($health->teamName)->toBe('College of Health and Sciences')
+        ->and($health->squadName)->toBe('Blue Wolves')
         ->and($health->colorFill)->toBe('#1D4ED8')
         ->and($health->colorText)->toBe('#FFFFFF')
         ->and($health->colorOutline)->toBeNull()
@@ -74,7 +74,7 @@ it('replaces the identity of each known department and keeps every number', func
         ->and($refreshed->computedAt)->toEqual($released->computedAt);
 });
 
-it('renames the department in the event ranks and in the ranks before a correction', function (): void {
+it('renames the team in the event ranks and in the ranks before a correction', function (): void {
     $refreshed = new RefreshDirectoryIdentity()->execute(releasedWithCorrection(), [5 => blueHealthSciences()], []);
 
     $event = $refreshed->events[0];
@@ -86,7 +86,7 @@ it('renames the department in the event ranks and in the ranks before a correcti
         ->and($event->categoryName)->toBe('Sports');
 });
 
-it('returns the standings unchanged when no department or category is known', function (): void {
+it('returns the standings unchanged when no team or category is known', function (): void {
     $released = releasedWithCorrection();
 
     expect(new RefreshDirectoryIdentity()->execute($released, [], [99 => 'Athletics']))->toEqual($released);

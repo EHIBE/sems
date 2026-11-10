@@ -39,9 +39,9 @@ export const cachedEventSchema = z.object({
     entries: z.array(
         z.object({
             id: idSchema,
-            department_code: z.string(),
-            department_name: z.string(),
+            team_code: z.string(),
             team_name: z.string(),
+            squad_name: z.string(),
             label: z.string().nullable(),
         }),
     ),

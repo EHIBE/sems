@@ -3,16 +3,16 @@
 declare(strict_types=1);
 
 use App\Features\Accounts\Models\User;
-use App\Features\Audit\Filament\Coa\Resources\AuditLogResource as CoaAuditLogResource;
-use App\Features\Audit\Filament\Coa\Resources\AuditLogResource\Pages\ListAuditLogEntries as CoaListAuditLogEntries;
-use App\Features\Audit\Filament\Jpg\Resources\AuditLogResource as JpgAuditLogResource;
-use App\Features\Audit\Filament\Jpg\Resources\AuditLogResource\Pages\ListAuditLogEntries as JpgListAuditLogEntries;
-use App\Features\Audit\Filament\Support\AuditLogLabels;
 use App\Features\Audit\Tests\Support\AuditEntries;
+use App\Filament\Admin\Resources\AuditLogs\AuditLogResource as AdminAuditLogResource;
+use App\Filament\Admin\Resources\AuditLogs\Pages\ListAuditLogEntries as AdminListAuditLogEntries;
+use App\Filament\Components\Labels\AuditLogLabels;
+use App\Filament\Components\Panel\PanelNavigationGroup;
+use App\Filament\Tabulator\Resources\AuditLogs\AuditLogResource as TabulatorAuditLogResource;
+use App\Filament\Tabulator\Resources\AuditLogs\Pages\ListAuditLogEntries as TabulatorListAuditLogEntries;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Authorization\ActorKind;
 use App\Shared\Authorization\Role;
-use App\Shared\Filament\PanelNavigationGroup;
 use Filament\Facades\Filament;
 use Filament\Support\Icons\Heroicon;
 use Livewire\Livewire;
@@ -22,17 +22,17 @@ use function Pest\Laravel\actingAs;
 function auditPresentationSignIn(string $panel, Role $role): void
 {
     $factory = User::factory();
-    $user = $role === Role::JpgAdmin ? $factory->jpgAdmin()->create() : $factory->coaMember()->create();
+    $user = $role === Role::Admin ? $factory->admin()->create() : $factory->tabulator()->create();
 
     actingAs($user);
     Filament::setCurrentPanel($panel);
 }
 
 it('puts the audit log in the System navigation group of both panels', function (): void {
-    expect(JpgAuditLogResource::getNavigationGroup())->toBe(PanelNavigationGroup::System)
-        ->and(JpgAuditLogResource::getNavigationSort())->toBe(80)
-        ->and(CoaAuditLogResource::getNavigationGroup())->toBe(PanelNavigationGroup::System)
-        ->and(CoaAuditLogResource::getNavigationSort())->toBe(80);
+    expect(AdminAuditLogResource::getNavigationGroup())->toBe(PanelNavigationGroup::System)
+        ->and(AdminAuditLogResource::getNavigationSort())->toBe(80)
+        ->and(TabulatorAuditLogResource::getNavigationGroup())->toBe(PanelNavigationGroup::System)
+        ->and(TabulatorAuditLogResource::getNavigationSort())->toBe(80);
 });
 
 it('gives every audit action a readable label, a colour and an icon', function (): void {
@@ -46,7 +46,7 @@ it('gives every audit action a readable label, a colour and an icon', function (
 });
 
 it('spells COA in capitals in an action label', function (): void {
-    expect(AuditLogLabels::action(AuditAction::JudgeScoresEnteredByCoa))->toBe('Judge scores entered by COA')
+    expect(AuditLogLabels::action(AuditAction::JudgeScoresEnteredByTabulator))->toBe('Judge scores entered by COA')
         ->and(AuditLogLabels::action(AuditAction::ResultApproved))->toBe('Result approved')
         ->and(AuditLogLabels::action(AuditAction::PointsTableUpdated))->toBe('Points table updated');
 });
@@ -74,8 +74,8 @@ it('shows the action label under the raw action code and the actor kind badge in
         ->assertSeeText('Judge')
         ->assertSeeText('judge #7');
 })->with([
-    'coa panel' => ['coa', CoaListAuditLogEntries::class, Role::CoaMember],
-    'jpg panel' => ['jpg', JpgListAuditLogEntries::class, Role::JpgAdmin],
+    'tabulator panel' => ['tabulator', TabulatorListAuditLogEntries::class, Role::Tabulator],
+    'admin panel' => ['admin', AdminListAuditLogEntries::class, Role::Admin],
 ]);
 
 it('groups the filters under When and what, and Who and where', function (string $panel, string $page, Role $role): void {
@@ -85,8 +85,8 @@ it('groups the filters under When and what, and Who and where', function (string
         ->assertSeeText('When and what')
         ->assertSeeText('Who and where');
 })->with([
-    'coa panel' => ['coa', CoaListAuditLogEntries::class, Role::CoaMember],
-    'jpg panel' => ['jpg', JpgListAuditLogEntries::class, Role::JpgAdmin],
+    'tabulator panel' => ['tabulator', TabulatorListAuditLogEntries::class, Role::Tabulator],
+    'admin panel' => ['admin', AdminListAuditLogEntries::class, Role::Admin],
 ]);
 
 it('says what an empty audit log holds', function (string $panel, string $page, Role $role): void {
@@ -96,8 +96,8 @@ it('says what an empty audit log holds', function (string $panel, string $page, 
         ->assertSeeText('No audit entries match')
         ->assertSeeText('Every state change and every denied privileged attempt is recorded here, newest first.');
 })->with([
-    'coa panel' => ['coa', CoaListAuditLogEntries::class, Role::CoaMember],
-    'jpg panel' => ['jpg', JpgListAuditLogEntries::class, Role::JpgAdmin],
+    'tabulator panel' => ['tabulator', TabulatorListAuditLogEntries::class, Role::Tabulator],
+    'admin panel' => ['admin', AdminListAuditLogEntries::class, Role::Admin],
 ]);
 
 it('opens an entry in titled sections with the action label and code', function (string $panel, string $page, Role $role): void {
@@ -115,6 +115,6 @@ it('opens an entry in titled sections with the action label and code', function 
             'Sheet unreadable.',
         ]);
 })->with([
-    'coa panel' => ['coa', CoaListAuditLogEntries::class, Role::CoaMember],
-    'jpg panel' => ['jpg', JpgListAuditLogEntries::class, Role::JpgAdmin],
+    'tabulator panel' => ['tabulator', TabulatorListAuditLogEntries::class, Role::Tabulator],
+    'admin panel' => ['admin', AdminListAuditLogEntries::class, Role::Admin],
 ]);

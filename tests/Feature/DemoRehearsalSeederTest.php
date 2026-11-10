@@ -28,7 +28,7 @@ it('seeds one rehearsal edition with its scenario, accounts, judges and no resul
     expect(DB::table('volunteer_assignments')->count())->toBe(6);
     expect(DB::table('rounds')->count())->toBe(1);
     expect(DB::table('users')->where('role', 'volunteer')->count())->toBe(5);
-    expect(DB::table('users')->whereIn('role', ['jpg_admin', 'ssg_officer', 'coa_member', 'tvp_staff'])->count())->toBe(4);
+    expect(DB::table('users')->whereIn('role', ['admin', 'organizer', 'tabulator', 'publication'])->count())->toBe(4);
     expect(DB::table('judging_setups')->count())->toBe(1);
     expect(DB::table('criteria')->sum('weight'))->toEqual(100);
     expect(DB::table('judge_assignments')->count())->toBe(3);
@@ -48,7 +48,7 @@ it('leaves the production reference data untouched and refuses to seed a second 
 
     expect(DB::table('editions')->count())->toBe(1);
     expect(DB::table('events')->count())->toBe(6);
-    expect(DB::table('departments')->count())->toBe(5);
+    expect(DB::table('teams')->count())->toBe(5);
 });
 
 it('lets the rehearsal reset clear the results and keep the scenario', function (): void {

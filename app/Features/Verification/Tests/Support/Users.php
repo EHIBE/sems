@@ -18,10 +18,11 @@ final class Users
         $factory = UserFactory::new();
 
         return match ($role) {
-            Role::JpgAdmin => $factory->jpgAdmin()->createOne(),
-            Role::SsgOfficer => $factory->ssgOfficer()->createOne(),
-            Role::CoaMember => $factory->coaMember()->createOne(),
-            Role::TvpStaff => $factory->tvpStaff()->createOne(),
+            Role::SuperAdmin => $factory->superAdmin()->createOne(),
+            Role::Admin => $factory->admin()->createOne(),
+            Role::Organizer => $factory->organizer()->createOne(),
+            Role::Tabulator => $factory->tabulator()->createOne(),
+            Role::Publication => $factory->publication()->createOne(),
             Role::Volunteer => $factory->volunteer()->createOne(),
         };
     }
@@ -31,9 +32,9 @@ final class Users
         return self::with($role)->toActorData();
     }
 
-    public static function coa(): ActorData
+    public static function tabulator(): ActorData
     {
-        return self::actor(Role::CoaMember);
+        return self::actor(Role::Tabulator);
     }
 
     public static function named(string $name): ActorData

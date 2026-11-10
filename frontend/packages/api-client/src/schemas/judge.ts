@@ -160,8 +160,8 @@ export const judgeAssignmentsSchema = blind(
 
 export const judgeRoundEntrySchema = z.object({
     id: idSchema,
-    department_code: z.string(),
-    department_name: z.string(),
+    team_code: z.string(),
+    team_name: z.string(),
     order: countSchema,
 });
 

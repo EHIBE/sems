@@ -211,8 +211,8 @@ it('opens the next revision after an unlock without touching the locked rows', f
     $seat = $scene->seat();
     JudgingFlow::scoreAndLock($scene, $seat, $scene->roundId(), [9000, 8000, 7000]);
     $locked = judgingStoredScores($seat->assignmentId, 1);
-    $coa = JudgingWorld::user(Role::CoaMember);
-    resolve(UnlockJudgeRoundAction::class)->execute($coa, new UnlockRoundData($seat->assignmentId, $scene->roundId(), 'The judge mixed up two entries.'));
+    $tabulator = JudgingWorld::user(Role::Tabulator);
+    resolve(UnlockJudgeRoundAction::class)->execute($tabulator, new UnlockRoundData($seat->assignmentId, $scene->roundId(), 'The judge mixed up two entries.'));
     JudgingWorld::freezeClock('2026-12-14 08:00:00');
 
     $saved = JudgingFlow::save($seat, $scene->roundId(), [new ScoreInputData($scene->entryIds[0], $scene->criterionIds[0], 4000)], 2);
@@ -229,8 +229,8 @@ it('answers round locked to a device that still sends the revision that was lock
     $scene = JudgingWorld::scene();
     $seat = $scene->seat();
     JudgingFlow::scoreAndLock($scene, $seat, $scene->roundId(), [9000, 8000, 7000]);
-    $coa = JudgingWorld::user(Role::CoaMember);
-    resolve(UnlockJudgeRoundAction::class)->execute($coa, new UnlockRoundData($seat->assignmentId, $scene->roundId(), 'The judge mixed up two entries.'));
+    $tabulator = JudgingWorld::user(Role::Tabulator);
+    resolve(UnlockJudgeRoundAction::class)->execute($tabulator, new UnlockRoundData($seat->assignmentId, $scene->roundId(), 'The judge mixed up two entries.'));
 
     $exception = Thrown::by(fn (): JudgeScoresData => JudgingFlow::save($seat, $scene->roundId(), $scene->scores(1000), 1), RoundLockedException::class);
 
@@ -285,9 +285,9 @@ it('keeps scoring out of reach of anyone but a judge', function (Role $role): vo
     expect(JudgeScore::query()->count())->toBe(0);
     expect(AuditRows::count('auth.denied'))->toBe(1);
 })->with([
-    'jpg_admin' => Role::JpgAdmin,
-    'ssg_officer' => Role::SsgOfficer,
-    'coa_member' => Role::CoaMember,
-    'tvp_staff' => Role::TvpStaff,
+    'admin' => Role::Admin,
+    'organizer' => Role::Organizer,
+    'tabulator' => Role::Tabulator,
+    'publication' => Role::Publication,
     'volunteer' => Role::Volunteer,
 ]);

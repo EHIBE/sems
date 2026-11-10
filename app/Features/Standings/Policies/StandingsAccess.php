@@ -22,16 +22,16 @@ final readonly class StandingsAccess
 
     public function canView(ActorData $actor): bool
     {
-        return $actor->hasRole(Role::JpgAdmin, Role::SsgOfficer, Role::CoaMember, Role::TvpStaff);
+        return $actor->hasRole(Role::Admin, Role::Organizer, Role::Tabulator, Role::Publication);
     }
 
     public function canRecompute(ActorData $actor): bool
     {
-        return $actor->kind === ActorKind::System || $actor->hasRole(Role::CoaMember);
+        return $actor->kind === ActorKind::System || $actor->hasRole(Role::Tabulator);
     }
 
     public function canDecideTie(ActorData $actor): bool
     {
-        return $actor->hasRole(Role::CoaMember);
+        return $actor->hasRole(Role::Tabulator);
     }
 }

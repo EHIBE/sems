@@ -19,14 +19,14 @@ function round(overrides: Partial<JudgeRound> = {}): JudgeRound {
         entries: [
             {
                 id: 32,
-                department_code: 'BC',
-                department_name: 'Business',
+                team_code: 'BC',
+                team_name: 'Business',
                 order: 2,
             },
             {
                 id: 31,
-                department_code: 'CEAT',
-                department_name: 'Engineering',
+                team_code: 'CEAT',
+                team_name: 'Engineering',
                 order: 1,
             },
         ],

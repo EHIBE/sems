@@ -19,7 +19,8 @@ enum AuditSubject: string
     case ResultEntry = 'result_entry';
     case ForfeitReport = 'forfeit_report';
     case Setting = 'setting';
-    case Department = 'department';
+    case Team = 'team';
+    case LegacyDepartment = 'department';
     case Category = 'category';
     case Venue = 'venue';
     case Standing = 'standing';

@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import { tabulator } from '../../shared/branding';
 import {
     Alert,
     Button,
     Checkbox,
     ConfirmDialog,
-    DepartmentChip,
+    TeamChip,
     LaneList,
     LaneRow,
     RankPlate,
@@ -42,7 +43,7 @@ const consequences = computed<string[]>(() => {
     list.push(
         props.offline
             ? 'Save this result on this phone and send it when the connection is back.'
-            : 'Send this result to COA now.',
+            : `Send this result to ${tabulator()} now.`,
     );
 
     if (props.editing === true) {
@@ -90,7 +91,7 @@ function confirm(): void {
                         <RankPlate :rank="row.rank" size="lg" />
                     </template>
                     <span class="flex flex-wrap items-center gap-2">
-                        <DepartmentChip :code="row.code" :name="row.name" />
+                        <TeamChip :code="row.code" :name="row.name" />
                         <span
                             v-if="!row.competing"
                             class="text-fg text-base font-bold"
@@ -127,8 +128,8 @@ function confirm(): void {
 
         <Alert tone="info" data-testid="edit-window-note">
             After you send, you can change this for
-            {{ EDIT_WINDOW_MINUTES }} minutes. After that only COA can correct
-            it.
+            {{ EDIT_WINDOW_MINUTES }} minutes. After that only
+            {{ tabulator() }} can correct it.
         </Alert>
 
         <Checkbox
@@ -179,7 +180,7 @@ function confirm(): void {
         <ConfirmDialog
             v-model:open="confirming"
             title="Send this result?"
-            description="Check the ranks once more before it goes to COA."
+            :description="`Check the ranks once more before it goes to ${tabulator()}.`"
             :consequences="consequences"
             :confirm-label="verb"
             cancel-label="Keep checking"

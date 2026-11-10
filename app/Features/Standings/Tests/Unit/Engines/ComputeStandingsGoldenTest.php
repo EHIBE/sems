@@ -127,7 +127,7 @@ it('breaks the EX-E tie exactly as the rule list orders it', function (Standings
     expect($case->actual())->toBe($case->expected);
 })->with('standings golden tie-break example');
 
-it('lists the per-event breakdown of a department in event order', function (): void {
+it('lists the per-event breakdown of a team in event order', function (): void {
     $result = Scene::compute(WorkedExamples::exampleD());
 
     $lines = array_map(
@@ -165,7 +165,7 @@ it('lists the counted final rankings with their displayed ranks, newest version 
         ->and($second->versionNumber)->toBe(1)
         ->and($second->corrected)->toBeFalse()
         ->and($second->previousRanks)->toBe([])
-        ->and(array_map(static fn (EventRankData $rank): array => [$rank->rank, $rank->departmentCode], $second->ranks))->toBe([
+        ->and(array_map(static fn (EventRankData $rank): array => [$rank->rank, $rank->teamCode], $second->ranks))->toBe([
             [1, 'CEAT'],
             [2, 'BC'],
             [2, 'CEAS'],
@@ -175,7 +175,7 @@ it('lists the counted final rankings with their displayed ranks, newest version 
 
     $forfeited = $result->events[0];
 
-    expect(array_map(static fn (EventRankData $rank): array => [$rank->rank, $rank->departmentCode], $forfeited->ranks))->toBe([
+    expect(array_map(static fn (EventRankData $rank): array => [$rank->rank, $rank->teamCode], $forfeited->ranks))->toBe([
         [1, 'BC'],
         [2, 'CEAT'],
         [3, 'CEAS'],

@@ -31,7 +31,7 @@ it('creates a global value, audits the change from the default and shows it to t
 
     $result = app(UpdateSettingAction::class)->execute(
         new UpdateSettingData(SettingKey::VerificationSlaMinutes, 45),
-        Actors::user(Role::JpgAdmin, 7),
+        Actors::user(Role::Admin, 7),
     );
 
     $setting = Setting::query()->where('key', 'verification.sla_minutes')->sole();
@@ -58,14 +58,14 @@ it('updates a stored value and audits the previous one', function (): void {
 
     $result = app(UpdateSettingAction::class)->execute(
         new UpdateSettingData(SettingKey::FlagMaintenanceBanner, true),
-        Actors::user(Role::JpgAdmin, 7),
+        Actors::user(Role::Admin, 7),
     );
 
     expect($result->changed)->toBeTrue()
         ->and(Setting::query()->where('key', 'flags.maintenance_banner')->sole()->getAttribute('value'))->toBeTrue()
         ->and(app(SettingsReader::class)->boolean(SettingKey::FlagMaintenanceBanner))->toBeTrue();
 
-    assertDatabaseCount('settings', 1);
+    expect(Setting::query()->where('key', 'not like', 'branding.%')->count())->toBe(1);
     assertDatabaseHas('audit_log', [
         'action' => 'settings.updated',
         'before' => castAsJson(['key' => 'flags.maintenance_banner', 'value' => false]),
@@ -78,12 +78,12 @@ it('does nothing and writes no audit row when the value is already stored', func
 
     $result = app(UpdateSettingAction::class)->execute(
         new UpdateSettingData(SettingKey::VerificationSlaMinutes, 45),
-        Actors::user(Role::JpgAdmin),
+        Actors::user(Role::Admin),
     );
 
     expect($result->changed)->toBeFalse();
 
-    assertDatabaseCount('settings', 1);
+    expect(Setting::query()->where('key', 'not like', 'branding.%')->count())->toBe(1);
     assertDatabaseCount('audit_log', 0);
 });
 
@@ -93,7 +93,7 @@ it('stores an edition value without touching the global value', function (): voi
 
     $result = app(UpdateSettingAction::class)->execute(
         new UpdateSettingData(SettingKey::VerificationSlaMinutes, 20, $edition),
-        Actors::user(Role::JpgAdmin, 7),
+        Actors::user(Role::Admin, 7),
     );
 
     $reader = app(SettingsReader::class);
@@ -102,7 +102,7 @@ it('stores an edition value without touching the global value', function (): voi
         ->and($reader->integer(SettingKey::VerificationSlaMinutes, $edition))->toBe(20)
         ->and($reader->integer(SettingKey::VerificationSlaMinutes))->toBe(45);
 
-    assertDatabaseCount('settings', 2);
+    expect(Setting::query()->where('key', 'not like', 'branding.%')->count())->toBe(2);
     assertDatabaseHas('audit_log', [
         'action' => 'settings.updated',
         'edition_id' => $edition,
@@ -114,12 +114,12 @@ it('stores an edition value without touching the global value', function (): voi
 it('rejects a value of the wrong type or range without writing anything', function (SettingKey $key, int|bool|string $value): void {
     $execute = fn (): SettingChangeData => app(UpdateSettingAction::class)->execute(
         new UpdateSettingData($key, $value),
-        Actors::user(Role::JpgAdmin),
+        Actors::user(Role::Admin),
     );
 
     expect($execute)->toThrow(InvalidSettingValueException::class);
 
-    assertDatabaseCount('settings', 0);
+    expect(Setting::query()->where('key', 'not like', 'branding.%')->count())->toBe(0);
     assertDatabaseCount('audit_log', 0);
 })->with([
     'a negative number of minutes' => [SettingKey::VerificationSlaMinutes, -1],
@@ -137,7 +137,7 @@ it('rejects a value of the wrong type or range without writing anything', functi
 it('names the setting in the problem document of an invalid value', function (SettingKey $key, int|bool|string $value, string $message): void {
     $execute = fn (): SettingChangeData => app(UpdateSettingAction::class)->execute(
         new UpdateSettingData($key, $value),
-        Actors::user(Role::JpgAdmin),
+        Actors::user(Role::Admin),
     );
 
     $exception = Thrown::by($execute, InvalidSettingValueException::class);
@@ -152,7 +152,7 @@ it('names the setting in the problem document of an invalid value', function (Se
 ]);
 
 it('accepts the limits of each type and keeps the stored type', function (SettingKey $key, int|bool|string $value): void {
-    app(UpdateSettingAction::class)->execute(new UpdateSettingData($key, $value), Actors::user(Role::JpgAdmin));
+    app(UpdateSettingAction::class)->execute(new UpdateSettingData($key, $value), Actors::user(Role::Admin));
 
     expect(Setting::query()->where('key', $key->value)->sole()->getAttribute('value'))->toBe($value);
 })->with([
@@ -168,12 +168,12 @@ it('accepts the limits of each type and keeps the stored type', function (Settin
 it('rejects an edition id that is not a positive number', function (int $editionId): void {
     $execute = fn (): SettingChangeData => app(UpdateSettingAction::class)->execute(
         new UpdateSettingData(SettingKey::VerificationSlaMinutes, 45, $editionId),
-        Actors::user(Role::JpgAdmin),
+        Actors::user(Role::Admin),
     );
 
     expect($execute)->toThrow(InvalidSettingValueException::class, 'The edition must be a positive number.');
 
-    assertDatabaseCount('settings', 0);
+    expect(Setting::query()->where('key', 'not like', 'branding.%')->count())->toBe(0);
 })->with([
     'zero' => 0,
     'a negative number' => -3,
@@ -185,10 +185,10 @@ it('lets an actor change the groups it may edit', function (ActorData $actor, Se
     assertDatabaseHas('settings', ['key' => $key->value, 'edition_id' => null]);
     assertDatabaseHas('audit_log', ['action' => 'settings.updated', 'actor_type' => 'user', 'actor_id' => $actor->id]);
 })->with([
-    'jpg_admin on thresholds' => [Actors::user(Role::JpgAdmin, 2), SettingKey::VerificationSlaMinutes, 45],
-    'jpg_admin on flags' => [Actors::user(Role::JpgAdmin, 2), SettingKey::FlagMaintenanceBanner, true],
-    'jpg_admin on the privacy notice' => [Actors::user(Role::JpgAdmin, 2), SettingKey::PrivacyNotice, 'Notice text'],
-    'ssg_officer on the privacy notice' => [Actors::user(Role::SsgOfficer, 3), SettingKey::PrivacyNotice, 'Notice text'],
+    'admin on thresholds' => [Actors::user(Role::Admin, 2), SettingKey::VerificationSlaMinutes, 45],
+    'admin on flags' => [Actors::user(Role::Admin, 2), SettingKey::FlagMaintenanceBanner, true],
+    'admin on the privacy notice' => [Actors::user(Role::Admin, 2), SettingKey::PrivacyNotice, 'Notice text'],
+    'organizer on the privacy notice' => [Actors::user(Role::Organizer, 3), SettingKey::PrivacyNotice, 'Notice text'],
 ]);
 
 it('refuses an actor outside the group, audits the denial and writes nothing', function (ActorData $actor, SettingKey $key, int|bool|string $value): void {
@@ -196,7 +196,7 @@ it('refuses an actor outside the group, audits the denial and writes nothing', f
 
     expect($execute)->toThrow(ForbiddenException::class, 'You are not allowed to change this setting.');
 
-    assertDatabaseCount('settings', 0);
+    expect(Setting::query()->where('key', 'not like', 'branding.%')->count())->toBe(0);
     assertDatabaseMissing('audit_log', ['action' => 'settings.updated']);
     assertDatabaseHas('audit_log', [
         'action' => 'auth.denied',
@@ -213,9 +213,9 @@ it('refuses an actor outside the group, audits the denial and writes nothing', f
         'privacy' => [SettingKey::PrivacyNotice, 'Notice text'],
     ];
     $refused = [
-        'ssg_officer' => [Actors::user(Role::SsgOfficer, 3), ['thresholds', 'flags']],
-        'coa_member' => [Actors::user(Role::CoaMember, 4), ['thresholds', 'flags', 'privacy']],
-        'tvp_staff' => [Actors::user(Role::TvpStaff, 5), ['thresholds', 'flags', 'privacy']],
+        'organizer' => [Actors::user(Role::Organizer, 3), ['thresholds', 'flags']],
+        'tabulator' => [Actors::user(Role::Tabulator, 4), ['thresholds', 'flags', 'privacy']],
+        'publication' => [Actors::user(Role::Publication, 5), ['thresholds', 'flags', 'privacy']],
         'volunteer' => [Actors::user(Role::Volunteer, 6), ['thresholds', 'flags', 'privacy']],
         'judge' => [Actors::judge(8), ['thresholds', 'flags', 'privacy']],
         'system' => [ActorData::system(), ['thresholds', 'flags', 'privacy']],
@@ -236,7 +236,7 @@ it('keeps the stored value when a refused actor tries to overwrite it', function
 
     $execute = fn (): SettingChangeData => app(UpdateSettingAction::class)->execute(
         new UpdateSettingData(SettingKey::VerificationSlaMinutes, 5),
-        Actors::user(Role::CoaMember, 4),
+        Actors::user(Role::Tabulator, 4),
     );
 
     expect($execute)->toThrow(ForbiddenException::class)
@@ -248,7 +248,7 @@ it('keeps the stored value when a refused actor tries to overwrite it', function
 it('reports a refusal as a forbidden problem', function (): void {
     $execute = fn (): SettingChangeData => app(UpdateSettingAction::class)->execute(
         new UpdateSettingData(SettingKey::VerificationSlaMinutes, 45),
-        Actors::user(Role::TvpStaff, 5),
+        Actors::user(Role::Publication, 5),
     );
 
     $exception = Thrown::by($execute, ForbiddenException::class);
@@ -274,11 +274,11 @@ it('rolls the value back and drops what the reader saw meanwhile when the audit 
 
     $execute = fn (): SettingChangeData => app(UpdateSettingAction::class)->execute(
         new UpdateSettingData(SettingKey::VerificationSlaMinutes, 45),
-        Actors::user(Role::JpgAdmin),
+        Actors::user(Role::Admin),
     );
 
     expect($execute)->toThrow(RuntimeException::class, 'The audit log is unavailable.')
         ->and($reader->integer(SettingKey::VerificationSlaMinutes))->toBe(30);
 
-    assertDatabaseCount('settings', 0);
+    expect(Setting::query()->where('key', 'not like', 'branding.%')->count())->toBe(0);
 });

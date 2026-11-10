@@ -28,12 +28,12 @@ abstract class EventsPolicy
 
     public function delete(Actor|ActorData $actor): bool
     {
-        return $this->access->isSsgOfficer($this->access->data($actor));
+        return $this->access->isOrganizer($this->access->data($actor));
     }
 
     public function deleteAny(Actor|ActorData $actor): bool
     {
-        return $this->access->isSsgOfficer($this->access->data($actor));
+        return $this->access->isOrganizer($this->access->data($actor));
     }
 
     public function restore(Actor|ActorData $actor): bool

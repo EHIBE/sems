@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Features\Directory\Models;
 
 use App\Features\Directory\DTOs\VenueData;
+use App\Features\Directory\Models\Traits\Forms\VenueFormTrait;
+use App\Features\Directory\Models\Traits\Tables\VenueTableTrait;
 use Carbon\CarbonImmutable;
 use Database\Factories\VenueFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -27,6 +29,9 @@ final class Venue extends Model
 {
     /** @use HasFactory<VenueFactory> */
     use HasFactory;
+
+    use VenueFormTrait;
+    use VenueTableTrait;
 
     protected static function newFactory(): VenueFactory
     {

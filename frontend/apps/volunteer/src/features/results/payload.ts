@@ -53,7 +53,15 @@ export const queuedResultSchema = z.discriminatedUnion('op', [
 export const queuedForfeitSchema = z.object({
     event_entry_id: idSchema,
     reason: z.string(),
-    display: z.object({ event: z.string(), department: z.string() }),
+    display: z.union([
+        z.object({ event: z.string(), team: z.string() }),
+        z
+            .object({ event: z.string(), department: z.string() })
+            .transform(({ event, department }) => ({
+                event,
+                team: department,
+            })),
+    ]),
 });
 
 export const queuedPhotoSchema = z.object({
@@ -212,7 +220,7 @@ export function buildQueuedForfeit(input: {
         reason: payload.reason,
         display: {
             event: input.display.event,
-            department: input.display.department,
+            team: input.display.team,
         },
     };
 }

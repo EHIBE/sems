@@ -160,9 +160,9 @@ export function setRawScore(
 }
 
 export function entryLabel(
-    entry: Pick<EventEntry, 'department_code' | 'team_name' | 'label'>,
+    entry: Pick<EventEntry, 'team_code' | 'squad_name' | 'label'>,
 ): string {
     return entry.label === null || entry.label === ''
-        ? `${entry.department_code} ${entry.team_name}`
-        : `${entry.department_code} ${entry.team_name} (${entry.label})`;
+        ? `${entry.team_code} ${entry.squad_name}`
+        : `${entry.team_code} ${entry.squad_name} (${entry.label})`;
 }

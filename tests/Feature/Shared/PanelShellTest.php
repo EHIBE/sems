@@ -2,32 +2,36 @@
 
 declare(strict_types=1);
 
-use App\Features\Accounts\Filament\Support\SemsLogin;
 use App\Features\Accounts\Models\User;
 use App\Features\Editions\Models\Edition;
-use App\Features\Submissions\Filament\Tvp\Resources\ResultFeedResource;
-use App\Features\Verification\Filament\Coa\Pages\ReviewQueuePage;
+use App\Filament\Components\Auth\SemsLogin;
+use App\Filament\Components\Panel\StaffPanel;
+use App\Filament\Publication\Resources\ResultFeed\ResultFeedResource;
+use App\Filament\Tabulator\Pages\ReviewQueuePage;
 use App\Providers\Filament\FeaturePanelProvider;
-use App\Shared\Filament\StaffPanel;
+use App\Shared\Settings\Branding;
+use Database\Seeders\BrandingSeeder;
 use Filament\Facades\Filament;
 use Filament\Support\Colors\Color;
 use Filament\Support\View\Components\ButtonComponent;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\get;
+use function Pest\Laravel\seed;
 
 function panelUser(StaffPanel $panel): User
 {
     $factory = User::factory();
 
     return match ($panel) {
-        StaffPanel::Jpg => $factory->jpgAdmin()->create(),
-        StaffPanel::Ssg => $factory->ssgOfficer()->create(),
-        StaffPanel::Coa => $factory->coaMember()->create(['email' => 'coa.shell@example.test']),
-        StaffPanel::Tvp => $factory->tvpStaff()->create(),
+        StaffPanel::Admin => $factory->admin()->create(),
+        StaffPanel::Organizer => $factory->organizer()->create(),
+        StaffPanel::Tabulator => $factory->tabulator()->create(['email' => 'coa.shell@example.test']),
+        StaffPanel::Publication => $factory->publication()->create(),
     };
 }
 
@@ -53,7 +57,7 @@ it('keeps the accent ink readable on light and dark surfaces', function (StaffPa
 })->with(StaffPanel::cases());
 
 it('never sets the SSG yellow as text, only as a fill', function (): void {
-    $accent = StaffPanel::Ssg->accent();
+    $accent = StaffPanel::Organizer->accent();
 
     expect($accent->accent)->toBe('#FFC000')
         ->and($accent->ink)->not->toBe('#FFC000')
@@ -90,43 +94,45 @@ it('removes the stock account widget from every panel', function (StaffPanel $pa
 })->with(StaffPanel::cases());
 
 it('opens the COA panel on the verification queue', function (): void {
-    actingAs(panelUser(StaffPanel::Coa));
+    actingAs(panelUser(StaffPanel::Tabulator));
 
-    get('/coa')->assertRedirect(ReviewQueuePage::getUrl(panel: 'coa'));
+    get('/tabulator')->assertRedirect(ReviewQueuePage::getUrl(panel: 'tabulator'));
 });
 
 it('opens the TVP panel on the live feed', function (): void {
-    actingAs(panelUser(StaffPanel::Tvp));
+    actingAs(panelUser(StaffPanel::Publication));
 
-    get('/tvp')->assertRedirect(ResultFeedResource::getUrl('index', panel: 'tvp'));
+    get('/publication')->assertRedirect(ResultFeedResource::getUrl('index', panel: 'publication'));
 });
 
 it('keeps the dashboard as the home of the JPG and SSG panels', function (StaffPanel $panel): void {
     actingAs(panelUser($panel));
 
     get('/'.$panel->value)->assertOk()->assertSee('Dashboard');
-})->with([StaffPanel::Jpg, StaffPanel::Ssg]);
+})->with([StaffPanel::Admin, StaffPanel::Organizer]);
 
 it('keeps the dashboard reachable in the COA and TVP panels', function (StaffPanel $panel): void {
     actingAs(panelUser($panel));
 
     get('/'.$panel->value.'/dashboard')->assertOk();
-})->with([StaffPanel::Coa, StaffPanel::Tvp]);
+})->with([StaffPanel::Tabulator, StaffPanel::Publication]);
 
 it('sends a COA member to the queue after signing in', function (): void {
-    $user = panelUser(StaffPanel::Coa);
-    Filament::setCurrentPanel('coa');
+    $user = panelUser(StaffPanel::Tabulator);
+    Filament::setCurrentPanel('tabulator');
 
     Livewire::test(SemsLogin::class)
         ->set('data.email', $user->email)
         ->set('data.password', 'password')
         ->call('authenticate')
-        ->assertRedirect(Filament::getPanel('coa')->getUrl());
+        ->assertRedirect(Filament::getPanel('tabulator')->getUrl());
 
-    get('/coa')->assertRedirect(ReviewQueuePage::getUrl(panel: 'coa'));
+    get('/tabulator')->assertRedirect(ReviewQueuePage::getUrl(panel: 'tabulator'));
 });
 
 it('carries the SEMS lockup, the organisation and the edition in the green band', function (StaffPanel $panel): void {
+    Storage::fake(Branding::DISK);
+    seed(BrandingSeeder::class);
     Edition::factory()->real()->active()->create(['name' => 'Intramurals 2026']);
     actingAs(panelUser($panel));
 
@@ -143,9 +149,9 @@ it('carries the SEMS lockup, the organisation and the edition in the green band'
 
 it('names a rehearsal edition in the band and leaves the rehearsal marker to the rehearsal band', function (): void {
     Edition::factory()->rehearsal()->active()->create(['name' => 'Training day']);
-    actingAs(panelUser(StaffPanel::Coa));
+    actingAs(panelUser(StaffPanel::Tabulator));
 
-    get(route('filament.coa.pages.panel-dashboard'))
+    get(route('filament.tabulator.pages.panel-dashboard'))
         ->assertOk()
         ->assertSee('<span class="sems-band-edition">Training day</span>', false)
         ->assertDontSee('Training day, rehearsal edition')
@@ -153,17 +159,17 @@ it('names a rehearsal edition in the band and leaves the rehearsal marker to the
 });
 
 it('shows the rehearsal band only while the current edition is a rehearsal edition', function (): void {
-    actingAs(panelUser(StaffPanel::Coa));
+    actingAs(panelUser(StaffPanel::Tabulator));
 
-    get('/coa/dashboard')->assertOk()->assertDontSee('Rehearsal edition: training data, never published');
+    get('/tabulator/dashboard')->assertOk()->assertDontSee('Rehearsal edition: training data, never published');
 
     $rehearsal = Edition::factory()->rehearsal()->active()->create();
 
-    get('/coa/dashboard')->assertOk()->assertSee('Rehearsal edition: training data, never published');
+    get('/tabulator/dashboard')->assertOk()->assertSee('Rehearsal edition: training data, never published');
 
     Edition::factory()->real()->active()->create(['year' => $rehearsal->year + 1]);
 
-    get('/coa/dashboard')->assertOk()->assertDontSee('Rehearsal edition: training data, never published');
+    get('/tabulator/dashboard')->assertOk()->assertDontSee('Rehearsal edition: training data, never published');
 });
 
 it('sends a guest on a protected web route to the default panel login', function (): void {
@@ -171,5 +177,5 @@ it('sends a guest on a protected web route to the default panel login', function
 
     get('/probe/staff-only')->assertRedirect(Filament::getDefaultPanel()->getLoginUrl());
 
-    expect(Filament::getDefaultPanel()->getId())->toBe('jpg');
+    expect(Filament::getDefaultPanel()->getId())->toBe('admin');
 });

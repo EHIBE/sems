@@ -1,0 +1,137 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Features\Events\Models\Traits\Tables;
+
+use App\Features\Directory\Contracts\CategoryList;
+use App\Features\Events\Models\Event;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\Column;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+
+trait EventTableTrait
+{
+    /**
+     * @return array<int, Column>
+     */
+    public static function getTableSchema(): array
+    {
+        $categories = self::categoryOptions(resolve(CategoryList::class));
+
+        return [
+            ...self::identityColumns($categories),
+            TextColumn::make('sessions_count')
+                ->label('Sessions')
+                ->icon(Heroicon::OutlinedCalendarDays)
+                ->sortable()
+                ->toggleable(),
+            self::lockedColumn('Locked'),
+        ];
+    }
+
+    /**
+     * @return array<int, SelectFilter>
+     */
+    public static function getFilters(): array
+    {
+        return self::categoryFilters();
+    }
+
+    /**
+     * @return array<int, Column>
+     */
+    public static function getReadOnlyTableSchema(): array
+    {
+        $categories = self::categoryOptions(resolve(CategoryList::class));
+
+        return [
+            ...self::identityColumns($categories),
+            self::lockedColumn('Result approved'),
+        ];
+    }
+
+    /**
+     * @return array<int, SelectFilter>
+     */
+    public static function getReadOnlyFilters(): array
+    {
+        return self::categoryFilters();
+    }
+
+    /**
+     * @param  array<int, string>  $categories
+     * @return array<int, Column>
+     */
+    private static function identityColumns(array $categories): array
+    {
+        return [
+            TextColumn::make('name')
+                ->label('Name')
+                ->description(fn (Event $record): string => $categories[$record->category_id] ?? '')
+                ->searchable()
+                ->sortable(),
+            TextColumn::make('category_id')
+                ->label('Category')
+                ->badge()
+                ->color('gray')
+                ->icon(Heroicon::OutlinedTag)
+                ->formatStateUsing(fn (int $state): string => $categories[$state] ?? '')
+                ->toggleable(isToggledHiddenByDefault: true),
+            TextColumn::make('scoring_format')
+                ->label('Format')
+                ->badge(),
+            IconColumn::make('is_scored')
+                ->label('Scored')
+                ->boolean()
+                ->tooltip(fn (Event $record): string => $record->is_scored ? 'Adds points to the standings' : 'Does not add points')
+                ->toggleable(),
+            IconColumn::make('is_judged')
+                ->label('Judged')
+                ->boolean()
+                ->tooltip(fn (Event $record): string => $record->is_judged ? 'Scored by judges' : 'Result entered by a volunteer')
+                ->toggleable(),
+        ];
+    }
+
+    private static function lockedColumn(string $label): IconColumn
+    {
+        return IconColumn::make('locked')
+            ->label($label)
+            ->boolean()
+            ->trueIcon(Heroicon::OutlinedLockClosed)
+            ->falseIcon(Heroicon::OutlinedLockOpen)
+            ->trueColor('success')
+            ->falseColor('gray')
+            ->tooltip(fn (Event $record): string => $record->hasApprovedResult() ? 'A result is approved' : 'No approved result yet')
+            ->state(fn (Event $record): bool => $record->hasApprovedResult());
+    }
+
+    /**
+     * @return array<int, SelectFilter>
+     */
+    private static function categoryFilters(): array
+    {
+        return [
+            SelectFilter::make('category_id')
+                ->label('Category')
+                ->options(self::categoryOptions(resolve(CategoryList::class))),
+        ];
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private static function categoryOptions(CategoryList $categories): array
+    {
+        $options = [];
+
+        foreach ($categories->all() as $category) {
+            $options[$category->id] = $category->name;
+        }
+
+        return $options;
+    }
+}

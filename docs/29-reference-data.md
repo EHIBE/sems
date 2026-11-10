@@ -3,16 +3,16 @@
 | Field | Value |
 |---|---|
 | Topic | The seed data and the reference schedules (SIDHI 2025 and FLORA 2026) that the system is sized and seeded from, with their data quality issues |
-| Answers | Which departments, categories and venues are seeded. What the two reference schedules contain. How many scoreable events there are and on what basis. Which problems the source schedules have |
+| Answers | Which teams (the NDDU departments), categories, venues and branding are seeded. What the two reference schedules contain. How many scoreable events there are and on what basis. Which problems the source schedules have |
 | Owns IDs | Data quality issues `DQ-F1` to `DQ-F10`, `DQ-S1` to `DQ-S10` |
 | Related | [07-data-model.md](07-data-model.md), [21-delivery-plan.md](21-delivery-plan.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [27-open-items.md](27-open-items.md) |
-| Status | Rebuilt in TB-2 from the two PDFs in `docs/reference/`, which are the source. The 2026 event list is not known (OI-49). Updated 2026-11-01 in SEMS-17 with the demo schedule. History in [30-change-log.md](30-change-log.md) section M |
+| Status | Rebuilt in TB-2 from the two PDFs in `docs/reference/`, which are the source. The 2026 event list is not known (OI-49). Updated 2026-11-01 in SEMS-17 with the demo schedule, and 2026-11-09 in SEMS-33 with the role values, teams and the branding seed. History in [30-change-log.md](30-change-log.md) sections M and R |
 
 ## Seed data
 
-Departments (fixed, D2). Colours are a proposal (OI-23).
+Teams (fixed, D2), seeded by `TeamSeeder` into `teams`. In the NDDU deployment the teams are its departments (D56). Colours are a proposal (OI-23).
 
-| Code | Name | Team | Colour |
+| Code | Name | Squad name | Colour |
 |---|---|---|---|
 | BC | Business College | Red Lions | `#C8102E` |
 | CEAS | College of Education, Arts, and Sciences | Black Manta Rays | `#111111` |
@@ -20,13 +20,29 @@ Departments (fixed, D2). Colours are a proposal (OI-23).
 | CHS | College of Health Sciences | White Wolves | `#FFFFFF` with outline |
 | SHS | Senior High School | Yellow Tamaraws | `#FFD400` |
 
-The information file lists CHS without a team name. The team name White Wolves comes from the source prompt.
+The information file lists CHS without a team name. The squad name White Wolves comes from the source prompt.
 
 Categories are data, not an enum. FLORA 2026 used Academic (blue), Sports (green), Socio-Cultural (pink), Hiyas (red) and Partner Clubs (orange). SIDHI 2025 used Academic, Sports and Socio-Cultural. Seeded: Sports, Academic, Socio-Cultural, Hiyas, Partner Clubs.
 
 Venues (15, FR-EVT-004): Covered Area 1, Covered Area 2, Open Field, Takraw Court, Tennis Court, Fitness Center, Library, Auditorium, Conference Room C, NDDU Grounds, HRM Building, LS 409, LS 411, AVR 1, RB. AVR 1 appears only in SIDHI. "LS 409 & 411" in SIDHI is two venues, and "Field" in one SIDHI row is Open Field.
 
-Roles: `jpg_admin`, `ssg_officer`, `coa_member`, `tvp_staff`, `volunteer` (D22). A judge is a handle and PIN, not a role.
+Roles: `super_admin`, `admin`, `organizer`, `tabulator`, `publication`, `volunteer` (D22, D55, D57). Until SEMS-33 they were `jpg_admin`, `ssg_officer`, `coa_member`, `tvp_staff` and `volunteer`. A judge is a handle and PIN, not a role.
+
+### Branding
+
+`BrandingSeeder` (called by `DatabaseSeeder`, D58) writes the NDDU branding. It never overwrites a stored value, so a second run changes nothing. The code defaults without it are generic.
+
+| Key group | NDDU value |
+|---|---|
+| Organisation | Notre Dame of Dadiangas University, short name NDDU, General Santos City, logo `nddu.png` |
+| Public page | Title "NDDU Intramurals", logo `nddu.png` |
+| Admin panel | Label JPG, Junior Programmers Group, "Accounts, settings and system health.", logo `jpg.png`, accent `#6E0201` |
+| Organizer panel | Label SSG, Supreme Student Government, "Events, points, schedules and volunteers.", logo `ssg.png`, accent `#FFC000` (ink `#8A5A0B`) |
+| Tabulator panel | Label COA, Commission on Audit, "Verify, correct and lock results.", logo `coa.png`, accent `#243E64` |
+| Publication panel | Label TVP, The Voice Publication, "Verified results and release times.", logo `tvp.png`, accent `#63041C` |
+| Role labels | Super administrator, JPG administrator, SSG officer, COA member, TVP staff, Volunteer |
+
+The logos are copied from `public/images/brand` through the photo pipeline to the public disk under random names. The dark-mode inks and tints are in [16-ux-and-ui.md](16-ux-and-ui.md).
 
 ## Scoreable events by schedule
 

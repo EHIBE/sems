@@ -27,27 +27,27 @@ final class DemoScenario
     ];
 
     public const array STAFF = [
-        ['role' => Role::JpgAdmin, 'username' => 'demo.jpg', 'name' => 'Demo JPG Admin'],
-        ['role' => Role::SsgOfficer, 'username' => 'demo.ssg1', 'name' => 'Demo SSG Officer One'],
-        ['role' => Role::SsgOfficer, 'username' => 'demo.ssg2', 'name' => 'Demo SSG Officer Señorita Malinawon-Dalisay'],
-        ['role' => Role::CoaMember, 'username' => 'demo.coa1', 'name' => 'Demo COA Member One'],
-        ['role' => Role::CoaMember, 'username' => 'demo.coa2', 'name' => 'Demo COA Member Two'],
-        ['role' => Role::CoaMember, 'username' => 'demo.coa3', 'name' => 'Demo COA Member Ñora Pagdanganan-Liwanag'],
-        ['role' => Role::TvpStaff, 'username' => 'demo.tvp1', 'name' => 'Demo TVP Staff One'],
-        ['role' => Role::TvpStaff, 'username' => 'demo.tvp2', 'name' => 'Demo TVP Staff Two'],
+        ['role' => Role::Admin, 'username' => 'demo.jpg', 'name' => 'Demo JPG Admin'],
+        ['role' => Role::Organizer, 'username' => 'demo.ssg1', 'name' => 'Demo SSG Officer One'],
+        ['role' => Role::Organizer, 'username' => 'demo.ssg2', 'name' => 'Demo SSG Officer Señorita Malinawon-Dalisay'],
+        ['role' => Role::Tabulator, 'username' => 'demo.coa1', 'name' => 'Demo COA Member One'],
+        ['role' => Role::Tabulator, 'username' => 'demo.coa2', 'name' => 'Demo COA Member Two'],
+        ['role' => Role::Tabulator, 'username' => 'demo.coa3', 'name' => 'Demo COA Member Ñora Pagdanganan-Liwanag'],
+        ['role' => Role::Publication, 'username' => 'demo.tvp1', 'name' => 'Demo TVP Staff One'],
+        ['role' => Role::Publication, 'username' => 'demo.tvp2', 'name' => 'Demo TVP Staff Two'],
     ];
 
     public const array VOLUNTEERS = [
-        ['department' => 'BC', 'username' => 'demo.bc1', 'name' => 'Demo Volunteer BC One'],
-        ['department' => 'CEAS', 'username' => 'demo.ceas1', 'name' => 'Demo Volunteer CEAS One'],
-        ['department' => 'CEAT', 'username' => 'demo.ceat1', 'name' => 'Demo Volunteer CEAT One'],
-        ['department' => 'CHS', 'username' => 'demo.chs1', 'name' => 'Demo Volunteer CHS One'],
-        ['department' => 'SHS', 'username' => 'demo.shs1', 'name' => 'Demo Volunteer SHS One'],
-        ['department' => 'BC', 'username' => 'demo.bc2', 'name' => 'Demo Volunteer Peñafrancia Maliksi-Kalinawan de los Reyes Ibañez'],
-        ['department' => 'CEAS', 'username' => 'demo.ceas2', 'name' => 'Demo Volunteer CEAS Two'],
-        ['department' => 'CEAT', 'username' => 'demo.ceat2', 'name' => 'Demo Volunteer CEAT Two'],
-        ['department' => 'CHS', 'username' => 'demo.chs2', 'name' => 'Demo Volunteer Niño Sampaguita-Dagohoy'],
-        ['department' => 'SHS', 'username' => 'demo.shs2', 'name' => 'Demo Volunteer SHS Two'],
+        ['team' => 'BC', 'username' => 'demo.bc1', 'name' => 'Demo Volunteer BC One'],
+        ['team' => 'CEAS', 'username' => 'demo.ceas1', 'name' => 'Demo Volunteer CEAS One'],
+        ['team' => 'CEAT', 'username' => 'demo.ceat1', 'name' => 'Demo Volunteer CEAT One'],
+        ['team' => 'CHS', 'username' => 'demo.chs1', 'name' => 'Demo Volunteer CHS One'],
+        ['team' => 'SHS', 'username' => 'demo.shs1', 'name' => 'Demo Volunteer SHS One'],
+        ['team' => 'BC', 'username' => 'demo.bc2', 'name' => 'Demo Volunteer Peñafrancia Maliksi-Kalinawan de los Reyes Ibañez'],
+        ['team' => 'CEAS', 'username' => 'demo.ceas2', 'name' => 'Demo Volunteer CEAS Two'],
+        ['team' => 'CEAT', 'username' => 'demo.ceat2', 'name' => 'Demo Volunteer CEAT Two'],
+        ['team' => 'CHS', 'username' => 'demo.chs2', 'name' => 'Demo Volunteer Niño Sampaguita-Dagohoy'],
+        ['team' => 'SHS', 'username' => 'demo.shs2', 'name' => 'Demo Volunteer SHS Two'],
     ];
 
     public const array JUDGE_PANELS = [

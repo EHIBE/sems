@@ -134,11 +134,25 @@ describe('queued result payloads', () => {
 });
 
 describe('forfeit and photo payloads', () => {
+    it('reads a forfeit queued on the phone before teams replaced departments', () => {
+        expect(
+            parseQueuedForfeit({
+                event_entry_id: 13,
+                reason: 'No show',
+                display: { event: 'Chess', department: 'BC' },
+            }),
+        ).toEqual({
+            event_entry_id: 13,
+            reason: 'No show',
+            display: { event: 'Chess', team: 'BC' },
+        });
+    });
+
     it('round-trips a forfeit report', () => {
         const payload = buildQueuedForfeit({
             entryId: 13,
             reason: '  Team did not show  ',
-            display: { event: 'Basketball', department: 'CEAS' },
+            display: { event: 'Basketball', team: 'CEAS' },
         });
         const queued = parseQueuedForfeit(payload);
 
@@ -157,7 +171,7 @@ describe('forfeit and photo payloads', () => {
             buildQueuedForfeit({
                 entryId: 13,
                 reason: 'no',
-                display: { event: 'Basketball', department: 'CEAS' },
+                display: { event: 'Basketball', team: 'CEAS' },
             }),
         ).toThrow();
     });

@@ -1,7 +1,7 @@
 import { createSSRApp, defineComponent, h } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import { describe, expect, it, vi } from 'vitest';
-import { snapshotFixture } from '@/components/public/fixtures';
+import { ndduBranding, snapshotFixture } from '@/components/public/fixtures';
 import Ranking from './Ranking.vue';
 
 const standingsUrl = vi.hoisted(() => vi.fn(() => '/board/standings.json'));
@@ -24,8 +24,11 @@ vi.mock('@inertiajs/vue3', () => ({
     }),
 }));
 
-async function page(snapshot: unknown): Promise<string> {
-    return renderToString(createSSRApp(Ranking, { snapshot }));
+async function page(
+    snapshot: unknown,
+    branding: unknown = ndduBranding(),
+): Promise<string> {
+    return renderToString(createSSRApp(Ranking, { snapshot, branding }));
 }
 
 describe('Ranking page', () => {
@@ -51,7 +54,7 @@ describe('Ranking page', () => {
         expect(markup).toContain('name="twitter:title"');
         expect(markup).toContain('name="twitter:description"');
         expect(markup).toContain(
-            'Department standings and recently released results for NDDU Intramurals 2026.',
+            'Team standings and recently released results for NDDU Intramurals 2026.',
         );
     });
 
@@ -62,6 +65,23 @@ describe('Ranking page', () => {
         expect(markup).toContain(
             'Standings will appear after the first verified result is released',
         );
+    });
+
+    it('takes the title before the first release from the branding', async () => {
+        const branding = ndduBranding();
+        branding.public.title = 'City Games';
+        const markup = await page(null, branding);
+
+        expect(markup).toContain('data-title="City Games standings"');
+        expect(markup).toContain('>City Games</h1>');
+        expect(markup).not.toContain('NDDU Intramurals');
+    });
+
+    it('uses the generic title when the branding prop is missing or broken', async () => {
+        const markup = await page(null, { public: 'nope' });
+
+        expect(markup).toContain('data-title="Standings"');
+        expect(markup).not.toContain('NDDU');
     });
 
     it('renders the board for a valid snapshot', async () => {

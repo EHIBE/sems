@@ -30,7 +30,7 @@ it('points the event at an official version and audits the move', function (Acto
         ->and($audit[0]['before'])->toBe(['official_version_id' => null])
         ->and($audit[0]['after'])->toBe(['official_version_id' => $versionId]);
 })->with([
-    'coa_member' => fn (): ActorData => Support::actor(Role::CoaMember),
+    'tabulator' => fn (): ActorData => Support::actor(Role::Tabulator),
     'system' => ActorData::system(),
 ]);
 
@@ -71,9 +71,9 @@ it('refuses every actor except COA and the system and audits the attempt', funct
         ->and($audit[0]['action'])->toBe('auth.denied')
         ->and($audit[0]['reason'])->toBe('events.official_version.set');
 })->with([
-    'ssg_officer' => fn (): ActorData => Support::actor(Role::SsgOfficer),
-    'jpg_admin' => fn (): ActorData => Support::actor(Role::JpgAdmin),
-    'tvp_staff' => fn (): ActorData => Support::actor(Role::TvpStaff),
+    'organizer' => fn (): ActorData => Support::actor(Role::Organizer),
+    'admin' => fn (): ActorData => Support::actor(Role::Admin),
+    'publication' => fn (): ActorData => Support::actor(Role::Publication),
     'volunteer' => fn (): ActorData => Support::actor(Role::Volunteer),
     'judge' => fn (): ActorData => new ActorData(ActorKind::Judge, 1, null, 'HYS-J03'),
 ]);
@@ -89,7 +89,7 @@ it('reports an unknown event as not found', function (): void {
 
 it('locks and unlocks an event with the clock of the application and audits both', function (): void {
     $now = Support::freezeClock('2026-12-14 04:00:00');
-    $actor = Support::actor(Role::CoaMember);
+    $actor = Support::actor(Role::Tabulator);
     $event = Event::factory()->create();
 
     app(MarkEventLockedAction::class)->execute($actor, $event->id, true);
@@ -126,7 +126,7 @@ it('lets the system lock an event but refuses SSG, JPG, TVP and volunteers', fun
     app(MarkEventLockedAction::class)->execute(ActorData::system(), $event->id, true);
     expect(Event::query()->findOrFail($event->id)->isLocked())->toBeTrue();
 
-    foreach ([Role::SsgOfficer, Role::JpgAdmin, Role::TvpStaff, Role::Volunteer] as $role) {
+    foreach ([Role::Organizer, Role::Admin, Role::Publication, Role::Volunteer] as $role) {
         expect(function () use ($role, $event): void {
             app(MarkEventLockedAction::class)->execute(Support::actor($role), $event->id, false);
         })->toThrow(ForbiddenException::class);

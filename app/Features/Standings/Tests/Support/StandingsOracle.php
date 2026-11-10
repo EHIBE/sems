@@ -23,8 +23,8 @@ final class StandingsOracle
     {
         $violations = [];
 
-        if (count($result->rows) !== count($input->departments)) {
-            $violations[] = 'the standings do not list every department exactly once';
+        if (count($result->rows) !== count($input->teams)) {
+            $violations[] = 'the standings do not list every team exactly once';
         }
 
         foreach ($result->rows as $row) {
@@ -61,21 +61,21 @@ final class StandingsOracle
         $lines = $row->lines;
 
         if ($row->totalPointsTenths !== array_sum(array_map(static fn (EventPointsLineData $line): int => $line->pointsTenths, $lines))) {
-            $violations[] = "{$row->departmentCode}: the total is not the sum of its lines";
+            $violations[] = "{$row->teamCode}: the total is not the sum of its lines";
         }
 
         foreach ([[Medal::Gold, $row->gold], [Medal::Silver, $row->silver], [Medal::Bronze, $row->bronze]] as [$medal, $count]) {
             if ($count !== count(array_filter($lines, static fn (EventPointsLineData $line): bool => $line->medal === $medal))) {
-                $violations[] = "{$row->departmentCode}: the {$medal->value} count is not the medals of its lines";
+                $violations[] = "{$row->teamCode}: the {$medal->value} count is not the medals of its lines";
             }
         }
 
         if ($row->forfeitCount !== count(array_filter($lines, static fn (EventPointsLineData $line): bool => ! $line->status->isCompeting()))) {
-            $violations[] = "{$row->departmentCode}: the forfeit count is not the non-competing lines";
+            $violations[] = "{$row->teamCode}: the forfeit count is not the non-competing lines";
         }
 
         if ($row->eventsCounted !== count(array_unique(array_map(static fn (EventPointsLineData $line): int => $line->eventId, $lines)))) {
-            $violations[] = "{$row->departmentCode}: the events counted are not the distinct events of its lines";
+            $violations[] = "{$row->teamCode}: the events counted are not the distinct events of its lines";
         }
 
         return $violations;
@@ -102,15 +102,15 @@ final class StandingsOracle
             }
 
             if ($row->rank !== 1 + $better) {
-                $violations[] = "{$row->departmentCode}: rank {$row->rank} is not 1 + the {$better} departments ahead";
+                $violations[] = "{$row->teamCode}: rank {$row->rank} is not 1 + the {$better} teams ahead";
             }
 
             if ($row->tied !== ($equal > 0)) {
-                $violations[] = "{$row->departmentCode}: the tied flag disagrees with the departments that no rule separates";
+                $violations[] = "{$row->teamCode}: the tied flag disagrees with the teams that no rule separates";
             }
 
             if ($index > 0 && $keys[$index - 1] > $keys[$index]) {
-                $violations[] = "{$row->departmentCode}: listed before a better department";
+                $violations[] = "{$row->teamCode}: listed before a better team";
             }
         }
 

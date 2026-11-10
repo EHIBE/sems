@@ -178,7 +178,7 @@ export async function submitForfeit(
             dependsOn: item.uuid,
             payload: buildQueuedPhoto(1, {
                 event: input.display.event,
-                scope: input.display.department,
+                scope: input.display.team,
             }),
             blob,
         });

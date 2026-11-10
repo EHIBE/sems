@@ -1,18 +1,23 @@
 import { createSSRApp } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import { describe, expect, it } from 'vitest';
-import { snapshotFixture } from '@/components/public/fixtures';
+import { ndduBranding, snapshotFixture } from '@/components/public/fixtures';
 import { parseSnapshot } from '@/components/public/snapshot';
+import { DEFAULT_PAGE_BRANDING, parsePageBranding } from './branding';
 import FaqSection from './FaqSection.vue';
 import LandingNav from './LandingNav.vue';
 import LandingPage from './LandingPage.vue';
 import { NAV_LINKS } from './content';
 
-async function render(raw: unknown): Promise<string> {
+async function render(
+    raw: unknown,
+    branding = ndduBranding(),
+): Promise<string> {
     return renderToString(
         createSSRApp(LandingPage, {
             initial: parseSnapshot(raw),
             endpoint: '/board/standings.json',
+            branding,
             now: Date.parse('2026-12-14T16:10:00+08:00'),
         }),
     );
@@ -33,7 +38,7 @@ describe('LandingPage', () => {
         const markup = await render(snapshotFixture());
 
         for (const code of ['nddu', 'ssg', 'coa', 'tvp', 'jpg']) {
-            expect(markup).toContain(`/images/brand/${code}.png`);
+            expect(markup).toContain(`https://sems.test/branding/${code}.png`);
         }
         expect(markup).toContain('Who runs the results');
         expect(markup).not.toContain('Partners');
@@ -65,14 +70,44 @@ describe('LandingPage', () => {
         expect(markup).toContain('which SSG can change');
     });
 
+    it('takes every organisation name, label and logo from the branding', async () => {
+        const branding = ndduBranding();
+        branding.panels.tabulator = {
+            label: 'Audit Desk',
+            name: 'Results Audit Desk',
+            description: 'Checks every result.',
+            logo_url: null,
+        };
+        branding.organisation.logo_url = null;
+        const markup = await render(snapshotFixture(), branding);
+
+        expect(markup).toContain('>Results Audit Desk<');
+        expect(markup).toContain('Audit Desk alone verifies it');
+        expect(markup).toContain('Only Audit Desk approves');
+        expect(markup).toContain('Audit Desk panel');
+        expect(markup).toContain('verified by Audit Desk count');
+        expect(markup).not.toContain('COA');
+        expect(markup).not.toContain('Results Audit Desk logo');
+        expect(markup).not.toContain('Notre Dame of Dadiangas University logo');
+        expect(markup.match(/width="160" height="160"/g)).toHaveLength(3);
+    });
+
+    it('names no deployment without branding', async () => {
+        const markup = await render(null, DEFAULT_PAGE_BRANDING);
+
+        expect(markup).toContain('>Standings<');
+        expect(markup).not.toMatch(/NDDU|JPG|SSG|COA|TVP|Commission on Audit/);
+        expect(markup).not.toContain('<img');
+    });
+
     it('links the staff panels and the apps in the footer', async () => {
         const markup = await render(snapshotFixture());
 
         for (const href of [
-            '/jpg',
-            '/ssg',
-            '/coa',
-            '/tvp',
+            '/admin',
+            '/organizer',
+            '/tabulator',
+            '/publication',
             '/volunteer',
             '/judge',
         ]) {
@@ -148,7 +183,9 @@ describe('LandingNav', () => {
 
 describe('FaqSection', () => {
     it('renders each question as a native disclosure with its answer', async () => {
-        const markup = await renderToString(createSSRApp(FaqSection));
+        const markup = await renderToString(
+            createSSRApp(FaqSection, { branding: ndduBranding() }),
+        );
 
         expect(markup.match(/<details/g)).toHaveLength(5);
         expect(markup.match(/<summary/g)).toHaveLength(5);
@@ -157,5 +194,19 @@ describe('FaqSection', () => {
         expect(markup).toContain(
             'A result appears only after COA verifies it and the release delay has passed.',
         );
+    });
+});
+
+describe('parsePageBranding', () => {
+    it('reads the branding prop the server sends', () => {
+        expect(parsePageBranding(ndduBranding())).toEqual(ndduBranding());
+    });
+
+    it('falls back to the generic defaults for a malformed prop', () => {
+        expect(
+            parsePageBranding({ ...ndduBranding(), panels: { admin: null } }),
+        ).toEqual(DEFAULT_PAGE_BRANDING);
+        expect(parsePageBranding(undefined)).toEqual(DEFAULT_PAGE_BRANDING);
+        expect(parsePageBranding('nope')).toEqual(DEFAULT_PAGE_BRANDING);
     });
 });

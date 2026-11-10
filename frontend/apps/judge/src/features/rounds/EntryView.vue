@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Alert, buttonVariants, cn, DepartmentChip } from '@sems/ui';
+import { Alert, buttonVariants, cn, TeamChip } from '@sems/ui';
 import { ArrowLeft, ArrowRight, ClipboardCheck } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, reactive, watch } from 'vue';
 import { RouterLink } from 'vue-router';
@@ -90,7 +90,7 @@ onBeforeUnmount(() => {
                         <h2
                             class="text-fg flex flex-wrap items-center gap-x-3 gap-y-1 text-2xl leading-tight font-extrabold tracking-tight sm:text-3xl"
                         >
-                            <DepartmentChip
+                            <TeamChip
                                 :code="current.entry.code"
                                 class="text-xl tracking-normal"
                             />

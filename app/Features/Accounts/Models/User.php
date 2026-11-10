@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Features\Accounts\Models;
 
+use App\Features\Accounts\Models\Traits\Forms\UserFormTrait;
+use App\Features\Accounts\Models\Traits\Tables\UserTableTrait;
 use App\Shared\Authorization\ActivityAware;
 use App\Shared\Authorization\Actor;
 use App\Shared\Authorization\ActorData;
@@ -35,7 +37,7 @@ use Laravel\Sanctum\PersonalAccessToken;
  * @property CarbonImmutable|null $email_verified_at
  * @property string $password
  * @property Role $role
- * @property int|null $department_id
+ * @property int|null $team_id
  * @property bool $active
  * @property bool $must_change_password
  * @property string|null $remember_token
@@ -65,6 +67,8 @@ final class User extends Authenticatable implements ActivityAware, Actor, Filame
 
     use Notifiable;
     use SoftDeletes;
+    use UserFormTrait;
+    use UserTableTrait;
 
     protected static function newFactory(): UserFactory
     {

@@ -95,7 +95,7 @@ final readonly class EloquentCurrentEdition implements CurrentEdition
 
         $user = $this->request->user();
 
-        if (! $user instanceof Actor || ! $user->toActorData()->hasRole(Role::JpgAdmin, Role::SsgOfficer)) {
+        if (! $user instanceof Actor || ! $user->toActorData()->hasRole(Role::Admin, Role::Organizer)) {
             return null;
         }
 

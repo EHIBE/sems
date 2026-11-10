@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tabulator } from '../../shared/branding';
 import {
     Alert,
     Button,
@@ -77,7 +78,7 @@ const competedSummary = computed(() => {
         );
 
         return [
-            `${entry?.department_code ?? 'Entry'} ${ENTRY_STATUS_LABELS[item.status].toLowerCase()}`,
+            `${entry?.team_code ?? 'Entry'} ${ENTRY_STATUS_LABELS[item.status].toLowerCase()}`,
         ];
     });
 
@@ -319,7 +320,7 @@ onBeforeUnmount(() => {
                         <Alert
                             v-if="form.rejectionReason !== null"
                             tone="warning"
-                            title="COA sent this back"
+                            :title="`${tabulator()} sent this back`"
                             data-testid="rejection"
                         >
                             {{ form.rejectionReason }}
@@ -447,7 +448,7 @@ onBeforeUnmount(() => {
                                 Remarks
                             </h2>
                             <FormField
-                                label="Remarks for COA (optional)"
+                                :label="`Remarks for ${tabulator()} (optional)`"
                                 :hint="`${remarksLength} of ${MAX_REMARKS_LENGTH} characters`"
                                 :error="errors.remarks"
                             >

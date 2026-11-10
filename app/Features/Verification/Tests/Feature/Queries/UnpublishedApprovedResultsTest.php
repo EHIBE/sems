@@ -82,7 +82,7 @@ it('keeps a real edition open while an approved result waits for release and clo
     VerificationWorld::freezeClock('2026-12-14 07:00:00');
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event, VersionState::Approved);
-    $actor = Users::actor(Role::SsgOfficer);
+    $actor = Users::actor(Role::Organizer);
 
     $exception = Thrown::by(
         fn () => resolve(CloseEditionAction::class)->execute($actor, $event->editionId),
@@ -104,7 +104,7 @@ it('closes a rehearsal edition with approved results that never publish', functi
     $event = VerificationWorld::event($rehearsal->id);
     VerificationWorld::version($event, VersionState::Approved);
 
-    $closed = resolve(CloseEditionAction::class)->execute(Users::actor(Role::SsgOfficer), $rehearsal->id);
+    $closed = resolve(CloseEditionAction::class)->execute(Users::actor(Role::Organizer), $rehearsal->id);
 
     expect($closed->status)->toBe(EditionStatus::Closed);
 });

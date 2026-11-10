@@ -65,10 +65,10 @@ export const roundKindSchema = z.enum(['informational', 'judged']);
 export const volunteerBucketSchema = z.enum(['today', 'upcoming', 'finished']);
 
 export const roleSchema = z.enum([
-    'jpg_admin',
-    'ssg_officer',
-    'coa_member',
-    'tvp_staff',
+    'admin',
+    'organizer',
+    'tabulator',
+    'publication',
     'volunteer',
 ]);
 

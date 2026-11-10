@@ -6,6 +6,7 @@ namespace Tests\Architecture;
 
 use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Filesystem\Filesystem;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionProperty;
@@ -205,11 +206,41 @@ final class ClassRules
         $root = dirname(__DIR__, 2);
         $violations = [];
 
-        foreach (['Models', 'Http/Controllers', 'Services', 'Repositories', 'Actions', 'Jobs', 'Policies', 'Filament'] as $folder) {
+        foreach (['Models', 'Http/Controllers', 'Services', 'Repositories', 'Actions', 'Jobs', 'Policies'] as $folder) {
             $path = $root.'/app/'.$folder;
 
             if (is_dir($path) && self::phpFilesIn($path) !== []) {
                 $violations[] = "app/{$folder} must not hold code: ".implode(', ', self::phpFilesIn($path));
+            }
+        }
+
+        return $violations;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public static function testsInDiscoveredPanelFolders(): array
+    {
+        $root = dirname(__DIR__, 2).'/app/Filament';
+        $filesystem = new Filesystem;
+        $violations = [];
+
+        $panels = glob($root.'/*', GLOB_ONLYDIR);
+
+        foreach ($panels === false ? [] : $panels as $panel) {
+            if (basename($panel) === 'Components') {
+                continue;
+            }
+
+            foreach (['Resources', 'Pages', 'Widgets', 'Livewire'] as $kind) {
+                $folder = $panel.'/'.$kind;
+
+                foreach ($filesystem->isDirectory($folder) ? $filesystem->allFiles($folder) : [] as $file) {
+                    if (str_ends_with($file->getFilename(), 'Test.php')) {
+                        $violations[] = $file->getFilename().' sits in '.basename($panel).'/'.$kind.', which panel discovery loads';
+                    }
+                }
             }
         }
 

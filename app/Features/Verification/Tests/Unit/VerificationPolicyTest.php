@@ -41,7 +41,7 @@ function verificationAllows(string $ability, ActorData $actor): bool
     };
 }
 
-dataset('verification coa only abilities', [
+dataset('verification tabulator only abilities', [
     'open' => 'open',
     'release' => 'release',
     'approve' => 'approve',
@@ -62,17 +62,17 @@ dataset('verification system only abilities', [
 ]);
 
 it('lets a COA member and nobody else use the COA abilities', function (string $ability): void {
-    expect(verificationAllows($ability, verificationActor(Role::CoaMember)))->toBeTrue();
+    expect(verificationAllows($ability, verificationActor(Role::Tabulator)))->toBeTrue();
 
-    foreach ([Role::JpgAdmin, Role::SsgOfficer, Role::TvpStaff, Role::Volunteer] as $role) {
+    foreach ([Role::Admin, Role::Organizer, Role::Publication, Role::Volunteer] as $role) {
         expect(verificationAllows($ability, verificationActor($role)))->toBeFalse();
     }
 
     expect(verificationAllows($ability, ActorData::system()))->toBeFalse();
     expect(verificationAllows($ability, verificationActor(null, ActorKind::Judge, 9)))->toBeFalse();
-    expect(verificationAllows($ability, verificationActor(Role::CoaMember, ActorKind::Judge, 9)))->toBeFalse();
-    expect(verificationAllows($ability, verificationActor(Role::CoaMember, ActorKind::User, null)))->toBeFalse();
-})->with('verification coa only abilities');
+    expect(verificationAllows($ability, verificationActor(Role::Tabulator, ActorKind::Judge, 9)))->toBeFalse();
+    expect(verificationAllows($ability, verificationActor(Role::Tabulator, ActorKind::User, null)))->toBeFalse();
+})->with('verification tabulator only abilities');
 
 it('lets only the system run the scheduled work', function (string $ability): void {
     expect(verificationAllows($ability, ActorData::system()))->toBeTrue();
@@ -87,7 +87,7 @@ it('lets only the system run the scheduled work', function (string $ability): vo
 it('lets the four staff roles read decisions and nobody else', function (): void {
     $policy = verificationPolicy();
 
-    foreach ([Role::JpgAdmin, Role::SsgOfficer, Role::CoaMember, Role::TvpStaff] as $role) {
+    foreach ([Role::Admin, Role::Organizer, Role::Tabulator, Role::Publication] as $role) {
         expect($policy->viewAny(verificationActor($role)))->toBeTrue();
         expect($policy->view(verificationActor($role)))->toBeTrue();
     }

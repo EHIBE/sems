@@ -17,7 +17,7 @@ use App\Shared\Authorization\ActorData;
 
 final readonly class RefreshAfterDirectoryChange implements DirectoryChangeFollowUp
 {
-    public const string DEPARTMENT_REASON = 'department_identity_changed';
+    public const string TEAM_REASON = 'team_identity_changed';
 
     public const string CATEGORY_REASON = 'category_name_changed';
 
@@ -28,9 +28,9 @@ final readonly class RefreshAfterDirectoryChange implements DirectoryChangeFollo
         private RepublishSnapshotAction $republish,
     ) {}
 
-    public function afterDepartmentChange(): void
+    public function afterTeamChange(): void
     {
-        $this->refresh(self::DEPARTMENT_REASON);
+        $this->refresh(self::TEAM_REASON);
     }
 
     public function afterCategoryChange(): void

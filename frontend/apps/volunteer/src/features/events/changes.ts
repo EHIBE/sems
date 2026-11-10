@@ -1,3 +1,4 @@
+import { tabulator } from '../../shared/branding';
 import type { Assignment, VolunteerEvent } from '@sems/api-client';
 import type { ToastInput } from '@sems/ui';
 import { safeServerText } from '../../shared/problems';
@@ -25,9 +26,7 @@ export function createChangeLookup(
         names.set(event.id, event.name);
         codes.set(
             event.id,
-            new Map(
-                event.entries.map((entry) => [entry.id, entry.department_code]),
-            ),
+            new Map(event.entries.map((entry) => [entry.id, entry.team_code])),
         );
     }
 
@@ -54,7 +53,7 @@ export function toastForChange(
             return {
                 tone: 'info',
                 title,
-                description: 'COA is reviewing this result.',
+                description: `${tabulator()} is reviewing this result.`,
             };
         case 'approved':
         case 'locked':
@@ -62,8 +61,8 @@ export function toastForChange(
                 tone: 'success',
                 title,
                 description: version.corrected
-                    ? 'Corrected and approved by COA.'
-                    : 'Approved by COA.',
+                    ? `Corrected and approved by ${tabulator()}.`
+                    : `Approved by ${tabulator()}.`,
             };
         case 'rejected':
             return {
@@ -71,7 +70,7 @@ export function toastForChange(
                 title,
                 description:
                     version.rejection_reason === null
-                        ? 'Rejected by COA. Open the event to send a new version.'
+                        ? `Rejected by ${tabulator()}. Open the event to send a new version.`
                         : `Rejected: ${safeServerText(version.rejection_reason)}`,
             };
         case 'draft':

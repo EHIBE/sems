@@ -12,12 +12,12 @@ use App\Features\Standings\DTOs\ComputeStandingsInput;
 use App\Features\Standings\DTOs\ComputeStandingsResult;
 use App\Features\Standings\DTOs\EventPointsLineData;
 use App\Features\Standings\DTOs\EventRankData;
-use App\Features\Standings\DTOs\StandingDepartmentInput;
 use App\Features\Standings\DTOs\StandingEventData;
 use App\Features\Standings\DTOs\StandingEventInput;
 use App\Features\Standings\DTOs\StandingRowData;
+use App\Features\Standings\DTOs\StandingTeamInput;
 use App\Features\Standings\Exceptions\InvalidStandingsInputException;
-use App\Features\Standings\Support\DepartmentTally;
+use App\Features\Standings\Support\TeamTally;
 use App\Features\Standings\Support\TieBreakOrdering;
 
 final readonly class ComputeStandings
@@ -30,7 +30,7 @@ final readonly class ComputeStandings
 
     public function execute(ComputeStandingsInput $input): ComputeStandingsResult
     {
-        $tallies = $this->tallies($input->departments);
+        $tallies = $this->tallies($input->teams);
         $events = [];
 
         foreach ($this->eventsById($input->events) as $event) {
@@ -47,7 +47,7 @@ final readonly class ComputeStandings
     }
 
     /**
-     * @param  array<int, DepartmentTally>  $tallies
+     * @param  array<int, TeamTally>  $tallies
      */
     private function assignOverallScores(ComputeStandingsInput $input, array $tallies): void
     {
@@ -63,27 +63,27 @@ final readonly class ComputeStandings
             }
         }
 
-        $tenthsByDepartment = array_map(static fn (DepartmentTally $tally): array => $tally->tenthsByCategory(), $tallies);
+        $tenthsByTeam = array_map(static fn (TeamTally $tally): array => $tally->tenthsByCategory(), $tallies);
 
-        foreach ($this->overallScores->execute($tenthsByDepartment, $input->scoring->weights) as $departmentId => $overall) {
-            $tallies[$departmentId]->assignOverall($overall);
+        foreach ($this->overallScores->execute($tenthsByTeam, $input->scoring->weights) as $teamId => $overall) {
+            $tallies[$teamId]->assignOverall($overall);
         }
     }
 
     /**
-     * @param  array<int, StandingDepartmentInput>  $departments
-     * @return array<int, DepartmentTally>
+     * @param  array<int, StandingTeamInput>  $teams
+     * @return array<int, TeamTally>
      */
-    private function tallies(array $departments): array
+    private function tallies(array $teams): array
     {
         $tallies = [];
 
-        foreach ($departments as $department) {
-            if (isset($tallies[$department->id])) {
-                throw InvalidStandingsInputException::duplicateDepartment($department->id);
+        foreach ($teams as $team) {
+            if (isset($tallies[$team->id])) {
+                throw InvalidStandingsInputException::duplicateTeam($team->id);
             }
 
-            $tallies[$department->id] = new DepartmentTally($department);
+            $tallies[$team->id] = new TeamTally($team);
         }
 
         return $tallies;
@@ -113,14 +113,14 @@ final readonly class ComputeStandings
     }
 
     /**
-     * @param  array<int, DepartmentTally>  $tallies
+     * @param  array<int, TeamTally>  $tallies
      */
     private function tallyEvent(StandingEventInput $event, array $tallies): StandingEventData
     {
         $ranked = $this->rank($event, $event->entries);
 
         foreach ($ranked->entries as $entry) {
-            $this->departmentOf($event, $entry->entryId, $tallies)->record($entry->entryId, new EventPointsLineData(
+            $this->teamOf($event, $entry->entryId, $tallies)->record($entry->entryId, new EventPointsLineData(
                 eventId: $event->eventId,
                 categoryId: $event->categoryId,
                 eventName: $event->eventName,
@@ -160,7 +160,7 @@ final readonly class ComputeStandings
     }
 
     /**
-     * @param  array<int, DepartmentTally>  $tallies
+     * @param  array<int, TeamTally>  $tallies
      * @return list<EventRankData>
      */
     private function ranks(StandingEventInput $event, EventPointsResult $ranked, array $tallies): array
@@ -172,31 +172,31 @@ final readonly class ComputeStandings
                 continue;
             }
 
-            $department = $this->departmentOf($event, $entry->entryId, $tallies)->department;
+            $team = $this->teamOf($event, $entry->entryId, $tallies)->team;
 
-            $ranks[] = new EventRankData($department->id, $department->code, $entry->displayedRank);
+            $ranks[] = new EventRankData($team->id, $team->code, $entry->displayedRank);
         }
 
-        usort($ranks, static fn (EventRankData $left, EventRankData $right): int => [$left->rank, $left->departmentCode, $left->departmentId]
-            <=> [$right->rank, $right->departmentCode, $right->departmentId]);
+        usort($ranks, static fn (EventRankData $left, EventRankData $right): int => [$left->rank, $left->teamCode, $left->teamId]
+            <=> [$right->rank, $right->teamCode, $right->teamId]);
 
         return $ranks;
     }
 
     /**
-     * @param  array<int, DepartmentTally>  $tallies
+     * @param  array<int, TeamTally>  $tallies
      */
-    private function departmentOf(StandingEventInput $event, int $entryId, array $tallies): DepartmentTally
+    private function teamOf(StandingEventInput $event, int $entryId, array $tallies): TeamTally
     {
-        $departmentId = $event->departmentByEntry[$entryId]
+        $teamId = $event->teamByEntry[$entryId]
             ?? throw InvalidStandingsInputException::unknownEntry($event->eventId, $entryId);
 
-        return $tallies[$departmentId]
-            ?? throw InvalidStandingsInputException::unknownDepartment($event->eventId, $departmentId);
+        return $tallies[$teamId]
+            ?? throw InvalidStandingsInputException::unknownTeam($event->eventId, $teamId);
     }
 
     /**
-     * @param  list<list<DepartmentTally>>  $groups
+     * @param  list<list<TeamTally>>  $groups
      * @return list<StandingRowData>
      */
     private function rows(array $groups): array
@@ -218,29 +218,29 @@ final readonly class ComputeStandings
     }
 
     /**
-     * @param  list<DepartmentTally>  $group
-     * @return list<DepartmentTally>
+     * @param  list<TeamTally>  $group
+     * @return list<TeamTally>
      */
     private function presented(array $group): array
     {
-        usort($group, static fn (DepartmentTally $left, DepartmentTally $right): int => [$left->department->code, $left->department->id]
-            <=> [$right->department->code, $right->department->id]);
+        usort($group, static fn (TeamTally $left, TeamTally $right): int => [$left->team->code, $left->team->id]
+            <=> [$right->team->code, $right->team->id]);
 
         return $group;
     }
 
-    private function row(DepartmentTally $tally, int $rank, bool $tied): StandingRowData
+    private function row(TeamTally $tally, int $rank, bool $tied): StandingRowData
     {
-        $department = $tally->department;
+        $team = $tally->team;
 
         return new StandingRowData(
-            departmentId: $department->id,
-            departmentCode: $department->code,
-            departmentName: $department->name,
-            teamName: $department->teamName,
-            colorFill: $department->colorFill,
-            colorText: $department->colorText,
-            colorOutline: $department->colorOutline,
+            teamId: $team->id,
+            teamCode: $team->code,
+            teamName: $team->name,
+            squadName: $team->squadName,
+            colorFill: $team->colorFill,
+            colorText: $team->colorText,
+            colorOutline: $team->colorOutline,
             rank: $rank,
             totalPointsTenths: $tally->totalTenths(),
             gold: $tally->gold(),

@@ -27,7 +27,7 @@ it('probes Reverb, stores the reading and returns it', function (): void {
     HealthWorld::freezeClock();
     $listener = LocalListener::open();
 
-    $reading = healthReverbAction($listener->port())->execute(Users::actor(Role::JpgAdmin));
+    $reading = healthReverbAction($listener->port())->execute(Users::actor(Role::Admin));
     $stored = resolve(ReverbReadings::class)->latest();
 
     expect($reading->isReachable)->toBeTrue()
@@ -44,7 +44,7 @@ it('reports an unreachable Reverb and stores that reading', function (): void {
     $port = $listener->port();
     $listener->close();
 
-    $reading = healthReverbAction($port)->execute(Users::actor(Role::JpgAdmin));
+    $reading = healthReverbAction($port)->execute(Users::actor(Role::Admin));
 
     expect($reading->isReachable)->toBeFalse()
         ->and(resolve(ReverbReadings::class)->latest()?->isReachable)->toBeFalse();
@@ -54,7 +54,7 @@ it('reuses a reading younger than thirty seconds and probes again after that', f
     $clock = HealthWorld::freezeClock();
     $listener = LocalListener::open();
     $action = healthReverbAction($listener->port());
-    $admin = Users::actor(Role::JpgAdmin);
+    $admin = Users::actor(Role::Admin);
 
     expect($action->execute($admin)->isReachable)->toBeTrue();
 
@@ -72,7 +72,7 @@ it('reuses a reading younger than thirty seconds and probes again after that', f
         ->and(RefreshReverbCheckAction::REUSE_SECONDS)->toBe(30);
 });
 
-it('refuses everyone but the jpg administrator and audits the attempt', function (string $name): void {
+it('refuses everyone but the admin and audits the attempt', function (string $name): void {
     HealthWorld::freezeClock();
     $listener = LocalListener::open();
     $action = healthReverbAction($listener->port());
@@ -87,4 +87,4 @@ it('refuses everyone but the jpg administrator and audits the attempt', function
         ->and(resolve(ReverbReadings::class)->latest())->toBeNull();
 
     $listener->close();
-})->with(['ssg_officer', 'coa_member', 'tvp_staff', 'volunteer', 'judge', 'system']);
+})->with(['organizer', 'tabulator', 'publication', 'volunteer', 'judge', 'system']);

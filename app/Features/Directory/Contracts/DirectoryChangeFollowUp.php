@@ -6,7 +6,7 @@ namespace App\Features\Directory\Contracts;
 
 interface DirectoryChangeFollowUp
 {
-    public function afterDepartmentChange(): void;
+    public function afterTeamChange(): void;
 
     public function afterCategoryChange(): void;
 }

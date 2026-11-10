@@ -272,7 +272,7 @@ it('refuses the staff roles', function (Role $role): void {
 
     expect(AuditRows::all('auth.denied'))->toHaveCount(1);
     expect(Attachment::query()->count())->toBe(0);
-})->with([Role::JpgAdmin, Role::SsgOfficer, Role::CoaMember, Role::TvpStaff]);
+})->with([Role::Admin, Role::Organizer, Role::Tabulator, Role::Publication]);
 
 it('removes the stored file when the audit row cannot be written', function (): void {
     [, $volunteer, $versionId] = photoWorld();

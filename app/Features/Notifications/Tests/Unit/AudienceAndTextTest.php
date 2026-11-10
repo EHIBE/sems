@@ -8,23 +8,23 @@ use App\Features\Notifications\Support\SummaryText;
 use App\Shared\Authorization\Role;
 
 it('is empty when it names nobody', function (): void {
-    expect(new Audience(RecipientGroup::Coa)->isEmpty())->toBeTrue();
-    expect(new Audience(RecipientGroup::Coa, [1])->isEmpty())->toBeFalse();
+    expect(new Audience(RecipientGroup::Tabulator)->isEmpty())->toBeTrue();
+    expect(new Audience(RecipientGroup::Tabulator, [1])->isEmpty())->toBeFalse();
     expect(new Audience(RecipientGroup::Judge)->isEmpty())->toBeTrue();
     expect(new Audience(RecipientGroup::Judge, [], [9])->isEmpty())->toBeFalse();
     expect(new Audience(RecipientGroup::AssignedJudges, [4], [])->isEmpty())->toBeTrue();
 });
 
 it('maps the staff groups to their role and nothing else', function (): void {
-    expect(RecipientGroup::Ssg->staffRole())->toBe(Role::SsgOfficer);
-    expect(RecipientGroup::Coa->staffRole())->toBe(Role::CoaMember);
-    expect(RecipientGroup::Tvp->staffRole())->toBe(Role::TvpStaff);
-    expect(RecipientGroup::Jpg->staffRole())->toBe(Role::JpgAdmin);
+    expect(RecipientGroup::Organizer->staffRole())->toBe(Role::Organizer);
+    expect(RecipientGroup::Tabulator->staffRole())->toBe(Role::Tabulator);
+    expect(RecipientGroup::Publication->staffRole())->toBe(Role::Publication);
+    expect(RecipientGroup::Admin->staffRole())->toBe(Role::Admin);
     expect(RecipientGroup::Volunteer->staffRole())->toBeNull();
     expect(RecipientGroup::AssignedVolunteers->isStaff())->toBeFalse();
     expect(RecipientGroup::Judge->isJudge())->toBeTrue();
     expect(RecipientGroup::AssignedJudges->isJudge())->toBeTrue();
-    expect(RecipientGroup::Coa->isJudge())->toBeFalse();
+    expect(RecipientGroup::Tabulator->isJudge())->toBeFalse();
 });
 
 it('names the scope of a result', function (): void {

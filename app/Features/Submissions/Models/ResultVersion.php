@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Submissions\Models;
 
 use App\Features\Submissions\Enums\VersionState;
+use App\Features\Submissions\Models\Traits\Tables\ResultVersionTableTrait;
 use App\Shared\Core\Exceptions\ImmutableRecordException;
 use Carbon\CarbonImmutable;
 use Database\Factories\ResultVersionFactory;
@@ -65,6 +66,8 @@ final class ResultVersion extends Model
 {
     /** @use HasFactory<ResultVersionFactory> */
     use HasFactory;
+
+    use ResultVersionTableTrait;
 
     public const array LIFECYCLE_COLUMNS = ['state', 'submitted_at', 'approved_at', 'release_at', 'published_at', 'locked_at', 'updated_at'];
 

@@ -1,3 +1,4 @@
+import { tabulator } from './branding';
 import { CacheMissError } from '@sems/offline-queue';
 import {
     EDIT_WINDOW_CLOSED,
@@ -88,7 +89,7 @@ function describeProblem(error: ProblemError): Failure {
     if (error.status === 403 && error.detail === EDIT_WINDOW_CLOSED) {
         return failure(
             'edit-window',
-            'The edit window has closed. Ask COA to correct the result.',
+            `The edit window has closed. Ask ${tabulator()} to correct the result.`,
         );
     }
 

@@ -111,8 +111,8 @@ describe('assignment_id anywhere else is a leak', () => {
                 entries: [
                     {
                         id: 31,
-                        department_code: 'BC',
-                        department_name: 'Business College',
+                        team_code: 'BC',
+                        team_name: 'Business College',
                         order: 1,
                         assignment_id: 12,
                     },

@@ -7,4 +7,4 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
-    ->in('Feature', 'AccessMatrix', 'Spikes', '../app/Features/*/Tests/Feature');
+    ->in('Feature', 'AccessMatrix', 'Spikes', '../app/Features/*/Tests/Feature', '../app/Filament');

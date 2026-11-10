@@ -9,22 +9,22 @@ use App\Shared\Authorization\Role;
 use function Pest\Laravel\assertDatabaseCount;
 
 it('creates the first administrator without any signed-in user and prints the password once', function (): void {
-    $result = Support::runStaffCommand(['role' => 'jpg_admin', 'name' => 'Ada Admin', 'username' => 'ada', 'email' => 'ada@example.test']);
+    $result = Support::runStaffCommand(['role' => 'admin', 'name' => 'Ada Admin', 'username' => 'ada', 'email' => 'ada@example.test']);
 
     $user = User::query()->where('username', 'ada')->firstOrFail();
 
     expect($result['exit'])->toBe(0)
-        ->and($user->role)->toBe(Role::JpgAdmin)
+        ->and($user->role)->toBe(Role::Admin)
         ->and($user->must_change_password)->toBeTrue()
         ->and($result['password'])->toBeString()
         ->and(Support::passwordMatches($user, (string) $result['password']))->toBeTrue();
 });
 
 it('can create two administrators so one lockout does not stop the event', function (): void {
-    Support::runStaffCommand(['role' => 'jpg_admin', 'name' => 'Ada Admin', 'username' => 'ada', 'email' => 'ada@example.test']);
-    Support::runStaffCommand(['role' => 'jpg_admin', 'name' => 'Bea Admin', 'username' => 'bea', 'email' => 'bea@example.test']);
+    Support::runStaffCommand(['role' => 'admin', 'name' => 'Ada Admin', 'username' => 'ada', 'email' => 'ada@example.test']);
+    Support::runStaffCommand(['role' => 'admin', 'name' => 'Bea Admin', 'username' => 'bea', 'email' => 'bea@example.test']);
 
-    expect(User::query()->where('role', Role::JpgAdmin)->count())->toBe(2);
+    expect(User::query()->where('role', Role::Admin)->count())->toBe(2);
 });
 
 it('creates every staff role', function (string $role): void {
@@ -32,10 +32,10 @@ it('creates every staff role', function (string $role): void {
 
     expect($result['exit'])->toBe(0)
         ->and(User::query()->where('role', $role)->count())->toBe(1);
-})->with(['jpg_admin', 'ssg_officer', 'coa_member', 'tvp_staff']);
+})->with(['super_admin', 'admin', 'organizer', 'tabulator', 'publication']);
 
 it('records the creation as the system actor and keeps the password out of the audit log', function (): void {
-    $result = Support::runStaffCommand(['role' => 'coa_member', 'name' => 'Cora', 'username' => 'cora', 'email' => 'cora@example.test']);
+    $result = Support::runStaffCommand(['role' => 'tabulator', 'name' => 'Cora', 'username' => 'cora', 'email' => 'cora@example.test']);
 
     $rows = Support::audit('account.created');
 
@@ -52,12 +52,12 @@ it('refuses a role that is not a staff role', function (string $role): void {
         ->and($result['output'])->toContain('The role must be one of')
         ->and($result['password'])->toBeNull();
     assertDatabaseCount('users', 0);
-})->with(['volunteer', 'admin']);
+})->with(['volunteer', 'jpg_admin', 'root']);
 
 it('reports validation problems and creates nothing', function (string $username, string $email, string $message): void {
-    User::factory()->jpgAdmin()->create(['username' => 'taken', 'email' => 'taken@example.test']);
+    User::factory()->admin()->create(['username' => 'taken', 'email' => 'taken@example.test']);
 
-    $result = Support::runStaffCommand(['role' => 'coa_member', 'name' => 'Cora', 'username' => $username, 'email' => $email]);
+    $result = Support::runStaffCommand(['role' => 'tabulator', 'name' => 'Cora', 'username' => $username, 'email' => $email]);
 
     expect($result['exit'])->toBe(1)
         ->and($result['output'])->toContain($message)

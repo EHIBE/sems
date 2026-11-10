@@ -27,18 +27,18 @@ use Tests\Support\Thrown;
 
 it('lets the holder release the claim and sends the result back to the queue', function (): void {
     $event = VerificationWorld::event();
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     $versionId = VerificationWorld::version($event);
-    VerificationWorld::open($coa, $versionId);
+    VerificationWorld::open($tabulator, $versionId);
 
-    $released = resolve(ReleaseClaimAction::class)->execute($coa, new ReleaseClaimData($versionId, 1));
+    $released = resolve(ReleaseClaimAction::class)->execute($tabulator, new ReleaseClaimData($versionId, 1));
 
     expect($released->state)->toBe(VersionState::Submitted);
     expect(Claim::query()->count())->toBe(0);
 
     $decision = Decision::query()->where('decision', VerificationDecision::ClaimExpired->value)->sole();
 
-    expect($decision->decided_by)->toBe($coa->id);
+    expect($decision->decided_by)->toBe($tabulator->id);
     expect($decision->from_state)->toBe(VersionState::UnderReview);
     expect($decision->to_state)->toBe(VersionState::Submitted);
     expect(AuditRows::actions())->toBe(['result.opened', 'result.claim_expired']);
@@ -48,8 +48,8 @@ it('refuses another member while the claim is running and accepts the release af
     $clock = VerificationWorld::freezeClock('2026-12-14 06:00:00');
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event);
-    VerificationWorld::open(Users::coa(), $versionId);
-    $other = Users::coa();
+    VerificationWorld::open(Users::tabulator(), $versionId);
+    $other = Users::tabulator();
 
     Thrown::by(fn () => resolve(ReleaseClaimAction::class)->execute($other, new ReleaseClaimData($versionId, 1)), ClaimHeldException::class);
 
@@ -66,7 +66,7 @@ it('refuses to release a result that is not under review', function (): void {
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event);
 
-    $exception = Thrown::by(fn () => resolve(ReleaseClaimAction::class)->execute(Users::coa(), new ReleaseClaimData($versionId, 1)), VersionConflictException::class);
+    $exception = Thrown::by(fn () => resolve(ReleaseClaimAction::class)->execute(Users::tabulator(), new ReleaseClaimData($versionId, 1)), VersionConflictException::class);
 
     expect(Problems::current($exception))->toBe(['version_number' => 1, 'state' => 'submitted']);
 });
@@ -74,22 +74,22 @@ it('refuses to release a result that is not under review', function (): void {
 it('refuses every actor but a COA member to release a claim', function (string $name): void {
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event);
-    VerificationWorld::open(Users::coa(), $versionId);
+    VerificationWorld::open(Users::tabulator(), $versionId);
 
     Thrown::by(fn () => resolve(ReleaseClaimAction::class)->execute(Users::named($name), new ReleaseClaimData($versionId, 1)), ForbiddenException::class);
 
     expect(AuditRows::all('auth.denied'))->toHaveCount(1);
     expect(VerificationWorld::stateOf($versionId))->toBe('under_review');
-})->with(['jpg_admin', 'ssg_officer', 'tvp_staff', 'volunteer', 'system', 'judge']);
+})->with(['admin', 'organizer', 'publication', 'volunteer', 'system', 'judge']);
 
 it('sends every result with an expired claim back to the queue', function (): void {
     $clock = VerificationWorld::freezeClock('2026-12-14 06:00:00');
     $event = VerificationWorld::event();
     $expired = VerificationWorld::version($event);
     $running = VerificationWorld::version(VerificationWorld::event(), number: 1);
-    VerificationWorld::open(Users::coa(), $expired);
+    VerificationWorld::open(Users::tabulator(), $expired);
     $clock->advance('+6 minutes');
-    VerificationWorld::open(Users::coa(), $running);
+    VerificationWorld::open(Users::tabulator(), $running);
     $clock->advance('+5 minutes');
 
     $result = resolve(ExpireClaimsAction::class)->execute(ActorData::system());
@@ -112,7 +112,7 @@ it('leaves a claim alone until the minute it expires', function (): void {
     $clock = VerificationWorld::freezeClock('2026-12-14 06:00:00');
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event);
-    VerificationWorld::open(Users::coa(), $versionId);
+    VerificationWorld::open(Users::tabulator(), $versionId);
     $clock->advance('+9 minutes 59 seconds');
 
     expect(resolve(ExpireClaimsAction::class)->execute(ActorData::system())->released)->toBe(0);
@@ -126,7 +126,7 @@ it('drops a stale claim of a result that is no longer under review without a tra
     $clock = VerificationWorld::freezeClock('2026-12-14 06:00:00');
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event, VersionState::Approved);
-    ClaimFactory::new()->forVersion($versionId)->heldBy(UserFactory::new()->coaMember()->createOne()->id)->claimedAt($clock->now()->subMinutes(30))->createOne();
+    ClaimFactory::new()->forVersion($versionId)->heldBy(UserFactory::new()->tabulator()->createOne()->id)->claimedAt($clock->now()->subMinutes(30))->createOne();
 
     $result = resolve(ExpireClaimsAction::class)->execute(ActorData::system());
 
@@ -147,7 +147,7 @@ it('keeps the claim and the state when the release cannot be audited', function 
     $clock = VerificationWorld::freezeClock('2026-12-14 06:00:00');
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event);
-    VerificationWorld::open(Users::coa(), $versionId);
+    VerificationWorld::open(Users::tabulator(), $versionId);
     $clock->advance('+11 minutes');
     app()->instance(AuditRecorder::class, new FailingAuditRecorder(resolve(AuditRecorder::class), AuditAction::ResultClaimExpired));
 
@@ -162,13 +162,13 @@ it('refuses everyone but the system to expire claims', function (string $name): 
     Thrown::by(fn () => resolve(ExpireClaimsAction::class)->execute(Users::named($name)), ForbiddenException::class);
 
     expect(AuditRows::all('auth.denied'))->toHaveCount(1);
-})->with(['jpg_admin', 'ssg_officer', 'coa_member', 'tvp_staff', 'volunteer', 'judge']);
+})->with(['admin', 'organizer', 'tabulator', 'publication', 'volunteer', 'judge']);
 
 it('expires claims from the console command', function (): void {
     $clock = VerificationWorld::freezeClock('2026-12-14 06:00:00');
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event);
-    VerificationWorld::open(Users::coa(), $versionId);
+    VerificationWorld::open(Users::tabulator(), $versionId);
     $clock->advance('+12 minutes');
 
     $exitCode = Artisan::call('sems:verification:expire-claims');

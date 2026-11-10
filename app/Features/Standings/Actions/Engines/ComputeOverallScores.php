@@ -13,39 +13,39 @@ final readonly class ComputeOverallScores
     public const int FULL_SCORE_HUNDREDTHS = 10000;
 
     /**
-     * @param  array<int, array<int, int>>  $tenthsByDepartment  Category points in integer tenths keyed by department id, then category id
+     * @param  array<int, array<int, int>>  $tenthsByTeam  Category points in integer tenths keyed by team id, then category id
      * @param  array<int, CategoryWeightData>  $weights
-     * @return array<int, OverallScoreData> Keyed by department id
+     * @return array<int, OverallScoreData> Keyed by team id
      */
-    public function execute(array $tenthsByDepartment, array $weights): array
+    public function execute(array $tenthsByTeam, array $weights): array
     {
         $sortedWeights = array_values($weights);
 
         usort($sortedWeights, static fn (CategoryWeightData $left, CategoryWeightData $right): int => $left->categoryId <=> $right->categoryId);
 
-        $leaders = $this->leaders($tenthsByDepartment, $sortedWeights);
+        $leaders = $this->leaders($tenthsByTeam, $sortedWeights);
         $scores = [];
 
-        foreach ($tenthsByDepartment as $departmentId => $tenthsByCategory) {
-            $scores[$departmentId] = $this->score($tenthsByCategory, $sortedWeights, $leaders);
+        foreach ($tenthsByTeam as $teamId => $tenthsByCategory) {
+            $scores[$teamId] = $this->score($tenthsByCategory, $sortedWeights, $leaders);
         }
 
         return $scores;
     }
 
     /**
-     * @param  array<int, array<int, int>>  $tenthsByDepartment
+     * @param  array<int, array<int, int>>  $tenthsByTeam
      * @param  list<CategoryWeightData>  $weights
      * @return array<int, int> The highest category points in tenths keyed by category id
      */
-    private function leaders(array $tenthsByDepartment, array $weights): array
+    private function leaders(array $tenthsByTeam, array $weights): array
     {
         $leaders = [];
 
         foreach ($weights as $weight) {
             $best = 0;
 
-            foreach ($tenthsByDepartment as $tenthsByCategory) {
+            foreach ($tenthsByTeam as $tenthsByCategory) {
                 $best = max($best, $tenthsByCategory[$weight->categoryId] ?? 0);
             }
 

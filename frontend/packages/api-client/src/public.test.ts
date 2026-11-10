@@ -64,6 +64,7 @@ describe('the exported routes', () => {
             '/api/v1/judge/rounds/7/my-scores',
         );
         expect(routes.health().url).toBe('/api/v1/health');
+        expect(routes.showBranding().url).toBe('/api/v1/branding');
         expect(routes.publicStandings().url).toBe('/api/v1/public/standings');
         expect(routes.boardStandings().url).toBe('/board/standings.json');
     });

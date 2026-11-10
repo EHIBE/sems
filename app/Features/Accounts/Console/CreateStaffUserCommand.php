@@ -14,7 +14,7 @@ use Illuminate\Validation\ValidationException;
 final class CreateStaffUserCommand extends Command
 {
     protected $signature = 'sems:staff:create
-        {role : One of jpg_admin, ssg_officer, coa_member, tvp_staff}
+        {role : One of super_admin, admin, organizer, tabulator, publication}
         {name : Full name}
         {username : Login name, lowercase letters, digits, dots, underscores and hyphens}
         {email : Work email address}';
@@ -26,7 +26,7 @@ final class CreateStaffUserCommand extends Command
         $role = Role::tryFrom($this->stringArgument('role'));
 
         if ($role === null || ! $role->isStaff()) {
-            $this->components->error('The role must be one of jpg_admin, ssg_officer, coa_member or tvp_staff.');
+            $this->components->error('The role must be one of super_admin, admin, organizer, tabulator or publication.');
 
             return self::FAILURE;
         }

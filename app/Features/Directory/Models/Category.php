@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Features\Directory\Models;
 
 use App\Features\Directory\DTOs\CategoryData;
+use App\Features\Directory\Models\Traits\Forms\CategoryFormTrait;
+use App\Features\Directory\Models\Traits\Tables\CategoryTableTrait;
 use Carbon\CarbonImmutable;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -27,6 +29,9 @@ use Illuminate\Database\Eloquent\Model;
 #[Fillable(['slug', 'name', 'color_token', 'sort'])]
 final class Category extends Model
 {
+    use CategoryFormTrait;
+    use CategoryTableTrait;
+
     /** @use HasFactory<CategoryFactory> */
     use HasFactory;
 
