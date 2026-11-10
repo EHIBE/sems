@@ -25,7 +25,7 @@
 | DM-10 | Edition-specific tables carry `edition_id` directly or through a parent. Every edition-specific query is scoped to an edition |
 | DM-11 | Foreign keys across features are allowed. Eloquent relations across features are not ([05-feature-map.md](05-feature-map.md)) |
 | DM-12 | Migrations are reversible, live in `database/migrations`, are created with `php artisan make:migration`, and are never edited after they have been applied. They must run on MySQL 8.4 and SQLite without engine-specific SQL, unless wrapped in a driver guard |
-| DM-13 | Inspect the live schema with the Boost `database-schema` tool before writing a migration or model |
+| DM-13 | Inspect the live schema (`php artisan db:table <table>` or the Boost `database-schema` tool) before writing a migration or model |
 
 ## Overview: relationships between tables
 

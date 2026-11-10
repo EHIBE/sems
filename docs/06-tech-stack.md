@@ -8,7 +8,7 @@
 | Related | [04-architecture.md](04-architecture.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [20-testing.md](20-testing.md) |
 | Status | Installed versions match the lockfiles, re-checked 2026-11-01. Planned packages keep the PRD research of 2026-10-07 and each needs approval. History in [30-change-log.md](30-change-log.md) section L |
 
-**Rule.** Do not add or change a dependency without approval (see [../CLAUDE.md](../CLAUDE.md)). Re-verify the version, the support window and the PHP, Node, Laravel, Filament and Vue compatibility at the moment of adding.
+**Rule.** Do not add or change a dependency without approval (see [Project rules](guides/developer-onboarding.md#project-rules)). Re-verify the version, the support window and the PHP, Node, Laravel, Filament and Vue compatibility at the moment of adding.
 
 ## Runtime and platform
 
@@ -26,7 +26,7 @@
 | OS | Ubuntu 24.04 LTS (standard support to 2029-05-31) or 26.04 LTS (released 2026-04-23, to 2031-05-29) | Check the PHP package source on the host | |
 | Process control | supervisor or systemd for queue workers and Reverb. cron for `schedule:run` | | |
 | CI | GitHub Actions, actions pinned by commit SHA, PHP 8.5, Node 22 | `.github/workflows/tests.yml` runs `composer setup` then `composer ci:check`, the same gate the pre-push hook runs (ADR-32). A second job, `mysql`, migrates, seeds and runs the whole suite on a MySQL 8.4 service. Superseded runs on a branch are cancelled, the `ci` job times out after 45 minutes and `mysql` after 90, and Composer and npm downloads are cached on the lockfiles. Dependabot covers GitHub Actions, Composer and npm weekly | `composer audit` and `npm audit` are not in CI yet |
-| Hosting | University server, VPS fallback. Laravel Cloud is not the target (D20, ADR-22) | See [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) | `boost.json` has `cloud: true`, see the drift list in [../CLAUDE.md](../CLAUDE.md) |
+| Hosting | University server, VPS fallback. Laravel Cloud is not the target (D20, ADR-22) | See [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) | `boost.json` has `cloud: true`, see the [drift list](27-open-items.md#repository-drift) |
 
 Rejected for the database: MariaDB 11.8 LTS and 12.3 LTS (replaced by D19), MySQL 9.7 LTS (not chosen, 8.4 is the target), PostgreSQL (host unknown, team stack is MySQL family).
 

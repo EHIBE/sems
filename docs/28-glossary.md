@@ -122,7 +122,7 @@ Filipino terms in the schedules. The readings are plain-language, not official d
 | Vite+ (`vite-plus`) | The toolchain package that provides `vp` for dev, build, check and test |
 | Sanctum | Laravel's token authentication package. Installed, used for the PWA tokens |
 | Reverb | Laravel's WebSocket server. Installed, runs under supervisor |
-| Drift | A difference between the docs and the repository, tracked in [../CLAUDE.md](../CLAUDE.md) |
+| Drift | A difference between the docs and the repository, tracked in the [drift list](27-open-items.md#repository-drift) |
 
 ## ID prefixes
 
@@ -146,5 +146,5 @@ Filipino terms in the schedules. The readings are plain-language, not official d
 | `INC`, `CHK`, `OPS`, `INF`, `TST` | Incidents, checks, operations, infrastructure and testing rules | [23-runbook.md](23-runbook.md), [24-training-and-handover.md](24-training-and-handover.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [20-testing.md](20-testing.md) |
 | `U1` to `U12`, `P1` to `P3` | Unknowns of the original brief, and open item priorities | [27-open-items.md](27-open-items.md) |
 | `A01` to `A10` (two digits) | OWASP Top 10:2025 categories. Not the assumptions `A1` to `A20`, which have one or two digits without a leading zero | [17-security.md](17-security.md) |
-| Drift `n` | A numbered row of the drift list | [../CLAUDE.md](../CLAUDE.md) |
-| `SEMS-n` | Ticket id used in branch and commit names. Tickets up to TB-14 were issued as `TB-n` and keep that id in the history | [../CLAUDE.md](../CLAUDE.md) |
+| Drift `n` | A numbered row of the drift list | [27-open-items.md](27-open-items.md#repository-drift) |
+| `SEMS-n` | Ticket id used in branch and commit names. Tickets up to TB-14 were issued as `TB-n` and keep that id in the history | [26-decisions.md](26-decisions.md) D49 |
