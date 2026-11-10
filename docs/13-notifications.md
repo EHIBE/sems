@@ -101,7 +101,7 @@ All channels derive from one notification object (`NotificationMessage`). The re
 | event | `Basketball` |
 | category | `Sports` |
 | status | `Verified` |
-| summary | One sentence, for example `Basketball final ranking verified. Public release at 16:05.` The event is named by its event name |
+| summary | One sentence, for example `Basketball final ranking verified. Public release at 16:05.` The event is named by its event name. A final ranking the tabulator withheld (D59) reads `Basketball final ranking verified. Not scheduled for public release.` |
 | url | Deep link to the panel page or PWA screen, for example `/tabulator/review/502` for a tabulator, `/volunteer/events/42` for a volunteer, `/judge/rounds/7` for a judge. As built `DeepLinks` turns the path into an absolute URL on the application URL (`UrlGenerator::to`), so the stored value is the full address, not the bare path. Notifications stored before SEMS-33 keep links to the old paths (`/coa/...`), which now answer 404 (OI-146) |
 | occurred_at | ISO 8601 with offset +08:00 |
 

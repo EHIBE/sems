@@ -6,7 +6,7 @@
 | Answers | What a feature must do and at which priority. Which scenario proves it. Which decision or open item shapes it |
 | Owns IDs | `FR-ACC-001` to `FR-AUD-005` (176 requirements across 13 modules) |
 | Related | [01-prd.md](01-prd.md) (scope), [03-non-functional-requirements.md](03-non-functional-requirements.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [20-testing.md](20-testing.md) |
-| Status | Checked against the code 2026-11-01. FR-SCR-019, FR-SCR-020 and FR-SET-010 added on 2026-11-02 (SEMS-18). FR-PUB-014 added on 2026-11-03 (SEMS-19). As built notes on FR-VOL-020, FR-VER-018 and FR-TVP-003 added on 2026-11-06 (SEMS-20). FR-ACC-004 and the panel paths renamed on 2026-11-09 (SEMS-33, D55, D57). A row says "As built" where the code differs. History in [30-change-log.md](30-change-log.md) sections L, N, O and R |
+| Status | Checked against the code 2026-11-01. FR-SCR-019, FR-SCR-020 and FR-SET-010 added on 2026-11-02 (SEMS-18). FR-PUB-014 added on 2026-11-03 (SEMS-19). As built notes on FR-VOL-020, FR-VER-018 and FR-TVP-003 added on 2026-11-06 (SEMS-20). FR-ACC-004 and the panel paths renamed on 2026-11-09 (SEMS-33, D55, D57). FR-VER-005 and FR-PUB-002 as built on 2026-11-10 (SEMS-34, D59). A row says "As built" where the code differs. History in [30-change-log.md](30-change-log.md) sections L, N, O and R |
 
 Priority labels: **M** = MVP, **R2** = Release 2, **S** = Stretch. Detail for data fields lives in [07-data-model.md](07-data-model.md). IDs follow `FR-<MODULE>-<number>` and are stable. Each Gherkin scenario has one named Pest test ([20-testing.md](20-testing.md)).
 
@@ -232,7 +232,7 @@ Scenario: Auto-tabulation
 | FR-VER-002 | Filters: category, event, status, volunteer | M |
 | FR-VER-003 | **Open** puts a result in Under Review and shows who claimed it. A claim expires after 10 minutes without action | M |
 | FR-VER-004 | Detail view shows submitted data next to the score-sheet photos with zoom and rotate | M |
-| FR-VER-005 | **Approve** sets the result Approved, computes release time, recalculates standings, notifies | M |
+| FR-VER-005 | **Approve** sets the result Approved, computes release time, recalculates standings, notifies. As built (SEMS-34, D59) the approve, correct and approve, and forfeit or disqualify modals of a final ranking have a checkbox **Publish after the release delay**, ticked by default. Unticked, the result is approved without a release time: it counts in the staff standings and is never published until the tabulator uses **Publish now** | M |
 | FR-VER-006 | **Reject** requires a reason of at least 10 characters. The result goes back to the volunteer | M |
 | FR-VER-007 | **Correct and approve** lets COA edit ranks, scores and statuses. A required reason and a before/after diff are stored. The volunteer is notified of the change | M |
 | FR-VER-008 | **Forfeit or disqualify** an entry with reason (D10) | M |
@@ -289,7 +289,7 @@ Scenario: Non-COA cannot verify
 | ID | Requirement | Pri |
 |---|---|---|
 | FR-PUB-001 | Shows overall standings per department: rank, points, gold, silver, bronze counts, events counted | M |
-| FR-PUB-002 | Shows only results Approved and past `release_at`. Enforced when the snapshot is built, not in the browser | M |
+| FR-PUB-002 | Shows only results Approved and past `release_at`. Enforced when the snapshot is built, not in the browser. A result approved without publication has no `release_at` and is never shown until the tabulator publishes it (D59) | M |
 | FR-PUB-003 | Shows "Last updated" in Asia/Manila time | M |
 | FR-PUB-004 | Shows a list of recently released final rankings (event, ranks, release time). Round results are not shown (D28) | M |
 | FR-PUB-005 | A corrected result shows a "Corrected" tag and time | M |

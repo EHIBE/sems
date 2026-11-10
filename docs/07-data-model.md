@@ -592,7 +592,7 @@ There is no `round_results` table. Round results are `result_entries` under a `r
 | `reopened_from_id` | bigint | yes | no | FK `result_versions`, self reference |
 | `submitted_at` | timestamp | yes | **yes** | Set once on Draft to Submitted |
 | `approved_at` | timestamp | yes | **yes** | Set once on approval |
-| `release_at` | timestamp | yes | **yes** | Set once on approval. Index (`release_at`, `published_at`) |
+| `release_at` | timestamp | yes | **yes** | Set once on approval. Null on an Approved or Locked final ranking means the tabulator withheld it from publication (D59); **Publish now** sets it once, later. Index (`release_at`, `published_at`) |
 | `published_at` | timestamp | yes | **yes** | Set once by the release command |
 | `locked_at` | timestamp | yes | **yes** | Set once on lock |
 

@@ -4,7 +4,7 @@
 |---|---|
 | Topic | What is protected, who attacks it, and the controls that stop them, organised by OWASP Top 10:2025 |
 | Answers | Which control covers which risk. What each abuse case does and how it is stopped. What the repo already does and what is still to build. How security is tested |
-| Owns IDs | Abuse cases `AB1` to `AB16`, controls `SEC-01` to `SEC-14` |
+| Owns IDs | Abuse cases `AB1` to `AB17`, controls `SEC-01` to `SEC-14` |
 | Decisions | D6, D15, D26, D34, D42, D44, D51, D57, D58, ADR-09, ADR-11, ADR-27, ADR-29, ADR-41 to ADR-43 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [15-roles-and-permissions.md](15-roles-and-permissions.md), [11-verification-and-audit.md](11-verification-and-audit.md), [08-api.md](08-api.md), [18-privacy.md](18-privacy.md), [20-testing.md](20-testing.md) |
 | Status | Checked against the code 2026-11-01, and the overall scoring setting on 2026-11-02 (SEC-12), and the identity-only republish on 2026-11-03 (AB13, SEMS-19), and the `super_admin` role and branding on 2026-11-09 (SEC-13, SEC-14, AB14 to AB16, SEMS-33). No control was exercised on a host, device or browser (OI-70, OI-71). History in [30-change-log.md](30-change-log.md) sections L, N and O |
@@ -123,6 +123,7 @@ Always:
 | AB14 | An `admin` promotes their own account, or any account, to `super_admin`, or deactivates the only `super_admin` to take over branding | `grantSuperAdmin` admits only a `super_admin` or the system actor, an `admin` cannot manage a `super_admin` account at all, and the last active `super_admin` cannot be deactivated or demoted. Each refusal is 403 with an `auth.denied` row (SEC-13, `SuperAdminAccountsTest`) |
 | AB15 | Someone uploads a script disguised as a logo (an SVG, an HTML or polyglot file) to run code on every panel and the public page | Only PNG, JPEG and WebP by real content, re-encoded by GD, random name, served with its real type and `nosniff`. Only a `super_admin` can upload, at most 10 per minute (SEC-14, `UploadSettingImageActionTest`) |
 | AB16 | A branding text or accent is used to inject markup or CSS, or to pass the panels off as another organisation | Texts are length-limited and always escaped, accents are validated hex with a default fallback, and only a `super_admin` can change either, with an audit row per change. Choosing honest names is the super admins' responsibility (SEC-14, `BrandingSettingsTest`, `BrandingPageTest`) |
+| AB17 | A non-tabulator, or a forged Livewire call, withholds a result or publishes a withheld one early, or a withheld result leaks through the release run, the snapshot, the republish or the public API | `PublishResultAction` and the approve Actions authorize inside the Action with `verification.approve` and audit a refusal as `auth.denied`. The publish choice is a DTO boolean that defaults to publish, so a missing or malformed value never withholds. `ScheduleReleaseAction` accepts only an Approved or Locked final ranking with no `release_at` and no `published_at`, under the row lock, so a replay or a second tabulator gets 409. A withheld result has no `release_at`, so `EloquentReleasableResults` never returns it and the released view never counts it. Tests: `PublishResultActionTest`, `ReviewPageTest`, `EndToEndTest` (D59) |
 
 ## Release and snapshot integrity
 
