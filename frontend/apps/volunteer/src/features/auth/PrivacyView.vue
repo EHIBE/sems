@@ -43,6 +43,7 @@ onMounted(load);
 
 <template>
     <AuthFrame
+        wide
         title="Privacy notice"
         :subtitle="
             session.privacyAcknowledged

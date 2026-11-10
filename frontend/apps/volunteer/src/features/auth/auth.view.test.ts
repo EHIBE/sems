@@ -7,6 +7,7 @@ import {
     isDisabled,
     renderPath,
     signedInGateway,
+    tagsWith,
 } from '../../testing/world';
 import { usePrivacyStore } from './usePrivacyStore';
 import { useSessionStore } from './useSessionStore';
@@ -41,6 +42,22 @@ describe('login screen (SC-VOL-01)', () => {
         expect(html).toContain('<h1');
         expect(html).toContain('Skip to content');
         expect(html).not.toContain('aria-label="Main"');
+    });
+
+    it('sits in a centred card on a laptop and stays a plain column on a phone', async () => {
+        const { html } = await renderPath(createWorld(signedInGateway()), '/', {
+            signedIn: false,
+        });
+        const [card] = tagsWith(html, 'data-testid="auth-card"');
+
+        expect(card).toContain('lg:max-w-md');
+        expect(card).toContain('lg:mx-auto');
+        expect(card).toContain('lg:border');
+        expect(
+            (card?.match(/class="([^"]*)"/)?.[1] ?? '')
+                .split(' ')
+                .every((name) => name.startsWith('lg:')),
+        ).toBe(true);
     });
 
     it('shows one generic message after a failed sign in, with no hint about the account', async () => {
@@ -218,6 +235,24 @@ describe('privacy notice on first login (FR-SET-007)', () => {
 
         expect(html).not.toContain('<script>alert');
         expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
+    });
+
+    it('gives the notice a wider card on a laptop', async () => {
+        const world = createWorld(
+            signedInGateway({
+                privacyNotice: async () => ({ notice: 'Line one.' }),
+            }),
+        );
+        const { html } = await renderPath(world, '/', {
+            acknowledged: false,
+            prepare: async (pinia) => {
+                await usePrivacyStore(pinia).load();
+            },
+        });
+
+        expect(tagsWith(html, 'data-testid="auth-card"')[0]).toContain(
+            'lg:max-w-2xl',
+        );
     });
 
     it('waits with a busy state until the text is here', async () => {

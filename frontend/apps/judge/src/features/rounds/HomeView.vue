@@ -4,6 +4,7 @@ import {
     Badge,
     EmptyState,
     ErrorState,
+    laneGridClasses,
     LaneList,
     LaneRow,
     SkeletonRows,
@@ -90,6 +91,7 @@ watch(
                     <LaneList
                         v-if="rounds.rounds.length > 0"
                         label="Judged rounds"
+                        :class="laneGridClasses"
                     >
                         <LaneRow
                             v-for="round in rounds.rounds"

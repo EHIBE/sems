@@ -13,3 +13,6 @@ export const laneRowActiveClasses: Record<LaneTone, string> = {
     accent: 'bg-app-accent-soft ring-app-accent-edge ring-1 ring-inset',
     danger: 'bg-danger-bg ring-danger ring-1 ring-inset',
 };
+
+export const laneGridClasses =
+    'lg:grid lg:grid-cols-2 lg:gap-x-6 lg:divide-y-0 lg:border-b-0 xl:grid-cols-3 lg:[&>*]:border-lane lg:[&>*]:border-b';

@@ -99,6 +99,7 @@ export { default as LaneList } from './components/layout/LaneList.vue';
 export { default as LaneRow } from './components/layout/LaneRow.vue';
 export { default as PageHeader } from './components/layout/PageHeader.vue';
 export {
+    laneGridClasses,
     laneListClasses,
     laneRowActiveClasses,
     laneRowClasses,
