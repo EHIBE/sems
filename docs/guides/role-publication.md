@@ -26,6 +26,7 @@ Sign in at `/publication` with the email and password JPG gave you. You change t
 - Post a result once it is **Verified**. That means COA approved it.
 - Never post projected standings as official. They include results COA has not checked.
 - The public page shows a result only after the release delay. Your post may come first. That is intended.
+- A result marked **Not published** in the **Publication** column was verified but held back by the tabulator. Do not post it. Its copied summary ends with "Not for publication."
 - When COA reopens and corrects a result, the public page shows a **Corrected** tag. Post the correction the same way.
 
 ## Reading the standings

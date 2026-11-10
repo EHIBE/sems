@@ -79,7 +79,7 @@ When you save a change to a team's code, name, squad name (for example "Red Lion
 
 ## Closing the edition
 
-Close it from **Editions** only when every approved result has been published. The system refuses to close while results wait for release, and says how many.
+Close it from **Editions** only when every approved result has been published. The system refuses to close while results wait for release, and says how many. A result the tabulator verified without publishing (**Not published** in the result monitor) also blocks the close until the tabulator publishes it.
 
 ## Before the event
 

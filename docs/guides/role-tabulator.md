@@ -34,6 +34,7 @@ Sign in at `/tabulator` with the email and password JPG gave you. You change the
    - **Forfeit or disqualify** an entry, with a reason.
    - **Reject** with a reason of at least 10 characters. The volunteer sees it and sends a new version.
 4. An approved result counts at once in the official standings. It reaches the public page after the release delay.
+5. To keep a final ranking off the public page, untick **Publish after the release delay** in the approve or correct modal. The result is still verified and counts for staff, and shows **Not published**. When it may go out, open it and use **Publish now**: it goes out on the next release run, within a minute. Leave the box ticked for the usual release.
 
 ## After approval
 
