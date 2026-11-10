@@ -105,6 +105,15 @@ final readonly class EloquentEventCatalog implements EventCatalog
 
     public function entries(int $eventId): array
     {
+        return $this->entriesForEvents([$eventId])[$eventId] ?? [];
+    }
+
+    public function entriesForEvents(array $eventIds): array
+    {
+        if ($eventIds === []) {
+            return [];
+        }
+
         $teams = [];
 
         foreach ($this->teams->all() as $team) {
@@ -114,36 +123,47 @@ final readonly class EloquentEventCatalog implements EventCatalog
         $entries = [];
 
         $rows = EventEntry::query()
-            ->where('event_id', $eventId)
+            ->whereIn('event_id', array_values(array_unique($eventIds)))
             ->get(['id', 'event_id', 'team_id', 'label']);
 
         foreach ($rows as $row) {
             if (isset($teams[$row->team_id])) {
-                $entries[] = EntryMapper::toData($row, $teams[$row->team_id]);
+                $entries[$row->event_id][] = EntryMapper::toData($row, $teams[$row->team_id]);
             }
         }
 
-        usort(
-            $entries,
-            static fn (EntryData $left, EntryData $right): int => [$left->teamCode, $left->label ?? '', $left->id] <=> [$right->teamCode, $right->label ?? '', $right->id],
-        );
+        return array_map(static function (array $eventEntries): array {
+            usort(
+                $eventEntries,
+                static fn (EntryData $left, EntryData $right): int => [$left->teamCode, $left->label ?? '', $left->id] <=> [$right->teamCode, $right->label ?? '', $right->id],
+            );
 
-        return $entries;
+            return $eventEntries;
+        }, $entries);
     }
 
     public function sessions(int $eventId): array
     {
+        return $this->sessionsForEvents([$eventId])[$eventId] ?? [];
+    }
+
+    public function sessionsForEvents(array $eventIds): array
+    {
+        if ($eventIds === []) {
+            return [];
+        }
+
         $venueNames = $this->venueNames();
         $sessions = [];
 
         $rows = EventSession::query()
-            ->where('event_id', $eventId)
+            ->whereIn('event_id', array_values(array_unique($eventIds)))
             ->orderBy('starts_at')
             ->orderBy('id')
             ->get(['id', 'event_id', 'venue_id', 'starts_at', 'ends_at', 'label', 'day_number']);
 
         foreach ($rows as $row) {
-            $sessions[] = $row->toData($row->venue_id === null ? null : ($venueNames[$row->venue_id] ?? null));
+            $sessions[$row->event_id][] = $row->toData($row->venue_id === null ? null : ($venueNames[$row->venue_id] ?? null));
         }
 
         return $sessions;
@@ -151,18 +171,33 @@ final readonly class EloquentEventCatalog implements EventCatalog
 
     public function pointsTable(int $eventId): PointsTableData
     {
-        $tenthsByRank = [];
+        return $this->pointsTablesForEvents([$eventId])[$eventId];
+    }
+
+    public function pointsTablesForEvents(array $eventIds): array
+    {
+        $tenthsByEvent = array_fill_keys($eventIds, []);
+
+        if ($tenthsByEvent === []) {
+            return [];
+        }
 
         $rows = PointsTableRow::query()
-            ->where('event_id', $eventId)
+            ->whereIn('event_id', array_keys($tenthsByEvent))
             ->orderBy('rank')
             ->get(['id', 'event_id', 'rank', 'points']);
 
         foreach ($rows as $row) {
-            $tenthsByRank[$row->rank] = $row->tenths();
+            $tenthsByEvent[$row->event_id][$row->rank] = $row->tenths();
         }
 
-        return new PointsTableData($eventId, $tenthsByRank);
+        $tables = [];
+
+        foreach ($tenthsByEvent as $eventId => $tenthsByRank) {
+            $tables[$eventId] = new PointsTableData($eventId, $tenthsByRank);
+        }
+
+        return $tables;
     }
 
     /**

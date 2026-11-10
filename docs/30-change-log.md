@@ -4,9 +4,9 @@
 |---|---|
 | Topic | What changed between PRD v0.9 and the current docs, which defects were found, and which findings are still open |
 | Answers | What was wrong in v0.9. What was fixed and where it lives now. What was added. What was left open and why |
-| Owns IDs | `CL-01` to `CL-295` |
+| Owns IDs | `CL-01` to `CL-302` |
 | Related | [01-prd.md](01-prd.md), [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md) |
-| Status | One section per ticket, A to T. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. Section N is SEMS-18, 2026-11-02. Section O is SEMS-19, 2026-11-03. Section P is SEMS-20, 2026-11-06. Section Q is SEMS-32, 2026-11-08. Section R is SEMS-33, 2026-11-09. Section S is SEMS-34, 2026-11-10. Section T is SEMS-35, 2026-11-10. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
+| Status | One section per ticket, A to U. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. Section N is SEMS-18, 2026-11-02. Section O is SEMS-19, 2026-11-03. Section P is SEMS-20, 2026-11-06. Section Q is SEMS-32, 2026-11-08. Section R is SEMS-33, 2026-11-09. Section S is SEMS-34, 2026-11-10. Section T is SEMS-35, 2026-11-10. Section U is SEMS-42, 2026-11-10. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
 
 ## Version history
 
@@ -565,3 +565,17 @@ The owner asked for a laptop version of the volunteer and judge apps that keeps 
 | CL-293 | Layout and the PWA nav component as built from 1024 px | [../DESIGN.md](../DESIGN.md) |
 | CL-294 | OI-150 (real laptop checks) and OI-151 (left out of the smaller scope) | [27-open-items.md](27-open-items.md) |
 | CL-295 | Using the apps on a laptop | [guides/role-volunteer.md](guides/role-volunteer.md), [guides/role-judge.md](guides/role-judge.md) |
+
+## U. SEMS-42 database indexes and slow paths
+
+The owner asked for the indexes the queries need and for the slow paths, N+1 queries and over-fetching to be found and fixed, measured before and after, with a Pest stress test once the plugin was approved. The owner approved `pest-plugin-stressless` 5.0.2 and the local migrate and rollback, chose the smaller scope (row-scaling reads only) and, when MySQL did not choose the two trial indexes, chose to drop them, all on 2026-11-10.
+
+| ID | Change | Where |
+|---|---|---|
+| CL-296 | D61, measured speed: indexes only with `EXPLAIN` evidence, batch contract reads, query budgets, local stress runs | [26-decisions.md](26-decisions.md) |
+| CL-297 | The batch reads on `EventCatalog`, `ResultVersions` and `RoundCatalog` | [05-feature-map.md](05-feature-map.md) |
+| CL-298 | The index check of SEMS-42, no index added | [07-data-model.md](07-data-model.md) |
+| CL-299 | Query budgets, the before and after counts, `EXPLAIN`, how to run the stress tests and their results | [20-testing.md](20-testing.md) |
+| CL-300 | The measured status of NFR-PERF-002, 004 and 006 | [03-non-functional-requirements.md](03-non-functional-requirements.md) |
+| CL-301 | `pestphp/pest-plugin-stressless` 5.0.2 installed (dev) | [06-tech-stack.md](06-tech-stack.md) |
+| CL-302 | OI-69 closed as fixed, OI-152 (constant repeated lookups and the 100-row queue) and OI-153 (recency indexes) added | [27-open-items.md](27-open-items.md) |

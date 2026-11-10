@@ -24,6 +24,11 @@ final readonly class EloquentResultVersions implements ResultVersions
         return $this->reader->find($versionId);
     }
 
+    public function findMany(array $versionIds): array
+    {
+        return $this->reader->many(array_values(array_unique($versionIds)));
+    }
+
     public function findForUpdate(int $versionId): ?ResultVersionData
     {
         return $this->reader->findForUpdate($versionId);
@@ -48,15 +53,24 @@ final readonly class EloquentResultVersions implements ResultVersions
 
     public function latestPerScope(int $eventId): array
     {
+        return $this->latestPerScopeForEvents([$eventId])[$eventId] ?? [];
+    }
+
+    public function latestPerScopeForEvents(array $eventIds): array
+    {
+        if ($eventIds === []) {
+            return [];
+        }
+
         $versions = $this->reader->query()
-            ->where('event_id', $eventId)
+            ->whereIn('event_id', array_values(array_unique($eventIds)))
             ->whereRaw('version_number = (select max(newer.version_number) from result_versions as newer where newer.event_id = result_versions.event_id and newer.scope_key = result_versions.scope_key)')
             ->get();
 
         $latest = [];
 
         foreach ($versions as $version) {
-            $latest[$version->round_id ?? 0] = $this->reader->map($version);
+            $latest[$version->event_id][$version->round_id ?? 0] = $this->reader->map($version);
         }
 
         return $latest;

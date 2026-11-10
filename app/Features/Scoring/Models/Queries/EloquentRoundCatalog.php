@@ -19,12 +19,28 @@ final readonly class EloquentRoundCatalog implements RoundCatalog
 
     public function forEvent(int $eventId): array
     {
-        return Round::query()
-            ->where('event_id', $eventId)
+        return $this->forEvents([$eventId])[$eventId] ?? [];
+    }
+
+    public function forEvents(array $eventIds): array
+    {
+        if ($eventIds === []) {
+            return [];
+        }
+
+        $rounds = [];
+
+        $rows = Round::query()
+            ->whereIn('event_id', array_values(array_unique($eventIds)))
             ->orderBy('sequence')
-            ->get(self::COLUMNS)
-            ->map(fn (Round $round): RoundData => $round->toData())
-            ->all();
+            ->orderBy('id')
+            ->get(self::COLUMNS);
+
+        foreach ($rows as $round) {
+            $rounds[$round->event_id][] = $round->toData();
+        }
+
+        return $rounds;
     }
 
     public function belongsToEvent(int $roundId, int $eventId): bool

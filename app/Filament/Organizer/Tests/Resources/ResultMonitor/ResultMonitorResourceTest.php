@@ -171,3 +171,24 @@ it('looks up names once per page whatever the number of rows', function (): void
 
     expect($many - $few)->toBeLessThanOrEqual(1);
 });
+
+it('names the rounds of many events with the same number of queries as one event', function (): void {
+    $addEvent = static function (): void {
+        $event = SubmissionsWorld::event(entries: 2);
+        ResultVersionFactory::new()->forEvent($event->eventId)->forRound(SubmissionsWorld::round($event->eventId))->createOne();
+    };
+
+    $addEvent();
+    app()->forgetScopedInstances();
+    $few = QueryCounter::during(fn () => Livewire::test(ListResultMonitor::class)->assertCountTableRecords(1));
+
+    foreach (range(1, 10) as $ignored) {
+        $addEvent();
+    }
+
+    app()->forgetScopedInstances();
+    $many = QueryCounter::during(fn () => Livewire::test(ListResultMonitor::class)->assertCountTableRecords(11));
+
+    expect($many)->toBeLessThanOrEqual($few);
+    expect($many)->toBeLessThanOrEqual(7);
+});

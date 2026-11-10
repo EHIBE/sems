@@ -6,7 +6,7 @@
 | Answers | How fast, how available, how recoverable, how accessible, and how maintainable the system must be, with numbers |
 | Owns IDs | `NFR-PERF-001` to `NFR-RET-001` (25 requirements) |
 | Related | [02-functional-requirements.md](02-functional-requirements.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md), [17-security.md](17-security.md) |
-| Status | Checked 2026-11-01. Measured misses: NFR-PERF-001 (volunteer app, OI-73) and NFR-PERF-005. NFR-OFF-001 conflicts with NFR-OFF-002 on iOS (OI-59). History in [30-change-log.md](30-change-log.md) section L |
+| Status | Checked 2026-11-01. Measured misses: NFR-PERF-001 (volunteer app, OI-73) and NFR-PERF-005. NFR-PERF-002, 004 and 006 are not measured on a host (OI-70). SEMS-42 (2026-11-10) made every panel page constant in queries per row and ran a local stress test on Herd, whose times are bound by Herd on Windows (about 0.5 s for an empty request) and say nothing about the host ([20-testing.md](20-testing.md) "Query budgets and stress runs"). NFR-OFF-001 conflicts with NFR-OFF-002 on iOS (OI-59). History in [30-change-log.md](30-change-log.md) section L |
 
 | ID | Category | Requirement |
 |---|---|---|

@@ -273,8 +273,8 @@ final readonly class ReviewQueue
 
         $names = [];
 
-        foreach ($eventIds as $eventId) {
-            foreach ($this->rounds->forEvent($eventId) as $round) {
+        foreach ($this->rounds->forEvents(array_values($eventIds)) as $rounds) {
+            foreach ($rounds as $round) {
                 $names[$round->id] = $round->name;
             }
         }

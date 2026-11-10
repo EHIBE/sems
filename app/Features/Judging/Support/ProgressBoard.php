@@ -46,9 +46,10 @@ final readonly class ProgressBoard
 
         $roundsByEvent = [];
         $roundIds = [];
+        $rounds = $this->rounds->forEvents(array_map(static fn (EventData $event): int => $event->id, $events));
 
         foreach ($events as $event) {
-            $roundsByEvent[$event->id] = $this->judgedRounds($event->id);
+            $roundsByEvent[$event->id] = $this->judgedRounds($rounds[$event->id] ?? []);
             $roundIds = [...$roundIds, ...array_map(static fn (RoundData $round): int => $round->id, $roundsByEvent[$event->id])];
         }
 
@@ -195,12 +196,13 @@ final readonly class ProgressBoard
     }
 
     /**
+     * @param  array<int, RoundData>  $rounds
      * @return list<RoundData>
      */
-    private function judgedRounds(int $eventId): array
+    private function judgedRounds(array $rounds): array
     {
         return array_values(array_filter(
-            $this->rounds->forEvent($eventId),
+            $rounds,
             static fn (RoundData $round): bool => $round->kind === RoundKind::Judged,
         ));
     }

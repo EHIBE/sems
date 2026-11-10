@@ -131,3 +131,24 @@ it('leaves the decisions of other editions out of the activity feed', function (
 
     expect(array_map(static fn (ActivityRowData $row): ?string => $row->reason, $rows))->toBe(['Real']);
 });
+
+it('feeds the decisions about results of many events with a fixed number of queries', function (): void {
+    $decide = static function (): void {
+        $event = VerificationWorld::event();
+        DecisionFactory::new()->forVersion(VerificationWorld::version($event, roundId: VerificationWorld::round($event->eventId)))->note('Round note')->createOne();
+        DecisionFactory::new()->forVersion(VerificationWorld::version($event))->note('Final note')->createOne();
+    };
+
+    $decide();
+    resolve(ActivityFeed::class)->page(1, 25, false);
+    $one = QueryCounter::during(static fn () => resolve(ActivityFeed::class)->page(1, 25, false));
+
+    foreach (range(1, 10) as $ignored) {
+        $decide();
+    }
+
+    $eleven = QueryCounter::during(static fn () => resolve(ActivityFeed::class)->page(1, 25, false));
+
+    expect($eleven)->toBe($one);
+    expect($eleven)->toBeLessThanOrEqual(10);
+});

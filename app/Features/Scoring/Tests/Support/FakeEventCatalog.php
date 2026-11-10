@@ -134,8 +134,39 @@ final class FakeEventCatalog implements EventCatalog
         return [];
     }
 
+    public function entriesForEvents(array $eventIds): array
+    {
+        $entries = [];
+
+        foreach ($eventIds as $eventId) {
+            $eventEntries = $this->entries($eventId);
+
+            if ($eventEntries !== []) {
+                $entries[$eventId] = $eventEntries;
+            }
+        }
+
+        return $entries;
+    }
+
+    public function sessionsForEvents(array $eventIds): array
+    {
+        return [];
+    }
+
     public function pointsTable(int $eventId): PointsTableData
     {
         return new PointsTableData($eventId, []);
+    }
+
+    public function pointsTablesForEvents(array $eventIds): array
+    {
+        $tables = [];
+
+        foreach ($eventIds as $eventId) {
+            $tables[$eventId] = $this->pointsTable($eventId);
+        }
+
+        return $tables;
     }
 }

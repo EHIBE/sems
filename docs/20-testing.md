@@ -7,7 +7,7 @@
 | Owns IDs | Rules `TST-01` to `TST-13` |
 | Decisions | D21, D24, D37, D51, ADR-16, ADR-19, ADR-32 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [05-feature-map.md](05-feature-map.md), [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md) |
-| Status | Matches the hooks, the gate and CI as of 2026-11-01. Every count carries its date. The SEMS-18 tests were added on 2026-11-02, the SEMS-19 tests on 2026-11-03. The SEMS-33 panel test layout, migration tests, TestCase seeding and matrix actors on 2026-11-09. History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18) and O (SEMS-19) |
+| Status | Matches the hooks, the gate and CI as of 2026-11-01. Every count carries its date. The SEMS-18 tests were added on 2026-11-02, the SEMS-19 tests on 2026-11-03. The SEMS-33 panel test layout, migration tests, TestCase seeding and matrix actors on 2026-11-09. The SEMS-42 query budgets and stress tests on 2026-11-10. History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18) and O (SEMS-19) |
 
 ## Rules
 
@@ -90,6 +90,8 @@ Conventions that cost time in TB-11 and are binding for new tests:
 | E2E and offline | Playwright 1.63.0 | Planned, needs approval | Volunteer and judge PWAs: offline submit, reconnect sync | Spike S3 scenarios, also on real devices |
 | Accessibility | axe-core with Playwright 4.13.0 | Planned, needs approval | Contrast, labels, focus | No serious or critical issues |
 | Load | k6 2.3.0 | Planned, needs approval | [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) | Pass criteria met |
+| Stress (local) | `pestphp/pest-plugin-stressless` 5.0.2, which runs k6 2.1.0 | Installed (dev), SEMS-42. Not part of `composer ci:check` | Public and volunteer read paths on the local Herd site | No failure. See "Query budgets and stress runs" |
+| Query budgets | Pest with `QueryCounter` | Installed, in use | The number of queries of each hot page, read and command | Constant in the number of rows, at most the budget. See "Query budgets and stress runs" |
 
 Coverage targets (NFR-MAINT-003): 90 percent line coverage for Scoring and Verification, 70 percent elsewhere. CI runs with `coverage: none`, so a coverage driver is added when the targets are enforced.
 
@@ -236,6 +238,67 @@ The gate is one command. Its parts are defined here, and other files link to thi
 | `composer check` | `refactor:check` (Rector dry run), `lint:check` (Pint test mode), `types:check` (PHPStan), `npm run check` (`vp check`), `npm run types:check` (`vue-tsc`) |
 | `composer test` | `artisan config:clear`, `route:clear` and `event:clear`, then `artisan test`. A route cache (left by `composer reset`, which runs `optimize`) names unnamed routes `generated::...`, and the access-matrix coverage test would report `broadcasting/auth` as missing |
 | `composer fix` | Rector, Pint, then `npm run check:fix` |
+
+## Query budgets and stress runs
+
+SEMS-42 (2026-11-10, D61). Speed is proven in the suite by query counts, never by a timing assertion. A budget test builds one row and then many (distinct events, so a per-event read shows), counts the queries of the same read with `QueryCounter::during` (in `app/Features/Submissions/Tests/Support` and `app/Features/Verification/Tests/Support`), and expects the count with many rows to equal the count with one and to stay within the budget. A Livewire page test calls `app()->forgetScopedInstances()` before each count, because `ResultListingContext` is a scoped singleton that would otherwise keep the first render's events.
+
+| Read | Budget | Test |
+|---|---|---|
+| Event lifecycle page (`EventLifecycle::page`) | 9 | `app/Features/Verification/Tests/Feature/Queries/EventLifecycleTest.php` |
+| Activity feed (`ActivityFeed::page`, through `Decisions::feed`) | 10 | `DecisionQueriesTest.php`, same folder |
+| Review queue (`ReviewQueue::rows`) | 8 | `ReviewQueueTest.php`, same folder |
+| Publication result feed | 10 | `app/Filament/Publication/Tests/Resources/ResultFeed/ResultFeedResourceTest.php` |
+| Organizer result monitor | 7 | `app/Filament/Organizer/Tests/Resources/ResultMonitor/ResultMonitorResourceTest.php` |
+| Judging progress (`ProgressBoard::rows`) | 10 | `app/Features/Judging/Tests/Feature/Queries/ProgressBoardTest.php` |
+| Standings facts of a recompute (`StandingsInputLoader::facts`, inside every approval, correction and tie decision) | 9 | `app/Features/Standings/Tests/Feature/Support/StandingsInputLoaderTest.php` |
+| Batch contract reads (`forEvents`, `entriesForEvents`, `sessionsForEvents`, `pointsTablesForEvents`, `latestPerScopeForEvents`, `findMany`) | 1 or 2 each, 0 for an empty list | The catalog query tests of Scoring, Events and Submissions |
+
+Page loads measured before and after on the demo data (`DemoIntramuralsSeeder`, 52 scored events, 31 result versions): the queries of the first GET of each page, counted with `DB::listen` in a temporary test that was not kept (2026-11-10).
+
+| Page | Before | After | What changed |
+|---|---|---|---|
+| Tabulator event lifecycle | 93 | 18 | Newest version per scope, official versions and sessions read once per page |
+| Publication result feed | 53 | 9 | Entry codes read once per edition, not once per event |
+| Organizer tabulator activity | 40 | 16 | Result versions of the page read in one query, round names in one |
+| Publication tabulator activity | 39 | 15 | The same |
+| Tabulator dashboard | 54 | 42 | Its widgets read rounds and decision versions in one query each. What is left is a fixed number of edition and event lookups per widget (OI-152) |
+| Organizer judging progress | 20 | 16 | Rounds of every judged event in one query |
+| Tabulator and publication judging progress | 19 | 15 | The same |
+| Tabulator verification queue | 25 | 25 | Already constant. It pages its 100 oldest rows at 25, 50 or 100 (OI-152) |
+| Tabulator review page | 20 | 20 | Constant |
+| Every other panel page | 6 to 16 | Unchanged | Constant |
+| `/`, `/board/standings.json`, `/api/v1/public/standings` | 2 | 2 | The edition and the newest snapshot. No per-viewer query beyond that |
+| Volunteer and judge API reads | 4 to 14 | Unchanged | Constant |
+| `sems:release-due` | 7 | 7 | Constant |
+
+Before SEMS-42 the standings facts read the teams, the entries and the points table once per scored event (three queries per event, read from the code, not measured). After it they take 9 queries for any number of events.
+
+`EXPLAIN` on the local MySQL 8.0 (read-only, 2026-11-10): the hot queries use the indexes of [07-data-model.md](07-data-model.md). Only the unfiltered newest-first lists of the admin audit log and notification log scan the table (`type: ALL`, `Using filesort`), and MySQL kept that plan even with an index on the sort column at the local volume, so none was added (OI-153).
+
+Stress runs (`tests/Stress/ReadPathsStressTest.php`) hit only the local Herd site `https://scoring-and-event-monitoring-system.test`, which is fixed in the file, and only read paths. No suite in `phpunit.xml` includes `tests/Stress`, so `composer ci:check` never runs them. Run them with Herd serving the site:
+
+```powershell
+$env:SEMS_LOCAL_ACCOUNTS_PASSWORD = '<the value in .env>'
+vendor/bin/pest tests/Stress
+Remove-Item Env:SEMS_LOCAL_ACCOUNTS_PASSWORD
+```
+
+Without the password the volunteer reads are skipped (`phpunit.xml` blanks it). The volunteer test signs in once as `volunteer1` and signs out at the end. Paths behind `sems-api-read` (240 per minute) run as one client inside its limit, because many clients from one IP get 429, which is the limiter working. Ad hoc: `vendor/bin/pest stress <url> --concurrency=50 --duration=10`. On its first run the plugin downloads k6 2.1.0 from GitHub releases into `vendor/pestphp/pest-plugin-stressless/bin` without a checksum, so run it only on a developer machine, never in CI or on a host.
+
+Results on 2026-11-10. The plugin prints the average request time, not p95. A queue worker was delivering the demo notifications during the run.
+
+| Path | Clients | Requests | Success | Average |
+|---|---|---|---|---|
+| `/` | 50 for 10 s | 110 (6.2 per second) | 100 percent | 7,357 ms |
+| `/board/standings.json` | 50 for 10 s | 159 (11.4 per second) | 100 percent | 3,956 ms |
+| `/api/v1/public/standings` | 1 for 5 s | 14 | 100 percent | 356 ms |
+| `/api/v1/branding` | 1 for 5 s | 13 | 100 percent | 369 ms |
+| `/api/v1/me` | 1 for 5 s | Not recorded | 100 percent | 426 ms |
+| `/api/v1/volunteer/assignments` | 1 for 5 s | 10 | 100 percent | 471 ms |
+| `/api/v1/volunteer/results` | 1 for 5 s | 11 | 100 percent | 445 ms |
+
+A single request to Laravel's empty `/up` takes 0.5 to 0.8 s through Herd on this machine, and at 50 clients Herd serves 6 to 11 requests per second, so these times measure the local Herd PHP workers, not SEMS. `/api/v1/branding` at 50 clients from one IP answered 429 with `Retry-After`. NFR-PERF-002, 004 and 006 stay unmeasured until the k6 load test on the host (OI-70). Judge reads were not stressed, because the local data has no judge with a known PIN.
 
 ## CI gates
 
