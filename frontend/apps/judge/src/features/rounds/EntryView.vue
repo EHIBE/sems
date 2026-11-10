@@ -167,8 +167,8 @@ onBeforeUnmount(() => {
                         <nav
                             :class="
                                 next === null
-                                    ? 'grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]'
-                                    : 'grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3'
+                                    ? 'grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-cols-1'
+                                    : 'grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3 lg:grid-cols-1'
                             "
                             aria-label="Entries"
                         >
@@ -198,7 +198,7 @@ onBeforeUnmount(() => {
                                 />
                                 Previous entry
                             </RouterLink>
-                            <span v-else-if="next !== null" />
+                            <span v-else-if="next !== null" class="lg:hidden" />
                             <RouterLink
                                 v-if="next !== null"
                                 :to="{
