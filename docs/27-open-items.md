@@ -170,7 +170,7 @@ Priority: **P1** blocks build or go-live. **P2** is needed before the freeze. **
 
 ## Traceability from the unknowns of the original brief
 
-The unknowns U1 to U12 were flagged in the source prompt (`docs/reference/trackbase-uss-prd-prompt.md`, section 8).
+The unknowns U1 to U12 were flagged in the original project brief (section 8; removed in SEMS-43, in the git history).
 
 | U | Open item |
 |---|---|
@@ -195,7 +195,7 @@ The unknowns U1 to U12 were flagged in the source prompt (`docs/reference/trackb
 | 2 | Verification, public delay, visibility, formats | Answered |
 | 3 | Points, tie-breaks, judging, PINs, branding | Answered, judging formula open |
 | 4 | Timeline | Answered with "not sure" |
-| Remaining | Most of the 40 questions in section 14 of the source prompt, such as event counts, gender splits, rosters, venues, attendance, accessibility | Not asked. Each has a default and an open item above |
+| Remaining | Most of the 40 questions in section 14 of the original project brief (removed in SEMS-43, in the git history), such as event counts, gender splits, rosters, venues, attendance, accessibility | Not asked. Each has a default and an open item above |
 | TB-2 clarification | Documentation layout, data-model and planning conflicts, judge login, session end times, two-factor scope, PWA route calls, "round opens" | Answered 2026-10-09, recorded as D26 to D36 and OI-50 to OI-64 |
 | TB-11 build | Shared kernel, two dependency edges, the rehearsal reset exception, rehearsal point values, judge token expiry, the `frontend/` and `deploy/` folders, the UI kit and zod | Answered during the build, recorded 2026-10-10 as D38 to D43. What the build left unverified or unbuilt is OI-65 to OI-80 |
 | TB-11 review pass | The scoring lock, which edition COA and TVP see, closing an edition with unreleased results | Recorded 2026-10-10 as D44 to D46 from the fixed code, with no owner answer. What the pass left open is OI-81 to OI-86 |
@@ -255,7 +255,7 @@ No known functional bug. TB-11 was verified locally on SQLite with the full gate
 | 29 | `EloquentCurrentEdition` | COA and TVP have no edition switcher (`docs/05`) | With no edition selected and no real edition active, any `resolve()` caller gets the only open rehearsal edition (D45, ASSUMED, OI-81). A rehearsal next to an active real edition still resolves the real edition for COA and TVP |
 | 30 | Backups in production | Archives are encrypted off-server (SEC-09, INF-05) | With an empty `SEMS_BACKUP_ARCHIVE_PASSWORD` the Health card is Critical and the panel and queue paths refuse, but the nightly `backup:run` and the deploy restore point still write an unencrypted archive on the same disk (OI-83). No off-server adapter is installed (OI-79) |
 | 31 | Forfeit reports | An SSG officer can report a forfeit (`docs/15`) | Only volunteers can, and a report that COA never resolves stays "Reported" (OI-82). FR-EVT-019 says a COA reopen unlocks the scoring policy, no code does (OI-86) |
-| 33 | `docs/reference/`, git remote | One name everywhere (D47) | `docs/reference/` keeps TrackBase USS and the file names `trackbase-uss-prd-prompt.md` and `trackbase-information.txt`, because it is historical input. `origin` still points to `.../trackbase-uss.git` until the owner renames the GitHub repository. The README already uses the new URL |
+| 33 | `docs/reference/`, git remote | One name everywhere (D47) | `docs/reference/` keeps TrackBase USS and the file name `trackbase-information.txt` (the second historical file was removed in SEMS-43), because it is historical input. `origin` still points to `.../trackbase-uss.git` until the owner renames the GitHub repository. The README already uses the new URL |
 | 34 | `package-lock.json`, `composer.lock` | Written by the package manager | The SEMS-14 script renamed the workspace entries and dropped the `node_modules/@sems/*` links, so `npm ci` failed in the `mysql` CI job. Regenerated on 2026-10-26 with network by npm 11.21.1 (CL-97), which keeps the 84 `libc` fields that npm 10.9.9 drops. Use npm 11 (`npx npm@11 install --package-lock-only`) for lockfile changes until the team settles on one npm. In `composer.lock` only the content hash changed |
 | 35 | PWA manifests | App names are SEMS Volunteer and SEMS Judge (D47) | `short_name` `SEMS Volunteer` is 14 characters, which some launchers truncate. The owner has not chosen a shorter one |
 | 36 | `composer.lock`, `package-lock.json` | `composer audit` and `npm audit --omit=dev` clean (A03) | On 2026-11-01 `composer audit` also reports `symfony/mime` 8.1.7 (medium, email header injection, fixed in 8.1.10) and the dev package `phpunit/phpunit` 13.4.1 (medium, fixed in 13.4.4). On 2026-10-26: `livewire/livewire` 4.4.7 is inside an advisory for `#[Authorize]` (fixed in 4.4.8; nothing under `app/` or `resources/` uses `#[Authorize]` or `#[Json]`), and `zod` 4.6.5 has a high memory-exhaustion advisory (fixed in 4.6.6). Updating either needs approval. On 2026-11-05 `composer audit` also reported ten Symfony advisories published 2026-11-04, all fixed in 8.1.11 (OI-116); on 2026-11-06 the audit could not reach packagist, so it was not re-checked |

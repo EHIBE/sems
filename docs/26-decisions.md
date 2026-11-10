@@ -12,7 +12,7 @@ A decision is changed only by a new decision that names the one it replaces. Unk
 
 ## From the PRD interview (D1 to D17)
 
-The numbering follows the source prompt (`docs/reference/trackbase-uss-prd-prompt.md`, section 7). The PRD draft had swapped D3, D4 and D5. They are restored here.
+The numbering follows the original project brief (section 7; removed in SEMS-43, in the git history). The PRD draft had swapped D3, D4 and D5. They are restored here.
 
 | ID | Decision | Source |
 |---|---|---|
