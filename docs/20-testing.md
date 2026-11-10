@@ -284,7 +284,7 @@ vendor/bin/pest tests/Stress
 Remove-Item Env:SEMS_LOCAL_ACCOUNTS_PASSWORD
 ```
 
-Without the password the volunteer reads are skipped (`phpunit.xml` blanks it). The volunteer test signs in once as `volunteer1` and signs out at the end. Paths behind `sems-api-read` (240 per minute) run as one client inside its limit, because many clients from one IP get 429, which is the limiter working. Ad hoc: `vendor/bin/pest stress <url> --concurrency=50 --duration=10`.
+Without the password the volunteer reads are skipped (`phpunit.xml` blanks it). The volunteer test signs in once as `volunteer1` and signs out at the end. Paths behind `sems-api-read` (240 per minute) run as one client inside its limit, because many clients from one IP get 429, which is the limiter working. Ad hoc: `vendor/bin/pest stress <url> --concurrency=50 --duration=10`. On its first run the plugin downloads k6 2.1.0 from GitHub releases into `vendor/pestphp/pest-plugin-stressless/bin` without a checksum, so run it only on a developer machine, never in CI or on a host.
 
 Results on 2026-11-10. The plugin prints the average request time, not p95. A queue worker was delivering the demo notifications during the run.
 
