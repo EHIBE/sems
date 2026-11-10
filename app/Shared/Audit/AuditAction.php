@@ -21,6 +21,7 @@ enum AuditAction: string
     case ResultPhotoWaived = 'result.photo_waived';
     case ResultPhotoAttached = 'result.photo_attached';
     case ResultPublished = 'result.published';
+    case ResultReleaseScheduled = 'result.release_scheduled';
     case ForfeitReported = 'forfeit.reported';
     case ForfeitConfirmed = 'forfeit.confirmed';
     case ForfeitDismissed = 'forfeit.dismissed';

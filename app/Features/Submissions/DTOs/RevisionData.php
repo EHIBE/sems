@@ -20,5 +20,6 @@ final readonly class RevisionData
         public ?string $remarks,
         public ?CarbonImmutable $releaseAt = null,
         public ?string $reason = null,
+        public bool $withheld = false,
     ) {}
 }
