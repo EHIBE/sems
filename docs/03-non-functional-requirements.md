@@ -14,7 +14,7 @@
 | NFR-PERF-002 | Performance | API p95 under 300 ms for result submission (excluding photo upload) at the peak in [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) |
 | NFR-PERF-003 | Performance | Photo upload target 300 to 500 KB each after client resize. At 1 Mbps that is about 4 s per photo |
 | NFR-PERF-004 | Performance | Filament panel page p95 under 1.5 s at 30 concurrent staff users |
-| NFR-PERF-005 | Performance | Public page initial transfer under 60 KB gzip. Snapshot payload under 8 KB gzip. Measured after SEMS-15: 68.9 KB JavaScript and 7.1 KB CSS, plus the 35.4 KB font reported separately (drift 25 in [../CLAUDE.md](../CLAUDE.md)) |
+| NFR-PERF-005 | Performance | Public page initial transfer under 60 KB gzip. Snapshot payload under 8 KB gzip. Measured after SEMS-15: 68.9 KB JavaScript and 7.1 KB CSS, plus the 35.4 KB font reported separately (drift 25 in the [drift list](27-open-items.md#repository-drift)) |
 | NFR-PERF-006 | Performance | Realtime event delivered to staff panels in under 2 s at p95 |
 | NFR-AVAIL-001 | Availability | 99.5% during scheduled event hours (about 29 minutes of downtime allowed over 96 hours) |
 | NFR-AVAIL-002 | Availability | The public page serves the cached page shell and the last good snapshot if PHP or the database is down (D27) |
