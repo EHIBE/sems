@@ -85,7 +85,7 @@ const consequences = computed(() => {
 
 <template>
     <AppFrame title="Account">
-        <div class="grid gap-6">
+        <div class="grid gap-6 lg:max-w-2xl">
             <div class="border-lane divide-lane divide-y border-y">
                 <section
                     v-if="profile !== null"
