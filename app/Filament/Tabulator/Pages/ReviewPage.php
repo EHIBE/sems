@@ -459,7 +459,7 @@ final class ReviewPage extends Page
             ->icon(Heroicon::OutlinedCheckCircle)
             ->color('success')
             ->requiresConfirmation()
-            ->modalDescription('The result becomes official, the standings are recomputed and the public release timer starts.')
+            ->modalDescription('The result becomes official and the standings are recomputed. A final ranking goes public after the release delay unless you untick publishing.')
             ->schema(fn (): array => $this->publishField())
             ->visible(fn (): bool => PanelAccess::allows('approve') && $this->isIn([VersionState::UnderReview, VersionState::Reopened]))
             ->action(function (array $data, ApproveResultAction $approve): void {
