@@ -18,6 +18,7 @@ use App\Features\Events\Models\PointsTableRow;
 use App\Features\Events\Models\Queries\EloquentEventCatalog;
 use App\Features\Events\Tests\Support\EventsTestSupport as Support;
 use App\Features\Events\Tests\Support\FakeCurrentEdition;
+use App\Features\Submissions\Tests\Support\QueryCounter;
 use Database\Factories\CategoryFactory;
 use Database\Factories\TeamFactory;
 use Database\Factories\VenueFactory;
@@ -323,4 +324,39 @@ it('returns the points table in integer tenths keyed by rank', function (): void
         ->and($table->tenthsByRank)->toBe([1 => 100, 2 => 75])
         ->and($table->isEmpty())->toBeFalse();
     expect(app(EventCatalog::class)->pointsTable(999)->isEmpty())->toBeTrue();
+});
+
+it('reads the entries, sessions and points tables of many events at once, each the same as for the event alone', function (): void {
+    Support::useEdition(Support::edition());
+    $first = Event::factory()->create();
+    $second = Event::factory()->create();
+    $empty = Event::factory()->create();
+    $team = TeamFactory::new()->createOne(['code' => 'BC']);
+    $other = TeamFactory::new()->createOne(['code' => 'AB']);
+    $venue = VenueFactory::new()->createOne(['name' => 'Gym']);
+
+    foreach ([$first, $second] as $event) {
+        EventEntry::factory()->forEvent($event->id)->forTeam($team->id)->create();
+        EventEntry::factory()->forEvent($event->id)->forTeam($other->id)->labelled('B')->create();
+        EventSession::factory()->forEvent($event->id)->startingAt('2026-12-15 01:00:00')->create();
+        EventSession::factory()->forEvent($event->id)->startingAt('2026-12-14 01:00:00')->atVenue($venue->id)->create();
+        PointsTableRow::factory()->forEvent($event->id)->ranked(2, '7.5')->create();
+        PointsTableRow::factory()->forEvent($event->id)->ranked(1, '10.0')->create();
+    }
+
+    $catalog = app(EventCatalog::class);
+    $ids = [$first->id, $second->id, $empty->id, 999, $first->id];
+
+    expect($catalog->entriesForEvents($ids))->toEqual([$first->id => $catalog->entries($first->id), $second->id => $catalog->entries($second->id)]);
+    expect($catalog->sessionsForEvents($ids))->toEqual([$first->id => $catalog->sessions($first->id), $second->id => $catalog->sessions($second->id)]);
+    expect($catalog->pointsTablesForEvents($ids))->toEqual([
+        $first->id => $catalog->pointsTable($first->id),
+        $second->id => $catalog->pointsTable($second->id),
+        $empty->id => $catalog->pointsTable($empty->id),
+        999 => $catalog->pointsTable(999),
+    ]);
+    expect(QueryCounter::during(static fn (): array => $catalog->entriesForEvents($ids)))->toBe(2);
+    expect(QueryCounter::during(static fn (): array => $catalog->sessionsForEvents($ids)))->toBe(2);
+    expect(QueryCounter::during(static fn (): array => $catalog->pointsTablesForEvents($ids)))->toBe(1);
+    expect(QueryCounter::during(static fn (): array => [$catalog->entriesForEvents([]), $catalog->sessionsForEvents([]), $catalog->pointsTablesForEvents([])]))->toBe(0);
 });

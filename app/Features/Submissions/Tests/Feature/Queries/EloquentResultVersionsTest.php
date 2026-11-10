@@ -267,3 +267,29 @@ it('lists the ids of many events with a single query and none for an empty reque
     expect($ids)->toHaveCount(10);
     expect(QueryCounter::during(fn () => $versions->idsForEvents([])))->toBe(0);
 });
+
+it('reads the newest version per scope of many events and many versions by id in one query each', function (): void {
+    $first = SubmissionsWorld::event();
+    $second = SubmissionsWorld::event();
+    $none = SubmissionsWorld::event();
+    $roundId = SubmissionsWorld::round($first->eventId);
+    $old = ResultVersionFactory::new()->forEvent($first->eventId)->numbered(1)->superseded()->createOne()->id;
+    $newest = ResultVersionFactory::new()->forEvent($first->eventId)->numbered(2)->submitted()->createOne()->id;
+    ResultVersionFactory::new()->forEvent($first->eventId)->forRound($roundId)->submitted()->createOne();
+    $only = ResultVersionFactory::new()->forEvent($second->eventId)->submitted()->createOne()->id;
+    $versions = resolve(ResultVersions::class);
+    $eventIds = [$first->eventId, $second->eventId, $none->eventId, $first->eventId];
+
+    expect($versions->latestPerScopeForEvents($eventIds))->toEqual([
+        $first->eventId => $versions->latestPerScope($first->eventId),
+        $second->eventId => $versions->latestPerScope($second->eventId),
+    ]);
+    expect($versions->findMany([$newest, $old, 999999, $only, $newest]))->toEqual([
+        $newest => $versions->find($newest),
+        $old => $versions->find($old),
+        $only => $versions->find($only),
+    ]);
+    expect(QueryCounter::during(static fn (): array => $versions->latestPerScopeForEvents($eventIds)))->toBe(2);
+    expect(QueryCounter::during(static fn (): array => $versions->findMany([$newest, $old, $only])))->toBe(2);
+    expect(QueryCounter::during(static fn (): array => [$versions->latestPerScopeForEvents([]), $versions->findMany([])]))->toBe(0);
+});

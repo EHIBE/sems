@@ -28,6 +28,13 @@ final class RecordingRoundCatalog implements RoundCatalog
         return $this->inner->forEvent($eventId);
     }
 
+    public function forEvents(array $eventIds): array
+    {
+        array_push($this->askedForEvents, ...array_values($eventIds));
+
+        return $this->inner->forEvents($eventIds);
+    }
+
     public function belongsToEvent(int $roundId, int $eventId): bool
     {
         return $this->inner->belongsToEvent($roundId, $eventId);
