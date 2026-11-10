@@ -4,9 +4,9 @@
 |---|---|
 | Topic | Product and process decisions that are made and binding, with where each came from |
 | Answers | What was decided and by whom. Which ID a decision has. Which decisions were added after the PRD draft |
-| Owns IDs | `D1` to `D61` |
+| Owns IDs | `D1` to `D62` |
 | Related | [25-adrs.md](25-adrs.md) (architecture decisions), [27-open-items.md](27-open-items.md) (what is not decided) |
-| Status | D1 to D61, updated 2026-11-10 in SEMS-42. Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections M, N, O, Q and R |
+| Status | D1 to D62, updated 2026-11-11 in SEMS-43. Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections M, N, O, Q, R and V |
 
 A decision is changed only by a new decision that names the one it replaces. Unknowns are open items, not decisions.
 
@@ -138,6 +138,12 @@ The owner answered "all defaults" on 2026-11-09 to the SEMS-33 clarification, wh
 | D59 | The tabulator can verify a final ranking without publishing it: the approve, correct and approve, and forfeit or disqualify modals have **Publish after the release delay**, ticked by default, and unticked the version is Approved with `release_at` null. Ticked is exactly the behaviour before (release after the event's or edition's delay). **Publish now**, an optional secondary action for the tabulator only (ability `verification.approve`), sets `release_at` to now on a withheld Approved or Locked final ranking, audited `result.release_scheduled`. No new column, no unpublish, no re-withhold. A withheld result keeps blocking the edition close (D46). Staff see Published, Release at or Not published | SEMS-34 "use defaults", 2026-11-10 |
 | D60 | The volunteer and judge PWAs have a laptop layout from 1024 px (`lg`): content at 72rem with 40 px gutters, a left side rail with the same navigation items in place of the bottom bar (one `nav` element), two-column home lists, the volunteer result form and the judge score entry in two panes with a sticky action pane, sign-in and privacy screens as centred cards. Below 1024 px nothing changes. The rail stays after the page in the DOM. The active rail row has an outline, not a side stripe | SEMS-35 "all defaults", then the smaller scope, 2026-11-10 |
 | D61 | Speed is proven by measurement. An index is added only when a named query filters, joins or sorts on its columns and `EXPLAIN` on MySQL shows the index chosen; SEMS-42 found none that qualifies. A page, read or command whose work grows with its rows reads across features through batch contract methods (`forEvents`, `entriesForEvents`, `sessionsForEvents`, `pointsTablesForEvents`, `latestPerScopeForEvents`, `findMany`), and the single read is implemented through the batch. Each hot read has a Pest query budget that stays the same with one row and with many. Stress runs use `pest-plugin-stressless` against the local Herd site only, on read paths only, outside `composer ci:check`, and no rate limit is raised for them. No cache is added without a written invalidation rule | SEMS-42 owner answers, 2026-11-10 |
+
+## From SEMS-43 (D62)
+
+| ID | Decision | Source |
+|---|---|---|
+| D62 | The repository tracks no instruction files for coding tools, generated prompt files or generated document sets. Ticket prompts are saved in `docs/prompts/`, which git ignores, and a ticket's prompt file is deleted once the owner says the work is good for push. `CLAUDE.md` and `.claude/` stay local and ignored. The drift list lives in [27-open-items.md](27-open-items.md#repository-drift), and the rules for developers and the steps for each kind of change live in [guides/developer-onboarding.md](guides/developer-onboarding.md#project-rules). The removed files stay in the git history, which is not rewritten | Owner answers to the SEMS-43 clarification ("use defaults"), 2026-11-11 |
 
 ## Details
 
