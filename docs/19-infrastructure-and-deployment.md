@@ -215,7 +215,7 @@ DigitalOcean lists Singapore among its data centres (the pricing page does not s
 | Staging | Mirror of production, used for the Rehearsal edition and the load tests |
 | Production | Event use |
 
-Local drift: `.env.example` uses `mysql` since TB-11, so the sqlite default is gone. The dev PATH had MySQL 8.0.46 and the shell Node 25.9.0 when TB-2 looked, and neither was re-checked. These are tracked in [../CLAUDE.md](../CLAUDE.md).
+Local drift: `.env.example` uses `mysql` since TB-11, so the sqlite default is gone. The dev PATH had MySQL 8.0.46 and the shell Node 25.9.0 when TB-2 looked, and neither was re-checked. These are tracked in the [drift list](27-open-items.md#repository-drift).
 
 `deploy/deploy.sh <unpacked release directory>` does the following, in this order. It stops at the first failing step (`set -euo pipefail`). `APP_ROOT` (default `/var/www/sems`) and `SMOKE_URL` (default `https://sems.example.edu.ph`, a placeholder for OI-26) can be overridden.
 

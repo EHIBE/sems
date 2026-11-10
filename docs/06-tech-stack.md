@@ -8,7 +8,7 @@
 | Related | [04-architecture.md](04-architecture.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [20-testing.md](20-testing.md) |
 | Status | Installed versions match the lockfiles, re-checked 2026-11-01. Planned packages keep the PRD research of 2026-10-07 and each needs approval. History in [30-change-log.md](30-change-log.md) section L |
 
-**Rule.** Do not add or change a dependency without approval (see [../CLAUDE.md](../CLAUDE.md)). Re-verify the version, the support window and the PHP, Node, Laravel, Filament and Vue compatibility at the moment of adding.
+**Rule.** Do not add or change a dependency without approval (see [Project rules](guides/developer-onboarding.md#project-rules)). Re-verify the version, the support window and the PHP, Node, Laravel, Filament and Vue compatibility at the moment of adding.
 
 ## Runtime and platform
 
@@ -19,14 +19,14 @@
 | Livewire, Filament | Livewire 4.4.7, Filament 5.10.1 | Filament 5 requires Livewire 4 and Tailwind 4 | Four panels in one app (ADR-03) |
 | Inertia | `inertia-laravel` 3.5.1, `@inertiajs/vue3` 3.8.0 | Used for the public page (ADR-20) | |
 | Node.js | 22 LTS on build machines and CI (D23). Production needs no Node when assets are built in CI | `vite-plus` declares engines `^20.19.0 \|\| ^22.18.0 \|\| >=24.11.0`, so use 22.18 or newer on the 22 line. CI pins `node-version: 22` | The shell reported Node 25.9.0 in TB-2 and v22.23.3 on 2026-11-01. Keep 22 selected with the Node version manager |
-| Database | MySQL 8.4 LTS in production and local (D19, ADR-21). SQLite in memory for tests | MySQL 8.4 premier support to 2029-04-30 (PRD research). Laravel 13 minimum is MySQL 5.7 | `.env.example` says `mysql` since TB-11, with the database `sems` since SEMS-14. The MySQL 8.0.46 on the dev machine PATH was reported in TB-2 and is not re-checked, see [../CLAUDE.md](../CLAUDE.md). Migrations run on both engines. CHECK constraints are created on MySQL only, behind a driver guard ([07-data-model.md](07-data-model.md)) |
+| Database | MySQL 8.4 LTS in production and local (D19, ADR-21). SQLite in memory for tests | MySQL 8.4 premier support to 2029-04-30 (PRD research). Laravel 13 minimum is MySQL 5.7 | `.env.example` says `mysql` since TB-11, with the database `sems` since SEMS-14. The MySQL 8.0.46 on the dev machine PATH was reported in TB-2 and is not re-checked, see drift 4 in the [drift list](27-open-items.md#repository-drift). Migrations run on both engines. CHECK constraints are created on MySQL only, behind a driver guard ([07-data-model.md](07-data-model.md)) |
 | Cache, queue, sessions | `database` driver (ADR-05). Matches `.env.example` | Valkey 9.1.x or Redis 8.10 stay an optional upgrade. Horizon needs Redis, so it is not used in MVP | `DB_QUEUE_RETRY_AFTER=660` in `.env.example` and as the default in `config/queue.php`, because the backup job may run 600 s and a shorter value would let a second worker take it |
 | Realtime | Laravel Reverb 1.12.0 behind nginx at `/app`, Pusher protocol (ADR-06) | Installed in TB-11. Needs `pcntl`. Port 8080 on the loopback interface | Details in [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md) and [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) |
 | Web server | nginx 1.30 stable (1.30.5 on 2026-09-15) | Stable branch retires each April. Mainline 1.31.x is not needed | |
 | OS | Ubuntu 24.04 LTS (standard support to 2029-05-31) or 26.04 LTS (released 2026-04-23, to 2031-05-29) | Check the PHP package source on the host | |
 | Process control | supervisor or systemd for queue workers and Reverb. cron for `schedule:run` | | |
 | CI | GitHub Actions, actions pinned by commit SHA, PHP 8.5, Node 22 | `.github/workflows/tests.yml` runs `composer setup` then `composer ci:check`, the same gate the pre-push hook runs (ADR-32). A second job, `mysql`, migrates, seeds and runs the whole suite on a MySQL 8.4 service. Superseded runs on a branch are cancelled, the `ci` job times out after 45 minutes and `mysql` after 90, and Composer and npm downloads are cached on the lockfiles. Dependabot covers GitHub Actions, Composer and npm weekly | `composer audit` and `npm audit` are not in CI yet |
-| Hosting | University server, VPS fallback. Laravel Cloud is not the target (D20, ADR-22) | See [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) | `boost.json` has `cloud: true`, see the drift list in [../CLAUDE.md](../CLAUDE.md) |
+| Hosting | University server, VPS fallback. Laravel Cloud is not the target (D20, ADR-22) | See [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) | `boost.json` has `cloud: true`, see the [drift list](27-open-items.md#repository-drift) |
 
 Rejected for the database: MariaDB 11.8 LTS and 12.3 LTS (replaced by D19), MySQL 9.7 LTS (not chosen, 8.4 is the target), PostgreSQL (host unknown, team stack is MySQL family).
 

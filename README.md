@@ -287,7 +287,7 @@ Small pull requests get reviewed faster. If yours touches more than one task, sp
 - Every action that changes data is permission-checked on the server and written to the audit log.
 - Never commit passwords, keys or real personal data.
 
-The full list is in `CLAUDE.md`. The name is historical. It is simply the project rulebook, and it is worth reading once.
+The full list is in [Project rules](docs/guides/developer-onboarding.md#project-rules), and it is worth reading once.
 
 ---
 
@@ -317,15 +317,16 @@ Run `npm run build:pwa` first. Those apps are built files, not live routes.
 
 Everything is in the `docs/` folder. Start with `docs/README.md`, which tells you which file answers which question.
 
-| If you want to know        | Read                       |
-| -------------------------- | -------------------------- |
-| What the product must do   | `docs/01-prd.md`           |
-| How the code is structured | `docs/04-architecture.md`  |
-| Which tables exist         | `docs/07-data-model.md`    |
-| What the API offers        | `docs/08-api.md`           |
-| How points and ties work   | `docs/09-scoring-rules.md` |
-| How to run tests           | `docs/20-testing.md`       |
-| Why a decision was made    | `docs/26-decisions.md`     |
-| What is still undecided    | `docs/27-open-items.md`    |
+| If you want to know            | Read                                  |
+| ------------------------------ | ------------------------------------- |
+| What the product must do       | `docs/01-prd.md`                      |
+| How the code is structured     | `docs/04-architecture.md`             |
+| Which tables exist             | `docs/07-data-model.md`               |
+| What the API offers            | `docs/08-api.md`                      |
+| How points and ties work       | `docs/09-scoring-rules.md`            |
+| How to run tests               | `docs/20-testing.md`                  |
+| The rules every change follows | `docs/guides/developer-onboarding.md` |
+| Why a decision was made        | `docs/26-decisions.md`                |
+| What is still undecided        | `docs/27-open-items.md`               |
 
 If something here is wrong or confusing, please fix it and send a pull request. A README is only useful while it stays true.

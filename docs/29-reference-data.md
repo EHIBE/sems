@@ -20,7 +20,7 @@ Teams (fixed, D2), seeded by `TeamSeeder` into `teams`. In the NDDU deployment t
 | CHS | College of Health Sciences | White Wolves | `#FFFFFF` with outline |
 | SHS | Senior High School | Yellow Tamaraws | `#FFD400` |
 
-The information file lists CHS without a team name. The squad name White Wolves comes from the source prompt.
+The information file lists CHS without a team name. The squad name White Wolves comes from the original project brief (removed in SEMS-43, in the git history).
 
 Categories are data, not an enum. FLORA 2026 used Academic (blue), Sports (green), Socio-Cultural (pink), Hiyas (red) and Partner Clubs (orange). SIDHI 2025 used Academic, Sports and Socio-Cultural. Seeded: Sports, Academic, Socio-Cultural, Hiyas, Partner Clubs.
 
