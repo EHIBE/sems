@@ -450,7 +450,7 @@ onBeforeUnmount(() => {
                         </div>
 
                         <div
-                            class="contents lg:sticky lg:top-24 lg:grid lg:max-h-[calc(100dvh-7rem)] lg:min-w-0 lg:gap-6 lg:overflow-y-auto"
+                            class="contents lg:sticky lg:top-24 lg:-m-1 lg:grid lg:max-h-[calc(100dvh-7rem)] lg:min-w-0 lg:gap-6 lg:overflow-y-auto lg:p-1"
                             data-pane="send"
                         >
                             <section

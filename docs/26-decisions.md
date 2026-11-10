@@ -4,9 +4,9 @@
 |---|---|
 | Topic | Product and process decisions that are made and binding, with where each came from |
 | Answers | What was decided and by whom. Which ID a decision has. Which decisions were added after the PRD draft |
-| Owns IDs | `D1` to `D59` |
+| Owns IDs | `D1` to `D60` |
 | Related | [25-adrs.md](25-adrs.md) (architecture decisions), [27-open-items.md](27-open-items.md) (what is not decided) |
-| Status | D1 to D59, updated 2026-11-10 in SEMS-34. Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections M, N, O, Q and R |
+| Status | D1 to D60, updated 2026-11-10 in SEMS-35. Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections M, N, O, Q and R |
 
 A decision is changed only by a new decision that names the one it replaces. Unknowns are open items, not decisions.
 
@@ -136,6 +136,7 @@ The owner answered "all defaults" on 2026-11-09 to the SEMS-33 clarification, wh
 | D57 | A `super_admin` role ("Super administrator") signs in to the admin panel, has every admin right plus branding, and is the only role that grants, changes, removes or manages a `super_admin`. The last active one cannot be removed. [Detail](#d57) | SEMS-33 decisions 1 and 2, 2026-11-09 |
 | D58 | Organisation, public page, panel and role names, the logos and the panel accents are branding settings that only a `super_admin` edits. The code defaults are generic, and the NDDU values are seed data. Panel paths stay fixed. [Detail](#d58) | SEMS-33 decisions 7, 8 and 9, 2026-11-09 |
 | D59 | The tabulator can verify a final ranking without publishing it: the approve, correct and approve, and forfeit or disqualify modals have **Publish after the release delay**, ticked by default, and unticked the version is Approved with `release_at` null. Ticked is exactly the behaviour before (release after the event's or edition's delay). **Publish now**, an optional secondary action for the tabulator only (ability `verification.approve`), sets `release_at` to now on a withheld Approved or Locked final ranking, audited `result.release_scheduled`. No new column, no unpublish, no re-withhold. A withheld result keeps blocking the edition close (D46). Staff see Published, Release at or Not published | SEMS-34 "use defaults", 2026-11-10 |
+| D60 | The volunteer and judge PWAs have a laptop layout from 1024 px (`lg`): content at 72rem with 40 px gutters, a left side rail with the same navigation items in place of the bottom bar (one `nav` element), two-column home lists, the volunteer result form and the judge score entry in two panes with a sticky action pane, sign-in and privacy screens as centred cards. Below 1024 px nothing changes. The rail stays after the page in the DOM. The active rail row has an outline, not a side stripe | SEMS-35 "all defaults", then the smaller scope, 2026-11-10 |
 
 ## Details
 

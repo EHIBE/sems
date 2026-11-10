@@ -25,6 +25,8 @@ You send the final ranking of each event you are assigned to, with a photo of th
 | **History** | What you sent, and what COA did with it |
 | **Account** | Your details and sign out |
 
+On a laptop or a wide window the menu moves from the bottom of the screen to the left side, with the same four items. On the result form the ranking is on the left, and the remarks, photos and **Review** button stay in view on the right.
+
 ## Sending a result
 
 1. When the event ends, open it from **My events** and enter the ranking exactly as the paper sheet shows it.
