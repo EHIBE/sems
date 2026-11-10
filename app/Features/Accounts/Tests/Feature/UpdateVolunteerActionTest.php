@@ -38,11 +38,15 @@ it('records the changed fields before and after', function (): void {
     app(UpdateVolunteerAction::class)->execute($officer->toActorData(), new UpdateVolunteerData($volunteer->id, 'Vic', 'vic', $teamId));
 
     $rows = Support::audit('account.updated');
+    $before = $rows[0]['before'] ?? [];
+    $after = $rows[0]['after'] ?? [];
+    ksort($before);
+    ksort($after);
 
     expect($rows)->toHaveCount(1)
         ->and($rows[0]['actor_id'])->toBe($officer->id)
-        ->and($rows[0]['before'])->toBe(['name' => 'Vic', 'username' => 'vic', 'team_id' => null])
-        ->and($rows[0]['after'])->toBe(['name' => 'Vic', 'username' => 'vic', 'team_id' => $teamId]);
+        ->and($before)->toBe(['name' => 'Vic', 'team_id' => null, 'username' => 'vic'])
+        ->and($after)->toBe(['name' => 'Vic', 'team_id' => $teamId, 'username' => 'vic']);
 });
 
 it('keeps the sign-in of a volunteer whose details change', function (): void {
