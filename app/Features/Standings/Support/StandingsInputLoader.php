@@ -35,19 +35,19 @@ final readonly class StandingsInputLoader
     {
         $teams = [];
         $events = [];
+        $scored = array_values(array_filter($this->catalog->forEdition($editionId), static fn (EventData $event): bool => $event->isScored));
+        $scoredIds = array_map(static fn (EventData $event): int => $event->id, $scored);
+        $entriesByEvent = $this->catalog->entriesForEvents($scoredIds);
+        $tables = $this->catalog->pointsTablesForEvents($scoredIds);
 
-        foreach ($this->catalog->forEdition($editionId) as $event) {
-            if (! $event->isScored) {
-                continue;
-            }
-
-            $entries = $this->catalog->entries($event->id);
+        foreach ($scored as $event) {
+            $entries = $entriesByEvent[$event->id] ?? [];
 
             foreach ($entries as $entry) {
                 $teams[$entry->teamId] ??= $this->team($entry);
             }
 
-            $events[$event->id] = $this->scoredEvent($event, $entries);
+            $events[$event->id] = $this->scoredEvent($event, $entries, $tables[$event->id]->tenthsByRank);
         }
 
         ksort($teams);
@@ -104,8 +104,9 @@ final readonly class StandingsInputLoader
 
     /**
      * @param  array<int, EntryData>  $entries
+     * @param  array<int, int>  $tenthsByRank
      */
-    private function scoredEvent(EventData $event, array $entries): ScoredEventFacts
+    private function scoredEvent(EventData $event, array $entries, array $tenthsByRank): ScoredEventFacts
     {
         $teamByEntry = [];
 
@@ -120,7 +121,7 @@ final readonly class StandingsInputLoader
             categoryName: $event->categoryName,
             tiePolicy: $event->tiePolicy,
             forfeitPolicy: $event->forfeitPolicy,
-            tenthsByRank: $this->catalog->pointsTable($event->id)->tenthsByRank,
+            tenthsByRank: $tenthsByRank,
             teamByEntry: $teamByEntry,
         );
     }
