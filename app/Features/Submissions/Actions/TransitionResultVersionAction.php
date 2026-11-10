@@ -42,7 +42,7 @@ final readonly class TransitionResultVersionAction
     {
         $this->authorizer->authorize($actor, 'transition', ResultVersion::class, AuditSubject::ResultVersion, SubmissionAbilities::TRANSITION, $input->versionId);
 
-        if ($this->needsRelease($input->transition) && ! $input->releaseAt instanceof CarbonImmutable) {
+        if ($this->needsRelease($input->transition) && ! $input->withheld && ! $input->releaseAt instanceof CarbonImmutable) {
             throw InvalidResultException::releaseAtRequired();
         }
 

@@ -27,6 +27,7 @@ use App\Features\Verification\Events\ResultRejected;
 use App\Features\Verification\Events\ResultReopened;
 use App\Shared\Authorization\ActorData;
 use App\Shared\Settings\Branding;
+use Carbon\CarbonImmutable;
 
 final readonly class ResultComposer
 {
@@ -112,7 +113,9 @@ final readonly class ResultComposer
         $summary = $event->corrected ? "{$label} {$scope} verified after a correction." : "{$label} {$scope} verified.";
 
         if ($event->roundId === null) {
-            $summary .= ' Public release at '.$this->time->clockTime($event->releaseAt, $this->time->now()).'.';
+            $summary .= $event->releaseAt instanceof CarbonImmutable
+                ? ' Public release at '.$this->time->clockTime($event->releaseAt, $this->time->now()).'.'
+                : ' Not scheduled for public release.';
         }
 
         return [

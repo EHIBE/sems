@@ -62,7 +62,7 @@ final readonly class CreateRevisionAction
 
     private function guardCorrection(RevisionData $input): void
     {
-        if (! $input->releaseAt instanceof CarbonImmutable) {
+        if (! $input->withheld && ! $input->releaseAt instanceof CarbonImmutable) {
             throw InvalidResultException::releaseAtRequired();
         }
 

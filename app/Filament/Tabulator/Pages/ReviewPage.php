@@ -8,11 +8,13 @@ use App\Features\Scoring\Enums\EntryStatus;
 use App\Features\Submissions\DTOs\AttachmentData;
 use App\Features\Submissions\DTOs\ResultVersionData;
 use App\Features\Submissions\Enums\VersionState;
+use App\Features\Submissions\Support\PublicationStatus;
 use App\Features\Verification\Actions\AddNoteAction;
 use App\Features\Verification\Actions\ApproveResultAction;
 use App\Features\Verification\Actions\CorrectResultAction;
 use App\Features\Verification\Actions\DiscardReopenAction;
 use App\Features\Verification\Actions\OpenResultAction;
+use App\Features\Verification\Actions\PublishResultAction;
 use App\Features\Verification\Actions\RejectResultAction;
 use App\Features\Verification\Actions\ReleaseClaimAction;
 use App\Features\Verification\Actions\ReopenResultAction;
@@ -23,6 +25,7 @@ use App\Features\Verification\DTOs\CorrectResultData;
 use App\Features\Verification\DTOs\DecisionData;
 use App\Features\Verification\DTOs\DiscardReopenData;
 use App\Features\Verification\DTOs\OpenResultData;
+use App\Features\Verification\DTOs\PublishResultData;
 use App\Features\Verification\DTOs\RejectResultData;
 use App\Features\Verification\DTOs\ReleaseClaimData;
 use App\Features\Verification\DTOs\ReopenResultData;
@@ -48,6 +51,7 @@ use App\Shared\Core\Problems\ProblemException;
 use App\Shared\Settings\BrandingLabel;
 use Closure;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
@@ -148,6 +152,7 @@ final class ReviewPage extends Page
             $this->approveAction(),
             $this->correctAction(),
             $this->forfeitAction(),
+            $this->publishAction(),
             $this->rejectAction(),
             $this->waiveAction(),
             $this->reopenAction(),
@@ -292,10 +297,19 @@ final class ReviewPage extends Page
                     ]),
                     $this->fact('Entered by', $detail->volunteerName, Heroicon::OutlinedUserCircle),
                     $this->fact('Submitted', DisplayTimezone::format($version->submittedAt).' ('.DisplayTimezone::name().')', Heroicon::OutlinedPaperAirplane),
-                    $this->fact('Release', DisplayTimezone::format($version->releaseAt).' ('.DisplayTimezone::name().')', Heroicon::OutlinedMegaphone),
+                    $this->fact('Release', $this->releaseText($version), Heroicon::OutlinedMegaphone),
                     $this->fact('Remarks', $version->remarks ?? 'No remarks', Heroicon::OutlinedChatBubbleLeftEllipsis),
                 ]),
             ]);
+    }
+
+    private function releaseText(ResultVersionData $version): string
+    {
+        if ($this->isWithheld()) {
+            return PublicationStatus::NotPublished->label(null);
+        }
+
+        return DisplayTimezone::format($version->releaseAt).' ('.DisplayTimezone::name().')';
     }
 
     private function fact(string $label, string $value, Heroicon $icon): Group
@@ -445,13 +459,68 @@ final class ReviewPage extends Page
             ->icon(Heroicon::OutlinedCheckCircle)
             ->color('success')
             ->requiresConfirmation()
-            ->modalDescription('The result becomes official, the standings are recomputed and the public release timer starts.')
+            ->modalDescription('The result becomes official and the standings are recomputed. A final ranking goes public after the release delay unless you untick publishing.')
+            ->schema(fn (): array => $this->publishField())
             ->visible(fn (): bool => PanelAccess::allows('approve') && $this->isIn([VersionState::UnderReview, VersionState::Reopened]))
-            ->action(function (ApproveResultAction $approve): void {
+            ->action(function (array $data, ApproveResultAction $approve): void {
                 $version = $this->loadedDetail()->version;
 
-                $this->performAndNotify('Result approved', fn (): ResultVersionData => $approve->execute(PanelActor::current(), new ApproveResultData($version->id, $version->versionNumber)));
+                $this->performAndNotify('Result approved', fn (): ResultVersionData => $approve->execute(PanelActor::current(), new ApproveResultData($version->id, $version->versionNumber, $this->shouldPublish($data))));
             });
+    }
+
+    private function publishAction(): Action
+    {
+        return Action::make('publish')
+            ->label('Publish now')
+            ->icon(Heroicon::OutlinedMegaphone)
+            ->color('gray')
+            ->requiresConfirmation()
+            ->modalDescription('This result was verified without publication. It goes to the public ranking page on the next release run, within a minute.')
+            ->visible(fn (): bool => PanelAccess::allows('approve') && $this->isWithheld())
+            ->action(function (PublishResultAction $publish): void {
+                $version = $this->loadedDetail()->version;
+
+                $this->performAndNotify('Result scheduled for publication', fn (): ResultVersionData => $publish->execute(PanelActor::current(), new PublishResultData($version->id, $version->versionNumber)));
+            });
+    }
+
+    private function isWithheld(): bool
+    {
+        $detail = $this->detail();
+
+        if (! $detail instanceof ReviewDetailData) {
+            return false;
+        }
+
+        $version = $detail->version;
+
+        return PublicationStatus::forVersion($version->roundId, $version->state, $version->releaseAt, $version->publishedAt) === PublicationStatus::NotPublished;
+    }
+
+    /**
+     * @return list<Checkbox>
+     */
+    private function publishField(): array
+    {
+        if ($this->loadedDetail()->version->roundId !== null) {
+            return [];
+        }
+
+        return [
+            Checkbox::make('publish')
+                ->label('Publish after the release delay')
+                ->helperText('Leave ticked to publish as usual. Untick to verify the result without publishing it. Staff still see it and it counts in the standings, and you can publish it later.')
+                ->default(true),
+        ];
+    }
+
+    /**
+     * @param  array<mixed, mixed>  $data
+     */
+    private function shouldPublish(array $data): bool
+    {
+        return ($data['publish'] ?? true) !== false;
     }
 
     private function rejectAction(): Action
@@ -476,14 +545,14 @@ final class ReviewPage extends Page
             ->label('Correct and approve')
             ->icon(Heroicon::OutlinedPencilSquare)
             ->modalDescription('Change the ranks, scores or statuses. The submitted version stays in the history and a before and after record is saved.')
-            ->schema(fn (): array => [EntryFormData::repeater($this->loadedDetail()->entryLabels), $this->reasonField('Reason for the correction', ReasonRule::CORRECT_MINIMUM)])
+            ->schema(fn (): array => [EntryFormData::repeater($this->loadedDetail()->entryLabels), $this->reasonField('Reason for the correction', ReasonRule::CORRECT_MINIMUM), ...$this->publishField()])
             ->fillForm(fn (): array => ['entries' => EntryFormData::rows($this->loadedDetail()->version->entries)])
             ->visible(fn (): bool => PanelAccess::allows('correct') && $this->isIn([VersionState::UnderReview]))
             ->action(function (array $data, CorrectResultAction $correct): void {
                 $version = $this->loadedDetail()->version;
                 $entries = EntryFormData::entries($data['entries'] ?? null);
 
-                $corrected = $this->guarded(fn (): ResultVersionData => $correct->execute(PanelActor::current(), new CorrectResultData($version->id, $version->versionNumber, $entries, $this->textOf($data, 'reason'))));
+                $corrected = $this->guarded(fn (): ResultVersionData => $correct->execute(PanelActor::current(), new CorrectResultData($version->id, $version->versionNumber, $entries, $this->textOf($data, 'reason'), publish: $this->shouldPublish($data))));
 
                 $this->completeWith('Result corrected and approved', $corrected);
             });
@@ -508,6 +577,7 @@ final class ReviewPage extends Page
                     ->native(false)
                     ->required(),
                 $this->reasonField('Reason', ReasonRule::CORRECT_MINIMUM),
+                ...$this->publishField(),
             ])
             ->visible(fn (): bool => PanelAccess::allows('correct') && $this->isIn([VersionState::UnderReview]))
             ->action(function (array $data, CorrectResultAction $correct): void {
@@ -520,7 +590,7 @@ final class ReviewPage extends Page
                 }
 
                 $entries = RankAdjuster::withStatus($detail->version->entries, (int) $entryId, $status, $detail->event->forfeitPolicy);
-                $corrected = $this->guarded(fn (): ResultVersionData => $correct->execute(PanelActor::current(), new CorrectResultData($detail->version->id, $detail->version->versionNumber, $entries, $this->textOf($data, 'reason'))));
+                $corrected = $this->guarded(fn (): ResultVersionData => $correct->execute(PanelActor::current(), new CorrectResultData($detail->version->id, $detail->version->versionNumber, $entries, $this->textOf($data, 'reason'), publish: $this->shouldPublish($data))));
 
                 $this->completeWith('Entry marked and result approved', $corrected);
             });

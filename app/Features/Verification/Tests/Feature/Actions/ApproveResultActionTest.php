@@ -24,6 +24,7 @@ use App\Features\Verification\Tests\Support\Users;
 use App\Features\Verification\Tests\Support\VerificationWorld;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditRecorder;
+use Carbon\CarbonImmutable;
 use Database\Factories\DecisionFactory;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Thrown;
@@ -69,7 +70,7 @@ it('approves a result, releases it after the edition delay and makes it the offi
             && $dispatched->approvedByUserId === $tabulator->id
             && $dispatched->eventId === $event->eventId
             && $dispatched->editionId === $event->editionId
-            && $dispatched->releaseAt->toIso8601String() === '2026-12-14T08:00:00+00:00'
+            && $dispatched->releaseAt?->toIso8601String() === '2026-12-14T08:00:00+00:00'
             && $dispatched->corrected === false
             && $dispatched->roundId === null,
     );
@@ -106,6 +107,42 @@ it('uses the release delay of the event when it has one and the edition default 
     'event override shorter' => [15, 90, '2026-12-14T06:15:00+00:00'],
     'event override of zero releases at once' => [0, 90, '2026-12-14T06:00:00+00:00'],
 ]);
+
+it('withholds a final ranking from publication when the tabulator unticks publish', function (): void {
+    Event::fake([ResultApproved::class]);
+    VerificationWorld::freezeClock('2026-12-14 06:00:00');
+    $event = VerificationWorld::event(entries: 3);
+    $tabulator = Users::tabulator();
+    $versionId = VerificationWorld::version($event);
+    VerificationWorld::open($tabulator, $versionId);
+
+    $approved = verificationApproveAction()->execute($tabulator, new ApproveResultData($versionId, 1, publish: false));
+
+    expect($approved->state)->toBe(VersionState::Approved);
+    expect($approved->approvedAt?->toIso8601String())->toBe('2026-12-14T06:00:00+00:00');
+    expect($approved->releaseAt)->toBeNull();
+    expect(VerificationWorld::officialVersion($event->eventId))->toBe($versionId);
+    expect(resolve(StandingsQuery::class)->latest($event->editionId, StandingView::Official))->not->toBeNull();
+
+    $audit = AuditRows::all('result.approved');
+
+    expect($audit[0]['after'])->toHaveKey('release_at', null);
+
+    Event::assertDispatched(ResultApproved::class, static fn (ResultApproved $dispatched): bool => $dispatched->versionId === $versionId && ! $dispatched->releaseAt instanceof CarbonImmutable);
+});
+
+it('ignores the publish choice for a round result, which is never public', function (): void {
+    VerificationWorld::freezeClock('2026-12-14 06:00:00');
+    $event = VerificationWorld::event();
+    $roundId = VerificationWorld::round($event->eventId);
+    $tabulator = Users::tabulator();
+    $versionId = VerificationWorld::version($event, roundId: $roundId);
+    VerificationWorld::open($tabulator, $versionId);
+
+    $approved = verificationApproveAction()->execute($tabulator, new ApproveResultData($versionId, 1, publish: false));
+
+    expect($approved->releaseAt?->toIso8601String())->toBe('2026-12-14T08:00:00+00:00');
+});
 
 it('points the round at a round result and leaves the final ranking and the standings alone', function (): void {
     $event = VerificationWorld::event();

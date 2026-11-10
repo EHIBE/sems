@@ -4,9 +4,9 @@
 |---|---|
 | Topic | What changed between PRD v0.9 and the current docs, which defects were found, and which findings are still open |
 | Answers | What was wrong in v0.9. What was fixed and where it lives now. What was added. What was left open and why |
-| Owns IDs | `CL-01` to `CL-281` |
+| Owns IDs | `CL-01` to `CL-290` |
 | Related | [01-prd.md](01-prd.md), [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md) |
-| Status | One section per ticket, A to R. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. Section N is SEMS-18, 2026-11-02. Section O is SEMS-19, 2026-11-03. Section P is SEMS-20, 2026-11-06. Section Q is SEMS-32, 2026-11-08. Section R is SEMS-33, 2026-11-09. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
+| Status | One section per ticket, A to S. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. Section N is SEMS-18, 2026-11-02. Section O is SEMS-19, 2026-11-03. Section P is SEMS-20, 2026-11-06. Section Q is SEMS-32, 2026-11-08. Section R is SEMS-33, 2026-11-09. Section S is SEMS-34, 2026-11-10. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
 
 ## Version history
 
@@ -538,3 +538,18 @@ Found while writing and left as they are:
 | Stored notifications link to old panel paths | OI-146 |
 | Installed PWA names do not follow branding | OI-147 |
 | The Word SSDLC sets use the old names | OI-148, drift 49 in `CLAUDE.md` |
+
+## S. SEMS-34 not publish option for verified results
+
+The owner asked for an option for the tabulator not to post a verified result, with publishing as the default, and answered "use defaults" on 2026-11-10, adding that the ticked default publishes after the configured delay (120 minutes unless the organizer changes it) and that a publish-now action must be optional, not the primary one.
+
+| ID | Change | Where |
+|---|---|---|
+| CL-283 | D59, the withhold option and Publish now | [26-decisions.md](26-decisions.md) |
+| CL-284 | FR-VER-005 and FR-PUB-002 as built | [02-functional-requirements.md](02-functional-requirements.md) |
+| CL-285 | Meaning of `release_at` null on an official final ranking | [07-data-model.md](07-data-model.md) |
+| CL-286 | T4 note, the withhold and publish-later rules and the `result.release_scheduled` audit action | [11-verification-and-audit.md](11-verification-and-audit.md) |
+| CL-287 | The withheld approval notification text, PUB-01 | [13-notifications.md](13-notifications.md), [14-public-ranking.md](14-public-ranking.md) |
+| CL-288 | Who withholds and publishes, the modal checkbox, Publish now and the Publication badges | [15-roles-and-permissions.md](15-roles-and-permissions.md), [16-ux-and-ui.md](16-ux-and-ui.md) |
+| CL-289 | AB17, the end-to-end test row, the glossary term "Not published", OI-149 | [17-security.md](17-security.md), [20-testing.md](20-testing.md), [28-glossary.md](28-glossary.md), [27-open-items.md](27-open-items.md) |
+| CL-290 | The tabulator, organizer and publication guides and the result journey | [guides/role-tabulator.md](guides/role-tabulator.md), [guides/role-organizer.md](guides/role-organizer.md), [guides/role-publication.md](guides/role-publication.md), [guides/result-journey.md](guides/result-journey.md) |

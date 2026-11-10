@@ -125,6 +125,7 @@ Only `tabulator` can approve, reject, correct, lock, reopen or unlock. Verificat
 | Action | Allowed roles |
 |---|---|
 | Approve, reject, correct, lock, reopen a result, waive photos, unlock a judge, enter a judge's scores from a paper tally | `tabulator` |
+| Withhold a verified final ranking from publication, and publish it later with **Publish now** (D59) | `tabulator` (ability `verification.approve`, and `submissions.transition` for the write) |
 | Confirm a forfeit or no show as official | `tabulator` |
 | Report a forfeit | `volunteer`, `organizer`. As built only `volunteer` can: `ForfeitReportPolicy::report` and the only entry point, the volunteer API, admit volunteers (OI-82) |
 | Disqualify an entry | `tabulator` |

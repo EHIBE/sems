@@ -39,6 +39,7 @@ Judged events take a different first step. Each judge scores every entry in the 
 |---|---|
 | A volunteer spots a mistake within about 10 minutes | They edit the result in the app. The old version is kept as history |
 | COA finds a mistake before approving | COA corrects it with a reason. Staff screens show it as "Corrected and approved" |
+| The tabulator verifies a result but it must not go public yet | The tabulator unticks **Publish after the release delay**. The result counts for staff, shows **Not published**, and reaches the public page only after the tabulator uses **Publish now**. While a withheld correction waits, the public keeps the last published numbers |
 | A mistake is found after approval or release | COA **reopens** the result with a written justification, fixes it and approves it again. The public page shows a **Corrected** tag |
 | A judge needs to change locked scores | COA unlocks that judge's round with a reason, the judge changes and locks again, and the round is tabulated again |
 | An event is finished | COA **locks** it. It can only change again through a reopen |

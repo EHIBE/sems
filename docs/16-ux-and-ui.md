@@ -285,6 +285,8 @@ Queue (oldest first)                       Review: Basketball final
                                            [Reject]  [Correct]  [Approve]
 ```
 
+As built (SEMS-34, D59) the Approve, Correct and approve, and Forfeit or disqualify modals of a final ranking end with a checkbox **Publish after the release delay**, ticked by default, with the help text that unticking verifies the result without publishing it. Round results have no checkbox. A withheld result shows **Not published** in the Release fact of the review page and in the Release column of the event lifecycle page, and offers **Publish now**, a gray secondary header action with a confirmation, which is hidden for every other result. The result monitor (organizer) and the result feed (publication) have a **Publication** badge column on official final rankings: **Published** (green), **Release at 14 Dec 16:30** (blue) or **Not published** (gray), from one rule (`PublicationStatus`). The copied summary of a withheld result ends with "Not for publication." The release status widget counts withheld results as "N not published", and the upcoming releases widget leaves them out.
+
 **TVP live feed (SC-TVP-01)**
 
 ```

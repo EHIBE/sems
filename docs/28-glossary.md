@@ -64,6 +64,7 @@ The system names its roles generically (D55). The NDDU deployment labels them wi
 | Standings | Team points, and in Percentage mode the overall score, derived only from official final rankings |
 | Official, projected, released | The three standings views: approved or locked only, plus submitted and under review, and published only (the public page) |
 | Verified | The label TVP and the notifications use for a result in state Approved or Locked. The state name is Approved |
+| Not published | A verified final ranking that the tabulator withheld from publication: Approved or Locked with no `release_at`. It counts for staff and never reaches the public until **Publish now** (D59). Its siblings are **Release at** (scheduled) and **Published** |
 | Unlock (round) | COA reopens a judge's locked round, with a reason. The judge's next edits become the next revision |
 | Unlock (handle) | SSG or JPG clears a PIN lockout on a judge handle |
 | Forfeit, disqualified, no show | Entry statuses that earn 0 points and no rank |

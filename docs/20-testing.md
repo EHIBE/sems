@@ -49,7 +49,7 @@ Each feature keeps its own `Tests/Support` folder with a "world" builder (for ex
 
 | File | Flow |
 |---|---|
-| `EndToEndTest.php` | A rank result goes from the volunteer API through COA approval and the release delay to the public snapshot and page, and a result nobody approved never reaches the snapshot |
+| `EndToEndTest.php` | A rank result goes from the volunteer API through COA approval and the release delay to the public snapshot and page, and a result nobody approved never reaches the snapshot, and a result the tabulator withheld reaches it only after **Publish now** (SEMS-34) |
 | `JudgedPathTest.php` | A judged event goes from PIN login through blind scoring and lock to a COA decision. Judge tokens stay off the volunteer and review surfaces. A wrong PIN and an unknown handle answer alike. No clear-text PIN is stored. Scores outside the scale write nothing |
 | `DemoRehearsalSeederTest.php` | The demo seeder builds one rehearsal edition, stores no clear-text secret, leaves the reference data alone, and `sems:rehearsal:reset` clears the results and keeps the scenario |
 | `Shared/ScheduleTest.php` | The nightly `backup:run` (with `--isolated`) and `backup:clean` run at 02:00 and 02:30 in Asia/Manila and never overlap. The release and the claim expiry run every minute without overlap |

@@ -17,6 +17,7 @@ use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\Role;
 use Database\Factories\UserFactory;
 use Filament\Facades\Filament;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
@@ -73,6 +74,22 @@ function releaseWidget(string $widget): Testable
 {
     return Livewire::test($widget);
 }
+
+it('counts a withheld final ranking as not published and keeps it out of the upcoming releases', function (): void {
+    releaseWidgetSignIn(Role::Publication, 'publication');
+    $world = PublicRankingWorld::activeReal();
+    $event = releaseWidgetApprove($world, 'Basketball', '2026-12-14 09:00:00');
+    DB::table('result_versions')->where('event_id', $event['event'])->update(['release_at' => null]);
+    releaseWidgetRecompute($world);
+
+    releaseWidget(PublicationReleaseStatusWidget::class)
+        ->assertSee('0 of 1')
+        ->assertSee('0 waiting for release, 1 not published');
+
+    releaseWidget(PublicationUpcomingReleasesWidget::class)
+        ->assertDontSee('Basketball')
+        ->assertSee('Nothing is waiting for release');
+});
 
 it('lists an approved final ranking that waits for its release time', function (string $widget, Role $role, string $panel): void {
     releaseWidgetSignIn($role, $panel);

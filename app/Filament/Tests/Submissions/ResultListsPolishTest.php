@@ -10,6 +10,7 @@ use App\Filament\Organizer\Resources\ResultMonitor\Pages\ListResultMonitor;
 use App\Filament\Organizer\Resources\ResultMonitor\ResultMonitorResource;
 use App\Filament\Publication\Resources\ResultFeed\Pages\ListResultFeed;
 use App\Filament\Publication\Resources\ResultFeed\ResultFeedResource;
+use Carbon\CarbonImmutable;
 use Database\Factories\CategoryFactory;
 use Database\Factories\ResultVersionFactory;
 use Database\Factories\UserFactory;
@@ -78,6 +79,20 @@ describe('result monitor', function (): void {
 
         $component->assertTableColumnFormattedStateSet('state', 'Under review', $version);
     });
+
+    it('tells a published, a scheduled and a withheld final ranking apart and leaves the rest blank', function (): void {
+        $factory = ResultVersionFactory::new();
+        $published = $factory->forEvent(SubmissionsWorld::event(entries: 2)->eventId)->approved()->published()->createOne();
+        $scheduled = $factory->forEvent(SubmissionsWorld::event(entries: 2)->eventId)->approved(releaseAt: CarbonImmutable::parse('2026-12-14 08:30:00', 'UTC'))->createOne();
+        $withheld = $factory->forEvent(SubmissionsWorld::event(entries: 2)->eventId)->approved()->state(['release_at' => null])->createOne();
+        $pending = $factory->forEvent(SubmissionsWorld::event(entries: 2)->eventId)->underReview()->createOne();
+
+        Livewire::test(ListResultMonitor::class)
+            ->assertTableColumnStateSet('publication', 'Published', $published)
+            ->assertTableColumnStateSet('publication', 'Release at 14 Dec 16:30', $scheduled)
+            ->assertTableColumnStateSet('publication', 'Not published', $withheld)
+            ->assertTableColumnStateSet('publication', '', $pending);
+    });
 });
 
 describe('result feed', function (): void {
@@ -108,5 +123,14 @@ describe('result feed', function (): void {
             ->assertSee('VERIFIED');
 
         $component->assertTableColumnStateSet('category', 'Sports', $version);
+    });
+
+    it('shows a withheld result as verified and not published and marks its summary not for publication', function (): void {
+        $version = ResultVersionFactory::new()->forEvent(SubmissionsWorld::event(entries: 2)->eventId)->approved()->state(['release_at' => null])->createOne();
+
+        Livewire::test(ListResultFeed::class)
+            ->assertSee('VERIFIED')
+            ->assertTableColumnStateSet('publication', 'Not published', $version)
+            ->assertSee('Not for publication.', false);
     });
 });

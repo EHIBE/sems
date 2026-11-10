@@ -16,6 +16,7 @@ use Database\Factories\CategoryFactory;
 use Database\Factories\EditionFactory;
 use Database\Factories\EventFactory;
 use Filament\Facades\Filament;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 
 use function Pest\Laravel\actingAs;
@@ -87,6 +88,17 @@ it('offers lock only for approved or published events and reopen for every offic
         ->assertTableActionHidden('lock', (string) $submitted->eventId)
         ->assertTableActionHidden('reopen', (string) $submitted->eventId)
         ->assertTableActionVisible('review', (string) $submitted->eventId);
+});
+
+it('says not published for an official result that the tabulator withheld', function (): void {
+    $withheld = verificationLifecycleEvent('Echo withheld');
+    $versionId = VerificationWorld::version($withheld, VersionState::Approved);
+    DB::table('result_versions')->where('id', $versionId)->update(['release_at' => null]);
+    VerificationWorld::point($withheld->eventId, $versionId);
+    actingAs(Users::with(Role::Tabulator));
+
+    Livewire::test(EventLifecyclePage::class)
+        ->assertTableColumnStateSet('release', 'Not published', (string) $withheld->eventId);
 });
 
 it('locks an event from the lifecycle page', function (): void {

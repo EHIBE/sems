@@ -81,6 +81,22 @@ it('approves a corrected copy, supersedes the original and makes the copy offici
     );
 });
 
+it('withholds a corrected final ranking from publication when the tabulator unticks publish', function (): void {
+    VerificationWorld::freezeClock('2026-12-14 06:00:00');
+    $event = VerificationWorld::event();
+    [$bc, $ceat, $ceas] = $event->entryIds;
+    $tabulator = Users::tabulator();
+    $original = VerificationWorld::version($event);
+    VerificationWorld::open($tabulator, $original);
+
+    $corrected = verificationCorrectAction()->execute($tabulator, new CorrectResultData($original, 1, VerificationWorld::ranking($ceat, $bc, $ceas), VERIFICATION_CORRECTION_REASON, publish: false));
+
+    expect($corrected->state)->toBe(VersionState::Approved);
+    expect($corrected->approvedAt)->not->toBeNull();
+    expect($corrected->releaseAt)->toBeNull();
+    expect(VerificationWorld::officialVersion($event->eventId))->toBe($corrected->id);
+});
+
 it('lists what the correction changed, by team code and without any volunteer name', function (): void {
     Event::fake([ResultCorrected::class]);
     $event = VerificationWorld::event();
