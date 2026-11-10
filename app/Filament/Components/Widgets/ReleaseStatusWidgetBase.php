@@ -146,12 +146,13 @@ abstract class ReleaseStatusWidgetBase extends Widget
      */
     private function results(ReleaseOverviewData $overview): array
     {
-        $isDone = $overview->waitingCount() === 0;
+        $isDone = $overview->waitingCount() === 0 && $overview->withheldCount === 0;
+        $withheld = $overview->withheldCount === 0 ? '' : ', '.$overview->withheldCount.' not published';
 
         return $this->row(
             'Results released',
             $overview->releasedCount.' of '.$overview->totalCount(),
-            $overview->waitingCount().' waiting for release',
+            $overview->waitingCount().' waiting for release'.$withheld,
             $isDone ? 'success' : 'info',
             $isDone ? Heroicon::OutlinedCheckCircle : Heroicon::OutlinedClock,
         );

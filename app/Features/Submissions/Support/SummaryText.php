@@ -83,6 +83,10 @@ final readonly class SummaryText
     {
         $decision = $input->at instanceof CarbonImmutable ? "{$verb} by {$this->tabulatorLabel} at {$this->time($input->at)}." : "{$verb} by {$this->tabulatorLabel}.";
 
+        if ($input->withheld) {
+            return "{$decision} Not for publication.";
+        }
+
         if (! $input->releaseAt instanceof CarbonImmutable) {
             return $decision;
         }

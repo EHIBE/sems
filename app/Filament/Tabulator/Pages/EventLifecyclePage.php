@@ -7,6 +7,7 @@ namespace App\Filament\Tabulator\Pages;
 use App\Features\Editions\Contracts\CurrentEdition;
 use App\Features\Submissions\Contracts\ResultVersions;
 use App\Features\Submissions\DTOs\ResultVersionData;
+use App\Features\Submissions\Support\PublicationStatus;
 use App\Features\Verification\Actions\LockEventAction;
 use App\Features\Verification\Actions\ReopenResultAction;
 use App\Features\Verification\DTOs\LifecycleRowData;
@@ -171,10 +172,19 @@ final class EventLifecyclePage extends Page implements HasTable
             'stage_color' => StateColors::stage($row->stage),
             'latest_version_id' => $row->latestVersionId,
             'official_version_id' => $row->officialVersionId,
-            'release' => DisplayTimezone::format($row->releaseAt),
+            'release' => $this->releaseText($row),
             'published' => DisplayTimezone::format($row->publishedAt),
             'locked' => DisplayTimezone::format($row->lockedAt),
         ];
+    }
+
+    private function releaseText(LifecycleRowData $row): string
+    {
+        if ($row->officialVersionId === null || PublicationStatus::of($row->releaseAt, $row->publishedAt) !== PublicationStatus::NotPublished) {
+            return DisplayTimezone::format($row->releaseAt);
+        }
+
+        return PublicationStatus::NotPublished->label(null);
     }
 
     private function reviewAction(): Action

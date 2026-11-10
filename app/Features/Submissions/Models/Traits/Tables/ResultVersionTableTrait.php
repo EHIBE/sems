@@ -7,6 +7,7 @@ namespace App\Features\Submissions\Models\Traits\Tables;
 use App\Features\Submissions\Enums\VersionState;
 use App\Features\Submissions\Models\ResultVersion;
 use App\Features\Submissions\Support\DisplayTime;
+use App\Features\Submissions\Support\PublicationStatus;
 use App\Features\Submissions\Support\SummaryInput;
 use App\Features\Submissions\Support\SummaryLine;
 use App\Features\Submissions\Support\SummaryTag;
@@ -67,6 +68,7 @@ trait ResultVersionTableTrait
                 ->badge()
                 ->description(fn (ResultVersion $record): ?View => ResultPath::of($record))
                 ->sortable(),
+            self::publicationColumn(),
             TextColumn::make('submitted_at')
                 ->label('Age')
                 ->state(fn (ResultVersion $record, Clock $clock): string => self::age($record, $clock))
@@ -115,6 +117,7 @@ trait ResultVersionTableTrait
                 ->icon(fn (ResultVersion $record): ?Heroicon => self::tagIcon($record))
                 ->color(fn (ResultVersion $record): string => self::tagColor($record))
                 ->description(fn (ResultVersion $record): ?View => ResultPath::of($record)),
+            self::publicationColumn(),
             TextColumn::make('event_name')
                 ->label('Event')
                 ->description(fn (ResultVersion $record, ResultListingContext $context): string => $context->categoryName($record->event_id))
@@ -163,6 +166,20 @@ trait ResultVersionTableTrait
                 ->schema([DatePicker::make('day')->label('Day')])
                 ->query(self::onDay(...)),
         ];
+    }
+
+    private static function publicationColumn(): TextColumn
+    {
+        return TextColumn::make('publication')
+            ->label('Publication')
+            ->badge()
+            ->state(fn (ResultVersion $record): string => self::publication($record)?->label($record->release_at) ?? '')
+            ->color(fn (ResultVersion $record): string => self::publication($record)?->color() ?? 'gray');
+    }
+
+    private static function publication(ResultVersion $record): ?PublicationStatus
+    {
+        return PublicationStatus::forVersion($record->round_id, $record->state, $record->release_at, $record->published_at);
     }
 
     private static function age(ResultVersion $record, Clock $clock): string
@@ -255,6 +272,7 @@ trait ResultVersionTableTrait
             lines: self::lines($record, $context),
             at: $tag === SummaryTag::Submitted ? $record->submitted_at : $record->approved_at,
             releaseAt: $record->release_at,
+            withheld: self::publication($record) === PublicationStatus::NotPublished,
         );
     }
 

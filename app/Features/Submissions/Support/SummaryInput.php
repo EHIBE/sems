@@ -19,5 +19,6 @@ final readonly class SummaryInput
         public array $lines,
         public ?CarbonImmutable $at,
         public ?CarbonImmutable $releaseAt,
+        public bool $withheld = false,
     ) {}
 }
