@@ -38,6 +38,8 @@ function focusMain(): void {
         :class="
             cn(
                 'bg-page text-fg flex min-h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]',
+                $slots.nav &&
+                    'lg:grid lg:grid-cols-[minmax(0,1fr)_15rem_minmax(0,57rem)_minmax(0,1fr)] lg:grid-rows-[auto_1fr]',
                 props.class,
             )
         "
@@ -49,12 +51,12 @@ function focusMain(): void {
         >
             {{ skipLabel }}
         </a>
-        <div class="sticky top-0 z-30">
+        <div class="sticky top-0 z-30 lg:col-span-full">
             <header
                 class="bg-infield text-infield-ink border-infield-deep [&_:focus-visible]:outline-infield-ink border-b pt-[env(safe-area-inset-top)]"
             >
                 <div
-                    class="mx-auto flex min-h-14 w-full max-w-3xl items-center gap-2 px-4 md:px-6"
+                    class="mx-auto flex min-h-14 w-full max-w-3xl items-center gap-2 px-4 md:px-6 lg:max-w-6xl lg:px-10"
                 >
                     <slot name="leading" />
                     <slot v-if="brand || $slots.brand" name="brand">
@@ -105,16 +107,22 @@ function focusMain(): void {
             ref="main"
             tabindex="-1"
             class="mx-auto w-full max-w-3xl min-w-0 flex-1 px-4 py-4 outline-none md:px-6 md:py-6"
-            :class="$slots.nav ? 'pb-6' : 'pb-10'"
+            :class="
+                $slots.nav
+                    ? 'pb-6 lg:col-start-3 lg:row-start-2 lg:max-w-none lg:px-10 lg:py-8'
+                    : 'pb-10 lg:max-w-6xl lg:px-10 lg:py-8'
+            "
         >
             <slot />
         </main>
         <nav
             v-if="$slots.nav"
             :aria-label="navLabel"
-            class="border-border-subtle bg-surface-raised sticky bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)]"
+            class="border-border-subtle bg-surface-raised sticky bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)] lg:static lg:col-start-2 lg:row-start-2 lg:border-t-0 lg:border-r lg:pb-0"
         >
-            <div class="mx-auto flex w-full max-w-3xl min-w-0">
+            <div
+                class="mx-auto flex w-full max-w-3xl min-w-0 lg:sticky lg:top-20 lg:mx-0 lg:max-w-none lg:flex-col lg:gap-1 lg:p-3"
+            >
                 <slot name="nav" />
             </div>
         </nav>
@@ -122,7 +130,7 @@ function focusMain(): void {
             v-if="toasts"
             :class="
                 $slots.nav
-                    ? 'pb-20 supports-[padding:max(0px)]:pb-[calc(5rem+env(safe-area-inset-bottom))]'
+                    ? 'pb-20 supports-[padding:max(0px)]:pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-4 lg:supports-[padding:max(0px)]:pb-4'
                     : undefined
             "
         />
