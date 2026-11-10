@@ -680,6 +680,29 @@ describe('score entry for screen readers', () => {
         expect(html).not.toContain('data-testid="from-cache"');
     });
 
+    it('puts the criteria beside a sticky total pane on a laptop and shows nothing extra', async () => {
+        const { html } = await renderPath(
+            createWorld(),
+            '/rounds/7/entries/31',
+            {
+                prepare: async (pinia) => {
+                    await open(pinia);
+                },
+            },
+        );
+        const [panes] = tagsWith(html, 'data-testid="entry-panes"');
+        const [total] = tagsWith(html, 'data-pane="total"');
+
+        expect(panes).toContain('lg:grid-cols-[2fr_1fr]');
+        expect(tagsWith(html, 'data-pane="criteria"')[0]).toContain('contents');
+        expect(total).toContain('contents');
+        expect(total).toContain('lg:sticky');
+        expect(html.indexOf('data-testid="criteria"')).toBeLessThan(
+            html.indexOf('data-pane="total"'),
+        );
+        expect(tagsWith(html, 'data-testid="criteria"')).toHaveLength(1);
+    });
+
     it('sets each criterion as one row with its weight beside the name', async () => {
         const { html, text } = await renderPath(
             createWorld(),
