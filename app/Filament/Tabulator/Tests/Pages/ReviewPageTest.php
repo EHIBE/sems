@@ -179,6 +179,87 @@ it('approves the result and shows the new state', function (): void {
     expect(VerificationWorld::officialVersion($event->eventId))->toBe($versionId);
 });
 
+it('approves without publishing when the box is unticked and publishes later from the page', function (): void {
+    VerificationWorld::freezeClock('2026-12-14 06:00:00');
+    $event = VerificationWorld::event();
+    $versionId = VerificationWorld::version($event);
+    verificationTabulatorViewing();
+
+    $component = Livewire::test(ReviewPage::class, ['version' => $versionId])
+        ->callAction('open')
+        ->assertActionHidden('publish')
+        ->callAction('approve', ['publish' => false])
+        ->assertNotified('Result approved')
+        ->assertSee('Not published')
+        ->assertActionVisible('publish');
+
+    expect(VerificationWorld::versionData($versionId)->releaseAt)->toBeNull();
+
+    $component->callAction('publish')
+        ->assertNotified('Result scheduled for publication')
+        ->assertActionHidden('publish');
+
+    expect(VerificationWorld::versionData($versionId)->releaseAt?->toIso8601String())->toBe('2026-12-14T06:00:00+00:00');
+});
+
+it('publishes after the release delay when the box is left ticked', function (): void {
+    VerificationWorld::freezeClock('2026-12-14 06:00:00');
+    $event = VerificationWorld::event();
+    $versionId = VerificationWorld::version($event);
+    verificationTabulatorViewing();
+
+    Livewire::test(ReviewPage::class, ['version' => $versionId])
+        ->callAction('open')
+        ->mountAction('approve')
+        ->assertSchemaStateSet(['publish' => true], 'mountedActionSchema0')
+        ->callMountedAction()
+        ->assertActionHidden('publish');
+
+    expect(VerificationWorld::versionData($versionId)->releaseAt?->toIso8601String())->toBe('2026-12-14T08:00:00+00:00');
+});
+
+it('corrects and approves without publishing when the box is unticked', function (): void {
+    $event = VerificationWorld::event();
+    [$bc, $ceat, $ceas] = $event->entryIds;
+    verificationTabulatorViewing();
+    $versionId = VerificationWorld::version($event);
+
+    Livewire::test(ReviewPage::class, ['version' => $versionId])
+        ->callAction('open')
+        ->callAction('correct', ['entries' => verificationRowsRanked($event, $ceat, $bc, $ceas), 'reason' => 'The sheet photo shows CEAT first.', 'publish' => false])
+        ->assertHasNoActionErrors();
+
+    expect(VerificationWorld::versionData(VerificationWorld::newestVersionId($event->eventId))->releaseAt)->toBeNull();
+});
+
+it('offers no publish choice for a round result and still schedules its release time', function (): void {
+    VerificationWorld::freezeClock('2026-12-14 06:00:00');
+    $event = VerificationWorld::event();
+    $versionId = VerificationWorld::version($event, roundId: VerificationWorld::round($event->eventId));
+    verificationTabulatorViewing();
+
+    Livewire::test(ReviewPage::class, ['version' => $versionId])
+        ->callAction('open')
+        ->mountAction('approve')
+        ->assertDontSee('Publish after the release delay')
+        ->callMountedAction();
+
+    expect(VerificationWorld::versionData($versionId)->releaseAt?->toIso8601String())->toBe('2026-12-14T08:00:00+00:00');
+});
+
+it('hides the publish action from a forged call on a scheduled result', function (): void {
+    $event = VerificationWorld::event();
+    $versionId = VerificationWorld::version($event, VersionState::Approved);
+    verificationTabulatorViewing();
+
+    Livewire::test(ReviewPage::class, ['version' => $versionId])
+        ->assertActionHidden('publish')
+        ->call('mountAction', 'publish')
+        ->assertActionNotMounted('publish');
+
+    expect(AuditRows::all('result.release_scheduled'))->toBe([]);
+});
+
 it('tells the member why approval is blocked until the photos arrive and lets them waive the photos', function (): void {
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event, photosExpected: 2);
