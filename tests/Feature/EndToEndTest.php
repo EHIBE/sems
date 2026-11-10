@@ -10,8 +10,10 @@ use App\Features\Standings\Contracts\StandingsQuery;
 use App\Features\Standings\Enums\StandingView;
 use App\Features\Verification\Actions\ApproveResultAction;
 use App\Features\Verification\Actions\OpenResultAction;
+use App\Features\Verification\Actions\PublishResultAction;
 use App\Features\Verification\DTOs\ApproveResultData;
 use App\Features\Verification\DTOs\OpenResultData;
+use App\Features\Verification\DTOs\PublishResultData;
 use Carbon\CarbonImmutable;
 use Database\Factories\EditionFactory;
 use Database\Factories\EventEntryFactory;
@@ -224,4 +226,41 @@ it('keeps a result that nobody approved out of the public snapshot however long 
 
     expect(DB::table('published_snapshots')->count())->toBe(0);
     get('/board/standings.json')->assertNotFound();
+});
+
+it('keeps a withheld result off every public surface until the tabulator publishes it', function (): void {
+    $world = endToEndWorld();
+    Carbon::setTestNow(CarbonImmutable::parse('2026-12-14 14:05:00', 'Asia/Manila'));
+
+    $token = endToEndText(postJson('/api/v1/auth/volunteer/login', ['username' => 'vic', 'password' => 'password'])->json('token'));
+    $key = (string) Str::uuid();
+
+    resolve(AuthManager::class)->forgetGuards();
+    $versionId = endToEndNumber(withToken($token)->withHeaders(['Idempotency-Key' => $key])
+        ->postJson('/api/v1/volunteer/events/'.$world['event'].'/results', endToEndResult($world['entries'], ['BC', 'CEAT', 'CEAS', 'CHS', 'SHS'], $key))
+        ->assertCreated()
+        ->json('id'));
+
+    $tabulator = $world['tabulator']->toActorData();
+    resolve(OpenResultAction::class)->execute($tabulator, new OpenResultData($versionId, 1));
+    resolve(ApproveResultAction::class)->execute($tabulator, new ApproveResultData($versionId, 1, publish: false));
+
+    expect(resolve(StandingsQuery::class)->latest($world['edition']->id, StandingView::Official)?->rows[0]->teamCode)->toBe('BC');
+
+    Carbon::setTestNow(CarbonImmutable::parse('2026-12-20 09:00:00', 'Asia/Manila'));
+    endToEndRelease();
+
+    expect(DB::table('published_snapshots')->count())->toBe(0);
+    expect(DB::table('result_versions')->where('id', $versionId)->value('published_at'))->toBeNull();
+
+    get('/board/standings.json')->assertNotFound();
+    getJson('/api/v1/public/standings')->assertNotFound();
+
+    resolve(PublishResultAction::class)->execute($tabulator, new PublishResultData($versionId, 1));
+    endToEndRelease();
+
+    expect(DB::table('published_snapshots')->count())->toBe(1);
+    expect(DB::table('result_versions')->where('id', $versionId)->value('published_at'))->not->toBeNull();
+    get('/board/standings.json')->assertOk()->assertJsonPath('standings.0.team.code', 'BC');
+    getJson('/api/v1/public/standings')->assertOk()->assertJsonPath('standings.0.team.code', 'BC');
 });
