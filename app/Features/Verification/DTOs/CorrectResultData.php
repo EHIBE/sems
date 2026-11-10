@@ -17,5 +17,6 @@ final readonly class CorrectResultData
         public array $entries,
         public ?string $reason,
         public ?string $remarks = null,
+        public bool $publish = true,
     ) {}
 }

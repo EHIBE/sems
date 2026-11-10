@@ -3,8 +3,11 @@
 declare(strict_types=1);
 
 use App\Features\Scoring\Enums\EntryStatus;
+use App\Features\Submissions\Contracts\OfficialResults;
+use App\Features\Submissions\Contracts\ReleasableResults;
 use App\Features\Submissions\DTOs\ResultEntryData;
 use App\Features\Submissions\DTOs\ResultVersionData;
+use App\Features\Submissions\Enums\ResultView;
 use App\Features\Submissions\Enums\VersionState;
 use App\Features\Submissions\Exceptions\VersionConflictException;
 use App\Features\Verification\Actions\ApproveResultAction;
@@ -28,6 +31,7 @@ use App\Features\Verification\Tests\Support\Users;
 use App\Features\Verification\Tests\Support\VerificationWorld;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditRecorder;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Thrown;
 
@@ -213,6 +217,26 @@ it('approves the revision, supersedes the old official result and moves the poin
             && $dispatched->approvedByUserId === $tabulator->id
             && $dispatched->corrected === false,
     );
+});
+
+it('keeps the last published numbers public while a withheld revision waits', function (): void {
+    VerificationWorld::freezeClock('2026-12-14 10:00:00');
+    $event = VerificationWorld::event();
+    [$bc, $ceat, $ceas] = $event->entryIds;
+    $tabulator = Users::tabulator();
+    $official = VerificationWorld::version($event, VersionState::Approved, publishedAt: CarbonImmutable::parse('2026-12-14 09:00:00', 'UTC'));
+    VerificationWorld::point($event->eventId, $official);
+    $revision = verificationReopenAction()->execute($tabulator, new ReopenResultData($official, 1, VERIFICATION_REOPEN_JUSTIFICATION, VerificationWorld::ranking($ceat, $bc, $ceas)));
+
+    $approved = resolve(ApproveResultAction::class)->execute($tabulator, new ApproveResultData($revision->id, 2, publish: false));
+
+    $results = resolve(OfficialResults::class);
+
+    expect($approved->releaseAt)->toBeNull();
+    expect(VerificationWorld::stateOf($official))->toBe('superseded');
+    expect($results->forEvents([$event->eventId], ResultView::Official)[$event->eventId]->versionId)->toBe($revision->id);
+    expect($results->forEvents([$event->eventId], ResultView::Released)[$event->eventId]->versionId)->toBe($official);
+    expect(resolve(ReleasableResults::class)->dueVersionIds($event->editionId, CarbonImmutable::parse('2026-12-15 10:00:00', 'UTC')))->toBe([]);
 });
 
 it('supersedes a locked official result when its revision is approved and keeps the event unlocked', function (): void {

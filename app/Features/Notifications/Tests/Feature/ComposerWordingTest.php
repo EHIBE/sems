@@ -85,6 +85,14 @@ it('adds the release date when the release falls on another day', function (): v
     expect(Plans::message(Plans::compose($event), 'publication')->summary)->toBe('Basketball final ranking verified. Public release at 15 Dec, 16:05.');
 });
 
+it('says a withheld final ranking is not scheduled for public release', function (): void {
+    $world = MatrixWorld::create();
+    $event = new ResultApproved($world->editionId, $world->eventId, null, MatrixWorld::VERSION_ID, 1, $world->tabulator, $world->owner, null, false);
+
+    expect(Plans::message(Plans::compose($event), 'publication')->summary)->toBe('Basketball final ranking verified. Not scheduled for public release.');
+    expect(Plans::message(Plans::compose($event), 'volunteer')->summary)->toBe('Basketball final ranking verified. Not scheduled for public release.');
+});
+
 it('mentions a correction and leaves the release out for a round result', function (): void {
     $world = MatrixWorld::create();
     $corrected = new ResultApproved($world->editionId, $world->eventId, null, MatrixWorld::VERSION_ID, 3, $world->tabulator, $world->owner, CarbonImmutable::parse('2026-12-14 08:05:00', 'UTC'), true);

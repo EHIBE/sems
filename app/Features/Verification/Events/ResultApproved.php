@@ -17,7 +17,7 @@ final readonly class ResultApproved implements ShouldDispatchAfterCommit
         public int $versionNumber,
         public int $approvedByUserId,
         public ?int $volunteerUserId,
-        public CarbonImmutable $releaseAt,
+        public ?CarbonImmutable $releaseAt,
         public bool $corrected,
     ) {}
 }

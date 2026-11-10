@@ -68,8 +68,9 @@ final readonly class ApproveResultAction
         $this->claims->ensureAvailableTo($version, $userId);
         $this->photos->ensureReady($version);
 
-        $releaseAt = $this->releaseAt->for($event);
-        $approved = $this->transition->execute($actor, new TransitionData($version->id, $input->expectedVersionNumber, VersionTransition::Approve, $releaseAt));
+        $withheld = $this->releaseAt->isWithheld($version, $input->publish);
+        $releaseAt = $withheld ? null : $this->releaseAt->for($event);
+        $approved = $this->transition->execute($actor, new TransitionData($version->id, $input->expectedVersionNumber, VersionTransition::Approve, $releaseAt, withheld: $withheld));
 
         $this->claims->drop($approved->id);
         $this->official->adopt($actor, $approved, $event->editionId);
@@ -85,8 +86,9 @@ final readonly class ApproveResultAction
         $this->photos->ensureReady($version);
 
         $previous = $this->previous->of($version);
-        $releaseAt = $this->releaseAt->for($event);
-        $approved = $this->transition->execute($actor, new TransitionData($version->id, $input->expectedVersionNumber, VersionTransition::ApproveRevision, $releaseAt));
+        $withheld = $this->releaseAt->isWithheld($version, $input->publish);
+        $releaseAt = $withheld ? null : $this->releaseAt->for($event);
+        $approved = $this->transition->execute($actor, new TransitionData($version->id, $input->expectedVersionNumber, VersionTransition::ApproveRevision, $releaseAt, withheld: $withheld));
 
         $this->decisions->record($approved->id, VerificationDecision::ReopenApproved, $userId, VersionState::Reopened, VersionState::Approved);
 
@@ -100,7 +102,7 @@ final readonly class ApproveResultAction
         return $approved;
     }
 
-    private function announce(int $userId, ResultVersionData $approved, EventData $event, CarbonImmutable $releaseAt, ?int $volunteerUserId): void
+    private function announce(int $userId, ResultVersionData $approved, EventData $event, ?CarbonImmutable $releaseAt, ?int $volunteerUserId): void
     {
         $this->dispatcher->dispatch(new ResultApproved(
             editionId: $event->editionId,
