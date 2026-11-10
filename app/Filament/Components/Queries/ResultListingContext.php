@@ -135,13 +135,16 @@ final class ResultListingContext
     public function entryCodes(int $eventId): array
     {
         if (! isset($this->entryCodes[$eventId])) {
-            $codes = [];
+            $eventIds = $this->withEditionEvents($eventId);
+            $entries = $this->catalog->entriesForEvents($eventIds);
 
-            foreach ($this->catalog->entries($eventId) as $entry) {
-                $codes[$entry->id] = $this->codeOf($entry);
+            foreach ($eventIds as $id) {
+                $this->entryCodes[$id] = [];
+
+                foreach ($entries[$id] ?? [] as $entry) {
+                    $this->entryCodes[$id][$entry->id] = $this->codeOf($entry);
+                }
             }
-
-            $this->entryCodes[$eventId] = $codes;
         }
 
         return $this->entryCodes[$eventId];
@@ -182,13 +185,16 @@ final class ResultListingContext
     private function roundNamesOf(int $eventId): array
     {
         if (! isset($this->roundNames[$eventId])) {
-            $names = [];
+            $eventIds = $this->withEditionEvents($eventId);
+            $rounds = $this->rounds->forEvents($eventIds);
 
-            foreach ($this->rounds->forEvent($eventId) as $round) {
-                $names[$round->id] = $round->name;
+            foreach ($eventIds as $id) {
+                $this->roundNames[$id] = [];
+
+                foreach ($rounds[$id] ?? [] as $round) {
+                    $this->roundNames[$id][$round->id] = $round->name;
+                }
             }
-
-            $this->roundNames[$eventId] = $names;
         }
 
         return $this->roundNames[$eventId];
@@ -206,6 +212,14 @@ final class ResultListingContext
         foreach ($this->actors->byIds($userIds) as $id => $actor) {
             $this->actorNames[$id] = $actor->name;
         }
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function withEditionEvents(int $eventId): array
+    {
+        return array_values(array_unique([...$this->eventIds(), $eventId]));
     }
 
     private function codeOf(EntryData $entry): string

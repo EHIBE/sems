@@ -268,3 +268,24 @@ it('looks the entries of an event up once however many versions it has', functio
 
     expect($many - $few)->toBeLessThanOrEqual(1);
 });
+
+it('reads the feed of many events with the same number of queries as the feed of one', function (): void {
+    $addEvent = static function (): void {
+        $event = SubmissionsWorld::event(entries: 3);
+        ResultVersionFactory::new()->forEvent($event->eventId)->numbered(1)->rejected()->withClientUuid(null)->withRankedEntries(...$event->entryIds)->createOne();
+    };
+
+    $addEvent();
+    app()->forgetScopedInstances();
+    $few = QueryCounter::during(fn () => Livewire::test(ListResultFeed::class)->assertCountTableRecords(1));
+
+    foreach (range(1, 10) as $ignored) {
+        $addEvent();
+    }
+
+    app()->forgetScopedInstances();
+    $many = QueryCounter::during(fn () => Livewire::test(ListResultFeed::class)->assertCountTableRecords(11));
+
+    expect($many)->toBeLessThanOrEqual($few);
+    expect($many)->toBeLessThanOrEqual(10);
+});
