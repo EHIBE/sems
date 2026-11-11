@@ -4,9 +4,9 @@
 |---|---|
 | Topic | What changed between PRD v0.9 and the current docs, which defects were found, and which findings are still open |
 | Answers | What was wrong in v0.9. What was fixed and where it lives now. What was added. What was left open and why |
-| Owns IDs | `CL-01` to `CL-314` |
+| Owns IDs | `CL-01` to `CL-331` |
 | Related | [01-prd.md](01-prd.md), [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md) |
-| Status | One section per ticket, A to V. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. Section N is SEMS-18, 2026-11-02. Section O is SEMS-19, 2026-11-03. Section P is SEMS-20, 2026-11-06. Section Q is SEMS-32, 2026-11-08. Section R is SEMS-33, 2026-11-09. Section S is SEMS-34, 2026-11-10. Section T is SEMS-35, 2026-11-10. Section U is SEMS-42, 2026-11-10. Section V is SEMS-43, 2026-11-11. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
+| Status | One section per ticket, A to W. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. Section N is SEMS-18, 2026-11-02. Section O is SEMS-19, 2026-11-03. Section P is SEMS-20, 2026-11-06. Section Q is SEMS-32, 2026-11-08. Section R is SEMS-33, 2026-11-09. Section S is SEMS-34, 2026-11-10. Section T is SEMS-35, 2026-11-10. Section U is SEMS-42, 2026-11-10. Section V is SEMS-43, 2026-11-11. Section W is SEMS-44, 2026-11-12. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
 
 ## Version history
 
@@ -598,3 +598,27 @@ The owner asked for a `docs/` folder and a tracked tree that read as the team's 
 | CL-312 | The map reads for developers: no read-order item for the local rules file, no rows for the prompts, the Word sets or 31, and new rows for the drift list and the project rules. DM-13 names `php artisan db:table` next to the Boost schema tool, and OI-106 names the removed incident plan | [README.md](README.md), [07-data-model.md](07-data-model.md), [27-open-items.md](27-open-items.md) |
 | CL-313 | OI-148 closed: the Word sets were deleted and are not rebuilt | [27-open-items.md](27-open-items.md) |
 | CL-314 | D62, the repository tracks no tool instruction files, generated prompt files or generated document sets | [26-decisions.md](26-decisions.md) |
+
+## W. SEMS-44 volunteers under the tabulator
+
+The owner said the volunteers belong under COA, not SSG: "The volunteer is under the tabulator. Make it like that." The owner answered "use defaults" to the clarification on 2026-11-12 (D63).
+
+| ID | Change | Where |
+|---|---|---|
+| CL-315 | D63, volunteer accounts and assignments move from the organizer to the tabulator, and the volunteer app takes the tabulator navy | [26-decisions.md](26-decisions.md) |
+| CL-316 | `UserPolicy`: `viewAnyVolunteer`, `createVolunteer` and `manages` admit `admin` and `tabulator` instead of `admin` and `organizer`; `view` of a volunteer no longer has a separate tabulator branch. `VolunteerAssignmentPolicy` `create`, `update`, `delete` and `deleteAny` admit the tabulator only. Access matrix rows `accounts.manage_volunteer`, `accounts.deactivate`, `accounts.reset_password` and `events.assignments.save` moved to `tabulator` | `app/Features/Accounts/Policies/UserPolicy.php`, `app/Features/Events/Policies/VolunteerAssignmentPolicy.php`, `tests/AccessMatrix/AccessMatrix.php` |
+| CL-317 | The volunteer resource moved with `git mv` to `app/Filament/Tabulator/Resources/Volunteers` (`/tabulator/volunteers`), and `/organizer/volunteers` answers 404. Its test moved to `app/Filament/Tabulator/Tests/Resources/Volunteers`. The tests of a read-only tabulator were removed, because no role reads the list without managing it any more | [15-roles-and-permissions.md](15-roles-and-permissions.md), [16-ux-and-ui.md](16-ux-and-ui.md) |
+| CL-318 | `VolunteerAssignmentsRelationManager` moved with `git mv` from the organizer event page to the tabulator event page, where it is the only writable tab (`isReadOnly()` false). The organizer event page has no Volunteers tab | [05-feature-map.md](05-feature-map.md), [guides/role-tabulator.md](guides/role-tabulator.md) |
+| CL-319 | The demo and rehearsal seeders assign volunteers as a tabulator (`DemoSchedule`, `DemoRehearsalSeeder` through `rehearsal.coa`). Volunteers are still created by the system actor | [23-runbook.md](23-runbook.md) |
+| CL-320 | The organizer and tabulator panel descriptions in `SettingKey` and `BrandingTextSeeder` | [29-reference-data.md](29-reference-data.md) |
+| CL-321 | The volunteer app accent tokens in `palette.css` become the tabulator navy in light, dark by preference and dark by choice, with a token test; the header band, `theme-color`, manifest and icons stay green | [../DESIGN.md](../DESIGN.md), [16-ux-and-ui.md](16-ux-and-ui.md) |
+| CL-322 | The generation guard in `useResultFormStore` and `useForfeitStore`, with Vitest, so a load that ends after a sign-out writes nothing (OI-85) | [27-open-items.md](27-open-items.md) |
+| CL-323 | The volunteer home "Nothing coming up" help names the tabulator label instead of the admin label, and the unused `admin()` helper was removed | `frontend/apps/volunteer/src/features/events/HomeView.vue` |
+| CL-324 | FR-ACC-002, FR-ACC-009 and FR-EVT-011 name COA | [02-functional-requirements.md](02-functional-requirements.md) |
+| CL-325 | The RACI row for account creation split into volunteers (COA) and judges (SSG) | [01-prd.md](01-prd.md) |
+| CL-326 | The matrix rows for volunteer accounts and assignments, the super admin rule and the sensitive actions | [15-roles-and-permissions.md](15-roles-and-permissions.md) |
+| CL-327 | AB18 (COA verifies the volunteers it manages, accepted) and AB19 (a forged or stale organizer call) | [17-security.md](17-security.md) |
+| CL-328 | The organizer, tabulator and volunteer terms | [28-glossary.md](28-glossary.md) |
+| CL-329 | INC-10, the local logins and the rehearsal volunteers name COA | [23-runbook.md](23-runbook.md) |
+| CL-330 | The SSG, COA, volunteer and overview guides, the root README and PRODUCT | [guides/role-organizer.md](guides/role-organizer.md), [guides/role-tabulator.md](guides/role-tabulator.md), [guides/role-volunteer.md](guides/role-volunteer.md), [guides/overview.md](guides/overview.md), [../README.md](../README.md), [../PRODUCT.md](../PRODUCT.md) |
+| CL-331 | OI-85 narrowed to the judge store, OI-151 noted, OI-154 (assignment of a closed edition) and OI-155 (result entry in the RACI) added, drift row 53 (old branding texts on seeded databases) | [27-open-items.md](27-open-items.md) |
