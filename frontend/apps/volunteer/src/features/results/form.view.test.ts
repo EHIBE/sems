@@ -101,6 +101,22 @@ function rankAll(form: ReturnType<typeof useResultFormStore>): void {
 }
 
 describe('result form (SC-VOL-04)', () => {
+    it('ignores a load that finishes after a sign-out reset the form (OI-85)', async () => {
+        await renderPath(worldWith(), '/', {
+            prepare: async (pinia) => {
+                const form = useResultFormStore(pinia);
+                const opening = form.open(params());
+
+                form.reset();
+                await opening;
+
+                expect(form.load).toBe('idle');
+                expect(form.event).toBeNull();
+                expect(form.draft).toBeNull();
+            },
+        });
+    });
+
     it('adapts to the event: ranking first, one place pick per entry, statuses folded', async () => {
         const { html, text } = await openForm(worldWith(), params());
 

@@ -7,6 +7,7 @@ import {
     MIN_FORFEIT_REASON_LENGTH,
 } from '../../shared/config';
 import { describeFailure } from '../../shared/problems';
+import type { OwnerRuntime } from '../../shared/runtime';
 import { useServices } from '../../shared/services';
 import { useEventStore } from '../events/useEventStore';
 import { useSyncStore } from '../outbox/useSyncStore';
@@ -59,6 +60,7 @@ export const useForfeitStore = defineStore('forfeit', () => {
     const photoError = ref<string | null>(null);
     let cancelSave: Unsubscribe | null = null;
     let pendingSave = false;
+    let generation = 0;
 
     const errors = computed(() =>
         draft.value === null ? null : validateForfeit(draft.value),
@@ -70,7 +72,12 @@ export const useForfeitStore = defineStore('forfeit', () => {
             errors.value.reason === null,
     );
 
+    function isCurrent(runtime: OwnerRuntime, mine: number): boolean {
+        return mine === generation && sync.runtime === runtime;
+    }
+
     function reset(): void {
+        generation += 1;
         cancelSave?.();
         cancelSave = null;
         pendingSave = false;
@@ -133,8 +140,14 @@ export const useForfeitStore = defineStore('forfeit', () => {
             return;
         }
 
+        const mine = generation;
+
         try {
             await events.load(eventId);
+
+            if (!isCurrent(runtime, mine)) {
+                return;
+            }
 
             const state = events.stateOf(eventId);
 
@@ -148,6 +161,11 @@ export const useForfeitStore = defineStore('forfeit', () => {
             event.value = state.event;
 
             const saved = await runtime.drafts.loadForfeit(eventId);
+
+            if (!isCurrent(runtime, mine)) {
+                return;
+            }
+
             const known =
                 saved !== null &&
                 (saved.draft.entryId === null ||
@@ -161,6 +179,10 @@ export const useForfeitStore = defineStore('forfeit', () => {
                     : { eventId, entryId: null, reason: '', photo: null };
             load.value = 'ready';
         } catch (error) {
+            if (!isCurrent(runtime, mine)) {
+                return;
+            }
+
             load.value = 'error';
             message.value = describeFailure(error).message;
         }
