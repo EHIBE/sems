@@ -7,11 +7,11 @@ Four groups use it, and the Junior Programmers Group (JPG) builds and runs it:
 | Group   | What they do in SEMS                                                        |
 | ------- | --------------------------------------------------------------------------- |
 | **JPG** | Runs the system, manages accounts, watches health and backups               |
-| **SSG** | Sets up events, entries, points tables, volunteers and judges               |
+| **SSG** | Sets up events, entries, points tables and judges                           |
 | **COA** | Checks every result before it counts, then approves, corrects or rejects it |
 | **TVP** | Watches results and standings for the broadcast                             |
 
-Volunteers at the venues enter results from their phones. Judges score on theirs. Students and visitors see the standings on a public page.
+Volunteers at the venues enter results from their phones. COA creates their accounts and assigns them to events. Judges score on theirs. Students and visitors see the standings on a public page.
 
 **Lead Developer:** Derick Xerxes Maquilang (EHIBE)
 
