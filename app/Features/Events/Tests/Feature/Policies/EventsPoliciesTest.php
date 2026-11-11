@@ -61,7 +61,7 @@ it('applies the documented event, session and entry rights per role', function (
     'entries' => EventEntry::class,
 ]);
 
-it('applies the documented points table and assignment rights per role', function (Role $role, bool $viewAny, bool $create, bool $update, bool $delete, string $model): void {
+it('applies the documented points table rights per role', function (Role $role, bool $viewAny, bool $create, bool $update, bool $delete, string $model): void {
     $gate = Gate::forUser(Support::user($role));
 
     expect($gate->allows('viewAny', $model))->toBe($viewAny)
@@ -72,7 +72,24 @@ it('applies the documented points table and assignment rights per role', functio
         ->and($gate->allows('forceDelete', $model))->toBeFalse();
 })->with(scoringPolicyRows())->with([
     'points table' => PointsTableRow::class,
-    'volunteer assignments' => VolunteerAssignment::class,
+]);
+
+it('gives the volunteer assignment writes to the tabulator only', function (Role $role, bool $canWrite): void {
+    $gate = Gate::forUser(Support::user($role));
+
+    expect($gate->allows('viewAny', VolunteerAssignment::class))->toBe($role !== Role::Volunteer)
+        ->and($gate->allows('create', VolunteerAssignment::class))->toBe($canWrite)
+        ->and($gate->allows('update', VolunteerAssignment::class))->toBe($canWrite)
+        ->and($gate->allows('delete', VolunteerAssignment::class))->toBe($canWrite)
+        ->and($gate->allows('deleteAny', VolunteerAssignment::class))->toBe($canWrite)
+        ->and($gate->allows('restore', VolunteerAssignment::class))->toBeFalse()
+        ->and($gate->allows('forceDelete', VolunteerAssignment::class))->toBeFalse();
+})->with([
+    'admin' => [Role::Admin, false],
+    'organizer' => [Role::Organizer, false],
+    'tabulator' => [Role::Tabulator, true],
+    'publication' => [Role::Publication, false],
+    'volunteer' => [Role::Volunteer, false],
 ]);
 
 it('denies a guest every ability', function (string $model, string $ability): void {

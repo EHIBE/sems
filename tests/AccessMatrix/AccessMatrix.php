@@ -187,7 +187,7 @@ final class AccessMatrix
             ),
             MatrixRow::ability(
                 'events.assignments.save',
-                ['organizer'],
+                ['tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('update', VolunteerAssignment::class),
             ),
             MatrixRow::ability(

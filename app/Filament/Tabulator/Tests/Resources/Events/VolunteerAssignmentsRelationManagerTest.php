@@ -5,8 +5,8 @@ declare(strict_types=1);
 use App\Features\Events\Models\Event;
 use App\Features\Events\Models\VolunteerAssignment;
 use App\Features\Events\Tests\Support\EventsTestSupport as Support;
-use App\Filament\Organizer\Resources\Events\Pages\EditEvent;
-use App\Filament\Organizer\Resources\Events\RelationManagers\VolunteerAssignmentsRelationManager;
+use App\Filament\Tabulator\Resources\Events\Pages\ViewEvent;
+use App\Filament\Tabulator\Resources\Events\RelationManagers\VolunteerAssignmentsRelationManager;
 use App\Shared\Authorization\Role;
 use Database\Factories\UserFactory;
 use Filament\Actions\Testing\TestAction;
@@ -16,12 +16,12 @@ use Livewire\Livewire;
 use function Pest\Laravel\actingAs;
 
 beforeEach(function (): void {
-    Filament::setCurrentPanel('organizer');
+    Filament::setCurrentPanel('tabulator');
     Support::useEdition(Support::edition());
 });
 
 it('lists the volunteers of the event with their names and the primary flag', function (): void {
-    actingAs(Support::user(Role::Organizer));
+    actingAs(Support::user(Role::Tabulator));
     $event = Event::factory()->create();
     $vic = UserFactory::new()->volunteer()->createOne(['name' => 'Vic Reyes', 'username' => 'vic']);
     $dan = UserFactory::new()->volunteer()->createOne(['name' => 'Dan Cruz', 'username' => 'dan']);
@@ -29,7 +29,7 @@ it('lists the volunteers of the event with their names and the primary flag', fu
     $regular = VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($dan->id)->create();
     $foreign = VolunteerAssignment::factory()->create();
 
-    Livewire::test(VolunteerAssignmentsRelationManager::class, ['ownerRecord' => $event, 'pageClass' => EditEvent::class])
+    Livewire::test(VolunteerAssignmentsRelationManager::class, ['ownerRecord' => $event, 'pageClass' => ViewEvent::class])
         ->assertOk()
         ->assertCanSeeTableRecords([$primary, $regular])
         ->assertCanNotSeeTableRecords([$foreign])
@@ -37,13 +37,23 @@ it('lists the volunteers of the event with their names and the primary flag', fu
         ->assertSee('Dan Cruz (dan)');
 });
 
+it('shows an empty state and the assign action on the tabulator event page', function (): void {
+    actingAs(Support::user(Role::Tabulator));
+    $event = Event::factory()->create();
+
+    Livewire::test(VolunteerAssignmentsRelationManager::class, ['ownerRecord' => $event, 'pageClass' => ViewEvent::class])
+        ->assertOk()
+        ->assertSee('No volunteers assigned')
+        ->assertActionVisible(TestAction::make('assignVolunteers')->table());
+});
+
 it('opens the volunteers form filled with the current assignments', function (): void {
-    actingAs(Support::user(Role::Organizer));
+    actingAs(Support::user(Role::Tabulator));
     $event = Event::factory()->create();
     $vic = UserFactory::new()->volunteer()->createOne();
     VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($vic->id)->primary()->create();
 
-    Livewire::test(VolunteerAssignmentsRelationManager::class, ['ownerRecord' => $event, 'pageClass' => EditEvent::class])
+    Livewire::test(VolunteerAssignmentsRelationManager::class, ['ownerRecord' => $event, 'pageClass' => ViewEvent::class])
         ->mountAction(TestAction::make('assignVolunteers')->table())
         ->assertSchemaStateSet(function (array $state) use ($vic): array {
             $rows = $state['volunteers'] ?? [];
@@ -55,12 +65,12 @@ it('opens the volunteers form filled with the current assignments', function ():
 });
 
 it('assigns volunteers through the assign action and audits it', function (): void {
-    actingAs(Support::user(Role::Organizer));
+    actingAs(Support::user(Role::Tabulator));
     $event = Event::factory()->create();
     $vic = UserFactory::new()->volunteer()->createOne();
     $dan = UserFactory::new()->volunteer()->createOne();
 
-    Livewire::test(VolunteerAssignmentsRelationManager::class, ['ownerRecord' => $event, 'pageClass' => EditEvent::class])
+    Livewire::test(VolunteerAssignmentsRelationManager::class, ['ownerRecord' => $event, 'pageClass' => ViewEvent::class])
         ->callAction(TestAction::make('assignVolunteers')->table(), ['volunteers' => [
             ['user_id' => $vic->id, 'is_primary' => true],
             ['user_id' => $dan->id, 'is_primary' => false],
@@ -74,13 +84,13 @@ it('assigns volunteers through the assign action and audits it', function (): vo
 });
 
 it('does not offer a deactivated volunteer or a staff account and refuses them', function (): void {
-    actingAs(Support::user(Role::Organizer));
+    actingAs(Support::user(Role::Tabulator));
     $event = Event::factory()->create();
     $gone = UserFactory::new()->volunteer()->inactive()->createOne();
     $staff = UserFactory::new()->tabulator()->createOne();
 
     foreach ([$gone, $staff] as $user) {
-        Livewire::test(VolunteerAssignmentsRelationManager::class, ['ownerRecord' => $event, 'pageClass' => EditEvent::class])
+        Livewire::test(VolunteerAssignmentsRelationManager::class, ['ownerRecord' => $event, 'pageClass' => ViewEvent::class])
             ->callAction(TestAction::make('assignVolunteers')->table(), ['volunteers' => [['user_id' => $user->id, 'is_primary' => false]]])
             ->assertHasFormErrors();
     }
@@ -89,12 +99,12 @@ it('does not offer a deactivated volunteer or a staff account and refuses them',
 });
 
 it('tells the officer about two primary volunteers and changes nothing', function (): void {
-    actingAs(Support::user(Role::Organizer));
+    actingAs(Support::user(Role::Tabulator));
     $event = Event::factory()->create();
     $vic = UserFactory::new()->volunteer()->createOne();
     $dan = UserFactory::new()->volunteer()->createOne();
 
-    Livewire::test(VolunteerAssignmentsRelationManager::class, ['ownerRecord' => $event, 'pageClass' => EditEvent::class])
+    Livewire::test(VolunteerAssignmentsRelationManager::class, ['ownerRecord' => $event, 'pageClass' => ViewEvent::class])
         ->callAction(TestAction::make('assignVolunteers')->table(), ['volunteers' => [
             ['user_id' => $vic->id, 'is_primary' => true],
             ['user_id' => $dan->id, 'is_primary' => true],
@@ -109,13 +119,13 @@ it('keeps the assignments when a role without the right forges the action', func
     $event = Event::factory()->create();
     $vic = UserFactory::new()->volunteer()->createOne();
 
-    Livewire::test(VolunteerAssignmentsRelationManager::class, ['ownerRecord' => $event, 'pageClass' => EditEvent::class])
+    Livewire::test(VolunteerAssignmentsRelationManager::class, ['ownerRecord' => $event, 'pageClass' => ViewEvent::class])
         ->callAction(TestAction::make('assignVolunteers')->table(), ['volunteers' => [['user_id' => $vic->id, 'is_primary' => true]]])
         ->assertNotified('Forbidden');
 
     expect(VolunteerAssignment::query()->count())->toBe(0);
 })->with([
     'admin' => Role::Admin,
-    'tabulator' => Role::Tabulator,
+    'organizer' => Role::Organizer,
     'publication' => Role::Publication,
 ]);

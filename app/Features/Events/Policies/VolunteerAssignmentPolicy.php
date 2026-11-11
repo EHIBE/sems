@@ -32,11 +32,26 @@ final class VolunteerAssignmentPolicy extends EventsPolicy
 
     public function create(Actor|ActorData $actor): bool
     {
-        return $this->access->isOrganizer($this->access->data($actor));
+        return $this->isTabulator($actor);
     }
 
     public function update(Actor|ActorData $actor): bool
     {
-        return $this->access->isOrganizer($this->access->data($actor));
+        return $this->isTabulator($actor);
+    }
+
+    public function delete(Actor|ActorData $actor): bool
+    {
+        return $this->isTabulator($actor);
+    }
+
+    public function deleteAny(Actor|ActorData $actor): bool
+    {
+        return $this->isTabulator($actor);
+    }
+
+    private function isTabulator(Actor|ActorData $actor): bool
+    {
+        return $this->access->data($actor)->hasRole(Role::Tabulator);
     }
 }
