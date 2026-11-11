@@ -108,6 +108,7 @@ final class DemoRehearsalSeeder extends Seeder
         $system = ActorData::system();
         $staff = $this->createStaff($system);
         $organizer = $this->actor($staff['rehearsal.ssg'], Role::Organizer, 'Rehearsal SSG Officer');
+        $tabulator = $this->actor($staff['rehearsal.coa'], Role::Tabulator, 'Rehearsal COA Member');
         $volunteers = $this->createVolunteers($system);
 
         $today = CarbonImmutable::now('Asia/Manila')->startOfDay();
@@ -119,8 +120,8 @@ final class DemoRehearsalSeeder extends Seeder
             2,
         ));
 
-        $this->seedRankEvents($organizer, $edition->id, $today, $volunteers);
-        $this->seedJudgedEvent($system, $organizer, $edition->id, $today, $volunteers);
+        $this->seedRankEvents($organizer, $tabulator, $edition->id, $today, $volunteers);
+        $this->seedJudgedEvent($system, $organizer, $tabulator, $edition->id, $today, $volunteers);
     }
 
     /**
@@ -169,7 +170,7 @@ final class DemoRehearsalSeeder extends Seeder
     /**
      * @param  array<string, int>  $volunteers
      */
-    private function seedRankEvents(ActorData $organizer, int $editionId, CarbonImmutable $today, array $volunteers): void
+    private function seedRankEvents(ActorData $organizer, ActorData $tabulator, int $editionId, CarbonImmutable $today, array $volunteers): void
     {
         foreach (self::EVENTS as $row) {
             $event = resolve(SaveEventAction::class)->execute($organizer, new SaveEventData(
@@ -206,7 +207,7 @@ final class DemoRehearsalSeeder extends Seeder
 
             resolve(SavePointsTableAction::class)->execute($organizer, new SavePointsTableData($event->id, $rows));
 
-            resolve(AssignVolunteersAction::class)->execute($organizer, new AssignVolunteersData(
+            resolve(AssignVolunteersAction::class)->execute($tabulator, new AssignVolunteersData(
                 $event->id,
                 [new VolunteerInputData($volunteers[$row['volunteer']], true)],
             ));
@@ -216,7 +217,7 @@ final class DemoRehearsalSeeder extends Seeder
     /**
      * @param  array<string, int>  $volunteers
      */
-    private function seedJudgedEvent(ActorData $system, ActorData $organizer, int $editionId, CarbonImmutable $today, array $volunteers): void
+    private function seedJudgedEvent(ActorData $system, ActorData $organizer, ActorData $tabulator, int $editionId, CarbonImmutable $today, array $volunteers): void
     {
         $event = resolve(SaveEventAction::class)->execute($organizer, new SaveEventData(
             null,
@@ -259,7 +260,7 @@ final class DemoRehearsalSeeder extends Seeder
             'kind' => RoundKind::Judged,
         ]);
 
-        resolve(AssignVolunteersAction::class)->execute($organizer, new AssignVolunteersData(
+        resolve(AssignVolunteersAction::class)->execute($tabulator, new AssignVolunteersData(
             $event->id,
             [new VolunteerInputData($volunteers['BC'], true)],
         ));
