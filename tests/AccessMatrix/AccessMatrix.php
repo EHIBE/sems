@@ -102,12 +102,12 @@ final class AccessMatrix
             ),
             MatrixRow::ability(
                 'accounts.manage_volunteer',
-                ['admin', 'organizer'],
+                ['admin', 'tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor->toActorData())->allows('createVolunteer', User::class),
             ),
             MatrixRow::ability(
                 'accounts.deactivate',
-                ['admin', 'organizer'],
+                ['admin', 'tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor->toActorData())->allows('deactivate', User::factory()->volunteer()->create()),
             ),
             MatrixRow::ability(
@@ -117,7 +117,7 @@ final class AccessMatrix
             ),
             MatrixRow::ability(
                 'accounts.reset_password',
-                ['admin', 'organizer'],
+                ['admin', 'tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor->toActorData())->allows('resetPassword', User::factory()->volunteer()->create()),
             ),
             MatrixRow::ability(

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Filament\Organizer\Resources\Volunteers\Tables;
+namespace App\Filament\Tabulator\Resources\Volunteers\Tables;
 
 use App\Features\Accounts\Models\User;
 use App\Filament\Components\Actions\DeactivateAccountTableAction;
 use App\Filament\Components\Actions\ReactivateAccountTableAction;
 use App\Filament\Components\Actions\ResetPasswordTableAction;
-use App\Filament\Organizer\Resources\Volunteers\VolunteerResource;
+use App\Filament\Tabulator\Resources\Volunteers\VolunteerResource;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Support\Icons\Heroicon;

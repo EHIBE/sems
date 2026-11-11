@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Filament\Organizer\Resources\Volunteers;
+namespace App\Filament\Tabulator\Resources\Volunteers;
 
 use App\Features\Accounts\Models\User;
 use App\Filament\Components\Panel\PanelNavigationGroup;
-use App\Filament\Organizer\Resources\Volunteers\Pages\CreateVolunteer;
-use App\Filament\Organizer\Resources\Volunteers\Pages\EditVolunteer;
-use App\Filament\Organizer\Resources\Volunteers\Pages\ListVolunteers;
-use App\Filament\Organizer\Resources\Volunteers\Schemas\VolunteerForm;
-use App\Filament\Organizer\Resources\Volunteers\Tables\VolunteerTable;
+use App\Filament\Tabulator\Resources\Volunteers\Pages\CreateVolunteer;
+use App\Filament\Tabulator\Resources\Volunteers\Pages\EditVolunteer;
+use App\Filament\Tabulator\Resources\Volunteers\Pages\ListVolunteers;
+use App\Filament\Tabulator\Resources\Volunteers\Schemas\VolunteerForm;
+use App\Filament\Tabulator\Resources\Volunteers\Tables\VolunteerTable;
 use App\Shared\Authorization\Role;
 use BackedEnum;
 use Filament\Resources\Pages\PageRegistration;

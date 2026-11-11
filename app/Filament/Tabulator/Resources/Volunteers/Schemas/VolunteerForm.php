@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Filament\Organizer\Resources\Volunteers\Schemas;
+namespace App\Filament\Tabulator\Resources\Volunteers\Schemas;
 
 use App\Features\Accounts\Models\User;
 use Filament\Schemas\Schema;

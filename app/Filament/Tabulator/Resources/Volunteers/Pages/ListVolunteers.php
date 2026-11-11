@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Filament\Organizer\Resources\Volunteers\Pages;
+namespace App\Filament\Tabulator\Resources\Volunteers\Pages;
 
-use App\Filament\Organizer\Resources\Volunteers\VolunteerResource;
+use App\Filament\Tabulator\Resources\Volunteers\VolunteerResource;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
