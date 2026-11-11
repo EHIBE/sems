@@ -5,9 +5,9 @@
 | Topic | Who may do what, and how that is enforced on the server |
 | Answers | Which role can reach which panel or token surface. Which role may act on which resource. How a forged request is stopped. How the matrix is tested |
 | Owns IDs | Rules `ACL-01` to `ACL-12` |
-| Decisions | D1, D6, D8, D22, D34, D51, D55, D57, D58, ADR-09, ADR-10 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
+| Decisions | D1, D6, D8, D22, D34, D51, D55, D57, D58, D63, ADR-09, ADR-10 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [11-verification-and-audit.md](11-verification-and-audit.md), [17-security.md](17-security.md), [08-api.md](08-api.md), [20-testing.md](20-testing.md) |
-| Status | Checked against the policies 2026-11-02 (SEMS-18 added the overall scoring row), and on 2026-11-09 for the SEMS-33 role names, the `super_admin` role and branding (D55, D57, D58). Cells say where a right is policy only or not built. History in [30-change-log.md](30-change-log.md) sections L, N and R |
+| Status | Checked against the policies 2026-11-02 (SEMS-18 added the overall scoring row), and on 2026-11-09 for the SEMS-33 role names, the `super_admin` role and branding (D55, D57, D58), and on 2026-11-12 for volunteers under the tabulator (D63). Cells say where a right is policy only or not built. History in [30-change-log.md](30-change-log.md) sections L, N, R and W |
 
 ## Roles (D22, D55, D57)
 
@@ -46,7 +46,7 @@ Whether an `admin` should also enter the other panels read-only is not stated in
 | Rule | As built |
 |---|---|
 | Who grants, changes or removes `super_admin` | Only a `super_admin` or the system actor (`UserPolicy::grantSuperAdmin`) |
-| Who manages a `super_admin` account (edit, deactivate, reactivate, reset password) | Only a `super_admin` (`UserPolicy::manages`). An `admin` manages the other staff accounts, and an `admin` or `organizer` the volunteer accounts |
+| Who manages a `super_admin` account (edit, deactivate, reactivate, reset password) | Only a `super_admin` (`UserPolicy::manages`). An `admin` manages the other staff accounts, and an `admin` or `tabulator` the volunteer accounts (D63) |
 | The last active `super_admin` | `SuperAdminGuard` refuses to deactivate or demote it, with 403 and an `auth.denied` audit row |
 | Branding | Only a `super_admin` views or saves the branding setting groups (`SettingGroup::editors`), on `/admin/branding`. A denied open of the page is audited |
 | First account | `LocalAccountsSeeder` creates one locally from `SEMS_SUPERADMIN_PASSWORD` ([23-runbook.md](23-runbook.md)). As built `sems:staff:create` also accepts `super_admin`, because it checks `Role::isStaff()` and runs as the system actor, though its help and error text name only the four other staff roles |
@@ -69,7 +69,7 @@ Legend: C create, R read, U update, D delete (soft), X execute a named action, `
 | Staff users (CRUD) | CRUD (a `super_admin` account only by a `super_admin`) | - | - | - | - | - | - |
 | Grant, change or remove `super_admin` (D57) | `super_admin` only | - | - | - | - | - | - |
 | Branding: names, labels, logos, accents (D58) | `super_admin` only (Branding page) | - | - | - | - | - | R (names, labels and logos through `GET /api/v1/branding` and `/branding/{file}`) |
-| Volunteer accounts | CRUD (policy only, no admin screen, OI-60) | CRUD | R | - | own R | - | - |
+| Volunteer accounts (D63) | CRUD (policy only, no admin screen, OI-60) | - (names only, on the result monitor) | CRUD (no delete: deactivate and reactivate) | - | own R | - | - |
 | Judge records | R | CRUD | R | - | - | own R | - |
 | Judge PIN (generate, reset) | X | X | - | - | - | - | - |
 | Judge PIN (view) | - (shown once) | - (shown once) | - | - | - | - | - |
@@ -80,7 +80,7 @@ Legend: C create, R read, U update, D delete (soft), X execute a named action, `
 | Teams, categories, venues | CRUD | CRUD | R | R | R | R | R (teams only) |
 | Events, sessions, entries, rounds | CRU (support, audited) | CRUD (the points table and scoring format lock once a result is Approved, FR-EVT-019) | R | R | own R | own R | - |
 | Points tables | R | CRU (until Approved) | R | R | own R | - | - |
-| Volunteer assignments | R | CRUD | R | R | own R | - | - |
+| Volunteer assignments (D63) | R (policy only) | R (policy only, no screen) | CRUD (the Volunteers tab of the event page) | R (policy only) | own R | - | - |
 | Judging setup, criteria | R | CRUD (until a round is locked) | R | R | - | own R | - |
 | Result draft or version, round or final (create, edit) | - | - | correct only | - | C, U own assigned (inside edit window, edit creates a new version) | - | - |
 | Result versions (read) | R | R | R | R | own R | - | - |
@@ -131,7 +131,8 @@ Only `tabulator` can approve, reject, correct, lock, reopen or unlock. Verificat
 | Disqualify an entry | `tabulator` |
 | Create or deactivate staff accounts | `admin` (and `super_admin`). Only a `super_admin` creates, changes or deactivates a `super_admin`, and never the last active one (D57) |
 | Edit branding | `super_admin` (D58) |
-| Create or deactivate volunteer accounts, reset volunteer passwords | `organizer`, `admin` (admin by policy only, the screen is in the organizer panel) |
+| Create, edit, deactivate or reactivate volunteer accounts, reset volunteer passwords | `tabulator`, `admin` (admin by policy only, the screen is in the tabulator panel). Never a staff or `super_admin` account through the volunteer screens (D63) |
+| Assign volunteers to events, mark the primary | `tabulator` (D63) |
 | Generate or reset a judge PIN, unlock a judge handle after lockout | `organizer`, `admin` |
 | Request a judge unlock | `organizer` (a request record, a tabulator acts) |
 | Change the points table, scoring format or the rest of the scoring policy before any approval | `organizer` |
