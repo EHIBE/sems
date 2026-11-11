@@ -6,7 +6,7 @@
 | Answers | What a feature must do and at which priority. Which scenario proves it. Which decision or open item shapes it |
 | Owns IDs | `FR-ACC-001` to `FR-AUD-005` (176 requirements across 13 modules) |
 | Related | [01-prd.md](01-prd.md) (scope), [03-non-functional-requirements.md](03-non-functional-requirements.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [20-testing.md](20-testing.md) |
-| Status | Checked against the code 2026-11-01. FR-SCR-019, FR-SCR-020 and FR-SET-010 added on 2026-11-02 (SEMS-18). FR-PUB-014 added on 2026-11-03 (SEMS-19). As built notes on FR-VOL-020, FR-VER-018 and FR-TVP-003 added on 2026-11-06 (SEMS-20). FR-ACC-004 and the panel paths renamed on 2026-11-09 (SEMS-33, D55, D57). FR-VER-005 and FR-PUB-002 as built on 2026-11-10 (SEMS-34, D59). A row says "As built" where the code differs. History in [30-change-log.md](30-change-log.md) sections L, N, O and R |
+| Status | Checked against the code 2026-11-01. FR-SCR-019, FR-SCR-020 and FR-SET-010 added on 2026-11-02 (SEMS-18). FR-PUB-014 added on 2026-11-03 (SEMS-19). As built notes on FR-VOL-020, FR-VER-018 and FR-TVP-003 added on 2026-11-06 (SEMS-20). FR-ACC-004 and the panel paths renamed on 2026-11-09 (SEMS-33, D55, D57). FR-VER-005 and FR-PUB-002 as built on 2026-11-10 (SEMS-34, D59). FR-ACC-002, FR-ACC-009 and FR-EVT-011 moved to COA on 2026-11-12 (SEMS-44, D63). A row says "As built" where the code differs. History in [30-change-log.md](30-change-log.md) sections L, N, O, R and W |
 
 Priority labels: **M** = MVP, **R2** = Release 2, **S** = Stretch. Detail for data fields lives in [07-data-model.md](07-data-model.md). IDs follow `FR-<MODULE>-<number>` and are stable. Each Gherkin scenario has one named Pest test ([20-testing.md](20-testing.md)).
 
@@ -18,14 +18,14 @@ Priority labels: **M** = MVP, **R2** = Release 2, **S** = Stretch. Detail for da
 | ID | Requirement | Pri |
 |---|---|---|
 | FR-ACC-001 | JPG creates staff accounts for SSG, COA, TVP and JPG users and assigns exactly one role each | M |
-| FR-ACC-002 | SSG creates and deactivates volunteer accounts (name, username, initial password or invite, optional department) | M |
+| FR-ACC-002 | COA creates, edits, deactivates and reactivates volunteer accounts (name, username, initial password or invite, optional department), in the tabulator panel. JPG may by policy. SSG may not (D63) | M |
 | FR-ACC-003 | Judges are identity records, not user accounts. Each judge has a handle (for example `HYS-J03`) and a PIN per event | M |
 | FR-ACC-004 | Panel access is decided by role in `canAccessPanel`. Roles: `super_admin` and `admin` (admin panel), `organizer`, `tabulator`, `publication` (D55, D57) | M |
 | FR-ACC-005 | Volunteers authenticate to the volunteer PWA and receive a Sanctum token with ability `volunteer` and expiry of 14 days | M |
 | FR-ACC-006 | Judges authenticate with handle + PIN and receive a token for the one event whose PIN matches, with ability `judge:event:{id}` and expiry at event end plus 6 hours, stored in UTC (D32, D42) | M |
 | FR-ACC-007 | 5 consecutive failed PIN attempts per judge handle lock the handle for 15 minutes. The response is the same for real and unknown handles. SSG or JPG can unlock and reset (D32) | M |
 | FR-ACC-008 | Initial passwords are generated, shown once, and must be changed at first login | M |
-| FR-ACC-009 | SSG and JPG can reset volunteer passwords without email. COA and TVP staff reset through JPG | M |
+| FR-ACC-009 | COA and JPG can reset volunteer passwords without email. SSG, COA and TVP staff reset through JPG (D63) | M |
 | FR-ACC-010 | Deactivating an account revokes all its tokens, ends its sessions and rotates its remember token. The routes that sit outside the panels and use a web session or staff token (`/broadcasting/auth`, `/staff/attachments/{attachment}`) refuse a deactivated account, or one that must change its password, with 403 (ADR-41, ADR-43) | M |
 | FR-ACC-011 | Filament's built-in two-factor sign-in is enabled for `admin`, `organizer` and `tabulator` (D34). Filament 5.10.1 ships `multiFactorAuthentication()` with app and email providers. Spike S6 confirms the setup | R2 |
 | FR-ACC-012 | Idle session timeout for panels: 120 minutes | M |
@@ -64,7 +64,7 @@ Scenario: Judge PIN lockout
 | FR-EVT-008 | Event entries: by default one entry per department. SSG can exclude a department (no participant) or add several entries for one department. Once the event has any result version or forfeit report, entries cannot be added, restored, relabelled or removed (422), and once its final ranking is approved they cannot change at all (403, FR-EVT-019) | M |
 | FR-EVT-009 | Points table per event: rank number to points. Validation: ranks contiguous from 1, points non-negative, non-increasing | M |
 | FR-EVT-010 | Copy points table from another event | M |
-| FR-EVT-011 | Assign one or more volunteers per event, one marked primary | M |
+| FR-EVT-011 | COA assigns one or more volunteers per event, one marked primary, on the Volunteers tab of the tabulator event page (D63) | M |
 | FR-EVT-012 | Assign judges and set criteria for judged events ([judging rules](10-judging-rules.md)) | M |
 | FR-EVT-013 | Marking an event `is_scored = false` keeps it on the schedule without result entry (ceremonies, masses) | M |
 | FR-EVT-014 | Reschedule a session. Writes a change-log row and notifies the SSG officers, the assigned volunteers and judges, COA and TVP | M |

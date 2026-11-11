@@ -5,9 +5,9 @@
 | Topic | Screens, navigation, design tokens, wireframes and accessibility for the three surfaces that people touch: panels, PWAs and the public page |
 | Answers | Which screens exist and for whom. Which colours, fonts and spacing apply. How team colours stay readable. What the key screens look like. What accessibility is required |
 | Owns IDs | Screens `SC-*`, rules `UX-01` to `UX-06` |
-| Decisions | D16, D18, D48, D51 in [26-decisions.md](26-decisions.md). Open: OI-23 (official colours), OI-51 (logo permission), OI-89 (logo clear space, minimum size and misuse), OI-90 (empty privacy notice) |
+| Decisions | D16, D18, D48, D51, D63 in [26-decisions.md](26-decisions.md). Open: OI-23 (official colours), OI-51 (logo permission), OI-89 (logo clear space, minimum size and misuse), OI-90 (empty privacy notice) |
 | Related | [14-public-ranking.md](14-public-ranking.md), [02-functional-requirements.md](02-functional-requirements.md), [03-non-functional-requirements.md](03-non-functional-requirements.md), [../DESIGN.md](../DESIGN.md) (design system record), [../PRODUCT.md](../PRODUCT.md) (product record for design work) |
-| Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01, and the overall scoring screens added on 2026-11-02 (SEMS-18). Panel paths, panel code paths, the Branding page and branded labels, logos and accents as of 2026-11-09 (SEMS-33, D55, D58). The PWA laptop layout as of 2026-11-10 (SEMS-35, D60). History in [30-change-log.md](30-change-log.md) sections L and N |
+| Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01, and the overall scoring screens added on 2026-11-02 (SEMS-18). Panel paths, panel code paths, the Branding page and branded labels, logos and accents as of 2026-11-09 (SEMS-33, D55, D58). The PWA laptop layout as of 2026-11-10 (SEMS-35, D60). Volunteer screens in the tabulator panel and the navy volunteer accent as of 2026-11-12 (SEMS-44, D63). History in [30-change-log.md](30-change-log.md) sections L, N and W |
 
 ## Rules
 
@@ -52,7 +52,7 @@ One domain removes CORS problems and lets cookie sessions and tokens coexist.
 | SC-SSG-03 | SSG | Departments, categories, venues | SSG | M |
 | SC-SSG-04 | SSG | Events list and event form (format, points, entries) | SSG | M |
 | SC-SSG-05 | SSG | Sessions calendar and reschedule | SSG | M |
-| SC-SSG-06 | SSG | Volunteer accounts and assignments | SSG | M |
+| SC-SSG-06 | COA (moved from SSG by D63, the id is kept) | Volunteer accounts (`/tabulator/volunteers`) and assignments (the Volunteers tab of `/tabulator/events/{id}`) | COA | M |
 | SC-SSG-07 | SSG | Judging setup (judges, PINs, criteria, method) | SSG | M |
 | SC-SSG-08 | SSG | Tie-break rule list | SSG | M |
 | SC-SSG-09 | SSG | All results monitor | SSG | M |
@@ -94,7 +94,7 @@ Built screens that have no SC id yet (read from `app/Filament/<Panel>` and the P
 | Every panel | "Change password" (`/{panel}/change-password`), the notification bell, the dashboard |
 | JPG | "System health", "Backups", "Failed jobs", "Notification log", "Audit log", "System settings", "Branding" (`/admin/branding`, `super_admin` only, D58) |
 | SSG | "Rounds", "Standings" (Official and Projected tabs), "COA activity" (`/organizer/tabulator-activity`, labelled with the tabulator panel label from branding), "Judging progress", "Unlock requests", "Privacy notice", "Sessions calendar" |
-| COA | "Event lifecycle", "Events" (read-only), "Unlock requests", "Dashboard" (`/tabulator/dashboard`) |
+| COA | "Event lifecycle", "Events" (read-only, with the "Volunteers" tab where COA assigns volunteers, D63), "Volunteer accounts" (SC-SSG-06, D63), "Unlock requests", "Dashboard" (`/tabulator/dashboard`) |
 | TVP | "Events" (read-only), "Judging progress" (read-only), "COA activity", "Dashboard" (`/publication/dashboard`) |
 | Volunteer app | "Change password", "Privacy notice", "Account", "History". The outbox is labelled "Queue" (`/queue`) and the home screen "My events" |
 | Judge app | "Privacy notice", "Account", and the outbox labelled "Unsent scores" (`/queue`) |
@@ -362,7 +362,7 @@ The accent is the 4 px top border of the header band and of the login layout, an
 
 **Brief.** Sports scoreboard feel for the public page (bold tabular numerals, rank first, lane-line rules, bib plates, a live "updated" stamp) and the same language, calm and plain, in the two PWAs. English only, plain direct copy. It must never feel like a generic card dashboard.
 
-**One token source for the PWAs.** `frontend/packages/ui/src/tokens.css`. Per-app accent through `data-app="volunteer"` (green-led) or `data-app="judge"` (gold-led) on `<html>`, hooks `--sems-app-accent`, `-ink`, `-soft`, `-hover`, `-edge`, `-text`. Added tokens: lane rule `--sems-lane`, plate `--sems-plate` and `--sems-plate-ink`, numeral scale `text-score-md|lg|xl` (28, 40, 64 px, tabular), motion `ease-sems` and 120, 180, 240 ms. All new pairs are asserted in `tokens.test.ts` (accent ink on accent 7.5 to 9.7, plate ink 15.6 to 17.7). The weakest point is the gold fill on white (2.52:1), identified by its label (7.5:1) and dark edge. In TB-11 the public page kept its own `--pub-*` set in `public-theme.css` with the same hex values. Since SEMS-15 the colours live in `frontend/packages/ui/src/palette.css`, which `tokens.css` and `public-theme.css` both import, and `--pub-*` keeps only layout, size and motion values and aliases of the palette.
+**One token source for the PWAs.** `frontend/packages/ui/src/tokens.css`. Per-app accent through `data-app="volunteer"` (green-led until SEMS-44, the tabulator navy since D63) or `data-app="judge"` (gold-led) on `<html>`, hooks `--sems-app-accent`, `-ink`, `-soft`, `-hover`, `-edge`, `-text`. Added tokens: lane rule `--sems-lane`, plate `--sems-plate` and `--sems-plate-ink`, numeral scale `text-score-md|lg|xl` (28, 40, 64 px, tabular), motion `ease-sems` and 120, 180, 240 ms. All new pairs are asserted in `tokens.test.ts` (accent ink on accent 7.5 to 9.7, plate ink 15.6 to 17.7). The weakest point is the gold fill on white (2.52:1), identified by its label (7.5:1) and dark edge. In TB-11 the public page kept its own `--pub-*` set in `public-theme.css` with the same hex values. Since SEMS-15 the colours live in `frontend/packages/ui/src/palette.css`, which `tokens.css` and `public-theme.css` both import, and `--pub-*` keeps only layout, size and motion values and aliases of the palette.
 
 **Component vocabulary** (`@sems/ui`): `Wordmark`, `ScoreNumeral`, `RankPlate` (leader, tie), `LaneList` and `LaneRow` (rows separated by lane rules instead of cards), `PageHeader`, `SyncPill` (queued, sending, synced, failed, conflict; icon, words and colour), `OfflineBanner`, `InstallPrompt`, `ErrorState`, `OfflinePage`, `SkeletonRows`, `ConfirmDialog` (states the consequences, double-tap guard). `Card` defaults to the lane look.
 
@@ -392,7 +392,7 @@ As built on branch `feature/SEMS-15-improve-overall-design`, 2026-10-26. The des
 | Text and lines | `fg`, `fg-muted`, `border`, `border-subtle`, `focus` | Body and secondary text, input outlines, hairlines, focus ring |
 | Brand | `primary`, `primary-hover`, `primary-fg`, `accent`, `accent-fg`, `accent-ink`, `accent-bg`, `accent-soft-ink` | NDDU green actions, gold fills, gold as text (`accent-ink` and `accent-soft-ink` only) |
 | Status | `danger`, `danger-hover`, `danger-fg`, `danger-bg`, `danger-ink`, `success-*`, `warning-*`, `info-*`, `neutral-*` | Badges, banners, errors. Each `-ink` is paired with its `-bg` |
-| App accent | `app-accent`, `app-accent-ink`, `-soft`, `-hover`, `-edge`, `-text` | Green-led in the volunteer app, gold-led in the judge app |
+| App accent | `app-accent`, `app-accent-ink`, `-soft`, `-hover`, `-edge`, `-text` | Tabulator navy in the volunteer app (`#243E64`, dark `#7FA6DB`, D63; the header band stays green), gold-led in the judge app |
 | Scoreboard | `lane`, `plate`, `plate-ink` | Lane rules and rank plates |
 | Infield | `infield`, `infield-deep`, `infield-ink`, `infield-muted`, `infield-line`, `bib`, `bib-ink`, `lead`, `lead-ink` | The Infield direction above |
 | Panel only | `--sems-accent`, `--sems-accent-ink`, `--sems-accent-dark-tint`, `--sems-accent-tint`, `--sems-selection`, `--sems-selection-ink`, `--sems-scrollbar`, `--sems-rehearsal`, `--sems-rehearsal-hatch`, `--sems-rehearsal-plate`, `--sems-rehearsal-ink`, `--sems-rehearsal-line`, `--sems-infield-hover`, `--sems-infield-focus`, `--sems-lead`, `--sems-lead-ring`, `--sems-lead-ink`, `--sems-done`, `--sems-done-ink`, `--sems-topbar-input-icon`, `--sems-login-surface` | Organisation accent, selection, the rehearsal band, hover and focus on the green band, the result path checkpoints (`lead` for the current step, `done` for passed steps), the topbar input icon and the dark login surface |

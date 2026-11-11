@@ -7,7 +7,7 @@
 | Prepared for | Junior Programmers Group (JPG), NDDU. Project lead: EHIBE |
 | Stakeholders to approve | Supreme Student Government (SSG), Commission on Audit (COA), The Voice Publication (TVP) |
 | Event served | NDDU Intramurals 2026, December 12 to 19, 2026 (dates not final, OI-43) |
-| Status | Draft v0.10, not approved by SSG, COA or TVP. MVP-1 to MVP-13 are built and not verified on devices or the host ([21-delivery-plan.md](21-delivery-plan.md)). Checked 2026-11-01. History in [30-change-log.md](30-change-log.md) section L |
+| Status | Draft v0.10, not approved by SSG, COA or TVP. MVP-1 to MVP-13 are built and not verified on devices or the host ([21-delivery-plan.md](21-delivery-plan.md)). Checked 2026-11-01. Volunteer accounts moved to COA in the RACI on 2026-11-12 (SEMS-44, D63). History in [30-change-log.md](30-change-log.md) sections L and W |
 | Owns IDs | Goals `G1` to `G7`, non-goals `NG1` to `NG7`, metrics `M1` to `M10`, scope items `MVP-1` to `MVP-14`, `R2-1` to `R2-8`, `S-1` to `S-6` |
 | Topic | What the product is for, who it serves, what it must achieve, and what is in and out of scope. Everything else is in the numbered files linked from [README.md](README.md) |
 
@@ -194,7 +194,8 @@ R = does the work, A = accountable, C = consulted, I = informed.
 | Build and deploy | R, A | C | C | C | C |
 | Define events, rules, points | C | R, A | C | I | I |
 | Define judging rules | C | R, A | C | I | I |
-| Account creation (volunteers, judges) | C | R, A | I | I | I |
+| Account creation (volunteers, D63) | C | I | R, A | I | I |
+| Account creation (judges) | C | R, A | I | I | I |
 | Result entry | I | A | I | I | I |
 | Verification | I | I | R, A | I | I |
 | Publication of articles | I | I | I | R, A | I |
