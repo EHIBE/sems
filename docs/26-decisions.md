@@ -4,9 +4,9 @@
 |---|---|
 | Topic | Product and process decisions that are made and binding, with where each came from |
 | Answers | What was decided and by whom. Which ID a decision has. Which decisions were added after the PRD draft |
-| Owns IDs | `D1` to `D62` |
+| Owns IDs | `D1` to `D63` |
 | Related | [25-adrs.md](25-adrs.md) (architecture decisions), [27-open-items.md](27-open-items.md) (what is not decided) |
-| Status | D1 to D62, updated 2026-11-11 in SEMS-43. Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections M, N, O, Q, R and V |
+| Status | D1 to D63, updated 2026-11-12 in SEMS-44. Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections M, N, O, Q, R, V and W |
 
 A decision is changed only by a new decision that names the one it replaces. Unknowns are open items, not decisions.
 
@@ -144,6 +144,12 @@ The owner answered "all defaults" on 2026-11-09 to the SEMS-33 clarification, wh
 | ID | Decision | Source |
 |---|---|---|
 | D62 | The repository tracks no instruction files for coding tools, generated prompt files or generated document sets. Ticket prompts are saved in `docs/prompts/`, which git ignores, and a ticket's prompt file is deleted once the owner says the work is good for push. `CLAUDE.md` and `.claude/` stay local and ignored. The drift list lives in [27-open-items.md](27-open-items.md#repository-drift), and the rules for developers and the steps for each kind of change live in [guides/developer-onboarding.md](guides/developer-onboarding.md#project-rules). The removed files stay in the git history, which is not rewritten | Owner answers to the SEMS-43 clarification ("use defaults"), 2026-11-11 |
+
+## From SEMS-44 (D63)
+
+| ID | Decision | Source |
+|---|---|---|
+| D63 | Volunteers are under COA. The `tabulator` and the `admin` create, edit, deactivate and reactivate volunteer accounts and reset their passwords (`UserPolicy::manages`, `createVolunteer`, `viewAnyVolunteer`), on **Volunteer accounts** in the tabulator panel (`/tabulator/volunteers`). Only the `tabulator` assigns volunteers to events (`VolunteerAssignmentPolicy`), on the Volunteers tab of the tabulator event page. The `organizer` loses every volunteer write and screen, and `/organizer/volunteers` answers 404 with no redirect. A tabulator never manages a staff or `super_admin` account. COA now verifies results sent by volunteers it manages: accepted, with the audit trail as the control (AB18). The volunteer app takes the tabulator navy as its accent (`#243E64`, dark `#7FA6DB`) and keeps the green header band. It replaces the SSG ownership of volunteer accounts and assignments in FR-ACC-002, FR-ACC-009 and FR-EVT-011 and in PRD v0.9; no earlier decision held it | SEMS-44, the owner: "The volunteer is under the tabulator." Clarification answered "use defaults" on 2026-11-12 |
 
 ## Details
 
