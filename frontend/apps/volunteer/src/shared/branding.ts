@@ -32,7 +32,3 @@ export function tabulator(): string {
 export function organizer(): string {
     return branding.value.panels.organizer.label;
 }
-
-export function admin(): string {
-    return branding.value.panels.admin.label;
-}
