@@ -385,7 +385,7 @@ export function isFreshRelease(iso: string, nowMs: number): boolean {
     );
 }
 
-function manilaDay(date: Date): string {
+export function manilaDay(date: Date): string {
     return new Intl.DateTimeFormat('en-CA', {
         timeZone: MANILA,
         year: 'numeric',
