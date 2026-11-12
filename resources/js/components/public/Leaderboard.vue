@@ -70,6 +70,15 @@ const scale = computed(() =>
     })),
 );
 
+const markers = computed(() =>
+    Object.fromEntries(
+        scale.value
+            .filter((mark) => mark.step > 0 && mark.step < 1)
+            .slice(0, 5)
+            .map((mark, index) => [`--m${index + 1}`, mark.step.toFixed(4)]),
+    ),
+);
+
 useLaneMotion(body, { onBeforeUpdate, onUpdated });
 
 watch(
@@ -179,6 +188,7 @@ function movedLabel(code: string): string {
     <ol
         ref="body"
         class="pub-lanes"
+        :style="markers"
         :aria-label="
             isPercentage
                 ? 'Team standings, ranked by overall score'

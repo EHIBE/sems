@@ -60,8 +60,8 @@ describe('first view', () => {
             'SHS',
             'CHS',
         ]);
-        expect(markup).toContain(
-            '<ol class="pub-lanes" aria-label="Team standings, ranked by points"',
+        expect(markup).toMatch(
+            /<ol class="pub-lanes"[^>]*aria-label="Team standings, ranked by points"/,
         );
         expect(
             markup.match(/<span class="sr-only">Rank <\/span>/g)?.length,
