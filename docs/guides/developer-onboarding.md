@@ -30,7 +30,8 @@ flowchart TB
 - **`app/Shared`** holds what every feature needs and none owns: roles and actors, the audit recorder, settings, the clock, problem responses, HTTP middleware.
 - **Four Filament panels**: `admin`, `organizer`, `tabulator`, `publication` (JPG, SSG, COA and TVP at NDDU). Panel screens live in `app/Filament/<Panel>`, shared panel parts in `app/Filament/Components`, and each feature's models carry the traits that build their forms and tables. The panel finds its own folder only.
 - **Two Vue apps** for phones, in `frontend/apps/volunteer` and `frontend/apps/judge`, on shared packages in `frontend/packages`. They talk to `/api/v1` with tokens.
-- **The public page** is one Inertia page at `/` that reads a static standings file.
+- **The public pages** are two Inertia pages: `/` reads a static standings file, and `/schedule` (owned by Events, D64) renders the public edition's sessions through an allow-listed DTO.
+- **Project agents** live in `.claude/agents` and are tracked in git (D65): `sems-planner`, `sems-frontend`, `sems-auth-data`, `sems-bug-fixer`, `sems-security`, `sems-builder`, `sems-tests` and `sems-navigator`. `CLAUDE.md`, `.claude/settings.local.json` and `.claude/skills` stay local and ignored. Subagents never commit.
 
 A feature may use another feature only through its contracts, DTOs or public Actions, and only along an edge listed in `tests/Architecture/FeatureMap.php`. A test fails the build otherwise.
 
@@ -277,4 +278,4 @@ Tests (copy `tests/Feature/DemoIntramuralsSeederTest.php`): seed `DatabaseSeeder
 | Where the docs and the code disagree | The [drift list](../27-open-items.md#repository-drift). The code wins for what exists |
 | What a word means | [28 Glossary](../28-glossary.md) |
 
-Sources: [04-architecture.md](../04-architecture.md) (ARC rules), [05-feature-map.md](../05-feature-map.md), [08-api.md](../08-api.md) (API, PT), [15-roles-and-permissions.md](../15-roles-and-permissions.md) (ACL), [17-security.md](../17-security.md), [20-testing.md](../20-testing.md) (TST-11, TST-12, TST-13), D26, D37, D49, D52, D59, D62, ADR-32, ADR-33, ADR-44.
+Sources: [04-architecture.md](../04-architecture.md) (ARC rules), [05-feature-map.md](../05-feature-map.md), [08-api.md](../08-api.md) (API, PT), [15-roles-and-permissions.md](../15-roles-and-permissions.md) (ACL), [17-security.md](../17-security.md), [20-testing.md](../20-testing.md) (TST-11, TST-12, TST-13), D26, D37, D49, D52, D59, D62, D64, D65, ADR-32, ADR-33, ADR-44.

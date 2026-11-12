@@ -33,7 +33,7 @@ Sign in at `/organizer` with the email and password JPG gave you. You change the
 
 1. Write the **Privacy notice** first.
 2. Check the teams (the departments), categories and venues.
-3. Create each event with its sessions and entries.
+3. Create each event with its sessions and entries. A saved session is public at once on the schedule page (`/schedule`) after the page cache of about a minute, with its date, time, venue and the teams entered in the event. Check the times and venue before you save. A changed time or venue shows a Rescheduled tag there.
 4. Enter the **Points table** of every scored event. Once an event's final result is approved, its points table and scoring rules are locked for the edition.
 5. Choose the overall scoring method on **Overall scoring** (see below). Do it before COA approves the first result, because it locks then.
 6. Set up each judged event: method, criteria with weights that total 100, and the scale. Add the judges. Each PIN is shown **once**: print or copy it before you close the window.
@@ -84,4 +84,4 @@ Close it from **Editions** only when every approved result has been published. T
 
 A 30-minute walkthrough on the rehearsal edition. To work the event you must set up one event there from scratch.
 
-Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md), [10-judging-rules.md](../10-judging-rules.md), [16-ux-and-ui.md](../16-ux-and-ui.md) (Overall scoring page), [23-runbook.md](../23-runbook.md) (closing the edition, INC-03), [24-training-and-handover.md](../24-training-and-handover.md), D44, D46, D51, D52, FR-PUB-014, FR-SET-010, OI-90, OI-99 to OI-102.
+Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md), [10-judging-rules.md](../10-judging-rules.md), [16-ux-and-ui.md](../16-ux-and-ui.md) (Overall scoring page), [23-runbook.md](../23-runbook.md) (closing the edition, INC-03), [24-training-and-handover.md](../24-training-and-handover.md), D44, D46, D51, D52, FR-PUB-014, FR-SET-010, OI-90, OI-99 to OI-102, D64, FR-PUB-015.

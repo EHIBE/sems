@@ -37,6 +37,7 @@ The full runbook, with every command, is [23 Event-day runbook](../23-runbook.md
 - The incident lead keeps the **System health** page open on their phone.
 - COA works the queue oldest first.
 - SSG watches the public board. TVP posts verified results.
+- A schedule change made by the SSG liaison shows publicly on `/schedule` when viewers reload, within about a minute and a half, with a Rescheduled tag.
 - Paper results go to the COA desk and are entered with the reason "late entry from paper".
 
 ## When something breaks
@@ -77,4 +78,4 @@ Before the event the level is set at the 20 November checkpoint. On the day, the
 - [ ] COA locks the day's finished events.
 - [ ] Next day: check every approved result is published, then SSG closes the edition. Write the after-action notes, rotate the secrets, and hold the retrospective within a week.
 
-Sources: [23-runbook.md](../23-runbook.md) (CHK-01 to CHK-07, INC-01 to INC-12), [22-risks-and-contingencies.md](../22-risks-and-contingencies.md) (FB-0 to FB-3), [24-training-and-handover.md](../24-training-and-handover.md), OI-42.
+Sources: [23-runbook.md](../23-runbook.md) (CHK-01 to CHK-07, INC-01 to INC-12), [22-risks-and-contingencies.md](../22-risks-and-contingencies.md) (FB-0 to FB-3), [24-training-and-handover.md](../24-training-and-handover.md), OI-42, D64, FR-PUB-015.
