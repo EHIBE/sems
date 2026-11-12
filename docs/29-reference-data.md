@@ -6,7 +6,7 @@
 | Answers | Which teams (the NDDU departments), categories, venues and branding are seeded. What the two reference schedules contain. How many scoreable events there are and on what basis. Which problems the source schedules have |
 | Owns IDs | Data quality issues `DQ-F1` to `DQ-F10`, `DQ-S1` to `DQ-S10` |
 | Related | [07-data-model.md](07-data-model.md), [21-delivery-plan.md](21-delivery-plan.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [27-open-items.md](27-open-items.md) |
-| Status | Rebuilt in TB-2 from the two PDFs in `docs/reference/`, which are the source. The 2026 event list is not known (OI-49). Updated 2026-11-01 in SEMS-17 with the demo schedule, and 2026-11-09 in SEMS-33 with the role values, teams and the branding seed, and 2026-11-12 in SEMS-44 with the organizer and tabulator descriptions. History in [30-change-log.md](30-change-log.md) sections M, R and W |
+| Status | Rebuilt in TB-2 from the two PDFs in `docs/reference/`, which are the source. The 2026 event list is not known (OI-49). Updated 2026-11-01 in SEMS-17 with the demo schedule, and 2026-11-09 in SEMS-33 with the role values, teams and the branding seed, and 2026-11-12 in SEMS-44 with the organizer and tabulator descriptions, and 2026-11-12 in SEMS-45 with the schedule page note. History in [30-change-log.md](30-change-log.md) sections M, R and W |
 
 ## Seed data
 
@@ -139,6 +139,7 @@ The import is a Release 2 feature (FR-EVT-015) with a dry-run preview.
 - Days are relative to the day the seeder runs: Day 0 to Day 5, with today as Day 3 in Asia/Manila. No calendar date is written into the data (OI-43).
 - Basketball and Volleyball are split into Men and Women events that share the sessions, and no other event is split (OI-98).
 - Chess stays Sports, as both schedules colour it.
+- The public page `/schedule` (SEMS-45) shows the demo's 93 sessions locally, and the 7 unscored events appear with "Not scored".
 
 Data quality resolutions the demo applies. Each one is **ASSUMED for the demo only**.
 
