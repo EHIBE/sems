@@ -7,7 +7,7 @@
 | Owns IDs | Screens `SC-*`, rules `UX-01` to `UX-06` |
 | Decisions | D16, D18, D48, D51, D63 in [26-decisions.md](26-decisions.md). Open: OI-23 (official colours), OI-51 (logo permission), OI-89 (logo clear space, minimum size and misuse), OI-90 (empty privacy notice) |
 | Related | [14-public-ranking.md](14-public-ranking.md), [02-functional-requirements.md](02-functional-requirements.md), [03-non-functional-requirements.md](03-non-functional-requirements.md), [../DESIGN.md](../DESIGN.md) (design system record), [../PRODUCT.md](../PRODUCT.md) (product record for design work) |
-| Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01, and the overall scoring screens added on 2026-11-02 (SEMS-18). Panel paths, panel code paths, the Branding page and branded labels, logos and accents as of 2026-11-09 (SEMS-33, D55, D58). The PWA laptop layout as of 2026-11-10 (SEMS-35, D60). Volunteer screens in the tabulator panel and the navy volunteer accent as of 2026-11-12 (SEMS-44, D63). History in [30-change-log.md](30-change-log.md) sections L, N and W |
+| Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01, and the overall scoring screens added on 2026-11-02 (SEMS-18). Panel paths, panel code paths, the Branding page and branded labels, logos and accents as of 2026-11-09 (SEMS-33, D55, D58). The PWA laptop layout as of 2026-11-10 (SEMS-35, D60). Volunteer screens in the tabulator panel and the navy volunteer accent as of 2026-11-12 (SEMS-44, D63). The public schedule page (SC-PUB-03) as of 2026-11-12 (SEMS-45, D64). History in [30-change-log.md](30-change-log.md) sections L, N and W |
 
 ## Rules
 
@@ -32,6 +32,7 @@
 | Volunteer PWA | `/volunteer` |
 | Judge PWA | `/judge` |
 | Public page (Inertia) | `/` (root) |
+| Public schedule (Inertia) | `/schedule` |
 | Public snapshot (static file) | `/board/standings.json` |
 | API | `/api/v1` |
 | Realtime | `/app` over WSS, proxied to Reverb (default Reverb port 8080 behind Nginx) |
@@ -86,6 +87,7 @@ One domain removes CORS problems and lets cookie sessions and tokens coexist.
 | SC-JDG-06 | Judge | My locked scores (read-only) | Judge | M |
 | SC-PUB-01 | Public | Standings and recent results | Anyone | M |
 | SC-PUB-02 | Public | Category tabs | Anyone | R2 |
+| SC-PUB-03 | Public | Schedule by day, venue and teams | Anyone | M |
 
 Built screens that have no SC id yet (read from `app/Filament/<Panel>` and the PWA routers on 2026-11-01, paths and the Branding page re-read 2026-11-09). The SC ids keep their organisation prefixes (SC-SSG, SC-COA, SC-TVP, SC-JPG), which name the organizer, tabulator, publication and admin panels. The on-screen labels are in quotes.
 
@@ -309,6 +311,20 @@ Recent results
  Chess (Sports)  Corrected 15:20
 ```
 
+**Public schedule (SC-PUB-03)**
+
+```
+NDDU Intramurals 2026 schedule      Times in Manila
+ [Day 1 Mon] [Day 2 Tue] [Day 3 Wed] ...     Team [All v]  Category [All v]
+Day 1  Monday, 15 Dec
+ 08:00  Basketball (Sports)   [Up next]
+        Court A  60 min      All 5 teams
+ 10:00  Chess (Sports)        [Rescheduled 14 Dec 09:10]
+        Venue to be announced  End time to be announced
+        BC CEAT
+ 13:00  Quiz Bee (Academics)  Not scored
+```
+
 ## Accessibility checklist
 
 - Semantic landmarks and headings, visible focus rings (brand green, 3:1 against adjacent colors).
@@ -509,3 +525,22 @@ The page now forgets its cached standings when the Official or Projected tab cha
 The snapshot fields behind this are in [14-public-ranking.md](14-public-ranking.md). Per-category public standings stay Release 2 (SC-PUB-02).
 
 Not verified: the SEMS-18 screens in a real browser, on real phones or on a TV. The Livewire page, the staff pages and widgets and the public page components are covered by tests ([20-testing.md](20-testing.md)).
+
+## Public schedule (SEMS-45)
+
+As built on branch `feature/SEMS-45-add-schedule-page`, 2026-11-12. The rule is D64 and FR-PUB-015 in [02-functional-requirements.md](02-functional-requirements.md). The page is SC-PUB-03 at `/schedule`. The design reuses the Infield tokens with no new ones; see "Schedule lanes" in [../DESIGN.md](../DESIGN.md).
+
+| Part | As built |
+|---|---|
+| Page | Inertia page `Schedule`, a read-only list of every session of the first public candidate edition. A closed edition shows a Final tag. Before a real edition exists the page shows an empty state |
+| Head | Shared `PublicHead.vue` for both public pages. Title "{edition name} schedule" |
+| Days | Grouped by Manila date, "Day N" from `day_number` when set. The page opens on today, else the next day with sessions, else the first day. The selected day is a white bib plate with `aria-pressed` |
+| Filters | Team and category selects, 44 px, run in the browser and kept in the URL query (`day`, `team`, `category`). Unknown values are ignored. No venue filter, TV mode, calendar export or reminders |
+| Row | Time (24-hour, Manila), event as h3, category, venue, duration (end minus start) and teams. "Venue to be announced" and "End time to be announced" fill the gaps |
+| Teams | A bib chip with the code plus the squad name, or "All N teams" when every team is entered. "Teams to be announced" for a scored event with no entry. "Not scored" for an unscored event |
+| Markers | Recomputed every 60 s from the clock: Done, Now, Started and gold Up next. A "Rescheduled" tag shows the latest change time. No polling; viewers reload |
+| Navigation | A "Schedule" link in the landing nav (`aria-current="page"` on the schedule), no TV mode link on this page, and a "Public pages" list in the footer |
+| Accessibility | `<time datetime>` on every time, h1 page title, h2 day, h3 event. Motion is transform and opacity only |
+
+Not verified: the page at 320, 360, 390, 768, 1024, 1280, 1366 and 1920 px, in dark mode, at 200% zoom and under reduced motion. No browser tool was available (OI-156).
+
