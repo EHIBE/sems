@@ -1,0 +1,124 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import { formatClock, formatStamp } from '@/components/public/snapshot';
+import TeamChip from '@/components/public/TeamChip.vue';
+import type { Team } from '@/components/public/types';
+import {
+    durationLabel,
+    type ScheduleSession,
+    type SessionState,
+} from './schedule';
+
+const STATE_LABELS: Record<SessionState, string> = {
+    done: 'Done',
+    now: 'Now',
+    started: 'Started',
+    next: 'Up next',
+    later: '',
+};
+
+const props = defineProps<{
+    session: ScheduleSession;
+    state: SessionState;
+    teams: Record<string, Team>;
+    teamCount: number;
+    nowMs: number;
+}>();
+
+const duration = computed(() => durationLabel(props.session));
+const isEveryTeam = computed(
+    () => props.teamCount > 1 && props.session.teams.length === props.teamCount,
+);
+const entered = computed(() =>
+    props.session.teams.flatMap((code) => {
+        const team = props.teams[code];
+
+        return team === undefined ? [] : [team];
+    }),
+);
+</script>
+
+<template>
+    <li class="sch-lane" :data-state="state">
+        <p class="sch-when">
+            <time class="sch-start" :datetime="session.starts_at">{{
+                formatClock(session.starts_at)
+            }}</time>
+            <span v-if="session.ends_at !== null" class="sch-until"
+                >to
+                <time :datetime="session.ends_at">{{
+                    formatClock(session.ends_at)
+                }}</time></span
+            >
+            <span v-if="duration !== ''" class="sch-length">{{
+                duration
+            }}</span>
+            <span v-else class="sch-length">End time to be announced</span>
+        </p>
+        <div class="sch-what">
+            <h3 class="sch-event">
+                {{ session.event
+                }}<span v-if="session.label !== null" class="sch-label">{{
+                    session.label
+                }}</span>
+            </h3>
+            <p class="sch-meta">
+                <span class="sch-venue">
+                    <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path
+                            d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"
+                        />
+                        <circle cx="12" cy="9.5" r="2.5" />
+                    </svg>
+                    <span class="sr-only">Venue: </span
+                    >{{ session.venue ?? 'Venue to be announced' }}</span
+                ><span>{{ session.category }}</span
+                ><span v-if="!session.scored">Not scored</span>
+            </p>
+            <p v-if="isEveryTeam" class="sch-all">All {{ teamCount }} teams</p>
+            <ul
+                v-else-if="entered.length > 0"
+                class="sch-teams"
+                aria-label="Teams"
+            >
+                <li v-for="team in entered" :key="team.code" class="sch-team">
+                    <TeamChip :code="team.code" :colors="team.colors" />
+                    <span>{{ team.squad_name }}</span>
+                </li>
+            </ul>
+            <p v-else-if="session.scored" class="sch-all">
+                Teams to be announced
+            </p>
+        </div>
+        <p
+            v-if="state !== 'later' || session.rescheduled_at !== null"
+            class="sch-status"
+        >
+            <span
+                v-if="state !== 'later'"
+                class="pub-tag sch-tag"
+                :data-state="state"
+                >{{ STATE_LABELS[state] }}</span
+            >
+            <span
+                v-if="session.rescheduled_at !== null"
+                class="pub-tag sch-tag"
+                data-state="rescheduled"
+                >Rescheduled
+                <time :datetime="session.rescheduled_at">{{
+                    formatStamp(session.rescheduled_at, nowMs)
+                }}</time></span
+            >
+        </p>
+    </li>
+</template>
