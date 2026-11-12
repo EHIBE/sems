@@ -45,19 +45,18 @@ function scheduledEvent(int $editionId, string $name, int $sessions = 1, bool $i
 }
 
 /**
- * @return array<string, mixed>
+ * @return array<mixed>
  */
 function scheduleProp(): array
 {
-    $props = [];
+    $schedule = null;
 
-    get(route('schedule'))->assertOk()->assertInertia(function (AssertableInertia $page) use (&$props): AssertableInertia {
-        $props = $page->component('Schedule')->toArray()['props'];
+    get(route('schedule'))->assertOk()->assertInertia(function (AssertableInertia $page) use (&$schedule): AssertableInertia {
+        $props = $page->component('Schedule')->toArray()['props'] ?? null;
+        $schedule = is_array($props) ? ($props['schedule'] ?? null) : null;
 
         return $page;
     });
-
-    $schedule = $props['schedule'] ?? null;
 
     return is_array($schedule) ? $schedule : [];
 }
@@ -174,8 +173,9 @@ it('tags a rescheduled session with the time of its last change', function (): v
     ScheduleChangeFactory::new()->forSession($sessionId)->createOne(['created_at' => '2026-12-13 05:00:00']);
 
     $sessions = scheduleProp()['sessions'] ?? [];
+    $first = is_array($sessions) ? ($sessions[0] ?? null) : null;
 
-    expect(is_array($sessions) ? $sessions[0]['rescheduled_at'] ?? null : null)->toBe('2026-12-13T05:00:00+00:00');
+    expect(is_array($first) ? ($first['rescheduled_at'] ?? null) : null)->toBe('2026-12-13T05:00:00+00:00');
 });
 
 it('reads the schedule in the same number of queries for one session or many', function (): void {
