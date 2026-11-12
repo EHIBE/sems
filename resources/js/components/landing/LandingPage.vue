@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import Leaderboard from '@/components/public/Leaderboard.vue';
 import LeaderboardSkeleton from '@/components/public/LeaderboardSkeleton.vue';
+import RaceChart from '@/components/public/RaceChart.vue';
 import '@/components/public/public-theme.css';
 import RecentResults from '@/components/public/RecentResults.vue';
 import {
@@ -15,7 +16,6 @@ import {
 import StatusBanners from '@/components/public/StatusBanners.vue';
 import type { Team, Snapshot } from '@/components/public/types';
 import { calm } from '@/components/public/motion';
-import TrackArt from '@/components/public/TrackArt.vue';
 import { usePageMotion } from '@/components/public/usePageMotion';
 import { useSnapshotPolling } from '@/components/public/useSnapshotPolling';
 import { useTheme } from '@/components/public/useTheme';
@@ -64,10 +64,13 @@ const online = polling.online;
 const status = polling.status;
 const isDark = theme.isDark;
 
+const hasRace = computed(() => (snapshot.value?.history.length ?? 0) >= 2);
 const links = computed(() =>
-    snapshot.value === null
-        ? NAV_LINKS.filter((link) => link.href !== '#results')
-        : NAV_LINKS,
+    NAV_LINKS.filter(
+        (link) =>
+            (link.href !== '#results' || snapshot.value !== null) &&
+            (link.href !== '#race' || hasRace.value),
+    ),
 );
 const navLinks = computed(() => [
     ...links.value,
@@ -271,7 +274,6 @@ onBeforeUnmount(() => {
                 class="pub-field"
                 :aria-busy="loading"
             >
-                <TrackArt v-if="!tv" />
                 <div class="pub-wrap pub-field-grid">
                     <div class="pub-field-head">
                         <Wordmark v-if="tv" />
@@ -418,6 +420,15 @@ onBeforeUnmount(() => {
             </section>
 
             <template v-if="!tv">
+                <section
+                    v-if="snapshot !== null && hasRace"
+                    id="race"
+                    class="pub-section"
+                >
+                    <div class="pub-wrap">
+                        <RaceChart :history="snapshot.history" :teams="teams" />
+                    </div>
+                </section>
                 <section
                     v-if="snapshot !== null"
                     id="results"

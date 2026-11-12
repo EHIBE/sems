@@ -162,7 +162,21 @@ describe('LandingPage', () => {
         const markup = await render(snapshotFixture());
 
         expect(markup.match(/<h1[ >]/g)).toHaveLength(1);
-        expect(markup.match(/<h2[ >]/g)).toHaveLength(4);
+        expect(markup.match(/<h2[ >]/g)).toHaveLength(5);
+    });
+
+    it('shows the race chart only when at least two days have releases', async () => {
+        const raced = await render(snapshotFixture());
+        const single = await render(
+            snapshotFixture({ history: snapshotFixture().history.slice(0, 1) }),
+        );
+
+        expect(raced).toContain('id="race"');
+        expect(raced).toContain('href="#race"');
+        expect(raced).toContain('Red Lions lead after 3 days of releases.');
+        expect(raced).toContain('The lead has changed hands once.');
+        expect(single).not.toContain('id="race"');
+        expect(single).not.toContain('href="#race"');
     });
 });
 
