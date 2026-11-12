@@ -36,6 +36,9 @@ yarn-error.log
 /.amp
 /.claude/*
 !/.claude/agents/
+!/.claude/skills/
+/.claude/skills/*
+!/.claude/skills/sems-*/
 /.cursor
 /.factory
 /.grok

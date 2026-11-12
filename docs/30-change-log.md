@@ -4,9 +4,9 @@
 |---|---|
 | Topic | What changed between PRD v0.9 and the current docs, which defects were found, and which findings are still open |
 | Answers | What was wrong in v0.9. What was fixed and where it lives now. What was added. What was left open and why |
-| Owns IDs | `CL-01` to `CL-373` |
+| Owns IDs | `CL-01` to `CL-381` |
 | Related | [01-prd.md](01-prd.md), [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md) |
-| Status | One section per ticket, A to X. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. Section N is SEMS-18, 2026-11-02. Section O is SEMS-19, 2026-11-03. Section P is SEMS-20, 2026-11-06. Section Q is SEMS-32, 2026-11-08. Section R is SEMS-33, 2026-11-09. Section S is SEMS-34, 2026-11-10. Section T is SEMS-35, 2026-11-10. Section U is SEMS-42, 2026-11-10. Section V is SEMS-43, 2026-11-11. Section W is SEMS-44, 2026-11-12. Section X is SEMS-45, 2026-11-12. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
+| Status | One section per ticket, A to Y. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. Section N is SEMS-18, 2026-11-02. Section O is SEMS-19, 2026-11-03. Section P is SEMS-20, 2026-11-06. Section Q is SEMS-32, 2026-11-08. Section R is SEMS-33, 2026-11-09. Section S is SEMS-34, 2026-11-10. Section T is SEMS-35, 2026-11-10. Section U is SEMS-42, 2026-11-10. Section V is SEMS-43, 2026-11-11. Section W is SEMS-44, 2026-11-12. Section X is SEMS-45, 2026-11-12. Section Y is SEMS-49, 2026-11-12. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
 
 ## Version history
 
@@ -671,3 +671,18 @@ The owner asked for a public schedule page: "on the public site there should be 
 | CL-371 | Moving between `/` and `/schedule` is an Inertia visit with prefetch and a view transition, with no page reload | `resources/js/components/landing/LandingNav.vue`, `LandingFooter.vue` |
 | CL-372 | The schedule rows are ticket stubs with a dashed perforation, and the chosen day is an ink plate | `resources/js/components/schedule/schedule.css`, [16-ux-and-ui.md](16-ux-and-ui.md) |
 | CL-373 | Drift row 54 records the `/` bundle at 75.9 KB of JS | [27-open-items.md](27-open-items.md) |
+
+## Y. SEMS-49 project agents and skills
+
+The owner asked to "go over all custom Claude agents in .claude/agents and make them complete. Retain each model and effort. Add the necessary skills related to this project." The owner answered "use defaults" to the clarification on 2026-11-12 (D66). No PHP or TypeScript changed.
+
+| ID | Change | Where |
+|---|---|---|
+| CL-374 | D66: `sems-*` skills are tracked under `.claude/skills/sems-*/`, Boost skills stay ignored, descriptions follow "Does X. Use for A. Not for B (owner)", agents carry tool allow lists and `maxTurns`. It supersedes D65 only for those points | [26-decisions.md](26-decisions.md), `.gitignore` |
+| CL-375 | `sems-quality-gate`: the gate order, how to fix PHPStan, Rector, Pint, `vp check`, `vue-tsc`, Pest and Vitest failures at the root, and the Windows traps of drift 13, 42 and 52. It links `docs/20-testing.md#local-checks` for the gate itself | `.claude/skills/sems-quality-gate/SKILL.md` |
+| CL-376 | `sems-security-review`: the OWASP Top 10:2025 checks mapped to SEMS controls, each with a read-only `git grep` or a read, and the report shape. It links docs 14, 15, 17 and 18 for the controls | `.claude/skills/sems-security-review/SKILL.md` |
+| CL-377 | The read-only agents: `sems-navigator` (lookups, 8 turns), `sems-planner` (plans from the onboarding recipes, 25 turns) and `sems-security` (preloads `sems-security-review`, 25 turns). Each body states its never-do list, inputs, steps and report | `.claude/agents/` |
+| CL-378 | The writer agents drop Bash and keep `Read, Edit, Write, Grep, Glob, PowerShell` with 40 turns: `sems-builder` and `sems-bug-fixer` preload `sems-quality-gate` and `laravel-best-practices`, `sems-tests` preloads `testing-best-practices` and `sems-quality-gate`, `sems-auth-data` preloads `sems-security-review` and `laravel-best-practices`, `sems-frontend` preloads `wayfinder-development` and `tailwindcss-development` | `.claude/agents/` |
+| CL-379 | The eight descriptions name one kind of work each and the neighbour that owns the rest, so no two agents claim the same task. Names, models and effort are unchanged (D65) | `.claude/agents/` |
+| CL-380 | Developer onboarding lists each agent's work and the two project skills | [guides/developer-onboarding.md](guides/developer-onboarding.md) |
+| CL-381 | A01 in the security controls named the old `coa_member` role as the only verifier. It now names `tabulator` (D55, D59) | [17-security.md](17-security.md) |
