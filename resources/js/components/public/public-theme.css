@@ -197,7 +197,7 @@ html[data-theme='dark']:has(.pub-root),
 }
 
 .pub-link:hover,
-.pub-link[aria-current='location'] {
+.pub-link[aria-current] {
     text-decoration: underline;
     text-decoration-thickness: 2px;
 }

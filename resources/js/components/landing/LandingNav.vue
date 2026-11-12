@@ -4,11 +4,15 @@ import ThemeToggle from '@/components/public/ThemeToggle.vue';
 import Wordmark from '@/components/public/Wordmark.vue';
 import type { NavLink } from './content';
 
-defineProps<{
-    isDark: boolean;
-    links: NavLink[];
-    active: string;
-}>();
+const props = withDefaults(
+    defineProps<{
+        isDark: boolean;
+        links: NavLink[];
+        active: string;
+        hasTvMode?: boolean;
+    }>(),
+    { hasTvMode: true },
+);
 
 defineEmits<{
     toggleTheme: [];
@@ -16,6 +20,14 @@ defineEmits<{
 }>();
 
 const open = ref(false);
+
+function current(link: NavLink): 'location' | 'page' | undefined {
+    if (props.active !== link.href.slice(1)) {
+        return undefined;
+    }
+
+    return link.href.startsWith('#') ? 'location' : 'page';
+}
 </script>
 
 <template>
@@ -29,17 +41,14 @@ const open = ref(false);
                     <a
                         :href="link.href"
                         class="pub-link"
-                        :aria-current="
-                            active === link.href.slice(1)
-                                ? 'location'
-                                : undefined
-                        "
+                        :aria-current="current(link)"
                         >{{ link.label }}</a
                     >
                 </li>
             </ul>
             <div class="pub-actions">
                 <button
+                    v-if="hasTvMode"
                     type="button"
                     class="pub-button pub-only-wide"
                     aria-pressed="false"
@@ -77,16 +86,12 @@ const open = ref(false);
                     <a
                         :href="link.href"
                         class="pub-link"
-                        :aria-current="
-                            active === link.href.slice(1)
-                                ? 'location'
-                                : undefined
-                        "
+                        :aria-current="current(link)"
                         @click="open = false"
                         >{{ link.label }}</a
                     >
                 </li>
-                <li>
+                <li v-if="hasTvMode">
                     <button
                         type="button"
                         class="pub-button"
