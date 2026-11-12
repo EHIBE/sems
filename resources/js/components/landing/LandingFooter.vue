@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import Wordmark from '@/components/public/Wordmark.vue';
+import { home, schedule } from '@/routes';
 import { computed } from 'vue';
 import type { PageBranding } from './branding';
 import { staffLinks } from './content';
@@ -19,13 +20,21 @@ const links = computed(() => staffLinks(props.branding));
                 <p class="pub-footer-title">{{ title }}</p>
                 <p>
                     Only results verified by
-                    {{ branding.panels.tabulator.label }} count toward these
+                    {{ branding.panels.tabulator.label }} count toward the
                     standings.
                 </p>
                 <p class="pub-footer-privacy">
-                    This page shows team standings only, sets no cookies and
-                    collects no personal data.
+                    These pages show team standings and the event schedule only,
+                    set no cookies and collect no personal data.
                 </p>
+                <ul class="pub-footer-links" aria-label="Public pages">
+                    <li>
+                        <a :href="home.url()" class="pub-flink">Standings</a>
+                    </li>
+                    <li>
+                        <a :href="schedule.url()" class="pub-flink">Schedule</a>
+                    </li>
+                </ul>
             </div>
             <nav aria-labelledby="staff-heading" class="pub-footer-staff">
                 <p id="staff-heading" class="pub-footer-label">

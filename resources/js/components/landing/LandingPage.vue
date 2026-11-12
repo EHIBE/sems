@@ -19,6 +19,7 @@ import TrackArt from '@/components/public/TrackArt.vue';
 import { usePageMotion } from '@/components/public/usePageMotion';
 import { useSnapshotPolling } from '@/components/public/useSnapshotPolling';
 import { useTheme } from '@/components/public/useTheme';
+import { schedule } from '@/routes';
 import Wordmark from '@/components/public/Wordmark.vue';
 import { DEFAULT_PAGE_BRANDING, type PageBranding } from './branding';
 import { NAV_LINKS } from './content';
@@ -68,6 +69,10 @@ const links = computed(() =>
         ? NAV_LINKS.filter((link) => link.href !== '#results')
         : NAV_LINKS,
 );
+const navLinks = computed(() => [
+    ...links.value,
+    { href: schedule.url(), label: 'Schedule' },
+]);
 const motion = usePageMotion(() =>
     links.value.map((link) => link.href.slice(1)),
 );
@@ -253,7 +258,7 @@ onBeforeUnmount(() => {
         <LandingNav
             v-if="!tv"
             :is-dark="isDark"
-            :links="links"
+            :links="navLinks"
             :active="motion.active.value"
             @toggle-theme="theme.toggle"
             @toggle-tv="setTv(true)"
