@@ -873,7 +873,7 @@ How it is enforced:
 - A scope applies the current edition to every edition-specific query. Rehearsal editions use the same code path with `kind = rehearsal`. Rehearsal data never reaches the public snapshot or external channels.
 - The current edition is `CurrentEdition::resolve()`: the edition an admin or organizer user selected in the switcher, else the active real edition, else the only rehearsal edition that is not closed while `flags.rehearsal_visible` is on (D45, ASSUMED). `activeReal()` is real-only and is what the release run and Health use. The public pages use `CurrentEdition::publicCandidates()`: the active real edition alone, else the closed real editions newest first, never a rehearsal edition (D64).
 - The public page serves the single active real edition. A closed real edition keeps its last snapshot and shows a Final badge, and no new release runs ([14-public-ranking.md](14-public-ranking.md)).
-- The public schedule (`/schedule`) reads `event_sessions`, the teams in `event_entries` and the latest `schedule_changes.created_at` per session. It never reads `schedule_changes.before`, `after` or `changed_by`, or `participant_names`.
+- The public schedule (`/schedule`) reads `event_sessions`, the teams in `event_entries` and the latest `schedule_changes.created_at` per session made on or after the first day of the edition (Manila time). It never reads `schedule_changes.before`, `after` or `changed_by`, or `participant_names`.
 - Next year: clone events (R2) and start a new edition. Old editions stay readable and archived.
 
 ## Migration notes

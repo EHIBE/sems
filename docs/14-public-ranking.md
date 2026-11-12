@@ -171,7 +171,7 @@ The document the page shows, the file and the API all come from the same `publis
 | Optional CDN | A free CDN in front, if NDDU IT allows DNS changes (OI-26). Not required |
 | Fallback | If PHP or the database is down, nginx still serves the cached shell and the last snapshot file |
 
-**The shell is cacheable.** Laravel's `web` middleware group starts a session and queues cookies, and a response with `Set-Cookie` is not cached by nginx's FastCGI cache by default. `app/Features/PublicRanking/Api/public-routes.php` therefore puts `/` in the `web` group and removes `EncryptCookies`, `AddQueuedCookiesToResponse`, `StartSession`, `ShareErrorsFromSession` and the request-forgery middleware from it. The page has no form, so none is needed. `HandleInertiaRequests` stays, shares only the application name, and only the Inertia asset version and the page component are in the response. A test (`tests/Feature/Shared/PublicPageTest.php`) asserts that the response has no cookie. Spike S5 must still prove on the real host that the cached shell survives a stopped `php-fpm` and records the nginx settings.
+**The shell is cacheable.** Laravel's `web` middleware group starts a session and queues cookies, and a response with `Set-Cookie` is not cached by nginx's FastCGI cache by default. `App\Shared\Http\PublicPageRouteGroup` therefore puts `/` and `/schedule` in the `web` group with the shared cache header and removes `EncryptCookies`, `AddQueuedCookiesToResponse`, `StartSession`, `ShareErrorsFromSession` and the request-forgery middleware from it. The page has no form, so none is needed. `HandleInertiaRequests` stays, shares only the application name, and only the Inertia asset version and the page component are in the response. A test (`tests/Feature/Shared/PublicPageTest.php`) asserts that the response has no cookie. Spike S5 must still prove on the real host that the cached shell survives a stopped `php-fpm` and records the nginx settings.
 
 Load arithmetic is in [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md).
 
@@ -214,7 +214,7 @@ A read-only page at `GET /schedule` shows when and where each event is played (F
 - Each row shows the time, the duration (end minus start), the event, the category, the venue and the teams. The teams of an event are shown on each of its sessions, because the data model has no per-session matchups.
 - Markers are recomputed every 60 s from the clock, with no polling. Viewers reload to see changes. Now: started and not ended. Started: started, no end time, same Manila day. Done: the end time has passed, or there is no end time and its Manila day has passed. Up next: all sessions at the earliest upcoming start.
 - Team and category filters run in the browser and are kept in the URL query (`day`, `team`, `category`). Unknown values are ignored and never echoed. The server reads no input. There is no venue filter, TV mode, calendar export or reminders.
-- A "Rescheduled" tag shows the time of the session's latest `schedule_changes` row. There is no "Result released" tag, because Events may not read Submissions. The page links back to the standings.
+- A "Rescheduled" tag shows the time of the latest `schedule_changes` row made on or after the first day of the edition (Manila time). Time and venue edits made while the schedule is still being drafted, before that day, do not count. There is no "Result released" tag, because Events may not read Submissions. The page links back to the standings.
 
 ### Prop allow-list
 

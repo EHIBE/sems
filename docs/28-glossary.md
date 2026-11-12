@@ -58,7 +58,7 @@ The system names its roles generically (D55). The NDDU deployment labels them wi
 | Session, match | A scheduled occurrence of an event (date, time, venue) |
 | Schedule | The public, read-only list of sessions at `/schedule`: date, time, duration, event, category, venue and entered teams (SEMS-45, D64) |
 | Venue | Where a session is played. The public schedule shows "Venue to be announced" when it is not set |
-| Rescheduled | A tag on the public schedule showing the time of a session's latest change to its time or venue |
+| Rescheduled | A tag on the public schedule showing the time of a session's latest change to its time or venue, counting only changes made from the first day of the edition |
 | Entry | A competing unit in an event, by default one per team |
 | Round | A stage inside an event. Verified and shown to staff, never worth points |
 | Scope | The round, or the final ranking, that a result version belongs to |
