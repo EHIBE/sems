@@ -542,5 +542,5 @@ As built on branch `feature/SEMS-45-add-schedule-page`, 2026-11-12. The rule is 
 | Navigation | A "Schedule" link in the landing nav (`aria-current="page"` on the schedule), no TV mode link on this page, and a "Public pages" list in the footer |
 | Accessibility | `<time datetime>` on every time, h1 page title, h2 day, h3 event. Motion is transform and opacity only |
 
-Not verified: the page at 320, 360, 390, 768, 1024, 1280, 1366 and 1920 px, in dark mode, at 200% zoom and under reduced motion. No browser tool was available (OI-156).
+Seen in headless Chrome at 320, 390, 768, 1024 and 1280 px, light and dark: no horizontal scroll, the chosen day scrolls into view, and the filters sit side by side from 360 px. Not verified: 360, 1366 and 1920 px, 200% zoom, reduced motion, real phones and a TV (OI-156).
 
