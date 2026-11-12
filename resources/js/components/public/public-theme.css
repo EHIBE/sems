@@ -1142,7 +1142,7 @@ html[data-theme='dark']:has(.pub-root),
     flex-direction: column;
     box-sizing: border-box;
     min-height: 100dvh;
-    padding-block: 2vh;
+    padding-block: 2vh 4vh;
 }
 
 .pub-tv .pub-wrap {
@@ -1760,8 +1760,8 @@ html[data-theme='dark']:has(.pub-root),
     place-items: center;
     box-sizing: border-box;
     width: 100%;
-    height: 2rem;
-    color: var(--sems-fg-muted);
+    height: 2.25rem;
+    color: var(--sems-plate-ink);
     font-size: 1.5rem;
     text-align: center;
     isolation: isolate;
@@ -1771,26 +1771,19 @@ html[data-theme='dark']:has(.pub-root),
     position: absolute;
     inset: 0;
     z-index: -1;
-    border: 1px solid var(--sems-border-subtle);
-    border-bottom: 0;
     border-radius: var(--pub-radius-plate) var(--pub-radius-plate) 0 0;
-    background: var(--sems-sunken);
+    background: var(--sems-plate);
     content: '';
     transform-origin: bottom;
 }
 
 .pub-place[data-podium='1'] .pub-place-rank {
-    height: 3.75rem;
-    color: var(--sems-fg);
-    font-size: 2rem;
-}
-
-.pub-place[data-podium='1'] .pub-place-rank::before {
-    border-color: var(--sems-border);
+    height: 4rem;
+    font-size: 2.25rem;
 }
 
 .pub-place[data-podium='2'] .pub-place-rank {
-    height: 2.75rem;
+    height: 3rem;
 }
 
 .pub-place[data-podium='1'] .pub-place-team {
@@ -1832,7 +1825,7 @@ html[data-theme='dark']:has(.pub-root),
     .pub-track-art {
         position: absolute;
         bottom: -12rem;
-        left: -7rem;
+        left: max(-7rem, calc((100% - var(--pub-max)) / 2 - 7rem));
         display: block;
         width: 36rem;
         height: auto;
