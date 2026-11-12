@@ -2,7 +2,7 @@
 
 Map of which file answers which question. The numbered files are the specification: one topic per file, stable IDs, tables, Mermaid, no duplicated facts. Link instead of repeating. Plain-language guides are listed under [For human readers](#for-human-readers).
 
-Status: map and read order checked 2026-11-01 (SEMS-16). Task index row for the overall scoring method added 2026-11-02 (SEMS-18), and for department and category identity 2026-11-03 (SEMS-19). Panel code paths, generic role names, teams, branding and the renamed role guides 2026-11-09 (SEMS-33). Reworded for developers, with the Word document sets, the prompt files and the recipes file removed, 2026-11-11 (SEMS-43). History in [30-change-log.md](30-change-log.md) sections L, N, O, R and V.
+Status: map and read order checked 2026-11-01 (SEMS-16). Task index row for the overall scoring method added 2026-11-02 (SEMS-18), and for department and category identity 2026-11-03 (SEMS-19). Panel code paths, generic role names, teams, branding and the renamed role guides 2026-11-09 (SEMS-33). Reworded for developers, with the Word document sets, the prompt files and the recipes file removed, 2026-11-11 (SEMS-43). Public schedule page task row and D64 added 2026-11-12 (SEMS-45). History in [30-change-log.md](30-change-log.md) sections L, N, O, R, V and X.
 
 ## Read order for a task
 
@@ -27,7 +27,7 @@ Which files to read for a kind of task, in order. Code paths are the places to r
 | Add a table or column | [07-data-model.md](07-data-model.md), [05-feature-map.md](05-feature-map.md), [guides/developer-onboarding.md](guides/developer-onboarding.md#how-to-add-things) | `database/migrations`, the feature's `Models`, `database/factories`, `tests/Spikes/SchemaPortabilityTest.php` |
 | Realtime, channels or offline sync | [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md), [13-notifications.md](13-notifications.md), [guides/developer-onboarding.md](guides/developer-onboarding.md#how-to-add-things) | `routes/channels.php`, `app/Features/Notifications`, `frontend/packages/echo`, `frontend/packages/offline-queue` |
 | Volunteer or judge app screen | [16-ux-and-ui.md](16-ux-and-ui.md), [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md), [../DESIGN.md](../DESIGN.md), [guides/developer-onboarding.md](guides/developer-onboarding.md#how-to-add-things) | `frontend/apps/<app>/src/router.ts`, `src/features`, `src/testing`, `frontend/packages/ui` |
-| Public ranking page | [14-public-ranking.md](14-public-ranking.md), [../DESIGN.md](../DESIGN.md), [../PRODUCT.md](../PRODUCT.md) | `resources/js/pages/Ranking.vue`, `resources/js/components/public`, `resources/js/components/landing`, `app/Features/PublicRanking` |
+| Public ranking and schedule pages | [14-public-ranking.md](14-public-ranking.md), [26-decisions.md](26-decisions.md) D64, [../DESIGN.md](../DESIGN.md), [../PRODUCT.md](../PRODUCT.md) | `resources/js/pages/Ranking.vue`, `resources/js/pages/Schedule.vue`, `resources/js/components/public`, `resources/js/components/landing`, `resources/js/components/schedule`, `app/Features/PublicRanking`, `app/Features/Events/Api/Controllers/SchedulePageController.php` |
 | Roles, permissions, security | [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md), [18-privacy.md](18-privacy.md) | `app/Shared/Authorization`, the feature's `Policies`, `app/Shared/Http/Middleware`, `tests/AccessMatrix` |
 | Scheduled command, health or backups | [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [23-runbook.md](23-runbook.md), [guides/developer-onboarding.md](guides/developer-onboarding.md#how-to-add-things) | `routes/console.php`, the feature's `Console`, `app/Features/Health`, `config/backup.php`, `tests/Feature/Shared/ScheduleTest.php` |
 | Deploy, host or nginx | [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [23-runbook.md](23-runbook.md) | `deploy/` |
@@ -54,7 +54,7 @@ Which files to read for a kind of task, in order. Code paths are the places to r
 | Which states can a result be in, who moves it, what is audited | [11-verification-and-audit.md](11-verification-and-audit.md) |
 | How do channels, the outbox and sync work | [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md) |
 | Who gets notified, through which channel | [13-notifications.md](13-notifications.md) |
-| What does the public page show, how is it released and cached | [14-public-ranking.md](14-public-ranking.md) |
+| What do the public pages show (standings and schedule), how are they released and cached | [14-public-ranking.md](14-public-ranking.md) |
 | Who may do what | [15-roles-and-permissions.md](15-roles-and-permissions.md) |
 | What do screens look like, which colours and tokens | [16-ux-and-ui.md](16-ux-and-ui.md) |
 | Who the product is for and what design work must respect (product record for design work) | [../PRODUCT.md](../PRODUCT.md) |

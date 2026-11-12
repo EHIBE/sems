@@ -29,7 +29,7 @@ A result has one path: volunteer or judge, then COA verification, then a delayed
 - Five departments compete: BC Red Lions, CEAS Black Manta Rays, CEAT Orange Foxes, CHS White Wolves and SHS Yellow Tamaraws. Department colours are data, not interface chrome.
 - Events are sports, academic, socio-cultural and Hiyas ng NDDU events. Only the final ranking of an event moves the standings. Round results carry no points.
 - Roles and panels have general names (D55): admin (JPG), organizer (SSG), tabulator (COA) and publication (TVP), plus a super administrator who edits branding (D57). The competing teams are NDDU's departments (D56). The names, logos and accents NDDU sees are branding settings, seeded with the NDDU values (D58).
-- Surfaces: four Filament panels (`/admin`, `/organizer`, `/tabulator`, `/publication`; `/jpg`, `/ssg`, `/coa`, `/tvp` until SEMS-33), the volunteer app (`/volunteer`) and judge app (`/judge`) as offline-capable PWAs, and the public standings page (`/`) with a TV mode for screens.
+- Surfaces: four Filament panels (`/admin`, `/organizer`, `/tabulator`, `/publication`; `/jpg`, `/ssg`, `/coa`, `/tvp` until SEMS-33), the volunteer app (`/volunteer`) and judge app (`/judge`) as offline-capable PWAs, the public standings page (`/`) with a TV mode for screens, and the read-only public schedule page (`/schedule`).
 - Volunteers work offline first: results wait in an outbox on the phone and are sent when a signal returns. Paper score sheets are photographed as audit evidence.
 - A rehearsal edition with fake data is used for training and never reaches the public page.
 
