@@ -9,6 +9,7 @@ import {
     initialDay,
     matches,
     nextStart,
+    readQuery,
     sessionState,
     type ScheduleSession,
 } from './schedule';
@@ -175,5 +176,41 @@ describe('filters', () => {
         expect(allowed('BC', ['BC', 'CEAT'])).toBe('BC');
         expect(allowed('<script>', ['BC'])).toBe('');
         expect(allowed(null, ['BC'])).toBe('');
+    });
+});
+
+describe('readQuery', () => {
+    const options = {
+        days: ['2026-12-14', '2026-12-15'],
+        teams: ['BC', 'CEAT'],
+        categories: ['Sports'],
+    };
+
+    it('keeps known values from the address', () => {
+        expect(
+            readQuery('?day=2026-12-15&team=CEAT&category=Sports', options),
+        ).toEqual({
+            day: '2026-12-15',
+            team: 'CEAT',
+            category: 'Sports',
+        });
+    });
+
+    it('drops unknown or crafted values instead of using them', () => {
+        expect(
+            readQuery(
+                '?day=2027-01-01&team=%3Cscript%3E&category=Hacking&extra=1',
+                options,
+            ),
+        ).toEqual({
+            day: '',
+            team: '',
+            category: '',
+        });
+        expect(readQuery('', options)).toEqual({
+            day: '',
+            team: '',
+            category: '',
+        });
     });
 });

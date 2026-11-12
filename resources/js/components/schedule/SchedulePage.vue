@@ -11,7 +11,6 @@ import type { Team } from '@/components/public/types';
 import { useTheme } from '@/components/public/useTheme';
 import { home, schedule as scheduleRoute } from '@/routes';
 import {
-    allowed,
     categories,
     dayDate,
     dayTitle,
@@ -19,6 +18,7 @@ import {
     initialDay,
     matches,
     nextStart,
+    readQuery,
     sessionState,
     type Schedule,
 } from './schedule';
@@ -121,21 +121,15 @@ function clearFilters(): void {
 
 function restore(): void {
     try {
-        const query = new URLSearchParams(window.location.search);
-        const chosenDay = allowed(
-            query.get('day'),
-            days.value.map((item) => item.key),
-        );
+        const chosen = readQuery(window.location.search, {
+            days: days.value.map((item) => item.key),
+            teams: teams.value.map((item) => item.code),
+            categories: categoryOptions.value,
+        });
 
-        if (chosenDay !== '') {
-            day.value = chosenDay;
-        }
-
-        team.value = allowed(
-            query.get('team'),
-            teams.value.map((item) => item.code),
-        );
-        category.value = allowed(query.get('category'), categoryOptions.value);
+        day.value = chosen.day === '' ? day.value : chosen.day;
+        team.value = chosen.team;
+        category.value = chosen.category;
     } catch {
         return;
     }
@@ -189,9 +183,10 @@ onBeforeUnmount(() => {
                         Times are in Manila time. Reload the page to see the
                         latest changes.
                     </p>
-                    <nav
+                    <div
                         v-if="days.length > 0"
                         class="sch-days"
+                        role="group"
                         aria-label="Days"
                     >
                         <button
@@ -212,7 +207,7 @@ onBeforeUnmount(() => {
                                 >{{ dayDate(item.key, 'short') }}</time
                             >
                         </button>
-                    </nav>
+                    </div>
                     <div v-else class="pub-empty" role="status">
                         <div class="pub-empty-text">
                             <p class="pub-empty-title">No schedule yet</p>

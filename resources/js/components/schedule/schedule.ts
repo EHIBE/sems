@@ -159,3 +159,20 @@ export function categories(sessions: ScheduleSession[]): string[] {
 export function allowed(value: string | null, options: string[]): string {
     return value !== null && options.includes(value) ? value : '';
 }
+
+export interface ScheduleQuery extends ScheduleFilters {
+    day: string;
+}
+
+export function readQuery(
+    search: string,
+    options: { days: string[]; teams: string[]; categories: string[] },
+): ScheduleQuery {
+    const query = new URLSearchParams(search);
+
+    return {
+        day: allowed(query.get('day'), options.days),
+        team: allowed(query.get('team'), options.teams),
+        category: allowed(query.get('category'), options.categories),
+    };
+}
