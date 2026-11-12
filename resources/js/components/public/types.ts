@@ -39,6 +39,16 @@ export interface RecentResult {
     previous_ranks: RankLine[];
 }
 
+export interface HistoryPoint {
+    code: string;
+    points: number;
+}
+
+export interface HistoryDay {
+    day: string;
+    points: HistoryPoint[];
+}
+
 export interface Snapshot {
     edition: { name: string; year: number };
     generated_at: string;
@@ -47,5 +57,6 @@ export interface Snapshot {
     scoring_method: ScoringMethod;
     standings: StandingRow[];
     recent: RecentResult[];
+    history: HistoryDay[];
     notes: string[];
 }

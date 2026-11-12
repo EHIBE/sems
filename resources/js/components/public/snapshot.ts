@@ -1,5 +1,7 @@
 import type {
     ColorTokens,
+    HistoryDay,
+    HistoryPoint,
     Team,
     RankLine,
     RecentResult,
@@ -245,6 +247,32 @@ function parseList<T>(
     return items;
 }
 
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+function parseHistoryPoint(value: unknown): HistoryPoint | null {
+    if (!isRecord(value)) {
+        return null;
+    }
+
+    const code = text(value, 'code');
+    const points = finite(value, 'points');
+
+    return code === null || points === null ? null : { code, points };
+}
+
+function parseHistoryDay(value: unknown): HistoryDay | null {
+    if (!isRecord(value)) {
+        return null;
+    }
+
+    const day = text(value, 'day');
+    const points = parseList(value.points, parseHistoryPoint);
+
+    return day === null || !DAY.test(day) || points === null
+        ? null
+        : { day, points };
+}
+
 function parseNotes(value: unknown): string[] | null {
     return parseList(value, (item) => (typeof item === 'string' ? item : null));
 }
@@ -294,6 +322,7 @@ export function parseSnapshot(value: unknown): Snapshot | null {
         scoring_method: method,
         standings,
         recent,
+        history: parseList(value.history, parseHistoryDay) ?? [],
         notes,
     };
 }

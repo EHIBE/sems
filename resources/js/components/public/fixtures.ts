@@ -4,6 +4,7 @@ import type {
 } from '@/components/landing/branding';
 import type {
     ColorTokens,
+    HistoryDay,
     RankLine,
     RecentResult,
     Snapshot,
@@ -111,8 +112,29 @@ export function snapshotFixture(extra: Partial<Snapshot> = {}): Snapshot {
                 previous_ranks: ranks('BC', 'CEAT', 'CEAS', 'SHS', 'CHS'),
             }),
         ],
+        history: [
+            day('2026-12-12', { BC: 5, CEAT: 10, CEAS: 8, SHS: 4, CHS: 2 }),
+            day('2026-12-13', { BC: 15, CEAT: 18, CEAS: 13, SHS: 8, CHS: 4 }),
+            day('2026-12-14', {
+                BC: 27,
+                CEAT: 26.3,
+                CEAS: 19,
+                SHS: 12,
+                CHS: 6.5,
+            }),
+        ],
         notes: [],
         ...extra,
+    };
+}
+
+function day(date: string, points: Record<string, number>): HistoryDay {
+    return {
+        day: date,
+        points: Object.entries(points).map(([code, value]) => ({
+            code,
+            points: value,
+        })),
     };
 }
 
