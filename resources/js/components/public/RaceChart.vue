@@ -200,7 +200,7 @@ onBeforeUnmount(() => {
                 <g
                     v-for="(line, index) in lines"
                     :key="line.code"
-                    class="pub-race-line"
+                    class="pub-race-team"
                     :class="{ 'is-leader': leaders.includes(line.code) }"
                     :style="{ '--i': index }"
                 >

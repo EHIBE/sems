@@ -2148,12 +2148,12 @@ html[data-theme='dark']:has(.pub-root),
     stroke-width: 3;
 }
 
-.pub-race-line.is-leader .pub-race-casing {
+.pub-race-team.is-leader .pub-race-casing {
     stroke-opacity: 0.6;
     stroke-width: 8;
 }
 
-.pub-race-line.is-leader .pub-race-stroke {
+.pub-race-team.is-leader .pub-race-stroke {
     stroke-width: 5;
 }
 
@@ -2180,7 +2180,7 @@ html[data-theme='dark']:has(.pub-root),
     color: var(--pub-paper);
 }
 
-.pub-race-line circle {
+.pub-race-team circle {
     stroke: var(--pub-ink);
     stroke-width: 1.5;
 }
@@ -2271,7 +2271,7 @@ html[data-theme='dark']:has(.pub-root),
         animation-delay: calc(200ms + var(--i, 0) * 120ms);
     }
 
-    .pub-race-line circle {
+    .pub-race-team circle {
         animation: pub-fade 300ms var(--pub-ease) both;
         animation-delay: calc(1200ms + var(--i, 0) * 120ms);
     }

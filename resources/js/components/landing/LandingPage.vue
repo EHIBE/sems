@@ -1,8 +1,14 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import {
+    computed,
+    defineAsyncComponent,
+    onBeforeUnmount,
+    onMounted,
+    ref,
+    watch,
+} from 'vue';
 import Leaderboard from '@/components/public/Leaderboard.vue';
 import LeaderboardSkeleton from '@/components/public/LeaderboardSkeleton.vue';
-import RaceChart from '@/components/public/RaceChart.vue';
 import '@/components/public/public-theme.css';
 import RecentResults from '@/components/public/RecentResults.vue';
 import {
@@ -27,6 +33,10 @@ import FaqSection from './FaqSection.vue';
 import LandingFooter from './LandingFooter.vue';
 import LandingNav from './LandingNav.vue';
 import OrganisationsSection from './OrganisationsSection.vue';
+
+const RaceChart = defineAsyncComponent(
+    () => import('@/components/public/RaceChart.vue'),
+);
 
 const AWAKE_MS = 3000;
 const RACE_MS = 2200;
