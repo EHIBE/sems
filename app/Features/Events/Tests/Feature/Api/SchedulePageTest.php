@@ -164,18 +164,28 @@ it('orders sessions by start time and then by event name, with UTC times and the
     expect($sessions[2] ?? null)->toMatchArray(['starts_at' => '2026-12-14T01:00:00+00:00', 'ends_at' => '2026-12-14T02:30:00+00:00', 'venue' => 'Covered Area 1', 'label' => 'Finals', 'day' => 1.5]);
 });
 
-it('tags a rescheduled session with the time of its last change', function (): void {
-    $edition = EditionFactory::new()->real()->active()->createOne();
-    $eventId = scheduledEvent($edition->id, 'Debate');
-    $sessionId = EventSession::query()->where('event_id', $eventId)->value('id');
-    $sessionId = is_int($sessionId) ? $sessionId : 0;
-    ScheduleChangeFactory::new()->forSession($sessionId)->createOne(['created_at' => '2026-12-13 01:00:00']);
-    ScheduleChangeFactory::new()->forSession($sessionId)->createOne(['created_at' => '2026-12-13 05:00:00']);
+it('tags a session moved during the edition with the time of its last change, and ignores edits made before the first day', function (): void {
+    $edition = EditionFactory::new()->real()->active()->createOne(['starts_on' => '2026-12-14', 'ends_on' => '2026-12-18']);
+    $movedId = scheduledEvent($edition->id, 'Debate');
+    $draftedId = scheduledEvent($edition->id, 'Chess');
+    $moved = EventSession::query()->where('event_id', $movedId)->value('id');
+    $drafted = EventSession::query()->where('event_id', $draftedId)->value('id');
+    $moved = is_int($moved) ? $moved : 0;
+    $drafted = is_int($drafted) ? $drafted : 0;
+    ScheduleChangeFactory::new()->forSession($moved)->createOne(['created_at' => '2026-12-13 15:59:59']);
+    ScheduleChangeFactory::new()->forSession($moved)->createOne(['created_at' => '2026-12-14 05:00:00']);
+    ScheduleChangeFactory::new()->forSession($drafted)->createOne(['created_at' => '2026-12-13 15:59:59']);
 
     $sessions = scheduleProp()['sessions'] ?? [];
-    $first = is_array($sessions) ? ($sessions[0] ?? null) : null;
+    $tags = [];
 
-    expect(is_array($first) ? ($first['rescheduled_at'] ?? null) : null)->toBe('2026-12-13T05:00:00+00:00');
+    foreach (is_array($sessions) ? $sessions : [] as $session) {
+        if (is_array($session) && is_string($session['event'] ?? null)) {
+            $tags[$session['event']] = $session['rescheduled_at'] ?? null;
+        }
+    }
+
+    expect($tags)->toEqual(['Debate' => '2026-12-14T05:00:00+00:00', 'Chess' => null]);
 });
 
 it('reads the schedule in the same number of queries for one session or many', function (): void {

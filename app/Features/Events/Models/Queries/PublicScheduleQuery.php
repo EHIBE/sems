@@ -14,12 +14,16 @@ use App\Features\Events\DTOs\PublicSessionData;
 use App\Features\Events\DTOs\SessionData;
 use App\Features\Events\Models\ScheduleChange;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Config\Repository;
 
 final readonly class PublicScheduleQuery
 {
+    private const string FALLBACK_TIMEZONE = 'Asia/Manila';
+
     public function __construct(
         private CurrentEdition $editions,
         private EventCatalog $catalog,
+        private Repository $config,
     ) {}
 
     public function forPublicEdition(): ?PublicScheduleData
@@ -61,7 +65,7 @@ final readonly class PublicScheduleQuery
             editionYear: $edition->year,
             isFinal: $edition->status === EditionStatus::Closed,
             teams: array_values($teams),
-            sessions: $this->publicSessions($sessions),
+            sessions: $this->publicSessions($sessions, CarbonImmutable::parse($edition->startsOn->toDateString(), $this->timezone())->utc()),
         );
     }
 
@@ -69,11 +73,11 @@ final readonly class PublicScheduleQuery
      * @param  list<array{SessionData, EventData, list<string>}>  $rows
      * @return list<PublicSessionData>
      */
-    private function publicSessions(array $rows): array
+    private function publicSessions(array $rows, CarbonImmutable $editionStart): array
     {
         usort($rows, static fn (array $left, array $right): int => [$left[0]->startsAt->getTimestamp(), $left[1]->name, $left[0]->id] <=> [$right[0]->startsAt->getTimestamp(), $right[1]->name, $right[0]->id]);
 
-        $rescheduledAt = $this->lastChanges(array_map(static fn (array $row): int => $row[0]->id, $rows));
+        $rescheduledAt = $this->lastChanges(array_map(static fn (array $row): int => $row[0]->id, $rows), $editionStart);
 
         return array_map(static fn (array $row): PublicSessionData => new PublicSessionData(
             startsAt: $row[0]->startsAt,
@@ -93,7 +97,7 @@ final readonly class PublicScheduleQuery
      * @param  list<int>  $sessionIds
      * @return array<int, CarbonImmutable>
      */
-    private function lastChanges(array $sessionIds): array
+    private function lastChanges(array $sessionIds, CarbonImmutable $editionStart): array
     {
         if ($sessionIds === []) {
             return [];
@@ -103,6 +107,7 @@ final readonly class PublicScheduleQuery
 
         $rows = ScheduleChange::query()
             ->whereIn('event_session_id', $sessionIds)
+            ->where('created_at', '>=', $editionStart)
             ->orderBy('created_at')
             ->orderBy('id')
             ->get(['id', 'event_session_id', 'created_at']);
@@ -112,5 +117,12 @@ final readonly class PublicScheduleQuery
         }
 
         return $changes;
+    }
+
+    private function timezone(): string
+    {
+        $timezone = $this->config->get('sems.display_timezone');
+
+        return is_string($timezone) && $timezone !== '' ? $timezone : self::FALLBACK_TIMEZONE;
     }
 }
