@@ -275,3 +275,24 @@ it('lists every edition newest year first, then latest start, then latest id', f
 it('lists no editions as an empty array', function (): void {
     expect(app(CurrentEdition::class)->all())->toBe([]);
 });
+
+it('offers only the active real edition to the public pages while one is active', function (): void {
+    Edition::factory()->real()->closed()->createOne(['year' => 2027]);
+    Edition::factory()->rehearsal()->active()->createOne(['year' => 2028]);
+    $active = Edition::factory()->real()->active()->createOne(['year' => 2026]);
+
+    $ids = array_map(fn (EditionData $edition): int => $edition->id, app(CurrentEdition::class)->publicCandidates());
+
+    expect($ids)->toBe([$active->id]);
+});
+
+it('offers the closed real editions newest first to the public pages when none is active', function (): void {
+    $older = Edition::factory()->real()->closed()->createOne(['year' => 2025]);
+    $newer = Edition::factory()->real()->closed()->createOne(['year' => 2026]);
+    Edition::factory()->rehearsal()->closed()->createOne(['year' => 2027]);
+    Edition::factory()->real()->draft()->createOne(['year' => 2027]);
+
+    $ids = array_map(fn (EditionData $edition): int => $edition->id, app(CurrentEdition::class)->publicCandidates());
+
+    expect($ids)->toBe([$newer->id, $older->id]);
+});
