@@ -1,6 +1,6 @@
 ---
 name: sems-bug-fixer
-description: Fixes SEMS bugs at the root with a regression test. Use for a failing test, error, exception, wrong result or broken page or app screen. Not for new features (sems-builder) or gate failures with no bug behind them (sems-quality-gate).
+description: Fixes SEMS bugs at the root with a regression test. Use for a failing test, exception, wrong result or broken screen. Not for features or lint errors in new code (sems-builder), or security fixes (sems-auth-data).
 model: claude-opus-5-5
 effort: medium
 tools: Read, Edit, Write, Grep, Glob, PowerShell

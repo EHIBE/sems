@@ -1,6 +1,6 @@
 ---
 name: sems-frontend
-description: Builds SEMS UI in the Infield design. Use for Inertia Vue public pages, volunteer and judge PWA screens, Tailwind, CSS tokens, Filament theme and views. Not for backend PHP (sems-builder) or UI bugs with a failing test (sems-bug-fixer).
+description: Builds SEMS UI in the Infield design. Use for Inertia Vue pages, volunteer and judge PWA screens, Tailwind, CSS tokens, Filament theme. Not for backend PHP (sems-builder) or bugs (sems-bug-fixer).
 model: claude-opus-5-5
 effort: medium
 tools: Read, Edit, Write, Grep, Glob, PowerShell

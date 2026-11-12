@@ -1,6 +1,6 @@
 ---
 name: sems-auth-data
-description: Changes SEMS auth and sensitive data. Use for login, roles, policies, abilities, tokens, sessions, access-matrix rules, CSP, privacy allow lists, fixing security findings. Not for reviews (sems-security) or other features (sems-builder).
+description: Changes SEMS auth and sensitive data. Use for login, roles, policies, abilities, tokens, sessions, access matrix, CSP, privacy allow lists, security fixes. Not for reviews (sems-security) or features (sems-builder).
 model: claude-opus-5-5
 effort: medium
 tools: Read, Edit, Write, Grep, Glob, PowerShell

@@ -1,6 +1,6 @@
 ---
 name: sems-builder
-description: Builds SEMS backend PHP to PHPStan max. Use for Actions, engines, queries, DTOs, migrations, API endpoints, Filament page and action PHP, commands. Not for Vue or CSS (sems-frontend), auth rules (sems-auth-data) or bugs (sems-bug-fixer).
+description: Builds SEMS backend PHP to PHPStan max. Use for Actions, engines, queries, DTOs, migrations, API endpoints, Filament PHP, commands. Not for Vue or CSS (sems-frontend), auth (sems-auth-data) or bugs (sems-bug-fixer).
 model: claude-sonnet-5-5
 effort: medium
 tools: Read, Edit, Write, Grep, Glob, PowerShell

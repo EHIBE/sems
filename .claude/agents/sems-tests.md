@@ -1,6 +1,6 @@
 ---
 name: sems-tests
-description: Writes and runs deterministic SEMS Pest and Vitest tests. Use for coverage gaps, query budgets, access-matrix rows, exact-shape tests for existing code. Not for new features (sems-builder) or failing code (sems-bug-fixer).
+description: Writes and runs deterministic SEMS Pest and Vitest tests. Use for coverage gaps, query budgets, exact-shape tests of existing code. Not for features (sems-builder), auth (sems-auth-data) or failing code (sems-bug-fixer).
 model: claude-sonnet-5-5
 effort: medium
 tools: Read, Edit, Write, Grep, Glob, PowerShell
