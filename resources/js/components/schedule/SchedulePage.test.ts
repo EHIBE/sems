@@ -110,7 +110,7 @@ describe('SchedulePage', () => {
         expect(markup).toContain('Covered Area 1');
         expect(markup).toContain('End time to be announced');
         expect(markup).toContain('Venue to be announced');
-        expect(markup).toContain('Not scored');
+        expect(markup).toContain('Sports, not scored');
         expect(markup).toContain('Up next');
     });
 
@@ -122,7 +122,8 @@ describe('SchedulePage', () => {
 
         expect(some).toContain('Red Lions');
         expect(some).toContain('>CEAT<');
-        expect(every).toContain('All 3 teams');
+        expect(every).toContain('All 3 teams take part unless a session');
+        expect(every).not.toContain('Orange Foxes</span>');
     });
 
     it('marks a rescheduled session with the time of the change', async () => {

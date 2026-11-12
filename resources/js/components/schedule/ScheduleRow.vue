@@ -82,12 +82,14 @@ const entered = computed(() =>
                     </svg>
                     <span class="sr-only">Venue: </span
                     >{{ session.venue ?? 'Venue to be announced' }}</span
-                ><span>{{ session.category }}</span
-                ><span v-if="!session.scored">Not scored</span>
+                ><span class="sch-kind">{{
+                    session.scored
+                        ? session.category
+                        : `${session.category}, not scored`
+                }}</span>
             </p>
-            <p v-if="isEveryTeam" class="sch-all">All {{ teamCount }} teams</p>
             <ul
-                v-else-if="entered.length > 0"
+                v-if="!isEveryTeam && entered.length > 0"
                 class="sch-teams"
                 aria-label="Teams"
             >
@@ -96,7 +98,7 @@ const entered = computed(() =>
                     <span>{{ team.squad_name }}</span>
                 </li>
             </ul>
-            <p v-else-if="session.scored" class="sch-all">
+            <p v-else-if="!isEveryTeam && session.scored" class="sch-all">
                 Teams to be announced
             </p>
         </div>

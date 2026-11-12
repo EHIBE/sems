@@ -1,5 +1,9 @@
 .sch-field {
-    padding-block: 1rem 0;
+    padding-block: 1.25rem 0;
+}
+
+.sch-field .pub-stamp {
+    margin-top: 0.5rem;
 }
 
 .sch-h1 {
@@ -9,7 +13,7 @@
 .sch-days {
     display: flex;
     gap: 0.5rem;
-    margin: 1.25rem calc(var(--pub-gutter) * -1) 0;
+    margin: 1.5rem calc(var(--pub-gutter) * -1) 0;
     padding: 0.25rem var(--pub-gutter) 1.25rem;
     overflow-x: auto;
     overscroll-behavior-x: contain;
@@ -246,6 +250,13 @@
     line-height: 1.1;
 }
 
+.sch-lede {
+    max-width: 62ch;
+    margin: 0 0 1rem;
+    color: var(--sems-fg-muted);
+    font-size: 0.9375rem;
+}
+
 .sch-note {
     max-width: 62ch;
     margin: 1.5rem 0 0;
@@ -275,6 +286,52 @@
 @media (min-width: 1024px) {
     .sch-h1 {
         font-size: 3.25rem;
+    }
+
+    .sch-lane {
+        grid-template-areas:
+            'when event venue status'
+            'when kind venue status'
+            'when teams venue status';
+        grid-template-columns: 7rem minmax(0, 1fr) minmax(10rem, 16rem) 8rem;
+        align-items: start;
+    }
+
+    .sch-when {
+        grid-area: when;
+    }
+
+    .sch-what,
+    .sch-meta {
+        display: contents;
+    }
+
+    .sch-event {
+        grid-area: event;
+    }
+
+    .sch-kind {
+        grid-area: kind;
+        color: var(--sems-fg-muted);
+        font-size: 0.9375rem;
+    }
+
+    .sch-venue {
+        grid-area: venue;
+        align-self: start;
+        padding-top: 0.125rem;
+        font-size: 1rem;
+    }
+
+    .sch-teams,
+    .sch-all {
+        grid-area: teams;
+        margin-top: 0.25rem;
+    }
+
+    .sch-status {
+        grid-area: status;
+        max-width: none;
     }
 
     .sch-board-head {

@@ -268,6 +268,10 @@ onBeforeUnmount(() => {
                         </div>
                     </div>
 
+                    <p v-if="teams.length > 1" class="sch-lede">
+                        All {{ teams.length }} teams take part unless a session
+                        lists its teams.
+                    </p>
                     <ol v-if="visible.length > 0" class="sch-lanes">
                         <ScheduleRow
                             v-for="(session, index) in visible"
