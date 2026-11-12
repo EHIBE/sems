@@ -1,6 +1,6 @@
 ---
 name: sems-frontend
-description: Builds SEMS UI in the Infield design. Use for Inertia Vue pages, volunteer and judge PWA screens, Tailwind, CSS tokens, Filament theme. Not for backend PHP (sems-builder) or bugs (sems-bug-fixer).
+description: Builds SEMS UI to DESIGN.md. Use for Inertia Vue pages, volunteer and judge PWA screens, Tailwind, CSS tokens, Filament theme. Not for backend PHP (sems-builder) or bugs (sems-bug-fixer).
 model: claude-opus-5-5
 effort: medium
 tools: Read, Edit, Write, Grep, Glob, PowerShell
@@ -32,7 +32,7 @@ A plan or a precise task. If a named page, component, route or prop does not exi
 
 ## Design
 
-Read `DESIGN.md` and `docs/16-ux-and-ui.md` before any visual change. The Infield: one NDDU green band, 1px lane lines instead of cards, bib plates for team codes, Big Shoulders Display for public numerals and headings only. Gold (`lead`) fills one thing. Team colours are data on a bib stripe or chip, never colour alone. Tokens only (`--sems-*`, `--pub-*`). Light, dark by preference, and dark by choice.
+`DESIGN.md` owns the design and `docs/16-ux-and-ui.md` the screens. Read both before any visual change. The panels and PWAs are "The Infield" (green band, 1px lane rules instead of cards, bib plates). The public pages are the programme look since SEMS-45 (paper, ink, double rules). Gold fills one thing. Team colours are data on a bib stripe or chip, never colour alone. Tokens only (`--sems-*`, `--pub-*`). Light, dark by preference, and dark by choice.
 
 ## Rules
 
