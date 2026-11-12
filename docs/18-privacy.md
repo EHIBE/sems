@@ -6,7 +6,7 @@
 | Answers | What law applies. Which columns and files are personal data. What the public page may show. Who the processors are. What the breach clock is |
 | Owns IDs | Rules `PRV-01` to `PRV-08` |
 | Related | [07-data-model.md](07-data-model.md), [17-security.md](17-security.md), [14-public-ranking.md](14-public-ranking.md), [27-open-items.md](27-open-items.md) |
-| Status | Draft for the DPO review (OI-38). Checked against the code 2026-11-01, and the data inventory again on 2026-11-06 (SEMS-20). History in [30-change-log.md](30-change-log.md) section L |
+| Status | Draft for the DPO review (OI-38). Checked against the code 2026-11-01, and the data inventory again on 2026-11-06 (SEMS-20). PRV-02 and the inventory updated on 2026-11-12 for the public schedule (SEMS-45, D64). History in [30-change-log.md](30-change-log.md) section L |
 
 This section is engineering guidance, not legal advice. NDDU's data protection officer or legal office decides (OI-38).
 
@@ -24,7 +24,7 @@ This section is engineering guidance, not legal advice. NDDU's data protection o
 | ID | Rule |
 |---|---|
 | PRV-01 | Collect only what a feature needs. No birth dates, addresses or contact numbers for participants. No grades, health or government ID numbers |
-| PRV-02 | The public page shows department standings only. No personal data, no judge identities, no volunteer names, no photos (FR-PUB-012). Whether placement names may ever appear is OI-15 |
+| PRV-02 | The public pages show department standings and, since SEMS-45 (D64), the event schedule (`/schedule`: date, time, event, category, venue and the entered teams). No personal data, no judge identities, no volunteer names, no photos (FR-PUB-012). `participant_names` stays hidden on both pages (PUB-09). Whether placement names may ever appear is OI-15 |
 | PRV-03 | Participant rosters are not collected unless SSG supplies them (OI-40). `event_entries.participant_names` exists but stays empty by default |
 | PRV-04 | Participant photos (faces) are not collected. Score-sheet photos are collected because they are the audit evidence (FR-VOL-006, FR-VER-004) |
 | PRV-05 | Judge PINs and passwords are hashed. Secrets, tokens and PINs are never logged ([17-security.md](17-security.md)) |
@@ -38,7 +38,7 @@ This section is engineering guidance, not legal advice. NDDU's data protection o
 |---|---|---|---|---|---|
 | Staff and volunteer name, username, email, role, department | `users` | Staff and volunteers | Login, audit, assignment | Personal | Until the edition is archived plus the period set by OI-25 |
 | Judge name, handle, affiliation, PIN hash | `judges`, `judge_assignments` | Judges | Scoring access | Personal | Same |
-| Participant name, department, category | `event_entries.participant_names` (empty by default) | Participants | Results and standings | Personal | Same |
+| Participant name, department, category | `event_entries.participant_names` (empty by default). Never sent to the public pages, including the schedule | Participants | Results and standings | Personal | Same |
 | Scores and results | `result_versions`, `result_entries`, `judge_scores` | Departments, judges | Official record | Mostly not personal. Judge scores are tied to a judge handle | Permanent for official results, per SSG policy (OI-25) |
 | Score-sheet photos | `attachments`, private disk | Referees, volunteers, venue heads, and any participant named on the sheet | Audit evidence | Personal (handwriting, signatures, possible names) | Until the edition is archived, then deleted by a scheduled command (OI-25). The command is not built |
 | Audit log, session and token metadata | `audit_log`, `sessions`, `personal_access_tokens` | Staff, volunteers, judges | Accountability, security | Personal (IP address, user agent). As built a failed volunteer or judge sign-in also stores the typed username or handle, cut to 64 characters, in `audit_log.after`, so a password typed into the username field is kept there (OI-135) | Same as results. Expired token rows stay, because `sanctum:prune-expired` is not scheduled (OI-140) |
