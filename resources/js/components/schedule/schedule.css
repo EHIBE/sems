@@ -107,7 +107,7 @@
 
 .sch-lane {
     display: grid;
-    grid-template-columns: 5.5rem minmax(0, 1fr);
+    grid-template-columns: 6.25rem minmax(0, 1fr);
     gap: 0.25rem 0.875rem;
     padding: 0.875rem 0.5rem;
     border-bottom: 1px solid var(--sems-border-subtle);
@@ -120,7 +120,7 @@
 .sch-when {
     display: grid;
     align-content: start;
-    padding-right: 0.75rem;
+    padding-right: 0.5rem;
     border-right: 2px dashed var(--sems-border-subtle);
     margin: 0;
     color: var(--sems-fg-muted);
