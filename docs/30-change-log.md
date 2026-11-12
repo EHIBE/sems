@@ -4,7 +4,7 @@
 |---|---|
 | Topic | What changed between PRD v0.9 and the current docs, which defects were found, and which findings are still open |
 | Answers | What was wrong in v0.9. What was fixed and where it lives now. What was added. What was left open and why |
-| Owns IDs | `CL-01` to `CL-367` |
+| Owns IDs | `CL-01` to `CL-373` |
 | Related | [01-prd.md](01-prd.md), [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md) |
 | Status | One section per ticket, A to X. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. Section N is SEMS-18, 2026-11-02. Section O is SEMS-19, 2026-11-03. Section P is SEMS-20, 2026-11-06. Section Q is SEMS-32, 2026-11-08. Section R is SEMS-33, 2026-11-09. Section S is SEMS-34, 2026-11-10. Section T is SEMS-35, 2026-11-10. Section U is SEMS-42, 2026-11-10. Section V is SEMS-43, 2026-11-11. Section W is SEMS-44, 2026-11-12. Section X is SEMS-45, 2026-11-12. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
 
@@ -665,3 +665,9 @@ The owner asked for a public schedule page: "on the public site there should be 
 | CL-365 | The result podium steps are solid `plate` blocks with clearer heights, the track drawing stays beside the content on wide screens, and TV mode keeps room under the last lane | `resources/js/components/public/public-theme.css`, [../DESIGN.md](../DESIGN.md) |
 | CL-366 | The schedule header has more room, a row reads time, event, venue and status from 1024 px, and the teams are named once above the list unless a session lists its own | `resources/js/components/schedule/`, [14-public-ranking.md](14-public-ranking.md), [16-ux-and-ui.md](16-ux-and-ui.md) |
 | CL-367 | OI-156 lists the widths and modes checked, and drift row 54 records the `/` bundle at 73.4 KB | [27-open-items.md](27-open-items.md) |
+| CL-368 | Public redesign (owner: "Varsity program", NDDU green and gold, signature motion, plus a day-by-day graph, 2026-11-12): the public pages move from the infield to a printed sports programme, ink on paper with a cream-on-green night edition, double programme rules and uppercase headlines. The track drawing is removed | `resources/js/components/public/public-theme.css`, [../DESIGN.md](../DESIGN.md) |
+| CL-369 | The public snapshot carries `history`: each team's running released points at the end of every Manila release day, for accumulated editions | `app/Features/PublicRanking/Actions/Engines/SnapshotBuilder.php`, [14-public-ranking.md](14-public-ranking.md) |
+| CL-370 | "The race, day by day": a line chart of the history with a behind-the-leader view, day buttons, a readout and a hidden data table, loaded as its own chunk once two days have releases | `resources/js/components/public/RaceChart.vue`, `race.ts` |
+| CL-371 | Moving between `/` and `/schedule` is an Inertia visit with prefetch and a view transition, with no page reload | `resources/js/components/landing/LandingNav.vue`, `LandingFooter.vue` |
+| CL-372 | The schedule rows are ticket stubs with a dashed perforation, and the chosen day is an ink plate | `resources/js/components/schedule/schedule.css`, [16-ux-and-ui.md](16-ux-and-ui.md) |
+| CL-373 | Drift row 54 records the `/` bundle at 75.9 KB of JS | [27-open-items.md](27-open-items.md) |
