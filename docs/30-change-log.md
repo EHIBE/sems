@@ -4,7 +4,7 @@
 |---|---|
 | Topic | What changed between PRD v0.9 and the current docs, which defects were found, and which findings are still open |
 | Answers | What was wrong in v0.9. What was fixed and where it lives now. What was added. What was left open and why |
-| Owns IDs | `CL-01` to `CL-359` |
+| Owns IDs | `CL-01` to `CL-363` |
 | Related | [01-prd.md](01-prd.md), [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md) |
 | Status | One section per ticket, A to X. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. Section N is SEMS-18, 2026-11-02. Section O is SEMS-19, 2026-11-03. Section P is SEMS-20, 2026-11-06. Section Q is SEMS-32, 2026-11-08. Section R is SEMS-33, 2026-11-09. Section S is SEMS-34, 2026-11-10. Section T is SEMS-35, 2026-11-10. Section U is SEMS-42, 2026-11-10. Section V is SEMS-43, 2026-11-11. Section W is SEMS-44, 2026-11-12. Section X is SEMS-45, 2026-11-12. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
 
@@ -657,3 +657,7 @@ The owner asked for a public schedule page: "on the public site there should be 
 | CL-357 | Tests: `SchedulePageTest`, 2 tests in `EloquentCurrentEditionTest`, the public policy test in `SecurityHeadersTest` for both pages, and the Vitest files `schedule.test.ts` and `SchedulePage.test.ts` | `app/Features/Events/Tests/Feature/Api/SchedulePageTest.php`, `app/Features/Editions/Tests/Feature/Models/Queries/EloquentCurrentEditionTest.php`, `tests/Feature/Shared/SecurityHeadersTest.php`, `resources/js/components/schedule/` |
 | CL-358 | The eight project agents (`sems-planner`, `sems-frontend`, `sems-auth-data`, `sems-bug-fixer`, `sems-security`, `sems-builder`, `sems-tests`, `sems-navigator`) are tracked, and `.gitignore` ignores `/.claude/*` except `!/.claude/agents/` | `.claude/agents/`, `.gitignore` |
 | CL-359 | OI-156 (the pages were not seen in a real browser) and drift row 54 (the `/` bundle grew 2.1 KB of JS gzip) | [27-open-items.md](27-open-items.md) |
+| CL-360 | The Rescheduled tag counts only `schedule_changes` rows made from the first Manila day of the edition, so edits while the schedule is drafted do not mark sessions. The rule is in PUB-09's section, the glossary, the data model and the UX table | `app/Features/Events/Models/Queries/PublicScheduleQuery.php`, [14-public-ranking.md](14-public-ranking.md) |
+| CL-361 | `PublicPageRouteGroup` holds the session-less middleware list and cache header once for `/` and `/schedule` | `app/Shared/Http/PublicPageRouteGroup.php`, [04-architecture.md](04-architecture.md) |
+| CL-362 | The schedule reads its address filters through the tested `readQuery`, and the day picker is a labelled group, not a navigation landmark | `resources/js/components/schedule/`, [20-testing.md](20-testing.md) |
+| CL-363 | OI-157 to OI-163 from the repository audit: reopen inside the release delay, tie decisions not reaching the public page, per-IP login limits on shared Wi-Fi, closed editions still editable, a lost release notice, judge lockout by handle, and a snapshot file write race | [27-open-items.md](27-open-items.md) |
