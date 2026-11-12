@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Filament\Organizer\Resources\Events\RelationManagers;
+namespace App\Filament\Tabulator\Resources\Events\RelationManagers;
 
 use App\Features\Accounts\Contracts\VolunteerList;
 use App\Features\Events\Actions\AssignVolunteersAction;
@@ -28,6 +28,11 @@ final class VolunteerAssignmentsRelationManager extends RelationManager
     protected static string $relationship = 'volunteerAssignments';
 
     protected static ?string $title = 'Volunteers';
+
+    public function isReadOnly(): bool
+    {
+        return false;
+    }
 
     public function table(Table $table): Table
     {

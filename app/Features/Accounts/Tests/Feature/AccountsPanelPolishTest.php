@@ -12,12 +12,12 @@ use App\Filament\Admin\Resources\Users\Pages\ListUsers;
 use App\Filament\Admin\Resources\Users\UserResource;
 use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Filament\Organizer\Pages\ChangePassword as OrganizerChangePassword;
-use App\Filament\Organizer\Resources\Volunteers\Pages\CreateVolunteer;
-use App\Filament\Organizer\Resources\Volunteers\Pages\EditVolunteer;
-use App\Filament\Organizer\Resources\Volunteers\Pages\ListVolunteers;
-use App\Filament\Organizer\Resources\Volunteers\VolunteerResource;
 use App\Filament\Publication\Pages\ChangePassword as PublicationChangePassword;
 use App\Filament\Tabulator\Pages\ChangePassword as TabulatorChangePassword;
+use App\Filament\Tabulator\Resources\Volunteers\Pages\CreateVolunteer;
+use App\Filament\Tabulator\Resources\Volunteers\Pages\EditVolunteer;
+use App\Filament\Tabulator\Resources\Volunteers\Pages\ListVolunteers;
+use App\Filament\Tabulator\Resources\Volunteers\VolunteerResource;
 use App\Shared\Authorization\Role;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
@@ -88,9 +88,9 @@ it('colours and marks each staff role in one place', function (): void {
 });
 
 it('shows the volunteer form as an identity section and an assignment section', function (): void {
-    Filament::setCurrentPanel('organizer');
+    Filament::setCurrentPanel('tabulator');
     Support::bindTeams();
-    actingAs(Support::userWithRole(Role::Organizer));
+    actingAs(Support::userWithRole(Role::Tabulator));
     $volunteer = User::factory()->volunteer()->create();
 
     Livewire::test(CreateVolunteer::class)
@@ -105,29 +105,19 @@ it('shows the volunteer form as an identity section and an assignment section', 
 });
 
 it('shows the empty state of the volunteer list with a create action for the officer', function (): void {
-    Filament::setCurrentPanel('organizer');
+    Filament::setCurrentPanel('tabulator');
     Support::bindTeams();
-    actingAs(Support::userWithRole(Role::Organizer));
+    actingAs(Support::userWithRole(Role::Tabulator));
 
     Livewire::test(ListVolunteers::class)
         ->assertSee('No volunteer accounts yet')
         ->assertSee('New volunteer');
 });
 
-it('hides the create action of the volunteer empty state from a read-only role', function (): void {
-    Filament::setCurrentPanel('organizer');
+it('shows a team placeholder for a volunteer without one', function (): void {
+    Filament::setCurrentPanel('tabulator');
     Support::bindTeams();
     actingAs(Support::userWithRole(Role::Tabulator));
-
-    Livewire::test(ListVolunteers::class)
-        ->assertSee('No volunteer accounts yet')
-        ->assertDontSee('New volunteer');
-});
-
-it('shows a team placeholder for a volunteer without one', function (): void {
-    Filament::setCurrentPanel('organizer');
-    Support::bindTeams();
-    actingAs(Support::userWithRole(Role::Organizer));
     $volunteer = User::factory()->volunteer()->create();
 
     Livewire::test(ListVolunteers::class)

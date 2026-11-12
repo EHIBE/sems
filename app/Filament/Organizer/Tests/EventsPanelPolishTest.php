@@ -19,7 +19,6 @@ use App\Filament\Organizer\Resources\Events\Pages\ListEvents;
 use App\Filament\Organizer\Resources\Events\RelationManagers\EntriesRelationManager;
 use App\Filament\Organizer\Resources\Events\RelationManagers\PointsTableRelationManager;
 use App\Filament\Organizer\Resources\Events\RelationManagers\SessionsRelationManager;
-use App\Filament\Organizer\Resources\Events\RelationManagers\VolunteerAssignmentsRelationManager;
 use App\Filament\Publication\Resources\Events\EventReadOnlyResource as PublicationResource;
 use App\Filament\Tabulator\Resources\Events\EventReadOnlyResource as TabulatorResource;
 use App\Filament\Tabulator\Resources\Events\Pages\ListEvents as TabulatorList;
@@ -129,7 +128,6 @@ it('shows an empty state on every relation manager of an event', function (strin
     'sessions' => [SessionsRelationManager::class, 'No sessions scheduled'],
     'entries' => [EntriesRelationManager::class, 'No entries yet'],
     'points table' => [PointsTableRelationManager::class, 'No points table yet'],
-    'volunteers' => [VolunteerAssignmentsRelationManager::class, 'No volunteers assigned'],
 ]);
 
 it('shows ranks as ordinals with their points', function (): void {

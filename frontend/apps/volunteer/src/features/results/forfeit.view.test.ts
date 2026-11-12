@@ -60,6 +60,22 @@ async function openForfeit(
 }
 
 describe('forfeit report (SC-VOL-09, FR-VOL-013)', () => {
+    it('ignores a load that finishes after a sign-out reset the report (OI-85)', async () => {
+        await renderPath(worldWith(), '/', {
+            prepare: async (pinia) => {
+                const forfeit = useForfeitStore(pinia);
+                const opening = forfeit.open(42);
+
+                forfeit.reset();
+                await opening;
+
+                expect(forfeit.load).toBe('idle');
+                expect(forfeit.event).toBeNull();
+                expect(forfeit.draft).toBeNull();
+            },
+        });
+    });
+
     it('asks for the team, a reason and an optional photo', async () => {
         const { html, text } = await openForfeit(worldWith());
 

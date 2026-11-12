@@ -418,6 +418,14 @@ describe('app accent identity', () => {
         );
     });
 
+    it('gives the volunteer app the tabulator navy in every theme', () => {
+        const accents = appTokens('volunteer').map(([, tokens]) =>
+            tokens.get('--sems-app-accent'),
+        );
+
+        expect(accents).toEqual(['#243e64', '#7fa6db', '#7fa6db']);
+    });
+
     it('declares the numeral scale, easing and radii', () => {
         const theme = blockAfter(css, '@theme inline');
 

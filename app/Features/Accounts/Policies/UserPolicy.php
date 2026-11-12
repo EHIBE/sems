@@ -23,7 +23,7 @@ final class UserPolicy
 
     public function viewAnyVolunteer(User|ActorData $actor): bool
     {
-        return $this->data($actor)->hasRole(Role::Admin, Role::Organizer, Role::Tabulator);
+        return $this->data($actor)->hasRole(Role::Admin, Role::Tabulator);
     }
 
     public function view(User|ActorData $actor, User $target): bool
@@ -34,11 +34,7 @@ final class UserPolicy
             return true;
         }
 
-        if ($target->role !== Role::Volunteer) {
-            return false;
-        }
-
-        return $data->hasRole(Role::Tabulator) || $this->isSelf($data, $target);
+        return $target->role === Role::Volunteer && $this->isSelf($data, $target);
     }
 
     public function create(): bool
@@ -64,7 +60,7 @@ final class UserPolicy
     {
         $data = $this->data($actor);
 
-        return $data->hasRole(Role::Admin, Role::Organizer) || $data->kind === ActorKind::System;
+        return $data->hasRole(Role::Admin, Role::Tabulator) || $data->kind === ActorKind::System;
     }
 
     public function update(User|ActorData $actor, User $target): bool
@@ -147,7 +143,7 @@ final class UserPolicy
             return $actor->hasRole(Role::Admin);
         }
 
-        return $actor->hasRole(Role::Admin, Role::Organizer);
+        return $actor->hasRole(Role::Admin, Role::Tabulator);
     }
 
     private function isSelf(ActorData $actor, User $target): bool

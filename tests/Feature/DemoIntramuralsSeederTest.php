@@ -311,8 +311,8 @@ it('renders every panel page with the demo data for the role that owns it', func
     }
 })->with([
     'admin' => ['demo.jpg', 'admin', ',audit-log,backups,failed-jobs,health,judge-reset-tools,notification-log,staff-users,system-settings'],
-    'organizer' => ['demo.ssg1', 'organizer', ',tabulator-activity,editions,events,judging-progress,judging-setups,result-monitor,rounds,sessions-calendar,standings,tie-break-rules,unlock-requests,volunteers,privacy-notice'],
-    'tabulator' => ['demo.coa1', 'tabulator', 'dashboard,audit-log,event-lifecycle,events,judging-progress,queue,standings,unlock-requests'],
+    'organizer' => ['demo.ssg1', 'organizer', ',tabulator-activity,editions,events,judging-progress,judging-setups,result-monitor,rounds,sessions-calendar,standings,tie-break-rules,unlock-requests,privacy-notice'],
+    'tabulator' => ['demo.coa1', 'tabulator', 'dashboard,audit-log,event-lifecycle,events,judging-progress,queue,standings,unlock-requests,volunteers'],
     'publication' => ['demo.tvp1', 'publication', 'dashboard,tabulator-activity,events,judging-progress,result-feed,standings'],
 ]);
 

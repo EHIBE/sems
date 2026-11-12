@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use App\Features\Accounts\Models\User;
 use App\Features\Accounts\Tests\Support\AccountsTestSupport as Support;
-use App\Filament\Organizer\Resources\Volunteers\Pages\CreateVolunteer;
-use App\Filament\Organizer\Resources\Volunteers\Pages\EditVolunteer;
-use App\Filament\Organizer\Resources\Volunteers\Pages\ListVolunteers;
-use App\Filament\Organizer\Resources\Volunteers\VolunteerResource;
+use App\Filament\Tabulator\Resources\Volunteers\Pages\CreateVolunteer;
+use App\Filament\Tabulator\Resources\Volunteers\Pages\EditVolunteer;
+use App\Filament\Tabulator\Resources\Volunteers\Pages\ListVolunteers;
+use App\Filament\Tabulator\Resources\Volunteers\VolunteerResource;
 use App\Shared\Authorization\Role;
 use Filament\Actions\Exceptions\ActionNotResolvableException;
 use Filament\Facades\Filament;
@@ -17,9 +17,10 @@ use Livewire\Livewire;
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseCount;
 use function Pest\Laravel\assertDatabaseHas;
+use function Pest\Laravel\get;
 
 beforeEach(function (): void {
-    Filament::setCurrentPanel('organizer');
+    Filament::setCurrentPanel('tabulator');
     Support::recordNotifications();
     Support::bindTeams();
 });
@@ -33,9 +34,9 @@ it('shows the volunteer resource to the roles that may read volunteer accounts',
         ->and(VolunteerResource::canEdit($volunteer))->toBe($canCreate)
         ->and(VolunteerResource::canDelete($volunteer))->toBeFalse();
 })->with([
-    'organizer' => [Role::Organizer, true, true],
+    'tabulator' => [Role::Tabulator, true, true],
     'admin' => [Role::Admin, true, true],
-    'tabulator reads only' => [Role::Tabulator, true, false],
+    'organizer' => [Role::Organizer, false, false],
     'publication staff' => [Role::Publication, false, false],
     'volunteer' => [Role::Volunteer, false, false],
 ]);
@@ -48,22 +49,25 @@ it('refuses the pages of the resource to the roles without access', function (Ro
     Livewire::test(CreateVolunteer::class)->assertForbidden();
     Livewire::test(EditVolunteer::class, ['record' => $volunteer->id])->assertForbidden();
 })->with([
+    'organizer' => [Role::Organizer],
     'publication staff' => [Role::Publication],
     'volunteer' => [Role::Volunteer],
 ]);
 
-it('lets the tabulator read the list but not create or edit', function (): void {
+it('serves the volunteer accounts screen in the tabulator panel only', function (): void {
     actingAs(Support::userWithRole(Role::Tabulator));
-    $volunteer = User::factory()->volunteer()->create();
 
-    Livewire::test(ListVolunteers::class)->assertCanSeeTableRecords([$volunteer]);
-    Livewire::test(CreateVolunteer::class)->assertForbidden();
-    Livewire::test(EditVolunteer::class, ['record' => $volunteer->id])->assertForbidden();
+    get('/tabulator/volunteers')->assertOk();
+
+    actingAs(Support::userWithRole(Role::Organizer));
+
+    get('/organizer/volunteers')->assertNotFound();
+    get('/tabulator/volunteers')->assertForbidden();
 });
 
 it('lists volunteers with their team and leaves staff out', function (): void {
     $teamId = Support::team('CEAT');
-    actingAs(Support::userWithRole(Role::Organizer));
+    actingAs(Support::userWithRole(Role::Tabulator));
     $volunteer = User::factory()->volunteer()->inTeam($teamId)->create();
     $staff = User::factory()->tabulator()->create();
 
@@ -75,7 +79,7 @@ it('lists volunteers with their team and leaves staff out', function (): void {
 
 it('creates a volunteer through the action and shows the password once', function (): void {
     $teamId = Support::team('BC');
-    $officer = Support::userWithRole(Role::Organizer);
+    $officer = Support::userWithRole(Role::Tabulator);
     actingAs($officer);
 
     Livewire::test(CreateVolunteer::class)
@@ -97,7 +101,7 @@ it('creates a volunteer through the action and shows the password once', functio
 });
 
 it('creates a volunteer without a team', function (): void {
-    actingAs(Support::userWithRole(Role::Organizer));
+    actingAs(Support::userWithRole(Role::Tabulator));
 
     Livewire::test(CreateVolunteer::class)
         ->fillForm(['name' => 'Vic Reyes', 'username' => 'vic'])
@@ -108,7 +112,7 @@ it('creates a volunteer without a team', function (): void {
 });
 
 it('validates the create form and maps action errors to the fields', function (): void {
-    actingAs(Support::userWithRole(Role::Organizer));
+    actingAs(Support::userWithRole(Role::Tabulator));
     User::factory()->volunteer()->create(['username' => 'taken']);
 
     Livewire::test(CreateVolunteer::class)
@@ -126,7 +130,7 @@ it('validates the create form and maps action errors to the fields', function ()
 
 it('offers the teams of the directory and refuses an unknown one', function (): void {
     $teamId = Support::team('SHS');
-    actingAs(Support::userWithRole(Role::Organizer));
+    actingAs(Support::userWithRole(Role::Tabulator));
 
     Livewire::test(CreateVolunteer::class)
         ->assertFormFieldExists('team_id', fn (Select $select): bool => $select->getOptions() === [$teamId => 'SHS - SHS College']);
@@ -139,7 +143,7 @@ it('offers the teams of the directory and refuses an unknown one', function (): 
 
 it('edits the name, username and team of a volunteer', function (): void {
     $teamId = Support::team('CHS');
-    actingAs(Support::userWithRole(Role::Organizer));
+    actingAs(Support::userWithRole(Role::Tabulator));
     $volunteer = User::factory()->volunteer()->create(['name' => 'Old', 'username' => 'old.one']);
 
     Livewire::test(EditVolunteer::class, ['record' => $volunteer->id])
@@ -152,7 +156,7 @@ it('edits the name, username and team of a volunteer', function (): void {
 });
 
 it('never puts the password hash or tokens into the edit form state', function (): void {
-    actingAs(Support::userWithRole(Role::Organizer));
+    actingAs(Support::userWithRole(Role::Tabulator));
     $volunteer = User::factory()->volunteer()->create();
 
     $component = Livewire::test(EditVolunteer::class, ['record' => $volunteer->id]);
@@ -164,14 +168,14 @@ it('never puts the password hash or tokens into the edit form state', function (
 });
 
 it('does not open a staff account in the volunteer resource', function (): void {
-    actingAs(Support::userWithRole(Role::Organizer));
+    actingAs(Support::userWithRole(Role::Tabulator));
     $staff = User::factory()->tabulator()->create();
 
     Livewire::test(EditVolunteer::class, ['record' => $staff->id])->assertNotFound();
 });
 
 it('deactivates and reactivates a volunteer from the table', function (): void {
-    $officer = Support::userWithRole(Role::Organizer);
+    $officer = Support::userWithRole(Role::Tabulator);
     actingAs($officer);
     $volunteer = User::factory()->volunteer()->create();
     $token = Support::token($volunteer);
@@ -192,7 +196,7 @@ it('deactivates and reactivates a volunteer from the table', function (): void {
 });
 
 it('resets a volunteer password from the table and shows the new password once', function (): void {
-    actingAs(Support::userWithRole(Role::Organizer));
+    actingAs(Support::userWithRole(Role::Tabulator));
     $volunteer = User::factory()->volunteer()->create();
     Support::token($volunteer);
 
@@ -207,34 +211,8 @@ it('resets a volunteer password from the table and shows the new password once',
         ->and($volunteer->must_change_password)->toBeTrue();
 });
 
-it('hides every write action from the tabulator', function (): void {
-    actingAs(Support::userWithRole(Role::Tabulator));
-    $volunteer = User::factory()->volunteer()->create();
-
-    Livewire::test(ListVolunteers::class)
-        ->assertTableActionHidden('deactivate', $volunteer)
-        ->assertTableActionHidden('resetPassword', $volunteer)
-        ->assertTableActionHidden('edit', $volunteer);
-});
-
-it('stops a forged table action of the tabulator and keeps the account active', function (string $action): void {
-    actingAs(Support::userWithRole(Role::Tabulator));
-    $volunteer = User::factory()->volunteer()->create();
-    Support::token($volunteer);
-
-    Livewire::test(ListVolunteers::class)
-        ->call('mountAction', $action, [], ['table' => true, 'recordKey' => (string) $volunteer->id])
-        ->call('callMountedAction');
-
-    expect($volunteer->refresh()->active)->toBeTrue()
-        ->and($volunteer->tokens()->count())->toBe(1)
-        ->and(Support::passwordMatches($volunteer, 'password'))->toBeTrue()
-        ->and(Support::audit('account.deactivated'))->toBe([])
-        ->and(Support::audit('account.password_reset'))->toBe([]);
-})->with(['deactivate', 'resetPassword']);
-
 it('cannot reach a staff account through a forged table action', function (): void {
-    actingAs(Support::userWithRole(Role::Organizer));
+    actingAs(Support::userWithRole(Role::Tabulator));
     $staff = User::factory()->tabulator()->create();
 
     expect(fn () => Livewire::test(ListVolunteers::class)->callTableAction('deactivate', $staff))

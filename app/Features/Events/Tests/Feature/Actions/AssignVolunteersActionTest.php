@@ -47,7 +47,7 @@ function assignedFlags(int $eventId): array
 }
 
 it('assigns volunteers to an event with one primary and audits it', function (): void {
-    $actor = Support::actor(Role::Organizer);
+    $actor = Support::actor(Role::Tabulator);
     $event = Event::factory()->create();
     $vic = UserFactory::new()->volunteer()->createOne(['name' => 'Vic Reyes', 'username' => 'vic']);
     $dan = UserFactory::new()->volunteer()->createOne(['name' => 'Dan Cruz', 'username' => 'dan']);
@@ -79,13 +79,13 @@ it('accepts a set without a primary volunteer', function (): void {
     $event = Event::factory()->create();
     $vic = UserFactory::new()->volunteer()->createOne();
 
-    app(AssignVolunteersAction::class)->execute(Support::actor(Role::Organizer), volunteersInput($event->id, [$vic->id => false]));
+    app(AssignVolunteersAction::class)->execute(Support::actor(Role::Tabulator), volunteersInput($event->id, [$vic->id => false]));
 
     expect(assignedFlags($event->id))->toBe([$vic->id => false]);
 });
 
 it('moves the primary flag to another volunteer without breaking the one-primary key', function (): void {
-    $actor = Support::actor(Role::Organizer);
+    $actor = Support::actor(Role::Tabulator);
     $event = Event::factory()->create();
     $vic = UserFactory::new()->volunteer()->createOne();
     $dan = UserFactory::new()->volunteer()->createOne();
@@ -97,7 +97,7 @@ it('moves the primary flag to another volunteer without breaking the one-primary
 });
 
 it('removes volunteers that are left out and adds new ones', function (): void {
-    $actor = Support::actor(Role::Organizer);
+    $actor = Support::actor(Role::Tabulator);
     $event = Event::factory()->create();
     $vic = UserFactory::new()->volunteer()->createOne();
     $dan = UserFactory::new()->volunteer()->createOne();
@@ -111,7 +111,7 @@ it('removes volunteers that are left out and adds new ones', function (): void {
 });
 
 it('writes and audits nothing when the set does not change', function (): void {
-    $actor = Support::actor(Role::Organizer);
+    $actor = Support::actor(Role::Tabulator);
     $event = Event::factory()->create();
     $vic = UserFactory::new()->volunteer()->createOne();
     app(AssignVolunteersAction::class)->execute($actor, volunteersInput($event->id, [$vic->id => true]));
@@ -122,7 +122,7 @@ it('writes and audits nothing when the set does not change', function (): void {
 });
 
 it('clears all assignments when the set is empty', function (): void {
-    $actor = Support::actor(Role::Organizer);
+    $actor = Support::actor(Role::Tabulator);
     $event = Event::factory()->create();
     $vic = UserFactory::new()->volunteer()->createOne();
     app(AssignVolunteersAction::class)->execute($actor, volunteersInput($event->id, [$vic->id => true]));
@@ -134,7 +134,7 @@ it('clears all assignments when the set is empty', function (): void {
 });
 
 it('keeps a volunteer that was deactivated after the assignment', function (): void {
-    $actor = Support::actor(Role::Organizer);
+    $actor = Support::actor(Role::Tabulator);
     $event = Event::factory()->create();
     $vic = UserFactory::new()->volunteer()->createOne();
     app(AssignVolunteersAction::class)->execute($actor, volunteersInput($event->id, [$vic->id => true]));
@@ -152,7 +152,7 @@ it('rejects an invalid volunteer set and keeps the previous assignments', functi
     $other = UserFactory::new()->volunteer()->createOne();
     $inactive = UserFactory::new()->volunteer()->inactive()->createOne();
     $staff = UserFactory::new()->tabulator()->createOne();
-    $actor = Support::actor(Role::Organizer);
+    $actor = Support::actor(Role::Tabulator);
 
     /** @var AssignVolunteersData $input */
     $input = $flags($other->id, $inactive->id, $staff->id, $event->id);
@@ -173,7 +173,7 @@ it('rejects an invalid volunteer set and keeps the previous assignments', functi
     'a newly assigned deactivated volunteer' => [fn (int $other, int $inactive, int $staff, int $event): AssignVolunteersData => volunteersInput($event, [$inactive => false]), 'A deactivated volunteer cannot be assigned to an event.'],
 ]);
 
-it('lets only the SSG officer assign volunteers and audits the refusals', function (Role $role): void {
+it('lets only the COA member assign volunteers and audits the refusals', function (Role $role): void {
     $event = Event::factory()->create();
     $vic = UserFactory::new()->volunteer()->createOne();
     $actor = Support::actor($role);
@@ -190,7 +190,7 @@ it('lets only the SSG officer assign volunteers and audits the refusals', functi
         ->and($audit[0]['reason'])->toBe('events.assignments.save');
 })->with([
     'admin' => Role::Admin,
-    'tabulator' => Role::Tabulator,
+    'organizer' => Role::Organizer,
     'publication' => Role::Publication,
     'volunteer' => Role::Volunteer,
 ]);
@@ -198,7 +198,7 @@ it('lets only the SSG officer assign volunteers and audits the refusals', functi
 it('reports an unknown event as not found', function (): void {
     $vic = UserFactory::new()->volunteer()->createOne();
 
-    $attempt = fn (): mixed => app(AssignVolunteersAction::class)->execute(Support::actor(Role::Organizer), volunteersInput(999, [$vic->id => true]));
+    $attempt = fn (): mixed => app(AssignVolunteersAction::class)->execute(Support::actor(Role::Tabulator), volunteersInput(999, [$vic->id => true]));
 
     expect($attempt)->toThrow(ModelNotFoundException::class);
 });
@@ -206,7 +206,7 @@ it('reports an unknown event as not found', function (): void {
 it('rolls the assignments back when the audit row cannot be written', function (): void {
     $event = Event::factory()->create();
     $vic = UserFactory::new()->volunteer()->createOne();
-    $actor = Support::actor(Role::Organizer);
+    $actor = Support::actor(Role::Tabulator);
     app()->instance(AuditRecorder::class, new FailingAuditRecorder);
 
     $attempt = fn (): mixed => app(AssignVolunteersAction::class)->execute($actor, volunteersInput($event->id, [$vic->id => true]));

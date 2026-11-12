@@ -4,7 +4,7 @@ For Supreme Student Government officers who set up and run the edition. In the s
 
 ## What you do
 
-You own the setup: the edition, the events and their schedule, the points tables, how the overall standings are totalled, the tie rules, the judges, the volunteer accounts and the public release delay. During the event you watch results come in and announce changes. You do not verify results. That is COA's job.
+You own the setup: the edition, the events and their schedule, the points tables, how the overall standings are totalled, the tie rules, the judges and the public release delay. COA manages the volunteer accounts and assigns volunteers to events. During the event you watch results come in and announce changes. You do not verify results. That is COA's job.
 
 ## Getting in
 
@@ -17,7 +17,7 @@ Sign in at `/organizer` with the email and password JPG gave you. You change the
 | Verification | **COA activity** | What COA has approved, corrected or rejected |
 | Results | **Standings** | Official and projected (unverified, labelled) standings. In a percentage edition each department also has an **Overall score** |
 | Results | **Result monitor** | Every result and where it is on the path Sent, Verified, Released |
-| Events | **Events** | Each event with its **Entries**, **Points table**, **Sessions** and **Volunteers** tabs, and an optional release delay override |
+| Events | **Events** | Each event with its **Entries**, **Points table** and **Sessions** tabs, and an optional release delay override |
 | Events | **Rounds** | Rounds inside an event |
 | Events | **Sessions calendar** | The schedule |
 | Judging | **Judging setup** | Method, criteria, weights and scale per judged event, and the **Judges** tab |
@@ -27,7 +27,6 @@ Sign in at `/organizer` with the email and password JPG gave you. You change the
 | Edition | **Editions** | Create, activate and close an edition, set its **Release delay**, and create a rehearsal edition |
 | Edition | **Overall scoring** | How the overall standings are totalled: **Accumulated points** or **Percentage-based**, and the category weights |
 | Edition | **Tie-break rules** | The order of rules that separates departments with equal points |
-| Accounts | **Volunteer accounts** | Create, deactivate and reset volunteers |
 | System | **Privacy notice** | The notice staff, volunteers and judges see. **The apps cannot be used while it is empty** |
 
 ## Setting up the edition
@@ -38,7 +37,7 @@ Sign in at `/organizer` with the email and password JPG gave you. You change the
 4. Enter the **Points table** of every scored event. Once an event's final result is approved, its points table and scoring rules are locked for the edition.
 5. Choose the overall scoring method on **Overall scoring** (see below). Do it before COA approves the first result, because it locks then.
 6. Set up each judged event: method, criteria with weights that total 100, and the scale. Add the judges. Each PIN is shown **once**: print or copy it before you close the window.
-7. Create the volunteer accounts and assign each volunteer to their events. Each password is shown once.
+7. Tell COA which events need volunteers. COA creates the volunteer accounts and assigns each volunteer to their events.
 8. Set the edition's release delay (120 minutes unless you change it).
 
 ## Choosing how the standings are totalled

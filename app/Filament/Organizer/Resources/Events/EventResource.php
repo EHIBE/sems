@@ -16,7 +16,6 @@ use App\Filament\Organizer\Resources\Events\Pages\ListEvents;
 use App\Filament\Organizer\Resources\Events\RelationManagers\EntriesRelationManager;
 use App\Filament\Organizer\Resources\Events\RelationManagers\PointsTableRelationManager;
 use App\Filament\Organizer\Resources\Events\RelationManagers\SessionsRelationManager;
-use App\Filament\Organizer\Resources\Events\RelationManagers\VolunteerAssignmentsRelationManager;
 use App\Filament\Organizer\Resources\Events\Schemas\EventForm;
 use App\Filament\Organizer\Resources\Events\Tables\EventTable;
 use App\Shared\Core\Problems\ProblemException;
@@ -77,7 +76,6 @@ final class EventResource extends Resource
             SessionsRelationManager::class,
             EntriesRelationManager::class,
             PointsTableRelationManager::class,
-            VolunteerAssignmentsRelationManager::class,
         ];
     }
 

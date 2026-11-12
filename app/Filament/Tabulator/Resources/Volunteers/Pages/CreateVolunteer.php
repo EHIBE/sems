@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Filament\Organizer\Resources\Volunteers\Pages;
+namespace App\Filament\Tabulator\Resources\Volunteers\Pages;
 
 use App\Features\Accounts\Actions\CreateVolunteerAction;
 use App\Features\Accounts\DTOs\NewVolunteerData;
 use App\Features\Accounts\Models\User;
 use App\Filament\Components\Concerns\CurrentActor;
 use App\Filament\Components\Notification\AccountFeedback;
-use App\Filament\Organizer\Resources\Volunteers\VolunteerResource;
+use App\Filament\Tabulator\Resources\Volunteers\VolunteerResource;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Validation\ValidationException;
 

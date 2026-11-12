@@ -8,10 +8,10 @@ web
 
 ## Users
 
-- **Volunteers** from the SSG Volunteering Committee enter results at the venues. They use their own phones, often in midday sun on weak 4G, standing up, one-handed, with a paper score sheet in the other hand.
+- **Volunteers** enter results at the venues. COA creates their accounts and assigns them to events (D63). They use their own phones, often in midday sun on weak 4G, standing up, one-handed, with a paper score sheet in the other hand.
 - **Judges** score judged events (rubric events such as pageants and performances). They are guests with little patience for technology, and they sign in with a handle and a six-digit PIN.
-- **COA** (Commission on Audit) is the only verifier. Members work at a command table on a laptop or tablet, approving, rejecting and correcting results under time pressure.
-- **SSG** (Supreme Student Government) runs events, points, schedules, volunteers and settings from a desk.
+- **COA** (Commission on Audit) is the only verifier, and it manages the volunteers. Members work at a command table on a laptop or tablet, approving, rejecting and correcting results under time pressure.
+- **SSG** (Supreme Student Government) runs events, points, schedules and settings from a desk.
 - **TVP** (The Voice Publication) is the student publication. Staff watch the live feed from a desk and post verified results first.
 - **JPG** (Junior Programmers Group) builds and administers the system and watches its health.
 - **Students and the crowd** follow the standings on their phones and on TV screens around the campus, without signing in.

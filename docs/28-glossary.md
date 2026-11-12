@@ -6,7 +6,7 @@
 | Answers | What a word means here. Which word to use for a domain concept. What an ID prefix stands for |
 | Owns IDs | none |
 | Related | [README.md](README.md), [05-feature-map.md](05-feature-map.md) |
-| Status | Checked 2026-11-01, overall scoring terms added 2026-11-02 (SEMS-18), "Republish" added 2026-11-03 (SEMS-19). Generic role and panel names, team, squad name, super admin and branding added 2026-11-09 (SEMS-33). Code names, variables and UI copy use these domain terms. History in [30-change-log.md](30-change-log.md) sections L, N, O and R |
+| Status | Checked 2026-11-01, overall scoring terms added 2026-11-02 (SEMS-18), "Republish" added 2026-11-03 (SEMS-19). Generic role and panel names, team, squad name, super admin and branding added 2026-11-09 (SEMS-33). Organizer, tabulator and volunteer updated 2026-11-12 (SEMS-44, D63). Code names, variables and UI copy use these domain terms. History in [30-change-log.md](30-change-log.md) sections L, N, O, R and W |
 
 ## Organisations and people
 
@@ -25,8 +25,8 @@ The system names its roles generically (D55). The NDDU deployment labels them wi
 |---|---|
 | Super admin | The `super_admin` role ("Super administrator", D57). Signs in to the admin panel, has every admin right, edits branding and alone manages `super_admin` accounts. The last active one cannot be removed |
 | Admin | The `admin` role, the technical operator (accounts, settings, health). JPG in the NDDU deployment. `jpg_admin` until SEMS-33 |
-| Organizer | The `organizer` role, which owns events, points, schedules and volunteers. SSG in the NDDU deployment. `ssg_officer` until SEMS-33 |
-| Tabulator | The `tabulator` role, the sole verifier of results. COA in the NDDU deployment. `coa_member` until SEMS-33 |
+| Organizer | The `organizer` role, which owns events, points and schedules. SSG in the NDDU deployment. `ssg_officer` until SEMS-33. It owned the volunteers until SEMS-44 (D63) |
+| Tabulator | The `tabulator` role, the sole verifier of results, which also manages the volunteer accounts and assigns volunteers to events (D63). COA in the NDDU deployment. `coa_member` until SEMS-33 |
 | Publication | The `publication` role ("Publication staff"), with read access, posts first. TVP in the NDDU deployment. `tvp_staff` until SEMS-33 |
 | Branding | The settings that name the organisation, the public page, each panel and each role, and hold the logos and the panel accents (D58). Edited by a super admin on the Branding page. Generic in code, NDDU values seeded |
 | NDDU | Notre Dame of Dadiangas University, General Santos City |
@@ -37,7 +37,7 @@ The system names its roles generically (D55). The NDDU deployment labels them wi
 | TVP | The Voice Publication, the official student publication. Read access, posts first |
 | DPO | Data protection officer |
 | NPC | National Privacy Commission of the Philippines |
-| Volunteer | A student from the SSG Volunteering Committee who enters results. Has an account |
+| Volunteer | A student who enters results at a venue. Has an account, which COA creates and manages, and is assigned to events by COA (D63) |
 | Judge | A person who scores a judged event. A record with a handle and a per-event PIN, not a user account |
 | Referee, scoring-man | Hired per event to fill in the paper score sheet. Does not use the system |
 | Team | A competing unit of an edition, stored in `teams` (D56). In the NDDU deployment the teams are the five departments, the competing colleges or schools: BC, CEAS, CEAT, CHS, SHS. `departments` until SEMS-33 |

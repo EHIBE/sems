@@ -6,7 +6,7 @@
 | Answers | Which feature owns a table or rule. How features talk without sharing Eloquent models. How a multi-feature write such as "a tabulator approves" stays inside the rules. How isolation is enforced |
 | Owns IDs | Rules `FEA-01` to `FEA-13` |
 | Related | [04-architecture.md](04-architecture.md), [07-data-model.md](07-data-model.md), [11-verification-and-audit.md](11-verification-and-audit.md) |
-| Status | Matches the code as of 2026-11-01, and the SEMS-19 edge PublicRanking to Directory as of 2026-11-03 (D52). Panel code in `app/Filament`, teams and generic panel names as of 2026-11-09 (SEMS-33, ADR-44, D54 to D56). Three feature edges wait for JPG (OI-65). History in [30-change-log.md](30-change-log.md) sections L, O and R |
+| Status | Matches the code as of 2026-11-01, and the SEMS-19 edge PublicRanking to Directory as of 2026-11-03 (D52). Panel code in `app/Filament`, teams and generic panel names as of 2026-11-09 (SEMS-33, ADR-44, D54 to D56). Volunteer accounts and assignments served by the tabulator panel as of 2026-11-12 (SEMS-44, D63). Three feature edges wait for JPG (OI-65). History in [30-change-log.md](30-change-log.md) sections L, O, R and W |
 
 ## Features
 
@@ -14,10 +14,10 @@ Each feature is a vertical slice with its own actions, models, API, enums, DTOs,
 
 | Feature | Purpose | Owns tables | Panels served | API surface (`/api/v1`) |
 |---|---|---|---|---|
-| Accounts | Staff and volunteer identities, tokens, password rules | `users`, `personal_access_tokens` | admin (staff users), organizer (volunteer accounts), all four (change password) | `auth/volunteer/login`, `auth/logout` (any token holder), `me`, `me/password` |
+| Accounts | Staff and volunteer identities, tokens, password rules | `users`, `personal_access_tokens` | admin (staff users), tabulator (volunteer accounts, D63), all four (change password) | `auth/volunteer/login`, `auth/logout` (any token holder), `me`, `me/password` |
 | Editions | Editions, tie-break rule list, overall scoring method and category weights (D51), rehearsal editions, the rehearsal reset | `editions`, `tie_break_rules`, `edition_category_weights` | organizer (editions, tie-break rules, overall scoring, edition switcher), admin (edition switcher). tabulator and publication have no switcher (OI-81) | none |
 | Directory | Teams, categories, venues as data | `teams`, `categories`, `venues` | organizer | none |
-| Events | Events, sessions, entries, points tables, volunteer assignments, schedule changes | `events`, `event_sessions`, `event_entries`, `points_table_rows`, `volunteer_assignments`, `schedule_changes` | organizer (events, session calendar), tabulator and publication (read-only events) | `volunteer/assignments` |
+| Events | Events, sessions, entries, points tables, volunteer assignments, schedule changes | `events`, `event_sessions`, `event_entries`, `points_table_rows`, `volunteer_assignments`, `schedule_changes` | organizer (events, session calendar), tabulator (read-only events with the volunteer assignments, D63), publication (read-only events) | `volunteer/assignments` |
 | Submissions | Result versions and entries, photos, forfeit reports, idempotency keys, version lifecycle | `result_versions`, `result_entries`, `attachments`, `forfeit_reports`, `idempotency_keys` | organizer (result monitor), publication (live feed, the publication landing page at `/publication/result-feed`), admin (dashboard widget). The result path (`Enums/ResultPathStep`, `app/Filament/Components/Labels/ResultPath`) is drawn on both | `volunteer/events/{event}`, `volunteer/events/{event}/results`, `volunteer/results`, `volunteer/results/{version}` (edit), result attachments, `volunteer/events/{event}/forfeit-reports`, `volunteer/forfeit-reports/{report}/attachments`, `attachments/{attachment}` |
 | Verification | Tabulator claims, decisions, notes, lock and reopen | `verification_claims`, `verification_decisions` | tabulator (review queue, which is the tabulator landing page at `/tabulator/queue`, review page, event lifecycle), organizer and publication (tabulator activity, `tabulator-activity`) | none in MVP |
 | Scoring | Rounds and the pure points and ranking engines | `rounds` | organizer (rounds) | none |

@@ -131,7 +131,7 @@ final readonly class DemoSchedule
         }
 
         $this->savePointsTable->execute($cast->organizer, new SavePointsTableData($event->id, $this->pointsRows()));
-        $this->assignVolunteers->execute($cast->organizer, new AssignVolunteersData($event->id, [new VolunteerInputData((int) $volunteer->id, true)]));
+        $this->assignVolunteers->execute($cast->tabulator(), new AssignVolunteersData($event->id, [new VolunteerInputData((int) $volunteer->id, true)]));
 
         $roundIds = [];
 

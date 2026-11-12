@@ -4,7 +4,7 @@ For Commission on Audit members, the only people who can verify results. In the 
 
 ## What you do
 
-You check every result before it counts. Only COA can approve, correct, reject, lock or reopen a result, and only COA can unlock a judge's round. Every one of these actions is recorded with your name, the time and your reason.
+You check every result before it counts. Only COA can approve, correct, reject, lock or reopen a result, and only COA can unlock a judge's round. Every one of these actions is recorded with your name, the time and your reason. You also manage the volunteers: you create their accounts and assign them to events.
 
 ## Getting in
 
@@ -18,9 +18,10 @@ Sign in at `/tabulator` with the email and password JPG gave you. You change the
 | Verification | **Event lifecycle** | Each event's state, and **Lock event** when it is finished |
 | Verification | Review (opens from the queue) | The result, the score-sheet photo and the actions |
 | Results | **Standings** | Official and projected standings. Record a tie decision, or recompute |
-| Events | **Events** | Read only |
+| Events | **Events** | Read only, except the **Volunteers** tab, where you assign volunteers to the event and mark one primary |
 | Judging | **Judging progress** | Which judges have locked. Unlock a judge's round, or enter a missing judge's scores from the paper tally |
 | Judging | **Unlock requests** | Requests from SSG to unlock a judge. Approve or decline |
+| Accounts | **Volunteer accounts** | Create, edit, deactivate, reactivate and reset volunteers. Each new or reset password is shown **once** |
 | System | **Audit log** | Every change and who made it |
 | | **Dashboard** (`/tabulator/dashboard`) | Queue overview, judged events waiting to be locked, recent decisions |
 
@@ -58,8 +59,17 @@ Open a department's breakdown to check a score. In a percentage edition it start
 
 Once you approve the first final result of a percentage edition, SSG can no longer change the method or the weights.
 
+## Managing volunteers
+
+1. On **Volunteer accounts**, choose **New volunteer** and give the name, a username and the team. The password is shown **once**: give it to the volunteer, who changes it at the first sign-in.
+2. On **Events**, open an event, go to the **Volunteers** tab and choose **Assign volunteers**. Mark at most one volunteer as primary. A deactivated volunteer is not offered.
+3. A volunteer who forgot the password: **Reset password** on their row. The new password is shown once and their app is signed out.
+4. A lost phone: **Deactivate** the account at once. Anything unsent on that phone is entered from the paper sheet. **Reactivate** when they are back.
+
+You can manage volunteer accounts only. Staff accounts stay with JPG.
+
 ## Before the event
 
 A 45-minute walkthrough on the rehearsal edition. To work the event each member must complete the three actions there: approve, reject, and correct with a reason.
 
-Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T2 to T11), [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md) (D51, EX-H), [16-ux-and-ui.md](../16-ux-and-ui.md), [10-judging-rules.md](../10-judging-rules.md), [24-training-and-handover.md](../24-training-and-handover.md), [23-runbook.md](../23-runbook.md), OI-88 (age colours), OI-21 (one member approves).
+Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T2 to T11), [15-roles-and-permissions.md](../15-roles-and-permissions.md), [26-decisions.md](../26-decisions.md) (D63), [09-scoring-rules.md](../09-scoring-rules.md) (D51, EX-H), [16-ux-and-ui.md](../16-ux-and-ui.md), [10-judging-rules.md](../10-judging-rules.md), [24-training-and-handover.md](../24-training-and-handover.md), [23-runbook.md](../23-runbook.md), OI-88 (age colours), OI-21 (one member approves).

@@ -255,7 +255,7 @@ One green field, one gold signal, and a quiet green-grey ground for everything e
 
 ### Primary
 
-- **NDDU Infield Green** (`infield`, also `primary`): the committed band and field. Public header and standings field, panel header band, login band, PWA header, primary buttons in the volunteer app, completed result-path checkpoints. Darkens to **Night Infield** (`dark-infield`) as a field in dark mode, while `primary` lifts to **Track Light Green** (`dark-primary`) so actions and text stay legible on the dark ground.
+- **NDDU Infield Green** (`infield`, also `primary`): the committed band and field. Public header and standings field, panel header band, login band, PWA header, completed result-path checkpoints. Darkens to **Night Infield** (`dark-infield`) as a field in dark mode, while `primary` lifts to **Track Light Green** (`dark-primary`) so actions and text stay legible on the dark ground.
 - **Deep Infield** (`infield-deep`, `dark-infield-deep`): the PWA header's bottom edge, the TV-mode exit button, primary hover.
 - **Infield Ink and Muted Infield** (`infield-ink`, `infield-muted`, `dark-infield-muted`): text on the green, the muted one for stamps, subtitles and secondary lane text.
 - **Painted Lane Line** (`infield-line`): white rules on the infield. The panel band uses a 28% white version of it (`rgb(255 255 255 / 0.28)`).
@@ -269,7 +269,8 @@ One green field, one gold signal, and a quiet green-grey ground for everything e
 
 - **Bib White** (`bib`, `dark-bib`) with **Bib Ink** (`bib-ink`, `dark-bib-ink`): bib plates and organisation-logo plates. In dark mode the plate becomes a soft off-white (`dark-bib`) rather than pure white.
 - **Organisation accents** (`panel-admin`, `panel-organizer`, `panel-tabulator`, `panel-publication`): each panel's 4 px top bar and its active-navigation ink, from `StaffPanel::accent()`. Since SEMS-33 the four values per panel (accent, light ink, dark ink, dark tint) are branding settings that a super administrator can change on the Branding page (D58); the values here are the defaults and the NDDU seed, where admin is JPG, organizer SSG, tabulator COA and publication TVP. Each has its own ink for text: SSG's yellow (`panel-organizer`) is drawn only as a bar; its text ink is `panel-organizer-ink` in light and `panel-organizer-dark-ink` in dark. The dark inks (`panel-*-dark-ink`) were lifted so text reaches 4.5:1 on the dark sidebar.
-- **Judge Gold** (`judge-accent`, `-hover`, `-edge`, `-text`): the judge app's `data-app="judge"` accent. The volunteer app's accent is the infield green.
+- **Judge Gold** (`judge-accent`, `-hover`, `-edge`, `-text`): the judge app's `data-app="judge"` accent.
+- **Tabulator Navy** (`app-accent`, `-hover`, `-edge`, `-text` under `data-app="volunteer"`): the volunteer app's accent since SEMS-44 (D63), the COA panel accent `#243E64` with hover and edge `#1B2F4C`, soft `#E7EDF6`; in dark mode `#7FA6DB`, hover `#9DBBE4`, edge and text `#A9C4E8`, soft `#16233A`. Primary buttons, selected ranks, the active nav item and completed checkpoints in the volunteer app. The header band stays infield green, so the app still reads as SEMS. Hard-coded in `palette.css` because `GET /api/v1/branding` carries no accents (D58).
 
 ### Neutral
 
@@ -364,7 +365,7 @@ Three radii and a circle. Plates (bib plates, rank plates, badges and the sync p
 Square-shouldered, bold and big enough for a thumb in sunlight.
 
 - **Shape:** gently rounded (8px), 2 px border, bold label, at least 44 by 44 px (`md`) or 56 px (`lg`, `icon-lg`).
-- **Primary:** the app accent fill with its edge colour as border: infield green in the volunteer app, gold in the judge app.
+- **Primary:** the app accent fill with its edge colour as border: tabulator navy in the volunteer app, gold in the judge app.
 - **Secondary:** raised surface, `fg` text, visible `border` outline.
 - **Outline / Ghost / Link:** transparent, accent text and edge, or plain text; link is underlined with a 4 px offset.
 - **Danger / Danger outline:** solid `danger` fill, or `danger` border with `danger-ink` text and a `danger-bg` hover. Sign out in the volunteer app is the danger outline behind a confirm dialog.

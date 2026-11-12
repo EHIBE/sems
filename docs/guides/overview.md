@@ -4,7 +4,7 @@ For anyone new to the project: SSG, COA and TVP members, volunteers, judges, and
 
 ## What it is
 
-SEMS, the Scoring and Event Monitoring System, keeps the official scores of NDDU Intramurals 2026. The Junior Programmers Group (JPG) builds and runs it. The Supreme Student Government (SSG) sets up the events and the points. The Commission on Audit (COA) checks every result before it counts. The Voice Publication (TVP) reports the results.
+SEMS, the Scoring and Event Monitoring System, keeps the official scores of NDDU Intramurals 2026. The Junior Programmers Group (JPG) builds and runs it. The Supreme Student Government (SSG) sets up the events and the points. The Commission on Audit (COA) checks every result before it counts, and manages the volunteers who enter them. The Voice Publication (TVP) reports the results.
 
 The idea is simple. A result is entered once at the venue, checked once by COA, and then shown to everyone from the same record. No one copies numbers from one sheet to another, and nobody changes the standings by hand.
 
@@ -14,8 +14,8 @@ The idea is simple. A result is entered once at the venue, checked once by COA, 
 |---|---|---|
 | Volunteer | The volunteer app on their phone (`/volunteer`) | Send the final ranking of their event, with a photo of the score sheet. Works offline and sends when the signal returns |
 | Judge | The judge app on their phone (`/judge`) | Score each entry of a judged event (for example a pageant) with a handle and a PIN. Judges never see each other's scores |
-| COA member | The COA panel (`/tabulator`) | Check each result, then approve, correct, reject, lock or reopen it. Only COA can do this |
-| SSG officer | The SSG panel (`/organizer`) | Set up the edition, events, points tables, volunteers and judges. Watch the results come in |
+| COA member | The COA panel (`/tabulator`) | Check each result, then approve, correct, reject, lock or reopen it. Only COA can do this. Create the volunteer accounts and assign volunteers to events |
+| SSG officer | The SSG panel (`/organizer`) | Set up the edition, events, points tables and judges. Watch the results come in |
 | TVP staff | The TVP panel (`/publication`) | Follow the live feed and the standings, and copy summaries for posts |
 | JPG | The JPG panel (`/admin`) | Run the system: accounts, health, backups, settings |
 | Super administrator | The JPG panel (`/admin`) | Everything JPG does, plus the names, logos and colours the system shows (**Branding**), and the other super administrator accounts |

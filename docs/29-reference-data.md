@@ -6,7 +6,7 @@
 | Answers | Which teams (the NDDU departments), categories, venues and branding are seeded. What the two reference schedules contain. How many scoreable events there are and on what basis. Which problems the source schedules have |
 | Owns IDs | Data quality issues `DQ-F1` to `DQ-F10`, `DQ-S1` to `DQ-S10` |
 | Related | [07-data-model.md](07-data-model.md), [21-delivery-plan.md](21-delivery-plan.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [27-open-items.md](27-open-items.md) |
-| Status | Rebuilt in TB-2 from the two PDFs in `docs/reference/`, which are the source. The 2026 event list is not known (OI-49). Updated 2026-11-01 in SEMS-17 with the demo schedule, and 2026-11-09 in SEMS-33 with the role values, teams and the branding seed. History in [30-change-log.md](30-change-log.md) sections M and R |
+| Status | Rebuilt in TB-2 from the two PDFs in `docs/reference/`, which are the source. The 2026 event list is not known (OI-49). Updated 2026-11-01 in SEMS-17 with the demo schedule, and 2026-11-09 in SEMS-33 with the role values, teams and the branding seed, and 2026-11-12 in SEMS-44 with the organizer and tabulator descriptions. History in [30-change-log.md](30-change-log.md) sections M, R and W |
 
 ## Seed data
 
@@ -37,10 +37,12 @@ Roles: `super_admin`, `admin`, `organizer`, `tabulator`, `publication`, `volunte
 | Organisation | Notre Dame of Dadiangas University, short name NDDU, General Santos City, logo `nddu.png` |
 | Public page | Title "NDDU Intramurals", logo `nddu.png` |
 | Admin panel | Label JPG, Junior Programmers Group, "Accounts, settings and system health.", logo `jpg.png`, accent `#6E0201` |
-| Organizer panel | Label SSG, Supreme Student Government, "Events, points, schedules and volunteers.", logo `ssg.png`, accent `#FFC000` (ink `#8A5A0B`) |
-| Tabulator panel | Label COA, Commission on Audit, "Verify, correct and lock results.", logo `coa.png`, accent `#243E64` |
+| Organizer panel | Label SSG, Supreme Student Government, "Events, points and schedules.", logo `ssg.png`, accent `#FFC000` (ink `#8A5A0B`) |
+| Tabulator panel | Label COA, Commission on Audit, "Verify, correct and lock results, and manage volunteers.", logo `coa.png`, accent `#243E64` |
 | Publication panel | Label TVP, The Voice Publication, "Verified results and release times.", logo `tvp.png`, accent `#63041C` |
 | Role labels | Super administrator, JPG administrator, SSG officer, COA member, TVP staff, Volunteer |
+
+Until SEMS-44 the organizer description read "Events, points, schedules and volunteers." and the tabulator one "Verify, correct and lock results." (D63). Because the seeder never overwrites, a database seeded before SEMS-44 keeps the old texts until a `super_admin` edits them on the Branding page.
 
 The logos are copied from `public/images/brand` through the photo pipeline to the public disk under random names. The dark-mode inks and tints are in [16-ux-and-ui.md](16-ux-and-ui.md).
 
