@@ -134,7 +134,7 @@ final readonly class SnapshotBuilder
                 $points[] = ['code' => $row->teamCode, 'points' => $tenths[$row->teamCode] / 10.0];
             }
 
-            $history[] = ['day' => (string) $day, 'points' => $points];
+            $history[] = ['day' => $day, 'points' => $points];
         }
 
         return $history;
