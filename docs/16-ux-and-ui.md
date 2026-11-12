@@ -318,7 +318,7 @@ NDDU Intramurals 2026 schedule      Times in Manila
  [Day 1 Mon] [Day 2 Tue] [Day 3 Wed] ...     Team [All v]  Category [All v]
 Day 1  Monday, 15 Dec
  08:00  Basketball (Sports)   [Up next]
-        Court A  60 min      All 5 teams
+        Court A  60 min
  10:00  Chess (Sports)        [Rescheduled 14 Dec 09:10]
         Venue to be announced  End time to be announced
         BC CEAT
@@ -537,10 +537,11 @@ As built on branch `feature/SEMS-45-add-schedule-page`, 2026-11-12. The rule is 
 | Days | Grouped by Manila date, "Day N" from `day_number` when set. The page opens on today, else the next day with sessions, else the first day. The selected day is a white bib plate with `aria-pressed` |
 | Filters | Team and category selects, 44 px, run in the browser and kept in the URL query (`day`, `team`, `category`). Unknown values are ignored. No venue filter, TV mode, calendar export or reminders |
 | Row | Time (24-hour, Manila), event as h3, category, venue, duration (end minus start) and teams. "Venue to be announced" and "End time to be announced" fill the gaps |
-| Teams | A bib chip with the code plus the squad name, or "All N teams" when every team is entered. "Teams to be announced" for a scored event with no entry. "Not scored" for an unscored event |
+| Teams | Listed only when not every team is entered: a bib chip with the code plus the squad name. A line above the list says "All N teams take part unless a session lists its teams." "Teams to be announced" for a scored event with no entry. ", not scored" follows the category of an unscored event |
+| Wide layout | From 1024 px each row is time, event with its category (and teams when listed), venue in its own column, then the status tags |
 | Markers | Recomputed every 60 s from the clock: Done, Now, Started and gold Up next. A "Rescheduled" tag shows the latest change time made from the first day of the edition. No polling; viewers reload |
 | Navigation | A "Schedule" link in the landing nav (`aria-current="page"` on the schedule), no TV mode link on this page, and a "Public pages" list in the footer |
 | Accessibility | `<time datetime>` on every time, h1 page title, h2 day, h3 event. Motion is transform and opacity only |
 
-Seen in headless Chrome at 320, 390, 768, 1024 and 1280 px, light and dark: no horizontal scroll, the chosen day scrolls into view, and the filters sit side by side from 360 px. Not verified: 360, 1366 and 1920 px, 200% zoom, reduced motion, real phones and a TV (OI-156).
+Seen in headless Chrome with device emulation at 320, 360, 390, 414, 768, 834, 1024, 1280, 1366, 1440, 1920 and 2560 px, phone and tablet landscape, light and dark, 200% zoom, reduced motion and TV mode at 1920 by 1080: no horizontal scroll, layout shift at most 0.015, no console error, no touch target under 44 px. Not verified: a screen reader, Safari and Firefox, real phones in sunlight, notched safe areas and the venue TV (OI-156).
 

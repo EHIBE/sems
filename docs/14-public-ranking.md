@@ -232,7 +232,7 @@ A read-only page at `GET /schedule` shows when and where each event is played (F
 | No real edition yet (`schedule` null) | An empty state |
 | Edition without sessions | An empty state |
 | Filter with no match | A no-match message |
-| Every team of the edition entered | "All N teams" |
+| Every team of the edition entered | Nothing on the row. A line above the list says "All N teams take part unless a session lists its teams." |
 | Some teams entered | A bib chip with the code, plus the squad name |
 | Scored event with no entry | "Teams to be announced" |
 | Unscored event | "Not scored", no teams |
