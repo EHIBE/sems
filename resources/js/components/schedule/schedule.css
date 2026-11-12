@@ -6,10 +6,6 @@
     margin-top: 0.5rem;
 }
 
-.sch-h1 {
-    font-size: 1.75rem;
-}
-
 .sch-days {
     display: flex;
     gap: 0.5rem;
@@ -42,9 +38,9 @@
 }
 
 .sch-day[aria-pressed='true'] {
-    border-color: var(--sems-bib);
-    background: var(--sems-bib);
-    color: var(--sems-bib-ink);
+    border-color: var(--pub-ink);
+    background: var(--pub-ink);
+    color: var(--pub-paper);
 }
 
 .sch-day-name {
@@ -124,6 +120,8 @@
 .sch-when {
     display: grid;
     align-content: start;
+    padding-right: 0.75rem;
+    border-right: 2px dashed var(--sems-border-subtle);
     margin: 0;
     color: var(--sems-fg-muted);
     font-size: 0.8125rem;
@@ -265,10 +263,6 @@
 }
 
 @media (min-width: 640px) {
-    .sch-h1 {
-        font-size: 2.25rem;
-    }
-
     .sch-lane {
         grid-template-columns: 7rem minmax(0, 1fr) auto;
         padding-inline: 0.75rem;
@@ -284,10 +278,6 @@
 }
 
 @media (min-width: 1024px) {
-    .sch-h1 {
-        font-size: 3.25rem;
-    }
-
     .sch-lane {
         grid-template-areas:
             'when event venue status'

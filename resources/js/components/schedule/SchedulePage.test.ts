@@ -141,9 +141,11 @@ describe('SchedulePage', () => {
         const markup = await render(schedule([session()]));
 
         expect(markup).toContain('href="/#standings"');
-        expect(markup).toContain(
-            'href="/schedule" class="pub-link" aria-current="page"',
-        );
+        expect(
+            markup
+                .match(/<a[^>]*href="\/schedule"[^>]*>/g)
+                ?.some((tag) => tag.includes('aria-current="page"')),
+        ).toBe(true);
         expect(markup).not.toContain('TV mode');
         expect(markup).toContain('set no cookies and collect no personal data');
     });

@@ -176,7 +176,7 @@ onBeforeUnmount(() => {
             >
                 <div class="pub-wrap">
                     <div class="pub-title">
-                        <h1 id="schedule-heading" class="pub-h1 sch-h1">
+                        <h1 id="schedule-heading" class="pub-h1">
                             {{ title }}
                         </h1>
                         <span
