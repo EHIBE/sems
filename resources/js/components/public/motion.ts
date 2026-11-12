@@ -63,7 +63,7 @@ export interface LaneScale {
 
 const SCALE_SPANS = 4;
 
-function niceStep(raw: number): number {
+export function niceStep(raw: number): number {
     const power = 10 ** Math.floor(Math.log10(raw));
     const size = raw / power;
     const nice = [1, 2, 2.5, 5].find((step) => size <= step) ?? 10;
