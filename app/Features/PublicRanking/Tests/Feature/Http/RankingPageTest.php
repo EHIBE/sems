@@ -59,6 +59,19 @@ it('hands the released document to the page', function (): void {
             ->has('snapshot.recent', 1));
 });
 
+it('hands the page the points history of each Manila release day, summed from the released results', function (): void {
+    SnapshotPath::fresh();
+    FrozenClock::at('2026-12-14 08:00:00');
+    Releases::afterReleasing(PublicRankingWorld::activeReal());
+
+    get(route('home'))
+        ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
+            ->has('snapshot.history', 1)
+            ->where('snapshot.history.0.day', '2026-12-14')
+            ->where('snapshot.history.0.points.0.code', 'BC')
+            ->where('snapshot.history.0.points.0.points', fn (mixed $points): bool => is_numeric($points) && (float) $points > 0.0));
+});
+
 it('shares no user and sets no cookie', function (): void {
     SnapshotPath::fresh();
     FrozenClock::at('2026-12-14 08:00:00');
