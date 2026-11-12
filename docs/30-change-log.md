@@ -4,9 +4,9 @@
 |---|---|
 | Topic | What changed between PRD v0.9 and the current docs, which defects were found, and which findings are still open |
 | Answers | What was wrong in v0.9. What was fixed and where it lives now. What was added. What was left open and why |
-| Owns IDs | `CL-01` to `CL-331` |
+| Owns IDs | `CL-01` to `CL-359` |
 | Related | [01-prd.md](01-prd.md), [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md) |
-| Status | One section per ticket, A to W. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. Section N is SEMS-18, 2026-11-02. Section O is SEMS-19, 2026-11-03. Section P is SEMS-20, 2026-11-06. Section Q is SEMS-32, 2026-11-08. Section R is SEMS-33, 2026-11-09. Section S is SEMS-34, 2026-11-10. Section T is SEMS-35, 2026-11-10. Section U is SEMS-42, 2026-11-10. Section V is SEMS-43, 2026-11-11. Section W is SEMS-44, 2026-11-12. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
+| Status | One section per ticket, A to X. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. Section N is SEMS-18, 2026-11-02. Section O is SEMS-19, 2026-11-03. Section P is SEMS-20, 2026-11-06. Section Q is SEMS-32, 2026-11-08. Section R is SEMS-33, 2026-11-09. Section S is SEMS-34, 2026-11-10. Section T is SEMS-35, 2026-11-10. Section U is SEMS-42, 2026-11-10. Section V is SEMS-43, 2026-11-11. Section W is SEMS-44, 2026-11-12. Section X is SEMS-45, 2026-11-12. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
 
 ## Version history
 
@@ -622,3 +622,38 @@ The owner said the volunteers belong under COA, not SSG: "The volunteer is under
 | CL-329 | INC-10, the local logins and the rehearsal volunteers name COA | [23-runbook.md](23-runbook.md) |
 | CL-330 | The SSG, COA, volunteer and overview guides, the root README and PRODUCT | [guides/role-organizer.md](guides/role-organizer.md), [guides/role-tabulator.md](guides/role-tabulator.md), [guides/role-volunteer.md](guides/role-volunteer.md), [guides/overview.md](guides/overview.md), [../README.md](../README.md), [../PRODUCT.md](../PRODUCT.md) |
 | CL-331 | OI-85 narrowed to the judge store, OI-151 noted, OI-154 (assignment of a closed edition) and OI-155 (result entry in the RACI) added, drift row 53 (old branding texts on seeded databases) | [27-open-items.md](27-open-items.md) |
+
+## X. SEMS-45 public schedule page
+
+The owner asked for a public schedule page: "on the public site there should be a schedule page so NDDU students can see the schedule of each event. It should include the date, time, event, the teams competing, the duration, the venue, and everything else a real schedule needs." The owner answered "use defaults" to the clarification on 2026-11-12 (D64). The same ticket also tracks the project agents in `.claude/agents/` again and changes `.gitignore` to match, on the owner's words "remove their corresponding paths or directories from the .gitignore file" (D65).
+
+| ID | Change | Where |
+|---|---|---|
+| CL-332 | D64 (a read-only public schedule at `/schedule`, superseding NG3 only for that) and D65 (the project agents in `.claude/agents/` are tracked again, superseding D62 only for that folder) | [26-decisions.md](26-decisions.md) |
+| CL-333 | NG3 notes that D64 allows a read-only public schedule, and MVP-15 is added. Ticketing and attendance stay out of scope | [01-prd.md](01-prd.md) |
+| CL-334 | FR-PUB-015, the public schedule page | [02-functional-requirements.md](02-functional-requirements.md) |
+| CL-335 | NFR-PERF-005 notes the schedule prop (1.98 KB gzip for the 93 demo sessions, under the 8 KB budget) and the 2.1 KB growth of the `/` bundle (drift 54) | [03-non-functional-requirements.md](03-non-functional-requirements.md) |
+| CL-336 | PUB-09 and a schedule section: the prop allow-list, the row rules, the markers and the filters | [14-public-ranking.md](14-public-ranking.md) |
+| CL-337 | The Public column of "Events, sessions, entries, rounds" becomes R for the allow-listed schedule fields only | [15-roles-and-permissions.md](15-roles-and-permissions.md) |
+| CL-338 | The schedule prop adds no personal data (PRV) | [18-privacy.md](18-privacy.md) |
+| CL-339 | The schedule terms | [28-glossary.md](28-glossary.md) |
+| CL-340 | The route, the Events read query and the `publicCandidates` rule | [04-architecture.md](04-architecture.md) |
+| CL-341 | The feature map names the public schedule under Events and Editions | [05-feature-map.md](05-feature-map.md) |
+| CL-342 | Inertia and Big Shoulders Display serve both public pages, `/` and `/schedule` | [06-tech-stack.md](06-tech-stack.md) |
+| CL-343 | The schedule read in the data notes | [07-data-model.md](07-data-model.md) |
+| CL-344 | `GET /schedule` beside the other public routes | [08-api.md](08-api.md) |
+| CL-345 | The nginx `location = /schedule` and its shell cache | [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) |
+| CL-346 | ADR-39 | [25-adrs.md](25-adrs.md) |
+| CL-347 | The schedule lanes component subsection, the public pages in Overview and the schedule layout, with no new tokens | [../DESIGN.md](../DESIGN.md) |
+| CL-348 | SC-PUB-03, the `/schedule` URL map row, the wireframe and the section "Public schedule (SEMS-45)", with a "Not verified" line | [16-ux-and-ui.md](16-ux-and-ui.md) |
+| CL-349 | AB20 (a scraper or crafted query on `/schedule`), A07, the Always list and SEC-03 now say public pages | [17-security.md](17-security.md) |
+| CL-350 | The SEMS-45 test table (10 Pest tests in `SchedulePageTest`, 2 for `publicCandidates`, the shared security header test, 16 Vitest tests) and the `/schedule` query budget (9 warm, bound 10) | [20-testing.md](20-testing.md) |
+| CL-351 | The demo schedule note: `/schedule` shows the 93 demo sessions, and unscored events show "Not scored" | [29-reference-data.md](29-reference-data.md) |
+| CL-352 | The guides: overview lists `/schedule`; the SSG guide says saved sessions are public on `/schedule` and a reschedule shows a Rescheduled tag; the event-day checklist says a schedule change shows publicly on reload; the result journey says the schedule shows no unreleased result; developer onboarding names the two public Inertia pages and the tracked project agents (D65) | [guides/overview.md](guides/overview.md) |
+| CL-353 | The public schedule in the product record and the root README | [../PRODUCT.md](../PRODUCT.md), [../README.md](../README.md) |
+| CL-354 | Backend: the `schedule` route and `SchedulePageController`, `PublicScheduleQuery`, `PublicScheduleData`, `PublicSessionData`, `CurrentEdition::publicCandidates()`, which `PublicSnapshotLocator` now reads too | `app/Features/Events/Api/public-routes.php`, `app/Features/Events/Api/Controllers/SchedulePageController.php`, `app/Features/Events/Models/Queries/PublicScheduleQuery.php`, `app/Features/Events/DTOs/` |
+| CL-355 | Frontend: the `Schedule` page, `SchedulePage.vue`, `ScheduleRow.vue`, `schedule.ts`, `schedule.css`, the shared `PublicHead.vue` (also used by `Ranking.vue`), the `hasTvMode` prop and `aria-current` in `LandingNav.vue`, the Schedule link in `LandingPage.vue`, and the "Public pages" list and the privacy line in `LandingFooter.vue` | `resources/js/pages/Schedule.vue`, `resources/js/components/schedule/`, `resources/js/components/public/` |
+| CL-356 | nginx: `location = /schedule`, a copy of `location = /` with the `sems_public` limit and the `sems_shell` cache | `deploy/nginx/sems.conf` |
+| CL-357 | Tests: `SchedulePageTest`, 2 tests in `EloquentCurrentEditionTest`, the public policy test in `SecurityHeadersTest` for both pages, and the Vitest files `schedule.test.ts` and `SchedulePage.test.ts` | `app/Features/Events/Tests/Feature/Api/SchedulePageTest.php`, `app/Features/Editions/Tests/Feature/Models/Queries/EloquentCurrentEditionTest.php`, `tests/Feature/Shared/SecurityHeadersTest.php`, `resources/js/components/schedule/` |
+| CL-358 | The eight project agents (`sems-planner`, `sems-frontend`, `sems-auth-data`, `sems-bug-fixer`, `sems-security`, `sems-builder`, `sems-tests`, `sems-navigator`) are tracked, and `.gitignore` ignores `/.claude/*` except `!/.claude/agents/` | `.claude/agents/`, `.gitignore` |
+| CL-359 | OI-156 (the pages were not seen in a real browser) and drift row 54 (the `/` bundle grew 2.1 KB of JS gzip) | [27-open-items.md](27-open-items.md) |
