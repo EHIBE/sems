@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import {
     DEFAULT_PAGE_BRANDING,
     type PageBranding,
@@ -45,6 +45,7 @@ const day = ref(initialDay(days.value, nowMs.value));
 const team = ref('');
 const category = ref('');
 let ticker: ReturnType<typeof setInterval> | null = null;
+const strip = ref<HTMLElement | null>(null);
 
 const links = [
     { href: `${home.url()}#standings`, label: 'Standings' },
@@ -140,6 +141,11 @@ onMounted(() => {
     nowMs.value = props.now ?? Date.now();
     day.value = initialDay(days.value, nowMs.value);
     restore();
+    void nextTick(() => {
+        strip.value
+            ?.querySelector('[aria-pressed="true"]')
+            ?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    });
     ticker = setInterval(() => {
         nowMs.value = Date.now();
     }, TICK_MS);
@@ -185,6 +191,7 @@ onBeforeUnmount(() => {
                     </p>
                     <div
                         v-if="days.length > 0"
+                        ref="strip"
                         class="sch-days"
                         role="group"
                         aria-label="Days"
