@@ -7,15 +7,15 @@
 | Owns IDs | Rules `API-01` to `API-12`, problem types `PT-01` to `PT-11` |
 | Decisions | D18, D28, D32, D35 in [26-decisions.md](26-decisions.md) |
 | Related | [07-data-model.md](07-data-model.md), [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md) |
-| Status | Matches the 23 `/api/v1` routes and the routes outside it as of 2026-11-09 (SEMS-33 added `GET /branding` and `GET /branding/{file}`, and renamed department fields to team fields, D56, D58). History in [30-change-log.md](30-change-log.md) sections L and R |
+| Status | Matches the 23 `/api/v1` routes and the routes outside it as of 2026-11-09 (SEMS-33 added `GET /branding` and `GET /branding/{file}`, and renamed department fields to team fields, D56, D58). SEMS-45 added `GET /schedule` on 2026-11-12 (D64). History in [30-change-log.md](30-change-log.md) sections L and R |
 
 ## Scope
 
 REST over JSON at `/api/v1`, used by the volunteer PWA and the judge PWA. Staff actions run through Filament (Livewire), not this API, which keeps the attack surface small. There is no verification route in the API at all, so verification is never reachable with a PWA token. If a staff REST route is added later (for example for verification), it must live in a tabulator-only group behind session authentication and call the same Action classes.
 
-The public page does not use the API for its normal path. It reads the static snapshot at `/board/standings.json` (see [14-public-ranking.md](14-public-ranking.md)). `GET /api/v1/public/standings` serves the same payload from the application as a fallback.
+The public pages do not use the API. The page `/` does not use it for its normal path. It reads the static snapshot at `/board/standings.json` (see [14-public-ranking.md](14-public-ranking.md)). `GET /api/v1/public/standings` serves the same payload from the application as a fallback.
 
-Two routes sit outside `/api/v1` by design: `/broadcasting/auth`, which Echo calls, and the staff photo route `GET /staff/attachments/{attachment}`, which uses the panel session. The `api/*` paths render exceptions as problem+json, and a guest on a protected one gets `401` problem+json even when the request has no `Accept` header (the guest redirect is off for `api/*`, `staff/*` and `broadcasting/*`). The `staff/*` and `broadcasting/*` paths answer a guest with a plain `401`. Both outside routes also run `EnsureUsableStaffAccount`: an account that is deactivated, or that must change its password, gets `403` there even while its web session or remember cookie still answers (ADR-41).
+Besides the public pages, two routes sit outside `/api/v1` by design: `/broadcasting/auth`, which Echo calls, and the staff photo route `GET /staff/attachments/{attachment}`, which uses the panel session. The `api/*` paths render exceptions as problem+json, and a guest on a protected one gets `401` problem+json even when the request has no `Accept` header (the guest redirect is off for `api/*`, `staff/*` and `broadcasting/*`). The `staff/*` and `broadcasting/*` paths answer a guest with a plain `401`. Both outside routes also run `EnsureUsableStaffAccount`: an account that is deactivated, or that must change its password, gets `403` there even while its web session or remember cookie still answers (ADR-41).
 
 ## Conventions
 
@@ -118,6 +118,7 @@ All need `Authenticate:sanctum` and a token whose ability matches `judge:event:{
 | Method and path | Route name | Auth | Purpose |
 |---|---|---|---|
 | `GET /` | `home` | None | The Inertia page `Ranking`, session-less and cacheable ([14-public-ranking.md](14-public-ranking.md)) |
+| `GET /schedule` | `schedule` | None | The Inertia page `Schedule`, session-less and cacheable |
 | `GET /board/standings.json` | `board.standings` | None | The released snapshot. nginx serves the file from disk, and the application answers when the file is missing. The application serves the file only when its `edition.id` is the current public edition's, and otherwise answers from the newest `published_snapshots` row. `404` with a JSON message when no snapshot belongs to the current edition. nginx can still serve an old file for up to one scheduler tick (60 s) until the release run removes it ([14-public-ranking.md](14-public-ranking.md)) |
 | `GET\|POST /broadcasting/auth` | none | Session or bearer token (`auth:web,sanctum`), then `EnsureUsableStaffAccount` | Channel authorisation for Echo ([12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md)). One route serves panel sessions and PWA tokens, so spike S1 resolved to a single route. The apps call it through the literal `BROADCASTING_AUTH_PATH` of `@sems/api-client`, because the framework route is unnamed and Wayfinder cannot generate it. `BroadcastingAuthPathTest` compares the literal with the registered route |
 | `GET /branding/{file}` | `branding.logo` | None | A branding logo from the public disk (D58). `file` must match 40 letters and digits with `.png`, `.jpg` or `.webp`, else `404`. Sent with its real content type, `X-Content-Type-Options: nosniff` and `Cache-Control: public, max-age=31536000, immutable`, session-less like `/`. No `storage:link` is needed |

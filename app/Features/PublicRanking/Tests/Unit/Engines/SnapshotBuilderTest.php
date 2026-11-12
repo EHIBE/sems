@@ -74,8 +74,26 @@ it('builds the public document of docs/14 from released standings', function ():
                 'previous_ranks' => [],
             ],
         ],
+        'history' => [
+            ['day' => '2026-12-14', 'points' => [['code' => 'BC', 'points' => 0.0], ['code' => 'CEAT', 'points' => 0.0]]],
+        ],
         'notes' => [],
     ]);
+});
+
+it('groups the released rankings by their Manila release day and leaves the history out of a percentage-based edition', function (): void {
+    $events = [
+        FixtureStandings::event('Basketball', 'Sports', ['BC' => 1], FixtureStandings::at('2026-12-14 15:59:00'), eventId: 1),
+        FixtureStandings::event('Chess', 'Sports', ['BC' => 1], FixtureStandings::at('2026-12-14 16:01:00'), eventId: 2),
+        FixtureStandings::event('Futsal', 'Sports', ['BC' => 1], FixtureStandings::at('2026-12-13 01:00:00'), eventId: 3),
+    ];
+    $accumulated = FixtureStandings::standings([FixtureStandings::row('BC', 1, 270)], $events);
+    $percentage = FixtureStandings::standings([FixtureStandings::row('BC', 1, 270, scoreHundredths: 5000)], $events, OverallScoringMethod::Percentage);
+
+    $input = FixtureStandings::input($accumulated, '2026-12-15 04:00:00');
+
+    expect(array_column(new SnapshotBuilder()->execute($input)['history'], 'day'))->toBe(['2026-12-13', '2026-12-14', '2026-12-15']);
+    expect(new SnapshotBuilder()->execute(FixtureStandings::input($percentage))['history'])->toBe([]);
 });
 
 it('writes points as a one decimal number taken from integer tenths', function (): void {
@@ -271,7 +289,7 @@ it('puts only allow listed keys in the document', function (): void {
     $payload = new SnapshotBuilder()->execute(FixtureStandings::input($standings));
 
     expect(PayloadKeys::violations($payload))->toBe([]);
-    expect(array_keys($payload))->toBe(['schema_version', 'edition', 'generated_at', 'version', 'final', 'standings', 'recent', 'notes']);
+    expect(array_keys($payload))->toBe(['schema_version', 'edition', 'generated_at', 'version', 'final', 'standings', 'recent', 'history', 'notes']);
 });
 
 it('leaves every internal id out of the document except the id of the edition', function (): void {

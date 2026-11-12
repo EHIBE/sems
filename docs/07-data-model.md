@@ -7,7 +7,7 @@
 | Owns IDs | Rules `DM-01` to `DM-13` |
 | Decisions | D19, D21, D26, D28, D32, D33, D51 in [26-decisions.md](26-decisions.md) |
 | Related | [05-feature-map.md](05-feature-map.md) (table ownership), [11-verification-and-audit.md](11-verification-and-audit.md), [08-api.md](08-api.md) |
-| Status | Matches the 47 migrations and the models as of 2026-11-09. SEMS-19 (2026-11-03) changed no schema. SEMS-33 renamed the stored staff roles and `departments` to `teams` (D55, D56) and added the branding settings (D58). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19) and R (SEMS-33) |
+| Status | Matches the 47 migrations and the models as of 2026-11-09. SEMS-19 (2026-11-03) changed no schema. SEMS-45 (2026-11-12) changed no schema and added the public schedule read described under edition scoping. SEMS-33 renamed the stored staff roles and `departments` to `teams` (D55, D56) and added the branding settings (D58). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19) and R (SEMS-33) |
 
 ## Rules
 
@@ -871,8 +871,9 @@ How it is enforced:
 - `edition_id` is carried directly by `events`, `tie_break_rules`, `edition_category_weights`, `settings` (optional), `standing_snapshots`, `published_snapshots`, `tie_decisions`, `audit_log` (optional) and `notification_log` (optional). Everything else reaches an edition through its event.
 - Global tables are `teams`, `categories` and `venues`. Per-edition overrides, such as a changed team colour, would go in an `edition_teams` table. They are not needed in MVP because teams are fixed (D2).
 - A scope applies the current edition to every edition-specific query. Rehearsal editions use the same code path with `kind = rehearsal`. Rehearsal data never reaches the public snapshot or external channels.
-- The current edition is `CurrentEdition::resolve()`: the edition an admin or organizer user selected in the switcher, else the active real edition, else the only rehearsal edition that is not closed while `flags.rehearsal_visible` is on (D45, ASSUMED). `activeReal()` is real-only and is what the public page, the release run and Health use.
+- The current edition is `CurrentEdition::resolve()`: the edition an admin or organizer user selected in the switcher, else the active real edition, else the only rehearsal edition that is not closed while `flags.rehearsal_visible` is on (D45, ASSUMED). `activeReal()` is real-only and is what the release run and Health use. The public pages use `CurrentEdition::publicCandidates()`: the active real edition alone, else the closed real editions newest first, never a rehearsal edition (D64).
 - The public page serves the single active real edition. A closed real edition keeps its last snapshot and shows a Final badge, and no new release runs ([14-public-ranking.md](14-public-ranking.md)).
+- The public schedule (`/schedule`) reads `event_sessions`, the teams in `event_entries` and the latest `schedule_changes.created_at` per session made on or after the first day of the edition (Manila time). It never reads `schedule_changes.before`, `after` or `changed_by`, or `participant_names`.
 - Next year: clone events (R2) and start a new edition. Old editions stay readable and archived.
 
 ## Migration notes

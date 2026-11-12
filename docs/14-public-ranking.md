@@ -4,10 +4,10 @@
 |---|---|
 | Topic | The public standings page, the delayed release of verified results, the snapshot file and its caching |
 | Answers | What the public sees and when. How a result is released. What the snapshot contains. How the page survives a traffic spike and a PHP or database outage. How long release takes |
-| Owns IDs | Rules `PUB-01` to `PUB-08`. Requirements are `FR-PUB-*` in [02-functional-requirements.md](02-functional-requirements.md) |
-| Decisions | D7, D18, D27, D29, D51, D52, ADR-18, ADR-20, ADR-27 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
+| Owns IDs | Rules `PUB-01` to `PUB-09`. Requirements are `FR-PUB-*` in [02-functional-requirements.md](02-functional-requirements.md) |
+| Decisions | D7, D18, D64, D27, D29, D51, D52, ADR-18, ADR-20, ADR-27 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [04-architecture.md](04-architecture.md) |
-| Status | Matches the page as of 2026-11-02, with the SEMS-17 race track and the SEMS-18 percentage mode, and as of 2026-11-03 with the SEMS-19 republish after a team or category change (D52). Team fields, `schema_version` 2 and branding as of 2026-11-09 (SEMS-33, D56, D58). The nginx behaviour has never run on a host (S5). History in [30-change-log.md](30-change-log.md) sections L, N (SEMS-18) and O (SEMS-19) |
+| Status | Matches the page as of 2026-11-02, with the SEMS-17 race track and the SEMS-18 percentage mode, and as of 2026-11-03 with the SEMS-19 republish after a team or category change (D52). The schedule page, PUB-09, the footer wording, the `history` key, the race chart and the varsity programme look as of 2026-11-12 (SEMS-45, D64). Team fields, `schema_version` 2 and branding as of 2026-11-09 (SEMS-33, D56, D58). The nginx behaviour has never run on a host (S5). History in [30-change-log.md](30-change-log.md) sections L, N (SEMS-18) and O (SEMS-19) |
 
 ## Purpose and rules
 
@@ -23,6 +23,7 @@ Show verified team standings to anyone, after the release delay, with no login a
 | PUB-06 | Fail closed. If the scheduler stops, the page freezes at the last release. It never leaks and never releases early |
 | PUB-07 | The page shell is the same for everyone and carries no user data. The route has no session, no cookie encryption and no CSRF cookie. `HandleInertiaRequests` shares only the application name on it |
 | PUB-08 | A correction after release is visible: a **Corrected** tag, the time, and the previous rank as a note for 24 hours. Public numbers never change silently |
+| PUB-09 | The schedule page (D64) sends only the allow-listed fields of [Schedule page (SEMS-45)](#schedule-page-sems-45): never `participant_names`, staff, judge or volunteer names, user ids, result states, `schedule_changes.before`, `after` or `changed_by`, soft-deleted rows or a rehearsal edition. The server chooses the edition and reads no input. The page shows no result, so no unreleased result can reach it |
 
 ## Release process
 
@@ -85,6 +86,7 @@ Target: under 8 KB gzip (NFR-PERF-005). The earlier estimate of about 20 KB unco
 | `scoring_method` | `"percentage"`, written after `final`, only when the edition uses the percentage method ([09-scoring-rules.md](09-scoring-rules.md#overall-standings), D51). Absent for an accumulated edition |
 | `standings[]` | `rank`, `team` (`code`, `name`, `squad_name`, `colors` with `fill`, `text`, `outline`), `points` (a number with one decimal, the raw points in both methods), `score_percent` (percentage editions only, after `points`: the overall score, a number with up to two decimals), `gold`, `silver`, `bronze`, `events_counted`, `tied` |
 | `recent[]` | Last 20 released final rankings, newest first: `event`, `category`, `ranks[]` (`rank`, `code`), `released_at`, `corrected`, `previous_ranks[]` while the correction is less than 24 hours old (`sems.public_snapshot.correction_note_hours`) |
+| `history[]` | SEMS-45: one entry per Manila day with a release, oldest first: `day` (`YYYY-MM-DD`) and `points[]` (`code`, `points`), each team's running total of released points at the end of that day, summed from the counted final rankings by their release time. Empty in a percentage edition. A document published before SEMS-45 has no `history`; the page then hides the race chart |
 | `categories[]` | R2 per-category standings. **Not built:** `SnapshotBuilder` never writes this key, so no published document contains it |
 | `notes[]` | One sentence per group of tied teams: "BC and CEAT are tied on points and every tie-break rule. COA will decide." In a percentage edition: "BC and CEAT are tied on the overall score and every tie-break rule. COA will decide." The deciding body is the tabulator panel label from branding (D58), COA in the NDDU deployment |
 
@@ -141,6 +143,15 @@ Example (illustrative numbers consistent with EX-A to EX-D in [09-scoring-rules.
       "previous_ranks": []
     }
   ],
+  "history": [
+    {
+      "day": "2026-12-14",
+      "points": [
+        { "code": "BC", "points": 27.0 },
+        { "code": "CEAT", "points": 26.3 }
+      ]
+    }
+  ],
   "notes": []
 }
 ```
@@ -154,6 +165,7 @@ A percentage document differs only in these fields (illustrative, EX-H in [09-sc
 | `GET /` | `home` | The Inertia page `Ranking` with the newest snapshot as a prop (or null before the first release). No session, no cookies. `Cache-Control: public, max-age=15, stale-while-revalidate=60` |
 | `GET /board/standings.json` | `board.standings` | The file `storage/app/board/standings.json` as written when its `edition.id` is the current public edition's, otherwise the newest `published_snapshots` row of that edition. `404` with `{"message": "Standings will appear after the first verified result is released."}` when no snapshot belongs to the current edition. `ETag`, and `304` on `If-None-Match`. Same cache header |
 | `GET /api/v1/public/standings` | `api.public.standings` | The newest `published_snapshots` payload from the database, with the same ETag and cache headers. `404` problem+json before the first release ([08-api.md](08-api.md)) |
+| `GET /schedule` | `schedule` | The Inertia page `Schedule` with the public edition's sessions as a prop (or null before a real edition exists). No session, no cookies. Same `Cache-Control` as `/` |
 
 The document the page shows, the file and the API all come from the same `published_snapshots` payload, so they never disagree. Which edition is served: the active real edition, else the closed real editions. Rehearsal editions are skipped. The edition is chosen by `PublicSnapshotLocator`, which does not follow the edition switcher or the rehearsal fallback of D45.
 
@@ -164,11 +176,12 @@ The document the page shows, the file and the API all come from the same `publis
 | Browser | Poll every 30 s (plus or minus 10 percent) with `If-None-Match`. A 304 costs almost nothing. Pause when the tab is hidden and poll at once when it is shown again. A failure backs off to at most 5 minutes. A request times out at 10 s. The request omits credentials |
 | nginx, snapshot | `deploy/nginx/sems.conf` serves `/board/standings.json` from `shared/storage/app/board/standings.json` with `Cache-Control: public, max-age=15, stale-while-revalidate=60` and an ETag, behind a request-rate zone, and passes to PHP only when the file is missing. The PHP app is not involved while the file exists, so nginx cannot check the edition of the file: an old file is served until the release run removes it, which is at most one scheduler tick (60 s) |
 | nginx, page shell | Caches the HTML of `/` for 60 s in a FastCGI cache and serves it stale when PHP or MySQL errors, with a lock and a background update (D27). The shell is identical for everyone. A request with an Inertia header bypasses the cache and is not stored in it, so an Inertia JSON visit cannot replace the HTML a browser navigation reads |
+| nginx, schedule shell | `location = /schedule` is a copy of `location = /`: the `sems_public` limit (burst 60), the `sems_shell` cache for 60 s, stale on error, and bypass on Inertia headers. A saved reschedule reaches viewers on reload within the 60 s shell cache plus the 15 s browser max-age. With PHP or the database down, the stale shell is served with the data of its last render, and there is no static JSON fallback. Query strings get their own cache entries, and the rate limit bounds cache busting |
 | Static assets | The PWA assets under `/volunteer/assets/` and `/judge/assets/` have hashed filenames and a one-year `immutable` cache. The file has no cache rule for the Inertia build assets under `/build/` |
 | Optional CDN | A free CDN in front, if NDDU IT allows DNS changes (OI-26). Not required |
 | Fallback | If PHP or the database is down, nginx still serves the cached shell and the last snapshot file |
 
-**The shell is cacheable.** Laravel's `web` middleware group starts a session and queues cookies, and a response with `Set-Cookie` is not cached by nginx's FastCGI cache by default. `app/Features/PublicRanking/Api/public-routes.php` therefore puts `/` in the `web` group and removes `EncryptCookies`, `AddQueuedCookiesToResponse`, `StartSession`, `ShareErrorsFromSession` and the request-forgery middleware from it. The page has no form, so none is needed. `HandleInertiaRequests` stays, shares only the application name, and only the Inertia asset version and the page component are in the response. A test (`tests/Feature/Shared/PublicPageTest.php`) asserts that the response has no cookie. Spike S5 must still prove on the real host that the cached shell survives a stopped `php-fpm` and records the nginx settings.
+**The shell is cacheable.** Laravel's `web` middleware group starts a session and queues cookies, and a response with `Set-Cookie` is not cached by nginx's FastCGI cache by default. `App\Shared\Http\PublicPageRouteGroup` therefore puts `/` and `/schedule` in the `web` group with the shared cache header and removes `EncryptCookies`, `AddQueuedCookiesToResponse`, `StartSession`, `ShareErrorsFromSession` and the request-forgery middleware from it. The page has no form, so none is needed. `HandleInertiaRequests` stays, shares only the application name, and only the Inertia asset version and the page component are in the response. A test (`tests/Feature/Shared/PublicPageTest.php`) asserts that the response has no cookie. Spike S5 must still prove on the real host that the cached shell survives a stopped `php-fpm` and records the nginx settings.
 
 Load arithmetic is in [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md).
 
@@ -198,6 +211,45 @@ When the snapshot has `"scoring_method": "percentage"` (SEMS-18, D51), the page 
 - The raw points stay in the lane meta, for example "554.0 points."
 - Per-category public standings stay Release 2 (FR-SCR-015, FR-PUB-008), so the category breakdown is shown to staff only.
 
+## Schedule page (SEMS-45)
+
+A read-only page at `GET /schedule` shows when and where each event is played (FR-PUB-015, D64). It is a second Inertia page beside the standings. It reads no results, so it is not tied to the release delay.
+
+### Behaviour
+
+- The route `schedule` renders the page `Schedule`. It is owned by Events (`app/Features/Events/Api/public-routes.php`, controller `SchedulePageController`) and has the same middleware as `/`: no session, no cookies, `Cache-Control: public, max-age=15, stale-while-revalidate=60`. `HandleInertiaRequests` shares only the application name.
+- The edition is the first of `CurrentEdition::publicCandidates()`: the active real edition alone, else the closed real editions newest first, never a rehearsal edition. `PublicSnapshotLocator` reads the same method, so there is one rule. A closed edition shows a Final tag.
+- `PublicScheduleQuery::forPublicEdition()` returns the `schedule` prop (or null) through the Events catalog and one read of `schedule_changes`. The query count is constant: 9 warm, test bound 10 (D61).
+- Times are UTC ISO 8601 strings and the browser shows Asia/Manila in 24-hour form. Sessions are ordered by start time, then event name, then session id. Days are grouped by Manila date, with "Day N" from `day_number` when it is set. The page opens on today, else the next day with sessions, else the first day.
+- Each row shows the time, the duration (end minus start), the event, the category, the venue and the teams. The teams of an event are shown on each of its sessions, because the data model has no per-session matchups.
+- Markers are recomputed every 60 s from the clock, with no polling. Viewers reload to see changes. Now: started and not ended. Started: started, no end time, same Manila day. Done: the end time has passed, or there is no end time and its Manila day has passed. Up next: all sessions at the earliest upcoming start.
+- Team and category filters run in the browser and are kept in the URL query (`day`, `team`, `category`). Unknown values are ignored and never echoed. The server reads no input. There is no venue filter, TV mode, calendar export or reminders.
+- A "Rescheduled" tag shows the time of the latest `schedule_changes` row made on or after the first day of the edition (Manila time). Time and venue edits made while the schedule is still being drafted, before that day, do not count. There is no "Result released" tag, because Events may not read Submissions. The page links back to the standings.
+
+### Prop allow-list
+
+| Key | Fields |
+|---|---|
+| `schedule.edition` | `name`, `year`, `final` |
+| `schedule.teams` | `code`, `name`, `squad_name`, `colors` (`fill`, `text`, `outline`). Only the teams entered in an event that has a session |
+| `schedule.sessions` | `starts_at`, `ends_at`, `label`, `day`, `venue`, `event`, `category`, `scored`, `teams` (codes), `rescheduled_at` |
+| `branding` | The same as `/` |
+
+### States
+
+| State | What the page shows |
+|---|---|
+| No real edition yet (`schedule` null) | An empty state |
+| Edition without sessions | An empty state |
+| Filter with no match | A no-match message |
+| Every team of the edition entered | Nothing on the row. A line above the list says "All N teams take part unless a session lists its teams." |
+| Some teams entered | A bib chip with the code, plus the squad name |
+| Scored event with no entry | "Teams to be announced" |
+| Unscored event | "Not scored", no teams |
+| Null end time | "End time to be announced", no duration |
+| Null venue | "Venue to be announced" |
+| Closed edition | A Final tag |
+
 ## Layout and sharing
 
 - Mobile first, single column on a narrow screen.
@@ -206,4 +258,4 @@ When the snapshot has `"scoring_method": "percentage"` (SEMS-18, D51), the page 
 - No analytics scripts and no cookies. The only browser storage is the light or dark choice in `localStorage` under the shared key `sems.theme`, the same key and `data-theme` contract as the PWAs (`@sems/ui/theme`). A choice stored under the old key `sems.public.theme` is moved to the shared key once and the old key is removed. `/theme-init.js` (same origin, so it passes `script-src 'self'`) applies the stored choice and the matching `theme-color` before the first paint. If SSG wants counts, use server access logs only.
 - Dark mode (follows the system setting, with a toggle) and WCAG 2.2 AA (FR-PUB-010) by design. TV mode (`?tv=1` or the toggle) shows the full-bleed infield with every lane, the clock and the updated stamp, and no controls until the pointer moves or a control gets focus. The display face is the self-hosted Big Shoulders Display ([06-tech-stack.md](06-tech-stack.md)). No accessibility tool has been run against the page (axe is not installed, [20-testing.md](20-testing.md)).
 - English only (OI-18).
-- The page footer states that it shows team standings only, sets no cookies and collects no personal data.
+- The page footer lists the public pages (Standings, Schedule) and states: "These pages show team standings and the event schedule only, set no cookies and collect no personal data." The schedule page sets its title (`{edition name} schedule`), description and the same `og:image` through the shared `PublicHead.vue`.

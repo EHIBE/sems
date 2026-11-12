@@ -55,5 +55,7 @@ final class EventsFeatureProvider extends ServiceProvider
         $gate->policy(VolunteerAssignment::class, VolunteerAssignmentPolicy::class);
 
         ApiRouteGroup::register(__DIR__.'/../Api/routes.php');
+
+        $this->loadRoutesFrom(__DIR__.'/../Api/public-routes.php');
     }
 }

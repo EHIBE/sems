@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import {
+    computed,
+    defineAsyncComponent,
+    onBeforeUnmount,
+    onMounted,
+    ref,
+    watch,
+} from 'vue';
 import Leaderboard from '@/components/public/Leaderboard.vue';
 import LeaderboardSkeleton from '@/components/public/LeaderboardSkeleton.vue';
 import '@/components/public/public-theme.css';
@@ -15,10 +22,10 @@ import {
 import StatusBanners from '@/components/public/StatusBanners.vue';
 import type { Team, Snapshot } from '@/components/public/types';
 import { calm } from '@/components/public/motion';
-import TrackArt from '@/components/public/TrackArt.vue';
 import { usePageMotion } from '@/components/public/usePageMotion';
 import { useSnapshotPolling } from '@/components/public/useSnapshotPolling';
 import { useTheme } from '@/components/public/useTheme';
+import { schedule } from '@/routes';
 import Wordmark from '@/components/public/Wordmark.vue';
 import { DEFAULT_PAGE_BRANDING, type PageBranding } from './branding';
 import { NAV_LINKS } from './content';
@@ -26,6 +33,10 @@ import FaqSection from './FaqSection.vue';
 import LandingFooter from './LandingFooter.vue';
 import LandingNav from './LandingNav.vue';
 import OrganisationsSection from './OrganisationsSection.vue';
+
+const RaceChart = defineAsyncComponent(
+    () => import('@/components/public/RaceChart.vue'),
+);
 
 const AWAKE_MS = 3000;
 const RACE_MS = 2200;
@@ -63,11 +74,18 @@ const online = polling.online;
 const status = polling.status;
 const isDark = theme.isDark;
 
+const hasRace = computed(() => (snapshot.value?.history.length ?? 0) >= 2);
 const links = computed(() =>
-    snapshot.value === null
-        ? NAV_LINKS.filter((link) => link.href !== '#results')
-        : NAV_LINKS,
+    NAV_LINKS.filter(
+        (link) =>
+            (link.href !== '#results' || snapshot.value !== null) &&
+            (link.href !== '#race' || hasRace.value),
+    ),
 );
+const navLinks = computed(() => [
+    ...links.value,
+    { href: schedule.url(), label: 'Schedule' },
+]);
 const motion = usePageMotion(() =>
     links.value.map((link) => link.href.slice(1)),
 );
@@ -253,7 +271,7 @@ onBeforeUnmount(() => {
         <LandingNav
             v-if="!tv"
             :is-dark="isDark"
-            :links="links"
+            :links="navLinks"
             :active="motion.active.value"
             @toggle-theme="theme.toggle"
             @toggle-tv="setTv(true)"
@@ -266,7 +284,6 @@ onBeforeUnmount(() => {
                 class="pub-field"
                 :aria-busy="loading"
             >
-                <TrackArt v-if="!tv" />
                 <div class="pub-wrap pub-field-grid">
                     <div class="pub-field-head">
                         <Wordmark v-if="tv" />
@@ -413,6 +430,15 @@ onBeforeUnmount(() => {
             </section>
 
             <template v-if="!tv">
+                <section
+                    v-if="snapshot !== null && hasRace"
+                    id="race"
+                    class="pub-section"
+                >
+                    <div class="pub-wrap">
+                        <RaceChart :history="snapshot.history" :teams="teams" />
+                    </div>
+                </section>
                 <section
                     v-if="snapshot !== null"
                     id="results"

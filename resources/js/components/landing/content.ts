@@ -19,6 +19,7 @@ export interface Faq {
 
 export const NAV_LINKS: NavLink[] = [
     { href: '#standings', label: 'Standings' },
+    { href: '#race', label: 'Race' },
     { href: '#results', label: 'Results' },
     { href: '#organisations', label: 'Who runs it' },
     { href: '#faq', label: 'FAQ' },

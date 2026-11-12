@@ -11,7 +11,7 @@ Four groups use it, and the Junior Programmers Group (JPG) builds and runs it:
 | **COA** | Checks every result before it counts, then approves, corrects or rejects it |
 | **TVP** | Watches results and standings for the broadcast                             |
 
-Volunteers at the venues enter results from their phones. COA creates their accounts and assigns them to events. Judges score on theirs. Students and visitors see the standings on a public page.
+Volunteers at the venues enter results from their phones. COA creates their accounts and assigns them to events. Judges score on theirs. Students and visitors see the standings and the event schedule on public pages.
 
 **Lead Developer:** Derick Xerxes Maquilang (EHIBE)
 
@@ -25,6 +25,7 @@ Volunteers at the venues enter results from their phones. COA creates their acco
 | Volunteer app (installable on a phone)                                              | `/volunteer`                                         | Vue 3                       |
 | Judge app (installable on a phone)                                                  | `/judge`                                             | Vue 3                       |
 | Public ranking page                                                                 | `/`                                                  | Vue 3 with Inertia          |
+| Public schedule page                                                                | `/schedule`                                          | Vue 3 with Inertia          |
 | API for the two apps                                                                | `/api/v1`                                            | Laravel with Sanctum tokens |
 
 The way a result travels: a volunteer enters it, a tabulator (a COA member at NDDU) verifies it, the standings update, and the public page shows it after a short release delay.
@@ -162,6 +163,7 @@ Open <http://localhost:8000>, or the Herd site `http://scoring-and-event-monitor
 | Address                                              | What you will see                                       |
 | ---------------------------------------------------- | ------------------------------------------------------- |
 | `/`                                                  | The public ranking page                                 |
+| `/schedule`                                          | The public schedule page                                |
 | `/admin`, `/organizer`, `/tabulator`, `/publication` | The staff panels. Sign in with an email and password    |
 | `/volunteer`                                         | The volunteer app. Sign in with a username and password |
 | `/judge`                                             | The judge app. Sign in with a handle and a 6-digit PIN  |
@@ -210,7 +212,7 @@ database/           Migrations, factories and seeders
 frontend/
   apps/             The volunteer and judge apps
   packages/         Shared code: UI kit, API client, offline queue, realtime client (echo)
-resources/js/       The public ranking page
+resources/js/       The public ranking and schedule pages
 docs/               The full project documentation
 deploy/             Server templates (nginx, supervisor, cron). Not used locally
 ```

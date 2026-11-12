@@ -6,7 +6,7 @@
 | Answers | How fast, how available, how recoverable, how accessible, and how maintainable the system must be, with numbers |
 | Owns IDs | `NFR-PERF-001` to `NFR-RET-001` (25 requirements) |
 | Related | [02-functional-requirements.md](02-functional-requirements.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md), [17-security.md](17-security.md) |
-| Status | Checked 2026-11-01. Measured misses: NFR-PERF-001 (volunteer app, OI-73) and NFR-PERF-005. NFR-PERF-002, 004 and 006 are not measured on a host (OI-70). SEMS-42 (2026-11-10) made every panel page constant in queries per row and ran a local stress test on Herd, whose times are bound by Herd on Windows (about 0.5 s for an empty request) and say nothing about the host ([20-testing.md](20-testing.md) "Query budgets and stress runs"). NFR-OFF-001 conflicts with NFR-OFF-002 on iOS (OI-59). History in [30-change-log.md](30-change-log.md) section L |
+| Status | Checked 2026-11-01. Measured misses: NFR-PERF-001 (volunteer app, OI-73) and NFR-PERF-005. NFR-PERF-002, 004 and 006 are not measured on a host (OI-70). SEMS-42 (2026-11-10) made every panel page constant in queries per row and ran a local stress test on Herd, whose times are bound by Herd on Windows (about 0.5 s for an empty request) and say nothing about the host ([20-testing.md](20-testing.md) "Query budgets and stress runs"). NFR-OFF-001 conflicts with NFR-OFF-002 on iOS (OI-59). NFR-PERF-005 note added on 2026-11-12 (SEMS-45, drift 54). History in [30-change-log.md](30-change-log.md) section L |
 
 | ID | Category | Requirement |
 |---|---|---|
@@ -14,7 +14,7 @@
 | NFR-PERF-002 | Performance | API p95 under 300 ms for result submission (excluding photo upload) at the peak in [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) |
 | NFR-PERF-003 | Performance | Photo upload target 300 to 500 KB each after client resize. At 1 Mbps that is about 4 s per photo |
 | NFR-PERF-004 | Performance | Filament panel page p95 under 1.5 s at 30 concurrent staff users |
-| NFR-PERF-005 | Performance | Public page initial transfer under 60 KB gzip. Snapshot payload under 8 KB gzip. Measured after SEMS-15: 68.9 KB JavaScript and 7.1 KB CSS, plus the 35.4 KB font reported separately (drift 25 in the [drift list](27-open-items.md#repository-drift)) |
+| NFR-PERF-005 | Performance | Public page initial transfer under 60 KB gzip. Snapshot payload under 8 KB gzip. Measured after SEMS-15: 68.9 KB JavaScript and 7.1 KB CSS, plus the 35.4 KB font reported separately (drift 25 in the [drift list](27-open-items.md#repository-drift)). SEMS-45 (2026-11-12, local, same method): `/` grew to 73.2 KB JavaScript and 9.2 KB CSS from 71.1 and 9.0 on `main` (drift 54); `/schedule` is 68.4 KB JavaScript and 10.3 KB CSS. The schedule prop is 1.98 KB gzip for the 93 demo sessions, under the 8 KB snapshot budget |
 | NFR-PERF-006 | Performance | Realtime event delivered to staff panels in under 2 s at p95 |
 | NFR-AVAIL-001 | Availability | 99.5% during scheduled event hours (about 29 minutes of downtime allowed over 96 hours) |
 | NFR-AVAIL-002 | Availability | The public page serves the cached page shell and the last good snapshot if PHP or the database is down (D27) |

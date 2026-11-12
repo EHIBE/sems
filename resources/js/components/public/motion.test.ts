@@ -4,6 +4,7 @@ import {
     calm,
     clamp,
     easeOut,
+    laneScale,
     laneShare,
     readingLine,
     scrollRatio,
@@ -64,6 +65,36 @@ describe('motion helpers', () => {
         expect(laneShare(27, 27)).toBe(1);
         expect(laneShare(0, 0)).toBe(0);
         expect(laneShare(40, 27)).toBe(1);
+    });
+
+    it('starts the scale below the last team when every team is in the upper half, with round ticks', () => {
+        expect(laneScale([130, 113, 111, 110, 104])).toEqual({
+            low: 90,
+            high: 130,
+            ticks: [90, 100, 110, 120, 130],
+        });
+    });
+
+    it('starts the scale at zero when a team is in the lower half, or nobody has points', () => {
+        expect(laneScale([27, 20, 5])).toEqual({
+            low: 0,
+            high: 27,
+            ticks: [0, 10, 20],
+        });
+        expect(laneScale([50, 40])).toEqual({
+            low: 37.5,
+            high: 50,
+            ticks: [37.5, 40, 42.5, 45, 47.5, 50],
+        });
+        expect(laneScale([0, 0])).toEqual({ low: 0, high: 0, ticks: [] });
+        expect(laneScale([])).toEqual({ low: 0, high: 0, ticks: [] });
+    });
+
+    it('keeps a lone or tied leader at the end of the scale', () => {
+        const tied = laneScale([12, 12]);
+
+        expect(tied.high).toBe(12);
+        expect(laneShare(12 - tied.low, tied.high - tied.low)).toBe(1);
     });
 
     it('treats a missing media query API as reduced motion', () => {

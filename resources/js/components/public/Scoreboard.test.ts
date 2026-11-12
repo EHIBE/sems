@@ -60,8 +60,8 @@ describe('first view', () => {
             'SHS',
             'CHS',
         ]);
-        expect(markup).toContain(
-            '<ol class="pub-lanes" aria-label="Team standings, ranked by points"',
+        expect(markup).toMatch(
+            /<ol class="pub-lanes"[^>]*aria-label="Team standings, ranked by points"/,
         );
         expect(
             markup.match(/<span class="sr-only">Rank <\/span>/g)?.length,
@@ -643,16 +643,17 @@ describe('chrome', () => {
 });
 
 describe('race track', () => {
-    it('draws a points scale from zero to the leader and hides it from screen readers', async () => {
+    it('draws a points scale with round ticks up to the leader and hides it from screen readers', async () => {
         const markup = await render(Leaderboard, {
             rows: snapshotFixture().standings,
             movement: {},
         });
 
         expect(markup).toMatch(/class="pub-scale" aria-hidden="true"/);
-        expect(markup).toContain('>0.0<');
-        expect(markup).toContain('>13.5<');
-        expect(markup).toContain('>27.0<');
+        expect(markup).toContain('>0<');
+        expect(markup).toContain('>10<');
+        expect(markup).toContain('>20<');
+        expect(markup).not.toContain('>13.5<');
         expect(markup).toContain('pub-trail');
     });
 

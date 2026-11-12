@@ -395,4 +395,26 @@ describe('isFreshRelease', () => {
         expect(isFreshRelease(released, at - 60_000)).toBe(false);
         expect(isFreshRelease('not a date', at)).toBe(false);
     });
+
+    it('reads the daily points history and tolerates a missing or broken one', () => {
+        const parsed = parseSnapshot(snapshotFixture());
+
+        expect(parsed?.history.map((day) => day.day)).toEqual([
+            '2026-12-12',
+            '2026-12-13',
+            '2026-12-14',
+        ]);
+        expect(parsed?.history[2].points[1]).toEqual({
+            code: 'CEAT',
+            points: 26.3,
+        });
+        expect(
+            parseSnapshot(snapshotFixture({ history: undefined }))?.history,
+        ).toEqual([]);
+        expect(
+            parseSnapshot(
+                snapshotFixture({ history: [{ day: 'soon', points: [] }] }),
+            )?.history,
+        ).toEqual([]);
+    });
 });

@@ -14,7 +14,8 @@ use App\Features\Standings\DTOs\StandingRowData;
  * @phpstan-type TeamLine array{code: string, name: string, squad_name: string, colors: array{fill: string|null, text: string|null, outline: string|null}}
  * @phpstan-type StandingLine array{rank: int, team: TeamLine, points: float, score_percent?: float, gold: int, silver: int, bronze: int, events_counted: int, tied: bool}
  * @phpstan-type RecentLine array{event: string, category: string, ranks: list<RankLine>, released_at: string, corrected: bool, previous_ranks: list<RankLine>}
- * @phpstan-type SnapshotPayload array{schema_version: int, edition: array{id: int, name: string, year: int}, generated_at: string, version: int, final: bool, scoring_method?: string, standings: list<StandingLine>, recent: list<RecentLine>, notes: list<string>}
+ * @phpstan-type HistoryLine array{day: string, points: list<array{code: string, points: float}>}
+ * @phpstan-type SnapshotPayload array{schema_version: int, edition: array{id: int, name: string, year: int}, generated_at: string, version: int, final: bool, scoring_method?: string, standings: list<StandingLine>, recent: list<RecentLine>, history: list<HistoryLine>, notes: list<string>}
  */
 final readonly class SnapshotBuilder
 {
@@ -45,6 +46,7 @@ final readonly class SnapshotBuilder
         return $head + [
             'standings' => array_values(array_map($this->standing(...), $input->standings->rows)),
             'recent' => $this->recent($input),
+            'history' => $percentage ? [] : $this->history($input),
             'notes' => $this->notes($input->standings->rows, $percentage ? self::PERCENTAGE_TIE_NOTE : self::TIE_NOTE, $input->tabulatorLabel),
         ];
     }
@@ -104,6 +106,52 @@ final readonly class SnapshotBuilder
             fn (StandingEventData $event): array => $this->recentLine($event, $input),
             array_slice($released, 0, max(0, $input->recentLimit)),
         );
+    }
+
+    /**
+     * @return list<HistoryLine>
+     */
+    private function history(SnapshotInput $input): array
+    {
+        $eventsByDay = [];
+
+        foreach ($input->standings->events as $event) {
+            if ($event->releasedAt !== null && ! $event->releasedAt->greaterThan($input->generatedAt)) {
+                $eventsByDay[$event->releasedAt->setTimezone($input->timezone)->toDateString()][] = $event->eventId;
+            }
+        }
+
+        ksort($eventsByDay, SORT_STRING);
+
+        $tenths = [];
+        $history = [];
+
+        foreach ($eventsByDay as $day => $eventIds) {
+            $points = [];
+
+            foreach ($input->standings->rows as $row) {
+                $tenths[$row->teamCode] = ($tenths[$row->teamCode] ?? 0) + $this->tenthsFrom($row, $eventIds);
+                $points[] = ['code' => $row->teamCode, 'points' => $tenths[$row->teamCode] / 10.0];
+            }
+
+            $history[] = ['day' => $day, 'points' => $points];
+        }
+
+        return $history;
+    }
+
+    /**
+     * @param  list<int>  $eventIds
+     */
+    private function tenthsFrom(StandingRowData $row, array $eventIds): int
+    {
+        $sum = 0;
+
+        foreach ($row->lines as $line) {
+            $sum += in_array($line->eventId, $eventIds, true) ? $line->pointsTenths : 0;
+        }
+
+        return $sum;
     }
 
     /**

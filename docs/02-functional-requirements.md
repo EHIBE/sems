@@ -4,9 +4,9 @@
 |---|---|
 | Topic | What each module must do, as numbered requirements with acceptance criteria |
 | Answers | What a feature must do and at which priority. Which scenario proves it. Which decision or open item shapes it |
-| Owns IDs | `FR-ACC-001` to `FR-AUD-005` (176 requirements across 13 modules) |
+| Owns IDs | `FR-ACC-001` to `FR-AUD-005` (177 requirements across 13 modules) |
 | Related | [01-prd.md](01-prd.md) (scope), [03-non-functional-requirements.md](03-non-functional-requirements.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [20-testing.md](20-testing.md) |
-| Status | Checked against the code 2026-11-01. FR-SCR-019, FR-SCR-020 and FR-SET-010 added on 2026-11-02 (SEMS-18). FR-PUB-014 added on 2026-11-03 (SEMS-19). As built notes on FR-VOL-020, FR-VER-018 and FR-TVP-003 added on 2026-11-06 (SEMS-20). FR-ACC-004 and the panel paths renamed on 2026-11-09 (SEMS-33, D55, D57). FR-VER-005 and FR-PUB-002 as built on 2026-11-10 (SEMS-34, D59). FR-ACC-002, FR-ACC-009 and FR-EVT-011 moved to COA on 2026-11-12 (SEMS-44, D63). A row says "As built" where the code differs. History in [30-change-log.md](30-change-log.md) sections L, N, O, R and W |
+| Status | Checked against the code 2026-11-01. FR-SCR-019, FR-SCR-020 and FR-SET-010 added on 2026-11-02 (SEMS-18). FR-PUB-014 added on 2026-11-03 (SEMS-19). As built notes on FR-VOL-020, FR-VER-018 and FR-TVP-003 added on 2026-11-06 (SEMS-20). FR-ACC-004 and the panel paths renamed on 2026-11-09 (SEMS-33, D55, D57). FR-VER-005 and FR-PUB-002 as built on 2026-11-10 (SEMS-34, D59). FR-ACC-002, FR-ACC-009 and FR-EVT-011 moved to COA on 2026-11-12 (SEMS-44, D63). FR-PUB-015 added on 2026-11-12 (SEMS-45, D64). A row says "As built" where the code differs. History in [30-change-log.md](30-change-log.md) sections L, N, O, R and W |
 
 Priority labels: **M** = MVP, **R2** = Release 2, **S** = Stretch. Detail for data fields lives in [07-data-model.md](07-data-model.md). IDs follow `FR-<MODULE>-<number>` and are stable. Each Gherkin scenario has one named Pest test ([20-testing.md](20-testing.md)).
 
@@ -302,6 +302,7 @@ Scenario: Non-COA cannot verify
 | FR-PUB-012 | No login, no personal data, no judge identities, no volunteer names | M |
 | FR-PUB-013 | Works if PHP or the database is down: nginx serves the cached page shell and the last good snapshot (D27) | M |
 | FR-PUB-014 | A saved change to a department's code, name, team name or colours, or to a category name, republishes the public snapshot at once with the identity refreshed and every released number unchanged (D52) | M |
+| FR-PUB-015 | A read-only public schedule page at `/schedule` (D64). It lists each session with date, start time, duration, event, category, venue and the teams entered in the event, grouped by day, with team and category filters in the browser. Only allow-listed fields are sent: no `participant_names`, staff, judge or volunteer names, user ids, result states or change actors (PUB-09). It shows the active real edition, else the newest closed real edition with a Final tag, never a rehearsal edition. Empty states: no real edition yet, an edition with no sessions, and a filter with no match. A rescheduled session shows a Rescheduled tag with the time of its latest change | M |
 
 ## JPG technical admin panel (FR-JPG)
 

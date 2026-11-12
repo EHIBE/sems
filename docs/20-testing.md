@@ -7,7 +7,7 @@
 | Owns IDs | Rules `TST-01` to `TST-13` |
 | Decisions | D21, D24, D37, D51, ADR-16, ADR-19, ADR-32 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [05-feature-map.md](05-feature-map.md), [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md) |
-| Status | Matches the hooks, the gate and CI as of 2026-11-01. Every count carries its date. The SEMS-18 tests were added on 2026-11-02, the SEMS-19 tests on 2026-11-03. The SEMS-33 panel test layout, migration tests, TestCase seeding and matrix actors on 2026-11-09. The SEMS-42 query budgets and stress tests on 2026-11-10. History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18) and O (SEMS-19) |
+| Status | Matches the hooks, the gate and CI as of 2026-11-01. Every count carries its date. The SEMS-18 tests were added on 2026-11-02, the SEMS-19 tests on 2026-11-03. The SEMS-33 panel test layout, migration tests, TestCase seeding and matrix actors on 2026-11-09. The SEMS-42 query budgets and stress tests on 2026-11-10. The SEMS-45 schedule page tests on 2026-11-12. History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18) and O (SEMS-19) |
 
 ## Rules
 
@@ -63,7 +63,7 @@ Each feature keeps its own `Tests/Support` folder with a "world" builder (for ex
 | `Migrations/RenameStaffRoleValuesTest.php` | The SEMS-33 role migration moves `jpg_admin`, `ssg_officer`, `coa_member` and `tvp_staff` to the new values and back (D55) |
 | `Migrations/RenameDepartmentsToTeamsTest.php` | The SEMS-33 rename of `departments` to `teams` and its columns, and back (D56) |
 | `Shared/PanelShellTest.php`, `Shared/PwaShellTest.php` | The panel shell and the session-less PWA shell routes |
-| `Shared/*` (the rest) | Photo store, problem+json renderer, public page without cookies, rate limiters, security headers. `ExampleTest.php` is the starter kit's smoke test |
+| `Shared/*` (the rest) | Photo store, problem+json renderer, public pages without cookies (`/` and `/schedule`), rate limiters, security headers (the public policy test runs for both pages). `ExampleTest.php` is the starter kit's smoke test |
 
 Conventions that cost time in TB-11 and are binding for new tests:
 
@@ -191,6 +191,18 @@ Tests added by SEMS-19 for the team and category identity refresh (D52, FR-PUB-0
 
 Not tested, because SQLite cannot run two transactions at once: the conflict refusal when a release commits during a team save, and a release that computed its standings before the save committed and then publishes one version with the old identity (drift 47 in the [drift list](27-open-items.md#repository-drift)).
 
+Tests added by SEMS-45 for the public schedule (D64, FR-PUB-015):
+
+| File | Covers |
+|---|---|
+| `app/Features/Events/Tests/Feature/Api/SchedulePageTest.php` (10 tests) | No session, cookie or user. The route starts no session and its `Cache-Control` equals `/`. The exact allow-listed key sets, with no `participant_names`. The active real edition only, never a rehearsal. A rehearsal-only install gives a null schedule. The newest closed real edition is the fallback, with final true. Soft-deleted sessions and events are left out. Ordering, UTC times, a null end time and venue, label and day 1.5. The rescheduled time of the latest change, and no tag for an edit made one second before the first Manila day of the edition. A constant query budget (at most 10) for 1 or many sessions |
+| `app/Features/Editions/Tests/Feature/Models/Queries/EloquentCurrentEditionTest.php` | 2 tests for `publicCandidates` |
+| `tests/Feature/Shared/SecurityHeadersTest.php` | The public policy test runs for `/` and `/schedule` |
+| `resources/js/components/schedule/schedule.test.ts` (Vitest, 13 tests) | Day grouping, the initial day, day labels, duration, Done, Now, Started and Up next, filters, the allow list, and `readQuery`, which keeps known address values and drops unknown or crafted ones |
+| `resources/js/components/schedule/SchedulePage.test.ts` (Vitest, 5 tests) | The empty states (null and no sessions). Today's rows with the announced gaps. Team chips versus "All N teams". The rescheduled tag. The nav link with `aria-current="page"`, no TV mode link and the footer privacy line |
+
+Not tested: the filter with no match has only the `matches` unit test, with no DOM mount test, because the root has no `@vue/test-utils`. The page was not seen in a real browser (OI-156).
+
 ## Architecture tests
 
 | Test | Rule |
@@ -252,6 +264,7 @@ SEMS-42 (2026-11-10, D61). Speed is proven in the suite by query counts, never b
 | Organizer result monitor | 7 | `app/Filament/Organizer/Tests/Resources/ResultMonitor/ResultMonitorResourceTest.php` |
 | Judging progress (`ProgressBoard::rows`) | 10 | `app/Features/Judging/Tests/Feature/Queries/ProgressBoardTest.php` |
 | Standings facts of a recompute (`StandingsInputLoader::facts`, inside every approval, correction and tie decision) | 9 | `app/Features/Standings/Tests/Feature/Support/StandingsInputLoaderTest.php` |
+| Public schedule (`PublicScheduleQuery::forPublicEdition`, `/schedule`) | 10 (constant, 9 warm) | `app/Features/Events/Tests/Feature/Api/SchedulePageTest.php` |
 | Batch contract reads (`forEvents`, `entriesForEvents`, `sessionsForEvents`, `pointsTablesForEvents`, `latestPerScopeForEvents`, `findMany`) | 1 or 2 each, 0 for an empty list | The catalog query tests of Scoring, Events and Submissions |
 
 Page loads measured before and after on the demo data (`DemoIntramuralsSeeder`, 52 scored events, 31 result versions): the queries of the first GET of each page, counted with `DB::listen` in a temporary test that was not kept (2026-11-10).

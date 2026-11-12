@@ -52,6 +52,7 @@ Nothing is ever overwritten. Every version and every decision is kept with who d
 - Results that COA has not approved.
 - Approved results before their release time.
 - Anything from the rehearsal edition used for training.
+- Results on the schedule page. `/schedule` shows when and where events are played and the teams entered, never an unreleased result.
 - Names of volunteers or judges, judge scores, photos, or any personal data. The public page shows departments, points and, in a percentage edition, the overall score only. The per-category breakdown stays on the staff screens.
 
 ## The states, for the curious
@@ -73,4 +74,4 @@ stateDiagram-v2
 
 The full state machine, with every rule and every transition, is in [11 Verification and audit](../11-verification-and-audit.md).
 
-Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T1 to T14), [09-scoring-rules.md](../09-scoring-rules.md) (D51, A17 to A19), [14-public-ranking.md](../14-public-ranking.md) (D29, D52, PUB rules), [10-judging-rules.md](../10-judging-rules.md), [12-realtime-and-offline-sync.md](../12-realtime-and-offline-sync.md), OI-14 (edit window, ASSUMED).
+Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T1 to T14), [09-scoring-rules.md](../09-scoring-rules.md) (D51, A17 to A19), [14-public-ranking.md](../14-public-ranking.md) (D29, D52, PUB rules), [10-judging-rules.md](../10-judging-rules.md), [12-realtime-and-offline-sync.md](../12-realtime-and-offline-sync.md), OI-14 (edit window, ASSUMED), D64, PUB-09.

@@ -9,7 +9,7 @@ import {
 } from 'vue';
 import AnimatedPoints from './AnimatedPoints.vue';
 import { stripePaint } from './colors';
-import { laneShare } from './motion';
+import { laneScale, laneShare } from './motion';
 import {
     formatPoints,
     formatScore,
@@ -22,7 +22,6 @@ import {
 import type { ScoringMethod, StandingRow } from './types';
 import { useLaneMotion } from './useLaneMotion';
 
-const SCALE_STEPS = [0, 0.25, 0.5, 0.75, 1];
 const RACE_STAGGER_MS = 90;
 const RACE_START_MS = 150;
 const DELTA_MS = 2600;
@@ -62,16 +61,22 @@ const best = computed(() =>
     props.rows.reduce((top, row) => Math.max(top, value(row)), 0),
 );
 
+const range = computed(() => laneScale(props.rows.map(value)));
+
 const scale = computed(() =>
-    best.value > 0
-        ? SCALE_STEPS.map((step) => ({
-              step,
-              label: formatScore(
-                  roundScore(best.value * step, props.method),
-                  props.method,
-              ),
-          }))
-        : [],
+    range.value.ticks.map((tick) => ({
+        step: (tick - range.value.low) / (range.value.high - range.value.low),
+        label: String(tick),
+    })),
+);
+
+const markers = computed(() =>
+    Object.fromEntries(
+        scale.value
+            .filter((mark) => mark.step > 0 && mark.step < 1)
+            .slice(0, 5)
+            .map((mark, index) => [`--m${index + 1}`, mark.step.toFixed(4)]),
+    ),
 );
 
 useLaneMotion(body, { onBeforeUpdate, onUpdated });
@@ -125,7 +130,10 @@ onBeforeUnmount(() => {
 });
 
 function share(row: StandingRow): string {
-    return laneShare(value(row), best.value).toFixed(4);
+    return laneShare(
+        value(row) - range.value.low,
+        range.value.high - range.value.low,
+    ).toFixed(4);
 }
 
 function raceDelay(index: number): number | null {
@@ -180,6 +188,7 @@ function movedLabel(code: string): string {
     <ol
         ref="body"
         class="pub-lanes"
+        :style="markers"
         :aria-label="
             isPercentage
                 ? 'Team standings, ranked by overall score'

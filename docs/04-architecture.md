@@ -5,9 +5,9 @@
 | Topic | How the system is built: style, surfaces, layers, rules, folder layout |
 | Answers | Which surfaces exist and how they connect. Where a responsibility lives. What an Action may and may not do. Where files go. How Filament, API and Inertia share logic |
 | Owns IDs | Rules `ARC-01` to `ARC-19` |
-| Decisions | ADR-01, ADR-03, ADR-08, ADR-09, ADR-16, ADR-20, ADR-25, ADR-27, ADR-28, ADR-33 to ADR-44 in [25-adrs.md](25-adrs.md). D38, D39, D43, D54, D55 in [26-decisions.md](26-decisions.md) |
+| Decisions | ADR-01, ADR-03, ADR-08, ADR-09, ADR-16, ADR-20, ADR-25, ADR-27, ADR-28, ADR-33 to ADR-44 in [25-adrs.md](25-adrs.md). D38, D39, D43, D54, D55, D64 in [26-decisions.md](26-decisions.md) |
 | Related | [05-feature-map.md](05-feature-map.md) (features and contracts), [07-data-model.md](07-data-model.md), [08-api.md](08-api.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) |
-| Status | Matches the code as of 2026-11-01, after SEMS-15, and the SEMS-19 Directory follow-up as of 2026-11-03, with the SEMS-20 corrections of 2026-11-06. Panel layout, panel ids and roles as of 2026-11-09 (SEMS-33, ADR-44, D54, D55). Where they differ the code wins. History in [30-change-log.md](30-change-log.md) sections L, O and R |
+| Status | Matches the code as of 2026-11-01, after SEMS-15, and the SEMS-19 Directory follow-up as of 2026-11-03, with the SEMS-20 corrections of 2026-11-06. Panel layout, panel ids and roles as of 2026-11-09 (SEMS-33, ADR-44, D54, D55). Public schedule page `/schedule` as of 2026-11-12 (SEMS-45, D64). Where they differ the code wins. History in [30-change-log.md](30-change-log.md) sections L, O and R |
 
 ## Style
 
@@ -15,7 +15,7 @@ One Laravel application, one deployment, one database, organised as a **vertical
 
 Fourteen of the fifteen features exist. Reporting is Release 2 and has no folder. What every feature needs and none owns (actors and roles, audit entry types, settings keys, the clock, problem+json, the photo store) lives in the shared kernel `app/Shared` (ADR-33).
 
-The starter kit's global files are resolved. `User` moved into Accounts, `AdminPanelProvider` was replaced by four panel providers, the empty base controller was deleted, and `app/Http/Middleware/HandleInertiaRequests.php` stays because Inertia needs it. It shares only the application name. The public page shares no user.
+The starter kit's global files are resolved. `User` moved into Accounts, `AdminPanelProvider` was replaced by four panel providers, the empty base controller was deleted, and `app/Http/Middleware/HandleInertiaRequests.php` stays because Inertia needs it. It shares only the application name. The public pages share no user.
 
 ## Surfaces
 
@@ -28,6 +28,7 @@ The starter kit's global files are resolved. `User` moved into Accounts, `AdminP
 | Volunteer app | Vue 3 PWA, standalone, `frontend/apps/volunteer`, built to `public/volunteer` | `/volunteer/` | Sanctum token, ability `volunteer` | `/api/v1` |
 | Judge app | Vue 3 PWA, standalone, `frontend/apps/judge`, built to `public/judge` | `/judge/` | Sanctum token, ability `judge:event:{id}` | `/api/v1` |
 | Public ranking page | Inertia (Vue 3) page `resources/js/pages/Ranking.vue`. The route is registered by the PublicRanking provider (`Api/public-routes.php`). `routes/web.php` holds only the session-less PWA shell routes | `/` | None. No session, cookies or user | Static snapshot `/board/standings.json` |
+| Public schedule page | Inertia (Vue 3) page `resources/js/pages/Schedule.vue`. The route is registered by the Events provider (`Api/public-routes.php`) inside `PublicPageRouteGroup`, the session-less group it shares with `/` | `/schedule` | None. No session, cookies or user | Inertia prop (D64) |
 | API | Each feature's `Api/routes.php`, registered by its provider through `ApiRouteGroup` (prefix `api/v1`, middleware group `api`). There is no `routes/api.php` | `/api/v1` | Bearer token, except login, `public/standings`, `privacy-notice` and `health`. A guest on a protected route gets 401 problem+json even without an `Accept` header | Actions |
 | Private files | Score-sheet photos on a private disk, served by an authorised route | `/staff/attachments/{attachment}` (staff session), `/api/v1/attachments/{attachment}` (volunteer token) | Session or token, ownership checked. The staff route also refuses a deactivated account or one that must change its password (`EnsureUsableStaffAccount`) | `ShowAttachmentAction` |
 | Realtime | Laravel Reverb behind nginx | `/app` over WSS. Channel authorisation at `/broadcasting/auth` | Panel session or Sanctum token (`auth:web,sanctum`), then `EnsureUsableStaffAccount` | n/a |
@@ -69,7 +70,7 @@ flowchart LR
     WS -->|private channels| VOL
 ```
 
-The public viewer never touches the database. After the first page load the only recurring request is the poll for `standings.json`, which nginx serves from disk.
+The public viewer of `/` never touches the database. (`/schedule` is rendered by PHP and read from the database on a cache miss.) After the first page load the only recurring request is the poll for `standings.json`, which nginx serves from disk.
 
 ## Containers on one server
 
@@ -98,6 +99,8 @@ flowchart TB
 Sizing and process limits are in [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md). The process layout above is the template in `deploy/` (ADR-36): supervisor runs two queue workers and one Reverb process, cron runs the scheduler. The template carries placeholder host values (OI-26, OI-35, OI-36) and was not run on a host in TB-11 (OI-70).
 
 ## Public page resilience (D27, ADR-27, ADR-39)
+
+`/schedule` has the same session-less shell cache, but only the stale shell: it has no static JSON fallback, so with PHP or MySQL down it serves the data of its last render (D64).
 
 The public page is Inertia, so PHP renders the shell at `/`. To keep FR-PUB-013 and NFR-AVAIL-002 true when PHP or MySQL is down, nginx caches the shell and serves it stale on upstream errors. The page then polls the static JSON with a plain `fetch`, not an Inertia visit.
 
@@ -129,7 +132,7 @@ The stale shell was not tested against a stopped PHP-FPM on a host, so spike S5 
 
 | Responsibility | Lives in | Never in |
 |---|---|---|
-| Entry point (parse, authorise, delegate, respond) | Invokable controllers in `Api/Controllers`. Filament resources, pages and actions in `app/Filament/<Panel>` and `app/Filament/Components`. Console commands. The Inertia route of the public page (`RankingPageController`, registered by the PublicRanking provider) | Business rules |
+| Entry point (parse, authorise, delegate, respond) | Invokable controllers in `Api/Controllers`. Filament resources, pages and actions in `app/Filament/<Panel>` and `app/Filament/Components`. Console commands. The Inertia route of the public page (`RankingPageController`, registered by the PublicRanking provider, and `SchedulePageController`, registered by the Events provider) | Business rules |
 | Validation | Form Requests in `Api/Requests`. Filament form rules. DTO construction | Models, Actions (Actions receive already valid DTOs and still guard state) |
 | Authorisation | Policies and access classes in `Policies`. `User::canAccessPanel` per panel id. Sanctum abilities. Every privileged Action carries `#[RequiresAbility]` and calls its feature authorizer (`Support/<Feature>Authorizer`), or in Directory and Scoring an access class in `Policies` (`DirectoryAccess`, `RoundAccess`), which uses `Gate::forUser($actor)` and writes an `auth.denied` audit row before it throws | Hidden buttons as the only control |
 | Business logic | Action classes in `Actions`. Pure engines in `Actions/Engines` (seven as built: `ComputeEventPoints`, `ValidateRanking`, `ComputeStandings`, `ComputeOverallScores`, `TabulateAverage`, `SnapshotBuilder`, `RefreshDirectoryIdentity`) | Controllers, Filament classes, Vue components, Eloquent models |
@@ -157,7 +160,7 @@ The stale shell was not tested against a stopped PHP-FPM on a host, so spike S5 
 | ARC-15 | `app/Shared` is the shared kernel. It holds only types that every feature needs and none owns: actors and roles, audit entry types and the recorder contract, settings keys and the reader contract, the clock, problem+json, HTTP middleware, limiters and the PWA shell controller, the branding reader (`Branding`, `BrandingLabel`), the photo store and the rehearsal purge contract. The panel identity (`StaffPanel`, `PanelAccent`, `PanelNavigationGroup`) moved to `app/Filament/Components/Panel` in SEMS-33. It never imports a feature, and a Pest `arch()` test fails the build if it does (ADR-33, D38) |
 | ARC-16 | An Action receives the actor as `ActorData`: a user, a judge or the system. Console commands call Actions as `ActorData::system()`, and the scheduler only runs those commands. The one exception is the scheduler heartbeat, which has no privilege and takes no actor. Authorisation goes through the feature's authorizer, so every denial is audited before the exception |
 | ARC-17 | A pure engine lives in `Actions/Engines`, is `final`, and has one public `execute`. The hygiene test rejects facades, `Illuminate\Database`, `Str`, Carbon, the clock, `config()`, `app()`, time functions and random functions in `Engines` folders |
-| ARC-18 | API routes are declared in the feature's `Api/routes.php` and registered by its provider through `ApiRouteGroup::register`, with the named throttles `sems-login`, `sems-api-write` and `sems-api-read`. Apart from the Filament panels and the framework's own routes (`/up`, `/broadcasting/auth`, Livewire), the only routes outside that group are the public ranking routes `/` and `/board/standings.json` and the staff attachment route `/staff/attachments/{attachment}`, which the PublicRanking and Submissions providers load (`Api/public-routes.php`, `Api/staff-routes.php`), and the session-less PWA shell routes `/volunteer/{path?}` and `/judge/{path?}` in `routes/web.php` (`PwaShellController`, the fallback when nginx does not serve the shell) |
+| ARC-18 | API routes are declared in the feature's `Api/routes.php` and registered by its provider through `ApiRouteGroup::register`, with the named throttles `sems-login`, `sems-api-write` and `sems-api-read`. Apart from the Filament panels and the framework's own routes (`/up`, `/broadcasting/auth`, Livewire), the only routes outside that group are the public ranking routes `/` and `/board/standings.json` and the public schedule route `/schedule` (loaded by the Events provider from `Api/public-routes.php`), and the staff attachment route `/staff/attachments/{attachment}`, which the PublicRanking and Submissions providers load (`Api/public-routes.php`, `Api/staff-routes.php`), and the session-less PWA shell routes `/volunteer/{path?}` and `/judge/{path?}` in `routes/web.php` (`PwaShellController`, the fallback when nginx does not serve the shell) |
 | ARC-19 | A contract in `Contracts` is implemented in `Models/Queries` by an `Eloquent<Name>` class and bound in the feature provider. A feature that needs a fact only a higher feature knows declares the contract with a null default, and the higher feature rebinds it (FEA-12). Example: Directory's `DirectoryChangeFollowUp` (null default `NoDirectoryFollowUp`, rebound by PublicRanking, D52). As built three implementations are not in `Models/Queries` and carry no `Eloquent` prefix: `NoDirectoryFollowUp` (Directory), `RefreshAfterDirectoryChange` (PublicRanking) and `RecomputeAfterScoringChange` (Standings, implements `StandingsRefresh`) live in each feature's `Support` |
 
 SOLID mapped to this codebase:
@@ -182,7 +185,7 @@ app/
       Middleware/                     EnforceIdempotency (Submissions), EnsureJudgeToken (Judging)
       Requests/
       Resources/                      allow-list serialisers
-      routes.php                      registered by the provider through ApiRouteGroup (PublicRanking also has public-routes.php, Submissions staff-routes.php)
+      routes.php                      registered by the provider through ApiRouteGroup (PublicRanking and Events also have public-routes.php, Submissions staff-routes.php)
     Broadcasting/                     channel authorisers (Notifications)
     Console/                          thin artisan commands that call an Action as the system actor
     Contracts/                        interfaces other features may use
@@ -224,7 +227,7 @@ config/                               sems.php, backup.php, broadcasting.php, re
 database/                             migrations, factories, seeders (central)
 deploy/                               nginx, supervisor, cron, deploy.sh, rollback.sh (ADR-36)
 frontend/                             npm workspaces: apps/{volunteer,judge}, packages/{api-client,offline-queue,echo,ui} (ADR-36)
-resources/js/                         Inertia app: pages/Ranking.vue, components/public
+resources/js/                         Inertia app: pages/Ranking.vue and Schedule.vue, components/public, components/schedule
 routes/                               web.php (PWA shell routes only), channels.php, console.php. No api.php
 tests/                                Architecture, AccessMatrix, Feature, Unit, Spikes, Fixtures, Support
 ```
@@ -255,7 +258,7 @@ Deployment note: because tests live under `app/`, `deploy/deploy.sh` removes eve
 
 | Area | Location | Notes |
 |---|---|---|
-| Inertia app (the public page) | `resources/js/pages/Ranking.vue`, components in `resources/js/components/public`, entry `resources/js/app.ts` | Built by `vp build` (vite-plus) into `public/build`. `HandleInertiaRequests` shares only the application name, and the page needs no user. The page polls `/board/standings.json` with a plain `fetch` every 30 s, backs off to 300 s on failures and pauses while the tab is hidden |
+| Inertia app (the public pages) | `resources/js/pages/Ranking.vue` and `Schedule.vue`, components in `resources/js/components/public` and `resources/js/components/schedule`, entry `resources/js/app.ts` | Built by `vp build` (vite-plus) into `public/build`. `HandleInertiaRequests` shares only the application name, and the page needs no user. The page polls `/board/standings.json` with a plain `fetch` every 30 s, backs off to 300 s on failures and pauses while the tab is hidden |
 | Volunteer PWA | `frontend/apps/volunteer/src/features/{auth,events,history,outbox,realtime,results}`, `src/api`, `src/shared` | Standalone build, base `/volunteer/`, output `public/volunteer` |
 | Judge PWA | `frontend/apps/judge/src/features/{auth,outbox,realtime,rounds,scoring}`, `src/api`, `src/shared` | Standalone build, base `/judge/`, output `public/judge` |
 | Shared packages | `frontend/packages/{api-client,offline-queue,echo,ui}` | `api-client`: Wayfinder route functions generated into `src/generated`, Zod response schemas, problem+json errors, idempotency (D35, ADR-28). `offline-queue`: Dexie schema, blob store, outbox, sync engine, storage guard. `echo`: the Reverb client and the channel authoriser. `ui`: the shared component kit and design tokens, written by hand on Reka UI |

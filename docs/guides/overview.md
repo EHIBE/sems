@@ -20,6 +20,7 @@ The idea is simple. A result is entered once at the venue, checked once by COA, 
 | JPG | The JPG panel (`/admin`) | Run the system: accounts, health, backups, settings |
 | Super administrator | The JPG panel (`/admin`) | Everything JPG does, plus the names, logos and colours the system shows (**Branding**), and the other super administrator accounts |
 | Anyone | The public page (`/`) | See the team (department) standings once results are released |
+| Anyone | The schedule page (`/schedule`) | See when and where each event is played, filter by team or category, and spot a Rescheduled tag. It shows no results |
 
 The system itself uses general names, so another school could use it: the admin, organizer, tabulator and publication panels. At NDDU they carry the JPG, SSG, COA and TVP names and logos, and the competing teams are the departments.
 
@@ -57,4 +58,4 @@ As of 1 November 2026 the system is built and tested on the developers' machines
 | New JPG developer | [Developer onboarding](developer-onboarding.md) |
 | Whoever deploys or restores | [Deploy and restore](deploy-and-restore.md) |
 
-Sources: [01-prd.md](../01-prd.md), [04-architecture.md](../04-architecture.md), [15-roles-and-permissions.md](../15-roles-and-permissions.md), [21-delivery-plan.md](../21-delivery-plan.md), D1 to D17, D55 to D58.
+Sources: [01-prd.md](../01-prd.md), [04-architecture.md](../04-architecture.md), [15-roles-and-permissions.md](../15-roles-and-permissions.md), [21-delivery-plan.md](../21-delivery-plan.md), D1 to D17, D55 to D58, D64, FR-PUB-015.
