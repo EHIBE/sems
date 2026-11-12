@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import ThemeToggle from '@/components/public/ThemeToggle.vue';
 import Wordmark from '@/components/public/Wordmark.vue';
@@ -21,6 +22,10 @@ defineEmits<{
 
 const open = ref(false);
 
+function isPage(link: NavLink): boolean {
+    return !link.href.startsWith('#');
+}
+
 function current(link: NavLink): 'location' | 'page' | undefined {
     if (props.active !== link.href.slice(1)) {
         return undefined;
@@ -38,11 +43,17 @@ function current(link: NavLink): 'location' | 'page' | undefined {
             </a>
             <ul class="pub-navlinks">
                 <li v-for="link in links" :key="link.href">
-                    <a
+                    <component
+                        :is="isPage(link) ? Link : 'a'"
                         :href="link.href"
+                        v-bind="
+                            isPage(link)
+                                ? { prefetch: true, viewTransition: true }
+                                : {}
+                        "
                         class="pub-link"
                         :aria-current="current(link)"
-                        >{{ link.label }}</a
+                        >{{ link.label }}</component
                     >
                 </li>
             </ul>
@@ -83,12 +94,18 @@ function current(link: NavLink): 'location' | 'page' | undefined {
             </div>
             <ul v-if="open" id="mobile-menu" class="pub-menu">
                 <li v-for="link in links" :key="link.href">
-                    <a
+                    <component
+                        :is="isPage(link) ? Link : 'a'"
                         :href="link.href"
+                        v-bind="
+                            isPage(link)
+                                ? { prefetch: true, viewTransition: true }
+                                : {}
+                        "
                         class="pub-link"
                         :aria-current="current(link)"
                         @click="open = false"
-                        >{{ link.label }}</a
+                        >{{ link.label }}</component
                     >
                 </li>
                 <li v-if="hasTvMode">

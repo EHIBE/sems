@@ -11,6 +11,12 @@ vi.mock('@/routes/board', () => ({
 }));
 
 vi.mock('@inertiajs/vue3', () => ({
+    Link: defineComponent({
+        props: { href: { type: String, default: '' } },
+        setup(props, { slots }) {
+            return () => h('a', { href: props.href }, slots.default?.());
+        },
+    }),
     Head: defineComponent({
         props: { title: { type: String, default: '' } },
         setup(props, { slots }) {

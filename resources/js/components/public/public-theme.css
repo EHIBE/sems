@@ -2292,3 +2292,39 @@ html[data-theme='dark']:has(.pub-root),
         transform: scaleX(0);
     }
 }
+
+.pub-nav {
+    view-transition-name: pub-masthead;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    ::view-transition-old(root) {
+        animation: pub-leave 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    ::view-transition-new(root) {
+        animation: pub-enter 280ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none;
+    }
+}
+
+@keyframes pub-leave {
+    to {
+        opacity: 0;
+        transform: translateY(-0.5rem);
+    }
+}
+
+@keyframes pub-enter {
+    from {
+        opacity: 0;
+        transform: translateY(0.75rem);
+    }
+}

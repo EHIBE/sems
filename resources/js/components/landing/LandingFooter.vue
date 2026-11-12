@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
 import Wordmark from '@/components/public/Wordmark.vue';
 import { home, schedule } from '@/routes';
 import { computed } from 'vue';
@@ -29,10 +30,22 @@ const links = computed(() => staffLinks(props.branding));
                 </p>
                 <ul class="pub-footer-links" aria-label="Public pages">
                     <li>
-                        <a :href="home.url()" class="pub-flink">Standings</a>
+                        <Link
+                            :href="home.url()"
+                            class="pub-flink"
+                            prefetch
+                            view-transition
+                            >Standings</Link
+                        >
                     </li>
                     <li>
-                        <a :href="schedule.url()" class="pub-flink">Schedule</a>
+                        <Link
+                            :href="schedule.url()"
+                            class="pub-flink"
+                            prefetch
+                            view-transition
+                            >Schedule</Link
+                        >
                     </li>
                 </ul>
             </div>
