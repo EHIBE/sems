@@ -6,7 +6,7 @@
 | Answers | Which version of X do we use. Is X installed. Why is the PHP floor 8.4. Which JS toolchain is real. What needs approval before it is added |
 | Owns IDs | none. Decisions are ADR-02, ADR-04 (superseded), ADR-13 (superseded), ADR-21 to ADR-24 and ADR-32 in [25-adrs.md](25-adrs.md) |
 | Related | [04-architecture.md](04-architecture.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [20-testing.md](20-testing.md) |
-| Status | Installed versions match the lockfiles, re-checked 2026-11-01. Planned packages keep the PRD research of 2026-10-07 and each needs approval. History in [30-change-log.md](30-change-log.md) section L |
+| Status | Installed versions match the lockfiles, re-checked 2026-11-01. The Inertia rows name `/schedule` as of 2026-11-12 (SEMS-45, D64). Planned packages keep the PRD research of 2026-10-07 and each needs approval. History in [30-change-log.md](30-change-log.md) section L |
 
 **Rule.** Do not add or change a dependency without approval (see [Project rules](guides/developer-onboarding.md#project-rules)). Re-verify the version, the support window and the PHP, Node, Laravel, Filament and Vue compatibility at the moment of adding.
 
@@ -17,7 +17,7 @@
 | PHP | Target 8.5, floor 8.4 | Pest 5.3.1 requires `^8.4`. PHPUnit 13.4.1 requires `>=8.4.1`. The Symfony 8.1 components in the lock need 8.4 too, so `vendor/composer/platform_check.php` requires `>= 8.4.1`. Laravel 13.35.0 alone requires `^8.3`. CI runs 8.5. php.net: 8.4 active support to 2026-12-31 and security to 2028-12-31. 8.5 active to 2027-12-31 and security to 2029-12-31 (PRD research) | `composer.json` requires `^8.4` since TB-10. Herd on the dev machine offers `php84` and `php85` |
 | Laravel | 13.x. Installed 13.35.0 | Released 2026-03-17. Bug fixes to Q3 2027, security to 2028-03-17 (PRD research) | Plan a Laravel 14 upgrade after that ([24-training-and-handover.md](24-training-and-handover.md)) |
 | Livewire, Filament | Livewire 4.4.7, Filament 5.10.1 | Filament 5 requires Livewire 4 and Tailwind 4 | Four panels in one app (ADR-03) |
-| Inertia | `inertia-laravel` 3.5.1, `@inertiajs/vue3` 3.8.0 | Used for the public page (ADR-20) | |
+| Inertia | `inertia-laravel` 3.5.1, `@inertiajs/vue3` 3.8.0 | Used for the public pages `/` and `/schedule` (ADR-20, D64) | |
 | Node.js | 22 LTS on build machines and CI (D23). Production needs no Node when assets are built in CI | `vite-plus` declares engines `^20.19.0 \|\| ^22.18.0 \|\| >=24.11.0`, so use 22.18 or newer on the 22 line. CI pins `node-version: 22` | The shell reported Node 25.9.0 in TB-2 and v22.23.3 on 2026-11-01. Keep 22 selected with the Node version manager |
 | Database | MySQL 8.4 LTS in production and local (D19, ADR-21). SQLite in memory for tests | MySQL 8.4 premier support to 2029-04-30 (PRD research). Laravel 13 minimum is MySQL 5.7 | `.env.example` says `mysql` since TB-11, with the database `sems` since SEMS-14. The MySQL 8.0.46 on the dev machine PATH was reported in TB-2 and is not re-checked, see drift 4 in the [drift list](27-open-items.md#repository-drift). Migrations run on both engines. CHECK constraints are created on MySQL only, behind a driver guard ([07-data-model.md](07-data-model.md)) |
 | Cache, queue, sessions | `database` driver (ADR-05). Matches `.env.example` | Valkey 9.1.x or Redis 8.10 stay an optional upgrade. Horizon needs Redis, so it is not used in MVP | `DB_QUEUE_RETRY_AFTER=660` in `.env.example` and as the default in `config/queue.php`, because the backup job may run 600 s and a shorter value would let a second worker take it |
@@ -36,7 +36,7 @@ PHP packages. "Installed" is read from `composer.lock`. Rows with status "Planne
 
 | Package | Installed (lockfile, 2026-10-10) | PRD research (2026-10-07) | Needs | Role | Decision | Status |
 |---|---|---|---|---|---|---|
-| `inertiajs/inertia-laravel` | 3.5.1 | n/a | PHP ^8.2 | Inertia server adapter for the public page | Use (starter kit) | Installed |
+| `inertiajs/inertia-laravel` | 3.5.1 | n/a | PHP ^8.2 | Inertia server adapter for the public pages | Use (starter kit) | Installed |
 | `laravel/wayfinder` | 0.1.21 | n/a | PHP ^8.2 | Typed route and action functions for the frontend | Use (starter kit) | Installed |
 | `laravel/tinker` | 3.0.2 | n/a | PHP ^8.1 | REPL | Starter kit. Not used when tests cover the behaviour | Installed |
 | `laravel/boost` | 2.10.3 | n/a | PHP ^8.2 | AI guidelines and MCP server (`boost.json`) | Dev tool | Installed |
@@ -150,7 +150,7 @@ Rejected UI libraries (ADR-07): PrimeVue 5.0.2, Nuxt UI 4.11.3 (large peer list 
 
 | Asset | File | Licence | Size | Use | Status |
 |---|---|---|---|---|---|
-| Big Shoulders Display, variable weight 100 to 900 (the `@font-face` range in `resources/js/components/public/public-theme.css`), Latin subset | `resources/fonts/big-shoulders-display-latin-wght.woff2` (from the Google Fonts Latin subset of the upstream OFL release) | SIL Open Font License 1.1, `resources/fonts/OFL.txt` (Copyright 2019 The Big Shoulders Project Authors) | 35,436 bytes, woff2 | Public page only: numerals, team names, clock and headings. Loaded through Vite from `resources/js/components/public/public-theme.css` with `font-display: swap`. No CDN request | Added in SEMS-15 (D-D of the ticket), reported separately from the page budget of NFR-PERF-005 |
+| Big Shoulders Display, variable weight 100 to 900 (the `@font-face` range in `resources/js/components/public/public-theme.css`), Latin subset | `resources/fonts/big-shoulders-display-latin-wght.woff2` (from the Google Fonts Latin subset of the upstream OFL release) | SIL Open Font License 1.1, `resources/fonts/OFL.txt` (Copyright 2019 The Big Shoulders Project Authors) | 35,436 bytes, woff2 | Public pages (`/` and `/schedule`) only: numerals, team names, clock and headings. Loaded through Vite from `resources/js/components/public/public-theme.css` with `font-display: swap`. No CDN request | Added in SEMS-15 (D-D of the ticket), reported separately from the page budget of NFR-PERF-005 |
 | SEMS mark and lockups | `public/images/brand/sems-*.svg`, `public/favicon.svg`, app icon sources `frontend/apps/*/public/icon.svg` | Project artwork (D48) | under 2 KB each | Favicon, app icons, wordmark, panel brand | Added in SEMS-15 |
 
 The PWAs keep the system font stack, and the panels keep the Inter files Filament ships locally. `Panel::font()` is never called, because its default provider loads from `fonts.bunny.net`, which the CSP blocks.
