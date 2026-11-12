@@ -538,6 +538,7 @@ As built on branch `feature/SEMS-45-add-schedule-page`, 2026-11-12. The rule is 
 | Filters | Team and category selects, 44 px, run in the browser and kept in the URL query (`day`, `team`, `category`). Unknown values are ignored. No venue filter, TV mode, calendar export or reminders |
 | Row | Time (24-hour, Manila), event as h3, category, venue, duration (end minus start) and teams. "Venue to be announced" and "End time to be announced" fill the gaps |
 | Teams | Listed only when not every team is entered: a bib chip with the code plus the squad name. A line above the list says "All N teams take part unless a session lists its teams." "Teams to be announced" for a scored event with no entry. ", not scored" follows the category of an unscored event |
+| Look | Since the SEMS-45 redesign, the varsity programme of [../DESIGN.md](../DESIGN.md): ink on paper, double programme rules, ticket-stub rows with a dashed perforation, and an ink plate for the chosen day |
 | Wide layout | From 1024 px each row is time, event with its category (and teams when listed), venue in its own column, then the status tags |
 | Markers | Recomputed every 60 s from the clock: Done, Now, Started and gold Up next. A "Rescheduled" tag shows the latest change time made from the first day of the edition. No polling; viewers reload |
 | Navigation | A "Schedule" link in the landing nav (`aria-current="page"` on the schedule), no TV mode link on this page, and a "Public pages" list in the footer |
