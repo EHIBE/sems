@@ -7,7 +7,7 @@
 | Owns IDs | Rules `ACL-01` to `ACL-12` |
 | Decisions | D1, D6, D8, D22, D34, D51, D55, D57, D58, D63, ADR-09, ADR-10 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [11-verification-and-audit.md](11-verification-and-audit.md), [17-security.md](17-security.md), [08-api.md](08-api.md), [20-testing.md](20-testing.md) |
-| Status | Checked against the policies 2026-11-02 (SEMS-18 added the overall scoring row), and on 2026-11-09 for the SEMS-33 role names, the `super_admin` role and branding (D55, D57, D58), and on 2026-11-12 for volunteers under the tabulator (D63). Cells say where a right is policy only or not built. History in [30-change-log.md](30-change-log.md) sections L, N, R and W |
+| Status | Checked against the policies 2026-11-02 (SEMS-18 added the overall scoring row), and on 2026-11-09 for the SEMS-33 role names, the `super_admin` role and branding (D55, D57, D58), and on 2026-11-12 for volunteers under the tabulator (D63) and the public schedule (SEMS-45, D64). Cells say where a right is policy only or not built. History in [30-change-log.md](30-change-log.md) sections L, N, R and W |
 
 ## Roles (D22, D55, D57)
 
@@ -78,7 +78,7 @@ Legend: C create, R read, U update, D delete (soft), X execute a named action, `
 | Tie-break rule list | R | U (the list is edited in place, create and delete are refused) | R | R | - | - | - |
 | Overall scoring method and category weights (D51) | R (policy only, the page is in the organizer panel) | U (`editions.overall_scoring.manage`, locked after the first approved final ranking) | R (policy only) | R (policy only) | - | - | the method and overall score only, in released standings |
 | Teams, categories, venues | CRUD | CRUD | R | R | R | R | R (teams only) |
-| Events, sessions, entries, rounds | CRU (support, audited) | CRUD (the points table and scoring format lock once a result is Approved, FR-EVT-019) | R | R | own R | own R | - |
+| Events, sessions, entries, rounds | CRU (support, audited) | CRUD (the points table and scoring format lock once a result is Approved, FR-EVT-019) | R | R | own R | own R | R (the schedule page, allow-listed fields only: PUB-09, FR-PUB-015) |
 | Points tables | R | CRU (until Approved) | R | R | own R | - | - |
 | Volunteer assignments (D63) | R (policy only) | R (policy only, no screen) | CRUD (the Volunteers tab of the event page) | R (policy only) | own R | - | - |
 | Judging setup, criteria | R | CRUD (until a round is locked) | R | R | - | own R | - |
