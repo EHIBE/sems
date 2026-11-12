@@ -6,7 +6,7 @@
 | Answers | What a word means here. Which word to use for a domain concept. What an ID prefix stands for |
 | Owns IDs | none |
 | Related | [README.md](README.md), [05-feature-map.md](05-feature-map.md) |
-| Status | Checked 2026-11-01, overall scoring terms added 2026-11-02 (SEMS-18), "Republish" added 2026-11-03 (SEMS-19). Generic role and panel names, team, squad name, super admin and branding added 2026-11-09 (SEMS-33). Organizer, tabulator and volunteer updated 2026-11-12 (SEMS-44, D63). Code names, variables and UI copy use these domain terms. History in [30-change-log.md](30-change-log.md) sections L, N, O, R and W |
+| Status | Checked 2026-11-01, overall scoring terms added 2026-11-02 (SEMS-18), "Republish" added 2026-11-03 (SEMS-19). Generic role and panel names, team, squad name, super admin and branding added 2026-11-09 (SEMS-33). Organizer, tabulator and volunteer updated 2026-11-12 (SEMS-44, D63). Schedule, Venue and Rescheduled added 2026-11-12 (SEMS-45, D64). Code names, variables and UI copy use these domain terms. History in [30-change-log.md](30-change-log.md) sections L, N, O, R and W |
 
 ## Organisations and people
 
@@ -56,6 +56,9 @@ The system names its roles generically (D55). The NDDU deployment labels them wi
 | Rehearsal edition | A fake edition for training and testing. Never public |
 | Event | A competition that earns points (for example Basketball) |
 | Session, match | A scheduled occurrence of an event (date, time, venue) |
+| Schedule | The public, read-only list of sessions at `/schedule`: date, time, duration, event, category, venue and entered teams (SEMS-45, D64) |
+| Venue | Where a session is played. The public schedule shows "Venue to be announced" when it is not set |
+| Rescheduled | A tag on the public schedule showing the time of a session's latest change to its time or venue |
 | Entry | A competing unit in an event, by default one per team |
 | Round | A stage inside an event. Verified and shown to staff, never worth points |
 | Scope | The round, or the final ranking, that a result version belongs to |
