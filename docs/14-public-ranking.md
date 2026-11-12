@@ -7,7 +7,7 @@
 | Owns IDs | Rules `PUB-01` to `PUB-09`. Requirements are `FR-PUB-*` in [02-functional-requirements.md](02-functional-requirements.md) |
 | Decisions | D7, D18, D64, D27, D29, D51, D52, ADR-18, ADR-20, ADR-27 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [04-architecture.md](04-architecture.md) |
-| Status | Matches the page as of 2026-11-02, with the SEMS-17 race track and the SEMS-18 percentage mode, and as of 2026-11-03 with the SEMS-19 republish after a team or category change (D52). The schedule page, PUB-09 and the footer wording as of 2026-11-12 (SEMS-45, D64). Team fields, `schema_version` 2 and branding as of 2026-11-09 (SEMS-33, D56, D58). The nginx behaviour has never run on a host (S5). History in [30-change-log.md](30-change-log.md) sections L, N (SEMS-18) and O (SEMS-19) |
+| Status | Matches the page as of 2026-11-02, with the SEMS-17 race track and the SEMS-18 percentage mode, and as of 2026-11-03 with the SEMS-19 republish after a team or category change (D52). The schedule page, PUB-09, the footer wording, the `history` key, the race chart and the varsity programme look as of 2026-11-12 (SEMS-45, D64). Team fields, `schema_version` 2 and branding as of 2026-11-09 (SEMS-33, D56, D58). The nginx behaviour has never run on a host (S5). History in [30-change-log.md](30-change-log.md) sections L, N (SEMS-18) and O (SEMS-19) |
 
 ## Purpose and rules
 
@@ -86,6 +86,7 @@ Target: under 8 KB gzip (NFR-PERF-005). The earlier estimate of about 20 KB unco
 | `scoring_method` | `"percentage"`, written after `final`, only when the edition uses the percentage method ([09-scoring-rules.md](09-scoring-rules.md#overall-standings), D51). Absent for an accumulated edition |
 | `standings[]` | `rank`, `team` (`code`, `name`, `squad_name`, `colors` with `fill`, `text`, `outline`), `points` (a number with one decimal, the raw points in both methods), `score_percent` (percentage editions only, after `points`: the overall score, a number with up to two decimals), `gold`, `silver`, `bronze`, `events_counted`, `tied` |
 | `recent[]` | Last 20 released final rankings, newest first: `event`, `category`, `ranks[]` (`rank`, `code`), `released_at`, `corrected`, `previous_ranks[]` while the correction is less than 24 hours old (`sems.public_snapshot.correction_note_hours`) |
+| `history[]` | SEMS-45: one entry per Manila day with a release, oldest first: `day` (`YYYY-MM-DD`) and `points[]` (`code`, `points`), each team's running total of released points at the end of that day, summed from the counted final rankings by their release time. Empty in a percentage edition. A document published before SEMS-45 has no `history`; the page then hides the race chart |
 | `categories[]` | R2 per-category standings. **Not built:** `SnapshotBuilder` never writes this key, so no published document contains it |
 | `notes[]` | One sentence per group of tied teams: "BC and CEAT are tied on points and every tie-break rule. COA will decide." In a percentage edition: "BC and CEAT are tied on the overall score and every tie-break rule. COA will decide." The deciding body is the tabulator panel label from branding (D58), COA in the NDDU deployment |
 
@@ -140,6 +141,15 @@ Example (illustrative numbers consistent with EX-A to EX-D in [09-scoring-rules.
       "released_at": "2026-12-14T16:05:00+08:00",
       "corrected": false,
       "previous_ranks": []
+    }
+  ],
+  "history": [
+    {
+      "day": "2026-12-14",
+      "points": [
+        { "code": "BC", "points": 27.0 },
+        { "code": "CEAT", "points": 26.3 }
+      ]
     }
   ],
   "notes": []
