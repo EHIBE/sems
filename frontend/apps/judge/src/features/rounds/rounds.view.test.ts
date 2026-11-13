@@ -156,7 +156,7 @@ describe('entry list of a round (SC-JDG-03)', () => {
         });
 
         expect(text).toContain('Talent Show');
-        expect(text).toContain('Score sheet: entries in order of performance');
+        expect(text).toContain('Entries in order of performance');
         expect(text).toContain('2 of 3 entries scored');
         expect(text).toContain('Scored 86.5 / 100');
         expect(text).toContain('Scored 60.0 / 100');

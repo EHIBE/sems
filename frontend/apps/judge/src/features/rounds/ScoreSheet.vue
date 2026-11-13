@@ -4,12 +4,15 @@ import { computed, reactive } from 'vue';
 import { RouterLink } from 'vue-router';
 import { cellKey } from '../scoring/cells';
 import {
+    describeScale,
     formatScore,
     scoreIssueMessage,
     validateScoreText,
     type ScoreIssue,
 } from '../scoring/scale';
+import { formatMaximum, formatTotal } from '../scoring/weighted';
 import { entryStateLabel, formatWeight } from './present';
+import SaveLine from './SaveLine.vue';
 import { movedCell, sheetCellId, sheetMoveOf, type SheetCell } from './sheet';
 import { useRoundStore } from './useRoundStore';
 
@@ -23,6 +26,12 @@ const model = computed(() => round.round);
 const rows = computed(() => round.progress?.entries ?? []);
 const readOnly = computed(() => !round.editable);
 const invalidCount = computed(() => Object.keys(issues).length);
+const completeEntries = computed(() => round.progress?.completeEntries ?? 0);
+const percent = computed(() =>
+    rows.value.length === 0
+        ? 0
+        : Math.round((completeEntries.value / rows.value.length) * 100),
+);
 
 function textOf(entryId: number, criterionId: number): string {
     const key = cellKey(entryId, criterionId);
@@ -161,17 +170,75 @@ function issueOf(entryId: number, criterionId: number): ScoreIssue | null {
 </script>
 
 <template>
-    <div v-if="model !== null" class="grid gap-3" data-testid="score-sheet">
-        <div class="border-lane bg-surface overflow-x-auto rounded-sm border">
+    <section
+        v-if="model !== null"
+        class="grid gap-3 lg:gap-0"
+        aria-labelledby="sheet-heading"
+        data-testid="score-sheet"
+    >
+        <header
+            class="lg:border-lane lg:bg-surface lg:rounded-t-card grid gap-3 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-end lg:gap-x-8 lg:border lg:border-b-0 lg:px-5 lg:py-4"
+        >
+            <div class="grid min-w-0 gap-1">
+                <h2
+                    id="sheet-heading"
+                    class="text-xl font-extrabold tracking-tight"
+                >
+                    Score sheet
+                </h2>
+                <p class="text-fg text-base">
+                    Entries in order of performance. Scores from
+                    {{ describeScale(model.scale) }}.
+                </p>
+            </div>
+            <div class="grid gap-2">
+                <div
+                    class="flex flex-wrap items-baseline justify-between gap-x-3"
+                >
+                    <p
+                        class="text-base font-bold tabular-nums"
+                        data-testid="progress-text"
+                    >
+                        {{ completeEntries }} of {{ rows.length }} entries
+                        scored
+                    </p>
+                    <SaveLine
+                        v-if="!readOnly"
+                        class="text-fg-muted text-sm lg:hidden"
+                    />
+                </div>
+                <div
+                    role="progressbar"
+                    aria-label="Entries scored"
+                    aria-valuemin="0"
+                    :aria-valuemax="rows.length"
+                    :aria-valuenow="completeEntries"
+                    :aria-valuetext="`${completeEntries} of ${rows.length} entries scored`"
+                    class="bg-page border-lane h-2 overflow-hidden rounded-sm border"
+                >
+                    <div
+                        class="bg-app-accent h-full"
+                        :style="{ width: `${percent}%` }"
+                    />
+                </div>
+                <SaveLine
+                    v-if="!readOnly"
+                    class="text-fg-muted text-sm max-lg:hidden"
+                />
+            </div>
+        </header>
+        <div
+            class="lg:border-lane lg:bg-page lg:rounded-b-card lg:max-h-[calc(100dvh-13rem)] lg:overflow-auto lg:overscroll-contain lg:border"
+        >
             <table
-                class="w-full min-w-max border-collapse text-left"
+                class="w-full border-collapse text-left max-lg:block"
                 :aria-label="`Score sheet for ${model.name}`"
             >
-                <thead>
-                    <tr class="border-lane bg-sunken border-b-2">
+                <thead class="max-lg:sr-only lg:sticky lg:top-0 lg:z-20">
+                    <tr class="bg-sunken border-lane border-b">
                         <th
                             scope="col"
-                            class="bg-sunken sticky left-0 z-10 px-3 py-3 text-base font-extrabold"
+                            class="bg-sunken sticky left-0 z-10 min-w-72 px-4 py-3 align-bottom text-sm font-bold"
                         >
                             Entry
                         </th>
@@ -179,36 +246,43 @@ function issueOf(entryId: number, criterionId: number): ScoreIssue | null {
                             v-for="criterion in model.criteria"
                             :key="criterion.id"
                             scope="col"
-                            class="px-2 py-3 text-base font-extrabold"
+                            class="border-lane min-w-28 border-l px-3 py-3 text-center align-bottom text-sm font-bold"
                             :data-criterion="criterion.id"
                         >
                             <span class="block break-words">{{
                                 criterion.name
                             }}</span>
-                            <span class="text-fg block font-bold tabular-nums"
-                                >({{
+                            <span
+                                class="text-fg-muted block font-semibold tabular-nums"
+                                >{{
                                     formatWeight(criterion.weightHundredths)
-                                }}%)</span
+                                }}%</span
                             >
                         </th>
                         <th
                             scope="col"
-                            class="px-3 py-3 text-base font-extrabold"
+                            class="border-lane min-w-36 border-l px-4 py-3 text-right align-bottom text-sm font-bold"
                         >
                             Your total
                         </th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody class="max-lg:border-lane max-lg:block max-lg:border-t">
                     <tr
                         v-for="(item, row) in rows"
                         :key="item.entry.id"
-                        class="border-lane border-b last:border-b-0"
+                        :class="
+                            cn(
+                                'border-lane flex flex-wrap items-center gap-x-3 gap-y-3 border-b py-4 lg:table-row lg:py-0 lg:last:border-b-0',
+                                !readOnly &&
+                                    'focus-within:bg-app-accent-soft max-lg:-mx-4 max-lg:px-4',
+                            )
+                        "
                         :data-entry="item.entry.id"
                     >
                         <th
                             scope="row"
-                            class="bg-surface sticky left-0 z-10 px-3 py-2 align-middle"
+                            class="order-1 min-w-0 grow basis-3/5 font-normal lg:sticky lg:left-0 lg:z-10 lg:bg-inherit lg:px-4 lg:py-2"
                         >
                             <RouterLink
                                 :to="{
@@ -218,17 +292,17 @@ function issueOf(entryId: number, criterionId: number): ScoreIssue | null {
                                         entryId: item.entry.id,
                                     },
                                 }"
-                                class="min-h-tap flex items-center gap-2 underline-offset-4 hover:underline"
+                                class="min-h-tap rounded-control -mx-1 flex items-center gap-2.5 px-1 underline-offset-4 hover:underline"
                                 :aria-label="`${item.entry.name}: open one entry at a time`"
                             >
                                 <span
-                                    class="bg-plate text-plate-ink flex size-9 shrink-0 items-center justify-center rounded-sm text-lg font-extrabold tabular-nums"
+                                    class="bg-plate text-plate-ink flex size-8 shrink-0 items-center justify-center rounded-sm text-base font-extrabold tabular-nums"
                                     aria-hidden="true"
                                     >{{ item.position }}</span
                                 >
                                 <TeamChip :code="item.entry.code" />
                                 <span
-                                    class="max-w-40 text-base font-bold break-words"
+                                    class="min-w-0 text-base font-bold break-words"
                                     >{{ item.entry.name }}</span
                                 >
                             </RouterLink>
@@ -236,8 +310,21 @@ function issueOf(entryId: number, criterionId: number): ScoreIssue | null {
                         <td
                             v-for="(criterion, column) in model.criteria"
                             :key="criterion.id"
-                            class="px-2 py-2 align-top"
+                            class="border-lane order-3 flex min-w-0 grow basis-22 flex-col justify-end self-stretch lg:table-cell lg:border-l lg:p-1.5 lg:align-middle"
                         >
+                            <span
+                                class="text-fg mb-1 grid text-sm leading-tight font-semibold break-words lg:hidden"
+                                aria-hidden="true"
+                                >{{ criterion.name }}
+                                <span
+                                    class="text-fg-muted font-normal tabular-nums"
+                                    >{{
+                                        formatWeight(
+                                            criterion.weightHundredths,
+                                        )
+                                    }}%</span
+                                ></span
+                            >
                             <Input
                                 :id="sheetCellId(model.id, { row, column })"
                                 :model-value="
@@ -246,6 +333,7 @@ function issueOf(entryId: number, criterionId: number): ScoreIssue | null {
                                 inputmode="decimal"
                                 autocomplete="off"
                                 enterkeyhint="next"
+                                placeholder=" "
                                 :readonly="readOnly"
                                 :aria-label="`${item.entry.code} ${item.entry.name}, ${criterion.name} (${formatWeight(criterion.weightHundredths)}%)`"
                                 :invalid="
@@ -258,7 +346,7 @@ function issueOf(entryId: number, criterionId: number): ScoreIssue | null {
                                         ? undefined
                                         : `${sheetCellId(model.id, { row, column })}-issue`
                                 "
-                                class="w-24 text-center tabular-nums"
+                                class="placeholder-shown:border-lane placeholder-shown:bg-surface h-14 px-2 text-center text-xl font-extrabold tabular-nums placeholder-shown:border-dashed lg:h-12 lg:read-only:border-transparent lg:read-only:bg-transparent"
                                 :data-cell="
                                     cellKey(item.entry.id, criterion.id)
                                 "
@@ -284,7 +372,7 @@ function issueOf(entryId: number, criterionId: number): ScoreIssue | null {
                                     null
                                 "
                                 :id="`${sheetCellId(model.id, { row, column })}-issue`"
-                                class="text-danger max-w-24 pt-1 text-sm"
+                                class="text-danger pt-1 text-sm leading-snug font-semibold lg:max-w-32"
                                 data-testid="cell-issue"
                             >
                                 {{
@@ -297,10 +385,31 @@ function issueOf(entryId: number, criterionId: number): ScoreIssue | null {
                             </p>
                         </td>
                         <td
-                            class="px-3 py-2 align-middle text-base font-bold tabular-nums"
+                            class="border-lane order-2 grow basis-1/3 text-right lg:border-l lg:px-4 lg:py-2 lg:align-middle"
                             data-testid="entry-state"
                         >
-                            {{ entryStateLabel(item) }}
+                            <span v-if="item.complete" class="sr-only">{{
+                                entryStateLabel(item)
+                            }}</span>
+                            <span
+                                v-if="item.complete"
+                                class="inline-flex items-baseline gap-1 tabular-nums"
+                                aria-hidden="true"
+                            >
+                                <span
+                                    class="text-2xl leading-none font-extrabold tracking-tight"
+                                    >{{ formatTotal(item.total) }}</span
+                                >
+                                <span
+                                    class="text-fg-muted text-sm font-semibold"
+                                    >/ {{ formatMaximum(item.total) }}</span
+                                >
+                            </span>
+                            <span
+                                v-else
+                                class="text-fg-muted text-sm font-semibold tabular-nums"
+                                >{{ entryStateLabel(item) }}</span
+                            >
                         </td>
                     </tr>
                 </tbody>
@@ -309,7 +418,7 @@ function issueOf(entryId: number, criterionId: number): ScoreIssue | null {
         <p
             :class="
                 cn(
-                    'text-base',
+                    'text-base lg:pt-3',
                     invalidCount > 0 ? 'text-danger font-bold' : 'text-fg',
                 )
             "
@@ -334,5 +443,5 @@ function issueOf(entryId: number, criterionId: number): ScoreIssue | null {
                 Escape undoes. Scores save by themselves.
             </template>
         </p>
-    </div>
+    </section>
 </template>
