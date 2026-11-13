@@ -396,8 +396,8 @@ final readonly class ProgressBoard
             $numerator += $value * $criterion->weightHundredths;
         }
 
-        $hundredths = intdiv(2 * $numerator + $scale->maxThousandths, 2 * $scale->maxThousandths);
+        $tenths = intdiv(2 * $numerator + 10 * $scale->maxThousandths, 20 * $scale->maxThousandths);
 
-        return 'Total: '.FixedPoint::toText($hundredths, FixedPoint::HUNDREDTHS).' of 100';
+        return 'Total: '.FixedPoint::toText(10 * $tenths, FixedPoint::HUNDREDTHS).' of 100';
     }
 }
