@@ -205,7 +205,7 @@ async function confirm(): Promise<void> {
                             <tr class="bg-sunken border-lane border-b">
                                 <th
                                     scope="col"
-                                    class="px-4 py-3 align-bottom text-sm font-bold"
+                                    class="font-display px-4 py-3 align-bottom text-lg font-bold uppercase"
                                 >
                                     Entry
                                 </th>
@@ -215,9 +215,10 @@ async function confirm(): Promise<void> {
                                     scope="col"
                                     class="border-lane border-l px-3 py-3 text-center align-bottom text-sm font-bold"
                                 >
-                                    <span class="block break-words">{{
-                                        criterion.name
-                                    }}</span>
+                                    <span
+                                        class="font-display block text-lg leading-tight break-words uppercase"
+                                        >{{ criterion.name }}</span
+                                    >
                                     <span
                                         class="text-fg-muted block font-semibold tabular-nums"
                                         >{{
@@ -229,7 +230,7 @@ async function confirm(): Promise<void> {
                                 </th>
                                 <th
                                     scope="col"
-                                    class="border-lane border-l px-4 py-3 text-right align-bottom text-sm font-bold whitespace-nowrap"
+                                    class="border-lane font-display border-l px-4 py-3 text-right align-bottom text-lg font-bold whitespace-nowrap uppercase"
                                 >
                                     Your total
                                 </th>
@@ -242,25 +243,23 @@ async function confirm(): Promise<void> {
                                 </th>
                             </tr>
                         </thead>
-                        <tbody
-                            class="max-lg:border-lane max-lg:block max-lg:border-t"
-                        >
+                        <tbody class="max-lg:grid max-lg:gap-3">
                             <tr
                                 v-for="item in progress.entries"
                                 :key="item.entry.id"
-                                class="border-lane flex flex-wrap items-center gap-x-3 gap-y-3 border-b py-4 lg:table-row lg:py-0 lg:last:border-b-0"
+                                class="bg-surface border-lane rounded-card flex flex-wrap items-center gap-x-3 gap-y-4 border p-4 lg:table-row lg:rounded-none lg:border-0 lg:border-t lg:bg-transparent lg:p-0"
                                 :data-entry="item.entry.id"
                             >
                                 <th
                                     scope="row"
-                                    class="order-1 min-w-0 grow basis-3/5 font-normal lg:px-4 lg:py-3"
+                                    class="order-1 min-w-0 grow basis-[calc(100%-8.5rem)] font-normal lg:px-4 lg:py-3"
                                 >
                                     <span
                                         class="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 lg:flex-nowrap"
                                     >
                                         <TeamChip :code="item.entry.code" />
                                         <span
-                                            class="min-w-0 text-base font-bold break-words"
+                                            class="min-w-24 flex-1 text-base font-semibold break-words"
                                             >{{ item.entry.name }}</span
                                         >
                                     </span>
@@ -271,8 +270,11 @@ async function confirm(): Promise<void> {
                                     class="border-lane order-3 flex min-w-0 grow basis-22 flex-col justify-end self-stretch lg:table-cell lg:border-l lg:px-3 lg:py-3 lg:text-center lg:align-middle"
                                 >
                                     <span
-                                        class="text-fg mb-1 grid text-sm leading-tight font-semibold break-words lg:sr-only"
-                                        >{{ criterion.name }}
+                                        class="mb-1 grid text-sm leading-tight break-words lg:sr-only"
+                                        ><span
+                                            class="font-display text-base font-bold uppercase"
+                                            >{{ criterion.name }}</span
+                                        >
                                         <span
                                             class="text-fg-muted font-normal tabular-nums"
                                             >{{
@@ -289,7 +291,7 @@ async function confirm(): Promise<void> {
                                                 criterion.id,
                                             ) !== null
                                         "
-                                        class="text-xl font-extrabold tabular-nums"
+                                        class="font-display text-3xl leading-none font-extrabold tabular-nums"
                                         :data-score="`${item.entry.id}:${criterion.id}`"
                                     >
                                         {{
@@ -311,7 +313,7 @@ async function confirm(): Promise<void> {
                                     </span>
                                 </td>
                                 <td
-                                    class="border-lane order-2 grow basis-1/3 text-right lg:border-l lg:px-4 lg:py-3 lg:align-middle"
+                                    class="border-lane order-2 grow basis-28 text-right lg:border-l lg:px-4 lg:py-3 lg:align-middle"
                                 >
                                     <ScoreNumeral
                                         class="justify-end whitespace-nowrap"
