@@ -17,6 +17,7 @@ const round = useRoundStore();
 
 const texts = reactive<Record<string, string>>({});
 const issues = reactive<Record<string, ScoreIssue>>({});
+const focusedValues = new Map<string, number | undefined>();
 
 const model = computed(() => round.round);
 const rows = computed(() => round.progress?.entries ?? []);
@@ -86,7 +87,15 @@ function onBlur(entryId: number, criterionId: number): void {
     }
 }
 
-function onFocus(event: FocusEvent): void {
+function onFocus(
+    entryId: number,
+    criterionId: number,
+    event: FocusEvent,
+): void {
+    const key = cellKey(entryId, criterionId);
+
+    focusedValues.set(key, round.values[key]);
+
     if (event.target instanceof HTMLInputElement) {
         event.target.select();
     }
@@ -106,7 +115,15 @@ function onKeydown(
     }
 
     if (event.key === 'Escape') {
-        forget(cellKey(entryId, criterionId));
+        const key = cellKey(entryId, criterionId);
+        const before = focusedValues.get(key);
+
+        forget(key);
+
+        if (before !== undefined && round.values[key] !== before) {
+            round.setScore(entryId, criterionId, before);
+        }
+
         target.value = textOf(entryId, criterionId);
         target.select();
 
@@ -248,7 +265,9 @@ function issueOf(entryId: number, criterionId: number): ScoreIssue | null {
                                 @update:model-value="
                                     onInput(item.entry.id, criterion.id, $event)
                                 "
-                                @focus="onFocus"
+                                @focus="
+                                    onFocus(item.entry.id, criterion.id, $event)
+                                "
                                 @blur="onBlur(item.entry.id, criterion.id)"
                                 @keydown="
                                     onKeydown(
