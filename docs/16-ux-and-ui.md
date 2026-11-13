@@ -64,6 +64,7 @@ One domain removes CORS problems and lets cookie sessions and tokens coexist.
 | SC-COA-02 | COA | Result review (photo side by side, actions) | COA | M |
 | SC-COA-03 | COA | Standings (official and projected, tie flags) | COA | M |
 | SC-COA-04 | COA | Judging progress and tabulation | COA | M |
+| SC-COA-08 | COA | Consolidation board (SEMS-50): every scored event, its status, each team's place and points, category totals and the overall standing | COA | M |
 | SC-COA-05 | COA | Audit log | COA | M |
 | SC-COA-06 | COA | Champion certification | COA | R2 |
 | SC-COA-07 | COA | Reports | COA | R2 |
@@ -81,7 +82,7 @@ One domain removes CORS problems and lets cookie sessions and tokens coexist.
 | SC-VOL-09 | Volunteer | Forfeit report | Volunteer | M |
 | SC-JDG-01 | Judge | PIN login | Judge | M |
 | SC-JDG-02 | Judge | Assigned events and rounds | Judge | M |
-| SC-JDG-03 | Judge | Entry list for a round | Judge | M |
+| SC-JDG-03 | Judge | Score sheet of a round: every entry and criterion in one table (SEMS-50, it replaces the entry list) | Judge | M |
 | SC-JDG-04 | Judge | Score entry per entry | Judge | M |
 | SC-JDG-05 | Judge | Review and lock | Judge | M |
 | SC-JDG-06 | Judge | My locked scores (read-only) | Judge | M |
@@ -545,4 +546,15 @@ As built on branch `feature/SEMS-45-add-schedule-page`, 2026-11-12. The rule is 
 | Accessibility | `<time datetime>` on every time, h1 page title, h2 day, h3 event. Motion is transform and opacity only |
 
 Seen in headless Chrome with device emulation at 320, 360, 390, 414, 768, 834, 1024, 1280, 1366, 1440, 1920 and 2560 px, phone and tablet landscape, light and dark, 200% zoom, reduced motion and TV mode at 1920 by 1080: no horizontal scroll, layout shift at most 0.015, no console error, no touch target under 44 px. Not verified: a screen reader, Safari and Firefox, real phones in sunlight, notched safe areas and the venue TV (OI-156).
+
+## Score sheet and consolidation board (SEMS-50)
+
+The owner asked for judging "like MS Excel" when all teams perform at once, and for one COA page that shows the progress and the points of every event (D67). Both follow the COA 2026 workbooks in `docs/coa-excel` (kept out of git, D68).
+
+| Screen | Layout |
+|---|---|
+| Judge score sheet (`/judge/rounds/{id}`, SC-JDG-03) | A table inside a horizontally scrolling frame: a frozen first column with the bib position, team chip and name, one column per criterion headed by its name and weight, and "Your total" with the existing entry state label ("Scored 86.5 / 100", "1 of 3 scored", "Not started"). Each cell is the kit `Input` with `inputmode="decimal"`, centred tabular numbers, a 44 px target, an accessible name "CEAT Engineering, Technique (40%)", and `aria-invalid` with an `aria-errormessage` line under a bad cell. One live line under the table explains the keys or counts the invalid cells. The progress bar and **Review and lock** stay as before |
+| COA consolidation board (`/tabulator/consolidation`, SC-COA-08) | Official and Projected tabs, a callout that says what each view counts, then one table: an Event column with the category under it, a Status badge (green for approved and locked, red for rejected, amber for waiting, grey for no result), and one column per team in overall order with "1st, 10.0". A total row closes each category with each team's category place and points, and the last row is the overall standing (with the overall score in a percentage edition). **Judge totals** opens each judge's scores and total for a judged event. The table polls every 10 seconds |
+
+Not done: column resizing, formulas, range copy and paste, and an Excel export (FR-RPT-002 stays R2).
 

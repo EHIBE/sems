@@ -115,6 +115,19 @@ SIDHI 2025 (`sidhi-2026.pdf`, file named for the academic year end):
 | DQ-S9 | The Eucharistic Mass, Evangelical Service and Islamic Service are Academic blue but are not scored |
 | DQ-S10 | Multi-day tournaments repeat across days, as in FLORA |
 
+## COA 2026 point system (reference only)
+
+Read from the COA University Week 2026 consolidation workbook in `docs/coa-excel` (kept out of git, D68) on 2026-11-13 by SEMS-50. It is how COA scored 2026 by hand. **It is not seeded and is not an SEMS default:** SSG enters each event's points table (D13, OI-07).
+
+| Category | Major events (1st to 5th) | Minor events (1st to 4th) | Bonus |
+|---|---|---|---|
+| Academic | 1000, 875, 750, 625 | 500, 425, 350, 275 | Best Debater, Best Speaker, Best Anchor, Best Field Reporter, Best Thumbnail: 75 each |
+| Socio-cultural | 1000, 875, 750, 625, 500 | none | Best Float 150, Pabibo 150 |
+| Sports | 1000, 900, 800, 750 | 500, 400, 300, 250 | Pickleball faculty: 1000 to every college |
+| Hiyas | Ginoo and Binibini 2500, 2350, 2175, 1975 | Best in Talent and Close-door Interview 325, 275, 225, 175 | Special awards 250, 225, 200, 175 |
+
+Also added by hand in the workbook and not in SEMS: attendance per major event (OI-166), WOW cleanliness 300 (OI-166), deductions per category (OI-165) and bonus points (OI-164). The workbook carries four teams (BC, CEAT, CEAS, CHS), while SEMS seeds five.
+
 ## Sample event import (CSV)
 
 The `end` column is optional (D33). The `day` column accepts decimals such as 0.5. The `format` column takes a `ScoringFormat` value and is ignored when `scored` is FALSE, where it is stored as `rank_points` because the column is not null. The sample drops the `entry_type` column of the PRD draft: the data model has no such column and individual versus team entries are open (OI-08). Times are illustrative and real times come from the schedules.
