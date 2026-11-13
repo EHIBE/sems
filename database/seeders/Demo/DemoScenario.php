@@ -54,6 +54,7 @@ final class DemoScenario
         'Vocal Solo' => 'DMO-VSO',
         'Dance Battle Rumble' => 'DMO-DBR',
         'Sabayang Pagbigkas' => 'DMO-SBP',
+        'Ballroom Dancing' => 'DMO-BRD',
         'Hiyas ng NDDU' => 'DMO-HYS',
         'Battle of the Bands' => 'DMO-BOB',
     ];
@@ -158,6 +159,9 @@ final class DemoScenario
         ['name' => 'Sabayang Pagbigkas', 'category' => 'academic', 'scored' => true, 'judged' => true, 'outcome' => DemoOutcome::JudgingInProgress,
             'sessions' => [[3, '19:00', null, 'Covered Area 1', 'Academic and Literary Night']],
             'ranks' => ['SHS' => 1, 'CEAT' => 2, 'BC' => 3, 'CHS' => 4, 'CEAS' => 5]],
+        ['name' => 'Ballroom Dancing', 'category' => 'socio-cultural', 'scored' => true, 'judged' => true, 'outcome' => DemoOutcome::Scheduled,
+            'sessions' => [[3, '19:00', null, 'Covered Area 2', 'All couples on the floor at once']],
+            'ranks' => ['CEAT' => 1, 'CHS' => 2, 'SHS' => 3, 'CEAS' => 4, 'BC' => 5]],
         ['name' => 'Basketball (Men)', 'category' => 'sports', 'scored' => true, 'judged' => false, 'outcome' => DemoOutcome::Scheduled,
             'sessions' => [[1, '10:00', null, 'Covered Area 1', null], [2, '08:00', null, 'Covered Area 1', null], [3, '08:00', null, 'Covered Area 1', null], [5, '08:00', null, 'Covered Area 1', null]],
             'ranks' => ['CEAT' => 1, 'BC' => 2, 'CEAS' => 3, 'CHS' => 4, 'SHS' => 5]],

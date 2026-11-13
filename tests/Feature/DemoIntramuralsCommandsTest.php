@@ -130,7 +130,7 @@ it('purges the demo results, closes the edition, clears the demo notice and deac
     expect(DB::table('published_snapshots')->count())->toBe(0);
     expect(DB::table('tie_decisions')->count())->toBe(0);
     expect(DB::table('editions')->where('kind', 'real')->value('status'))->toBe('closed');
-    expect(DB::table('events')->count())->toBe(59 + $rehearsalEvents);
+    expect(DB::table('events')->count())->toBe(60 + $rehearsalEvents);
     expect(DB::table('users')->where('username', 'like', 'demo.%')->where('active', true)->pluck('username')->all())->toBe(['demo.jpg']);
     expect(DB::table('users')->where('username', 'like', 'rehearsal.%')->where('active', true)->count())->toBe(9);
     expect(resolve(SettingsReader::class)->string(SettingKey::PrivacyNotice))->toBe('');
