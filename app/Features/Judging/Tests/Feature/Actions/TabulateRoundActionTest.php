@@ -109,6 +109,34 @@ it('submits the final ranking of the only judged round when the last active judg
     expect($submitted[0]['actor_type'])->toBe('system');
 });
 
+it('tabulates by the rank sum method when the setup picks it', function (): void {
+    $scene = JudgingWorld::scene(method: JudgeMethod::RankSum);
+
+    JudgingFlow::everyoneLocks($scene, $scene->roundId(), [7000, 9000, 8000]);
+
+    $version = JudgingFlow::versions($scene)[0];
+
+    expect($version->remarks)->toBe('Tabulated from 3 judges by the rank sum method.');
+    expect(judgingTabulatedRanking($version))->toBe([
+        $scene->entryIds[0] => ['rank' => 3, 'raw' => 70000],
+        $scene->entryIds[1] => ['rank' => 1, 'raw' => 90000],
+        $scene->entryIds[2] => ['rank' => 2, 'raw' => 80000],
+    ]);
+
+    $tabulation = Tabulation::query()->sole();
+
+    expect($tabulation->method)->toBe(JudgeMethod::RankSum);
+
+    /** @var list<array<string, mixed>> $entries */
+    $entries = $tabulation->output['entries'];
+
+    expect(array_column($entries, 'rank_sum', 'entry_id'))->toBe([
+        $scene->entryIds[1] => 3,
+        $scene->entryIds[2] => 6,
+        $scene->entryIds[0] => 9,
+    ]);
+});
+
 it('averages the judges per criterion with exact arithmetic', function (): void {
     $scene = JudgingWorld::scene(judges: 2, entries: 2, weightsHundredths: [5000, 5000]);
     $entryOne = $scene->entryIds[0];
@@ -215,7 +243,6 @@ it('blocks a method that is not implemented yet', function (JudgeMethod $method)
     );
 })->with([
     'trimmed mean' => JudgeMethod::TrimmedMean,
-    'rank sum' => JudgeMethod::RankSum,
 ]);
 
 it('throws the blocked tabulation to a direct caller after announcing it', function (): void {

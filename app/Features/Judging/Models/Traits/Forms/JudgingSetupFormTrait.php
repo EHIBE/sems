@@ -36,7 +36,7 @@ trait JudgingSetupFormTrait
                         ->options(self::methodOptions())
                         ->prefixIcon(Heroicon::OutlinedCalculator)
                         ->disableOptionWhen(static fn (string $value): bool => $value !== JudgeMethod::Unset->value && ! (JudgeMethod::tryFrom($value)?->isImplemented() ?? false))
-                        ->helperText('Only the average method is available in this version. Every judged event shows "Method: not set" until '.BrandingLabel::organizer().' picks one.')
+                        ->helperText('The average and the rank sum methods are available. A rank sum tie goes to the higher total, then stays tied for COA. Every judged event shows "Method: not set" until '.BrandingLabel::organizer().' picks one.')
                         ->columnSpan(['default' => 1, 'md' => 2]),
                     TextInput::make('scale_min')
                         ->label('Minimum')
@@ -114,7 +114,7 @@ trait JudgingSetupFormTrait
             JudgeMethod::Unset->value => 'Not set',
             JudgeMethod::Average->value => 'Average of the judges',
             JudgeMethod::TrimmedMean->value => 'Trimmed mean (not available yet)',
-            JudgeMethod::RankSum->value => 'Rank sum (not available yet)',
+            JudgeMethod::RankSum->value => 'Rank sum: each judge ranks the entries, the lowest sum of ranks wins',
         ];
     }
 

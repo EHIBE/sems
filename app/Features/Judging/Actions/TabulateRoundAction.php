@@ -8,6 +8,7 @@ use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\DTOs\EntryData;
 use App\Features\Events\DTOs\EventData;
 use App\Features\Judging\Actions\Engines\TabulateAverage;
+use App\Features\Judging\Actions\Engines\TabulateRankSum;
 use App\Features\Judging\DTOs\JudgingSetupData;
 use App\Features\Judging\DTOs\TabulatedEntry;
 use App\Features\Judging\DTOs\TabulationData;
@@ -50,7 +51,8 @@ final readonly class TabulateRoundAction
         private RoundProgress $progress,
         private RoundScope $scopes,
         private TabulationInputs $inputs,
-        private TabulateAverage $engine,
+        private TabulateAverage $average,
+        private TabulateRankSum $rankSum,
         private SubmitResultAction $submit,
         private Dispatcher $dispatcher,
         private Clock $clock,
@@ -121,8 +123,8 @@ final readonly class TabulateRoundAction
         bool $isFinalRanking,
     ): TabulationData|TabulationBlockedException {
         try {
-            $result = $this->engine->execute($loaded->input);
-            $version = $this->submit->execute($actor, $this->newResult($event, $round, $result->entries, $result->judgeCount, $isFinalRanking));
+            $result = $setup->method === JudgeMethod::RankSum ? $this->rankSum->execute($loaded->input) : $this->average->execute($loaded->input);
+            $version = $this->submit->execute($actor, $this->newResult($event, $round, $result->entries, $result->judgeCount, $isFinalRanking, $setup->method));
         } catch (ProblemException $problemException) {
             return $this->blocked($event, $round, TabulationBlockedException::resultRefused($problemException->problemDetail()));
         }
@@ -146,7 +148,7 @@ final readonly class TabulateRoundAction
     /**
      * @param  list<TabulatedEntry>  $entries
      */
-    private function newResult(EventData $event, RoundData $round, array $entries, int $judgeCount, bool $isFinalRanking): NewResultData
+    private function newResult(EventData $event, RoundData $round, array $entries, int $judgeCount, bool $isFinalRanking, JudgeMethod $method): NewResultData
     {
         return new NewResultData(
             eventId: $event->id,
@@ -157,7 +159,7 @@ final readonly class TabulateRoundAction
                 static fn (TabulatedEntry $entry): ResultEntryData => new ResultEntryData($entry->entryId, EntryStatus::Competing, $entry->rank, $entry->totalThousandths),
                 $entries,
             ),
-            remarks: "Tabulated from {$judgeCount} judges by the average method.",
+            remarks: "Tabulated from {$judgeCount} judges by the ".mb_strtolower($method->getLabel()).' method.',
             photosExpected: 0,
         );
     }

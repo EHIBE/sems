@@ -264,7 +264,7 @@ it('does not tabulate when the method set still does not work', function (): voi
     JudgingFlow::everyoneLocks($scene, $scene->roundId(), [9000, 8000, 7000]);
     Event::fake([TabulationBlocked::class]);
 
-    resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::organizer(), judgingSetupInput($scene, ['method' => 'rank_sum']));
+    resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::organizer(), judgingSetupInput($scene, ['method' => 'trimmed_mean']));
 
     expect(Tabulation::query()->count())->toBe(0);
     Event::assertNotDispatched(TabulationBlocked::class);
