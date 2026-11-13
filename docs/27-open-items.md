@@ -246,7 +246,7 @@ The unknowns U1 to U12 were flagged in the original project brief (section 8; re
 | A13 | The host values in `deploy/` (the domain `sems.example.edu.ph`, the `php8.5-fpm` socket, paths under `/var/www/sems`, Reverb on 127.0.0.1:8080, two queue workers) are templates (OI-26, OI-35, OI-36) | The files need host-specific edits before the first deploy |
 | A14 | Tied points under `average` are rounded half up to one decimal in integer tenths (OI-57) | Points differ by 0.1 per tied entry and the conservation invariant changes |
 | A15 | With no edition selected and no real edition active, COA and TVP work in the only open rehearsal edition (D45, OI-81) | COA and TVP see no edition, or the wrong one, during a rehearsal |
-| A16 | The demo scenario values are demo only (D50): the union of the two schedules as the event list, the Basketball and Volleyball gender splits, the five judged events, the criteria Technique 30, Performance 40 and Overall impact 30, a default session length of 2 hours and a 15-minute result lag used for timing | None for a real edition. A demo shown as real data would mislead |
+| A16 | The demo scenario values are demo only (D50): the union of the two schedules as the event list, the Basketball and Volleyball gender splits, the six judged events (Ballroom Dancing added for the score sheet, not in the schedules), the criteria Technique 30, Performance 40 and Overall impact 30, a default session length of 2 hours and a 15-minute result lag used for timing | None for a real edition. A demo shown as real data would mislead |
 | A17 | In a Percentage edition a department's contribution from a category is the weight times its category points divided by the highest category points of any department in that category (formula M1, leader-relative, D51, OI-99). Departments tied on the top category points each get the full weight | The overall scores and the order of a Percentage edition change. Raw points and an Accumulated edition do not |
 | A18 | Each contribution is rounded half up to 0.01 percent, computed in integers, and the overall score is the sum of the rounded contributions, so the staff breakdown always adds up (OI-99) | Overall scores differ by up to 0.01 per category, which can split or join a tie |
 | A19 | A weighted category with no counted result, or whose leader has 0 points, gives 0 to every department, and the other categories are never rescaled, so scores only rise as results arrive (OI-99) | Early standings read differently. Rescaling would make scores fall as categories fill |
@@ -435,7 +435,7 @@ Item:
 Item:
 
 - A judge cannot sign in once the event's last session ended more than six hours ago (D42). When that session has no end time, the six hours count from 23:59:59 (Asia/Manila) on its date.
-- A demo or a rehearsal therefore cannot show the judge app for a judged event in the past. In the demo only Sabayang Pagbigkas (today) and the scheduled Hiyas ng NDDU and Battle of the Bands can sign in.
+- A demo or a rehearsal therefore cannot show the judge app for a judged event in the past. In the demo only Sabayang Pagbigkas and Ballroom Dancing (today) and the scheduled Hiyas ng NDDU and Battle of the Bands can sign in.
 - The owners decide whether a rehearsal needs a longer window
 
 ### OI-99
