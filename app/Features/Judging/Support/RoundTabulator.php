@@ -34,6 +34,18 @@ final readonly class RoundTabulator
     }
 
     /**
+     * Tabulates every complete round again, so a changed method replaces the ranking. A round whose inputs did not change is skipped by its inputs hash.
+     *
+     * @param  list<int>  $roundIds
+     */
+    public function tabulateAll(int $setupId, array $roundIds): void
+    {
+        foreach ($roundIds as $roundId) {
+            $this->tabulateIfComplete($setupId, $roundId);
+        }
+    }
+
+    /**
      * @param  list<int>  $roundIds
      */
     public function retryUntabulated(int $setupId, array $roundIds): void

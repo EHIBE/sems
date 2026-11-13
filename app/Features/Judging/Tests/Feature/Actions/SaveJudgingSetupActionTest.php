@@ -19,6 +19,7 @@ use App\Features\Judging\Tests\Support\JudgingFlow;
 use App\Features\Judging\Tests\Support\JudgingWorld;
 use App\Features\Judging\Tests\Support\Problems;
 use App\Features\Judging\Tests\Support\Scene;
+use App\Features\Submissions\DTOs\ResultVersionData;
 use App\Shared\Authorization\Role;
 use App\Shared\Core\Problems\ProblemType;
 use Database\Factories\EventFactory;
@@ -257,6 +258,22 @@ it('tabulates the rounds that waited for a method as soon as one that works is s
 
     expect(Tabulation::query()->count())->toBe(1);
     expect(JudgingFlow::versions($scene))->toHaveCount(1);
+});
+
+it('tabulates a tabulated round again when the method changes, so COA gets the new ranking', function (): void {
+    $scene = JudgingWorld::scene();
+    JudgingFlow::everyoneLocks($scene, $scene->roundId(), [9000, 8000, 7000]);
+
+    expect(Tabulation::query()->count())->toBe(1);
+
+    resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::organizer(), judgingSetupInput($scene, ['method' => 'rank_sum']));
+
+    $latest = Tabulation::query()->orderByDesc('id')->firstOrFail();
+    $versions = JudgingFlow::versions($scene);
+
+    expect(Tabulation::query()->count())->toBe(2);
+    expect($latest->method)->toBe(JudgeMethod::RankSum);
+    expect(array_map(static fn (ResultVersionData $version): ?string => $version->remarks, $versions))->toContain('Tabulated from 3 judges by the rank sum method.');
 });
 
 it('does not tabulate when the method set still does not work', function (): void {
