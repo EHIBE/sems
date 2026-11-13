@@ -96,7 +96,11 @@ export const useSessionStore = defineStore('session', () => {
             assignmentId,
         );
 
-        snapshot.value = { status: snapshot.value.status, session: updated };
+        if (snapshot.value !== current) {
+            return;
+        }
+
+        snapshot.value = { status: current.status, session: updated };
     }
 
     async function restore(): Promise<void> {
