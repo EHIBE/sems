@@ -48,7 +48,7 @@ const caption = computed(() =>
             :aria-valuetext="`${text} out of ${maximum}`"
             class="bg-sunken border-lane h-3 overflow-hidden rounded-sm border"
         >
-            <div class="bg-fg h-full" :style="{ width: `${percent}%` }" />
+            <div class="bg-lead h-full" :style="{ width: `${percent}%` }" />
         </div>
         <p
             class="sr-only"
