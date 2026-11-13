@@ -118,7 +118,7 @@ function focusMain(): void {
         <nav
             v-if="$slots.nav"
             :aria-label="navLabel"
-            class="border-border-subtle bg-surface-raised sticky bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)] lg:static lg:col-start-2 lg:row-start-2 lg:border-t-0 lg:border-r lg:pb-0"
+            class="border-border-subtle bg-surface-raised sticky bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)] lg:static lg:z-auto lg:col-start-2 lg:row-start-2 lg:border-t-0 lg:border-r lg:pb-0"
         >
             <div
                 class="mx-auto flex w-full max-w-3xl min-w-0 lg:sticky lg:top-20 lg:mx-0 lg:max-w-none lg:flex-col lg:gap-1 lg:p-3"
