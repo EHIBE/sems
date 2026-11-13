@@ -135,9 +135,9 @@ it('shows the scores of each judge by handle to every staff role and never a nam
         'HYS-J01 - Locked (revision 1)',
         'HYS-J02 - Drafting (revision 1)',
         'HYS-J03 - Not started',
-        'BC: Stage presence 9, Technique 9, Audience impact 9',
-        'CEAT: Stage presence 8.5, Technique 8.5, Audience impact 8.5',
-        'BC: Stage presence 6, Technique -, Audience impact -',
+        'BC: Stage presence 9, Technique 9, Audience impact 9. Total: 90 of 100',
+        'CEAT: Stage presence 8.5, Technique 8.5, Audience impact 8.5. Total: 85 of 100',
+        'BC: Stage presence 6, Technique -, Audience impact -. Total: scores missing',
     ]);
     $component->assertMountedActionModalDontSee(['Judge 1', 'Judge 2', 'Judge 3']);
 })->with([
