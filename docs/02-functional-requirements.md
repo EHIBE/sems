@@ -180,16 +180,16 @@ The combining formulas are not decided (open item OI-01, OI-02). The engine must
 | FR-JDG-001 | SSG marks an event judged. The system auto-creates its judging setup (FR-EVT-017) | M |
 | FR-JDG-002 | SSG sets the number of judges and creates judge records (name, handle, optional org). A random 6-digit PIN is generated per judge per event and shown once. A printable PIN card is available | M |
 | FR-JDG-003 | SSG defines criteria (name and weight) and one scale for the event (minimum, maximum and step). Weights must total 100. Validation blocks save otherwise | M |
-| FR-JDG-004 | Combine method per event: `average`, `rank_sum`, `trimmed_mean`. Every event shows "Method: not set" until SSG sets it, and tabulation is refused while it is not set (JR-05). `average` ships in MVP, the other two in R2 | M, R2 |
+| FR-JDG-004 | Combine method per event: `average`, `rank_sum`, `trimmed_mean`. Every event shows "Method: not set" until SSG sets it, and tabulation is refused while it is not set (JR-05). `average` ships in MVP and `rank_sum` since SEMS-50 (D67). `trimmed_mean` stays R2 | M, R2 |
 | FR-JDG-005 | Judge logs in with handle + PIN (FR-ACC-006) | M |
 | FR-JDG-006 | Judge sees only events assigned to them and only their own scores (decision D8) | M |
 | FR-JDG-007 | Entry list per round with order of performance (SSG sets the order) | M |
-| FR-JDG-008 | Score entry per criterion with range validation and a running weighted total | M |
+| FR-JDG-008 | Score entry per criterion with range validation and a running weighted total. Since SEMS-50 the round opens on a score sheet that holds every entry of the round in one table, one row per entry and one column per criterion, so a judge can score entries that perform at the same time (D67) | M |
 | FR-JDG-009 | Draft scores save locally and to the server when online | M |
 | FR-JDG-010 | Review screen, then **Lock and submit**. After lock the judge cannot edit | M |
 | FR-JDG-011 | Unlock only by COA, with a required reason and an audit entry. SSG may request an unlock through a request record (OI-27) | M |
 | FR-JDG-012 | When all assigned judges have locked a round, the system tabulates it by the event's method and places it in the COA queue. A judged event's only judged round yields its final ranking | M |
-| FR-JDG-013 | Partial progress ("3 of 5 judges locked") is visible to SSG, COA and TVP. Judges never see progress of other judges | M |
+| FR-JDG-013 | Partial progress ("3 of 5 judges locked") is visible to SSG, COA and TVP. Judges never see progress of other judges. Since SEMS-50 COA also sees it per event on the consolidation board (D67) | M |
 | FR-JDG-014 | Judges cannot see other judges' scores at any time (decision D8). The API must not return them to a judge token | M |
 | FR-JDG-015 | Per-judge scores are visible to SSG, COA and TVP, labeled by judge handle. This follows D8 ("TVP sees all, same as SSG"). Whether COA must see the handle next to the score is OI-20 | M |
 | FR-JDG-016 | COA can enter or correct a judge's scores from a paper tally if a judge cannot use the app, with reason, photo and audit entry | M |
