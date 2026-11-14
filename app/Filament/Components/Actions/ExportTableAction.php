@@ -47,6 +47,11 @@ final class ExportTableAction extends Action
 
     private ?Closure $source = null;
 
+    /**
+     * @var (Closure(): ?int)|null
+     */
+    private ?Closure $sourceEdition = null;
+
     public static function getDefaultName(): string
     {
         return 'export';
@@ -82,6 +87,16 @@ final class ExportTableAction extends Action
     public function scopeQueryUsing(Closure $scope): static
     {
         $this->scope = $scope;
+
+        return $this;
+    }
+
+    /**
+     * @param  Closure(): ?int  $sourceEdition
+     */
+    public function edition(Closure $sourceEdition): static
+    {
+        $this->sourceEdition = $sourceEdition;
 
         return $this;
     }
@@ -173,6 +188,7 @@ final class ExportTableAction extends Action
             isProjected: $this->isProjected instanceof Closure && ($this->isProjected)(),
             dateRange: $this->report->needsDateRange() ? ReportDateRange::fromInput($data['from'] ?? null, $data['to'] ?? null, DisplayTimezone::name()) : null,
             scope: $this->scope,
+            sourceEditionId: $this->sourceEdition instanceof Closure ? ($this->sourceEdition)() : null,
         );
     }
 }

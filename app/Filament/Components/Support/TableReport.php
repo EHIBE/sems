@@ -41,6 +41,7 @@ final class TableReport
         bool $isProjected = false,
         ?ReportDateRange $dateRange = null,
         ?Closure $scope = null,
+        ?int $sourceEditionId = null,
     ): ExportReportData {
         $columns = array_values($livewire->getTable()->getVisibleColumns());
 
@@ -57,6 +58,7 @@ final class TableReport
             filters: self::filters($livewire),
             isProjected: $isProjected,
             dateRange: $dateRange,
+            sourceEditionId: $sourceEditionId,
         );
     }
 

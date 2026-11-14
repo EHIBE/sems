@@ -4,15 +4,17 @@ declare(strict_types=1);
 
 namespace App\Features\Reporting\Exceptions;
 
-use App\Features\Reporting\Enums\ReportKind;
+use App\Features\Reporting\Enums\ReportFormat;
 use App\Shared\Core\Problems\ProblemException;
 use App\Shared\Core\Problems\ProblemType;
 
 final class InvalidExportException extends ProblemException
 {
-    public static function tooManyRows(ReportKind $kind, int $rows): self
+    public static function tooManyRows(ReportFormat $format, int $cap, int $rows): self
     {
-        return new self('The export has '.$rows.' rows. The limit is '.$kind->rowCap().'. Narrow the filters and try again.');
+        $advice = $format === ReportFormat::Pdf ? 'Narrow the filters or choose CSV or Excel.' : 'Narrow the filters and try again.';
+
+        return new self('The export has '.$rows.' rows. The limit is '.$cap.'. '.$advice);
     }
 
     public static function dateRangeRequired(): self

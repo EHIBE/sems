@@ -23,6 +23,8 @@ enum ReportKind: string
 
     private const int AUDIT_ROW_CAP = 10000;
 
+    private const int PDF_ROW_CAP = 1000;
+
     public function title(): string
     {
         return match ($this) {
@@ -41,8 +43,12 @@ enum ReportKind: string
         };
     }
 
-    public function rowCap(): int
+    public function rowCap(ReportFormat $format): int
     {
+        if ($format === ReportFormat::Pdf) {
+            return self::PDF_ROW_CAP;
+        }
+
         return $this === self::AuditLog ? self::AUDIT_ROW_CAP : self::ROW_CAP;
     }
 

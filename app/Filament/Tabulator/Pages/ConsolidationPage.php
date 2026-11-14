@@ -141,6 +141,7 @@ final class ConsolidationPage extends Page implements HasTable
             ExportTableAction::make()
                 ->report(ReportKind::ConsolidationBoard)
                 ->projected(fn (): bool => $this->selectedView() === StandingView::Projected)
+                ->edition(fn (): ?int => $this->editionId)
                 ->visible(fn (): bool => $this->editionId !== null && ExportTableAction::allows(ReportKind::ConsolidationBoard)),
         ];
     }

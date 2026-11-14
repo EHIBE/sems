@@ -16,6 +16,8 @@ use Illuminate\Contracts\Auth\Access\Gate;
 
 final readonly class ReportAuthorizer
 {
+    private const string OTHER_EDITION_SUFFIX = '.other_edition';
+
     public function __construct(private Gate $gate, private AuditRecorder $audit) {}
 
     public function authorizeExport(ActorData $actor, ReportKind $kind, ?int $editionId): void
@@ -24,13 +26,29 @@ final readonly class ReportAuthorizer
             return;
         }
 
+        $this->deny($actor, $kind, $editionId, '');
+
+        throw ForbiddenException::forExport($kind);
+    }
+
+    public function authorizeEdition(ActorData $actor, ReportKind $kind, ?int $sourceEditionId, ?int $editionId): void
+    {
+        if ($sourceEditionId === null || $sourceEditionId === $editionId) {
+            return;
+        }
+
+        $this->deny($actor, $kind, $editionId, self::OTHER_EDITION_SUFFIX);
+
+        throw ForbiddenException::forOtherEdition();
+    }
+
+    private function deny(ActorData $actor, ReportKind $kind, ?int $editionId, string $suffix): void
+    {
         $this->audit->execute(new AuditEntryData(
             action: AuditAction::AuthDenied,
             actor: $actor,
             editionId: $editionId,
-            reason: ReportingAccess::EXPORT_ABILITY.'.'.$kind->value,
+            reason: ReportingAccess::EXPORT_ABILITY.'.'.$kind->value.$suffix,
         ));
-
-        throw ForbiddenException::forExport($kind);
     }
 }

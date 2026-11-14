@@ -182,6 +182,7 @@ abstract class StandingsPageBase extends Page implements HasTable
             ExportTableAction::make()
                 ->report(ReportKind::Standings)
                 ->projected(fn (): bool => $this->selectedView() === StandingView::Projected)
+                ->edition(fn (): ?int => $this->editionId)
                 ->visible(fn (): bool => $this->editionId !== null && ExportTableAction::allows(ReportKind::Standings)),
         ];
     }

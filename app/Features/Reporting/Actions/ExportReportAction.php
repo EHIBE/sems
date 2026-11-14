@@ -12,7 +12,6 @@ use App\Features\Reporting\DTOs\ReportTable;
 use App\Features\Reporting\Enums\ReportFormat;
 use App\Features\Reporting\Enums\ReportOrientation;
 use App\Features\Reporting\Exceptions\ExportRateLimitedException;
-use App\Features\Reporting\Exceptions\ForbiddenException;
 use App\Features\Reporting\Exceptions\InvalidExportException;
 use App\Features\Reporting\Policies\ReportingAccess;
 use App\Features\Reporting\Support\CsvReportWriter;
@@ -66,7 +65,8 @@ final readonly class ExportReportAction
         $edition = $this->editions->resolve();
 
         $this->authorizer->authorizeExport($actor, $data->kind, $edition?->id);
-        $this->guardScope($data, $edition);
+        $this->authorizer->authorizeEdition($actor, $data->kind, $data->sourceEditionId, $edition?->id);
+        $this->guardRowCount($data);
         $this->throttle($actor, $data, $edition);
 
         $generatedAt = $this->clock->now();
@@ -84,14 +84,12 @@ final readonly class ExportReportAction
         return $this->download($path, $data, $edition, $generatedAt);
     }
 
-    private function guardScope(ExportReportData $data, ?EditionData $edition): void
+    private function guardRowCount(ExportReportData $data): void
     {
-        if ($data->sourceEditionId !== null && $data->sourceEditionId !== $edition?->id) {
-            throw ForbiddenException::forOtherEdition();
-        }
+        $cap = $data->kind->rowCap($data->format);
 
-        if ($data->rowCount > $data->kind->rowCap()) {
-            throw InvalidExportException::tooManyRows($data->kind, $data->rowCount);
+        if ($data->rowCount > $cap) {
+            throw InvalidExportException::tooManyRows($data->format, $cap, $data->rowCount);
         }
     }
 

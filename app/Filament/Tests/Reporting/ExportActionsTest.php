@@ -32,28 +32,34 @@ use Database\Factories\TeamFactory;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\DB;
+use Livewire\Component;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 
 use function Pest\Laravel\actingAs;
 
 /**
+ * @param  Testable<Component>  $test
  * @return array{name: string, content: string, type: string}
  */
 function exportedFile(Testable $test): array
 {
-    $download = data_get($test->effects, 'download');
+    $name = data_get($test->__get('effects'), 'download.name');
+    $content = data_get($test->__get('effects'), 'download.content');
+    $type = data_get($test->__get('effects'), 'download.contentType');
+    $decoded = is_string($content) ? base64_decode($content, true) : false;
 
-    expect($download)->toBeArray();
+    expect($name)->toBeString()->and($decoded)->toBeString();
 
     return [
-        'name' => (string) data_get($download, 'name'),
-        'content' => (string) base64_decode((string) data_get($download, 'content'), true),
-        'type' => (string) data_get($download, 'contentType'),
+        'name' => is_string($name) ? $name : '',
+        'content' => $decoded === false ? '' : $decoded,
+        'type' => is_string($type) ? $type : '',
     ];
 }
 
 /**
+ * @param  Testable<Component>  $test
  * @param  array<string, mixed>  $data
  * @return list<list<string>>
  */
@@ -70,7 +76,7 @@ function exportedCsv(Testable $test, array $data = []): array
  */
 function exportedColumn(array $rows, int $index): array
 {
-    return array_values(array_map(static fn (array $row): string => $row[$index] ?? '', array_slice($rows, 1)));
+    return array_map(static fn (array $row): string => $row[$index] ?? '', array_slice($rows, 1));
 }
 
 dataset('standings pages', fn (): array => [
@@ -115,6 +121,21 @@ it('names the file after the edition and serves a pdf with a pdf type', function
     expect($file['name'])->toMatch('/^sems-[a-z0-9-]+-standings-\d{8}-\d{4}\.pdf$/')
         ->and($file['type'])->toBe('application/pdf')
         ->and(ReportFiles::pdfText($file['content']))->toContain('Orange Foxes')->toContain('Page 1 of 1');
+});
+
+it('refuses a standings export after the current edition changed under an open page', function (): void {
+    Filament::setCurrentPanel('tabulator');
+    StandingsWorld::forPages();
+    actingAs(Users::with(Role::Tabulator));
+    $page = Livewire::test(TabulatorStandingsPage::class);
+
+    DB::table('editions')->update(['status' => 'closed']);
+    EditionFactory::new()->real()->active()->createOne();
+
+    $page->callAction(TestAction::make('export'), data: ['format' => 'csv']);
+
+    expect(data_get($page->__get('effects'), 'download'))->toBeNull()
+        ->and(DB::table('audit_log')->where('action', 'auth.denied')->value('reason'))->toBe('reports.export.standings.other_edition');
 });
 
 it('exports the consolidation board with one column per team', function (): void {
@@ -201,8 +222,8 @@ it('exports only the audit rows of the current edition inside the chosen dates',
     $cells = implode(' ', array_merge(...exportedCsv(Livewire::test(TabulatorListAuditLogEntries::class), ['from' => '2026-12-01', 'to' => '2026-12-14'])));
 
     expect($cells)->toContain('inside')
-        ->not->toContain('too early')
-        ->not->toContain('other edition');
+        ->and(str_contains($cells, 'too early'))->toBeFalse()
+        ->and(str_contains($cells, 'other edition'))->toBeFalse();
 });
 
 it('refuses an audit export wider than the date cap', function (): void {
@@ -211,10 +232,12 @@ it('refuses an audit export wider than the date cap', function (): void {
     VerificationWorld::activeEdition();
     actingAs(Users::with(Role::Tabulator));
 
-    Livewire::test(TabulatorListAuditLogEntries::class)
-        ->callAction(TestAction::make('export'), data: ['format' => 'csv', 'from' => '2026-01-01', 'to' => '2026-12-01'])
-        ->assertNoFileDownloaded()
-        ->assertNotified('Validation failed');
+    $test = Livewire::test(TabulatorListAuditLogEntries::class)
+        ->callAction(TestAction::make('export'), data: ['format' => 'csv', 'from' => '2026-01-01', 'to' => '2026-12-01']);
+
+    $test->assertNotified('Validation failed');
+
+    expect(data_get($test->__get('effects'), 'download'))->toBeNull();
 
     expect(DB::table('audit_log')->where('action', 'report.exported')->count())->toBe(0);
 });

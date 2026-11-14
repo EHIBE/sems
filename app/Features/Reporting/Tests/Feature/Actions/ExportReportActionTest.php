@@ -224,14 +224,21 @@ it('allows each report only to the roles of the export matrix', function (Report
         ->and(AuditRows::count('report.exported'))->toBe(0);
 })->with(ReportKind::cases())->with([Role::SuperAdmin, Role::Admin, Role::Organizer, Role::Tabulator, Role::Publication, Role::Volunteer]);
 
-it('refuses a record from another edition', function (): void {
+it('refuses and audits rows read from another edition', function (): void {
     $otherEdition = EditionFactory::new()->real()->closed()->createOne()->id;
 
-    expect(fn (): BinaryFileResponse => exportReport(reportData(sourceEditionId: $otherEdition)))->toThrow(ForbiddenException::class);
+    expect(fn (): BinaryFileResponse => exportReport(reportData(sourceEditionId: $otherEdition)))->toThrow(ForbiddenException::class, 'another edition')
+        ->and(AuditRows::all('auth.denied')[0]['reason'] ?? null)->toBe('reports.export.teams.other_edition')
+        ->and(AuditRows::count('report.exported'))->toBe(0);
+});
+
+it('refuses a pdf over its lower cap and points to csv or excel', function (): void {
+    expect(fn (): BinaryFileResponse => exportReport(reportData(format: ReportFormat::Pdf, rowCount: ReportKind::Teams->rowCap(ReportFormat::Pdf) + 1)))
+        ->toThrow(InvalidExportException::class, 'The limit is 1000. Narrow the filters or choose CSV or Excel.');
 });
 
 it('refuses more rows than the cap of the report', function (): void {
-    expect(fn (): BinaryFileResponse => exportReport(reportData(rowCount: ReportKind::Teams->rowCap() + 1)))
+    expect(fn (): BinaryFileResponse => exportReport(reportData(rowCount: ReportKind::Teams->rowCap(ReportFormat::Csv) + 1)))
         ->toThrow(InvalidExportException::class, 'The limit is 5000');
 });
 
