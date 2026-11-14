@@ -6,6 +6,7 @@ import { cellKey } from '../scoring/cells';
 import {
     describeScale,
     formatScore,
+    scaleMaximum,
     scoreIssueMessage,
     validateScoreText,
     type ScoreIssue,
@@ -27,6 +28,9 @@ const rows = computed(() => round.progress?.entries ?? []);
 const readOnly = computed(() => !round.editable);
 const invalidCount = computed(() => Object.keys(issues).length);
 const completeEntries = computed(() => round.progress?.completeEntries ?? 0);
+const outOf = computed(() =>
+    model.value === null ? '' : scaleMaximum(model.value.scale),
+);
 const percent = computed(() =>
     rows.value.length === 0
         ? 0
@@ -190,9 +194,14 @@ function issueOf(entryId: number, criterionId: number): ScoreIssue | null {
                 >
                     Score sheet
                 </h2>
+                <p class="text-fg text-base font-semibold">
+                    Score every criterion out of {{ outOf }}, not out of its
+                    weight.
+                </p>
                 <p class="text-fg-muted text-base">
                     Entries in order of performance. Scores from
-                    {{ describeScale(model.scale) }}.
+                    {{ describeScale(model.scale) }}. The app applies the
+                    weights for you.
                 </p>
             </div>
             <div class="grid min-w-44 gap-2">
@@ -258,9 +267,9 @@ function issueOf(entryId: number, criterionId: number): ScoreIssue | null {
                             >
                             <span
                                 class="text-fg-muted block text-sm font-semibold tabular-nums"
-                                >{{
-                                    formatWeight(criterion.weightHundredths)
-                                }}%</span
+                                >Out of {{ outOf }} ·
+                                {{ formatWeight(criterion.weightHundredths) }}%
+                                of total</span
                             >
                         </th>
                         <th
@@ -328,55 +337,67 @@ function issueOf(entryId: number, criterionId: number): ScoreIssue | null {
                                         formatWeight(
                                             criterion.weightHundredths,
                                         )
-                                    }}%</span
+                                    }}% of total</span
                                 ></span
                             >
-                            <input
-                                :id="sheetCellId(model.id, { row, column })"
-                                type="text"
-                                :value="textOf(item.entry.id, criterion.id)"
-                                inputmode="decimal"
-                                autocomplete="off"
-                                enterkeyhint="next"
-                                placeholder=" "
-                                :readonly="readOnly"
-                                :aria-label="`${item.entry.code} ${item.entry.name}, ${criterion.name} (${formatWeight(criterion.weightHundredths)}%)`"
-                                :aria-invalid="
-                                    issueOf(item.entry.id, criterion.id) ===
-                                    null
-                                        ? undefined
-                                        : 'true'
-                                "
-                                :aria-errormessage="
-                                    issueOf(item.entry.id, criterion.id) ===
-                                    null
-                                        ? undefined
-                                        : `${sheetCellId(model.id, { row, column })}-issue`
-                                "
-                                class="score-plate block w-full min-w-0"
-                                :data-cell="
-                                    cellKey(item.entry.id, criterion.id)
-                                "
-                                @input="
-                                    onInput(
-                                        item.entry.id,
-                                        criterion.id,
-                                        typedText($event),
-                                    )
-                                "
-                                @focus="
-                                    onFocus(item.entry.id, criterion.id, $event)
-                                "
-                                @blur="onBlur(item.entry.id, criterion.id)"
-                                @keydown="
-                                    onKeydown(
-                                        { row, column },
-                                        item.entry.id,
-                                        criterion.id,
-                                        $event,
-                                    )
-                                "
-                            />
+                            <span class="flex items-center gap-1.5">
+                                <input
+                                    :id="sheetCellId(model.id, { row, column })"
+                                    type="text"
+                                    :value="textOf(item.entry.id, criterion.id)"
+                                    inputmode="decimal"
+                                    autocomplete="off"
+                                    enterkeyhint="next"
+                                    placeholder=" "
+                                    :readonly="readOnly"
+                                    :aria-label="`${item.entry.code} ${item.entry.name}, ${criterion.name}, out of ${outOf}, ${formatWeight(criterion.weightHundredths)}% of total`"
+                                    :aria-invalid="
+                                        issueOf(item.entry.id, criterion.id) ===
+                                        null
+                                            ? undefined
+                                            : 'true'
+                                    "
+                                    :aria-errormessage="
+                                        issueOf(item.entry.id, criterion.id) ===
+                                        null
+                                            ? undefined
+                                            : `${sheetCellId(model.id, { row, column })}-issue`
+                                    "
+                                    class="score-plate block w-full min-w-0 flex-1"
+                                    :data-cell="
+                                        cellKey(item.entry.id, criterion.id)
+                                    "
+                                    @input="
+                                        onInput(
+                                            item.entry.id,
+                                            criterion.id,
+                                            typedText($event),
+                                        )
+                                    "
+                                    @focus="
+                                        onFocus(
+                                            item.entry.id,
+                                            criterion.id,
+                                            $event,
+                                        )
+                                    "
+                                    @blur="onBlur(item.entry.id, criterion.id)"
+                                    @keydown="
+                                        onKeydown(
+                                            { row, column },
+                                            item.entry.id,
+                                            criterion.id,
+                                            $event,
+                                        )
+                                    "
+                                />
+                                <span
+                                    class="text-fg-muted font-display shrink-0 text-lg font-bold tabular-nums"
+                                    aria-hidden="true"
+                                    data-testid="out-of"
+                                    >/{{ outOf }}</span
+                                >
+                            </span>
                             <p
                                 v-if="
                                     issueOf(item.entry.id, criterion.id) !==
