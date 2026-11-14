@@ -15,7 +15,63 @@
         'Big Shoulders Display', 'Arial Narrow', system-ui, sans-serif;
 }
 
-:root:root[data-app='judge'][data-app='judge'] {
+@media (prefers-color-scheme: dark) {
+    :root:root:not([data-theme='light'])[data-app='judge'] {
+        color-scheme: dark;
+        --sems-page: #08150e;
+        --sems-surface: #0e2117;
+        --sems-surface-raised: #11281c;
+        --sems-sunken: #040c08;
+        --sems-fg: #eef4ef;
+        --sems-fg-muted: #a9bcb0;
+        --sems-border: #7f998a;
+        --sems-border-subtle: #1f3a2b;
+        --sems-focus: #f0b43c;
+        --sems-scrim: rgb(0 0 0 / 0.72);
+        --sems-primary: #f0b43c;
+        --sems-primary-hover: #f6c866;
+        --sems-primary-fg: #111111;
+        --sems-accent: #f0b43c;
+        --sems-accent-fg: #111111;
+        --sems-accent-ink: #f0c060;
+        --sems-accent-bg: #33270b;
+        --sems-accent-soft-ink: #f0c060;
+        --sems-danger: #f97066;
+        --sems-danger-hover: #ff8a80;
+        --sems-danger-fg: #0b0b0b;
+        --sems-danger-bg: #3a1411;
+        --sems-danger-ink: #ff9b90;
+        --sems-success-bg: #10301f;
+        --sems-success-ink: #86e0ab;
+        --sems-warning-bg: #33270b;
+        --sems-warning-ink: #f3c871;
+        --sems-info-bg: #102a3f;
+        --sems-info-ink: #9ccaf7;
+        --sems-neutral-bg: #17301f;
+        --sems-neutral-ink: #cddbd1;
+        --sems-shadow: rgb(0 0 0 / 0.55);
+        --sems-app-accent: #f0b43c;
+        --sems-app-accent-ink: #111111;
+        --sems-app-accent-soft: #2c230c;
+        --sems-app-accent-hover: #f6c866;
+        --sems-app-accent-edge: #f6c866;
+        --sems-app-accent-text: #f3c871;
+        --sems-lane: #2b4a38;
+        --sems-plate: #eef4ef;
+        --sems-plate-ink: #08150e;
+        --sems-infield: #0b5d33;
+        --sems-infield-deep: #08472a;
+        --sems-infield-ink: #ffffff;
+        --sems-infield-muted: #cfe3d7;
+        --sems-infield-line: #ffffff;
+        --sems-bib: #f4f7f2;
+        --sems-bib-ink: #08150e;
+        --sems-lead: #f0b43c;
+        --sems-lead-ink: #111111;
+    }
+}
+
+:root:root[data-theme='dark'][data-app='judge'] {
     color-scheme: dark;
     --sems-page: #08150e;
     --sems-surface: #0e2117;
@@ -96,7 +152,7 @@
     .score-plate {
         height: 3.5rem;
         border-radius: 0.375rem;
-        border: 2px solid transparent;
+        border: 2px solid var(--sems-lane);
         background: var(--sems-bib);
         color: var(--sems-bib-ink);
         font-family: var(--font-display);
@@ -149,7 +205,7 @@
 }
 
 [data-testid='criteria'] input[role='spinbutton'] {
-    border-color: transparent;
+    border-color: var(--sems-lane);
     background: var(--sems-bib);
     color: var(--sems-bib-ink);
     font-family: var(--font-display);
