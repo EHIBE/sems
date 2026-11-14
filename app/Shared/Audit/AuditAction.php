@@ -59,4 +59,6 @@ enum AuditAction: string
     case DemoPurged = 'demo.purged';
     case BackupTriggered = 'backup.triggered';
     case JobRetried = 'job.retried';
+    case ReportExported = 'report.exported';
+    case ReportThrottled = 'report.throttled';
 }
