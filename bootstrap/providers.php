@@ -11,6 +11,7 @@ use App\Features\Health\Providers\HealthFeatureProvider;
 use App\Features\Judging\Providers\JudgingFeatureProvider;
 use App\Features\Notifications\Providers\NotificationsFeatureProvider;
 use App\Features\PublicRanking\Providers\PublicRankingFeatureProvider;
+use App\Features\Reporting\Providers\ReportingFeatureProvider;
 use App\Features\Scoring\Providers\ScoringFeatureProvider;
 use App\Features\Settings\Providers\SettingsFeatureProvider;
 use App\Features\Standings\Providers\StandingsFeatureProvider;
@@ -38,6 +39,7 @@ return [
     PublicRankingFeatureProvider::class,
     NotificationsFeatureProvider::class,
     HealthFeatureProvider::class,
+    ReportingFeatureProvider::class,
     AdminPanelProvider::class,
     OrganizerPanelProvider::class,
     TabulatorPanelProvider::class,
