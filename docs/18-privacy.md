@@ -51,6 +51,10 @@ This section is engineering guidance, not legal advice. NDDU's data protection o
 
 The Telegram group chat id is configuration, not a database column, and is not personal data. OI-39 asked whether "score-sheet or participant photos" are allowed. These docs read it as two cases: participant photos are not collected (PRV-04), and score-sheet photos are part of the MVP and may show names and signatures. The DPO confirms.
 
+## Exports (SEMS-53)
+
+An export carries only the columns the exporting role already sees on the screen. Judges appear by handle where the screen shows handles. The result sheet leaves out the volunteer's name. The audit export (tabulator only) carries the actor name and IP address the audit screen shows. It does not carry the user agent or the before and after values. Export files are not stored: each is written to a temporary file and deleted once sent. Who exported what is kept in the audit log (`report.exported`).
+
 ## Principles applied
 
 | Principle | Design response |

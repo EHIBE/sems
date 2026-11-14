@@ -63,7 +63,7 @@ Scope items are `MVP-1` to `MVP-14` in [01-prd.md](01-prd.md). Three words are u
 | MVP-13 Backups, HTTPS, deploy script, tests | Built: backup configuration and schedule, nginx file with TLS, deploy and rollback scripts, engine and verification tests | Backup restore never done. The only destination is on the same server. HTTPS, nginx, supervisor and the scripts never ran on a host |
 | MVP-14 Printed paper-only fallback kit | Not built. The sample score sheet is in [23-runbook.md](23-runbook.md) | Not a code item |
 
-Also not built, by decision: two-factor sign-in (D34, Release 2), the Release 2 items of [01-prd.md](01-prd.md) (extra judging methods, Telegram, web push, CSV import, exports and the Reporting feature, per-category champions, multi-stage Hiyas), and notification preferences.
+Also not built, by decision: two-factor sign-in (D34, Release 2), the Release 2 items of [01-prd.md](01-prd.md) (extra judging methods, Telegram, web push, CSV import, certification, per-category champions, multi-stage Hiyas), and notification preferences.
 
 Not verified anywhere in TB-11: the offline behaviour on real phones (S3), the real host and its caching (S5), the load test, HTTPS, the backup restore drill, a real-browser run of the panels and the PWAs, an accessibility run, MySQL 8.4 on the real host (the CI job `mysql` runs every migration and the suite on MySQL 8.4), and the frontend suite against a DOM (it runs without one).
 
@@ -82,7 +82,7 @@ Planning estimates in hours, taken unchanged from the PRD. They are not commitme
 | G | Volunteer PWA with offline | 50 | Built. Not verified on a real device (S3). First-route JavaScript about 161 KB gzipped after SEMS-15 against the 150 KB target of NFR-PERF-001 (OI-73) |
 | H | Judge PWA and judging methods | 35 | Built with the `average` method. `trimmed_mean` and `rank_sum` are R2 and blocked by design |
 | I | Notifications | 20 | The MVP channels (Reverb, database) are built. Web push, Telegram, preferences and the digest are not built (R2) |
-| J | Reports and exports (Release 2) | 12 | Not built (R2) |
+| J | Reports and exports (Release 2) | 12 | Exports built in SEMS-53 (D69 to D73). Certification (FR-RPT-005) and the photo zip (FR-RPT-006) are not built |
 | K | Testing, load test, hardening, docs (plus testing inside each module) | 9 | Tests and docs built. Load test, restore drill, accessibility and browser tests not done |
 | | **Sum of all modules** | **346** | |
 
@@ -178,7 +178,7 @@ Today against the calendar: PH-1 ends 2026-11-01. The Nov 20 checkpoint is 19 da
 |---|---|---|---|---|---|---|
 | NS-23 | Fix what the owners decide on the open gaps, one ticket each: OI-87 (panel login audit), OI-88, OI-82, OI-86, OI-78, OI-83, OI-85, OI-91, OI-92, OI-93, and re-run the golden tests after NS-04, including EX-H and EX-I if OI-99 changes the Percentage formula | Each is a known difference between the docs and the code | JPG | NS-04, NS-09 | Each closed with tests and the gate green | Nov 27 |
 | NS-24 | Act on what NS-18 measures: the volunteer bundle (OI-73), the per-row queries (OI-69), the nightly recompute-and-compare (OI-66) | Only the load test shows whether these matter | JPG | NS-18 | Budget met, or the cost accepted in writing | Nov 27 |
-| NS-25 | Release 2 items: two-factor sign-in (D34), Telegram, web push, exports and Reporting, `trimmed_mean` and `rank_sum`, CSV import, per-category champions, multi-stage Hiyas (OI-67, OI-76) | They land only if the Nov 20 checkpoint is green (D30) | JPG | NS-27 | Not started before the checkpoint | Recommended: defer to the next edition |
+| NS-25 | Release 2 items: two-factor sign-in (D34), Telegram, web push, `trimmed_mean`, certification (exports landed in SEMS-53, `rank_sum` in SEMS-50), CSV import, per-category champions, multi-stage Hiyas (OI-67, OI-76) | They land only if the Nov 20 checkpoint is green (D30) | JPG | NS-27 | Not started before the checkpoint | Recommended: defer to the next edition |
 | NS-26 | Enter the 2026 edition in the SSG panel: events, sessions, entries, points tables, judging setups, judges with PINs, volunteer accounts and assignments, and on the Overall scoring page the method and, for Percentage, the category weights before the first result is approved (they lock then, D51) | The real edition is empty | SSG, JPG supports | NS-05, NS-06, NS-07, NS-15 | COA checks the event list and the points tables in the panel | Points tables Nov 17 (OI-07). Everything before PH-5 starts on Dec 6 |
 
 ### Checkpoint, freeze, rehearsal and training

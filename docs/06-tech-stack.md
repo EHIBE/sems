@@ -58,8 +58,9 @@ PHP packages. "Installed" is read from `composer.lock`. Rows with status "Planne
 | `spatie/laravel-data` | 4.23.0 | 4.23.0 | PHP ^8.1, Laravel 10 to 13 | DTOs | Use | Installed (TB-11). No application class uses it yet: the DTOs in `app/Features/*/DTOs` are plain `final readonly` classes |
 | `spatie/laravel-activitylog` | not installed | 5.1.1 | PHP ^8.4, Laravel 12 or 13 | Activity log | Not used for the audit trail (ADR-11). Custom table instead | Rejected |
 | `dedoc/scramble` | not installed | 0.13.47 | PHP 8.1+, Laravel 10 to 13 | OpenAPI docs | Use, dev and JPG only | Planned, needs approval |
-| `barryvdh/laravel-dompdf` | not installed | 3.1.2 | PHP 8.1+, Laravel 9 to 13 | PDF | Use (R2). Remote access is off by default in 3.x | Planned, needs approval |
-| `maatwebsite/excel` | not installed | 4.0.3 | PHP ^8.3, Laravel 12 or 13 | Excel export | Use (R2) | Planned, needs approval |
+| `barryvdh/laravel-dompdf` | 3.1.2 (with `dompdf/dompdf` 3.1.6) | 3.1.2 | PHP 8.1+, Laravel 9 to 13 | PDF | Use. `PdfReportWriter` builds `Dompdf` with remote, PHP and JavaScript off and DejaVu Sans. The wrapper itself is not called (OI-177) | Installed (SEMS-53, approved) |
+| `openspout/openspout` | 4.32.0 | 4.32.0 | PHP 8.2+ | XLSX writing and reading | Use. `XlsxReportWriter` writes typed cells and a frozen header. Was installed through `filament/actions` and is now a direct dependency | Installed (SEMS-53, approved) |
+| `maatwebsite/excel` | not installed | 4.0.3 | PHP ^8.3, Laravel 12 or 13 | Excel export | Not used. openspout writes XLSX (ADR-14 amended, D69) | Rejected |
 | `spatie/laravel-pdf` | not installed | 2.14.0 | PHP 8.2+, Laravel 11 to 13 | PDF via Chromium | Rejected for MVP. Needs a browser driver (ADR-14) | Rejected |
 | `intervention/image` | 4.3.4 (with `intervention/gif` 5.0.1) | 4.3.4 | PHP >= 8.3, GD or Imagick or libvips | Thumbnails | Use (server side, small) | Installed (TB-11). No application class uses it yet: `PhotoStore` decodes, re-orients and re-encodes with the GD extension directly |
 | `laravel-notification-channels/telegram` | not installed | 8.0.0 | PHP ^8.3, Laravel 12 or 13 | Telegram | Use (R2) | Planned, needs approval |
