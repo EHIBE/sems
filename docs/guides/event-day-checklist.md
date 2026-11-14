@@ -74,7 +74,7 @@ Before the event the level is set at the 20 November checkpoint. On the day, the
 ## End of the day and after
 
 - [ ] Final backup.
-- [ ] Copy the final standings by hand (exports are not built).
+- [ ] Export the final official standings as PDF and Excel (**Export** on the Standings page).
 - [ ] COA locks the day's finished events.
 - [ ] Next day: check every approved result is published, then SSG closes the edition. Write the after-action notes, rotate the secrets, and hold the retrospective within a week.
 

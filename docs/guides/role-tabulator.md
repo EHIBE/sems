@@ -26,6 +26,10 @@ Sign in at `/tabulator` with the email and password JPG gave you. You change the
 | System | **Audit log** | Every change and who made it |
 | | **Dashboard** (`/tabulator/dashboard`) | Queue overview, judged events waiting to be locked, recent decisions |
 
+## Exporting a table
+
+Most tables have an **Export** button at the top right. Choose CSV, Excel or PDF and press **Download**. The file holds exactly what the table shows now, with your filters, search and sort, for the current edition. A PDF has the organisation logo, the edition, the time it was made and page numbers, ready to print. Projected and rehearsal figures carry a **PROJECTED, NOT OFFICIAL** or **REHEARSAL** band. Every export is written to the audit log. You can export at most 10 files a minute. You can export the consolidation board, standings, judging progress, events and the audit log. The audit log asks for a date range of at most 31 days. **Result sheet** on a review page exports that result with its ranking and every decision.
+
 ## Checking a result
 
 1. Open a result from the queue with **Open for review**. It is now reserved for you for about 10 minutes. **Release claim** gives it back.

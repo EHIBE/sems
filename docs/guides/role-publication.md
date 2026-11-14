@@ -21,6 +21,10 @@ Sign in at `/publication` with the email and password JPG gave you. You change t
 | Judging | **Judging progress** | Which judges have locked, read only |
 | | **Dashboard** (`/publication/dashboard`) | Release status, upcoming releases, a standings preview and recent results |
 
+## Exporting a table
+
+Most tables have an **Export** button at the top right. Choose CSV, Excel or PDF and press **Download**. The file holds exactly what the table shows now, with your filters, search and sort, for the current edition. A PDF has the organisation logo, the edition, the time it was made and page numbers, ready to print. Projected and rehearsal figures carry a **PROJECTED, NOT OFFICIAL** or **REHEARSAL** band. Every export is written to the audit log. You can export at most 10 files a minute. You can export the standings and the live feed. Never post a file marked PROJECTED as official.
+
 ## What you may post
 
 - Post a result once it is **Verified**. That means COA approved it.
