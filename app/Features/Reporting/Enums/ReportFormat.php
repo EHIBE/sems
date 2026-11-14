@@ -4,11 +4,24 @@ declare(strict_types=1);
 
 namespace App\Features\Reporting\Enums;
 
+use App\Features\Reporting\Exceptions\InvalidExportException;
+
 enum ReportFormat: string
 {
     case Csv = 'csv';
     case Xlsx = 'xlsx';
     case Pdf = 'pdf';
+
+    public static function fromInput(mixed $value): self
+    {
+        $format = is_string($value) ? self::tryFrom($value) : null;
+
+        if (! $format instanceof self) {
+            throw InvalidExportException::unknownFormat();
+        }
+
+        return $format;
+    }
 
     public function label(): string
     {

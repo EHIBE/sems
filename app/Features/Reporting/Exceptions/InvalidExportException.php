@@ -30,6 +30,11 @@ final class InvalidExportException extends ProblemException
         return new self('The date range is too wide. Choose at most '.$maximumDays.' days.');
     }
 
+    public static function unknownFormat(): self
+    {
+        return new self('Choose CSV, Excel or PDF.');
+    }
+
     public static function noColumns(): self
     {
         return new self('There are no columns to export.');
