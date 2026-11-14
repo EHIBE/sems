@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Features\Reporting\Enums;
+
+enum ReportKind: string
+{
+    case Standings = 'standings';
+    case ConsolidationBoard = 'consolidation-board';
+    case JudgingProgress = 'judging-progress';
+    case ResultSheet = 'result-sheet';
+    case Events = 'events';
+    case Schedule = 'schedule';
+    case Rounds = 'rounds';
+    case Teams = 'teams';
+    case Categories = 'categories';
+    case Venues = 'venues';
+    case ResultFeed = 'result-feed';
+    case AuditLog = 'audit-log';
+
+    private const int ROW_CAP = 5000;
+
+    private const int AUDIT_ROW_CAP = 10000;
+
+    public function title(): string
+    {
+        return match ($this) {
+            self::Standings => 'Standings',
+            self::ConsolidationBoard => 'Consolidation board',
+            self::JudgingProgress => 'Judging progress',
+            self::ResultSheet => 'Result sheet',
+            self::Events => 'Events',
+            self::Schedule => 'Schedule',
+            self::Rounds => 'Rounds',
+            self::Teams => 'Teams',
+            self::Categories => 'Categories',
+            self::Venues => 'Venues',
+            self::ResultFeed => 'Result feed',
+            self::AuditLog => 'Audit log',
+        };
+    }
+
+    public function rowCap(): int
+    {
+        return $this === self::AuditLog ? self::AUDIT_ROW_CAP : self::ROW_CAP;
+    }
+
+    public function needsDateRange(): bool
+    {
+        return $this === self::AuditLog;
+    }
+}
