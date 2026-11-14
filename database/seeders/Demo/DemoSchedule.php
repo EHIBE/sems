@@ -38,7 +38,6 @@ use App\Features\Judging\DTOs\AssignJudgeData;
 use App\Features\Judging\DTOs\CriterionInputData;
 use App\Features\Judging\DTOs\SaveJudgingSetupData;
 use App\Features\Judging\DTOs\ScaleData;
-use App\Features\Judging\Enums\JudgeMethod;
 use App\Features\Scoring\Actions\SaveRoundAction;
 use App\Features\Scoring\DTOs\SaveRoundData;
 use App\Features\Scoring\Enums\RoundKind;
@@ -47,15 +46,13 @@ use RuntimeException;
 
 final readonly class DemoSchedule
 {
-    public const string JUDGED_ROUND_NAME = 'Final round';
-
     private const int SCALE_MIN_THOUSANDTHS = 0;
 
-    private const int SCALE_MAX_THOUSANDTHS = 10000;
+    private const int SCALE_MAX_THOUSANDTHS = 100000;
 
     private const int SCALE_STEP_THOUSANDTHS = 500;
 
-    private const array ORDINALS = ['One', 'Two', 'Three'];
+    private const array ORDINALS = ['One', 'Two', 'Three', 'Four', 'Five'];
 
     public function __construct(
         private SaveEditionAction $saveEdition,
@@ -111,12 +108,12 @@ final readonly class DemoSchedule
             $editionId,
             $this->categoryId($spec->category),
             $spec->name,
-            $spec->isJudged ? ScoringFormat::Rubric : ScoringFormat::RankPoints,
+            $spec->isJudged() ? ScoringFormat::Rubric : ScoringFormat::RankPoints,
             $spec->isScored,
-            $spec->isJudged,
+            $spec->isJudged(),
             TiePolicy::Average,
             ForfeitPolicy::CloseGap,
-            RoundRule::None,
+            $spec->isJudged() ? RoundRule::LastRoundOnly : RoundRule::None,
             null,
         ));
 
@@ -127,26 +124,29 @@ final readonly class DemoSchedule
         $volunteer = $cast->volunteerFor($spec->index);
 
         if (! $spec->isScored) {
-            return new DemoEventRecord($spec, $event->id, [], $volunteer, [], null, []);
+            return new DemoEventRecord($spec, $event->id, [], $volunteer, [], []);
         }
 
-        $this->savePointsTable->execute($cast->organizer, new SavePointsTableData($event->id, $this->pointsRows()));
+        $this->savePointsTable->execute($cast->organizer, new SavePointsTableData($event->id, $this->pointsRows($spec)));
         $this->assignVolunteers->execute($cast->tabulator(), new AssignVolunteersData($event->id, [new VolunteerInputData((int) $volunteer->id, true)]));
 
+        $entryIds = $this->entryIds($event->id);
         $roundIds = [];
 
         foreach ($spec->rounds as $round) {
-            $roundIds[$round->name] = $this->saveRound->execute($cast->organizer, new SaveRoundData(null, $event->id, $round->name, $round->sequence, RoundKind::Informational, []))->id;
+            $roundIds[$round->name] = $this->saveRound->execute($cast->organizer, new SaveRoundData(
+                null,
+                $event->id,
+                $round->name,
+                $round->sequence,
+                $round->isJudged ? RoundKind::Judged : RoundKind::Informational,
+                $round->isJudged ? $this->performanceOrder($entryIds, $round->sequence) : [],
+            ))->id;
         }
 
-        if (! $spec->isJudged) {
-            return new DemoEventRecord($spec, $event->id, $this->entryIds($event->id), $volunteer, $roundIds, null, []);
-        }
+        $judges = $spec->isJudged() ? $this->judging($cast, $editionId, $event, $spec, $credentials) : [];
 
-        $judgedRoundId = $this->saveRound->execute($cast->organizer, new SaveRoundData(null, $event->id, self::JUDGED_ROUND_NAME, 1, RoundKind::Judged, []))->id;
-        $judges = $this->judging($cast, $editionId, $event, $credentials);
-
-        return new DemoEventRecord($spec, $event->id, $this->entryIds($event->id), $volunteer, $roundIds, $judgedRoundId, $judges);
+        return new DemoEventRecord($spec, $event->id, $entryIds, $volunteer, $roundIds, $judges);
     }
 
     private function session(ActorData $organizer, int $eventId, DemoCalendar $calendar, DemoSessionSpec $session): void
@@ -165,27 +165,27 @@ final readonly class DemoSchedule
     /**
      * @return list<DemoJudge>
      */
-    private function judging(DemoCast $cast, int $editionId, EventData $event, DemoCredentials $credentials): array
+    private function judging(DemoCast $cast, int $editionId, EventData $event, DemoEventSpec $spec, DemoCredentials $credentials): array
     {
         $this->createJudgingSetup->execute(ActorData::system(), $editionId, $event->id);
 
         $criteria = [];
 
-        foreach (DemoScenario::CRITERIA as $criterion) {
+        foreach ($spec->criteria as $criterion) {
             $criteria[] = new CriterionInputData(null, $criterion['name'], $criterion['weightHundredths']);
         }
 
         $this->saveJudgingSetup->execute($cast->organizer, new SaveJudgingSetupData(
             $event->id,
-            JudgeMethod::Average,
+            $spec->method,
             new ScaleData(self::SCALE_MIN_THOUSANDTHS, self::SCALE_MAX_THOUSANDTHS, self::SCALE_STEP_THOUSANDTHS),
             $criteria,
         ));
 
-        $panel = DemoScenario::JUDGE_PANELS[$event->name] ?? throw new RuntimeException('No demo judge panel for '.$event->name.'.');
+        $panel = $spec->panel ?? throw new RuntimeException('No demo judge panel for '.$event->name.'.');
         $judges = [];
 
-        foreach (self::ORDINALS as $seat => $ordinal) {
+        foreach (array_slice(self::ORDINALS, 0, $spec->judgeCount) as $seat => $ordinal) {
             $issued = $this->assignJudge->execute($cast->organizer, new AssignJudgeData(
                 $event->id,
                 $panel.'-J'.($seat + 1),
@@ -203,15 +203,27 @@ final readonly class DemoSchedule
     /**
      * @return list<PointsRowData>
      */
-    private function pointsRows(): array
+    private function pointsRows(DemoEventSpec $spec): array
     {
         $rows = [];
 
-        foreach (DemoScenario::POINTS_TENTHS as $index => $tenths) {
+        foreach ($spec->pointsTenths as $index => $tenths) {
             $rows[] = new PointsRowData($index + 1, $tenths);
         }
 
         return $rows;
+    }
+
+    /**
+     * @param  array<string, int>  $entryIds
+     * @return list<int> The entries in a performance order that rotates from round to round
+     */
+    private function performanceOrder(array $entryIds, int $sequence): array
+    {
+        $ids = array_values($entryIds);
+        $shift = $sequence % count($ids);
+
+        return [...array_slice($ids, $shift), ...array_slice($ids, 0, $shift)];
     }
 
     /**
