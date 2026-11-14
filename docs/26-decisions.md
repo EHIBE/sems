@@ -4,9 +4,9 @@
 |---|---|
 | Topic | Product and process decisions that are made and binding, with where each came from |
 | Answers | What was decided and by whom. Which ID a decision has. Which decisions were added after the PRD draft |
-| Owns IDs | `D1` to `D66` |
+| Owns IDs | `D1` to `D73` |
 | Related | [25-adrs.md](25-adrs.md) (architecture decisions), [27-open-items.md](27-open-items.md) (what is not decided) |
-| Status | D1 to D66, updated 2026-11-12 in SEMS-49. Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections M, N, O, Q, R, V, W and Y |
+| Status | D1 to D73, updated 2026-11-14 in SEMS-53 (D69 to D73). Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections M, N, O, Q, R, V, W and Y |
 
 A decision is changed only by a new decision that names the one it replaces. Unknowns are open items, not decisions.
 
@@ -170,6 +170,18 @@ The owner answered "all defaults" on 2026-11-09 to the SEMS-33 clarification, wh
 |---|---|---|
 | D67 | The judge round opens on a score sheet: every entry of the round in one table, one row per entry and one column per criterion with the judge's own total, on every width, with spreadsheet keys (Enter down, Tab across, arrows, Escape undoes). The one-entry screen stays behind each team name. A judge sees only that judge's own totals, never a rank or a cross-judge total. `rank_sum` is built as `TabulateRankSum` (lowest sum of each judge's ranks, tie to the higher mean total, then tied) and SSG can pick it; `trimmed_mean` stays not built. COA gets a consolidation board at `/tabulator/consolidation` (tabulator panel only, official and projected, 10 second poll, no export) with each event's status, each team's place and points, category totals, the overall standing and each judge's totals. Bonus points, deductions, attendance, WOW points, Hiyas segment weighting and gender categories stay out (OI-164 to OI-167) | SEMS-50, the owner: judges "can judge all 5 departments or teams at once", "a table similar to MS Excel", and "a table or custom page for every consolidate". Clarification answered "use defaults" on 2026-11-13 |
 | D68 | The COA workbooks in `docs/coa-excel` stay out of git (`/docs/coa-excel` in `.gitignore`) because they hold judge names and private sheet links. No name or link from them goes into code, tests, fixtures or docs | SEMS-50 clarification 11, "use defaults", 2026-11-13 |
+
+## Decisions added in SEMS-53
+
+The owner answered the SEMS-53 clarify questions on 2026-11-14 with "use defaults and recommendations": the recommendations for the engine and the row source, the defaults for the rest.
+
+| ID | Decision | Source |
+|---|---|---|
+| D69 | One export engine. `ExportReportAction` in the new `app/Features/Reporting` feature writes CSV (`fputcsv`, UTF-8 byte order mark, CRLF), XLSX (openspout, a direct dependency) and PDF (DomPDF) as a synchronous download for every exportable table. Filament's queued `ExportAction` is not used, so there is no `exports` table, queue job, stored file or download route. The rows come from the screen itself: `TableReport` walks the visible columns of the table's own query (with its filters, search and sort) or records, and `ResultSheetReport` reads the review detail. Reporting reads only `Editions` (FeatureMap `Reporting => [Editions]`). It amends ADR-14 (openspout, not Laravel Excel) and replaces D67's "no export" for the consolidation board | Owner, SEMS-53 clarify answers 1, 2 and 8, 2026-11-14 |
+| D70 | What exports and who may. `organizer` and `tabulator`: standings, consolidation board (tabulator screen), judging progress, the per-event result sheet, events, the session schedule, rounds, teams, categories and venues where their panel shows the table. `publication`: standings and the result feed. `tabulator` only: the audit log. `admin` and `super_admin`: nothing new. Never exported: users, volunteers, the notification log, failed jobs, judge PINs, tokens, passwords. Each report has the ability `reports.export.<report>` and a matrix row | Owner, SEMS-53 clarify answers 2 and 3 |
+| D71 | An export holds what the screen shows its viewer: the visible columns, rows, order, filters and search, in the current edition read on the server. A result sheet of another edition is refused. Projected data gets a "PROJECTED, NOT OFFICIAL" band in the PDF and a Status column in CSV and XLSX. A rehearsal edition gets a "REHEARSAL" band and the same column. The result sheet leaves out the volunteer's name | Owner, SEMS-53 clarify answers 4, 5 and 3 (default) |
+| D72 | Export limits: 5,000 rows, 10,000 for the audit log, 1,000 for any PDF (the security review in SEMS-53), an audit date range of at most 31 days in the current edition, 10 exports a minute per user (`sems-export`). Every export writes `report.exported`, every limit hit `report.throttled`, every refusal `auth.denied`. The audit export carries the columns of the audit screen and not the user agent or the before and after values | Owner, SEMS-53 clarify answers 7 and 4 (defaults) |
+| D73 | Spreadsheet safety and names. A text cell or header that starts with `=`, `+`, `-`, `@`, tab or carriage return gets a leading `'`. A plain number stays a number, and a code with a leading zero stays text. A consolidation board cell such as "1st, 12.5" stays text. Files are named `sems-<edition slug>-<report>-<yyyymmdd-hhmm>.<ext>` in Asia/Manila time | Owner, SEMS-53 clarify answer 6 (default) and the feature prompt |
 
 ## Details
 

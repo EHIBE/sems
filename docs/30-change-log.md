@@ -4,9 +4,9 @@
 |---|---|
 | Topic | What changed between PRD v0.9 and the current docs, which defects were found, and which findings are still open |
 | Answers | What was wrong in v0.9. What was fixed and where it lives now. What was added. What was left open and why |
-| Owns IDs | `CL-01` to `CL-381` |
+| Owns IDs | `CL-01` to `CL-403` |
 | Related | [01-prd.md](01-prd.md), [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md) |
-| Status | One section per ticket, A to Y. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. Section N is SEMS-18, 2026-11-02. Section O is SEMS-19, 2026-11-03. Section P is SEMS-20, 2026-11-06. Section Q is SEMS-32, 2026-11-08. Section R is SEMS-33, 2026-11-09. Section S is SEMS-34, 2026-11-10. Section T is SEMS-35, 2026-11-10. Section U is SEMS-42, 2026-11-10. Section V is SEMS-43, 2026-11-11. Section W is SEMS-44, 2026-11-12. Section X is SEMS-45, 2026-11-12. Section Y is SEMS-49, 2026-11-12. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
+| Status | One section per ticket, A to Z and AA. Section Z is SEMS-50, 2026-11-13. Section AA is SEMS-53, 2026-11-14. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. Section N is SEMS-18, 2026-11-02. Section O is SEMS-19, 2026-11-03. Section P is SEMS-20, 2026-11-06. Section Q is SEMS-32, 2026-11-08. Section R is SEMS-33, 2026-11-09. Section S is SEMS-34, 2026-11-10. Section T is SEMS-35, 2026-11-10. Section U is SEMS-42, 2026-11-10. Section V is SEMS-43, 2026-11-11. Section W is SEMS-44, 2026-11-12. Section X is SEMS-45, 2026-11-12. Section Y is SEMS-49, 2026-11-12. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
 
 ## Version history
 
@@ -705,3 +705,20 @@ The owner asked to follow the COA consolidation workbooks in `docs/coa-excel`, t
 | CL-391 | Tests: `TabulateRankSumTest`, rank sum cases in `TabulateRoundActionTest` and `SaveJudgingSetupActionTest`, `ConsolidationPageTest` with a query budget, the totals in `JudgingProgressPagesTest`, `sheet.test.ts`, the sheet cases in `rounds.view.test.ts` and the sign-out case in `session.test.ts` | `app/`, `frontend/apps/judge/src/` |
 | CL-392 | Demo data: `DemoIntramuralsSeeder` adds Ballroom Dancing, a judged event today at 7:00 PM in Covered Area 2 beside Sabayang Pagbigkas, with all five teams on the floor at once, three judges `DMO-BRD-J1` to `J3` and no score yet, to show the judge score sheet | [23-runbook.md](23-runbook.md#demo-data) |
 
+## AA. SEMS-53 Export functions in tables
+
+The owner asked for an export on every needed staff table, as Excel, CSV or PDF, with a PDF in the SEMS look, secure, tested and printable. The clarify answers are D69 to D73.
+
+| ID | Change | Where |
+|---|---|---|
+| CL-393 | `barryvdh/laravel-dompdf` 3.1.2 added and `openspout/openspout` 4.32.0 made a direct dependency, both approved in the clarify answers. ADR-14 amended | `composer.json`, `composer.lock`, [25-adrs.md](25-adrs.md), [06-tech-stack.md](06-tech-stack.md) |
+| CL-394 | The Reporting feature: `ReportFormat`, `ReportKind`, `ReportOrientation`, `ExportReportData`, `ReportDateRange`, `ReportTable`, typed errors, `ReportPolicy` and `ReportingAccess`, `ReportAuthorizer`, `ExportReportAction` and `ReportingFeatureProvider` | `app/Features/Reporting` |
+| CL-395 | Writers: CSV with a byte order mark and RFC 4180 quoting, XLSX with typed numbers and a frozen bold header, PDF through DomPDF, and `CellValue` for formula neutralising | `app/Features/Reporting/Support` |
+| CL-396 | The PDF layout in the infield world: running header and footer, D58 logo and organisation name, accent rule, official stamp, projected and rehearsal bands, meta table, repeating table header, page X of Y | `resources/views/reports` |
+| CL-397 | `report.exported` and `report.throttled` audit actions, the `sems-export` limiter key, `Branding::organisationLogoDataUri` | `app/Shared` |
+| CL-398 | The shared `ExportTableAction`, `TableReport` (rows from the visible table columns) and `ResultSheetReport` | `app/Filament/Components` |
+| CL-399 | Export actions on the standings (three panels), consolidation board, judging progress, organizer events, rounds, teams, categories, venues and session calendar, tabulator events and audit log, the review page and the result monitor (result sheet), and the publication live feed | `app/Filament` |
+| CL-400 | Access matrix rows `reports.export` and `reports.export.<report>`, and the `Reporting => [Editions]` edge | `tests/AccessMatrix/AccessMatrix.php`, `tests/Architecture/FeatureMap.php` |
+| CL-401 | Tests: `ExportReportActionTest` (formats, Unicode, quoting, neutralising, empty tables, bands, page numbers, 500 rows, every report against every role, edition, row cap, rate limit, fail closed), unit tests of the date range, cell values and file names, and `ExportActionsTest` for every panel with a query budget. `ResultMonitorResourceTest` now expects the read-only result sheet action as its only row action | `app/Features/Reporting/Tests`, `app/Filament/Tests/Reporting` |
+| CL-402 | Docs: FR-RPT-001 to 004 and FR-AUD-004, the Reporting row, the export rows of the role matrix, the export screen and PDF layout, export controls in security and privacy, the query budget, item J, D69 to D73, OI-10 closed, OI-76 narrowed, OI-173 to OI-178, the runbook, the event-day checklist and the role guides | [02](02-functional-requirements.md), [05](05-feature-map.md), [15](15-roles-and-permissions.md), [16](16-ux-and-ui.md), [17](17-security.md), [18](18-privacy.md), [20](20-testing.md), [21](21-delivery-plan.md), [26](26-decisions.md), [27](27-open-items.md), guides |
+| CL-403 | Fixes from the security review: the standings and consolidation exports carry the edition the page opened with and are refused (and audited) after an edition switch, a refused edition writes `auth.denied`, and a PDF is capped at 1,000 rows. OI-179 and OI-180 record the findings kept as built | `app/Features/Reporting`, `app/Filament`, [27-open-items.md](27-open-items.md) |
