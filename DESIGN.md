@@ -389,12 +389,13 @@ Square-shouldered, bold and big enough for a thumb in sunlight.
 
 ### Judge app: the scoreboard (SEMS-50)
 
-The judge app (`/judge`) left the infield in SEMS-50 for an arena scoreboard. The owner chose the direction on 2026-11-14. Judges score evening shows under stage light, so the app is always dark: `frontend/apps/judge/src/styles.css` overrides every `--sems-*` token on `:root[data-app='judge']`, `color-scheme` is dark and the account screen has no appearance switch. The volunteer app keeps the infield.
+The judge app (`/judge`) left the infield in SEMS-50 for an arena scoreboard. The owner chose the direction on 2026-11-14. The scoreboard is the dark theme: `frontend/apps/judge/src/styles.css` overrides every `--sems-*` token on `:root[data-app='judge']` under the same dark selectors as `palette.css`. The light theme keeps the shared light palette with the same type, plates and gold, and the account screen keeps the appearance switch (owner request, 2026-11-14). The volunteer app keeps the infield.
 
 - **Field.** Deep green-black ground `#08150E`, panels `#0E2117`, raised `#11281C`, sunken slots `#040C08`, 1 px rules `#2B4A38`, text `#EEF4EF`, muted `#A9BCB0`, control outlines `#7F998A`. The header band stays NDDU green `#0B5D33`. Every text pair is at least 7.8:1 and every control outline at least 6:1.
 - **Gold.** `#F0B43C` with `#111111` ink, for the active score plate, the primary action, the progress bar and the current navigation item, nothing else.
 - **Type.** Big Shoulders Display (self-hosted, precached by the service worker) for headings, criterion names, positions, totals and score digits; the system stack for body text.
 - **Score plates** (`.score-plate`): a filled score is a white plate (`#F4F7F2`, ink `#08150E`) with the digit in Big Shoulders 800 at 1.875rem (1.625rem from 1024 px), 6 px corners and a small shadow; an empty score is a sunken slot with a 2 px dashed outline; the plate being typed in turns gold; an invalid plate takes the danger pair. The one-entry stepper uses the same plates.
+- **Out of the scale.** Every criterion is scored on the event scale (0 to 10 in the demo), never out of its weight. Each plate carries a muted `/10` beside it, each criterion reads `Out of 10 · 30% of total`, and the sheet and one-entry headers say "Score every criterion out of 10, not out of its weight. The app applies the weights for you." The number comes from the scale maximum, not a constant.
 - **Layout.** From 1024 px the score sheet and the review are ruled tables in one panel with a scoreboard header strip (title, scale, `1/5 entries scored` with the gold bar). Below 1024 px each entry is its own panel: position, bib, name and total on top, then one labelled plate per criterion, two or three to a row, with no sideways scroll down to 320 px.
 
 ### Public pages: the varsity programme (SEMS-45)
