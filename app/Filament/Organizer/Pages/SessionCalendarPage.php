@@ -11,6 +11,8 @@ use App\Features\Events\DTOs\RescheduleSessionData;
 use App\Features\Events\Exceptions\EventValidationException;
 use App\Features\Events\Models\Event;
 use App\Features\Events\Models\EventSession;
+use App\Features\Reporting\Enums\ReportKind;
+use App\Filament\Components\Actions\ExportTableAction;
 use App\Filament\Components\Concerns\PanelActor;
 use App\Filament\Components\Notification\EventActionFeedback;
 use App\Filament\Components\Panel\PanelNavigationGroup;
@@ -73,6 +75,14 @@ final class SessionCalendarPage extends Page implements HasTable
         return $schema->components([
             EmbeddedTable::make(),
         ]);
+    }
+
+    /**
+     * @return array<int, Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        return [ExportTableAction::make()->report(ReportKind::Schedule)];
     }
 
     public function table(Table $table): Table
