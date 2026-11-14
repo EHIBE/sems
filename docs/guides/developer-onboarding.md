@@ -66,7 +66,7 @@ flowchart LR
 ## Your first week
 
 1. Set up the machine with [README.md](../../README.md). On Windows, run `php`, `composer` and git commits from PowerShell.
-2. Run `php artisan db:seed --class=DemoRehearsalSeeder` and click through every panel and both apps. For a live-looking event, run `php artisan db:seed --class=DemoIntramuralsSeeder` instead on a database with no real edition, then `php artisan sems:demo:advance` to move it one step at a time. Clean up with `php artisan sems:demo:purge --force`.
+2. Run `php artisan db:seed --class=DemoRehearsalSeeder` and click through every panel and both apps. For a live-looking Vivo Marista, with named rounds, COA tiers and judged rounds, run `php artisan db:seed --class=DemoIntramuralsSeeder` instead on a database with no real edition, then `php artisan sems:demo:advance` to move it one step at a time. Clean up with `php artisan sems:demo:purge --force`.
 3. Read [docs/README.md](../README.md) and follow one task row of its task index end to end.
 4. Read [How to add things](#how-to-add-things) before you add an endpoint, a screen or a table.
 5. Pick a ticket from the [plan to the event](../21-delivery-plan.md#plan-to-the-event). Commit as `type: [SEMS-#] Action item`.
