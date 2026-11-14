@@ -367,7 +367,7 @@ Three radii and a circle. Plates (bib plates, rank plates, badges and the sync p
 Square-shouldered, bold and big enough for a thumb in sunlight.
 
 - **Shape:** gently rounded (8px), 2 px border, bold label, at least 44 by 44 px (`md`) or 56 px (`lg`, `icon-lg`).
-- **Primary:** the app accent fill with its edge colour as border: tabulator navy in the volunteer app, gold in the judge app.
+- **Primary:** the app accent fill with its edge colour as border: gold in both PWAs since 2026-11-14 (the volunteer app was tabulator navy).
 - **Secondary:** raised surface, `fg` text, visible `border` outline.
 - **Outline / Ghost / Link:** transparent, accent text and edge, or plain text; link is underlined with a 4 px offset.
 - **Danger / Danger outline:** solid `danger` fill, or `danger` border with `danger-ink` text and a `danger-bg` hover. Sign out in the volunteer app is the danger outline behind a confirm dialog.
@@ -389,7 +389,7 @@ Square-shouldered, bold and big enough for a thumb in sunlight.
 
 ### Judge app: the scoreboard (SEMS-50)
 
-The judge app (`/judge`) left the infield in SEMS-50 for an arena scoreboard. The owner chose the direction on 2026-11-14. The scoreboard is the dark theme: `frontend/apps/judge/src/styles.css` overrides every `--sems-*` token on `:root[data-app='judge']` under the same dark selectors as `palette.css`. The light theme keeps the shared light palette with the same type, plates and gold, and the account screen keeps the appearance switch (owner request, 2026-11-14). The volunteer app keeps the infield.
+The judge app (`/judge`) left the infield in SEMS-50 for an arena scoreboard. The owner chose the direction on 2026-11-14. The scoreboard is the dark theme: `frontend/apps/judge/src/styles.css` overrides every `--sems-*` token on `:root[data-app]` under the same dark selectors as `palette.css`. The light theme keeps the shared light palette with the same type, plates and gold, and the account screen keeps the appearance switch (owner request, 2026-11-14). Since 2026-11-14 the volunteer app wears the same scoreboard: both apps import `frontend/packages/ui/src/scoreboard.css` (font, dark field, gold accent in both themes, display headings), and only the judge keeps its score plates in its own `styles.css`.
 
 - **Field.** Deep green-black ground `#08150E`, panels `#0E2117`, raised `#11281C`, sunken slots `#040C08`, 1 px rules `#2B4A38`, text `#EEF4EF`, muted `#A9BCB0`, control outlines `#7F998A`. The header band stays NDDU green `#0B5D33`. Every text pair is at least 7.8:1 and every control outline at least 6:1.
 - **Gold.** `#F0B43C` with `#111111` ink, for the active score plate, the primary action, the progress bar and the current navigation item, nothing else.
