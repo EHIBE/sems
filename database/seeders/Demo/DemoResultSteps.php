@@ -46,9 +46,11 @@ use RuntimeException;
 
 final readonly class DemoResultSteps
 {
-    private const int TOP_SCORE_THOUSANDTHS = 9500;
+    private const int TOP_SCORE_THOUSANDTHS = 95000;
 
-    private const int SCORE_GAP_THOUSANDTHS = 1000;
+    private const int SCORE_GAP_THOUSANDTHS = 5000;
+
+    private const int SEAT_GAP_THOUSANDTHS = 500;
 
     public function __construct(
         private SubmitResultAction $submit,
@@ -74,15 +76,12 @@ final readonly class DemoResultSteps
      */
     public function submit(DemoEventRecord $record, ?int $roundId, array $ranks, ?string $forfeit = null, int $photosExpected = 0): ResultVersionData
     {
-        return $this->submit->execute($record->volunteer, new NewResultData(
-            $record->eventId,
-            $roundId,
-            DemoUuid::for($record->spec->name, (string) $roundId, 'submit', (string) $this->nextNumber($record->eventId, $roundId)),
-            null,
-            $record->entries($ranks, $forfeit),
-            null,
-            $photosExpected,
-        ));
+        return $this->submitEntries($record, $roundId, $record->entries($ranks, $forfeit), null, $photosExpected);
+    }
+
+    public function submitRound(DemoEventRecord $record, DemoRoundSpec $round): ResultVersionData
+    {
+        return $this->submitEntries($record, $record->roundId($round->name), $record->entries($round->ranks, $record->spec->forfeit, $round->rawScores), $round->remarks, 0);
     }
 
     /**
@@ -162,28 +161,22 @@ final readonly class DemoResultSteps
         $this->lockEvent->execute($tabulator, $record->eventId);
     }
 
-    /**
-     * @param  array<string, int>  $ranks
-     */
-    public function score(DemoEventRecord $record, DemoJudge $judge, array $ranks, int $entryLimit = PHP_INT_MAX): void
+    public function score(DemoEventRecord $record, DemoRoundSpec $round, DemoJudge $judge, int $seat, int $entryLimit = PHP_INT_MAX): void
     {
-        $roundId = $record->judgedRoundId ?? throw new RuntimeException('The demo event '.$record->spec->name.' has no judged round.');
         $scores = [];
 
-        foreach (array_slice($ranks, 0, $entryLimit, true) as $code => $rank) {
+        foreach (array_slice($round->ranks, 0, $entryLimit, true) as $code => $rank) {
             foreach ($this->criterionIds($record->eventId) as $criterionId) {
-                $scores[] = new ScoreInputData($record->entryId($code), $criterionId, self::TOP_SCORE_THOUSANDTHS - ($rank - 1) * self::SCORE_GAP_THOUSANDTHS);
+                $scores[] = new ScoreInputData($record->entryId($code), $criterionId, self::TOP_SCORE_THOUSANDTHS - ($rank - 1) * self::SCORE_GAP_THOUSANDTHS - $seat * self::SEAT_GAP_THOUSANDTHS);
             }
         }
 
-        $this->saveScores->execute($judge->actor(), new SaveScoresData(new JudgeContext($judge->judgeId, $record->eventId), $roundId, 1, $scores));
+        $this->saveScores->execute($judge->actor(), new SaveScoresData(new JudgeContext($judge->judgeId, $record->eventId), $record->roundId($round->name), 1, $scores));
     }
 
-    public function lockScores(DemoEventRecord $record, DemoJudge $judge): void
+    public function lockScores(DemoEventRecord $record, DemoRoundSpec $round, DemoJudge $judge): void
     {
-        $roundId = $record->judgedRoundId ?? throw new RuntimeException('The demo event '.$record->spec->name.' has no judged round.');
-
-        $this->lockRound->execute($judge->actor(), new LockRoundData(new JudgeContext($judge->judgeId, $record->eventId), $roundId));
+        $this->lockRound->execute($judge->actor(), new LockRoundData(new JudgeContext($judge->judgeId, $record->eventId), $record->roundId($round->name)));
     }
 
     public function latest(DemoEventRecord $record, ?int $roundId = null): ResultVersionData
@@ -195,6 +188,22 @@ final readonly class DemoResultSteps
             ->value('id');
 
         return is_int($id) ? $this->versions->get($id) : throw new RuntimeException('The demo event '.$record->spec->name.' has no result yet.');
+    }
+
+    /**
+     * @param  list<ResultEntryData>  $entries
+     */
+    private function submitEntries(DemoEventRecord $record, ?int $roundId, array $entries, ?string $remarks, int $photosExpected): ResultVersionData
+    {
+        return $this->submit->execute($record->volunteer, new NewResultData(
+            $record->eventId,
+            $roundId,
+            DemoUuid::for($record->spec->name, (string) $roundId, 'submit', (string) $this->nextNumber($record->eventId, $roundId)),
+            null,
+            $entries,
+            $remarks,
+            $photosExpected,
+        ));
     }
 
     /**

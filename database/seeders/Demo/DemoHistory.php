@@ -41,6 +41,10 @@ final readonly class DemoHistory
 
     private const string REOPEN_TIME = '09:00';
 
+    private const int TODAY_ROUNDS_FROM_MINUTES_AGO = 360;
+
+    private const int TODAY_ROUND_GAP_MINUTES = 6;
+
     public function __construct(
         private DemoResultSteps $steps,
         private RecordTieDecisionAction $recordTieDecision,
@@ -87,10 +91,9 @@ final readonly class DemoHistory
         $tasks = [];
 
         foreach ($world->events as $record) {
-            foreach ($record->spec->rounds as $round) {
-                if ($round->day === $day && $round->ranks !== null) {
-                    $tasks[] = [$this->roundTime($world, $record, $round), $this->roundTask($world, $record, $round)];
-                }
+            foreach ($this->roundsOn($record, $day) as $round) {
+                $task = $round->isJudged ? $this->judgedRoundTask($world, $record, $round) : $this->roundTask($world, $record, $round, true);
+                $tasks[] = [$this->endOf($world, $round->session)->addMinutes(self::RESULT_LAG_MINUTES), $task];
             }
 
             if ($record->spec->outcome->isHistory() && $record->spec->outcome !== DemoOutcome::RoundsApproved && $record->spec->finalDay() === $day) {
@@ -197,9 +200,9 @@ final readonly class DemoHistory
                 $at(20);
                 $this->steps->approve($tabulator, $version);
             },
-            DemoOutcome::JudgedReleased => fn (Closure $at) => $this->judged($at, $tabulator, $record, $ranks),
-            DemoOutcome::JudgedLocked => function (Closure $at) use ($tabulator, $record, $ranks): void {
-                $this->judged($at, $tabulator, $record, $ranks);
+            DemoOutcome::JudgedReleased => fn (Closure $at) => $this->judged($at, $tabulator, $record),
+            DemoOutcome::JudgedLocked => function (Closure $at) use ($tabulator, $record): void {
+                $this->judged($at, $tabulator, $record);
                 $at(30);
                 $this->steps->lockEvent($tabulator, $record);
             },
@@ -223,18 +226,51 @@ final readonly class DemoHistory
     }
 
     /**
+     * @return list<DemoRoundSpec> The rounds played on the day, apart from the last judged round, whose tabulation is the final ranking
+     */
+    private function roundsOn(DemoEventRecord $record, int $day): array
+    {
+        $finalRound = $record->spec->finalJudgedRound();
+
+        return array_values(array_filter(
+            $record->spec->rounds,
+            static fn (DemoRoundSpec $round): bool => $round->session->day === $day && $round !== $finalRound,
+        ));
+    }
+
+    /**
      * @return Closure(Closure(int): void): void
      */
-    private function roundTask(DemoWorld $world, DemoEventRecord $record, DemoRoundSpec $round): Closure
+    private function roundTask(DemoWorld $world, DemoEventRecord $record, DemoRoundSpec $round, bool $isApproved): Closure
     {
         $tabulator = $world->cast->tabulator($record->spec->index);
-        $ranks = $round->ranks ?? [];
 
-        return function (Closure $at) use ($tabulator, $record, $round, $ranks): void {
+        return function (Closure $at) use ($tabulator, $record, $round, $isApproved): void {
             $at(0);
-            $version = $this->steps->submit($record, $record->roundId($round->name), $ranks);
+            $version = $this->steps->submitRound($record, $round);
+
+            if (! $isApproved) {
+                return;
+            }
+
             $at(10);
             $version = $this->steps->open($tabulator, $version);
+            $at(20);
+            $this->steps->approve($tabulator, $version);
+        };
+    }
+
+    /**
+     * @return Closure(Closure(int): void): void
+     */
+    private function judgedRoundTask(DemoWorld $world, DemoEventRecord $record, DemoRoundSpec $round): Closure
+    {
+        $tabulator = $world->cast->tabulator($record->spec->index);
+
+        return function (Closure $at) use ($tabulator, $record, $round): void {
+            $this->scoreAndLock($at, $record, $round);
+            $at(10);
+            $version = $this->steps->open($tabulator, $this->steps->latest($record, $record->roundId($round->name)));
             $at(20);
             $this->steps->approve($tabulator, $version);
         };
@@ -248,6 +284,14 @@ final readonly class DemoHistory
         $tasks = [];
         $awaiting = 0;
         $submitted = 0;
+        $minutesAgo = self::TODAY_ROUNDS_FROM_MINUTES_AGO;
+
+        foreach ($world->events as $record) {
+            foreach ($this->roundsOn($record, DemoScenario::TODAY_DAY) as $round) {
+                $tasks[] = [$now->subMinutes($minutesAgo), $this->roundTask($world, $record, $round, $record->spec->outcome !== DemoOutcome::Scheduled)];
+                $minutesAgo -= self::TODAY_ROUND_GAP_MINUTES;
+            }
+        }
 
         foreach ($world->events as $record) {
             $tabulator = $world->cast->tabulator($record->spec->index);
@@ -270,7 +314,7 @@ final readonly class DemoHistory
                     $at(0);
                     $this->steps->submit($record, null, $ranks);
                 },
-                DemoOutcome::JudgingInProgress => fn (Closure $at) => $this->judgingInProgress($at, $record, $ranks),
+                DemoOutcome::JudgingInProgress => fn (Closure $at) => $this->judgingInProgress($at, $record),
                 default => null,
             };
 
@@ -278,7 +322,7 @@ final readonly class DemoHistory
                 continue;
             }
 
-            $minutesAgo = match ($record->spec->outcome) {
+            $eventMinutesAgo = match ($record->spec->outcome) {
                 DemoOutcome::ReleasedToday => 180,
                 DemoOutcome::AwaitingRelease => [70, 40][$awaiting++ % 2],
                 DemoOutcome::UnderReview => 15,
@@ -286,7 +330,7 @@ final readonly class DemoHistory
                 default => 30,
             };
 
-            $tasks[] = [$now->subMinutes($minutesAgo), $task];
+            $tasks[] = [$now->subMinutes($eventMinutesAgo), $task];
         }
 
         return $tasks;
@@ -319,17 +363,10 @@ final readonly class DemoHistory
 
     /**
      * @param  Closure(int): void  $at
-     * @param  array<string, int>  $ranks
      */
-    private function judged(Closure $at, ActorData $tabulator, DemoEventRecord $record, array $ranks): void
+    private function judged(Closure $at, ActorData $tabulator, DemoEventRecord $record): void
     {
-        foreach ($record->judges as $seat => $judge) {
-            $at(-30 + $seat * 5);
-            $this->steps->score($record, $judge, $ranks);
-            $at(-28 + $seat * 5);
-            $this->steps->lockScores($record, $judge);
-        }
-
+        $this->scoreAndLock($at, $record, $this->finalRound($record));
         $at(10);
         $version = $this->steps->open($tabulator, $this->steps->latest($record));
         $at(20);
@@ -338,25 +375,43 @@ final readonly class DemoHistory
 
     /**
      * @param  Closure(int): void  $at
-     * @param  array<string, int>  $ranks
      */
-    private function judgingInProgress(Closure $at, DemoEventRecord $record, array $ranks): void
+    private function scoreAndLock(Closure $at, DemoEventRecord $record, DemoRoundSpec $round): void
     {
+        foreach ($record->judges as $seat => $judge) {
+            $at(-30 + $seat * 5);
+            $this->steps->score($record, $round, $judge, $seat);
+            $at(-28 + $seat * 5);
+            $this->steps->lockScores($record, $round, $judge);
+        }
+    }
+
+    /**
+     * @param  Closure(int): void  $at
+     */
+    private function judgingInProgress(Closure $at, DemoEventRecord $record): void
+    {
+        $round = $this->finalRound($record);
         $lastSeat = count($record->judges) - 1;
 
         foreach ($record->judges as $seat => $judge) {
             $at($seat * 8);
 
             if ($seat === $lastSeat) {
-                $this->steps->score($record, $judge, $ranks, 2);
+                $this->steps->score($record, $round, $judge, $seat, 2);
 
                 continue;
             }
 
-            $this->steps->score($record, $judge, $ranks);
+            $this->steps->score($record, $round, $judge, $seat);
             $at($seat * 8 + 2);
-            $this->steps->lockScores($record, $judge);
+            $this->steps->lockScores($record, $round, $judge);
         }
+    }
+
+    private function finalRound(DemoEventRecord $record): DemoRoundSpec
+    {
+        return $record->spec->finalJudgedRound() ?? throw new RuntimeException('The demo event '.$record->spec->name.' has no judged round.');
     }
 
     /**
@@ -385,17 +440,6 @@ final readonly class DemoHistory
         $last = $record->spec->lastSession();
 
         return $this->endOf($world, $last)->addMinutes(self::RESULT_LAG_MINUTES);
-    }
-
-    private function roundTime(DemoWorld $world, DemoEventRecord $record, DemoRoundSpec $round): CarbonImmutable
-    {
-        foreach ($record->spec->sessions as $session) {
-            if ($session->day === $round->day && $session->label === $round->name) {
-                return $this->endOf($world, $session)->addMinutes(self::RESULT_LAG_MINUTES);
-            }
-        }
-
-        throw new RuntimeException('The demo round '.$round->name.' has no session.');
     }
 
     private function endOf(DemoWorld $world, DemoSessionSpec $session): CarbonImmutable
