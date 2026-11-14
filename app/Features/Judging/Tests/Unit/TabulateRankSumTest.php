@@ -152,5 +152,7 @@ it('refuses an incomplete sheet instead of counting a missing score as zero', fu
         Tabulations::sheet(2, [10 => [1 => 9000]]),
     ]);
 
-    Thrown::by(fn (): TabulationResult => rankSumEngine()->execute($input), InvalidTabulationInputException::class);
+    $exception = Thrown::by(fn (): TabulationResult => rankSumEngine()->execute($input), InvalidTabulationInputException::class);
+
+    expect($exception->problemExtensions())->toBe(['rule' => 'missing_score', 'judge_assignment_id' => 2, 'entry_id' => 11, 'criterion_id' => 1]);
 });
