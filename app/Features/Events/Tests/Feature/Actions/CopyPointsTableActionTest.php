@@ -160,7 +160,7 @@ it('reports an unknown or deleted event as not found', function (): void {
     $deleted->delete();
     $actor = Support::actor(Role::Organizer);
 
-    expect(fn (): mixed => app(CopyPointsTableAction::class)->execute($actor, new CopyPointsTableData($target->id, 999)))->toThrow(ModelNotFoundException::class);
+    expect(fn (): mixed => app(CopyPointsTableAction::class)->execute($actor, new CopyPointsTableData($target->id, $deleted->id + 1)))->toThrow(ModelNotFoundException::class);
     expect(fn (): mixed => app(CopyPointsTableAction::class)->execute($actor, new CopyPointsTableData($target->id, $deleted->id)))->toThrow(ModelNotFoundException::class);
-    expect(fn (): mixed => app(CopyPointsTableAction::class)->execute($actor, new CopyPointsTableData(999, $target->id)))->toThrow(ModelNotFoundException::class);
+    expect(fn (): mixed => app(CopyPointsTableAction::class)->execute($actor, new CopyPointsTableData($deleted->id + 1, $target->id)))->toThrow(ModelNotFoundException::class);
 });

@@ -5,7 +5,8 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
 const BASE = '/judge/';
-const THEME_COLOUR = '#D99625';
+const THEME_COLOUR = '#0B5D33';
+const FIELD_COLOUR = '#08150E';
 const apiTarget = process.env['VITE_API_PROXY'] ?? 'http://127.0.0.1:8000';
 
 export default defineConfig({
@@ -30,14 +31,16 @@ export default defineConfig({
                     'Score intramurals entries and lock your rounds, online or offline.',
                 lang: 'en',
                 theme_color: THEME_COLOUR,
-                background_color: THEME_COLOUR,
+                background_color: FIELD_COLOUR,
                 display: 'standalone',
                 orientation: 'portrait',
                 scope: BASE,
                 start_url: BASE,
             },
             injectManifest: {
-                globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
+                globPatterns: [
+                    '**/*.{js,css,html,svg,png,ico,webmanifest,woff2}',
+                ],
             },
             pwaAssets: {
                 config: true,

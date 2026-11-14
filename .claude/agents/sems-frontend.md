@@ -32,7 +32,7 @@ A plan or a precise task. If a named page, component, route or prop does not exi
 
 ## Design
 
-`DESIGN.md` owns the design and `docs/16-ux-and-ui.md` the screens. Read both before any visual change. The panels and PWAs are "The Infield" (green band, 1px lane rules instead of cards, bib plates). The public pages are the programme look since SEMS-45 (paper, ink, double rules). Gold fills one thing. Team colours are data on a bib stripe or chip, never colour alone. Tokens only (`--sems-*`, `--pub-*`). Light, dark by preference, and dark by choice.
+`DESIGN.md` owns the design and `docs/16-ux-and-ui.md` the screens. Read both before any visual change. The panels are "The Infield" (green band, 1px lane rules instead of cards, bib plates). Both PWAs share the scoreboard look since SEMS-50 (`frontend/packages/ui/src/scoreboard.css`: Big Shoulders Display headings and numerals, a dark green-black field in dark mode, gold as the one accent in both themes); judge score plates live in the judge `styles.css`. The public pages are the programme look since SEMS-45 (paper, ink, double rules). Gold fills one thing. Team colours are data on a bib stripe or chip, never colour alone. Tokens only (`--sems-*`, `--pub-*`). Light, dark by preference, and dark by choice.
 
 ## Rules
 

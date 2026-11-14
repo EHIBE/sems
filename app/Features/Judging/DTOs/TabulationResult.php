@@ -17,23 +17,34 @@ final readonly class TabulationResult
     ) {}
 
     /**
-     * @return array{judge_count: int, denominator: int, entries: list<array{entry_id: int, numerator: int, total_thousandths: int, rank: int, tied: bool}>}
+     * @return array{judge_count: int, denominator: int, entries: list<array{entry_id: int, numerator: int, total_thousandths: int, rank: int, tied: bool, rank_sum?: int}>}
      */
     public function toArray(): array
     {
         return [
             'judge_count' => $this->judgeCount,
             'denominator' => $this->denominator,
-            'entries' => array_map(
-                static fn (TabulatedEntry $entry): array => [
-                    'entry_id' => $entry->entryId,
-                    'numerator' => $entry->numerator,
-                    'total_thousandths' => $entry->totalThousandths,
-                    'rank' => $entry->rank,
-                    'tied' => $entry->isTied,
-                ],
-                $this->entries,
-            ),
+            'entries' => array_map($this->entryArray(...), $this->entries),
         ];
+    }
+
+    /**
+     * @return array{entry_id: int, numerator: int, total_thousandths: int, rank: int, tied: bool, rank_sum?: int}
+     */
+    private function entryArray(TabulatedEntry $entry): array
+    {
+        $row = [
+            'entry_id' => $entry->entryId,
+            'numerator' => $entry->numerator,
+            'total_thousandths' => $entry->totalThousandths,
+            'rank' => $entry->rank,
+            'tied' => $entry->isTied,
+        ];
+
+        if ($entry->rankSum !== null) {
+            $row['rank_sum'] = $entry->rankSum;
+        }
+
+        return $row;
     }
 }

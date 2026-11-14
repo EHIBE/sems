@@ -244,7 +244,7 @@ it('finds an edition by id as a data object and returns null for an unknown id',
     expect($found)->toBeInstanceOf(EditionData::class)
         ->and($found?->name)->toBe('Training run')
         ->and($found?->kind)->toBe(EditionKind::Rehearsal)
-        ->and($current->find(999))->toBeNull();
+        ->and($current->find($edition->id + 1))->toBeNull();
 });
 
 it('returns the active real edition even when the selection points elsewhere', function (): void {

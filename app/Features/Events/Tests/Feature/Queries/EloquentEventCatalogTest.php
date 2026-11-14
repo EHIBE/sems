@@ -55,7 +55,7 @@ it('does not find an unknown or deleted event', function (): void {
     $event->delete();
 
     expect(app(EventCatalog::class)->find($event->id))->toBeNull()
-        ->and(app(EventCatalog::class)->find(999))->toBeNull();
+        ->and(app(EventCatalog::class)->find($event->id + 1))->toBeNull();
 });
 
 it('lists the events of one edition by name', function (): void {
@@ -73,7 +73,7 @@ it('lists the events of one edition by name', function (): void {
 
     expect(array_map(fn (EventData $event): string => $event->name, $events))->toBe(['Badminton', 'Volleyball'])
         ->and($events[0]->categoryName)->toBe('Sports');
-    expect(app(EventCatalog::class)->forEdition(999))->toBe([]);
+    expect(app(EventCatalog::class)->forEdition($other->id + 1))->toBe([]);
 });
 
 it('lists the events of the edition the current edition contract returns', function (): void {
@@ -125,7 +125,7 @@ it('lists the ids of every event of an edition including deleted ones', function
     Event::factory()->forEdition($other->id)->create();
 
     expect(app(EventCatalog::class)->allIdsForEdition($edition->id))->toBe([$first->id, $deleted->id, $last->id])
-        ->and(app(EventCatalog::class)->allIdsForEdition(999))->toBe([]);
+        ->and(app(EventCatalog::class)->allIdsForEdition($other->id + 1))->toBe([]);
 });
 
 it('flags an event of a rehearsal edition and not one of a real edition when it finds an event', function (): void {
@@ -323,7 +323,7 @@ it('returns the points table in integer tenths keyed by rank', function (): void
         ->and($table->eventId)->toBe($event->id)
         ->and($table->tenthsByRank)->toBe([1 => 100, 2 => 75])
         ->and($table->isEmpty())->toBeFalse();
-    expect(app(EventCatalog::class)->pointsTable(999)->isEmpty())->toBeTrue();
+    expect(app(EventCatalog::class)->pointsTable($event->id + 1)->isEmpty())->toBeTrue();
 });
 
 it('reads the entries, sessions and points tables of many events at once, each the same as for the event alone', function (): void {
@@ -345,7 +345,8 @@ it('reads the entries, sessions and points tables of many events at once, each t
     }
 
     $catalog = app(EventCatalog::class);
-    $ids = [$first->id, $second->id, $empty->id, 999, $first->id];
+    $unknownId = $empty->id + 1;
+    $ids = [$first->id, $second->id, $empty->id, $unknownId, $first->id];
 
     expect($catalog->entriesForEvents($ids))->toEqual([$first->id => $catalog->entries($first->id), $second->id => $catalog->entries($second->id)]);
     expect($catalog->sessionsForEvents($ids))->toEqual([$first->id => $catalog->sessions($first->id), $second->id => $catalog->sessions($second->id)]);
@@ -353,7 +354,7 @@ it('reads the entries, sessions and points tables of many events at once, each t
         $first->id => $catalog->pointsTable($first->id),
         $second->id => $catalog->pointsTable($second->id),
         $empty->id => $catalog->pointsTable($empty->id),
-        999 => $catalog->pointsTable(999),
+        $unknownId => $catalog->pointsTable($unknownId),
     ]);
     expect(QueryCounter::during(static fn (): array => $catalog->entriesForEvents($ids)))->toBe(2);
     expect(QueryCounter::during(static fn (): array => $catalog->sessionsForEvents($ids)))->toBe(2);

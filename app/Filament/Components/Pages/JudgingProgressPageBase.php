@@ -181,7 +181,7 @@ abstract class JudgingProgressPageBase extends Page implements HasTable
             'round_id' => $row->roundId,
             'event' => $row->eventName,
             'round' => $row->roundName,
-            'method' => $row->method->isImplemented() ? ucfirst($row->method->value) : 'Not set',
+            'method' => $row->method->isImplemented() ? $row->method->getLabel() : 'Not set',
             'method_is_set' => $row->method->isImplemented(),
             'progress' => $row->progressText(),
             'status' => $row->statusText(),

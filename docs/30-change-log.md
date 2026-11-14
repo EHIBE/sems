@@ -686,3 +686,22 @@ The owner asked to "go over all custom Claude agents in .claude/agents and make 
 | CL-379 | The eight descriptions name one kind of work each and the neighbour that owns the rest, so no two agents claim the same task. Names, models and effort are unchanged (D65) | `.claude/agents/` |
 | CL-380 | Developer onboarding lists each agent's work and the two project skills | [guides/developer-onboarding.md](guides/developer-onboarding.md) |
 | CL-381 | A01 in the security controls named the old `coa_member` role as the only verifier. It now names `tabulator` (D55, D59) | [17-security.md](17-security.md) |
+
+## Z. SEMS-50 COA tabulation table
+
+The owner asked to follow the COA consolidation workbooks in `docs/coa-excel`, to let judges score all teams at once in a table "similar to MS Excel", to give COA one page that shows the progress and the points of every event, and to fix and secure the judging app. The owner answered "use defaults" to the clarification on 2026-11-13 (D67, D68).
+
+| ID | Change | Where |
+|---|---|---|
+| CL-382 | D68: `/docs/coa-excel` is ignored, because the workbooks hold judge names and private sheet links | `.gitignore`, [26-decisions.md](26-decisions.md) |
+| CL-383 | `TabulateRankSum`: each judge ranks the entries by that judge's own weighted total, the lowest sum of ranks wins, a tie goes to the higher mean total, then stays tied. Golden tests replay the COA vocal solo, departmental parade and Marista Superstar sheets. The tabulation output carries `rank_sum` | `app/Features/Judging/Actions/Engines/TabulateRankSum.php`, `app/Features/Judging/DTOs/TabulationResult.php` |
+| CL-384 | `rank_sum` is selectable on the judging setup and tabulates rounds, with "by the rank sum method" in the result remark. The progress page shows the method label | `app/Features/Judging/Enums/JudgeMethod.php`, `TabulateRoundAction.php`, `JudgingSetupFormTrait.php`, `JudgingProgressPageBase.php` |
+| CL-385 | The judge round opens on a score sheet: every entry and criterion in one table, spreadsheet keys, inline invalid cells, read only when locked, the one-entry screen behind each team name | `frontend/apps/judge/src/features/rounds/ScoreSheet.vue`, `sheet.ts`, `RoundView.vue` |
+| CL-386 | Staff judge sheets end each entry with that judge's total in tenths, or "scores missing" | `app/Features/Judging/Support/ProgressBoard.php` |
+| CL-387 | The COA consolidation board at `/tabulator/consolidation` | `app/Filament/Components/Queries/ConsolidationBoard.php`, `app/Filament/Tabulator/Pages/ConsolidationPage.php` |
+| CL-388 | Fixes from the judging audit: a sign-out is no longer undone by a late assignment write (OI-85), a changed combine method tabulates the rounds again, and Escape restores the score a cell had before the edit | `frontend/apps/judge/src/features/auth/`, `app/Features/Judging/Actions/SaveJudgingSetupAction.php`, `RoundTabulator.php`, `ScoreSheet.vue` |
+| CL-389 | OI-164 to OI-167 record the workbook rules SEMS does not model (bonus, deductions, attendance and WOW, Hiyas weighting and categories), and OI-168 to OI-172 the audit suspicions that were not reproduced | [27-open-items.md](27-open-items.md) |
+| CL-390 | Docs: the score sheet and `rank_sum` in the judging rules, FR-JDG-004, 008 and 013, SC-JDG-03 and SC-COA-08, the COA 2026 point system as reference, and the judge and COA guides | [10-judging-rules.md](10-judging-rules.md), [16-ux-and-ui.md](16-ux-and-ui.md), [29-reference-data.md](29-reference-data.md), [guides/](guides/) |
+| CL-391 | Tests: `TabulateRankSumTest`, rank sum cases in `TabulateRoundActionTest` and `SaveJudgingSetupActionTest`, `ConsolidationPageTest` with a query budget, the totals in `JudgingProgressPagesTest`, `sheet.test.ts`, the sheet cases in `rounds.view.test.ts` and the sign-out case in `session.test.ts` | `app/`, `frontend/apps/judge/src/` |
+| CL-392 | Demo data: `DemoIntramuralsSeeder` adds Ballroom Dancing, a judged event today at 7:00 PM in Covered Area 2 beside Sabayang Pagbigkas, with all five teams on the floor at once, three judges `DMO-BRD-J1` to `J3` and no score yet, to show the judge score sheet | [23-runbook.md](23-runbook.md#demo-data) |
+

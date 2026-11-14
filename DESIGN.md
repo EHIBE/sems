@@ -318,7 +318,7 @@ Soft pairs, each `-ink` on its own `-bg`, all tested at 4.5:1: `success-*`, `war
 
 ### Named Rules
 
-**The One Display Face Rule.** Big Shoulders Display appears on the public page only, for numerals, team names, the clock and headings. The PWAs stay on the system stack, the panels on Filament's Inter, and body copy on the public page stays on the system stack.
+**The One Display Face Rule.** Big Shoulders Display appears on the public page and, since SEMS-50, in the judge app, for numerals, team names, the clock and headings. The volunteer app stays on the system stack, the panels on Filament's Inter, and body copy on the public page stays on the system stack.
 
 **The Tabular Rule.** Every score, point total, rank, gap and time uses tabular figures.
 
@@ -326,7 +326,7 @@ Soft pairs, each `-ink` on its own `-bg`, all tested at 4.5:1: `success-*`, `war
 
 The PWAs are one centred column (max 48rem, 16 px side padding, 24 px from 768 px) under a sticky infield header at least 56 px tall, with an optional sticky bottom navigation; safe-area insets are respected. Lists run edge to edge inside the column as lane rows. Below 1024 px this is the whole layout, phones and tablets alike.
 
-From 1024 px (D60) the PWAs have a laptop layout. The header row and the page widen to 72rem with 40 px gutters. When a screen has navigation, the shell becomes a grid: a 15rem side rail on the left (the same `nav` element as the bottom bar, raised surface, a 1 px rule on its inner edge, items sticky under the header) and the page column on the right; the bottom bar is gone, so one `nav` exists at every width. In the DOM the rail stays after `main`, so Tab reaches the page before the rail, as on a phone. Screens without navigation (sign in, privacy, change password) sit in a centred card on the page ground, 28rem wide (42rem for the privacy notice). Account and forfeit stay at 42rem. The home lists (volunteer events, judge rounds) run as two columns of lane rows (`laneGridClasses`). Two screens split into panes: the volunteer result form (3fr entries pane, 2fr sticky pane with remarks, photos and Review) and the judge score entry (2fr criteria, 1fr sticky pane with the total and the entry links). The panes are `display: contents` wrappers on a phone, so the phone order and boxes are unchanged. At 200% zoom a 1280 px laptop falls back to the phone layout.
+From 1024 px (D60) the PWAs have a laptop layout. The header row and the page widen to 72rem with 40 px gutters. When a screen has navigation, the shell becomes a grid: a 15rem side rail on the left (the same `nav` element as the bottom bar, raised surface, a 1 px rule on its inner edge, items sticky under the header) and the page column on the right; the bottom bar is gone, so one `nav` exists at every width. In the DOM the rail stays after `main`, so Tab reaches the page before the rail, as on a phone. Screens without navigation (sign in, privacy, change password) sit in a centred card on the page ground, 28rem wide (42rem for the privacy notice). Account and forfeit stay at 42rem. The home lists (volunteer events, judge rounds) run as two columns of lane rows (`laneGridClasses`). The judge score sheet and review are ruled tables from 1024 px and one panel per entry below it (SEMS-50). Two screens split into panes: the volunteer result form (3fr entries pane, 2fr sticky pane with remarks, photos and Review) and the judge score entry (2fr criteria, 1fr sticky pane with the total and the entry links). The panes are `display: contents` wrappers on a phone, so the phone order and boxes are unchanged. At 200% zoom a 1280 px laptop falls back to the phone layout.
 
 The public page is centred at max 80rem with gutters of 16 px, 24 px from 640 px and 40 px from 1024 px. On phones the five lanes fill the first screen under the header and edition stamp. From 1024 px the field splits into an asymmetric two-column grid (0.85fr to 2.15fr, 4rem gap) with the heading block on the left and the lanes on the right; the recent-results section uses the same split with a sticky heading. Lanes share one subgrid so every lane's finish line sits at the same x. TV mode (`?tv=1`) is full-bleed programme paper (night edition in dark) with five lanes filling the viewport height and every size in `vh`.
 
@@ -367,7 +367,7 @@ Three radii and a circle. Plates (bib plates, rank plates, badges and the sync p
 Square-shouldered, bold and big enough for a thumb in sunlight.
 
 - **Shape:** gently rounded (8px), 2 px border, bold label, at least 44 by 44 px (`md`) or 56 px (`lg`, `icon-lg`).
-- **Primary:** the app accent fill with its edge colour as border: tabulator navy in the volunteer app, gold in the judge app.
+- **Primary:** the app accent fill with its edge colour as border: gold in both PWAs since 2026-11-14 (the volunteer app was tabulator navy).
 - **Secondary:** raised surface, `fg` text, visible `border` outline.
 - **Outline / Ghost / Link:** transparent, accent text and edge, or plain text; link is underlined with a 4 px offset.
 - **Danger / Danger outline:** solid `danger` fill, or `danger` border with `danger-ink` text and a `danger-bg` hover. Sign out in the volunteer app is the danger outline behind a confirm dialog.
@@ -386,6 +386,17 @@ Square-shouldered, bold and big enough for a thumb in sunlight.
 - **PWA bottom nav:** at least 64 px tall; the active item has a 4 px top bar and soft fill in the app accent, bold accent text. From 1024 px the same items are rows in the side rail: icon, label, the count badge at the row end, at least 48 px tall, labels never truncated; the active row has a 1 px accent outline (not a side stripe), soft fill and bold accent text, and `aria-current="page"` as before.
 - **Public header:** since SEMS-45 the programme masthead: paper, ink wordmark and links (underlined 2 px on hover and on the current section or page), outlined 44 px buttons, and a 5 px double ink rule below. Links between the public pages are Inertia visits.
 - **Panel header band:** see below. The active sidebar item is a 10% tint of the organisation accent with the organisation ink at weight 600.
+
+### Judge app: the scoreboard (SEMS-50)
+
+The judge app (`/judge`) left the infield in SEMS-50 for an arena scoreboard. The owner chose the direction on 2026-11-14. The scoreboard is the dark theme: `frontend/apps/judge/src/styles.css` overrides every `--sems-*` token on `:root[data-app]` under the same dark selectors as `palette.css`. The light theme keeps the shared light palette with the same type, plates and gold, and the account screen keeps the appearance switch (owner request, 2026-11-14). Since 2026-11-14 the volunteer app wears the same scoreboard: both apps import `frontend/packages/ui/src/scoreboard.css` (font, dark field, gold accent in both themes, display headings), and only the judge keeps its score plates in its own `styles.css`.
+
+- **Field.** Deep green-black ground `#08150E`, panels `#0E2117`, raised `#11281C`, sunken slots `#040C08`, 1 px rules `#2B4A38`, text `#EEF4EF`, muted `#A9BCB0`, control outlines `#7F998A`. The header band stays NDDU green `#0B5D33`. Every text pair is at least 7.8:1 and every control outline at least 6:1.
+- **Gold.** `#F0B43C` with `#111111` ink, for the active score plate, the primary action, the progress bar and the current navigation item, nothing else.
+- **Type.** Big Shoulders Display (self-hosted, precached by the service worker) for headings, criterion names, positions, totals and score digits; the system stack for body text.
+- **Score plates** (`.score-plate`): a filled score is a white plate (`#F4F7F2`, ink `#08150E`) with the digit in Big Shoulders 800 at 1.875rem (1.625rem from 1024 px), 6 px corners and a small shadow; an empty score is a sunken slot with a 2 px dashed outline; the plate being typed in turns gold; an invalid plate takes the danger pair. The one-entry stepper uses the same plates.
+- **Out of the scale.** Every criterion is scored on the event scale (0 to 10 in the demo), never out of its weight. Each plate carries a muted `/10` beside it, each criterion reads `Out of 10 · 30% of total`, and the sheet and one-entry headers say "Score every criterion out of 10, not out of its weight. The app applies the weights for you." The number comes from the scale maximum, not a constant.
+- **Layout.** From 1024 px the score sheet and the review are ruled tables in one panel with a scoreboard header strip (title, scale, `1/5 entries scored` with the gold bar). Below 1024 px each entry is its own panel: position, bib, name and total on top, then one labelled plate per criterion, two or three to a row, with no sideways scroll down to 320 px.
 
 ### Public pages: the varsity programme (SEMS-45)
 
@@ -463,7 +474,7 @@ Movement uses `transform` and `opacity`; the public page also draws lines with `
 ### Don't:
 
 - **Don't** set text in raw gold or in SSG yellow; use `accent-ink`, `accent-soft-ink` or the panel's ink.
-- **Don't** use Big Shoulders Display outside the public page, and don't load any other web font.
+- **Don't** use Big Shoulders Display outside the public page and the judge app, and don't load any other web font.
 - **Don't** add coloured side stripes thicker than 1 px, glass or backdrop blur, glows, gradient text or hard offset shadows.
 - **Don't** add eyebrow or kicker labels, uppercase letter-spaced micro labels, or section numbers.
 - **Don't** use emoji or Unicode glyphs as icons: lucide in the kit and PWAs, inline SVG on the public page, Heroicons in Filament.

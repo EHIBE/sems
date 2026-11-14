@@ -19,7 +19,7 @@ After five wrong PINs in a row the handle is blocked for 15 minutes. SSG or JPG 
 | Screen | What it is for |
 |---|---|
 | **My rounds** (home) | The rounds you judge. With only one round, the app opens it directly |
-| Round | The list of entries, and which ones you have scored |
+| Round | The **score sheet**: every entry of the round in one table, one row per entry and one column per criterion, with your total at the end of each row. Use it when all teams perform at the same time. Tap a team name to score it on its own screen |
 | Score entry | One score per criterion, inside the scale SSG set (for example 0 to 10 in steps of 0.5). The total shows against the real maximum |
 | Review | Your scores for the whole round, then **Lock this round?** |
 | **Unsent scores** | Scores waiting for a signal. They send by themselves when you are back online |
@@ -29,7 +29,7 @@ On a laptop or a wide window the menu moves from the bottom of the screen to the
 
 ## Scoring
 
-1. Score every entry. You can change a score any time before you lock.
+1. Score every entry. On the score sheet, type a score and press Enter to go down or Tab to go across, as in a spreadsheet. A score outside the scale is outlined in red and is not saved; press Escape to undo it. You can change a score any time before you lock.
 2. Open the review, check every entry, then lock. **Locking is final.** After that, only COA can unlock your round, with a written reason.
 3. If COA unlocks it, change what is needed and lock again.
 

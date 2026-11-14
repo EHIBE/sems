@@ -65,7 +65,7 @@ it('tells whether a round belongs to an event', function (): void {
 
     expect($rounds->belongsToEvent($round->id, 7))->toBeTrue()
         ->and($rounds->belongsToEvent($round->id, 8))->toBeFalse()
-        ->and($rounds->belongsToEvent(404, 7))->toBeFalse();
+        ->and($rounds->belongsToEvent($round->id + 1, 7))->toBeFalse();
 });
 
 it('lists the rounds of many events in one query, each the same as for the event alone', function (): void {

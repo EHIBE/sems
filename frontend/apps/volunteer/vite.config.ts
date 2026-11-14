@@ -37,7 +37,9 @@ export default defineConfig({
                 start_url: BASE,
             },
             injectManifest: {
-                globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
+                globPatterns: [
+                    '**/*.{js,css,html,svg,png,ico,webmanifest,woff2}',
+                ],
             },
             pwaAssets: {
                 config: true,

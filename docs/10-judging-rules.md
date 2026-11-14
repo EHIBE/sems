@@ -7,7 +7,7 @@
 | Owns IDs | Rules `JR-01` to `JR-05`. Requirements are `FR-JDG-*` in [02-functional-requirements.md](02-functional-requirements.md) |
 | Decisions | D8, D15, D26, D28, D32 in [26-decisions.md](26-decisions.md) |
 | Related | [09-scoring-rules.md](09-scoring-rules.md), [08-api.md](08-api.md), [07-data-model.md](07-data-model.md), [11-verification-and-audit.md](11-verification-and-audit.md) |
-| Status | **The combining formula is not decided** (OI-01, OI-02). Only `average` is built. Checked 2026-11-01. History in [30-change-log.md](30-change-log.md) section L |
+| Status | **The combining formula is chosen per event by SSG** (OI-01, OI-02). `average` and `rank_sum` are built (D67). Checked 2026-11-13. History in [30-change-log.md](30-change-log.md) sections L and Z |
 
 ## Model
 
@@ -35,9 +35,9 @@ All methods end in one ranking per round. Totals are on a 0 to 100 scale (weight
 |---|---|---|
 | `average` | For each entry and criterion, take the mean across judges. Weighted total = sum over criteria of (mean / scale maximum x weight). Rank by total, higher first | Ships in MVP. SSG still has to pick it (OI-01) |
 | `trimmed_mean` | As `average`, but drop the highest and lowest judge value per entry and criterion when there are 5 or more judges | R2. SSG still has to pick it (OI-01) |
-| `rank_sum` | Each judge ranks entries by that judge's own weighted total. The entry with the lowest sum of ranks wins. A tie falls back to the higher mean total, then to a COA decision | R2. SSG still has to pick it (OI-01) |
+| `rank_sum` | Each judge ranks entries by that judge's own weighted total, with standard competition ranking for a judge's own tie. The entry with the lowest sum of ranks wins. A tie falls back to the higher mean total, then stays tied for the event tie policy and a COA decision. This is the "sum of ranks" of the COA 2026 academic, socio-cultural and booth sheets, and the golden tests replay three of them | Built in SEMS-50 (`TabulateRankSum`, D67). SSG still has to pick it (OI-01) |
 
-**Do not choose for SSG.** Every judged event shows "Method: not set" until SSG picks one (`JudgeMethod::Unset`). The requirement is that the engine supports all three. As built only `average` is implemented (`TabulateAverage`). The SSG form shows `trimmed_mean` and `rank_sum` as "not available yet", and tabulation refuses them and `unset` (JR-05, OI-01).
+**Do not choose for SSG.** Every judged event shows "Method: not set" until SSG picks one (`JudgeMethod::Unset`). The requirement is that the engine supports all three. As built `average` (`TabulateAverage`) and `rank_sum` (`TabulateRankSum`, which reuses `TabulateAverage` per judge and for the tie fallback) are implemented. The SSG form shows `trimmed_mean` as "not available yet", and tabulation refuses it and `unset` (JR-05, OI-01). A rank sum tabulation stores each entry's `rank_sum` in the tabulation output, and the result remark names the method.
 
 | ID | Engine rule |
 |---|---|
@@ -51,8 +51,21 @@ All methods end in one ranking per round. Totals are on a 0 to 100 scale (weight
 
 1. A judge token can read the judge's own scores and the round's entry list. Nothing else (FR-JDG-006, FR-JDG-014).
 2. Staff views (SSG, COA, TVP) show scores per judge handle. This follows D8. Whether COA wants handles next to scores is OI-20. If not, a setting can mask handles in COA and TVP views.
-3. Judges are never shown ranks or totals before they lock, and never other judges' data at any time.
+3. Judges are never shown ranks, a total across judges or another judge's data at any time. A judge sees only that judge's own weighted total per entry, on the score sheet and the entry screen (D67).
 4. Progress ("3 of 5 judges locked") is visible to SSG, COA and TVP and never to judges (FR-JDG-013).
+
+## Score sheet (SEMS-50)
+
+The round opens on one table that holds every entry of the round (D67). It serves events where all teams perform at once, such as ballroom dancing.
+
+| Element | Rule |
+|---|---|
+| Rows | One per entry in order of performance, with the bib position, team code and name frozen on the left. The name opens the one-entry screen |
+| Columns | One per criterion with its weight ("Technique (40%)"), then the judge's own total |
+| Typing | A cell takes a number inside the scale and on its step. A bad value is outlined with its reason and is never saved. Escape restores the saved value |
+| Keys | Enter moves down, Shift+Enter up, Tab and Shift+Tab across, the arrow keys between cells (left and right only at the edge of the typed value) |
+| Saving | The same draft, debounce and outbox as the entry screen, so the sheet works offline and sends one batch per round revision |
+| Locked | The cells are read only |
 
 ## Lock, unlock and revisions
 

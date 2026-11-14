@@ -83,6 +83,7 @@ describe('forfeit report (SC-VOL-09, FR-VOL-013)', () => {
         expect(text).toContain('Which team?');
         expect(text).toContain('Reason');
         expect(text).toContain('Photo (optional)');
+        expect(text).toContain('Up to 1 photo.');
         expect(text).toContain('Choose the team');
         expect(html).toContain('<textarea');
         expect(html).toContain('capture="environment"');

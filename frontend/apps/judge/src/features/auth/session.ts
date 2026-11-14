@@ -156,7 +156,10 @@ export function createSessionController(deps: SessionDeps): SessionController {
         expire,
 
         async rememberAssignment(session, assignmentId) {
-            if (session.assignmentId === assignmentId) {
+            if (
+                session.assignmentId === assignmentId ||
+                deps.tokens.get() !== session.token
+            ) {
                 return session;
             }
 

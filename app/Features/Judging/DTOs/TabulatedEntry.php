@@ -12,5 +12,6 @@ final readonly class TabulatedEntry
         public int $totalThousandths,
         public int $rank,
         public bool $isTied,
+        public ?int $rankSum = null,
     ) {}
 }

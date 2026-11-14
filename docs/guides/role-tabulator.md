@@ -17,6 +17,7 @@ Sign in at `/tabulator` with the email and password JPG gave you. You change the
 | Verification | **Verification queue** | Results waiting for you, oldest first. The age colour turns amber at half the time limit and red at the limit (30 minutes unless JPG changes it) |
 | Verification | **Event lifecycle** | Each event's state, and **Lock event** when it is finished |
 | Verification | Review (opens from the queue) | The result, the score-sheet photo and the actions |
+| Results | **Consolidation board** | Every scored event in one table, like the COA summary sheet: its status (judging progress, submitted, approved, locked), each team's place and points, a total per category and the overall standing. Official and Projected tabs. **Judge totals** shows each judge's scores and total for a judged event, with missing scores marked. It refreshes every 10 seconds |
 | Results | **Standings** | Official and projected standings. Record a tie decision, or recompute |
 | Events | **Events** | Read only, except the **Volunteers** tab, where you assign volunteers to the event and mark one primary |
 | Judging | **Judging progress** | Which judges have locked. Unlock a judge's round, or enter a missing judge's scores from the paper tally |

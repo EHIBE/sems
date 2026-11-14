@@ -267,7 +267,7 @@ it('returns only the assignments of the volunteer and skips deleted events', fun
     );
 
     expect($names)->toBe(['Mine'])
-        ->and(app(EventsForVolunteer::class)->assignments(999))->toBe([]);
+        ->and(app(EventsForVolunteer::class)->assignments($other->id + 1))->toBe([]);
 });
 
 it('ignores deleted sessions when it sorts an event into a bucket', function (): void {
@@ -293,7 +293,7 @@ it('tells whether a volunteer is assigned to an event', function (): void {
     expect($contract->isAssigned($volunteer->id, $event->id))->toBeTrue()
         ->and($contract->isAssigned($other->id, $event->id))->toBeFalse()
         ->and($contract->isAssigned($volunteer->id, $deleted->id))->toBeFalse()
-        ->and($contract->isAssigned($volunteer->id, 999))->toBeFalse();
+        ->and($contract->isAssigned($volunteer->id, $deleted->id + 1))->toBeFalse();
 });
 
 it('lists the volunteers assigned to an event, lowest user id first', function (): void {
@@ -445,7 +445,7 @@ it('returns the full event detail of an assigned event only', function (): void 
         ->and($detail?->entries[0]->teamCode)->toBe('BC')
         ->and($detail?->pointsTable->tenthsByRank)->toBe([1 => 100]);
     expect(app(EventsForVolunteer::class)->find($other->id, $event->id))->toBeNull()
-        ->and(app(EventsForVolunteer::class)->find($volunteer->id, 999))->toBeNull();
+        ->and(app(EventsForVolunteer::class)->find($volunteer->id, $event->id + 1))->toBeNull();
 });
 
 it('returns no detail for a deleted event', function (): void {

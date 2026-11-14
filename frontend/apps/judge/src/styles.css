@@ -1,14 +1,86 @@
 @import 'tailwindcss';
 @import '@sems/ui/tokens.css';
+@import '@sems/ui/scoreboard.css';
 
-@layer base {
-    html,
-    body,
-    #app {
-        min-height: 100dvh;
+@layer components {
+    .score-plate {
+        height: 3.5rem;
+        border-radius: 0.375rem;
+        border: 2px solid var(--sems-lane);
+        background: var(--sems-bib);
+        color: var(--sems-bib-ink);
+        font-family: var(--font-display);
+        font-size: 1.875rem;
+        font-weight: 800;
+        line-height: 1;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+        box-shadow: 0 1px 2px var(--sems-shadow);
+        transition:
+            background-color 120ms var(--ease-sems),
+            border-color 120ms var(--ease-sems);
     }
 
-    body {
-        overscroll-behavior-y: none;
+    .score-plate:placeholder-shown {
+        background: var(--sems-sunken);
+        border: 2px dashed var(--sems-border);
+        box-shadow: none;
     }
+
+    .score-plate:focus-visible {
+        background: var(--sems-lead);
+        color: var(--sems-lead-ink);
+        border-color: var(--sems-lead);
+        outline: 3px solid var(--sems-fg);
+        outline-offset: 2px;
+    }
+
+    .score-plate[aria-invalid='true'] {
+        background: var(--sems-danger-bg);
+        color: var(--sems-danger-ink);
+        border: 2px solid var(--sems-danger);
+    }
+
+    .score-plate:read-only {
+        cursor: default;
+    }
+
+    .score-plate:read-only:placeholder-shown {
+        border-style: solid;
+        border-color: var(--sems-border-subtle);
+    }
+
+    @media (min-width: 64rem) {
+        .score-plate {
+            height: 3rem;
+            font-size: 1.625rem;
+        }
+    }
+}
+
+[data-testid='criteria'] input[role='spinbutton'] {
+    border-color: var(--sems-lane);
+    background: var(--sems-bib);
+    color: var(--sems-bib-ink);
+    font-family: var(--font-display);
+    font-size: 2.25rem;
+    line-height: 1;
+}
+
+[data-testid='criteria'] input[role='spinbutton']:not([aria-valuenow]) {
+    border: 2px dashed var(--sems-border);
+    background: var(--sems-sunken);
+    color: var(--sems-fg);
+}
+
+[data-testid='criteria'] input[role='spinbutton']:focus-visible {
+    border-color: var(--sems-lead);
+    background: var(--sems-lead);
+    color: var(--sems-lead-ink);
+}
+
+[data-testid='criteria'] input[role='spinbutton'][aria-invalid='true'] {
+    border: 2px solid var(--sems-danger);
+    background: var(--sems-danger-bg);
+    color: var(--sems-danger-ink);
 }

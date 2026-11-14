@@ -63,7 +63,7 @@ it('finds one volunteer, including an inactive one, and nobody else', function (
     expect($list->find($inactive->id))->toEqual(new VolunteerData($inactive->id, 'Ina', 'ina', null, false))
         ->and($list->find($staff->id))->toBeNull()
         ->and($list->find($gone->id))->toBeNull()
-        ->and($list->find(9999))->toBeNull();
+        ->and($list->find($gone->id + 1))->toBeNull();
 });
 
 it('looks volunteers up by id keyed by id in one query', function (): void {
@@ -72,7 +72,7 @@ it('looks volunteers up by id keyed by id in one query', function (): void {
     $staff = User::factory()->tabulator()->create();
 
     DB::enableQueryLog();
-    $found = app(VolunteerList::class)->byIds([$two->id, $one->id, $staff->id, 9999]);
+    $found = app(VolunteerList::class)->byIds([$two->id, $one->id, $staff->id, $staff->id + 1]);
     $queries = count(DB::getQueryLog());
     DB::disableQueryLog();
 
@@ -93,7 +93,7 @@ it('returns the actor data of an account, including a deactivated or deleted one
     expect($lookup->find($active->id))->toEqual(new ActorData(ActorKind::User, $active->id, Role::Tabulator, 'Cora'))
         ->and($lookup->find($inactive->id))->toEqual(new ActorData(ActorKind::User, $inactive->id, Role::Volunteer, 'Ina'))
         ->and($lookup->find($gone->id))->toEqual(new ActorData(ActorKind::User, $gone->id, Role::Publication, 'Tomas'))
-        ->and($lookup->find(9999))->toBeNull();
+        ->and($lookup->find($gone->id + 1))->toBeNull();
 });
 
 it('looks actors up by id keyed by id in one query and skips unknown ids', function (): void {

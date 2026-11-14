@@ -82,7 +82,7 @@ const round = useRoundStore();
 
         <SaveLine
             v-if="saveLine && round.phase !== 'locked'"
-            class="border-lane border-t pt-3"
+            class="border-lane not-first:border-t not-first:pt-3"
         />
     </div>
 </template>

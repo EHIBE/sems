@@ -114,7 +114,7 @@ it('does nothing for an account that is already inactive', function (): void {
 it('does not find an account that does not exist', function (): void {
     $officer = Support::userWithRole(Role::Tabulator);
 
-    expect(fn () => app(DeactivateAccountAction::class)->execute($officer->toActorData(), new AccountTargetData(9999)))
+    expect(fn () => app(DeactivateAccountAction::class)->execute($officer->toActorData(), new AccountTargetData($officer->id + 1)))
         ->toThrow(ModelNotFoundException::class);
 });
 

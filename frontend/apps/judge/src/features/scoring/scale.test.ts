@@ -6,6 +6,7 @@ import {
     formatScore,
     formatThousandths,
     parseScoreText,
+    scaleMaximum,
     scaleOf,
     scoreIssueMessage,
     stepperRulesOf,
@@ -194,5 +195,10 @@ describe('formatting', () => {
             step: 0.5,
             decimals: 1,
         });
+    });
+
+    it('names the scale maximum without trailing zeros', () => {
+        expect(scaleMaximum(scaleFor(0, 10, 0.5))).toBe('10');
+        expect(scaleMaximum(scaleFor(1, 7.5, 0.25))).toBe('7.5');
     });
 });
