@@ -24,7 +24,7 @@ it('lists the events of one edition by name for the event rank rule', function (
     $options = app(TieBreakParameterOptions::class)->events($edition->id);
 
     expect($options)->toBe([$basketball->id => 'Basketball', $chess->id => 'Chess'])
-        ->and(app(TieBreakParameterOptions::class)->events(999))->toBe([]);
+        ->and(app(TieBreakParameterOptions::class)->events($other->id + 1))->toBe([]);
 });
 
 it('lists the categories for the category points rule', function (): void {
@@ -46,7 +46,7 @@ it('checks that an event belongs to an edition', function (): void {
     expect($options->eventBelongsToEdition($event->id, $edition->id))->toBeTrue()
         ->and($options->eventBelongsToEdition($event->id, $other->id))->toBeFalse()
         ->and($options->eventBelongsToEdition($deleted->id, $edition->id))->toBeFalse()
-        ->and($options->eventBelongsToEdition(999, $edition->id))->toBeFalse();
+        ->and($options->eventBelongsToEdition($deleted->id + 1, $edition->id))->toBeFalse();
 });
 
 it('checks that a category exists', function (): void {

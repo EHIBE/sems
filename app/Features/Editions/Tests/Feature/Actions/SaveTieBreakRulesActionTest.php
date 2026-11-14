@@ -209,11 +209,11 @@ it('turns an event removed during the save into a validation problem and rolls t
 });
 
 it('reports an unknown edition as not found without auditing', function (): void {
-    TieBreakScene::build();
+    $scene = TieBreakScene::build();
 
     $attempt = fn (): mixed => app(SaveTieBreakRulesAction::class)->execute(
         Users::actor(Role::Organizer),
-        Inputs::tieBreakRules(999, [Inputs::rule(1, TieRuleType::TotalPoints)]),
+        Inputs::tieBreakRules($scene->otherEditionId + 1, [Inputs::rule(1, TieRuleType::TotalPoints)]),
     );
 
     $exception = Thrown::by($attempt, EditionNotFoundException::class);

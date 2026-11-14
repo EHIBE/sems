@@ -55,8 +55,8 @@ it('refuses an edition that does not exist and keeps the earlier selection', fun
     $action = app(SelectEditionAction::class);
     $action->execute($actor, $edition->id);
 
-    $attempt = function () use ($action, $actor): void {
-        $action->execute($actor, 999);
+    $attempt = function () use ($action, $actor, $edition): void {
+        $action->execute($actor, $edition->id + 1);
     };
 
     $exception = Thrown::by($attempt, EditionNotFoundException::class);

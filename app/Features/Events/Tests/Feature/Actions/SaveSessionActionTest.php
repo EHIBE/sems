@@ -189,6 +189,6 @@ it('reports an unknown event or a session of another event as not found', functi
     $session = EventSession::factory()->create();
     $actor = Support::actor(Role::Organizer);
 
-    expect(fn (): mixed => app(SaveSessionAction::class)->execute($actor, sessionInput(999)))->toThrow(ModelNotFoundException::class);
+    expect(fn (): mixed => app(SaveSessionAction::class)->execute($actor, sessionInput($session->event_id + 1)))->toThrow(ModelNotFoundException::class);
     expect(fn (): mixed => app(SaveSessionAction::class)->execute($actor, sessionInput($other->id, $session->id)))->toThrow(ModelNotFoundException::class);
 });
