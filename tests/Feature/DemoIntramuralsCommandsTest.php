@@ -68,28 +68,27 @@ it('approves the result under review first, then opens the oldest submitted resu
     expect(demoFinalState('Campus Patrol'))->toBe('approved');
     expect(demoFinalState('Tanghal Tula'))->toBe('submitted');
 
-    expect(demoCommand('sems:demo:advance')->expectsOutputToContain('opened the final ranking of Tanghal Tula')->run())->toBe(0);
-    expect(demoFinalState('Tanghal Tula'))->toBe('under_review');
-    expect(demoFinalState('Dramatic Skit'))->toBe('submitted');
+    expect(demoCommand('sems:demo:advance')->expectsOutputToContain('opened the Semifinals result of Basketball (Men)')->run())->toBe(0);
+    expect(demoFinalState('Tanghal Tula'))->toBe('submitted');
     expect(DB::table('verification_claims')->count())->toBe(1);
 });
 
 it('finishes the judged round in progress before it starts a new event', function (): void {
     seed(DemoIntramuralsSeeder::class);
 
-    foreach (range(1, 5) as $step) {
+    foreach (range(1, 21) as $step) {
         demoCommand('sems:demo:advance')->run();
     }
 
     expect(DB::table('result_versions')->whereIn('state', ['submitted', 'under_review'])->count())->toBe(0);
 
-    demoCommand('sems:demo:advance')->expectsOutputToContain('Judge DMO-SBP-J3 scored and locked Sabayang Pagbigkas')->run();
+    demoCommand('sems:demo:advance')->expectsOutputToContain('Judge DMO-SBP-J3 scored and locked the Academic and Literary Night of Sabayang Pagbigkas')->run();
 
     expect(demoFinalState('Sabayang Pagbigkas'))->toBe('submitted');
-    expect(DB::table('tabulations')->count())->toBe(3);
+    expect(DB::table('tabulations')->count())->toBe(7);
 });
 
-it('plays the rest of the intramurals to the end through the real Actions', function (): void {
+it('plays the rest of Vivo Marista, rounds, final rankings and locks, to the end through the real Actions', function (): void {
     seed(DemoIntramuralsSeeder::class);
 
     $kernel = resolve(Kernel::class);
@@ -100,12 +99,14 @@ it('plays the rest of the intramurals to the end through the real Actions', func
         $last = $kernel->call('sems:demo:advance', [], $buffer);
         $output = $buffer->fetch();
         $steps++;
-    } while (! str_contains($output, DemoAdvancer::NOTHING_LEFT) && $steps < 400);
+    } while (! str_contains($output, DemoAdvancer::NOTHING_LEFT) && $steps < 1000);
 
     expect($last)->toBe(0);
     expect(str_contains($output, DemoAdvancer::NOTHING_LEFT))->toBeTrue();
     expect(DB::table('events')->where('is_scored', true)->whereNull('official_version_id')->count())->toBe(0);
     expect(DB::table('result_versions')->whereIn('state', ['submitted', 'under_review'])->count())->toBe(0);
+    expect(DB::table('result_versions')->whereNull('round_id')->where('state', 'locked')->count())->toBe(59);
+    expect(DB::table('rounds')->whereNotIn('id', DB::table('result_versions')->whereNotNull('round_id')->select('round_id'))->count())->toBe(9);
 });
 
 it('refuses to advance outside local and testing, or without an active demo edition', function (): void {
@@ -130,7 +131,7 @@ it('purges the demo results, closes the edition, clears the demo notice and deac
     expect(DB::table('published_snapshots')->count())->toBe(0);
     expect(DB::table('tie_decisions')->count())->toBe(0);
     expect(DB::table('editions')->where('kind', 'real')->value('status'))->toBe('closed');
-    expect(DB::table('events')->count())->toBe(60 + $rehearsalEvents);
+    expect(DB::table('events')->count())->toBe(66 + $rehearsalEvents);
     expect(DB::table('users')->where('username', 'like', 'demo.%')->where('active', true)->pluck('username')->all())->toBe(['demo.jpg']);
     expect(DB::table('users')->where('username', 'like', 'rehearsal.%')->where('active', true)->count())->toBe(9);
     expect(resolve(SettingsReader::class)->string(SettingKey::PrivacyNotice))->toBe('');
@@ -146,6 +147,6 @@ it('refuses to purge outside local and testing and changes nothing', function ()
     Config::set('app.env', 'production');
 
     expect(demoCommand('sems:demo:purge', ['--force' => true])->run())->toBe(1);
-    expect(DB::table('result_versions')->count())->toBe(31);
+    expect(DB::table('result_versions')->count())->toBe(92);
     expect(DB::table('editions')->where('kind', 'real')->value('status'))->toBe('active');
 });

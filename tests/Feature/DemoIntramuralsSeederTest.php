@@ -10,6 +10,7 @@ use App\Features\Standings\Contracts\StandingsQuery;
 use App\Features\Standings\DTOs\StandingsData;
 use App\Features\Standings\Enums\StandingView;
 use App\Features\Submissions\Models\ResultVersion;
+use App\Features\Verification\Exceptions\LockBlockedException;
 use App\Shared\Authorization\ActorData;
 use App\Shared\Settings\Branding;
 use App\Shared\Settings\SettingKey;
@@ -17,7 +18,12 @@ use App\Shared\Settings\SettingsReader;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\Demo\DemoEventSpec;
+use Database\Seeders\Demo\DemoGuard;
+use Database\Seeders\Demo\DemoResultSteps;
+use Database\Seeders\Demo\DemoRoundSpec;
 use Database\Seeders\Demo\DemoScenario;
+use Database\Seeders\Demo\DemoWorldLoader;
 use Database\Seeders\DemoIntramuralsSeeder;
 use Database\Seeders\DemoRehearsalSeeder;
 use Illuminate\Auth\AuthManager;
@@ -98,36 +104,56 @@ function demoVersionState(string $event, int $versionNumber = 1): ?string
     return is_string($state) ? $state : null;
 }
 
-it('seeds one active real demo edition with the merged schedule, accounts and judges', function (): void {
+it('seeds one active Vivo Marista demo edition with the merged schedule, rounds, tiers, accounts and judges', function (): void {
     seed(DemoIntramuralsSeeder::class);
 
     expect(DB::table('editions')->where('kind', 'real')->where('status', 'active')->pluck('name')->all())->toBe([DemoScenario::EDITION_NAME]);
-    expect(DB::table('events')->count())->toBe(60);
-    expect(DB::table('events')->where('is_scored', true)->count())->toBe(53);
-    expect(DB::table('events')->where('is_judged', true)->count())->toBe(6);
-    expect(DB::table('event_sessions')->count())->toBe(94);
-    expect(DB::table('event_entries')->count())->toBe(300);
+    expect(DB::table('events')->count())->toBe(66);
+    expect(DB::table('events')->where('is_scored', true)->count())->toBe(59);
+    expect(DB::table('events')->where('is_judged', true)->count())->toBe(9);
+    expect(DB::table('events')->where('is_judged', true)->where('round_rule', 'last_round_only')->count())->toBe(9);
+    expect(DB::table('event_sessions')->count())->toBe(172);
+    expect(DB::table('event_entries')->count())->toBe(330);
     expect(DB::table('event_entries')->whereNotNull('participant_names')->count())->toBe(0);
-    expect(DB::table('points_table_rows')->count())->toBe(265);
-    expect(DB::table('volunteer_assignments')->count())->toBe(53);
-    expect(DB::table('rounds')->count())->toBe(10);
-    expect(DB::table('judging_setups')->where('method', 'average')->count())->toBe(6);
-    expect(DB::table('criteria')->count())->toBe(18);
-    expect(DB::table('judge_assignments')->count())->toBe(18);
+    expect(DB::table('points_table_rows')->count())->toBe(295);
+    expect(DB::table('points_table_rows')->where('rank', 1)->where('points', 2500)->count())->toBe(2);
+    expect(DB::table('points_table_rows')->where('rank', 1)->where('points', 1000)->count())->toBe(32);
+    expect(DB::table('points_table_rows')->where('rank', 1)->where('points', 500)->count())->toBe(25);
+    expect(DB::table('points_table_rows')->where('rank', 5)->where('points', 1775)->count())->toBe(2);
+    expect(DB::table('volunteer_assignments')->count())->toBe(59);
+    expect(DB::table('rounds')->count())->toBe(142);
+    expect(DB::table('rounds')->where('kind', 'judged')->count())->toBe(21);
+    expect(DB::table('judging_setups')->where('method', 'average')->count())->toBe(3);
+    expect(DB::table('judging_setups')->where('method', 'rank_sum')->count())->toBe(6);
+    expect(DB::table('criteria')->count())->toBe(36);
+    expect(DB::table('judge_assignments')->count())->toBe(34);
     expect(DB::table('users')->where('username', 'like', 'demo.%')->count())->toBe(18);
     expect(DB::table('users')->where('username', 'like', 'demo.%')->where('role', 'volunteer')->count())->toBe(10);
     expect(DB::table('tie_break_rules')->orderBy('position')->pluck('rule_type')->all())->toBe(['total_points', 'manual']);
 });
 
+function demoRoundState(string $event, string $round): ?string
+{
+    $state = DB::table('result_versions')
+        ->join('rounds', 'rounds.id', '=', 'result_versions.round_id')
+        ->join('events', 'events.id', '=', 'rounds.event_id')
+        ->where('events.name', $event)
+        ->where('rounds.name', $round)
+        ->orderByDesc('result_versions.version_number')
+        ->value('result_versions.state');
+
+    return is_string($state) ? $state : null;
+}
+
 it('covers every result state the demo promises through the real transitions', function (): void {
     seed(DemoIntramuralsSeeder::class);
 
     expect(demoStates())->toBe([
-        'approved' => 21,
+        'approved' => 72,
         'discarded' => 1,
-        'locked' => 2,
+        'locked' => 4,
         'rejected' => 1,
-        'submitted' => 2,
+        'submitted' => 10,
         'superseded' => 3,
         'under_review' => 1,
     ]);
@@ -138,18 +164,26 @@ it('covers every result state the demo promises through the real transitions', f
     expect(demoVersionState('Barrio Fiesta'))->toBe('superseded');
     expect(demoVersionState('Barrio Fiesta', 2))->toBe('approved');
     expect(demoVersionState('Pickleball', 2))->toBe('discarded');
-    expect(demoVersionState('Table Tennis'))->toBe('superseded');
+    expect(demoVersionState('Table Tennis (Men)'))->toBe('superseded');
     expect(demoVersionState('Alotanay'))->toBe('locked');
     expect(demoVersionState('Dance Battle Rumble'))->toBe('locked');
     expect(demoVersionState('Campus Patrol'))->toBe('under_review');
     expect(DB::table('verification_claims')->count())->toBe(1);
     expect(DB::table('forfeit_reports')->where('status', 'confirmed')->count())->toBe(1);
     expect(DB::table('tie_decisions')->count())->toBe(1);
-    expect(DB::table('tabulations')->count())->toBe(2);
-    expect(DB::table('judge_round_locks')->count())->toBe(8);
+    expect(DB::table('tabulations')->count())->toBe(6);
+    expect(DB::table('judge_round_locks')->count())->toBe(28);
     expect(DB::table('verification_decisions')->where('decision', 'photo_waived')->count())->toBe(1);
     expect(DB::table('verification_decisions')->where('decision', 'note')->count())->toBe(1);
-    expect(DB::table('result_versions')->whereNotNull('round_id')->where('state', 'approved')->count())->toBe(2);
+    expect(DB::table('result_versions')->whereNotNull('round_id')->where('state', 'approved')->count())->toBe(51);
+    expect(DB::table('result_versions')->whereNotNull('round_id')->where('state', 'submitted')->count())->toBe(8);
+    expect(demoRoundState('Basketball (Men)', 'Elimination Day 2'))->toBe('approved');
+    expect(demoRoundState('Basketball (Men)', 'Semifinals'))->toBe('submitted');
+    expect(demoRoundState('Badminton (Men)', 'Championship'))->toBeNull();
+    expect(demoRoundState('Hiyas ng NDDU: Binibini', 'Talent Show'))->toBe('approved');
+    expect(demoRoundState('Hiyas ng NDDU: Binibini', 'Final Q and A'))->toBeNull();
+    expect(demoRoundState('Futsal (Men)', 'Championship'))->toBe('approved');
+    expect(demoRoundState('Alotanay', 'Final'))->toBe('locked');
     expect(DB::table('result_versions')->whereNull('client_uuid')->whereNotNull('created_by')->count())->toBe(3);
 });
 
@@ -193,15 +227,16 @@ it('releases only final rankings whose release time has passed, through the rele
     expect($snapshots->pluck('edition_id')->unique()->all())->toBe([$editionId]);
     expect(DB::table('result_versions')->whereNotNull('published_at')->whereNotNull('round_id')->count())->toBe(0);
     expect(DB::table('result_versions')->whereNotNull('published_at')->where('release_at', '>', now())->count())->toBe(0);
-    expect(DB::table('result_versions')->whereNotNull('published_at')->count())->toBe(20);
-    expect(DB::table('result_versions')->whereNull('published_at')->whereNull('round_id')->where('state', 'approved')->where('release_at', '>', now())->count())->toBe(2);
+    expect(DB::table('result_versions')->whereNotNull('published_at')->count())->toBe(21);
+    expect(DB::table('result_versions')->whereNull('published_at')->whereNull('round_id')->where('state', 'approved')->where('release_at', '>', now())->count())->toBe(3);
 
     $payload = PublishedSnapshot::query()->orderByDesc('version')->firstOrFail()->payload;
     $encoded = (string) json_encode($payload);
     $recent = array_column(is_array($payload['recent'] ?? null) ? $payload['recent'] : [], 'event');
 
-    expect($recent)->not->toContain('Labay Tunga', 'Luksong Tinik', 'Campus Patrol', 'Tanghal Tula', 'Dramatic Skit', 'Debate');
-    expect($recent)->toContain('Futsal');
+    expect($recent)->not->toContain('Labay Tunga', 'Luksong Tinik', 'Futsal (Women)', 'Campus Patrol', 'Tanghal Tula', 'Dramatic Skit', 'Debate');
+    expect($recent)->toContain('Futsal (Men)');
+    expect($encoded)->not->toContain('Semifinals', 'Elimination Day', 'Talent Show');
     expect($encoded)->not->toContain('Demo Volunteer', 'Demo Judge', 'DMO-', 'demo.');
 });
 
@@ -222,7 +257,7 @@ it('stores no clear-text password or PIN and lets a staff member, a volunteer an
 
     $organizerPassword = demoSecret($output, 'demo.ssg1');
     $volunteerPassword = demoSecret($output, 'demo.bc1');
-    $judgePin = demoSecret($output, 'DMO-HYS-J1');
+    $judgePin = demoSecret($output, 'DMO-HYB-J1');
 
     foreach (['users', 'judge_assignments', 'judges', 'audit_log'] as $table) {
         $dump = (string) json_encode(DB::table($table)->get()->all());
@@ -239,12 +274,12 @@ it('stores no clear-text password or PIN and lets a staff member, a volunteer an
     postJson('/api/v1/auth/volunteer/login', ['username' => 'demo.bc1', 'password' => $volunteerPassword])->assertOk();
 
     resolve(AuthManager::class)->forgetGuards();
-    $judgeToken = postJson('/api/v1/auth/judge/login', ['handle' => 'DMO-HYS-J1', 'pin' => $judgePin])->assertOk()->json('token');
+    $judgeToken = postJson('/api/v1/auth/judge/login', ['handle' => 'DMO-HYB-J1', 'pin' => $judgePin])->assertOk()->json('token');
 
     resolve(AuthManager::class)->forgetGuards();
     withToken(is_string($judgeToken) ? $judgeToken : '')->getJson('/api/v1/judge/assignments')
         ->assertOk()
-        ->assertJsonPath('event.name', 'Hiyas ng NDDU');
+        ->assertJsonPath('event.name', 'Hiyas ng NDDU: Binibini');
 
     resolve(AuthManager::class)->forgetGuards();
     postJson('/api/v1/auth/judge/login', ['handle' => 'DMO-VSO-J1', 'pin' => demoSecret($output, 'DMO-VSO-J1')])->assertUnauthorized();
@@ -330,11 +365,95 @@ it('renders the review page of every demo result version and the event pages of 
         $visit('demo.coa2', '/tabulator/review/'.$version->id);
     }
 
-    foreach (['Debate', 'Barrio Fiesta', 'Hiyas ng NDDU', 'Sabayang Pagbigkas', 'Stumble Guys', 'Trailer Making: Drama Parody'] as $name) {
+    foreach (['Debate', 'Barrio Fiesta', 'Hiyas ng NDDU: Binibini', 'Sabayang Pagbigkas', 'Stumble Guys', 'Trailer Making: Drama Parody', 'Basketball (Men)', 'Tekken 8'] as $name) {
         $eventId = Event::query()->where('name', $name)->firstOrFail()->id;
 
         $visit('demo.coa2', '/tabulator/events/'.$eventId);
         $visit('demo.tvp1', '/publication/events/'.$eventId);
         $visit('demo.ssg1', '/organizer/events/'.$eventId.'/edit');
     }
+});
+
+it('gives every round a session named after it and a complete competition ranking of the event', function (DemoEventSpec $event): void {
+    $teams = array_keys($event->ranks);
+    sort($teams);
+
+    foreach ($event->rounds as $round) {
+        $codes = array_keys($round->ranks);
+        sort($codes);
+        $ranks = array_values($round->ranks);
+
+        expect($codes)->toBe($teams);
+        expect($round->session->label)->toBe($round->name);
+
+        foreach ($ranks as $rank) {
+            expect($rank)->toBe(1 + count(array_filter($ranks, static fn (int $other): bool => $other < $rank)));
+        }
+
+        expect(array_diff_key($round->rawScores, $round->ranks))->toBe([]);
+    }
+})->with(static fn (): array => array_combine(
+    array_map(static fn (DemoEventSpec $event): string => $event->name, array_values(array_filter(DemoScenario::events(), static fn (DemoEventSpec $event): bool => $event->rounds !== []))),
+    array_map(static fn (DemoEventSpec $event): array => [$event], array_values(array_filter(DemoScenario::events(), static fn (DemoEventSpec $event): bool => $event->rounds !== []))),
+));
+
+it('derives a playoff round from its pairings and keeps the scores in the remarks', function (): void {
+    $round = DemoRoundSpec::fromRow('Demo event', 1, [
+        'name' => 'Semifinals',
+        'session' => [3, '08:00', '10:00', 'Covered Area 1'],
+        'matches' => [['CEAT', 79, 'CHS', 73], ['CEAS', 69, 'BC', 71]],
+    ], ['CEAT' => 1, 'BC' => 2, 'CEAS' => 3, 'CHS' => 4, 'SHS' => 5], []);
+
+    expect($round->ranks)->toEqual(['CEAT' => 1, 'BC' => 1, 'CHS' => 3, 'CEAS' => 3, 'SHS' => 5]);
+    expect($round->rawScores)->toBe(['CEAT' => 79000, 'CHS' => 73000, 'CEAS' => 69000, 'BC' => 71000]);
+    expect($round->remarks)->toBe('Semifinals: CEAT 79 vs CHS 73, CEAS 69 vs BC 71.');
+});
+
+it('carries the wins of earlier elimination days into the standing', function (): void {
+    $round = DemoRoundSpec::fromRow('Demo event', 2, [
+        'name' => 'Elimination Day 2',
+        'session' => [2, '08:00', '11:00', 'Covered Area 1'],
+        'cumulative' => true,
+        'matches' => [['CEAT', 70, 'CHS', 66]],
+    ], ['CEAT' => 1, 'BC' => 2, 'CHS' => 3], ['CEAT' => 1, 'BC' => 1]);
+
+    expect($round->ranks)->toBe(['CEAT' => 1, 'BC' => 2, 'CHS' => 3]);
+    expect($round->rawScores)->toBe(['CEAT' => 2000, 'BC' => 1000, 'CHS' => 0]);
+    expect($round->remarks)->toBe('Elimination Day 2: CEAT 70 vs CHS 66, bye BC.');
+});
+
+it('refuses a demo round with a drawn match or a team outside the event', function (string $home, int $homeScore, string $away, int $awayScore): void {
+    DemoRoundSpec::fromRow('Demo event', 1, [
+        'name' => 'Final',
+        'session' => [3, '08:00', null, 'Open Field'],
+        'matches' => [[$home, $homeScore, $away, $awayScore]],
+    ], ['CEAT' => 1, 'BC' => 2], []);
+})->with([
+    'drawn' => ['CEAT', 2, 'BC', 2],
+    'unknown team' => ['CEAT', 2, 'XYZ', 1],
+])->throws(RuntimeException::class);
+
+it('refuses to lock an event while a round has no approved result, then locks it once every round is approved', function (): void {
+    seed(DemoIntramuralsSeeder::class);
+
+    $edition = DemoGuard::demoEdition() ?? throw new LogicException('The demo edition is missing.');
+    $world = resolve(DemoWorldLoader::class)->load($edition);
+    $steps = resolve(DemoResultSteps::class);
+    $record = $world->event('Basketball (Men)');
+    $tabulator = $world->cast->tabulator();
+
+    $steps->approve($tabulator, $steps->open($tabulator, $steps->submit($record, null, $record->spec->ranks)));
+
+    expect(fn () => $steps->lockEvent($tabulator, $record))->toThrow(LockBlockedException::class, 'Round Semifinals has no approved result');
+
+    $steps->approve($tabulator, $steps->open($tabulator, $steps->latest($record, $record->roundId('Semifinals'))));
+
+    foreach (array_slice($record->spec->rounds, 3) as $round) {
+        $steps->approve($tabulator, $steps->open($tabulator, $steps->submitRound($record, $round)));
+    }
+
+    $steps->lockEvent($tabulator, $record);
+
+    expect(demoVersionState('Basketball (Men)'))->toBe('locked');
+    expect(demoRoundState('Basketball (Men)', 'Championship'))->toBe('locked');
 });
