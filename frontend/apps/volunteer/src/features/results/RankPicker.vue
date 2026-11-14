@@ -136,7 +136,7 @@ function messageOf(entryId: number): string | null {
                             plateVariant(place.rank, place.entryIds.length > 0)
                         "
                         size="lg"
-                        class="text-xl"
+                        class="min-w-16 text-xl"
                     />
                 </template>
                 <div
