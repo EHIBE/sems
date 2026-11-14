@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Features\Reporting\Tests\Support\AuditRows;
 use App\Features\Reporting\Tests\Support\ReportFiles;
 use App\Features\Standings\Tests\Support\StandingsWorld;
 use App\Features\Standings\Tests\Support\Users;
@@ -107,7 +108,7 @@ it('marks projected standings in a status column and in the audit row', function
 
     expect($rows[0][0])->toBe('Status')
         ->and(array_unique(exportedColumn($rows, 0)))->toBe(['PROJECTED, NOT OFFICIAL'])
-        ->and(DB::table('audit_log')->where('action', 'report.exported')->value('after'))->toContain('"projected":true');
+        ->and(AuditRows::all('report.exported')[0]['after']['projected'] ?? null)->toBeTrue();
 });
 
 it('names the file after the edition and serves a pdf with a pdf type', function (): void {
@@ -204,8 +205,8 @@ it('lets the tabulator export events and the publication team export the result 
     actingAs(Users::with(Role::Publication));
     exportedCsv(Livewire::test(ListResultFeed::class));
 
-    expect(DB::table('audit_log')->where('action', 'report.exported')->pluck('after')->implode(' '))
-        ->toContain('"report":"events"')->toContain('"report":"result-feed"');
+    expect(array_map(static fn (array $row): mixed => $row['after']['report'] ?? null, AuditRows::all('report.exported')))
+        ->toBe(['events', 'result-feed']);
 });
 
 it('exports only the audit rows of the current edition inside the chosen dates', function (): void {

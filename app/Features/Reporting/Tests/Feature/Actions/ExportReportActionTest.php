@@ -24,6 +24,7 @@ use Database\Factories\EditionFactory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Tests\Support\CanonicalJson;
 
 use function Pest\Laravel\instance;
 
@@ -197,13 +198,13 @@ it('records who exported which report, the format, the row count and the filters
 
     expect($rows)->toHaveCount(1)
         ->and($rows[0]['actor_id'])->toBe($organizer->id)
-        ->and($rows[0]['after'])->toBe([
+        ->and(CanonicalJson::of($rows[0]['after']))->toBe(CanonicalJson::of([
             'report' => 'teams',
             'format' => 'xlsx',
             'rows' => 1,
             'projected' => false,
             'filters' => ['Category: Sports'],
-        ]);
+        ]));
 });
 
 it('allows each report only to the roles of the export matrix', function (ReportKind $kind, Role $role): void {
