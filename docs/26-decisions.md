@@ -104,7 +104,7 @@ Not decisions: the judging combination formula ("I'm not sure in this part. No g
 
 | ID | Decision | Source |
 |---|---|---|
-| D50 | A local demo edition `SEMS Demo Intramurals` of kind real is allowed, built only by `DemoIntramuralsSeeder` through the real Actions, only when `APP_ENV` is `local` or `testing` and no other real edition exists. It scopes D41 and PRV-08 to allow it. [Detail](#d50) | SEMS-17 clarification, defaults approved by the owner on 2026-11-01 |
+| D50 | A local demo edition (named `Vivo Marista 2026 (Demo)` since D74) of kind real is allowed, built only by `DemoIntramuralsSeeder` through the real Actions, only when `APP_ENV` is `local` or `testing` and no other real edition exists. It scopes D41 and PRV-08 to allow it. [Detail](#d50) | SEMS-17 clarification, defaults approved by the owner on 2026-11-01 |
 
 ## From SEMS-18 (D51)
 
@@ -182,6 +182,18 @@ The owner answered the SEMS-53 clarify questions on 2026-11-14 with "use default
 | D71 | An export holds what the screen shows its viewer: the visible columns, rows, order, filters and search, in the current edition read on the server. A result sheet of another edition is refused. Projected data gets a "PROJECTED, NOT OFFICIAL" band in the PDF and a Status column in CSV and XLSX. A rehearsal edition gets a "REHEARSAL" band and the same column. The result sheet leaves out the volunteer's name | Owner, SEMS-53 clarify answers 4, 5 and 3 (default) |
 | D72 | Export limits: 5,000 rows, 10,000 for the audit log, 1,000 for any PDF (the security review in SEMS-53), an audit date range of at most 31 days in the current edition, 10 exports a minute per user (`sems-export`). Every export writes `report.exported`, every limit hit `report.throttled`, every refusal `auth.denied`. The audit export carries the columns of the audit screen and not the user agent or the before and after values | Owner, SEMS-53 clarify answers 7 and 4 (defaults) |
 | D73 | Spreadsheet safety and names. A text cell or header that starts with `=`, `+`, `-`, `@`, tab or carriage return gets a leading `'`. A plain number stays a number, and a code with a leading zero stays text. A consolidation board cell such as "1st, 12.5" stays text. Files are named `sems-<edition slug>-<report>-<yyyymmdd-hhmm>.<ext>` in Asia/Manila time | Owner, SEMS-53 clarify answer 6 (default) and the feature prompt |
+
+## Decisions added in SEMS-48
+
+The owner answered the SEMS-48 clarify questions on 2026-11-15 with "use defaults": the prompt's answers 1 to 12 and the recommended defaults for the open points 1 to 8.
+
+| ID | Decision | Source |
+|---|---|---|
+| D74 | The demo edition is named `Vivo Marista 2026 (Demo)`, the name of the real event, and demo copy says Vivo Marista, never Intramurals. It amends D50. The FLORA 2026 and SIDHI 2025 events stay the catalogue, the `BrandingSeeder` public title stays, and class, command and file names (`DemoIntramuralsSeeder`, `sems:demo:*`) stay | Owner, SEMS-48 clarify answer 1 |
+| D75 | Demo gender splits: Basketball, Volleyball, Futsal, Badminton, Table Tennis, Sepak Takraw and Chess are Men and Women events, and Hiyas ng NDDU is two events, Binibini and Ginoo, so no team takes two places in one event. No event is invented that neither schedule names (OI-49). ASSUMED for the demo only (A16, OI-98) | Owner, SEMS-48 clarify answer 7 and open points 1 and 2 |
+| D76 | Demo points tables follow the COA 2026 tier of each event's category (major or minor as the COA workbook scores the event, one tier for Socio-Cultural and Hiyas), with an ASSUMED fifth place: 500 (Academic major, Socio-Cultural), 700 (Sports major), 200 (minors), 1775 (Hiyas). The edition stays `accumulated`. It replaces the single 10, 8, 6, 4, 2 demo table that D50 scoped from D41. Merit and demerit adjustments are not seeded: SEMS has none (OI-164, OI-165) | Owner, SEMS-48 clarify answers 4 and 5 and open point 4 |
+| D77 | Demo matchups are named informational rounds. A bracket is a sequence of rounds whose results rank every entry of the event, the pairings and scores live in the result remarks, each round has a session labelled with its name, and no schema or engine change is made (OI-92). Round results go through the same COA state machine and never change standings (D12, D28) | Owner, SEMS-48 clarify answer 3 |
+| D78 | Demo judging: criteria per event from the COA workbook labels (one balanced set for the seven Hiyas segments, since round-level criteria are R2), scale 0 to 100 in steps of 0.5, three to five judges per panel, `rank_sum` for Academic and Socio-Cultural events as COA does and `average` for Hiyas and Ballroom Dancing, all judged events under `last_round_only`. Hiyas plays seven judged rounds; every other judged event plays one, as the workbook judges a single performance once (owner-approved pushback on clarify answer 6). The Day 0 to Day 2 events keep their outcomes, and only Extemporaneous Speaking and Talumpati become newly judged | Owner, SEMS-48 clarify answers 2, 6 and 8 and open points 3, 5, 6 and 8 |
 
 ## Details
 
@@ -287,7 +299,7 @@ Decision:
 
 Decision:
 
-- A local demo edition `SEMS Demo Intramurals` of kind real is allowed, built only by `DemoIntramuralsSeeder` through the real Actions, only when `APP_ENV` is `local` or `testing` and no other real edition exists. The seeder refuses otherwise and changes nothing.
+- A local demo edition (named `Vivo Marista 2026 (Demo)` since D74) of kind real is allowed, built only by `DemoIntramuralsSeeder` through the real Actions, only when `APP_ENV` is `local` or `testing` and no other real edition exists. The seeder refuses otherwise and changes nothing.
 - It scopes D41: the demo points table 10.0, 8.0, 6.0, 4.0 and 2.0 is also allowed in this local demo edition. It scopes PRV-08: fake accounts and fake data are also allowed in this local demo edition, never real personal data.
 - Its results reach the local public page only through `sems:release-due`, like a real edition.
 - A `ScenarioClock` (`app/Shared/Support`) is bound in place of the system clock while the seeder runs, so the history is backdated through the Actions. The system clock is restored afterwards.
