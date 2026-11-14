@@ -7,6 +7,7 @@ import {
     Card,
     ConfirmDialog,
     InstallPrompt,
+    ThemeToggle,
 } from '@sems/ui';
 import { LogOut } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
@@ -82,6 +83,10 @@ async function signOut(): Promise<void> {
                             <dd>{{ formatWhen(expiresAt) }}</dd>
                         </div>
                     </dl>
+                </Card>
+
+                <Card title="Appearance" :title-level="2">
+                    <ThemeToggle />
                 </Card>
 
                 <Card title="Privacy" :title-level="2">
