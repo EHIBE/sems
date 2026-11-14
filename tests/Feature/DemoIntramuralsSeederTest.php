@@ -433,6 +433,18 @@ it('refuses a demo round with a drawn match or a team outside the event', functi
     'unknown team' => ['CEAT', 2, 'XYZ', 1],
 ])->throws(RuntimeException::class);
 
+it('shows the HTML-looking and formula-looking remark of a round result as text on the review page', function (): void {
+    seed(DemoIntramuralsSeeder::class);
+    DB::table('users')->where('username', 'demo.coa1')->update(['must_change_password' => false]);
+    $versionId = ResultVersion::query()->where('remarks', 'like', '%<b>GG</b>%')->firstOrFail()->id;
+
+    actingAs(User::query()->where('username', 'demo.coa1')->firstOrFail())
+        ->get('/tabulator/review/'.$versionId)
+        ->assertOk()
+        ->assertSee('=SUM(1,2) &lt;b&gt;GG&lt;/b&gt;', false)
+        ->assertDontSee('<b>GG</b>', false);
+});
+
 it('refuses to lock an event while a round has no approved result, then locks it once every round is approved', function (): void {
     seed(DemoIntramuralsSeeder::class);
 
