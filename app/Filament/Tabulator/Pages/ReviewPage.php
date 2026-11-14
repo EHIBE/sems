@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Filament\Tabulator\Pages;
 
+use App\Features\Reporting\DTOs\ExportReportData;
+use App\Features\Reporting\Enums\ReportFormat;
+use App\Features\Reporting\Enums\ReportKind;
 use App\Features\Scoring\Enums\EntryStatus;
 use App\Features\Submissions\DTOs\AttachmentData;
 use App\Features\Submissions\DTOs\ResultVersionData;
@@ -39,6 +42,7 @@ use App\Features\Verification\Support\Labels;
 use App\Features\Verification\Support\RankAdjuster;
 use App\Features\Verification\Support\ReasonRule;
 use App\Features\Verification\Support\ScoreText;
+use App\Filament\Components\Actions\ExportTableAction;
 use App\Filament\Components\Concerns\PanelAccess;
 use App\Filament\Components\Concerns\PanelActor;
 use App\Filament\Components\Forms\EntryFormData;
@@ -46,6 +50,7 @@ use App\Filament\Components\Labels\StateColors;
 use App\Filament\Components\Notification\VerificationActionFeedback;
 use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Filament\Components\Support\DisplayTimezone;
+use App\Filament\Components\Support\ResultSheetReport;
 use App\Shared\Authorization\Role;
 use App\Shared\Core\Problems\ProblemException;
 use App\Shared\Settings\BrandingLabel;
@@ -161,6 +166,10 @@ final class ReviewPage extends Page
             $this->rotateAction(),
             $this->zoomInAction(),
             $this->zoomOutAction(),
+            ExportTableAction::make()
+                ->report(ReportKind::ResultSheet)
+                ->label('Result sheet')
+                ->source(fn (ReportFormat $format): ExportReportData => ResultSheetReport::data($this->versionId, $format)),
         ];
     }
 
