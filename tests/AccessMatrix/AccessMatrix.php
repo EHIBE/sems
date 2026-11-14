@@ -19,6 +19,8 @@ use App\Features\Health\DTOs\HealthCardData;
 use App\Features\Judging\Models\JudgingSetup;
 use App\Features\Notifications\Models\NotificationLogEntry;
 use App\Features\PublicRanking\Models\PublishedSnapshot;
+use App\Features\Reporting\DTOs\ReportTable;
+use App\Features\Reporting\Enums\ReportKind;
 use App\Features\Scoring\Models\Round;
 use App\Features\Scoring\Policies\RoundAccess;
 use App\Features\Settings\Enums\SettingGroup;
@@ -545,7 +547,45 @@ final class AccessMatrix
                 ['volunteer'],
                 fn (User $actor): bool => self::apiAllows($actor, 'api.me.password'),
             ),
+            ...self::reportRows(),
         ];
+    }
+
+    /**
+     * @return list<MatrixRow>
+     */
+    private static function reportRows(): array
+    {
+        $allowed = [
+            'standings' => ['organizer', 'tabulator', 'publication'],
+            'result-feed' => ['organizer', 'tabulator', 'publication'],
+            'consolidation-board' => ['organizer', 'tabulator'],
+            'judging-progress' => ['organizer', 'tabulator'],
+            'result-sheet' => ['organizer', 'tabulator'],
+            'events' => ['organizer', 'tabulator'],
+            'schedule' => ['organizer', 'tabulator'],
+            'rounds' => ['organizer', 'tabulator'],
+            'teams' => ['organizer', 'tabulator'],
+            'categories' => ['organizer', 'tabulator'],
+            'venues' => ['organizer', 'tabulator'],
+            'audit-log' => ['tabulator'],
+        ];
+
+        $rows = [MatrixRow::ability(
+            'reports.export',
+            ['organizer', 'tabulator', 'publication'],
+            fn (User $actor): bool => array_any(ReportKind::cases(), static fn (ReportKind $kind): bool => Gate::forUser($actor)->allows('export', [ReportTable::class, $kind])),
+        )];
+
+        foreach ($allowed as $kind => $roles) {
+            $rows[] = MatrixRow::ability(
+                'reports.export.'.$kind,
+                $roles,
+                fn (User $actor): bool => Gate::forUser($actor)->allows('export', [ReportTable::class, ReportKind::from($kind)]),
+            );
+        }
+
+        return $rows;
     }
 
     /**

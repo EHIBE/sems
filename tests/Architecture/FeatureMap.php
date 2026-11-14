@@ -20,7 +20,7 @@ final class FeatureMap
         'Standings' => ['Submissions', 'Events', 'Editions', 'Scoring'],
         'PublicRanking' => ['Standings', 'Submissions', 'Editions', 'Directory', 'Settings', 'Audit'],
         'Notifications' => ['Accounts', 'Settings', 'Editions', 'Events', 'Judging'],
-        'Reporting' => [],
+        'Reporting' => ['Editions'],
         'Health' => ['Submissions', 'Editions'],
     ];
 
