@@ -8,7 +8,7 @@ use App\Shared\Authorization\Role;
 
 final class DemoScenario
 {
-    public const string EDITION_NAME = 'SEMS Demo Intramurals';
+    public const string EDITION_NAME = 'Vivo Marista 2026 (Demo)';
 
     public const int TODAY_DAY = 3;
 
