@@ -5,7 +5,7 @@ import { computed, onBeforeUnmount, reactive, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import AppFrame from '../../shared/chrome/AppFrame.vue';
 import { cellKey } from '../scoring/cells';
-import { describeScale } from '../scoring/scale';
+import { describeScale, scaleMaximum } from '../scoring/scale';
 import ScoreField from '../scoring/ScoreField.vue';
 import TotalMeter from '../scoring/TotalMeter.vue';
 import PhaseNotice from './PhaseNotice.vue';
@@ -121,6 +121,15 @@ onBeforeUnmount(() => {
                                         describeScale(round.round.scale)
                                     }}.</span
                                 >
+                            </p>
+                            <p
+                                class="text-fg text-base font-semibold"
+                                data-testid="entry-out-of"
+                            >
+                                Score every criterion out of
+                                {{ scaleMaximum(round.round.scale) }}, not out
+                                of its weight. The app applies the weights for
+                                you.
                             </p>
                         </header>
 

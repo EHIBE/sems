@@ -794,8 +794,8 @@ describe('score entry for screen readers', () => {
         const weights = tagsWith(html, 'data-testid="criterion-weight"');
 
         expect(weights).toHaveLength(3);
-        expect(text).toMatch(/Stage presence\s+30%/);
-        expect(text).toMatch(/Technique\s+40%/);
+        expect(text).toMatch(/Stage presence\s+Out of 10 · 30% of total/);
+        expect(text).toMatch(/Technique\s+Out of 10 · 40% of total/);
         expect(html).toContain('grid-cols-[minmax(0,1fr)_auto]');
         expect(html.match(/size-14 p-0/g)?.length).toBeGreaterThanOrEqual(6);
     });

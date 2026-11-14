@@ -3,7 +3,12 @@ import { FormField, Stepper } from '@sems/ui';
 import { computed } from 'vue';
 import type { CriterionModel } from '../rounds/model';
 import { formatWeight } from '../rounds/present';
-import { exactThousandths, stepperRulesOf, type Scale } from './scale';
+import {
+    exactThousandths,
+    scaleMaximum,
+    stepperRulesOf,
+    type Scale,
+} from './scale';
 
 const props = defineProps<{
     criterion: CriterionModel;
@@ -19,7 +24,8 @@ const emit = defineEmits<{
 
 const rules = computed(() => stepperRulesOf(props.scale));
 const weightShort = computed(
-    () => `${formatWeight(props.criterion.weightHundredths)}%`,
+    () =>
+        `Out of ${scaleMaximum(props.scale)} · ${formatWeight(props.criterion.weightHundredths)}% of total`,
 );
 const weight = computed(
     () =>
