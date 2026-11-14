@@ -389,7 +389,7 @@ onBeforeUnmount(() => {
                             </section>
 
                             <section
-                                class="border-lane grid gap-3 border-y py-3"
+                                class="border-lane grid gap-3 border-b py-3"
                                 aria-labelledby="status-heading"
                                 data-testid="who-competed"
                             >
@@ -428,7 +428,7 @@ onBeforeUnmount(() => {
                                 </div>
                             </section>
 
-                            <details class="group border-lane border-y py-3">
+                            <details class="group border-lane border-b py-3">
                                 <summary
                                     class="min-h-tap flex cursor-pointer list-none items-center gap-2 text-lg font-extrabold [&::-webkit-details-marker]:hidden"
                                 >
