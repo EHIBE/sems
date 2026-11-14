@@ -16,7 +16,7 @@ import { RouterLink } from 'vue-router';
 import AppFrame from '../../shared/chrome/AppFrame.vue';
 import { formatWhen } from '../../shared/format';
 import { cellKey } from '../scoring/cells';
-import { formatScore } from '../scoring/scale';
+import { formatScore, scaleMaximum } from '../scoring/scale';
 import { formatMaximum, formatTotal } from '../scoring/weighted';
 import {
     flowHeading,
@@ -221,11 +221,13 @@ async function confirm(): Promise<void> {
                                     >
                                     <span
                                         class="text-fg-muted block font-semibold tabular-nums"
-                                        >{{
+                                        >Out of
+                                        {{ scaleMaximum(round.round.scale) }} ·
+                                        {{
                                             formatWeight(
                                                 criterion.weightHundredths,
                                             )
-                                        }}%</span
+                                        }}% of total</span
                                     >
                                 </th>
                                 <th
@@ -281,7 +283,7 @@ async function confirm(): Promise<void> {
                                                 formatWeight(
                                                     criterion.weightHundredths,
                                                 )
-                                            }}%</span
+                                            }}% of total</span
                                         ></span
                                     >
                                     <span
@@ -302,7 +304,12 @@ async function confirm(): Promise<void> {
                                                 ) ?? 0,
                                                 round.round.scale,
                                             )
-                                        }}
+                                        }}<span
+                                            class="text-fg-muted text-lg font-bold"
+                                            >/{{
+                                                scaleMaximum(round.round.scale)
+                                            }}</span
+                                        >
                                     </span>
                                     <span
                                         v-else
