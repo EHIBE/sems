@@ -11,6 +11,8 @@ use App\Features\Judging\Enums\RoundStatus;
 use App\Features\Judging\Models\JudgeScore;
 use App\Features\Judging\Models\JudgingSetup;
 use App\Features\Judging\Support\ProgressBoard;
+use App\Features\Reporting\Enums\ReportKind;
+use App\Filament\Components\Actions\ExportTableAction;
 use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Shared\Authorization\Actor;
 use BackedEnum;
@@ -69,6 +71,14 @@ abstract class JudgingProgressPageBase extends Page implements HasTable
         return $schema->components([
             EmbeddedTable::make(),
         ]);
+    }
+
+    /**
+     * @return array<int, Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        return [ExportTableAction::make()->report(ReportKind::JudgingProgress)];
     }
 
     public function table(Table $table): Table

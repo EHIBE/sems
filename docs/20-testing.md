@@ -126,7 +126,7 @@ As built (`tests/AccessMatrix`):
 | `AccessMatrixCoverageTest.php` | Scans `app/Features` for every `#[RequiresAbility]` and the route table for every `auth:sanctum` route and fails on any that has no row. Two self-tests prove a missing ability and a missing route are caught |
 | `ProtectedSurface.php` | The scanner the coverage test uses |
 
-Still outside the matrix: Filament table and page actions (the panels have their own Livewire tests per feature), and a check that every denied privileged attempt writes an audit row (each Action test asserts its own audit row).
+The export matrix has one row per report, `reports.export.<report>`, plus `reports.export` (SEMS-53). `ExportReportActionTest` runs every report against every role. Still outside the matrix: Filament table and page actions (the panels have their own Livewire tests per feature), and a check that every denied privileged attempt writes an audit row (each Action test asserts its own audit row).
 
 ## State machine tests
 
@@ -263,6 +263,7 @@ SEMS-42 (2026-11-10, D61). Speed is proven in the suite by query counts, never b
 | Publication result feed | 10 | `app/Filament/Publication/Tests/Resources/ResultFeed/ResultFeedResourceTest.php` |
 | Organizer result monitor | 7 | `app/Filament/Organizer/Tests/Resources/ResultMonitor/ResultMonitorResourceTest.php` |
 | Judging progress (`ProgressBoard::rows`) | 10 | `app/Features/Judging/Tests/Feature/Queries/ProgressBoardTest.php` |
+| A list export (teams, 30 and 499 rows, read in one 500-row chunk) | 12, constant | `app/Filament/Tests/Reporting/ExportActionsTest.php` |
 | Standings facts of a recompute (`StandingsInputLoader::facts`, inside every approval, correction and tie decision) | 9 | `app/Features/Standings/Tests/Feature/Support/StandingsInputLoaderTest.php` |
 | Public schedule (`PublicScheduleQuery::forPublicEdition`, `/schedule`) | 10 (constant, 9 warm) | `app/Features/Events/Tests/Feature/Api/SchedulePageTest.php` |
 | Batch contract reads (`forEvents`, `entriesForEvents`, `sessionsForEvents`, `pointsTablesForEvents`, `latestPerScopeForEvents`, `findMany`) | 1 or 2 each, 0 for an empty list | The catalog query tests of Scoring, Events and Submissions |

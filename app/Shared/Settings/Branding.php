@@ -16,6 +16,8 @@ final readonly class Branding
 
     public const array PANELS = ['admin', 'organizer', 'tabulator', 'publication'];
 
+    private const array LOGO_MIME_TYPES = ['png' => 'image/png', 'jpg' => 'image/jpeg', 'webp' => 'image/webp'];
+
     public function __construct(
         private SettingsReader $settings,
         private Filesystems $filesystems,
@@ -40,6 +42,21 @@ final readonly class Branding
     public function organisationLogoUrl(): ?string
     {
         return $this->logoUrlFor(SettingKey::BrandingOrganisationLogo);
+    }
+
+    public function organisationLogoDataUri(): ?string
+    {
+        $path = $this->settings->string(SettingKey::BrandingOrganisationLogo);
+        $mimeType = self::LOGO_MIME_TYPES[strtolower(pathinfo($path, PATHINFO_EXTENSION))] ?? null;
+        $disk = $this->filesystems->disk(self::DISK);
+
+        if ($path === '' || $mimeType === null || ! $disk->exists($path)) {
+            return null;
+        }
+
+        $contents = $disk->get($path);
+
+        return $contents === null ? null : 'data:'.$mimeType.';base64,'.base64_encode($contents);
     }
 
     public function publicTitle(): string

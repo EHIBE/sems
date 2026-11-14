@@ -119,7 +119,7 @@ it('offers no way to create, edit or delete a result', function (): void {
 
     $component = Livewire::test(ListResultMonitor::class);
 
-    expect(Pages::monitor($component)->getTable()->getRecordActions())->toBe([]);
+    expect(array_keys(Pages::monitor($component)->getTable()->getFlatRecordActions()))->toBe(['exportSheet']);
     expect(Pages::monitor($component)->getTable()->getToolbarActions())->toBe([]);
 });
 

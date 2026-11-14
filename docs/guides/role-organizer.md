@@ -29,6 +29,10 @@ Sign in at `/organizer` with the email and password JPG gave you. You change the
 | Edition | **Tie-break rules** | The order of rules that separates departments with equal points |
 | System | **Privacy notice** | The notice staff, volunteers and judges see. **The apps cannot be used while it is empty** |
 
+## Exporting a table
+
+Most tables have an **Export** button at the top right. Choose CSV, Excel or PDF and press **Download**. The file holds exactly what the table shows now, with your filters, search and sort, for the current edition. A PDF has the organisation logo, the edition, the time it was made and page numbers, ready to print. Projected and rehearsal figures carry a **PROJECTED, NOT OFFICIAL** or **REHEARSAL** band. Every export is written to the audit log. You can export at most 10 files a minute. You can export the standings, judging progress, events, the session calendar, rounds, teams, categories and venues. **Result sheet** on a row of the result monitor exports that result with its ranking and every decision.
+
 ## Setting up the edition
 
 1. Write the **Privacy notice** first.

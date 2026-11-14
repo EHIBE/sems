@@ -43,6 +43,7 @@ final class StandingsPage extends StandingsPageBase
         return [
             $this->recordTieDecisionAction(),
             $this->recomputeAction(),
+            ...parent::getHeaderActions(),
         ];
     }
 

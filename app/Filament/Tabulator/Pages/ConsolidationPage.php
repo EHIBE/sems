@@ -9,8 +9,10 @@ use App\Features\Judging\DTOs\JudgeSheetData;
 use App\Features\Judging\DTOs\RoundProgressRow;
 use App\Features\Judging\Models\JudgeScore;
 use App\Features\Judging\Support\ProgressBoard;
+use App\Features\Reporting\Enums\ReportKind;
 use App\Features\Standings\Enums\StandingView;
 use App\Features\Standings\Models\StandingSnapshot;
+use App\Filament\Components\Actions\ExportTableAction;
 use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Filament\Components\Queries\ConsolidationBoard;
 use App\Shared\Authorization\Actor;
@@ -128,6 +130,20 @@ final class ConsolidationPage extends Page implements HasTable
                 ->status(fn (): string => $this->selectedView() === StandingView::Projected ? 'warning' : 'info'),
             EmbeddedTable::make(),
         ]);
+    }
+
+    /**
+     * @return array<int, Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        return [
+            ExportTableAction::make()
+                ->report(ReportKind::ConsolidationBoard)
+                ->projected(fn (): bool => $this->selectedView() === StandingView::Projected)
+                ->edition(fn (): ?int => $this->editionId)
+                ->visible(fn (): bool => $this->editionId !== null && ExportTableAction::allows(ReportKind::ConsolidationBoard)),
+        ];
     }
 
     public function table(Table $table): Table

@@ -342,10 +342,10 @@ Detail in [notifications](13-notifications.md).
 
 | ID | Requirement | Pri |
 |---|---|---|
-| FR-RPT-001 | Official results PDF: standings, per-event results with verification stamps | R2 |
-| FR-RPT-002 | Standings Excel workbook | R2 |
-| FR-RPT-003 | Per-event result sheet PDF | R2 |
-| FR-RPT-004 | Audit log export (CSV) | R2 |
+| FR-RPT-001 | Official results PDF: standings, per-event results with verification stamps. Built in SEMS-53: the standings, consolidation board and result sheet export as PDF with the official header and the projected or rehearsal band (D69, D71) | R2, built |
+| FR-RPT-002 | Standings Excel workbook. Built in SEMS-53 as an XLSX of the standings view on screen, typed numbers and a frozen header (D69) | R2, built |
+| FR-RPT-003 | Per-event result sheet PDF. Built in SEMS-53 from the tabulator review page and the organizer result monitor, with the ranking and the verification stamps (D70) | R2, built |
+| FR-RPT-004 | Audit log export (CSV). Built in SEMS-53 for `tabulator` only, CSV, XLSX or PDF, for a date range of at most 31 days in the current edition (D72) | R2, built |
 | FR-RPT-005 | Champion certification page (FR-VER-016) | R2 |
 | FR-RPT-006 | Backup copy of all score-sheet photos as a zip per day | R2 |
 
@@ -388,5 +388,5 @@ Scenario: Overall scoring locks after an approved result
 | FR-AUD-001 | Append-only audit table. Application code has no update or delete path. The database user for the app has no UPDATE or DELETE grant on it where hosting allows | M |
 | FR-AUD-002 | Fields: id, edition, actor type and id, action, subject type and id, before, after, reason, ip, user agent, occurred at | M |
 | FR-AUD-003 | Hash chain: each row stores a hash of its content plus the previous row's hash. A nightly check command verifies the chain | S |
-| FR-AUD-004 | Filterable audit viewer for COA and JPG, export for COA | M for viewer, R2 for export |
+| FR-AUD-004 | Filterable audit viewer for COA and JPG, export for COA. The export is built in SEMS-53 (FR-RPT-004) | M for viewer, R2 for export (built) |
 | FR-AUD-005 | Audit entries are written inside the same transaction as the change they describe | M |

@@ -93,8 +93,8 @@ Legend: C create, R read, U update, D delete (soft), X execute a named action, `
 | Standings, projected | R | R | R | R | - | - | - |
 | Public snapshot (released data) | R | R | R | R | R | R | R |
 | Publication posted marker (not built) | R | R | R | CRU | - | - | - |
-| Audit log | R | - (OI-63) | R, export (export not built, OI-76) | - | - | - | - |
-| Reports and exports (Release 2, not built) | - | R | R | R (standings) | - | - | - |
+| Audit log | R | - (OI-63) | R, export (`reports.export.audit-log`, current edition, 31 days at most) | - | - | - | - |
+| Reports and exports (SEMS-53, D70) | - | X: standings, consolidation board, judging progress, result sheet, events, schedule, rounds, teams, categories, venues | X: the same plus the audit log | X: standings and the result feed | - | - | - |
 | Rehearsal edition | CRU, plus reset (no delete) | CRU, plus reset (no delete) | R | R | - | - | - |
 | System health, jobs, logs | R, X | - | - | - | - | - | - |
 | Notification preferences (Release 2, not built, OI-67) | own | own | own (SLA alerts fixed) | own | own | - | - |

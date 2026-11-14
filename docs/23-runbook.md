@@ -28,7 +28,7 @@ Decision rights: the incident lead alone declares a fallback level. COA alone ru
 | T minus 2 hours | Smoke test of the flows CHK-01 to CHK-05, Wi-Fi check at each venue |
 | Event start | The health page is open on the incident lead's phone |
 | During events | COA verifies in order, SSG watches the board, JPG watches health |
-| Event end | Final backup, a copy of the final standings taken by hand (exports are Release 2), lock the day's events |
+| Event end | Final backup, a PDF and an Excel export of the official standings and the consolidation board (**Export** on each page), lock the day's events |
 | T plus 1 day | Check that every approved final ranking is published, then close the edition ([Closing the edition](#closing-the-edition)). After-action notes, rotate secrets, archive the edition ([24-training-and-handover.md](24-training-and-handover.md)) |
 
 ## Commands as built

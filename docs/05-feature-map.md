@@ -26,7 +26,7 @@ Each feature is a vertical slice with its own actions, models, API, enums, DTOs,
 | PublicRanking | Release of approved results, the public snapshot, the public page | `published_snapshots` | admin, organizer, publication (release status and upcoming releases dashboard widgets) | `public/standings` (fallback copy of the snapshot). Routes `/` and `/board/standings.json` outside `/api/v1` |
 | Notifications | Domain-event fan-out to Reverb and database channels, delivery log, channel authorisation | `notification_log`, `notifications` | All four panels (bell), admin (notification log) | `/broadcasting/auth` (framework route, not under `/api/v1`) |
 | Audit | Append-only audit log | `audit_log` | tabulator and admin (viewer) | none |
-| Reporting | Exports and certification (R2) | none in MVP | tabulator, organizer, publication | none. Not built |
+| Reporting | Exports (SEMS-53). Certification (FR-RPT-005) is not built | `ExportReportAction` | tabulator, organizer, publication | none. Writes only `report.exported`, `report.throttled` and `auth.denied` audit rows |
 | Settings | Typed settings, feature flags, privacy notice, branding (D58) | `settings` | organizer (privacy notice), admin (system settings), super admin (Branding page) | `privacy-notice`, `branding`. Route `/branding/{file}` outside `/api/v1` |
 | Health | Operational cards, failed jobs, backups, scheduler heartbeat | none (cache keys only) | admin (health, failed jobs, backups) | `health` |
 
@@ -69,7 +69,7 @@ What other features may import. Everything else in a feature is private to it.
 | PublicRanking | Event `ReleaseCompleted`, the snapshot file and its two read routes. Implements `DirectoryChangeFollowUp` (`RefreshAfterDirectoryChange`). Pure engines `SnapshotBuilder` and `RefreshDirectoryIdentity` (D52). `ReleaseDueAction` is called only by `sems:release-due`. `RepublishSnapshotAction` is called only by the Directory follow-up (D52) |
 | Notifications | Nothing is called by another feature. It listens to the events in the domain events table and authorises the private channels (`routes/channels.php`) |
 | Audit | Bound as the shared `AuditRecorder` through `RecordAuditAction`. No feature imports Audit |
-| Reporting | Not built |
+| Reporting | None. Panels call `ExportReportAction` with an `ExportReportData` DTO (D69) |
 | Settings | Bound as the shared `SettingsReader` through `DatabaseSettingsReader`. No feature imports Settings |
 | Health | Event `AdminAlertRaised`. Admin panel pages and the `health` route only |
 
@@ -85,7 +85,7 @@ flowchart TB
         STD[Standings]
         PUB[PublicRanking]
         NTF[Notifications]
-        RPT[Reporting, not built]
+        RPT[Reporting]
         HLT[Health]
     end
     subgraph L2[Domain core]
@@ -122,7 +122,7 @@ flowchart TB
 | Standings | Submissions (`OfficialResults`), Events (`PointsTableData`), Editions (`TieBreakRules`, `OverallScoring`, implements `StandingsRefresh`), Scoring (pure engine) | The same four |
 | PublicRanking | Standings, Submissions (`ReleasableResults`, `MarkVersionsPublishedAction`), Editions, Settings, Audit. Directory added in SEMS-19 and approved (D52): `TeamList`, `CategoryList`, implements `DirectoryChangeFollowUp` | Standings, Submissions, Editions, Directory |
 | Notifications | Accounts (`RecipientsForRole`, `ActorLookup`), Settings. **Editions, Events and Judging were added in TB-11 by the build, to confirm (OI-65)**: the rehearsal flag, event names and assignments, and `JudgeSeats` for the judge channel. It may import the `Events` namespace of every feature, because it listens to them | Accounts, Editions, Events, Judging, and the events of Health, PublicRanking, Submissions and Verification |
-| Reporting | Public namespaces of every feature, never internal ones. Not built | Not built |
+| Reporting | Public namespaces of every feature, never internal ones. As built it reads only `Editions` (`CurrentEdition`, `EditionData`) and the shared kernel | Built in SEMS-53. `tests/Architecture/FeatureMap.php` lists `Reporting => [Editions]` (D69) |
 | Health | **Submissions and Editions were added in TB-11 by the build, to confirm (OI-65)**: `ReleasableResults` for the release lag and `CurrentEdition`. It may import the `Events` namespace of every feature, and listens to `StandingsRecomputed` and `ReleaseCompleted` | Editions, Submissions, and the events of PublicRanking and Standings |
 
 The list is a ceiling, not a record of use. Audit and Settings appear in several lists and nobody imports them, because their contracts moved to the shared kernel (ADR-33). They can be removed from the map without a code change.

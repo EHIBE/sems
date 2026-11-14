@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Components\Pages;
 
 use App\Features\Editions\Contracts\CurrentEdition;
+use App\Features\Reporting\Enums\ReportKind;
 use App\Features\Standings\Contracts\StandingsQuery;
 use App\Features\Standings\DTOs\StandingRowData;
 use App\Features\Standings\DTOs\StandingsData;
@@ -14,6 +15,7 @@ use App\Features\Standings\Models\StandingSnapshot;
 use App\Features\Standings\Support\PercentText;
 use App\Features\Standings\Support\PointsText;
 use App\Features\Standings\Support\TiedGroups;
+use App\Filament\Components\Actions\ExportTableAction;
 use App\Filament\Components\Labels\StandingsLabels;
 use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Filament\Components\Support\DisplayTimezone;
@@ -169,6 +171,20 @@ abstract class StandingsPageBase extends Page implements HasTable
             ->emptyStateIcon(Heroicon::OutlinedTrophy)
             ->emptyStateHeading('No standings yet')
             ->emptyStateDescription('Standings appear after the first result is approved or the standings are recomputed.');
+    }
+
+    /**
+     * @return array<int, Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        return [
+            ExportTableAction::make()
+                ->report(ReportKind::Standings)
+                ->projected(fn (): bool => $this->selectedView() === StandingView::Projected)
+                ->edition(fn (): ?int => $this->editionId)
+                ->visible(fn (): bool => $this->editionId !== null && ExportTableAction::allows(ReportKind::Standings)),
+        ];
     }
 
     protected static function allows(string $ability): bool
