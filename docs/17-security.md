@@ -4,10 +4,10 @@
 |---|---|
 | Topic | What is protected, who attacks it, and the controls that stop them, organised by OWASP Top 10:2025 |
 | Answers | Which control covers which risk. What each abuse case does and how it is stopped. What the repo already does and what is still to build. How security is tested |
-| Owns IDs | Abuse cases `AB1` to `AB20`, controls `SEC-01` to `SEC-14` |
-| Decisions | D6, D15, D26, D34, D42, D44, D51, D57, D58, ADR-09, ADR-11, ADR-27, ADR-29, ADR-41 to ADR-43 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
+| Owns IDs | Abuse cases `AB1` to `AB32`, controls `SEC-01` to `SEC-15` |
+| Decisions | D6, D15, D26, D34, D42, D44, D51, D57, D58, D79 to D86, ADR-09, ADR-11, ADR-27, ADR-29, ADR-41 to ADR-43 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [15-roles-and-permissions.md](15-roles-and-permissions.md), [11-verification-and-audit.md](11-verification-and-audit.md), [08-api.md](08-api.md), [18-privacy.md](18-privacy.md), [20-testing.md](20-testing.md) |
-| Status | Checked against the code 2026-11-01, and the overall scoring setting on 2026-11-02 (SEC-12), and the identity-only republish on 2026-11-03 (AB13, SEMS-19), and the `super_admin` role and branding on 2026-11-09 (SEC-13, SEC-14, AB14 to AB16, SEMS-33), and volunteers under the tabulator on 2026-11-12 (AB18, AB19, SEMS-44, D63), and the public schedule page on 2026-11-12 (AB20, SEMS-45, D64). No control was exercised on a host, device or browser (OI-70, OI-71). History in [30-change-log.md](30-change-log.md) sections L, N and O |
+| Status | Checked against the code 2026-11-01, and the overall scoring setting on 2026-11-02 (SEC-12), and the identity-only republish on 2026-11-03 (AB13, SEMS-19), and the `super_admin` role and branding on 2026-11-09 (SEC-13, SEC-14, AB14 to AB16, SEMS-33), and volunteers under the tabulator on 2026-11-12 (AB18, AB19, SEMS-44, D63), and the public schedule page on 2026-11-12 (AB20, SEMS-45, D64), and the final deliberation on 2026-11-15 (SEC-15, AB25 to AB32, SEMS-51). No control was exercised on a host, device or browser (OI-70, OI-71). History in [30-change-log.md](30-change-log.md) sections L, N and O |
 
 ## Assets and trust boundaries
 
@@ -66,6 +66,7 @@ Always:
 | SEC-12 | **Overall scoring setting (D51).** Controls for the per-edition method and category weights. Each is listed under "Overall scoring setting" below |
 | SEC-13 | **Super admin (D57).** Only a `super_admin` or the system actor grants, changes or removes the role (`UserPolicy::grantSuperAdmin`, checked by `CreateStaffUserAction` and `UpdateStaffUserAction`), and only a `super_admin` manages a `super_admin` account. `SuperAdminGuard` refuses to deactivate or demote the last active `super_admin` under a row lock, and audits the refusal as `auth.denied`. The local account's password comes only from `SEMS_SUPERADMIN_PASSWORD`, and `LocalAccountsSeeder` refuses when it is empty |
 | SEC-14 | **Branding (D58).** Listed under "Branding" below |
+| SEC-15 | **Final deliberation (D79 to D86).** Controls for the COA deliberation and its deductions. Each is listed under "Final deliberation" below |
 
 **Overall scoring setting (SEC-12).**
 
@@ -84,6 +85,15 @@ Always:
 - A05 and A02: `GET /branding/{file}` accepts only the generated name pattern, is rate limited by the nginx `sems_public` zone, serves the file with its real content type and `X-Content-Type-Options: nosniff`, and needs no `storage:link`.
 - A09: each save writes a `settings.updated` audit row with the key and the value before and after.
 - Privacy: `GET /api/v1/branding` returns names, labels, descriptions and logo URLs only, no personal data.
+
+**Final deliberation (SEC-15).**
+
+- A01: only `tabulator` runs it (`standings.deliberate`, `StandingsPolicy::deliberate`, an access matrix row). The four Actions (`StartDeliberationAction`, `RecordDeductionAction`, `RemoveDeductionAction`, `FinalizeDeliberationAction`) carry `#[RequiresAbility('standings.deliberate')]` and call `StandingsAuthorizer::authorizeDeliberation`, which writes `auth.denied` (subject `deliberation`, reason `standings.deliberate`) on refusal. The widget and the board controls check the same ability, and the board's edition id is a `#[Locked]` Livewire property. An event, team or deduction id from the form is checked again in the Action: an unknown or foreign team or event gets "That team has no place in the official result of that event.", and a deduction of another edition gets "That deduction is not an active deduction of this deliberation."
+- A05: `DeductionData` trims the reason and requires 10 to 500 characters, and the points are integer tenths greater than 0. The finalize note is trimmed and at least 20 characters. The form parses points with `PointsFormat::parse` (at most one decimal), which is a convenience only. On MySQL check constraints back the status values and points greater than 0. Reasons, notes, team and event names render as text through Blade escaping, never `->html()`. Both models have an explicit `#[Fillable]` list.
+- A06: each Action runs in one transaction with a `lockForUpdate` on the deliberation row and re-checks the status inside the lock. Start needs an active edition with at least one scored event and every scored event locked, and the unique `edition_id` stops a second row. Record and remove need In deliberation. The active sum per team and event never exceeds the team's official raw points there. Finalize needs every scored event locked again and refuses while any team's deductions exceed its current official points. Finalized is permanent: `Deliberation` refuses an update once finalized and any single delete, and `Deduction` allows only its one soft removal. There is no edit. `CloseEditionAction` refuses any edition while In deliberation (409, D83). No rate limiter: the writes are tabulator-only, audited and few (D86).
+- A08: places, medals and tie decisions never change, only totals (D81). Official and Released apply deductions only after Finalize, and the public snapshot carries the adjusted totals only through the existing release run or the final snapshot (D85). No reason, officer or deduction key reaches the public payload.
+- A09: `deliberation.started`, `deduction.recorded`, `deduction.removed` and `deliberation.finalized` rows are written in the transaction of the change, with the reason or note. A refusal of the state or the input is 409 `version-conflict` (`DeliberationStateException`) or 422 `validation-failed` (`InvalidDeductionException`).
+- A10: a failed audit row rolls back the change and the recompute together. A deduction for an event a view does not count is left out of that view. Adjusted points below zero are kept exact and flagged on the board, not clamped.
 
 ## STRIDE
 
@@ -147,6 +157,19 @@ Every staff export goes through `ExportReportAction` (`app/Features/Reporting`):
 | AB23 | A team or event name holds a spreadsheet formula or HTML | The `'` prefix in CSV and XLSX, Blade escaping in the PDF |
 | AB24 | Someone floods exports or passes projected figures off as official | The `sems-export` limit, the projected and rehearsal bands and the status column |
 
+### Final deliberation (SEMS-51)
+
+| ID | Abuse | Response |
+|---|---|---|
+| AB25 | A tabulator records or removes a deduction before the start, after Finalize, or on a closed edition | Record and remove need In deliberation, re-checked under the row lock, and every deliberation Action refuses an edition that is not active. A refusal is 409 and changes nothing (`DeliberationActionsTest`) |
+| AB26 | A double click or replay starts or finalizes twice | The status is re-checked under the row lock and the unique `edition_id` stops a second row. The second call gets 409 and writes no second audit row |
+| AB27 | COA finalizes before every event is final, or after a reopen lowered a team's points | Finalize re-checks that every scored event is locked and lists each team and event whose deductions exceed its official points (D83) |
+| AB28 | A forged form or Livewire call targets another edition's event, team or deduction | The edition id is `#[Locked]`. The Action answers an unknown or foreign team or event and a deduction of another edition with the same refusal and writes nothing |
+| AB29 | A deduction of zero or less, or deductions that add up past the team's points, to sink a rival | Points must be greater than 0 (DTO and a MySQL check). The active sum per team and event is capped at the official raw points. The reason of 10 to 500 characters and the audit row name who did it |
+| AB30 | Someone rewrites the deduction history quietly | No edit and no delete: removal is soft with who, when and why, and both removal and Finalize are audit rows. A finalized deliberation never changes |
+| AB31 | Deductions or reasons leak to the public or to a non-COA role before Finalize | Official and Released ignore deductions until Finalize. The public payload keys are unchanged and carry only adjusted totals, never a reason or officer (`SnapshotBuilderTest`). Only `standings.deliberate` sees the controls and the list (`ConsolidationDeliberationTest`) |
+| AB32 | A non-tabulator role calls a deliberation Action by hand | `#[RequiresAbility]` and `StandingsAuthorizer` refuse with 403 and an `auth.denied` row for every other role (`DeliberationActionsTest`, access matrix) |
+
 ## Release and snapshot integrity
 
 The public snapshot is generated by one Action from the official versions, written atomically (temp file then rename), and carries `generated_at` and `version`. The scheduler `sems:release-due` runs every minute, publishes versions whose `release_at` has passed, and rebuilds the snapshot. If the scheduler stops, the page freezes and does not leak. A health check alerts JPG when the last run is older than 3 minutes ([14-public-ranking.md](14-public-ranking.md)). The payload names its edition (`edition.id`), the board route serves the file only when that id is the current public edition's, and a release run removes a file that belongs to no current snapshot (ADR-39). nginx can serve an old file for up to one scheduler tick (60 s) before that removal.
@@ -170,6 +193,7 @@ Since D52 one more writer exists: `RepublishSnapshotAction`, called after the or
 | Header and config checks | `tests/Feature/Shared/SecurityHeadersTest.php` covers the baseline security headers, the CSP of the public pages (`/` and `/schedule`), the panels and the API, report-only and enforced, HSTS only over HTTPS, and the request id. No test checks `APP_DEBUG` or the cookie flags. The nginx headers have no automated check |
 | Public schedule | The exact allow-listed props with no `participant_names`, no session and no cookie, the active real edition only and never a rehearsal, soft-deleted rows left out (`SchedulePageTest`), and the public CSP on `/schedule` (`SecurityHeadersTest`) |
 | Overall scoring setting | Every validation rule, the lock and its audit, roles, a forged save after the lock and a forged edition id (`SaveOverallScoringActionTest`, `OverallScoringPageTest`, `OverallScoringPolicyTest`). The Accumulated public document and inputs hash are unchanged (`SnapshotBuilderTest`, `StandingsInputHasherTest`) |
+| Final deliberation | Each Action allowed and refused per status and role, the cap, scope, rollback, an HTML-looking reason, the close guard, and no deduction or reason in the public snapshot (`DeliberationActionsTest`, `ConsolidationDeliberationTest`, `CloseEditionActionTest`, `SnapshotBuilderTest`) |
 | Super admin and branding | Who may grant or remove `super_admin`, the last-super-admin guard and its audit (`SuperAdminAccountsTest`, `UserPolicyTest`), branding groups only for a `super_admin` (`SettingPolicyTest`, `BrandingPageTest`), value types and fallbacks (`BrandingSettingsTest`), logo upload and replacement (`UploadSettingImageActionTest`) |
 | Audit completeness | Every state change and every denial writes a row |
 | Dependency audit | `composer audit` and `npm audit` in CI (not wired yet) |
