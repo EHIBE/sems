@@ -102,6 +102,8 @@ Results, as counted after a run: 92 result versions (72 approved, 4 locked, 1 un
 
 `sems:demo:advance` moves one step per run: it approves the result under review, opens the oldest submitted result, finishes a judged round in progress, plays the next round or final ranking in schedule order, and at the end locks every event.
 
+`php artisan db:seed --class=DemoDeliberationSeeder` gets the demo ready for the final deliberation (D79): it seeds the demo edition when there is none, then advances it until every scored event is locked, so COA can start the final deliberation. It keeps the same guards and changes nothing outside `local` and `testing`.
+
 To see the event live, run `php artisan queue:work` (notifications), `php artisan reverb:start` (realtime) and `php artisan schedule:work` (releases and claim expiry), then repeat `php artisan sems:demo:advance` during the demo. The seeding queues its notifications after commit, so the first worker run delivers them all at once. The PWAs need `npm run build:pwa` first. Demo accounts must change their password at first sign-in, and judges of an event whose last session ended more than six hours ago cannot sign in (D42), even with a fresh PIN. The PIN card says when sign-in ends. Demo PINs are shown once at seeding: SSG resets a PIN in the judging setup of an event that has not ended yet, or the owner approves a fresh seed (pending queue item 7).
 
 The generated passwords and PINs are printed once and never stored in clear text. To clean up, run `php artisan sems:demo:purge --force`. The demo edition itself stays, closed, because its audit rows keep it (D26, D50), so the seeder runs again only on a fresh local database. Starting fresh (`migrate:fresh --seed`) is destructive and needs the owner's approval.
