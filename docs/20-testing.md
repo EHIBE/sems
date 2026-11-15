@@ -7,7 +7,7 @@
 | Owns IDs | Rules `TST-01` to `TST-13` |
 | Decisions | D21, D24, D37, D51, ADR-16, ADR-19, ADR-32 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [05-feature-map.md](05-feature-map.md), [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md) |
-| Status | Matches the hooks, the gate and CI as of 2026-11-01. Every count carries its date. The SEMS-18 tests were added on 2026-11-02, the SEMS-19 tests on 2026-11-03. The SEMS-33 panel test layout, migration tests, TestCase seeding and matrix actors on 2026-11-09. The SEMS-42 query budgets and stress tests on 2026-11-10. The SEMS-45 schedule page tests on 2026-11-12. History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18) and O (SEMS-19) |
+| Status | Matches the hooks, the gate and CI as of 2026-11-01. Every count carries its date. The SEMS-18 tests were added on 2026-11-02, the SEMS-19 tests on 2026-11-03. The SEMS-33 panel test layout, migration tests, TestCase seeding and matrix actors on 2026-11-09. The SEMS-42 query budgets and stress tests on 2026-11-10. The SEMS-45 schedule page tests on 2026-11-12. The SEMS-51 final deliberation tests on 2026-11-15. History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18) and O (SEMS-19) |
 
 ## Rules
 
@@ -120,7 +120,7 @@ As built (`tests/AccessMatrix`):
 
 | File | What it does |
 |---|---|
-| `AccessMatrix.php` | The data: a `MatrixRow` per ability (77 rows at the time of TB-11, 78 since SEMS-18 added `editions.overall_scoring.manage`) and per authenticated API route (18 rows), each with the actors allowed (`super_admin`, `admin`, `organizer`, `tabulator`, `publication`, `volunteer`, `judge`, `guest`; a row that allows `admin` also allows `super_admin`, `MatrixRow`) and a probe closure that exercises the real policy or route |
+| `AccessMatrix.php` | The data: a `MatrixRow` per ability (77 rows at the time of TB-11, 78 since SEMS-18 added `editions.overall_scoring.manage`, and SEMS-51 added `standings.deliberate`, tabulator only) and per authenticated API route (18 rows), each with the actors allowed (`super_admin`, `admin`, `organizer`, `tabulator`, `publication`, `volunteer`, `judge`, `guest`; a row that allows `admin` also allows `super_admin`, `MatrixRow`) and a probe closure that exercises the real policy or route |
 | `AbilityMatrixTest.php` | Every ability row against every `Role`: allowed exactly as listed, denied otherwise |
 | `RouteMatrixTest.php` | Every authenticated route against every `Role` with a bearer token, allowed exactly as listed, and every route answers a guest with 401. The positive judge case is covered by the judge API tests (`JudgeTokenScopingApiTest` and the others in `app/Features/Judging/Tests/Feature/Api`), because a judge is not a `Role` |
 | `AccessMatrixCoverageTest.php` | Scans `app/Features` for every `#[RequiresAbility]` and the route table for every `auth:sanctum` route and fails on any that has no row. Two self-tests prove a missing ability and a missing route are caught |
@@ -203,6 +203,26 @@ Tests added by SEMS-45 for the public schedule (D64, FR-PUB-015):
 
 Not tested: the filter with no match has only the `matches` unit test, with no DOM mount test, because the root has no `@vue/test-utils`. The page was not seen in a real browser (OI-156).
 
+Tests added by SEMS-51 for the final deliberation and deductions (D79 to D86):
+
+| File | Covers |
+|---|---|
+| `app/Features/Standings/Tests/Unit/Engines/ComputeStandingsDeductionsTest.php` | Exact subtraction, several deductions per team and event, a deduction equal to the points, a tie broken and a tie created, percentage scoring, a view that does not count the event, the inputs hash, and the COA 2026 academic golden replay with team codes only |
+| `app/Features/Standings/Tests/Unit/Support/StandingsSnapshotCodecTest.php` | `deducted_tenths` round trip, a missing key reads 0, a damaged value |
+| `app/Features/Standings/Tests/Feature/Support/StandingsInputLoaderTest.php` | The query budget of 11 with 100 deductions, and which view applies them |
+| `app/Features/Standings/Tests/Feature/Actions/DeliberationActionsTest.php` | Every Action allowed and refused per status and per role, the audit rows, rollback with `FailingAuditRecorder`, the cap per team and event, the edition scope, an HTML-looking reason |
+| `app/Features/Standings/Tests/Feature/Actions/PurgeStandingsActionTest.php` | A rehearsal reset deletes deliberations and deductions |
+| `app/Features/Standings/Tests/Feature/Models/DeliberationAndDeductionTest.php` | No single delete, no change once finalized, only the one soft removal |
+| `app/Features/Standings/Tests/Feature/Providers/StandingsFeatureProviderTest.php` | The rebound `DeliberationCloseGuard` answers from the deliberation of the edition |
+| `app/Features/Editions/Tests/Feature/Actions/CloseEditionActionTest.php` | Close is refused while in deliberation, real and rehearsal |
+| `app/Features/Audit/Tests/Unit/AuditCatalogueTest.php` | The four new audit actions and two subjects |
+| `app/Filament/Tabulator/Tests/Widgets/DeliberationWidgetTest.php` | The widget per status, start and finalize, and who may see it |
+| `app/Filament/Tabulator/Tests/Pages/ConsolidationDeliberationTest.php` | Record, remove, the list, finalized with every control gone, the "deductions exceed points" flag, escaping, the controls per role, and the `DeliberationPanel` query budget |
+| `app/Features/PublicRanking/Tests/Unit/Engines/SnapshotBuilderTest.php` | Adjusted points and history in the public snapshot, with no deduction or reason key |
+| `tests/AccessMatrix/AccessMatrix.php` | The row `standings.deliberate` |
+
+Not tested: the MySQL check constraints run only on MySQL (the Actions enforce the same rules), and the start-versus-close race (OI-188).
+
 ## Architecture tests
 
 | Test | Rule |
@@ -264,7 +284,8 @@ SEMS-42 (2026-11-10, D61). Speed is proven in the suite by query counts, never b
 | Organizer result monitor | 7 | `app/Filament/Organizer/Tests/Resources/ResultMonitor/ResultMonitorResourceTest.php` |
 | Judging progress (`ProgressBoard::rows`) | 10 | `app/Features/Judging/Tests/Feature/Queries/ProgressBoardTest.php` |
 | A list export (teams, 30 and 499 rows, read in one 500-row chunk) | 12, constant | `app/Filament/Tests/Reporting/ExportActionsTest.php` |
-| Standings facts of a recompute (`StandingsInputLoader::facts`, inside every approval, correction and tie decision) | 9 | `app/Features/Standings/Tests/Feature/Support/StandingsInputLoaderTest.php` |
+| Standings facts of a recompute (`StandingsInputLoader::facts`, inside every approval, correction and tie decision) | 11 (9 until SEMS-51 added the deliberation status and the active deductions) | `app/Features/Standings/Tests/Feature/Support/StandingsInputLoaderTest.php` |
+| Deliberation reads of the consolidation board (`DeliberationPanel`, 1 event and 1 deduction against 30 events and 50 deductions) | 17, constant | `app/Filament/Tabulator/Tests/Pages/ConsolidationDeliberationTest.php` |
 | Public schedule (`PublicScheduleQuery::forPublicEdition`, `/schedule`) | 10 (constant, 9 warm) | `app/Features/Events/Tests/Feature/Api/SchedulePageTest.php` |
 | Batch contract reads (`forEvents`, `entriesForEvents`, `sessionsForEvents`, `pointsTablesForEvents`, `latestPerScopeForEvents`, `findMany`) | 1 or 2 each, 0 for an empty list | The catalog query tests of Scoring, Events and Submissions |
 
