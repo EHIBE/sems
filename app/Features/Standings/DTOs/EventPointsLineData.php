@@ -17,5 +17,11 @@ final readonly class EventPointsLineData
         public ?int $displayedRank,
         public int $pointsTenths,
         public ?Medal $medal,
+        public int $deductedTenths = 0,
     ) {}
+
+    public function adjustedTenths(): int
+    {
+        return $this->pointsTenths - $this->deductedTenths;
+    }
 }
