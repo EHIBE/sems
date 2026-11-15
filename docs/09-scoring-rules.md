@@ -5,9 +5,9 @@
 | Topic | How results become points and standings, deterministically |
 | Answers | How a rank becomes points. What ties, forfeits and rounds do. How standings and tie-breaks work. How corrections propagate. What the pure engines take and return |
 | Owns IDs | Worked examples `EX-A` to `EX-I`. Requirements are `FR-SCR-*` in [02-functional-requirements.md](02-functional-requirements.md) |
-| Decisions | D9 to D14, D28, D29, D51 in [26-decisions.md](26-decisions.md) |
+| Decisions | D9 to D14, D28, D29, D51, D79 to D83 in [26-decisions.md](26-decisions.md) |
 | Related | [10-judging-rules.md](10-judging-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [07-data-model.md](07-data-model.md), [14-public-ranking.md](14-public-ranking.md) |
-| Status | **No point values are defined** (D13, OI-07). Numbers below are illustrative. Checked against the engines 2026-11-02, recalculation triggers 2026-11-03 (SEMS-19), the `squad_name` trigger field 2026-11-09 (SEMS-33). The percentage method and its formula are ASSUMED (A17 to A20, OI-99). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19) and R (SEMS-33) |
+| Status | **No point values are defined** (D13, OI-07). Numbers below are illustrative. Checked against the engines 2026-11-02, recalculation triggers 2026-11-03 (SEMS-19), the `squad_name` trigger field 2026-11-09 (SEMS-33), deductions and adjusted points 2026-11-15 (SEMS-51, D79 to D83). The percentage method and its formula are ASSUMED (A17 to A20, OI-99). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19) and R (SEMS-33) |
 
 ## Concepts
 
@@ -20,10 +20,14 @@
 | Result version | An immutable record of a ranking and statuses for an event or one of its rounds, with a lifecycle state ([11-verification-and-audit.md](11-verification-and-audit.md)) |
 | Final ranking | The ranks per entry in the official version whose `round_id` is NULL. The only input to standings (D28) |
 | Points table | Per event: rank to points. Set by SSG (D13) |
-| Standings | Per department: sum of points from official final rankings, ordered by the edition's overall scoring method |
+| Standings | Per department: sum of adjusted points from official final rankings, ordered by the edition's overall scoring method |
+| Final deliberation | Per edition, after every scored event is locked: COA records deductions, then finalizes. Not started, In deliberation, Finalized ([11-verification-and-audit.md](11-verification-and-audit.md#final-deliberation), D79) |
+| Deduction | Points taken from one team in one event, with a reason, recorded in the final deliberation (D80) |
+| Raw points | The points from the points table for the final rank. Never changed by a deduction |
+| Adjusted points | Raw points less the active deductions of that team in that event, where the view applies them (D81, D82) |
 | Overall scoring method | Per edition: `accumulated` (order by total points, the default) or `percentage` (order by the overall score). D51 |
 | Category weight | In a `percentage` edition, the share of 100 percent a category is worth. Set by SSG |
-| Category score | 100 times a department's points in a category divided by the category leader's points. Shown to staff |
+| Category score | 100 times a department's adjusted points in a category divided by the category leader's points. Shown to staff |
 | Overall score | The sum of a department's category contributions in a `percentage` edition, in percent with two decimals |
 
 ## Rank-based events
@@ -110,12 +114,26 @@ Each edition has an overall scoring method (`OverallScoringMethod`, FR-SCR-019, 
 | Step | Rule |
 |---|---|
 | Input | Official final versions (official view), the official version, else the newest Submitted or Under review version (projected view), or published versions only (released view for the public page) |
-| Per department | Sum of points from all entries of that department in all counted events. Computed in both methods |
+| Per department | Sum of adjusted points from all entries of that department in all counted events. Computed in both methods |
 | Medal counts | Gold is rank 1, silver is rank 2, bronze is rank 3. Shared ranks count for the shared rank number |
 | Overall score | `percentage` only: the sum of the category contributions below. `accumulated` has none |
 | Ordering | `accumulated`: total points. `percentage`: overall score. Then the tie-break rules in order |
 
 Views are values of `StandingView`: `official`, `projected`, `released` ([07-data-model.md](07-data-model.md)). Only COA, TVP, SSG and JPG see `projected`, labelled as including unverified results (OI-16). The method applies to all three views.
+
+### Deductions and adjusted points
+
+COA records deductions in the final deliberation (FR-SCR-021, FR-SCR-022, D79 to D82). They are stored in `deductions`, apart from the results ([07-data-model.md](07-data-model.md)).
+
+| Rule | Behaviour |
+|---|---|
+| Target | One team in one event, in integer tenths greater than 0, with a reason. Several per team and event are allowed |
+| Cap | The active deductions of a team in an event never exceed its official raw points there, checked on record and again on Finalize |
+| Adjusted points | Raw points less the active deductions. The engine subtracts exactly, so adjusted points can go below zero after a reopen changes the official result |
+| What uses adjusted points | The team total, category points, the `accumulated` total, the `percentage` overall score and its category leader, and the `category_points` tie-break rule |
+| What never changes | Places, medals, events counted, forfeits and tie decisions |
+| Views | Projected applies every active deduction while In deliberation. Official and Released apply them only once Finalized. A deduction for an event the view does not count is left out of that view |
+| Removed deductions | Never applied |
 
 ### Percentage method
 
@@ -127,7 +145,7 @@ overall score = sum of the rounded contributions
 ```
 
 - The leader is the department with the most points in that category, from the counted events of the view.
-- Category points are the department's points from the counted events in that category, the same points the accumulated method adds up.
+- Category points are the department's adjusted points from the counted events in that category, the same points the accumulated method adds up.
 - The category score shown to staff is `100 x points / leader`.
 
 Rounding (ASSUMED A18):
@@ -172,7 +190,7 @@ SSG orders the list (D14). `event_rank` and `category_points` take their paramet
 | `silver_count` | More silver first |
 | `bronze_count` | More bronze first |
 | `event_rank` | Better rank in a named event first |
-| `category_points` | More points in a named category first. Raw points in both methods |
+| `category_points` | More points in a named category first. Adjusted points in both methods (D81) |
 | `fewer_forfeits` | Fewer forfeit or disqualified entries first |
 | `manual` | COA decides. Stored decision with reason (`tie_decisions`) |
 
@@ -187,14 +205,14 @@ The engines below are pure functions in the Scoring and Standings features ([05-
 | Engine | Input (plain data) | Output (plain data) |
 |---|---|---|
 | `ComputeEventPoints` | The entries of one final ranking (status, rank), the event's points table, tie policy and forfeit policy | Per entry: displayed rank, points, medal |
-| `ComputeStandings` | The set of counted versions, the points tables, the policies, the tie-break rule list, the stored tie decisions, the view, and the edition's overall scoring method and weights | Per department: rank, total points, medal counts, events counted, tied flag, the per-event points breakdown, and in `percentage` the overall score and the per-category breakdown |
+| `ComputeStandings` | The set of counted versions, the points tables, the policies, the tie-break rule list, the stored tie decisions, the view, the edition's overall scoring method and weights, and the deductions that apply to the view | Per department: rank, total points (adjusted), medal counts, events counted, tied flag, the per-event points breakdown with raw points and deducted tenths, and in `percentage` the overall score and the per-category breakdown |
 | `ComputeOverallScores` | Category points per department in tenths, and the category weights in hundredths | Per department: overall score in hundredths, and per category the weight, points, category score and contribution. Called by `ComputeStandings` only in `percentage` |
 
 Rules for all three:
 
 1. Points are computed in integer tenths and converted to `decimal(6,1)` at the boundary. Raw scores use integer thousandths. This avoids float error and the missing decimal type in SQLite.
 2. Input order never changes the output. The tie between departments that no rule separates is reported as tied, never broken by row order.
-3. Recomputing twice gives the same rows and the same `inputs_hash`. The hash of an `accumulated` edition is the same as before SEMS-18. A `percentage` edition adds the method and each weight's category id, name and hundredths, so changing them changes the hash.
+3. Recomputing twice gives the same rows and the same `inputs_hash`. The hash of an `accumulated` edition is the same as before SEMS-18. A `percentage` edition adds the method and each weight's category id, name and hundredths, so changing them changes the hash. The hash gains a `deductions` key only when deductions apply, so the hash of an edition without deductions is unchanged.
 4. Percentages are computed in integer hundredths of a percent and shown with two decimals.
 
 Algorithm of `ComputeEventPoints`:
@@ -208,9 +226,10 @@ Algorithm of `ComputeEventPoints`:
 
 - Standings are never edited. They are recomputed from result versions by `ComputeStandings`.
 - Recompute runs after each approval of a final ranking, including the approval of a corrected or reopened revision, and after each tie decision, inside the same transaction ([11-verification-and-audit.md](11-verification-and-audit.md)). The release run recomputes the released view, and COA has a recompute button. A lock or a reopen does not change the official versions, so it recomputes nothing. A recompute whose inputs are unchanged writes no new `standing_snapshots` row (`inputs_hash`).
+- Since SEMS-51 recording or removing a deduction recomputes the projected standings, and Finalize recomputes the official, projected and released standings, each in the same transaction (D82, D85).
 - Since SEMS-19 (D52) a saved real change to an existing team (any of `code`, `name`, `squad_name` (`team_name` until SEMS-33, D56), `color_fill`, `color_text`, `color_outline`) or a rename of an existing category recomputes the official and projected standings of every edition that is not closed and already has official or projected standings, in the same transaction as the save, as the system actor (`RefreshAfterDirectoryChange`). A new department or category, a save with no change, and a category change other than the name recompute nothing. Closed editions and editions without standings are skipped. `inputs_hash` already covers the department identity and the category names, so the recompute writes a new row with `standings.recomputed` audit rows. The public page then gets the new identity only, without a number change ([14-public-ranking.md](14-public-ranking.md#republish-after-a-team-or-category-change)). The overall scoring method and tie-break saves above still reach the public page only at the next release run.
 - A nightly command that recomputes and compares with the stored snapshot, and alerts JPG on a mismatch, is designed and not built (OI-66).
-- If COA reopens a result and the points table is unlocked and changed, standings are recomputed from the official versions with the new table. Points are derived, never stored on result entries ([07-data-model.md](07-data-model.md)).
+- If COA reopens a result and the points table is unlocked and changed, standings are recomputed from the official versions with the new table. Points are derived, never stored on result entries ([07-data-model.md](07-data-model.md)). Deductions live in their own table and are subtracted at each recompute.
 
 ## Corrections after publication
 
