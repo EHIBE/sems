@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 use App\Features\Editions\Actions\ActivateEditionAction;
 use App\Features\Editions\Actions\CloseEditionAction;
+use App\Features\Editions\Contracts\DeliberationCloseGuard;
 use App\Features\Editions\Contracts\EditionCloseGuard;
 use App\Features\Editions\Enums\EditionStatus;
+use App\Features\Editions\Exceptions\DeliberationInProgressException;
 use App\Features\Editions\Exceptions\EditionNotFoundException;
 use App\Features\Editions\Exceptions\ForbiddenException;
 use App\Features\Editions\Exceptions\ResultsWaitingForReleaseException;
@@ -148,6 +150,25 @@ it('refuses to close a real edition while approved results wait for release and 
     'one result' => [1, '1 approved result is waiting for release, close the edition after it is published.'],
     'three results' => [3, '3 approved results are waiting for release, close the edition after they are published.'],
 ]);
+
+it('refuses to close any edition while its final deliberation is in progress and changes nothing', function (bool $rehearsal): void {
+    app()->instance(DeliberationCloseGuard::class, new class implements DeliberationCloseGuard
+    {
+        public function isDeliberating(int $editionId): bool
+        {
+            return true;
+        }
+    });
+    $factory = Edition::factory()->active();
+    $edition = ($rehearsal ? $factory->rehearsal() : $factory->real())->createOne();
+
+    $exception = Thrown::by(fn (): mixed => app(CloseEditionAction::class)->execute(Users::actor(Role::Organizer), $edition->id), DeliberationInProgressException::class);
+
+    expect($exception->problemType())->toBe(ProblemType::VersionConflict)
+        ->and($exception->problemDetail())->toBe('The final deliberation is in progress, close the edition after COA finalizes it.');
+    assertDatabaseHas('editions', ['id' => $edition->id, 'status' => 'active']);
+    expect(AuditLogReader::all())->toBe([]);
+})->with(['real' => false, 'rehearsal' => true]);
 
 it('closes a real edition once nothing waits for release', function (): void {
     $guard = new FixedCloseGuard(0);
