@@ -27,8 +27,6 @@ use App\Shared\Authorization\Role;
 use App\Shared\Core\Exceptions\ImmutableRecordException;
 use Carbon\CarbonImmutable;
 use Database\Factories\EditionFactory;
-use Database\Factories\EventFactory;
-use Database\Factories\TeamFactory;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\CanonicalJson;
 
@@ -40,20 +38,7 @@ const FINALIZE_NOTE = 'COA read every deduction aloud and agreed.';
 
 function deliberationWorld(): StandingsWorld
 {
-    $world = StandingsWorld::standard();
-
-    foreach ([StandingsWorld::BASKETBALL, StandingsWorld::VOLLEYBALL, StandingsWorld::CHESS] as $eventId) {
-        EventFactory::new()->forEdition($world->editionId)->createOne(['id' => $eventId]);
-        $world->events->lock($eventId, CarbonImmutable::parse('2026-03-27 10:00:00', 'UTC'));
-    }
-
-    foreach (array_keys(Scene::teams()) as $teamId) {
-        TeamFactory::new()->createOne(['id' => $teamId]);
-    }
-
-    $world->approveExamples();
-
-    return $world;
+    return StandingsWorld::forDeliberation();
 }
 
 function startedWorld(ActorData $tabulator): StandingsWorld
