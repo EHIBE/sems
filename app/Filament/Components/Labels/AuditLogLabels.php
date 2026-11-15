@@ -78,6 +78,7 @@ final class AuditLogLabels
             'event', 'round', 'points_table' => Heroicon::OutlinedCalendarDays,
             'settings', 'edition', 'directory' => Heroicon::OutlinedCog6Tooth,
             'standings', 'tie' => Heroicon::OutlinedTrophy,
+            'deliberation', 'deduction' => Heroicon::OutlinedScale,
             'release' => Heroicon::OutlinedMegaphone,
             'rehearsal', 'demo' => Heroicon::OutlinedArrowPath,
             'backup' => Heroicon::OutlinedCloudArrowUp,
@@ -150,6 +151,7 @@ final class AuditLogLabels
             'auth' => 'danger',
             'account', 'rehearsal', 'demo' => 'warning',
             'standings', 'tie', 'release' => 'success',
+            'deliberation', 'deduction' => 'warning',
             default => 'gray',
         };
     }
