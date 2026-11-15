@@ -7,7 +7,7 @@
 | Owns IDs | Screens `SC-*`, rules `UX-01` to `UX-06` |
 | Decisions | D16, D18, D48, D51, D63 in [26-decisions.md](26-decisions.md). Open: OI-23 (official colours), OI-51 (logo permission), OI-89 (logo clear space, minimum size and misuse), OI-90 (empty privacy notice) |
 | Related | [14-public-ranking.md](14-public-ranking.md), [02-functional-requirements.md](02-functional-requirements.md), [03-non-functional-requirements.md](03-non-functional-requirements.md), [../DESIGN.md](../DESIGN.md) (design system record), [../PRODUCT.md](../PRODUCT.md) (product record for design work) |
-| Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01, and the overall scoring screens added on 2026-11-02 (SEMS-18). Panel paths, panel code paths, the Branding page and branded labels, logos and accents as of 2026-11-09 (SEMS-33, D55, D58). The PWA laptop layout as of 2026-11-10 (SEMS-35, D60). Volunteer screens in the tabulator panel and the navy volunteer accent as of 2026-11-12 (SEMS-44, D63). The public schedule page (SC-PUB-03) as of 2026-11-12 (SEMS-45, D64). History in [30-change-log.md](30-change-log.md) sections L, N and W |
+| Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01, and the overall scoring screens added on 2026-11-02 (SEMS-18). Panel paths, panel code paths, the Branding page and branded labels, logos and accents as of 2026-11-09 (SEMS-33, D55, D58). The PWA laptop layout as of 2026-11-10 (SEMS-35, D60). Volunteer screens in the tabulator panel and the navy volunteer accent as of 2026-11-12 (SEMS-44, D63). The public schedule page (SC-PUB-03) as of 2026-11-12 (SEMS-45, D64). The final deliberation widget and the deduction controls of the consolidation board as of 2026-11-15 (SEMS-51, D79 to D86). History in [30-change-log.md](30-change-log.md) sections L, N and W |
 
 ## Rules
 
@@ -64,7 +64,7 @@ One domain removes CORS problems and lets cookie sessions and tokens coexist.
 | SC-COA-02 | COA | Result review (photo side by side, actions) | COA | M |
 | SC-COA-03 | COA | Standings (official and projected, tie flags) | COA | M |
 | SC-COA-04 | COA | Judging progress and tabulation | COA | M |
-| SC-COA-08 | COA | Consolidation board (SEMS-50): every scored event, its status, each team's place and points, category totals and the overall standing | COA | M |
+| SC-COA-08 | COA | Consolidation board (SEMS-50): every scored event, its status, each team's place and points, category totals and the overall standing. Since SEMS-51 also the final deliberation and its deductions | COA | M |
 | SC-COA-05 | COA | Audit log | COA | M |
 | SC-COA-06 | COA | Champion certification | COA | R2 |
 | SC-COA-07 | COA | Reports: an **Export** action on each exportable table, no separate screen (SEMS-53) | COA, SSG, TVP | Built |
@@ -330,6 +330,7 @@ Day 1  Monday, 15 Dec
 
 - Semantic landmarks and headings, visible focus rings (brand green, 3:1 against adjacent colors).
 - All status badges carry text.
+- The final deliberation status is an icon, a label and a colour together, never colour alone (SEMS-51).
 - Form errors announced with `aria-live`.
 - Numeric inputs use `inputmode="numeric"`.
 - Photo capture has a keyboard-accessible file input fallback.
@@ -370,7 +371,7 @@ The accent is the 4 px top border of the header band and of the login layout, an
 |---|---|
 | jpg | Health summary (reading rows, poll 30 s), release status, submissions over time (line), edition overview, users by role, recent audit activity |
 | ssg | Awaiting results (reading rows, poll 30 s), event status overview (reading rows), upcoming releases, standings by department (bar), results by state (bar), edition overview |
-| coa | Queue overview with the age bands (reading rows, poll 15 s), judged events awaiting lock, recent decisions, decisions over time (bar) |
+| coa | Queue overview with the age bands (reading rows, poll 15 s), final deliberation (full width, not polled, SEMS-51), judged events awaiting lock, recent decisions, decisions over time (bar) |
 | tvp | Release status, upcoming releases, standings preview, recent results |
 
 **Form and table rules.** Forms are titled Sections with an icon and a description, two columns with explicit spans, no orphan cell, helper text, placeholders and units. Tables use enum-backed badges with colour and icon (`HasColor`, `HasIcon`, `HasLabel` on the enum), a description under the primary column, toggleable secondary columns, a deliberate default sort and an empty state with an icon.
@@ -557,6 +558,24 @@ The owner asked for judging "like MS Excel" when all teams perform at once, and 
 | COA consolidation board (`/tabulator/consolidation`, SC-COA-08) | Official and Projected tabs, a callout that says what each view counts, then one table: an Event column with the category under it, a Status badge (green for approved and locked, red for rejected, amber for waiting, grey for no result), and one column per team in overall order with "1st, 10.0". A total row closes each category with each team's category place and points, and the last row is the overall standing (with the overall score in a percentage edition). **Judge totals** opens each judge's scores and total for a judged event. The table polls every 10 seconds |
 
 Not done: column resizing, formulas, and range copy and paste. The board exports as CSV, XLSX or PDF since SEMS-53.
+
+### Final deliberation (SEMS-51)
+
+After every scored event is locked, COA runs one final deliberation per edition and records guideline deductions per team and event (D79 to D86). Only a user with `standings.deliberate` (the tabulator role) sees the widget and the controls.
+
+| Screen | Layout |
+|---|---|
+| Final deliberation widget (`/tabulator/dashboard`, sort 5, right after the queue overview) | A full-width callout "Final deliberation: Not started", "In deliberation" or "Finalized", with the status icon and colour. The text says who started or finalized it and when (Manila time) and how many deductions count, or, before the start, the first reason the start is not yet possible ("Chess is not locked. Lock every scored event first."). Actions: **Start final deliberation** (disabled with the blocking reason as tooltip until it can start), **Finalize deliberation** while in deliberation, and **Open the consolidation board** once started. Not polled |
+| Consolidation board (`/tabulator/consolidation`) | A deliberation callout above the view callout. On Projected while in deliberation it reads "Deliberation in progress, deductions not yet official". On Official it reads "N deductions are pending, not yet official". Header actions: **Start final deliberation**, **Record deduction** (event, team, points with at most one decimal, guideline or reason), **Remove deduction** (pick an active deduction, say why), **Deductions** (a modal list such as "BC, Basketball: less 3.0. No formal shoes"), **Finalize deliberation** (a modal that lists every active deduction, a note of at least 20 characters and the button **Finalize and lock**) and **Export** |
+| Board cells with a deduction | "1st, 10.0, less 2.5 = 7.5": place, raw points, deduction and adjusted points. When the adjusted points fall below zero after a reopen the cell ends with ", deductions exceed points". The place never changes. Category total rows, the category place and the overall row use adjusted points |
+
+| Status | Look |
+|---|---|
+| Not started | Neutral gray, pause icon. Start is the only action |
+| In deliberation | Warning colour, scale icon. Record, remove, list and finalize are shown |
+| Finalized | Success colour, lock icon, "Finalized by <name> on <date and time> Manila time". Start, record, remove and finalize are gone. The list stays readable |
+
+Reasons, team names and event names render as text, never as HTML. The board export carries the adjusted cells.
 
 ## Exports (SEMS-53)
 
