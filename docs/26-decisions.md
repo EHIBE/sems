@@ -4,9 +4,9 @@
 |---|---|
 | Topic | Product and process decisions that are made and binding, with where each came from |
 | Answers | What was decided and by whom. Which ID a decision has. Which decisions were added after the PRD draft |
-| Owns IDs | `D1` to `D73` |
+| Owns IDs | `D1` to `D86` |
 | Related | [25-adrs.md](25-adrs.md) (architecture decisions), [27-open-items.md](27-open-items.md) (what is not decided) |
-| Status | D1 to D73, updated 2026-11-14 in SEMS-53 (D69 to D73). Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections M, N, O, Q, R, V, W and Y |
+| Status | D1 to D86, updated 2026-11-15 in SEMS-51 (D79 to D86). Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections M, N, O, Q, R, V, W and Y |
 
 A decision is changed only by a new decision that names the one it replaces. Unknowns are open items, not decisions.
 
@@ -194,6 +194,21 @@ The owner answered the SEMS-48 clarify questions on 2026-11-15 with "use default
 | D76 | Demo points tables follow the COA 2026 tier of each event's category (major or minor as the COA workbook scores the event, one tier for Socio-Cultural and Hiyas), with an ASSUMED fifth place: 500 (Academic major, Socio-Cultural), 700 (Sports major), 200 (minors), 1775 (Hiyas). The edition stays `accumulated`. It replaces the single 10, 8, 6, 4, 2 demo table that D50 scoped from D41. Merit and demerit adjustments are not seeded: SEMS has none (OI-164, OI-165) | Owner, SEMS-48 clarify answers 4 and 5 and open point 4 |
 | D77 | Demo matchups are named informational rounds. A bracket is a sequence of rounds whose results rank every entry of the event, the pairings and scores live in the result remarks, each round has a session labelled with its name, and no schema or engine change is made (OI-92). Round results go through the same COA state machine and never change standings (D12, D28) | Owner, SEMS-48 clarify answer 3 |
 | D78 | Demo judging: criteria per event from the COA workbook labels (one balanced set for the seven Hiyas segments, since round-level criteria are R2), scale 0 to 100 in steps of 0.5, three to five judges per panel, `rank_sum` for Academic and Socio-Cultural events as COA does and `average` for Hiyas and Ballroom Dancing, all judged events under `last_round_only`. Hiyas plays seven judged rounds; every other judged event plays one, as the workbook judges a single performance once (owner-approved pushback on clarify answer 6). The Day 0 to Day 2 events keep their outcomes, and only Extemporaneous Speaking and Talumpati become newly judged | Owner, SEMS-48 clarify answers 2, 6 and 8 and open points 3, 5, 6 and 8 |
+
+## Decisions added in SEMS-51
+
+The owner answered the SEMS-51 clarify questions on 2026-11-15 with "use defaults", both the generator's eleven and the twelve asked after reading the code. They close OI-165 and amend D67 and D76 for deductions only (bonus points, attendance and WOW stay out, OI-164, OI-166).
+
+| ID | Decision | Source |
+|---|---|---|
+| D79 | COA Final Deliberation and Deductions (SEMS-51): one deliberation per edition, lifecycle Not started, In deliberation, Finalized. Start needs an active edition whose scored events are all locked and refuses with the first reason ("Chess is not locked"). Finalized is permanent with no override. Only `tabulator` runs it (ability `standings.deliberate`, D59), from the tabulator dashboard widget and the consolidation board. It amends D67 and D76: SEMS now has deductions. No demo deductions are seeded | Owner, SEMS-51 generator answers 1, 3 to 6, 10 and 11 |
+| D80 | A deduction targets one team in one event, both required, in integer tenths greater than 0, with a trimmed reason of 10 to 500 characters. Several per team and event are allowed, and their active sum never exceeds the team's official raw points in that event. Removal is soft (who, when, why) and only while In deliberation. There is no edit: remove and record again (owner-approved pushback on generator answer 5). A workbook deduction with no event (late music files) is recorded against the related event (OI-186) | Owner, SEMS-51 generator answers 2, 5 and 7, clarify answers 9 and 11 |
+| D81 | Raw event points never change. Adjusted points are raw less active deductions and feed the team total, category points, the `accumulated` total and the `percentage` overall score, and the `category_points` tie-break rule. Places, medals and tie decisions never change. The engine subtracts exactly, so adjusted points can go below zero after a reopen, and the board flags the cell "deductions exceed points". A deduction for an event a view does not count yet is left out of that view | Owner, SEMS-51 generator answer 8, clarify answers 4 and 12 |
+| D82 | Views: Projected applies every active deduction live while In deliberation. Official and Released apply them only once Finalized. The board shows "Deliberation in progress, deductions not yet official" on Projected and "N deductions pending, not yet official" on Official instead of a pending column | Owner, SEMS-51 clarify answer 1 |
+| D83 | Closing an edition, real or rehearsal, is refused while its deliberation is In deliberation (409, `DeliberationInProgressException`), through the Editions contract `DeliberationCloseGuard` (null default `NoDeliberation`, rebound by Standings, the FEA-12 pattern). Not started and Finalized do not block. A COA reopen stays allowed during deliberation; Finalize then refuses until every event is locked again and lists each team and event whose deductions exceed its official points | Owner, SEMS-51 clarify answers 2 and 3 |
+| D84 | Finalize asks for a note of at least 20 characters, stored on the deliberation and its `deliberation.finalized` audit row, in a modal that lists every active deduction. No typed confirmation word (owner-approved pushback on clarify answer 5) | Owner, SEMS-51 clarify answer 5 |
+| D85 | The public page shows adjusted totals only after Finalize and never a reason or an officer. Finalize recomputes the released standings, and the public snapshot carries them from the next release run that publishes a result, or from the final snapshot when SSG closes the edition. No new publish path, so PUB-02 and D52 stand | Owner, SEMS-51 generator answer 9, clarify answer 8 |
+| D86 | Deduction writes get no rate limiter: they are tabulator-only, audited and few, and no panel write limiter exists. The board export carries the adjusted cells through the existing export, with no new report kind | Owner, SEMS-51 clarify answers 6, 7 and 10 |
 
 ## Details
 
