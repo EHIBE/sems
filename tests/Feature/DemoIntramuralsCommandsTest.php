@@ -2,11 +2,16 @@
 
 declare(strict_types=1);
 
+use App\Features\Accounts\Models\User;
+use App\Features\Editions\Models\Edition;
+use App\Features\Standings\Actions\StartDeliberationAction;
 use App\Features\Submissions\Models\ResultVersion;
+use App\Shared\Authorization\Role;
 use App\Shared\Settings\SettingKey;
 use App\Shared\Settings\SettingsReader;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\Demo\DemoAdvancer;
+use Database\Seeders\DemoDeliberationSeeder;
 use Database\Seeders\DemoIntramuralsSeeder;
 use Database\Seeders\DemoRehearsalSeeder;
 use Illuminate\Contracts\Console\Kernel;
@@ -107,6 +112,15 @@ it('plays the rest of Vivo Marista, rounds, final rankings and locks, to the end
     expect(DB::table('result_versions')->whereIn('state', ['submitted', 'under_review'])->count())->toBe(0);
     expect(DB::table('result_versions')->whereNull('round_id')->where('state', 'locked')->count())->toBe(59);
     expect(DB::table('rounds')->whereNotIn('id', DB::table('result_versions')->whereNotNull('round_id')->select('round_id'))->count())->toBe(9);
+});
+
+it('plays the demo to the end so COA can start the final deliberation', function (): void {
+    seed(DemoDeliberationSeeder::class);
+    $edition = Edition::query()->sole();
+    $tabulator = User::query()->where('role', Role::Tabulator)->firstOrFail()->toActorData();
+
+    expect(DB::table('result_versions')->whereNull('round_id')->where('state', 'locked')->count())->toBe(59);
+    expect(resolve(StartDeliberationAction::class)->execute($tabulator, $edition->id)->edition_id)->toBe($edition->id);
 });
 
 it('refuses to advance outside local and testing, or without an active demo edition', function (): void {

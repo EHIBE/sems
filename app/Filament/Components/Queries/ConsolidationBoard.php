@@ -201,11 +201,22 @@ final readonly class ConsolidationBoard
 
     private function placeText(EventPointsLineData $line): string
     {
-        if ($line->status !== EntryStatus::Competing || $line->displayedRank === null) {
-            return ucfirst(str_replace('_', ' ', $line->status->value)).', '.PointsText::fromTenths($line->pointsTenths);
+        $place = $line->status !== EntryStatus::Competing || $line->displayedRank === null
+            ? ucfirst(str_replace('_', ' ', $line->status->value))
+            : $this->ordinal($line->displayedRank);
+
+        return $place.', '.PointsText::fromTenths($line->pointsTenths).$this->deductionText($line);
+    }
+
+    private function deductionText(EventPointsLineData $line): string
+    {
+        if ($line->deductedTenths === 0) {
+            return '';
         }
 
-        return $this->ordinal($line->displayedRank).', '.PointsText::fromTenths($line->pointsTenths);
+        $text = ', less '.PointsText::fromTenths($line->deductedTenths).' = '.PointsText::fromTenths($line->adjustedTenths());
+
+        return $line->adjustedTenths() < 0 ? $text.', deductions exceed points' : $text;
     }
 
     /**
@@ -221,7 +232,7 @@ final readonly class ConsolidationBoard
 
         foreach ($inCategory as $event) {
             foreach ($lines[$event->id] ?? [] as $teamId => $line) {
-                $totals[$teamId] = ($totals[$teamId] ?? 0) + $line->pointsTenths;
+                $totals[$teamId] = ($totals[$teamId] ?? 0) + $line->adjustedTenths();
             }
         }
 

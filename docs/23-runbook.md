@@ -6,7 +6,7 @@
 | Answers | Who decides what. What to check at T minus 1 day and T minus 2 hours. What to do for each incident. When to declare a fallback. What the paper kit holds |
 | Owns IDs | Incidents `INC-01` to `INC-12`, checks `CHK-01` to `CHK-07` |
 | Related | [22-risks-and-contingencies.md](22-risks-and-contingencies.md) (fallback ladder), [20-testing.md](20-testing.md) (the seven hand-checked flows), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [24-training-and-handover.md](24-training-and-handover.md) |
-| Status | Commands checked against the code 2026-11-01, the demo data section and commands added in SEMS-17, the overall scoring section and the paper kit tally added in SEMS-18 (2026-11-02), the department save row added in SEMS-19 (2026-11-03), the role values, the branding seed and the super administrator added in SEMS-33 (2026-11-09), volunteers under COA in INC-10 and the demo data in SEMS-44 (2026-11-12). **No step has been rehearsed on a host.** Names and phone numbers are filled in before the event. History in [30-change-log.md](30-change-log.md) sections L, M, N and O |
+| Status | Commands checked against the code 2026-11-01, the demo data section and commands added in SEMS-17, the overall scoring section and the paper kit tally added in SEMS-18 (2026-11-02), the department save row added in SEMS-19 (2026-11-03), the role values, the branding seed and the super administrator added in SEMS-33 (2026-11-09), volunteers under COA in INC-10 and the demo data in SEMS-44 (2026-11-12), the final deliberation in SEMS-51 (2026-11-15). **No step has been rehearsed on a host.** Names and phone numbers are filled in before the event. History in [30-change-log.md](30-change-log.md) sections L, M, N and O |
 
 ## Roles
 
@@ -29,7 +29,7 @@ Decision rights: the incident lead alone declares a fallback level. COA alone ru
 | Event start | The health page is open on the incident lead's phone |
 | During events | COA verifies in order, SSG watches the board, JPG watches health |
 | Event end | Final backup, a PDF and an Excel export of the official standings and the consolidation board (**Export** on each page), lock the day's events |
-| T plus 1 day | Check that every approved final ranking is published, then close the edition ([Closing the edition](#closing-the-edition)). After-action notes, rotate secrets, archive the edition ([24-training-and-handover.md](24-training-and-handover.md)) |
+| T plus 1 day | COA runs and finalizes the final deliberation ([Final deliberation](#final-deliberation)). Check that every approved final ranking is published, then close the edition ([Closing the edition](#closing-the-edition)). After-action notes, rotate secrets, archive the edition ([24-training-and-handover.md](24-training-and-handover.md)) |
 
 ## Commands as built
 
@@ -46,7 +46,7 @@ Run from `/var/www/sems/current` as the web user (`sudo -u www-data php artisan 
 | `sems:health:backup-frequent` | none | Queues a database-only backup when `flags.backup.frequent` is on. Prints `Queued a database backup.` or `No backup queued.` | Every 15 minutes |
 | `backup:run` | `--only-db`, `--only-files`, `--disable-notifications`, `--isolated` (package options) | Writes an archive to every backup disk, encrypted when `SEMS_BACKUP_ARCHIVE_PASSWORD` is set. `--isolated` takes the command lock and exits at once when another backup holds it | Daily 02:00 Manila with `--isolated`, the deploy script with `--isolated`, and the JPG Backups page through `RunBackupJob` (`--isolated=75`, exit code 75 is a warning). By hand, use `--isolated` too |
 | `backup:clean` | none | Applies the retention rules | Daily 02:30 Manila |
-| `sems:rehearsal:reset` | `{edition?}` (id, optional when exactly one rehearsal edition exists), `--force` | Deletes every result of a rehearsal edition and restarts its scenario. Asks for confirmation unless `--force`. Refuses an edition that is not a rehearsal. Photo files are deleted after the transaction commits, so a failure leaves rows and files together and the command can be run again. Prints `Rehearsal edition "..." was reset (N data groups cleared).` | By hand. What it clears is listed in [07-data-model.md](07-data-model.md). Accounts stay |
+| `sems:rehearsal:reset` | `{edition?}` (id, optional when exactly one rehearsal edition exists), `--force` | Deletes every result of a rehearsal edition, including its final deliberation and deductions (SEMS-51), and restarts its scenario. Asks for confirmation unless `--force`. Refuses an edition that is not a rehearsal. Photo files are deleted after the transaction commits, so a failure leaves rows and files together and the command can be run again. Prints `Rehearsal edition "..." was reset (N data groups cleared).` | By hand. What it clears is listed in [07-data-model.md](07-data-model.md). Accounts stay |
 | `sems:demo:advance` | none | Moves the local demo edition one step through the real Actions: approves the oldest result under review, else opens the oldest submitted result, else lets the next judge of a judged round in progress score and lock, else submits the final ranking of the next scheduled event. Prints the step, or `The demo has nothing left to advance.` | Local only (`APP_ENV` `local` or `testing`), never scheduled. Needs the active demo edition ([Demo data](#demo-data)) |
 | `sems:demo:purge` | `--force` | Deletes every result and published snapshot of the demo edition, closes it, clears the demo privacy notice and deactivates the demo accounts except `demo.jpg`. Asks for confirmation unless `--force`, then runs `sems:release-due` to remove the snapshot file | Local only. Writes one `demo.purged` audit row. Deactivate `demo.jpg` from another JPG account |
 | `sems:staff:create` | `{role}` (`super_admin`, `admin`, `organizer`, `tabulator`, `publication`; `jpg_admin`, `ssg_officer`, `coa_member` and `tvp_staff` until SEMS-33), `{name}`, `{username}`, `{email}` | Creates a staff account and prints its generated password once. The user must change it at first sign-in. It is the only way to create the first `super_admin` on a host ([15-roles-and-permissions.md](15-roles-and-permissions.md#super-admin-rules)) | By hand, for the first admin account. Later accounts are made in the admin panel |
@@ -102,6 +102,8 @@ Results, as counted after a run: 92 result versions (72 approved, 4 locked, 1 un
 
 `sems:demo:advance` moves one step per run: it approves the result under review, opens the oldest submitted result, finishes a judged round in progress, plays the next round or final ranking in schedule order, and at the end locks every event.
 
+`php artisan db:seed --class=DemoDeliberationSeeder` gets the demo ready for the final deliberation (D79): it seeds the demo edition when there is none, then advances it until every scored event is locked, so COA can start the final deliberation. It keeps the same guards and changes nothing outside `local` and `testing`.
+
 To see the event live, run `php artisan queue:work` (notifications), `php artisan reverb:start` (realtime) and `php artisan schedule:work` (releases and claim expiry), then repeat `php artisan sems:demo:advance` during the demo. The seeding queues its notifications after commit, so the first worker run delivers them all at once. The PWAs need `npm run build:pwa` first. Demo accounts must change their password at first sign-in, and judges of an event whose last session ended more than six hours ago cannot sign in (D42), even with a fresh PIN. The PIN card says when sign-in ends. Demo PINs are shown once at seeding: SSG resets a PIN in the judging setup of an event that has not ended yet, or the owner approves a fresh seed (pending queue item 7).
 
 The generated passwords and PINs are printed once and never stored in clear text. To clean up, run `php artisan sems:demo:purge --force`. The demo edition itself stays, closed, because its audit rows keep it (D26, D50), so the seeder runs again only on a fresh local database. Starting fresh (`migrate:fresh --seed`) is destructive and needs the owner's approval.
@@ -121,6 +123,21 @@ Each edition ranks departments by "Accumulated points" (the default) or "Percent
 
 Set the method and weights before COA approves the first result, ideally before the rehearsal, so the rehearsal shows the standings the event will use (R20). A rehearsal edition starts as Accumulated and copies nothing from another edition.
 
+## Final deliberation
+
+COA records guideline deductions per team and event once every scored event is locked (D79 to D86). Only a `tabulator` account can run it. Places never change, only totals.
+
+| Step | Action |
+|---|---|
+| 1 | Lock every scored event. The Final deliberation widget on the COA dashboard names the first event that is not locked ("Chess is not locked. Lock every scored event first.") |
+| 2 | Choose **Start final deliberation** on the widget or the consolidation board. It can run only once per edition |
+| 3 | On the consolidation board, choose **Record deduction** for each deduction: event, team, points (at most one decimal) and the guideline or reason (10 to 500 characters). The deductions of one team in one event cannot exceed its points there. A wrong one is fixed with **Remove deduction** (say why) and recorded again. There is no edit |
+| 4 | Check the Projected tab, which shows each cell as "1st, 10.0, less 2.5 = 7.5". Official and the public page do not change yet |
+| 5 | Choose **Finalize deliberation**, read the list of deductions, type a note of at least 20 characters (who agreed and how) and choose **Finalize and lock**. Finalize is refused while an event is unlocked or a team's deductions exceed its points, and it cannot be undone |
+| 6 | SSG closes the edition ([Closing the edition](#closing-the-edition)). The final snapshot carries the adjusted totals. Until then the public page shows them only from the next release run that publishes a result (D85, OI-187) |
+
+With no deduction recorded, Finalize keeps every total as it is. A deliberation that was never started does not block the close.
+
 ## Closing the edition
 
 Closing stops releases for good (PUB-05), so the system refuses to close a real edition while an approved final ranking has not been published (D46).
@@ -129,10 +146,10 @@ Closing stops releases for good (PUB-05), so the system refuses to close a real 
 |---|---|
 | 1 | In the SSG panel, open Editions and choose Close on the edition's row. The confirmation dialog adds a sentence with the number of approved results that are waiting for release, when there are any |
 | 2 | If any wait, do not close. Wait for the release delay, or run `sems:release-due` by hand (INC-01) and check that the Release lag card is green |
-| 3 | Choose Close again. A refusal reads "N approved results are waiting for release, close the edition after they are published." (409) |
+| 3 | Choose Close again. A refusal reads "N approved results are waiting for release, close the edition after they are published." (409). While the final deliberation is in progress, any edition, real or rehearsal, is refused with "The final deliberation is in progress, close the edition after COA finalizes it." (409). Ask COA to finalize first |
 | 4 | After the close, the next release run stores one final snapshot with the Final badge, and the page keeps it |
 
-A rehearsal edition is not checked and can be closed at any time.
+A rehearsal edition is not checked for waiting results, but it cannot be closed while its final deliberation is in progress (D83).
 
 ## Backup and restore
 

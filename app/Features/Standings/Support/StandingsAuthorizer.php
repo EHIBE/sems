@@ -46,12 +46,23 @@ final readonly class StandingsAuthorizer
         throw ForbiddenException::forTieDecision();
     }
 
-    private function deny(ActorData $actor, string $ability, int $editionId): void
+    public function authorizeDeliberation(ActorData $actor, int $editionId): void
+    {
+        if ($this->gate->forUser($actor)->allows('deliberate', StandingSnapshot::class)) {
+            return;
+        }
+
+        $this->deny($actor, StandingsAccess::DELIBERATE_ABILITY, $editionId, AuditSubject::Deliberation);
+
+        throw ForbiddenException::forDeliberation();
+    }
+
+    private function deny(ActorData $actor, string $ability, int $editionId, AuditSubject $subject = AuditSubject::Standing): void
     {
         $this->audit->execute(new AuditEntryData(
             action: AuditAction::AuthDenied,
             actor: $actor,
-            subject: AuditSubject::Standing,
+            subject: $subject,
             editionId: $this->editions->find($editionId) instanceof EditionData ? $editionId : null,
             reason: $ability,
         ));

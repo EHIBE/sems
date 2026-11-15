@@ -24,6 +24,8 @@ enum AuditSubject: string
     case Category = 'category';
     case Venue = 'venue';
     case Standing = 'standing';
+    case Deliberation = 'deliberation';
+    case Deduction = 'deduction';
     case Release = 'release';
     case Backup = 'backup';
     case FailedJob = 'failed_job';

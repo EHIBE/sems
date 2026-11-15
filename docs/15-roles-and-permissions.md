@@ -5,9 +5,9 @@
 | Topic | Who may do what, and how that is enforced on the server |
 | Answers | Which role can reach which panel or token surface. Which role may act on which resource. How a forged request is stopped. How the matrix is tested |
 | Owns IDs | Rules `ACL-01` to `ACL-12` |
-| Decisions | D1, D6, D8, D22, D34, D51, D55, D57, D58, D63, ADR-09, ADR-10 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
+| Decisions | D1, D6, D8, D22, D34, D51, D55, D57, D58, D63, D79, ADR-09, ADR-10 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [11-verification-and-audit.md](11-verification-and-audit.md), [17-security.md](17-security.md), [08-api.md](08-api.md), [20-testing.md](20-testing.md) |
-| Status | Checked against the policies 2026-11-02 (SEMS-18 added the overall scoring row), and on 2026-11-09 for the SEMS-33 role names, the `super_admin` role and branding (D55, D57, D58), and on 2026-11-12 for volunteers under the tabulator (D63) and the public schedule (SEMS-45, D64). Cells say where a right is policy only or not built. History in [30-change-log.md](30-change-log.md) sections L, N, R and W |
+| Status | Checked against the policies 2026-11-02 (SEMS-18 added the overall scoring row), and on 2026-11-09 for the SEMS-33 role names, the `super_admin` role and branding (D55, D57, D58), and on 2026-11-12 for volunteers under the tabulator (D63) and the public schedule (SEMS-45, D64), and on 2026-11-15 for the final deliberation (SEMS-51, D79). Cells say where a right is policy only or not built. History in [30-change-log.md](30-change-log.md) sections L, N, R and W |
 
 ## Roles (D22, D55, D57)
 
@@ -89,6 +89,7 @@ Legend: C create, R read, U update, D delete (soft), X execute a named action, `
 | Forfeit report | - | X (report, not built: only volunteers can report, OI-82) | X (official) | - | X (report) | - | - |
 | Judge scores | R | R | R, plus U via FR-JDG-016 | R (D8) | - | own CRU until lock | - |
 | Judge unlock | - | request | X | - | - | - | - |
+| Final deliberation: start, record and remove deductions, finalize (D79) | - | - | X (`standings.deliberate`), R (deductions and reasons on the dashboard widget and the consolidation board) | - | - | - | - (adjusted totals only, after Finalize, in released standings, D85) |
 | Standings, official | R | R | R | R | - | - | R (released only) |
 | Standings, projected | R | R | R | R | - | - | - |
 | Public snapshot (released data) | R | R | R | R | R | R | R |
@@ -127,6 +128,7 @@ Only `tabulator` can approve, reject, correct, lock, reopen or unlock. Verificat
 | Approve, reject, correct, lock, reopen a result, waive photos, unlock a judge, enter a judge's scores from a paper tally | `tabulator` |
 | Withhold a verified final ranking from publication, and publish it later with **Publish now** (D59) | `tabulator` (ability `verification.approve`, and `submissions.transition` for the write) |
 | Confirm a forfeit or no show as official | `tabulator` |
+| Start the final deliberation, record or remove a deduction, finalize the deliberation (D79) | `tabulator` (ability `standings.deliberate`). Every other role, the system actor and a guest are refused, and the refusal is audited as `auth.denied` with the subject `deliberation`. Finalized is permanent: nobody reopens it |
 | Report a forfeit | `volunteer`, `organizer`. As built only `volunteer` can: `ForfeitReportPolicy::report` and the only entry point, the volunteer API, admit volunteers (OI-82) |
 | Disqualify an entry | `tabulator` |
 | Create or deactivate staff accounts | `admin` (and `super_admin`). Only a `super_admin` creates, changes or deactivates a `super_admin`, and never the last active one (D57) |

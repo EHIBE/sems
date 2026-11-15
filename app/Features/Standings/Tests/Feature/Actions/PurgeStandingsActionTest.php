@@ -3,10 +3,14 @@
 declare(strict_types=1);
 
 use App\Features\Standings\Actions\PurgeStandingsAction;
+use App\Features\Standings\Models\Deduction;
+use App\Features\Standings\Models\Deliberation;
 use App\Features\Standings\Models\StandingSnapshot;
 use App\Features\Standings\Models\TieDecision;
 use App\Shared\Rehearsal\PurgeOrder;
 use App\Shared\Rehearsal\RehearsalPurger;
+use Database\Factories\DeductionFactory;
+use Database\Factories\DeliberationFactory;
 use Database\Factories\EditionFactory;
 use Database\Factories\StandingSnapshotFactory;
 use Database\Factories\TieDecisionFactory;
@@ -25,6 +29,18 @@ it('deletes the snapshots and the tie decisions of the edition and nothing else'
     expect(TieDecision::query()->where('edition_id', $rehearsal->id)->count())->toBe(0);
     expect(StandingSnapshot::query()->where('edition_id', $real->id)->count())->toBe(1);
     expect(TieDecision::query()->where('edition_id', $real->id)->count())->toBe(1);
+});
+
+it('deletes the deliberation and the deductions of the edition, finalized or not, and nothing else', function (): void {
+    $rehearsal = DeliberationFactory::new()->finalized()->createOne();
+    $other = DeliberationFactory::new()->createOne();
+    DeductionFactory::new()->count(2)->state(['edition_id' => $rehearsal->edition_id, 'deliberation_id' => $rehearsal->id])->create();
+    DeductionFactory::new()->state(['edition_id' => $other->edition_id, 'deliberation_id' => $other->id])->createOne();
+
+    app(PurgeStandingsAction::class)->execute($rehearsal->edition_id);
+
+    expect(Deliberation::query()->pluck('id')->all())->toBe([$other->id])
+        ->and(Deduction::query()->pluck('edition_id')->all())->toBe([$other->edition_id]);
 });
 
 it('does nothing for an edition without standings', function (): void {

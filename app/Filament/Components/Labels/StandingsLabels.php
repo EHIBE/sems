@@ -62,6 +62,10 @@ final class StandingsLabels
     {
         $points = PointsText::fromTenths($line->pointsTenths).' points';
 
+        if ($line->deductedTenths !== 0) {
+            $points .= ', less '.PointsText::fromTenths($line->deductedTenths).' = '.PointsText::fromTenths($line->adjustedTenths());
+        }
+
         if ($line->displayedRank === null) {
             return $line->eventName.': '.self::status($line->status).', '.$points;
         }

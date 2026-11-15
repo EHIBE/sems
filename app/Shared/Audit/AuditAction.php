@@ -54,6 +54,10 @@ enum AuditAction: string
     case DirectoryUpdated = 'directory.updated';
     case StandingsRecomputed = 'standings.recomputed';
     case TieDecided = 'tie.decided';
+    case DeliberationStarted = 'deliberation.started';
+    case DeliberationFinalized = 'deliberation.finalized';
+    case DeductionRecorded = 'deduction.recorded';
+    case DeductionRemoved = 'deduction.removed';
     case ReleaseRun = 'release.run';
     case RehearsalReset = 'rehearsal.reset';
     case DemoPurged = 'demo.purged';

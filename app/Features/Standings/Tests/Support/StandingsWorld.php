@@ -25,6 +25,8 @@ use App\Features\Submissions\Enums\VersionState;
 use App\Shared\Authorization\ActorData;
 use Carbon\CarbonImmutable;
 use Database\Factories\EditionFactory;
+use Database\Factories\EventFactory;
+use Database\Factories\TeamFactory;
 
 final readonly class StandingsWorld
 {
@@ -95,6 +97,24 @@ final readonly class StandingsWorld
         $world->approve(self::CHESS, [Scene::CEAT => 1, Scene::BC => 2, Scene::CEAS => 3, Scene::SHS => 4, Scene::CHS => 5]);
 
         resolve(RecomputeStandingsAction::class)->execute(ActorData::system(), $world->editionId);
+
+        return $world;
+    }
+
+    public static function forDeliberation(): self
+    {
+        $world = self::standard();
+
+        foreach ([self::BASKETBALL, self::VOLLEYBALL, self::CHESS] as $eventId) {
+            EventFactory::new()->forEdition($world->editionId)->createOne(['id' => $eventId]);
+            $world->events->lock($eventId, CarbonImmutable::parse('2026-03-27 10:00:00', 'UTC'));
+        }
+
+        foreach (array_keys(Scene::teams()) as $teamId) {
+            TeamFactory::new()->createOne(['id' => $teamId]);
+        }
+
+        $world->approveExamples();
 
         return $world;
     }

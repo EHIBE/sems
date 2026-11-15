@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Features\Editions\Actions;
 
+use App\Features\Editions\Contracts\DeliberationCloseGuard;
 use App\Features\Editions\Contracts\EditionCloseGuard;
 use App\Features\Editions\DTOs\EditionData;
 use App\Features\Editions\Enums\EditionKind;
 use App\Features\Editions\Enums\EditionStatus;
+use App\Features\Editions\Exceptions\DeliberationInProgressException;
 use App\Features\Editions\Exceptions\EditionNotFoundException;
 use App\Features\Editions\Exceptions\ResultsWaitingForReleaseException;
 use App\Features\Editions\Models\Edition;
@@ -28,6 +30,7 @@ final readonly class CloseEditionAction
         private EditionAuthorizer $authorizer,
         private AuditRecorder $audit,
         private EditionCloseGuard $guard,
+        private DeliberationCloseGuard $deliberation,
         private ConnectionInterface $database,
     ) {}
 
@@ -48,6 +51,10 @@ final readonly class CloseEditionAction
 
         if ($edition->status === EditionStatus::Closed) {
             return $edition->toData();
+        }
+
+        if ($this->deliberation->isDeliberating($edition->id)) {
+            throw DeliberationInProgressException::for($edition->id);
         }
 
         $this->assertNothingWaitsForRelease($edition);

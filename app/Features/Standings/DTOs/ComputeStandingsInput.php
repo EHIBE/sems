@@ -16,6 +16,7 @@ final readonly class ComputeStandingsInput
      * @param  array<int, StandingEventInput>  $events  The counted final rankings, one per event
      * @param  array<int, TieBreakRuleData>  $rules
      * @param  array<int, TieDecisionInput>  $tieDecisions
+     * @param  array<int, DeductionInput>  $deductions  The deductions this view applies
      */
     public function __construct(
         public StandingView $view,
@@ -24,5 +25,6 @@ final readonly class ComputeStandingsInput
         public array $rules,
         public array $tieDecisions,
         public OverallScoringData $scoring = new OverallScoringData(OverallScoringMethod::Accumulated),
+        public array $deductions = [],
     ) {}
 }

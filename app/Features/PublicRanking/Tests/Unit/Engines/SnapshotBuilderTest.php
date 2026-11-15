@@ -7,7 +7,11 @@ use App\Features\PublicRanking\Actions\Engines\SnapshotBuilder;
 use App\Features\PublicRanking\Support\SnapshotJson;
 use App\Features\PublicRanking\Tests\Support\FixtureStandings;
 use App\Features\PublicRanking\Tests\Support\PayloadKeys;
+use App\Features\Scoring\Enums\EntryStatus;
+use App\Features\Scoring\Enums\Medal;
+use App\Features\Standings\DTOs\EventPointsLineData;
 use App\Features\Standings\DTOs\StandingEventData;
+use App\Features\Standings\DTOs\StandingRowData;
 
 it('builds the public document of docs/14 from released standings', function (): void {
     $standings = FixtureStandings::standings(
@@ -275,6 +279,38 @@ it('gives the same document for the same input', function (): void {
     $builder = new SnapshotBuilder;
 
     expect($builder->execute($input))->toBe($builder->execute($input));
+});
+
+it('shows finalized deductions only as the adjusted points and history, never as a deduction or a reason', function (): void {
+    $events = [FixtureStandings::event('Basketball', 'Sports', ['BC' => 1], FixtureStandings::at('2026-12-14 02:00:00'), eventId: 1)];
+    $base = FixtureStandings::row('BC', 1, 70, gold: 1);
+    $row = new StandingRowData(
+        teamId: $base->teamId,
+        teamCode: $base->teamCode,
+        teamName: $base->teamName,
+        squadName: $base->squadName,
+        colorFill: $base->colorFill,
+        colorText: $base->colorText,
+        colorOutline: $base->colorOutline,
+        rank: 1,
+        totalPointsTenths: 70,
+        gold: 1,
+        silver: 0,
+        bronze: 0,
+        eventsCounted: 1,
+        forfeitCount: 0,
+        tied: false,
+        lines: [new EventPointsLineData(1, 1, 'Basketball', EntryStatus::Competing, 1, 100, Medal::Gold, 30)],
+    );
+
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input(FixtureStandings::standings([$row], $events)));
+    $json = new SnapshotJson()->encode($payload);
+
+    expect($payload['standings'][0]['points'])->toBe(7.0)
+        ->and($payload['history'][0]['points'])->toBe([['code' => 'BC', 'points' => 7.0]])
+        ->and(PayloadKeys::violations($payload))->toBe([])
+        ->and($json)->not->toContain('deduct')
+        ->and($json)->not->toContain('reason');
 });
 
 it('puts only allow listed keys in the document', function (): void {

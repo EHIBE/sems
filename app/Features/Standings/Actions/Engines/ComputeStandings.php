@@ -37,6 +37,10 @@ final readonly class ComputeStandings
             $events[] = $this->tallyEvent($event, $tallies);
         }
 
+        foreach ($input->deductions as $deduction) {
+            ($tallies[$deduction->teamId] ?? null)?->deduct($deduction->eventId, $deduction->pointsTenths);
+        }
+
         if ($input->scoring->isPercentage()) {
             $this->assignOverallScores($input, $tallies);
         }

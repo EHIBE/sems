@@ -30,4 +30,9 @@ final readonly class StandingsPolicy
     {
         return $this->access->canDecideTie($this->access->data($actor));
     }
+
+    public function deliberate(Actor|ActorData $actor): bool
+    {
+        return $this->access->canDeliberate($this->access->data($actor));
+    }
 }

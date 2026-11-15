@@ -148,7 +148,7 @@ final readonly class SnapshotBuilder
         $sum = 0;
 
         foreach ($row->lines as $line) {
-            $sum += in_array($line->eventId, $eventIds, true) ? $line->pointsTenths : 0;
+            $sum += in_array($line->eventId, $eventIds, true) ? $line->adjustedTenths() : 0;
         }
 
         return $sum;

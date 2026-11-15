@@ -32,6 +32,11 @@ final class TeamTally
      */
     private array $linesByEntry = [];
 
+    /**
+     * @var array<int, int> Deducted tenths keyed by event id
+     */
+    private array $deductedByEvent = [];
+
     public function __construct(public readonly StandingTeamInput $team) {}
 
     public function record(int $entryId, EventPointsLineData $line): void
@@ -47,6 +52,16 @@ final class TeamTally
         if (! $line->status->isCompeting()) {
             $this->forfeits++;
         }
+    }
+
+    public function deduct(int $eventId, int $tenths): void
+    {
+        if (! isset($this->eventIds[$eventId])) {
+            return;
+        }
+
+        $this->totalTenths -= $tenths;
+        $this->deductedByEvent[$eventId] = ($this->deductedByEvent[$eventId] ?? 0) + $tenths;
     }
 
     public function totalTenths(): int
@@ -76,8 +91,8 @@ final class TeamTally
     {
         $tenths = [];
 
-        foreach ($this->linesByEntry as $line) {
-            $tenths[$line->categoryId] = ($tenths[$line->categoryId] ?? 0) + $line->pointsTenths;
+        foreach ($this->lines() as $line) {
+            $tenths[$line->categoryId] = ($tenths[$line->categoryId] ?? 0) + $line->adjustedTenths();
         }
 
         return $tenths;
@@ -125,15 +140,7 @@ final class TeamTally
 
     public function tenthsInCategory(int $categoryId): int
     {
-        $tenths = 0;
-
-        foreach ($this->linesByEntry as $line) {
-            if ($line->categoryId === $categoryId) {
-                $tenths += $line->pointsTenths;
-            }
-        }
-
-        return $tenths;
+        return $this->tenthsByCategory()[$categoryId] ?? 0;
     }
 
     /**
@@ -145,7 +152,30 @@ final class TeamTally
 
         usort($entryIds, fn (int $left, int $right): int => $this->sortKey($left) <=> $this->sortKey($right));
 
-        return array_map(fn (int $entryId): EventPointsLineData => $this->linesByEntry[$entryId], $entryIds);
+        $lines = [];
+        $deducted = [];
+
+        foreach ($entryIds as $entryId) {
+            $line = $this->linesByEntry[$entryId];
+            $lines[] = isset($deducted[$line->eventId]) ? $line : $this->withDeduction($line);
+            $deducted[$line->eventId] = true;
+        }
+
+        return $lines;
+    }
+
+    private function withDeduction(EventPointsLineData $line): EventPointsLineData
+    {
+        return new EventPointsLineData(
+            eventId: $line->eventId,
+            categoryId: $line->categoryId,
+            eventName: $line->eventName,
+            status: $line->status,
+            displayedRank: $line->displayedRank,
+            pointsTenths: $line->pointsTenths,
+            medal: $line->medal,
+            deductedTenths: $this->deductedByEvent[$line->eventId] ?? 0,
+        );
     }
 
     /**

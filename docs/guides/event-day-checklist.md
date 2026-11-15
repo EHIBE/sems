@@ -76,6 +76,7 @@ Before the event the level is set at the 20 November checkpoint. On the day, the
 - [ ] Final backup.
 - [ ] Export the final official standings as PDF and Excel (**Export** on the Standings page).
 - [ ] COA locks the day's finished events.
-- [ ] Next day: check every approved result is published, then SSG closes the edition. Write the after-action notes, rotate the secrets, and hold the retrospective within a week.
+- [ ] After the last event day: COA locks every scored event, then runs the final deliberation, records any deductions and finalizes it with a note.
+- [ ] Next day: check every approved result is published and the final deliberation is finalized, then SSG closes the edition. The close is refused while the deliberation is in progress. The final snapshot carries the totals after deductions. Write the after-action notes, rotate the secrets, and hold the retrospective within a week.
 
-Sources: [23-runbook.md](../23-runbook.md) (CHK-01 to CHK-07, INC-01 to INC-12), [22-risks-and-contingencies.md](../22-risks-and-contingencies.md) (FB-0 to FB-3), [24-training-and-handover.md](../24-training-and-handover.md), OI-42, D64, FR-PUB-015.
+Sources: [23-runbook.md](../23-runbook.md) (CHK-01 to CHK-07, INC-01 to INC-12), [22-risks-and-contingencies.md](../22-risks-and-contingencies.md) (FB-0 to FB-3), [24-training-and-handover.md](../24-training-and-handover.md), OI-42, D64, D79 to D86, FR-PUB-015.

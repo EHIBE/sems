@@ -5,9 +5,9 @@
 | Topic | The public standings page, the delayed release of verified results, the snapshot file and its caching |
 | Answers | What the public sees and when. How a result is released. What the snapshot contains. How the page survives a traffic spike and a PHP or database outage. How long release takes |
 | Owns IDs | Rules `PUB-01` to `PUB-09`. Requirements are `FR-PUB-*` in [02-functional-requirements.md](02-functional-requirements.md) |
-| Decisions | D7, D18, D64, D27, D29, D51, D52, ADR-18, ADR-20, ADR-27 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
+| Decisions | D7, D18, D64, D27, D29, D51, D52, D85, ADR-18, ADR-20, ADR-27 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [04-architecture.md](04-architecture.md) |
-| Status | Matches the page as of 2026-11-02, with the SEMS-17 race track and the SEMS-18 percentage mode, and as of 2026-11-03 with the SEMS-19 republish after a team or category change (D52). The schedule page, PUB-09, the footer wording, the `history` key, the race chart and the varsity programme look as of 2026-11-12 (SEMS-45, D64). Team fields, `schema_version` 2 and branding as of 2026-11-09 (SEMS-33, D56, D58). The nginx behaviour has never run on a host (S5). History in [30-change-log.md](30-change-log.md) sections L, N (SEMS-18) and O (SEMS-19) |
+| Status | Matches the page as of 2026-11-02, with the SEMS-17 race track and the SEMS-18 percentage mode, and as of 2026-11-03 with the SEMS-19 republish after a team or category change (D52). The schedule page, PUB-09, the footer wording, the `history` key, the race chart and the varsity programme look as of 2026-11-12 (SEMS-45, D64). Team fields, `schema_version` 2 and branding as of 2026-11-09 (SEMS-33, D56, D58). Adjusted totals after the final deliberation as of 2026-11-15 (SEMS-51, D85). The nginx behaviour has never run on a host (S5). History in [30-change-log.md](30-change-log.md) sections L, N (SEMS-18) and O (SEMS-19) |
 
 ## Purpose and rules
 
@@ -17,7 +17,7 @@ Show verified team standings to anyone, after the release delay, with no login a
 |---|---|
 | PUB-01 | Only data from official versions (state Approved or Locked) of a **final ranking** (`round_id` null) with `release_at` in the past and no `published_at` (D28). Round results are not public. This is the query `EloquentReleasableResults`. A final ranking the tabulator withheld has no `release_at`, so it is never due until the tabulator uses **Publish now**, which sets `release_at` to the current time for the next release run (D59) |
 | PUB-02 | The snapshot is built on the server. The browser never receives unreleased data, not even hidden. The snapshot is built from the **released** standings view, which counts published versions only. Numbers reach the public page only through a release. Since SEMS-19 a saved team identity or category name change republishes the last released standings with the new identity at once, and no number changes (FR-PUB-014, D52, [Republish after a team or category change](#republish-after-a-team-or-category-change)) |
-| PUB-03 | No volunteer names, judge handles, photos or audit data. Teams only (OI-15). The snapshot has no user ids, and the page is rendered without any user |
+| PUB-03 | No volunteer names, judge handles, photos or audit data. Teams only (OI-15). No deduction, deduction reason or officer of the final deliberation (D85). The snapshot has no user ids, and the page is rendered without any user |
 | PUB-04 | The release delay default is 120 minutes (`editions.release_delay_minutes`). The organizer can change it, globally and per event (`events.release_delay_override`) (D7). The delay is applied when a result is approved: it sets `release_at` |
 | PUB-05 | Only the single active real edition is released. After it is closed its last snapshot stays and the page shows it with a Final badge, and no new release runs. A real edition cannot be closed while an approved final ranking has not been published (D46), so the last snapshot holds every approved result. Rehearsal editions never reach the snapshot (`PublicSnapshotLocator` skips them) |
 | PUB-06 | Fail closed. If the scheduler stops, the page freezes at the last release. It never leaks and never releases early |
@@ -68,6 +68,14 @@ Since SEMS-19 (D52, FR-PUB-014) a second path stores a `published_snapshots` ver
 
 `ReleaseOutcome::Republished` names this outcome. `sems:release-due` never returns it.
 
+### After the final deliberation
+
+Finalize (SEMS-51, D85, [11-verification-and-audit.md](11-verification-and-audit.md#final-deliberation)) recomputes the released standings with the finalized deductions in the same transaction. It stores no `published_snapshots` version and writes no file. There is no new publish path.
+
+1. Before Finalize the public page never shows a deduction. Projected applies them during the deliberation, and the released view does not.
+2. After Finalize the next release run that publishes a result carries the adjusted totals, or, when every result is already released, the final snapshot stored when SSG closes the edition (OI-187).
+3. The republish after a team or category change above is unchanged. It copies the latest stored released standings, so a republish after Finalize also carries the adjusted totals.
+
 Why a scheduled command and not a delayed queue job (ADR-18): the queue docs note delayed dispatch is supported, but a two-hour delay held in the database queue is fragile across restarts and cache loss. A timestamp plus a minute scheduler is simpler and recoverable.
 
 **Release timing (D29).** After `release_at`, the worst case until a viewer sees the change is the scheduler tick (60 s) plus the nginx file cache (15 s) plus the browser poll (30 s), which is 105 s. The pass criterion for the load test is under 120 s. The load test has not run.
@@ -84,9 +92,9 @@ Target: under 8 KB gzip (NFR-PERF-005). The earlier estimate of about 20 KB unco
 | `version` | Integer counter, equal to `published_snapshots.version`. Each edition counts from 1. A republish after a team or category change also takes the next version (D52) |
 | `final` | Boolean. True only for the snapshot stored when the edition was closed |
 | `scoring_method` | `"percentage"`, written after `final`, only when the edition uses the percentage method ([09-scoring-rules.md](09-scoring-rules.md#overall-standings), D51). Absent for an accumulated edition |
-| `standings[]` | `rank`, `team` (`code`, `name`, `squad_name`, `colors` with `fill`, `text`, `outline`), `points` (a number with one decimal, the raw points in both methods), `score_percent` (percentage editions only, after `points`: the overall score, a number with up to two decimals), `gold`, `silver`, `bronze`, `events_counted`, `tied` |
+| `standings[]` | `rank`, `team` (`code`, `name`, `squad_name`, `colors` with `fill`, `text`, `outline`), `points` (a number with one decimal, the points total in both methods: the adjusted total once the final deliberation is Finalized, D81, D85), `score_percent` (percentage editions only, after `points`: the overall score, a number with up to two decimals), `gold`, `silver`, `bronze`, `events_counted`, `tied` |
 | `recent[]` | Last 20 released final rankings, newest first: `event`, `category`, `ranks[]` (`rank`, `code`), `released_at`, `corrected`, `previous_ranks[]` while the correction is less than 24 hours old (`sems.public_snapshot.correction_note_hours`) |
-| `history[]` | SEMS-45: one entry per Manila day with a release, oldest first: `day` (`YYYY-MM-DD`) and `points[]` (`code`, `points`), each team's running total of released points at the end of that day, summed from the counted final rankings by their release time. Empty in a percentage edition. A document published before SEMS-45 has no `history`; the page then hides the race chart |
+| `history[]` | SEMS-45: one entry per Manila day with a release, oldest first: `day` (`YYYY-MM-DD`) and `points[]` (`code`, `points`), each team's running total of released points at the end of that day, summed from the counted final rankings by their release time. Each event adds its adjusted points, which equal the raw points until Finalize. Empty in a percentage edition. A document published before SEMS-45 has no `history`; the page then hides the race chart |
 | `categories[]` | R2 per-category standings. **Not built:** `SnapshotBuilder` never writes this key, so no published document contains it |
 | `notes[]` | One sentence per group of tied teams: "BC and CEAT are tied on points and every tie-break rule. COA will decide." In a percentage edition: "BC and CEAT are tied on the overall score and every tie-break rule. COA will decide." The deciding body is the tabulator panel label from branding (D58), COA in the NDDU deployment |
 

@@ -5,9 +5,9 @@
 | Topic | The lifecycle of a result version, who may move it, and the append-only audit trail |
 | Answers | Which states exist. Which transitions are allowed, for whom, with which guards and side effects. Which transitions create a new row. How concurrency and claims work. What the audit log records |
 | Owns IDs | Transitions `T1` to `T14`, audit rules `AUD-01` to `AUD-08` |
-| Decisions | D6, D10, D11, D26, D28 in [26-decisions.md](26-decisions.md) |
+| Decisions | D6, D10, D11, D26, D28, D79 to D84 in [26-decisions.md](26-decisions.md) |
 | Related | [07-data-model.md](07-data-model.md), [09-scoring-rules.md](09-scoring-rules.md), [10-judging-rules.md](10-judging-rules.md), [15-roles-and-permissions.md](15-roles-and-permissions.md) |
-| Status | Only COA approves, rejects, corrects, locks, reopens or unlocks. Checked against the code 2026-11-01. History in [30-change-log.md](30-change-log.md) sections L and M (SEMS-17) |
+| Status | Only COA approves, rejects, corrects, locks, reopens or unlocks. Checked against the code 2026-11-01. The final deliberation added 2026-11-15 (SEMS-51, D79 to D84). History in [30-change-log.md](30-change-log.md) sections L and M (SEMS-17) |
 
 ## Event result lifecycle (what staff see)
 
@@ -100,6 +100,32 @@ Notes:
 - The approval of an event's final ranking (the `events.official_version_id` pointer) is also what locks its scoring policy, points table and entries, and a lock (T8) is a second flag on the event. A reopen of a locked result clears the event lock and leaves the official pointer until the revision is approved, so the points table stays locked through a reopen (D44, [09-scoring-rules.md](09-scoring-rules.md), OI-86).
 - A real edition cannot be closed while an approved final ranking has no `published_at` (D46). The release run publishes it after `release_at`, and the close is possible after that ([14-public-ranking.md](14-public-ranking.md)).
 
+## Final deliberation
+
+After every scored event is locked, COA holds one final deliberation per edition to record deductions (FR-VER-019 to FR-VER-022, D79). It is a lifecycle of the edition, not of a result version, and writes no `verification_decisions` row. Only `tabulator` runs it (ability `standings.deliberate`), from the tabulator dashboard widget and the consolidation board.
+
+```mermaid
+stateDiagram-v2
+    [*] --> NotStarted
+    NotStarted --> InDeliberation: Start
+    InDeliberation --> Finalized: Finalize
+```
+
+| Step | From | To | Guard | Side effects |
+|---|---|---|---|---|
+| Start | Not started (no row) | In deliberation | The edition is active. It has at least one scored event and every scored event is locked, else the first one by name is named ("Chess is not locked. Lock every scored event first."). No deliberation exists yet, and the unique `edition_id` catches a race | Deliberation row. Audit `deliberation.started` |
+| Record deduction | In deliberation | In deliberation | Reason of 10 to 500 characters, points greater than 0. The team has a place in the official final ranking of the event. The active sum after it is at most the team's official raw points in that event | Deduction row. Recompute projected. Audit `deduction.recorded` |
+| Remove deduction | In deliberation | In deliberation | Reason of 10 to 500 characters. An active deduction of this deliberation | Soft removal. Recompute projected. Audit `deduction.removed` |
+| Finalize | In deliberation | Finalized | Note of at least 20 characters. Every scored event is locked again. No team's active deductions in an event exceed its current official points, else each team and event is listed | Set `finalized_at`, `finalized_by`, `finalize_note`. Recompute official, projected and released. Audit `deliberation.finalized` |
+
+Notes:
+
+- Each step authorises, takes the row lock of the deliberation, re-checks the status under that lock and writes its audit row in one transaction. A wrong status is 409, a refused input is 422.
+- Finalized is permanent. There is no override, no edit of a deduction (remove and record again) and no rate limiter (D80, D86).
+- A COA reopen (T9) stays allowed during deliberation. Finalize then refuses until the event is locked again, and lists every team and event whose deductions exceed its new official points (D83).
+- Closing an edition, real or rehearsal, is refused while it is In deliberation (409, "The final deliberation is in progress, close the edition after COA finalizes it."). Not started and Finalized do not block (D83).
+- A start that commits in the same instant the edition closes leaves an inert deliberation, because every step refuses a closed edition (OI-188).
+
 ## Volunteer-facing status
 
 | Status shown in the PWA | Source |
@@ -136,7 +162,7 @@ Notes:
 | `action` | string | For example `result.approved`, `judge.unlocked`, `auth.denied` |
 | `subject_type`, `subject_id` | string, bigint | Result version, event, judge, setting |
 | `before`, `after` | json | Changed fields only |
-| `reason` | text, nullable | Required for reject, correct, reopen, discard, unlock, disqualify and photo waiver |
+| `reason` | text, nullable | Required for reject, correct, reopen, discard, unlock, disqualify, photo waiver, recording and removing a deduction, and finalizing a deliberation (the finalize note) |
 | `ip`, `user_agent` | string | For staff and token requests |
 | `prev_hash`, `hash` | char(64) | Stretch S-6, not built: the columns do not exist (OI-76). SHA-256 of `prev_hash` plus the canonical JSON of the row |
 
@@ -151,7 +177,7 @@ Notes:
 | AUD-07 | COA can export the audit log for a date range as CSV (R2, FR-AUD-004) |
 | AUD-08 | The audit viewer is filterable and visible to COA and JPG (FR-AUD-004) |
 
-Audit action catalogue. Names marked `*` were proposals in TB-2 and are now implemented. The code holds 52 actions (`app/Shared/Audit/AuditAction.php`) and this table lists the main ones. The full list is in [07-data-model.md](07-data-model.md).
+Audit action catalogue. Names marked `*` were proposals in TB-2 and are now implemented. The code holds 59 actions (`app/Shared/Audit/AuditAction.php`) and this table lists the main ones. The full list is in [07-data-model.md](07-data-model.md).
 
 | Group | Actions |
 |---|---|
@@ -161,6 +187,7 @@ Audit action catalogue. Names marked `*` were proposals in TB-2 and are now impl
 | Auth | `auth.login_failed`*, `auth.lockout`, `auth.denied`, `account.created`*, `account.deactivated`*, `account.password_reset` |
 | Setup | `event.created`*, `event.updated`*, `event.rescheduled`, `points_table.updated`*, `settings.updated`*, `edition.updated`* |
 | Standings and release | `standings.recomputed`*, `tie.decided`*, `release.run`* |
+| Final deliberation | `deliberation.started`, `deduction.recorded`, `deduction.removed`, `deliberation.finalized` (D79) |
 | Local demo | `demo.purged`, written once by `sems:demo:purge` (D50) |
 
 As built `auth.lockout` is a case of `AuditAction` (and in the catalogue test) but nothing writes it. A judge PIN lockout writes `judge.lockout`. A volunteer sign-in that hits the `sems-login` limiter is refused with no lockout audit row (OI-141).
