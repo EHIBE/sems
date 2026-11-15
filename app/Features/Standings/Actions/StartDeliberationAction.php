@@ -24,6 +24,8 @@ use Illuminate\Database\UniqueConstraintViolationException;
 #[RequiresAbility(StandingsAccess::DELIBERATE_ABILITY)]
 final readonly class StartDeliberationAction
 {
+    private const int ATTEMPTS = 2;
+
     public function __construct(
         private StandingsAuthorizer $authorizer,
         private DeliberationRules $rules,
@@ -40,7 +42,7 @@ final readonly class StartDeliberationAction
 
         try {
             /** @var Deliberation $deliberation */
-            $deliberation = $this->database->transaction(fn (): Deliberation => $this->start($actor, $startedBy, $editionId));
+            $deliberation = $this->database->transaction(fn (): Deliberation => $this->start($actor, $startedBy, $editionId), self::ATTEMPTS);
         } catch (UniqueConstraintViolationException) {
             throw DeliberationStateException::alreadyStarted($editionId);
         }
