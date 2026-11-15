@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use App\Features\Editions\Enums\OverallScoringMethod;
+use App\Features\Standings\DTOs\ComputeStandingsInput;
 use App\Features\Standings\DTOs\ComputeStandingsResult;
+use App\Features\Standings\DTOs\DeductionInput;
 use App\Features\Standings\Exceptions\CorruptSnapshotException;
 use App\Features\Standings\Support\StandingsSnapshotCodec;
 use App\Features\Standings\Tests\Support\Scene;
@@ -22,7 +24,9 @@ function standingsCodecResult(): ComputeStandingsResult
         previous: [Scene::BC => 1, Scene::CEAT => 2, Scene::CEAS => 3, Scene::SHS => 4, Scene::CHS => 5],
     );
 
-    return Scene::compute($events);
+    $base = Scene::input($events);
+
+    return Scene::engine()->execute(new ComputeStandingsInput($base->view, $base->teams, $base->events, $base->rules, [], $base->scoring, [new DeductionInput(1, 4, Scene::CEAT, 30)]));
 }
 
 /**
@@ -123,6 +127,7 @@ it('reads a valid hand-written payload', function (): void {
 
     expect($decoded->rows[0]->teamCode)->toBe('BC');
     expect($decoded->rows[0]->lines[0]->pointsTenths)->toBe(100);
+    expect($decoded->rows[0]->lines[0]->deductedTenths)->toBe(0);
     expect($decoded->events[0]->releasedAt?->equalTo(CarbonImmutable::parse('2026-12-14 06:00:00', 'UTC')))->toBeTrue();
 });
 
@@ -191,6 +196,7 @@ it('names the damaged part of a payload', function (string $damage, string $path
         'line' => standingsCodecPayload([standingsCodecRow(['lines' => ['no']])], []),
         'status' => standingsCodecPayload([standingsCodecRow(['lines' => [standingsCodecLine(['status' => 'lost'])]])], []),
         'medal' => standingsCodecPayload([standingsCodecRow(['lines' => [standingsCodecLine(['medal' => 'platinum'])]])], []),
+        'deducted' => standingsCodecPayload([standingsCodecRow(['lines' => [standingsCodecLine(['deducted_tenths' => '3.0'])]])], []),
         'date' => standingsCodecPayload([], [standingsCodecEvent(['released_at' => 'not a date at all'])]),
         'ranks' => standingsCodecPayload([], [standingsCodecEvent(['ranks' => null])]),
         'rows' => ['schema_version' => StandingsSnapshotCodec::SCHEMA_VERSION, 'events' => []],
@@ -206,6 +212,7 @@ it('names the damaged part of a payload', function (string $damage, string $path
     'a line that is not an object' => ['line', 'snapshot.rows[0].lines[0]'],
     'a status that does not exist' => ['status', 'snapshot.rows[0].lines[0].status'],
     'a medal that does not exist' => ['medal', 'snapshot.rows[0].lines[0].medal'],
+    'a deduction that is not a number' => ['deducted', 'snapshot.rows[0].lines[0].deducted_tenths'],
     'a release time that is not a date' => ['date', 'events.released_at'],
     'ranks that are not a list' => ['ranks', 'snapshot.events[0].ranks'],
     'no rows at all' => ['rows', 'snapshot.rows'],

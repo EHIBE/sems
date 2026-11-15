@@ -24,6 +24,11 @@ final readonly class SnapshotReader
         return is_int($value) ? $value : throw CorruptSnapshotException::missing($this->at($key));
     }
 
+    public function intOr(string $key, int $default): int
+    {
+        return array_key_exists($key, $this->data) ? $this->int($key) : $default;
+    }
+
     public function nullableInt(string $key): ?int
     {
         $value = $this->data[$key] ?? null;

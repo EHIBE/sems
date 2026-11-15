@@ -139,6 +139,7 @@ final readonly class StandingsSnapshotCodec
             'displayed_rank' => $line->displayedRank,
             'points_tenths' => $line->pointsTenths,
             'medal' => $line->medal?->value,
+            'deducted_tenths' => $line->deductedTenths,
         ];
     }
 
@@ -218,6 +219,7 @@ final readonly class StandingsSnapshotCodec
             displayedRank: $line->nullableInt('displayed_rank'),
             pointsTenths: $line->int('points_tenths'),
             medal: $line->nullableEnum('medal', Medal::class),
+            deductedTenths: $line->intOr('deducted_tenths', 0),
         );
     }
 

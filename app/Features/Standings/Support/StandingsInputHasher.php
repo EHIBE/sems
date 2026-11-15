@@ -9,6 +9,7 @@ use App\Features\Editions\DTOs\OverallScoringData;
 use App\Features\Editions\DTOs\TieBreakRuleData;
 use App\Features\Scoring\DTOs\EntryResultData;
 use App\Features\Standings\DTOs\ComputeStandingsInput;
+use App\Features\Standings\DTOs\DeductionInput;
 use App\Features\Standings\DTOs\StandingEventInput;
 use App\Features\Standings\DTOs\StandingTeamInput;
 use App\Features\Standings\DTOs\TieDecisionInput;
@@ -36,11 +37,33 @@ final readonly class StandingsInputHasher
             'tie_decisions' => $this->decisions($input->tieDecisions),
         ];
 
+        if ($input->deductions !== []) {
+            $canonical['deductions'] = $this->deductions($input->deductions);
+        }
+
         if (! $input->scoring->isPercentage()) {
             return $canonical;
         }
 
         return $canonical + ['overall_scoring' => $this->scoring($input->scoring)];
+    }
+
+    /**
+     * @param  array<int, DeductionInput>  $deductions
+     * @return list<array{id: int, event_id: int, team_id: int, points_tenths: int}>
+     */
+    private function deductions(array $deductions): array
+    {
+        $sorted = array_values($deductions);
+
+        usort($sorted, static fn (DeductionInput $left, DeductionInput $right): int => $left->id <=> $right->id);
+
+        return array_map(static fn (DeductionInput $deduction): array => [
+            'id' => $deduction->id,
+            'event_id' => $deduction->eventId,
+            'team_id' => $deduction->teamId,
+            'points_tenths' => $deduction->pointsTenths,
+        ], $sorted);
     }
 
     /**
