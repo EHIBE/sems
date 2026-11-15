@@ -29,7 +29,7 @@ Artisan::command('sems:demo:advance', function (DemoGuard $guard, DemoAdvancer $
     $this->info($advancer->advance($edition));
 
     return Command::SUCCESS;
-})->purpose('Move the local demo intramurals one step forward through the real Actions');
+})->purpose('Move the local Vivo Marista demo one step forward through the real Actions');
 
 Artisan::command('sems:demo:purge {--force : Purge without asking}', function (DemoGuard $guard, DemoPurger $purger): int {
     $refusal = $guard->refusalForEnvironment();
@@ -53,7 +53,7 @@ Artisan::command('sems:demo:purge {--force : Purge without asking}', function (D
     $this->warn('Deactivate demo.jpg from another admin account in the admin panel: an admin cannot deactivate itself.');
 
     return Command::SUCCESS;
-})->purpose('Clear the local demo intramurals, close the demo edition and deactivate the demo accounts');
+})->purpose('Clear the local Vivo Marista demo, close the demo edition and deactivate the demo accounts');
 
 Schedule::command('sems:idempotency:prune')->daily()->withoutOverlapping();
 Schedule::command('sems:verification:expire-claims')->everyMinute()->withoutOverlapping();

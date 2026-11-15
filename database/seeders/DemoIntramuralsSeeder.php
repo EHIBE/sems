@@ -42,7 +42,7 @@ final class DemoIntramuralsSeeder extends Seeder
     private function report(DemoCalendar $calendar, DemoCredentials $credentials, bool $noticeWasSeeded): void
     {
         $this->command->info(sprintf(
-            'Demo edition "%s" seeded. Day 0 is %s, today is Day %d and Day %d is %s (Asia/Manila). Generated credentials, shown once and never stored:',
+            'Vivo Marista demo edition "%s" seeded. Day 0 is %s, today is Day %d and Day %d is %s (Asia/Manila). Generated credentials, shown once and never stored:',
             DemoScenario::EDITION_NAME,
             $calendar->firstDay->toDateString(),
             DemoScenario::TODAY_DAY,

@@ -22,20 +22,20 @@ final readonly class DemoEventRecord
         public array $entryIds,
         public ActorData $volunteer,
         public array $roundIds,
-        public ?int $judgedRoundId,
         public array $judges,
     ) {}
 
     /**
      * @param  array<string, int>  $ranks
+     * @param  array<string, int>  $rawScores
      * @return list<ResultEntryData>
      */
-    public function entries(array $ranks, ?string $forfeit = null): array
+    public function entries(array $ranks, ?string $forfeit = null, array $rawScores = []): array
     {
         $entries = [];
 
         foreach ($ranks as $code => $rank) {
-            $entries[] = new ResultEntryData($this->entryId($code), EntryStatus::Competing, $rank, null);
+            $entries[] = new ResultEntryData($this->entryId($code), EntryStatus::Competing, $rank, $rawScores[$code] ?? null);
         }
 
         if ($forfeit !== null) {

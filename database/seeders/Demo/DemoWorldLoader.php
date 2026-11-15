@@ -13,7 +13,6 @@ use App\Features\Events\Models\VolunteerAssignment;
 use App\Features\Judging\Models\Judge;
 use App\Features\Judging\Models\JudgeAssignment;
 use App\Features\Judging\Models\JudgingSetup;
-use App\Features\Scoring\Enums\RoundKind;
 use App\Features\Scoring\Models\Round;
 use App\Shared\Authorization\ActorData;
 use Carbon\CarbonImmutable;
@@ -39,8 +38,7 @@ final readonly class DemoWorldLoader
                 $event->id,
                 $this->entryIds($event->id, $codes->all()),
                 $this->volunteer($event->id) ?? $cast->volunteerFor($spec->index),
-                $this->roundIds($event->id, RoundKind::Informational),
-                $this->roundIds($event->id, RoundKind::Judged)[DemoSchedule::JUDGED_ROUND_NAME] ?? null,
+                $this->roundIds($event->id),
                 $this->judges($event->id),
             );
         }
@@ -78,11 +76,11 @@ final readonly class DemoWorldLoader
     /**
      * @return array<string, int>
      */
-    private function roundIds(int $eventId, RoundKind $kind): array
+    private function roundIds(int $eventId): array
     {
         $ids = [];
 
-        foreach (Round::query()->where('event_id', $eventId)->where('kind', $kind)->orderBy('sequence')->get(['id', 'name']) as $round) {
+        foreach (Round::query()->where('event_id', $eventId)->orderBy('sequence')->get(['id', 'name']) as $round) {
             $ids[$round->name] = $round->id;
         }
 

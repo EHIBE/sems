@@ -144,15 +144,37 @@ The import is a Release 2 feature (FR-EVT-015) with a dry-run preview.
 
 ## Demo schedule
 
-`DemoIntramuralsSeeder` builds a local demo edition from both schedules (D50). Its data lives in one place, `database/seeders/Demo/DemoScenario.php`. Every value below is a demo value, not the 2026 event list (OI-49).
+`DemoIntramuralsSeeder` builds a local demo edition named `Vivo Marista 2026 (Demo)` from both schedules (D50, D74). Its data lives in one place, `database/seeders/Demo/DemoScenario.php`. Every value below is a demo value, not the 2026 event list (OI-49).
 
-- Events: the FLORA 2026 events plus the 11 events only SIDHI 2025 has (Mobile Legends, Stumble Guys, Tekken 8, Valorant, Dramatic Skit, Editorial Cartooning, Editorial Writing, Extemporaneous Speaking, Quiz Bowl, Trailer Making: Drama Parody, Socio Night). That is 52 scored events and 7 not scored, 59 events with 93 sessions.
+- Events: the FLORA 2026 events plus the 11 events only SIDHI 2025 has (Mobile Legends, Stumble Guys, Tekken 8, Valorant, Dramatic Skit, Editorial Cartooning, Editorial Writing, Extemporaneous Speaking, Quiz Bowl, Trailer Making: Drama Parody, Socio Night). With Ballroom Dancing and the splits below that is 59 scored events and 7 not scored, 66 events with 172 sessions.
 - Not scored (`is_scored = false`, OI-46, OI-47): Eucharistic Celebration, Evangelical Service, Islamic Service, Opening Ceremony, Likas Teatro Play, Closing Ceremony, Awarding.
 - An event in both schedules keeps its FLORA sessions. A SIDHI-only event keeps its SIDHI day, time and end time.
 - Days are relative to the day the seeder runs: Day 0 to Day 5, with today as Day 3 in Asia/Manila. No calendar date is written into the data (OI-43).
-- Basketball and Volleyball are split into Men and Women events that share the sessions, and no other event is split (OI-98).
+- Basketball, Volleyball, Futsal, Badminton, Table Tennis, Sepak Takraw and Chess are split into Men and Women events, and Hiyas ng NDDU into `Hiyas ng NDDU: Binibini` and `Hiyas ng NDDU: Ginoo`, as the COA workbooks judge the two titles apart (D75, OI-98). No other event is split.
 - Chess stays Sports, as both schedules colour it.
-- The public page `/schedule` (SEMS-45) shows the demo's 93 sessions locally, and the 7 unscored events appear with "Not scored".
+- Each scored event gets the COA 2026 tier of its category as its points table (D76). Major: the Sports team tournaments Basketball, Volleyball, Futsal, Softball, Soccer, Sepak Takraw, plus Darts and Pickleball; the Academic Debate, Campus Patrol, Sabayang Pagbigkas, Tanghal Tula, Tagisan ng Talino, Short Film Making, Quiz Bowl, Dramatic Skit and Trailer Making: Drama Parody. Minor: every other Sports and Academic event, Badminton, Table Tennis and Chess included, as the workbook scores them. Socio-Cultural and Hiyas have one tier each. Fifth place is ASSUMED: the workbook has four teams.
+- The public page `/schedule` (SEMS-45) shows the demo's 172 sessions locally, and the 7 unscored events appear with "Not scored".
+
+### Demo rounds
+
+Every competitive event plays named rounds (D77), **ASSUMED for the demo only**, built from the COA workbooks and both schedules. SEMS has no match table and no round-robin engine (OI-92), so a bracket is a sequence of informational rounds whose results rank every entry of the event. The pairings and scores live in the result remarks ("Elimination Day 1: CEAT 68 vs SHS 61, ..."), each round has a session labelled with its name on the day it is played, and only the final ranking feeds the standings (D12).
+
+| Format | Events | Rounds | Round result |
+|---|---|---|---|
+| Team tournament | Basketball, Volleyball, Futsal, Badminton, Table Tennis, Sepak Takraw (each Men and Women), Softball, Soccer | Elimination (or Elimination Day 1 and Day 2), Semifinals (1st against 4th, 2nd against 3rd), Battle for Third, Championship | Elimination: the standing after the day, cumulative wins as raw score, ties sharing a rank. Playoffs: winners 1, losers next, teams that did not play last, the game score as raw score |
+| Esports | Mobile Legends, Valorant; Tekken 8 | Group Stage, Semifinals (Top 4 for Tekken 8), Grand Final | As above, best of three or first to three |
+| Heats | Stumble Guys | Heat 1, Heat 2, Final Heat | Points as raw score, the forfeit team out of every heat |
+| Swiss | Chess (Men and Women) | Rounds 1 to 5 | Cumulative points 0 to 5 in steps of 0.5, a bye scores one point |
+| Quiz | Quiz Bowl, Tagisan ng Talino | Easy Round, Average Round, Difficult Round, Clincher | Cumulative points; the Clincher breaks a tie for second |
+| Pool and final | Pickleball; Tug of War | Pool Play, Gold Medal Match; Elimination Pulls, Semifinal Pulls, Final Pull | As the team tournament |
+| Elimination and final | Alotanay (Elimination Heats), Darts (Qualifying Legs), Dampa, Takyan, Labay Tunga, Luksong Tinik, Lato-Lato, Patintero, Chinese Garter, Bagoongay | Elimination, Final | Points as raw score |
+| Debate | Debate | Rounds 1 and 2, Rounds 3 and 4, Semi-Finals, Championship | Government against Opposition, the ballots of three judges as score |
+| Judged | Hiyas ng NDDU: Binibini and Ginoo | Closed-Door Interview (Day 1), Talent Show (Day 2), Festival Attire, Sports Attire, Production Number, Evening and Formal Wear, Final Q and A (Day 4) | Judge scores, `average`, five judges; the Final Q and A tabulation is the final ranking (`last_round_only`) |
+| Judged | Vocal Solo, Dance Battle Rumble, Sabayang Pagbigkas, Ballroom Dancing, Extemporaneous Speaking, Talumpati, Battle of the Bands | One judged round each, named after its show (Night of Songs and Dances, Academic and Literary Night, Final Dance, Performance) | Its tabulation is the final ranking |
+
+Writing, film and parade events keep their production sessions (Shooting, Editing, Writing, Drawing, Premiere, Judging) and have no rounds: a session is not a round.
+
+Judging criteria per event (D78), labels from the COA workbooks, weights totalling 100: Talent (Stage Presence 30, Timing and Execution 30, Uniqueness and Creativity 30, Audience Impact 10) for Vocal Solo, Dance Battle Rumble and Battle of the Bands; Production Number (Poise, Bearing and Stage Presence 40, Mastery and Gracefulness 30, Resourcefulness 20, Overall Impact 10) for Ballroom Dancing; Final Q and A (Content, Substance and Relevance 40, Mastery of Language 30, Confidence and Assertiveness 20, Personality and Emotional Control 10) for Sabayang Pagbigkas, Extemporaneous Speaking and Talumpati; and one balanced Hiyas set for all seven segments (Content, Substance and Relevance 30, Poise, Bearing and Stage Presence 30, Mastery of Language 20, Overall Impact 20), because criteria belong to the event, not the round (round-level criteria are R2). The workbook's weighted crown formula (minor awards 40, Final Q and A 60) is not modelled: SEMS takes the last round's ranking.
 
 Data quality resolutions the demo applies. Each one is **ASSUMED for the demo only**.
 

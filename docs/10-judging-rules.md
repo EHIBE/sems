@@ -115,7 +115,7 @@ Hiyas ng NDDU is a pageant with several segments. The FLORA 2026 schedule shows 
 | Titles | Rank to title mapping (for example 1st = Hiyas ng NDDU) |
 | Points to departments | A contestant belongs to a department. Points per title come from the event points table |
 
-Open: whether contestants are tracked per person, how many per department, and whether special awards carry points. These need SSG answers. Until then Hiyas is configured as one rubric event with one stage.
+Open: whether contestants are tracked per person, how many per department, and whether special awards carry points. These need SSG answers. Until then Hiyas is configured as one rubric event with one stage. The demo (D75, D78) shows the closest form SEMS supports today: two events, `Hiyas ng NDDU: Binibini` and `Hiyas ng NDDU: Ginoo`, each with seven judged rounds (Closed-Door Interview, Talent Show, Festival Attire, Sports Attire, Production Number, Evening and Formal Wear, Final Q and A) under `last_round_only`, five judges, `average`, one criteria set for every round. Each earlier round is tabulated into a round result that COA approves, and the Final Q and A tabulation is the final ranking. The COA workbook's weighted crown (minor awards 40 percent, Final Q and A 60 percent) is not modelled (OI-181).
 
 ## Edge cases
 
