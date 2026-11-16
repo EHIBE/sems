@@ -6,7 +6,7 @@ pipeline {
         CONTAINER  = 'sems'
         VOLUME     = 'sems-data'
         DATA_DIR   = '/data'
-        HOST_PORT  = '14003'
+        HOST_PORT  = '14004'
 
         // Production-mode application, intentionally served over HTTP for testing.
         APP_NAME   = 'Scoring and Event Monitoring System'
