@@ -16,6 +16,7 @@ final readonly class StandingsFacts
      * @param  array<int, TieBreakRuleData>  $rules
      * @param  array<int, TieDecisionInput>  $tieDecisions
      * @param  array<int, DeductionInput>  $deductions  The active deductions of the edition
+     * @param  array<int, AdditionInput>  $additions  The active additions of the edition
      */
     public function __construct(
         public int $editionId,
@@ -26,5 +27,6 @@ final readonly class StandingsFacts
         public OverallScoringData $scoring,
         public DeliberationStatus $deliberation = DeliberationStatus::NotStarted,
         public array $deductions = [],
+        public array $additions = [],
     ) {}
 }

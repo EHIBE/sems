@@ -10,6 +10,7 @@ use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\DTOs\EntryData;
 use App\Features\Events\DTOs\EventData;
 use App\Features\Scoring\DTOs\EntryResultData;
+use App\Features\Standings\DTOs\AdditionInput;
 use App\Features\Standings\DTOs\ComputeStandingsInput;
 use App\Features\Standings\DTOs\DeductionInput;
 use App\Features\Standings\DTOs\ScoredEventFacts;
@@ -19,6 +20,7 @@ use App\Features\Standings\DTOs\StandingTeamInput;
 use App\Features\Standings\DTOs\TieDecisionInput;
 use App\Features\Standings\Enums\DeliberationStatus;
 use App\Features\Standings\Enums\StandingView;
+use App\Features\Standings\Models\Addition;
 use App\Features\Standings\Models\Deduction;
 use App\Features\Standings\Models\Deliberation;
 use App\Features\Standings\Models\TieDecision;
@@ -68,6 +70,7 @@ final readonly class StandingsInputLoader
             scoring: $this->scoring->forEdition($editionId),
             deliberation: $status,
             deductions: $status === DeliberationStatus::NotStarted ? [] : $this->deductions($editionId),
+            additions: $this->additions($editionId),
         );
     }
 
@@ -85,7 +88,7 @@ final readonly class StandingsInputLoader
 
         $deductions = $facts->deliberation->appliesDeductionsTo($view) ? $facts->deductions : [];
 
-        return new ComputeStandingsInput($view, array_values($facts->teams), $events, $facts->rules, $facts->tieDecisions, $facts->scoring, $deductions);
+        return new ComputeStandingsInput($view, array_values($facts->teams), $events, $facts->rules, $facts->tieDecisions, $facts->scoring, $deductions, $facts->additions);
     }
 
     /**
@@ -180,6 +183,20 @@ final readonly class StandingsInputLoader
             ->orderBy('id')
             ->get(['id', 'event_id', 'team_id', 'points_tenths'])
             ->map(static fn (Deduction $deduction): DeductionInput => $deduction->toInput())
+            ->all();
+    }
+
+    /**
+     * @return array<int, AdditionInput>
+     */
+    private function additions(int $editionId): array
+    {
+        return Addition::query()
+            ->where('edition_id', $editionId)
+            ->whereNull('removed_at')
+            ->orderBy('id')
+            ->get(['id', 'team_id', 'event_id', 'awarded_on', 'points_tenths'])
+            ->map(static fn (Addition $addition): AdditionInput => new AdditionInput($addition->id, $addition->team_id, $addition->event_id, $addition->awarded_on->toDateString(), $addition->points_tenths))
             ->all();
     }
 
