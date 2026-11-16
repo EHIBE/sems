@@ -20,10 +20,10 @@ it('applies the documented standings rights per role through the gate', function
         expect($gate->allows('recordTieDecision', $target))->toBe($decide);
     }
 })->with([
-    'jpg_admin' => [Role::JpgAdmin, true, false, false],
-    'ssg_officer' => [Role::SsgOfficer, true, false, false],
-    'coa_member' => [Role::CoaMember, true, true, true],
-    'tvp_staff' => [Role::TvpStaff, true, false, false],
+    'admin' => [Role::Admin, true, false, false],
+    'organizer' => [Role::Organizer, true, false, false],
+    'tabulator' => [Role::Tabulator, true, true, true],
+    'publication' => [Role::Publication, true, false, false],
     'volunteer' => [Role::Volunteer, false, false, false],
 ]);
 
@@ -33,7 +33,7 @@ it('answers the same for a user and for the actor data of that user', function (
     foreach (['viewAny', 'recompute', 'recordTieDecision'] as $ability) {
         expect(Gate::forUser($user->toActorData())->allows($ability, StandingSnapshot::class))->toBe(Gate::forUser($user)->allows($ability, StandingSnapshot::class));
     }
-})->with([Role::JpgAdmin, Role::SsgOfficer, Role::CoaMember, Role::TvpStaff, Role::Volunteer]);
+})->with([Role::Admin, Role::Organizer, Role::Tabulator, Role::Publication, Role::Volunteer]);
 
 it('lets the system recompute and nothing else', function (): void {
     $gate = Gate::forUser(ActorData::system());

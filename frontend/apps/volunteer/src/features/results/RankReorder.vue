@@ -1,12 +1,6 @@
 <script setup lang="ts">
 import type { EventEntry } from '@sems/api-client';
-import {
-    Button,
-    Checkbox,
-    DepartmentChip,
-    RankPlate,
-    SortableList,
-} from '@sems/ui';
+import { Button, Checkbox, TeamChip, RankPlate, SortableList } from '@sems/ui';
 import { computed } from 'vue';
 import type { EntryDraft } from './draft';
 import { hasUnranked, sortedByRank, tiedWithAbove } from './ranking';
@@ -91,8 +85,7 @@ function messageOf(entryId: number): string | null {
             :model-value="rows"
             :item-key="(row: Row) => row.entry.id"
             :item-label="
-                (row: Row) =>
-                    `${row.entry.department_code} ${row.entry.team_name}`
+                (row: Row) => `${row.entry.team_code} ${row.entry.squad_name}`
             "
             :show-rank="false"
             @update:model-value="onOrder"
@@ -118,9 +111,9 @@ function messageOf(entryId: number): string | null {
                         <span v-if="item.draft.rank === null" class="sr-only"
                             >No rank yet</span
                         >
-                        <DepartmentChip
-                            :code="item.entry.department_code"
-                            :name="item.entry.team_name"
+                        <TeamChip
+                            :code="item.entry.team_code"
+                            :name="item.entry.squad_name"
                         />
                     </div>
                     <Checkbox

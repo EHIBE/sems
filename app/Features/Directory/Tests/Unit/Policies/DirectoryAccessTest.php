@@ -18,10 +18,10 @@ it('lets every staff role and volunteers read the directory', function (Role $ro
 
     expect($access->canRead(FakeActor::withRole($role)->toActorData()))->toBeTrue();
 })->with([
-    'jpg_admin' => Role::JpgAdmin,
-    'ssg_officer' => Role::SsgOfficer,
-    'coa_member' => Role::CoaMember,
-    'tvp_staff' => Role::TvpStaff,
+    'admin' => Role::Admin,
+    'organizer' => Role::Organizer,
+    'tabulator' => Role::Tabulator,
+    'publication' => Role::Publication,
     'volunteer' => Role::Volunteer,
 ]);
 
@@ -30,10 +30,10 @@ it('lets only SSG officers and JPG admins manage the directory', function (Role 
 
     expect($access->canManage(FakeActor::withRole($role)->toActorData()))->toBe($allowed);
 })->with([
-    'jpg_admin' => [Role::JpgAdmin, true],
-    'ssg_officer' => [Role::SsgOfficer, true],
-    'coa_member' => [Role::CoaMember, false],
-    'tvp_staff' => [Role::TvpStaff, false],
+    'admin' => [Role::Admin, true],
+    'organizer' => [Role::Organizer, true],
+    'tabulator' => [Role::Tabulator, false],
+    'publication' => [Role::Publication, false],
     'volunteer' => [Role::Volunteer, false],
 ]);
 
@@ -52,8 +52,8 @@ it('lets a manager through without an audit row', function (): void {
     $recorder = new RecordingAuditRecorder;
 
     new DirectoryAccess($recorder)->authorizeManagement(
-        FakeActor::withRole(Role::SsgOfficer)->toActorData(),
-        AuditSubject::Department,
+        FakeActor::withRole(Role::Organizer)->toActorData(),
+        AuditSubject::Team,
         4,
     );
 
@@ -81,8 +81,8 @@ it('refuses a non-manager with a forbidden problem and audits the denied attempt
         ->and($entry->before)->toBeNull()
         ->and($entry->after)->toBeNull();
 })->with([
-    'coa_member' => Role::CoaMember,
-    'tvp_staff' => Role::TvpStaff,
+    'tabulator' => Role::Tabulator,
+    'publication' => Role::Publication,
     'volunteer' => Role::Volunteer,
 ]);
 

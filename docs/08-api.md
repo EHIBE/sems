@@ -7,15 +7,15 @@
 | Owns IDs | Rules `API-01` to `API-12`, problem types `PT-01` to `PT-11` |
 | Decisions | D18, D28, D32, D35 in [26-decisions.md](26-decisions.md) |
 | Related | [07-data-model.md](07-data-model.md), [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md) |
-| Status | Matches the 22 `/api/v1` routes and the routes outside it as of 2026-11-01. History in [30-change-log.md](30-change-log.md) section L |
+| Status | Matches the 23 `/api/v1` routes and the routes outside it as of 2026-11-09 (SEMS-33 added `GET /branding` and `GET /branding/{file}`, and renamed department fields to team fields, D56, D58). SEMS-45 added `GET /schedule` on 2026-11-12 (D64). History in [30-change-log.md](30-change-log.md) sections L and R |
 
 ## Scope
 
-REST over JSON at `/api/v1`, used by the volunteer PWA and the judge PWA. Staff actions run through Filament (Livewire), not this API, which keeps the attack surface small. There is no verification route in the API at all, so verification is never reachable with a PWA token. If a staff REST route is added later (for example for verification), it must live in a COA-only group behind session authentication and call the same Action classes.
+REST over JSON at `/api/v1`, used by the volunteer PWA and the judge PWA. Staff actions run through Filament (Livewire), not this API, which keeps the attack surface small. There is no verification route in the API at all, so verification is never reachable with a PWA token. If a staff REST route is added later (for example for verification), it must live in a tabulator-only group behind session authentication and call the same Action classes.
 
-The public page does not use the API for its normal path. It reads the static snapshot at `/board/standings.json` (see [14-public-ranking.md](14-public-ranking.md)). `GET /api/v1/public/standings` serves the same payload from the application as a fallback.
+The public pages do not use the API. The page `/` does not use it for its normal path. It reads the static snapshot at `/board/standings.json` (see [14-public-ranking.md](14-public-ranking.md)). `GET /api/v1/public/standings` serves the same payload from the application as a fallback.
 
-Two routes sit outside `/api/v1` by design: `/broadcasting/auth`, which Echo calls, and the staff photo route `GET /staff/attachments/{attachment}`, which uses the panel session. The `api/*` paths render exceptions as problem+json, and a guest on a protected one gets `401` problem+json even when the request has no `Accept` header (the guest redirect is off for `api/*`, `staff/*` and `broadcasting/*`). The `staff/*` and `broadcasting/*` paths answer a guest with a plain `401`. Both outside routes also run `EnsureUsableStaffAccount`: an account that is deactivated, or that must change its password, gets `403` there even while its web session or remember cookie still answers (ADR-41).
+Besides the public pages, two routes sit outside `/api/v1` by design: `/broadcasting/auth`, which Echo calls, and the staff photo route `GET /staff/attachments/{attachment}`, which uses the panel session. The `api/*` paths render exceptions as problem+json, and a guest on a protected one gets `401` problem+json even when the request has no `Accept` header (the guest redirect is off for `api/*`, `staff/*` and `broadcasting/*`). The `staff/*` and `broadcasting/*` paths answer a guest with a plain `401`. Both outside routes also run `EnsureUsableStaffAccount`: an account that is deactivated, or that must change its password, gets `403` there even while its web session or remember cookie still answers (ADR-41).
 
 ## Conventions
 
@@ -39,7 +39,7 @@ Rate limits (named limiters in `App\Shared\Http\RateLimiters`, values in `config
 | Surface | Limiter | Limit |
 |---|---|---|
 | Login (volunteer and judge) | `sems-login` | 5 per minute per IP and 5 per minute per lowercase username or handle |
-| Judge PIN | `LoginJudgeAction` | 5 consecutive failures per handle, then locked for 15 minutes (900 s). SSG or JPG can unlock and reset |
+| Judge PIN | `LoginJudgeAction` | 5 consecutive failures per handle, then locked for 15 minutes (900 s). An organizer or an admin can unlock and reset |
 | Writes | `sems-api-write` | 60 per minute per token hash once the request is authenticated, per IP otherwise (a bearer string that does not authenticate gets no bucket of its own) |
 | Reads | `sems-api-read` | 240 per minute per token hash once the request is authenticated, per IP otherwise |
 
@@ -55,10 +55,10 @@ Lockout and enumeration:
 
 1. Failed attempts are counted per handle. For a real handle the counter is persisted in `judges.failed_attempts` and `locked_until`, under a row lock. For an unknown handle the same count is kept in the cache, keyed on a hash of the handle and remembered for 30 days, so it does not decay sooner than the persisted counter of a real handle, which never decays on its own.
 2. After 5 failures the response is the same for real and unknown handles: `429` with `Retry-After` and one generic message. This satisfies FR-ACC-007 (a lockout and an unlock time) and the rule that login failures never reveal whether a handle exists.
-3. A wrong credential always returns the same `401` message, whatever the cause. A handle with no active assignment, and a PIN whose event has already ended, are answered like a wrong PIN.
+3. A wrong credential always returns the same `401` message, whatever the cause. A handle with no active assignment, and a PIN whose event has already ended, are answered like a wrong PIN. A right PIN whose event has ended does not count toward the lockout and is audited with reason `assignment_expired`, so a judge is never locked out for a right PIN (D53).
 4. A successful login resets the counter. An audit row is written for each failure and for each lockout.
 
-A lockout can be triggered by someone who knows a handle. SSG or JPG can unlock a judge, and the limiter also throttles per IP. This is recorded as abuse case AB7 in [17-security.md](17-security.md).
+A lockout can be triggered by someone who knows a handle. An organizer or an admin can unlock a judge, and the limiter also throttles per IP. This is recorded as abuse case AB7 in [17-security.md](17-security.md).
 
 ## Endpoints
 
@@ -108,7 +108,8 @@ All need `Authenticate:sanctum` and a token whose ability matches `judge:event:{
 
 | Method and path | Route name | Auth | Success | Purpose |
 |---|---|---|---|---|
-| `GET /privacy-notice` | `privacy-notice.show` | None | `200` | `{ "notice": "..." }`, the text SSG maintains |
+| `GET /privacy-notice` | `privacy-notice.show` | None | `200` | `{ "notice": "..." }`, the text the organizer maintains |
+| `GET /branding` | `branding.show` | None | `200` | The branding names and logo URLs (D58): `organisation` (`name`, `short_name`, `location`, `logo_url`), `public` (`title`, `logo_url`), `panels` keyed by panel id (`label`, `name`, `description`, `logo_url`) and `roles` keyed by role value (the label). No personal data, no accents. Throttle `sems-api-read` |
 | `GET /public/standings` | `api.public.standings` | None | `200` | The released snapshot, with `ETag` and `Cache-Control: public, max-age=15, stale-while-revalidate=60`. `404` `PT-07` before the first release. Fallback for the static file |
 | `GET /health` | `api.health` | None | `200` or `503` | `{ "status": "ok" }` or `{ "status": "degraded" }`. Checks the database and the cache, and the cache check uses a key that is unique to the request (`HealthCacheKeys::serviceProbe`), so two probes never share one. No versions or secrets. `Cache-Control: no-store` |
 
@@ -117,10 +118,14 @@ All need `Authenticate:sanctum` and a token whose ability matches `judge:event:{
 | Method and path | Route name | Auth | Purpose |
 |---|---|---|---|
 | `GET /` | `home` | None | The Inertia page `Ranking`, session-less and cacheable ([14-public-ranking.md](14-public-ranking.md)) |
+| `GET /schedule` | `schedule` | None | The Inertia page `Schedule`, session-less and cacheable |
 | `GET /board/standings.json` | `board.standings` | None | The released snapshot. nginx serves the file from disk, and the application answers when the file is missing. The application serves the file only when its `edition.id` is the current public edition's, and otherwise answers from the newest `published_snapshots` row. `404` with a JSON message when no snapshot belongs to the current edition. nginx can still serve an old file for up to one scheduler tick (60 s) until the release run removes it ([14-public-ranking.md](14-public-ranking.md)) |
 | `GET\|POST /broadcasting/auth` | none | Session or bearer token (`auth:web,sanctum`), then `EnsureUsableStaffAccount` | Channel authorisation for Echo ([12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md)). One route serves panel sessions and PWA tokens, so spike S1 resolved to a single route. The apps call it through the literal `BROADCASTING_AUTH_PATH` of `@sems/api-client`, because the framework route is unnamed and Wayfinder cannot generate it. `BroadcastingAuthPathTest` compares the literal with the registered route |
-| `GET /staff/attachments/{attachment}` | `staff.attachments.show` | Staff panel session (`web`, `auth`), then `EnsureUsableStaffAccount` | The same photo stream for COA and the other panels. `403` for a deactivated account or one that must change its password |
+| `GET /branding/{file}` | `branding.logo` | None | A branding logo from the public disk (D58). `file` must match 40 letters and digits with `.png`, `.jpg` or `.webp`, else `404`. Sent with its real content type, `X-Content-Type-Options: nosniff` and `Cache-Control: public, max-age=31536000, immutable`, session-less like `/`. No `storage:link` is needed |
+| `GET /staff/attachments/{attachment}` | `staff.attachments.show` | Staff panel session (`web`, `auth`), then `EnsureUsableStaffAccount` | The same photo stream for the tabulator and the other panels. `403` for a deactivated account or one that must change its password |
 | `GET /up` | none | None | Laravel's framework health route. nginx and the deploy script probe it |
+| `GET /sanctum/csrf-cookie` | `sanctum.csrf-cookie` | None | Registered by Sanctum. Nothing in SEMS calls it: the PWAs use bearer tokens and the panels get their CSRF token from the page. Whether it stays is OI-133 |
+| `GET\|HEAD /storage/{path}`, `PUT /storage/{path}` | `storage.local`, `storage.local.upload` | A valid signed URL only | Registered by the framework because the private `local` disk (`storage/app/private`, which holds the photos and the backups) has `serve: true`. Both answer `403` without a valid signature, and SEMS never signs one (no `temporaryUrl` or `temporaryUploadUrl` call), so they refuse every request. Photos reach users only through the authorised attachment routes. Whether they stay is OI-133 |
 | `GET /volunteer/{path?}`, `GET /judge/{path?}` | `pwa.volunteer`, `pwa.judge` | None, session-less | The PWA shell (`index.html`) served by `PwaShellController` from `routes/web.php` when nginx does not serve it |
 
 Drafts live on the device. The server creates a version only at submit, directly in state Submitted. After a rejection the volunteer's new submission is a new version ([11-verification-and-audit.md](11-verification-and-audit.md)).
@@ -149,7 +154,7 @@ The `type` URI is `{base}/{slug}`. The base is `config('sems.problem_base_url')`
 
 ## Photos
 
-At most 3 per result, each at most 1.5 MB, `image/jpeg` or `image/webp`. The server detects the real content type, rejects images above 25 million pixels, applies the EXIF orientation, re-encodes with GD at quality 85, then 70, then 55 until it fits, which drops all metadata, renames to a random name, and stores on the private disk (`config/sems.php` `photos.disk`, which is `local`, rooted at `storage/app/private`). Files are served only through an authorised route. A photo for an already Approved or Locked result is accepted as late evidence (`kind: late_evidence`) and COA is notified. A result in any other state refuses photos with `409`. A forfeit report takes photos while it is still `reported`. An upload for an event of a closed edition is refused with `409`, late evidence included.
+At most 3 per result, each at most 1.5 MB, `image/jpeg` or `image/webp`. The server detects the real content type, rejects images above 25 million pixels, applies the EXIF orientation, re-encodes with GD at quality 85, then 70, then 55 until it fits, which drops all metadata, renames to a random name, and stores on the private disk (`config/sems.php` `photos.disk`, which is `local`, rooted at `storage/app/private`). Files are served only through an authorised route. A photo for an already Approved or Locked result is accepted as late evidence (`kind: late_evidence`) and the tabulators are notified. A result in any other state refuses photos with `409`. A forfeit report takes photos while it is still `reported`. An upload for an event of a closed edition is refused with `409`, late evidence included.
 
 ## Resource shapes and allow lists
 
@@ -159,14 +164,14 @@ API Resources are explicit allow lists. They never serialise a model or a relati
 |---|---|
 | Token (volunteer) | `token`, `expires_at`, `abilities[]`, `user` (profile without abilities) |
 | Token (judge) | `token`, `expires_at`, `abilities[]`, `judge` (`handle`, `name`, `assignment_id`) |
-| Profile | `kind` (`user` or `judge`), `id`, `name`, `username`, `role`, `department` (`id`, `code`, `name`, `team_name`) or null, `must_change_password`, and on `GET /me` the `abilities[]` |
+| Profile | `kind` (`user` or `judge`), `id`, `name`, `username`, `role`, `team` (`id`, `code`, `name`, `squad_name`) or null (named `department` with `team_name` until SEMS-33, D56), `must_change_password`, and on `GET /me` the `abilities[]` |
 | Volunteer assignment | `id` (the event id), `name`, `category`, `is_primary`, `next_starts_at`, `venue`, `locked`, `rehearsal` |
-| Volunteer event | `id`, `name`, `category`, `rehearsal`, `sessions[]` (`id`, `starts_at`, `ends_at`, `venue`), `entries[]` (`id`, `department_code`, `department_name`, `team_name`, `label`), `points_table[]` (`rank`, `points`), `rounds[]` (`id`, `name`, `sequence`, `kind`), `latest[]` (`round_id`, `version_number`, `state`, `rejection_reason`) |
+| Volunteer event | `id`, `name`, `category`, `rehearsal`, `sessions[]` (`id`, `starts_at`, `ends_at`, `venue`), `entries[]` (`id`, `team_code`, `team_name`, `squad_name`, `label`), `points_table[]` (`rank`, `points`), `rounds[]` (`id`, `name`, `sequence`, `kind`), `latest[]` (`round_id`, `version_number`, `state`, `rejection_reason`) |
 | Result version (volunteer) | `id`, `event_id`, `version_number`, `round_id`, `state`, `corrected`, `entries[]` (`event_entry_id`, `status`, `rank`, `raw_score`), `remarks`, `photos_expected`, `photos_pending` (boolean), `submitted_at`, `rejection_reason` |
 | Attachment | `id`, `result_version_id`, `forfeit_report_id`, `kind`, `mime`, `size`, `created_at` |
 | Forfeit report | `id`, `event_id`, `event_entry_id`, `reason`, `status`, `created_at` |
 | Judge event | `assignment_id`, `event` (`id`, `name`), `rounds[]` (`id`, `name`, `sequence`, `locked`) |
-| Judge round | `id`, `name`, `entries[]` (`id`, `department_code`, `department_name`, `order`), `criteria[]` (`id`, `name`, `weight`), `scale` (`min`, `max`, `step`), `lock` (`locked`, `locked_at`) |
+| Judge round | `id`, `name`, `entries[]` (`id`, `team_code`, `team_name`, `order`), `criteria[]` (`id`, `name`, `weight`), `scale` (`min`, `max`, `step`), `lock` (`locked`, `locked_at`) |
 | Judge own scores | `scores[]` (`event_entry_id`, `criterion_id`, `value`), `revision`, `locked` |
 | Judge lock | `locked` (always true), `revision`, `locked_at` |
 
@@ -264,7 +269,7 @@ Response `200`:
     "name": "Volunteer Name",
     "username": "bc.volunteer",
     "role": "volunteer",
-    "department": { "id": 1, "code": "BC", "name": "Business College", "team_name": "Red Lions" },
+    "team": { "id": 1, "code": "BC", "name": "Business College", "squad_name": "Red Lions" },
     "must_change_password": false
   }
 }

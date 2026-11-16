@@ -8,7 +8,7 @@ final readonly class EventFixture
 {
     /**
      * @param  list<int>  $entryIds
-     * @param  array<int, string>  $codes  Department code of each entry, keyed by entry id
+     * @param  array<int, string>  $codes  Team code of each entry, keyed by entry id
      */
     public function __construct(
         public int $eventId,

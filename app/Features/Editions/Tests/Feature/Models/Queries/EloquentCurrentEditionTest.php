@@ -49,10 +49,10 @@ it('returns the single active real edition when nothing is selected', function (
 
     expect(resolvedOnWeb())->toBe($active->id);
 })->with([
-    'jpg_admin' => Role::JpgAdmin,
-    'ssg_officer' => Role::SsgOfficer,
-    'coa_member' => Role::CoaMember,
-    'tvp_staff' => Role::TvpStaff,
+    'admin' => Role::Admin,
+    'organizer' => Role::Organizer,
+    'tabulator' => Role::Tabulator,
+    'publication' => Role::Publication,
     'volunteer' => Role::Volunteer,
 ]);
 
@@ -64,10 +64,10 @@ it('returns the edition an SSG officer or a JPG admin selected in the session', 
 
     expect(resolvedOnWeb())->toBe($selected->id);
 })->with([
-    'ssg_officer rehearsal' => [Role::SsgOfficer, EditionKind::Rehearsal],
-    'ssg_officer real' => [Role::SsgOfficer, EditionKind::Real],
-    'jpg_admin rehearsal' => [Role::JpgAdmin, EditionKind::Rehearsal],
-    'jpg_admin real' => [Role::JpgAdmin, EditionKind::Real],
+    'organizer rehearsal' => [Role::Organizer, EditionKind::Rehearsal],
+    'organizer real' => [Role::Organizer, EditionKind::Real],
+    'admin rehearsal' => [Role::Admin, EditionKind::Rehearsal],
+    'admin real' => [Role::Admin, EditionKind::Real],
 ]);
 
 it('ignores a selection stored in the session of any other role', function (Role $role): void {
@@ -78,8 +78,8 @@ it('ignores a selection stored in the session of any other role', function (Role
 
     expect(resolvedOnWeb())->toBe($active->id);
 })->with([
-    'coa_member' => Role::CoaMember,
-    'tvp_staff' => Role::TvpStaff,
+    'tabulator' => Role::Tabulator,
+    'publication' => Role::Publication,
     'volunteer' => Role::Volunteer,
 ]);
 
@@ -93,7 +93,7 @@ it('ignores a selection when nobody is signed in', function (): void {
 
 it('falls back to the active real edition when the selected edition no longer exists', function (): void {
     $active = Edition::factory()->real()->active()->createOne();
-    actingAs(Users::with(Role::SsgOfficer));
+    actingAs(Users::with(Role::Organizer));
     withSession(['sems.edition_id' => 999]);
 
     expect(resolvedOnWeb())->toBe($active->id);
@@ -102,7 +102,7 @@ it('falls back to the active real edition when the selected edition no longer ex
 it('ignores a session value that is not a whole number', function (): void {
     $active = Edition::factory()->real()->active()->createOne();
     $rehearsal = Edition::factory()->rehearsal()->createOne();
-    actingAs(Users::with(Role::SsgOfficer));
+    actingAs(Users::with(Role::Organizer));
     withSession(['sems.edition_id' => (string) $rehearsal->id]);
 
     expect(resolvedOnWeb())->toBe($active->id);
@@ -112,7 +112,7 @@ it('returns nothing when no edition is active, none is selected and no rehearsal
     Edition::factory()->real()->draft()->createOne();
     Edition::factory()->real()->closed()->createOne();
     Edition::factory()->rehearsal()->closed()->createOne();
-    actingAs(Users::with(Role::SsgOfficer));
+    actingAs(Users::with(Role::Organizer));
 
     expect(resolvedOnWeb())->toBeNull();
 });
@@ -135,10 +135,10 @@ it('falls back to the only open rehearsal edition for every role when no real ed
 
     expect(resolvedOnWeb())->toBe($rehearsal->id);
 })->with([
-    'jpg_admin' => Role::JpgAdmin,
-    'ssg_officer' => Role::SsgOfficer,
-    'coa_member' => Role::CoaMember,
-    'tvp_staff' => Role::TvpStaff,
+    'admin' => Role::Admin,
+    'organizer' => Role::Organizer,
+    'tabulator' => Role::Tabulator,
+    'publication' => Role::Publication,
 ])->with([
     'draft, which is what a new rehearsal edition is' => 'draft',
     'active' => 'active',
@@ -147,7 +147,7 @@ it('falls back to the only open rehearsal edition for every role when no real ed
 it('does not fall back to the rehearsal edition while the rehearsal visibility flag is off', function (): void {
     Edition::factory()->rehearsal()->draft()->createOne();
     disableRehearsalVisibility();
-    actingAs(Users::with(Role::CoaMember));
+    actingAs(Users::with(Role::Tabulator));
 
     expect(resolvedOnWeb())->toBeNull();
 });
@@ -155,14 +155,14 @@ it('does not fall back to the rehearsal edition while the rehearsal visibility f
 it('does not guess between two open rehearsal editions', function (): void {
     Edition::factory()->rehearsal()->draft()->createOne();
     Edition::factory()->rehearsal()->active()->createOne();
-    actingAs(Users::with(Role::CoaMember));
+    actingAs(Users::with(Role::Tabulator));
 
     expect(resolvedOnWeb())->toBeNull();
 });
 
 it('does not fall back to a closed rehearsal edition', function (): void {
     Edition::factory()->rehearsal()->closed()->createOne();
-    actingAs(Users::with(Role::TvpStaff));
+    actingAs(Users::with(Role::Publication));
 
     expect(resolvedOnWeb())->toBeNull();
 });
@@ -170,7 +170,7 @@ it('does not fall back to a closed rehearsal edition', function (): void {
 it('lets the active real edition win over the only open rehearsal edition', function (): void {
     $real = Edition::factory()->real()->active()->createOne();
     Edition::factory()->rehearsal()->draft()->createOne();
-    actingAs(Users::with(Role::CoaMember));
+    actingAs(Users::with(Role::Tabulator));
 
     expect(resolvedOnWeb())->toBe($real->id);
 });
@@ -178,7 +178,7 @@ it('lets the active real edition win over the only open rehearsal edition', func
 it('lets a selection of an SSG officer win over the rehearsal fallback', function (): void {
     $draft = Edition::factory()->real()->draft()->createOne();
     Edition::factory()->rehearsal()->draft()->createOne();
-    actingAs(Users::with(Role::SsgOfficer));
+    actingAs(Users::with(Role::Organizer));
     withSession(['sems.edition_id' => $draft->id]);
 
     expect(resolvedOnWeb())->toBe($draft->id);
@@ -186,7 +186,7 @@ it('lets a selection of an SSG officer win over the rehearsal fallback', functio
 
 it('hands API requests and console code the only open rehearsal edition as well', function (): void {
     $rehearsal = Edition::factory()->rehearsal()->draft()->createOne();
-    actingAs(Users::with(Role::CoaMember));
+    actingAs(Users::with(Role::Tabulator));
 
     expect(resolvedOnApi())->toBe($rehearsal->id)
         ->and(app(CurrentEdition::class)->resolve()?->id)->toBe($rehearsal->id);
@@ -195,7 +195,7 @@ it('hands API requests and console code the only open rehearsal edition as well'
 it('never offers a rehearsal edition as the active real edition', function (): void {
     Edition::factory()->rehearsal()->draft()->createOne();
     Edition::factory()->rehearsal()->active()->createOne();
-    actingAs(Users::with(Role::CoaMember));
+    actingAs(Users::with(Role::Tabulator));
 
     expect(app(CurrentEdition::class)->activeReal())->toBeNull();
 });
@@ -203,7 +203,7 @@ it('never offers a rehearsal edition as the active real edition', function (): v
 it('hands API requests the active real edition because they carry no session selection', function (): void {
     $active = Edition::factory()->real()->active()->createOne();
     $rehearsal = Edition::factory()->rehearsal()->createOne();
-    actingAs(Users::with(Role::SsgOfficer));
+    actingAs(Users::with(Role::Organizer));
     withSession(['sems.edition_id' => $rehearsal->id]);
 
     expect(resolvedOnApi())->toBe($active->id);
@@ -226,7 +226,7 @@ it('ignores a selected rehearsal edition while the rehearsal visibility flag is 
         'created_at' => now(),
         'updated_at' => now(),
     ]);
-    actingAs(Users::with(Role::SsgOfficer));
+    actingAs(Users::with(Role::Organizer));
 
     withSession(['sems.edition_id' => $rehearsal->id]);
     expect(resolvedOnWeb())->toBe($active->id);
@@ -244,7 +244,7 @@ it('finds an edition by id as a data object and returns null for an unknown id',
     expect($found)->toBeInstanceOf(EditionData::class)
         ->and($found?->name)->toBe('Training run')
         ->and($found?->kind)->toBe(EditionKind::Rehearsal)
-        ->and($current->find(999))->toBeNull();
+        ->and($current->find($edition->id + 1))->toBeNull();
 });
 
 it('returns the active real edition even when the selection points elsewhere', function (): void {
@@ -274,4 +274,25 @@ it('lists every edition newest year first, then latest start, then latest id', f
 
 it('lists no editions as an empty array', function (): void {
     expect(app(CurrentEdition::class)->all())->toBe([]);
+});
+
+it('offers only the active real edition to the public pages while one is active', function (): void {
+    Edition::factory()->real()->closed()->createOne(['year' => 2027]);
+    Edition::factory()->rehearsal()->active()->createOne(['year' => 2028]);
+    $active = Edition::factory()->real()->active()->createOne(['year' => 2026]);
+
+    $ids = array_map(fn (EditionData $edition): int => $edition->id, app(CurrentEdition::class)->publicCandidates());
+
+    expect($ids)->toBe([$active->id]);
+});
+
+it('offers the closed real editions newest first to the public pages when none is active', function (): void {
+    $older = Edition::factory()->real()->closed()->createOne(['year' => 2025]);
+    $newer = Edition::factory()->real()->closed()->createOne(['year' => 2026]);
+    Edition::factory()->rehearsal()->closed()->createOne(['year' => 2027]);
+    Edition::factory()->real()->draft()->createOne(['year' => 2027]);
+
+    $ids = array_map(fn (EditionData $edition): int => $edition->id, app(CurrentEdition::class)->publicCandidates());
+
+    expect($ids)->toBe([$newer->id, $older->id]);
 });

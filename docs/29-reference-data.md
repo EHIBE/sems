@@ -3,16 +3,16 @@
 | Field | Value |
 |---|---|
 | Topic | The seed data and the reference schedules (SIDHI 2025 and FLORA 2026) that the system is sized and seeded from, with their data quality issues |
-| Answers | Which departments, categories and venues are seeded. What the two reference schedules contain. How many scoreable events there are and on what basis. Which problems the source schedules have |
+| Answers | Which teams (the NDDU departments), categories, venues and branding are seeded. What the two reference schedules contain. How many scoreable events there are and on what basis. Which problems the source schedules have |
 | Owns IDs | Data quality issues `DQ-F1` to `DQ-F10`, `DQ-S1` to `DQ-S10` |
 | Related | [07-data-model.md](07-data-model.md), [21-delivery-plan.md](21-delivery-plan.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [27-open-items.md](27-open-items.md) |
-| Status | Rebuilt in TB-2 from the two PDFs in `docs/reference/`, which are the source. The 2026 event list is not known (OI-49). Updated 2026-11-01 in SEMS-17 with the demo schedule. History in [30-change-log.md](30-change-log.md) section M |
+| Status | Rebuilt in TB-2 from the two PDFs in `docs/reference/`, which are the source. The 2026 event list is not known (OI-49). Updated 2026-11-01 in SEMS-17 with the demo schedule, and 2026-11-09 in SEMS-33 with the role values, teams and the branding seed, and 2026-11-12 in SEMS-44 with the organizer and tabulator descriptions, and 2026-11-12 in SEMS-45 with the schedule page note, and 2026-11-15 in SEMS-51 with the deductions note. History in [30-change-log.md](30-change-log.md) sections M, R and W |
 
 ## Seed data
 
-Departments (fixed, D2). Colours are a proposal (OI-23).
+Teams (fixed, D2), seeded by `TeamSeeder` into `teams`. In the NDDU deployment the teams are its departments (D56). Colours are a proposal (OI-23).
 
-| Code | Name | Team | Colour |
+| Code | Name | Squad name | Colour |
 |---|---|---|---|
 | BC | Business College | Red Lions | `#C8102E` |
 | CEAS | College of Education, Arts, and Sciences | Black Manta Rays | `#111111` |
@@ -20,13 +20,31 @@ Departments (fixed, D2). Colours are a proposal (OI-23).
 | CHS | College of Health Sciences | White Wolves | `#FFFFFF` with outline |
 | SHS | Senior High School | Yellow Tamaraws | `#FFD400` |
 
-The information file lists CHS without a team name. The team name White Wolves comes from the source prompt.
+The information file lists CHS without a team name. The squad name White Wolves comes from the original project brief (removed in SEMS-43, in the git history).
 
 Categories are data, not an enum. FLORA 2026 used Academic (blue), Sports (green), Socio-Cultural (pink), Hiyas (red) and Partner Clubs (orange). SIDHI 2025 used Academic, Sports and Socio-Cultural. Seeded: Sports, Academic, Socio-Cultural, Hiyas, Partner Clubs.
 
 Venues (15, FR-EVT-004): Covered Area 1, Covered Area 2, Open Field, Takraw Court, Tennis Court, Fitness Center, Library, Auditorium, Conference Room C, NDDU Grounds, HRM Building, LS 409, LS 411, AVR 1, RB. AVR 1 appears only in SIDHI. "LS 409 & 411" in SIDHI is two venues, and "Field" in one SIDHI row is Open Field.
 
-Roles: `jpg_admin`, `ssg_officer`, `coa_member`, `tvp_staff`, `volunteer` (D22). A judge is a handle and PIN, not a role.
+Roles: `super_admin`, `admin`, `organizer`, `tabulator`, `publication`, `volunteer` (D22, D55, D57). Until SEMS-33 they were `jpg_admin`, `ssg_officer`, `coa_member`, `tvp_staff` and `volunteer`. A judge is a handle and PIN, not a role.
+
+### Branding
+
+`BrandingSeeder` (called by `DatabaseSeeder`, D58) writes the NDDU branding. It never overwrites a stored value, so a second run changes nothing. The code defaults without it are generic.
+
+| Key group | NDDU value |
+|---|---|
+| Organisation | Notre Dame of Dadiangas University, short name NDDU, General Santos City, logo `nddu.png` |
+| Public page | Title "NDDU Intramurals", logo `nddu.png` |
+| Admin panel | Label JPG, Junior Programmers Group, "Accounts, settings and system health.", logo `jpg.png`, accent `#6E0201` |
+| Organizer panel | Label SSG, Supreme Student Government, "Events, points and schedules.", logo `ssg.png`, accent `#FFC000` (ink `#8A5A0B`) |
+| Tabulator panel | Label COA, Commission on Audit, "Verify, correct and lock results, and manage volunteers.", logo `coa.png`, accent `#243E64` |
+| Publication panel | Label TVP, The Voice Publication, "Verified results and release times.", logo `tvp.png`, accent `#63041C` |
+| Role labels | Super administrator, JPG administrator, SSG officer, COA member, TVP staff, Volunteer |
+
+Until SEMS-44 the organizer description read "Events, points, schedules and volunteers." and the tabulator one "Verify, correct and lock results." (D63). Because the seeder never overwrites, a database seeded before SEMS-44 keeps the old texts until a `super_admin` edits them on the Branding page.
+
+The logos are copied from `public/images/brand` through the photo pipeline to the public disk under random names. The dark-mode inks and tints are in [16-ux-and-ui.md](16-ux-and-ui.md).
 
 ## Scoreable events by schedule
 
@@ -97,6 +115,19 @@ SIDHI 2025 (`sidhi-2026.pdf`, file named for the academic year end):
 | DQ-S9 | The Eucharistic Mass, Evangelical Service and Islamic Service are Academic blue but are not scored |
 | DQ-S10 | Multi-day tournaments repeat across days, as in FLORA |
 
+## COA 2026 point system (reference only)
+
+Read from the COA University Week 2026 consolidation workbook in `docs/coa-excel` (kept out of git, D68) on 2026-11-13 by SEMS-50. It is how COA scored 2026 by hand. **It is not seeded and is not an SEMS default:** SSG enters each event's points table (D13, OI-07).
+
+| Category | Major events (1st to 5th) | Minor events (1st to 4th) | Bonus |
+|---|---|---|---|
+| Academic | 1000, 875, 750, 625 | 500, 425, 350, 275 | Best Debater, Best Speaker, Best Anchor, Best Field Reporter, Best Thumbnail: 75 each |
+| Socio-cultural | 1000, 875, 750, 625, 500 | none | Best Float 150, Pabibo 150 |
+| Sports | 1000, 900, 800, 750 | 500, 400, 300, 250 | Pickleball faculty: 1000 to every college |
+| Hiyas | Ginoo and Binibini 2500, 2350, 2175, 1975 | Best in Talent and Close-door Interview 325, 275, 225, 175 | Special awards 250, 225, 200, 175 |
+
+Also added by hand in the workbook and not in SEMS: attendance per major event (OI-166), WOW cleanliness 300 (OI-166) and bonus points (OI-164). Deductions are no longer by hand only: since SEMS-51 COA records each one in SEMS per team and event during the final deliberation, and a category total is the sum of its events (D79, D80, OI-165 closed). The workbook also lists deductions with no event; COA records such a deduction against the event it relates to (OI-186). SEMS seeds no deduction. The workbook carries four teams (BC, CEAT, CEAS, CHS), while SEMS seeds five.
+
 ## Sample event import (CSV)
 
 The `end` column is optional (D33). The `day` column accepts decimals such as 0.5. The `format` column takes a `ScoringFormat` value and is ignored when `scored` is FALSE, where it is stored as `rank_points` because the column is not null. The sample drops the `entry_type` column of the PRD draft: the data model has no such column and individual versus team entries are open (OI-08). Times are illustrative and real times come from the schedules.
@@ -113,14 +144,37 @@ The import is a Release 2 feature (FR-EVT-015) with a dry-run preview.
 
 ## Demo schedule
 
-`DemoIntramuralsSeeder` builds a local demo edition from both schedules (D50). Its data lives in one place, `database/seeders/Demo/DemoScenario.php`. Every value below is a demo value, not the 2026 event list (OI-49).
+`DemoIntramuralsSeeder` builds a local demo edition named `Vivo Marista 2026 (Demo)` from both schedules (D50, D74). Its data lives in one place, `database/seeders/Demo/DemoScenario.php`. Every value below is a demo value, not the 2026 event list (OI-49).
 
-- Events: the FLORA 2026 events plus the 11 events only SIDHI 2025 has (Mobile Legends, Stumble Guys, Tekken 8, Valorant, Dramatic Skit, Editorial Cartooning, Editorial Writing, Extemporaneous Speaking, Quiz Bowl, Trailer Making: Drama Parody, Socio Night). That is 52 scored events and 7 not scored, 59 events with 93 sessions.
+- Events: the FLORA 2026 events plus the 11 events only SIDHI 2025 has (Mobile Legends, Stumble Guys, Tekken 8, Valorant, Dramatic Skit, Editorial Cartooning, Editorial Writing, Extemporaneous Speaking, Quiz Bowl, Trailer Making: Drama Parody, Socio Night). With Ballroom Dancing and the splits below that is 59 scored events and 7 not scored, 66 events with 172 sessions.
 - Not scored (`is_scored = false`, OI-46, OI-47): Eucharistic Celebration, Evangelical Service, Islamic Service, Opening Ceremony, Likas Teatro Play, Closing Ceremony, Awarding.
 - An event in both schedules keeps its FLORA sessions. A SIDHI-only event keeps its SIDHI day, time and end time.
 - Days are relative to the day the seeder runs: Day 0 to Day 5, with today as Day 3 in Asia/Manila. No calendar date is written into the data (OI-43).
-- Basketball and Volleyball are split into Men and Women events that share the sessions, and no other event is split (OI-98).
+- Basketball, Volleyball, Futsal, Badminton, Table Tennis, Sepak Takraw and Chess are split into Men and Women events, and Hiyas ng NDDU into `Hiyas ng NDDU: Binibini` and `Hiyas ng NDDU: Ginoo`, as the COA workbooks judge the two titles apart (D75, OI-98). No other event is split.
 - Chess stays Sports, as both schedules colour it.
+- Each scored event gets the COA 2026 tier of its category as its points table (D76). Major: the Sports team tournaments Basketball, Volleyball, Futsal, Softball, Soccer, Sepak Takraw, plus Darts and Pickleball; the Academic Debate, Campus Patrol, Sabayang Pagbigkas, Tanghal Tula, Tagisan ng Talino, Short Film Making, Quiz Bowl, Dramatic Skit and Trailer Making: Drama Parody. Minor: every other Sports and Academic event, Badminton, Table Tennis and Chess included, as the workbook scores them. Socio-Cultural and Hiyas have one tier each. Fifth place is ASSUMED: the workbook has four teams.
+- The public page `/schedule` (SEMS-45) shows the demo's 172 sessions locally, and the 7 unscored events appear with "Not scored".
+
+### Demo rounds
+
+Every competitive event plays named rounds (D77), **ASSUMED for the demo only**, built from the COA workbooks and both schedules. SEMS has no match table and no round-robin engine (OI-92), so a bracket is a sequence of informational rounds whose results rank every entry of the event. The pairings and scores live in the result remarks ("Elimination Day 1: CEAT 68 vs SHS 61, ..."), each round has a session labelled with its name on the day it is played, and only the final ranking feeds the standings (D12).
+
+| Format | Events | Rounds | Round result |
+|---|---|---|---|
+| Team tournament | Basketball, Volleyball, Futsal, Badminton, Table Tennis, Sepak Takraw (each Men and Women), Softball, Soccer | Elimination (or Elimination Day 1 and Day 2), Semifinals (1st against 4th, 2nd against 3rd), Battle for Third, Championship | Elimination: the standing after the day, cumulative wins as raw score, ties sharing a rank. Playoffs: winners 1, losers next, teams that did not play last, the game score as raw score |
+| Esports | Mobile Legends, Valorant; Tekken 8 | Group Stage, Semifinals (Top 4 for Tekken 8), Grand Final | As above, best of three or first to three |
+| Heats | Stumble Guys | Heat 1, Heat 2, Final Heat | Points as raw score, the forfeit team out of every heat |
+| Swiss | Chess (Men and Women) | Rounds 1 to 5 | Cumulative points 0 to 5 in steps of 0.5, a bye scores one point |
+| Quiz | Quiz Bowl, Tagisan ng Talino | Easy Round, Average Round, Difficult Round, Clincher | Cumulative points; the Clincher breaks a tie for second |
+| Pool and final | Pickleball; Tug of War | Pool Play, Gold Medal Match; Elimination Pulls, Semifinal Pulls, Final Pull | As the team tournament |
+| Elimination and final | Alotanay (Elimination Heats), Darts (Qualifying Legs), Dampa, Takyan, Labay Tunga, Luksong Tinik, Lato-Lato, Patintero, Chinese Garter, Bagoongay | Elimination, Final | Points as raw score |
+| Debate | Debate | Rounds 1 and 2, Rounds 3 and 4, Semi-Finals, Championship | Government against Opposition, the ballots of three judges as score |
+| Judged | Hiyas ng NDDU: Binibini and Ginoo | Closed-Door Interview (Day 1), Talent Show (Day 2), Festival Attire, Sports Attire, Production Number, Evening and Formal Wear, Final Q and A (Day 4) | Judge scores, `average`, five judges; the Final Q and A tabulation is the final ranking (`last_round_only`) |
+| Judged | Vocal Solo, Dance Battle Rumble, Sabayang Pagbigkas, Ballroom Dancing, Extemporaneous Speaking, Talumpati, Battle of the Bands | One judged round each, named after its show (Night of Songs and Dances, Academic and Literary Night, Final Dance, Performance) | Its tabulation is the final ranking |
+
+Writing, film and parade events keep their production sessions (Shooting, Editing, Writing, Drawing, Premiere, Judging) and have no rounds: a session is not a round.
+
+Judging criteria per event (D78), labels from the COA workbooks, weights totalling 100: Talent (Stage Presence 30, Timing and Execution 30, Uniqueness and Creativity 30, Audience Impact 10) for Vocal Solo, Dance Battle Rumble and Battle of the Bands; Production Number (Poise, Bearing and Stage Presence 40, Mastery and Gracefulness 30, Resourcefulness 20, Overall Impact 10) for Ballroom Dancing; Final Q and A (Content, Substance and Relevance 40, Mastery of Language 30, Confidence and Assertiveness 20, Personality and Emotional Control 10) for Sabayang Pagbigkas, Extemporaneous Speaking and Talumpati; and one balanced Hiyas set for all seven segments (Content, Substance and Relevance 30, Poise, Bearing and Stage Presence 30, Mastery of Language 20, Overall Impact 20), because criteria belong to the event, not the round (round-level criteria are R2). The workbook's weighted crown formula (minor awards 40, Final Q and A 60) is not modelled: SEMS takes the last round's ranking.
 
 Data quality resolutions the demo applies. Each one is **ASSUMED for the demo only**.
 

@@ -10,6 +10,7 @@
         ".": "./src/index.ts",
         "./tokens.css": "./src/tokens.css",
         "./palette.css": "./src/palette.css",
+        "./scoreboard.css": "./src/scoreboard.css",
         "./brand": "./src/components/brand/artwork.ts",
         "./theme": "./src/theme/theme.ts"
     },

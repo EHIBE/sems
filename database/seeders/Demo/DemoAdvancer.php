@@ -6,6 +6,7 @@ namespace Database\Seeders\Demo;
 
 use App\Features\Accounts\Models\User;
 use App\Features\Editions\Models\Edition;
+use App\Features\Events\Models\Event;
 use App\Features\Judging\Models\JudgeAssignment;
 use App\Features\Judging\Models\JudgeRoundLock;
 use App\Features\Submissions\DTOs\ResultVersionData;
@@ -37,7 +38,8 @@ final readonly class DemoAdvancer
         return $this->approveUnderReview($world)
             ?? $this->openSubmitted($world)
             ?? $this->continueJudging($world)
-            ?? $this->startNextEvent($world)
+            ?? $this->playNext($world)
+            ?? $this->lockNextEvent($world)
             ?? self::NOTHING_LEFT;
     }
 
@@ -49,10 +51,10 @@ final readonly class DemoAdvancer
             return null;
         }
 
-        $coa = $this->claimant($version->id) ?? $world->cast->coa($record->spec->index);
-        $this->steps->approve($coa, $version);
+        $tabulator = $this->claimant($version->id) ?? $world->cast->tabulator($record->spec->index);
+        $this->steps->approve($tabulator, $version);
 
-        return $coa->name.' approved '.$this->label($record, $version).'.';
+        return $tabulator->name.' approved '.$this->label($record, $version).'.';
     }
 
     private function openSubmitted(DemoWorld $world): ?string
@@ -63,75 +65,132 @@ final readonly class DemoAdvancer
             return null;
         }
 
-        $coa = $world->cast->coa($record->spec->index);
-        $this->steps->open($coa, $version);
+        $tabulator = $world->cast->tabulator($record->spec->index);
+        $this->steps->open($tabulator, $version);
 
-        return $coa->name.' opened '.$this->label($record, $version).' for review.';
+        return $tabulator->name.' opened '.$this->label($record, $version).' for review.';
     }
 
     private function continueJudging(DemoWorld $world): ?string
     {
         foreach ($this->waitingEvents($world) as $record) {
-            $locked = $this->lockedJudgeIds($record);
+            foreach ($record->spec->rounds as $round) {
+                $locked = $round->isJudged ? $this->lockedJudgeIds($record, $round) : [];
 
-            if ($record->judges === [] || $locked === []) {
-                continue;
+                if ($locked !== [] && count($locked) < count($record->judges)) {
+                    return $this->lockNextJudge($record, $round, $locked);
+                }
             }
-
-            return $this->lockNextJudge($record, $locked);
         }
 
         return null;
     }
 
-    private function startNextEvent(DemoWorld $world): ?string
+    private function playNext(DemoWorld $world): ?string
     {
+        $next = null;
+
         foreach ($this->waitingEvents($world) as $record) {
-            if ($record->spec->isJudged) {
-                return $this->lockNextJudge($record, $this->lockedJudgeIds($record));
+            $round = $this->nextRound($record);
+
+            if (! $round instanceof DemoRoundSpec && $record->spec->isJudged()) {
+                continue;
             }
 
-            $this->steps->submit($record, null, $record->spec->ranks);
+            $session = $round instanceof DemoRoundSpec ? $round->session : $record->spec->lastSession();
+            $key = [$session->day, $session->startsAt, $record->spec->index];
 
-            return $record->volunteer->name.' submitted the final ranking of '.$record->spec->name.'.';
+            if ($next === null || $key < $next[0]) {
+                $next = [$key, $record, $round];
+            }
         }
 
-        return null;
+        if ($next === null) {
+            return null;
+        }
+
+        [, $record, $round] = $next;
+
+        if ($round instanceof DemoRoundSpec && $round->isJudged) {
+            return $this->lockNextJudge($record, $round, []);
+        }
+
+        if ($round instanceof DemoRoundSpec) {
+            $this->steps->submitRound($record, $round);
+
+            return $record->volunteer->name.' submitted the '.$round->name.' result of '.$record->spec->name.'.';
+        }
+
+        $this->steps->submit($record, null, $record->spec->ranks);
+
+        return $record->volunteer->name.' submitted the final ranking of '.$record->spec->name.'.';
+    }
+
+    private function lockNextEvent(DemoWorld $world): ?string
+    {
+        $byEvent = [];
+
+        foreach ($world->events as $record) {
+            $byEvent[$record->eventId] = $record;
+        }
+
+        $officialIds = Event::query()->whereIn('id', array_keys($byEvent))->whereNotNull('official_version_id')->pluck('official_version_id');
+        $eventId = ResultVersion::query()->whereIn('id', $officialIds)->where('state', VersionState::Approved)->orderBy('event_id')->value('event_id');
+        $record = is_int($eventId) ? $byEvent[$eventId] ?? null : null;
+
+        if (! $record instanceof DemoEventRecord) {
+            return null;
+        }
+
+        $tabulator = $world->cast->tabulator($record->spec->index);
+        $this->steps->lockEvent($tabulator, $record);
+
+        return $tabulator->name.' locked '.$record->spec->name.'.';
     }
 
     /**
      * @param  list<int>  $locked
      */
-    private function lockNextJudge(DemoEventRecord $record, array $locked): ?string
+    private function lockNextJudge(DemoEventRecord $record, DemoRoundSpec $round, array $locked): ?string
     {
-        foreach ($record->judges as $judge) {
+        foreach ($record->judges as $seat => $judge) {
             if (in_array($judge->judgeId, $locked, true)) {
                 continue;
             }
 
-            $this->steps->score($record, $judge, $record->spec->ranks);
-            $this->steps->lockScores($record, $judge);
+            $this->steps->score($record, $round, $judge, $seat);
+            $this->steps->lockScores($record, $round, $judge);
 
-            return 'Judge '.$judge->handle.' scored and locked '.$record->spec->name.'.';
+            return 'Judge '.$judge->handle.' scored and locked the '.$round->name.' of '.$record->spec->name.'.';
+        }
+
+        return null;
+    }
+
+    private function nextRound(DemoEventRecord $record): ?DemoRoundSpec
+    {
+        foreach ($record->spec->rounds as $round) {
+            $isPlayed = $round->isJudged
+                ? $this->lockedJudgeIds($record, $round) !== []
+                : ResultVersion::query()->where('round_id', $record->roundId($round->name))->exists();
+
+            if (! $isPlayed) {
+                return $round;
+            }
         }
 
         return null;
     }
 
     /**
-     * @return list<DemoEventRecord> Scored events with no final ranking yet, in the order of their last session
+     * @return list<DemoEventRecord> Scored events with no final ranking yet
      */
     private function waitingEvents(DemoWorld $world): array
     {
-        $waiting = array_values(array_filter(
+        return array_values(array_filter(
             $world->events,
             fn (DemoEventRecord $record): bool => $record->spec->isScored && ! $this->hasFinalRanking($record),
         ));
-
-        usort($waiting, static fn (DemoEventRecord $left, DemoEventRecord $right): int => [$left->spec->lastSession()->day, $left->spec->lastSession()->startsAt, $left->spec->index]
-            <=> [$right->spec->lastSession()->day, $right->spec->lastSession()->startsAt, $right->spec->index]);
-
-        return $waiting;
     }
 
     private function hasFinalRanking(DemoEventRecord $record): bool
@@ -142,14 +201,10 @@ final readonly class DemoAdvancer
     /**
      * @return list<int>
      */
-    private function lockedJudgeIds(DemoEventRecord $record): array
+    private function lockedJudgeIds(DemoEventRecord $record, DemoRoundSpec $round): array
     {
-        if ($record->judgedRoundId === null) {
-            return [];
-        }
-
         $assignmentIds = JudgeRoundLock::query()
-            ->where('round_id', $record->judgedRoundId)
+            ->where('round_id', $record->roundId($round->name))
             ->whereNull('unlocked_at')
             ->get(['judge_assignment_id'])
             ->map(static fn (JudgeRoundLock $lock): int => $lock->judge_assignment_id)
@@ -197,7 +252,8 @@ final readonly class DemoAdvancer
 
     private function label(DemoEventRecord $record, ResultVersionData $version): string
     {
-        $scope = $version->roundId === null ? 'the final ranking' : 'a round result';
+        $round = $version->roundId === null ? false : array_search($version->roundId, $record->roundIds, true);
+        $scope = is_string($round) ? 'the '.$round.' result' : 'the final ranking';
 
         return $scope.' of '.$record->spec->name.' (version '.$version->versionNumber.')';
     }

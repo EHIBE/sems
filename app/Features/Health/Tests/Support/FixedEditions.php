@@ -55,4 +55,9 @@ final readonly class FixedEditions implements CurrentEdition
     {
         return $this->active instanceof EditionData ? [$this->active] : [];
     }
+
+    public function publicCandidates(): array
+    {
+        return array_values($this->all());
+    }
 }

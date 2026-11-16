@@ -40,6 +40,12 @@ export default defineConfig({
             ],
         },
     },
+    test: {
+        setupFiles: [
+            'frontend/apps/volunteer/src/testing/setup.ts',
+            'frontend/apps/judge/src/testing/setup.ts',
+        ],
+    },
     lint: {
         ignorePatterns: [
             'vendor/**',

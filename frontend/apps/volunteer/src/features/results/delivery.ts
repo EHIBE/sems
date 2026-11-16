@@ -1,3 +1,4 @@
+import { tabulator } from '../../shared/branding';
 import type { OutboxState } from '@sems/offline-queue';
 import type { SyncPillState } from '@sems/ui';
 import type { QueueRow, QueueRowKind } from '../outbox/queueRows';
@@ -52,15 +53,15 @@ export function describeDelivery(
             return {
                 state: 'synced',
                 label: 'Sent',
-                heading: 'Sent to COA',
-                detail: `COA has your ${noun}.`,
+                heading: `Sent to ${tabulator()}`,
+                detail: `${tabulator()} has your ${noun}.`,
                 delivered: true,
             };
         case 'sending':
             return {
                 state: 'sending',
                 label: 'Sending',
-                heading: 'Sending to COA',
+                heading: `Sending to ${tabulator()}`,
                 detail: `Your ${noun} is saved on this phone while it sends. You can leave this screen.`,
                 delivered: false,
             };
@@ -86,7 +87,7 @@ export function describeDelivery(
                       state: 'queued',
                       label: 'Queued',
                       heading: 'Saved on this phone, sending now',
-                      detail: `Your ${noun} goes to COA in a moment. You can leave this screen.`,
+                      detail: `Your ${noun} goes to ${tabulator()} in a moment. You can leave this screen.`,
                       delivered: false,
                   }
                 : {

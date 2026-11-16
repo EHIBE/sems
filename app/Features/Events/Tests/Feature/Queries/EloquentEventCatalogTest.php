@@ -18,8 +18,9 @@ use App\Features\Events\Models\PointsTableRow;
 use App\Features\Events\Models\Queries\EloquentEventCatalog;
 use App\Features\Events\Tests\Support\EventsTestSupport as Support;
 use App\Features\Events\Tests\Support\FakeCurrentEdition;
+use App\Features\Submissions\Tests\Support\QueryCounter;
 use Database\Factories\CategoryFactory;
-use Database\Factories\DepartmentFactory;
+use Database\Factories\TeamFactory;
 use Database\Factories\VenueFactory;
 use Illuminate\Support\Facades\DB;
 
@@ -54,7 +55,7 @@ it('does not find an unknown or deleted event', function (): void {
     $event->delete();
 
     expect(app(EventCatalog::class)->find($event->id))->toBeNull()
-        ->and(app(EventCatalog::class)->find(999))->toBeNull();
+        ->and(app(EventCatalog::class)->find($event->id + 1))->toBeNull();
 });
 
 it('lists the events of one edition by name', function (): void {
@@ -72,7 +73,7 @@ it('lists the events of one edition by name', function (): void {
 
     expect(array_map(fn (EventData $event): string => $event->name, $events))->toBe(['Badminton', 'Volleyball'])
         ->and($events[0]->categoryName)->toBe('Sports');
-    expect(app(EventCatalog::class)->forEdition(999))->toBe([]);
+    expect(app(EventCatalog::class)->forEdition($other->id + 1))->toBe([]);
 });
 
 it('lists the events of the edition the current edition contract returns', function (): void {
@@ -124,7 +125,7 @@ it('lists the ids of every event of an edition including deleted ones', function
     Event::factory()->forEdition($other->id)->create();
 
     expect(app(EventCatalog::class)->allIdsForEdition($edition->id))->toBe([$first->id, $deleted->id, $last->id])
-        ->and(app(EventCatalog::class)->allIdsForEdition(999))->toBe([]);
+        ->and(app(EventCatalog::class)->allIdsForEdition($other->id + 1))->toBe([]);
 });
 
 it('flags an event of a rehearsal edition and not one of a real edition when it finds an event', function (): void {
@@ -248,25 +249,25 @@ it('searches nothing when no edition is current', function (): void {
     expect(app(EventCatalog::class)->search('Basket'))->toBe([]);
 });
 
-it('lists the entries of an event with department details and team colours', function (): void {
+it('lists the entries of an event with team details and team colours', function (): void {
     Support::useEdition(Support::edition());
     $event = Event::factory()->create();
-    $lions = DepartmentFactory::new()->createOne(['code' => 'BC', 'name' => 'Business College', 'team_name' => 'Red Lions', 'color_fill' => '#C8102E', 'color_text' => '#FFFFFF', 'color_outline' => null]);
-    $wolves = DepartmentFactory::new()->withOutline('#6B7280')->createOne(['code' => 'CHS', 'name' => 'College of Health Sciences', 'team_name' => 'White Wolves', 'color_fill' => '#FFFFFF', 'color_text' => '#111827']);
-    EventEntry::factory()->forEvent($event->id)->forDepartment($wolves->id)->create();
-    EventEntry::factory()->forEvent($event->id)->forDepartment($lions->id)->labelled('Women')->create();
-    EventEntry::factory()->forEvent($event->id)->forDepartment($lions->id)->create();
+    $lions = TeamFactory::new()->createOne(['code' => 'BC', 'name' => 'Business College', 'squad_name' => 'Red Lions', 'color_fill' => '#C8102E', 'color_text' => '#FFFFFF', 'color_outline' => null]);
+    $wolves = TeamFactory::new()->withOutline('#6B7280')->createOne(['code' => 'CHS', 'name' => 'College of Health Sciences', 'squad_name' => 'White Wolves', 'color_fill' => '#FFFFFF', 'color_text' => '#111827']);
+    EventEntry::factory()->forEvent($event->id)->forTeam($wolves->id)->create();
+    EventEntry::factory()->forEvent($event->id)->forTeam($lions->id)->labelled('Women')->create();
+    EventEntry::factory()->forEvent($event->id)->forTeam($lions->id)->create();
 
     $entries = app(EventCatalog::class)->entries($event->id);
 
     expect($entries)->toHaveCount(3)
         ->and($entries[0])->toBeInstanceOf(EntryData::class)
-        ->and(array_map(fn (EntryData $entry): string => $entry->departmentCode.'/'.($entry->label ?? '-'), $entries))->toBe(['BC/-', 'BC/Women', 'CHS/-']);
+        ->and(array_map(fn (EntryData $entry): string => $entry->teamCode.'/'.($entry->label ?? '-'), $entries))->toBe(['BC/-', 'BC/Women', 'CHS/-']);
 
     expect($entries[0]->eventId)->toBe($event->id)
-        ->and($entries[0]->departmentId)->toBe($lions->id)
-        ->and($entries[0]->departmentName)->toBe('Business College')
-        ->and($entries[0]->teamName)->toBe('Red Lions')
+        ->and($entries[0]->teamId)->toBe($lions->id)
+        ->and($entries[0]->teamName)->toBe('Business College')
+        ->and($entries[0]->squadName)->toBe('Red Lions')
         ->and($entries[0]->colorFill)->toBe('#C8102E')
         ->and($entries[0]->colorText)->toBe('#FFFFFF')
         ->and($entries[0]->colorOutline)->toBeNull()
@@ -279,10 +280,10 @@ it('leaves out deleted entries and entries of other events', function (): void {
     Support::useEdition(Support::edition());
     $event = Event::factory()->create();
     $other = Event::factory()->create();
-    $department = DepartmentFactory::new()->createOne();
-    $removed = EventEntry::factory()->forEvent($event->id)->forDepartment($department->id)->create();
+    $team = TeamFactory::new()->createOne();
+    $removed = EventEntry::factory()->forEvent($event->id)->forTeam($team->id)->create();
     $removed->delete();
-    EventEntry::factory()->forEvent($other->id)->forDepartment($department->id)->create();
+    EventEntry::factory()->forEvent($other->id)->forTeam($team->id)->create();
 
     expect(app(EventCatalog::class)->entries($event->id))->toBe([]);
 });
@@ -322,5 +323,41 @@ it('returns the points table in integer tenths keyed by rank', function (): void
         ->and($table->eventId)->toBe($event->id)
         ->and($table->tenthsByRank)->toBe([1 => 100, 2 => 75])
         ->and($table->isEmpty())->toBeFalse();
-    expect(app(EventCatalog::class)->pointsTable(999)->isEmpty())->toBeTrue();
+    expect(app(EventCatalog::class)->pointsTable($event->id + 1)->isEmpty())->toBeTrue();
+});
+
+it('reads the entries, sessions and points tables of many events at once, each the same as for the event alone', function (): void {
+    Support::useEdition(Support::edition());
+    $first = Event::factory()->create();
+    $second = Event::factory()->create();
+    $empty = Event::factory()->create();
+    $team = TeamFactory::new()->createOne(['code' => 'BC']);
+    $other = TeamFactory::new()->createOne(['code' => 'AB']);
+    $venue = VenueFactory::new()->createOne(['name' => 'Gym']);
+
+    foreach ([$first, $second] as $event) {
+        EventEntry::factory()->forEvent($event->id)->forTeam($team->id)->create();
+        EventEntry::factory()->forEvent($event->id)->forTeam($other->id)->labelled('B')->create();
+        EventSession::factory()->forEvent($event->id)->startingAt('2026-12-15 01:00:00')->create();
+        EventSession::factory()->forEvent($event->id)->startingAt('2026-12-14 01:00:00')->atVenue($venue->id)->create();
+        PointsTableRow::factory()->forEvent($event->id)->ranked(2, '7.5')->create();
+        PointsTableRow::factory()->forEvent($event->id)->ranked(1, '10.0')->create();
+    }
+
+    $catalog = app(EventCatalog::class);
+    $unknownId = $empty->id + 1;
+    $ids = [$first->id, $second->id, $empty->id, $unknownId, $first->id];
+
+    expect($catalog->entriesForEvents($ids))->toEqual([$first->id => $catalog->entries($first->id), $second->id => $catalog->entries($second->id)]);
+    expect($catalog->sessionsForEvents($ids))->toEqual([$first->id => $catalog->sessions($first->id), $second->id => $catalog->sessions($second->id)]);
+    expect($catalog->pointsTablesForEvents($ids))->toEqual([
+        $first->id => $catalog->pointsTable($first->id),
+        $second->id => $catalog->pointsTable($second->id),
+        $empty->id => $catalog->pointsTable($empty->id),
+        $unknownId => $catalog->pointsTable($unknownId),
+    ]);
+    expect(QueryCounter::during(static fn (): array => $catalog->entriesForEvents($ids)))->toBe(2);
+    expect(QueryCounter::during(static fn (): array => $catalog->sessionsForEvents($ids)))->toBe(2);
+    expect(QueryCounter::during(static fn (): array => $catalog->pointsTablesForEvents($ids)))->toBe(1);
+    expect(QueryCounter::during(static fn (): array => [$catalog->entriesForEvents([]), $catalog->sessionsForEvents([]), $catalog->pointsTablesForEvents([])]))->toBe(0);
 });

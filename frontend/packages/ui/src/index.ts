@@ -39,7 +39,7 @@ export { default as TabsContent } from './components/tabs/TabsContent.vue';
 
 export { default as Badge } from './components/status/Badge.vue';
 export { default as StatusBadge } from './components/status/StatusBadge.vue';
-export { default as DepartmentChip } from './components/status/DepartmentChip.vue';
+export { default as TeamChip } from './components/status/TeamChip.vue';
 export { default as SyncIndicator } from './components/status/SyncIndicator.vue';
 export { default as SyncPill } from './components/status/SyncPill.vue';
 export {
@@ -99,6 +99,7 @@ export { default as LaneList } from './components/layout/LaneList.vue';
 export { default as LaneRow } from './components/layout/LaneRow.vue';
 export { default as PageHeader } from './components/layout/PageHeader.vue';
 export {
+    laneGridClasses,
     laneListClasses,
     laneRowActiveClasses,
     laneRowClasses,

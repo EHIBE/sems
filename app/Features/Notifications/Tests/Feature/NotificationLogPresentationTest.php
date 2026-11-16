@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use App\Features\Notifications\Enums\DeliveryStatus;
 use App\Features\Notifications\Enums\NotificationChannel;
-use App\Features\Notifications\Filament\Jpg\Pages\NotificationLogPage;
 use App\Features\Notifications\Tests\Support\NotificationWorld;
+use App\Filament\Admin\Pages\NotificationLogPage;
+use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Shared\Authorization\Role;
-use App\Shared\Filament\PanelNavigationGroup;
 use Database\Factories\EditionFactory;
 use Database\Factories\NotificationLogEntryFactory;
 use Filament\Facades\Filament;
@@ -20,7 +20,7 @@ use Livewire\Livewire;
 use function Pest\Laravel\actingAs;
 
 beforeEach(function (): void {
-    Filament::setCurrentPanel('jpg');
+    Filament::setCurrentPanel('admin');
 });
 
 it('puts the notification log in the System navigation group', function (): void {
@@ -55,7 +55,7 @@ it('colours internal and external channels apart', function (): void {
 });
 
 it('shows the channel and status badges with their labels', function (): void {
-    actingAs(NotificationWorld::actor(Role::JpgAdmin));
+    actingAs(NotificationWorld::actor(Role::Admin));
     NotificationLogEntryFactory::new()->failed('Connection refused', 3)->onChannel(NotificationChannel::Reverb)->createOne();
 
     Livewire::test(NotificationLogPage::class)
@@ -65,7 +65,7 @@ it('shows the channel and status badges with their labels', function (): void {
 });
 
 it('labels the edition of a rehearsal entry', function (): void {
-    actingAs(NotificationWorld::actor(Role::JpgAdmin));
+    actingAs(NotificationWorld::actor(Role::Admin));
     $rehearsal = EditionFactory::new()->rehearsal()->createOne();
     NotificationLogEntryFactory::new()->forEdition($rehearsal->id)->createOne();
 
@@ -75,7 +75,7 @@ it('labels the edition of a rehearsal entry', function (): void {
 });
 
 it('does not label the edition of a real entry as a rehearsal', function (): void {
-    actingAs(NotificationWorld::actor(Role::JpgAdmin));
+    actingAs(NotificationWorld::actor(Role::Admin));
     $real = EditionFactory::new()->real()->createOne();
     NotificationLogEntryFactory::new()->forEdition($real->id)->createOne();
 
@@ -85,7 +85,7 @@ it('does not label the edition of a real entry as a rehearsal', function (): voi
 });
 
 it('says what an empty log holds', function (): void {
-    actingAs(NotificationWorld::actor(Role::JpgAdmin));
+    actingAs(NotificationWorld::actor(Role::Admin));
 
     Livewire::test(NotificationLogPage::class)
         ->assertSee('No notification attempts match')
@@ -93,7 +93,7 @@ it('says what an empty log holds', function (): void {
 });
 
 it('hides the subject id column until it is switched on', function (): void {
-    actingAs(NotificationWorld::actor(Role::JpgAdmin));
+    actingAs(NotificationWorld::actor(Role::Admin));
 
     $page = Livewire::test(NotificationLogPage::class)->instance();
     assert($page instanceof HasTable);

@@ -24,7 +24,7 @@ final class ScheduleChangeFactory extends Factory
     {
         return [
             'event_session_id' => EventSessionFactory::new(),
-            'changed_by' => UserFactory::new()->ssgOfficer(),
+            'changed_by' => UserFactory::new()->organizer(),
             'before' => ['venue_id' => null, 'starts_at' => '2026-12-14T02:00:00+00:00', 'ends_at' => null],
             'after' => ['venue_id' => null, 'starts_at' => '2026-12-14T03:00:00+00:00', 'ends_at' => null],
         ];

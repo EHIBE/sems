@@ -15,25 +15,25 @@ it('lets every staff role view the overall scoring method and weights', function
     expect($policy->viewAny($actor))->toBe($allowed)
         ->and($policy->view($actor))->toBe($allowed);
 })->with([
-    'jpg_admin' => [Role::JpgAdmin, true],
-    'ssg_officer' => [Role::SsgOfficer, true],
-    'coa_member' => [Role::CoaMember, true],
-    'tvp_staff' => [Role::TvpStaff, true],
+    'admin' => [Role::Admin, true],
+    'organizer' => [Role::Organizer, true],
+    'tabulator' => [Role::Tabulator, true],
+    'publication' => [Role::Publication, true],
     'volunteer' => [Role::Volunteer, false],
 ]);
 
 it('lets only the SSG officer change the overall scoring method and weights, as the access matrix says', function (Role $role, bool $allowed): void {
     expect((new OverallScoringPolicy)->update(FakeActor::withRole($role)))->toBe($allowed);
 })->with([
-    'ssg_officer' => [Role::SsgOfficer, true],
-    'jpg_admin' => [Role::JpgAdmin, false],
-    'coa_member' => [Role::CoaMember, false],
-    'tvp_staff' => [Role::TvpStaff, false],
+    'organizer' => [Role::Organizer, true],
+    'admin' => [Role::Admin, false],
+    'tabulator' => [Role::Tabulator, false],
+    'publication' => [Role::Publication, false],
     'volunteer' => [Role::Volunteer, false],
 ]);
 
 it('accepts the actor data object as well as an actor', function (): void {
-    $data = new ActorData(ActorKind::User, 4, Role::SsgOfficer, 'Officer');
+    $data = new ActorData(ActorKind::User, 4, Role::Organizer, 'Officer');
 
     expect((new OverallScoringPolicy)->update($data))->toBeTrue();
 });

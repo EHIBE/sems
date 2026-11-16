@@ -2,7 +2,7 @@
 import { PHOTO_MAX_BYTES } from '@sems/offline-queue';
 import { Alert, Button, IconButton } from '@sems/ui';
 import { Camera, Image, Trash2 } from 'lucide-vue-next';
-import { onMounted, ref, useTemplateRef, watch } from 'vue';
+import { computed, onMounted, ref, useTemplateRef, watch } from 'vue';
 import { formatBytes } from '../../shared/format';
 import type { PhotoDraft } from './draft';
 
@@ -20,6 +20,9 @@ const emit = defineEmits<{
 }>();
 
 const limitText = formatBytes(PHOTO_MAX_BYTES);
+const limit = computed(
+    () => props.photos.length + props.queued + Math.max(0, props.slots),
+);
 
 function fill(size: number): string {
     return `${Math.min(100, Math.round((size / PHOTO_MAX_BYTES) * 100))}%`;
@@ -161,7 +164,8 @@ watch(
         />
 
         <p class="text-fg-muted text-base">
-            Up to 3 photos. Each is shrunk on this device before it is sent.
+            Up to {{ limit }} {{ limit === 1 ? 'photo' : 'photos' }}. Each is
+            shrunk on this device before it is sent.
             <template v-if="slots <= 0"> No room for more photos.</template>
             <template v-else> {{ slots }} left.</template>
         </p>

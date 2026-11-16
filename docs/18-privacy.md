@@ -6,7 +6,7 @@
 | Answers | What law applies. Which columns and files are personal data. What the public page may show. Who the processors are. What the breach clock is |
 | Owns IDs | Rules `PRV-01` to `PRV-08` |
 | Related | [07-data-model.md](07-data-model.md), [17-security.md](17-security.md), [14-public-ranking.md](14-public-ranking.md), [27-open-items.md](27-open-items.md) |
-| Status | Draft for the DPO review (OI-38). Checked against the code 2026-11-01. History in [30-change-log.md](30-change-log.md) section L |
+| Status | Draft for the DPO review (OI-38). Checked against the code 2026-11-01, and the data inventory again on 2026-11-06 (SEMS-20). PRV-02 and the inventory updated on 2026-11-12 for the public schedule (SEMS-45, D64). The free-text row updated on 2026-11-15 for deductions (SEMS-51). History in [30-change-log.md](30-change-log.md) section L |
 
 This section is engineering guidance, not legal advice. NDDU's data protection officer or legal office decides (OI-38).
 
@@ -24,7 +24,7 @@ This section is engineering guidance, not legal advice. NDDU's data protection o
 | ID | Rule |
 |---|---|
 | PRV-01 | Collect only what a feature needs. No birth dates, addresses or contact numbers for participants. No grades, health or government ID numbers |
-| PRV-02 | The public page shows department standings only. No personal data, no judge identities, no volunteer names, no photos (FR-PUB-012). Whether placement names may ever appear is OI-15 |
+| PRV-02 | The public pages show department standings and, since SEMS-45 (D64), the event schedule (`/schedule`: date, time, event, category, venue and the entered teams). No personal data, no judge identities, no volunteer names, no photos (FR-PUB-012). `participant_names` stays hidden on both pages (PUB-09). Whether placement names may ever appear is OI-15 |
 | PRV-03 | Participant rosters are not collected unless SSG supplies them (OI-40). `event_entries.participant_names` exists but stays empty by default |
 | PRV-04 | Participant photos (faces) are not collected. Score-sheet photos are collected because they are the audit evidence (FR-VOL-006, FR-VER-004) |
 | PRV-05 | Judge PINs and passwords are hashed. Secrets, tokens and PINs are never logged ([17-security.md](17-security.md)) |
@@ -38,14 +38,22 @@ This section is engineering guidance, not legal advice. NDDU's data protection o
 |---|---|---|---|---|---|
 | Staff and volunteer name, username, email, role, department | `users` | Staff and volunteers | Login, audit, assignment | Personal | Until the edition is archived plus the period set by OI-25 |
 | Judge name, handle, affiliation, PIN hash | `judges`, `judge_assignments` | Judges | Scoring access | Personal | Same |
-| Participant name, department, category | `event_entries.participant_names` (empty by default) | Participants | Results and standings | Personal | Same |
+| Participant name, department, category | `event_entries.participant_names` (empty by default). Never sent to the public pages, including the schedule | Participants | Results and standings | Personal | Same |
 | Scores and results | `result_versions`, `result_entries`, `judge_scores` | Departments, judges | Official record | Mostly not personal. Judge scores are tied to a judge handle | Permanent for official results, per SSG policy (OI-25) |
 | Score-sheet photos | `attachments`, private disk | Referees, volunteers, venue heads, and any participant named on the sheet | Audit evidence | Personal (handwriting, signatures, possible names) | Until the edition is archived, then deleted by a scheduled command (OI-25). The command is not built |
-| Audit log, session and token metadata | `audit_log`, `sessions`, `personal_access_tokens` | Staff, volunteers, judges | Accountability, security | Personal (IP address, user agent) | Same as results |
+| Audit log, session and token metadata | `audit_log`, `sessions`, `personal_access_tokens` | Staff, volunteers, judges | Accountability, security | Personal (IP address, user agent). As built a failed volunteer or judge sign-in also stores the typed username or handle, cut to 64 characters, in `audit_log.after`, so a password typed into the username field is kept there (OI-135) | Same as results. Expired token rows stay, because `sanctum:prune-expired` is not scheduled (OI-140) |
 | Notification log, push subscriptions | `notification_log`, `push_subscriptions` (Release 2, no table) | Staff | Notifications | Personal | Deleted when the user opts out or the edition closes. As built `notification_log` is purged only by the rehearsal reset ([13-notifications.md](13-notifications.md)) |
-| Device-held copies | Outbox and caches in the PWA (IndexedDB) | Volunteers, judges | Offline work | Personal on the device | Cleared when items sync. Wipe on sign-out or edition close is OI-61 |
+| Device-held copies | Outbox and caches in the PWA (IndexedDB) | Volunteers, judges | Offline work | Personal on the device. As built the session in `meta` holds the token, owner and expiry and also the volunteer's name, username and department (or the judge's handle, name, event and assignment) | As built a sent outbox item keeps its row, payload and the server's answer for 7 days (`sentRetentionMs` of the sync engine) and is then pruned, and its photo blob is deleted as soon as it is sent. Cached events and results, the privacy acknowledgement, sent items inside their 7 days and any unsent items stay on the phone after sign-out, which removes only the session and the active-owner pointer. Wipe on sign-out or edition close is OI-61 |
+| Free-text remarks and reasons | `result_versions.remarks`, `forfeit_reports.reason`, `verification_decisions.reason`, `unlock_requests.reason` and `answer_reason`, `judge_round_locks.unlock_reason`, `tie_decisions.reason`, `deductions.reason` and `removal_reason`, `deliberations.finalize_note` (SEMS-51) | Whoever the writer names (volunteers, COA, SSG; possibly participants or judges) | Context for a result, a forfeit, a decision or a deduction | Personal if the writer types a name or other personal detail. No guidance says what may be typed (OI-137). Deduction reasons and the finalize note show in the tabulator panel and on their audit rows, and never reach the public page, which shows only adjusted totals (D85) | Same as results. Append-only where the row is (D26). Deductions are only soft-removed, and both tables are deleted with the edition's standings on a rehearsal reset |
+| In-app notifications | `notifications` (Laravel database notifications: type, recipient, payload, read time) | Staff, volunteers, judges | Notifications | Personal (who was told what and when) | Not set. Nothing prunes the table |
+| Idempotency replay store | `idempotency_keys.response_body` | Volunteers | Replaying the stored answer to a repeated create | Personal (the stored API answer for that volunteer's result, forfeit report or photo) | 7 days (`EnforceIdempotency::RETENTION_DAYS`). Deleted daily by `sems:idempotency:prune`, and an expired key is also deleted when the same key is sent again |
+| Password reset tokens | `password_reset_tokens` (framework starter table) | Staff | None: SEMS has no self-service password reset, and nothing writes the table | Personal if used (email) | Empty as built |
 
 The Telegram group chat id is configuration, not a database column, and is not personal data. OI-39 asked whether "score-sheet or participant photos" are allowed. These docs read it as two cases: participant photos are not collected (PRV-04), and score-sheet photos are part of the MVP and may show names and signatures. The DPO confirms.
+
+## Exports (SEMS-53)
+
+An export carries only the columns the exporting role already sees on the screen. Judges appear by handle where the screen shows handles. The result sheet leaves out the volunteer's name. The audit export (tabulator only) carries the actor name and IP address the audit screen shows. It does not carry the user agent or the before and after values. Export files are not stored: each is written to a temporary file and deleted once sent. Who exported what is kept in the audit log (`report.exported`).
 
 ## Principles applied
 

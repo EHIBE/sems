@@ -113,19 +113,19 @@ it('refuses a session form without a start or with an unreadable date', function
     'unreadable end' => [['starts_at' => '2026-12-14 06:00:00', 'ends_at' => '31st of never'], 'ends_at'],
 ]);
 
-it('reads entry rows and skips rows without a department', function (): void {
+it('reads entry rows and skips rows without a team', function (): void {
     $data = SaveEntriesData::fromForm(5, [
-        'a' => ['department_id' => '2', 'label' => 'Men'],
-        'b' => ['department_id' => 3, 'label' => null],
-        'c' => ['department_id' => null, 'label' => 'Lost'],
+        'a' => ['team_id' => '2', 'label' => 'Men'],
+        'b' => ['team_id' => 3, 'label' => null],
+        'c' => ['team_id' => null, 'label' => 'Lost'],
         'd' => 'not a row',
     ]);
 
     expect($data->eventId)->toBe(5)
         ->and($data->entries)->toHaveCount(2)
-        ->and($data->entries[0]->departmentId)->toBe(2)
+        ->and($data->entries[0]->teamId)->toBe(2)
         ->and($data->entries[0]->label)->toBe('Men')
-        ->and($data->entries[1]->departmentId)->toBe(3)
+        ->and($data->entries[1]->teamId)->toBe(3)
         ->and($data->entries[1]->label)->toBeNull();
 });
 

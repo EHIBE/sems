@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tabulator } from '../../shared/branding';
 import {
     Alert,
     Button,
@@ -75,15 +76,15 @@ function preview(): Promise<string | null> {
 }
 
 const confirming = ref(false);
-const chosenDepartment = computed(
+const chosenTeam = computed(
     () =>
         forfeit.options.find(
             (option) => option.value === String(draft.value?.entryId ?? ''),
         )?.label ?? 'the team',
 );
 const consequences = computed(() => [
-    `Tell COA that ${chosenDepartment.value} did not play.`,
-    'Leave the decision about the result to COA.',
+    `Tell ${tabulator()} that ${chosenTeam.value} did not play.`,
+    `Leave the decision about the result to ${tabulator()}.`,
     sync.online
         ? 'Send the report now.'
         : 'Save the report on this phone and send it when the connection is back.',
@@ -122,7 +123,7 @@ onBeforeUnmount(() => {
         :back="backTarget"
         :nav="false"
     >
-        <div class="grid gap-5">
+        <div class="grid gap-5 lg:max-w-2xl">
             <SkeletonRows
                 v-if="forfeit.load === 'loading' || forfeit.load === 'idle'"
                 :rows="3"
@@ -185,7 +186,8 @@ onBeforeUnmount(() => {
                                 </h2>
                                 <p class="text-lg">{{ delivery.detail }}</p>
                                 <p class="text-fg-muted text-base">
-                                    COA decides what happens to the result.
+                                    {{ tabulator() }} decides what happens to
+                                    the result.
                                 </p>
                             </div>
                         </div>
@@ -211,15 +213,11 @@ onBeforeUnmount(() => {
                     @submit.prevent="ask"
                 >
                     <p class="text-base">
-                        Tell COA which team did not play. COA decides what
-                        happens to the result.
+                        Tell {{ tabulator() }} which team did not play.
+                        {{ tabulator() }} decides what happens to the result.
                     </p>
 
-                    <FormField
-                        label="Which department?"
-                        :error="entryError"
-                        required
-                    >
+                    <FormField label="Which team?" :error="entryError" required>
                         <Select
                             :model-value="
                                 draft.entryId === null
@@ -227,7 +225,7 @@ onBeforeUnmount(() => {
                                     : String(draft.entryId)
                             "
                             :options="forfeit.options"
-                            placeholder="Choose the department"
+                            placeholder="Choose the team"
                             @update:model-value="choose"
                         />
                     </FormField>

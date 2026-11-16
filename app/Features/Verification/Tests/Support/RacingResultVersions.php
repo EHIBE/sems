@@ -20,6 +20,11 @@ final readonly class RacingResultVersions implements ResultVersions
         return $this->inner->find($versionId);
     }
 
+    public function findMany(array $versionIds): array
+    {
+        return $this->inner->findMany($versionIds);
+    }
+
     public function findForUpdate(int $versionId): ?ResultVersionData
     {
         $this->race->fire();
@@ -40,6 +45,11 @@ final readonly class RacingResultVersions implements ResultVersions
     public function latestPerScope(int $eventId): array
     {
         return $this->inner->latestPerScope($eventId);
+    }
+
+    public function latestPerScopeForEvents(array $eventIds): array
+    {
+        return $this->inner->latestPerScopeForEvents($eventIds);
     }
 
     public function queue(ReviewQueueFilterData $filter, int $limit = 25): array

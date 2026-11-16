@@ -35,15 +35,15 @@ function verificationNoteAttempt(ActorData $actor, AddNoteData $input): bool
 
 it('records a note on any result without changing its state', function (VersionState $state): void {
     $event = VerificationWorld::event();
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     $versionId = VerificationWorld::version($event, $state);
 
-    verificationNoteAction()->execute($coa, new AddNoteData($versionId, '  Referee confirmed the final order.  '));
+    verificationNoteAction()->execute($tabulator, new AddNoteData($versionId, '  Referee confirmed the final order.  '));
 
     $decision = Decision::query()->sole();
 
     expect($decision->decision)->toBe(VerificationDecision::Note);
-    expect($decision->decided_by)->toBe($coa->id);
+    expect($decision->decided_by)->toBe($tabulator->id);
     expect($decision->reason)->toBe('Referee confirmed the final order.');
     expect($decision->from_state)->toBeNull();
     expect($decision->to_state)->toBeNull();
@@ -58,17 +58,17 @@ it('records a note on any result without changing its state', function (VersionS
 
 it('writes an audit row for the note with the note text and no reason', function (): void {
     $event = VerificationWorld::event();
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     $versionId = VerificationWorld::version($event);
 
-    verificationNoteAction()->execute($coa, new AddNoteData($versionId, '  Referee confirmed the final order.  '));
+    verificationNoteAction()->execute($tabulator, new AddNoteData($versionId, '  Referee confirmed the final order.  '));
 
     $audit = AuditRows::all();
 
     expect($audit)->toHaveCount(1);
     expect($audit[0]['action'])->toBe('result.note_added');
     expect($audit[0]['actor_type'])->toBe('user');
-    expect($audit[0]['actor_id'])->toBe($coa->id);
+    expect($audit[0]['actor_id'])->toBe($tabulator->id);
     expect($audit[0]['subject_type'])->toBe('result_version');
     expect($audit[0]['subject_id'])->toBe($versionId);
     expect($audit[0]['edition_id'])->toBe($event->editionId);
@@ -82,7 +82,7 @@ it('trims the note in the audit row to 200 characters and keeps the whole note i
     $versionId = VerificationWorld::version($event);
     $note = str_repeat('é', 150).str_repeat('x', 150);
 
-    verificationNoteAction()->execute(Users::coa(), new AddNoteData($versionId, $note));
+    verificationNoteAction()->execute(Users::tabulator(), new AddNoteData($versionId, $note));
 
     $after = AuditRows::all('result.note_added')[0]['after'];
 
@@ -97,7 +97,7 @@ it('keeps a note of exactly 200 characters whole in the audit row', function ():
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event);
 
-    verificationNoteAction()->execute(Users::coa(), new AddNoteData($versionId, str_repeat('n', 200)));
+    verificationNoteAction()->execute(Users::tabulator(), new AddNoteData($versionId, str_repeat('n', 200)));
 
     expect(AuditRows::all('result.note_added')[0]['after']['note'] ?? null)->toBe(str_repeat('n', 200));
 });
@@ -106,8 +106,8 @@ it('writes one audit row per note', function (): void {
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event);
 
-    verificationNoteAction()->execute(Users::coa(), new AddNoteData($versionId, 'First note.'));
-    verificationNoteAction()->execute(Users::coa(), new AddNoteData($versionId, 'Second note.'));
+    verificationNoteAction()->execute(Users::tabulator(), new AddNoteData($versionId, 'First note.'));
+    verificationNoteAction()->execute(Users::tabulator(), new AddNoteData($versionId, 'Second note.'));
 
     expect(AuditRows::actions())->toBe(['result.note_added', 'result.note_added']);
     expect(Decision::query()->count())->toBe(2);
@@ -118,7 +118,7 @@ it('records neither the note nor the audit row when the audit row cannot be writ
     $versionId = VerificationWorld::version($event);
     app()->instance(AuditRecorder::class, new FailingAuditRecorder(resolve(AuditRecorder::class), AuditAction::ResultNoteAdded));
 
-    expect(fn () => verificationNoteAction()->execute(Users::coa(), new AddNoteData($versionId, 'A note.')))->toThrow(RuntimeException::class);
+    expect(fn () => verificationNoteAction()->execute(Users::tabulator(), new AddNoteData($versionId, 'A note.')))->toThrow(RuntimeException::class);
 
     expect(Decision::query()->count())->toBe(0);
     expect(AuditRows::all())->toBe([]);
@@ -128,9 +128,9 @@ it('writes no note audit row for a refused or invalid note', function (): void {
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event);
 
-    Thrown::by(fn (): bool => verificationNoteAttempt(Users::coa(), new AddNoteData($versionId, '  ')), InvalidDecisionException::class);
-    Thrown::by(fn (): bool => verificationNoteAttempt(Users::coa(), new AddNoteData(999999, 'A note.')), NotFoundException::class);
-    Thrown::by(fn (): bool => verificationNoteAttempt(Users::actor(Role::TvpStaff), new AddNoteData($versionId, 'A note.')), ForbiddenException::class);
+    Thrown::by(fn (): bool => verificationNoteAttempt(Users::tabulator(), new AddNoteData($versionId, '  ')), InvalidDecisionException::class);
+    Thrown::by(fn (): bool => verificationNoteAttempt(Users::tabulator(), new AddNoteData(999999, 'A note.')), NotFoundException::class);
+    Thrown::by(fn (): bool => verificationNoteAttempt(Users::actor(Role::Publication), new AddNoteData($versionId, 'A note.')), ForbiddenException::class);
 
     expect(AuditRows::all('result.note_added'))->toBe([]);
     expect(AuditRows::actions())->toBe(['auth.denied']);
@@ -138,12 +138,12 @@ it('writes no note audit row for a refused or invalid note', function (): void {
 
 it('accepts a note of exactly one thousand characters and refuses one longer', function (): void {
     $event = VerificationWorld::event();
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     $versionId = VerificationWorld::version($event);
 
-    verificationNoteAction()->execute($coa, new AddNoteData($versionId, str_repeat('n', 1000)));
+    verificationNoteAction()->execute($tabulator, new AddNoteData($versionId, str_repeat('n', 1000)));
 
-    $exception = Thrown::by(fn (): bool => verificationNoteAttempt($coa, new AddNoteData($versionId, str_repeat('n', 1001))), InvalidDecisionException::class);
+    $exception = Thrown::by(fn (): bool => verificationNoteAttempt($tabulator, new AddNoteData($versionId, str_repeat('n', 1001))), InvalidDecisionException::class);
 
     expect(Problems::errors($exception))->toHaveKey('note');
     expect(Decision::query()->count())->toBe(1);
@@ -153,7 +153,7 @@ it('refuses an empty note', function (?string $note): void {
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event);
 
-    $exception = Thrown::by(fn (): bool => verificationNoteAttempt(Users::coa(), new AddNoteData($versionId, $note)), InvalidDecisionException::class);
+    $exception = Thrown::by(fn (): bool => verificationNoteAttempt(Users::tabulator(), new AddNoteData($versionId, $note)), InvalidDecisionException::class);
 
     expect(Problems::errors($exception))->toHaveKey('note');
     expect(Decision::query()->count())->toBe(0);
@@ -163,7 +163,7 @@ it('refuses an empty note', function (?string $note): void {
 ]);
 
 it('answers not found for a result that does not exist', function (): void {
-    Thrown::by(fn (): bool => verificationNoteAttempt(Users::coa(), new AddNoteData(999999, 'A note.')), NotFoundException::class);
+    Thrown::by(fn (): bool => verificationNoteAttempt(Users::tabulator(), new AddNoteData(999999, 'A note.')), NotFoundException::class);
 
     expect(Decision::query()->count())->toBe(0);
 });
@@ -172,7 +172,7 @@ it('stores a note as plain text and leaves markup alone for the view to encode',
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event);
 
-    verificationNoteAction()->execute(Users::coa(), new AddNoteData($versionId, '<script>alert(1)</script>'));
+    verificationNoteAction()->execute(Users::tabulator(), new AddNoteData($versionId, '<script>alert(1)</script>'));
 
     expect(Decision::query()->sole()->reason)->toBe('<script>alert(1)</script>');
 });
@@ -188,4 +188,4 @@ it('refuses every actor but a COA member to add a note', function (string $name)
     expect($denied)->toHaveCount(1);
     expect($denied[0]['reason'])->toBe('verification.note');
     expect(Decision::query()->count())->toBe(0);
-})->with(['jpg_admin', 'ssg_officer', 'tvp_staff', 'volunteer', 'system', 'judge']);
+})->with(['admin', 'organizer', 'publication', 'volunteer', 'system', 'judge']);

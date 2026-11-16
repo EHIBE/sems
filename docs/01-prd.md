@@ -7,8 +7,8 @@
 | Prepared for | Junior Programmers Group (JPG), NDDU. Project lead: EHIBE |
 | Stakeholders to approve | Supreme Student Government (SSG), Commission on Audit (COA), The Voice Publication (TVP) |
 | Event served | NDDU Intramurals 2026, December 12 to 19, 2026 (dates not final, OI-43) |
-| Status | Draft v0.10, not approved by SSG, COA or TVP. MVP-1 to MVP-13 are built and not verified on devices or the host ([21-delivery-plan.md](21-delivery-plan.md)). Checked 2026-11-01. History in [30-change-log.md](30-change-log.md) section L |
-| Owns IDs | Goals `G1` to `G7`, non-goals `NG1` to `NG7`, metrics `M1` to `M10`, scope items `MVP-1` to `MVP-14`, `R2-1` to `R2-8`, `S-1` to `S-6` |
+| Status | Draft v0.10, not approved by SSG, COA or TVP. MVP-1 to MVP-13 are built and not verified on devices or the host ([21-delivery-plan.md](21-delivery-plan.md)). Checked 2026-11-01. Volunteer accounts moved to COA in the RACI on 2026-11-12 (SEMS-44, D63). MVP-15, the public schedule page, is built on 2026-11-12 (SEMS-45, D64) and not checked in a browser (OI-156). History in [30-change-log.md](30-change-log.md) sections L and W |
+| Owns IDs | Goals `G1` to `G7`, non-goals `NG1` to `NG7`, metrics `M1` to `M10`, scope items `MVP-1` to `MVP-15`, `R2-1` to `R2-8`, `S-1` to `S-6` |
 | Topic | What the product is for, who it serves, what it must achieve, and what is in and out of scope. Everything else is in the numbered files linked from [README.md](README.md) |
 
 ## Document control
@@ -37,12 +37,13 @@ SEMS replaces group-chat score passing with one system that carries a result fro
 | Volunteer app | Vue 3 PWA, standalone, offline-capable | SSG student volunteers |
 | Judge app | Vue 3 PWA, standalone, offline-capable, PIN login | Judges |
 | Public ranking page | Inertia (Vue 3) page, polled static snapshot | Anyone |
+| Public schedule page | Inertia (Vue 3) page at `/schedule`, read-only, cached shell | Anyone |
 
 Core rules:
 
 1. Volunteers submit results. COA alone verifies, rejects or corrects. Every change is audited.
 2. TVP and SSG see every submission at once, labelled by status. TVP always has a head start.
-3. The public page shows only verified results, released after a configurable delay (default 120 minutes).
+3. The public ranking page shows only verified results, released after a configurable delay (default 120 minutes).
 4. Only the **final ranking** of an event moves department standings. Round results are stored, verified and shown to staff but carry no points.
 5. Both PWAs queue submissions offline and sync with idempotency keys.
 
@@ -133,7 +134,7 @@ JPG gets a production reference project with real users. SSG, COA and TVP get a 
 |---|---|
 | NG1 | Replacing referees or the paper score sheet. Referees stay on paper |
 | NG2 | Live in-game scoring (points per play). Only results per event and per round |
-| NG3 | Ticketing, attendance, or schedule publishing for the audience |
+| NG3 | Ticketing, attendance, or schedule publishing for the audience. Superseded by D64 only for a read-only public schedule page (MVP-15, FR-PUB-015). Ticketing and attendance stay out |
 | NG4 | Elimination bracket engines (decision D9) |
 | NG5 | Student accounts. Only volunteers, judges and org staff log in |
 | NG6 | Native mobile apps |
@@ -183,7 +184,7 @@ Baselines come from the information file. Targets are proposals for SSG and COA 
 | **Sam, SSG officer** | Runs the event, changes schedules | Create events fast, reassign volunteers, fix a wrong rule | Paper changes, chat edits |
 | **Jun, JPG dev on call** | Event week | Health view, account reset, logs | No visibility |
 | **Judge Reyes, external judge** | Guest, low patience with technology | PIN, a clear rubric, one tap to lock | Paper tally mistakes |
-| **Ana, student** | On a phone, checking standings | Fast page, readable colors, last updated time | Waits for a post |
+| **Ana, student** | On a phone, checking standings and when and where her college plays | Fast page, readable colors, last updated time, a schedule she can filter by team | Waits for a post |
 
 ### RACI
 
@@ -194,7 +195,8 @@ R = does the work, A = accountable, C = consulted, I = informed.
 | Build and deploy | R, A | C | C | C | C |
 | Define events, rules, points | C | R, A | C | I | I |
 | Define judging rules | C | R, A | C | I | I |
-| Account creation (volunteers, judges) | C | R, A | I | I | I |
+| Account creation (volunteers, D63) | C | I | R, A | I | I |
+| Account creation (judges) | C | R, A | I | I | I |
 | Result entry | I | A | I | I | I |
 | Verification | I | I | R, A | I | I |
 | Publication of articles | I | I | I | R, A | I |
@@ -224,6 +226,7 @@ R = does the work, A = accountable, C = consulted, I = informed.
 | MVP-12 | Rehearsal edition and reset command |
 | MVP-13 | Backups, HTTPS, deploy script, Pest tests for the scoring engine and verification |
 | MVP-14 | Printed paper-only fallback kit |
+| MVP-15 | Public schedule page at `/schedule` (read-only, allow-listed fields, SEMS-45, D64) |
 
 ### Release 2 (build if time remains before the freeze, otherwise after the event)
 
@@ -324,7 +327,7 @@ The stages a result moves through, and the formal state machine of result versio
 
 ### Reschedule flow
 
-SSG changes a session time or venue, the system writes a change-log entry, notifies the SSG officers, the assigned volunteers and judges, COA and TVP, and the volunteer app shows a "changed" badge. Last year's schedules both state that a new file is issued after abrupt changes, so this flow replaces the new-file broadcast.
+SSG changes a session time or venue, the system writes a change-log entry, notifies the SSG officers, the assigned volunteers and judges, COA and TVP, and the volunteer app shows a "changed" badge. The public schedule page shows a Rescheduled tag on the session. Last year's schedules both state that a new file is issued after abrupt changes, so this flow replaces the new-file broadcast.
 
 ### Offline flow
 

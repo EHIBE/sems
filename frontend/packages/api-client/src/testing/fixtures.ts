@@ -5,12 +5,12 @@ export const CLIENT_UUID = '6c84fb90-12c4-41d4-a8e5-1f0b8b3a9a11';
 export const SECOND_KEY = '8a1d8e1a-3b57-4c0e-8d5d-2f6f6a1c9e21';
 export const TOKEN = '17|sems_8Qp2LmX0secretTokenValue';
 
-export function departmentJson(): Wire {
+export function teamJson(): Wire {
     return {
         id: 3,
         code: 'BC',
         name: 'Business College',
-        team_name: 'Red Lions',
+        squad_name: 'Red Lions',
     };
 }
 
@@ -21,7 +21,7 @@ export function profileCoreJson(overrides: Wire = {}): Wire {
         name: 'Vic Reyes',
         username: 'vic',
         role: 'volunteer',
-        department: departmentJson(),
+        team: teamJson(),
         must_change_password: false,
         ...overrides,
     };
@@ -82,16 +82,16 @@ export function volunteerEventJson(overrides: Wire = {}): Wire {
         entries: [
             {
                 id: 11,
-                department_code: 'BC',
-                department_name: 'Business College',
-                team_name: 'Red Lions',
+                team_code: 'BC',
+                team_name: 'Business College',
+                squad_name: 'Red Lions',
                 label: null,
             },
             {
                 id: 12,
-                department_code: 'CEAT',
-                department_name: 'CEAT College',
-                team_name: 'Orange Foxes',
+                team_code: 'CEAT',
+                team_name: 'CEAT College',
+                squad_name: 'Orange Foxes',
                 label: 'Team A',
             },
         ],
@@ -203,14 +203,14 @@ export function judgeRoundJson(overrides: Wire = {}): Wire {
         entries: [
             {
                 id: 31,
-                department_code: 'CEAT',
-                department_name: 'CEAT College',
+                team_code: 'CEAT',
+                team_name: 'CEAT College',
                 order: 1,
             },
             {
                 id: 32,
-                department_code: 'BC',
-                department_name: 'Business College',
+                team_code: 'BC',
+                team_name: 'Business College',
                 order: 2,
             },
         ],
@@ -259,10 +259,10 @@ export function publicStandingsJson(overrides: Wire = {}): Wire {
         standings: [
             {
                 rank: 1,
-                department: {
+                team: {
                     code: 'BC',
                     name: 'Business College',
-                    team_name: 'Red Lions',
+                    squad_name: 'Red Lions',
                     colors: { fill: '#C8102E', text: '#C8102E', outline: null },
                 },
                 points: 27,
@@ -287,6 +287,70 @@ export function publicStandingsJson(overrides: Wire = {}): Wire {
             },
         ],
         notes: [],
+        ...overrides,
+    };
+}
+
+function brandingPanelJson(
+    label: string,
+    name: string,
+    description: string,
+    logo: string,
+): Wire {
+    return {
+        label,
+        name,
+        description,
+        logo_url: `https://sems.test/branding/${logo}`,
+    };
+}
+
+export function ndduBrandingJson(overrides: Wire = {}): Wire {
+    return {
+        organisation: {
+            name: 'Notre Dame of Dadiangas University',
+            short_name: 'NDDU',
+            location: 'General Santos City',
+            logo_url: 'https://sems.test/branding/nddu.png',
+        },
+        public: {
+            title: 'NDDU Intramurals',
+            logo_url: 'https://sems.test/branding/nddu.png',
+        },
+        panels: {
+            admin: brandingPanelJson(
+                'JPG',
+                'Junior Programmers Group',
+                'Accounts, settings and system health.',
+                'jpg.png',
+            ),
+            organizer: brandingPanelJson(
+                'SSG',
+                'Supreme Student Government',
+                'Events, points, schedules and volunteers.',
+                'ssg.png',
+            ),
+            tabulator: brandingPanelJson(
+                'COA',
+                'Commission on Audit',
+                'Verify, correct and lock results.',
+                'coa.png',
+            ),
+            publication: brandingPanelJson(
+                'TVP',
+                'The Voice Publication',
+                'Verified results and release times.',
+                'tvp.png',
+            ),
+        },
+        roles: {
+            super_admin: 'Super administrator',
+            admin: 'JPG administrator',
+            organizer: 'SSG officer',
+            tabulator: 'COA member',
+            publication: 'TVP staff',
+            volunteer: 'Volunteer',
+        },
         ...overrides,
     };
 }

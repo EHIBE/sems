@@ -6,6 +6,8 @@ namespace App\Features\Scoring\Models;
 
 use App\Features\Scoring\DTOs\RoundData;
 use App\Features\Scoring\Enums\RoundKind;
+use App\Features\Scoring\Models\Traits\Forms\RoundFormTrait;
+use App\Features\Scoring\Models\Traits\Tables\RoundTableTrait;
 use Carbon\CarbonImmutable;
 use Database\Factories\RoundFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -32,6 +34,9 @@ final class Round extends Model
 {
     /** @use HasFactory<RoundFactory> */
     use HasFactory;
+
+    use RoundFormTrait;
+    use RoundTableTrait;
 
     protected static function newFactory(): RoundFactory
     {

@@ -233,7 +233,7 @@ it('blocks a volunteer who still has to change the password', function (): void 
 });
 
 it('refuses a staff account even when its token carries the volunteer ability and audits the attempt', function (): void {
-    $staff = UserFactory::new()->ssgOfficer()->createOne();
+    $staff = UserFactory::new()->organizer()->createOne();
     $token = $staff->createToken('odd', ['volunteer'])->plainTextToken;
 
     assignmentsRequest($token)

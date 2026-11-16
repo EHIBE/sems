@@ -9,5 +9,6 @@ final readonly class ApproveResultData
     public function __construct(
         public int $versionId,
         public int $expectedVersionNumber,
+        public bool $publish = true,
     ) {}
 }

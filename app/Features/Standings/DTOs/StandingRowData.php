@@ -12,10 +12,10 @@ final readonly class StandingRowData
      * @param  array<int, CategoryScoreData>  $categoryScores  Per-category breakdown of the overall score, empty for accumulated points
      */
     public function __construct(
-        public int $departmentId,
-        public string $departmentCode,
-        public string $departmentName,
+        public int $teamId,
+        public string $teamCode,
         public string $teamName,
+        public string $squadName,
         public ?string $colorFill,
         public ?string $colorText,
         public ?string $colorOutline,

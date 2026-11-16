@@ -7,11 +7,11 @@ Four groups use it, and the Junior Programmers Group (JPG) builds and runs it:
 | Group   | What they do in SEMS                                                        |
 | ------- | --------------------------------------------------------------------------- |
 | **JPG** | Runs the system, manages accounts, watches health and backups               |
-| **SSG** | Sets up events, entries, points tables, volunteers and judges               |
+| **SSG** | Sets up events, entries, points tables and judges                           |
 | **COA** | Checks every result before it counts, then approves, corrects or rejects it |
 | **TVP** | Watches results and standings for the broadcast                             |
 
-Volunteers at the venues enter results from their phones. Judges score on theirs. Students and visitors see the standings on a public page.
+Volunteers at the venues enter results from their phones. COA creates their accounts and assigns them to events. Judges score on theirs. Students and visitors see the standings and the event schedule on public pages.
 
 **Lead Developer:** Derick Xerxes Maquilang (EHIBE)
 
@@ -19,15 +19,16 @@ Volunteers at the venues enter results from their phones. Judges score on theirs
 
 ## What is in this project
 
-| Part                                   | Where you see it               | Built with                  |
-| -------------------------------------- | ------------------------------ | --------------------------- |
-| Staff panels (JPG, SSG, COA, TVP)      | `/jpg`, `/ssg`, `/coa`, `/tvp` | Laravel and Filament        |
-| Volunteer app (installable on a phone) | `/volunteer`                   | Vue 3                       |
-| Judge app (installable on a phone)     | `/judge`                       | Vue 3                       |
-| Public ranking page                    | `/`                            | Vue 3 with Inertia          |
-| API for the two apps                   | `/api/v1`                      | Laravel with Sanctum tokens |
+| Part                                                                                | Where you see it                                     | Built with                  |
+| ----------------------------------------------------------------------------------- | ---------------------------------------------------- | --------------------------- |
+| Staff panels (admin, organizer, tabulator, publication; JPG, SSG, COA, TVP at NDDU) | `/admin`, `/organizer`, `/tabulator`, `/publication` | Laravel and Filament        |
+| Volunteer app (installable on a phone)                                              | `/volunteer`                                         | Vue 3                       |
+| Judge app (installable on a phone)                                                  | `/judge`                                             | Vue 3                       |
+| Public ranking page                                                                 | `/`                                                  | Vue 3 with Inertia          |
+| Public schedule page                                                                | `/schedule`                                          | Vue 3 with Inertia          |
+| API for the two apps                                                                | `/api/v1`                                            | Laravel with Sanctum tokens |
 
-The way a result travels: a volunteer enters it, a COA member verifies it, the standings update, and the public page shows it after a short release delay.
+The way a result travels: a volunteer enters it, a tabulator (a COA member at NDDU) verifies it, the standings update, and the public page shows it after a short release delay.
 
 ---
 
@@ -103,7 +104,7 @@ php artisan migrate
 php artisan db:seed
 ```
 
-This loads the departments, categories and venues. It also creates the fixed local accounts when `APP_ENV` is `local` and `SEMS_LOCAL_ACCOUNTS_PASSWORD` is set (step 6).
+This loads the NDDU branding (names, labels, logos and colours), the teams (the NDDU departments), categories and venues. It also creates the fixed local accounts when `APP_ENV` is `local` and `SEMS_LOCAL_ACCOUNTS_PASSWORD` and `SEMS_SUPERADMIN_PASSWORD` are set (step 6).
 
 **6. Add demo accounts (optional, recommended)**
 
@@ -125,6 +126,7 @@ If you would rather have fixed logins for development, add a line to `.env`:
 
 ```
 SEMS_LOCAL_ACCOUNTS_PASSWORD=choose-a-password-you-will-remember
+SEMS_SUPERADMIN_PASSWORD=choose-another-password
 ```
 
 and run:
@@ -133,17 +135,18 @@ and run:
 php artisan db:seed --class=LocalAccountsSeeder
 ```
 
-This only works when `APP_ENV` is `local` or `testing`. Staff sign in with the email, volunteers with the username. The accounts are listed in `database/seeders/LocalAccountsSeeder.php`.
+This only works when `APP_ENV` is `local` or `testing`, and it creates nothing while either password is empty. Staff sign in with the email, volunteers with the username. It also creates one super administrator, who signs in at `/admin` and alone can change the branding at `/admin/branding`. The accounts are listed in `database/seeders/LocalAccountsSeeder.php`.
 
 **7. Install and build the frontend**
 
 ```bash
 npm install
+npm run prepare
 npm run build
 npm run build:pwa
 ```
 
-`npm run build` builds the public page. `npm run build:pwa` builds the volunteer and judge apps.
+`npm run prepare` registers the git hooks. `npm run build` builds the public page. `npm run build:pwa` builds the volunteer and judge apps.
 
 **8. Start everything**
 
@@ -157,12 +160,13 @@ Open <http://localhost:8000>, or the Herd site `http://scoring-and-event-monitor
 
 ## Where to go once it is running
 
-| Address                        | What you will see                                       |
-| ------------------------------ | ------------------------------------------------------- |
-| `/`                            | The public ranking page                                 |
-| `/jpg`, `/ssg`, `/coa`, `/tvp` | The staff panels. Sign in with an email and password    |
-| `/volunteer`                   | The volunteer app. Sign in with a username and password |
-| `/judge`                       | The judge app. Sign in with a handle and a 6-digit PIN  |
+| Address                                              | What you will see                                       |
+| ---------------------------------------------------- | ------------------------------------------------------- |
+| `/`                                                  | The public ranking page                                 |
+| `/schedule`                                          | The public schedule page                                |
+| `/admin`, `/organizer`, `/tabulator`, `/publication` | The staff panels. Sign in with an email and password    |
+| `/volunteer`                                         | The volunteer app. Sign in with a username and password |
+| `/judge`                                             | The judge app. Sign in with a handle and a 6-digit PIN  |
 
 The demo seeder prints which logins belong to which role. Staff and volunteers are asked to change their password the first time they sign in.
 
@@ -192,7 +196,7 @@ Results appear on the public page only after a release delay. `composer dev` doe
 
 ## How the code is organised
 
-The app is split by feature. Each feature owns its own models, actions, API, panel screens and tests.
+The app is split by feature. Each feature owns its own models, actions, API and tests. The staff panel screens live together in `app/Filament`, one folder per panel.
 
 ```
 app/
@@ -200,15 +204,15 @@ app/
     <Feature>/
       Actions/      The business rules. One class, one job
       Api/          Controllers and requests for the phone apps
-      Filament/     Screens for the staff panels
-      Models/       Database models
+      Models/       Database models, with traits that build their panel forms and tables
       Tests/        Tests for this feature
-  Shared/           Small pieces several features need (actors, audit, settings)
+  Filament/         The staff panels: Admin, Organizer, Tabulator, Publication, and Components shared by them
+  Shared/           Small pieces several features need (actors, audit, settings, branding)
 database/           Migrations, factories and seeders
 frontend/
   apps/             The volunteer and judge apps
   packages/         Shared code: UI kit, API client, offline queue, realtime client (echo)
-resources/js/       The public ranking page
+resources/js/       The public ranking and schedule pages
 docs/               The full project documentation
 deploy/             Server templates (nginx, supervisor, cron). Not used locally
 ```
@@ -239,7 +243,7 @@ A commit-message check runs on every commit and will refuse a message in the wro
 
 ### Git hooks
 
-Running `npm install` sets up the git hooks. Before each commit they tidy and check your code, and before each push they run the full check. If a hook fails, read the message and fix the cause. Please do not bypass it.
+`npm install` does not set up the git hooks, because `.npmrc` sets `ignore-scripts=true` and npm skips the `prepare` script. Run `npm run prepare` once, or `composer setup`, which runs it for you. Before each commit they tidy and check your code, and before each push they run the full check. If a hook fails, read the message and fix the cause. Please do not bypass it.
 
 ### Before you open a pull request
 
@@ -285,7 +289,7 @@ Small pull requests get reviewed faster. If yours touches more than one task, sp
 - Every action that changes data is permission-checked on the server and written to the audit log.
 - Never commit passwords, keys or real personal data.
 
-The full list is in `CLAUDE.md`. The name is historical. It is simply the project rulebook, and it is worth reading once.
+The full list is in [Project rules](docs/guides/developer-onboarding.md#project-rules), and it is worth reading once.
 
 ---
 
@@ -315,15 +319,16 @@ Run `npm run build:pwa` first. Those apps are built files, not live routes.
 
 Everything is in the `docs/` folder. Start with `docs/README.md`, which tells you which file answers which question.
 
-| If you want to know        | Read                       |
-| -------------------------- | -------------------------- |
-| What the product must do   | `docs/01-prd.md`           |
-| How the code is structured | `docs/04-architecture.md`  |
-| Which tables exist         | `docs/07-data-model.md`    |
-| What the API offers        | `docs/08-api.md`           |
-| How points and ties work   | `docs/09-scoring-rules.md` |
-| How to run tests           | `docs/20-testing.md`       |
-| Why a decision was made    | `docs/26-decisions.md`     |
-| What is still undecided    | `docs/27-open-items.md`    |
+| If you want to know            | Read                                  |
+| ------------------------------ | ------------------------------------- |
+| What the product must do       | `docs/01-prd.md`                      |
+| How the code is structured     | `docs/04-architecture.md`             |
+| Which tables exist             | `docs/07-data-model.md`               |
+| What the API offers            | `docs/08-api.md`                      |
+| How points and ties work       | `docs/09-scoring-rules.md`            |
+| How to run tests               | `docs/20-testing.md`                  |
+| The rules every change follows | `docs/guides/developer-onboarding.md` |
+| Why a decision was made        | `docs/26-decisions.md`                |
+| What is still undecided        | `docs/27-open-items.md`               |
 
 If something here is wrong or confusing, please fix it and send a pull request. A README is only useful while it stays true.

@@ -3,7 +3,7 @@ import {
     Alert,
     buttonVariants,
     Card,
-    DepartmentChip,
+    TeamChip,
     ErrorState,
     LaneList,
     LaneRow,
@@ -209,9 +209,9 @@ watch(
                     <LaneList label="Entries">
                         <LaneRow v-for="entry in event.entries" :key="entry.id">
                             <span class="flex flex-wrap items-center gap-2">
-                                <DepartmentChip
-                                    :code="entry.department_code"
-                                    :name="entry.team_name"
+                                <TeamChip
+                                    :code="entry.team_code"
+                                    :name="entry.squad_name"
                                 />
                                 <span
                                     v-if="entry.label !== null"

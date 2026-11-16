@@ -58,27 +58,27 @@ function verificationChampionCode(int $editionId): string
 {
     $standings = resolve(StandingsQuery::class)->latest($editionId, StandingView::Official);
 
-    return $standings === null ? '-' : $standings->rows[0]->departmentCode;
+    return $standings === null ? '-' : $standings->rows[0]->teamCode;
 }
 
 it('takes a result from submission to lock, reopen and a corrected revision with every decision recorded', function (): void {
     VerificationWorld::freezeClock('2026-12-14 06:00:00');
     [$event, $volunteer] = verificationAssignedVolunteer();
     [$bc, $ceat, $ceas] = $event->entryIds;
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
 
     $submitted = verificationSubmittedBy($volunteer, $event, $bc, $ceat, $ceas);
-    resolve(OpenResultAction::class)->execute($coa, new OpenResultData($submitted->id, 1));
-    resolve(ApproveResultAction::class)->execute($coa, new ApproveResultData($submitted->id, 1));
+    resolve(OpenResultAction::class)->execute($tabulator, new OpenResultData($submitted->id, 1));
+    resolve(ApproveResultAction::class)->execute($tabulator, new ApproveResultData($submitted->id, 1));
 
     expect(verificationChampionCode($event->editionId))->toBe('BC');
 
-    resolve(LockEventAction::class)->execute($coa, $event->eventId);
+    resolve(LockEventAction::class)->execute($tabulator, $event->eventId);
 
     expect(VerificationWorld::stateOf($submitted->id))->toBe('locked');
 
-    $revision = resolve(ReopenResultAction::class)->execute($coa, new ReopenResultData($submitted->id, 1, 'The sheet photo shows CEAT finished first.', VerificationWorld::ranking($ceat, $bc, $ceas)));
-    resolve(ApproveResultAction::class)->execute($coa, new ApproveResultData($revision->id, 2));
+    $revision = resolve(ReopenResultAction::class)->execute($tabulator, new ReopenResultData($submitted->id, 1, 'The sheet photo shows CEAT finished first.', VerificationWorld::ranking($ceat, $bc, $ceas)));
+    resolve(ApproveResultAction::class)->execute($tabulator, new ApproveResultData($revision->id, 2));
 
     expect(VerificationWorld::stateOf($submitted->id))->toBe('superseded');
     expect(VerificationWorld::stateOf($revision->id))->toBe('approved');
@@ -103,10 +103,10 @@ it('takes a result from submission to lock, reopen and a corrected revision with
 it('sends a rejected result back with its reason and approves the volunteer second try', function (): void {
     [$event, $volunteer] = verificationAssignedVolunteer();
     [$bc, $ceat, $ceas] = $event->entryIds;
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
 
     $first = verificationSubmittedBy($volunteer, $event, $bc, $ceat, $ceas);
-    resolve(RejectResultAction::class)->execute($coa, new RejectResultData($first->id, 1, 'The photo shows CEAT in first place.'));
+    resolve(RejectResultAction::class)->execute($tabulator, new RejectResultData($first->id, 1, 'The photo shows CEAT in first place.'));
 
     expect(resolve(RejectionReasons::class)->forVersions([$first->id]))->toBe([$first->id => 'The photo shows CEAT in first place.']);
 
@@ -114,8 +114,8 @@ it('sends a rejected result back with its reason and approves the volunteer seco
 
     expect($second->versionNumber)->toBe(2);
 
-    resolve(OpenResultAction::class)->execute($coa, new OpenResultData($second->id, 2));
-    resolve(ApproveResultAction::class)->execute($coa, new ApproveResultData($second->id, 2));
+    resolve(OpenResultAction::class)->execute($tabulator, new OpenResultData($second->id, 2));
+    resolve(ApproveResultAction::class)->execute($tabulator, new ApproveResultData($second->id, 2));
 
     expect(verificationChampionCode($event->editionId))->toBe('CEAT');
     expect(Decision::query()->orderBy('id')->get()->map(static fn (Decision $decision): string => $decision->result_version_id.':'.$decision->decision->value)->all())
@@ -145,8 +145,8 @@ it('gives an expired claim back to the queue so another member can finish the re
     $clock = VerificationWorld::freezeClock('2026-12-14 06:00:00');
     [$event, $volunteer] = verificationAssignedVolunteer();
     [$bc, $ceat, $ceas] = $event->entryIds;
-    $first = Users::coa();
-    $second = Users::coa();
+    $first = Users::tabulator();
+    $second = Users::tabulator();
 
     $submitted = verificationSubmittedBy($volunteer, $event, $bc, $ceat, $ceas);
     resolve(OpenResultAction::class)->execute($first, new OpenResultData($submitted->id, 1));
@@ -168,17 +168,17 @@ it('makes a correction after the release wait for a new release delay while the 
     $clock = VerificationWorld::freezeClock('2026-12-14 06:00:00');
     [$event, $volunteer] = verificationAssignedVolunteer();
     [$bc, $ceat, $ceas] = $event->entryIds;
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
 
     $original = verificationSubmittedBy($volunteer, $event, $bc, $ceat, $ceas);
-    resolve(OpenResultAction::class)->execute($coa, new OpenResultData($original->id, 1));
-    resolve(ApproveResultAction::class)->execute($coa, new ApproveResultData($original->id, 1));
+    resolve(OpenResultAction::class)->execute($tabulator, new OpenResultData($original->id, 1));
+    resolve(ApproveResultAction::class)->execute($tabulator, new ApproveResultData($original->id, 1));
 
     $clock->advance('+2 hours');
     VerificationWorld::publish($original->id, $clock->now());
 
-    $revision = resolve(ReopenResultAction::class)->execute($coa, new ReopenResultData($original->id, 1, 'The sheet photo shows CEAT finished first.', VerificationWorld::ranking($ceat, $bc, $ceas)));
-    resolve(ApproveResultAction::class)->execute($coa, new ApproveResultData($revision->id, 2));
+    $revision = resolve(ReopenResultAction::class)->execute($tabulator, new ReopenResultData($original->id, 1, 'The sheet photo shows CEAT finished first.', VerificationWorld::ranking($ceat, $bc, $ceas)));
+    resolve(ApproveResultAction::class)->execute($tabulator, new ApproveResultData($revision->id, 2));
 
     $released = resolve(OfficialResults::class)->forEvents([$event->eventId], ResultView::Released);
     $official = resolve(OfficialResults::class)->forEvents([$event->eventId], ResultView::Official);

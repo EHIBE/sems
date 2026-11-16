@@ -23,7 +23,7 @@ import Card from '../layout/Card.vue';
 import EmptyState from '../layout/EmptyState.vue';
 import PageHeader from '../layout/PageHeader.vue';
 import LaneRow from '../layout/LaneRow.vue';
-import DepartmentChip from '../status/DepartmentChip.vue';
+import TeamChip from '../status/TeamChip.vue';
 import ResultPath from '../status/ResultPath.vue';
 import { resultPathSteps } from '../status/resultPath';
 import { statusDefinitions } from '../status/status';
@@ -211,9 +211,9 @@ describe('ResultPath', () => {
     });
 });
 
-describe('DepartmentChip as a bib plate', () => {
+describe('TeamChip as a bib plate', () => {
     it('sets the code on a bib plate with four pin holes', async () => {
-        const { html } = await render(DepartmentChip, {
+        const { html } = await render(TeamChip, {
             code: 'BC',
             name: 'Red Lions',
         });
@@ -362,8 +362,8 @@ describe('kit round two', () => {
         expect(elementsOf(html, 'svg')).toHaveLength(1);
     });
 
-    it('draws no empty swatch ring when a department has no colour yet', async () => {
-        const { html } = await render(DepartmentChip, { code: 'BC' });
+    it('draws no empty swatch ring when a team has no colour yet', async () => {
+        const { html } = await render(TeamChip, { code: 'BC' });
 
         expect(html).not.toContain('size-3.5');
     });

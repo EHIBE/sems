@@ -45,12 +45,12 @@ it('approves a corrected copy, supersedes the original and makes the copy offici
     VerificationWorld::freezeClock('2026-12-14 06:00:00');
     $event = VerificationWorld::event();
     [$bc, $ceat, $ceas] = $event->entryIds;
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     $volunteerId = VerificationWorld::volunteerId();
     $original = VerificationWorld::version($event, createdBy: $volunteerId);
-    VerificationWorld::open($coa, $original);
+    VerificationWorld::open($tabulator, $original);
 
-    $corrected = verificationCorrectAction()->execute($coa, new CorrectResultData($original, 1, VerificationWorld::ranking($ceat, $bc, $ceas), VERIFICATION_CORRECTION_REASON));
+    $corrected = verificationCorrectAction()->execute($tabulator, new CorrectResultData($original, 1, VerificationWorld::ranking($ceat, $bc, $ceas), VERIFICATION_CORRECTION_REASON));
 
     expect($corrected->versionNumber)->toBe(2);
     expect($corrected->state)->toBe(VersionState::Approved);
@@ -74,23 +74,39 @@ it('approves a corrected copy, supersedes the original and makes the copy offici
         ResultCorrected::class,
         static fn (ResultCorrected $dispatched): bool => $dispatched->versionId === $corrected->id
             && $dispatched->versionNumber === 2
-            && $dispatched->correctedByUserId === $coa->id
+            && $dispatched->correctedByUserId === $tabulator->id
             && $dispatched->volunteerUserId === $volunteerId
             && $dispatched->reason === VERIFICATION_CORRECTION_REASON
             && $dispatched->eventId === $event->eventId,
     );
 });
 
-it('lists what the correction changed, by department code and without any volunteer name', function (): void {
+it('withholds a corrected final ranking from publication when the tabulator unticks publish', function (): void {
+    VerificationWorld::freezeClock('2026-12-14 06:00:00');
+    $event = VerificationWorld::event();
+    [$bc, $ceat, $ceas] = $event->entryIds;
+    $tabulator = Users::tabulator();
+    $original = VerificationWorld::version($event);
+    VerificationWorld::open($tabulator, $original);
+
+    $corrected = verificationCorrectAction()->execute($tabulator, new CorrectResultData($original, 1, VerificationWorld::ranking($ceat, $bc, $ceas), VERIFICATION_CORRECTION_REASON, publish: false));
+
+    expect($corrected->state)->toBe(VersionState::Approved);
+    expect($corrected->approvedAt)->not->toBeNull();
+    expect($corrected->releaseAt)->toBeNull();
+    expect(VerificationWorld::officialVersion($event->eventId))->toBe($corrected->id);
+});
+
+it('lists what the correction changed, by team code and without any volunteer name', function (): void {
     Event::fake([ResultCorrected::class]);
     $event = VerificationWorld::event();
     [$bc, $ceat, $ceas] = $event->entryIds;
     $volunteer = UserFactory::new()->volunteer()->createOne(['name' => 'Vic Volunteer']);
     $original = VerificationWorld::version($event, createdBy: $volunteer->id);
-    $coa = Users::coa();
-    VerificationWorld::open($coa, $original);
+    $tabulator = Users::tabulator();
+    VerificationWorld::open($tabulator, $original);
 
-    verificationCorrectAction()->execute($coa, new CorrectResultData($original, 1, VerificationWorld::ranking($ceat, $bc, $ceas), VERIFICATION_CORRECTION_REASON));
+    verificationCorrectAction()->execute($tabulator, new CorrectResultData($original, 1, VerificationWorld::ranking($ceat, $bc, $ceas), VERIFICATION_CORRECTION_REASON));
 
     Event::assertDispatched(
         ResultCorrected::class,
@@ -110,8 +126,8 @@ it('describes a forfeit, a disqualification, a no show and a score change', func
         ['event_entry_id' => $shs, 'rank' => 4],
         ['event_entry_id' => $chs, 'rank' => 5],
     ]);
-    $coa = Users::coa();
-    VerificationWorld::open($coa, $original);
+    $tabulator = Users::tabulator();
+    VerificationWorld::open($tabulator, $original);
     $entries = [
         new ResultEntryData($bc, EntryStatus::Competing, 1, 80500),
         new ResultEntryData($ceat, EntryStatus::Forfeit, null, null),
@@ -120,7 +136,7 @@ it('describes a forfeit, a disqualification, a no show and a score change', func
         new ResultEntryData($chs, EntryStatus::Competing, 2, null),
     ];
 
-    verificationCorrectAction()->execute($coa, new CorrectResultData($original, 1, $entries, VERIFICATION_CORRECTION_REASON));
+    verificationCorrectAction()->execute($tabulator, new CorrectResultData($original, 1, $entries, VERIFICATION_CORRECTION_REASON));
 
     Event::assertDispatched(
         ResultCorrected::class,
@@ -138,10 +154,10 @@ it('keeps at most ten lines of changes and counts the rest', function (): void {
     Event::fake([ResultCorrected::class]);
     $event = VerificationWorld::event(entries: 12);
     $original = VerificationWorld::version($event);
-    $coa = Users::coa();
-    VerificationWorld::open($coa, $original);
+    $tabulator = Users::tabulator();
+    VerificationWorld::open($tabulator, $original);
 
-    verificationCorrectAction()->execute($coa, new CorrectResultData($original, 1, VerificationWorld::ranking(...array_reverse($event->entryIds)), VERIFICATION_CORRECTION_REASON));
+    verificationCorrectAction()->execute($tabulator, new CorrectResultData($original, 1, VerificationWorld::ranking(...array_reverse($event->entryIds)), VERIFICATION_CORRECTION_REASON));
 
     Event::assertDispatched(
         ResultCorrected::class,
@@ -155,17 +171,17 @@ it('keeps at most ten lines of changes and counts the rest', function (): void {
 it('records the decisions of the correction and the superseded original', function (): void {
     $event = VerificationWorld::event();
     [$bc, $ceat, $ceas] = $event->entryIds;
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     $original = VerificationWorld::version($event);
-    VerificationWorld::open($coa, $original);
+    VerificationWorld::open($tabulator, $original);
 
-    $corrected = verificationCorrectAction()->execute($coa, new CorrectResultData($original, 1, VerificationWorld::ranking($ceat, $bc, $ceas), VERIFICATION_CORRECTION_REASON));
+    $corrected = verificationCorrectAction()->execute($tabulator, new CorrectResultData($original, 1, VerificationWorld::ranking($ceat, $bc, $ceas), VERIFICATION_CORRECTION_REASON));
 
     $approved = Decision::query()->where('result_version_id', $corrected->id)->sole();
     $superseded = Decision::query()->where('result_version_id', $original)->where('decision', VerificationDecision::Superseded->value)->sole();
 
     expect($approved->decision)->toBe(VerificationDecision::CorrectedApproved);
-    expect($approved->decided_by)->toBe($coa->id);
+    expect($approved->decided_by)->toBe($tabulator->id);
     expect($approved->from_state)->toBe(VersionState::UnderReview);
     expect($approved->to_state)->toBe(VersionState::Approved);
     expect($approved->reason)->toBe(VERIFICATION_CORRECTION_REASON);
@@ -178,11 +194,11 @@ it('records the decisions of the correction and the superseded original', functi
 it('stores the before and after entries in the audit row of the correction', function (): void {
     $event = VerificationWorld::event();
     [$bc, $ceat, $ceas] = $event->entryIds;
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     $original = VerificationWorld::version($event);
-    VerificationWorld::open($coa, $original);
+    VerificationWorld::open($tabulator, $original);
 
-    $corrected = verificationCorrectAction()->execute($coa, new CorrectResultData($original, 1, VerificationWorld::ranking($ceat, $bc, $ceas), VERIFICATION_CORRECTION_REASON));
+    $corrected = verificationCorrectAction()->execute($tabulator, new CorrectResultData($original, 1, VerificationWorld::ranking($ceat, $bc, $ceas), VERIFICATION_CORRECTION_REASON));
 
     $audit = AuditRows::all('result.corrected');
 
@@ -199,11 +215,11 @@ it('corrects a round result and points the round without touching the standings'
     $event = VerificationWorld::event();
     [$bc, $ceat, $ceas] = $event->entryIds;
     $roundId = VerificationWorld::round($event->eventId);
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     $original = VerificationWorld::version($event, roundId: $roundId);
-    VerificationWorld::open($coa, $original);
+    VerificationWorld::open($tabulator, $original);
 
-    $corrected = verificationCorrectAction()->execute($coa, new CorrectResultData($original, 1, VerificationWorld::ranking($ceat, $bc, $ceas), VERIFICATION_CORRECTION_REASON));
+    $corrected = verificationCorrectAction()->execute($tabulator, new CorrectResultData($original, 1, VerificationWorld::ranking($ceat, $bc, $ceas), VERIFICATION_CORRECTION_REASON));
 
     expect($corrected->roundId)->toBe($roundId);
     expect(VerificationWorld::roundOfficialVersion($roundId))->toBe($corrected->id);
@@ -214,12 +230,12 @@ it('corrects a round result and points the round without touching the standings'
 it('asks for a reason of at least ten characters', function (?string $reason): void {
     $event = VerificationWorld::event();
     [$bc, $ceat, $ceas] = $event->entryIds;
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     $original = VerificationWorld::version($event);
-    VerificationWorld::open($coa, $original);
+    VerificationWorld::open($tabulator, $original);
 
     $exception = Thrown::by(
-        fn (): ResultVersionData => verificationCorrectAction()->execute($coa, new CorrectResultData($original, 1, VerificationWorld::ranking($ceat, $bc, $ceas), $reason)),
+        fn (): ResultVersionData => verificationCorrectAction()->execute($tabulator, new CorrectResultData($original, 1, VerificationWorld::ranking($ceat, $bc, $ceas), $reason)),
         InvalidDecisionException::class,
     );
 
@@ -236,11 +252,11 @@ it('asks for a reason of at least ten characters', function (?string $reason): v
 it('accepts a reason of exactly ten characters', function (): void {
     $event = VerificationWorld::event();
     [$bc, $ceat, $ceas] = $event->entryIds;
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     $original = VerificationWorld::version($event);
-    VerificationWorld::open($coa, $original);
+    VerificationWorld::open($tabulator, $original);
 
-    $corrected = verificationCorrectAction()->execute($coa, new CorrectResultData($original, 1, VerificationWorld::ranking($ceat, $bc, $ceas), '  ten chars!  '));
+    $corrected = verificationCorrectAction()->execute($tabulator, new CorrectResultData($original, 1, VerificationWorld::ranking($ceat, $bc, $ceas), '  ten chars!  '));
 
     expect($corrected->state)->toBe(VersionState::Approved);
     expect(Decision::query()->where('result_version_id', $corrected->id)->sole()->reason)->toBe('ten chars!');
@@ -248,12 +264,12 @@ it('accepts a reason of exactly ten characters', function (): void {
 
 it('refuses a correction that changes nothing', function (): void {
     $event = VerificationWorld::event();
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     $original = VerificationWorld::version($event);
-    VerificationWorld::open($coa, $original);
+    VerificationWorld::open($tabulator, $original);
 
     $exception = Thrown::by(
-        fn (): ResultVersionData => verificationCorrectAction()->execute($coa, new CorrectResultData($original, 1, VerificationWorld::ranking(...$event->entryIds), VERIFICATION_CORRECTION_REASON)),
+        fn (): ResultVersionData => verificationCorrectAction()->execute($tabulator, new CorrectResultData($original, 1, VerificationWorld::ranking(...$event->entryIds), VERIFICATION_CORRECTION_REASON)),
         InvalidDecisionException::class,
     );
 
@@ -264,9 +280,9 @@ it('refuses a correction that changes nothing', function (): void {
 it('validates the corrected ranking exactly like a submission', function (): void {
     $event = VerificationWorld::event();
     [$bc, $ceat, $ceas] = $event->entryIds;
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     $original = VerificationWorld::version($event);
-    VerificationWorld::open($coa, $original);
+    VerificationWorld::open($tabulator, $original);
     $gap = [
         new ResultEntryData($bc, EntryStatus::Competing, 1, null),
         new ResultEntryData($ceat, EntryStatus::Competing, 3, null),
@@ -274,7 +290,7 @@ it('validates the corrected ranking exactly like a submission', function (): voi
     ];
 
     $exception = Thrown::by(
-        fn (): ResultVersionData => verificationCorrectAction()->execute($coa, new CorrectResultData($original, 1, $gap, VERIFICATION_CORRECTION_REASON)),
+        fn (): ResultVersionData => verificationCorrectAction()->execute($tabulator, new CorrectResultData($original, 1, $gap, VERIFICATION_CORRECTION_REASON)),
         InvalidResultException::class,
     );
 
@@ -287,17 +303,17 @@ it('validates the corrected ranking exactly like a submission', function (): voi
 it('confirms the pending forfeit report of an entry that COA marks as forfeit', function (): void {
     $event = VerificationWorld::event();
     [$bc, $ceat, $ceas] = $event->entryIds;
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     $report = ForfeitReportFactory::new()->forEvent($event->eventId)->forEventEntry($ceat)->createOne();
     $original = VerificationWorld::version($event);
-    VerificationWorld::open($coa, $original);
+    VerificationWorld::open($tabulator, $original);
     $entries = [
         new ResultEntryData($bc, EntryStatus::Competing, 1, null),
         new ResultEntryData($ceat, EntryStatus::Forfeit, null, null),
         new ResultEntryData($ceas, EntryStatus::Competing, 2, null),
     ];
 
-    $corrected = verificationCorrectAction()->execute($coa, new CorrectResultData($original, 1, $entries, VERIFICATION_CORRECTION_REASON));
+    $corrected = verificationCorrectAction()->execute($tabulator, new CorrectResultData($original, 1, $entries, VERIFICATION_CORRECTION_REASON));
 
     expect(VerificationWorld::pendingForfeitIds($event->eventId))->not->toContain($report->id);
     expect(AuditRows::actions())->toContain('forfeit.confirmed');
@@ -308,17 +324,17 @@ it('confirms the pending forfeit report of an entry that COA marks as forfeit', 
 it('marks an entry as forfeit without a report and leaves other reports alone', function (): void {
     $event = VerificationWorld::event();
     [$bc, $ceat, $ceas] = $event->entryIds;
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     $unrelated = ForfeitReportFactory::new()->forEvent($event->eventId)->forEventEntry($bc)->createOne();
     $original = VerificationWorld::version($event);
-    VerificationWorld::open($coa, $original);
+    VerificationWorld::open($tabulator, $original);
     $entries = [
         new ResultEntryData($bc, EntryStatus::Competing, 1, null),
         new ResultEntryData($ceat, EntryStatus::Forfeit, null, null),
         new ResultEntryData($ceas, EntryStatus::Competing, 2, null),
     ];
 
-    verificationCorrectAction()->execute($coa, new CorrectResultData($original, 1, $entries, VERIFICATION_CORRECTION_REASON));
+    verificationCorrectAction()->execute($tabulator, new CorrectResultData($original, 1, $entries, VERIFICATION_CORRECTION_REASON));
 
     expect(VerificationWorld::pendingForfeitIds($event->eventId))->toContain($unrelated->id);
     expect(AuditRows::actions())->not->toContain('forfeit.confirmed');
@@ -327,16 +343,16 @@ it('marks an entry as forfeit without a report and leaves other reports alone', 
 it('audits every entry that COA disqualifies', function (): void {
     $event = VerificationWorld::event();
     [$bc, $ceat, $ceas] = $event->entryIds;
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     $original = VerificationWorld::version($event);
-    VerificationWorld::open($coa, $original);
+    VerificationWorld::open($tabulator, $original);
     $entries = [
         new ResultEntryData($bc, EntryStatus::Competing, 1, null),
         new ResultEntryData($ceat, EntryStatus::Disqualified, null, null),
         new ResultEntryData($ceas, EntryStatus::Competing, 2, null),
     ];
 
-    $corrected = verificationCorrectAction()->execute($coa, new CorrectResultData($original, 1, $entries, VERIFICATION_CORRECTION_REASON));
+    $corrected = verificationCorrectAction()->execute($tabulator, new CorrectResultData($original, 1, $entries, VERIFICATION_CORRECTION_REASON));
 
     $audit = AuditRows::all('entry.disqualified');
 
@@ -354,20 +370,20 @@ it('audits every entry that COA disqualifies', function (): void {
 it('does not audit a disqualification that was already in the submitted result', function (): void {
     $event = VerificationWorld::event();
     [$bc, $ceat, $ceas] = $event->entryIds;
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     $original = VerificationWorld::version($event, entries: [
         ['event_entry_id' => $bc, 'rank' => 1],
         ['event_entry_id' => $ceat, 'status' => EntryStatus::Disqualified, 'rank' => null],
         ['event_entry_id' => $ceas, 'rank' => 2],
     ]);
-    VerificationWorld::open($coa, $original);
+    VerificationWorld::open($tabulator, $original);
     $entries = [
         new ResultEntryData($bc, EntryStatus::Competing, 2, null),
         new ResultEntryData($ceat, EntryStatus::Disqualified, null, null),
         new ResultEntryData($ceas, EntryStatus::Competing, 1, null),
     ];
 
-    verificationCorrectAction()->execute($coa, new CorrectResultData($original, 1, $entries, VERIFICATION_CORRECTION_REASON));
+    verificationCorrectAction()->execute($tabulator, new CorrectResultData($original, 1, $entries, VERIFICATION_CORRECTION_REASON));
 
     expect(AuditRows::all('entry.disqualified'))->toBe([]);
 });
@@ -376,10 +392,10 @@ it('makes a member wait while another member holds the claim', function (): void
     $event = VerificationWorld::event();
     [$bc, $ceat, $ceas] = $event->entryIds;
     $original = VerificationWorld::version($event);
-    VerificationWorld::open(Users::coa(), $original);
+    VerificationWorld::open(Users::tabulator(), $original);
 
     Thrown::by(
-        fn (): ResultVersionData => verificationCorrectAction()->execute(Users::coa(), new CorrectResultData($original, 1, VerificationWorld::ranking($ceat, $bc, $ceas), VERIFICATION_CORRECTION_REASON)),
+        fn (): ResultVersionData => verificationCorrectAction()->execute(Users::tabulator(), new CorrectResultData($original, 1, VerificationWorld::ranking($ceat, $bc, $ceas), VERIFICATION_CORRECTION_REASON)),
         ClaimHeldException::class,
     );
 
@@ -390,28 +406,28 @@ it('makes a member wait while another member holds the claim', function (): void
 it('waits for the photos of the original unless COA waived them', function (): void {
     $event = VerificationWorld::event();
     [$bc, $ceat, $ceas] = $event->entryIds;
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     $original = VerificationWorld::version($event, photosExpected: 1);
-    VerificationWorld::open($coa, $original);
+    VerificationWorld::open($tabulator, $original);
     $input = new CorrectResultData($original, 1, VerificationWorld::ranking($ceat, $bc, $ceas), VERIFICATION_CORRECTION_REASON);
 
-    Thrown::by(fn (): ResultVersionData => verificationCorrectAction()->execute($coa, $input), PhotosPendingException::class);
+    Thrown::by(fn (): ResultVersionData => verificationCorrectAction()->execute($tabulator, $input), PhotosPendingException::class);
 
     DecisionFactory::new()->forVersion($original)->photoWaived('The photo is unreadable.')->createOne();
 
-    expect(verificationCorrectAction()->execute($coa, $input)->state)->toBe(VersionState::Approved);
+    expect(verificationCorrectAction()->execute($tabulator, $input)->state)->toBe(VersionState::Approved);
 });
 
 it('shows the second member that the result was already handled', function (): void {
     $event = VerificationWorld::event();
     [$bc, $ceat, $ceas] = $event->entryIds;
-    $first = Users::coa();
+    $first = Users::tabulator();
     $original = VerificationWorld::version($event);
     VerificationWorld::open($first, $original);
     resolve(ApproveResultAction::class)->execute($first, new ApproveResultData($original, 1));
 
     $exception = Thrown::by(
-        fn (): ResultVersionData => verificationCorrectAction()->execute(Users::coa(), new CorrectResultData($original, 1, VerificationWorld::ranking($ceat, $bc, $ceas), VERIFICATION_CORRECTION_REASON)),
+        fn (): ResultVersionData => verificationCorrectAction()->execute(Users::tabulator(), new CorrectResultData($original, 1, VerificationWorld::ranking($ceat, $bc, $ceas), VERIFICATION_CORRECTION_REASON)),
         VersionConflictException::class,
     );
 
@@ -425,7 +441,7 @@ it('refuses a result nobody opened', function (): void {
     $original = VerificationWorld::version($event);
 
     $exception = Thrown::by(
-        fn (): ResultVersionData => verificationCorrectAction()->execute(Users::coa(), new CorrectResultData($original, 1, VerificationWorld::ranking($ceat, $bc, $ceas), VERIFICATION_CORRECTION_REASON)),
+        fn (): ResultVersionData => verificationCorrectAction()->execute(Users::tabulator(), new CorrectResultData($original, 1, VerificationWorld::ranking($ceat, $bc, $ceas), VERIFICATION_CORRECTION_REASON)),
         VersionConflictException::class,
     );
 
@@ -436,7 +452,7 @@ it('refuses every actor but a COA member and writes a denied attempt', function 
     $event = VerificationWorld::event();
     [$bc, $ceat, $ceas] = $event->entryIds;
     $original = VerificationWorld::version($event);
-    VerificationWorld::open(Users::coa(), $original);
+    VerificationWorld::open(Users::tabulator(), $original);
 
     Thrown::by(
         fn (): ResultVersionData => verificationCorrectAction()->execute(Users::named($name), new CorrectResultData($original, 1, VerificationWorld::ranking($ceat, $bc, $ceas), VERIFICATION_CORRECTION_REASON)),
@@ -449,18 +465,18 @@ it('refuses every actor but a COA member and writes a denied attempt', function 
     expect($denied[0]['reason'])->toBe('verification.correct');
     expect(VerificationWorld::stateOf($original))->toBe('under_review');
     expect(VerificationWorld::versionCount())->toBe(1);
-})->with(['jpg_admin', 'ssg_officer', 'tvp_staff', 'volunteer', 'system', 'judge']);
+})->with(['admin', 'organizer', 'publication', 'volunteer', 'system', 'judge']);
 
 it('rolls everything back when the last step fails', function (): void {
     Event::fake([ResultCorrected::class]);
     $event = VerificationWorld::event();
     [$bc, $ceat, $ceas] = $event->entryIds;
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     $original = VerificationWorld::version($event);
-    VerificationWorld::open($coa, $original);
+    VerificationWorld::open($tabulator, $original);
     app()->instance(AuditRecorder::class, new FailingAuditRecorder(resolve(AuditRecorder::class), AuditAction::StandingsRecomputed));
 
-    expect(fn (): ResultVersionData => verificationCorrectAction()->execute($coa, new CorrectResultData($original, 1, VerificationWorld::ranking($ceat, $bc, $ceas), VERIFICATION_CORRECTION_REASON)))
+    expect(fn (): ResultVersionData => verificationCorrectAction()->execute($tabulator, new CorrectResultData($original, 1, VerificationWorld::ranking($ceat, $bc, $ceas), VERIFICATION_CORRECTION_REASON)))
         ->toThrow(RuntimeException::class);
 
     expect(VerificationWorld::stateOf($original))->toBe('under_review');

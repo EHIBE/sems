@@ -85,7 +85,7 @@ const consequences = computed(() => {
 
 <template>
     <AppFrame title="Account">
-        <div class="grid gap-6">
+        <div class="grid gap-6 lg:max-w-2xl">
             <div class="border-lane divide-lane divide-y border-y">
                 <section
                     v-if="profile !== null"
@@ -109,9 +109,9 @@ const consequences = computed(() => {
                             <dt class="text-fg-muted text-base">Username</dt>
                             <dd>{{ profile.username }}</dd>
                         </div>
-                        <div v-if="profile.departmentName !== null">
-                            <dt class="text-fg-muted text-base">Department</dt>
-                            <dd>{{ profile.departmentName }}</dd>
+                        <div v-if="profile.teamName !== null">
+                            <dt class="text-fg-muted text-base">Team</dt>
+                            <dd>{{ profile.teamName }}</dd>
                         </div>
                     </dl>
                 </section>

@@ -24,7 +24,7 @@ dataset('standings tie-break rule types', function (): array {
     $single = [Scene::event(1, [Scene::BC => 1, Scene::CEAT => 2, Scene::CEAS => 3, Scene::SHS => 4, Scene::CHS => 5], $flat)];
 
     return [
-        'gold_count puts the department with the gold first' => [
+        'gold_count puts the team with the gold first' => [
             new StandingsCase($single, [
                 'BC' => Scene::expect(1, 50, gold: 1, events: 1),
                 'CEAS' => Scene::expect(2, 50, bronze: 1, events: 1, tied: true),
@@ -33,7 +33,7 @@ dataset('standings tie-break rule types', function (): array {
                 'SHS' => Scene::expect(2, 50, events: 1, tied: true),
             ], Scene::rules(TieRuleType::TotalPoints, TieRuleType::GoldCount)),
         ],
-        'silver_count puts the department with the silver first' => [
+        'silver_count puts the team with the silver first' => [
             new StandingsCase($single, [
                 'CEAT' => Scene::expect(1, 50, silver: 1, events: 1),
                 'BC' => Scene::expect(2, 50, gold: 1, events: 1, tied: true),
@@ -42,7 +42,7 @@ dataset('standings tie-break rule types', function (): array {
                 'SHS' => Scene::expect(2, 50, events: 1, tied: true),
             ], Scene::rules(TieRuleType::TotalPoints, TieRuleType::SilverCount)),
         ],
-        'bronze_count puts the department with the bronze first' => [
+        'bronze_count puts the team with the bronze first' => [
             new StandingsCase($single, [
                 'CEAS' => Scene::expect(1, 50, bronze: 1, events: 1),
                 'BC' => Scene::expect(2, 50, gold: 1, events: 1, tied: true),
@@ -51,7 +51,7 @@ dataset('standings tie-break rule types', function (): array {
                 'SHS' => Scene::expect(2, 50, events: 1, tied: true),
             ], Scene::rules(TieRuleType::TotalPoints, TieRuleType::BronzeCount)),
         ],
-        'event_rank separates every department that ranked differently in the named event' => [
+        'event_rank separates every team that ranked differently in the named event' => [
             new StandingsCase($single, [
                 'BC' => Scene::expect(1, 50, gold: 1, events: 1),
                 'CEAT' => Scene::expect(2, 50, silver: 1, events: 1),
@@ -60,7 +60,7 @@ dataset('standings tie-break rule types', function (): array {
                 'CHS' => Scene::expect(5, 50, events: 1),
             ], Scene::rules(TieRuleType::TotalPoints, [TieRuleType::EventRank, 1])),
         ],
-        'event_rank ranks a department without an entry in the named event last' => [
+        'event_rank ranks a team without an entry in the named event last' => [
             new StandingsCase(
                 [
                     Scene::event(1, [Scene::BC => 1, Scene::CEAT => 2], Scene::points(5, 5)),
@@ -85,7 +85,7 @@ dataset('standings tie-break rule types', function (): array {
                 'SHS' => Scene::expect(1, 50, events: 1, tied: true),
             ], Scene::rules(TieRuleType::TotalPoints, [TieRuleType::EventRank, 99])),
         ],
-        'category_points puts the department with more points in the category first' => [
+        'category_points puts the team with more points in the category first' => [
             new StandingsCase(
                 [
                     Scene::event(1, [Scene::BC => 1], Scene::points(20), categoryId: 1),
@@ -119,7 +119,7 @@ dataset('standings tie-break rule types', function (): array {
                 Scene::rules(TieRuleType::TotalPoints, [TieRuleType::CategoryPoints, 2]),
             ),
         ],
-        'fewer_forfeits puts the department with fewer forfeits first' => [
+        'fewer_forfeits puts the team with fewer forfeits first' => [
             new StandingsCase(
                 [
                     Scene::event(1, [Scene::BC => 1, Scene::CEAT => 2], Scene::points(10, 10)),
@@ -177,7 +177,7 @@ dataset('standings competition ranking', fn (): array => [
             ],
         ),
     ],
-    'no events leaves every department tied at rank 1 with zeros' => [
+    'no events leaves every team tied at rank 1 with zeros' => [
         new StandingsCase([], [
             'BC' => Scene::expect(1, 0, tied: true),
             'CEAS' => Scene::expect(1, 0, tied: true),
@@ -192,7 +192,7 @@ it('applies each tie-break rule type as documented', function (StandingsCase $ca
     expect($case->actual())->toBe($case->expected);
 })->with('standings tie-break rule types');
 
-it('ranks tied departments with competition ranking and flags them', function (StandingsCase $case): void {
+it('ranks tied teams with competition ranking and flags them', function (StandingsCase $case): void {
     expect($case->actual())->toBe($case->expected);
 })->with('standings competition ranking');
 
@@ -213,20 +213,20 @@ it('always orders by total points first, even when the rule list leaves total_po
     expect(Scene::tied($result))->toBe([]);
 });
 
-it('does not separate departments that no rule separates by id or by row order', function (): void {
-    $departments = [
-        Scene::BC => Scene::department(Scene::BC, 'ZZZ', 'Last by code', 'Team Z'),
-        Scene::CEAT => Scene::department(Scene::CEAT, 'AAA', 'First by code', 'Team A'),
+it('does not separate teams that no rule separates by id or by row order', function (): void {
+    $teams = [
+        Scene::BC => Scene::team(Scene::BC, 'ZZZ', 'Last by code', 'Team Z'),
+        Scene::CEAT => Scene::team(Scene::CEAT, 'AAA', 'First by code', 'Team A'),
     ];
     $events = [Scene::event(1, [Scene::BC => 1, Scene::CEAT => 1], Scene::points(10, 10), tie: TiePolicy::ShareHigher)];
 
-    $result = Scene::engine()->execute(Scene::input($events, departments: $departments));
+    $result = Scene::engine()->execute(Scene::input($events, teams: $teams));
 
     expect(Scene::ranks($result))->toBe(['AAA' => 1, 'ZZZ' => 1]);
     expect(Scene::tied($result))->toBe(['AAA', 'ZZZ']);
 });
 
-it('counts every entry of a department in an event', function (): void {
+it('counts every entry of a team in an event', function (): void {
     $event = new StandingEventInput(
         eventId: 1,
         eventName: 'Basketball',
@@ -235,7 +235,7 @@ it('counts every entry of a department in an event', function (): void {
         tiePolicy: TiePolicy::Average,
         forfeitPolicy: ForfeitPolicy::CloseGap,
         tenthsByRank: Scene::points(10, 8, 6),
-        departmentByEntry: [101 => Scene::BC, 102 => Scene::BC, 103 => Scene::CEAT],
+        teamByEntry: [101 => Scene::BC, 102 => Scene::BC, 103 => Scene::CEAT],
         versionId: 10,
         versionNumber: 1,
         corrected: false,
@@ -258,7 +258,7 @@ it('counts every entry of a department in an event', function (): void {
         [1, 100, Medal::Gold],
         [3, 60, Medal::Bronze],
     ]);
-    expect(array_map(static fn (EventRankData $rank): string => $rank->rank.$rank->departmentCode, $result->events[0]->ranks))->toBe(['1BC', '2CEAT', '3BC']);
+    expect(array_map(static fn (EventRankData $rank): string => $rank->rank.$rank->teamCode, $result->events[0]->ranks))->toBe(['1BC', '2CEAT', '3BC']);
 });
 
 it('counts forfeit, disqualification and no show as forfeits and pays nothing for them', function (): void {
@@ -309,8 +309,8 @@ it('carries the previous ranks of a corrected event', function (): void {
 
     expect($counted->corrected)->toBeTrue();
     expect($counted->versionNumber)->toBe(2);
-    expect(array_map(static fn (EventRankData $rank): string => $rank->rank.$rank->departmentCode, $counted->ranks))->toBe(['1CEAT', '2BC', '3CEAS', '4SHS', '5CHS']);
-    expect(array_map(static fn (EventRankData $rank): string => $rank->rank.$rank->departmentCode, $counted->previousRanks))->toBe(['1BC', '2CEAT', '3CEAS', '4SHS', '5CHS']);
+    expect(array_map(static fn (EventRankData $rank): string => $rank->rank.$rank->teamCode, $counted->ranks))->toBe(['1CEAT', '2BC', '3CEAS', '4SHS', '5CHS']);
+    expect(array_map(static fn (EventRankData $rank): string => $rank->rank.$rank->teamCode, $counted->previousRanks))->toBe(['1BC', '2CEAT', '3CEAS', '4SHS', '5CHS']);
     expect($counted->releasedAt?->equalTo(CarbonImmutable::parse('2026-12-14 06:00:00', 'UTC')))->toBeTrue();
 });
 
@@ -329,17 +329,17 @@ it('lists the counted rankings most recently released first, unreleased ones aft
 });
 
 it('reports no rows and no events when there is nothing to rank', function (): void {
-    $result = Scene::engine()->execute(Scene::input([], departments: []));
+    $result = Scene::engine()->execute(Scene::input([], teams: []));
 
     expect($result->rows)->toBe([]);
     expect($result->events)->toBe([]);
 });
 
 dataset('standings invalid inputs', fn (): array => [
-    'a department listed twice' => [
+    'a team listed twice' => [
         new InvalidInputCase(
-            fn (): mixed => Scene::engine()->execute(Scene::input([], departments: [Scene::department(1, 'A', 'A', 'A'), Scene::department(1, 'B', 'B', 'B')])),
-            'duplicate_department',
+            fn (): mixed => Scene::engine()->execute(Scene::input([], teams: [Scene::team(1, 'A', 'A', 'A'), Scene::team(1, 'B', 'B', 'B')])),
+            'duplicate_team',
         ),
     ],
     'an event listed twice' => [
@@ -348,16 +348,16 @@ dataset('standings invalid inputs', fn (): array => [
             'duplicate_event',
         ),
     ],
-    'an entry that belongs to no department' => [
+    'an entry that belongs to no team' => [
         new InvalidInputCase(
-            fn (): mixed => Scene::compute([Scene::event(1, [Scene::BC => 1], departmentByEntry: [])]),
+            fn (): mixed => Scene::compute([Scene::event(1, [Scene::BC => 1], teamByEntry: [])]),
             'unknown_entry',
         ),
     ],
-    'an entry of a department that is not in the input' => [
+    'an entry of a team that is not in the input' => [
         new InvalidInputCase(
-            fn (): mixed => Scene::engine()->execute(Scene::input([Scene::event(1, [Scene::BC => 1, Scene::CEAT => 2])], departments: [Scene::BC => Scene::departments()[Scene::BC]])),
-            'unknown_department',
+            fn (): mixed => Scene::engine()->execute(Scene::input([Scene::event(1, [Scene::BC => 1, Scene::CEAT => 2])], teams: [Scene::BC => Scene::teams()[Scene::BC]])),
+            'unknown_team',
         ),
     ],
     'an event_rank rule without an event' => [
@@ -372,7 +372,7 @@ dataset('standings invalid inputs', fn (): array => [
             'rule_needs_category',
         ),
     ],
-    'a tie decision that does not order exactly its departments' => [
+    'a tie decision that does not order exactly its teams' => [
         new InvalidInputCase(
             fn (): mixed => Scene::compute([Scene::event(1, [Scene::BC => 1])], decisions: [Scene::decision(7, [Scene::BC, Scene::CEAT], [Scene::BC, Scene::CHS])]),
             'invalid_decision',

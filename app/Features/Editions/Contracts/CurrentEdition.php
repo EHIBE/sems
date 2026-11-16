@@ -18,4 +18,9 @@ interface CurrentEdition
      * @return array<int, EditionData>
      */
     public function all(): array;
+
+    /**
+     * @return list<EditionData> The active real edition alone, else the closed real editions newest first. Never a rehearsal edition
+     */
+    public function publicCandidates(): array;
 }

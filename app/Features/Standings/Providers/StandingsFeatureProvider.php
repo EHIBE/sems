@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace App\Features\Standings\Providers;
 
+use App\Features\Editions\Contracts\DeliberationCloseGuard;
 use App\Features\Editions\Contracts\StandingsRefresh;
 use App\Features\Standings\Actions\PurgeStandingsAction;
+use App\Features\Standings\Contracts\DeliberationQuery;
 use App\Features\Standings\Contracts\StandingsQuery;
+use App\Features\Standings\Models\Queries\EloquentDeliberationCloseGuard;
+use App\Features\Standings\Models\Queries\EloquentDeliberationQuery;
 use App\Features\Standings\Models\Queries\EloquentStandingsQuery;
 use App\Features\Standings\Models\StandingSnapshot;
 use App\Features\Standings\Policies\StandingsPolicy;
@@ -21,6 +25,8 @@ final class StandingsFeatureProvider extends ServiceProvider
     {
         $this->app->bind(StandingsQuery::class, EloquentStandingsQuery::class);
         $this->app->bind(StandingsRefresh::class, RecomputeAfterScoringChange::class);
+        $this->app->bind(DeliberationCloseGuard::class, EloquentDeliberationCloseGuard::class);
+        $this->app->bind(DeliberationQuery::class, EloquentDeliberationQuery::class);
         $this->app->tag([PurgeStandingsAction::class], RehearsalPurger::class);
     }
 

@@ -178,7 +178,7 @@ describe('buildQueueRows', () => {
                 payload: buildQueuedForfeit({
                     entryId: 13,
                     reason: 'Team did not show',
-                    display: { event: 'Basketball', department: 'CEAS' },
+                    display: { event: 'Basketball', team: 'CEAS' },
                 }),
             }),
         ]);

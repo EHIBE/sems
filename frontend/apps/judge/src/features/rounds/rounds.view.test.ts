@@ -180,6 +180,84 @@ describe('entry list of a round (SC-JDG-03)', () => {
         expect(text).not.toMatch(/judges? locked|other judge|rank|standing/i);
     });
 
+    it('lets the judge score every entry on one sheet like a spreadsheet', async () => {
+        const { html, text } = await renderPath(createWorld(), '/rounds/7', {
+            prepare: async (pinia) => {
+                const round = await open(pinia);
+
+                scoreEntry(round, 31, [9000, 8500, 8500]);
+                round.setScore(32, 2, 7500);
+            },
+        });
+
+        expect(html).toContain('data-testid="score-sheet"');
+        expect(html).toContain('aria-label="Score sheet for Talent Show"');
+
+        const cells = tagsWith(html, 'data-cell=');
+
+        expect(cells).toHaveLength(9);
+        expect(
+            cells.every((cell) => cell.includes('inputmode="decimal"')),
+        ).toBe(true);
+        expect(tagsWith(html, 'data-cell="31:1"')[0]).toContain('value="9.0"');
+        expect(tagsWith(html, 'data-cell="32:2"')[0]).toContain('value="7.5"');
+        expect(tagsWith(html, 'data-cell="33:3"')[0]).not.toMatch(/value="\d/);
+        expect(tagsWith(html, 'data-cell="31:1"')[0]).toContain(
+            'id="sheet-7-0-0"',
+        );
+        expect(tagsWith(html, 'data-cell="33:3"')[0]).toContain(
+            'id="sheet-7-2-2"',
+        );
+        expect(text).toContain('Your total');
+        expect(text).toContain('Scored 86.5 / 100');
+        expect(text).toContain('1 of 3 scored');
+        expect(text).toContain('Enter moves down, Tab moves across');
+        expect(text).not.toMatch(/judges? locked|other judge|rank|standing/i);
+    });
+
+    it('shows the sheet read only once the round is locked', async () => {
+        const backend = new FakeBackend();
+
+        backend.lockExternally(7);
+
+        const { html, text } = await renderPath(
+            createWorld(backend),
+            '/rounds/7',
+            {
+                prepare: async (pinia) => {
+                    await open(pinia);
+                },
+            },
+        );
+
+        const cells = tagsWith(html, 'data-cell=');
+
+        expect(cells).toHaveLength(9);
+        expect(cells.every((cell) => hasAttribute(cell, 'readonly'))).toBe(
+            true,
+        );
+        expect(text).toContain('Your scores are shown read only.');
+    });
+
+    it('scales to a sheet of twenty-eight entries', async () => {
+        const entries = Array.from({ length: 28 }, (_, index) => ({
+            id: 100 + index,
+            code: `C${index + 1}`,
+            name: `Booth ${index + 1}`,
+            order: index + 1,
+        }));
+        const backend = new FakeBackend([seedRound({ entries })]);
+
+        const { html } = await renderPath(createWorld(backend), '/rounds/7', {
+            prepare: async (pinia) => {
+                await open(pinia);
+            },
+        });
+
+        expect(tagsWith(html, 'data-cell=')).toHaveLength(28 * 3);
+        expect(html).toContain('id="sheet-7-27-2"');
+    });
+
     it('starts every entry as not started', async () => {
         const { text } = await renderPath(createWorld(), '/rounds/7', {
             prepare: async (pinia) => {
@@ -637,7 +715,7 @@ describe('score entry for screen readers', () => {
         expect(text).toContain('Send now');
     });
 
-    it('heads the sheet with the bib and team name, then the position', async () => {
+    it('heads the sheet with the bib and squad name, then the position', async () => {
         const { html, text } = await renderPath(
             createWorld(),
             '/rounds/7/entries/32',
@@ -680,6 +758,29 @@ describe('score entry for screen readers', () => {
         expect(html).not.toContain('data-testid="from-cache"');
     });
 
+    it('puts the criteria beside a sticky total pane on a laptop and shows nothing extra', async () => {
+        const { html } = await renderPath(
+            createWorld(),
+            '/rounds/7/entries/31',
+            {
+                prepare: async (pinia) => {
+                    await open(pinia);
+                },
+            },
+        );
+        const [panes] = tagsWith(html, 'data-testid="entry-panes"');
+        const [total] = tagsWith(html, 'data-pane="total"');
+
+        expect(panes).toContain('lg:grid-cols-[2fr_1fr]');
+        expect(tagsWith(html, 'data-pane="criteria"')[0]).toContain('contents');
+        expect(total).toContain('contents');
+        expect(total).toContain('lg:sticky');
+        expect(html.indexOf('data-testid="criteria"')).toBeLessThan(
+            html.indexOf('data-pane="total"'),
+        );
+        expect(tagsWith(html, 'data-testid="criteria"')).toHaveLength(1);
+    });
+
     it('sets each criterion as one row with its weight beside the name', async () => {
         const { html, text } = await renderPath(
             createWorld(),
@@ -693,8 +794,8 @@ describe('score entry for screen readers', () => {
         const weights = tagsWith(html, 'data-testid="criterion-weight"');
 
         expect(weights).toHaveLength(3);
-        expect(text).toMatch(/Stage presence\s+30%/);
-        expect(text).toMatch(/Technique\s+40%/);
+        expect(text).toMatch(/Stage presence\s+Out of 10 · 30% of total/);
+        expect(text).toMatch(/Technique\s+Out of 10 · 40% of total/);
         expect(html).toContain('grid-cols-[minmax(0,1fr)_auto]');
         expect(html.match(/size-14 p-0/g)?.length).toBeGreaterThanOrEqual(6);
     });

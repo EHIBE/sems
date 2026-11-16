@@ -7,7 +7,7 @@ namespace App\Features\Health\Actions;
 use App\Features\Health\DTOs\HealthCardData;
 use App\Features\Health\Enums\AlertKind;
 use App\Features\Health\Enums\HealthStatus;
-use App\Features\Health\Events\JpgAlertRaised;
+use App\Features\Health\Events\AdminAlertRaised;
 use App\Features\Health\Models\Queries\DiskFreeQuery;
 use App\Features\Health\Models\Queries\FailedJobsQuery;
 use App\Features\Health\Models\Queries\LastBackupQuery;
@@ -62,7 +62,7 @@ final readonly class EvaluateHealthAlertsAction
             return false;
         }
 
-        $this->dispatcher->dispatch(new JpgAlertRaised(
+        $this->dispatcher->dispatch(new AdminAlertRaised(
             kind: $kind->value,
             severity: $card->status->value,
             message: "{$card->name}: {$card->value}. {$card->detail}",

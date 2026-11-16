@@ -16,10 +16,11 @@ final class JudgingPageUsers
         $factory = UserFactory::new();
 
         return match (Role::from($role)) {
-            Role::JpgAdmin => $factory->jpgAdmin()->createOne(),
-            Role::SsgOfficer => $factory->ssgOfficer()->createOne(),
-            Role::CoaMember => $factory->coaMember()->createOne(),
-            Role::TvpStaff => $factory->tvpStaff()->createOne(),
+            Role::SuperAdmin => $factory->superAdmin()->createOne(),
+            Role::Admin => $factory->admin()->createOne(),
+            Role::Organizer => $factory->organizer()->createOne(),
+            Role::Tabulator => $factory->tabulator()->createOne(),
+            Role::Publication => $factory->publication()->createOne(),
             Role::Volunteer => $factory->volunteer()->createOne(),
         };
     }

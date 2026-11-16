@@ -27,6 +27,7 @@ parameters:
             paths:
                 - tests/Architecture/FeatureIsolationTest.php
                 - tests/Architecture/HygieneTest.php
+                - tests/Architecture/FilamentLayoutTest.php
         # Reason: Laravel's TestResponse and Livewire's Testable forward macro calls through __call, which the analyser reads as static calls.
         -
             identifier: staticMethod.dynamicCall

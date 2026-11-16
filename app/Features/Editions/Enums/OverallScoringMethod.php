@@ -29,7 +29,7 @@ enum OverallScoringMethod: string implements HasColor, HasDescription, HasLabel
     public function getDescription(): string
     {
         return match ($this) {
-            self::Accumulated => 'The department with the most points across every event leads.',
+            self::Accumulated => 'The team with the most points across every event leads.',
             self::Percentage => 'Each category carries a share of 100 percent. A category winner earns the full share and the others earn it in proportion to their points.',
         };
     }

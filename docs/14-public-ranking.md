@@ -4,25 +4,26 @@
 |---|---|
 | Topic | The public standings page, the delayed release of verified results, the snapshot file and its caching |
 | Answers | What the public sees and when. How a result is released. What the snapshot contains. How the page survives a traffic spike and a PHP or database outage. How long release takes |
-| Owns IDs | Rules `PUB-01` to `PUB-08`. Requirements are `FR-PUB-*` in [02-functional-requirements.md](02-functional-requirements.md) |
-| Decisions | D7, D18, D27, D29, D51, D52, ADR-18, ADR-20, ADR-27 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
+| Owns IDs | Rules `PUB-01` to `PUB-09`. Requirements are `FR-PUB-*` in [02-functional-requirements.md](02-functional-requirements.md) |
+| Decisions | D7, D18, D64, D27, D29, D51, D52, D85, ADR-18, ADR-20, ADR-27 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [04-architecture.md](04-architecture.md) |
-| Status | Matches the page as of 2026-11-02, with the SEMS-17 race track and the SEMS-18 percentage mode, and as of 2026-11-03 with the SEMS-19 republish after a department or category change (D52). The nginx behaviour has never run on a host (S5). History in [30-change-log.md](30-change-log.md) sections L, N (SEMS-18) and O (SEMS-19) |
+| Status | Matches the page as of 2026-11-02, with the SEMS-17 race track and the SEMS-18 percentage mode, and as of 2026-11-03 with the SEMS-19 republish after a team or category change (D52). The schedule page, PUB-09, the footer wording, the `history` key, the race chart and the varsity programme look as of 2026-11-12 (SEMS-45, D64). Team fields, `schema_version` 2 and branding as of 2026-11-09 (SEMS-33, D56, D58). Adjusted totals after the final deliberation as of 2026-11-15 (SEMS-51, D85). The nginx behaviour has never run on a host (S5). History in [30-change-log.md](30-change-log.md) sections L, N (SEMS-18) and O (SEMS-19) |
 
 ## Purpose and rules
 
-Show verified department standings to anyone, after the release delay, with no login and no sensitive data. TVP always has the earlier view in its panel, so TVP posts first.
+Show verified team standings to anyone, after the release delay, with no login and no sensitive data. The publication staff (NDDU: TVP) always have the earlier view in their panel, so they post first.
 
 | ID | Rule |
 |---|---|
-| PUB-01 | Only data from official versions (state Approved or Locked) of a **final ranking** (`round_id` null) with `release_at` in the past and no `published_at` (D28). Round results are not public. This is the query `EloquentReleasableResults` |
-| PUB-02 | The snapshot is built on the server. The browser never receives unreleased data, not even hidden. The snapshot is built from the **released** standings view, which counts published versions only. Numbers reach the public page only through a release. Since SEMS-19 a saved department identity or category name change republishes the last released standings with the new identity at once, and no number changes (FR-PUB-014, D52, [Republish after a department or category change](#republish-after-a-department-or-category-change)) |
-| PUB-03 | No volunteer names, judge handles, photos or audit data. Departments only (OI-15). The snapshot has no user ids, and the page is rendered without any user |
-| PUB-04 | The release delay default is 120 minutes (`editions.release_delay_minutes`). SSG can change it, globally and per event (`events.release_delay_override`) (D7). The delay is applied when a result is approved: it sets `release_at` |
+| PUB-01 | Only data from official versions (state Approved or Locked) of a **final ranking** (`round_id` null) with `release_at` in the past and no `published_at` (D28). Round results are not public. This is the query `EloquentReleasableResults`. A final ranking the tabulator withheld has no `release_at`, so it is never due until the tabulator uses **Publish now**, which sets `release_at` to the current time for the next release run (D59) |
+| PUB-02 | The snapshot is built on the server. The browser never receives unreleased data, not even hidden. The snapshot is built from the **released** standings view, which counts published versions only. Numbers reach the public page only through a release. Since SEMS-19 a saved team identity or category name change republishes the last released standings with the new identity at once, and no number changes (FR-PUB-014, D52, [Republish after a team or category change](#republish-after-a-team-or-category-change)) |
+| PUB-03 | No volunteer names, judge handles, photos or audit data. Teams only (OI-15). No deduction, deduction reason or officer of the final deliberation (D85). The snapshot has no user ids, and the page is rendered without any user |
+| PUB-04 | The release delay default is 120 minutes (`editions.release_delay_minutes`). The organizer can change it, globally and per event (`events.release_delay_override`) (D7). The delay is applied when a result is approved: it sets `release_at` |
 | PUB-05 | Only the single active real edition is released. After it is closed its last snapshot stays and the page shows it with a Final badge, and no new release runs. A real edition cannot be closed while an approved final ranking has not been published (D46), so the last snapshot holds every approved result. Rehearsal editions never reach the snapshot (`PublicSnapshotLocator` skips them) |
 | PUB-06 | Fail closed. If the scheduler stops, the page freezes at the last release. It never leaks and never releases early |
 | PUB-07 | The page shell is the same for everyone and carries no user data. The route has no session, no cookie encryption and no CSRF cookie. `HandleInertiaRequests` shares only the application name on it |
 | PUB-08 | A correction after release is visible: a **Corrected** tag, the time, and the previous rank as a note for 24 hours. Public numbers never change silently |
+| PUB-09 | The schedule page (D64) sends only the allow-listed fields of [Schedule page (SEMS-45)](#schedule-page-sems-45): never `participant_names`, staff, judge or volunteer names, user ids, result states, `schedule_changes.before`, `after` or `changed_by`, soft-deleted rows or a rehearsal edition. The server chooses the edition and reads no input. The page shows no result, so no unreleased result can reach it |
 
 ## Release process
 
@@ -48,24 +49,32 @@ sequenceDiagram
 1. A scheduler entry runs `sems:release-due` every minute with `withoutOverlapping` (`routes/console.php`).
 2. `ReleaseDueAction` finds official versions of final rankings with `release_at <= now` and no `published_at`, in the active real edition.
 3. In one transaction it marks them published (`MarkVersionsPublishedAction`, the Submissions public Action), recomputes the **released** standings from published versions only (`RecomputeStandingsAction`, the Standings public Action, which stores the `standing_snapshots` row), builds the document with the pure `SnapshotBuilder`, and stores a `published_snapshots` row with the next `version` and a `release.run` audit row.
-4. After the commit it writes `storage/app/board/standings.json` with a temporary file in the same folder, `fsync`, mode 0644 and an atomic rename, then dispatches `ReleaseCompleted` (which Notifications and Health listen to) **only when the run released at least one version**. A repair of the file, or the final snapshot of a closed edition, dispatches nothing, so Health's last release time and the "Public release done" notification follow real releases only. The write refuses a document whose `version` differs from the version being written. A republish after a department or category change also releases no version and dispatches nothing (see below). Known limitation: when a release commits and the file write then fails, the next run repairs the file as a rewrite, and no `ReleaseCompleted` is sent for that release.
+4. After the commit it writes `storage/app/board/standings.json` with a temporary file in the same folder, `fsync`, mode 0644 and an atomic rename, then dispatches `ReleaseCompleted` (which Notifications and Health listen to) **only when the run released at least one version**. A repair of the file, or the final snapshot of a closed edition, dispatches nothing, so Health's last release time and the "Public release done" notification follow real releases only. The write refuses a document whose `version` differs from the version being written. A republish after a team or category change also releases no version and dispatches nothing (see below). Known limitation: when a release commits and the file write then fails, the next run repairs the file as a rewrite, and no `ReleaseCompleted` is sent for that release.
 5. The command is idempotent. When nothing is due it compares the newest `published_snapshots` row with the file (its `edition.id`, `version` and `generated_at`) and rewrites the file when they differ, with an audit row `release.run` and the reason `snapshot_file_rewritten`. When no snapshot belongs to the current public edition (for example the active real edition has not released yet) and a file exists, the run removes the file with an audit row `release.run`, the reason `snapshot_file_removed` and the outcome `Cleared`, and prints `Removed the snapshot file because no snapshot belongs to the current edition.` nginx serves the file directly, so it can still serve an old file for up to one scheduler tick (60 s) before the removal. If the file write fails after the commit, the command prints the error and exits with failure, and the next run rewrites the file.
 6. Closing an edition: when no real edition is active and the newest snapshot belongs to a closed real edition that is not yet final, the next run stores one more snapshot version with `final: true` (reason `edition_closed`) and writes it. After that nothing new is released.
-7. Failure handling: if it fails it runs again the next minute. The Health feature raises a `health.alert` to JPG when the release lag passes the `health.release_lag_minutes` setting (5 minutes by default) and when the scheduler has not ticked for `health.scheduler_stale_minutes` (3 by default). Both alerts are evaluated by `sems:health:check` from its own cron line every 5 minutes, so a dead scheduler is still noticed ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md)). These are two different measures: lag of a due release, and age of the last run.
+7. Failure handling: if it fails it runs again the next minute. The Health feature raises a `health.alert` to the admins when the release lag passes the `health.release_lag_minutes` setting (5 minutes by default) and when the scheduler has not ticked for `health.scheduler_stale_minutes` (3 by default). Both alerts are evaluated by `sems:health:check` from its own cron line every 5 minutes, so a dead scheduler is still noticed ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md)). These are two different measures: lag of a due release, and age of the last run.
 
-### Republish after a department or category change
+### Republish after a team or category change
 
-Since SEMS-19 (D52, FR-PUB-014) a second path stores a `published_snapshots` version: `RepublishSnapshotAction` (`app/Features/PublicRanking/Actions`). Only the Directory follow-up `RefreshAfterDirectoryChange` calls it, after it has recomputed the official and projected standings ([09-scoring-rules.md](09-scoring-rules.md#determinism-and-recalculation)). It runs when SSG saves a real change to an existing department (`code`, `name`, `team_name`, `color_fill`, `color_text` or `color_outline`) or renames an existing category.
+Since SEMS-19 (D52, FR-PUB-014) a second path stores a `published_snapshots` version: `RepublishSnapshotAction` (`app/Features/PublicRanking/Actions`). Only the Directory follow-up `RefreshAfterDirectoryChange` calls it, after it has recomputed the official and projected standings ([09-scoring-rules.md](09-scoring-rules.md#determinism-and-recalculation)). It runs when the organizer saves a real change to an existing team (`code`, `name`, `squad_name`, `color_fill`, `color_text` or `color_outline`) or renames an existing category.
 
 1. It runs as the system actor only (ability `publicranking.release`, like the release Actions). Any other actor is refused and audited `auth.denied`.
 2. It acts only on the active real edition, and only when that edition already has a published snapshot and released standings. Otherwise it writes nothing. A rehearsal edition never publishes, and a closed edition and its final snapshot are never touched.
-3. It does not recompute the released standings and does not call `ReleaseDueAction`. It takes the latest stored released standings, exactly what was last published, and the pure engine `RefreshDirectoryIdentity` refreshes only the identity: department code, name, team name and colours on each row, the codes in `recent[].ranks` and `previous_ranks`, and the category name in `recent[].category`. Points, overall score, ranks, medals, ties, counted events, corrections and the released set stay identical, so tie-break rules and tie decisions recorded after the last release do not reach the public page early.
-4. It stores a new `published_snapshots` version (previous version plus 1, new `generated_at`, new ETag) with a `release.run` audit row by the system, `versions_released: 0` and the reason `department_identity_changed` or `category_name_changed`. The released `standing_snapshots` row is not rewritten. The department or category save, the recomputes, the new row and every audit row are one transaction.
+3. It does not recompute the released standings and does not call `ReleaseDueAction`. It takes the latest stored released standings, exactly what was last published, and the pure engine `RefreshDirectoryIdentity` refreshes only the identity: team code, name, squad name and colours on each row, the codes in `recent[].ranks` and `previous_ranks`, and the category name in `recent[].category`. Points, overall score, ranks, medals, ties, counted events, corrections and the released set stay identical, so tie-break rules and tie decisions recorded after the last release do not reach the public page early.
+4. It stores a new `published_snapshots` version (previous version plus 1, new `generated_at`, new ETag) with a `release.run` audit row by the system, `versions_released: 0` and the reason `team_identity_changed` (rows written before SEMS-33 say `department_identity_changed`) or `category_name_changed`. The released `standing_snapshots` row is not rewritten. The team or category save, the recomputes, the new row and every audit row are one transaction.
 5. After the commit it writes the file on the same atomic path as a release. `versions_released` is 0, so no `ReleaseCompleted` is dispatched: no "Public release done" notification, no `release.completed` broadcast, no Health last release update.
 6. If the file write fails after the commit, the error is reported and the save stays. The next `sems:release-due` run repairs the file (`snapshot_file_rewritten`).
-7. If a release committed while the save ran, it refuses with `SnapshotConflictException` ("The public ranking was released while saving. Nothing was saved, try again.") and the whole save rolls back. A release and a republish of the same edition serialise on the locked read of the previous version. A release that computed its standings before the department save committed can still publish the next version with the old identity; the next release run or department save corrects it. Neither race is testable on SQLite.
+7. If a release committed while the save ran, it refuses with `SnapshotConflictException` ("The public ranking was released while saving. Nothing was saved, try again.") and the whole save rolls back. A release and a republish of the same edition serialise on the locked read of the previous version. A release that computed its standings before the team save committed can still publish the next version with the old identity; the next release run or team save corrects it. Neither race is testable on SQLite.
 
 `ReleaseOutcome::Republished` names this outcome. `sems:release-due` never returns it.
+
+### After the final deliberation
+
+Finalize (SEMS-51, D85, [11-verification-and-audit.md](11-verification-and-audit.md#final-deliberation)) recomputes the released standings with the finalized deductions in the same transaction. It stores no `published_snapshots` version and writes no file. There is no new publish path.
+
+1. Before Finalize the public page never shows a deduction. Projected applies them during the deliberation, and the released view does not.
+2. After Finalize the next release run that publishes a result carries the adjusted totals, or, when every result is already released, the final snapshot stored when SSG closes the edition (OI-187).
+3. The republish after a team or category change above is unchanged. It copies the latest stored released standings, so a republish after Finalize also carries the adjusted totals.
 
 Why a scheduled command and not a delayed queue job (ADR-18): the queue docs note delayed dispatch is supported, but a two-hour delay held in the database queue is fragile across restarts and cache loss. A timestamp plus a minute scheduler is simpler and recoverable.
 
@@ -77,21 +86,26 @@ Target: under 8 KB gzip (NFR-PERF-005). The earlier estimate of about 20 KB unco
 
 | Field | Content |
 |---|---|
+| `schema_version` | `2`, the first key (`SnapshotBuilder::SCHEMA_VERSION`, SEMS-33, D56). A document without it is the version 1 shape, with `department` and `team_name` |
 | `edition` | `id`, `name`, `year`. The `id` ties the file to its edition: the board route serves the file only when this id is the current public edition's, and a snapshot read from the database always gets its row's `edition_id` here, also a row stored before the field existed |
-| `generated_at` | ISO 8601 with `+08:00`. The "Last updated" time shown to viewers is this value. A republish after a department or category change sets a new value (D52) |
-| `version` | Integer counter, equal to `published_snapshots.version`. Each edition counts from 1. A republish after a department or category change also takes the next version (D52) |
+| `generated_at` | ISO 8601 with `+08:00`. The "Last updated" time shown to viewers is this value. A republish after a team or category change sets a new value (D52) |
+| `version` | Integer counter, equal to `published_snapshots.version`. Each edition counts from 1. A republish after a team or category change also takes the next version (D52) |
 | `final` | Boolean. True only for the snapshot stored when the edition was closed |
 | `scoring_method` | `"percentage"`, written after `final`, only when the edition uses the percentage method ([09-scoring-rules.md](09-scoring-rules.md#overall-standings), D51). Absent for an accumulated edition |
-| `standings[]` | `rank`, `department` (`code`, `name`, `team_name`, `colors` with `fill`, `text`, `outline`), `points` (a number with one decimal, the raw points in both methods), `score_percent` (percentage editions only, after `points`: the overall score, a number with up to two decimals), `gold`, `silver`, `bronze`, `events_counted`, `tied` |
+| `standings[]` | `rank`, `team` (`code`, `name`, `squad_name`, `colors` with `fill`, `text`, `outline`), `points` (a number with one decimal, the points total in both methods: the adjusted total once the final deliberation is Finalized, D81, D85), `score_percent` (percentage editions only, after `points`: the overall score, a number with up to two decimals), `gold`, `silver`, `bronze`, `events_counted`, `tied` |
 | `recent[]` | Last 20 released final rankings, newest first: `event`, `category`, `ranks[]` (`rank`, `code`), `released_at`, `corrected`, `previous_ranks[]` while the correction is less than 24 hours old (`sems.public_snapshot.correction_note_hours`) |
-| `categories[]` | R2 per-category standings. Not built |
-| `notes[]` | One sentence per group of tied departments: "BC and CEAT are tied on points and every tie-break rule. COA will decide." In a percentage edition: "BC and CEAT are tied on the overall score and every tie-break rule. COA will decide." |
+| `history[]` | SEMS-45: one entry per Manila day with a release, oldest first: `day` (`YYYY-MM-DD`) and `points[]` (`code`, `points`), each team's running total of released points at the end of that day, summed from the counted final rankings by their release time. Each event adds its adjusted points, which equal the raw points until Finalize. Empty in a percentage edition. A document published before SEMS-45 has no `history`; the page then hides the race chart |
+| `categories[]` | R2 per-category standings. **Not built:** `SnapshotBuilder` never writes this key, so no published document contains it |
+| `notes[]` | One sentence per group of tied teams: "BC and CEAT are tied on points and every tie-break rule. COA will decide." In a percentage edition: "BC and CEAT are tied on the overall score and every tie-break rule. COA will decide." The deciding body is the tabulator panel label from branding (D58), COA in the NDDU deployment |
+
+Backward compatibility (SEMS-33): the document renamed `department` to `team` and `team_name` to `squad_name` and added `schema_version` 2. The page's parser (`resources/js/components/public/snapshot.ts`) still reads a version 1 document with `department` and `team_name`, so a file or row published before the rename keeps working. `inputs_hash` of the stored standings is unchanged ([07-data-model.md](07-data-model.md#standings-and-publication)).
 
 Backward compatibility (SEMS-18):
 
-- An accumulated document is byte for byte what it was before SEMS-18. No field was removed or renamed.
+- An accumulated document was byte for byte what it was before SEMS-18 until the SEMS-33 rename above.
 - Clients read a missing `scoring_method` as accumulated.
 - Clients refuse a document with an unknown `scoring_method`, or a percentage document with a standing that has no `score_percent`. The page treats that as a fetch error and keeps the last data.
+- As built the shared client schema `publicStandingsSchema` in `frontend/packages/api-client` (`src/schemas/public.ts`) is behind this document: its `edition` has `name` and `year` but no `id`, and it has no `scoring_method` and no `score_percent`. Zod drops the unknown keys rather than failing, so it would read a percentage document as an accumulated one. Only the client's `publicStandings` call uses it, and no app calls that today: the public page reads the document with its own parser (`resources/js/components/public/snapshot.ts`). Updating or removing it is OI-134.
 
 The HTTP `ETag` is `"v{version}-{first 12 hex characters of the SHA-256 of the body}"`. The earlier PRD draft named the time field `updated_at` in one place and `generated_at` plus a body `etag` in another. `generated_at` and `version` are the canonical names. The `etag` is an HTTP header only.
 
@@ -99,6 +113,7 @@ Example (illustrative numbers consistent with EX-A to EX-D in [09-scoring-rules.
 
 ```json
 {
+  "schema_version": 2,
   "edition": { "id": 3, "name": "NDDU Intramurals 2026", "year": 2026 },
   "generated_at": "2026-12-14T16:05:00+08:00",
   "version": 17,
@@ -106,10 +121,10 @@ Example (illustrative numbers consistent with EX-A to EX-D in [09-scoring-rules.
   "standings": [
     {
       "rank": 1,
-      "department": {
+      "team": {
         "code": "BC",
         "name": "Business College",
-        "team_name": "Red Lions",
+        "squad_name": "Red Lions",
         "colors": { "fill": "#C8102E", "text": "#C8102E", "outline": null }
       },
       "points": 27.0,
@@ -136,6 +151,15 @@ Example (illustrative numbers consistent with EX-A to EX-D in [09-scoring-rules.
       "previous_ranks": []
     }
   ],
+  "history": [
+    {
+      "day": "2026-12-14",
+      "points": [
+        { "code": "BC", "points": 27.0 },
+        { "code": "CEAT", "points": 26.3 }
+      ]
+    }
+  ],
   "notes": []
 }
 ```
@@ -149,6 +173,7 @@ A percentage document differs only in these fields (illustrative, EX-H in [09-sc
 | `GET /` | `home` | The Inertia page `Ranking` with the newest snapshot as a prop (or null before the first release). No session, no cookies. `Cache-Control: public, max-age=15, stale-while-revalidate=60` |
 | `GET /board/standings.json` | `board.standings` | The file `storage/app/board/standings.json` as written when its `edition.id` is the current public edition's, otherwise the newest `published_snapshots` row of that edition. `404` with `{"message": "Standings will appear after the first verified result is released."}` when no snapshot belongs to the current edition. `ETag`, and `304` on `If-None-Match`. Same cache header |
 | `GET /api/v1/public/standings` | `api.public.standings` | The newest `published_snapshots` payload from the database, with the same ETag and cache headers. `404` problem+json before the first release ([08-api.md](08-api.md)) |
+| `GET /schedule` | `schedule` | The Inertia page `Schedule` with the public edition's sessions as a prop (or null before a real edition exists). No session, no cookies. Same `Cache-Control` as `/` |
 
 The document the page shows, the file and the API all come from the same `published_snapshots` payload, so they never disagree. Which edition is served: the active real edition, else the closed real editions. Rehearsal editions are skipped. The edition is chosen by `PublicSnapshotLocator`, which does not follow the edition switcher or the rehearsal fallback of D45.
 
@@ -159,23 +184,24 @@ The document the page shows, the file and the API all come from the same `publis
 | Browser | Poll every 30 s (plus or minus 10 percent) with `If-None-Match`. A 304 costs almost nothing. Pause when the tab is hidden and poll at once when it is shown again. A failure backs off to at most 5 minutes. A request times out at 10 s. The request omits credentials |
 | nginx, snapshot | `deploy/nginx/sems.conf` serves `/board/standings.json` from `shared/storage/app/board/standings.json` with `Cache-Control: public, max-age=15, stale-while-revalidate=60` and an ETag, behind a request-rate zone, and passes to PHP only when the file is missing. The PHP app is not involved while the file exists, so nginx cannot check the edition of the file: an old file is served until the release run removes it, which is at most one scheduler tick (60 s) |
 | nginx, page shell | Caches the HTML of `/` for 60 s in a FastCGI cache and serves it stale when PHP or MySQL errors, with a lock and a background update (D27). The shell is identical for everyone. A request with an Inertia header bypasses the cache and is not stored in it, so an Inertia JSON visit cannot replace the HTML a browser navigation reads |
+| nginx, schedule shell | `location = /schedule` is a copy of `location = /`: the `sems_public` limit (burst 60), the `sems_shell` cache for 60 s, stale on error, and bypass on Inertia headers. A saved reschedule reaches viewers on reload within the 60 s shell cache plus the 15 s browser max-age. With PHP or the database down, the stale shell is served with the data of its last render, and there is no static JSON fallback. Query strings get their own cache entries, and the rate limit bounds cache busting |
 | Static assets | The PWA assets under `/volunteer/assets/` and `/judge/assets/` have hashed filenames and a one-year `immutable` cache. The file has no cache rule for the Inertia build assets under `/build/` |
 | Optional CDN | A free CDN in front, if NDDU IT allows DNS changes (OI-26). Not required |
 | Fallback | If PHP or the database is down, nginx still serves the cached shell and the last snapshot file |
 
-**The shell is cacheable.** Laravel's `web` middleware group starts a session and queues cookies, and a response with `Set-Cookie` is not cached by nginx's FastCGI cache by default. `app/Features/PublicRanking/Api/public-routes.php` therefore puts `/` in the `web` group and removes `EncryptCookies`, `AddQueuedCookiesToResponse`, `StartSession`, `ShareErrorsFromSession` and the request-forgery middleware from it. The page has no form, so none is needed. `HandleInertiaRequests` stays, shares only the application name, and only the Inertia asset version and the page component are in the response. A test (`tests/Feature/Shared/PublicPageTest.php`) asserts that the response has no cookie. Spike S5 must still prove on the real host that the cached shell survives a stopped `php-fpm` and records the nginx settings.
+**The shell is cacheable.** Laravel's `web` middleware group starts a session and queues cookies, and a response with `Set-Cookie` is not cached by nginx's FastCGI cache by default. `App\Shared\Http\PublicPageRouteGroup` therefore puts `/` and `/schedule` in the `web` group with the shared cache header and removes `EncryptCookies`, `AddQueuedCookiesToResponse`, `StartSession`, `ShareErrorsFromSession` and the request-forgery middleware from it. The page has no form, so none is needed. `HandleInertiaRequests` stays, shares only the application name, and only the Inertia asset version and the page component are in the response. A test (`tests/Feature/Shared/PublicPageTest.php`) asserts that the response has no cookie. Spike S5 must still prove on the real host that the cached shell survives a stopped `php-fpm` and records the nginx settings.
 
 Load arithmetic is in [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md).
 
 ## Page behaviour
 
-The page is `resources/js/pages/Ranking.vue`, which renders `resources/js/components/landing/LandingPage.vue`. The standings are drawn by `resources/js/components/public/Leaderboard.vue` as the infield track of SEMS-15: one lane per department on the NDDU green field, each department a bib plate placed along its lane at its share of the leader's points, with the points and the gap to the leader ("Leads", "3.5 behind", "Level on points") at the lane end. The leader's lane is the only gold on the page. Released results are listed once by `RecentResults.vue` (code plus team name, the Corrected tag with its time, "Previous ranks: ..." for 24 hours), followed by `OrganisationsSection.vue` (the path a result takes: SSG volunteers enter, COA verifies, the release delay, TVP posts; NDDU hosts, JPG builds), `FaqSection.vue` and the footer. The ticker and the separate "By event" view were removed in SEMS-15 because the ticker made the whole page scroll sideways and the same results were shown three times. SEMS-17 made the field a live race track without bringing the ticker back: a points scale with dashed distance markers, department-coloured trails, a double finish line, a race-in on first load (bibs run to their places while the points count up from zero), a "+points" flag when a snapshot raises a department, a "Live" pill and one sentence that states the race. `RecentResults.vue` stands each result's first three places on podium steps on a release timeline and marks a release from the last 30 minutes "Just released" (`isFreshRelease`). The details and the reduced-motion path are in [DESIGN.md](../DESIGN.md). The snapshot is validated on arrival, and an older `version` never replaces a newer one. A republish after a department or category change (D52) reaches the page through the same 30 s poll and ETag. The "+points" flags and rank arrows compare department codes and points, which a colour or name change leaves alone, and the race-in plays only on first load, so the new colours and names appear without a flag or a race replay.
+The page is `resources/js/pages/Ranking.vue`, which renders `resources/js/components/landing/LandingPage.vue`. The standings are drawn by `resources/js/components/public/Leaderboard.vue` as the infield track of SEMS-15: one lane per team on the NDDU green field, each team a bib plate placed along its lane at its share of the leader's points, with the points and the gap to the leader ("Leads", "3.5 behind", "Level on points") at the lane end. The leader's lane is the only gold on the page. Released results are listed once by `RecentResults.vue` (code plus team name, the Corrected tag with its time, "Previous ranks: ..." for 24 hours), followed by `OrganisationsSection.vue` (the path a result takes: SSG volunteers enter, COA verifies, the release delay, TVP posts; NDDU hosts, JPG builds), `FaqSection.vue` and the footer. The ticker and the separate "By event" view were removed in SEMS-15 because the ticker made the whole page scroll sideways and the same results were shown three times. SEMS-17 made the field a live race track without bringing the ticker back: a points scale with dashed distance markers, team-coloured trails, a double finish line, a race-in on first load (bibs run to their places while the points count up from zero), a "+points" flag when a snapshot raises a team, a "Live" pill and one sentence that states the race. `RecentResults.vue` stands each result's first three places on podium steps on a release timeline and marks a release from the last 30 minutes "Just released" (`isFreshRelease`). The details and the reduced-motion path are in [DESIGN.md](../DESIGN.md). The snapshot is validated on arrival, and an older `version` never replaces a newer one. A republish after a team or category change (D52) reaches the page through the same 30 s poll and ETag. The "+points" flags and rank arrows compare team codes and points, which a colour or name change leaves alone, and the race-in plays only on first load, so the new colours and names appear without a flag or a race replay.
 
 | State | Display |
 |---|---|
 | Before the first release | "No standings yet. Standings will appear after the first verified result is released" |
-| Normal | Five lanes ordered by rank on the green infield (one lane per department at every width) under a points scale, the latest released results, an "Updated hh:mm Manila time. Checked just now." stamp, a "Live" pill and a sentence such as "Red Lions lead Yellow Tamaraws by 17.0 points." |
-| Tie | Lanes show "Tied for 4th with CHS", and a note under the lanes says which departments are tied (FR-PUB-009) |
+| Normal | Five lanes ordered by rank on the green infield (one lane per team at every width) under a points scale, the latest released results, an "Updated hh:mm Manila time. Checked just now." stamp, a "Live" pill and a sentence such as "Red Lions lead Yellow Tamaraws by 17.0 points." |
+| Tie | Lanes show "Tied for 4th with CHS", and a note under the lanes says which teams are tied (FR-PUB-009) |
 | Percentage edition | See [Percentage mode](#percentage-mode) |
 | Corrected | Tag "Corrected" on the event and a line "Previous ranks: ..." while it is less than 24 hours old |
 | Offline browser | Banner "You are offline. Showing last update 15:20" |
@@ -193,6 +219,45 @@ When the snapshot has `"scoring_method": "percentage"` (SEMS-18, D51), the page 
 - The raw points stay in the lane meta, for example "554.0 points."
 - Per-category public standings stay Release 2 (FR-SCR-015, FR-PUB-008), so the category breakdown is shown to staff only.
 
+## Schedule page (SEMS-45)
+
+A read-only page at `GET /schedule` shows when and where each event is played (FR-PUB-015, D64). It is a second Inertia page beside the standings. It reads no results, so it is not tied to the release delay.
+
+### Behaviour
+
+- The route `schedule` renders the page `Schedule`. It is owned by Events (`app/Features/Events/Api/public-routes.php`, controller `SchedulePageController`) and has the same middleware as `/`: no session, no cookies, `Cache-Control: public, max-age=15, stale-while-revalidate=60`. `HandleInertiaRequests` shares only the application name.
+- The edition is the first of `CurrentEdition::publicCandidates()`: the active real edition alone, else the closed real editions newest first, never a rehearsal edition. `PublicSnapshotLocator` reads the same method, so there is one rule. A closed edition shows a Final tag.
+- `PublicScheduleQuery::forPublicEdition()` returns the `schedule` prop (or null) through the Events catalog and one read of `schedule_changes`. The query count is constant: 9 warm, test bound 10 (D61).
+- Times are UTC ISO 8601 strings and the browser shows Asia/Manila in 24-hour form. Sessions are ordered by start time, then event name, then session id. Days are grouped by Manila date, with "Day N" from `day_number` when it is set. The page opens on today, else the next day with sessions, else the first day.
+- Each row shows the time, the duration (end minus start), the event, the category, the venue and the teams. The teams of an event are shown on each of its sessions, because the data model has no per-session matchups.
+- Markers are recomputed every 60 s from the clock, with no polling. Viewers reload to see changes. Now: started and not ended. Started: started, no end time, same Manila day. Done: the end time has passed, or there is no end time and its Manila day has passed. Up next: all sessions at the earliest upcoming start.
+- Team and category filters run in the browser and are kept in the URL query (`day`, `team`, `category`). Unknown values are ignored and never echoed. The server reads no input. There is no venue filter, TV mode, calendar export or reminders.
+- A "Rescheduled" tag shows the time of the latest `schedule_changes` row made on or after the first day of the edition (Manila time). Time and venue edits made while the schedule is still being drafted, before that day, do not count. There is no "Result released" tag, because Events may not read Submissions. The page links back to the standings.
+
+### Prop allow-list
+
+| Key | Fields |
+|---|---|
+| `schedule.edition` | `name`, `year`, `final` |
+| `schedule.teams` | `code`, `name`, `squad_name`, `colors` (`fill`, `text`, `outline`). Only the teams entered in an event that has a session |
+| `schedule.sessions` | `starts_at`, `ends_at`, `label`, `day`, `venue`, `event`, `category`, `scored`, `teams` (codes), `rescheduled_at` |
+| `branding` | The same as `/` |
+
+### States
+
+| State | What the page shows |
+|---|---|
+| No real edition yet (`schedule` null) | An empty state |
+| Edition without sessions | An empty state |
+| Filter with no match | A no-match message |
+| Every team of the edition entered | Nothing on the row. A line above the list says "All N teams take part unless a session lists its teams." |
+| Some teams entered | A bib chip with the code, plus the squad name |
+| Scored event with no entry | "Teams to be announced" |
+| Unscored event | "Not scored", no teams |
+| Null end time | "End time to be announced", no duration |
+| Null venue | "Venue to be announced" |
+| Closed edition | A Final tag |
+
 ## Layout and sharing
 
 - Mobile first, single column on a narrow screen.
@@ -201,4 +266,4 @@ When the snapshot has `"scoring_method": "percentage"` (SEMS-18, D51), the page 
 - No analytics scripts and no cookies. The only browser storage is the light or dark choice in `localStorage` under the shared key `sems.theme`, the same key and `data-theme` contract as the PWAs (`@sems/ui/theme`). A choice stored under the old key `sems.public.theme` is moved to the shared key once and the old key is removed. `/theme-init.js` (same origin, so it passes `script-src 'self'`) applies the stored choice and the matching `theme-color` before the first paint. If SSG wants counts, use server access logs only.
 - Dark mode (follows the system setting, with a toggle) and WCAG 2.2 AA (FR-PUB-010) by design. TV mode (`?tv=1` or the toggle) shows the full-bleed infield with every lane, the clock and the updated stamp, and no controls until the pointer moves or a control gets focus. The display face is the self-hosted Big Shoulders Display ([06-tech-stack.md](06-tech-stack.md)). No accessibility tool has been run against the page (axe is not installed, [20-testing.md](20-testing.md)).
 - English only (OI-18).
-- The page footer states that it shows department standings only, sets no cookies and collects no personal data.
+- The page footer lists the public pages (Standings, Schedule) and states: "These pages show team standings and the event schedule only, set no cookies and collect no personal data." The schedule page sets its title (`{edition name} schedule`), description and the same `og:image` through the shared `PublicHead.vue`.

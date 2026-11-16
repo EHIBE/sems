@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tabulator } from '../../shared/branding';
 import {
     Badge,
     buttonVariants,
@@ -46,7 +47,7 @@ const hasActions = computed(
 
 const reasonLabel = computed(() =>
     props.state.status === 'rejected'
-        ? "COA's reason"
+        ? `${tabulator()}'s reason`
         : props.state.status === 'needs_fix' ||
             props.state.status === 'failed_retrying'
           ? 'What went wrong'
@@ -145,7 +146,7 @@ const path = computed(() => resultPathFor(props.state.status));
                 />
                 <span>
                     Someone else already sent a result for this. If yours is
-                    different, tell COA.
+                    different, tell {{ tabulator() }}.
                 </span>
             </p>
 

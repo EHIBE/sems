@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use App\Features\Accounts\Models\User;
-use App\Features\Audit\Filament\Coa\Resources\AuditLogResource\Pages\ListAuditLogEntries as CoaListAuditLogEntries;
-use App\Features\Audit\Filament\Jpg\Resources\AuditLogResource\Pages\ListAuditLogEntries as JpgListAuditLogEntries;
 use App\Features\Audit\Tests\Support\AuditEntries;
+use App\Filament\Admin\Resources\AuditLogs\Pages\ListAuditLogEntries as AdminListAuditLogEntries;
+use App\Filament\Tabulator\Resources\AuditLogs\Pages\ListAuditLogEntries as TabulatorListAuditLogEntries;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditSubject;
 use App\Shared\Authorization\ActorKind;
@@ -22,10 +22,11 @@ function auditFilterSignIn(string $panel, Role $role): void
 {
     $factory = User::factory();
     $user = match ($role) {
-        Role::JpgAdmin => $factory->jpgAdmin()->create(),
-        Role::CoaMember => $factory->coaMember()->create(),
-        Role::SsgOfficer => $factory->ssgOfficer()->create(),
-        Role::TvpStaff => $factory->tvpStaff()->create(),
+        Role::SuperAdmin => $factory->superAdmin()->create(),
+        Role::Admin => $factory->admin()->create(),
+        Role::Tabulator => $factory->tabulator()->create(),
+        Role::Organizer => $factory->organizer()->create(),
+        Role::Publication => $factory->publication()->create(),
         Role::Volunteer => $factory->volunteer()->create(),
     };
 
@@ -39,8 +40,8 @@ function auditFilterSignIn(string $panel, Role $role): void
 function auditFilterPanels(): array
 {
     return [
-        'coa panel' => ['coa', CoaListAuditLogEntries::class, Role::CoaMember],
-        'jpg panel' => ['jpg', JpgListAuditLogEntries::class, Role::JpgAdmin],
+        'tabulator panel' => ['tabulator', TabulatorListAuditLogEntries::class, Role::Tabulator],
+        'admin panel' => ['admin', AdminListAuditLogEntries::class, Role::Admin],
     ];
 }
 

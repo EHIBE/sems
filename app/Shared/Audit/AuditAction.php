@@ -21,6 +21,7 @@ enum AuditAction: string
     case ResultPhotoWaived = 'result.photo_waived';
     case ResultPhotoAttached = 'result.photo_attached';
     case ResultPublished = 'result.published';
+    case ResultReleaseScheduled = 'result.release_scheduled';
     case ForfeitReported = 'forfeit.reported';
     case ForfeitConfirmed = 'forfeit.confirmed';
     case ForfeitDismissed = 'forfeit.dismissed';
@@ -30,7 +31,7 @@ enum AuditAction: string
     case JudgeUnlocked = 'judge.unlocked';
     case JudgeAssigned = 'judge.assigned';
     case JudgeAssignmentRemoved = 'judge.assignment_removed';
-    case JudgeScoresEnteredByCoa = 'judge.scores_entered_by_coa';
+    case JudgeScoresEnteredByTabulator = 'judge.scores_entered_by_coa';
     case JudgePinReset = 'judge.pin_reset';
     case JudgeLockout = 'judge.lockout';
     case JudgeUnlockRequested = 'judge.unlock_requested';
@@ -53,9 +54,15 @@ enum AuditAction: string
     case DirectoryUpdated = 'directory.updated';
     case StandingsRecomputed = 'standings.recomputed';
     case TieDecided = 'tie.decided';
+    case DeliberationStarted = 'deliberation.started';
+    case DeliberationFinalized = 'deliberation.finalized';
+    case DeductionRecorded = 'deduction.recorded';
+    case DeductionRemoved = 'deduction.removed';
     case ReleaseRun = 'release.run';
     case RehearsalReset = 'rehearsal.reset';
     case DemoPurged = 'demo.purged';
     case BackupTriggered = 'backup.triggered';
     case JobRetried = 'job.retried';
+    case ReportExported = 'report.exported';
+    case ReportThrottled = 'report.throttled';
 }

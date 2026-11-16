@@ -21,12 +21,12 @@ use Tests\Support\Thrown;
 use function Pest\Laravel\assertDatabaseHas;
 
 it('lets a COA member point a round at its official version and audits the change', function (): void {
-    $coa = User::factory()->coaMember()->create();
+    $tabulator = User::factory()->tabulator()->create();
     ScoringWorld::event(ScoringWorld::catalog(), 7, editionId: 3);
     $round = Round::factory()->forEvent(7)->createOne();
     $versionId = ScoringWorld::resultVersion(7, $round->id);
 
-    app(SetOfficialRoundVersionAction::class)->execute($coa->toActorData(), $round->id, $versionId);
+    app(SetOfficialRoundVersionAction::class)->execute($tabulator->toActorData(), $round->id, $versionId);
 
     assertDatabaseHas('rounds', ['id' => $round->id, 'official_version_id' => $versionId]);
 
@@ -34,7 +34,7 @@ it('lets a COA member point a round at its official version and audits the chang
 
     expect($audit)->toHaveCount(1)
         ->and($audit[0]['action'])->toBe('round.updated')
-        ->and($audit[0]['actor_id'])->toBe($coa->id)
+        ->and($audit[0]['actor_id'])->toBe($tabulator->id)
         ->and($audit[0]['edition_id'])->toBe(3)
         ->and($audit[0]['subject_type'])->toBe('round')
         ->and($audit[0]['subject_id'])->toBe($round->id)
@@ -59,13 +59,13 @@ it('lets the system point a round at its official version', function (): void {
 });
 
 it('moves the pointer to a newer version and records the previous one', function (): void {
-    $coa = User::factory()->coaMember()->create();
+    $tabulator = User::factory()->tabulator()->create();
     ScoringWorld::event(ScoringWorld::catalog(), 7);
     $first = ScoringWorld::resultVersion(7, null, 1);
     $round = Round::factory()->forEvent(7)->withOfficialVersion($first)->createOne();
     $second = ScoringWorld::resultVersion(7, $round->id, 1);
 
-    app(SetOfficialRoundVersionAction::class)->execute($coa->toActorData(), $round->id, $second);
+    app(SetOfficialRoundVersionAction::class)->execute($tabulator->toActorData(), $round->id, $second);
 
     assertDatabaseHas('rounds', ['id' => $round->id, 'official_version_id' => $second]);
 
@@ -76,12 +76,12 @@ it('moves the pointer to a newer version and records the previous one', function
 });
 
 it('clears the pointer when no version is given', function (): void {
-    $coa = User::factory()->coaMember()->create();
+    $tabulator = User::factory()->tabulator()->create();
     ScoringWorld::event(ScoringWorld::catalog(), 7);
     $versionId = ScoringWorld::resultVersion(7);
     $round = Round::factory()->forEvent(7)->withOfficialVersion($versionId)->createOne();
 
-    app(SetOfficialRoundVersionAction::class)->execute($coa->toActorData(), $round->id, null);
+    app(SetOfficialRoundVersionAction::class)->execute($tabulator->toActorData(), $round->id, null);
 
     assertDatabaseHas('rounds', ['id' => $round->id, 'official_version_id' => null]);
 
@@ -92,23 +92,23 @@ it('clears the pointer when no version is given', function (): void {
 });
 
 it('audits nothing when the pointer already has that version', function (): void {
-    $coa = User::factory()->coaMember()->create();
+    $tabulator = User::factory()->tabulator()->create();
     ScoringWorld::event(ScoringWorld::catalog(), 7);
     $versionId = ScoringWorld::resultVersion(7);
     $round = Round::factory()->forEvent(7)->withOfficialVersion($versionId)->createOne();
 
-    app(SetOfficialRoundVersionAction::class)->execute($coa->toActorData(), $round->id, $versionId);
+    app(SetOfficialRoundVersionAction::class)->execute($tabulator->toActorData(), $round->id, $versionId);
 
     assertDatabaseHas('rounds', ['id' => $round->id, 'official_version_id' => $versionId]);
     expect(AuditLogReader::all())->toBe([]);
 });
 
 it('audits nothing when a pointer that is already clear is cleared again', function (): void {
-    $coa = User::factory()->coaMember()->create();
+    $tabulator = User::factory()->tabulator()->create();
     ScoringWorld::event(ScoringWorld::catalog(), 7);
     $round = Round::factory()->forEvent(7)->createOne();
 
-    app(SetOfficialRoundVersionAction::class)->execute($coa->toActorData(), $round->id, null);
+    app(SetOfficialRoundVersionAction::class)->execute($tabulator->toActorData(), $round->id, null);
 
     expect(AuditLogReader::all())->toBe([]);
 });
@@ -136,28 +136,28 @@ it('refuses every other actor, leaves the pointer alone and audits the denied at
         'reason' => 'scoring.set_official_round_version',
     ]]);
 })->with([
-    'jpg_admin' => fn (): ActorData => User::factory()->jpgAdmin()->createOne()->toActorData(),
-    'ssg_officer' => fn (): ActorData => User::factory()->ssgOfficer()->createOne()->toActorData(),
-    'tvp_staff' => fn (): ActorData => User::factory()->tvpStaff()->createOne()->toActorData(),
+    'admin' => fn (): ActorData => User::factory()->admin()->createOne()->toActorData(),
+    'organizer' => fn (): ActorData => User::factory()->organizer()->createOne()->toActorData(),
+    'publication' => fn (): ActorData => User::factory()->publication()->createOne()->toActorData(),
     'volunteer' => fn (): ActorData => User::factory()->volunteer()->createOne()->toActorData(),
     'judge' => fn (): ActorData => FakeActor::judge()->toActorData(),
 ]);
 
 it('refuses an unauthorised actor before it reveals whether the round exists', function (): void {
-    $ssg = User::factory()->ssgOfficer()->create();
+    $organizer = User::factory()->organizer()->create();
 
-    $attempt = function () use ($ssg): void {
-        app(SetOfficialRoundVersionAction::class)->execute($ssg->toActorData(), 999, null);
+    $attempt = function () use ($organizer): void {
+        app(SetOfficialRoundVersionAction::class)->execute($organizer->toActorData(), 999, null);
     };
 
     expect($attempt)->toThrow(ForbiddenException::class);
 });
 
 it('reports an unknown round as not found to an authorised actor without auditing', function (): void {
-    $coa = User::factory()->coaMember()->create();
+    $tabulator = User::factory()->tabulator()->create();
 
-    $attempt = function () use ($coa): void {
-        app(SetOfficialRoundVersionAction::class)->execute($coa->toActorData(), 999, null);
+    $attempt = function () use ($tabulator): void {
+        app(SetOfficialRoundVersionAction::class)->execute($tabulator->toActorData(), 999, null);
     };
 
     expect($attempt)->toThrow(ModelNotFoundException::class);
@@ -165,12 +165,12 @@ it('reports an unknown round as not found to an authorised actor without auditin
 });
 
 it('rejects a version that does not exist and keeps the pointer', function (): void {
-    $coa = User::factory()->coaMember()->create();
+    $tabulator = User::factory()->tabulator()->create();
     ScoringWorld::event(ScoringWorld::catalog(), 7);
     $round = Round::factory()->forEvent(7)->createOne();
 
-    $attempt = function () use ($coa, $round): void {
-        app(SetOfficialRoundVersionAction::class)->execute($coa->toActorData(), $round->id, 4040);
+    $attempt = function () use ($tabulator, $round): void {
+        app(SetOfficialRoundVersionAction::class)->execute($tabulator->toActorData(), $round->id, 4040);
     };
 
     $exception = Thrown::by($attempt, InvalidRoundException::class);
@@ -182,14 +182,14 @@ it('rejects a version that does not exist and keeps the pointer', function (): v
 });
 
 it('keeps the old pointer when the audit row cannot be written', function (): void {
-    $coa = User::factory()->coaMember()->create();
+    $tabulator = User::factory()->tabulator()->create();
     ScoringWorld::event(ScoringWorld::catalog(), 7);
     $round = Round::factory()->forEvent(7)->createOne();
     $versionId = ScoringWorld::resultVersion(7, $round->id);
     app()->instance(AuditRecorder::class, new FailingAuditRecorder);
 
-    $attempt = function () use ($coa, $round, $versionId): void {
-        app(SetOfficialRoundVersionAction::class)->execute($coa->toActorData(), $round->id, $versionId);
+    $attempt = function () use ($tabulator, $round, $versionId): void {
+        app(SetOfficialRoundVersionAction::class)->execute($tabulator->toActorData(), $round->id, $versionId);
     };
 
     expect($attempt)->toThrow(RuntimeException::class, 'The audit log is unavailable.');

@@ -165,9 +165,9 @@ final readonly class ReviewDetail
 
     private function labelOf(EntryData $entry): string
     {
-        $code = $entry->label === null ? $entry->departmentCode : $entry->departmentCode.' ('.$entry->label.')';
+        $code = $entry->label === null ? $entry->teamCode : $entry->teamCode.' ('.$entry->label.')';
 
-        return $code.' '.$entry->teamName;
+        return $code.' '.$entry->squadName;
     }
 
     private function scopeLabel(ResultVersionData $version): string

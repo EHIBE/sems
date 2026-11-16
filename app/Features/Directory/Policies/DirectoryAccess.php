@@ -25,7 +25,7 @@ final readonly class DirectoryAccess
 
     public function canManage(ActorData $actor): bool
     {
-        return $actor->hasRole(Role::SsgOfficer, Role::JpgAdmin);
+        return $actor->hasRole(Role::Organizer, Role::Admin);
     }
 
     public function authorizeManagement(ActorData $actor, AuditSubject $subject, ?int $subjectId): void

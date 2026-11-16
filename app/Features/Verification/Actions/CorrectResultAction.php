@@ -78,14 +78,17 @@ final readonly class CorrectResultAction
             throw InvalidDecisionException::nothingChanged();
         }
 
+        $withheld = $this->releaseAt->isWithheld($source, $input->publish);
+
         $corrected = $this->revisions->execute($actor, new RevisionData(
             sourceVersionId: $source->id,
             expectedVersionNumber: $input->expectedVersionNumber,
             kind: RevisionKind::Corrected,
             entries: $input->entries,
             remarks: $input->remarks,
-            releaseAt: $this->releaseAt->for($event),
+            releaseAt: $withheld ? null : $this->releaseAt->for($event),
             reason: $reason,
+            withheld: $withheld,
         ));
 
         $this->claims->drop($source->id);

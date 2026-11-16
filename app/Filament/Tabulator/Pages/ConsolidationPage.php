@@ -1,0 +1,455 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Filament\Tabulator\Pages;
+
+use App\Features\Editions\Contracts\CurrentEdition;
+use App\Features\Judging\DTOs\JudgeSheetData;
+use App\Features\Judging\DTOs\RoundProgressRow;
+use App\Features\Judging\Models\JudgeScore;
+use App\Features\Judging\Support\ProgressBoard;
+use App\Features\Reporting\Enums\ReportKind;
+use App\Features\Standings\Actions\RecordDeductionAction;
+use App\Features\Standings\Actions\RemoveDeductionAction;
+use App\Features\Standings\DTOs\DeductionData;
+use App\Features\Standings\DTOs\DeliberationData;
+use App\Features\Standings\Enums\DeliberationStatus;
+use App\Features\Standings\Enums\StandingView;
+use App\Features\Standings\Models\StandingSnapshot;
+use App\Filament\Components\Actions\DeliberationActions;
+use App\Filament\Components\Actions\ExportTableAction;
+use App\Filament\Components\Concerns\PanelActor;
+use App\Filament\Components\Forms\DeductionFormData;
+use App\Filament\Components\Forms\FormValues;
+use App\Filament\Components\Notification\ActionFeedback;
+use App\Filament\Components\Panel\PanelNavigationGroup;
+use App\Filament\Components\Queries\ConsolidationBoard;
+use App\Filament\Components\Queries\DeliberationPanel;
+use App\Shared\Authorization\Actor;
+use App\Shared\Core\Problems\ProblemException;
+use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Facades\Filament;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Filament\Schemas\Components\Callout;
+use Filament\Schemas\Components\EmbeddedTable;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Text;
+use Filament\Schemas\Components\UnorderedList;
+use Filament\Schemas\Schema;
+use Filament\Support\Enums\FontWeight;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Concerns\InteractsWithTable;
+use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Table;
+use Illuminate\Support\Facades\Gate;
+use Livewire\Attributes\Locked;
+use UnitEnum;
+
+final class ConsolidationPage extends Page implements HasTable
+{
+    use InteractsWithTable;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTableCells;
+
+    protected static string|UnitEnum|null $navigationGroup = PanelNavigationGroup::Results;
+
+    protected static ?string $navigationLabel = 'Consolidation board';
+
+    protected static ?string $title = 'Consolidation board';
+
+    protected static ?string $slug = 'consolidation';
+
+    protected static ?int $navigationSort = 0;
+
+    public string $activeTab = 'official';
+
+    #[Locked]
+    public ?int $editionId = null;
+
+    #[Locked]
+    public string $editionName = '';
+
+    private ConsolidationBoard $board;
+
+    private ProgressBoard $judging;
+
+    private DeliberationPanel $deliberationPanel;
+
+    private ?DeliberationData $deliberationLoaded = null;
+
+    /**
+     * @var array{teams: array<int, string>, rows: array<string, array<string, mixed>>}|null
+     */
+    private ?array $loaded = null;
+
+    public static function canAccess(): bool
+    {
+        $user = Filament::auth()->user();
+
+        return $user instanceof Actor && Gate::forUser($user)->allows('viewAny', StandingSnapshot::class);
+    }
+
+    public function boot(ConsolidationBoard $board, ProgressBoard $judging, DeliberationPanel $deliberationPanel): void
+    {
+        $this->board = $board;
+        $this->judging = $judging;
+        $this->deliberationPanel = $deliberationPanel;
+        $this->loaded = null;
+        $this->deliberationLoaded = null;
+    }
+
+    public function mount(CurrentEdition $currentEdition): void
+    {
+        abort_unless(self::canAccess(), 403);
+
+        $edition = $currentEdition->resolve();
+
+        $this->editionId = $edition?->id;
+        $this->editionName = $edition->name ?? '';
+    }
+
+    public function updatedActiveTab(): void
+    {
+        $this->loaded = null;
+    }
+
+    public function getSubheading(): ?string
+    {
+        return $this->editionId === null ? null : 'Edition: '.$this->editionName.". Every scored event, its status, each team's place and points, the category totals and the overall standing in one table.";
+    }
+
+    public function content(Schema $schema): Schema
+    {
+        if ($this->editionId === null) {
+            return $schema->components([
+                Callout::make('There is no active or selected edition')
+                    ->description('Create and activate an edition first.')
+                    ->warning(),
+            ]);
+        }
+
+        return $schema->components([
+            Tabs::make('Board view')
+                ->livewireProperty('activeTab')
+                ->tabs([
+                    StandingView::Official->value => Tab::make('Official')->icon(Heroicon::OutlinedCheckBadge),
+                    StandingView::Projected->value => Tab::make('Projected')->icon(Heroicon::OutlinedChartBar),
+                ]),
+            Callout::make(fn (): string => 'Final deliberation: '.$this->deliberation()->status->getLabel())
+                ->key('deliberation')
+                ->description(fn (): string => $this->deliberationText())
+                ->icon(fn (): BackedEnum => $this->deliberation()->status->getIcon())
+                ->color(fn (): string => $this->deliberation()->status->getColor()),
+            Callout::make(fn (): string => $this->selectedView() === StandingView::Projected ? 'Includes unverified results' : 'Approved and locked results only')
+                ->description(fn (): string => $this->selectedView() === StandingView::Projected
+                    ? 'Projected places add results that are submitted or under review, so they can still change.'
+                    : 'A place shows once its final ranking is approved. Missing judge scores are never counted as zero: the round stays open until every judge locks.')
+                ->icon(fn (): Heroicon => $this->selectedView() === StandingView::Projected ? Heroicon::OutlinedExclamationTriangle : Heroicon::OutlinedCheckBadge)
+                ->status(fn (): string => $this->selectedView() === StandingView::Projected ? 'warning' : 'info'),
+            EmbeddedTable::make(),
+        ]);
+    }
+
+    /**
+     * @return array<int, Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        return [
+            DeliberationActions::start(fn (): ?int => $this->editionId, $this->forgetDeliberation(...)),
+            $this->recordDeductionAction(),
+            $this->removeDeductionAction(),
+            $this->viewDeductionsAction(),
+            DeliberationActions::finalize(fn (): ?int => $this->editionId, $this->forgetDeliberation(...)),
+            ExportTableAction::make()
+                ->report(ReportKind::ConsolidationBoard)
+                ->projected(fn (): bool => $this->selectedView() === StandingView::Projected)
+                ->edition(fn (): ?int => $this->editionId)
+                ->visible(fn (): bool => $this->editionId !== null && ExportTableAction::allows(ReportKind::ConsolidationBoard)),
+        ];
+    }
+
+    private function recordDeductionAction(): Action
+    {
+        return Action::make('recordDeduction')
+            ->label('Record deduction')
+            ->icon(Heroicon::OutlinedMinusCircle)
+            ->color('warning')
+            ->visible(fn (): bool => $this->canChangeDeductions())
+            ->modalHeading('Record a deduction')
+            ->modalDescription('The deduction comes off the team points in that event. Places, medals and tie decisions stay as they are. It counts in the projected standings at once and in the official standings after COA finalizes.')
+            ->modalSubmitActionLabel('Record deduction')
+            ->schema(fn (): array => [
+                Select::make('event_id')
+                    ->label('Event')
+                    ->options(fn (): array => $this->deliberationNames()['events'])
+                    ->required()
+                    ->native(false),
+                Select::make('team_id')
+                    ->label('Team')
+                    ->options(fn (): array => $this->deliberationNames()['teams'])
+                    ->required()
+                    ->native(false),
+                TextInput::make('points')
+                    ->label('Points to deduct')
+                    ->helperText('One decimal place at most, for example 30 or 2.5.')
+                    ->required()
+                    ->regex('/^\d{1,6}(\.\d)?$/'),
+                Textarea::make('reason')
+                    ->label('Guideline or reason')
+                    ->required()
+                    ->minLength(DeductionData::MINIMUM_REASON_LENGTH)
+                    ->maxLength(DeductionData::MAXIMUM_REASON_LENGTH)
+                    ->rows(3),
+            ])
+            ->action(function (array $data, RecordDeductionAction $recordDeduction): void {
+                abort_if($this->editionId === null, 404);
+
+                try {
+                    $recordDeduction->execute(PanelActor::current(), DeductionFormData::from($this->editionId, $data));
+                } catch (ProblemException $problemException) {
+                    ActionFeedback::halt($problemException);
+                }
+
+                $this->forgetDeliberation();
+
+                Notification::make()->success()->title('Deduction recorded')->send();
+            });
+    }
+
+    private function removeDeductionAction(): Action
+    {
+        return Action::make('removeDeduction')
+            ->label('Remove deduction')
+            ->icon(Heroicon::OutlinedArrowUturnLeft)
+            ->color('gray')
+            ->visible(fn (): bool => $this->canChangeDeductions() && $this->deliberation()->hasDeductions())
+            ->modalHeading('Remove a deduction')
+            ->modalDescription('The deduction stops counting. It stays on record with who removed it, when and why.')
+            ->modalSubmitActionLabel('Remove deduction')
+            ->schema(fn (): array => [
+                Select::make('deduction_id')
+                    ->label('Deduction')
+                    ->options(fn (): array => $this->deliberationPanel->options($this->deliberation()))
+                    ->required()
+                    ->native(false),
+                Textarea::make('reason')
+                    ->label('Why it is removed')
+                    ->required()
+                    ->minLength(DeductionData::MINIMUM_REASON_LENGTH)
+                    ->maxLength(DeductionData::MAXIMUM_REASON_LENGTH)
+                    ->rows(3),
+            ])
+            ->action(function (array $data, RemoveDeductionAction $remove): void {
+                abort_if($this->editionId === null, 404);
+
+                try {
+                    $remove->execute(PanelActor::current(), $this->editionId, FormValues::integer($data['deduction_id'] ?? null), FormValues::text($data['reason'] ?? null));
+                } catch (ProblemException $problemException) {
+                    ActionFeedback::halt($problemException);
+                }
+
+                $this->forgetDeliberation();
+
+                Notification::make()->success()->title('Deduction removed')->send();
+            });
+    }
+
+    private function viewDeductionsAction(): Action
+    {
+        return Action::make('viewDeductions')
+            ->label('Deductions')
+            ->icon(Heroicon::OutlinedListBullet)
+            ->color('gray')
+            ->badge(fn (): int => count($this->deliberation()->deductions))
+            ->visible(fn (): bool => $this->editionId !== null && $this->deliberation()->status !== DeliberationStatus::NotStarted)
+            ->modalHeading('Active deductions')
+            ->modalDescription('Each active deduction with its team, event, points and reason. Removed deductions stay in the audit log.')
+            ->modalSubmitAction(false)
+            ->modalCancelActionLabel('Close')
+            ->schema(fn (): array => [
+                $this->deliberation()->hasDeductions()
+                    ? UnorderedList::make($this->deliberationPanel->lines($this->deliberation()))->columns(1)
+                    : Text::make('No deduction is recorded.'),
+            ]);
+    }
+
+    private function canChangeDeductions(): bool
+    {
+        return $this->editionId !== null && DeliberationPanel::allows() && $this->deliberation()->status->canChangeDeductions();
+    }
+
+    private function deliberation(): DeliberationData
+    {
+        return $this->deliberationLoaded ??= $this->deliberationPanel->of($this->editionId ?? 0);
+    }
+
+    /**
+     * @return array{teams: array<int, string>, events: array<int, string>}
+     */
+    private function deliberationNames(): array
+    {
+        return $this->deliberationPanel->names($this->editionId ?? 0);
+    }
+
+    private function deliberationText(): string
+    {
+        $deliberation = $this->deliberation();
+        $summary = $this->deliberationPanel->summary($deliberation);
+
+        if (! $deliberation->isDeliberating()) {
+            return $summary;
+        }
+
+        if ($this->selectedView() === StandingView::Projected) {
+            return DeliberationPanel::PROJECTED_BAND.'. '.$summary;
+        }
+
+        $count = count($deliberation->deductions);
+
+        return $count.($count === 1 ? ' deduction is' : ' deductions are').' pending, not yet official. '.$summary;
+    }
+
+    private function forgetDeliberation(): void
+    {
+        $this->deliberationLoaded = null;
+        $this->loaded = null;
+    }
+
+    public function table(Table $table): Table
+    {
+        return $table
+            ->records(fn (): array => $this->data()['rows'])
+            ->columns([
+                TextColumn::make('event')
+                    ->label('Event')
+                    ->weight(fn (mixed $record): FontWeight => $this->isEvent($record) ? FontWeight::Medium : FontWeight::Bold)
+                    ->description(fn (mixed $record): string => is_array($record) && $this->isEvent($record) && is_string($record['category'] ?? null) ? $record['category'] : ''),
+                TextColumn::make('status')
+                    ->label('Status')
+                    ->badge(fn (mixed $record): bool => $this->isEvent($record))
+                    ->color(fn (mixed $record): string => $this->statusColor($record))
+                    ->wrap(),
+                ...$this->teamColumns(),
+            ])
+            ->recordActions([$this->judgeTotalsAction()])
+            ->paginated(false)
+            ->striped()
+            ->poll('10s')
+            ->emptyStateIcon(Heroicon::OutlinedTableCells)
+            ->emptyStateHeading('No scored events yet')
+            ->emptyStateDescription('Scored events of the current edition appear here with their status and the place and points of each team.');
+    }
+
+    /**
+     * @return list<TextColumn>
+     */
+    private function teamColumns(): array
+    {
+        $columns = [];
+
+        foreach ($this->data()['teams'] as $teamId => $code) {
+            $columns[] = TextColumn::make('team_'.$teamId)
+                ->label($code)
+                ->weight(fn (mixed $record): FontWeight => $this->isEvent($record) ? FontWeight::Normal : FontWeight::Bold)
+                ->alignCenter();
+        }
+
+        return $columns;
+    }
+
+    private function judgeTotalsAction(): Action
+    {
+        return Action::make('judgeTotals')
+            ->label('Judge totals')
+            ->icon(Heroicon::OutlinedEye)
+            ->color('gray')
+            ->visible(fn (mixed $record): bool => is_array($record) && ($record['is_judged'] ?? false) === true && $this->allowsJudgeScores())
+            ->modalHeading(fn (mixed $record): string => 'Judge totals: '.(is_array($record) && is_string($record['event'] ?? null) ? $record['event'] : 'Event'))
+            ->modalDescription('Each judge by handle, with the scores and the total of every entry. A missing score is shown as missing and is never counted as zero.')
+            ->modalSubmitAction(false)
+            ->modalCancelActionLabel('Close')
+            ->schema(fn (mixed $record): array => $this->judgeTotals($record));
+    }
+
+    /**
+     * @return array<int, Section|Text>
+     */
+    private function judgeTotals(mixed $record): array
+    {
+        $components = [];
+
+        foreach ($this->judgedRoundsOf($record) as $round) {
+            $sheets = $this->judging->sheets($round->eventId, $round->roundId);
+
+            $components[] = Section::make($round->roundName.': '.$round->progressText())
+                ->schema($sheets === []
+                    ? [Text::make('No judges are assigned to this event yet.')]
+                    : array_map(
+                        static fn (JudgeSheetData $sheet): Section => Section::make($sheet->handle.' - '.$sheet->statusText)
+                            ->schema([UnorderedList::make($sheet->lines)->columns(1)])
+                            ->compact(),
+                        $sheets,
+                    ));
+        }
+
+        return $components;
+    }
+
+    /**
+     * @return list<RoundProgressRow>
+     */
+    private function judgedRoundsOf(mixed $record): array
+    {
+        $eventId = is_array($record) ? ($record['event_id'] ?? null) : null;
+
+        if (! is_int($eventId)) {
+            return [];
+        }
+
+        return array_values(array_filter($this->judging->rows(), static fn (RoundProgressRow $row): bool => $row->eventId === $eventId));
+    }
+
+    private function allowsJudgeScores(): bool
+    {
+        $user = Filament::auth()->user();
+
+        return $user instanceof Actor && Gate::forUser($user)->allows('viewAny', JudgeScore::class);
+    }
+
+    private function isEvent(mixed $record): bool
+    {
+        return is_array($record) && ($record['kind'] ?? null) === ConsolidationBoard::KIND_EVENT;
+    }
+
+    private function statusColor(mixed $record): string
+    {
+        return is_array($record) && is_string($record['tone'] ?? null) ? $record['tone'] : 'gray';
+    }
+
+    private function selectedView(): StandingView
+    {
+        return $this->activeTab === StandingView::Projected->value ? StandingView::Projected : StandingView::Official;
+    }
+
+    /**
+     * @return array{teams: array<int, string>, rows: array<string, array<string, mixed>>}
+     */
+    private function data(): array
+    {
+        if ($this->editionId === null) {
+            return ['teams' => [], 'rows' => []];
+        }
+
+        return $this->loaded ??= $this->board->of($this->editionId, $this->selectedView());
+    }
+}

@@ -10,10 +10,10 @@ use App\Shared\Authorization\ActorKind;
 use App\Shared\Authorization\Role;
 
 dataset('standings actors', fn (): array => [
-    'jpg_admin' => [new ActorData(ActorKind::User, 1, Role::JpgAdmin, 'JPG'), true, false, false],
-    'ssg_officer' => [new ActorData(ActorKind::User, 2, Role::SsgOfficer, 'SSG'), true, false, false],
-    'coa_member' => [new ActorData(ActorKind::User, 3, Role::CoaMember, 'COA'), true, true, true],
-    'tvp_staff' => [new ActorData(ActorKind::User, 4, Role::TvpStaff, 'TVP'), true, false, false],
+    'admin' => [new ActorData(ActorKind::User, 1, Role::Admin, 'JPG'), true, false, false],
+    'organizer' => [new ActorData(ActorKind::User, 2, Role::Organizer, 'SSG'), true, false, false],
+    'tabulator' => [new ActorData(ActorKind::User, 3, Role::Tabulator, 'COA'), true, true, true],
+    'publication' => [new ActorData(ActorKind::User, 4, Role::Publication, 'TVP'), true, false, false],
     'volunteer' => [new ActorData(ActorKind::User, 5, Role::Volunteer, 'Volunteer'), false, false, false],
     'judge' => [new ActorData(ActorKind::Judge, 6, null, 'HYS-J03'), false, false, false],
     'system' => [ActorData::system(), false, true, false],

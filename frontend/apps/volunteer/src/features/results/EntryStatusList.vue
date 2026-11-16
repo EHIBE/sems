@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { EntryStatus, EventEntry } from '@sems/api-client';
 import {
-    DepartmentChip,
+    TeamChip,
     FormField,
     LaneList,
     LaneRow,
@@ -48,12 +48,9 @@ function update(entryId: number, value: string | undefined): void {
             align="start"
         >
             <span class="grid gap-2 py-1">
-                <DepartmentChip
-                    :code="entry.department_code"
-                    :name="entry.team_name"
-                />
+                <TeamChip :code="entry.team_code" :name="entry.squad_name" />
                 <FormField
-                    :label="`Status of ${entry.department_code} ${entry.team_name}`"
+                    :label="`Status of ${entry.team_code} ${entry.squad_name}`"
                     hide-label
                 >
                     <Select

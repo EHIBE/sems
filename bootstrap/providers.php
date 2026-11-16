@@ -11,16 +11,17 @@ use App\Features\Health\Providers\HealthFeatureProvider;
 use App\Features\Judging\Providers\JudgingFeatureProvider;
 use App\Features\Notifications\Providers\NotificationsFeatureProvider;
 use App\Features\PublicRanking\Providers\PublicRankingFeatureProvider;
+use App\Features\Reporting\Providers\ReportingFeatureProvider;
 use App\Features\Scoring\Providers\ScoringFeatureProvider;
 use App\Features\Settings\Providers\SettingsFeatureProvider;
 use App\Features\Standings\Providers\StandingsFeatureProvider;
 use App\Features\Submissions\Providers\SubmissionsFeatureProvider;
 use App\Features\Verification\Providers\VerificationFeatureProvider;
 use App\Providers\AppServiceProvider;
-use App\Providers\Filament\CoaPanelProvider;
-use App\Providers\Filament\JpgPanelProvider;
-use App\Providers\Filament\SsgPanelProvider;
-use App\Providers\Filament\TvpPanelProvider;
+use App\Providers\Filament\AdminPanelProvider;
+use App\Providers\Filament\OrganizerPanelProvider;
+use App\Providers\Filament\PublicationPanelProvider;
+use App\Providers\Filament\TabulatorPanelProvider;
 
 return [
     AppServiceProvider::class,
@@ -38,8 +39,9 @@ return [
     PublicRankingFeatureProvider::class,
     NotificationsFeatureProvider::class,
     HealthFeatureProvider::class,
-    JpgPanelProvider::class,
-    SsgPanelProvider::class,
-    CoaPanelProvider::class,
-    TvpPanelProvider::class,
+    ReportingFeatureProvider::class,
+    AdminPanelProvider::class,
+    OrganizerPanelProvider::class,
+    TabulatorPanelProvider::class,
+    PublicationPanelProvider::class,
 ];

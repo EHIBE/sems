@@ -19,6 +19,7 @@ use App\Features\Judging\Tests\Support\JudgingFlow;
 use App\Features\Judging\Tests\Support\JudgingWorld;
 use App\Features\Judging\Tests\Support\Problems;
 use App\Features\Judging\Tests\Support\Scene;
+use App\Features\Submissions\DTOs\ResultVersionData;
 use App\Shared\Authorization\Role;
 use App\Shared\Core\Problems\ProblemType;
 use Database\Factories\EventFactory;
@@ -54,7 +55,7 @@ function judgingSetupInput(Scene $scene, array $changes = []): SaveJudgingSetupD
 
 it('saves the method, the scale and the criteria of a judged event and audits the change', function (): void {
     $scene = JudgingWorld::scene(method: JudgeMethod::Unset, configured: false);
-    $actor = JudgingWorld::ssg();
+    $actor = JudgingWorld::organizer();
 
     $saved = resolve(SaveJudgingSetupAction::class)->execute($actor, SaveJudgingSetupData::fromForm($scene->eventId, [
         'method' => 'average',
@@ -99,7 +100,7 @@ it('refuses weights that do not total 100 with the documented message', function
     $scene = JudgingWorld::scene();
     $rows = array_map(static fn (string $weight, int $index): array => ['name' => "Criterion {$index}", 'weight' => $weight], explode(',', $weights), array_keys(explode(',', $weights)));
 
-    $exception = Thrown::by(fn () => resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::ssg(), judgingSetupInput($scene, ['criteria' => $rows])), InvalidJudgingSetupException::class);
+    $exception = Thrown::by(fn () => resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::organizer(), judgingSetupInput($scene, ['criteria' => $rows])), InvalidJudgingSetupException::class);
 
     expect($exception->problemType())->toBe(ProblemType::ValidationFailed);
     expect($exception->problemDetail())->toBe($message);
@@ -117,7 +118,7 @@ it('refuses an invalid scale, criterion or id with field errors and writes nothi
     /** @var array<string, mixed> $changes */
     $scene = JudgingWorld::scene(method: JudgeMethod::Unset, configured: false);
 
-    $exception = Thrown::by(fn () => resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::ssg(), judgingSetupInput($scene, [
+    $exception = Thrown::by(fn () => resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::organizer(), judgingSetupInput($scene, [
         'criteria' => [['name' => 'Only', 'weight' => '100']],
         ...$changes,
     ])), InvalidJudgingSetupException::class);
@@ -145,7 +146,7 @@ it('refuses a criterion id that belongs to another event', function (): void {
     $other = JudgingWorld::scene(handlePrefix: 'OTH');
 
     $exception = Thrown::by(
-        fn () => resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::ssg(), judgingSetupInput($scene, ['criteria' => [['id' => $other->criterionIds[0], 'name' => 'Stolen', 'weight' => '100']]])),
+        fn () => resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::organizer(), judgingSetupInput($scene, ['criteria' => [['id' => $other->criterionIds[0], 'name' => 'Stolen', 'weight' => '100']]])),
         InvalidJudgingSetupException::class,
     );
 
@@ -169,10 +170,10 @@ it('lets only the SSG officer and the JPG administrator save the setup', functio
     expect(JudgingSetup::query()->sole()->method)->toBe(JudgeMethod::Average);
     expect(AuditRows::count('auth.denied'))->toBe(1);
 })->with([
-    'jpg_admin' => [Role::JpgAdmin, true],
-    'ssg_officer' => [Role::SsgOfficer, true],
-    'coa_member' => [Role::CoaMember, false],
-    'tvp_staff' => [Role::TvpStaff, false],
+    'admin' => [Role::Admin, true],
+    'organizer' => [Role::Organizer, true],
+    'tabulator' => [Role::Tabulator, false],
+    'publication' => [Role::Publication, false],
     'volunteer' => [Role::Volunteer, false],
 ]);
 
@@ -181,7 +182,7 @@ it('refuses an event that is not judged', function (): void {
     $plain = EventFactory::new()->forEdition($scene->editionId)->createOne();
 
     $exception = Thrown::by(
-        fn () => resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::ssg(), SaveJudgingSetupData::fromForm($plain->id, ['method' => 'average'])),
+        fn () => resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::organizer(), SaveJudgingSetupData::fromForm($plain->id, ['method' => 'average'])),
         InvalidJudgingActionException::class,
     );
 
@@ -191,7 +192,7 @@ it('refuses an event that is not judged', function (): void {
 it('writes nothing when nothing changed', function (): void {
     $scene = JudgingWorld::scene();
 
-    $saved = resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::ssg(), judgingSetupInput($scene));
+    $saved = resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::organizer(), judgingSetupInput($scene));
 
     expect($saved->method)->toBe(JudgeMethod::Average);
     expect(AuditRows::count('judging.setup_updated'))->toBe(0);
@@ -201,7 +202,7 @@ it('reorders, renames, adds and removes criteria before any score exists', funct
     $scene = JudgingWorld::scene();
     [$first, $second, $third] = $scene->criterionIds;
 
-    $saved = resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::ssg(), judgingSetupInput($scene, ['criteria' => [
+    $saved = resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::organizer(), judgingSetupInput($scene, ['criteria' => [
         ['id' => $third, 'name' => 'Audience', 'weight' => '20'],
         ['id' => $first, 'name' => 'Stage', 'weight' => '30'],
         ['name' => 'Costume', 'weight' => '50'],
@@ -220,7 +221,7 @@ it('swaps the sequence of two criteria without breaking the unique key', functio
     $scene = JudgingWorld::scene(weightsHundredths: [5000, 5000]);
     [$first, $second] = $scene->criterionIds;
 
-    $saved = resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::ssg(), judgingSetupInput($scene, ['criteria' => [
+    $saved = resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::organizer(), judgingSetupInput($scene, ['criteria' => [
         ['id' => $second, 'name' => 'Technique', 'weight' => '50'],
         ['id' => $first, 'name' => 'Stage presence', 'weight' => '50'],
     ]]));
@@ -232,16 +233,16 @@ it('keeps the scale and the criteria once a judge has saved a score but still le
     $scene = JudgingWorld::scene();
     JudgingWorld::fillScores($scene, $scene->seat(), $scene->roundId());
 
-    $exception = Thrown::by(fn () => resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::ssg(), judgingSetupInput($scene, ['scale_max' => '20'])), InvalidJudgingSetupException::class);
+    $exception = Thrown::by(fn () => resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::organizer(), judgingSetupInput($scene, ['scale_max' => '20'])), InvalidJudgingSetupException::class);
 
     expect(Problems::errors($exception))->toBe(['scale' => ['Scores already exist for this event, so the scale and the criteria can no longer change.']]);
 
     Thrown::by(
-        fn () => resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::ssg(), judgingSetupInput($scene, ['criteria' => [['name' => 'Only', 'weight' => '100']]])),
+        fn () => resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::organizer(), judgingSetupInput($scene, ['criteria' => [['name' => 'Only', 'weight' => '100']]])),
         InvalidJudgingSetupException::class,
     );
 
-    $saved = resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::ssg(), judgingSetupInput($scene, ['method' => 'rank_sum']));
+    $saved = resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::organizer(), judgingSetupInput($scene, ['method' => 'rank_sum']));
 
     expect($saved->method)->toBe(JudgeMethod::RankSum);
     expect(DB::table('judging_setups')->where('id', $scene->setupId)->value('scale_max'))->not->toBeNull();
@@ -253,10 +254,26 @@ it('tabulates the rounds that waited for a method as soon as one that works is s
 
     expect(Tabulation::query()->count())->toBe(0);
 
-    resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::ssg(), judgingSetupInput($scene));
+    resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::organizer(), judgingSetupInput($scene));
 
     expect(Tabulation::query()->count())->toBe(1);
     expect(JudgingFlow::versions($scene))->toHaveCount(1);
+});
+
+it('tabulates a tabulated round again when the method changes, so COA gets the new ranking', function (): void {
+    $scene = JudgingWorld::scene();
+    JudgingFlow::everyoneLocks($scene, $scene->roundId(), [9000, 8000, 7000]);
+
+    expect(Tabulation::query()->count())->toBe(1);
+
+    resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::organizer(), judgingSetupInput($scene, ['method' => 'rank_sum']));
+
+    $latest = Tabulation::query()->orderByDesc('id')->firstOrFail();
+    $versions = JudgingFlow::versions($scene);
+
+    expect(Tabulation::query()->count())->toBe(2);
+    expect($latest->method)->toBe(JudgeMethod::RankSum);
+    expect(array_map(static fn (ResultVersionData $version): ?string => $version->remarks, $versions))->toContain('Tabulated from 3 judges by the rank sum method.');
 });
 
 it('does not tabulate when the method set still does not work', function (): void {
@@ -264,7 +281,7 @@ it('does not tabulate when the method set still does not work', function (): voi
     JudgingFlow::everyoneLocks($scene, $scene->roundId(), [9000, 8000, 7000]);
     Event::fake([TabulationBlocked::class]);
 
-    resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::ssg(), judgingSetupInput($scene, ['method' => 'rank_sum']));
+    resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::organizer(), judgingSetupInput($scene, ['method' => 'trimmed_mean']));
 
     expect(Tabulation::query()->count())->toBe(0);
     Event::assertNotDispatched(TabulationBlocked::class);

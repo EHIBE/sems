@@ -8,6 +8,7 @@ use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\DTOs\EntryData;
 use App\Features\Events\DTOs\EventData;
 use App\Features\Events\DTOs\PointsTableData;
+use Carbon\CarbonImmutable;
 
 final class FakeEventCatalog implements EventCatalog
 {
@@ -37,6 +38,29 @@ final class FakeEventCatalog implements EventCatalog
         $this->events[$event->id] = $event;
         $this->entries[$event->id] = $entries;
         $this->tables[$event->id] = $tenthsByRank;
+    }
+
+    public function lock(int $eventId, ?CarbonImmutable $lockedAt): void
+    {
+        $event = $this->events[$eventId];
+
+        $this->events[$eventId] = new EventData(
+            id: $event->id,
+            editionId: $event->editionId,
+            categoryId: $event->categoryId,
+            categoryName: $event->categoryName,
+            name: $event->name,
+            scoringFormat: $event->scoringFormat,
+            isScored: $event->isScored,
+            isJudged: $event->isJudged,
+            tiePolicy: $event->tiePolicy,
+            forfeitPolicy: $event->forfeitPolicy,
+            roundRule: $event->roundRule,
+            releaseDelayOverride: $event->releaseDelayOverride,
+            officialVersionId: $event->officialVersionId,
+            lockedAt: $lockedAt,
+            editionIsRehearsal: $event->editionIsRehearsal,
+        );
     }
 
     public function find(int $eventId): ?EventData
@@ -79,8 +103,39 @@ final class FakeEventCatalog implements EventCatalog
         return [];
     }
 
+    public function entriesForEvents(array $eventIds): array
+    {
+        $entries = [];
+
+        foreach ($eventIds as $eventId) {
+            $eventEntries = $this->entries($eventId);
+
+            if ($eventEntries !== []) {
+                $entries[$eventId] = $eventEntries;
+            }
+        }
+
+        return $entries;
+    }
+
+    public function sessionsForEvents(array $eventIds): array
+    {
+        return [];
+    }
+
     public function pointsTable(int $eventId): PointsTableData
     {
         return new PointsTableData($eventId, $this->tables[$eventId] ?? []);
+    }
+
+    public function pointsTablesForEvents(array $eventIds): array
+    {
+        $tables = [];
+
+        foreach ($eventIds as $eventId) {
+            $tables[$eventId] = $this->pointsTable($eventId);
+        }
+
+        return $tables;
     }
 }

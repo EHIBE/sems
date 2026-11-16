@@ -19,6 +19,8 @@ use App\Features\Health\DTOs\HealthCardData;
 use App\Features\Judging\Models\JudgingSetup;
 use App\Features\Notifications\Models\NotificationLogEntry;
 use App\Features\PublicRanking\Models\PublishedSnapshot;
+use App\Features\Reporting\DTOs\ReportTable;
+use App\Features\Reporting\Enums\ReportKind;
 use App\Features\Scoring\Models\Round;
 use App\Features\Scoring\Policies\RoundAccess;
 use App\Features\Settings\Enums\SettingGroup;
@@ -39,7 +41,7 @@ use function Pest\Laravel\withToken;
 
 final class AccessMatrix
 {
-    public const array ACTORS = ['jpg_admin', 'ssg_officer', 'coa_member', 'tvp_staff', 'volunteer', 'judge', 'guest'];
+    public const array ACTORS = ['super_admin', 'admin', 'organizer', 'tabulator', 'publication', 'volunteer', 'judge', 'guest'];
 
     /**
      * @return array<int, string>
@@ -57,27 +59,37 @@ final class AccessMatrix
         return [
             MatrixRow::ability(
                 'directory.manage',
-                ['jpg_admin', 'ssg_officer'],
+                ['admin', 'organizer'],
                 fn (User $actor): bool => resolve(DirectoryAccess::class)->canManage($actor->toActorData()),
             ),
             MatrixRow::ability(
                 'settings.update',
-                ['jpg_admin', 'ssg_officer'],
+                ['admin', 'organizer'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('update', [Setting::class, SettingGroup::Privacy]),
             ),
             MatrixRow::ability(
                 'settings.update.thresholds',
-                ['jpg_admin'],
+                ['admin'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('update', [Setting::class, SettingGroup::Thresholds]),
             ),
             MatrixRow::ability(
                 'settings.update.flags',
-                ['jpg_admin'],
+                ['admin'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('update', [Setting::class, SettingGroup::Flags]),
             ),
             MatrixRow::ability(
+                'settings.update.branding',
+                ['super_admin'],
+                fn (User $actor): bool => array_any(SettingGroup::branding(), fn (SettingGroup $group): bool => Gate::forUser($actor)->allows('update', [Setting::class, $group]) || Gate::forUser($actor)->allows('view', [Setting::class, $group])),
+            ),
+            MatrixRow::ability(
+                'accounts.grant_super_admin',
+                ['super_admin'],
+                fn (User $actor): bool => Gate::forUser($actor->toActorData())->allows('grantSuperAdmin', User::class),
+            ),
+            MatrixRow::ability(
                 'audit.view',
-                ['jpg_admin', 'coa_member'],
+                ['admin', 'tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('viewAny', AuditLogEntry::class),
             ),
             MatrixRow::ability(
@@ -87,37 +99,37 @@ final class AccessMatrix
             ),
             MatrixRow::ability(
                 'accounts.create_staff',
-                ['jpg_admin'],
+                ['admin'],
                 fn (User $actor): bool => Gate::forUser($actor->toActorData())->allows('createStaff', User::class),
             ),
             MatrixRow::ability(
                 'accounts.manage_volunteer',
-                ['jpg_admin', 'ssg_officer'],
+                ['admin', 'tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor->toActorData())->allows('createVolunteer', User::class),
             ),
             MatrixRow::ability(
                 'accounts.deactivate',
-                ['jpg_admin', 'ssg_officer'],
+                ['admin', 'tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor->toActorData())->allows('deactivate', User::factory()->volunteer()->create()),
             ),
             MatrixRow::ability(
                 'accounts.deactivate.staff',
-                ['jpg_admin'],
-                fn (User $actor): bool => Gate::forUser($actor->toActorData())->allows('deactivate', User::factory()->coaMember()->create()),
+                ['admin'],
+                fn (User $actor): bool => Gate::forUser($actor->toActorData())->allows('deactivate', User::factory()->tabulator()->create()),
             ),
             MatrixRow::ability(
                 'accounts.reset_password',
-                ['jpg_admin', 'ssg_officer'],
+                ['admin', 'tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor->toActorData())->allows('resetPassword', User::factory()->volunteer()->create()),
             ),
             MatrixRow::ability(
                 'accounts.reset_password.staff',
-                ['jpg_admin'],
-                fn (User $actor): bool => Gate::forUser($actor->toActorData())->allows('resetPassword', User::factory()->coaMember()->create()),
+                ['admin'],
+                fn (User $actor): bool => Gate::forUser($actor->toActorData())->allows('resetPassword', User::factory()->tabulator()->create()),
             ),
             MatrixRow::ability(
                 'accounts.change_password',
-                ['jpg_admin', 'ssg_officer', 'coa_member', 'tvp_staff', 'volunteer'],
+                ['admin', 'organizer', 'tabulator', 'publication', 'volunteer'],
                 fn (User $actor): bool => Gate::forUser($actor->toActorData())->allows('changePassword', $actor),
             ),
             MatrixRow::ability(
@@ -127,57 +139,57 @@ final class AccessMatrix
             ),
             MatrixRow::ability(
                 'editions.manage',
-                ['jpg_admin', 'ssg_officer'],
+                ['admin', 'organizer'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('update', Edition::class),
             ),
             MatrixRow::ability(
                 'editions.tie_break.manage',
-                ['ssg_officer'],
+                ['organizer'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('update', TieBreakRule::class),
             ),
             MatrixRow::ability(
                 'editions.overall_scoring.manage',
-                ['ssg_officer'],
+                ['organizer'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('update', EditionCategoryWeight::class),
             ),
             MatrixRow::ability(
                 'events.save',
-                ['jpg_admin', 'ssg_officer'],
+                ['admin', 'organizer'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('create', Event::class),
             ),
             MatrixRow::ability(
                 'events.delete',
-                ['ssg_officer'],
+                ['organizer'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('delete', Event::class),
             ),
             MatrixRow::ability(
                 'events.sessions.save',
-                ['jpg_admin', 'ssg_officer'],
+                ['admin', 'organizer'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('create', EventSession::class),
             ),
             MatrixRow::ability(
                 'events.sessions.reschedule',
-                ['jpg_admin', 'ssg_officer'],
+                ['admin', 'organizer'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('update', EventSession::class),
             ),
             MatrixRow::ability(
                 'events.sessions.delete',
-                ['ssg_officer'],
+                ['organizer'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('delete', EventSession::class),
             ),
             MatrixRow::ability(
                 'events.entries.save',
-                ['jpg_admin', 'ssg_officer'],
+                ['admin', 'organizer'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('update', EventEntry::class),
             ),
             MatrixRow::ability(
                 'events.points_table.save',
-                ['ssg_officer'],
+                ['organizer'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('update', PointsTableRow::class),
             ),
             MatrixRow::ability(
                 'events.assignments.save',
-                ['ssg_officer'],
+                ['tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('update', VolunteerAssignment::class),
             ),
             MatrixRow::ability(
@@ -187,27 +199,27 @@ final class AccessMatrix
             ),
             MatrixRow::ability(
                 'events.official_version.set',
-                ['coa_member'],
+                ['tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('setOfficialVersion', Event::class),
             ),
             MatrixRow::ability(
                 'events.lock.mark',
-                ['coa_member'],
+                ['tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('markLocked', Event::class),
             ),
             MatrixRow::ability(
                 'scoring.manage_rounds',
-                ['jpg_admin', 'ssg_officer'],
+                ['admin', 'organizer'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('create', Round::class),
             ),
             MatrixRow::ability(
                 'scoring.delete_rounds',
-                ['ssg_officer'],
+                ['organizer'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('deleteAny', Round::class),
             ),
             MatrixRow::ability(
                 'scoring.set_official_round_version',
-                ['coa_member'],
+                ['tabulator'],
                 fn (User $actor): bool => resolve(RoundAccess::class)->canSetOfficialVersion($actor->toActorData()),
             ),
             MatrixRow::ability(
@@ -222,12 +234,12 @@ final class AccessMatrix
             ),
             MatrixRow::ability(
                 'submissions.transition',
-                ['coa_member'],
+                ['tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('transition', ResultVersion::class),
             ),
             MatrixRow::ability(
                 'submissions.revise',
-                ['coa_member'],
+                ['tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('revise', ResultVersion::class),
             ),
             MatrixRow::ability(
@@ -252,7 +264,7 @@ final class AccessMatrix
             ),
             MatrixRow::ability(
                 'submissions.resolve_forfeit',
-                ['coa_member'],
+                ['tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('resolve', ForfeitReport::class),
             ),
             MatrixRow::ability(
@@ -272,22 +284,27 @@ final class AccessMatrix
             ),
             MatrixRow::ability(
                 'submissions.view_attachment',
-                ['jpg_admin', 'ssg_officer', 'coa_member', 'tvp_staff', 'volunteer'],
+                ['admin', 'organizer', 'tabulator', 'publication', 'volunteer'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('view', Attachment::class),
             ),
             MatrixRow::ability(
                 'standings.recompute',
-                ['coa_member'],
+                ['tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('recompute', StandingSnapshot::class),
             ),
             MatrixRow::ability(
                 'standings.decide_tie',
-                ['coa_member'],
+                ['tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('recordTieDecision', StandingSnapshot::class),
             ),
             MatrixRow::ability(
+                'standings.deliberate',
+                ['tabulator'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('deliberate', StandingSnapshot::class),
+            ),
+            MatrixRow::ability(
                 'standings.view',
-                ['jpg_admin', 'ssg_officer', 'coa_member', 'tvp_staff'],
+                ['admin', 'organizer', 'tabulator', 'publication'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('viewAny', StandingSnapshot::class),
             ),
             MatrixRow::route(
@@ -332,57 +349,57 @@ final class AccessMatrix
             ),
             MatrixRow::route(
                 'staff.attachments.show',
-                ['jpg_admin', 'ssg_officer', 'coa_member', 'tvp_staff', 'volunteer'],
+                ['admin', 'organizer', 'tabulator', 'publication', 'volunteer'],
                 fn (User $actor): bool => self::staffAllows($actor, 'staff.attachments.show'),
             ),
             MatrixRow::ability(
                 'verification.open',
-                ['coa_member'],
+                ['tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('open', Decision::class),
             ),
             MatrixRow::ability(
                 'verification.release',
-                ['coa_member'],
+                ['tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('release', Decision::class),
             ),
             MatrixRow::ability(
                 'verification.approve',
-                ['coa_member'],
+                ['tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('approve', Decision::class),
             ),
             MatrixRow::ability(
                 'verification.correct',
-                ['coa_member'],
+                ['tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('correct', Decision::class),
             ),
             MatrixRow::ability(
                 'verification.reject',
-                ['coa_member'],
+                ['tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('reject', Decision::class),
             ),
             MatrixRow::ability(
                 'verification.lock',
-                ['coa_member'],
+                ['tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('lock', Decision::class),
             ),
             MatrixRow::ability(
                 'verification.reopen',
-                ['coa_member'],
+                ['tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('reopen', Decision::class),
             ),
             MatrixRow::ability(
                 'verification.discard',
-                ['coa_member'],
+                ['tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('discard', Decision::class),
             ),
             MatrixRow::ability(
                 'verification.waive_photos',
-                ['coa_member'],
+                ['tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('waivePhotos', Decision::class),
             ),
             MatrixRow::ability(
                 'verification.note',
-                ['coa_member'],
+                ['tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('note', Decision::class),
             ),
             MatrixRow::ability(
@@ -402,42 +419,42 @@ final class AccessMatrix
             ),
             MatrixRow::ability(
                 'verification.review',
-                ['coa_member'],
+                ['tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('review', Decision::class),
             ),
             MatrixRow::ability(
                 'verification.view',
-                ['jpg_admin', 'ssg_officer', 'coa_member', 'tvp_staff'],
+                ['admin', 'organizer', 'tabulator', 'publication'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('viewAny', Decision::class),
             ),
             MatrixRow::ability(
                 'judging.manage_setup',
-                ['jpg_admin', 'ssg_officer'],
+                ['admin', 'organizer'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('manageSetup', JudgingSetup::class),
             ),
             MatrixRow::ability(
                 'judging.request_unlock',
-                ['ssg_officer'],
+                ['organizer'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('requestUnlock', JudgingSetup::class),
             ),
             MatrixRow::ability(
                 'judging.unlock',
-                ['coa_member'],
+                ['tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('unlock', JudgingSetup::class),
             ),
             MatrixRow::ability(
                 'judging.enter_scores',
-                ['coa_member'],
+                ['tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('enterScores', JudgingSetup::class),
             ),
             MatrixRow::ability(
                 'judging.answer_request',
-                ['coa_member'],
+                ['tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('answerRequest', JudgingSetup::class),
             ),
             MatrixRow::ability(
                 'judging.reset_tools',
-                ['jpg_admin'],
+                ['admin'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('resetTools', JudgingSetup::class),
             ),
             MatrixRow::ability(
@@ -482,17 +499,17 @@ final class AccessMatrix
             ),
             MatrixRow::ability(
                 'health.view',
-                ['jpg_admin'],
+                ['admin'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('view', HealthCardData::class),
             ),
             MatrixRow::ability(
                 'health.retry_job',
-                ['jpg_admin'],
+                ['admin'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('retryJob', HealthCardData::class),
             ),
             MatrixRow::ability(
                 'health.trigger_backup',
-                ['jpg_admin'],
+                ['admin'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('triggerBackup', HealthCardData::class),
             ),
             MatrixRow::ability(
@@ -507,7 +524,7 @@ final class AccessMatrix
             ),
             MatrixRow::ability(
                 'notifications.log.view',
-                ['jpg_admin'],
+                ['admin'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('viewAny', NotificationLogEntry::class),
             ),
             MatrixRow::ability(
@@ -535,7 +552,45 @@ final class AccessMatrix
                 ['volunteer'],
                 fn (User $actor): bool => self::apiAllows($actor, 'api.me.password'),
             ),
+            ...self::reportRows(),
         ];
+    }
+
+    /**
+     * @return list<MatrixRow>
+     */
+    private static function reportRows(): array
+    {
+        $allowed = [
+            'standings' => ['organizer', 'tabulator', 'publication'],
+            'result-feed' => ['organizer', 'tabulator', 'publication'],
+            'consolidation-board' => ['organizer', 'tabulator'],
+            'judging-progress' => ['organizer', 'tabulator'],
+            'result-sheet' => ['organizer', 'tabulator'],
+            'events' => ['organizer', 'tabulator'],
+            'schedule' => ['organizer', 'tabulator'],
+            'rounds' => ['organizer', 'tabulator'],
+            'teams' => ['organizer', 'tabulator'],
+            'categories' => ['organizer', 'tabulator'],
+            'venues' => ['organizer', 'tabulator'],
+            'audit-log' => ['tabulator'],
+        ];
+
+        $rows = [MatrixRow::ability(
+            'reports.export',
+            ['organizer', 'tabulator', 'publication'],
+            fn (User $actor): bool => array_any(ReportKind::cases(), static fn (ReportKind $kind): bool => Gate::forUser($actor)->allows('export', [ReportTable::class, $kind])),
+        )];
+
+        foreach ($allowed as $kind => $roles) {
+            $rows[] = MatrixRow::ability(
+                'reports.export.'.$kind,
+                $roles,
+                fn (User $actor): bool => Gate::forUser($actor)->allows('export', [ReportTable::class, ReportKind::from($kind)]),
+            );
+        }
+
+        return $rows;
     }
 
     /**

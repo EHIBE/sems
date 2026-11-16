@@ -1,0 +1,74 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Features\Scoring\Models\Traits\Tables;
+
+use App\Features\Events\Contracts\EventCatalog;
+use App\Features\Scoring\Models\Round;
+use App\Filament\Components\Queries\CurrentEditionEvents;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+
+trait RoundTableTrait
+{
+    /**
+     * @return array<int, TextColumn>
+     */
+    public static function getTableSchema(): array
+    {
+        return [
+            TextColumn::make('name')
+                ->label('Round')
+                ->description(fn (Round $record, CurrentEditionEvents $names): string => $names->name($record->event_id))
+                ->searchable()
+                ->sortable(),
+            TextColumn::make('event_id')
+                ->label('Event')
+                ->icon(Heroicon::OutlinedTrophy)
+                ->formatStateUsing(fn (mixed $state, CurrentEditionEvents $names): string => is_int($state) ? $names->name($state) : '')
+                ->toggleable(isToggledHiddenByDefault: true),
+            TextColumn::make('sequence')
+                ->label('Sequence')
+                ->prefix('#')
+                ->sortable(),
+            TextColumn::make('kind')
+                ->label('Kind')
+                ->badge(),
+            TextColumn::make('entries')
+                ->label('Entries')
+                ->icon(Heroicon::OutlinedUserGroup)
+                ->tooltip('Entries in the performance order')
+                ->state(fn (Round $record): int => count($record->entryOrder()))
+                ->toggleable(),
+        ];
+    }
+
+    /**
+     * @return array<int, SelectFilter>
+     */
+    public static function getFilters(): array
+    {
+        return [
+            SelectFilter::make('event_id')
+                ->label('Event')
+                ->searchable()
+                ->native(false)
+                ->getSearchResultsUsing(fn (string $search, EventCatalog $events): array => $events->search($search))
+                ->getOptionLabelUsing(fn (mixed $value, EventCatalog $events): ?string => is_numeric($value) ? $events->find((int) $value)?->name : null)
+                ->indicateUsing(self::eventIndicator(...)),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $state
+     * @return array<int, string>
+     */
+    private static function eventIndicator(array $state, CurrentEditionEvents $names): array
+    {
+        $eventId = $state['value'] ?? null;
+
+        return is_numeric($eventId) ? ['Event: '.$names->name((int) $eventId)] : [];
+    }
+}

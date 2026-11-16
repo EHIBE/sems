@@ -161,6 +161,10 @@ export function describeScale(scale: Scale): string {
     return `${formatScore(scale.minT, scale)} to ${formatScore(scale.maxT, scale)} in steps of ${formatScore(scale.stepT, scale)}`;
 }
 
+export function scaleMaximum(scale: Scale): string {
+    return String(scale.maxT / THOUSAND);
+}
+
 export function scoreIssueMessage(issue: ScoreIssue, scale: Scale): string {
     switch (issue) {
         case 'empty':

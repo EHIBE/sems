@@ -16,16 +16,18 @@ it('sets the baseline security headers on every response', function (): void {
         ->assertHeaderMissing('Strict-Transport-Security');
 });
 
-it('sends a strict report-only policy for the public page', function (): void {
-    $policy = (string) get('/')->headers->get('Content-Security-Policy-Report-Only');
+it('sends a strict report-only policy for the public pages', function (string $path): void {
+    $response = get($path);
+    $policy = (string) $response->headers->get('Content-Security-Policy-Report-Only');
 
+    $response->assertHeader('X-Frame-Options', 'DENY');
     expect($policy)->toContain("script-src 'self'")
         ->and($policy)->toContain("frame-ancestors 'none'")
         ->and(str_contains($policy, 'unsafe-eval'))->toBeFalse();
-});
+})->with(['standings' => '/', 'schedule' => '/schedule']);
 
 it('allows what the panels need in their own policy', function (): void {
-    $policy = (string) get('/jpg/login')->headers->get('Content-Security-Policy-Report-Only');
+    $policy = (string) get('/admin/login')->headers->get('Content-Security-Policy-Report-Only');
 
     expect($policy)->toContain("'unsafe-eval'")
         ->and($policy)->toContain("frame-ancestors 'none'");

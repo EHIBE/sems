@@ -133,6 +133,23 @@ describe('signing in', () => {
         ).toBe(11);
     });
 
+    it('never writes the session back once the token is gone', async () => {
+        const world = createWorld();
+        const { session } = await world.services.session.signIn(HANDLE, PIN);
+
+        await world.services.session.signOut();
+
+        const kept = await world.services.session.rememberAssignment(
+            session ?? stored(),
+            11,
+        );
+
+        expect(kept.assignmentId).toBe(ASSIGNMENT_ID);
+        expect((await world.services.session.restore()).status).toBe(
+            'signed_out',
+        );
+    });
+
     it('refuses a token that names no event', async () => {
         const world = createWorld();
 

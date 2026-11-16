@@ -5,9 +5,9 @@
 | Topic | Screens, navigation, design tokens, wireframes and accessibility for the three surfaces that people touch: panels, PWAs and the public page |
 | Answers | Which screens exist and for whom. Which colours, fonts and spacing apply. How team colours stay readable. What the key screens look like. What accessibility is required |
 | Owns IDs | Screens `SC-*`, rules `UX-01` to `UX-06` |
-| Decisions | D16, D18, D48, D51 in [26-decisions.md](26-decisions.md). Open: OI-23 (official colours), OI-51 (logo permission), OI-89 (logo clear space, minimum size and misuse), OI-90 (empty privacy notice) |
+| Decisions | D16, D18, D48, D51, D63 in [26-decisions.md](26-decisions.md). Open: OI-23 (official colours), OI-51 (logo permission), OI-89 (logo clear space, minimum size and misuse), OI-90 (empty privacy notice) |
 | Related | [14-public-ranking.md](14-public-ranking.md), [02-functional-requirements.md](02-functional-requirements.md), [03-non-functional-requirements.md](03-non-functional-requirements.md), [../DESIGN.md](../DESIGN.md) (design system record), [../PRODUCT.md](../PRODUCT.md) (product record for design work) |
-| Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01, and the overall scoring screens added on 2026-11-02 (SEMS-18). History in [30-change-log.md](30-change-log.md) sections L and N |
+| Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01, and the overall scoring screens added on 2026-11-02 (SEMS-18). Panel paths, panel code paths, the Branding page and branded labels, logos and accents as of 2026-11-09 (SEMS-33, D55, D58). The PWA laptop layout as of 2026-11-10 (SEMS-35, D60). Volunteer screens in the tabulator panel and the navy volunteer accent as of 2026-11-12 (SEMS-44, D63). The public schedule page (SC-PUB-03) as of 2026-11-12 (SEMS-45, D64). The final deliberation widget and the deduction controls of the consolidation board as of 2026-11-15 (SEMS-51, D79 to D86). History in [30-change-log.md](30-change-log.md) sections L, N and W |
 
 ## Rules
 
@@ -18,19 +18,21 @@
 | UX-03 | Status is always visible. Badges use text plus icon plus colour |
 | UX-04 | Unverified is loud. Staff screens mark it clearly. The public page never shows it |
 | UX-05 | UI chrome is NDDU green and gold. Team colours carry data only (D16) |
-| UX-06 | Filament panels keep NDDU green as the primary colour. Each panel gets a 4 px top bar in its organisation colour and its organisation logo. As built in SEMS-15 the logo sits on a white bib plate in the green header band (`resources/views/filament/panel/band.blade.php`), not in the sidebar. A panel provider sets this with `colors()`, `brandLogo()`, `viteTheme()` and render hooks (all exist in the installed Filament 5.10.1) |
+| UX-06 | Filament panels keep NDDU green as the primary colour. Each panel gets a 4 px top bar in its accent colour and its organisation logo, both from branding since SEMS-33 (D58). As built in SEMS-15 the logo sits on a white bib plate in the green header band (`resources/views/filament/panel/band.blade.php`), not in the sidebar. A panel provider sets this with `colors()`, `brandLogo()`, `viteTheme()` and render hooks (all exist in the installed Filament 5.10.1) |
 
 ## URL map
 
 | Surface | Path on one domain (example `sems.nddu.edu.ph`, OI-26) |
 |---|---|
-| JPG panel | `/jpg` |
-| SSG panel | `/ssg` |
-| COA panel | `/coa` |
-| TVP panel | `/tvp` |
+| Admin panel (NDDU: JPG) | `/admin`, `/jpg` until SEMS-33 |
+| Organizer panel (NDDU: SSG) | `/organizer`, `/ssg` until SEMS-33 |
+| Tabulator panel (NDDU: COA) | `/tabulator`, `/coa` until SEMS-33 |
+| Publication panel (NDDU: TVP) | `/publication`, `/tvp` until SEMS-33 |
+| Branding logos | `/branding/{file}` |
 | Volunteer PWA | `/volunteer` |
 | Judge PWA | `/judge` |
 | Public page (Inertia) | `/` (root) |
+| Public schedule (Inertia) | `/schedule` |
 | Public snapshot (static file) | `/board/standings.json` |
 | API | `/api/v1` |
 | Realtime | `/app` over WSS, proxied to Reverb (default Reverb port 8080 behind Nginx) |
@@ -51,7 +53,7 @@ One domain removes CORS problems and lets cookie sessions and tokens coexist.
 | SC-SSG-03 | SSG | Departments, categories, venues | SSG | M |
 | SC-SSG-04 | SSG | Events list and event form (format, points, entries) | SSG | M |
 | SC-SSG-05 | SSG | Sessions calendar and reschedule | SSG | M |
-| SC-SSG-06 | SSG | Volunteer accounts and assignments | SSG | M |
+| SC-SSG-06 | COA (moved from SSG by D63, the id is kept) | Volunteer accounts (`/tabulator/volunteers`) and assignments (the Volunteers tab of `/tabulator/events/{id}`) | COA | M |
 | SC-SSG-07 | SSG | Judging setup (judges, PINs, criteria, method) | SSG | M |
 | SC-SSG-08 | SSG | Tie-break rule list | SSG | M |
 | SC-SSG-09 | SSG | All results monitor | SSG | M |
@@ -62,9 +64,10 @@ One domain removes CORS problems and lets cookie sessions and tokens coexist.
 | SC-COA-02 | COA | Result review (photo side by side, actions) | COA | M |
 | SC-COA-03 | COA | Standings (official and projected, tie flags) | COA | M |
 | SC-COA-04 | COA | Judging progress and tabulation | COA | M |
+| SC-COA-08 | COA | Consolidation board (SEMS-50): every scored event, its status, each team's place and points, category totals and the overall standing. Since SEMS-51 also the final deliberation and its deductions | COA | M |
 | SC-COA-05 | COA | Audit log | COA | M |
 | SC-COA-06 | COA | Champion certification | COA | R2 |
-| SC-COA-07 | COA | Reports | COA | R2 |
+| SC-COA-07 | COA | Reports: an **Export** action on each exportable table, no separate screen (SEMS-53) | COA, SSG, TVP | Built |
 | SC-TVP-01 | TVP | Live feed | TVP | M |
 | SC-TVP-02 | TVP | Result detail with copy summary | TVP | M |
 | SC-TVP-03 | TVP | Projected standings | TVP | M |
@@ -79,22 +82,23 @@ One domain removes CORS problems and lets cookie sessions and tokens coexist.
 | SC-VOL-09 | Volunteer | Forfeit report | Volunteer | M |
 | SC-JDG-01 | Judge | PIN login | Judge | M |
 | SC-JDG-02 | Judge | Assigned events and rounds | Judge | M |
-| SC-JDG-03 | Judge | Entry list for a round | Judge | M |
+| SC-JDG-03 | Judge | Score sheet of a round: every entry and criterion in one table (SEMS-50, it replaces the entry list) | Judge | M |
 | SC-JDG-04 | Judge | Score entry per entry | Judge | M |
 | SC-JDG-05 | Judge | Review and lock | Judge | M |
 | SC-JDG-06 | Judge | My locked scores (read-only) | Judge | M |
 | SC-PUB-01 | Public | Standings and recent results | Anyone | M |
 | SC-PUB-02 | Public | Category tabs | Anyone | R2 |
+| SC-PUB-03 | Public | Schedule by day, venue and teams | Anyone | M |
 
-Built screens that have no SC id yet (read from `app/Features/*/Filament/<Panel>` and the PWA routers on 2026-11-01). The on-screen labels are in quotes.
+Built screens that have no SC id yet (read from `app/Filament/<Panel>` and the PWA routers on 2026-11-01, paths and the Branding page re-read 2026-11-09). The SC ids keep their organisation prefixes (SC-SSG, SC-COA, SC-TVP, SC-JPG), which name the organizer, tabulator, publication and admin panels. The on-screen labels are in quotes.
 
 | Surface | Screens |
 |---|---|
 | Every panel | "Change password" (`/{panel}/change-password`), the notification bell, the dashboard |
-| JPG | "System health", "Backups", "Failed jobs", "Notification log", "Audit log", "System settings" |
-| SSG | "Rounds", "Standings" (Official and Projected tabs), "COA activity", "Judging progress", "Unlock requests", "Privacy notice", "Sessions calendar" |
-| COA | "Event lifecycle", "Events" (read-only), "Unlock requests", "Dashboard" (`/coa/dashboard`) |
-| TVP | "Events" (read-only), "Judging progress" (read-only), "COA activity", "Dashboard" (`/tvp/dashboard`) |
+| JPG | "System health", "Backups", "Failed jobs", "Notification log", "Audit log", "System settings", "Branding" (`/admin/branding`, `super_admin` only, D58) |
+| SSG | "Rounds", "Standings" (Official and Projected tabs), "COA activity" (`/organizer/tabulator-activity`, labelled with the tabulator panel label from branding), "Judging progress", "Unlock requests", "Privacy notice", "Sessions calendar" |
+| COA | "Event lifecycle", "Events" (read-only, with the "Volunteers" tab where COA assigns volunteers, D63), "Volunteer accounts" (SC-SSG-06, D63), "Unlock requests", "Dashboard" (`/tabulator/dashboard`) |
+| TVP | "Events" (read-only), "Judging progress" (read-only), "COA activity", "Dashboard" (`/publication/dashboard`) |
 | Volunteer app | "Change password", "Privacy notice", "Account", "History". The outbox is labelled "Queue" (`/queue`) and the home screen "My events" |
 | Judge app | "Privacy notice", "Account", and the outbox labelled "Unsent scores" (`/queue`) |
 
@@ -102,10 +106,10 @@ Labels that differ from the inventory above: SC-SSG-09 is "Result monitor", SC-T
 
 ## Navigation rules
 
-- COA panel opens on the queue. A badge on the menu shows the count, in the warning colour when a result is overdue. As built since SEMS-15 `/coa` redirects to the verification queue (`/coa/queue`) and the COA dashboard is at `/coa/dashboard`.
-- SSG panel opens on the dashboard with "awaiting results" highlighted. As built the "Awaiting results" widget is the first one on `/ssg`.
-- TVP panel opens on the live feed. As built since SEMS-15 `/tvp` redirects to the live feed (`/tvp/result-feed`) and the TVP dashboard is at `/tvp/dashboard`.
-- JPG panel opens on its dashboard at `/jpg`, led by the health widget.
+- COA panel opens on the queue. A badge on the menu shows the count, in the warning colour when a result is overdue. As built since SEMS-15 `/tabulator` redirects to the verification queue (`/tabulator/queue`) and the COA dashboard is at `/tabulator/dashboard`.
+- SSG panel opens on the dashboard with "awaiting results" highlighted. As built the "Awaiting results" widget is the first one on `/organizer`.
+- TVP panel opens on the live feed. As built since SEMS-15 `/publication` redirects to the live feed (`/publication/result-feed`) and the TVP dashboard is at `/publication/dashboard`.
+- JPG panel opens on its dashboard at `/admin`, led by the health widget.
 - Volunteer PWA opens on Today. A sticky banner shows the outbox count when above zero.
 - Judge PWA opens on the one active round when only one exists.
 
@@ -155,7 +159,7 @@ Brand gold on white as text is 2.52, so gold is never used as text on white. Bra
 | `brand-green` | `#3DBE7A` | 7.79 |
 | `brand-gold` | `#E8B04A` | 9.46 |
 
-**Panel identity cue (subtle, D16).** All panels keep NDDU green as the primary color. Each panel gets a 4 px top bar and its org logo, which is in the header band since SEMS-15 (UX-06). The table below is the TB-2 proposal. The built values are in `App\Shared\Filament\StaffPanel::accent()` and in the section "Staff panel polish" below: the SSG bar is `#FFC000`, not `#348BCD`.
+**Panel identity cue (subtle, D16).** All panels keep NDDU green as the primary color. Each panel gets a 4 px top bar and its org logo, which is in the header band since SEMS-15 (UX-06). The table below is the TB-2 proposal. The built values come from the branding accents since SEMS-33 (D58), read by `App\Filament\Components\Panel\StaffPanel::accent()`, and are in the section "Staff panel polish" below: the SSG bar is `#FFC000`, not `#348BCD`.
 
 | Panel | Bar color | Source | Contrast on white |
 |---|---|---|---|
@@ -284,6 +288,8 @@ Queue (oldest first)                       Review: Basketball final
                                            [Reject]  [Correct]  [Approve]
 ```
 
+As built (SEMS-34, D59) the Approve, Correct and approve, and Forfeit or disqualify modals of a final ranking end with a checkbox **Publish after the release delay**, ticked by default, with the help text that unticking verifies the result without publishing it. Round results have no checkbox. A withheld result shows **Not published** in the Release fact of the review page and in the Release column of the event lifecycle page, and offers **Publish now**, a gray secondary header action with a confirmation, which is hidden for every other result. The result monitor (organizer) and the result feed (publication) have a **Publication** badge column on official final rankings: **Published** (green), **Release at 14 Dec 16:30** (blue) or **Not published** (gray), from one rule (`PublicationStatus`). The copied summary of a withheld result ends with "Not for publication." The release status widget counts withheld results as "N not published", and the upcoming releases widget leaves them out.
+
 **TVP live feed (SC-TVP-01)**
 
 ```
@@ -306,10 +312,25 @@ Recent results
  Chess (Sports)  Corrected 15:20
 ```
 
+**Public schedule (SC-PUB-03)**
+
+```
+NDDU Intramurals 2026 schedule      Times in Manila
+ [Day 1 Mon] [Day 2 Tue] [Day 3 Wed] ...     Team [All v]  Category [All v]
+Day 1  Monday, 15 Dec
+ 08:00  Basketball (Sports)   [Up next]
+        Court A  60 min
+ 10:00  Chess (Sports)        [Rescheduled 14 Dec 09:10]
+        Venue to be announced  End time to be announced
+        BC CEAT
+ 13:00  Quiz Bee (Academics)  Not scored
+```
+
 ## Accessibility checklist
 
 - Semantic landmarks and headings, visible focus rings (brand green, 3:1 against adjacent colors).
 - All status badges carry text.
+- The final deliberation status is an icon, a label and a colour together, never colour alone (SEMS-51).
 - Form errors announced with `aria-live`.
 - Numeric inputs use `inputmode="numeric"`.
 - Photo capture has a keyboard-accessible file input fallback.
@@ -317,36 +338,40 @@ Recent results
 
 ## Staff panel polish (TB-11)
 
-The four Filament panels share one theme, `resources/css/filament/panel/theme.css`, registered with `viteTheme()` in `FeaturePanelProvider`. Since SEMS-15 each panel provider names only a case of `App\Shared\Filament\StaffPanel` (`jpg`, `ssg`, `coa`, `tvp`), which gives the label, the organisation name, the one-line purpose shown on the login, the organisation logo path (`public/images/brand/<panel>.png`) and a `PanelAccent` (`App\Shared\Filament\PanelAccent`: accent, ink for text in light mode, ink for text in dark mode, tint for the dark active item). The provider injects those values as CSS variables (`--sems-accent`, `--sems-accent-ink`, `--sems-accent-dark-tint`) and nothing from a request reaches a style.
+The four Filament panels share one theme, `resources/css/filament/panel/theme.css`, registered with `viteTheme()` in `FeaturePanelProvider`. Each panel provider names only a case of `App\Filament\Components\Panel\StaffPanel` (`admin`, `organizer`, `tabulator`, `publication`; `jpg`, `ssg`, `coa`, `tvp` until SEMS-33), which gives the label, the organisation name, the one-line purpose shown on the login, the organisation logo URL and a `PanelAccent` (`App\Filament\Components\Panel\PanelAccent`: accent, ink for text in light mode, ink for text in dark mode, tint for the dark active item). Since SEMS-33 all five come from the branding settings through the `Branding` reader (D58), so a `super_admin` changes them on the Branding page without a deploy; until SEMS-33 they were constants and the logos were `public/images/brand/<panel>.png`. A stored accent that is not a six-digit hex falls back to the default. The provider injects those values as CSS variables (`--sems-accent`, `--sems-accent-ink`, `--sems-accent-dark-tint`) and nothing from a request reaches a style.
+
+The defaults in `SettingKey` and the NDDU seed (`BrandingTextSeeder`) hold the same accents:
 
 | Panel | Accent | Ink in light | Ink in dark | Dark tint |
 |---|---|---|---|---|
-| jpg | `#6E0201` | `#6E0201` | `#EC7A7A` | `#EC7A7A` |
-| ssg | `#FFC000` | `#8A5A0B` | `#F3F1EA` | `#FFC000` |
-| coa | `#243E64` | `#243E64` | `#7FA6DB` | `#7FA6DB` |
-| tvp | `#63041C` | `#63041C` | `#EA8299` | `#EA8299` |
+| admin (NDDU: JPG) | `#6E0201` | `#6E0201` | `#EC7A7A` | `#EC7A7A` |
+| organizer (NDDU: SSG) | `#FFC000` | `#8A5A0B` | `#F3F1EA` | `#FFC000` |
+| tabulator (NDDU: COA) | `#243E64` | `#243E64` | `#7FA6DB` | `#7FA6DB` |
+| publication (NDDU: TVP) | `#63041C` | `#63041C` | `#EA8299` | `#EA8299` |
 
 The accent is the 4 px top border of the header band and of the login layout, and the tint and ink of the active sidebar item. SSG yellow is never used as text: its ink is `#8A5A0B` in light mode and `#F3F1EA` in dark mode, and `#FFC000` stays a fill (the top bar and the dark tint). SEMS-15 changed the dark inks of JPG from `#E05A5A` to `#EC7A7A` and of TVP from `#E0708A` to `#EA8299`, so their text reaches 4.5:1 on the dark sidebar (the handoff's figure; no contrast test covers the panel theme). The SSG accent stays `#FFC000`, the provider value the owner kept in TB-11, and the TB-2 docs value `#348BCD` stays superseded. SEMS-15 removed the side stripes, glass card, glows, gradients and dot pattern of the TB-11 theme. Hover motion is switched off under `prefers-reduced-motion`.
 
-**Header band.** The Filament topbar is the green infield band (`--sems-infield`). The render hook `TOPBAR_LOGO_AFTER` draws `resources/views/filament/panel/band.blade.php`: the light-on-green SEMS lockup as a link home, a white rule, the organisation logo on a white bib plate, the panel label with the organisation name (the name is shown from 40rem up) and the current edition name (a rehearsal is marked by the hatched rehearsal band below, not in this line). Filament's own logo is hidden in the topbar. The edition switcher lists each edition by name only, and adds "(type, status)" only when two editions share a name; it sizes to its content up to 16rem from 1024 px. Below 48rem the global search collapses to a 44 px search button that expands on focus. The organisation logo therefore shows in every panel, which closes the old "logo in the sidebar is not built" gap. The sidebar shows no organisation logo; `sidebar-organisation.blade.php` was deleted in SEMS-15.
+**Header band.** The Filament topbar is the green infield band (`--sems-infield`). The render hook `TOPBAR_LOGO_AFTER` draws `resources/views/filament/panel/band.blade.php`: the light-on-green SEMS lockup as a link home, a white rule, the organisation logo on a white bib plate (from branding, none when no logo is set), the panel label with the organisation name (the name is shown from 40rem up) and the current edition name (a rehearsal is marked by the hatched rehearsal band below, not in this line). Filament's own logo is hidden in the topbar. The edition switcher lists each edition by name only, and adds "(type, status)" only when two editions share a name; it sizes to its content up to 16rem from 1024 px. Below 48rem the global search collapses to a 44 px search button that expands on focus. The organisation logo therefore shows in every panel, which closes the old "logo in the sidebar is not built" gap. The sidebar shows no organisation logo; `sidebar-organisation.blade.php` was deleted in SEMS-15.
 
 **Rehearsal band.** When `CurrentEdition::resolve()` is a rehearsal edition, `TOPBAR_AFTER` adds `resources/views/filament/panel/rehearsal-band.blade.php`: a hatched band in the rehearsal tokens with the text "Rehearsal edition: training data, never published". It is the one rehearsal marker in the panels. The "(Rehearsal)" suffix that `EditionLabel` added to widget headings was removed with the class in SEMS-15.
 
-**Login (SemsLogin).** Every panel uses `App\Features\Accounts\Filament\Support\SemsLogin` with the view `resources/views/filament/auth/login.blade.php`. A green band on the left (on top on a phone) carries the dark-ground SEMS lockup, the organisation logo on a bib plate, the organisation name and its purpose. The form is headed "Sign in to SEMS JPG" (or SSG, COA, TVP). Under the form a "Privacy notice" block shows the `PrivacyNotice` setting. The block is not rendered while the trimmed notice is empty, and a database error while reading it is reported and treated as empty. A guest who opens a protected non-panel page is sent to the default panel's login (`/jpg/login`).
+**Login (SemsLogin).** Every panel uses `App\Filament\Components\Auth\SemsLogin` with the view `resources/views/filament/auth/login.blade.php`. A green band on the left (on top on a phone) carries the dark-ground SEMS lockup, the organisation logo on a bib plate, the organisation name and its purpose. The form is headed "Sign in to SEMS " plus the panel label from branding ("Sign in to SEMS JPG", or SSG, COA, TVP, in the NDDU deployment). Under the form a "Privacy notice" block shows the `PrivacyNotice` setting. The block is not rendered while the trimmed notice is empty, and a database error while reading it is reported and treated as empty. A guest who opens a protected non-panel page is sent to the default panel's login (`/admin/login`).
 
-**Result path on staff screens.** A result's progress is drawn as three numbered checkpoints, Sent, Verified and Released, by `resources/views/filament/components/result-path.blade.php`. `App\Features\Submissions\Enums\ResultPathStep::of()` maps the version state: Submitted and Under review make Verified the current step, Approved and Locked make Released the current step until the version is published, and then all three are done. Draft, Rejected, Reopened, Superseded and Discarded show no path. A done step is a green numbered disc, the current step a gold disc with `aria-current="step"`, a later step an outlined disc, and each step carries a screen-reader suffix (done, current step, not yet). `App\Features\Submissions\Filament\Support\ResultPath::of()` renders it as the description under the State badge of the SSG result monitor and under the Status badge of the TVP live feed. The COA verification queue renders the same view from `ResultPathStep`.
+**Branding page (SEMS-33, D58).** `App\Filament\Admin\Pages\BrandingPage` at `/admin/branding`, navigation group System, label "Branding", visible and usable only by a `super_admin`. It edits the six branding setting groups through `EditsSettingGroups`, one section per group: organisation and public page, one per panel (label, organisation name, description, logo, four accents) and the role labels. Texts are text inputs with a length limit, colours a colour picker that keeps a six-digit hex, logos a file upload ("PNG, JPEG or WebP, at most 1.5 MB. Leave empty to keep the current logo."). A save goes through `ApplySettingChangesAction` and `UploadSettingImageAction` ([17-security.md](17-security.md)). A denied open is answered 403 and audited. The panel label, name, description, logo and accent, the role labels and the tabulator label in "COA activity" follow a save on the next page load.
+
+**Result path on staff screens.** A result's progress is drawn as three numbered checkpoints, Sent, Verified and Released, by `resources/views/filament/components/result-path.blade.php`. `App\Features\Submissions\Enums\ResultPathStep::of()` maps the version state: Submitted and Under review make Verified the current step, Approved and Locked make Released the current step until the version is published, and then all three are done. Draft, Rejected, Reopened, Superseded and Discarded show no path. A done step is a green numbered disc, the current step a gold disc with `aria-current="step"`, a later step an outlined disc, and each step carries a screen-reader suffix (done, current step, not yet). `App\Filament\Components\Labels\ResultPath::of()` renders it as the description under the State badge of the SSG result monitor and under the Status badge of the TVP live feed. The COA verification queue renders the same view from `ResultPathStep`.
 
 **Reading rows.** The stat cards of the dashboards were replaced by reading rows (`resources/views/filament/widgets/reading-rows.blade.php` and `reading-row-body.blade.php`): one row per figure, ruled by the lane colour, at least 48 px tall, a link where the figure has a screen, and a red ("loud") background for a Critical health card and for an overdue COA queue age. The SSG event status overview and awaiting results, the COA queue overview, the JPG health summary and the release status widget (`ReleaseStatusWidgetBase`) use it.
 
-**Navigation.** Groups are the cases of `App\Shared\Filament\PanelNavigationGroup`, registered once in the shared provider in this order: Verification, Results, Events, Judging, Directory, Edition, Accounts, System. Live count badges: review queue (waiting results) and unlock requests (pending).
+**Navigation.** Groups are the cases of `App\Filament\Components\Panel\PanelNavigationGroup`, registered once in the shared provider in this order: Verification, Results, Events, Judging, Directory, Edition, Accounts, System. Live count badges: review queue (waiting results) and unlock requests (pending).
 
-**Dashboards.** Every panel uses `PanelDashboard` (grid 1 column, 2 from `md`, 3 from `xl`). JPG and SSG open on it at the panel root. Since SEMS-15 the COA and TVP dashboards are at `/coa/dashboard` and `/tvp/dashboard`, because the panel root redirects to the landing page (`App\Providers\Filament\PanelLanding`: the COA verification queue and the TVP live feed). Widgets live in the feature that owns the data, in `Filament/<Panel>/Widgets`, and are discovered per panel. Edition-scoped widgets resolve the current edition. Since SEMS-15 they carry no "(Rehearsal)" suffix, because the header band names the edition and the rehearsal band marks a rehearsal. Queues, standings and the release status widget poll every 15 to 30 s, the rest load once. A widget re-checks its policy in `canView()` and when loading data and fails to an empty state.
+**Dashboards.** Every panel uses `PanelDashboard` (grid 1 column, 2 from `md`, 3 from `xl`). JPG and SSG open on it at the panel root. Since SEMS-15 the COA and TVP dashboards are at `/tabulator/dashboard` and `/publication/dashboard`, because the panel root redirects to the landing page (`App\Providers\Filament\PanelLanding`: the COA verification queue and the TVP live feed). Widgets live in `app/Filament/<Panel>/Widgets`, with shared bases in `app/Filament/Components/Widgets`, and are discovered per panel (ADR-44). Edition-scoped widgets resolve the current edition. Since SEMS-15 they carry no "(Rehearsal)" suffix, because the header band names the edition and the rehearsal band marks a rehearsal. Queues, standings and the release status widget poll every 15 to 30 s, the rest load once. A widget re-checks its policy in `canView()` and when loading data and fails to an empty state.
 
 | Panel | Widgets, in their order on the dashboard (SEMS-15) |
 |---|---|
 | jpg | Health summary (reading rows, poll 30 s), release status, submissions over time (line), edition overview, users by role, recent audit activity |
 | ssg | Awaiting results (reading rows, poll 30 s), event status overview (reading rows), upcoming releases, standings by department (bar), results by state (bar), edition overview |
-| coa | Queue overview with the age bands (reading rows, poll 15 s), judged events awaiting lock, recent decisions, decisions over time (bar) |
+| coa | Queue overview with the age bands (reading rows, poll 15 s), final deliberation (full width, not polled, SEMS-51), judged events awaiting lock, recent decisions, decisions over time (bar) |
 | tvp | Release status, upcoming releases, standings preview, recent results |
 
 **Form and table rules.** Forms are titled Sections with an icon and a description, two columns with explicit spans, no orphan cell, helper text, placeholders and units. Tables use enum-backed badges with colour and icon (`HasColor`, `HasIcon`, `HasLabel` on the enum), a description under the primary column, toggleable secondary columns, a deliberate default sort and an empty state with an icon.
@@ -355,7 +380,7 @@ The accent is the 4 px top border of the header band and of the login layout, an
 
 **Brief.** Sports scoreboard feel for the public page (bold tabular numerals, rank first, lane-line rules, bib plates, a live "updated" stamp) and the same language, calm and plain, in the two PWAs. English only, plain direct copy. It must never feel like a generic card dashboard.
 
-**One token source for the PWAs.** `frontend/packages/ui/src/tokens.css`. Per-app accent through `data-app="volunteer"` (green-led) or `data-app="judge"` (gold-led) on `<html>`, hooks `--sems-app-accent`, `-ink`, `-soft`, `-hover`, `-edge`, `-text`. Added tokens: lane rule `--sems-lane`, plate `--sems-plate` and `--sems-plate-ink`, numeral scale `text-score-md|lg|xl` (28, 40, 64 px, tabular), motion `ease-sems` and 120, 180, 240 ms. All new pairs are asserted in `tokens.test.ts` (accent ink on accent 7.5 to 9.7, plate ink 15.6 to 17.7). The weakest point is the gold fill on white (2.52:1), identified by its label (7.5:1) and dark edge. In TB-11 the public page kept its own `--pub-*` set in `public-theme.css` with the same hex values. Since SEMS-15 the colours live in `frontend/packages/ui/src/palette.css`, which `tokens.css` and `public-theme.css` both import, and `--pub-*` keeps only layout, size and motion values and aliases of the palette.
+**One token source for the PWAs.** `frontend/packages/ui/src/tokens.css`. Per-app accent through `data-app="volunteer"` (green-led until SEMS-44, the tabulator navy since D63) or `data-app="judge"` (gold-led) on `<html>`, hooks `--sems-app-accent`, `-ink`, `-soft`, `-hover`, `-edge`, `-text`. Added tokens: lane rule `--sems-lane`, plate `--sems-plate` and `--sems-plate-ink`, numeral scale `text-score-md|lg|xl` (28, 40, 64 px, tabular), motion `ease-sems` and 120, 180, 240 ms. All new pairs are asserted in `tokens.test.ts` (accent ink on accent 7.5 to 9.7, plate ink 15.6 to 17.7). The weakest point is the gold fill on white (2.52:1), identified by its label (7.5:1) and dark edge. In TB-11 the public page kept its own `--pub-*` set in `public-theme.css` with the same hex values. Since SEMS-15 the colours live in `frontend/packages/ui/src/palette.css`, which `tokens.css` and `public-theme.css` both import, and `--pub-*` keeps only layout, size and motion values and aliases of the palette.
 
 **Component vocabulary** (`@sems/ui`): `Wordmark`, `ScoreNumeral`, `RankPlate` (leader, tie), `LaneList` and `LaneRow` (rows separated by lane rules instead of cards), `PageHeader`, `SyncPill` (queued, sending, synced, failed, conflict; icon, words and colour), `OfflineBanner`, `InstallPrompt`, `ErrorState`, `OfflinePage`, `SkeletonRows`, `ConfirmDialog` (states the consequences, double-tap guard). `Card` defaults to the lane look.
 
@@ -385,7 +410,7 @@ As built on branch `feature/SEMS-15-improve-overall-design`, 2026-10-26. The des
 | Text and lines | `fg`, `fg-muted`, `border`, `border-subtle`, `focus` | Body and secondary text, input outlines, hairlines, focus ring |
 | Brand | `primary`, `primary-hover`, `primary-fg`, `accent`, `accent-fg`, `accent-ink`, `accent-bg`, `accent-soft-ink` | NDDU green actions, gold fills, gold as text (`accent-ink` and `accent-soft-ink` only) |
 | Status | `danger`, `danger-hover`, `danger-fg`, `danger-bg`, `danger-ink`, `success-*`, `warning-*`, `info-*`, `neutral-*` | Badges, banners, errors. Each `-ink` is paired with its `-bg` |
-| App accent | `app-accent`, `app-accent-ink`, `-soft`, `-hover`, `-edge`, `-text` | Green-led in the volunteer app, gold-led in the judge app |
+| App accent | `app-accent`, `app-accent-ink`, `-soft`, `-hover`, `-edge`, `-text` | Tabulator navy in the volunteer app (`#243E64`, dark `#7FA6DB`, D63; the header band stays green), gold-led in the judge app |
 | Scoreboard | `lane`, `plate`, `plate-ink` | Lane rules and rank plates |
 | Infield | `infield`, `infield-deep`, `infield-ink`, `infield-muted`, `infield-line`, `bib`, `bib-ink`, `lead`, `lead-ink` | The Infield direction above |
 | Panel only | `--sems-accent`, `--sems-accent-ink`, `--sems-accent-dark-tint`, `--sems-accent-tint`, `--sems-selection`, `--sems-selection-ink`, `--sems-scrollbar`, `--sems-rehearsal`, `--sems-rehearsal-hatch`, `--sems-rehearsal-plate`, `--sems-rehearsal-ink`, `--sems-rehearsal-line`, `--sems-infield-hover`, `--sems-infield-focus`, `--sems-lead`, `--sems-lead-ring`, `--sems-lead-ink`, `--sems-done`, `--sems-done-ink`, `--sems-topbar-input-icon`, `--sems-login-surface` | Organisation accent, selection, the rehearsal band, hover and focus on the green band, the result path checkpoints (`lead` for the current step, `done` for passed steps), the topbar input icon and the dark login surface |
@@ -427,7 +452,7 @@ The PWA install icons (transparent 64, 192 and 512 px, maskable, apple) are gene
 
 ### Staff panels
 
-The shell, login, rehearsal band, result path, reading rows and accents are described in "Staff panel polish (TB-11)" above, which was updated in place for SEMS-15. In short: the green header band carries the SEMS lockup, the organisation logo on a bib plate, the panel and organisation name and the edition. COA opens on the verification queue and TVP on the live feed, and their dashboards moved to `/coa/dashboard` and `/tvp/dashboard`. SSG yellow is never text. Filament `spa()` stays off.
+The shell, login, rehearsal band, result path, reading rows and accents are described in "Staff panel polish (TB-11)" above, which was updated in place for SEMS-15. In short: the green header band carries the SEMS lockup, the organisation logo on a bib plate, the panel and organisation name and the edition. COA opens on the verification queue and TVP on the live feed, and their dashboards moved to `/tabulator/dashboard` and `/publication/dashboard`. SSG yellow is never text. Filament `spa()` stays off.
 
 ### Volunteer and judge apps
 
@@ -445,13 +470,29 @@ The shell, login, rehearsal band, result path, reading rows and accents are desc
 
 Not verified on any surface: real phones, screen readers, sunlight, keyboard-only use and 200% zoom.
 
+## Laptop layout of the PWAs (SEMS-35)
+
+D60. Below 1024 px (`lg`) both apps render exactly as before. From 1024 px:
+
+| Area | Volunteer | Judge |
+|---|---|---|
+| Shell | `AppShell`: header row and page at 72rem with 40 px gutters, a 15rem side rail replaces the bottom bar (the same `nav` element), toasts drop their nav offset | Same kit |
+| Navigation | Events, Queue, History, Account as rail rows, badge at the row end | Rounds, Unsent scores, Account as rail rows |
+| Home | My events: the lane rows in two columns (`laneGridClasses`) | My rounds: the same two columns |
+| Work screen | Result form (SC-VOL-04): an entries pane (alerts, ranking, who competed, scores) and a sticky pane (remarks, photos, Review, report a forfeit), both inside one `form`. The review step is capped at 42rem | Score entry: a criteria pane and a sticky pane (total, save line, previous and next entry or review), the entry links stacked |
+| Forms | Account and forfeit at 42rem | Account at 42rem |
+| Sign in | `AuthFrame` is a centred card, 28rem; privacy 42rem; change password 28rem | Same; the PIN field keeps its phone size |
+| Unchanged | Event detail, queue, history and not found use the wider column as they are | Round, review and lock, unsent scores, not found |
+
+Kept from the phone: DOM order (the rail is reached by Tab after the page), touch sizes, focus rings, safe areas, the result path, the blind score sheet (no extra data on a wide screen). Not built, because the owner chose the smaller scope on 2026-11-10: the `Sheet` as a centred dialog (no screen uses `Sheet`), the event detail split, one-line queue and history rows, a sticky lock pane on review (OI-151). Seen in headless Chrome at 390, 768, 1280, 1366 and 1920 px, light and dark, 200% zoom and reduced motion, not on real laptops, touch laptops or tablets (OI-150).
+
 ## Overall scoring screens (SEMS-18)
 
 As built on branch `feature/SEMS-18-accumulated-vs-percentage-interface`, 2026-11-02. The rule is D51 and FR-SCR-019, FR-SCR-020 and FR-SET-010 in [02-functional-requirements.md](02-functional-requirements.md). The formula and its defaults are ASSUMED (A17 to A20) until SSG and COA confirm them (OI-99). An Accumulated edition looks exactly as before on every surface below.
 
 | Surface | What changed |
 |---|---|
-| SSG "Overall scoring" page (SC-SSG-12) | `/ssg/overall-scoring`, Edition group, between "Editions" and "Tie-break rules" |
+| SSG "Overall scoring" page (SC-SSG-12) | `/organizer/overall-scoring`, Edition group, between "Editions" and "Tie-break rules" |
 | SSG edition list | A toggleable "Overall scoring" badge column, tooltip "Set on the Overall scoring page" |
 | Staff standings (COA, SSG, TVP) | In Percentage mode: a callout, an "Overall score" column and a breakdown by category |
 | SSG dashboard chart | "Official overall score by department" in Percentage mode |
@@ -486,3 +527,68 @@ The page now forgets its cached standings when the Official or Projected tab cha
 The snapshot fields behind this are in [14-public-ranking.md](14-public-ranking.md). Per-category public standings stay Release 2 (SC-PUB-02).
 
 Not verified: the SEMS-18 screens in a real browser, on real phones or on a TV. The Livewire page, the staff pages and widgets and the public page components are covered by tests ([20-testing.md](20-testing.md)).
+
+## Public schedule (SEMS-45)
+
+As built on branch `feature/SEMS-45-add-schedule-page`, 2026-11-12. The rule is D64 and FR-PUB-015 in [02-functional-requirements.md](02-functional-requirements.md). The page is SC-PUB-03 at `/schedule`. The design reuses the Infield tokens with no new ones; see "Schedule lanes" in [../DESIGN.md](../DESIGN.md).
+
+| Part | As built |
+|---|---|
+| Page | Inertia page `Schedule`, a read-only list of every session of the first public candidate edition. A closed edition shows a Final tag. Before a real edition exists the page shows an empty state |
+| Head | Shared `PublicHead.vue` for both public pages. Title "{edition name} schedule" |
+| Days | Grouped by Manila date, "Day N" from `day_number` when set. The page opens on today, else the next day with sessions, else the first day. The selected day is a white bib plate with `aria-pressed` |
+| Filters | Team and category selects, 44 px, run in the browser and kept in the URL query (`day`, `team`, `category`). Unknown values are ignored. No venue filter, TV mode, calendar export or reminders |
+| Row | Time (24-hour, Manila), event as h3, category, venue, duration (end minus start) and teams. "Venue to be announced" and "End time to be announced" fill the gaps |
+| Teams | Listed only when not every team is entered: a bib chip with the code plus the squad name. A line above the list says "All N teams take part unless a session lists its teams." "Teams to be announced" for a scored event with no entry. ", not scored" follows the category of an unscored event |
+| Look | Since the SEMS-45 redesign, the varsity programme of [../DESIGN.md](../DESIGN.md): ink on paper, double programme rules, ticket-stub rows with a dashed perforation, and an ink plate for the chosen day |
+| Wide layout | From 1024 px each row is time, event with its category (and teams when listed), venue in its own column, then the status tags |
+| Markers | Recomputed every 60 s from the clock: Done, Now, Started and gold Up next. A "Rescheduled" tag shows the latest change time made from the first day of the edition. No polling; viewers reload |
+| Navigation | A "Schedule" link in the landing nav (`aria-current="page"` on the schedule), no TV mode link on this page, and a "Public pages" list in the footer |
+| Accessibility | `<time datetime>` on every time, h1 page title, h2 day, h3 event. Motion is transform and opacity only |
+
+Seen in headless Chrome with device emulation at 320, 360, 390, 414, 768, 834, 1024, 1280, 1366, 1440, 1920 and 2560 px, phone and tablet landscape, light and dark, 200% zoom, reduced motion and TV mode at 1920 by 1080: no horizontal scroll, layout shift at most 0.015, no console error, no touch target under 44 px. Not verified: a screen reader, Safari and Firefox, real phones in sunlight, notched safe areas and the venue TV (OI-156).
+
+## Score sheet and consolidation board (SEMS-50)
+
+The owner asked for judging "like MS Excel" when all teams perform at once, and for one COA page that shows the progress and the points of every event (D67). Both follow the COA 2026 workbooks in `docs/coa-excel` (kept out of git, D68).
+
+| Screen | Layout |
+|---|---|
+| Judge score sheet (`/judge/rounds/{id}`, SC-JDG-03) | One sheet in the judge scoreboard style (DESIGN.md, "Judge app: the scoreboard"), laid out by width. From 1024 px it is a ruled table in one panel: a header strip with "Score sheet", the scale and "1/5 entries scored" with a gold bar and the save line, a sticky header row, a frozen first column (position plate, team chip, name), one column per criterion headed by its name and "Out of 10 · 40% of total", under a header line "Score every criterion out of 10, not out of its weight", and "Your total" in large scoreboard numerals over "/100", or "1 of 3 scored" and "Not started" in muted ink. The sheet scrolls inside its panel on long rounds. Below 1024 px each entry is its own panel: position, chip, name and total on top, then one labelled plate per criterion, with no sideways scroll down to 320 px. A score is a white digit plate, an empty score a dashed dark slot, the plate being typed in turns gold. Each cell is a text input with `inputmode="decimal"`, a muted "/10" (the scale maximum) beside it, an accessible name "CEAT Engineering, Technique, out of 10, 40% of total", and `aria-invalid` with an `aria-errormessage` line under a bad cell. One live line under the sheet explains the keys or counts the invalid cells. The review screen (`/judge/rounds/{id}/review`) uses the same layout read only, with a change or score button per entry |
+| COA consolidation board (`/tabulator/consolidation`, SC-COA-08) | Official and Projected tabs, a callout that says what each view counts, then one table: an Event column with the category under it, a Status badge (green for approved and locked, red for rejected, amber for waiting, grey for no result), and one column per team in overall order with "1st, 10.0". A total row closes each category with each team's category place and points, and the last row is the overall standing (with the overall score in a percentage edition). **Judge totals** opens each judge's scores and total for a judged event. The table polls every 10 seconds |
+
+Not done: column resizing, formulas, and range copy and paste. The board exports as CSV, XLSX or PDF since SEMS-53.
+
+### Final deliberation (SEMS-51)
+
+After every scored event is locked, COA runs one final deliberation per edition and records guideline deductions per team and event (D79 to D86). Only a user with `standings.deliberate` (the tabulator role) sees the widget and the controls.
+
+| Screen | Layout |
+|---|---|
+| Final deliberation widget (`/tabulator/dashboard`, sort 5, right after the queue overview) | A full-width callout "Final deliberation: Not started", "In deliberation" or "Finalized", with the status icon and colour. The text says who started or finalized it and when (Manila time) and how many deductions count, or, before the start, the first reason the start is not yet possible ("Chess is not locked. Lock every scored event first."). Actions: **Start final deliberation** (disabled with the blocking reason as tooltip until it can start), **Finalize deliberation** while in deliberation, and **Open the consolidation board** once started. Not polled |
+| Consolidation board (`/tabulator/consolidation`) | A deliberation callout above the view callout. On Projected while in deliberation it reads "Deliberation in progress, deductions not yet official". On Official it reads "N deductions are pending, not yet official". Header actions: **Start final deliberation**, **Record deduction** (event, team, points with at most one decimal, guideline or reason), **Remove deduction** (pick an active deduction, say why), **Deductions** (a modal list such as "BC, Basketball: less 3.0. No formal shoes"), **Finalize deliberation** (a modal that lists every active deduction, a note of at least 20 characters and the button **Finalize and lock**) and **Export** |
+| Board cells with a deduction | "1st, 10.0, less 2.5 = 7.5": place, raw points, deduction and adjusted points. When the adjusted points fall below zero after a reopen the cell ends with ", deductions exceed points". The place never changes. Category total rows, the category place and the overall row use adjusted points |
+
+| Status | Look |
+|---|---|
+| Not started | Neutral gray, pause icon. Start is the only action |
+| In deliberation | Warning colour, scale icon. Record, remove, list and finalize are shown |
+| Finalized | Success colour, lock icon, "Finalized by <name> on <date and time> Manila time". Start, record, remove and finalize are gone. The list stays readable |
+
+Reasons, team names and event names render as text, never as HTML. The board export carries the adjusted cells.
+
+## Exports (SEMS-53)
+
+Every exportable table has a grey **Export** header action (the result monitor has a **Result sheet** row action). It opens a small modal: CSV, Excel or PDF as toggle buttons, PDF first, plus From and To dates on the audit log. **Download** saves the file at once. A refusal shows the usual danger notification. The file holds the columns, rows, order, filters and search the table shows, never hidden or toggled-off columns.
+
+The PDF is one layout in the infield world of DESIGN.md, `resources/views/reports/table.blade.php` with `styles.blade.php`:
+
+- A running header (organisation name in infield green, report and edition on the right) and footer ("SEMS · Generated … by role", the band if any, "Page X of Y") on every page.
+- A rule in the panel accent of the exporting role over an infield green line, then the masthead: the D58 organisation logo (or only the name), the organisation name, the report title in large ink, the subject line (the event of a result sheet), and a stamp: "Official record" in green or the band text in gold.
+- A projected band ("PROJECTED, NOT OFFICIAL") and a rehearsal band ("REHEARSAL") in the gold warning tones, each with one line of explanation.
+- A meta table on the surface tone: edition, filters, rows, generated at (Asia/Manila) and generated by (role label).
+- The table: an infield green header that repeats on every page, zebra rows, no row split across pages, widths balanced from the content, numbers right aligned, rank centred and bold, line breaks kept. An empty table prints "No records".
+- The verification record of a result sheet in a boxed list under the table, and "End of report · N rows".
+
+Portrait for six columns or fewer, landscape above. DejaVu Sans (shipped with DomPDF) renders ñ and accents. Emoji print as missing glyphs (OI-173).
+

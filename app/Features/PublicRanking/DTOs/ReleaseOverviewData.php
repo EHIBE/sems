@@ -18,6 +18,7 @@ final readonly class ReleaseOverviewData
         public bool $isRehearsal,
         public array $waiting,
         public int $releasedCount,
+        public int $withheldCount,
         public ?CarbonImmutable $lastReleasedAt,
         public ?int $snapshotVersion,
         public ?CarbonImmutable $oldestDueAt,
@@ -32,6 +33,6 @@ final readonly class ReleaseOverviewData
 
     public function totalCount(): int
     {
-        return $this->releasedCount + $this->waitingCount();
+        return $this->releasedCount + $this->waitingCount() + $this->withheldCount;
     }
 }

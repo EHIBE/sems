@@ -27,18 +27,18 @@ function verificationWaiveAction(): WaivePhotosAction
 
 it('waives the missing photos with a reason, a decision and an audit row', function (): void {
     $event = VerificationWorld::event();
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     $versionId = VerificationWorld::version($event, photosExpected: 2);
-    VerificationWorld::open($coa, $versionId);
+    VerificationWorld::open($tabulator, $versionId);
 
-    $waived = verificationWaiveAction()->execute($coa, new WaivePhotosData($versionId, 1, VERIFICATION_WAIVER_REASON));
+    $waived = verificationWaiveAction()->execute($tabulator, new WaivePhotosData($versionId, 1, VERIFICATION_WAIVER_REASON));
 
     expect($waived->state)->toBe(VersionState::UnderReview);
 
     $decision = Decision::query()->where('decision', VerificationDecision::PhotoWaived->value)->sole();
 
     expect($decision->result_version_id)->toBe($versionId);
-    expect($decision->decided_by)->toBe($coa->id);
+    expect($decision->decided_by)->toBe($tabulator->id);
     expect($decision->reason)->toBe(VERIFICATION_WAIVER_REASON);
     expect($decision->from_state)->toBe(VersionState::UnderReview);
     expect($decision->to_state)->toBe(VersionState::UnderReview);
@@ -56,7 +56,7 @@ it('waives photos of a result that is still in the queue', function (): void {
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event, photosExpected: 1);
 
-    verificationWaiveAction()->execute(Users::coa(), new WaivePhotosData($versionId, 1, VERIFICATION_WAIVER_REASON));
+    verificationWaiveAction()->execute(Users::tabulator(), new WaivePhotosData($versionId, 1, VERIFICATION_WAIVER_REASON));
 
     expect(Decision::query()->sole()->from_state)->toBe(VersionState::Submitted);
 });
@@ -65,7 +65,7 @@ it('requires a reason', function (?string $reason): void {
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event, photosExpected: 1);
 
-    $exception = Thrown::by(fn (): ResultVersionData => verificationWaiveAction()->execute(Users::coa(), new WaivePhotosData($versionId, 1, $reason)), InvalidDecisionException::class);
+    $exception = Thrown::by(fn (): ResultVersionData => verificationWaiveAction()->execute(Users::tabulator(), new WaivePhotosData($versionId, 1, $reason)), InvalidDecisionException::class);
 
     expect(Problems::errors($exception))->toHaveKey('reason');
     expect(Decision::query()->count())->toBe(0);
@@ -79,7 +79,7 @@ it('has nothing to waive when every expected photo arrived or none was expected'
     $versionId = VerificationWorld::version($event, photosExpected: $expected);
     VerificationWorld::attach($versionId, $received);
 
-    $exception = Thrown::by(fn (): ResultVersionData => verificationWaiveAction()->execute(Users::coa(), new WaivePhotosData($versionId, 1, VERIFICATION_WAIVER_REASON)), InvalidDecisionException::class);
+    $exception = Thrown::by(fn (): ResultVersionData => verificationWaiveAction()->execute(Users::tabulator(), new WaivePhotosData($versionId, 1, VERIFICATION_WAIVER_REASON)), InvalidDecisionException::class);
 
     expect(Problems::errors($exception))->toHaveKey('photos');
     expect(Decision::query()->count())->toBe(0);
@@ -90,11 +90,11 @@ it('has nothing to waive when every expected photo arrived or none was expected'
 
 it('waives the photos of a result only once', function (): void {
     $event = VerificationWorld::event();
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     $versionId = VerificationWorld::version($event, photosExpected: 1);
-    verificationWaiveAction()->execute($coa, new WaivePhotosData($versionId, 1, VERIFICATION_WAIVER_REASON));
+    verificationWaiveAction()->execute($tabulator, new WaivePhotosData($versionId, 1, VERIFICATION_WAIVER_REASON));
 
-    $exception = Thrown::by(fn (): ResultVersionData => verificationWaiveAction()->execute($coa, new WaivePhotosData($versionId, 1, VERIFICATION_WAIVER_REASON)), InvalidDecisionException::class);
+    $exception = Thrown::by(fn (): ResultVersionData => verificationWaiveAction()->execute($tabulator, new WaivePhotosData($versionId, 1, VERIFICATION_WAIVER_REASON)), InvalidDecisionException::class);
 
     expect(Problems::errors($exception))->toHaveKey('photos');
     expect(Decision::query()->where('decision', VerificationDecision::PhotoWaived->value)->count())->toBe(1);
@@ -103,9 +103,9 @@ it('waives the photos of a result only once', function (): void {
 it('makes a member wait while another member holds the claim', function (): void {
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event, photosExpected: 1);
-    VerificationWorld::open(Users::coa(), $versionId);
+    VerificationWorld::open(Users::tabulator(), $versionId);
 
-    Thrown::by(fn (): ResultVersionData => verificationWaiveAction()->execute(Users::coa(), new WaivePhotosData($versionId, 1, VERIFICATION_WAIVER_REASON)), ClaimHeldException::class);
+    Thrown::by(fn (): ResultVersionData => verificationWaiveAction()->execute(Users::tabulator(), new WaivePhotosData($versionId, 1, VERIFICATION_WAIVER_REASON)), ClaimHeldException::class);
 
     expect(Decision::query()->where('decision', VerificationDecision::PhotoWaived->value)->count())->toBe(0);
 });
@@ -114,7 +114,7 @@ it('refuses to waive photos of a result that is no longer waiting for review', f
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event, VersionState::Approved, photosExpected: 1);
 
-    $exception = Thrown::by(fn (): ResultVersionData => verificationWaiveAction()->execute(Users::coa(), new WaivePhotosData($versionId, 1, VERIFICATION_WAIVER_REASON)), VersionConflictException::class);
+    $exception = Thrown::by(fn (): ResultVersionData => verificationWaiveAction()->execute(Users::tabulator(), new WaivePhotosData($versionId, 1, VERIFICATION_WAIVER_REASON)), VersionConflictException::class);
 
     expect(Problems::current($exception))->toBe(['version_number' => 1, 'state' => 'approved']);
 });
@@ -130,4 +130,4 @@ it('refuses every actor but a COA member to waive photos', function (string $nam
     expect($denied)->toHaveCount(1);
     expect($denied[0]['reason'])->toBe('verification.waive_photos');
     expect(Decision::query()->count())->toBe(0);
-})->with(['jpg_admin', 'ssg_officer', 'tvp_staff', 'volunteer', 'system', 'judge']);
+})->with(['admin', 'organizer', 'publication', 'volunteer', 'system', 'judge']);

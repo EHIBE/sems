@@ -13,7 +13,7 @@ final readonly class StandingEventInput
 {
     /**
      * @param  array<int, int>  $tenthsByRank  Points table in integer tenths keyed by rank from 1
-     * @param  array<int, int>  $departmentByEntry  Department id keyed by event entry id
+     * @param  array<int, int>  $teamByEntry  Team id keyed by event entry id
      * @param  array<int, EntryResultData>  $entries  Entries of the counted version
      * @param  array<int, EntryResultData>  $previousEntries  Entries of the version published before a correction, otherwise empty
      */
@@ -25,7 +25,7 @@ final readonly class StandingEventInput
         public TiePolicy $tiePolicy,
         public ForfeitPolicy $forfeitPolicy,
         public array $tenthsByRank,
-        public array $departmentByEntry,
+        public array $teamByEntry,
         public int $versionId,
         public int $versionNumber,
         public bool $corrected,

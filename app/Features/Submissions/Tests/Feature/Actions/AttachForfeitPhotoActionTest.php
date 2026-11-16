@@ -144,7 +144,7 @@ it('refuses the staff roles', function (Role $role): void {
     Thrown::by(fn () => app(AttachForfeitPhotoAction::class)->execute($actor, new AttachForfeitPhotoData($reportId, PhotoFiles::jpeg())), ForbiddenException::class);
 
     expect(AuditRows::all('auth.denied'))->toHaveCount(1);
-})->with([Role::JpgAdmin, Role::SsgOfficer, Role::CoaMember, Role::TvpStaff]);
+})->with([Role::Admin, Role::Organizer, Role::Tabulator, Role::Publication]);
 
 it('removes the stored file when the audit row cannot be written', function (): void {
     [, $volunteer, $reportId] = forfeitPhotoWorld();

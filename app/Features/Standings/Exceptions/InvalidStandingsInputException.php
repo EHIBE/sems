@@ -9,11 +9,11 @@ use App\Shared\Core\Problems\ProblemType;
 
 final class InvalidStandingsInputException extends ProblemException
 {
-    public static function duplicateDepartment(int $departmentId): self
+    public static function duplicateTeam(int $teamId): self
     {
         return new self(
-            "Department {$departmentId} appears more than once in the standings input.",
-            ['rule' => 'duplicate_department', 'department_id' => $departmentId],
+            "Team {$teamId} appears more than once in the standings input.",
+            ['rule' => 'duplicate_team', 'team_id' => $teamId],
         );
     }
 
@@ -36,16 +36,16 @@ final class InvalidStandingsInputException extends ProblemException
     public static function unknownEntry(int $eventId, int $entryId): self
     {
         return new self(
-            "Entry {$entryId} of event {$eventId} belongs to no department of the standings input.",
+            "Entry {$entryId} of event {$eventId} belongs to no team of the standings input.",
             ['rule' => 'unknown_entry', 'event_id' => $eventId, 'entry_id' => $entryId],
         );
     }
 
-    public static function unknownDepartment(int $eventId, int $departmentId): self
+    public static function unknownTeam(int $eventId, int $teamId): self
     {
         return new self(
-            "Department {$departmentId} of event {$eventId} is not in the standings input.",
-            ['rule' => 'unknown_department', 'event_id' => $eventId, 'department_id' => $departmentId],
+            "Team {$teamId} of event {$eventId} is not in the standings input.",
+            ['rule' => 'unknown_team', 'event_id' => $eventId, 'team_id' => $teamId],
         );
     }
 
@@ -68,7 +68,7 @@ final class InvalidStandingsInputException extends ProblemException
     public static function invalidDecision(int $decisionId): self
     {
         return new self(
-            "Tie decision {$decisionId} does not order exactly the departments it names.",
+            "Tie decision {$decisionId} does not order exactly the teams it names.",
             ['rule' => 'invalid_decision', 'decision_id' => $decisionId],
         );
     }

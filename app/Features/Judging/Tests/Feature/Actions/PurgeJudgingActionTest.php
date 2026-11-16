@@ -35,7 +35,7 @@ function judgingFullScene(int $editionId, string $prefix): Scene
     JudgingFlow::scoreAndLock($scene, $scene->seat(0), $scene->roundId(), [9000, 8000, 7000]);
     JudgingFlow::scoreAndLock($scene, $scene->seat(1), $scene->roundId(), [9000, 8000, 7000]);
     resolve(EnterJudgeScoresForAbsentJudgeAction::class)->execute(
-        JudgingWorld::coa(),
+        JudgingWorld::tabulator(),
         new EnterScoresData($scene->seat(2)->assignmentId, $scene->roundId(), $scene->scoresPerEntry([9000, 8000, 7000]), 'The paper tally is attached.', TallyPhotos::jpeg()),
     );
     UnlockRequestFactory::new()->forAssignment($scene->seat(0)->assignmentId)->forRound($scene->roundId())->createOne();

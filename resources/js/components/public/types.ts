@@ -4,10 +4,10 @@ export interface ColorTokens {
     outline: string | null;
 }
 
-export interface Department {
+export interface Team {
     code: string;
     name: string;
-    team_name: string;
+    squad_name: string;
     colors: ColorTokens;
 }
 
@@ -15,7 +15,7 @@ export type ScoringMethod = 'accumulated' | 'percentage';
 
 export interface StandingRow {
     rank: number;
-    department: Department;
+    team: Team;
     points: number;
     score_percent: number | null;
     gold: number;
@@ -39,6 +39,16 @@ export interface RecentResult {
     previous_ranks: RankLine[];
 }
 
+export interface HistoryPoint {
+    code: string;
+    points: number;
+}
+
+export interface HistoryDay {
+    day: string;
+    points: HistoryPoint[];
+}
+
 export interface Snapshot {
     edition: { name: string; year: number };
     generated_at: string;
@@ -47,5 +57,6 @@ export interface Snapshot {
     scoring_method: ScoringMethod;
     standings: StandingRow[];
     recent: RecentResult[];
+    history: HistoryDay[];
     notes: string[];
 }

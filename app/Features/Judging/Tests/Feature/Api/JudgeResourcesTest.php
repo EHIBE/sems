@@ -144,7 +144,7 @@ it('serialises the nested objects of a judge round as the documentation lists th
     $round = judgingResourceArray($resources[JudgeRoundResource::class][0]);
     $scores = judgingResourceArray($resources[JudgeScoresResource::class][0]);
 
-    expect(array_keys(JudgeApi::arrayOf(JudgeApi::arrayOf($round['entries'])[0])))->toBe(['id', 'department_code', 'department_name', 'order']);
+    expect(array_keys(JudgeApi::arrayOf(JudgeApi::arrayOf($round['entries'])[0])))->toBe(['id', 'team_code', 'team_name', 'order']);
     expect(array_keys(JudgeApi::arrayOf(JudgeApi::arrayOf($round['criteria'])[0])))->toBe(['id', 'name', 'weight']);
     expect(array_keys(JudgeApi::arrayOf($round['scale'])))->toBe(['min', 'max', 'step']);
     expect(array_keys(JudgeApi::arrayOf($round['lock'])))->toBe(['locked', 'locked_at']);
@@ -154,7 +154,7 @@ it('serialises the nested objects of a judge round as the documentation lists th
 it('never lets any judge endpoint show another judge, a rank, a total, progress or a verification state', function (): void {
     $scene = JudgingWorld::scene();
     JudgingFlow::everyoneLocks($scene, $scene->roundId(), [9000, 8000, 7000]);
-    resolve(UnlockJudgeRoundAction::class)->execute(JudgingWorld::coa(), new UnlockRoundData($scene->seat(1)->assignmentId, $scene->roundId(), 'The judge mixed up two entries.'));
+    resolve(UnlockJudgeRoundAction::class)->execute(JudgingWorld::tabulator(), new UnlockRoundData($scene->seat(1)->assignmentId, $scene->roundId(), 'The judge mixed up two entries.'));
     $token = JudgingWorld::token($scene->seat(0));
     $responses = [
         ['allowed' => ['assignment_id'], 'response' => JudgeApi::json('GET', JudgeApi::url('api.judge.assignments'), $token)],

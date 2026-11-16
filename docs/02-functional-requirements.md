@@ -4,9 +4,9 @@
 |---|---|
 | Topic | What each module must do, as numbered requirements with acceptance criteria |
 | Answers | What a feature must do and at which priority. Which scenario proves it. Which decision or open item shapes it |
-| Owns IDs | `FR-ACC-001` to `FR-AUD-005` (176 requirements across 13 modules) |
+| Owns IDs | `FR-ACC-001` to `FR-AUD-005` (183 requirements across 13 modules) |
 | Related | [01-prd.md](01-prd.md) (scope), [03-non-functional-requirements.md](03-non-functional-requirements.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [20-testing.md](20-testing.md) |
-| Status | Checked against the code 2026-11-01. FR-SCR-019, FR-SCR-020 and FR-SET-010 added on 2026-11-02 (SEMS-18). FR-PUB-014 added on 2026-11-03 (SEMS-19). A row says "As built" where the code differs. History in [30-change-log.md](30-change-log.md) sections L, N and O |
+| Status | Checked against the code 2026-11-01. FR-SCR-019, FR-SCR-020 and FR-SET-010 added on 2026-11-02 (SEMS-18). FR-PUB-014 added on 2026-11-03 (SEMS-19). As built notes on FR-VOL-020, FR-VER-018 and FR-TVP-003 added on 2026-11-06 (SEMS-20). FR-ACC-004 and the panel paths renamed on 2026-11-09 (SEMS-33, D55, D57). FR-VER-005 and FR-PUB-002 as built on 2026-11-10 (SEMS-34, D59). FR-ACC-002, FR-ACC-009 and FR-EVT-011 moved to COA on 2026-11-12 (SEMS-44, D63). FR-PUB-015 added on 2026-11-12 (SEMS-45, D64). FR-SCR-021, FR-SCR-022 and FR-VER-019 to FR-VER-022 added, FR-SCR-003 and FR-SCR-010 reworded, on 2026-11-15 (SEMS-51, D79 to D86). A row says "As built" where the code differs. History in [30-change-log.md](30-change-log.md) sections L, N, O, R and W |
 
 Priority labels: **M** = MVP, **R2** = Release 2, **S** = Stretch. Detail for data fields lives in [07-data-model.md](07-data-model.md). IDs follow `FR-<MODULE>-<number>` and are stable. Each Gherkin scenario has one named Pest test ([20-testing.md](20-testing.md)).
 
@@ -18,16 +18,16 @@ Priority labels: **M** = MVP, **R2** = Release 2, **S** = Stretch. Detail for da
 | ID | Requirement | Pri |
 |---|---|---|
 | FR-ACC-001 | JPG creates staff accounts for SSG, COA, TVP and JPG users and assigns exactly one role each | M |
-| FR-ACC-002 | SSG creates and deactivates volunteer accounts (name, username, initial password or invite, optional department) | M |
+| FR-ACC-002 | COA creates, edits, deactivates and reactivates volunteer accounts (name, username, initial password or invite, optional department), in the tabulator panel. JPG may by policy. SSG may not (D63) | M |
 | FR-ACC-003 | Judges are identity records, not user accounts. Each judge has a handle (for example `HYS-J03`) and a PIN per event | M |
-| FR-ACC-004 | Panel access is decided by role in `canAccessPanel`. Roles: `jpg_admin`, `ssg_officer`, `coa_member`, `tvp_staff` | M |
+| FR-ACC-004 | Panel access is decided by role in `canAccessPanel`. Roles: `super_admin` and `admin` (admin panel), `organizer`, `tabulator`, `publication` (D55, D57) | M |
 | FR-ACC-005 | Volunteers authenticate to the volunteer PWA and receive a Sanctum token with ability `volunteer` and expiry of 14 days | M |
 | FR-ACC-006 | Judges authenticate with handle + PIN and receive a token for the one event whose PIN matches, with ability `judge:event:{id}` and expiry at event end plus 6 hours, stored in UTC (D32, D42) | M |
 | FR-ACC-007 | 5 consecutive failed PIN attempts per judge handle lock the handle for 15 minutes. The response is the same for real and unknown handles. SSG or JPG can unlock and reset (D32) | M |
 | FR-ACC-008 | Initial passwords are generated, shown once, and must be changed at first login | M |
-| FR-ACC-009 | SSG and JPG can reset volunteer passwords without email. COA and TVP staff reset through JPG | M |
+| FR-ACC-009 | COA and JPG can reset volunteer passwords without email. SSG, COA and TVP staff reset through JPG (D63) | M |
 | FR-ACC-010 | Deactivating an account revokes all its tokens, ends its sessions and rotates its remember token. The routes that sit outside the panels and use a web session or staff token (`/broadcasting/auth`, `/staff/attachments/{attachment}`) refuse a deactivated account, or one that must change its password, with 403 (ADR-41, ADR-43) | M |
-| FR-ACC-011 | Filament's built-in two-factor sign-in is enabled for `jpg_admin`, `ssg_officer` and `coa_member` (D34). Filament 5.10.1 ships `multiFactorAuthentication()` with app and email providers. Spike S6 confirms the setup | R2 |
+| FR-ACC-011 | Filament's built-in two-factor sign-in is enabled for `admin`, `organizer` and `tabulator` (D34). Filament 5.10.1 ships `multiFactorAuthentication()` with app and email providers. Spike S6 confirms the setup | R2 |
 | FR-ACC-012 | Idle session timeout for panels: 120 minutes | M |
 | FR-ACC-013 | Bulk volunteer import from CSV | R2 |
 
@@ -36,7 +36,7 @@ Priority labels: **M** = MVP, **R2** = Release 2, **S** = Stretch. Detail for da
 ```gherkin
 Scenario: Volunteer is locked out of other panels
   Given a user with role volunteer
-  When they open /coa or /ssg in a browser
+  When they open /tabulator or /organizer in a browser
   Then they receive a 403 page and no panel data is loaded
 
 Scenario: Judge PIN lockout
@@ -64,7 +64,7 @@ Scenario: Judge PIN lockout
 | FR-EVT-008 | Event entries: by default one entry per department. SSG can exclude a department (no participant) or add several entries for one department. Once the event has any result version or forfeit report, entries cannot be added, restored, relabelled or removed (422), and once its final ranking is approved they cannot change at all (403, FR-EVT-019) | M |
 | FR-EVT-009 | Points table per event: rank number to points. Validation: ranks contiguous from 1, points non-negative, non-increasing | M |
 | FR-EVT-010 | Copy points table from another event | M |
-| FR-EVT-011 | Assign one or more volunteers per event, one marked primary | M |
+| FR-EVT-011 | COA assigns one or more volunteers per event, one marked primary, on the Volunteers tab of the tabulator event page (D63) | M |
 | FR-EVT-012 | Assign judges and set criteria for judged events ([judging rules](10-judging-rules.md)) | M |
 | FR-EVT-013 | Marking an event `is_scored = false` keeps it on the schedule without result entry (ceremonies, masses) | M |
 | FR-EVT-014 | Reschedule a session. Writes a change-log row and notifies the SSG officers, the assigned volunteers and judges, COA and TVP | M |
@@ -100,14 +100,14 @@ Full rules are in [scoring rules](09-scoring-rules.md).
 |---|---|---|
 | FR-SCR-001 | Support three formats: `rank_points`, `round_robin`, `rubric` (decision D9) | M for `rank_points` and `rubric`, R2 for `round_robin` |
 | FR-SCR-002 | An event has zero or more rounds. Round results are stored, verified through the same COA state machine and shown to staff, but never change standings and are not shown publicly (D12, D28) | M |
-| FR-SCR-003 | The event's final ranking is the only input to standings | M |
+| FR-SCR-003 | The event's final ranking is the only input to standings, together with the finalized deductions of the final deliberation (FR-SCR-021, D81) | M |
 | FR-SCR-004 | Points per entry = points table value for its final rank, after tie and forfeit policies | M |
 | FR-SCR-005 | Tie policy per event: `average`, `share_higher`, `share_lower`. Default `average` (ASSUMED, open item OI-05) | M |
 | FR-SCR-006 | Forfeit and disqualification: entry status `forfeit`, `disqualified` or `no_show`, points 0 and no rank, listed after the competing entries. Remaining entries are re-ranked contiguously under the `close_gap` policy (ASSUMED, OI-06) | M |
 | FR-SCR-007 | A volunteer can report a forfeit. The status becomes official only when COA approves (D10) | M |
 | FR-SCR-008 | COA can set `disqualified` with a required reason | M |
 | FR-SCR-009 | COA can change rank or score of a submitted result with a required reason (D11) | M |
-| FR-SCR-010 | Standings are a pure function of the official result versions (state Approved or Locked). Recomputing twice gives the same output | M |
+| FR-SCR-010 | Standings are a pure function of the official result versions (state Approved or Locked) and the deductions that apply to the view (FR-SCR-022). Recomputing twice gives the same output | M |
 | FR-SCR-011 | Two staff standings views: official (Approved or Locked) and projected (adds Submitted and Under review, labeled). The public page uses a third, released view | M |
 | FR-SCR-012 | Tie-break rule list per edition, ordered, set by SSG (D14). Rule types in [scoring rules](09-scoring-rules.md) | M |
 | FR-SCR-013 | Unresolved tie after the rule list is shown as "Tied" and flagged to COA for a manual decision | M |
@@ -118,6 +118,8 @@ Full rules are in [scoring rules](09-scoring-rules.md).
 | FR-SCR-018 | Raw score is optional for rank events and stored for display | M |
 | FR-SCR-019 | Overall scoring method per edition: `accumulated` (default, the sum of event points) or `percentage` (each category is worth a set share of 100 percent). Raw points, medals and events counted are still computed and shown. The method and weights follow FR-SCR-003 and FR-SCR-010 (D51, ASSUMED A17 to A20) | M |
 | FR-SCR-020 | Percentage formula, edge rules and ranking ([scoring rules](09-scoring-rules.md) "Overall standings"): a category adds weight times points over the category leader's points, rounded half up to 0.01 percent. The `total_points` tie-break rule (FR-SCR-012) compares the overall score, and equal scores fall to the rest of the list or to "Tied" (FR-SCR-013). As built the formula is ASSUMED (OI-99) | M |
+| FR-SCR-021 | Adjusted points: a team's points in an event are its raw points less its active deductions in that event. Raw points never change. Adjusted points feed the team total, category points, the `accumulated` total, the `percentage` overall score and the `category_points` tie-break rule. Places, medals, events counted and tie decisions do not change. Adjusted points can go below zero (D81) | M |
+| FR-SCR-022 | Deductions per view: Projected applies every active deduction while the deliberation is In deliberation. Official and Released apply them only once it is Finalized. A deduction for an event a view does not count is left out of that view (D82) | M |
 
 ## Volunteer PWA (FR-VOL)
 
@@ -145,7 +147,7 @@ Full rules are in [scoring rules](09-scoring-rules.md).
 | FR-VOL-017 | Large tap targets (44 px minimum), high contrast, works at 360 px width | M |
 | FR-VOL-018 | If the same event is open by two volunteers, the second sees a "someone else submitted" notice | M |
 | FR-VOL-019 | Schedule change badge on affected events | M |
-| FR-VOL-020 | Install prompt and a one-page install guide for Android and iOS | R2 |
+| FR-VOL-020 | Install prompt and a one-page install guide for Android and iOS. As built both apps already have an install prompt (`frontend/apps/volunteer/src/shared/installPrompt.ts`, `frontend/apps/judge/src/shared/install.ts`). The one-page install guide does not exist, and whether it is still needed is OI-117 | R2 |
 
 **Acceptance criteria**
 
@@ -180,16 +182,16 @@ The combining formulas are not decided (open item OI-01, OI-02). The engine must
 | FR-JDG-001 | SSG marks an event judged. The system auto-creates its judging setup (FR-EVT-017) | M |
 | FR-JDG-002 | SSG sets the number of judges and creates judge records (name, handle, optional org). A random 6-digit PIN is generated per judge per event and shown once. A printable PIN card is available | M |
 | FR-JDG-003 | SSG defines criteria (name and weight) and one scale for the event (minimum, maximum and step). Weights must total 100. Validation blocks save otherwise | M |
-| FR-JDG-004 | Combine method per event: `average`, `rank_sum`, `trimmed_mean`. Every event shows "Method: not set" until SSG sets it, and tabulation is refused while it is not set (JR-05). `average` ships in MVP, the other two in R2 | M, R2 |
+| FR-JDG-004 | Combine method per event: `average`, `rank_sum`, `trimmed_mean`. Every event shows "Method: not set" until SSG sets it, and tabulation is refused while it is not set (JR-05). `average` ships in MVP and `rank_sum` since SEMS-50 (D67). `trimmed_mean` stays R2 | M, R2 |
 | FR-JDG-005 | Judge logs in with handle + PIN (FR-ACC-006) | M |
 | FR-JDG-006 | Judge sees only events assigned to them and only their own scores (decision D8) | M |
 | FR-JDG-007 | Entry list per round with order of performance (SSG sets the order) | M |
-| FR-JDG-008 | Score entry per criterion with range validation and a running weighted total | M |
+| FR-JDG-008 | Score entry per criterion with range validation and a running weighted total. Since SEMS-50 the round opens on a score sheet that holds every entry of the round in one table, one row per entry and one column per criterion, so a judge can score entries that perform at the same time (D67) | M |
 | FR-JDG-009 | Draft scores save locally and to the server when online | M |
 | FR-JDG-010 | Review screen, then **Lock and submit**. After lock the judge cannot edit | M |
 | FR-JDG-011 | Unlock only by COA, with a required reason and an audit entry. SSG may request an unlock through a request record (OI-27) | M |
 | FR-JDG-012 | When all assigned judges have locked a round, the system tabulates it by the event's method and places it in the COA queue. A judged event's only judged round yields its final ranking | M |
-| FR-JDG-013 | Partial progress ("3 of 5 judges locked") is visible to SSG, COA and TVP. Judges never see progress of other judges | M |
+| FR-JDG-013 | Partial progress ("3 of 5 judges locked") is visible to SSG, COA and TVP. Judges never see progress of other judges. Since SEMS-50 COA also sees it per event on the consolidation board (D67) | M |
 | FR-JDG-014 | Judges cannot see other judges' scores at any time (decision D8). The API must not return them to a judge token | M |
 | FR-JDG-015 | Per-judge scores are visible to SSG, COA and TVP, labeled by judge handle. This follows D8 ("TVP sees all, same as SSG"). Whether COA must see the handle next to the score is OI-20 | M |
 | FR-JDG-016 | COA can enter or correct a judge's scores from a paper tally if a judge cannot use the app, with reason, photo and audit entry | M |
@@ -232,7 +234,7 @@ Scenario: Auto-tabulation
 | FR-VER-002 | Filters: category, event, status, volunteer | M |
 | FR-VER-003 | **Open** puts a result in Under Review and shows who claimed it. A claim expires after 10 minutes without action | M |
 | FR-VER-004 | Detail view shows submitted data next to the score-sheet photos with zoom and rotate | M |
-| FR-VER-005 | **Approve** sets the result Approved, computes release time, recalculates standings, notifies | M |
+| FR-VER-005 | **Approve** sets the result Approved, computes release time, recalculates standings, notifies. As built (SEMS-34, D59) the approve, correct and approve, and forfeit or disqualify modals of a final ranking have a checkbox **Publish after the release delay**, ticked by default. Unticked, the result is approved without a release time: it counts in the staff standings and is never published until the tabulator uses **Publish now** | M |
 | FR-VER-006 | **Reject** requires a reason of at least 10 characters. The result goes back to the volunteer | M |
 | FR-VER-007 | **Correct and approve** lets COA edit ranks, scores and statuses. A required reason and a before/after diff are stored. The volunteer is notified of the change | M |
 | FR-VER-008 | **Forfeit or disqualify** an entry with reason (D10) | M |
@@ -245,7 +247,11 @@ Scenario: Auto-tabulation
 | FR-VER-015 | SLA alert when any queue item is older than the threshold (default 30 minutes). Alert goes to COA channels | M |
 | FR-VER-016 | Champion certification view: final standings, per-category tables, audit summary, sign-off record | R2 |
 | FR-VER-017 | Dual sign-off setting `require_second_approver` (default off) | S |
-| FR-VER-018 | COA can attach a note visible to SSG and TVP on any result | M |
+| FR-VER-018 | COA can attach a note visible to SSG and TVP on any result. As built `AddNoteAction` stores the note as a `verification_decisions` row of type `note` with a `result.note_added` audit row, added from the COA review page, and SSG and TVP read it on their verification activity pages, built on the COA activity feed (`VerificationActivityPageBase`) | M |
+| FR-VER-019 | **Final deliberation** per edition, run by `tabulator` only (ability `standings.deliberate`): Not started, In deliberation, Finalized. **Start** needs an active edition with at least one scored event, every scored event locked, and no deliberation yet. Finalized is permanent (D79) | M |
+| FR-VER-020 | **Record deduction** while In deliberation: one team in one event, points in tenths greater than 0, a reason of 10 to 500 characters. The team must have a place in the official final ranking of the event, and the active deductions of a team in an event never exceed its official raw points there. **Remove deduction** is soft, needs a reason of 10 to 500 characters and only works while In deliberation. There is no edit (D80) | M |
+| FR-VER-021 | **Finalize deliberation** needs a note of at least 20 characters, re-checks that every scored event is locked and refuses while any team's deductions in an event exceed its official points, naming each. It recomputes the official, projected and released standings (D83, D84) | M |
+| FR-VER-022 | Closing an edition, real or rehearsal, is refused while its deliberation is In deliberation. A reopen stays allowed during deliberation (D83) | M |
 
 **Acceptance criteria**
 
@@ -266,7 +272,7 @@ Scenario: Correction keeps history
   And the audit log holds the diff and the reason
 
 Scenario: Non-COA cannot verify
-  Given a user with role tvp_staff
+  Given a user with role publication
   When they POST to the approve endpoint or call the Filament approve action
   Then the server returns 403 and writes a denied-access audit entry
 ```
@@ -277,7 +283,7 @@ Scenario: Non-COA cannot verify
 |---|---|---|
 | FR-TVP-001 | Live feed of every submission and status change with badges: Submitted, Under review, Verified, Corrected after verification | M |
 | FR-TVP-002 | Event result detail with a **Copy summary** button that produces caption-ready text (event, category, ranks, points if verified, status line) | M |
-| FR-TVP-003 | A persistent banner on unverified results: "Unverified. Can change." | M |
+| FR-TVP-003 | A persistent banner on unverified results: "Unverified. Can change." As built the TVP result feed (`ResultFeedResource`) shows the text in a per-row "Note" column instead of a banner. Whether that satisfies the requirement is OI-118 | M |
 | FR-TVP-004 | Filters by category, day and status | M |
 | FR-TVP-005 | Read-only. No write endpoint is reachable from the TVP role except its own notification preferences and the posted marker | M |
 | FR-TVP-006 | Overall projected standings view with a label that it includes unverified results | M |
@@ -289,7 +295,7 @@ Scenario: Non-COA cannot verify
 | ID | Requirement | Pri |
 |---|---|---|
 | FR-PUB-001 | Shows overall standings per department: rank, points, gold, silver, bronze counts, events counted | M |
-| FR-PUB-002 | Shows only results Approved and past `release_at`. Enforced when the snapshot is built, not in the browser | M |
+| FR-PUB-002 | Shows only results Approved and past `release_at`. Enforced when the snapshot is built, not in the browser. A result approved without publication has no `release_at` and is never shown until the tabulator publishes it (D59) | M |
 | FR-PUB-003 | Shows "Last updated" in Asia/Manila time | M |
 | FR-PUB-004 | Shows a list of recently released final rankings (event, ranks, release time). Round results are not shown (D28) | M |
 | FR-PUB-005 | A corrected result shows a "Corrected" tag and time | M |
@@ -302,6 +308,7 @@ Scenario: Non-COA cannot verify
 | FR-PUB-012 | No login, no personal data, no judge identities, no volunteer names | M |
 | FR-PUB-013 | Works if PHP or the database is down: nginx serves the cached page shell and the last good snapshot (D27) | M |
 | FR-PUB-014 | A saved change to a department's code, name, team name or colours, or to a category name, republishes the public snapshot at once with the identity refreshed and every released number unchanged (D52) | M |
+| FR-PUB-015 | A read-only public schedule page at `/schedule` (D64). It lists each session with date, start time, duration, event, category, venue and the teams entered in the event, grouped by day, with team and category filters in the browser. Only allow-listed fields are sent: no `participant_names`, staff, judge or volunteer names, user ids, result states or change actors (PUB-09). It shows the active real edition, else the newest closed real edition with a Final tag, never a rehearsal edition. Empty states: no real edition yet, an edition with no sessions, and a filter with no match. A rescheduled session shows a Rescheduled tag with the time of its latest change | M |
 
 ## JPG technical admin panel (FR-JPG)
 
@@ -341,10 +348,10 @@ Detail in [notifications](13-notifications.md).
 
 | ID | Requirement | Pri |
 |---|---|---|
-| FR-RPT-001 | Official results PDF: standings, per-event results with verification stamps | R2 |
-| FR-RPT-002 | Standings Excel workbook | R2 |
-| FR-RPT-003 | Per-event result sheet PDF | R2 |
-| FR-RPT-004 | Audit log export (CSV) | R2 |
+| FR-RPT-001 | Official results PDF: standings, per-event results with verification stamps. Built in SEMS-53: the standings, consolidation board and result sheet export as PDF with the official header and the projected or rehearsal band (D69, D71) | R2, built |
+| FR-RPT-002 | Standings Excel workbook. Built in SEMS-53 as an XLSX of the standings view on screen, typed numbers and a frozen header (D69) | R2, built |
+| FR-RPT-003 | Per-event result sheet PDF. Built in SEMS-53 from the tabulator review page and the organizer result monitor, with the ranking and the verification stamps (D70) | R2, built |
+| FR-RPT-004 | Audit log export (CSV). Built in SEMS-53 for `tabulator` only, CSV, XLSX or PDF, for a date range of at most 31 days in the current edition (D72) | R2, built |
 | FR-RPT-005 | Champion certification page (FR-VER-016) | R2 |
 | FR-RPT-006 | Backup copy of all score-sheet photos as a zip per day | R2 |
 
@@ -387,5 +394,5 @@ Scenario: Overall scoring locks after an approved result
 | FR-AUD-001 | Append-only audit table. Application code has no update or delete path. The database user for the app has no UPDATE or DELETE grant on it where hosting allows | M |
 | FR-AUD-002 | Fields: id, edition, actor type and id, action, subject type and id, before, after, reason, ip, user agent, occurred at | M |
 | FR-AUD-003 | Hash chain: each row stores a hash of its content plus the previous row's hash. A nightly check command verifies the chain | S |
-| FR-AUD-004 | Filterable audit viewer for COA and JPG, export for COA | M for viewer, R2 for export |
+| FR-AUD-004 | Filterable audit viewer for COA and JPG, export for COA. The export is built in SEMS-53 (FR-RPT-004) | M for viewer, R2 for export (built) |
 | FR-AUD-005 | Audit entries are written inside the same transaction as the change they describe | M |

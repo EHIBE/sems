@@ -107,7 +107,7 @@ describe('sync engine: ordering of a result (OFF-08)', () => {
         const forfeit = await h.engine.outbox.enqueue({
             kind: 'forfeit',
             eventId: 42,
-            payload: { department_id: 3 },
+            payload: { team_id: 3 },
         });
 
         await h.engine.syncNow();
@@ -171,7 +171,7 @@ describe('sync engine: ordering of a result (OFF-08)', () => {
         const forfeit = await h.engine.outbox.enqueue({
             kind: 'forfeit',
             eventId: 42,
-            payload: { department_id: 3 },
+            payload: { team_id: 3 },
         });
         await h.engine.outbox.enqueue({
             kind: 'forfeit_attachment',

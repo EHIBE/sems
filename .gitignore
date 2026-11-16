@@ -34,7 +34,11 @@ yarn-error.log
 /.zed
 /.agents
 /.amp
-/.claude
+/.claude/*
+!/.claude/agents/
+!/.claude/skills/
+/.claude/skills/*
+!/.claude/skills/sems-*/
 /.cursor
 /.factory
 /.grok
@@ -43,6 +47,9 @@ yarn-error.log
 /.pi
 /.mcp.json
 /AGENTS.md
+/CLAUDE.md
+/docs/prompts
+/docs/coa-excel
 /boost.json
 /opencode.json
 /opencode.jsonc

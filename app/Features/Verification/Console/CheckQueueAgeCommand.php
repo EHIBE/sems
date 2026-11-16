@@ -12,7 +12,7 @@ final class CheckQueueAgeCommand extends Command
 {
     protected $signature = 'sems:verification:check-queue-age';
 
-    protected $description = 'Alert COA when the oldest waiting result is older than the queue age threshold';
+    protected $description = 'Alert the tabulators when the oldest waiting result is older than the queue age threshold';
 
     public function handle(CheckQueueAgeAction $action): int
     {

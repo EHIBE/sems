@@ -6,7 +6,7 @@ namespace App\Features\Accounts\Tests\Support;
 
 use App\Features\Accounts\DTOs\NewStaffUserData;
 use App\Features\Accounts\Models\User;
-use App\Features\Directory\Contracts\DepartmentList;
+use App\Features\Directory\Contracts\TeamList;
 use App\Shared\Authorization\Role;
 use App\Shared\Support\Clock;
 use Carbon\CarbonImmutable;
@@ -33,25 +33,26 @@ final class AccountsTestSupport
         $factory = User::factory();
 
         return match ($role) {
-            Role::JpgAdmin => $factory->jpgAdmin()->create(),
-            Role::SsgOfficer => $factory->ssgOfficer()->create(),
-            Role::CoaMember => $factory->coaMember()->create(),
-            Role::TvpStaff => $factory->tvpStaff()->create(),
+            Role::SuperAdmin => $factory->superAdmin()->create(),
+            Role::Admin => $factory->admin()->create(),
+            Role::Organizer => $factory->organizer()->create(),
+            Role::Tabulator => $factory->tabulator()->create(),
+            Role::Publication => $factory->publication()->create(),
             Role::Volunteer => $factory->volunteer()->create(),
         };
     }
 
-    public static function newStaff(Role $role = Role::CoaMember, string $username = 'coa.one', string $email = 'coa.one@example.test'): NewStaffUserData
+    public static function newStaff(Role $role = Role::Tabulator, string $username = 'coa.one', string $email = 'coa.one@example.test'): NewStaffUserData
     {
-        return new NewStaffUserData('Coa One', $username, $email, $role);
+        return new NewStaffUserData('Tabulator One', $username, $email, $role);
     }
 
-    public static function department(string $code = 'BC'): int
+    public static function team(string $code = 'BC'): int
     {
-        return DB::table('departments')->insertGetId([
+        return DB::table('teams')->insertGetId([
             'code' => $code,
             'name' => $code.' College',
-            'team_name' => $code.' Team',
+            'squad_name' => $code.' Team',
             'color_fill' => '#C8102E',
             'color_text' => '#FFFFFF',
             'created_at' => now(),
@@ -59,9 +60,9 @@ final class AccountsTestSupport
         ]);
     }
 
-    public static function bindDepartments(): void
+    public static function bindTeams(): void
     {
-        app()->instance(DepartmentList::class, new DatabaseDepartmentList);
+        app()->instance(TeamList::class, new DatabaseTeamList);
     }
 
     /**

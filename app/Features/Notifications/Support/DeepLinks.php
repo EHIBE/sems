@@ -21,16 +21,16 @@ final readonly class DeepLinks
     private function path(RecipientGroup $group, NotificationType $type, LinkTarget $target): string
     {
         return match ($group) {
-            RecipientGroup::Coa => $this->coa($type, $target),
-            RecipientGroup::Ssg => $this->ssg($type),
-            RecipientGroup::Tvp => $this->tvp($type),
-            RecipientGroup::Jpg => '/jpg',
+            RecipientGroup::Tabulator => $this->tabulator($type, $target),
+            RecipientGroup::Organizer => $this->organizer($type),
+            RecipientGroup::Publication => $this->publication($type),
+            RecipientGroup::Admin => '/admin',
             RecipientGroup::Volunteer, RecipientGroup::AssignedVolunteers => $target->eventId === null ? '/volunteer' : '/volunteer/events/'.$target->eventId,
             RecipientGroup::Judge, RecipientGroup::AssignedJudges => $target->roundId === null ? '/judge' : '/judge/rounds/'.$target->roundId,
         };
     }
 
-    private function coa(NotificationType $type, LinkTarget $target): string
+    private function tabulator(NotificationType $type, LinkTarget $target): string
     {
         return match ($type) {
             NotificationType::ResultSubmitted,
@@ -40,19 +40,19 @@ final readonly class DeepLinks
             NotificationType::ResultRejected,
             NotificationType::ResultReopened,
             NotificationType::ResultLocked,
-            NotificationType::ResultLateEvidence => $target->versionId === null ? '/coa/queue' : '/coa/review/'.$target->versionId,
-            NotificationType::ForfeitReported, NotificationType::QueueAgeExceeded => '/coa/queue',
+            NotificationType::ResultLateEvidence => $target->versionId === null ? '/tabulator/queue' : '/tabulator/review/'.$target->versionId,
+            NotificationType::ForfeitReported, NotificationType::QueueAgeExceeded => '/tabulator/queue',
             NotificationType::JudgeRoundLocked,
             NotificationType::RoundTabulated,
             NotificationType::TabulationBlocked,
-            NotificationType::JudgeUnlocked => '/coa/judging-progress',
-            NotificationType::ScheduleChanged => '/coa/events',
-            NotificationType::ReleaseCompleted => '/coa/standings',
-            NotificationType::HealthAlert => '/coa',
+            NotificationType::JudgeUnlocked => '/tabulator/judging-progress',
+            NotificationType::ScheduleChanged => '/tabulator/events',
+            NotificationType::ReleaseCompleted => '/tabulator/standings',
+            NotificationType::HealthAlert => '/tabulator',
         };
     }
 
-    private function ssg(NotificationType $type): string
+    private function organizer(NotificationType $type): string
     {
         return match ($type) {
             NotificationType::ResultSubmitted,
@@ -64,18 +64,18 @@ final readonly class DeepLinks
             NotificationType::ResultLocked,
             NotificationType::ResultLateEvidence,
             NotificationType::ForfeitReported,
-            NotificationType::QueueAgeExceeded => '/ssg/result-monitor',
+            NotificationType::QueueAgeExceeded => '/organizer/result-monitor',
             NotificationType::JudgeRoundLocked,
             NotificationType::RoundTabulated,
             NotificationType::TabulationBlocked,
-            NotificationType::JudgeUnlocked => '/ssg/judging-progress',
-            NotificationType::ScheduleChanged => '/ssg/sessions-calendar',
-            NotificationType::ReleaseCompleted => '/ssg/standings',
-            NotificationType::HealthAlert => '/ssg',
+            NotificationType::JudgeUnlocked => '/organizer/judging-progress',
+            NotificationType::ScheduleChanged => '/organizer/sessions-calendar',
+            NotificationType::ReleaseCompleted => '/organizer/standings',
+            NotificationType::HealthAlert => '/organizer',
         };
     }
 
-    private function tvp(NotificationType $type): string
+    private function publication(NotificationType $type): string
     {
         return match ($type) {
             NotificationType::ResultSubmitted,
@@ -87,14 +87,14 @@ final readonly class DeepLinks
             NotificationType::ResultLocked,
             NotificationType::ResultLateEvidence,
             NotificationType::ForfeitReported,
-            NotificationType::QueueAgeExceeded => '/tvp/result-feed',
+            NotificationType::QueueAgeExceeded => '/publication/result-feed',
             NotificationType::JudgeRoundLocked,
             NotificationType::RoundTabulated,
             NotificationType::TabulationBlocked,
-            NotificationType::JudgeUnlocked => '/tvp/judging-progress',
-            NotificationType::ScheduleChanged => '/tvp/events',
-            NotificationType::ReleaseCompleted => '/tvp/standings',
-            NotificationType::HealthAlert => '/tvp',
+            NotificationType::JudgeUnlocked => '/publication/judging-progress',
+            NotificationType::ScheduleChanged => '/publication/events',
+            NotificationType::ReleaseCompleted => '/publication/standings',
+            NotificationType::HealthAlert => '/publication',
         };
     }
 }

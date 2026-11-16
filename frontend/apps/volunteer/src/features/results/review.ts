@@ -33,8 +33,8 @@ export function buildReviewRows(
         rows.push({
             entryId: entry.entryId,
             rank: entry.rank === null ? '-' : String(entry.rank),
-            code: source.department_code,
-            name: source.team_name,
+            code: source.team_code,
+            name: source.squad_name,
             status: ENTRY_STATUS_LABELS[entry.status],
             competing: entry.status === 'competing',
             rawScore:

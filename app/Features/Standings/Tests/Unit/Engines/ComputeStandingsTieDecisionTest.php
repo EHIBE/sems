@@ -37,7 +37,7 @@ it('applies a stored decision even when the rule list has no manual rule, becaus
     expect(Scene::tied($result))->toBe([]);
 });
 
-it('gives a decided group the ranks it occupies and the next department the rank after them', function (): void {
+it('gives a decided group the ranks it occupies and the next team the rank after them', function (): void {
     $events = [Scene::event(1, [Scene::BC => 1, Scene::CEAT => 1, Scene::CEAS => 1, Scene::SHS => 4, Scene::CHS => 5], Scene::points(10, 10, 10, 4, 2), tie: TiePolicy::ShareHigher)];
     $decisions = [Scene::decision(1, [Scene::BC, Scene::CEAT, Scene::CEAS], [Scene::CEAS, Scene::BC, Scene::CEAT])];
 
@@ -47,7 +47,7 @@ it('gives a decided group the ranks it occupies and the next department the rank
     expect(Scene::tied($result))->toBe([]);
 });
 
-it('ignores a decision that does not cover exactly the departments still tied', function (TieDecisionInput $decision): void {
+it('ignores a decision that does not cover exactly the teams still tied', function (TieDecisionInput $decision): void {
     $events = [Scene::event(1, [Scene::BC => 1, Scene::CEAT => 1, Scene::CEAS => 1, Scene::SHS => 4, Scene::CHS => 5], Scene::points(10, 10, 10, 4, 2), tie: TiePolicy::ShareHigher)];
 
     $result = Scene::compute($events, decisions: [$decision]);
@@ -55,12 +55,12 @@ it('ignores a decision that does not cover exactly the departments still tied', 
     expect(Scene::ranks($result))->toBe(['BC' => 1, 'CEAS' => 1, 'CEAT' => 1, 'SHS' => 4, 'CHS' => 5]);
     expect(Scene::tied($result))->toBe(['BC', 'CEAS', 'CEAT']);
 })->with(fn (): array => [
-    'fewer departments than the tied group' => [Scene::decision(1, [Scene::BC, Scene::CEAT], [Scene::CEAT, Scene::BC])],
-    'more departments than the tied group' => [Scene::decision(1, [Scene::BC, Scene::CEAT, Scene::CEAS, Scene::SHS], [Scene::SHS, Scene::CEAS, Scene::CEAT, Scene::BC])],
+    'fewer teams than the tied group' => [Scene::decision(1, [Scene::BC, Scene::CEAT], [Scene::CEAT, Scene::BC])],
+    'more teams than the tied group' => [Scene::decision(1, [Scene::BC, Scene::CEAT, Scene::CEAS, Scene::SHS], [Scene::SHS, Scene::CEAS, Scene::CEAT, Scene::BC])],
     'a different group' => [Scene::decision(1, [Scene::SHS, Scene::CHS], [Scene::CHS, Scene::SHS])],
 ]);
 
-it('lets the decision with the highest id win when two cover the same departments, whatever the order of the list', function (): void {
+it('lets the decision with the highest id win when two cover the same teams, whatever the order of the list', function (): void {
     $events = [Scene::event(1, [Scene::BC => 1, Scene::CEAT => 1, Scene::CEAS => 3, Scene::SHS => 4, Scene::CHS => 5])];
     $earlier = Scene::decision(3, [Scene::BC, Scene::CEAT], [Scene::BC, Scene::CEAT]);
     $later = Scene::decision(8, [Scene::BC, Scene::CEAT], [Scene::CEAT, Scene::BC]);
@@ -72,7 +72,7 @@ it('lets the decision with the highest id win when two cover the same department
     expect($backwards)->toEqual($forwards);
 });
 
-it('decides only the departments the other rules leave tied', function (): void {
+it('decides only the teams the other rules leave tied', function (): void {
     $events = [Scene::event(1, [Scene::BC => 1, Scene::CEAT => 2, Scene::CEAS => 3, Scene::SHS => 4, Scene::CHS => 5], Scene::points(5, 5, 5, 5, 5))];
     $rules = Scene::rules(TieRuleType::TotalPoints, TieRuleType::GoldCount, TieRuleType::Manual);
     $stillTied = Scene::decision(2, [Scene::CEAT, Scene::CEAS, Scene::SHS, Scene::CHS], [Scene::CHS, Scene::SHS, Scene::CEAS, Scene::CEAT]);
@@ -85,7 +85,7 @@ it('decides only the departments the other rules leave tied', function (): void 
     expect(Scene::tied($result))->toBe([]);
 });
 
-it('ignores a decision for departments that are not tied at all', function (): void {
+it('ignores a decision for teams that are not tied at all', function (): void {
     $events = [Scene::event(1, [Scene::BC => 1, Scene::CEAT => 2, Scene::CEAS => 3, Scene::SHS => 4, Scene::CHS => 5])];
 
     $result = Scene::compute($events, decisions: [Scene::decision(1, [Scene::BC, Scene::CHS], [Scene::CHS, Scene::BC])]);

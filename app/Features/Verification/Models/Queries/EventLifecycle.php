@@ -6,6 +6,7 @@ namespace App\Features\Verification\Models\Queries;
 
 use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\DTOs\EventData;
+use App\Features\Events\DTOs\SessionData;
 use App\Features\Submissions\Contracts\ResultVersions;
 use App\Features\Submissions\DTOs\ResultVersionData;
 use App\Features\Verification\DTOs\LifecycleRowData;
@@ -49,10 +50,15 @@ final readonly class EventLifecycle
         $perPage = max(1, min($perPage, self::MAX_PER_PAGE));
         $page = max(1, $page);
         $matching = $this->matching($categoryId, $search);
+        $events = array_slice($matching, ($page - 1) * $perPage, $perPage);
+        $eventIds = array_map(static fn (EventData $event): int => $event->id, $events);
+        $latest = $this->versions->latestPerScopeForEvents($eventIds);
+        $official = $this->officialVersionsOf($events);
+        $sessions = $this->events->sessionsForEvents($this->idsWithoutResult($events, $latest, $official));
         $rows = [];
 
-        foreach (array_slice($matching, ($page - 1) * $perPage, $perPage) as $event) {
-            $rows[$event->id] = $this->row($event);
+        foreach ($events as $event) {
+            $rows[$event->id] = $this->row($event, $latest[$event->id][0] ?? null, $official[$event->id] ?? null, $sessions[$event->id] ?? []);
         }
 
         return new LengthAwarePaginator($rows, count($matching), $perPage, $page);
@@ -81,14 +87,58 @@ final readonly class EventLifecycle
         return $matching;
     }
 
-    private function row(EventData $event): LifecycleRowData
+    /**
+     * @param  list<EventData>  $events
+     * @return array<int, ResultVersionData> The official final ranking of each event that has one, keyed by event id
+     */
+    private function officialVersionsOf(array $events): array
     {
-        $latest = $this->versions->latestPerScope($event->id)[0] ?? null;
-        $official = $event->officialVersionId === null ? null : $this->versions->find($event->officialVersionId);
-        $official = $official instanceof ResultVersionData && $official->state->isOfficial() ? $official : null;
+        $pointers = [];
 
-        $sessions = $latest instanceof ResultVersionData || $official instanceof ResultVersionData ? [] : $this->events->sessions($event->id);
+        foreach ($events as $event) {
+            if ($event->officialVersionId !== null) {
+                $pointers[$event->id] = $event->officialVersionId;
+            }
+        }
 
+        $versions = $this->versions->findMany(array_values($pointers));
+        $official = [];
+
+        foreach ($pointers as $eventId => $versionId) {
+            $version = $versions[$versionId] ?? null;
+
+            if ($version instanceof ResultVersionData && $version->state->isOfficial()) {
+                $official[$eventId] = $version;
+            }
+        }
+
+        return $official;
+    }
+
+    /**
+     * @param  list<EventData>  $events
+     * @param  array<int, array<int, ResultVersionData>>  $latest
+     * @param  array<int, ResultVersionData>  $official
+     * @return list<int>
+     */
+    private function idsWithoutResult(array $events, array $latest, array $official): array
+    {
+        $ids = [];
+
+        foreach ($events as $event) {
+            if (! isset($latest[$event->id][0]) && ! isset($official[$event->id])) {
+                $ids[] = $event->id;
+            }
+        }
+
+        return $ids;
+    }
+
+    /**
+     * @param  array<int, SessionData>  $sessions
+     */
+    private function row(EventData $event, ?ResultVersionData $latest, ?ResultVersionData $official, array $sessions): LifecycleRowData
+    {
         return new LifecycleRowData(
             eventId: $event->id,
             eventName: $event->name,

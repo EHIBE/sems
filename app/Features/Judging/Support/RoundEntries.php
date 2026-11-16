@@ -58,7 +58,7 @@ final readonly class RoundEntries
 
         foreach ($ordered as $entry) {
             $position++;
-            $numbered[] = new RoundEntryData($entry->id, $entry->departmentCode, $entry->departmentName, $position);
+            $numbered[] = new RoundEntryData($entry->id, $entry->teamCode, $entry->teamName, $position);
         }
 
         return $numbered;

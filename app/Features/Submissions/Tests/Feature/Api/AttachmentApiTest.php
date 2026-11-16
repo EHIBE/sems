@@ -173,7 +173,7 @@ it('answers 401 without a token and 403 for a staff account', function (): void 
     [, , $versionId] = attachApiWorld();
 
     Api::upload(attachUrl($versionId), null, PhotoFiles::jpeg(), ['Idempotency-Key' => ATTACHMENT_KEY])->assertUnauthorized();
-    Api::upload(attachUrl($versionId), Api::staffToken(Role::CoaMember), PhotoFiles::jpeg(), ['Idempotency-Key' => ATTACHMENT_KEY])->assertForbidden();
+    Api::upload(attachUrl($versionId), Api::staffToken(Role::Tabulator), PhotoFiles::jpeg(), ['Idempotency-Key' => ATTACHMENT_KEY])->assertForbidden();
 });
 
 it('streams the photo to its owner with private, no sniff headers', function (): void {
@@ -223,7 +223,7 @@ it('lets the policy decide for a staff account that holds a volunteer token', fu
     [, $volunteer, $versionId] = attachApiWorld();
     $attachment = storedAttachment($versionId, $volunteer->userId, PhotoFiles::jpeg());
 
-    Api::get(route('api.attachments.show', ['attachment' => $attachment->id], false), Api::staffToken(Role::CoaMember))->assertOk();
+    Api::get(route('api.attachments.show', ['attachment' => $attachment->id], false), Api::staffToken(Role::Tabulator))->assertOk();
 });
 
 it('lets every staff role open a photo through the session route', function (Role $role): void {
@@ -239,7 +239,7 @@ it('lets every staff role open a photo through the session route', function (Rol
         ->assertHeader('X-Content-Type-Options', 'nosniff');
     expect((string) $response->headers->get('Cache-Control'))->toContain('private');
     expect($response->streamedContent())->toBe((string) Storage::disk('local')->get($attachment->path));
-})->with([Role::CoaMember, Role::SsgOfficer, Role::JpgAdmin, Role::TvpStaff]);
+})->with([Role::Tabulator, Role::Organizer, Role::Admin, Role::Publication]);
 
 it('answers a browser guest on the session route with a plain 401 and never a redirect or a server error', function (): void {
     [, $volunteer, $versionId] = attachApiWorld();

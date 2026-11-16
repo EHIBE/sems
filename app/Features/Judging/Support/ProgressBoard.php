@@ -46,9 +46,10 @@ final readonly class ProgressBoard
 
         $roundsByEvent = [];
         $roundIds = [];
+        $rounds = $this->rounds->forEvents(array_map(static fn (EventData $event): int => $event->id, $events));
 
         foreach ($events as $event) {
-            $roundsByEvent[$event->id] = $this->judgedRounds($event->id);
+            $roundsByEvent[$event->id] = $this->judgedRounds($rounds[$event->id] ?? []);
             $roundIds = [...$roundIds, ...array_map(static fn (RoundData $round): int => $round->id, $roundsByEvent[$event->id])];
         }
 
@@ -119,7 +120,7 @@ final readonly class ProgressBoard
                 $handles[$assignment->judge_id] ?? 'Unknown judge',
                 $this->ledger->isLocked($latest),
                 $this->statusText($latest, $revision, isset($values[$assignment->id][$revision])),
-                $this->lines($entries, $setup->criteria, $values[$assignment->id][$revision] ?? []),
+                $this->lines($entries, $setup->criteria, $setup->scale, $values[$assignment->id][$revision] ?? []),
             );
         }
 
@@ -195,12 +196,13 @@ final readonly class ProgressBoard
     }
 
     /**
+     * @param  array<int, RoundData>  $rounds
      * @return list<RoundData>
      */
-    private function judgedRounds(int $eventId): array
+    private function judgedRounds(array $rounds): array
     {
         return array_values(array_filter(
-            $this->rounds->forEvent($eventId),
+            $rounds,
             static fn (RoundData $round): bool => $round->kind === RoundKind::Judged,
         ));
     }
@@ -354,7 +356,7 @@ final readonly class ProgressBoard
      * @param  array<int, array<int, int>>  $values
      * @return list<string>
      */
-    private function lines(array $entries, array $criteria, array $values): array
+    private function lines(array $entries, array $criteria, ?ScaleData $scale, array $values): array
     {
         $lines = [];
 
@@ -366,9 +368,36 @@ final readonly class ProgressBoard
                 $cells[] = $criterion->name.' '.($value === null ? '-' : FixedPoint::toText($value, FixedPoint::THOUSANDTHS));
             }
 
-            $lines[] = $entry->departmentCode.': '.implode(', ', $cells);
+            $lines[] = $entry->teamCode.': '.implode(', ', $cells).'. '.$this->totalText($criteria, $scale, $values[$entry->id] ?? []);
         }
 
         return $lines;
+    }
+
+    /**
+     * @param  list<CriterionData>  $criteria
+     * @param  array<int, int>  $values  Thousandths keyed by criterion id
+     */
+    private function totalText(array $criteria, ?ScaleData $scale, array $values): string
+    {
+        if (! $scale instanceof ScaleData || $scale->maxThousandths < 1 || $criteria === []) {
+            return 'Total: no scale yet';
+        }
+
+        $numerator = 0;
+
+        foreach ($criteria as $criterion) {
+            $value = $values[$criterion->id] ?? null;
+
+            if ($value === null) {
+                return 'Total: scores missing';
+            }
+
+            $numerator += $value * $criterion->weightHundredths;
+        }
+
+        $tenths = intdiv(2 * $numerator + 10 * $scale->maxThousandths, 20 * $scale->maxThousandths);
+
+        return 'Total: '.FixedPoint::toText(10 * $tenths, FixedPoint::HUNDREDTHS).' of 100';
     }
 }

@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import {
+    computed,
+    defineAsyncComponent,
+    onBeforeUnmount,
+    onMounted,
+    ref,
+    watch,
+} from 'vue';
 import Leaderboard from '@/components/public/Leaderboard.vue';
 import LeaderboardSkeleton from '@/components/public/LeaderboardSkeleton.vue';
 import '@/components/public/public-theme.css';
@@ -13,29 +20,38 @@ import {
     staleMinutes,
 } from '@/components/public/snapshot';
 import StatusBanners from '@/components/public/StatusBanners.vue';
-import type { Department, Snapshot } from '@/components/public/types';
+import type { Team, Snapshot } from '@/components/public/types';
 import { calm } from '@/components/public/motion';
-import TrackArt from '@/components/public/TrackArt.vue';
 import { usePageMotion } from '@/components/public/usePageMotion';
 import { useSnapshotPolling } from '@/components/public/useSnapshotPolling';
 import { useTheme } from '@/components/public/useTheme';
+import { schedule } from '@/routes';
 import Wordmark from '@/components/public/Wordmark.vue';
+import { DEFAULT_PAGE_BRANDING, type PageBranding } from './branding';
 import { NAV_LINKS } from './content';
 import FaqSection from './FaqSection.vue';
 import LandingFooter from './LandingFooter.vue';
 import LandingNav from './LandingNav.vue';
 import OrganisationsSection from './OrganisationsSection.vue';
 
+const RaceChart = defineAsyncComponent(
+    () => import('@/components/public/RaceChart.vue'),
+);
+
 const AWAKE_MS = 3000;
 const RACE_MS = 2200;
 const JUST_NOW_MS = 60_000;
 
-const props = defineProps<{
-    initial: Snapshot | null;
-    endpoint: string;
-    now?: number;
-    tv?: boolean;
-}>();
+const props = withDefaults(
+    defineProps<{
+        initial: Snapshot | null;
+        endpoint: string;
+        branding?: PageBranding;
+        now?: number;
+        tv?: boolean;
+    }>(),
+    { branding: () => DEFAULT_PAGE_BRANDING },
+);
 
 const polling = useSnapshotPolling({
     endpoint: props.endpoint,
@@ -58,17 +74,24 @@ const online = polling.online;
 const status = polling.status;
 const isDark = theme.isDark;
 
+const hasRace = computed(() => (snapshot.value?.history.length ?? 0) >= 2);
 const links = computed(() =>
-    snapshot.value === null
-        ? NAV_LINKS.filter((link) => link.href !== '#results')
-        : NAV_LINKS,
+    NAV_LINKS.filter(
+        (link) =>
+            (link.href !== '#results' || snapshot.value !== null) &&
+            (link.href !== '#race' || hasRace.value),
+    ),
 );
+const navLinks = computed(() => [
+    ...links.value,
+    { href: schedule.url(), label: 'Schedule' },
+]);
 const motion = usePageMotion(() =>
     links.value.map((link) => link.href.slice(1)),
 );
 
 const title = computed(
-    () => snapshot.value?.edition.name ?? 'NDDU Intramurals',
+    () => snapshot.value?.edition.name ?? props.branding.public.title,
 );
 const updatedAt = computed(() =>
     snapshot.value === null
@@ -124,11 +147,11 @@ const scoringMethod = computed(
 const raceLine = computed(() =>
     raceSummary(snapshot.value?.standings ?? [], scoringMethod.value),
 );
-const departments = computed(() => {
-    const byCode: Record<string, Department> = {};
+const teams = computed(() => {
+    const byCode: Record<string, Team> = {};
 
     for (const row of snapshot.value?.standings ?? []) {
-        byCode[row.department.code] = row.department;
+        byCode[row.team.code] = row.team;
     }
 
     return byCode;
@@ -248,7 +271,7 @@ onBeforeUnmount(() => {
         <LandingNav
             v-if="!tv"
             :is-dark="isDark"
-            :links="links"
+            :links="navLinks"
             :active="motion.active.value"
             @toggle-theme="theme.toggle"
             @toggle-tv="setTv(true)"
@@ -261,7 +284,6 @@ onBeforeUnmount(() => {
                 class="pub-field"
                 :aria-busy="loading"
             >
-                <TrackArt v-if="!tv" />
                 <div class="pub-wrap pub-field-grid">
                     <div class="pub-field-head">
                         <Wordmark v-if="tv" />
@@ -370,7 +392,7 @@ onBeforeUnmount(() => {
                                 :method="scoringMethod"
                             />
                             <p v-else class="pub-empty pub-empty-title">
-                                No department has points yet.
+                                No team has points yet.
                             </p>
                             <ul
                                 v-if="snapshot.notes.length > 0"
@@ -409,6 +431,15 @@ onBeforeUnmount(() => {
 
             <template v-if="!tv">
                 <section
+                    v-if="snapshot !== null && hasRace"
+                    id="race"
+                    class="pub-section"
+                >
+                    <div class="pub-wrap">
+                        <RaceChart :history="snapshot.history" :teams="teams" />
+                    </div>
+                </section>
+                <section
                     v-if="snapshot !== null"
                     id="results"
                     aria-labelledby="results-heading"
@@ -421,7 +452,7 @@ onBeforeUnmount(() => {
                         <RecentResults
                             v-if="snapshot.recent.length > 0"
                             :results="snapshot.recent"
-                            :departments="departments"
+                            :teams="teams"
                             :now-ms="nowMs"
                         />
                         <p v-else class="pub-lede">
@@ -429,11 +460,11 @@ onBeforeUnmount(() => {
                         </p>
                     </div>
                 </section>
-                <OrganisationsSection />
-                <FaqSection />
+                <OrganisationsSection :branding="branding" />
+                <FaqSection :branding="branding" />
             </template>
         </main>
 
-        <LandingFooter v-if="!tv" :title="title" />
+        <LandingFooter v-if="!tv" :title="title" :branding="branding" />
     </div>
 </template>

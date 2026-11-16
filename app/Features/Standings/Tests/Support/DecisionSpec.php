@@ -11,16 +11,16 @@ final readonly class DecisionSpec
     public const string REASON = 'COA compared the photographed score sheets.';
 
     /**
-     * @param  array<int, int>  $departmentIds
+     * @param  array<int, int>  $teamIds
      * @param  array<int, int>  $decidedOrder
      */
     public function __construct(
-        private array $departmentIds,
+        private array $teamIds,
         private array $decidedOrder,
     ) {}
 
     public function for(StandingsWorld $world): TieDecisionData
     {
-        return new TieDecisionData($world->editionId, $this->departmentIds, $this->decidedOrder, self::REASON);
+        return new TieDecisionData($world->editionId, $this->teamIds, $this->decidedOrder, self::REASON);
     }
 }

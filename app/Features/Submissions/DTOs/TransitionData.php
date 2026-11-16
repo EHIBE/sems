@@ -15,5 +15,6 @@ final readonly class TransitionData
         public VersionTransition $transition,
         public ?CarbonImmutable $releaseAt = null,
         public ?string $reason = null,
+        public bool $withheld = false,
     ) {}
 }

@@ -1,14 +1,14 @@
 <script setup lang="ts">
+import { tabulatorInFull } from '../../shared/branding';
 import { parseApiTimestamp } from '@sems/api-client';
 import {
     Alert,
     Button,
     buttonVariants,
+    cn,
     ConfirmDialog,
-    DepartmentChip,
-    LaneList,
-    LaneRow,
     ScoreNumeral,
+    TeamChip,
 } from '@sems/ui';
 import { Lock } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
@@ -16,7 +16,7 @@ import { RouterLink } from 'vue-router';
 import AppFrame from '../../shared/chrome/AppFrame.vue';
 import { formatWhen } from '../../shared/format';
 import { cellKey } from '../scoring/cells';
-import { formatScore } from '../scoring/scale';
+import { formatScore, scaleMaximum } from '../scoring/scale';
 import { formatMaximum, formatTotal } from '../scoring/weighted';
 import {
     flowHeading,
@@ -65,7 +65,7 @@ const locking = computed(() => flow.value.state === 'locking');
 const consequences = computed(() => [
     `Lock all ${progress.value?.entries.length ?? 0} entries in ${round.round?.name ?? 'this round'}.`,
     'Make every score read-only.',
-    'Need the Commission on Audit (COA) to reopen the round if you must change anything.',
+    `Need the ${tabulatorInFull()} to reopen the round if you must change anything.`,
 ]);
 const weightsWarning = computed(() => {
     const first = progress.value?.entries[0];
@@ -136,7 +136,7 @@ async function confirm(): Promise<void> {
                             </p>
                             <p class="text-fg text-base">
                                 Your scores cannot be changed. Only the
-                                Commission on Audit (COA) can reopen a round.
+                                {{ tabulatorInFull() }} can reopen a round.
                             </p>
                         </div>
                     </div>
@@ -194,57 +194,106 @@ async function confirm(): Promise<void> {
                     {{ round.lockError }}
                 </Alert>
 
-                <LaneList as="ol" label="Your scores">
-                    <LaneRow
-                        v-for="item in progress.entries"
-                        :key="item.entry.id"
-                        class="items-start"
-                        :data-entry="item.entry.id"
+                <div
+                    class="lg:border-lane lg:bg-page lg:rounded-card lg:overflow-x-auto lg:border"
+                >
+                    <table
+                        class="w-full border-collapse text-left max-lg:block"
+                        aria-label="Your scores"
                     >
-                        <div class="grid gap-3 py-1">
-                            <div class="flex items-start justify-between gap-3">
-                                <span
-                                    class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"
+                        <thead class="max-lg:sr-only">
+                            <tr class="bg-sunken border-lane border-b">
+                                <th
+                                    scope="col"
+                                    class="font-display px-4 py-3 align-bottom text-lg font-bold uppercase"
                                 >
-                                    <DepartmentChip :code="item.entry.code" />
-                                    <span
-                                        class="text-lg font-bold break-words"
-                                        >{{ item.entry.name }}</span
-                                    >
-                                </span>
-                                <ScoreNumeral
-                                    class="shrink-0"
-                                    :value="formatTotal(item.total)"
-                                    :unit="`/ ${formatMaximum(item.total)}`"
-                                    size="md"
-                                    :tone="item.complete ? 'default' : 'muted'"
-                                    data-testid="entry-total"
-                                />
-                            </div>
-                            <dl class="grid gap-2">
-                                <div
+                                    Entry
+                                </th>
+                                <th
                                     v-for="criterion in round.round.criteria"
                                     :key="criterion.id"
-                                    class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-base"
+                                    scope="col"
+                                    class="border-lane border-l px-3 py-3 text-center align-bottom text-sm font-bold"
                                 >
-                                    <dt
-                                        class="text-fg min-w-0 flex-[1_1_8rem] break-words"
+                                    <span
+                                        class="font-display block text-lg leading-tight break-words uppercase"
+                                        >{{ criterion.name }}</span
                                     >
-                                        {{ criterion.name }}
-                                        ({{
+                                    <span
+                                        class="text-fg-muted block font-semibold tabular-nums"
+                                        >Out of
+                                        {{ scaleMaximum(round.round.scale) }} ·
+                                        {{
                                             formatWeight(
                                                 criterion.weightHundredths,
                                             )
-                                        }}%)
-                                    </dt>
-                                    <dd
+                                        }}% of total</span
+                                    >
+                                </th>
+                                <th
+                                    scope="col"
+                                    class="border-lane font-display border-l px-4 py-3 text-right align-bottom text-lg font-bold whitespace-nowrap uppercase"
+                                >
+                                    Your total
+                                </th>
+                                <th
+                                    v-if="editable"
+                                    scope="col"
+                                    class="border-lane border-l px-4 py-3 align-bottom text-sm font-bold"
+                                >
+                                    <span class="sr-only">Change</span>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="max-lg:grid max-lg:gap-3">
+                            <tr
+                                v-for="item in progress.entries"
+                                :key="item.entry.id"
+                                class="bg-surface border-lane rounded-card flex flex-wrap items-center gap-x-3 gap-y-4 border p-4 lg:table-row lg:rounded-none lg:border-0 lg:border-t lg:bg-transparent lg:p-0"
+                                :data-entry="item.entry.id"
+                            >
+                                <th
+                                    scope="row"
+                                    class="order-1 min-w-0 grow basis-[calc(100%-8.5rem)] font-normal lg:px-4 lg:py-3"
+                                >
+                                    <span
+                                        class="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 lg:flex-nowrap"
+                                    >
+                                        <TeamChip :code="item.entry.code" />
+                                        <span
+                                            class="min-w-24 flex-1 text-base font-semibold break-words"
+                                            >{{ item.entry.name }}</span
+                                        >
+                                    </span>
+                                </th>
+                                <td
+                                    v-for="criterion in round.round.criteria"
+                                    :key="criterion.id"
+                                    class="border-lane order-3 flex min-w-0 grow basis-22 flex-col justify-end self-stretch lg:table-cell lg:border-l lg:px-3 lg:py-3 lg:text-center lg:align-middle"
+                                >
+                                    <span
+                                        class="mb-1 grid text-sm leading-tight break-words lg:sr-only"
+                                        ><span
+                                            class="font-display text-base font-bold uppercase"
+                                            >{{ criterion.name }}</span
+                                        >
+                                        <span
+                                            class="text-fg-muted font-normal tabular-nums"
+                                            >{{
+                                                formatWeight(
+                                                    criterion.weightHundredths,
+                                                )
+                                            }}% of total</span
+                                        ></span
+                                    >
+                                    <span
                                         v-if="
                                             scoreOf(
                                                 item.entry.id,
                                                 criterion.id,
                                             ) !== null
                                         "
-                                        class="shrink-0 text-lg font-extrabold tabular-nums"
+                                        class="font-display text-3xl leading-none font-extrabold tabular-nums"
                                         :data-score="`${item.entry.id}:${criterion.id}`"
                                     >
                                         {{
@@ -255,54 +304,83 @@ async function confirm(): Promise<void> {
                                                 ) ?? 0,
                                                 round.round.scale,
                                             )
-                                        }}
-                                    </dd>
-                                    <dd
+                                        }}<span
+                                            class="text-fg-muted text-lg font-bold"
+                                            >/{{
+                                                scaleMaximum(round.round.scale)
+                                            }}</span
+                                        >
+                                    </span>
+                                    <span
                                         v-else
-                                        class="text-fg-muted border-lane rounded-control border border-dashed px-2 py-1 font-semibold"
+                                        class="text-fg-muted border-lane rounded-control w-fit border border-dashed px-2 py-1 text-sm font-semibold whitespace-nowrap lg:mx-auto lg:block"
                                         :data-missing="`${item.entry.id}:${criterion.id}`"
                                     >
                                         Not scored
-                                    </dd>
-                                </div>
-                            </dl>
-                            <div v-if="editable">
-                                <RouterLink
-                                    :to="{
-                                        name: 'entry',
-                                        params: {
-                                            roundId,
-                                            entryId: item.entry.id,
-                                        },
-                                    }"
-                                    :class="
-                                        buttonVariants({
-                                            variant:
-                                                item.entry.id === nextEntryId
-                                                    ? 'primary'
-                                                    : 'secondary',
-                                        })
-                                    "
-                                    :data-next="
-                                        item.entry.id === nextEntryId
-                                            ? 'true'
-                                            : undefined
-                                    "
+                                    </span>
+                                </td>
+                                <td
+                                    class="border-lane order-2 grow basis-28 text-right lg:border-l lg:px-4 lg:py-3 lg:align-middle"
                                 >
-                                    <template
-                                        v-if="item.entry.id === nextEntryId"
-                                        >Score
-                                        {{ item.entry.code }} next</template
+                                    <ScoreNumeral
+                                        class="justify-end whitespace-nowrap"
+                                        :value="formatTotal(item.total)"
+                                        :unit="`/ ${formatMaximum(item.total)}`"
+                                        size="md"
+                                        :tone="
+                                            item.complete ? 'default' : 'muted'
+                                        "
+                                        data-testid="entry-total"
+                                    />
+                                </td>
+                                <td
+                                    v-if="editable"
+                                    class="border-lane order-4 basis-full lg:border-l lg:px-4 lg:py-3 lg:align-middle"
+                                >
+                                    <RouterLink
+                                        :to="{
+                                            name: 'entry',
+                                            params: {
+                                                roundId,
+                                                entryId: item.entry.id,
+                                            },
+                                        }"
+                                        :class="
+                                            cn(
+                                                buttonVariants({
+                                                    variant:
+                                                        item.entry.id ===
+                                                        nextEntryId
+                                                            ? 'primary'
+                                                            : 'secondary',
+                                                }),
+                                                'w-full whitespace-nowrap',
+                                            )
+                                        "
+                                        :data-next="
+                                            item.entry.id === nextEntryId
+                                                ? 'true'
+                                                : undefined
+                                        "
                                     >
-                                    <template v-else-if="item.scored === 0"
-                                        >Score {{ item.entry.code }}</template
-                                    >
-                                    <template v-else>Change scores</template>
-                                </RouterLink>
-                            </div>
-                        </div>
-                    </LaneRow>
-                </LaneList>
+                                        <template
+                                            v-if="item.entry.id === nextEntryId"
+                                            >Score
+                                            {{ item.entry.code }} next</template
+                                        >
+                                        <template v-else-if="item.scored === 0"
+                                            >Score
+                                            {{ item.entry.code }}</template
+                                        >
+                                        <template v-else
+                                            >Change scores</template
+                                        >
+                                    </RouterLink>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
 
                 <Button
                     v-if="flow.state !== 'locked'"
@@ -311,6 +389,7 @@ async function confirm(): Promise<void> {
                     :disabled="!canAsk"
                     :loading="locking"
                     loading-label="Locking"
+                    class="lg:w-auto lg:min-w-72 lg:justify-self-end"
                     data-testid="lock-button"
                     @click="round.requestLock()"
                 >

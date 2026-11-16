@@ -5,11 +5,11 @@ declare(strict_types=1);
 use App\Features\Accounts\Models\User;
 use App\Features\Scoring\Actions\PurgeRoundPointersAction;
 use App\Features\Scoring\Contracts\RoundCatalog;
-use App\Features\Scoring\Filament\Ssg\Support\CurrentEditionEvents;
 use App\Features\Scoring\Models\Queries\EloquentRoundCatalog;
 use App\Features\Scoring\Models\Round;
 use App\Features\Scoring\Policies\RoundPolicy;
 use App\Features\Scoring\Tests\Support\ScoringWorld;
+use App\Filament\Components\Queries\CurrentEditionEvents;
 use App\Shared\Authorization\Role;
 use App\Shared\Rehearsal\PurgeOrder;
 use App\Shared\Rehearsal\RehearsalPurger;
@@ -41,7 +41,7 @@ it('shares one event name lookup for the duration of a request', function (): vo
 });
 
 it('lets an SSG officer view, create, update and delete rounds through the gate', function (): void {
-    $gate = Gate::forUser(User::factory()->ssgOfficer()->make());
+    $gate = Gate::forUser(User::factory()->organizer()->make());
     $round = new Round;
 
     expect($gate->allows('viewAny', Round::class))->toBeTrue()
@@ -54,7 +54,7 @@ it('lets an SSG officer view, create, update and delete rounds through the gate'
 });
 
 it('lets a JPG admin view, create and update rounds but not delete them through the gate', function (): void {
-    $gate = Gate::forUser(User::factory()->jpgAdmin()->make());
+    $gate = Gate::forUser(User::factory()->admin()->make());
     $round = new Round;
 
     expect($gate->allows('viewAny', Round::class))->toBeTrue()
@@ -78,8 +78,8 @@ it('lets COA and TVP staff view but not change rounds through the gate', functio
         ->and($gate->allows('deleteAny', Round::class))->toBeFalse()
         ->and($gate->allows('forceDelete', $round))->toBeFalse();
 })->with([
-    'coa_member' => Role::CoaMember,
-    'tvp_staff' => Role::TvpStaff,
+    'tabulator' => Role::Tabulator,
+    'publication' => Role::Publication,
 ]);
 
 it('denies volunteers every round ability through the gate', function (): void {
@@ -104,7 +104,7 @@ it('denies guests every round ability through the gate', function (): void {
 });
 
 it('denies the abilities the policy does not define, even to the roles that manage rounds', function (string $ability): void {
-    $gate = Gate::forUser(User::factory()->ssgOfficer()->make());
+    $gate = Gate::forUser(User::factory()->organizer()->make());
 
     expect($gate->allows($ability, new Round))->toBeFalse();
 })->with(['restore', 'replicate', 'reorder']);

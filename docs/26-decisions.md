@@ -4,15 +4,15 @@
 |---|---|
 | Topic | Product and process decisions that are made and binding, with where each came from |
 | Answers | What was decided and by whom. Which ID a decision has. Which decisions were added after the PRD draft |
-| Owns IDs | `D1` to `D52` |
+| Owns IDs | `D1` to `D86` |
 | Related | [25-adrs.md](25-adrs.md) (architecture decisions), [27-open-items.md](27-open-items.md) (what is not decided) |
-| Status | D1 to D52, updated 2026-11-03 in SEMS-19. Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections M, N and O |
+| Status | D1 to D86, updated 2026-11-15 in SEMS-51 (D79 to D86). Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections M, N, O, Q, R, V, W and Y |
 
 A decision is changed only by a new decision that names the one it replaces. Unknowns are open items, not decisions.
 
 ## From the PRD interview (D1 to D17)
 
-The numbering follows the source prompt (`docs/reference/trackbase-uss-prd-prompt.md`, section 7). The PRD draft had swapped D3, D4 and D5. They are restored here.
+The numbering follows the original project brief (section 7; removed in SEMS-43, in the git history). The PRD draft had swapped D3, D4 and D5. They are restored here.
 
 | ID | Decision | Source |
 |---|---|---|
@@ -46,7 +46,7 @@ Not decisions: the judging combination formula ("I'm not sure in this part. No g
 | D19 | MySQL 8.4 LTS in production and local. SQLite in memory for tests | TB-2 feature details |
 | D20 | University server with a VPS fallback. Laravel Cloud is not the target | TB-2 feature details |
 | D21 | Migrations and factories are central in `database/`. Tests live inside `app/Features/<Feature>/Tests` | TB-2 feature details |
-| D22 | Roles are `jpg_admin`, `ssg_officer`, `coa_member`, `tvp_staff`, `volunteer`. Judges are records with a per-event PIN | TB-2 feature details |
+| D22 | Roles are `jpg_admin`, `ssg_officer`, `coa_member`, `tvp_staff`, `volunteer`. Judges are records with a per-event PIN. The role values were renamed by D55 and `super_admin` was added by D57 | TB-2 feature details |
 | D23 | The documented JS toolchain is the installed one: TypeScript 5.9, vue-tsc 2.2, Vite 8 through vite-plus 0.3, Node 22 | TB-2 feature details |
 | D24 | PHPStan runs at level `max` | TB-2 feature details |
 | D25 | PHPDoc is used for analyser types only. No other code comments | TB-2 feature details |
@@ -58,7 +58,7 @@ Not decisions: the judging combination formula ("I'm not sure in this part. No g
 | D31 | Staffing hours are re-derived from the module table. The unsupported 212 h and 150 h figures are dropped | TB-2 clarification, 2026-10-09 |
 | D32 | Judge login is one login per event. Lockout counters live on `judges`. The lockout response is identical for real and unknown handles | TB-2 clarification, 2026-10-09 |
 | D33 | `event_sessions.ends_at` is nullable. SSG is asked for end times (OI-52) | TB-2 clarification, 2026-10-09 |
-| D34 | Two-factor sign-in applies to `jpg_admin`, `ssg_officer` and `coa_member`, at Release 2 | TB-2 clarification, 2026-10-09 |
+| D34 | Two-factor sign-in applies to `admin`, `organizer` and `tabulator`, at Release 2 | TB-2 clarification, 2026-10-09 |
 | D35 | The PWAs call routes through Wayfinder output shared by a `frontend/packages/api-client` package | TB-2 clarification, 2026-10-09 |
 | D36 | Docs live in numbered topic files `docs/NN-topic.md` with `docs/README.md` as the map. The PRD is `01-prd.md`. Historical inputs live in `docs/reference/` and never override the numbered docs | TB-2 clarification and feature details |
 
@@ -73,7 +73,7 @@ Not decisions: the judging combination formula ("I'm not sure in this part. No g
 | ID | Decision | Source |
 |---|---|---|
 | D38 | The shared kernel `app/Shared` holds the types every feature needs: roles, actors and token abilities, audit entry types and the recorder contract, settings keys and the reader contract, the clock, problem+json, HTTP middleware and limiters, the photo store and the rehearsal purge contract. [Detail](#d38) | TB-11 approval, recorded 2026-10-10 |
-| D39 | The allowed cross-feature dependencies are exactly the map in `tests/Architecture/FeatureMap.php`, and a test fails the build on any other import. [Detail](#d39) | Approval of two edges in TB-11, recorded 2026-10-10. Three edges added by the build |
+| D39 | The allowed cross-feature dependencies are exactly the map in `tests/Architecture/FeatureMap.php`, and a test fails the build on any other import. [Detail](#d39) | Approval of two edges in TB-11, recorded 2026-10-10. Six edges from three features added by the build |
 | D40 | `sems:rehearsal:reset` (`ResetRehearsalEditionAction`) may delete the rows of a rehearsal edition and no other edition. It runs the purgers of the features in `PurgeOrder` inside one transaction and writes one audit row. A real edition is refused. This is the one documented exception to the append-only rule for result data (D26). The scenario, accounts and audit rows stay | TB-11 approval, recorded 2026-10-10 |
 | D41 | Rehearsal point values are allowed in rehearsal editions only. `DemoRehearsalSeeder` gives each of its events a points table of 10.0, 8.0, 6.0, 4.0 and 2.0 for places 1 to 5. [Detail](#d41) | TB-11 user answer, recorded 2026-10-10 |
 | D42 | A judge token expires six hours after the end of the event's last session. [Detail](#d42) | TB-11 user answer, recorded 2026-10-10. The UTC storage was corrected in the TB-11 review pass |
@@ -104,7 +104,7 @@ Not decisions: the judging combination formula ("I'm not sure in this part. No g
 
 | ID | Decision | Source |
 |---|---|---|
-| D50 | A local demo edition `SEMS Demo Intramurals` of kind real is allowed, built only by `DemoIntramuralsSeeder` through the real Actions, only when `APP_ENV` is `local` or `testing` and no other real edition exists. It scopes D41 and PRV-08 to allow it. [Detail](#d50) | SEMS-17 clarification, defaults approved by the owner on 2026-11-01 |
+| D50 | A local demo edition (named `Vivo Marista 2026 (Demo)` since D74) of kind real is allowed, built only by `DemoIntramuralsSeeder` through the real Actions, only when `APP_ENV` is `local` or `testing` and no other real edition exists. It scopes D41 and PRV-08 to allow it. [Detail](#d50) | SEMS-17 clarification, defaults approved by the owner on 2026-11-01 |
 
 ## From SEMS-18 (D51)
 
@@ -117,6 +117,98 @@ Not decisions: the judging combination formula ("I'm not sure in this part. No g
 | ID | Decision | Source |
 |---|---|---|
 | D52 | A saved change to a department's code, name, team name or colours, or to a category name, recomputes the staff standings and republishes the public snapshot at once, identity only. It relaxes the rule that only the release command rebuilds the public snapshot, and adds the feature edge PublicRanking to Directory (FEA-11). [Detail](#d52) | SEMS-19 clarification. The owner asked "the color should change" and answered "use defaults" on 2026-11-03, which approved the edge and this decision |
+
+## From SEMS-32 (D53)
+
+| ID | Decision | Source |
+|---|---|---|
+| D53 | A right PIN for an assignment whose sign-in window (D42) has ended gets the same generic `401` as a wrong PIN, but does not count toward the PIN lockout, and its audit row has reason `assignment_expired`. The PIN card at assignment and at a PIN reset shows until when sign-in works, or that it has ended. The window itself is unchanged (OI-144) | SEMS-32 clarification. The owner reported that judge sign-in did not work and answered "all defaults" on 2026-11-08 |
+
+## From SEMS-33 (D54 to D58)
+
+The owner answered "all defaults" on 2026-11-09 to the SEMS-33 clarification, whose decisions 1 to 9 are recorded here.
+
+| ID | Decision | Source |
+|---|---|---|
+| D54 | Panel code moves to `app/Filament`, one folder per panel plus `app/Filament/Components`, and Filament forms, tables and infolists are built by traits on the feature models, following the team's payment-gateway layout (ADR-44). [Detail](#d54) | SEMS-33 decisions 3 and 4, 2026-11-09 |
+| D55 | The staff roles and panels get generic names: `admin` (`/admin`), `organizer` (`/organizer`), `tabulator` (`/tabulator`) and `publication` (`/publication`), replacing `admin`, `organizer`, `tabulator` and `tvp_staff` and the paths `/jpg`, `/ssg`, `/coa` and `/tvp`. The old paths get no redirect. [Detail](#d55) | SEMS-33 decision 5, 2026-11-09 |
+| D56 | Departments become teams and the team name becomes the squad name, in the schema, the API, the public document and the standings. Readers accept the old shapes. [Detail](#d56) | SEMS-33 decision 6, 2026-11-09 |
+| D57 | A `super_admin` role ("Super administrator") signs in to the admin panel, has every admin right plus branding, and is the only role that grants, changes, removes or manages a `super_admin`. The last active one cannot be removed. [Detail](#d57) | SEMS-33 decisions 1 and 2, 2026-11-09 |
+| D58 | Organisation, public page, panel and role names, the logos and the panel accents are branding settings that only a `super_admin` edits. The code defaults are generic, and the NDDU values are seed data. Panel paths stay fixed. [Detail](#d58) | SEMS-33 decisions 7, 8 and 9, 2026-11-09 |
+| D59 | The tabulator can verify a final ranking without publishing it: the approve, correct and approve, and forfeit or disqualify modals have **Publish after the release delay**, ticked by default, and unticked the version is Approved with `release_at` null. Ticked is exactly the behaviour before (release after the event's or edition's delay). **Publish now**, an optional secondary action for the tabulator only (ability `verification.approve`), sets `release_at` to now on a withheld Approved or Locked final ranking, audited `result.release_scheduled`. No new column, no unpublish, no re-withhold. A withheld result keeps blocking the edition close (D46). Staff see Published, Release at or Not published | SEMS-34 "use defaults", 2026-11-10 |
+| D60 | The volunteer and judge PWAs have a laptop layout from 1024 px (`lg`): content at 72rem with 40 px gutters, a left side rail with the same navigation items in place of the bottom bar (one `nav` element), two-column home lists, the volunteer result form and the judge score entry in two panes with a sticky action pane, sign-in and privacy screens as centred cards. Below 1024 px nothing changes. The rail stays after the page in the DOM. The active rail row has an outline, not a side stripe | SEMS-35 "all defaults", then the smaller scope, 2026-11-10 |
+| D61 | Speed is proven by measurement. An index is added only when a named query filters, joins or sorts on its columns and `EXPLAIN` on MySQL shows the index chosen; SEMS-42 found none that qualifies. A page, read or command whose work grows with its rows reads across features through batch contract methods (`forEvents`, `entriesForEvents`, `sessionsForEvents`, `pointsTablesForEvents`, `latestPerScopeForEvents`, `findMany`), and the single read is implemented through the batch. Each hot read has a Pest query budget that stays the same with one row and with many. Stress runs use `pest-plugin-stressless` against the local Herd site only, on read paths only, outside `composer ci:check`, and no rate limit is raised for them. No cache is added without a written invalidation rule | SEMS-42 owner answers, 2026-11-10 |
+
+## From SEMS-43 (D62)
+
+| ID | Decision | Source |
+|---|---|---|
+| D62 | The repository tracks no instruction files for coding tools, generated prompt files or generated document sets. Ticket prompts are saved in `docs/prompts/`, which git ignores, and a ticket's prompt file is deleted once the owner says the work is good for push. `CLAUDE.md` and `.claude/` stay local and ignored, except `.claude/agents/` (D65). The drift list lives in [27-open-items.md](27-open-items.md#repository-drift), and the rules for developers and the steps for each kind of change live in [guides/developer-onboarding.md](guides/developer-onboarding.md#project-rules). The removed files stay in the git history, which is not rewritten | Owner answers to the SEMS-43 clarification ("use defaults"), 2026-11-11 |
+
+## From SEMS-44 (D63)
+
+| ID | Decision | Source |
+|---|---|---|
+| D63 | Volunteers are under COA. The `tabulator` and the `admin` create, edit, deactivate and reactivate volunteer accounts and reset their passwords (`UserPolicy::manages`, `createVolunteer`, `viewAnyVolunteer`), on **Volunteer accounts** in the tabulator panel (`/tabulator/volunteers`). Only the `tabulator` assigns volunteers to events (`VolunteerAssignmentPolicy`), on the Volunteers tab of the tabulator event page. The `organizer` loses every volunteer write and screen, and `/organizer/volunteers` answers 404 with no redirect. A tabulator never manages a staff or `super_admin` account. COA now verifies results sent by volunteers it manages: accepted, with the audit trail as the control (AB18). The volunteer app takes the tabulator navy as its accent (`#243E64`, dark `#7FA6DB`) and keeps the green header band. It replaces the SSG ownership of volunteer accounts and assignments in FR-ACC-002, FR-ACC-009 and FR-EVT-011 and in PRD v0.9; no earlier decision held it | SEMS-44, the owner: "The volunteer is under the tabulator." Clarification answered "use defaults" on 2026-11-12 |
+
+## From SEMS-45 (D64, D65)
+
+| ID | Decision | Source |
+|---|---|---|
+| D64 | The public site has a read-only schedule page at `GET /schedule`, session-less and cacheable like `/`. It supersedes NG3 ([01-prd.md](01-prd.md)) only for a read-only public schedule. Ticketing and attendance stay out of scope | SEMS-45, the owner: "on the public site there should be a schedule page so NDDU students can see the schedule of each event". Clarification answered "use defaults" on 2026-11-12 |
+| D65 | The project agents in `.claude/agents/` are tracked again. `.gitignore` ignores `/.claude/*` except `!/.claude/agents/`. It supersedes D62 only for `.claude/agents/`. `CLAUDE.md`, `.claude/settings.local.json` (personal permissions) and `.claude/skills` (generated by Laravel Boost on each machine) stay local and ignored. Opus 5.5, medium effort: `sems-planner` (plans, read-only), `sems-frontend`, `sems-auth-data`, `sems-bug-fixer`, `sems-security` (read-only). Sonnet 5.5, medium effort: `sems-builder`, `sems-tests`. Haiku 4.5, low effort: `sems-navigator` (read-only lookups); the owner asked for "Haiku 5.5", which does not exist. `sems-auth-data` replaces the asked "Authentication & Payments" expert, because SEMS takes no payments. Subagents never commit. Descriptions stay one short line because every session loads them | SEMS-45, the owner: "remove their corresponding paths or directories from the .gitignore file", 2026-11-12 |
+
+## From SEMS-49 (D66)
+
+| ID | Decision | Source |
+|---|---|---|
+| D66 | Project skills named `sems-*` live in `.claude/skills/sems-*/` and are tracked in git. `.gitignore` adds `!/.claude/skills/`, `/.claude/skills/*` and `!/.claude/skills/sems-*/`. It supersedes D65 only for `sems-*` skills: the Laravel Boost skills in `.claude/skills` stay generated, ignored and never edited, and `boost:update` removes only skills listed in `boost.json`. Two skills: `sems-quality-gate` and `sems-security-review`. Recipes stay in [guides/developer-onboarding.md](guides/developer-onboarding.md#how-to-add-things), so no recipe skill is added. Each agent description is one line of at most about 200 characters, "Does X. Use for A. Not for B (owner)", so no two agents claim the same work; this replaces the D65 rule "one short line". Agents name their tools as an allow list, which already excludes `Agent`, and carry `maxTurns` (navigator 8, read-only 25, writers 40). Writers drop Bash, because `php` and `composer` are not on its PATH. Models and effort stay as D65 set them | SEMS-49, the owner: "Add the necessary skills related to this project". Clarification answered "use defaults" on 2026-11-12 |
+
+## From SEMS-50 (D67, D68)
+
+| ID | Decision | Source |
+|---|---|---|
+| D67 | The judge round opens on a score sheet: every entry of the round in one table, one row per entry and one column per criterion with the judge's own total, on every width, with spreadsheet keys (Enter down, Tab across, arrows, Escape undoes). The one-entry screen stays behind each team name. A judge sees only that judge's own totals, never a rank or a cross-judge total. `rank_sum` is built as `TabulateRankSum` (lowest sum of each judge's ranks, tie to the higher mean total, then tied) and SSG can pick it; `trimmed_mean` stays not built. COA gets a consolidation board at `/tabulator/consolidation` (tabulator panel only, official and projected, 10 second poll, no export) with each event's status, each team's place and points, category totals, the overall standing and each judge's totals. Bonus points, deductions, attendance, WOW points, Hiyas segment weighting and gender categories stay out (OI-164 to OI-167) | SEMS-50, the owner: judges "can judge all 5 departments or teams at once", "a table similar to MS Excel", and "a table or custom page for every consolidate". Clarification answered "use defaults" on 2026-11-13 |
+| D68 | The COA workbooks in `docs/coa-excel` stay out of git (`/docs/coa-excel` in `.gitignore`) because they hold judge names and private sheet links. No name or link from them goes into code, tests, fixtures or docs | SEMS-50 clarification 11, "use defaults", 2026-11-13 |
+
+## Decisions added in SEMS-53
+
+The owner answered the SEMS-53 clarify questions on 2026-11-14 with "use defaults and recommendations": the recommendations for the engine and the row source, the defaults for the rest.
+
+| ID | Decision | Source |
+|---|---|---|
+| D69 | One export engine. `ExportReportAction` in the new `app/Features/Reporting` feature writes CSV (`fputcsv`, UTF-8 byte order mark, CRLF), XLSX (openspout, a direct dependency) and PDF (DomPDF) as a synchronous download for every exportable table. Filament's queued `ExportAction` is not used, so there is no `exports` table, queue job, stored file or download route. The rows come from the screen itself: `TableReport` walks the visible columns of the table's own query (with its filters, search and sort) or records, and `ResultSheetReport` reads the review detail. Reporting reads only `Editions` (FeatureMap `Reporting => [Editions]`). It amends ADR-14 (openspout, not Laravel Excel) and replaces D67's "no export" for the consolidation board | Owner, SEMS-53 clarify answers 1, 2 and 8, 2026-11-14 |
+| D70 | What exports and who may. `organizer` and `tabulator`: standings, consolidation board (tabulator screen), judging progress, the per-event result sheet, events, the session schedule, rounds, teams, categories and venues where their panel shows the table. `publication`: standings and the result feed. `tabulator` only: the audit log. `admin` and `super_admin`: nothing new. Never exported: users, volunteers, the notification log, failed jobs, judge PINs, tokens, passwords. Each report has the ability `reports.export.<report>` and a matrix row | Owner, SEMS-53 clarify answers 2 and 3 |
+| D71 | An export holds what the screen shows its viewer: the visible columns, rows, order, filters and search, in the current edition read on the server. A result sheet of another edition is refused. Projected data gets a "PROJECTED, NOT OFFICIAL" band in the PDF and a Status column in CSV and XLSX. A rehearsal edition gets a "REHEARSAL" band and the same column. The result sheet leaves out the volunteer's name | Owner, SEMS-53 clarify answers 4, 5 and 3 (default) |
+| D72 | Export limits: 5,000 rows, 10,000 for the audit log, 1,000 for any PDF (the security review in SEMS-53), an audit date range of at most 31 days in the current edition, 10 exports a minute per user (`sems-export`). Every export writes `report.exported`, every limit hit `report.throttled`, every refusal `auth.denied`. The audit export carries the columns of the audit screen and not the user agent or the before and after values | Owner, SEMS-53 clarify answers 7 and 4 (defaults) |
+| D73 | Spreadsheet safety and names. A text cell or header that starts with `=`, `+`, `-`, `@`, tab or carriage return gets a leading `'`. A plain number stays a number, and a code with a leading zero stays text. A consolidation board cell such as "1st, 12.5" stays text. Files are named `sems-<edition slug>-<report>-<yyyymmdd-hhmm>.<ext>` in Asia/Manila time | Owner, SEMS-53 clarify answer 6 (default) and the feature prompt |
+
+## Decisions added in SEMS-48
+
+The owner answered the SEMS-48 clarify questions on 2026-11-15 with "use defaults": the prompt's answers 1 to 12 and the recommended defaults for the open points 1 to 8.
+
+| ID | Decision | Source |
+|---|---|---|
+| D74 | The demo edition is named `Vivo Marista 2026 (Demo)`, the name of the real event, and demo copy says Vivo Marista, never Intramurals. It amends D50. The FLORA 2026 and SIDHI 2025 events stay the catalogue, the `BrandingSeeder` public title stays, and class, command and file names (`DemoIntramuralsSeeder`, `sems:demo:*`) stay | Owner, SEMS-48 clarify answer 1 |
+| D75 | Demo gender splits: Basketball, Volleyball, Futsal, Badminton, Table Tennis, Sepak Takraw and Chess are Men and Women events, and Hiyas ng NDDU is two events, Binibini and Ginoo, so no team takes two places in one event. No event is invented that neither schedule names (OI-49). ASSUMED for the demo only (A16, OI-98) | Owner, SEMS-48 clarify answer 7 and open points 1 and 2 |
+| D76 | Demo points tables follow the COA 2026 tier of each event's category (major or minor as the COA workbook scores the event, one tier for Socio-Cultural and Hiyas), with an ASSUMED fifth place: 500 (Academic major, Socio-Cultural), 700 (Sports major), 200 (minors), 1775 (Hiyas). The edition stays `accumulated`. It replaces the single 10, 8, 6, 4, 2 demo table that D50 scoped from D41. Merit and demerit adjustments are not seeded: SEMS has none (OI-164, OI-165) | Owner, SEMS-48 clarify answers 4 and 5 and open point 4 |
+| D77 | Demo matchups are named informational rounds. A bracket is a sequence of rounds whose results rank every entry of the event, the pairings and scores live in the result remarks, each round has a session labelled with its name, and no schema or engine change is made (OI-92). Round results go through the same COA state machine and never change standings (D12, D28) | Owner, SEMS-48 clarify answer 3 |
+| D78 | Demo judging: criteria per event from the COA workbook labels (one balanced set for the seven Hiyas segments, since round-level criteria are R2), scale 0 to 100 in steps of 0.5, three to five judges per panel, `rank_sum` for Academic and Socio-Cultural events as COA does and `average` for Hiyas and Ballroom Dancing, all judged events under `last_round_only`. Hiyas plays seven judged rounds; every other judged event plays one, as the workbook judges a single performance once (owner-approved pushback on clarify answer 6). The Day 0 to Day 2 events keep their outcomes, and only Extemporaneous Speaking and Talumpati become newly judged | Owner, SEMS-48 clarify answers 2, 6 and 8 and open points 3, 5, 6 and 8 |
+
+## Decisions added in SEMS-51
+
+The owner answered the SEMS-51 clarify questions on 2026-11-15 with "use defaults", both the generator's eleven and the twelve asked after reading the code. They close OI-165 and amend D67 and D76 for deductions only (bonus points, attendance and WOW stay out, OI-164, OI-166).
+
+| ID | Decision | Source |
+|---|---|---|
+| D79 | COA Final Deliberation and Deductions (SEMS-51): one deliberation per edition, lifecycle Not started, In deliberation, Finalized. Start needs an active edition whose scored events are all locked and refuses with the first reason ("Chess is not locked"). Finalized is permanent with no override. Only `tabulator` runs it (ability `standings.deliberate`, D59), from the tabulator dashboard widget and the consolidation board. It amends D67 and D76: SEMS now has deductions. No demo deductions are seeded | Owner, SEMS-51 generator answers 1, 3 to 6, 10 and 11 |
+| D80 | A deduction targets one team in one event, both required, in integer tenths greater than 0, with a trimmed reason of 10 to 500 characters. Several per team and event are allowed, and their active sum never exceeds the team's official raw points in that event. Removal is soft (who, when, why) and only while In deliberation. There is no edit: remove and record again (owner-approved pushback on generator answer 5). A workbook deduction with no event (late music files) is recorded against the related event (OI-186) | Owner, SEMS-51 generator answers 2, 5 and 7, clarify answers 9 and 11 |
+| D81 | Raw event points never change. Adjusted points are raw less active deductions and feed the team total, category points, the `accumulated` total and the `percentage` overall score, and the `category_points` tie-break rule. Places, medals and tie decisions never change. The engine subtracts exactly, so adjusted points can go below zero after a reopen, and the board flags the cell "deductions exceed points". A deduction for an event a view does not count yet is left out of that view | Owner, SEMS-51 generator answer 8, clarify answers 4 and 12 |
+| D82 | Views: Projected applies every active deduction live while In deliberation. Official and Released apply them only once Finalized. The board shows "Deliberation in progress, deductions not yet official" on Projected and "N deductions pending, not yet official" on Official instead of a pending column | Owner, SEMS-51 clarify answer 1 |
+| D83 | Closing an edition, real or rehearsal, is refused while its deliberation is In deliberation (409, `DeliberationInProgressException`), through the Editions contract `DeliberationCloseGuard` (null default `NoDeliberation`, rebound by Standings, the FEA-12 pattern). Not started and Finalized do not block. A COA reopen stays allowed during deliberation; Finalize then refuses until every event is locked again and lists each team and event whose deductions exceed its official points | Owner, SEMS-51 clarify answers 2 and 3 |
+| D84 | Finalize asks for a note of at least 20 characters, stored on the deliberation and its `deliberation.finalized` audit row, in a modal that lists every active deduction. No typed confirmation word (owner-approved pushback on clarify answer 5) | Owner, SEMS-51 clarify answer 5 |
+| D85 | The public page shows adjusted totals only after Finalize and never a reason or an officer. Finalize recomputes the released standings, and the public snapshot carries them from the next release run that publishes a result, or from the final snapshot when SSG closes the edition. A team or category save after Finalize triggers the identity republish (D52), which copies the latest released standings and so also carries the adjusted totals: accepted, because they are final by then. No new publish path is added | Owner, SEMS-51 generator answer 9, clarify answer 8 |
+| D86 | Deduction writes get no rate limiter: they are tabulator-only, audited and few, and no panel write limiter exists. The board export carries the adjusted cells through the existing export, with no new report kind | Owner, SEMS-51 clarify answers 6, 7 and 10 |
 
 ## Details
 
@@ -146,7 +238,7 @@ Decision:
 
 - The allowed cross-feature dependencies are exactly the map in `tests/Architecture/FeatureMap.php`, and a test fails the build on any other import.
 - Two extensions to the TB-2 map are approved: Accounts to Directory and Submissions to Scoring.
-- Three more were added by the build and are **not yet confirmed**: Verification to Accounts, Notifications to Editions, Events and Judging, and Health to Submissions and Editions (OI-65)
+- Six more edges from three features were added by the build and are **not yet confirmed**: Verification to Accounts, Notifications to Editions, Events and Judging, and Health to Submissions and Editions (OI-65)
 
 ### D41
 
@@ -222,7 +314,7 @@ Decision:
 
 Decision:
 
-- A local demo edition `SEMS Demo Intramurals` of kind real is allowed, built only by `DemoIntramuralsSeeder` through the real Actions, only when `APP_ENV` is `local` or `testing` and no other real edition exists. The seeder refuses otherwise and changes nothing.
+- A local demo edition (named `Vivo Marista 2026 (Demo)` since D74) of kind real is allowed, built only by `DemoIntramuralsSeeder` through the real Actions, only when `APP_ENV` is `local` or `testing` and no other real edition exists. The seeder refuses otherwise and changes nothing.
 - It scopes D41: the demo points table 10.0, 8.0, 6.0, 4.0 and 2.0 is also allowed in this local demo edition. It scopes PRV-08: fake accounts and fake data are also allowed in this local demo edition, never real personal data.
 - Its results reach the local public page only through `sems:release-due`, like a real edition.
 - A `ScenarioClock` (`app/Shared/Support`) is bound in place of the system clock while the seeder runs, so the history is backdated through the Actions. The system clock is restored afterwards.
@@ -251,6 +343,55 @@ Decision:
 - Staff standings: the official and projected standings of every edition that is not closed and already has standings are recomputed (FR-SCR-010 still holds, they are a pure function of their inputs, which include the identity). Closed editions and their final snapshot never change, because they are the historical record (OI-103).
 - Public snapshot: only the active real edition, and only when it already has a published snapshot, gets a new version built from its last released standings with only the department code, name, team name and colours and the category names refreshed (FR-PUB-014). Points, overall scores, ranks, medals, ties, counted events and corrections stay exactly as released, so no unreleased result, future `release_at` or later tie decision can appear. A rehearsal edition never publishes. The audit row is `release.run` with `versions_released` 0 and reason `department_identity_changed` or `category_name_changed`.
 - A republish is not a release: it dispatches no `ReleaseCompleted`, so no "Public release done" notification and no broadcast. The public page picks the new version up through its polling and ETag.
-- This relaxes the rule "the public snapshot is rebuilt only by the release command" (`CLAUDE.md`, [14-public-ranking.md](14-public-ranking.md)). Every number on the public page still changes only at a release run.
+- This relaxes the rule "the public snapshot is rebuilt only by the release command" ([Project rules](guides/developer-onboarding.md#project-rules), [14-public-ranking.md](14-public-ranking.md)). Every number on the public page still changes only at a release run.
 - Wiring: the contract `DirectoryChangeFollowUp` in Directory (null default, FEA-12), implemented by PublicRanking, which reaches Standings. That needs the new edge PublicRanking to Directory, limited to Contracts and DTOs.
 - Alternatives shown to the owner and not chosen: a chain of three contracts (Directory to Events to Standings to PublicRanking) with no new edge; recomputing the released view on a department save, which could publish tie-break changes and tie decisions made after the last release (OI-102); writing the snapshot file inside the transaction instead of after the commit.
+
+### D54
+
+Decision:
+
+- Panel code lives in `app/Filament/{Admin,Organizer,Tabulator,Publication}/{Resources,Pages,Widgets,Livewire}` and `app/Filament/Components/<Kind>`. Each resource keeps its form in `Schemas/<Name>Form.php` and its table in `Tables/<Name>Table.php`, which call static methods of model traits in `app/Features/<Feature>/Models/Traits/{Forms,Tables,Infolists}`. The full rule set is ADR-44.
+- It replaces FEA-10 (one `Filament/<Panel>` subfolder per feature, TB-11). Duplicate panel helpers were merged.
+- The move changed no route, schema or ability
+
+### D55
+
+Decision:
+
+- Role values: `jpg_admin` to `admin`, `ssg_officer` to `organizer`, `coa_member` to `tabulator`, `tvp_staff` to `publication`. `volunteer` is unchanged. Labels in code: Administrator, Organizer, Tabulator, Publication staff.
+- Panel ids and paths: `jpg` to `admin` (`/admin`, still the default panel), `ssg` to `organizer`, `coa` to `tabulator`, `tvp` to `publication`. The providers are `AdminPanelProvider`, `OrganizerPanelProvider`, `TabulatorPanelProvider` and `PublicationPanelProvider`; the `StaffPanel` cases and the route names `filament.<panel>.*` follow.
+- Broadcast channels `role.admin`, `role.organizer.{edition}`, `role.tabulator.{edition}` and `role.publication.{edition}`, and the matching `RecipientGroup` values. The verification activity page slug `coa-activity` became `tabulator-activity`.
+- Migration `2026_11_08_181246_rename_staff_role_values_in_users_table` moves the stored `users.role` values and is reversible. Before it rolls back, `2026_11_09_141827` turns every `super_admin` into `admin`, because the older code has no super administrator. Audit rows keep the values they were written with (append-only). `Role::fromStored` maps the old values, and the audit viewer shows role labels.
+- The old paths `/jpg`, `/ssg`, `/coa` and `/tvp` answer 404, and so do the deep links of database notifications stored before the change (OI-146). Nothing was in production.
+- The NDDU deployment keeps calling the roles JPG, SSG, COA and TVP through the branding labels (D58)
+
+### D56
+
+Decision:
+
+- Table `departments` to `teams`, column `team_name` to `squad_name` (labelled "Squad name"), `users.department_id` and `event_entries.department_id` to `team_id`, `tie_decisions.department_ids` to `team_ids`, in migration `2026_11_08_183750_rename_departments_to_teams`, which is reversible. On MySQL the foreign key constraints keep their names `users_department_id_foreign` and `event_entries_department_id_foreign` (OI-145).
+- API v1, the public JSON and the snapshot use `team` and `squad_name`. The public document carries `schema_version` 2 (`SnapshotBuilder::SCHEMA_VERSION`), and the public page's parser still reads a document with `department` and `team_name`.
+- `StandingsSnapshotCodec` writes version 3 with team keys and reads versions 1 and 2 with department keys. `StandingsInputHasher` keeps its canonical keys (`departments`, `team_name`, `department_by_entry`, `department_ids`), so a stored `inputs_hash` stays valid.
+- Audit: new rows use the subject `team`, and `AuditSubject::LegacyDepartment` (`department`) stays for old rows. A republish after a team change has the reason `team_identity_changed`, and old rows keep `department_identity_changed`.
+- The volunteer PWA still reads queued forfeit reports stored with `display.department`.
+- The NDDU deployment's teams are its academic departments, so its people may keep saying "department"
+
+### D57
+
+Decision:
+
+- Role `super_admin`, label "Super administrator", panel `admin`. `ActorData::hasRole` treats a `super_admin` as an `admin`, so it has every admin ability, receives what admins receive and joins `role.admin`. Only it edits branding (D58).
+- `UserPolicy::grantSuperAdmin`: only a `super_admin` or the system actor grants, changes or removes the role. Only a `super_admin` manages a `super_admin` account. `SuperAdminGuard` refuses to deactivate or demote the last active `super_admin`, with 403 and an `auth.denied` audit row.
+- Locally `LocalAccountsSeeder` creates Ehibe (`ehibe@ehibe.com`, username `ehibe`) with the password from `SEMS_SUPERADMIN_PASSWORD` (`config/sems.php`, `local_accounts.superadmin_password`), and creates nothing when it is empty. How the first `super_admin` is made on a real host is not written down; as built `sems:staff:create` accepts the role
+
+### D58
+
+Decision:
+
+- The Settings feature holds the branding keys `branding.*`: organisation name, short name, location and logo; public page title and logo; per panel label, name, description, logo and four accents; six role labels. New setting types `colour` (six-digit hex, validated, and the reader falls back to the default on a bad stored value) and `image` (a path `branding/<40 characters>.(png|jpg|webp)`, set only by an upload).
+- Six branding setting groups, edited only by a `super_admin` on the Branding page `/admin/branding` (`BrandingPage` through `EditsSettingGroups`). A denied open is audited.
+- Logos are uploaded by `UploadSettingImageAction` through `PhotoStore`, which accepts PNG for logos, re-encodes with GD, stores under a random name on the public disk and removes the old file after the commit, at most 10 uploads per minute per person. `GET /branding/{file}` serves them with the real content type and `nosniff`, and no `storage:link` is needed.
+- One reader, `App\Shared\Settings\Branding`, with `BrandingLabel`. `GET /api/v1/branding` publishes the names, labels, descriptions and logo URLs, and no personal data.
+- The code defaults are generic ("Host organisation", "Admin", "Organizer", "Tabulator", "Publication", no logos). The NDDU values are seeded by `BrandingSeeder` (texts through `BrandingTextSeeder`, logos copied from `public/images/brand` through the photo pipeline), which `DatabaseSeeder` calls. Running it twice changes nothing, and it never overwrites a value. Tests run with `BrandingTextSeeder` applied (`tests/TestCase.php`).
+- The panel URL paths stay fixed whatever the labels say

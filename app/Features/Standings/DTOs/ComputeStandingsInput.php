@@ -12,17 +12,19 @@ use App\Features\Standings\Enums\StandingView;
 final readonly class ComputeStandingsInput
 {
     /**
-     * @param  array<int, StandingDepartmentInput>  $departments
+     * @param  array<int, StandingTeamInput>  $teams
      * @param  array<int, StandingEventInput>  $events  The counted final rankings, one per event
      * @param  array<int, TieBreakRuleData>  $rules
      * @param  array<int, TieDecisionInput>  $tieDecisions
+     * @param  array<int, DeductionInput>  $deductions  The deductions this view applies
      */
     public function __construct(
         public StandingView $view,
-        public array $departments,
+        public array $teams,
         public array $events,
         public array $rules,
         public array $tieDecisions,
         public OverallScoringData $scoring = new OverallScoringData(OverallScoringMethod::Accumulated),
+        public array $deductions = [],
     ) {}
 }

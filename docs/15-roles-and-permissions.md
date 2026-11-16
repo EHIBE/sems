@@ -5,35 +5,51 @@
 | Topic | Who may do what, and how that is enforced on the server |
 | Answers | Which role can reach which panel or token surface. Which role may act on which resource. How a forged request is stopped. How the matrix is tested |
 | Owns IDs | Rules `ACL-01` to `ACL-12` |
-| Decisions | D1, D6, D8, D22, D34, D51, ADR-09, ADR-10 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
+| Decisions | D1, D6, D8, D22, D34, D51, D55, D57, D58, D63, D79, ADR-09, ADR-10 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [11-verification-and-audit.md](11-verification-and-audit.md), [17-security.md](17-security.md), [08-api.md](08-api.md), [20-testing.md](20-testing.md) |
-| Status | Checked against the policies 2026-11-02 (SEMS-18 added the overall scoring row). Cells say where a right is policy only or not built. History in [30-change-log.md](30-change-log.md) sections L and N |
+| Status | Checked against the policies 2026-11-02 (SEMS-18 added the overall scoring row), and on 2026-11-09 for the SEMS-33 role names, the `super_admin` role and branding (D55, D57, D58), and on 2026-11-12 for volunteers under the tabulator (D63) and the public schedule (SEMS-45, D64), and on 2026-11-15 for the final deliberation (SEMS-51, D79). Cells say where a right is policy only or not built. History in [30-change-log.md](30-change-log.md) sections L, N, R and W |
 
-## Roles (D22)
+## Roles (D22, D55, D57)
 
-| Role | Surface | Authentication |
-|---|---|---|
-| `jpg_admin` | JPG panel | Session, `web` guard |
-| `ssg_officer` | SSG panel | Session, `web` guard |
-| `coa_member` | COA panel | Session, `web` guard |
-| `tvp_staff` | TVP panel | Session, `web` guard |
-| `volunteer` | Volunteer PWA | Sanctum token, ability `volunteer` |
-| Judge (a record, not a role) | Judge PWA | Handle plus PIN, token ability `judge:event:{id}` |
-| Public (no role) | Public page | None |
+The role values are generic since SEMS-33 (D55). The NDDU deployment labels them through the branding role labels (D58): the admins are JPG, the organizers SSG officers, the tabulators COA members and the publication staff TVP staff. The values before SEMS-33 are in the last column; old audit rows keep them and `Role::fromStored` maps them.
+
+| Role | Label in code | Surface | Authentication | Before SEMS-33 |
+|---|---|---|---|---|
+| `super_admin` | Super administrator | Admin panel | Session, `web` guard | none (new, D57) |
+| `admin` | Administrator | Admin panel | Session, `web` guard | `jpg_admin` |
+| `organizer` | Organizer | Organizer panel | Session, `web` guard | `ssg_officer` |
+| `tabulator` | Tabulator | Tabulator panel | Session, `web` guard | `coa_member` |
+| `publication` | Publication staff | Publication panel | Session, `web` guard | `tvp_staff` |
+| `volunteer` | Volunteer | Volunteer PWA | Sanctum token, ability `volunteer` | `volunteer` |
+| Judge (a record, not a role) | n/a | Judge PWA | Handle plus PIN, token ability `judge:event:{id}` | n/a |
+| Public (no role) | n/a | Public page | None | n/a |
 
 A user has exactly one role. Role values are the `Role` enum. Staff and volunteer accounts live in `users`. Judges live in `judges` and never in `users`. How the role is stored (a `users.role` column or a permission package) is OI-56, and the default is the column.
 
-Panel access by role. `canAccessPanel(Panel $panel)` compares the role with `$panel->getId()`:
+A `super_admin` has every right of an `admin`: `ActorData::hasRole` answers yes for `super_admin` whenever `admin` is asked, and `Role::panelId()` sends both to the admin panel. On top of that only a `super_admin` edits branding (D58) and manages `super_admin` accounts (D57, [Super admin rules](#super-admin-rules)).
 
-| Role | `jpg` | `ssg` | `coa` | `tvp` |
+Panel access by role. `canAccessPanel(Panel $panel)` compares `Role::panelId()` with `$panel->getId()`. Panel paths are `/admin`, `/organizer`, `/tabulator` and `/publication`; the old paths `/jpg`, `/ssg`, `/coa` and `/tvp` have no redirect (D55).
+
+| Role | `admin` | `organizer` | `tabulator` | `publication` |
 |---|---|---|---|---|
-| `jpg_admin` | yes | no | no | no |
-| `ssg_officer` | no | yes | no | no |
-| `coa_member` | no | no | yes | no |
-| `tvp_staff` | no | no | no | yes |
+| `super_admin` | yes | no | no | no |
+| `admin` | yes | no | no | no |
+| `organizer` | no | yes | no | no |
+| `tabulator` | no | no | yes | no |
+| `publication` | no | no | no | yes |
 | `volunteer` | no | no | no | no |
 
-Whether `jpg_admin` should also enter the other panels read-only is not stated in the PRD. The default is no, and JPG gets support and read screens inside the JPG panel (OI-60).
+Whether an `admin` should also enter the other panels read-only is not stated in the PRD. The default is no, and the admins get support and read screens inside the admin panel (OI-60).
+
+### Super admin rules
+
+| Rule | As built |
+|---|---|
+| Who grants, changes or removes `super_admin` | Only a `super_admin` or the system actor (`UserPolicy::grantSuperAdmin`) |
+| Who manages a `super_admin` account (edit, deactivate, reactivate, reset password) | Only a `super_admin` (`UserPolicy::manages`). An `admin` manages the other staff accounts, and an `admin` or `tabulator` the volunteer accounts (D63) |
+| The last active `super_admin` | `SuperAdminGuard` refuses to deactivate or demote it, with 403 and an `auth.denied` audit row |
+| Branding | Only a `super_admin` views or saves the branding setting groups (`SettingGroup::editors`), on `/admin/branding`. A denied open of the page is audited |
+| First account | `LocalAccountsSeeder` creates one locally from `SEMS_SUPERADMIN_PASSWORD` ([23-runbook.md](23-runbook.md)). As built `sems:staff:create` also accepts `super_admin`, because it checks `Role::isStaff()` and runs as the system actor, though its help and error text name only the four other staff roles |
 
 ## Resolved contradictions
 
@@ -42,27 +58,29 @@ Whether `jpg_admin` should also enter the other panels read-only is not stated i
 | Who sees overall standings with unverified totals | Information file: "only COA and TVP can see" | Interview answer: "TVP can see all unverified and verified scores, same as SSG" | JPG, SSG, COA and TVP see the projected view, labelled. Volunteers, judges and the public do not. **ASSUMED, confirm as OI-16**. As built the policy admits all four, and only the COA, SSG and TVP panels have a standings page, so JPG reads the public page |
 | Who can verify | Information file: COA verifies | Interview: COA is the only verifier | COA only. Enforced server-side (below) |
 | Panel count | Information file guessed 4 | Interview confirmed 4 Filament panels, 2 PWAs and 1 public page | D1 |
-| Two-factor roles | PRD draft FR-ACC-011: JPG, SSG, COA (R2). PRD draft OI-41 default: COA and JPG. PRD draft STRIDE row: "optional" | | `jpg_admin`, `ssg_officer`, `coa_member`, R2 (D34). `tvp_staff` is read-only and excluded |
+| Two-factor roles | PRD draft FR-ACC-011: JPG, SSG, COA (R2). PRD draft OI-41 default: COA and JPG. PRD draft STRIDE row: "optional" | | `admin`, `organizer`, `tabulator`, R2 (D34). `publication` is read-only and excluded |
 
 ## Matrix by resource and action
 
 Legend: C create, R read, U update, D delete (soft), X execute a named action, `-` none. "own" means only records assigned to or created by the actor.
 
-| Resource and action | JPG | SSG | COA | TVP | Volunteer | Judge | Public |
+| Resource and action | Admin | Organizer | Tabulator | Publication | Volunteer | Judge | Public |
 |---|---|---|---|---|---|---|---|
-| Staff users (CRUD) | CRUD | - | - | - | - | - | - |
-| Volunteer accounts | CRUD (policy only, no JPG screen, OI-60) | CRUD | R | - | own R | - | - |
+| Staff users (CRUD) | CRUD (a `super_admin` account only by a `super_admin`) | - | - | - | - | - | - |
+| Grant, change or remove `super_admin` (D57) | `super_admin` only | - | - | - | - | - | - |
+| Branding: names, labels, logos, accents (D58) | `super_admin` only (Branding page) | - | - | - | - | - | R (names, labels and logos through `GET /api/v1/branding` and `/branding/{file}`) |
+| Volunteer accounts (D63) | CRUD (policy only, no admin screen, OI-60) | - (names only, on the result monitor) | CRUD (no delete: deactivate and reactivate) | - | own R | - | - |
 | Judge records | R | CRUD | R | - | - | own R | - |
 | Judge PIN (generate, reset) | X | X | - | - | - | - | - |
 | Judge PIN (view) | - (shown once) | - (shown once) | - | - | - | - | - |
-| Edition and settings | CRU (JPG has the edition switcher and the system settings, no edition screen, OI-60) | CRU | R | R | - | - | active name only |
+| Edition and settings | CRU (admin has the edition switcher and the system settings, no edition screen, OI-60) | CRU | R | R | - | - | active name only |
 | Release delay setting | U | U | R | R | - | - | - |
 | Tie-break rule list | R | U (the list is edited in place, create and delete are refused) | R | R | - | - | - |
-| Overall scoring method and category weights (D51) | R (policy only, the page is in the SSG panel) | U (`editions.overall_scoring.manage`, locked after the first approved final ranking) | R (policy only) | R (policy only) | - | - | the method and overall score only, in released standings |
-| Departments, categories, venues | CRUD | CRUD | R | R | R | R | R (departments only) |
-| Events, sessions, entries, rounds | CRU (support, audited) | CRUD (the points table and scoring format lock once a result is Approved, FR-EVT-019) | R | R | own R | own R | - |
+| Overall scoring method and category weights (D51) | R (policy only, the page is in the organizer panel) | U (`editions.overall_scoring.manage`, locked after the first approved final ranking) | R (policy only) | R (policy only) | - | - | the method and overall score only, in released standings |
+| Teams, categories, venues | CRUD | CRUD | R | R | R | R | R (teams only) |
+| Events, sessions, entries, rounds | CRU (support, audited) | CRUD (the points table and scoring format lock once a result is Approved, FR-EVT-019) | R | R | own R | own R | R (the schedule page, allow-listed fields only: PUB-09, FR-PUB-015) |
 | Points tables | R | CRU (until Approved) | R | R | own R | - | - |
-| Volunteer assignments | R | CRUD | R | R | own R | - | - |
+| Volunteer assignments (D63) | R (policy only) | R (policy only, no screen) | CRUD (the Volunteers tab of the event page) | R (policy only) | own R | - | - |
 | Judging setup, criteria | R | CRUD (until a round is locked) | R | R | - | own R | - |
 | Result draft or version, round or final (create, edit) | - | - | correct only | - | C, U own assigned (inside edit window, edit creates a new version) | - | - |
 | Result versions (read) | R | R | R | R | own R | - | - |
@@ -71,53 +89,58 @@ Legend: C create, R read, U update, D delete (soft), X execute a named action, `
 | Forfeit report | - | X (report, not built: only volunteers can report, OI-82) | X (official) | - | X (report) | - | - |
 | Judge scores | R | R | R, plus U via FR-JDG-016 | R (D8) | - | own CRU until lock | - |
 | Judge unlock | - | request | X | - | - | - | - |
+| Final deliberation: start, record and remove deductions, finalize (D79) | - | - | X (`standings.deliberate`), R (deductions and reasons on the dashboard widget and the consolidation board) | - | - | - | - (adjusted totals only, after Finalize, in released standings, D85) |
 | Standings, official | R | R | R | R | - | - | R (released only) |
 | Standings, projected | R | R | R | R | - | - | - |
 | Public snapshot (released data) | R | R | R | R | R | R | R |
-| TVP posted marker (not built) | R | R | R | CRU | - | - | - |
-| Audit log | R | - (OI-63) | R, export (export not built, OI-76) | - | - | - | - |
-| Reports and exports (Release 2, not built) | - | R | R | R (standings) | - | - | - |
+| Publication posted marker (not built) | R | R | R | CRU | - | - | - |
+| Audit log | R | - (OI-63) | R, export (`reports.export.audit-log`, current edition, 31 days at most) | - | - | - | - |
+| Reports and exports (SEMS-53, D70) | - | X: standings, consolidation board, judging progress, result sheet, events, schedule, rounds, teams, categories, venues | X: the same plus the audit log | X: standings and the result feed | - | - | - |
 | Rehearsal edition | CRU, plus reset (no delete) | CRU, plus reset (no delete) | R | R | - | - | - |
 | System health, jobs, logs | R, X | - | - | - | - | - | - |
 | Notification preferences (Release 2, not built, OI-67) | own | own | own (SLA alerts fixed) | own | own | - | - |
 
-JPG is read-only on scoring data and has write access only to support data. **ASSUMED**: developers may read pre-release scores because they operate the system. If SSG or COA object, the alternative is to hide result detail from JPG and give JPG only counts.
+An admin is read-only on scoring data and has write access only to support data. **ASSUMED**: developers may read pre-release scores because they operate the system. If the organizers or the tabulators object, the alternative is to hide result detail from the admins and give them only counts.
 
 ## Enforcement design
 
 | ID | Rule |
 |---|---|
 | ACL-01 | Deny by default. Every entry point authorises server-side with a Policy. Hiding a button is never a control, and Livewire actions are forgeable |
-| ACL-02 | **Four Filament panels** in one Laravel app, each with its own provider and path (`/jpg`, `/ssg`, `/coa`, `/tvp`), a unique `id`, the shared `web` guard, and discovery of only its own components. Panel entry is blocked by `canAccessPanel(Panel $panel)` on the user model, which checks the role against the panel id ([04-architecture.md](04-architecture.md)) |
+| ACL-02 | **Four Filament panels** in one Laravel app, each with its own provider and path (`/admin`, `/organizer`, `/tabulator`, `/publication`, before SEMS-33 `/jpg`, `/ssg`, `/coa`, `/tvp`), a unique `id`, the shared `web` guard, and discovery of only its own folder in `app/Filament/<Panel>` (ADR-44). Panel entry is blocked by `canAccessPanel(Panel $panel)` on the user model, which checks the role against the panel id ([04-architecture.md](04-architecture.md)) |
 | ACL-03 | **Model policies** exist for every model. Filament resources call policies. API controllers call the same policies through `authorize` |
-| ACL-04 | **Action classes re-check the actor.** Each privileged Action (`ApproveResultAction`, `RejectResultAction`, `CorrectResultAction`, `ReopenResultAction`, `LockEventAction`, and on the setup side for example `SaveOverallScoringAction`) calls `Gate::forUser($actor)->authorize(...)` inside `execute()`. A TVP user who forges a Livewire call or an API call is refused even if the UI hid the button. The same applies to queue jobs and console commands that take an actor |
-| ACL-05 | **API abilities.** PWA tokens carry abilities (`volunteer`, `judge:event:{id}`). Verification endpoints are not routed for these tokens at all. If a staff REST route is ever added it lives under a COA-only group that requires a session-authenticated COA user |
+| ACL-04 | **Action classes re-check the actor.** Each privileged Action (`ApproveResultAction`, `RejectResultAction`, `CorrectResultAction`, `ReopenResultAction`, `LockEventAction`, and on the setup side for example `SaveOverallScoringAction`) calls `Gate::forUser($actor)->authorize(...)` inside `execute()`. A publication user who forges a Livewire call or an API call is refused even if the UI hid the button. The same applies to queue jobs and console commands that take an actor |
+| ACL-05 | **API abilities.** PWA tokens carry abilities (`volunteer`, `judge:event:{id}`). Verification endpoints are not routed for these tokens at all. If a staff REST route is ever added it lives under a tabulator-only group that requires a session-authenticated tabulator user |
 | ACL-06 | **Ownership on every record.** Volunteer endpoints check the assignment for every event id. Judge endpoints check the judge assignment for every round id. A client-supplied id or role is never trusted. Route-model binding is scoped to the actor and the parent, so a nested id cannot reach another actor's record |
 | ACL-07 | **Judge isolation.** Judge API resources are built by explicit allow-list serialisers. They never serialise relations that can reach other judges ([08-api.md](08-api.md)) |
 | ACL-08 | **Denied attempts are logged** to the audit table with actor, route and result, for every denied privileged attempt |
 | ACL-09 | **Channel authorisation.** Every private and presence channel in `routes/channels.php` is authorised by role and edition ([12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md)) |
-| ACL-10 | **No impersonation.** JPG resets credentials and never acts as another user, because impersonation would let a developer act as COA and break the audit meaning (FR-JPG-008) |
-| ACL-11 | **Mass assignment.** Fillable lists are explicit (the `Fillable` attribute). Models are never unguarded. Role, department, state and points are never filled from request input. Validated DTOs are passed to Actions |
+| ACL-10 | **No impersonation.** An admin resets credentials and never acts as another user, because impersonation would let a developer act as a tabulator and break the audit meaning (FR-JPG-008) |
+| ACL-11 | **Mass assignment.** Fillable lists are explicit (the `Fillable` attribute). Models are never unguarded. Role, team, state and points are never filled from request input. Validated DTOs are passed to Actions |
 | ACL-12 | **Access matrix test.** One Pest dataset runs every role against every protected action and asserts allow or deny. A protected route or Action that is not in the dataset fails the test, so a change to the matrix without a test change fails CI. As built the dataset is hand-written rows keyed by ability or route (`tests/AccessMatrix/AccessMatrix.php`), and panel entry is tested apart in `app/Features/Accounts/Tests/Feature/PanelAccessTest.php` |
 
-Only `coa_member` can approve, reject, correct, lock, reopen or unlock. Verification routes are never reachable by PWA tokens.
+Only `tabulator` can approve, reject, correct, lock, reopen or unlock. Verification routes are never reachable by PWA tokens.
 
 ### Sensitive actions and who may run them
 
 | Action | Allowed roles |
 |---|---|
-| Approve, reject, correct, lock, reopen a result, waive photos, unlock a judge, enter a judge's scores from a paper tally | `coa_member` |
-| Confirm a forfeit or no show as official | `coa_member` |
-| Report a forfeit | `volunteer`, `ssg_officer`. As built only `volunteer` can: `ForfeitReportPolicy::report` and the only entry point, the volunteer API, admit volunteers (OI-82) |
-| Disqualify an entry | `coa_member` |
-| Create or deactivate staff accounts | `jpg_admin` |
-| Create or deactivate volunteer accounts, reset volunteer passwords | `ssg_officer`, `jpg_admin` (JPG by policy only, the screen is in the SSG panel) |
-| Generate or reset a judge PIN, unlock a judge handle after lockout | `ssg_officer`, `jpg_admin` |
-| Request a judge unlock | `ssg_officer` (a request record, COA acts) |
-| Change the points table, scoring format or the rest of the scoring policy before any approval | `ssg_officer` |
-| Change any of them after an approval | nobody. The intent is "until `coa_member` reopens", and as built nothing unlocks (OI-86, D44) |
-| Set the overall scoring method and category weights before any approved final ranking of the edition (D51, A20) | `ssg_officer` (ability `editions.overall_scoring.manage`). JPG, COA and TVP may view by policy, and only the SSG panel has the page |
+| Approve, reject, correct, lock, reopen a result, waive photos, unlock a judge, enter a judge's scores from a paper tally | `tabulator` |
+| Withhold a verified final ranking from publication, and publish it later with **Publish now** (D59) | `tabulator` (ability `verification.approve`, and `submissions.transition` for the write) |
+| Confirm a forfeit or no show as official | `tabulator` |
+| Start the final deliberation, record or remove a deduction, finalize the deliberation (D79) | `tabulator` (ability `standings.deliberate`). Every other role, the system actor and a guest are refused, and the refusal is audited as `auth.denied` with the subject `deliberation`. Finalized is permanent: nobody reopens it |
+| Report a forfeit | `volunteer`, `organizer`. As built only `volunteer` can: `ForfeitReportPolicy::report` and the only entry point, the volunteer API, admit volunteers (OI-82) |
+| Disqualify an entry | `tabulator` |
+| Create or deactivate staff accounts | `admin` (and `super_admin`). Only a `super_admin` creates, changes or deactivates a `super_admin`, and never the last active one (D57) |
+| Edit branding | `super_admin` (D58) |
+| Create, edit, deactivate or reactivate volunteer accounts, reset volunteer passwords | `tabulator`, `admin` (admin by policy only, the screen is in the tabulator panel). Never a staff or `super_admin` account through the volunteer screens (D63) |
+| Assign volunteers to events, mark the primary | `tabulator` (D63) |
+| Generate or reset a judge PIN, unlock a judge handle after lockout | `organizer`, `admin` |
+| Request a judge unlock | `organizer` (a request record, a tabulator acts) |
+| Change the points table, scoring format or the rest of the scoring policy before any approval | `organizer` |
+| Change any of them after an approval | nobody. The intent is "until `tabulator` reopens", and as built nothing unlocks (OI-86, D44) |
+| Set the overall scoring method and category weights before any approved final ranking of the edition (D51, A20) | `organizer` (ability `editions.overall_scoring.manage`). Admin, tabulator and publication may view by policy, and only the organizer panel has the page |
 | Change the overall scoring method or weights after an approved final ranking | nobody. `SaveOverallScoringAction` refuses with 403 and audits the refusal as `auth.denied`. Saving the same values again is accepted. Who may unlock it is OI-100 |
-| Set the release delay, tie-break list, rehearsal editions | `ssg_officer` (JPG may update the delay as support) |
-| Run `sems:rehearsal:reset` (Rehearsal edition row: CRUD) | `jpg_admin`, `ssg_officer` |
-| Run `sems:release-due` by hand during an incident | `jpg_admin` (operator) |
+| Set the release delay, tie-break list, rehearsal editions | `organizer` (an admin may update the delay as support) |
+| Run `sems:rehearsal:reset` (Rehearsal edition row: CRUD) | `admin`, `organizer` |
+| Run `sems:release-due` by hand during an incident | `admin` (operator) |

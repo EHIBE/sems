@@ -56,7 +56,7 @@ final class AuditEntries
     public static function recorder(Clock $clock, string $ip = '203.0.113.7', string $userAgent = 'PestBrowser/1.0'): RecordAuditAction
     {
         return new RecordAuditAction(
-            Request::create('/coa/results', 'POST', server: ['REMOTE_ADDR' => $ip, 'HTTP_USER_AGENT' => $userAgent]),
+            Request::create('/tabulator/results', 'POST', server: ['REMOTE_ADDR' => $ip, 'HTTP_USER_AGENT' => $userAgent]),
             $clock,
         );
     }

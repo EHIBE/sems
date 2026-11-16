@@ -14,28 +14,29 @@ use Database\Factories\ResultVersionFactory;
 use Illuminate\Support\Facades\Gate;
 
 dataset('submission abilities', [
-    'view any' => [ResultVersion::class, 'viewAny', 'jpg_admin,ssg_officer,coa_member,tvp_staff'],
+    'view any' => [ResultVersion::class, 'viewAny', 'admin,organizer,tabulator,publication'],
     'view own results' => [ResultVersion::class, 'viewOwn', 'volunteer'],
     'view event' => [ResultVersion::class, 'viewEvent', 'volunteer'],
     'submit' => [ResultVersion::class, 'submit', 'volunteer'],
     'edit' => [ResultVersion::class, 'edit', 'volunteer'],
-    'transition' => [ResultVersion::class, 'transition', 'coa_member'],
-    'revise' => [ResultVersion::class, 'revise', 'coa_member'],
+    'transition' => [ResultVersion::class, 'transition', 'tabulator'],
+    'revise' => [ResultVersion::class, 'revise', 'tabulator'],
     'mark published' => [ResultVersion::class, 'markPublished', ''],
     'create' => [ResultVersion::class, 'create', ''],
     'update' => [ResultVersion::class, 'update', ''],
     'delete' => [ResultVersion::class, 'delete', ''],
     'delete any' => [ResultVersion::class, 'deleteAny', ''],
-    'view an attachment' => [Attachment::class, 'view', 'jpg_admin,ssg_officer,coa_member,tvp_staff,volunteer'],
+    'view an attachment' => [Attachment::class, 'view', 'admin,organizer,tabulator,publication,volunteer'],
     'attach a photo' => [Attachment::class, 'attach', 'volunteer'],
     'report a forfeit' => [ForfeitReport::class, 'report', 'volunteer'],
     'attach a forfeit photo' => [ForfeitReport::class, 'attach', 'volunteer'],
-    'resolve a forfeit' => [ForfeitReport::class, 'resolve', 'coa_member'],
+    'resolve a forfeit' => [ForfeitReport::class, 'resolve', 'tabulator'],
     'prune idempotency keys' => [IdempotencyKey::class, 'prune', ''],
 ]);
 
 it('grants each ability to exactly the roles the matrix names', function (string $model, string $ability, string $allowed): void {
     $roles = explode(',', $allowed);
+    $roles = in_array('admin', $roles, true) ? [...$roles, 'super_admin'] : $roles;
 
     foreach (Role::cases() as $role) {
         $actor = SubmissionsWorld::user($role);
@@ -89,7 +90,7 @@ it('lets a volunteer view only the versions they created and staff view all', fu
         ->and(Gate::forUser($volunteer)->allows('view', $theirs))->toBeFalse()
         ->and(Gate::forUser($volunteer)->allows('view', $system))->toBeFalse();
 
-    foreach ([Role::JpgAdmin, Role::SsgOfficer, Role::CoaMember, Role::TvpStaff] as $role) {
+    foreach ([Role::Admin, Role::Organizer, Role::Tabulator, Role::Publication] as $role) {
         expect(Gate::forUser(SubmissionsWorld::user($role))->allows('view', $theirs))->toBeTrue();
     }
 });

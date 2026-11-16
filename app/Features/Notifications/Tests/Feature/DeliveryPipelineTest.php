@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Features\Health\Events\JpgAlertRaised;
+use App\Features\Health\Events\AdminAlertRaised;
 use App\Features\Notifications\Actions\NotifyAction;
 use App\Features\Notifications\DTOs\PlannedNotification;
 use App\Features\Notifications\Enums\DeliveryStatus;
@@ -55,14 +55,14 @@ it('stores a database notification for each recipient and broadcasts on the role
 
     event($world->event('result_approved'));
 
-    expect(notificationsNotifiedUsers())->toBe(notificationsSorted([$world->coa, $world->ssg, $world->tvp, $world->owner]));
+    expect(notificationsNotifiedUsers())->toBe(notificationsSorted([$world->tabulator, $world->organizer, $world->publication, $world->owner]));
     expect($broadcaster->channelNames())->toContain(
-        'private-role.coa.'.$world->editionId,
-        'private-role.ssg.'.$world->editionId,
-        'private-role.tvp.'.$world->editionId,
+        'private-role.tabulator.'.$world->editionId,
+        'private-role.organizer.'.$world->editionId,
+        'private-role.publication.'.$world->editionId,
         'private-user.'.$world->owner,
     );
-    expect($broadcaster->channelNames())->not->toContain('private-role.jpg', 'private-user.'.$world->bystander);
+    expect($broadcaster->channelNames())->not->toContain('private-role.admin', 'private-user.'.$world->bystander);
 });
 
 it('notifies the assigned volunteers and judges of a schedule change on their own channels', function (): void {
@@ -71,7 +71,7 @@ it('notifies the assigned volunteers and judges of a schedule change on their ow
 
     event($world->event('schedule_changed'));
 
-    expect(notificationsNotifiedUsers())->toBe(notificationsSorted([$world->ssg, $world->coa, $world->tvp, $world->owner, $world->assigned]));
+    expect(notificationsNotifiedUsers())->toBe(notificationsSorted([$world->organizer, $world->tabulator, $world->publication, $world->owner, $world->assigned]));
     expect($broadcaster->channelNames())->toContain(
         'private-user.'.$world->owner,
         'private-user.'.$world->assigned,
@@ -86,33 +86,33 @@ it('tells a judge about an unlock on the judge channel only and never stores a d
 
     event($world->event('judge_unlocked'));
 
-    expect(notificationsNotifiedUsers())->toBe(notificationsSorted([$world->ssg, $world->coa]));
+    expect(notificationsNotifiedUsers())->toBe(notificationsSorted([$world->organizer, $world->tabulator]));
     expect($broadcaster->channelNames())->toContain('private-judge.'.$world->judgeAssignment);
-    expect(DatabaseNotification::query()->where('notifiable_id', $world->tvp)->exists())->toBeFalse();
+    expect(DatabaseNotification::query()->where('notifiable_id', $world->publication)->exists())->toBeFalse();
 });
 
 it('delivers a system alert to JPG only', function (): void {
     $world = MatrixWorld::create();
     $broadcaster = NotificationWorld::recordBroadcasts();
 
-    event(new JpgAlertRaised('failed_jobs', 'critical', 'Three jobs failed in the last ten minutes.'));
+    event(new AdminAlertRaised('failed_jobs', 'critical', 'Three jobs failed in the last ten minutes.'));
 
-    expect(notificationsNotifiedUsers())->toBe(notificationsSorted([$world->jpg]));
-    expect($broadcaster->channelNames())->toContain('private-role.jpg');
-    expect($broadcaster->channelNames())->not->toContain('private-role.coa.'.$world->editionId);
+    expect(notificationsNotifiedUsers())->toBe(notificationsSorted([$world->adminUser]));
+    expect($broadcaster->channelNames())->toContain('private-role.admin');
+    expect($broadcaster->channelNames())->not->toContain('private-role.tabulator.'.$world->editionId);
 });
 
 it('delivers a late backup or a full disk to JPG like every other system alert', function (string $kind, string $message): void {
     $world = MatrixWorld::create();
     $broadcaster = NotificationWorld::recordBroadcasts();
 
-    event(new JpgAlertRaised($kind, 'critical', $message));
+    event(new AdminAlertRaised($kind, 'critical', $message));
 
     $notification = DatabaseNotification::query()->firstOrFail();
 
-    expect(notificationsNotifiedUsers())->toBe(notificationsSorted([$world->jpg]));
-    expect($broadcaster->channelNames())->toContain('private-role.jpg');
-    expect($broadcaster->channelNames())->not->toContain('private-role.coa.'.$world->editionId);
+    expect(notificationsNotifiedUsers())->toBe(notificationsSorted([$world->adminUser]));
+    expect($broadcaster->channelNames())->toContain('private-role.admin');
+    expect($broadcaster->channelNames())->not->toContain('private-role.tabulator.'.$world->editionId);
     expect($notification->type)->toBe('health.alert');
     expect(data_get($notification->data, 'title'))->toBe('System alert');
     expect(data_get($notification->data, 'body'))->toBe($message);
@@ -144,7 +144,7 @@ it('logs every attempt of the pipeline with its channel, recipient and status', 
     expect($database)->toHaveCount(4);
     expect($database->pluck('status')->unique()->all())->toBe([DeliveryStatus::Sent]);
     expect($database->pluck('notification_type')->unique()->all())->toBe(['result.approved']);
-    expect($reverb->pluck('recipient_type')->sort()->values()->all())->toBe(['role.coa', 'role.ssg', 'role.tvp', 'user']);
+    expect($reverb->pluck('recipient_type')->sort()->values()->all())->toBe(['role.organizer', 'role.publication', 'role.tabulator', 'user']);
     expect($reverb->pluck('status')->unique()->all())->toBe([DeliveryStatus::Sent]);
 });
 
@@ -228,7 +228,7 @@ it('still stores the database notification when only realtime is switched off', 
 
     event($world->event('result_approved'));
 
-    expect(notificationsNotifiedUsers())->toBe(notificationsSorted([$world->coa, $world->ssg, $world->tvp, $world->owner]));
+    expect(notificationsNotifiedUsers())->toBe(notificationsSorted([$world->tabulator, $world->organizer, $world->publication, $world->owner]));
     expect($broadcaster->sent)->toBe([]);
 });
 
@@ -244,7 +244,7 @@ it('does not fail an event for a role that has no account', function (): void {
 
 it('hands the attempt number of the queue job to the delivery log', function (): void {
     $world = MatrixWorld::create();
-    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'coa');
+    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'tabulator');
     NotificationWorld::recordBroadcasts();
     $job = new FakeJob;
     $job->attempts = 2;
@@ -261,7 +261,7 @@ it('hands the attempt number of the queue job to the delivery log', function ():
 
 it('lets the broadcast listener fail so that the queue retries while the database listener is unaffected', function (): void {
     $world = MatrixWorld::create();
-    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'coa');
+    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'tabulator');
     NotificationWorld::failBroadcasts('connection refused');
     $prepared = new NotificationPrepared($plan);
 
@@ -274,7 +274,7 @@ it('lets the broadcast listener fail so that the queue retries while the databas
     NotificationWorld::recordBroadcasts();
     resolve(StoreDatabaseNotificationsOnPrepared::class)->handle($prepared);
 
-    expect(DatabaseNotification::query()->where('notifiable_id', $world->coa)->count())->toBe(1);
+    expect(DatabaseNotification::query()->where('notifiable_id', $world->tabulator)->count())->toBe(1);
     expect(NotificationLogEntry::query()->where('status', DeliveryStatus::Failed->value)->count())->toBe(1);
 });
 
@@ -302,5 +302,5 @@ it('prepares one planned notification per audience and dispatches it once', func
     $groups = array_map(static fn (PlannedNotification $plan): string => $plan->audience->group->value, $prepared);
     sort($groups);
 
-    expect($groups)->toBe(['coa', 'ssg', 'tvp', 'volunteer']);
+    expect($groups)->toBe(['organizer', 'publication', 'tabulator', 'volunteer']);
 });

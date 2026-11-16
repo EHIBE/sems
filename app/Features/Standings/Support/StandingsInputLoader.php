@@ -11,12 +11,16 @@ use App\Features\Events\DTOs\EntryData;
 use App\Features\Events\DTOs\EventData;
 use App\Features\Scoring\DTOs\EntryResultData;
 use App\Features\Standings\DTOs\ComputeStandingsInput;
+use App\Features\Standings\DTOs\DeductionInput;
 use App\Features\Standings\DTOs\ScoredEventFacts;
-use App\Features\Standings\DTOs\StandingDepartmentInput;
 use App\Features\Standings\DTOs\StandingEventInput;
 use App\Features\Standings\DTOs\StandingsFacts;
+use App\Features\Standings\DTOs\StandingTeamInput;
 use App\Features\Standings\DTOs\TieDecisionInput;
+use App\Features\Standings\Enums\DeliberationStatus;
 use App\Features\Standings\Enums\StandingView;
+use App\Features\Standings\Models\Deduction;
+use App\Features\Standings\Models\Deliberation;
 use App\Features\Standings\Models\TieDecision;
 use App\Features\Submissions\Contracts\OfficialResults;
 use App\Features\Submissions\DTOs\OfficialResultData;
@@ -33,32 +37,37 @@ final readonly class StandingsInputLoader
 
     public function facts(int $editionId): StandingsFacts
     {
-        $departments = [];
+        $teams = [];
         $events = [];
+        $scored = array_values(array_filter($this->catalog->forEdition($editionId), static fn (EventData $event): bool => $event->isScored));
+        $scoredIds = array_map(static fn (EventData $event): int => $event->id, $scored);
+        $entriesByEvent = $this->catalog->entriesForEvents($scoredIds);
+        $tables = $this->catalog->pointsTablesForEvents($scoredIds);
 
-        foreach ($this->catalog->forEdition($editionId) as $event) {
-            if (! $event->isScored) {
-                continue;
-            }
-
-            $entries = $this->catalog->entries($event->id);
+        foreach ($scored as $event) {
+            $entries = $entriesByEvent[$event->id] ?? [];
 
             foreach ($entries as $entry) {
-                $departments[$entry->departmentId] ??= $this->department($entry);
+                $teams[$entry->teamId] ??= $this->team($entry);
             }
 
-            $events[$event->id] = $this->scoredEvent($event, $entries);
+            $events[$event->id] = $this->scoredEvent($event, $entries, $tables[$event->id]->tenthsByRank);
         }
 
-        ksort($departments);
+        ksort($teams);
+
+        $deliberation = Deliberation::query()->where('edition_id', $editionId)->value('status');
+        $status = $deliberation instanceof DeliberationStatus ? $deliberation : DeliberationStatus::NotStarted;
 
         return new StandingsFacts(
             editionId: $editionId,
-            departments: $departments,
+            teams: $teams,
             events: $events,
             rules: $this->rules->forEdition($editionId),
             tieDecisions: $this->tieDecisions($editionId),
             scoring: $this->scoring->forEdition($editionId),
+            deliberation: $status,
+            deductions: $status === DeliberationStatus::NotStarted ? [] : $this->deductions($editionId),
         );
     }
 
@@ -74,7 +83,9 @@ final readonly class StandingsInputLoader
             }
         }
 
-        return new ComputeStandingsInput($view, array_values($facts->departments), $events, $facts->rules, $facts->tieDecisions, $facts->scoring);
+        $deductions = $facts->deliberation->appliesDeductionsTo($view) ? $facts->deductions : [];
+
+        return new ComputeStandingsInput($view, array_values($facts->teams), $events, $facts->rules, $facts->tieDecisions, $facts->scoring, $deductions);
     }
 
     /**
@@ -89,13 +100,13 @@ final readonly class StandingsInputLoader
         return $this->results->forEvents(array_keys($facts->events), $view->resultView());
     }
 
-    private function department(EntryData $entry): StandingDepartmentInput
+    private function team(EntryData $entry): StandingTeamInput
     {
-        return new StandingDepartmentInput(
-            id: $entry->departmentId,
-            code: $entry->departmentCode,
-            name: $entry->departmentName,
-            teamName: $entry->teamName,
+        return new StandingTeamInput(
+            id: $entry->teamId,
+            code: $entry->teamCode,
+            name: $entry->teamName,
+            squadName: $entry->squadName,
             colorFill: $entry->colorFill,
             colorText: $entry->colorText,
             colorOutline: $entry->colorOutline,
@@ -104,13 +115,14 @@ final readonly class StandingsInputLoader
 
     /**
      * @param  array<int, EntryData>  $entries
+     * @param  array<int, int>  $tenthsByRank
      */
-    private function scoredEvent(EventData $event, array $entries): ScoredEventFacts
+    private function scoredEvent(EventData $event, array $entries, array $tenthsByRank): ScoredEventFacts
     {
-        $departmentByEntry = [];
+        $teamByEntry = [];
 
         foreach ($entries as $entry) {
-            $departmentByEntry[$entry->id] = $entry->departmentId;
+            $teamByEntry[$entry->id] = $entry->teamId;
         }
 
         return new ScoredEventFacts(
@@ -120,8 +132,8 @@ final readonly class StandingsInputLoader
             categoryName: $event->categoryName,
             tiePolicy: $event->tiePolicy,
             forfeitPolicy: $event->forfeitPolicy,
-            tenthsByRank: $this->catalog->pointsTable($event->id)->tenthsByRank,
-            departmentByEntry: $departmentByEntry,
+            tenthsByRank: $tenthsByRank,
+            teamByEntry: $teamByEntry,
         );
     }
 
@@ -135,7 +147,7 @@ final readonly class StandingsInputLoader
             tiePolicy: $event->tiePolicy,
             forfeitPolicy: $event->forfeitPolicy,
             tenthsByRank: $event->tenthsByRank,
-            departmentByEntry: $event->departmentByEntry,
+            teamByEntry: $event->teamByEntry,
             versionId: $result->versionId,
             versionNumber: $result->versionNumber,
             corrected: $result->corrected,
@@ -158,6 +170,20 @@ final readonly class StandingsInputLoader
     }
 
     /**
+     * @return array<int, DeductionInput>
+     */
+    private function deductions(int $editionId): array
+    {
+        return Deduction::query()
+            ->where('edition_id', $editionId)
+            ->whereNull('removed_at')
+            ->orderBy('id')
+            ->get(['id', 'event_id', 'team_id', 'points_tenths'])
+            ->map(static fn (Deduction $deduction): DeductionInput => $deduction->toInput())
+            ->all();
+    }
+
+    /**
      * @return array<int, TieDecisionInput>
      */
     private function tieDecisions(int $editionId): array
@@ -165,7 +191,7 @@ final readonly class StandingsInputLoader
         return TieDecision::query()
             ->where('edition_id', $editionId)
             ->orderBy('id')
-            ->get(['id', 'department_ids', 'decided_order'])
+            ->get(['id', 'team_ids', 'decided_order'])
             ->map(static fn (TieDecision $decision): TieDecisionInput => $decision->toInput())
             ->all();
     }

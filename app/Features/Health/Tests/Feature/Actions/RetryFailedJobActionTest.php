@@ -29,7 +29,7 @@ function healthRetry(ActorData $actor, int $failedJobId): void
 }
 
 it('puts a failed job back on the queue, removes it from the failed list and audits it', function (): void {
-    $admin = Users::with(Role::JpgAdmin);
+    $admin = Users::with(Role::Admin);
     $id = QueueRows::failed('uuid-retry', displayName: 'App\\Jobs\\SendReminder', queue: 'notifications');
     QueueRows::failed('uuid-other');
 
@@ -59,12 +59,12 @@ it('puts a failed job back on the queue, removes it from the failed list and aud
 it('keeps the payload data of the job out of the audit row', function (): void {
     $id = QueueRows::failed('uuid-secret', secret: 'PIN-482913');
 
-    healthRetry(Users::actor(Role::JpgAdmin), $id);
+    healthRetry(Users::actor(Role::Admin), $id);
 
     expect(json_encode(DB::table('audit_log')->get(), JSON_THROW_ON_ERROR))->not->toContain('PIN-482913');
 });
 
-it('refuses everyone but the jpg administrator, audits the attempt and touches nothing', function (string $name): void {
+it('refuses everyone but the admin, audits the attempt and touches nothing', function (string $name): void {
     $id = QueueRows::failed('uuid-retry');
     $actor = Users::named($name);
 
@@ -81,13 +81,13 @@ it('refuses everyone but the jpg administrator, audits the attempt and touches n
         ->and(QueueRows::failures())->toBe(1)
         ->and(QueueRows::jobs())->toBe(0)
         ->and(AuditRows::count('job.retried'))->toBe(0);
-})->with(['ssg_officer', 'coa_member', 'tvp_staff', 'volunteer', 'judge', 'system']);
+})->with(['organizer', 'tabulator', 'publication', 'volunteer', 'judge', 'system']);
 
 it('reports a forbidden problem for a refused retry', function (): void {
-    $coa = Users::actor(Role::CoaMember);
+    $tabulator = Users::actor(Role::Tabulator);
 
-    $exception = Attempt::failing(function () use ($coa): void {
-        healthRetry($coa, 1);
+    $exception = Attempt::failing(function () use ($tabulator): void {
+        healthRetry($tabulator, 1);
     }, ForbiddenException::class);
 
     expect($exception->problemType())->toBe(ProblemType::Forbidden)
@@ -95,7 +95,7 @@ it('reports a forbidden problem for a refused retry', function (): void {
 });
 
 it('refuses a job that is not in the failed list and writes no retry audit row', function (): void {
-    $admin = Users::actor(Role::JpgAdmin);
+    $admin = Users::actor(Role::Admin);
 
     $exception = Attempt::failing(function () use ($admin): void {
         healthRetry($admin, 9999);
@@ -108,7 +108,7 @@ it('refuses a job that is not in the failed list and writes no retry audit row',
 
 it('refuses a second retry of the same job', function (): void {
     $id = QueueRows::failed('uuid-retry');
-    $admin = Users::actor(Role::JpgAdmin);
+    $admin = Users::actor(Role::Admin);
 
     healthRetry($admin, $id);
 
@@ -122,7 +122,7 @@ it('refuses a second retry of the same job', function (): void {
 
 it('rolls the retry back when the audit row cannot be written', function (): void {
     $id = QueueRows::failed('uuid-retry');
-    $admin = Users::actor(Role::JpgAdmin);
+    $admin = Users::actor(Role::Admin);
     instance(AuditRecorder::class, new FailingAuditRecorder(resolve(AuditRecorder::class), AuditAction::JobRetried));
 
     $exception = Attempt::failing(function () use ($admin, $id): void {
@@ -136,7 +136,7 @@ it('rolls the retry back when the audit row cannot be written', function (): voi
 
 it('stops when the command leaves the job in the failed list', function (): void {
     $id = QueueRows::failed('uuid-retry');
-    $admin = Users::actor(Role::JpgAdmin);
+    $admin = Users::actor(Role::Admin);
     $kernel = new RecordingKernel;
     instance(Kernel::class, $kernel);
 

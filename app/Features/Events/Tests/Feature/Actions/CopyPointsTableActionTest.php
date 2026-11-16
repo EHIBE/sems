@@ -30,7 +30,7 @@ function pointsTableOf(int $eventId): array
 }
 
 it('copies the points table of another event of the same edition and audits the source', function (): void {
-    $actor = Support::actor(Role::SsgOfficer);
+    $actor = Support::actor(Role::Organizer);
     $edition = Support::edition();
     $source = Event::factory()->forEdition($edition->id)->create();
     $target = Event::factory()->forEdition($edition->id)->create();
@@ -61,7 +61,7 @@ it('does nothing when the target already has the same table', function (): void 
     PointsTableRow::factory()->forEvent($source->id)->ranked(1, '10.0')->create();
     PointsTableRow::factory()->forEvent($target->id)->ranked(1, '10.0')->create();
 
-    app(CopyPointsTableAction::class)->execute(Support::actor(Role::SsgOfficer), new CopyPointsTableData($target->id, $source->id));
+    app(CopyPointsTableAction::class)->execute(Support::actor(Role::Organizer), new CopyPointsTableData($target->id, $source->id));
 
     expect(Support::audit())->toBe([]);
 });
@@ -71,7 +71,7 @@ it('refuses to copy a table that is empty', function (): void {
     $source = Event::factory()->forEdition($edition->id)->create();
     $target = Event::factory()->forEdition($edition->id)->create();
 
-    $attempt = fn (): mixed => app(CopyPointsTableAction::class)->execute(Support::actor(Role::SsgOfficer), new CopyPointsTableData($target->id, $source->id));
+    $attempt = fn (): mixed => app(CopyPointsTableAction::class)->execute(Support::actor(Role::Organizer), new CopyPointsTableData($target->id, $source->id));
 
     $exception = Thrown::by($attempt, InvalidPointsTableException::class);
 
@@ -81,7 +81,7 @@ it('refuses to copy a table that is empty', function (): void {
 it('refuses to copy an event onto itself', function (): void {
     $event = Event::factory()->create();
 
-    $attempt = fn (): mixed => app(CopyPointsTableAction::class)->execute(Support::actor(Role::SsgOfficer), new CopyPointsTableData($event->id, $event->id));
+    $attempt = fn (): mixed => app(CopyPointsTableAction::class)->execute(Support::actor(Role::Organizer), new CopyPointsTableData($event->id, $event->id));
 
     $exception = Thrown::by($attempt, EventValidationException::class);
 
@@ -93,7 +93,7 @@ it('refuses to copy from an event of another edition', function (): void {
     $target = Event::factory()->create();
     PointsTableRow::factory()->forEvent($source->id)->ranked(1, '10.0')->create();
 
-    $attempt = fn (): mixed => app(CopyPointsTableAction::class)->execute(Support::actor(Role::SsgOfficer), new CopyPointsTableData($target->id, $source->id));
+    $attempt = fn (): mixed => app(CopyPointsTableAction::class)->execute(Support::actor(Role::Organizer), new CopyPointsTableData($target->id, $source->id));
 
     $exception = Thrown::by($attempt, EventValidationException::class);
 
@@ -107,7 +107,7 @@ it('refuses to overwrite the table of an event with an approved result', functio
     $target = Event::factory()->forEdition($edition->id)->locked()->create();
     PointsTableRow::factory()->forEvent($source->id)->ranked(1, '10.0')->create();
 
-    $attempt = fn (): mixed => app(CopyPointsTableAction::class)->execute(Support::actor(Role::SsgOfficer), new CopyPointsTableData($target->id, $source->id));
+    $attempt = fn (): mixed => app(CopyPointsTableAction::class)->execute(Support::actor(Role::Organizer), new CopyPointsTableData($target->id, $source->id));
 
     $exception = Thrown::by($attempt, PointsTableLockedException::class);
 
@@ -121,7 +121,7 @@ it('refuses to copy a table onto an event that is not scored', function (): void
     $target = Event::factory()->forEdition($edition->id)->unscored()->create();
     PointsTableRow::factory()->forEvent($source->id)->ranked(1, '10.0')->create();
 
-    $attempt = fn (): mixed => app(CopyPointsTableAction::class)->execute(Support::actor(Role::SsgOfficer), new CopyPointsTableData($target->id, $source->id));
+    $attempt = fn (): mixed => app(CopyPointsTableAction::class)->execute(Support::actor(Role::Organizer), new CopyPointsTableData($target->id, $source->id));
 
     $exception = Thrown::by($attempt, InvalidPointsTableException::class);
 
@@ -146,9 +146,9 @@ it('refuses roles that may not change a points table and audits the attempt', fu
         ->and($audit[0]['action'])->toBe('auth.denied')
         ->and($audit[0]['reason'])->toBe('events.points_table.save');
 })->with([
-    'jpg_admin' => Role::JpgAdmin,
-    'coa_member' => Role::CoaMember,
-    'tvp_staff' => Role::TvpStaff,
+    'admin' => Role::Admin,
+    'tabulator' => Role::Tabulator,
+    'publication' => Role::Publication,
     'volunteer' => Role::Volunteer,
 ]);
 
@@ -158,9 +158,9 @@ it('reports an unknown or deleted event as not found', function (): void {
     $deleted = Event::factory()->forEdition($edition->id)->create();
     PointsTableRow::factory()->forEvent($deleted->id)->ranked(1, '10.0')->create();
     $deleted->delete();
-    $actor = Support::actor(Role::SsgOfficer);
+    $actor = Support::actor(Role::Organizer);
 
-    expect(fn (): mixed => app(CopyPointsTableAction::class)->execute($actor, new CopyPointsTableData($target->id, 999)))->toThrow(ModelNotFoundException::class);
+    expect(fn (): mixed => app(CopyPointsTableAction::class)->execute($actor, new CopyPointsTableData($target->id, $deleted->id + 1)))->toThrow(ModelNotFoundException::class);
     expect(fn (): mixed => app(CopyPointsTableAction::class)->execute($actor, new CopyPointsTableData($target->id, $deleted->id)))->toThrow(ModelNotFoundException::class);
-    expect(fn (): mixed => app(CopyPointsTableAction::class)->execute($actor, new CopyPointsTableData(999, $target->id)))->toThrow(ModelNotFoundException::class);
+    expect(fn (): mixed => app(CopyPointsTableAction::class)->execute($actor, new CopyPointsTableData($deleted->id + 1, $target->id)))->toThrow(ModelNotFoundException::class);
 });

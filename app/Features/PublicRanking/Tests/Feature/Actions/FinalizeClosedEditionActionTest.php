@@ -176,4 +176,4 @@ it('refuses everyone but the system', function (string $who): void {
     expect(Releases::snapshotCount())->toBe(1);
     expect(Releases::fileDocument($path)['final'])->toBeFalse();
     expect(AuditRows::all('auth.denied'))->toHaveCount(1);
-})->with(['jpg_admin', 'coa_member', 'volunteer']);
+})->with(['admin', 'tabulator', 'volunteer']);

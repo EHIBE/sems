@@ -164,18 +164,21 @@ describe('theme pre-paint script', () => {
 
     it('takes every theme colour from the palette tokens', () => {
         const infield = `${tokenValue('light', 'infield')} ${tokenValue('dark', 'infield')}`;
-        const lead = `${tokenValue('light', 'lead')} ${tokenValue('dark', 'lead')}`;
+        const field = /--sems-infield:\s*(#[0-9a-f]{6});/.exec(
+            read('frontend/packages/ui/src/scoreboard.css'),
+        )?.[1];
+        const pwa = `${tokenValue('light', 'infield')} ${(field ?? '').toUpperCase()}`;
 
         expect(metaColours(read('resources/views/app.blade.php'))).toEqual([
             infield,
             infield,
         ]);
         expect(metaColours(read('frontend/apps/volunteer/index.html'))).toEqual(
-            [infield, infield],
+            [pwa, pwa],
         );
         expect(metaColours(read('frontend/apps/judge/index.html'))).toEqual([
-            lead,
-            lead,
+            pwa,
+            pwa,
         ]);
     });
 });

@@ -276,7 +276,7 @@ it('refuses every role except an assigned volunteer and audits the denied attemp
         ->and($audit[0]['actor_id'])->toBe($actor->id)
         ->and($audit[0]['reason'])->toBe('submissions.submit');
     expect(ResultVersion::query()->count())->toBe(0);
-})->with([Role::JpgAdmin, Role::SsgOfficer, Role::CoaMember, Role::TvpStaff]);
+})->with([Role::Admin, Role::Organizer, Role::Tabulator, Role::Publication]);
 
 it('refuses a judge actor', function (): void {
     $event = SubmissionsWorld::event(entries: 2);

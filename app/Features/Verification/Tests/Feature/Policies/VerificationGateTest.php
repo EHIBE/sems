@@ -15,6 +15,8 @@ it('registers the policy on the decision model', function (): void {
 });
 
 it('answers the abilities of the matrix for each role through the gate', function (string $ability, array $allowed): void {
+    $allowed = in_array('admin', $allowed, true) ? [...$allowed, 'super_admin'] : $allowed;
+
     foreach (Role::cases() as $role) {
         expect(Gate::forUser(Users::with($role))->allows($ability, Decision::class))->toBe(in_array($role->value, $allowed, true));
     }
@@ -22,18 +24,18 @@ it('answers the abilities of the matrix for each role through the gate', functio
     expect(Gate::forUser(Users::judge())->allows($ability, Decision::class))->toBeFalse();
     expect(Gate::forUser(Users::named('system'))->allows($ability, Decision::class))->toBe(in_array('system', $allowed, true));
 })->with([
-    'open' => ['open', ['coa_member']],
-    'release' => ['release', ['coa_member']],
-    'approve' => ['approve', ['coa_member']],
-    'correct' => ['correct', ['coa_member']],
-    'reject' => ['reject', ['coa_member']],
-    'lock' => ['lock', ['coa_member']],
-    'reopen' => ['reopen', ['coa_member']],
-    'discard' => ['discard', ['coa_member']],
-    'waivePhotos' => ['waivePhotos', ['coa_member']],
-    'note' => ['note', ['coa_member']],
-    'review' => ['review', ['coa_member']],
-    'viewAny' => ['viewAny', ['jpg_admin', 'ssg_officer', 'coa_member', 'tvp_staff']],
+    'open' => ['open', ['tabulator']],
+    'release' => ['release', ['tabulator']],
+    'approve' => ['approve', ['tabulator']],
+    'correct' => ['correct', ['tabulator']],
+    'reject' => ['reject', ['tabulator']],
+    'lock' => ['lock', ['tabulator']],
+    'reopen' => ['reopen', ['tabulator']],
+    'discard' => ['discard', ['tabulator']],
+    'waivePhotos' => ['waivePhotos', ['tabulator']],
+    'note' => ['note', ['tabulator']],
+    'review' => ['review', ['tabulator']],
+    'viewAny' => ['viewAny', ['admin', 'organizer', 'tabulator', 'publication']],
     'expireClaims' => ['expireClaims', ['system']],
     'recordSuperseded' => ['recordSuperseded', ['system']],
     'checkQueueAge' => ['checkQueueAge', ['system']],
@@ -44,5 +46,5 @@ it('denies every ability to a guest', function (string $ability): void {
 })->with(['open', 'approve', 'correct', 'reject', 'lock', 'reopen', 'viewAny', 'expireClaims']);
 
 it('denies the abilities nobody holds', function (string $ability): void {
-    expect(Gate::forUser(Users::with(Role::CoaMember))->allows($ability, Decision::class))->toBeFalse();
+    expect(Gate::forUser(Users::with(Role::Tabulator))->allows($ability, Decision::class))->toBeFalse();
 })->with(['create', 'update', 'delete', 'forceDelete', 'restore']);

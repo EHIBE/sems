@@ -9,6 +9,9 @@ use App\Features\Events\Enums\ForfeitPolicy;
 use App\Features\Events\Enums\RoundRule;
 use App\Features\Events\Enums\ScoringFormat;
 use App\Features\Events\Enums\TiePolicy;
+use App\Features\Events\Models\Traits\Forms\EventFormTrait;
+use App\Features\Events\Models\Traits\Infolists\EventInfolistTrait;
+use App\Features\Events\Models\Traits\Tables\EventTableTrait;
 use Carbon\CarbonImmutable;
 use Database\Factories\EventFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -65,6 +68,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 ])]
 final class Event extends Model
 {
+    use EventFormTrait;
+    use EventInfolistTrait;
+    use EventTableTrait;
+
     /** @use HasFactory<EventFactory> */
     use HasFactory;
 

@@ -16,6 +16,7 @@ import {
     runtimeOf,
     settle,
     signedInGateway,
+    tagsWith,
     type RenderOptions,
     type Rendered,
     type World,
@@ -100,6 +101,22 @@ function rankAll(form: ReturnType<typeof useResultFormStore>): void {
 }
 
 describe('result form (SC-VOL-04)', () => {
+    it('ignores a load that finishes after a sign-out reset the form (OI-85)', async () => {
+        await renderPath(worldWith(), '/', {
+            prepare: async (pinia) => {
+                const form = useResultFormStore(pinia);
+                const opening = form.open(params());
+
+                form.reset();
+                await opening;
+
+                expect(form.load).toBe('idle');
+                expect(form.event).toBeNull();
+                expect(form.draft).toBeNull();
+            },
+        });
+    });
+
     it('adapts to the event: ranking first, one place pick per entry, statuses folded', async () => {
         const { html, text } = await openForm(worldWith(), params());
 
@@ -127,6 +144,29 @@ describe('result form (SC-VOL-04)', () => {
         expect(html).not.toContain('aria-label="Main"');
         expect(html).toContain('data-testid="back"');
         expect(clean(html).match(/<h1/g)).toHaveLength(1);
+    });
+
+    it('splits into an entries pane and a sticky send pane on a laptop, both inside the one form', async () => {
+        const { html } = await openForm(worldWith(), params());
+        const [form] = tagsWith(html, 'data-testid="result-form"');
+        const [entries] = tagsWith(html, 'data-pane="entries"');
+        const [send] = tagsWith(html, 'data-pane="send"');
+        const start = html.indexOf('data-testid="result-form"');
+
+        expect(form).toContain('lg:grid-cols-[3fr_2fr]');
+        expect(entries).toContain('contents');
+        expect(send).toContain('contents');
+        expect(send).toContain('lg:sticky');
+        expect(start).toBeLessThan(html.indexOf('data-pane="entries"'));
+        expect(html.indexOf('data-pane="entries"')).toBeLessThan(
+            html.indexOf('data-pane="send"'),
+        );
+        expect(html.indexOf('data-pane="send"')).toBeLessThan(
+            html.indexOf('type="submit"'),
+        );
+        expect(html.indexOf('type="submit"')).toBeLessThan(
+            html.indexOf('</form>'),
+        );
     });
 
     it('offers camera and gallery pickers with a keyboard-reachable fallback', async () => {

@@ -8,10 +8,10 @@ use App\Shared\Authorization\Role;
 
 enum RecipientGroup: string
 {
-    case Ssg = 'ssg';
-    case Coa = 'coa';
-    case Tvp = 'tvp';
-    case Jpg = 'jpg';
+    case Organizer = 'organizer';
+    case Tabulator = 'tabulator';
+    case Publication = 'publication';
+    case Admin = 'admin';
     case Volunteer = 'volunteer';
     case AssignedVolunteers = 'assigned_volunteers';
     case Judge = 'judge';
@@ -20,10 +20,10 @@ enum RecipientGroup: string
     public function staffRole(): ?Role
     {
         return match ($this) {
-            self::Ssg => Role::SsgOfficer,
-            self::Coa => Role::CoaMember,
-            self::Tvp => Role::TvpStaff,
-            self::Jpg => Role::JpgAdmin,
+            self::Organizer => Role::Organizer,
+            self::Tabulator => Role::Tabulator,
+            self::Publication => Role::Publication,
+            self::Admin => Role::Admin,
             self::Volunteer, self::AssignedVolunteers, self::Judge, self::AssignedJudges => null,
         };
     }

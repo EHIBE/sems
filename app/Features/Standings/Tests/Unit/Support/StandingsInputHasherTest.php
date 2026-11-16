@@ -22,7 +22,7 @@ function standingsInputVariants(): array
     $second = [Scene::CEAT => 1, Scene::BC => 2, Scene::CEAS => 2, Scene::SHS => 4, Scene::CHS => 5];
     $rules = Scene::rules(TieRuleType::TotalPoints, TieRuleType::GoldCount);
     $moment = CarbonImmutable::parse('2026-12-14 06:00:00', 'UTC');
-    $departments = Scene::departments();
+    $teams = Scene::teams();
 
     return [
         'another view' => [Scene::input([Scene::event(1, $first), Scene::event(2, $second)], $rules, view: StandingView::Projected)],
@@ -43,9 +43,9 @@ function standingsInputVariants(): array
         'another rule' => [Scene::input([Scene::event(1, $first), Scene::event(2, $second)], Scene::rules(TieRuleType::TotalPoints, TieRuleType::SilverCount))],
         'a rule parameter' => [Scene::input([Scene::event(1, $first), Scene::event(2, $second)], Scene::rules(TieRuleType::TotalPoints, [TieRuleType::EventRank, 1]))],
         'a tie decision' => [Scene::input([Scene::event(1, $first), Scene::event(2, $second)], $rules, [Scene::decision(1, [Scene::BC, Scene::CEAT], [Scene::CEAT, Scene::BC])])],
-        'another department name' => [Scene::input([Scene::event(1, $first), Scene::event(2, $second)], $rules, departments: array_replace($departments, [Scene::BC => Scene::department(Scene::BC, 'BC', 'Business and Commerce', 'Red Lions', '#C8102E')]))],
+        'another team name' => [Scene::input([Scene::event(1, $first), Scene::event(2, $second)], $rules, teams: array_replace($teams, [Scene::BC => Scene::team(Scene::BC, 'BC', 'Business and Commerce', 'Red Lions', '#C8102E')]))],
         'percentage-based scoring' => [Scene::input([Scene::event(1, $first), Scene::event(2, $second)], $rules, scoring: Scene::percentage([1 => ['Sports', 10000]]))],
-        'another department colour' => [Scene::input([Scene::event(1, $first), Scene::event(2, $second)], $rules, departments: array_replace($departments, [Scene::BC => Scene::department(Scene::BC, 'BC', 'Business College', 'Red Lions', '#000000')]))],
+        'another team colour' => [Scene::input([Scene::event(1, $first), Scene::event(2, $second)], $rules, teams: array_replace($teams, [Scene::BC => Scene::team(Scene::BC, 'BC', 'Business College', 'Red Lions', '#000000')]))],
     ];
 }
 
@@ -84,20 +84,20 @@ it('hashes the same facts in any order to the same value', function (): void {
     $reordered = Scene::input(
         array_reverse($base->events),
         array_reverse($base->rules),
-        departments: array_reverse($base->departments, true),
+        teams: array_reverse($base->teams, true),
     );
 
     expect($hasher->hash($reordered))->toBe($hasher->hash($base));
 });
 
-it('hashes the departments of a tie decision as a set but its decided order as a sequence', function (): void {
+it('hashes the teams of a tie decision as a set but its decided order as a sequence', function (): void {
     $hasher = new StandingsInputHasher;
 
     $inOrder = $hasher->hash(standingsInputWithDecision([Scene::BC, Scene::CEAT], [Scene::BC, Scene::CEAT]));
-    $departmentsSwapped = $hasher->hash(standingsInputWithDecision([Scene::CEAT, Scene::BC], [Scene::BC, Scene::CEAT]));
+    $teamsSwapped = $hasher->hash(standingsInputWithDecision([Scene::CEAT, Scene::BC], [Scene::BC, Scene::CEAT]));
     $orderSwapped = $hasher->hash(standingsInputWithDecision([Scene::BC, Scene::CEAT], [Scene::CEAT, Scene::BC]));
 
-    expect($departmentsSwapped)->toBe($inOrder);
+    expect($teamsSwapped)->toBe($inOrder);
     expect($orderSwapped)->not->toBe($inOrder);
 });
 

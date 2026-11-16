@@ -19,10 +19,10 @@ it('lets the four staff roles read rounds and nobody else', function (Role $role
 
     expect($access->canRead(FakeActor::withRole($role)->toActorData()))->toBe($allowed);
 })->with([
-    'jpg_admin' => [Role::JpgAdmin, true],
-    'ssg_officer' => [Role::SsgOfficer, true],
-    'coa_member' => [Role::CoaMember, true],
-    'tvp_staff' => [Role::TvpStaff, true],
+    'admin' => [Role::Admin, true],
+    'organizer' => [Role::Organizer, true],
+    'tabulator' => [Role::Tabulator, true],
+    'publication' => [Role::Publication, true],
     'volunteer' => [Role::Volunteer, false],
 ]);
 
@@ -31,10 +31,10 @@ it('lets only SSG officers and JPG admins manage rounds', function (Role $role, 
 
     expect($access->canManage(FakeActor::withRole($role)->toActorData()))->toBe($allowed);
 })->with([
-    'jpg_admin' => [Role::JpgAdmin, true],
-    'ssg_officer' => [Role::SsgOfficer, true],
-    'coa_member' => [Role::CoaMember, false],
-    'tvp_staff' => [Role::TvpStaff, false],
+    'admin' => [Role::Admin, true],
+    'organizer' => [Role::Organizer, true],
+    'tabulator' => [Role::Tabulator, false],
+    'publication' => [Role::Publication, false],
     'volunteer' => [Role::Volunteer, false],
 ]);
 
@@ -43,10 +43,10 @@ it('lets only SSG officers delete rounds', function (Role $role, bool $allowed):
 
     expect($access->canDelete(FakeActor::withRole($role)->toActorData()))->toBe($allowed);
 })->with([
-    'jpg_admin' => [Role::JpgAdmin, false],
-    'ssg_officer' => [Role::SsgOfficer, true],
-    'coa_member' => [Role::CoaMember, false],
-    'tvp_staff' => [Role::TvpStaff, false],
+    'admin' => [Role::Admin, false],
+    'organizer' => [Role::Organizer, true],
+    'tabulator' => [Role::Tabulator, false],
+    'publication' => [Role::Publication, false],
     'volunteer' => [Role::Volunteer, false],
 ]);
 
@@ -55,10 +55,10 @@ it('lets only COA members and the system set the official version of a round', f
 
     expect($access->canSetOfficialVersion(FakeActor::withRole($role)->toActorData()))->toBe($allowed);
 })->with([
-    'jpg_admin' => [Role::JpgAdmin, false],
-    'ssg_officer' => [Role::SsgOfficer, false],
-    'coa_member' => [Role::CoaMember, true],
-    'tvp_staff' => [Role::TvpStaff, false],
+    'admin' => [Role::Admin, false],
+    'organizer' => [Role::Organizer, false],
+    'tabulator' => [Role::Tabulator, true],
+    'publication' => [Role::Publication, false],
     'volunteer' => [Role::Volunteer, false],
 ]);
 
@@ -87,7 +87,7 @@ it('gives judges and users without a role no access at all', function (ActorData
 it('lets a manager through without an audit row', function (): void {
     $recorder = new RecordingAuditRecorder;
 
-    new RoundAccess($recorder)->authorizeManagement(FakeActor::withRole(Role::SsgOfficer)->toActorData(), 4);
+    new RoundAccess($recorder)->authorizeManagement(FakeActor::withRole(Role::Organizer)->toActorData(), 4);
 
     expect($recorder->entries)->toBe([]);
 });
@@ -113,14 +113,14 @@ it('refuses a non-manager with a forbidden problem and audits the denied attempt
         ->and($entry->before)->toBeNull()
         ->and($entry->after)->toBeNull();
 })->with([
-    'coa_member' => Role::CoaMember,
-    'tvp_staff' => Role::TvpStaff,
+    'tabulator' => Role::Tabulator,
+    'publication' => Role::Publication,
     'volunteer' => Role::Volunteer,
 ]);
 
 it('audits a denied creation without a round id', function (): void {
     $recorder = new RecordingAuditRecorder;
-    $actor = FakeActor::withRole(Role::TvpStaff)->toActorData();
+    $actor = FakeActor::withRole(Role::Publication)->toActorData();
 
     $attempt = function () use ($recorder, $actor): void {
         new RoundAccess($recorder)->authorizeManagement($actor, null);
@@ -137,7 +137,7 @@ it('lets COA and the system through the official version check without an audit 
 
     expect($recorder->entries)->toBe([]);
 })->with([
-    'coa_member' => [FakeActor::withRole(Role::CoaMember)->toActorData()],
+    'tabulator' => [FakeActor::withRole(Role::Tabulator)->toActorData()],
     'system' => [ActorData::system()],
 ]);
 
@@ -159,9 +159,9 @@ it('refuses everyone else the official version check and audits the denied attem
         ->and($entry->subjectId)->toBe(12)
         ->and($entry->reason)->toBe('scoring.set_official_round_version');
 })->with([
-    'jpg_admin' => [FakeActor::withRole(Role::JpgAdmin)->toActorData()],
-    'ssg_officer' => [FakeActor::withRole(Role::SsgOfficer)->toActorData()],
-    'tvp_staff' => [FakeActor::withRole(Role::TvpStaff)->toActorData()],
+    'admin' => [FakeActor::withRole(Role::Admin)->toActorData()],
+    'organizer' => [FakeActor::withRole(Role::Organizer)->toActorData()],
+    'publication' => [FakeActor::withRole(Role::Publication)->toActorData()],
     'volunteer' => [FakeActor::withRole(Role::Volunteer)->toActorData()],
     'judge' => [FakeActor::judge()->toActorData()],
 ]);
@@ -195,16 +195,16 @@ it('refuses everyone but an SSG officer the deletion check and audits the denied
         ->and($entry->subjectId)->toBe(12)
         ->and($entry->reason)->toBe('scoring.delete_rounds');
 })->with([
-    'jpg_admin' => Role::JpgAdmin,
-    'coa_member' => Role::CoaMember,
-    'tvp_staff' => Role::TvpStaff,
+    'admin' => Role::Admin,
+    'tabulator' => Role::Tabulator,
+    'publication' => Role::Publication,
     'volunteer' => Role::Volunteer,
 ]);
 
 it('lets an SSG officer through the deletion check without an audit row', function (): void {
     $recorder = new RecordingAuditRecorder;
 
-    new RoundAccess($recorder)->authorizeDeletion(FakeActor::withRole(Role::SsgOfficer)->toActorData(), 4);
+    new RoundAccess($recorder)->authorizeDeletion(FakeActor::withRole(Role::Organizer)->toActorData(), 4);
 
     expect($recorder->entries)->toBe([]);
 });
@@ -221,10 +221,10 @@ it('answers the policy abilities through the access rules', function (Role $role
         ->and($policy->deleteAny($actor))->toBe($deletes)
         ->and($policy->forceDelete($actor))->toBe($deletes);
 })->with([
-    'jpg_admin' => [Role::JpgAdmin, true, true, false],
-    'ssg_officer' => [Role::SsgOfficer, true, true, true],
-    'coa_member' => [Role::CoaMember, true, false, false],
-    'tvp_staff' => [Role::TvpStaff, true, false, false],
+    'admin' => [Role::Admin, true, true, false],
+    'organizer' => [Role::Organizer, true, true, true],
+    'tabulator' => [Role::Tabulator, true, false, false],
+    'publication' => [Role::Publication, true, false, false],
     'volunteer' => [Role::Volunteer, false, false, false],
 ]);
 

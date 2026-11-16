@@ -9,7 +9,7 @@ import {
 } from 'vue';
 import AnimatedPoints from './AnimatedPoints.vue';
 import { stripePaint } from './colors';
-import { laneShare } from './motion';
+import { laneScale, laneShare } from './motion';
 import {
     formatPoints,
     formatScore,
@@ -22,7 +22,6 @@ import {
 import type { ScoringMethod, StandingRow } from './types';
 import { useLaneMotion } from './useLaneMotion';
 
-const SCALE_STEPS = [0, 0.25, 0.5, 0.75, 1];
 const RACE_STAGGER_MS = 90;
 const RACE_START_MS = 150;
 const DELTA_MS = 2600;
@@ -62,16 +61,22 @@ const best = computed(() =>
     props.rows.reduce((top, row) => Math.max(top, value(row)), 0),
 );
 
+const range = computed(() => laneScale(props.rows.map(value)));
+
 const scale = computed(() =>
-    best.value > 0
-        ? SCALE_STEPS.map((step) => ({
-              step,
-              label: formatScore(
-                  roundScore(best.value * step, props.method),
-                  props.method,
-              ),
-          }))
-        : [],
+    range.value.ticks.map((tick) => ({
+        step: (tick - range.value.low) / (range.value.high - range.value.low),
+        label: String(tick),
+    })),
+);
+
+const markers = computed(() =>
+    Object.fromEntries(
+        scale.value
+            .filter((mark) => mark.step > 0 && mark.step < 1)
+            .slice(0, 5)
+            .map((mark, index) => [`--m${index + 1}`, mark.step.toFixed(4)]),
+    ),
 );
 
 useLaneMotion(body, { onBeforeUpdate, onUpdated });
@@ -80,12 +85,12 @@ watch(
     () => props.rows,
     (next, previous) => {
         const before = new Map(
-            previous.map((row) => [row.department.code, value(row)]),
+            previous.map((row) => [row.team.code, value(row)]),
         );
         const fresh: Record<string, Delta> = {};
 
         for (const row of next) {
-            const was = before.get(row.department.code);
+            const was = before.get(row.team.code);
 
             if (was === undefined) {
                 continue;
@@ -95,7 +100,7 @@ watch(
 
             if (gained > 0) {
                 serial += 1;
-                fresh[row.department.code] = {
+                fresh[row.team.code] = {
                     text: `+${formatScore(gained, props.method)}`,
                     serial,
                 };
@@ -125,7 +130,10 @@ onBeforeUnmount(() => {
 });
 
 function share(row: StandingRow): string {
-    return laneShare(value(row), best.value).toFixed(4);
+    return laneShare(
+        value(row) - range.value.low,
+        range.value.high - range.value.low,
+    ).toFixed(4);
 }
 
 function raceDelay(index: number): number | null {
@@ -156,10 +164,9 @@ function tiedWith(row: StandingRow): string {
     const others = props.rows
         .filter(
             (other) =>
-                other.rank === row.rank &&
-                other.department.code !== row.department.code,
+                other.rank === row.rank && other.team.code !== row.team.code,
         )
-        .map((other) => other.department.code);
+        .map((other) => other.team.code);
 
     return others.length === 0
         ? `Tied for ${ordinal(row.rank)}`
@@ -181,10 +188,11 @@ function movedLabel(code: string): string {
     <ol
         ref="body"
         class="pub-lanes"
+        :style="markers"
         :aria-label="
             isPercentage
-                ? 'Department standings, ranked by overall score'
-                : 'Department standings, ranked by points'
+                ? 'Team standings, ranked by overall score'
+                : 'Team standings, ranked by points'
         "
     >
         <li v-if="scale.length > 0" class="pub-scale" aria-hidden="true">
@@ -200,10 +208,10 @@ function movedLabel(code: string): string {
         </li>
         <li
             v-for="(row, index) in rows"
-            :key="row.department.code"
+            :key="row.team.code"
             class="pub-lane"
             :class="{ 'pub-leader': isLeader(row) }"
-            :data-code="row.department.code"
+            :data-code="row.team.code"
             :style="{ '--p': share(row), '--i': index }"
         >
             <span class="pub-lane-rank"
@@ -212,21 +220,21 @@ function movedLabel(code: string): string {
             <span class="pub-run" aria-hidden="true">
                 <span
                     class="pub-trail"
-                    :style="stripePaint(row.department.colors)"
+                    :style="stripePaint(row.team.colors)"
                 ></span>
                 <span class="pub-bibplate">
                     <span
                         class="pub-bib-stripe"
-                        :style="stripePaint(row.department.colors)"
+                        :style="stripePaint(row.team.colors)"
                     ></span>
-                    <span class="pub-bib-code">{{ row.department.code }}</span>
+                    <span class="pub-bib-code">{{ row.team.code }}</span>
                     <span class="pub-pins"></span>
                 </span>
                 <span
-                    v-if="deltas[row.department.code] !== undefined"
-                    :key="deltas[row.department.code].serial"
+                    v-if="deltas[row.team.code] !== undefined"
+                    :key="deltas[row.team.code].serial"
                     class="pub-delta"
-                    >{{ deltas[row.department.code].text }}</span
+                    >{{ deltas[row.team.code].text }}</span
                 >
             </span>
             <span class="pub-lane-score">
@@ -238,17 +246,15 @@ function movedLabel(code: string): string {
                 <span class="pub-unit">{{ unit }}</span>
             </span>
             <span class="pub-lane-who">
-                <span class="sr-only">{{ `${row.department.code}, ` }}</span>
-                <span class="pub-team">{{ row.department.team_name }}</span>
+                <span class="sr-only">{{ `${row.team.code}, ` }}</span>
+                <span class="pub-team">{{ row.team.squad_name }}</span>
                 <span v-if="row.tied" class="pub-tag pub-tag-tied">{{
                     tiedWith(row)
                 }}</span>
                 <span
-                    v-if="places(row.department.code) !== 0"
+                    v-if="places(row.team.code) !== 0"
                     class="pub-move"
-                    :data-direction="
-                        places(row.department.code) > 0 ? 'up' : 'down'
-                    "
+                    :data-direction="places(row.team.code) > 0 ? 'up' : 'down'"
                     ><svg
                         width="14"
                         height="14"
@@ -261,14 +267,12 @@ function movedLabel(code: string): string {
                         aria-hidden="true"
                     >
                         <path d="M12 19V5M5 12l7-7 7 7" /></svg
-                    >{{ movedLabel(row.department.code) }}</span
+                    >{{ movedLabel(row.team.code) }}</span
                 >
             </span>
             <span class="pub-gap">{{ gap(row) }}</span>
             <span class="pub-lane-meta"
-                ><span class="pub-lane-dept">{{
-                    `${row.department.name}. `
-                }}</span
+                ><span class="pub-lane-dept">{{ `${row.team.name}. ` }}</span
                 ><span v-if="isPercentage" class="pub-lane-points">{{
                     `${formatPoints(row.points)} points. `
                 }}</span

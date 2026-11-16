@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 use App\Features\Accounts\Models\User;
 use App\Features\Directory\Models\Category;
-use App\Features\Directory\Models\Department;
+use App\Features\Directory\Models\Team;
 use App\Features\Editions\Models\Edition;
 use App\Features\Standings\Contracts\StandingsQuery;
 use App\Features\Standings\Enums\StandingView;
 use App\Features\Verification\Actions\ApproveResultAction;
 use App\Features\Verification\Actions\OpenResultAction;
+use App\Features\Verification\Actions\PublishResultAction;
 use App\Features\Verification\DTOs\ApproveResultData;
 use App\Features\Verification\DTOs\OpenResultData;
+use App\Features\Verification\DTOs\PublishResultData;
 use Carbon\CarbonImmutable;
 use Database\Factories\EditionFactory;
 use Database\Factories\EventEntryFactory;
@@ -54,7 +56,7 @@ function endToEndNumber(mixed $value): int
 }
 
 /**
- * @return array{edition: Edition, event: int, entries: array<string, int>, volunteer: User, coa: User}
+ * @return array{edition: Edition, event: int, entries: array<string, int>, volunteer: User, tabulator: User}
  */
 function endToEndWorld(): array
 {
@@ -69,17 +71,17 @@ function endToEndWorld(): array
     $entries = [];
     $points = ['10.0', '8.0', '6.0', '4.0', '2.0'];
 
-    foreach (Department::query()->orderBy('code')->get() as $index => $department) {
-        $entries[$department->code] = EventEntryFactory::new()->forEvent($event->id)->forDepartment($department->id)->createOne()->id;
+    foreach (Team::query()->orderBy('code')->get() as $index => $team) {
+        $entries[$team->code] = EventEntryFactory::new()->forEvent($event->id)->forTeam($team->id)->createOne()->id;
         PointsTableRowFactory::new()->forEvent($event->id)->ranked($index + 1, $points[$index])->createOne();
     }
 
     $volunteer = User::factory()->volunteer()->createOne(['username' => 'vic', 'name' => 'Victor Volunteer']);
     VolunteerAssignmentFactory::new()->forEvent($event->id)->forVolunteer($volunteer->id)->primary()->createOne();
 
-    $coa = User::factory()->coaMember()->createOne();
+    $tabulator = User::factory()->tabulator()->createOne();
 
-    return ['edition' => $edition, 'event' => $event->id, 'entries' => $entries, 'volunteer' => $volunteer, 'coa' => $coa];
+    return ['edition' => $edition, 'event' => $event->id, 'entries' => $entries, 'volunteer' => $volunteer, 'tabulator' => $tabulator];
 }
 
 /**
@@ -144,9 +146,9 @@ it('takes a result from the volunteer phone to the public page only after COA ap
     getJson('/api/v1/public/standings')->assertNotFound();
     get('/board/standings.json')->assertNotFound();
 
-    $coa = $world['coa']->toActorData();
-    resolve(OpenResultAction::class)->execute($coa, new OpenResultData($versionId, 1));
-    resolve(ApproveResultAction::class)->execute($coa, new ApproveResultData($versionId, 1));
+    $tabulator = $world['tabulator']->toActorData();
+    resolve(OpenResultAction::class)->execute($tabulator, new OpenResultData($versionId, 1));
+    resolve(ApproveResultAction::class)->execute($tabulator, new ApproveResultData($versionId, 1));
 
     $version = DB::table('result_versions')->where('id', $versionId)->first();
 
@@ -161,7 +163,7 @@ it('takes a result from the volunteer phone to the public page only after COA ap
     $official = resolve(StandingsQuery::class)->latest($world['edition']->id, StandingView::Official);
 
     expect($official)->not->toBeNull();
-    expect($official?->rows[0]->departmentCode)->toBe('BC');
+    expect($official?->rows[0]->teamCode)->toBe('BC');
     expect($official?->rows[0]->totalPointsTenths)->toBe(100);
     expect($official?->rows[0]->gold)->toBe(1);
 
@@ -181,7 +183,7 @@ it('takes a result from the volunteer phone to the public page only after COA ap
     expect(DB::table('result_versions')->where('id', $versionId)->value('published_at'))->not->toBeNull();
 
     $board = get('/board/standings.json')->assertOk()->assertHeader('ETag');
-    expect($board->json('standings.0.department.code'))->toBe('BC');
+    expect($board->json('standings.0.team.code'))->toBe('BC');
     expect($board->json('standings.0.points'))->toEqual(10.0);
     expect($board->json('recent.0.event'))->toBe('Basketball');
     expect($board->json('recent.0.ranks.0'))->toBe(['rank' => 1, 'code' => 'BC']);
@@ -192,13 +194,13 @@ it('takes a result from the volunteer phone to the public page only after COA ap
     expect($encoded)->not->toContain('vic');
     expect($encoded)->not->toContain('Match ended on time');
 
-    getJson('/api/v1/public/standings')->assertOk()->assertJsonPath('standings.0.department.code', 'BC');
+    getJson('/api/v1/public/standings')->assertOk()->assertJsonPath('standings.0.team.code', 'BC');
 
     get('/')->assertOk()
         ->assertHeaderMissing('Set-Cookie')
         ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
             ->component('Ranking')
-            ->where('snapshot.standings.0.department.code', 'BC')
+            ->where('snapshot.standings.0.team.code', 'BC')
             ->missing('auth'));
 
     endToEndRelease();
@@ -224,4 +226,41 @@ it('keeps a result that nobody approved out of the public snapshot however long 
 
     expect(DB::table('published_snapshots')->count())->toBe(0);
     get('/board/standings.json')->assertNotFound();
+});
+
+it('keeps a withheld result off every public surface until the tabulator publishes it', function (): void {
+    $world = endToEndWorld();
+    Carbon::setTestNow(CarbonImmutable::parse('2026-12-14 14:05:00', 'Asia/Manila'));
+
+    $token = endToEndText(postJson('/api/v1/auth/volunteer/login', ['username' => 'vic', 'password' => 'password'])->json('token'));
+    $key = (string) Str::uuid();
+
+    resolve(AuthManager::class)->forgetGuards();
+    $versionId = endToEndNumber(withToken($token)->withHeaders(['Idempotency-Key' => $key])
+        ->postJson('/api/v1/volunteer/events/'.$world['event'].'/results', endToEndResult($world['entries'], ['BC', 'CEAT', 'CEAS', 'CHS', 'SHS'], $key))
+        ->assertCreated()
+        ->json('id'));
+
+    $tabulator = $world['tabulator']->toActorData();
+    resolve(OpenResultAction::class)->execute($tabulator, new OpenResultData($versionId, 1));
+    resolve(ApproveResultAction::class)->execute($tabulator, new ApproveResultData($versionId, 1, publish: false));
+
+    expect(resolve(StandingsQuery::class)->latest($world['edition']->id, StandingView::Official)?->rows[0]->teamCode)->toBe('BC');
+
+    Carbon::setTestNow(CarbonImmutable::parse('2026-12-20 09:00:00', 'Asia/Manila'));
+    endToEndRelease();
+
+    expect(DB::table('published_snapshots')->count())->toBe(0);
+    expect(DB::table('result_versions')->where('id', $versionId)->value('published_at'))->toBeNull();
+
+    get('/board/standings.json')->assertNotFound();
+    getJson('/api/v1/public/standings')->assertNotFound();
+
+    resolve(PublishResultAction::class)->execute($tabulator, new PublishResultData($versionId, 1));
+    endToEndRelease();
+
+    expect(DB::table('published_snapshots')->count())->toBe(1);
+    expect(DB::table('result_versions')->where('id', $versionId)->value('published_at'))->not->toBeNull();
+    get('/board/standings.json')->assertOk()->assertJsonPath('standings.0.team.code', 'BC');
+    getJson('/api/v1/public/standings')->assertOk()->assertJsonPath('standings.0.team.code', 'BC');
 });

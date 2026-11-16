@@ -13,11 +13,11 @@ use App\Shared\Settings\SettingsReader;
 use App\Shared\Support\Clock;
 use Carbon\CarbonImmutable;
 use Database\Factories\CategoryFactory;
-use Database\Factories\DepartmentFactory;
 use Database\Factories\EditionFactory;
 use Database\Factories\EventEntryFactory;
 use Database\Factories\EventFactory;
 use Database\Factories\JudgeFactory;
+use Database\Factories\TeamFactory;
 use Database\Factories\UserFactory;
 use Database\Factories\VolunteerAssignmentFactory;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -55,9 +55,9 @@ final class NotificationWorld
 
     public static function entry(int $eventId, string $code): int
     {
-        $department = DepartmentFactory::new()->createOne(['code' => $code]);
+        $team = TeamFactory::new()->createOne(['code' => $code]);
 
-        return EventEntryFactory::new()->forEvent($eventId)->forDepartment($department->id)->createOne()->id;
+        return EventEntryFactory::new()->forEvent($eventId)->forTeam($team->id)->createOne()->id;
     }
 
     public static function user(Role $role): int
@@ -65,10 +65,11 @@ final class NotificationWorld
         $factory = UserFactory::new();
 
         return match ($role) {
-            Role::JpgAdmin => $factory->jpgAdmin()->createOne()->id,
-            Role::SsgOfficer => $factory->ssgOfficer()->createOne()->id,
-            Role::CoaMember => $factory->coaMember()->createOne()->id,
-            Role::TvpStaff => $factory->tvpStaff()->createOne()->id,
+            Role::SuperAdmin => $factory->superAdmin()->createOne()->id,
+            Role::Admin => $factory->admin()->createOne()->id,
+            Role::Organizer => $factory->organizer()->createOne()->id,
+            Role::Tabulator => $factory->tabulator()->createOne()->id,
+            Role::Publication => $factory->publication()->createOne()->id,
             Role::Volunteer => $factory->volunteer()->createOne()->id,
         };
     }
@@ -78,10 +79,11 @@ final class NotificationWorld
         $factory = UserFactory::new();
 
         return match ($role) {
-            Role::JpgAdmin => $factory->jpgAdmin()->createOne(),
-            Role::SsgOfficer => $factory->ssgOfficer()->createOne(),
-            Role::CoaMember => $factory->coaMember()->createOne(),
-            Role::TvpStaff => $factory->tvpStaff()->createOne(),
+            Role::SuperAdmin => $factory->superAdmin()->createOne(),
+            Role::Admin => $factory->admin()->createOne(),
+            Role::Organizer => $factory->organizer()->createOne(),
+            Role::Tabulator => $factory->tabulator()->createOne(),
+            Role::Publication => $factory->publication()->createOne(),
             Role::Volunteer => $factory->volunteer()->createOne(),
         };
     }
@@ -93,10 +95,11 @@ final class NotificationWorld
     {
         $factory = UserFactory::new();
         $user = match ($role) {
-            Role::JpgAdmin => $factory->jpgAdmin()->createOne(),
-            Role::SsgOfficer => $factory->ssgOfficer()->createOne(),
-            Role::CoaMember => $factory->coaMember()->createOne(),
-            Role::TvpStaff => $factory->tvpStaff()->createOne(),
+            Role::SuperAdmin => $factory->superAdmin()->createOne(),
+            Role::Admin => $factory->admin()->createOne(),
+            Role::Organizer => $factory->organizer()->createOne(),
+            Role::Tabulator => $factory->tabulator()->createOne(),
+            Role::Publication => $factory->publication()->createOne(),
             Role::Volunteer => $factory->volunteer()->createOne(),
         };
 

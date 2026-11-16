@@ -38,12 +38,12 @@ it('goes to the private user channel of each recipient with an empty payload', f
 });
 
 it('uses the channel the bell of the panel listens on and that the user channel authorises', function (): void {
-    Filament::setCurrentPanel('coa');
-    $coa = NotificationWorld::actor(Role::CoaMember);
-    $other = NotificationWorld::actor(Role::CoaMember);
-    $id = (int) $coa->toActorData()->id;
+    Filament::setCurrentPanel('tabulator');
+    $tabulator = NotificationWorld::actor(Role::Tabulator);
+    $other = NotificationWorld::actor(Role::Tabulator);
+    $id = (int) $tabulator->toActorData()->id;
     $otherId = (int) $other->toActorData()->id;
-    actingAs($coa);
+    actingAs($tabulator);
 
     $bell = Livewire::test(DatabaseNotifications::class)->instance();
 
@@ -53,18 +53,18 @@ it('uses the channel the bell of the panel listens on and that the user channel 
         expect($bell->getBroadcastChannel())->toBe(ChannelName::user($id));
     }
 
-    expect(resolve(UserChannel::class)->join($coa, (string) $id))->toBeTrue();
-    expect(resolve(UserChannel::class)->join($coa, (string) $otherId))->toBeFalse();
+    expect(resolve(UserChannel::class)->join($tabulator, (string) $id))->toBeTrue();
+    expect(resolve(UserChannel::class)->join($tabulator, (string) $otherId))->toBeFalse();
 });
 
 it('broadcasts the refresh on the user channel of the recipient once the rows are stored', function (): void {
     $world = MatrixWorld::create();
     $recorder = NotificationWorld::recordBroadcasts();
-    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'coa');
+    $plan = Plans::plan(Plans::compose($world->event('result_approved')), 'tabulator');
 
     resolve(StoreDatabaseNotificationsAction::class)->execute($plan, 1);
 
     expect($recorder->sent)->toHaveCount(1);
     expect($recorder->sent[0]['event'])->toBe('database-notifications.sent');
-    expect($recorder->sent[0]['channels'])->toBe(['private-user.'.$world->coa]);
+    expect($recorder->sent[0]['channels'])->toBe(['private-user.'.$world->tabulator]);
 });

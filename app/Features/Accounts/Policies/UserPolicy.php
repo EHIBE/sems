@@ -13,17 +13,17 @@ final class UserPolicy
 {
     public function viewAny(User|ActorData $actor): bool
     {
-        return $this->data($actor)->hasRole(Role::JpgAdmin, Role::SsgOfficer, Role::CoaMember);
+        return $this->data($actor)->hasRole(Role::Admin, Role::Organizer, Role::Tabulator);
     }
 
     public function viewAnyStaff(User|ActorData $actor): bool
     {
-        return $this->data($actor)->hasRole(Role::JpgAdmin);
+        return $this->data($actor)->hasRole(Role::Admin);
     }
 
     public function viewAnyVolunteer(User|ActorData $actor): bool
     {
-        return $this->data($actor)->hasRole(Role::JpgAdmin, Role::SsgOfficer, Role::CoaMember);
+        return $this->data($actor)->hasRole(Role::Admin, Role::Tabulator);
     }
 
     public function view(User|ActorData $actor, User $target): bool
@@ -34,11 +34,7 @@ final class UserPolicy
             return true;
         }
 
-        if ($target->role !== Role::Volunteer) {
-            return false;
-        }
-
-        return $data->hasRole(Role::CoaMember) || $this->isSelf($data, $target);
+        return $target->role === Role::Volunteer && $this->isSelf($data, $target);
     }
 
     public function create(): bool
@@ -50,14 +46,21 @@ final class UserPolicy
     {
         $data = $this->data($actor);
 
-        return $data->hasRole(Role::JpgAdmin) || $data->kind === ActorKind::System;
+        return $data->hasRole(Role::Admin) || $data->kind === ActorKind::System;
+    }
+
+    public function grantSuperAdmin(User|ActorData $actor): bool
+    {
+        $data = $this->data($actor);
+
+        return $data->hasRole(Role::SuperAdmin) || $data->kind === ActorKind::System;
     }
 
     public function createVolunteer(User|ActorData $actor): bool
     {
         $data = $this->data($actor);
 
-        return $data->hasRole(Role::JpgAdmin, Role::SsgOfficer) || $data->kind === ActorKind::System;
+        return $data->hasRole(Role::Admin, Role::Tabulator) || $data->kind === ActorKind::System;
     }
 
     public function update(User|ActorData $actor, User $target): bool
@@ -132,11 +135,15 @@ final class UserPolicy
 
     private function manages(ActorData $actor, User $target): bool
     {
-        if ($target->role->isStaff()) {
-            return $actor->hasRole(Role::JpgAdmin);
+        if ($target->role === Role::SuperAdmin) {
+            return $actor->hasRole(Role::SuperAdmin);
         }
 
-        return $actor->hasRole(Role::JpgAdmin, Role::SsgOfficer);
+        if ($target->role->isStaff()) {
+            return $actor->hasRole(Role::Admin);
+        }
+
+        return $actor->hasRole(Role::Admin, Role::Tabulator);
     }
 
     private function isSelf(ActorData $actor, User $target): bool

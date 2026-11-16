@@ -38,19 +38,19 @@ it('opens a submitted result, claims it for the member and records the decision'
     $clock = VerificationWorld::freezeClock('2026-12-14 06:00:00');
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event);
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
 
-    $opened = verificationOpenAction()->execute($coa, new OpenResultData($versionId, 1));
+    $opened = verificationOpenAction()->execute($tabulator, new OpenResultData($versionId, 1));
 
     $claim = Claim::query()->where('result_version_id', $versionId)->sole();
     $decision = Decision::query()->sole();
 
     expect($opened->state)->toBe(VersionState::UnderReview);
-    expect($claim->claimed_by)->toBe($coa->id);
+    expect($claim->claimed_by)->toBe($tabulator->id);
     expect($claim->claimed_at->toIso8601String())->toBe($clock->now()->toIso8601String());
     expect($claim->expires_at->toIso8601String())->toBe('2026-12-14T06:10:00+00:00');
     expect($decision->decision)->toBe(VerificationDecision::Opened);
-    expect($decision->decided_by)->toBe($coa->id);
+    expect($decision->decided_by)->toBe($tabulator->id);
     expect($decision->from_state)->toBe(VersionState::Submitted);
     expect($decision->to_state)->toBe(VersionState::UnderReview);
     expect($decision->result_version_id)->toBe($versionId);
@@ -59,7 +59,7 @@ it('opens a submitted result, claims it for the member and records the decision'
     Event::assertDispatched(
         ResultOpenedForReview::class,
         static fn (ResultOpenedForReview $dispatched): bool => $dispatched->versionId === $versionId
-            && $dispatched->claimedByUserId === $coa->id
+            && $dispatched->claimedByUserId === $tabulator->id
             && $dispatched->eventId === $event->eventId
             && $dispatched->editionId === $event->editionId
             && $dispatched->roundId === null
@@ -73,10 +73,10 @@ it('names the volunteer who entered the result in the event and none for a syste
     $volunteerId = VerificationWorld::volunteerId();
     $byVolunteer = VerificationWorld::version($event, createdBy: $volunteerId);
     $bySystem = VerificationWorld::version(VerificationWorld::event(), bySystem: true);
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
 
-    verificationOpenAction()->execute($coa, new OpenResultData($byVolunteer, 1));
-    verificationOpenAction()->execute($coa, new OpenResultData($bySystem, 1));
+    verificationOpenAction()->execute($tabulator, new OpenResultData($byVolunteer, 1));
+    verificationOpenAction()->execute($tabulator, new OpenResultData($bySystem, 1));
 
     Event::assertDispatched(
         ResultOpenedForReview::class,
@@ -94,7 +94,7 @@ it('sets the claim expiry from the claim minutes setting', function (): void {
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event);
 
-    verificationOpenAction()->execute(Users::coa(), new OpenResultData($versionId, 1));
+    verificationOpenAction()->execute(Users::tabulator(), new OpenResultData($versionId, 1));
 
     expect(Claim::query()->sole()->expires_at->toIso8601String())->toBe('2026-12-14T06:25:00+00:00');
 });
@@ -104,7 +104,7 @@ it('opens a round result the same way', function (): void {
     $roundId = VerificationWorld::round($event->eventId);
     $versionId = VerificationWorld::version($event, roundId: $roundId);
 
-    $opened = verificationOpenAction()->execute(Users::coa(), new OpenResultData($versionId, 1));
+    $opened = verificationOpenAction()->execute(Users::tabulator(), new OpenResultData($versionId, 1));
 
     expect($opened->roundId)->toBe($roundId);
     expect($opened->state)->toBe(VersionState::UnderReview);
@@ -115,10 +115,10 @@ it('refuses a second member while the first claim is running and tells who is wa
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event);
 
-    verificationOpenAction()->execute(Users::coa(), new OpenResultData($versionId, 1));
+    verificationOpenAction()->execute(Users::tabulator(), new OpenResultData($versionId, 1));
 
     $exception = Thrown::by(
-        fn (): ResultVersionData => verificationOpenAction()->execute(Users::coa(), new OpenResultData($versionId, 1)),
+        fn (): ResultVersionData => verificationOpenAction()->execute(Users::tabulator(), new OpenResultData($versionId, 1)),
         ClaimHeldException::class,
     );
 
@@ -132,10 +132,10 @@ it('refuses a second member while the first claim is running and tells who is wa
 it('lets the member who holds the claim open the result again without changing anything', function (): void {
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event);
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
 
-    verificationOpenAction()->execute($coa, new OpenResultData($versionId, 1));
-    $again = verificationOpenAction()->execute($coa, new OpenResultData($versionId, 1));
+    verificationOpenAction()->execute($tabulator, new OpenResultData($versionId, 1));
+    $again = verificationOpenAction()->execute($tabulator, new OpenResultData($versionId, 1));
 
     expect($again->state)->toBe(VersionState::UnderReview);
     expect(Claim::query()->count())->toBe(1);
@@ -147,8 +147,8 @@ it('releases an expired claim of another member and claims the result for the ne
     $clock = VerificationWorld::freezeClock('2026-12-14 06:00:00');
     $event = VerificationWorld::event();
     $versionId = VerificationWorld::version($event);
-    $first = Users::coa();
-    $second = Users::coa();
+    $first = Users::tabulator();
+    $second = Users::tabulator();
 
     verificationOpenAction()->execute($first, new OpenResultData($versionId, 1));
     $clock->advance('+11 minutes');
@@ -173,7 +173,7 @@ it('answers already handled when the version number is stale', function (): void
     $newest = VerificationWorld::version($event, number: 2);
 
     $exception = Thrown::by(
-        fn (): ResultVersionData => verificationOpenAction()->execute(Users::coa(), new OpenResultData($newest, 1)),
+        fn (): ResultVersionData => verificationOpenAction()->execute(Users::tabulator(), new OpenResultData($newest, 1)),
         VersionConflictException::class,
     );
 
@@ -186,7 +186,7 @@ it('refuses a result that is no longer waiting for review', function (VersionSta
     $versionId = VerificationWorld::version($event, $state);
 
     $exception = Thrown::by(
-        fn (): ResultVersionData => verificationOpenAction()->execute(Users::coa(), new OpenResultData($versionId, 1)),
+        fn (): ResultVersionData => verificationOpenAction()->execute(Users::tabulator(), new OpenResultData($versionId, 1)),
         VersionConflictException::class,
     );
 
@@ -202,7 +202,7 @@ it('refuses a result that is no longer waiting for review', function (VersionSta
 
 it('answers not found for a result that does not exist', function (): void {
     $exception = Thrown::by(
-        fn (): ResultVersionData => verificationOpenAction()->execute(Users::coa(), new OpenResultData(999999, 1)),
+        fn (): ResultVersionData => verificationOpenAction()->execute(Users::tabulator(), new OpenResultData(999999, 1)),
         NotFoundException::class,
     );
 
@@ -227,9 +227,9 @@ it('refuses every actor but a COA member and writes a denied attempt', function 
     expect(Claim::query()->count())->toBe(0);
     expect(VerificationWorld::stateOf($versionId))->toBe('submitted');
 })->with([
-    'jpg_admin' => 'jpg_admin',
-    'ssg_officer' => 'ssg_officer',
-    'tvp_staff' => 'tvp_staff',
+    'admin' => 'admin',
+    'organizer' => 'organizer',
+    'publication' => 'publication',
     'volunteer' => 'volunteer',
     'system' => 'system',
     'judge' => 'judge',
@@ -240,7 +240,7 @@ it('treats a COA actor without an account id as unauthorised', function (): void
     $versionId = VerificationWorld::version($event);
 
     Thrown::by(
-        fn (): ResultVersionData => verificationOpenAction()->execute(new ActorData(Users::coa()->kind, null, Role::CoaMember, 'Nameless'), new OpenResultData($versionId, 1)),
+        fn (): ResultVersionData => verificationOpenAction()->execute(new ActorData(Users::tabulator()->kind, null, Role::Tabulator, 'Nameless'), new OpenResultData($versionId, 1)),
         ForbiddenException::class,
     );
 
@@ -253,7 +253,7 @@ it('changes nothing when the audit row of the transition cannot be written', fun
     $versionId = VerificationWorld::version($event);
     app()->instance(AuditRecorder::class, new FailingAuditRecorder(resolve(AuditRecorder::class), AuditAction::ResultOpened));
 
-    expect(fn (): ResultVersionData => verificationOpenAction()->execute(Users::coa(), new OpenResultData($versionId, 1)))->toThrow(RuntimeException::class);
+    expect(fn (): ResultVersionData => verificationOpenAction()->execute(Users::tabulator(), new OpenResultData($versionId, 1)))->toThrow(RuntimeException::class);
 
     expect(VerificationWorld::stateOf($versionId))->toBe('submitted');
     expect(Claim::query()->count())->toBe(0);

@@ -88,8 +88,8 @@ describe('readableText', () => {
 });
 
 describe('chipPaint', () => {
-    it('paints the five departments of the docs with readable text', () => {
-        const departments: Array<[string, string, string | null]> = [
+    it('paints the five teams of the docs with readable text', () => {
+        const teams: Array<[string, string, string | null]> = [
             ['#C8102E', '#FFFFFF', null],
             ['#111111', '#FFFFFF', null],
             ['#F26B0F', '#000000', null],
@@ -97,7 +97,7 @@ describe('chipPaint', () => {
             ['#FFD400', '#000000', '#8A6D00'],
         ];
 
-        for (const [fill, text, outline] of departments) {
+        for (const [fill, text, outline] of teams) {
             const paint = chipPaint(fill, text, outline);
 
             expect(paint.backgroundColor).toBe(fill);

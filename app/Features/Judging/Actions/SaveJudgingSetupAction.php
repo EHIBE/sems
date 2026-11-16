@@ -178,7 +178,9 @@ final readonly class SaveJudgingSetupAction
 
         $this->recordChange($actor, $event, $current, $updated);
 
-        if ($input->method->isImplemented()) {
+        if ($input->method->isImplemented() && $methodChanged) {
+            $this->tabulator->tabulateAll($updated->id, $roundIds);
+        } elseif ($input->method->isImplemented()) {
             $this->tabulator->retryUntabulated($updated->id, $roundIds);
         }
 

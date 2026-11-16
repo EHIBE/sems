@@ -23,57 +23,57 @@ final readonly class VerificationPolicy
 
     public function review(Actor|ActorData $actor): bool
     {
-        return $this->access->isCoaMember($this->access->data($actor));
+        return $this->access->isTabulator($this->access->data($actor));
     }
 
     public function open(Actor|ActorData $actor): bool
     {
-        return $this->access->isCoaMember($this->access->data($actor));
+        return $this->access->isTabulator($this->access->data($actor));
     }
 
     public function release(Actor|ActorData $actor): bool
     {
-        return $this->access->isCoaMember($this->access->data($actor));
+        return $this->access->isTabulator($this->access->data($actor));
     }
 
     public function approve(Actor|ActorData $actor): bool
     {
-        return $this->access->isCoaMember($this->access->data($actor));
+        return $this->access->isTabulator($this->access->data($actor));
     }
 
     public function correct(Actor|ActorData $actor): bool
     {
-        return $this->access->isCoaMember($this->access->data($actor));
+        return $this->access->isTabulator($this->access->data($actor));
     }
 
     public function reject(Actor|ActorData $actor): bool
     {
-        return $this->access->isCoaMember($this->access->data($actor));
+        return $this->access->isTabulator($this->access->data($actor));
     }
 
     public function lock(Actor|ActorData $actor): bool
     {
-        return $this->access->isCoaMember($this->access->data($actor));
+        return $this->access->isTabulator($this->access->data($actor));
     }
 
     public function reopen(Actor|ActorData $actor): bool
     {
-        return $this->access->isCoaMember($this->access->data($actor));
+        return $this->access->isTabulator($this->access->data($actor));
     }
 
     public function discard(Actor|ActorData $actor): bool
     {
-        return $this->access->isCoaMember($this->access->data($actor));
+        return $this->access->isTabulator($this->access->data($actor));
     }
 
     public function waivePhotos(Actor|ActorData $actor): bool
     {
-        return $this->access->isCoaMember($this->access->data($actor));
+        return $this->access->isTabulator($this->access->data($actor));
     }
 
     public function note(Actor|ActorData $actor): bool
     {
-        return $this->access->isCoaMember($this->access->data($actor));
+        return $this->access->isTabulator($this->access->data($actor));
     }
 
     public function expireClaims(Actor|ActorData $actor): bool

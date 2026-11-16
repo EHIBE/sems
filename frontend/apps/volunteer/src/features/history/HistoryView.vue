@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tabulator } from '../../shared/branding';
 import {
     Alert,
     Button,
@@ -122,7 +123,7 @@ onMounted(reload);
                             data-testid="reason"
                         >
                             <span class="text-danger-ink font-bold"
-                                >COA's reason:</span
+                                >{{ tabulator() }}'s reason:</span
                             >
                             {{ row.reason }}
                         </blockquote>
@@ -130,7 +131,7 @@ onMounted(reload);
                             v-if="row.photosPending"
                             class="text-fg-muted text-base"
                         >
-                            Some photos have not reached COA yet.
+                            Some photos have not reached {{ tabulator() }} yet.
                         </p>
                         <p class="text-fg-muted text-base">
                             Sent {{ formatWhen(row.submittedAt) }}
@@ -142,7 +143,7 @@ onMounted(reload);
             <EmptyState
                 v-else
                 title="No results yet"
-                description="Results you send show up here, with COA's decision."
+                :description="`Results you send show up here, with ${tabulator()}'s decision.`"
                 :icon="History"
             >
                 <template #instruction>

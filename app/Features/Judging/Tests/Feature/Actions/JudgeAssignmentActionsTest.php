@@ -33,7 +33,7 @@ beforeEach(function (): void {
 
 it('creates the judge and the assignment and returns the pin once', function (): void {
     $scene = JudgingWorld::scene(judges: 0);
-    $actor = JudgingWorld::user(Role::SsgOfficer);
+    $actor = JudgingWorld::user(Role::Organizer);
 
     $issued = resolve(AssignJudgeAction::class)->execute($actor, new AssignJudgeData($scene->eventId, 'hys-j09 ', 'Judge Reyes', 'Cultural office'));
 
@@ -58,7 +58,7 @@ it('creates the judge and the assignment and returns the pin once', function ():
 it('never stores or audits the pin in plain text', function (): void {
     $scene = JudgingWorld::scene(judges: 0);
 
-    $issued = resolve(AssignJudgeAction::class)->execute(JudgingWorld::user(Role::SsgOfficer), new AssignJudgeData($scene->eventId, 'HYS-J09', 'Judge Reyes', null));
+    $issued = resolve(AssignJudgeAction::class)->execute(JudgingWorld::user(Role::Organizer), new AssignJudgeData($scene->eventId, 'HYS-J09', 'Judge Reyes', null));
 
     $rows = AuditRows::all('judge.assigned');
 
@@ -77,7 +77,7 @@ it('draws a random pin for every judge', function (): void {
     $pins = [];
 
     for ($number = 1; $number <= 12; $number++) {
-        $pins[] = resolve(AssignJudgeAction::class)->execute(JudgingWorld::user(Role::SsgOfficer), new AssignJudgeData($scene->eventId, "HYS-X{$number}", "Judge {$number}", null))->pin;
+        $pins[] = resolve(AssignJudgeAction::class)->execute(JudgingWorld::user(Role::Organizer), new AssignJudgeData($scene->eventId, "HYS-X{$number}", "Judge {$number}", null))->pin;
     }
 
     expect(count(array_unique($pins)))->toBeGreaterThan(6);
@@ -86,7 +86,7 @@ it('draws a random pin for every judge', function (): void {
 it('asks for a name when the handle is new and reuses the judge when the handle exists', function (): void {
     $first = JudgingWorld::scene(judges: 0);
     $second = JudgingWorld::scene(judges: 0, handlePrefix: 'OTH');
-    $actor = JudgingWorld::user(Role::SsgOfficer);
+    $actor = JudgingWorld::user(Role::Organizer);
 
     $exception = Thrown::by(fn () => resolve(AssignJudgeAction::class)->execute($actor, new AssignJudgeData($first->eventId, 'HYS-J01', null, null)), InvalidJudgingActionException::class);
 
@@ -108,7 +108,7 @@ it('refuses a judge that is already assigned to the event', function (): void {
     $scene = JudgingWorld::scene(judges: 1);
 
     $exception = Thrown::by(
-        fn () => resolve(AssignJudgeAction::class)->execute(JudgingWorld::user(Role::SsgOfficer), new AssignJudgeData($scene->eventId, $scene->seat()->handle, null, null)),
+        fn () => resolve(AssignJudgeAction::class)->execute(JudgingWorld::user(Role::Organizer), new AssignJudgeData($scene->eventId, $scene->seat()->handle, null, null)),
         InvalidJudgingActionException::class,
     );
 
@@ -121,7 +121,7 @@ it('assigns a removed judge again with a new pin while the judge has no scores',
     $seat = $scene->seat();
     JudgeAssignment::query()->whereKey($seat->assignmentId)->update(['removed_at' => '2026-12-13 00:00:00']);
 
-    $issued = resolve(AssignJudgeAction::class)->execute(JudgingWorld::user(Role::SsgOfficer), new AssignJudgeData($scene->eventId, $seat->handle, null, null));
+    $issued = resolve(AssignJudgeAction::class)->execute(JudgingWorld::user(Role::Organizer), new AssignJudgeData($scene->eventId, $seat->handle, null, null));
 
     expect($issued->assignmentId)->toBe($seat->assignmentId);
     expect(JudgeAssignment::query()->sole()->removed_at)->toBeNull();
@@ -135,7 +135,7 @@ it('refuses to assign a judge again who was removed after scoring started', func
     JudgeAssignment::query()->whereKey($seat->assignmentId)->update(['removed_at' => '2026-12-13 00:00:00']);
 
     Thrown::by(
-        fn () => resolve(AssignJudgeAction::class)->execute(JudgingWorld::user(Role::SsgOfficer), new AssignJudgeData($scene->eventId, $seat->handle, null, null)),
+        fn () => resolve(AssignJudgeAction::class)->execute(JudgingWorld::user(Role::Organizer), new AssignJudgeData($scene->eventId, $seat->handle, null, null)),
         InvalidJudgingActionException::class,
     );
 
@@ -145,7 +145,7 @@ it('refuses to assign a judge again who was removed after scoring started', func
 it('refuses an invalid handle, a long name and an event that is not judged', function (): void {
     $scene = JudgingWorld::scene(judges: 0);
     $plain = EventFactory::new()->forEdition($scene->editionId)->createOne();
-    $actor = JudgingWorld::user(Role::SsgOfficer);
+    $actor = JudgingWorld::user(Role::Organizer);
 
     $handle = Thrown::by(fn () => resolve(AssignJudgeAction::class)->execute($actor, new AssignJudgeData($scene->eventId, 'bad handle!', 'Judge', null)), InvalidJudgingActionException::class);
     $name = Thrown::by(fn () => resolve(AssignJudgeAction::class)->execute($actor, new AssignJudgeData($scene->eventId, 'HYS-J01', str_repeat('n', 256), null)), InvalidJudgingActionException::class);
@@ -186,10 +186,10 @@ it('lets only the SSG officer and the JPG administrator manage judges', function
     expect(JudgeAssignment::query()->count())->toBe(1);
     expect(JudgeAssignment::query()->sole()->removed_at)->toBeNull();
 })->with([
-    'jpg_admin' => [Role::JpgAdmin, true],
-    'ssg_officer' => [Role::SsgOfficer, true],
-    'coa_member' => [Role::CoaMember, false],
-    'tvp_staff' => [Role::TvpStaff, false],
+    'admin' => [Role::Admin, true],
+    'organizer' => [Role::Organizer, true],
+    'tabulator' => [Role::Tabulator, false],
+    'publication' => [Role::Publication, false],
     'volunteer' => [Role::Volunteer, false],
 ]);
 
@@ -202,7 +202,7 @@ it('resets the pin, revokes the tokens of the judge for that event and audits th
     $judge = Judge::query()->findOrFail($seat->judgeId);
     $judge->createToken('other-event', [TokenAbilities::judgeEvent($other->eventId)], CarbonImmutable::parse('2027-01-01', 'UTC'));
 
-    $issued = resolve(ResetJudgePinAction::class)->execute(JudgingWorld::user(Role::SsgOfficer), $seat->assignmentId);
+    $issued = resolve(ResetJudgePinAction::class)->execute(JudgingWorld::user(Role::Organizer), $seat->assignmentId);
 
     expect($issued->pin)->toMatch('/^\d{6}$/');
     expect($issued->assignmentId)->toBe($seat->assignmentId);
@@ -225,7 +225,7 @@ it('refuses to reset the pin of a removed assignment and of an unknown one', fun
     $scene = JudgingWorld::scene(judges: 1);
     $seat = $scene->seat();
     JudgeAssignment::query()->whereKey($seat->assignmentId)->update(['removed_at' => '2026-12-13 00:00:00']);
-    $actor = JudgingWorld::user(Role::SsgOfficer);
+    $actor = JudgingWorld::user(Role::Organizer);
 
     expect(Thrown::by(fn () => resolve(ResetJudgePinAction::class)->execute($actor, $seat->assignmentId), InvalidJudgingActionException::class)->problemType())->toBe(ProblemType::ValidationFailed);
     expect(Thrown::by(fn () => resolve(ResetJudgePinAction::class)->execute($actor, 987654), NotFoundException::class)->problemType())->toBe(ProblemType::NotFound);
@@ -237,7 +237,7 @@ it('removes an assignment before any round opens, revokes its tokens and audits 
     JudgingWorld::token($seat);
     JudgingWorld::token($scene->seat(0));
 
-    $removedAt = resolve(RemoveJudgeAssignmentAction::class)->execute(JudgingWorld::user(Role::SsgOfficer), $seat->assignmentId);
+    $removedAt = resolve(RemoveJudgeAssignmentAction::class)->execute(JudgingWorld::user(Role::Organizer), $seat->assignmentId);
 
     expect($removedAt->toIso8601String())->toBe('2026-12-14T06:00:00+00:00');
 
@@ -261,7 +261,7 @@ it('refuses to remove an assignment once a round has opened', function (): void 
     JudgingWorld::fillScores($scene, $scene->seat(0), $scene->roundId());
 
     $exception = Thrown::by(
-        fn () => resolve(RemoveJudgeAssignmentAction::class)->execute(JudgingWorld::user(Role::SsgOfficer), $scene->seat(1)->assignmentId),
+        fn () => resolve(RemoveJudgeAssignmentAction::class)->execute(JudgingWorld::user(Role::Organizer), $scene->seat(1)->assignmentId),
         InvalidJudgingActionException::class,
     );
 
@@ -272,7 +272,7 @@ it('refuses to remove an assignment once a round has opened', function (): void 
 
 it('refuses to remove the same assignment twice', function (): void {
     $scene = JudgingWorld::scene(judges: 1);
-    $actor = JudgingWorld::user(Role::SsgOfficer);
+    $actor = JudgingWorld::user(Role::Organizer);
     resolve(RemoveJudgeAssignmentAction::class)->execute($actor, $scene->seat()->assignmentId);
 
     Thrown::by(fn () => resolve(RemoveJudgeAssignmentAction::class)->execute($actor, $scene->seat()->assignmentId), InvalidJudgingActionException::class);
@@ -282,7 +282,7 @@ it('refuses to remove the same assignment twice', function (): void {
 
 it('clears the lockout of a judge and audits it', function (): void {
     $judge = JudgeFactory::new()->lockedOutUntil(CarbonImmutable::parse('2026-12-14 06:10:00', 'UTC'))->createOne();
-    $actor = JudgingWorld::user(Role::SsgOfficer);
+    $actor = JudgingWorld::user(Role::Organizer);
 
     expect(resolve(UnlockJudgeAccountAction::class)->execute($actor, $judge->id))->toBeTrue();
 
@@ -303,12 +303,12 @@ it('clears the lockout of a judge and audits it', function (): void {
 it('leaves a judge that is not locked out alone and writes no audit row', function (): void {
     $judge = JudgeFactory::new()->createOne();
 
-    expect(resolve(UnlockJudgeAccountAction::class)->execute(JudgingWorld::user(Role::JpgAdmin), $judge->id))->toBeFalse();
+    expect(resolve(UnlockJudgeAccountAction::class)->execute(JudgingWorld::user(Role::Admin), $judge->id))->toBeFalse();
     expect(AuditRows::count('account.updated'))->toBe(0);
 });
 
 it('refuses to unlock an unknown judge', function (): void {
-    $exception = Thrown::by(fn () => resolve(UnlockJudgeAccountAction::class)->execute(JudgingWorld::user(Role::SsgOfficer), 987654), NotFoundException::class);
+    $exception = Thrown::by(fn () => resolve(UnlockJudgeAccountAction::class)->execute(JudgingWorld::user(Role::Organizer), 987654), NotFoundException::class);
 
     expect($exception->problemType())->toBe(ProblemType::NotFound);
 });

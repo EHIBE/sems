@@ -41,25 +41,25 @@ final readonly class RecordTieDecisionAction
 
         $decidedBy = $actor->id ?? throw ForbiddenException::forTieDecision();
         $reason = $this->reason($data->reason);
-        $departmentIds = $this->departmentIds($data);
+        $teamIds = $this->teamIds($data);
 
         /** @var list<StandingsData> $recomputed */
-        $recomputed = $this->database->transaction(fn (): array => $this->record($actor, $decidedBy, $data, $reason, $departmentIds));
+        $recomputed = $this->database->transaction(fn (): array => $this->record($actor, $decidedBy, $data, $reason, $teamIds));
 
         return $recomputed;
     }
 
     /**
-     * @param  list<int>  $departmentIds
+     * @param  list<int>  $teamIds
      * @return list<StandingsData>
      */
-    private function record(ActorData $actor, int $decidedBy, TieDecisionData $data, string $reason, array $departmentIds): array
+    private function record(ActorData $actor, int $decidedBy, TieDecisionData $data, string $reason, array $teamIds): array
     {
-        $this->assertCurrentlyTied($actor, $data->editionId, $departmentIds);
+        $this->assertCurrentlyTied($actor, $data->editionId, $teamIds);
 
         $decision = TieDecision::query()->create([
             'edition_id' => $data->editionId,
-            'department_ids' => $departmentIds,
+            'team_ids' => $teamIds,
             'decided_order' => array_values($data->decidedOrder),
             'decided_by' => $decidedBy,
             'reason' => $reason,
@@ -73,7 +73,7 @@ final readonly class RecordTieDecisionAction
             editionId: $data->editionId,
             after: [
                 'tie_decision_id' => $decision->id,
-                'department_ids' => $departmentIds,
+                'team_ids' => $teamIds,
                 'decided_order' => array_values($data->decidedOrder),
             ],
             reason: $reason,
@@ -99,21 +99,21 @@ final readonly class RecordTieDecisionAction
     }
 
     /**
-     * @return list<int> The tied departments, sorted
+     * @return list<int> The tied teams, sorted
      */
-    private function departmentIds(TieDecisionData $data): array
+    private function teamIds(TieDecisionData $data): array
     {
-        $departmentIds = array_values($data->departmentIds);
+        $teamIds = array_values($data->teamIds);
 
-        if (count($departmentIds) < 2) {
-            throw InvalidTieDecisionException::tooFewDepartments();
+        if (count($teamIds) < 2) {
+            throw InvalidTieDecisionException::tooFewTeams();
         }
 
-        sort($departmentIds);
+        sort($teamIds);
 
-        foreach ($departmentIds as $index => $departmentId) {
-            if ($index > 0 && $departmentIds[$index - 1] === $departmentId) {
-                throw InvalidTieDecisionException::duplicateDepartment($departmentId);
+        foreach ($teamIds as $index => $teamId) {
+            if ($index > 0 && $teamIds[$index - 1] === $teamId) {
+                throw InvalidTieDecisionException::duplicateTeam($teamId);
             }
         }
 
@@ -121,23 +121,23 @@ final readonly class RecordTieDecisionAction
 
         sort($decidedOrder);
 
-        if ($decidedOrder !== $departmentIds) {
+        if ($decidedOrder !== $teamIds) {
             throw InvalidTieDecisionException::orderIsNotAPermutation();
         }
 
-        return $departmentIds;
+        return $teamIds;
     }
 
     /**
-     * @param  list<int>  $departmentIds
+     * @param  list<int>  $teamIds
      */
-    private function assertCurrentlyTied(ActorData $actor, int $editionId, array $departmentIds): void
+    private function assertCurrentlyTied(ActorData $actor, int $editionId, array $teamIds): void
     {
         $official = $this->recompute->execute($actor, $editionId, StandingView::Official)[0]
             ?? throw InvalidTieDecisionException::notATiedGroup();
 
         foreach ($this->tiedGroups->of($official) as $group) {
-            if ($group->departmentIds === $departmentIds) {
+            if ($group->teamIds === $teamIds) {
                 return;
             }
         }

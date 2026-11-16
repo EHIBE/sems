@@ -33,9 +33,9 @@ it('files a request for a judge who locked the round', function (): void {
     $scene = JudgingWorld::scene();
     $seat = $scene->seat();
     JudgingFlow::scoreAndLock($scene, $seat, $scene->roundId(), [9000, 8000, 7000]);
-    $ssg = JudgingWorld::ssg();
+    $organizer = JudgingWorld::organizer();
 
-    $id = resolve(RequestUnlockAction::class)->execute($ssg, new RequestUnlockData($seat->assignmentId, $scene->roundId(), '  The judge locked before the last entry.  '));
+    $id = resolve(RequestUnlockAction::class)->execute($organizer, new RequestUnlockData($seat->assignmentId, $scene->roundId(), '  The judge locked before the last entry.  '));
 
     $request = UnlockRequest::query()->sole();
 
@@ -43,7 +43,7 @@ it('files a request for a judge who locked the round', function (): void {
     expect($request->status)->toBe(UnlockRequestStatus::Pending);
     expect($request->judge_assignment_id)->toBe($seat->assignmentId);
     expect($request->round_id)->toBe($scene->roundId());
-    expect($request->requested_by)->toBe($ssg->id);
+    expect($request->requested_by)->toBe($organizer->id);
     expect($request->reason)->toBe('The judge locked before the last entry.');
     expect($request->answered_by)->toBeNull();
     expect($request->created_at->toIso8601String())->toBe('2026-12-14T06:00:00+00:00');
@@ -54,15 +54,15 @@ it('audits the filing of a request in the same transaction with the reason', fun
     $scene = JudgingWorld::scene();
     $seat = $scene->seat();
     JudgingFlow::scoreAndLock($scene, $seat, $scene->roundId(), [9000, 8000, 7000]);
-    $ssg = JudgingWorld::ssg();
+    $organizer = JudgingWorld::organizer();
 
-    $id = resolve(RequestUnlockAction::class)->execute($ssg, new RequestUnlockData($seat->assignmentId, $scene->roundId(), '  The judge locked before the last entry.  '));
+    $id = resolve(RequestUnlockAction::class)->execute($organizer, new RequestUnlockData($seat->assignmentId, $scene->roundId(), '  The judge locked before the last entry.  '));
 
     $rows = AuditRows::all('judge.unlock_requested');
 
     expect($rows)->toHaveCount(1);
     expect($rows[0]['actor_type'])->toBe('user');
-    expect($rows[0]['actor_id'])->toBe($ssg->id);
+    expect($rows[0]['actor_id'])->toBe($organizer->id);
     expect($rows[0]['subject_type'])->toBe('judge_assignment');
     expect($rows[0]['subject_id'])->toBe($seat->assignmentId);
     expect($rows[0]['edition_id'])->toBe($scene->editionId);
@@ -74,12 +74,12 @@ it('writes no filing audit row for a refused request', function (): void {
     $scene = JudgingWorld::scene();
     $seat = $scene->seat();
     $action = resolve(RequestUnlockAction::class);
-    $ssg = JudgingWorld::ssg();
+    $organizer = JudgingWorld::organizer();
 
-    Thrown::by(fn () => $action->execute($ssg, new RequestUnlockData($seat->assignmentId, $scene->roundId(), 'The judge locked before the last entry.')), InvalidJudgingActionException::class);
+    Thrown::by(fn () => $action->execute($organizer, new RequestUnlockData($seat->assignmentId, $scene->roundId(), 'The judge locked before the last entry.')), InvalidJudgingActionException::class);
     JudgingFlow::scoreAndLock($scene, $seat, $scene->roundId(), [9000, 8000, 7000]);
-    Thrown::by(fn () => $action->execute($ssg, new RequestUnlockData($seat->assignmentId, $scene->roundId(), 'short')), InvalidJudgingActionException::class);
-    Thrown::by(fn () => $action->execute(JudgingWorld::coa(), new RequestUnlockData($seat->assignmentId, $scene->roundId(), 'The judge locked before the last entry.')), ForbiddenException::class);
+    Thrown::by(fn () => $action->execute($organizer, new RequestUnlockData($seat->assignmentId, $scene->roundId(), 'short')), InvalidJudgingActionException::class);
+    Thrown::by(fn () => $action->execute(JudgingWorld::tabulator(), new RequestUnlockData($seat->assignmentId, $scene->roundId(), 'The judge locked before the last entry.')), ForbiddenException::class);
 
     expect(AuditRows::count('judge.unlock_requested'))->toBe(0);
     expect(AuditRows::count('auth.denied'))->toBe(1);
@@ -91,7 +91,7 @@ it('rolls the request back when its audit row cannot be written', function (): v
     JudgingFlow::scoreAndLock($scene, $seat, $scene->roundId(), [9000, 8000, 7000]);
     app()->instance(AuditRecorder::class, new FailingAuditRecorder);
 
-    expect(fn () => resolve(RequestUnlockAction::class)->execute(JudgingWorld::ssg(), new RequestUnlockData($seat->assignmentId, $scene->roundId(), 'The judge locked before the last entry.')))->toThrow(RuntimeException::class);
+    expect(fn () => resolve(RequestUnlockAction::class)->execute(JudgingWorld::organizer(), new RequestUnlockData($seat->assignmentId, $scene->roundId(), 'The judge locked before the last entry.')))->toThrow(RuntimeException::class);
     expect(UnlockRequest::query()->count())->toBe(0);
 });
 
@@ -99,16 +99,16 @@ it('refuses a second pending request, a judge who is not locked and a short reas
     $scene = JudgingWorld::scene();
     $seat = $scene->seat();
     $action = resolve(RequestUnlockAction::class);
-    $ssg = JudgingWorld::ssg();
+    $organizer = JudgingWorld::organizer();
     $input = new RequestUnlockData($seat->assignmentId, $scene->roundId(), 'The judge locked before the last entry.');
 
-    expect(Thrown::by(fn () => $action->execute($ssg, $input), InvalidJudgingActionException::class)->problemDetail())->toBe('There is nothing to unlock.');
+    expect(Thrown::by(fn () => $action->execute($organizer, $input), InvalidJudgingActionException::class)->problemDetail())->toBe('There is nothing to unlock.');
 
     JudgingFlow::scoreAndLock($scene, $seat, $scene->roundId(), [9000, 8000, 7000]);
-    $action->execute($ssg, $input);
+    $action->execute($organizer, $input);
 
-    expect(Thrown::by(fn () => $action->execute($ssg, $input), InvalidJudgingActionException::class)->problemDetail())->toBe('The unlock request cannot be filed.');
-    expect(Thrown::by(fn () => $action->execute($ssg, new RequestUnlockData($seat->assignmentId, $scene->roundId(), 'short')), InvalidJudgingActionException::class)->problemDetail())->toBe('The reason is too short.');
+    expect(Thrown::by(fn () => $action->execute($organizer, $input), InvalidJudgingActionException::class)->problemDetail())->toBe('The unlock request cannot be filed.');
+    expect(Thrown::by(fn () => $action->execute($organizer, new RequestUnlockData($seat->assignmentId, $scene->roundId(), 'short')), InvalidJudgingActionException::class)->problemDetail())->toBe('The reason is too short.');
     expect(UnlockRequest::query()->count())->toBe(1);
 });
 
@@ -126,9 +126,9 @@ it('lets only the SSG officer file a request', function (Role $role): void {
     expect(UnlockRequest::query()->count())->toBe(0);
     expect(AuditRows::count('auth.denied'))->toBe(1);
 })->with([
-    'jpg_admin' => Role::JpgAdmin,
-    'coa_member' => Role::CoaMember,
-    'tvp_staff' => Role::TvpStaff,
+    'admin' => Role::Admin,
+    'tabulator' => Role::Tabulator,
+    'publication' => Role::Publication,
     'volunteer' => Role::Volunteer,
 ]);
 
@@ -139,8 +139,8 @@ it('refuses a request for an unknown assignment or a round of another event', fu
     JudgingFlow::scoreAndLock($scene, $seat, $scene->roundId(), [9000, 8000, 7000]);
     $action = resolve(RequestUnlockAction::class);
 
-    Thrown::by(fn () => $action->execute(JudgingWorld::ssg(), new RequestUnlockData(987654, $scene->roundId(), 'The judge locked before the last entry.')), NotFoundException::class);
-    Thrown::by(fn () => $action->execute(JudgingWorld::ssg(), new RequestUnlockData($seat->assignmentId, $other->roundId(), 'The judge locked before the last entry.')), NotFoundException::class);
+    Thrown::by(fn () => $action->execute(JudgingWorld::organizer(), new RequestUnlockData(987654, $scene->roundId(), 'The judge locked before the last entry.')), NotFoundException::class);
+    Thrown::by(fn () => $action->execute(JudgingWorld::organizer(), new RequestUnlockData($seat->assignmentId, $other->roundId(), 'The judge locked before the last entry.')), NotFoundException::class);
 
     expect(UnlockRequest::query()->count())->toBe(0);
 });
@@ -150,17 +150,17 @@ it('approves a request, unlocks the judge with the answer as the reason and clos
     $seat = $scene->seat();
     JudgingFlow::scoreAndLock($scene, $seat, $scene->roundId(), [9000, 8000, 7000]);
     $request = UnlockRequestFactory::new()->forAssignment($seat->assignmentId)->forRound($scene->roundId())->createOne();
-    $coa = JudgingWorld::coa();
+    $tabulator = JudgingWorld::tabulator();
     JudgingWorld::freezeClock('2026-12-14 10:00:00');
 
-    $status = resolve(AnswerUnlockRequestAction::class)->execute($coa, new AnswerUnlockData($request->id, true, 'SSG explained the missed entry.'));
+    $status = resolve(AnswerUnlockRequestAction::class)->execute($tabulator, new AnswerUnlockData($request->id, true, 'SSG explained the missed entry.'));
 
     expect($status)->toBe(UnlockRequestStatus::Approved);
 
     $answered = UnlockRequest::query()->sole();
 
     expect($answered->status)->toBe(UnlockRequestStatus::Approved);
-    expect($answered->answered_by)->toBe($coa->id);
+    expect($answered->answered_by)->toBe($tabulator->id);
     expect($answered->answered_at?->toIso8601String())->toBe('2026-12-14T10:00:00+00:00');
     expect($answered->answer_reason)->toBe('SSG explained the missed entry.');
     expect(JudgeRoundLock::query()->sole()->unlocked_at)->not->toBeNull();
@@ -170,7 +170,7 @@ it('approves a request, unlocks the judge with the answer as the reason and clos
 
     expect($rows)->toHaveCount(1);
     expect($rows[0]['actor_type'])->toBe('user');
-    expect($rows[0]['actor_id'])->toBe($coa->id);
+    expect($rows[0]['actor_id'])->toBe($tabulator->id);
     expect($rows[0]['subject_type'])->toBe('judge_assignment');
     expect($rows[0]['subject_id'])->toBe($seat->assignmentId);
     expect($rows[0]['edition_id'])->toBe($scene->editionId);
@@ -185,7 +185,7 @@ it('declines a request and leaves the judge locked', function (): void {
     JudgingFlow::scoreAndLock($scene, $seat, $scene->roundId(), [9000, 8000, 7000]);
     $request = UnlockRequestFactory::new()->forAssignment($seat->assignmentId)->forRound($scene->roundId())->createOne();
 
-    resolve(AnswerUnlockRequestAction::class)->execute(JudgingWorld::coa(), new AnswerUnlockData($request->id, false, 'The scores stand as locked.'));
+    resolve(AnswerUnlockRequestAction::class)->execute(JudgingWorld::tabulator(), new AnswerUnlockData($request->id, false, 'The scores stand as locked.'));
 
     expect(UnlockRequest::query()->sole()->status)->toBe(UnlockRequestStatus::Declined);
     expect(JudgeRoundLock::query()->sole()->unlocked_at)->toBeNull();
@@ -204,9 +204,9 @@ it('answers a request once', function (): void {
     JudgingFlow::scoreAndLock($scene, $seat, $scene->roundId(), [9000, 8000, 7000]);
     $request = UnlockRequestFactory::new()->forAssignment($seat->assignmentId)->forRound($scene->roundId())->createOne();
     $action = resolve(AnswerUnlockRequestAction::class);
-    $action->execute(JudgingWorld::coa(), new AnswerUnlockData($request->id, false, 'The scores stand as locked.'));
+    $action->execute(JudgingWorld::tabulator(), new AnswerUnlockData($request->id, false, 'The scores stand as locked.'));
 
-    $exception = Thrown::by(fn () => $action->execute(JudgingWorld::coa(), new AnswerUnlockData($request->id, true, 'On second thought, unlock it.')), InvalidJudgingActionException::class);
+    $exception = Thrown::by(fn () => $action->execute(JudgingWorld::tabulator(), new AnswerUnlockData($request->id, true, 'On second thought, unlock it.')), InvalidJudgingActionException::class);
 
     expect(Problems::errors($exception))->toBe(['request' => ['COA has already answered this request.']]);
     expect(UnlockRequest::query()->sole()->status)->toBe(UnlockRequestStatus::Declined);
@@ -219,7 +219,7 @@ it('keeps the request pending when the unlock itself is refused', function (): v
     $seat = $scene->seat();
     $request = UnlockRequestFactory::new()->forAssignment($seat->assignmentId)->forRound($scene->roundId())->createOne();
 
-    Thrown::by(fn () => resolve(AnswerUnlockRequestAction::class)->execute(JudgingWorld::coa(), new AnswerUnlockData($request->id, true, 'SSG explained the missed entry.')), InvalidJudgingActionException::class);
+    Thrown::by(fn () => resolve(AnswerUnlockRequestAction::class)->execute(JudgingWorld::tabulator(), new AnswerUnlockData($request->id, true, 'SSG explained the missed entry.')), InvalidJudgingActionException::class);
 
     expect(UnlockRequest::query()->sole()->status)->toBe(UnlockRequestStatus::Pending);
     expect(AuditRows::count('judge.unlock_request_answered'))->toBe(0);
@@ -232,7 +232,7 @@ it('rolls the answer, the unlock and the audit rows back when the answer audit r
     $request = UnlockRequestFactory::new()->forAssignment($seat->assignmentId)->forRound($scene->roundId())->createOne();
     app()->instance(AuditRecorder::class, new FailingAuditRecorder);
 
-    expect(fn () => resolve(AnswerUnlockRequestAction::class)->execute(JudgingWorld::coa(), new AnswerUnlockData($request->id, false, 'The scores stand as locked.')))->toThrow(RuntimeException::class);
+    expect(fn () => resolve(AnswerUnlockRequestAction::class)->execute(JudgingWorld::tabulator(), new AnswerUnlockData($request->id, false, 'The scores stand as locked.')))->toThrow(RuntimeException::class);
     expect(UnlockRequest::query()->sole()->status)->toBe(UnlockRequestStatus::Pending);
 });
 
@@ -242,8 +242,8 @@ it('refuses an unknown request and a short answer', function (): void {
     $request = UnlockRequestFactory::new()->forAssignment($seat->assignmentId)->forRound($scene->roundId())->createOne();
     $action = resolve(AnswerUnlockRequestAction::class);
 
-    Thrown::by(fn () => $action->execute(JudgingWorld::coa(), new AnswerUnlockData(987654, false, 'The scores stand as locked.')), NotFoundException::class);
-    Thrown::by(fn () => $action->execute(JudgingWorld::coa(), new AnswerUnlockData($request->id, false, 'no')), InvalidJudgingActionException::class);
+    Thrown::by(fn () => $action->execute(JudgingWorld::tabulator(), new AnswerUnlockData(987654, false, 'The scores stand as locked.')), NotFoundException::class);
+    Thrown::by(fn () => $action->execute(JudgingWorld::tabulator(), new AnswerUnlockData($request->id, false, 'no')), InvalidJudgingActionException::class);
 
     expect(UnlockRequest::query()->sole()->status)->toBe(UnlockRequestStatus::Pending);
 });
@@ -262,9 +262,9 @@ it('lets only COA answer a request', function (Role $role): void {
     expect(UnlockRequest::query()->sole()->status)->toBe(UnlockRequestStatus::Pending);
     expect(AuditRows::count('auth.denied'))->toBe(1);
 })->with([
-    'jpg_admin' => Role::JpgAdmin,
-    'ssg_officer' => Role::SsgOfficer,
-    'tvp_staff' => Role::TvpStaff,
+    'admin' => Role::Admin,
+    'organizer' => Role::Organizer,
+    'publication' => Role::Publication,
     'volunteer' => Role::Volunteer,
 ]);
 
@@ -279,7 +279,7 @@ it('keeps an answered request from changing and any request from being deleted',
         $request->save();
     })->toThrow(ImmutableRecordException::class);
 
-    resolve(AnswerUnlockRequestAction::class)->execute(JudgingWorld::coa(), new AnswerUnlockData($request->id, false, 'The scores stand as locked.'));
+    resolve(AnswerUnlockRequestAction::class)->execute(JudgingWorld::tabulator(), new AnswerUnlockData($request->id, false, 'The scores stand as locked.'));
     $answered = UnlockRequest::query()->sole();
 
     expect(function () use ($answered): void {

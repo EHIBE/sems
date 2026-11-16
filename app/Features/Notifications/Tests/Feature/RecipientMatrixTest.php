@@ -16,10 +16,10 @@ use Carbon\CarbonImmutable;
 function notificationsMatrixExpectation(MatrixWorld $world, string $case): array
 {
     $everyone = [
-        'ssg' => [$world->ssg],
-        'coa' => [$world->coa],
-        'tvp' => [$world->tvp],
-        'jpg' => [$world->jpg],
+        'organizer' => [$world->organizer],
+        'tabulator' => [$world->tabulator],
+        'publication' => [$world->publication],
+        'admin' => [$world->adminUser],
         'volunteer' => [$world->owner],
         'assigned_volunteers' => [$world->owner, $world->assigned],
         'judge' => [$world->judgeAssignment],
@@ -27,24 +27,24 @@ function notificationsMatrixExpectation(MatrixWorld $world, string $case): array
     ];
 
     $groups = [
-        'result_submitted' => ['ssg', 'coa', 'tvp', 'volunteer'],
-        'result_opened_for_review' => ['coa', 'tvp', 'volunteer'],
-        'result_opened_for_review_unowned' => ['coa', 'tvp', 'assigned_volunteers'],
-        'result_approved' => ['ssg', 'coa', 'tvp', 'volunteer'],
-        'result_corrected' => ['ssg', 'coa', 'tvp', 'volunteer'],
-        'result_rejected' => ['ssg', 'coa', 'tvp', 'volunteer'],
-        'result_reopened' => ['ssg', 'coa', 'tvp'],
-        'result_locked' => ['ssg', 'coa', 'tvp'],
-        'late_evidence' => ['coa'],
-        'forfeit_reported' => ['ssg', 'coa', 'tvp', 'volunteer'],
-        'judge_round_locked' => ['ssg', 'coa', 'tvp', 'judge'],
-        'round_tabulated' => ['ssg', 'coa', 'tvp'],
-        'tabulation_blocked' => ['ssg', 'coa'],
-        'judge_unlocked' => ['ssg', 'coa', 'judge'],
-        'schedule_changed' => ['ssg', 'coa', 'tvp', 'assigned_volunteers', 'assigned_judges'],
-        'release_completed' => ['ssg', 'coa', 'tvp'],
-        'queue_age_exceeded' => ['ssg', 'coa'],
-        'health_alert' => ['jpg'],
+        'result_submitted' => ['organizer', 'tabulator', 'publication', 'volunteer'],
+        'result_opened_for_review' => ['tabulator', 'publication', 'volunteer'],
+        'result_opened_for_review_unowned' => ['tabulator', 'publication', 'assigned_volunteers'],
+        'result_approved' => ['organizer', 'tabulator', 'publication', 'volunteer'],
+        'result_corrected' => ['organizer', 'tabulator', 'publication', 'volunteer'],
+        'result_rejected' => ['organizer', 'tabulator', 'publication', 'volunteer'],
+        'result_reopened' => ['organizer', 'tabulator', 'publication'],
+        'result_locked' => ['organizer', 'tabulator', 'publication'],
+        'late_evidence' => ['tabulator'],
+        'forfeit_reported' => ['organizer', 'tabulator', 'publication', 'volunteer'],
+        'judge_round_locked' => ['organizer', 'tabulator', 'publication', 'judge'],
+        'round_tabulated' => ['organizer', 'tabulator', 'publication'],
+        'tabulation_blocked' => ['organizer', 'tabulator'],
+        'judge_unlocked' => ['organizer', 'tabulator', 'judge'],
+        'schedule_changed' => ['organizer', 'tabulator', 'publication', 'assigned_volunteers', 'assigned_judges'],
+        'release_completed' => ['organizer', 'tabulator', 'publication'],
+        'queue_age_exceeded' => ['organizer', 'tabulator'],
+        'health_alert' => ['admin'],
     ][$case];
 
     $expected = [];
@@ -138,7 +138,7 @@ it('sends no notification for an edition that no longer exists', function (): vo
         roundId: null,
         versionId: MatrixWorld::VERSION_ID,
         versionNumber: 1,
-        approvedByUserId: $world->coa,
+        approvedByUserId: $world->tabulator,
         volunteerUserId: $world->owner,
         releaseAt: CarbonImmutable::parse('2026-12-14 08:05:00', 'UTC'),
         corrected: false,
@@ -158,33 +158,33 @@ it('leaves a deactivated volunteer out of the assigned and of the owner notices'
         roundId: null,
         versionId: MatrixWorld::VERSION_ID,
         versionNumber: 1,
-        approvedByUserId: $world->coa,
+        approvedByUserId: $world->tabulator,
         volunteerUserId: $inactive,
         releaseAt: CarbonImmutable::parse('2026-12-14 08:05:00', 'UTC'),
         corrected: false,
     )));
 
     expect($scheduled['assigned_volunteers'])->toBe([$world->owner, $world->assigned]);
-    expect(array_keys($owned))->toBe(['coa', 'ssg', 'tvp']);
+    expect(array_keys($owned))->toBe(['organizer', 'publication', 'tabulator']);
 });
 
 it('treats an owner who is not a volunteer as no owner', function (): void {
     $world = MatrixWorld::create();
-    $staffId = NotificationWorld::user(Role::CoaMember);
+    $staffId = NotificationWorld::user(Role::Tabulator);
     $event = new ResultRejected(
         editionId: $world->editionId,
         eventId: $world->eventId,
         roundId: null,
         versionId: MatrixWorld::VERSION_ID,
         versionNumber: 1,
-        rejectedByUserId: $world->coa,
+        rejectedByUserId: $world->tabulator,
         volunteerUserId: $staffId,
         reason: 'The photo of the score sheet is unreadable.',
     );
 
     $groups = MatrixWorld::audiences(resolve(NotificationComposer::class)->compose($event));
 
-    expect(array_keys($groups))->toBe(['coa', 'ssg', 'tvp']);
+    expect(array_keys($groups))->toBe(['organizer', 'publication', 'tabulator']);
 });
 
 it('ignores a domain event it does not know', function (): void {

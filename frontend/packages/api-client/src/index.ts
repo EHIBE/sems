@@ -116,6 +116,7 @@ export {
 } from './builders';
 export * from './schemas/common';
 export * from './schemas/auth';
+export * from './schemas/branding';
 export * from './schemas/volunteer';
 export * from './schemas/judge';
 export * from './schemas/public';

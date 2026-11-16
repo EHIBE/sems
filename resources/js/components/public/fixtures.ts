@@ -1,12 +1,17 @@
 import type {
+    PageBranding,
+    PanelBranding,
+} from '@/components/landing/branding';
+import type {
     ColorTokens,
+    HistoryDay,
     RankLine,
     RecentResult,
     Snapshot,
     StandingRow,
 } from './types';
 
-const DEPARTMENTS: Record<
+const TEAMS: Record<
     string,
     { name: string; team: string; colors: ColorTokens }
 > = {
@@ -43,15 +48,15 @@ export function row(
     points: number,
     extra: Partial<StandingRow> = {},
 ): StandingRow {
-    const department = DEPARTMENTS[code];
+    const team = TEAMS[code];
 
     return {
         rank,
-        department: {
+        team: {
             code,
-            name: department.name,
-            team_name: department.team,
-            colors: department.colors,
+            name: team.name,
+            squad_name: team.team,
+            colors: team.colors,
         },
         points,
         score_percent: null,
@@ -107,7 +112,83 @@ export function snapshotFixture(extra: Partial<Snapshot> = {}): Snapshot {
                 previous_ranks: ranks('BC', 'CEAT', 'CEAS', 'SHS', 'CHS'),
             }),
         ],
+        history: [
+            day('2026-12-12', { BC: 5, CEAT: 10, CEAS: 8, SHS: 4, CHS: 2 }),
+            day('2026-12-13', { BC: 15, CEAT: 18, CEAS: 13, SHS: 8, CHS: 4 }),
+            day('2026-12-14', {
+                BC: 27,
+                CEAT: 26.3,
+                CEAS: 19,
+                SHS: 12,
+                CHS: 6.5,
+            }),
+        ],
         notes: [],
         ...extra,
+    };
+}
+
+function day(date: string, points: Record<string, number>): HistoryDay {
+    return {
+        day: date,
+        points: Object.entries(points).map(([code, value]) => ({
+            code,
+            points: value,
+        })),
+    };
+}
+
+function brandingPanel(
+    label: string,
+    name: string,
+    description: string,
+    code: string,
+): PanelBranding {
+    return {
+        label,
+        name,
+        description,
+        logo_url: `https://sems.test/branding/${code}.png`,
+    };
+}
+
+export function ndduBranding(): PageBranding {
+    return {
+        organisation: {
+            name: 'Notre Dame of Dadiangas University',
+            short_name: 'NDDU',
+            location: 'General Santos City',
+            logo_url: 'https://sems.test/branding/nddu.png',
+        },
+        public: {
+            title: 'NDDU Intramurals',
+            logo_url: 'https://sems.test/branding/nddu.png',
+        },
+        panels: {
+            admin: brandingPanel(
+                'JPG',
+                'Junior Programmers Group',
+                'Accounts, settings and system health.',
+                'jpg',
+            ),
+            organizer: brandingPanel(
+                'SSG',
+                'Supreme Student Government',
+                'Events, points, schedules and volunteers.',
+                'ssg',
+            ),
+            tabulator: brandingPanel(
+                'COA',
+                'Commission on Audit',
+                'Verify, correct and lock results.',
+                'coa',
+            ),
+            publication: brandingPanel(
+                'TVP',
+                'The Voice Publication',
+                'Verified results and release times.',
+                'tvp',
+            ),
+        },
     };
 }

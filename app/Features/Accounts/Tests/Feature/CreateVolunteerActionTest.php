@@ -15,16 +15,16 @@ use Tests\Support\CanonicalJson;
 use function Pest\Laravel\assertDatabaseCount;
 
 beforeEach(function (): void {
-    Support::bindDepartments();
+    Support::bindTeams();
 });
 
-it('lets the ssg officer and the jpg administrator create a volunteer account', function (Role $role): void {
-    $departmentId = Support::department('CHS');
+it('lets the tabulator and the admin create a volunteer account', function (Role $role): void {
+    $teamId = Support::team('CHS');
     $actor = Support::userWithRole($role);
 
     $created = app(CreateVolunteerAction::class)->execute(
         $actor->toActorData(),
-        new NewVolunteerData('Vic Reyes', 'Vic.Reyes', $departmentId),
+        new NewVolunteerData('Vic Reyes', 'Vic.Reyes', $teamId),
     );
 
     $volunteer = User::query()->findOrFail($created->userId);
@@ -33,23 +33,23 @@ it('lets the ssg officer and the jpg administrator create a volunteer account', 
         ->and($volunteer->username)->toBe('vic.reyes')
         ->and($volunteer->name)->toBe('Vic Reyes')
         ->and($volunteer->email)->toBeNull()
-        ->and($volunteer->department_id)->toBe($departmentId)
+        ->and($volunteer->team_id)->toBe($teamId)
         ->and($volunteer->active)->toBeTrue()
         ->and($volunteer->must_change_password)->toBeTrue()
         ->and($created->username)->toBe('vic.reyes')
         ->and(Support::passwordMatches($volunteer, $created->initialPassword))->toBeTrue();
 })->with([
-    'ssg officer' => [Role::SsgOfficer],
-    'jpg administrator' => [Role::JpgAdmin],
+    'tabulator' => [Role::Tabulator],
+    'admin' => [Role::Admin],
 ]);
 
-it('creates a volunteer without a department', function (): void {
+it('creates a volunteer without a team', function (): void {
     $created = app(CreateVolunteerAction::class)->execute(
-        Support::userWithRole(Role::SsgOfficer)->toActorData(),
+        Support::userWithRole(Role::Tabulator)->toActorData(),
         new NewVolunteerData('Vic Reyes', 'vic'),
     );
 
-    expect(User::query()->findOrFail($created->userId)->department_id)->toBeNull();
+    expect(User::query()->findOrFail($created->userId)->team_id)->toBeNull();
 });
 
 it('lets another feature or a seeder create a volunteer as the system actor', function (): void {
@@ -70,13 +70,13 @@ it('refuses the roles that may not manage volunteers and audits the denial', fun
         ->and(Support::audit('auth.denied')[0]['actor_id'])->toBe($actor->id)
         ->and(Support::audit('auth.denied')[0]['reason'])->toBe('Denied accounts ability: createVolunteer');
 })->with([
-    'coa member' => [Role::CoaMember],
-    'tvp staff' => [Role::TvpStaff],
+    'organizer' => [Role::Organizer],
+    'publication staff' => [Role::Publication],
     'volunteer' => [Role::Volunteer],
 ]);
 
-it('rejects a department that does not exist', function (): void {
-    $officer = Support::userWithRole(Role::SsgOfficer);
+it('rejects a team that does not exist', function (): void {
+    $officer = Support::userWithRole(Role::Tabulator);
 
     try {
         app(CreateVolunteerAction::class)->execute($officer->toActorData(), new NewVolunteerData('Vic Reyes', 'vic', 999));
@@ -85,12 +85,12 @@ it('rejects a department that does not exist', function (): void {
         $errors = array_keys($validationException->errors());
     }
 
-    expect($errors)->toBe(['department_id']);
+    expect($errors)->toBe(['team_id']);
     assertDatabaseCount('users', 1);
 });
 
 it('rejects invalid volunteer details', function (string $name, string $username, ?string $email, string $field): void {
-    $officer = Support::userWithRole(Role::SsgOfficer);
+    $officer = Support::userWithRole(Role::Tabulator);
 
     try {
         app(CreateVolunteerAction::class)->execute($officer->toActorData(), new NewVolunteerData($name, $username, null, $email));
@@ -109,10 +109,10 @@ it('rejects invalid volunteer details', function (string $name, string $username
 ]);
 
 it('refuses a username already used by a staff account or a volunteer', function (): void {
-    $officer = User::factory()->ssgOfficer()->create(['username' => 'ssg.lead']);
+    $officer = User::factory()->tabulator()->create(['username' => 'coa.lead']);
     User::factory()->volunteer()->create(['username' => 'vic']);
 
-    foreach (['ssg.lead', 'VIC'] as $username) {
+    foreach (['coa.lead', 'VIC'] as $username) {
         expect(fn () => app(CreateVolunteerAction::class)->execute($officer->toActorData(), new NewVolunteerData('Another', $username)))
             ->toThrow(ValidationException::class);
     }
@@ -121,7 +121,7 @@ it('refuses a username already used by a staff account or a volunteer', function
 });
 
 it('stores an optional email only when one is given', function (): void {
-    $officer = Support::userWithRole(Role::SsgOfficer)->toActorData();
+    $officer = Support::userWithRole(Role::Tabulator)->toActorData();
     $action = app(CreateVolunteerAction::class);
 
     $withMail = $action->execute($officer, new NewVolunteerData('Vic Reyes', 'vic', null, ' Vic@Example.test '));
@@ -132,16 +132,16 @@ it('stores an optional email only when one is given', function (): void {
 });
 
 it('writes one audit row without any password', function (): void {
-    $departmentId = Support::department();
-    $officer = Support::userWithRole(Role::SsgOfficer);
+    $teamId = Support::team();
+    $officer = Support::userWithRole(Role::Tabulator);
 
-    $created = app(CreateVolunteerAction::class)->execute($officer->toActorData(), new NewVolunteerData('Vic Reyes', 'vic', $departmentId));
+    $created = app(CreateVolunteerAction::class)->execute($officer->toActorData(), new NewVolunteerData('Vic Reyes', 'vic', $teamId));
 
     $rows = Support::audit('account.created');
 
     expect($rows)->toHaveCount(1)
         ->and($rows[0]['actor_id'])->toBe($officer->id)
         ->and($rows[0]['subject_id'])->toBe($created->userId)
-        ->and(CanonicalJson::of($rows[0]['after']))->toBe(CanonicalJson::of(['username' => 'vic', 'role' => 'volunteer', 'department_id' => $departmentId, 'active' => true]))
+        ->and(CanonicalJson::of($rows[0]['after']))->toBe(CanonicalJson::of(['username' => 'vic', 'role' => 'volunteer', 'team_id' => $teamId, 'active' => true]))
         ->and(Support::everythingAudited())->not->toContain($created->initialPassword);
 });

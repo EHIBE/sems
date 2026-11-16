@@ -25,7 +25,7 @@ final readonly class ActivityFeed
     ) {}
 
     /**
-     * @return LengthAwarePaginator<int, ActivityRowData> What COA decided in the current edition, newest first
+     * @return LengthAwarePaginator<int, ActivityRowData> What the tabulators decided in the current edition, newest first
      */
     public function page(int $page, int $perPage, bool $notesOnly): LengthAwarePaginator
     {
@@ -101,8 +101,8 @@ final readonly class ActivityFeed
 
         $names = [];
 
-        foreach ($eventIds as $eventId) {
-            foreach ($this->rounds->forEvent($eventId) as $round) {
+        foreach ($this->rounds->forEvents(array_values($eventIds)) as $rounds) {
+            foreach ($rounds as $round) {
                 $names[$round->id] = $round->name;
             }
         }

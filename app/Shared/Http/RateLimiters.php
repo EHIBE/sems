@@ -17,6 +17,8 @@ final readonly class RateLimiters
 
     public const string API_READ = 'sems-api-read';
 
+    public const string EXPORT = 'sems-export';
+
     public function __construct(private Repository $config) {}
 
     public function register(): void

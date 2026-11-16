@@ -51,12 +51,25 @@ it('hands the released document to the page', function (): void {
             ->where('snapshot.version', 1)
             ->where('snapshot.final', false)
             ->where('snapshot.edition.year', 2026)
-            ->where('snapshot.standings.0.department.code', 'BC')
-            ->where('snapshot.standings.0.department.team_name', 'Red Lions')
+            ->where('snapshot.standings.0.team.code', 'BC')
+            ->where('snapshot.standings.0.team.squad_name', 'Red Lions')
             ->where('snapshot.standings.0.rank', 1)
             ->where('snapshot.recent.0.event', 'Basketball')
             ->has('snapshot.standings', 5)
             ->has('snapshot.recent', 1));
+});
+
+it('hands the page the points history of each Manila release day, summed from the released results', function (): void {
+    SnapshotPath::fresh();
+    FrozenClock::at('2026-12-14 08:00:00');
+    Releases::afterReleasing(PublicRankingWorld::activeReal());
+
+    get(route('home'))
+        ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
+            ->has('snapshot.history', 1)
+            ->where('snapshot.history.0.day', '2026-12-14')
+            ->where('snapshot.history.0.points.0.code', 'BC')
+            ->where('snapshot.history.0.points.0.points', fn (mixed $points): bool => is_numeric($points) && (float) $points > 0.0));
 });
 
 it('shares no user and sets no cookie', function (): void {
@@ -85,6 +98,27 @@ it('puts only allow listed keys in the props of the page', function (): void {
         $snapshot = is_array($props) ? ($props['snapshot'] ?? null) : null;
 
         expect(is_array($snapshot) ? PayloadKeys::violations($snapshot) : ['the snapshot prop is not an array'])->toBe([]);
+
+        return $page;
+    });
+});
+
+it('hands the public branding to the page and nothing else about the organisation', function (): void {
+    SnapshotPath::fresh();
+
+    get(route('home'))->assertInertia(function (AssertableInertia $page): AssertableInertia {
+        $page->where('branding.public.title', 'NDDU Intramurals')
+            ->where('branding.organisation.name', 'Notre Dame of Dadiangas University')
+            ->where('branding.panels.tabulator.label', 'COA')
+            ->where('branding.panels.organizer.name', 'Supreme Student Government');
+
+        $props = $page->toArray()['props'] ?? null;
+        $branding = is_array($props) ? ($props['branding'] ?? null) : null;
+
+        expect(is_array($branding) ? array_keys($branding) : null)->toBe(['organisation', 'public', 'panels', 'roles']);
+        expect(is_array($branding) && is_array($branding['organisation']) ? array_keys($branding['organisation']) : null)->toBe(['name', 'short_name', 'location', 'logo_url']);
+        expect(is_array($branding) && is_array($branding['public']) ? array_keys($branding['public']) : null)->toBe(['title', 'logo_url']);
+        expect(is_array($branding) && is_array($branding['panels']) ? array_keys($branding['panels']) : null)->toBe(['admin', 'organizer', 'tabulator', 'publication']);
 
         return $page;
     });

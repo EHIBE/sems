@@ -48,8 +48,8 @@ export function toStoredProfile(profile: ProfileCore | Profile): StoredProfile {
         id: profile.id,
         name: profile.name,
         username: profile.username,
-        departmentCode: profile.department?.code ?? null,
-        departmentName: profile.department?.name ?? null,
+        teamCode: profile.team?.code ?? null,
+        teamName: profile.team?.name ?? null,
         mustChangePassword: profile.must_change_password,
     };
 }

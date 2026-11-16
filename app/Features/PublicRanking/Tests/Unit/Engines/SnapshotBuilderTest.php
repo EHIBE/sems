@@ -7,7 +7,11 @@ use App\Features\PublicRanking\Actions\Engines\SnapshotBuilder;
 use App\Features\PublicRanking\Support\SnapshotJson;
 use App\Features\PublicRanking\Tests\Support\FixtureStandings;
 use App\Features\PublicRanking\Tests\Support\PayloadKeys;
+use App\Features\Scoring\Enums\EntryStatus;
+use App\Features\Scoring\Enums\Medal;
+use App\Features\Standings\DTOs\EventPointsLineData;
 use App\Features\Standings\DTOs\StandingEventData;
+use App\Features\Standings\DTOs\StandingRowData;
 
 it('builds the public document of docs/14 from released standings', function (): void {
     $standings = FixtureStandings::standings(
@@ -21,6 +25,7 @@ it('builds the public document of docs/14 from released standings', function ():
     $payload = new SnapshotBuilder()->execute(FixtureStandings::input($standings));
 
     expect($payload)->toBe([
+        'schema_version' => 2,
         'edition' => ['id' => 1, 'name' => 'NDDU Intramurals 2026', 'year' => 2026],
         'generated_at' => '2026-12-14T16:05:00+08:00',
         'version' => 17,
@@ -28,10 +33,10 @@ it('builds the public document of docs/14 from released standings', function ():
         'standings' => [
             [
                 'rank' => 1,
-                'department' => [
+                'team' => [
                     'code' => 'BC',
                     'name' => 'Business College',
-                    'team_name' => 'Red Lions',
+                    'squad_name' => 'Red Lions',
                     'colors' => ['fill' => '#C8102E', 'text' => '#FFFFFF', 'outline' => null],
                 ],
                 'points' => 27.0,
@@ -43,10 +48,10 @@ it('builds the public document of docs/14 from released standings', function ():
             ],
             [
                 'rank' => 2,
-                'department' => [
+                'team' => [
                     'code' => 'CEAT',
                     'name' => 'College of Engineering, Architecture, and Technology',
-                    'team_name' => 'Orange Foxes',
+                    'squad_name' => 'Orange Foxes',
                     'colors' => ['fill' => '#F26B0F', 'text' => '#000000', 'outline' => null],
                 ],
                 'points' => 26.3,
@@ -73,8 +78,26 @@ it('builds the public document of docs/14 from released standings', function ():
                 'previous_ranks' => [],
             ],
         ],
+        'history' => [
+            ['day' => '2026-12-14', 'points' => [['code' => 'BC', 'points' => 0.0], ['code' => 'CEAT', 'points' => 0.0]]],
+        ],
         'notes' => [],
     ]);
+});
+
+it('groups the released rankings by their Manila release day and leaves the history out of a percentage-based edition', function (): void {
+    $events = [
+        FixtureStandings::event('Basketball', 'Sports', ['BC' => 1], FixtureStandings::at('2026-12-14 15:59:00'), eventId: 1),
+        FixtureStandings::event('Chess', 'Sports', ['BC' => 1], FixtureStandings::at('2026-12-14 16:01:00'), eventId: 2),
+        FixtureStandings::event('Futsal', 'Sports', ['BC' => 1], FixtureStandings::at('2026-12-13 01:00:00'), eventId: 3),
+    ];
+    $accumulated = FixtureStandings::standings([FixtureStandings::row('BC', 1, 270)], $events);
+    $percentage = FixtureStandings::standings([FixtureStandings::row('BC', 1, 270, scoreHundredths: 5000)], $events, OverallScoringMethod::Percentage);
+
+    $input = FixtureStandings::input($accumulated, '2026-12-15 04:00:00');
+
+    expect(array_column(new SnapshotBuilder()->execute($input)['history'], 'day'))->toBe(['2026-12-13', '2026-12-14', '2026-12-15']);
+    expect(new SnapshotBuilder()->execute(FixtureStandings::input($percentage))['history'])->toBe([]);
 });
 
 it('writes points as a one decimal number taken from integer tenths', function (): void {
@@ -104,7 +127,7 @@ it('keeps the standing rows in the order the standings gave them', function (): 
 
     $payload = new SnapshotBuilder()->execute(FixtureStandings::input($standings));
 
-    expect(array_map(static fn (array $row): string => $row['department']['code'], $payload['standings']))->toBe(['CEAT', 'BC', 'CHS']);
+    expect(array_map(static fn (array $row): string => $row['team']['code'], $payload['standings']))->toBe(['CEAT', 'BC', 'CHS']);
 });
 
 it('lists at most the recent limit, the most recently released first', function (): void {
@@ -208,7 +231,7 @@ it('adds one note for each tied group and none when nothing is tied', function (
     expect($builder->execute(FixtureStandings::input($clear))['notes'])->toBe([]);
 });
 
-it('names three tied departments with a comma and an and', function (): void {
+it('names three tied teams with a comma and an and', function (): void {
     $standings = FixtureStandings::standings([
         FixtureStandings::row('BC', 1, 200, tied: true),
         FixtureStandings::row('CEAT', 1, 200, tied: true),
@@ -258,6 +281,38 @@ it('gives the same document for the same input', function (): void {
     expect($builder->execute($input))->toBe($builder->execute($input));
 });
 
+it('shows finalized deductions only as the adjusted points and history, never as a deduction or a reason', function (): void {
+    $events = [FixtureStandings::event('Basketball', 'Sports', ['BC' => 1], FixtureStandings::at('2026-12-14 02:00:00'), eventId: 1)];
+    $base = FixtureStandings::row('BC', 1, 70, gold: 1);
+    $row = new StandingRowData(
+        teamId: $base->teamId,
+        teamCode: $base->teamCode,
+        teamName: $base->teamName,
+        squadName: $base->squadName,
+        colorFill: $base->colorFill,
+        colorText: $base->colorText,
+        colorOutline: $base->colorOutline,
+        rank: 1,
+        totalPointsTenths: 70,
+        gold: 1,
+        silver: 0,
+        bronze: 0,
+        eventsCounted: 1,
+        forfeitCount: 0,
+        tied: false,
+        lines: [new EventPointsLineData(1, 1, 'Basketball', EntryStatus::Competing, 1, 100, Medal::Gold, 30)],
+    );
+
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input(FixtureStandings::standings([$row], $events)));
+    $json = new SnapshotJson()->encode($payload);
+
+    expect($payload['standings'][0]['points'])->toBe(7.0)
+        ->and($payload['history'][0]['points'])->toBe([['code' => 'BC', 'points' => 7.0]])
+        ->and(PayloadKeys::violations($payload))->toBe([])
+        ->and($json)->not->toContain('deduct')
+        ->and($json)->not->toContain('reason');
+});
+
 it('puts only allow listed keys in the document', function (): void {
     $events = [
         FixtureStandings::event('Basketball', 'Sports', ['CEAT' => 1, 'BC' => 2], FixtureStandings::at('2026-12-14 08:00:00'), corrected: true, previous: ['BC' => 1, 'CEAT' => 2]),
@@ -270,7 +325,7 @@ it('puts only allow listed keys in the document', function (): void {
     $payload = new SnapshotBuilder()->execute(FixtureStandings::input($standings));
 
     expect(PayloadKeys::violations($payload))->toBe([]);
-    expect(array_keys($payload))->toBe(['edition', 'generated_at', 'version', 'final', 'standings', 'recent', 'notes']);
+    expect(array_keys($payload))->toBe(['schema_version', 'edition', 'generated_at', 'version', 'final', 'standings', 'recent', 'history', 'notes']);
 });
 
 it('leaves every internal id out of the document except the id of the edition', function (): void {
@@ -282,7 +337,7 @@ it('leaves every internal id out of the document except the id of the edition', 
 
     expect($payload['edition']['id'])->toBe(FixtureStandings::edition()->id);
     expect($json)->not->toContain('4242');
-    expect($json)->not->toContain('department_id');
+    expect($json)->not->toContain('team_id');
     expect($json)->not->toContain('event_id');
     expect($json)->not->toContain('version_id');
     expect($json)->not->toContain('inputs_hash');

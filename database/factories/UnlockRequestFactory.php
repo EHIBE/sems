@@ -27,7 +27,7 @@ final class UnlockRequestFactory extends Factory
         return [
             'judge_assignment_id' => JudgeAssignmentFactory::new(),
             'round_id' => RoundFactory::new(),
-            'requested_by' => UserFactory::new()->ssgOfficer(),
+            'requested_by' => UserFactory::new()->organizer(),
             'reason' => 'The judge locked the round before finishing the last entry.',
             'status' => UnlockRequestStatus::Pending,
             'answered_by' => null,

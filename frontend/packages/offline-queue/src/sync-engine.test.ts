@@ -278,7 +278,7 @@ describe('sync engine: needs fix', () => {
         const later = await h.engine.outbox.enqueue({
             kind: 'forfeit',
             eventId: 42,
-            payload: { department_id: 3 },
+            payload: { team_id: 3 },
         });
 
         await h.engine.syncNow();

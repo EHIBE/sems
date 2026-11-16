@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Notifications\Support\Composers;
 
 use App\Features\Events\Events\ScheduleChanged;
-use App\Features\Health\Events\JpgAlertRaised;
+use App\Features\Health\Events\AdminAlertRaised;
 use App\Features\Notifications\DTOs\LinkTarget;
 use App\Features\Notifications\DTOs\PlannedNotification;
 use App\Features\Notifications\Enums\NotificationType;
@@ -23,7 +23,7 @@ use Carbon\Exceptions\InvalidFormatException;
 
 final readonly class OperationsComposer
 {
-    private const array STAFF = [RecipientGroup::Ssg, RecipientGroup::Coa, RecipientGroup::Tvp];
+    private const array STAFF = [RecipientGroup::Organizer, RecipientGroup::Tabulator, RecipientGroup::Publication];
 
     private const string PLACEMENT_FORMAT = 'D j M, H:i';
 
@@ -99,7 +99,7 @@ final readonly class OperationsComposer
         return $this->plans->staff(
             $context,
             NotificationType::QueueAgeExceeded,
-            [RecipientGroup::Ssg, RecipientGroup::Coa],
+            [RecipientGroup::Organizer, RecipientGroup::Tabulator],
             "Verification queue: the oldest result has waited {$event->ageMinutes} minutes (limit {$event->thresholdMinutes}).",
             new LinkTarget($event->oldestVersionId),
         );
@@ -108,14 +108,14 @@ final readonly class OperationsComposer
     /**
      * @return list<PlannedNotification>
      */
-    public function healthAlert(JpgAlertRaised $event): array
+    public function healthAlert(AdminAlertRaised $event): array
     {
         $severity = SummaryText::excerpt(ucfirst(strtolower($event->severity)), self::ALERT_STATUS_LIMIT);
 
         return $this->plans->staff(
             $this->contexts->system(),
             NotificationType::HealthAlert,
-            [RecipientGroup::Jpg],
+            [RecipientGroup::Admin],
             SummaryText::excerpt($event->message, SummaryText::ALERT_LIMIT),
             new LinkTarget,
             null,

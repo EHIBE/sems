@@ -158,7 +158,7 @@ it('refuses everyone but the system to check the queue age', function (string $n
     Thrown::by(fn () => resolve(CheckQueueAgeAction::class)->execute(Users::named($name)), ForbiddenException::class);
 
     expect(AuditRows::all('auth.denied'))->toHaveCount(1);
-})->with(['jpg_admin', 'ssg_officer', 'coa_member', 'tvp_staff', 'volunteer', 'judge']);
+})->with(['admin', 'organizer', 'tabulator', 'publication', 'volunteer', 'judge']);
 
 it('checks the queue from the console command', function (): void {
     Event::fake([QueueAgeExceeded::class]);

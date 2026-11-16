@@ -25,23 +25,23 @@ final class InvalidTieDecisionException extends ProblemException
         );
     }
 
-    public static function tooFewDepartments(): self
+    public static function tooFewTeams(): self
     {
-        return new self('A tie decision needs at least two departments.', ['rule' => 'too_few_departments']);
+        return new self('A tie decision needs at least two teams.', ['rule' => 'too_few_teams']);
     }
 
-    public static function duplicateDepartment(int $departmentId): self
+    public static function duplicateTeam(int $teamId): self
     {
         return new self(
-            "Department {$departmentId} is named more than once.",
-            ['rule' => 'duplicate_department', 'department_id' => $departmentId],
+            "Team {$teamId} is named more than once.",
+            ['rule' => 'duplicate_team', 'team_id' => $teamId],
         );
     }
 
     public static function orderIsNotAPermutation(): self
     {
         return new self(
-            'The decided order must name each tied department exactly once.',
+            'The decided order must name each tied team exactly once.',
             ['rule' => 'order_not_a_permutation'],
         );
     }
@@ -49,7 +49,7 @@ final class InvalidTieDecisionException extends ProblemException
     public static function notATiedGroup(): self
     {
         return new self(
-            'These departments are not a group that is tied in the latest official standings.',
+            'These teams are not a group that is tied in the latest official standings.',
             ['rule' => 'not_a_tied_group'],
         );
     }

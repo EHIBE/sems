@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use App\Features\Accounts\Models\User;
-use App\Features\Audit\Filament\Coa\Resources\AuditLogResource\Pages\ListAuditLogEntries as CoaListAuditLogEntries;
-use App\Features\Audit\Filament\Jpg\Resources\AuditLogResource\Pages\ListAuditLogEntries as JpgListAuditLogEntries;
 use App\Features\Audit\Models\AuditLogEntry;
 use App\Features\Audit\Tests\Support\AuditEntries;
+use App\Filament\Admin\Resources\AuditLogs\Pages\ListAuditLogEntries as AdminListAuditLogEntries;
+use App\Filament\Tabulator\Resources\AuditLogs\Pages\ListAuditLogEntries as TabulatorListAuditLogEntries;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditEntryData;
 use App\Shared\Audit\AuditSubject;
@@ -27,10 +27,11 @@ function auditViewerSignIn(string $panel, Role $role): User
 {
     $factory = User::factory();
     $user = match ($role) {
-        Role::JpgAdmin => $factory->jpgAdmin()->create(),
-        Role::SsgOfficer => $factory->ssgOfficer()->create(),
-        Role::CoaMember => $factory->coaMember()->create(),
-        Role::TvpStaff => $factory->tvpStaff()->create(),
+        Role::SuperAdmin => $factory->superAdmin()->create(),
+        Role::Admin => $factory->admin()->create(),
+        Role::Organizer => $factory->organizer()->create(),
+        Role::Tabulator => $factory->tabulator()->create(),
+        Role::Publication => $factory->publication()->create(),
         Role::Volunteer => $factory->volunteer()->create(),
     };
 
@@ -46,17 +47,17 @@ function auditViewerSignIn(string $panel, Role $role): User
 function auditViewerPanels(): array
 {
     return [
-        'coa panel' => ['coa', CoaListAuditLogEntries::class, Role::CoaMember],
-        'jpg panel' => ['jpg', JpgListAuditLogEntries::class, Role::JpgAdmin],
+        'tabulator panel' => ['tabulator', TabulatorListAuditLogEntries::class, Role::Tabulator],
+        'admin panel' => ['admin', AdminListAuditLogEntries::class, Role::Admin],
     ];
 }
 
 /**
  * @return array<string, array{0: string, 1: class-string<ListRecords>, 2: Role}>
  */
-function auditViewerCoaPanel(): array
+function auditViewerTabulatorPanel(): array
 {
-    return ['coa panel' => ['coa', CoaListAuditLogEntries::class, Role::CoaMember]];
+    return ['tabulator panel' => ['tabulator', TabulatorListAuditLogEntries::class, Role::Tabulator]];
 }
 
 /**
@@ -240,7 +241,7 @@ it('lets the reader choose a page size of 50 or 100', function (string $panel, s
         ->set('tableRecordsPerPage', 100)
         ->assertCanSeeTableRecords($entries->take(100)->all())
         ->assertCanNotSeeTableRecords($entries->slice(100)->all());
-})->with(auditViewerCoaPanel());
+})->with(auditViewerTabulatorPanel());
 
 it('caps a forged page size at 100 entries', function (string $panel, string $page, Role $role, int $forged): void {
     auditViewerSignIn($panel, $role);
@@ -250,7 +251,7 @@ it('caps a forged page size at 100 entries', function (string $panel, string $pa
         ->set('tableRecordsPerPage', $forged)
         ->assertCanSeeTableRecords($entries->take(100)->all())
         ->assertCanNotSeeTableRecords($entries->slice(100)->all());
-})->with(auditViewerCoaPanel())->with([100000, 101]);
+})->with(auditViewerTabulatorPanel())->with([100000, 101]);
 
 it('falls back to 25 entries for a page size that is not a positive number', function (string $panel, string $page, Role $role, int|string $forged): void {
     auditViewerSignIn($panel, $role);

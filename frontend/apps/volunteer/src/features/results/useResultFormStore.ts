@@ -1,8 +1,10 @@
+import { tabulator } from '../../shared/branding';
 import type { VolunteerEvent } from '@sems/api-client';
 import { PHOTO_MAX_PER_PARENT, type Unsubscribe } from '@sems/offline-queue';
 import { defineStore } from 'pinia';
 import { computed, ref, shallowRef } from 'vue';
 import { describeFailure } from '../../shared/problems';
+import type { OwnerRuntime } from '../../shared/runtime';
 import { useServices } from '../../shared/services';
 import { parseScopeKey, scopeLabel } from '../events/scope';
 import { scopesForEvent } from '../events/scopes';
@@ -71,6 +73,7 @@ export const useResultFormStore = defineStore('result-form', () => {
     const rejectionReason = ref<string | null>(null);
     let cancelSave: Unsubscribe | null = null;
     let pendingSave = false;
+    let generation = 0;
 
     const validation = computed(() =>
         draft.value === null
@@ -103,7 +106,12 @@ export const useResultFormStore = defineStore('result-form', () => {
         message.value = text;
     }
 
+    function isCurrent(runtime: OwnerRuntime, mine: number): boolean {
+        return mine === generation && sync.runtime === runtime;
+    }
+
     function reset(): void {
+        generation += 1;
         cancelSave?.();
         cancelSave = null;
         pendingSave = false;
@@ -185,9 +193,15 @@ export const useResultFormStore = defineStore('result-form', () => {
     async function openFix(
         uuid: string,
         current: VolunteerEvent,
+        mine: number,
     ): Promise<void> {
         const runtime = sync.runtime;
         const item = runtime === null ? null : await runtime.outbox.get(uuid);
+
+        if (mine !== generation) {
+            return;
+        }
+
         const queued =
             item === null || item.kind !== 'result'
                 ? null
@@ -203,6 +217,11 @@ export const useResultFormStore = defineStore('result-form', () => {
             (candidate) =>
                 candidate.dependsOn === uuid && candidate.kind === 'attachment',
         );
+
+        if (!isCurrent(runtime, mine)) {
+            return;
+        }
+
         const edit: EditTargetRef | null =
             queued.op === 'edit'
                 ? {
@@ -243,7 +262,9 @@ export const useResultFormStore = defineStore('result-form', () => {
         const state = scopeStateFor(roundId);
 
         if (state === null || state.edit === null) {
-            fail('The edit window has closed. Ask COA to correct the result.');
+            fail(
+                `The edit window has closed. Ask ${tabulator()} to correct the result.`,
+            );
 
             return;
         }
@@ -295,6 +316,7 @@ export const useResultFormStore = defineStore('result-form', () => {
     async function openNew(
         roundId: number | null,
         current: VolunteerEvent,
+        mine: number,
     ): Promise<void> {
         const runtime = sync.runtime;
         const state = scopeStateFor(roundId);
@@ -316,6 +338,10 @@ export const useResultFormStore = defineStore('result-form', () => {
         }
 
         const saved = await runtime.drafts.loadResult(current.id, roundId);
+
+        if (!isCurrent(runtime, mine)) {
+            return;
+        }
 
         if (saved === null) {
             draft.value = emptyDraft(current.id, roundId, current.entries);
@@ -347,8 +373,14 @@ export const useResultFormStore = defineStore('result-form', () => {
             return;
         }
 
+        const mine = generation;
+
         try {
             await events.load(params.eventId);
+
+            if (!isCurrent(runtime, mine)) {
+                return;
+            }
 
             const state = events.stateOf(params.eventId);
 
@@ -361,6 +393,10 @@ export const useResultFormStore = defineStore('result-form', () => {
             event.value = state.event;
             await statuses.loadVersions();
 
+            if (!isCurrent(runtime, mine)) {
+                return;
+            }
+
             if (
                 parsed.roundId !== null &&
                 !state.event.rounds.some((round) => round.id === parsed.roundId)
@@ -371,20 +407,26 @@ export const useResultFormStore = defineStore('result-form', () => {
             }
 
             if (params.fix !== null) {
-                await openFix(params.fix, state.event);
+                await openFix(params.fix, state.event, mine);
             } else if (params.edit) {
                 await openEdit(parsed.roundId, state.event);
             } else if (params.resubmit) {
                 openResubmit(parsed.roundId, state.event);
             } else {
-                await openNew(parsed.roundId, state.event);
+                await openNew(parsed.roundId, state.event, mine);
+            }
+
+            if (!isCurrent(runtime, mine)) {
+                return;
             }
 
             if (!hasFailed()) {
                 load.value = 'ready';
             }
         } catch (error) {
-            fail(describeFailure(error).message);
+            if (isCurrent(runtime, mine)) {
+                fail(describeFailure(error).message);
+            }
         }
     }
 

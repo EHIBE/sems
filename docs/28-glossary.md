@@ -6,12 +6,29 @@
 | Answers | What a word means here. Which word to use for a domain concept. What an ID prefix stands for |
 | Owns IDs | none |
 | Related | [README.md](README.md), [05-feature-map.md](05-feature-map.md) |
-| Status | Checked 2026-11-01, overall scoring terms added 2026-11-02 (SEMS-18), "Republish" added 2026-11-03 (SEMS-19). Code names, variables and UI copy use these domain terms. History in [30-change-log.md](30-change-log.md) sections L, N and O |
+| Status | Checked 2026-11-01, overall scoring terms added 2026-11-02 (SEMS-18), "Republish" added 2026-11-03 (SEMS-19). Generic role and panel names, team, squad name, super admin and branding added 2026-11-09 (SEMS-33). Organizer, tabulator and volunteer updated 2026-11-12 (SEMS-44, D63). Schedule, Venue and Rescheduled added 2026-11-12 (SEMS-45, D64). Final deliberation, Deduction, Raw points and Adjusted points added 2026-11-15 (SEMS-51). Code names, variables and UI copy use these domain terms. History in [30-change-log.md](30-change-log.md) sections L, N, O, R and W |
 
 ## Organisations and people
 
+The system names its roles generically (D55). The NDDU deployment labels them with its organisations, through the branding role and panel labels (D58), and the numbered docs often use those labels in prose:
+
+| Generic role and panel | NDDU label |
+|---|---|
+| Admin (`admin`, `/admin`) | JPG |
+| Organizer (`organizer`, `/organizer`) | SSG |
+| Tabulator (`tabulator`, `/tabulator`) | COA |
+| Publication (`publication`, `/publication`) | TVP |
+| Team | Department |
+| Squad name | Team name (for example "Red Lions") |
+
 | Term | Meaning |
 |---|---|
+| Super admin | The `super_admin` role ("Super administrator", D57). Signs in to the admin panel, has every admin right, edits branding and alone manages `super_admin` accounts. The last active one cannot be removed |
+| Admin | The `admin` role, the technical operator (accounts, settings, health). JPG in the NDDU deployment. `jpg_admin` until SEMS-33 |
+| Organizer | The `organizer` role, which owns events, points and schedules. SSG in the NDDU deployment. `ssg_officer` until SEMS-33. It owned the volunteers until SEMS-44 (D63) |
+| Tabulator | The `tabulator` role, the sole verifier of results, which also manages the volunteer accounts and assigns volunteers to events (D63). COA in the NDDU deployment. `coa_member` until SEMS-33 |
+| Publication | The `publication` role ("Publication staff"), with read access, posts first. TVP in the NDDU deployment. `tvp_staff` until SEMS-33 |
+| Branding | The settings that name the organisation, the public page, each panel and each role, and hold the logos and the panel accents (D58). Edited by a super admin on the Branding page. Generic in code, NDDU values seeded |
 | NDDU | Notre Dame of Dadiangas University, General Santos City |
 | SEMS | Scoring and Event Monitoring System, the product. Formerly TrackBase USS (Unified Scoring System) |
 | JPG | Junior Programmers Group, the builder and technical admin |
@@ -20,10 +37,12 @@
 | TVP | The Voice Publication, the official student publication. Read access, posts first |
 | DPO | Data protection officer |
 | NPC | National Privacy Commission of the Philippines |
-| Volunteer | A student from the SSG Volunteering Committee who enters results. Has an account |
+| Volunteer | A student who enters results at a venue. Has an account, which COA creates and manages, and is assigned to events by COA (D63) |
 | Judge | A person who scores a judged event. A record with a handle and a per-event PIN, not a user account |
 | Referee, scoring-man | Hired per event to fill in the paper score sheet. Does not use the system |
-| Department | One of the five competing colleges or schools: BC, CEAS, CEAT, CHS, SHS |
+| Team | A competing unit of an edition, stored in `teams` (D56). In the NDDU deployment the teams are the five departments, the competing colleges or schools: BC, CEAS, CEAT, CHS, SHS. `departments` until SEMS-33 |
+| Squad name | A team's display name next to its code, column `squad_name`, shown as "Squad name" (for example "Red Lions"). `team_name` until SEMS-33 |
+| Department | The NDDU word for a team. In code and data since SEMS-33 it survives only in old audit rows (`department`), old reasons (`department_identity_changed`), old documents and the canonical keys of `StandingsInputHasher` |
 
 ## Competition terms
 
@@ -37,14 +56,18 @@
 | Rehearsal edition | A fake edition for training and testing. Never public |
 | Event | A competition that earns points (for example Basketball) |
 | Session, match | A scheduled occurrence of an event (date, time, venue) |
-| Entry | A competing unit in an event, by default one per department |
+| Schedule | The public, read-only list of sessions at `/schedule`: date, time, duration, event, category, venue and entered teams (SEMS-45, D64) |
+| Venue | Where a session is played. The public schedule shows "Venue to be announced" when it is not set |
+| Rescheduled | A tag on the public schedule showing the time of a session's latest change to its time or venue, counting only changes made from the first day of the edition |
+| Entry | A competing unit in an event, by default one per team |
 | Round | A stage inside an event. Verified and shown to staff, never worth points |
 | Scope | The round, or the final ranking, that a result version belongs to |
 | Final ranking | The ranks in the official version with no round. The only input to standings |
 | Points table | Per event, rank to points. Set by SSG |
-| Standings | Department points, and in Percentage mode the overall score, derived only from official final rankings |
+| Standings | Team points, and in Percentage mode the overall score, derived only from official final rankings |
 | Official, projected, released | The three standings views: approved or locked only, plus submitted and under review, and published only (the public page) |
 | Verified | The label TVP and the notifications use for a result in state Approved or Locked. The state name is Approved |
+| Not published | A verified final ranking that the tabulator withheld from publication: Approved or Locked with no `release_at`. It counts for staff and never reaches the public until **Publish now** (D59). Its siblings are **Release at** (scheduled) and **Published** |
 | Unlock (round) | COA reopens a judge's locked round, with a reason. The judge's next edits become the next revision |
 | Unlock (handle) | SSG or JPG clears a PIN lockout on a judge handle |
 | Forfeit, disqualified, no show | Entry statuses that earn 0 points and no rank |
@@ -57,6 +80,10 @@
 | Blind judging | A judge cannot see another judge's scores |
 | Criteria, weight, scale | The scored aspects of a rubric event, their percentages (total 100), and the one score range per event |
 | Tabulation | Combining locked judge scores into one ranking per round |
+| Final deliberation | The one COA step per edition, after every scored event is locked, in which COA records deductions (D79). Its states are Not started, In deliberation and Finalized. Finalized is permanent |
+| Deduction | Points COA takes from one team in one event during the final deliberation, in tenths greater than 0, with a reason (D80). It lowers the team's totals and never changes a place, medal or tie decision. It is removed softly with a reason, never edited. Not a correction |
+| Raw points | The points a team earned for its place in an event, from the points table. Deductions never change them |
+| Adjusted points | Raw points less the active deductions. They feed the team total, category points and the overall score: in Projected while in deliberation, in every view once finalized (D81, D82). They can go below zero after a reopen |
 
 Filipino terms in the schedules. The readings are plain-language, not official definitions, and SSG confirms them: **Lathalain** is a Filipino feature-article contest listed as an academic event with a judging session. **Tanghal Tula** is a poetry performance. **Sabayang Pagbigkas** is choral recitation. **Talumpati** is a speech. **Tagisan ng Talino** is a quiz contest. **Larong Pinoy** are traditional Filipino games. **Barrio Fiesta** is a village-fiesta style event. The local games **Alotanay, Dampa, Takyan, Labay Tunga and Bagoongay** are named in the schedules, and their rules are not documented here.
 
@@ -68,7 +95,7 @@ Filipino terms in the schedules. The readings are plain-language, not official d
 | Official version | The version pointed to by `events.official_version_id` (final) or `rounds.official_version_id` (round) |
 | Lifecycle column | The few mutable columns on `result_versions` (`state` and the timestamps). Content never changes |
 | Claim | A soft lock COA takes by opening a result. Expires after 10 minutes |
-| Correction | A COA edit of ranks or scores, stored as a new version with a reason |
+| Correction | A COA edit of ranks or scores, stored as a new version with a reason. Not a deduction: a correction can change places, a deduction never does |
 | Reopen | A COA revision of an approved or locked result, with a justification |
 | Lock | Final state of an event's results. A reopen is needed to change it |
 | Supersede | A newer version replaces an older one. The old one stays readable |
@@ -76,7 +103,7 @@ Filipino terms in the schedules. The readings are plain-language, not official d
 | Release | Making an approved result visible on the public page after the delay |
 | Release delay | Time between approval and release. Default 120 minutes, set by SSG |
 | Snapshot | The static `standings.json` file the public page reads |
-| Republish | A new public snapshot version with the same released results and refreshed department or category identity, written after a department or category save (D52). Not a release: nothing new becomes visible |
+| Republish | A new public snapshot version with the same released results and refreshed team or category identity, written after a team or category save (D52). Not a release: nothing new becomes visible |
 | Idempotency key | A unique key that makes a replayed request safe |
 | Outbox | The offline queue of unsent submissions on a device |
 | Fallback A, B, paper-only | The contingency levels FB-1, FB-2 and FB-3. FB-0 is normal operation |
@@ -87,21 +114,22 @@ Filipino terms in the schedules. The readings are plain-language, not official d
 
 | Term | Meaning |
 |---|---|
-| Feature | A vertical slice that owns its actions, models, API, Filament classes, enums, DTOs, events and provider |
+| Feature | A vertical slice that owns its actions, models, API, enums, DTOs, events and provider. Its panel classes live in `app/Filament` (ADR-44) |
+| Model trait | A trait in `app/Features/<Feature>/Models/Traits/{Forms,Tables,Infolists}` that builds a model's Filament form, table or infolist as static methods (`getForm`, `getTableSchema`, `getFilters`, `getInfolist`), called by the panel's `Schemas` and `Tables` classes (ADR-44) |
 | Feature-Action | The style where each use case is an Action class called by every entry point |
 | Action | A class ending in `Action` with one public `execute`. Holds business logic and one transaction |
 | Contract | An interface or DTO another feature may depend on |
 | DTO | A readonly data object passed between layers |
 | Pure engine | A function of plain data with no database, clock or randomness |
 | Entry point | A controller, Filament class, console command or Inertia route that parses, authorises and delegates |
-| Panel | A Filament admin area with its own provider, path and role |
+| Panel | A Filament admin area with its own provider, path and role: `admin`, `organizer`, `tabulator`, `publication`. Its code is in `app/Filament/<Panel>` |
 | PWA | Progressive Web App. Here the volunteer and judge apps |
 | Inertia | The adapter that renders Vue pages from Laravel routes. Used for the public page |
 | Wayfinder | The generator of typed route and action functions for the frontend |
 | Vite+ (`vite-plus`) | The toolchain package that provides `vp` for dev, build, check and test |
 | Sanctum | Laravel's token authentication package. Installed, used for the PWA tokens |
 | Reverb | Laravel's WebSocket server. Installed, runs under supervisor |
-| Drift | A difference between the docs and the repository, tracked in [../CLAUDE.md](../CLAUDE.md) |
+| Drift | A difference between the docs and the repository, tracked in the [drift list](27-open-items.md#repository-drift) |
 
 ## ID prefixes
 
@@ -125,5 +153,5 @@ Filipino terms in the schedules. The readings are plain-language, not official d
 | `INC`, `CHK`, `OPS`, `INF`, `TST` | Incidents, checks, operations, infrastructure and testing rules | [23-runbook.md](23-runbook.md), [24-training-and-handover.md](24-training-and-handover.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [20-testing.md](20-testing.md) |
 | `U1` to `U12`, `P1` to `P3` | Unknowns of the original brief, and open item priorities | [27-open-items.md](27-open-items.md) |
 | `A01` to `A10` (two digits) | OWASP Top 10:2025 categories. Not the assumptions `A1` to `A20`, which have one or two digits without a leading zero | [17-security.md](17-security.md) |
-| Drift `n` | A numbered row of the drift list | [../CLAUDE.md](../CLAUDE.md) |
-| `SEMS-n` | Ticket id used in branch and commit names. Tickets up to TB-14 were issued as `TB-n` and keep that id in the history | [../CLAUDE.md](../CLAUDE.md) |
+| Drift `n` | A numbered row of the drift list | [27-open-items.md](27-open-items.md#repository-drift) |
+| `SEMS-n` | Ticket id used in branch and commit names. Tickets up to TB-14 were issued as `TB-n` and keep that id in the history | [26-decisions.md](26-decisions.md) D49 |

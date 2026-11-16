@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Features\PublicRanking\Actions;
 
 use App\Features\Directory\Contracts\CategoryList;
-use App\Features\Directory\Contracts\DepartmentList;
-use App\Features\Directory\DTOs\DepartmentData;
+use App\Features\Directory\Contracts\TeamList;
+use App\Features\Directory\DTOs\TeamData;
 use App\Features\Editions\Contracts\CurrentEdition;
 use App\Features\Editions\DTOs\EditionData;
 use App\Features\PublicRanking\Actions\Engines\RefreshDirectoryIdentity;
@@ -39,7 +39,7 @@ final readonly class RepublishSnapshotAction
         private CurrentEdition $editions,
         private PublicSnapshotLocator $snapshots,
         private StandingsQuery $standings,
-        private DepartmentList $departments,
+        private TeamList $teams,
         private CategoryList $categories,
         private RefreshDirectoryIdentity $identity,
         private SnapshotPublisher $publisher,
@@ -90,7 +90,7 @@ final readonly class RepublishSnapshotAction
             throw SnapshotConflictException::releasedMeanwhile($edition->id);
         }
 
-        $refreshed = $this->identity->execute($released, $this->departmentsById(), $this->categoryNames());
+        $refreshed = $this->identity->execute($released, $this->teamsById(), $this->categoryNames());
 
         return $this->publisher->store($actor, $edition, $refreshed, $now, false, 0, $reason);
     }
@@ -105,14 +105,14 @@ final readonly class RepublishSnapshotAction
     }
 
     /**
-     * @return array<int, DepartmentData>
+     * @return array<int, TeamData>
      */
-    private function departmentsById(): array
+    private function teamsById(): array
     {
         $byId = [];
 
-        foreach ($this->departments->all() as $department) {
-            $byId[$department->id] = $department;
+        foreach ($this->teams->all() as $team) {
+            $byId[$team->id] = $team;
         }
 
         return $byId;

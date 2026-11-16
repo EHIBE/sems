@@ -39,6 +39,7 @@ export function fakeGateway(
         auth?: Partial<ApiGateway['auth']>;
         me?: ApiGateway['me'];
         privacyNotice?: ApiGateway['privacyNotice'];
+        branding?: ApiGateway['branding'];
         volunteer?: Partial<VolunteerApi>;
     } = {},
 ): ApiGateway {
@@ -51,6 +52,7 @@ export function fakeGateway(
         },
         me: overrides.me ?? unexpected('me'),
         privacyNotice: overrides.privacyNotice ?? unexpected('privacyNotice'),
+        branding: overrides.branding ?? unexpected('branding'),
         volunteer: fakeVolunteerApi(overrides.volunteer),
     };
 }

@@ -2,7 +2,10 @@
 import { AppShell, PageHeader } from '@sems/ui';
 import GlobalBanners from './GlobalBanners.vue';
 
-defineProps<{ title: string; subtitle?: string }>();
+withDefaults(
+    defineProps<{ title: string; subtitle?: string; wide?: boolean }>(),
+    { subtitle: undefined, wide: false },
+);
 </script>
 
 <template>
@@ -16,12 +19,20 @@ defineProps<{ title: string; subtitle?: string }>();
         <template #banners>
             <GlobalBanners />
         </template>
-        <PageHeader
-            :title="title"
-            :subtitle="subtitle"
-            aria-hidden="true"
-            class="mb-4"
-        />
-        <slot />
+        <div
+            :class="[
+                'lg:border-border-subtle lg:bg-surface-raised lg:rounded-card lg:mx-auto lg:mt-6 lg:border lg:p-8',
+                wide ? 'lg:max-w-2xl' : 'lg:max-w-md',
+            ]"
+            data-testid="auth-card"
+        >
+            <PageHeader
+                :title="title"
+                :subtitle="subtitle"
+                aria-hidden="true"
+                class="mb-4"
+            />
+            <slot />
+        </div>
     </AppShell>
 </template>

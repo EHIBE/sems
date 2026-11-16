@@ -30,6 +30,29 @@ function percentageFixture() {
 }
 
 describe('parseSnapshot', () => {
+    it('reads a snapshot published before teams replaced departments', () => {
+        const current = snapshotFixture();
+        const old = {
+            ...current,
+            standings: current.standings.map(({ team, ...rest }) => ({
+                ...rest,
+                department: {
+                    code: team.code,
+                    name: team.name,
+                    team_name: team.squad_name,
+                    colors: team.colors,
+                },
+            })),
+        };
+
+        expect(parseSnapshot(JSON.parse(JSON.stringify(old)))).toEqual(
+            parseSnapshot(JSON.parse(JSON.stringify(current))),
+        );
+        expect(parseSnapshot(old)?.standings[0]?.team.squad_name).toBe(
+            current.standings[0]?.team.squad_name,
+        );
+    });
+
     it('accepts the document of docs/14', () => {
         const document = JSON.parse(JSON.stringify(snapshotFixture()));
 
@@ -76,14 +99,14 @@ describe('parseSnapshot', () => {
             { ...base, standings: [{ ...first, points: '27.0' }] },
             { ...base, standings: [{ ...first, points: null }] },
             { ...base, standings: [{ ...first, rank: 'first' }] },
-            { ...base, standings: [{ ...first, department: null }] },
+            { ...base, standings: [{ ...first, team: null }] },
             {
                 ...base,
                 standings: [
                     {
                         ...first,
-                        department: {
-                            ...first.department,
+                        team: {
+                            ...first.team,
                             colors: { fill: 3, text: null, outline: null },
                         },
                     },
@@ -94,7 +117,7 @@ describe('parseSnapshot', () => {
                 standings: [
                     {
                         ...first,
-                        department: { ...first.department, colors: null },
+                        team: { ...first.team, colors: null },
                     },
                 ],
             },
@@ -351,7 +374,7 @@ describe('raceSummary', () => {
         expect(standingValue(rows[1], 'accumulated')).toBe(554);
     });
 
-    it('gives a lone department its points and stays empty without standings', () => {
+    it('gives a lone team its points and stays empty without standings', () => {
         expect(raceSummary([row('BC', 1, 10)])).toBe(
             'Red Lions have 10.0 points.',
         );
@@ -371,5 +394,27 @@ describe('isFreshRelease', () => {
         expect(isFreshRelease(released, at + 30 * 60_000)).toBe(false);
         expect(isFreshRelease(released, at - 60_000)).toBe(false);
         expect(isFreshRelease('not a date', at)).toBe(false);
+    });
+
+    it('reads the daily points history and tolerates a missing or broken one', () => {
+        const parsed = parseSnapshot(snapshotFixture());
+
+        expect(parsed?.history.map((day) => day.day)).toEqual([
+            '2026-12-12',
+            '2026-12-13',
+            '2026-12-14',
+        ]);
+        expect(parsed?.history[2].points[1]).toEqual({
+            code: 'CEAT',
+            points: 26.3,
+        });
+        expect(
+            parseSnapshot(snapshotFixture({ history: undefined }))?.history,
+        ).toEqual([]);
+        expect(
+            parseSnapshot(
+                snapshotFixture({ history: [{ day: 'soon', points: [] }] }),
+            )?.history,
+        ).toEqual([]);
     });
 });

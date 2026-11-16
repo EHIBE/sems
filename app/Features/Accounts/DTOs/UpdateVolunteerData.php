@@ -10,6 +10,6 @@ final readonly class UpdateVolunteerData
         public int $userId,
         public string $name,
         public string $username,
-        public ?int $departmentId,
+        public ?int $teamId,
     ) {}
 }

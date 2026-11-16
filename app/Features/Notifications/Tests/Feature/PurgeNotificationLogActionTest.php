@@ -42,7 +42,7 @@ it('is run by the rehearsal reset, which keeps the log of a real edition', funct
     $real = EditionFactory::new()->real()->createOne();
     NotificationLogEntryFactory::new()->forEdition($rehearsal->id)->count(4)->create();
     NotificationLogEntryFactory::new()->forEdition($real->id)->count(2)->create();
-    $actor = NotificationWorld::actor(Role::JpgAdmin)->toActorData();
+    $actor = NotificationWorld::actor(Role::Admin)->toActorData();
 
     resolve(ResetRehearsalEditionAction::class)->execute($actor, $rehearsal->id);
 
@@ -53,7 +53,7 @@ it('is run by the rehearsal reset, which keeps the log of a real edition', funct
 it('leaves the rows of a real edition alone because the reset refuses to run against it', function (): void {
     $real = EditionFactory::new()->real()->createOne();
     NotificationLogEntryFactory::new()->forEdition($real->id)->count(2)->create();
-    $actor = NotificationWorld::actor(Role::JpgAdmin)->toActorData();
+    $actor = NotificationWorld::actor(Role::Admin)->toActorData();
 
     $attempt = function () use ($actor, $real): void {
         resolve(ResetRehearsalEditionAction::class)->execute($actor, $real->id);

@@ -33,7 +33,7 @@ function sessionInput(int $eventId, ?int $id = null, ?int $venueId = null, strin
 }
 
 it('adds a session to an event and audits it without announcing a schedule change', function (): void {
-    $actor = Support::actor(Role::SsgOfficer);
+    $actor = Support::actor(Role::Organizer);
     $event = Event::factory()->create();
     $venue = VenueFactory::new()->createOne(['name' => 'Auditorium']);
     $announced = [];
@@ -65,7 +65,7 @@ it('adds a session to an event and audits it without announcing a schedule chang
 it('accepts a session without a venue or an end time', function (): void {
     $event = Event::factory()->create();
 
-    $saved = app(SaveSessionAction::class)->execute(Support::actor(Role::SsgOfficer), sessionInput($event->id));
+    $saved = app(SaveSessionAction::class)->execute(Support::actor(Role::Organizer), sessionInput($event->id));
 
     expect($saved->venueId)->toBeNull()
         ->and($saved->venueName)->toBeNull()
@@ -76,13 +76,13 @@ it('accepts a session without a venue or an end time', function (): void {
 it('keeps a half day number', function (): void {
     $event = Event::factory()->create();
 
-    $saved = app(SaveSessionAction::class)->execute(Support::actor(Role::SsgOfficer), sessionInput($event->id, day: '0.5'));
+    $saved = app(SaveSessionAction::class)->execute(Support::actor(Role::Organizer), sessionInput($event->id, day: '0.5'));
 
     expect($saved->dayNumber)->toBe('0.5');
 });
 
 it('changes only the label and the day without a schedule change', function (): void {
-    $actor = Support::actor(Role::SsgOfficer);
+    $actor = Support::actor(Role::Organizer);
     $session = EventSession::factory()->startingAt('2026-12-14 01:00:00')->create();
 
     $saved = app(SaveSessionAction::class)->execute($actor, sessionInput($session->event_id, $session->id, label: 'Semi-finals', day: '2'));
@@ -100,7 +100,7 @@ it('changes only the label and the day without a schedule change', function (): 
 });
 
 it('treats a changed venue or time as a reschedule with a change log and an announcement', function (): void {
-    $actor = Support::actor(Role::SsgOfficer);
+    $actor = Support::actor(Role::Organizer);
     $session = EventSession::factory()->startingAt('2026-12-14 01:00:00')->create();
     $venue = VenueFactory::new()->createOne(['name' => 'Open Field']);
     $announced = [];
@@ -124,7 +124,7 @@ it('treats a changed venue or time as a reschedule with a change log and an anno
 it('writes nothing when the input equals the stored session', function (): void {
     $session = EventSession::factory()->startingAt('2026-12-14 01:00:00')->create();
 
-    app(SaveSessionAction::class)->execute(Support::actor(Role::SsgOfficer), sessionInput($session->event_id, $session->id));
+    app(SaveSessionAction::class)->execute(Support::actor(Role::Organizer), sessionInput($session->event_id, $session->id));
 
     expect(Support::audit())->toBe([]);
     assertDatabaseCount('schedule_changes', 0);
@@ -137,8 +137,8 @@ it('lets an SSG officer and a JPG admin save a session', function (Role $role): 
 
     expect($saved->id)->toBeInt();
 })->with([
-    'ssg_officer' => Role::SsgOfficer,
-    'jpg_admin' => Role::JpgAdmin,
+    'organizer' => Role::Organizer,
+    'admin' => Role::Admin,
 ]);
 
 it('refuses the other roles and audits the attempt', function (Role $role): void {
@@ -156,14 +156,14 @@ it('refuses the other roles and audits the attempt', function (Role $role): void
         ->and($audit[0]['action'])->toBe('auth.denied')
         ->and($audit[0]['reason'])->toBe('events.sessions.save');
 })->with([
-    'coa_member' => Role::CoaMember,
-    'tvp_staff' => Role::TvpStaff,
+    'tabulator' => Role::Tabulator,
+    'publication' => Role::Publication,
     'volunteer' => Role::Volunteer,
 ]);
 
 it('rejects invalid session input without writing anything', function (Closure $input, string $field): void {
     $event = Event::factory()->create();
-    $actor = Support::actor(Role::SsgOfficer);
+    $actor = Support::actor(Role::Organizer);
 
     /** @var SaveSessionData $data */
     $data = $input($event->id);
@@ -187,8 +187,8 @@ it('rejects invalid session input without writing anything', function (Closure $
 it('reports an unknown event or a session of another event as not found', function (): void {
     $other = Event::factory()->create();
     $session = EventSession::factory()->create();
-    $actor = Support::actor(Role::SsgOfficer);
+    $actor = Support::actor(Role::Organizer);
 
-    expect(fn (): mixed => app(SaveSessionAction::class)->execute($actor, sessionInput(999)))->toThrow(ModelNotFoundException::class);
+    expect(fn (): mixed => app(SaveSessionAction::class)->execute($actor, sessionInput($session->event_id + 1)))->toThrow(ModelNotFoundException::class);
     expect(fn (): mixed => app(SaveSessionAction::class)->execute($actor, sessionInput($other->id, $session->id)))->toThrow(ModelNotFoundException::class);
 });

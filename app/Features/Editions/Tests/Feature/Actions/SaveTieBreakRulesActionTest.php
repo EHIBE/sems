@@ -30,7 +30,7 @@ use function Pest\Laravel\assertDatabaseHas;
 
 it('stores a full ordered list with its event and category parameters and audits before and after', function (): void {
     $scene = TieBreakScene::build();
-    $actor = Users::actor(Role::SsgOfficer);
+    $actor = Users::actor(Role::Organizer);
 
     $saved = app(SaveTieBreakRulesAction::class)->execute($actor, Inputs::tieBreakRules($scene->editionId, [
         Inputs::rule(1, TieRuleType::TotalPoints),
@@ -84,7 +84,7 @@ it('accepts a list that holds only total points', function (): void {
     $scene = TieBreakScene::build();
 
     $saved = app(SaveTieBreakRulesAction::class)->execute(
-        Users::actor(Role::SsgOfficer),
+        Users::actor(Role::Organizer),
         Inputs::tieBreakRules($scene->editionId, [Inputs::rule(1, TieRuleType::TotalPoints)]),
     );
 
@@ -95,7 +95,7 @@ it('accepts a list that holds only total points', function (): void {
 it('accepts several event ranks and category points rules with different parameters', function (): void {
     $scene = TieBreakScene::build();
 
-    app(SaveTieBreakRulesAction::class)->execute(Users::actor(Role::SsgOfficer), Inputs::tieBreakRules($scene->editionId, [
+    app(SaveTieBreakRulesAction::class)->execute(Users::actor(Role::Organizer), Inputs::tieBreakRules($scene->editionId, [
         Inputs::rule(1, TieRuleType::TotalPoints),
         Inputs::rule(2, TieRuleType::EventRank, eventId: $scene->eventId),
         Inputs::rule(3, TieRuleType::EventRank, eventId: $scene->secondEventId),
@@ -113,7 +113,7 @@ it('replaces the whole stored list and keeps the rules of other editions', funct
     TieBreakRule::factory()->forEvent($scene->eventId)->create(['edition_id' => $scene->editionId, 'position' => 3]);
     TieBreakRule::factory()->create(['edition_id' => $scene->otherEditionId, 'position' => 1]);
 
-    app(SaveTieBreakRulesAction::class)->execute(Users::actor(Role::SsgOfficer), Inputs::tieBreakRules($scene->editionId, [
+    app(SaveTieBreakRulesAction::class)->execute(Users::actor(Role::Organizer), Inputs::tieBreakRules($scene->editionId, [
         Inputs::rule(1, TieRuleType::TotalPoints),
         Inputs::rule(2, TieRuleType::BronzeCount),
     ]));
@@ -144,7 +144,7 @@ it('writes and audits nothing when the list equals the stored one', function ():
     TieBreakRule::factory()->forCategory($scene->categoryId)->create(['edition_id' => $scene->editionId, 'position' => 2]);
     $firstId = TieBreakRule::query()->where('edition_id', $scene->editionId)->orderBy('position')->value('id');
 
-    $saved = app(SaveTieBreakRulesAction::class)->execute(Users::actor(Role::SsgOfficer), Inputs::tieBreakRules($scene->editionId, [
+    $saved = app(SaveTieBreakRulesAction::class)->execute(Users::actor(Role::Organizer), Inputs::tieBreakRules($scene->editionId, [
         Inputs::rule(1, TieRuleType::TotalPoints),
         Inputs::rule(2, TieRuleType::CategoryPoints, categoryId: $scene->categoryId),
     ]));
@@ -162,7 +162,7 @@ it('rejects a list that breaks a rule, names the problem and leaves the stored l
     $list = $rules($scene);
 
     $attempt = fn (): mixed => app(SaveTieBreakRulesAction::class)->execute(
-        Users::actor(Role::SsgOfficer),
+        Users::actor(Role::Organizer),
         Inputs::tieBreakRules($scene->editionId, $list),
     );
 
@@ -193,7 +193,7 @@ it('turns an event removed during the save into a validation problem and rolls t
     app()->instance(TieBreakParameterOptions::class, new FakeTieBreakParameterOptions([$scene->editionId => [999_999 => 'Gone']]));
 
     $attempt = fn (): mixed => app(SaveTieBreakRulesAction::class)->execute(
-        Users::actor(Role::SsgOfficer),
+        Users::actor(Role::Organizer),
         Inputs::tieBreakRules($scene->editionId, [
             Inputs::rule(1, TieRuleType::TotalPoints),
             Inputs::rule(2, TieRuleType::EventRank, eventId: 999_999),
@@ -209,11 +209,11 @@ it('turns an event removed during the save into a validation problem and rolls t
 });
 
 it('reports an unknown edition as not found without auditing', function (): void {
-    TieBreakScene::build();
+    $scene = TieBreakScene::build();
 
     $attempt = fn (): mixed => app(SaveTieBreakRulesAction::class)->execute(
-        Users::actor(Role::SsgOfficer),
-        Inputs::tieBreakRules(999, [Inputs::rule(1, TieRuleType::TotalPoints)]),
+        Users::actor(Role::Organizer),
+        Inputs::tieBreakRules($scene->otherEditionId + 1, [Inputs::rule(1, TieRuleType::TotalPoints)]),
     );
 
     $exception = Thrown::by($attempt, EditionNotFoundException::class);
@@ -248,9 +248,9 @@ it('refuses every role outside the tie-break policy, including the JPG admin, an
         'reason' => 'editions.tie_break.manage',
     ]]));
 })->with([
-    'jpg_admin' => fn (): ActorData => Users::actor(Role::JpgAdmin),
-    'coa_member' => fn (): ActorData => Users::actor(Role::CoaMember),
-    'tvp_staff' => fn (): ActorData => Users::actor(Role::TvpStaff),
+    'admin' => fn (): ActorData => Users::actor(Role::Admin),
+    'tabulator' => fn (): ActorData => Users::actor(Role::Tabulator),
+    'publication' => fn (): ActorData => Users::actor(Role::Publication),
     'volunteer' => fn (): ActorData => Users::actor(Role::Volunteer),
     'judge' => fn (): ActorData => Users::judge(),
     'system' => ActorData::system(),
@@ -259,7 +259,7 @@ it('refuses every role outside the tie-break policy, including the JPG admin, an
 it('rolls the replacement back when the audit row cannot be written', function (): void {
     $scene = TieBreakScene::build();
     TieBreakRule::factory()->create(['edition_id' => $scene->editionId, 'position' => 1]);
-    $actor = Users::actor(Role::SsgOfficer);
+    $actor = Users::actor(Role::Organizer);
     app()->instance(AuditRecorder::class, new FailingAuditRecorder);
 
     $attempt = fn (): mixed => app(SaveTieBreakRulesAction::class)->execute($actor, Inputs::tieBreakRules($scene->editionId, [
@@ -274,7 +274,7 @@ it('rolls the replacement back when the audit row cannot be written', function (
 it('recomputes the official and projected standings when the list changes', function (): void {
     $scene = TieBreakScene::build();
 
-    app(SaveTieBreakRulesAction::class)->execute(Users::actor(Role::SsgOfficer), Inputs::tieBreakRules($scene->editionId, [
+    app(SaveTieBreakRulesAction::class)->execute(Users::actor(Role::Organizer), Inputs::tieBreakRules($scene->editionId, [
         Inputs::rule(1, TieRuleType::TotalPoints),
         Inputs::rule(2, TieRuleType::GoldCount),
     ]));

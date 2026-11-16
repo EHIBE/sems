@@ -7,7 +7,6 @@ namespace App\Features\Judging\Providers;
 use App\Features\Events\Events\JudgedEventSaved;
 use App\Features\Judging\Actions\PurgeJudgingAction;
 use App\Features\Judging\Contracts\JudgeSeats;
-use App\Features\Judging\Filament\Support\JudgedEventNames;
 use App\Features\Judging\Listeners\CreateJudgingSetupForEvent;
 use App\Features\Judging\Models\Judge;
 use App\Features\Judging\Models\JudgeAssignment;
@@ -31,7 +30,6 @@ final class JudgingFeatureProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(JudgeSeats::class, EloquentJudgeSeats::class);
-        $this->app->scoped(JudgedEventNames::class);
         $this->app->tag([PurgeJudgingAction::class], RehearsalPurger::class);
     }
 

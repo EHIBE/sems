@@ -39,3 +39,7 @@ it('lists every feature provider in bootstrap providers', function (): void {
 it('keeps the horizontal layer folders empty', function (): void {
     expect(ClassRules::forbiddenGlobalFolders())->toBe([]);
 });
+
+it('keeps tests out of the folders panel discovery loads', function (): void {
+    expect(ClassRules::testsInDiscoveredPanelFolders())->toBe([]);
+});

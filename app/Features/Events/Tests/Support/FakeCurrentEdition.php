@@ -54,4 +54,15 @@ final readonly class FakeCurrentEdition implements CurrentEdition
     {
         return $this->editions;
     }
+
+    public function publicCandidates(): array
+    {
+        $active = array_find($this->editions, static fn (EditionData $edition): bool => ! $edition->isRehearsal() && $edition->status === EditionStatus::Active);
+
+        if ($active instanceof EditionData) {
+            return [$active];
+        }
+
+        return array_values(array_filter($this->editions, static fn (EditionData $edition): bool => ! $edition->isRehearsal() && $edition->status === EditionStatus::Closed));
+    }
 }

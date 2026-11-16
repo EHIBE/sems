@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders\Demo;
 
-use App\Features\Directory\Models\Department;
+use App\Features\Directory\Models\Team;
 use App\Features\Editions\Enums\EditionKind;
 use App\Features\Editions\Models\Edition;
 use Illuminate\Contracts\Config\Repository;
@@ -41,9 +41,9 @@ final readonly class DemoGuard
 
     private function refusalForReferenceData(): ?string
     {
-        return Department::query()->exists()
+        return Team::query()->exists()
             ? null
-            : 'Run php artisan db:seed first: the departments, categories and venues are missing. Nothing was changed.';
+            : 'Run php artisan db:seed first: the teams, categories and venues are missing. Nothing was changed.';
     }
 
     private function refusalForEditions(): ?string

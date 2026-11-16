@@ -20,10 +20,10 @@ it('lets only COA members and JPG administrators read the audit log', function (
     expect(Gate::forUser($user)->allows('viewAny', AuditLogEntry::class))->toBe($allowed)
         ->and(Gate::forUser($user)->allows('view', $entry))->toBe($allowed);
 })->with([
-    'jpg_admin' => [Role::JpgAdmin, true],
-    'coa_member' => [Role::CoaMember, true],
-    'ssg_officer' => [Role::SsgOfficer, false],
-    'tvp_staff' => [Role::TvpStaff, false],
+    'admin' => [Role::Admin, true],
+    'tabulator' => [Role::Tabulator, true],
+    'organizer' => [Role::Organizer, false],
+    'publication' => [Role::Publication, false],
     'volunteer' => [Role::Volunteer, false],
 ]);
 
@@ -41,10 +41,10 @@ it('denies every role every write ability, including COA and JPG', function (Rol
     expect(Gate::forUser($user)->allows($ability, $entry))->toBeFalse()
         ->and(Gate::forUser($user)->allows($ability, AuditLogEntry::class))->toBeFalse();
 })->with([
-    'jpg_admin' => Role::JpgAdmin,
-    'ssg_officer' => Role::SsgOfficer,
-    'coa_member' => Role::CoaMember,
-    'tvp_staff' => Role::TvpStaff,
+    'admin' => Role::Admin,
+    'organizer' => Role::Organizer,
+    'tabulator' => Role::Tabulator,
+    'publication' => Role::Publication,
     'volunteer' => Role::Volunteer,
 ])->with([
     'create',

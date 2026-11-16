@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tabulatorInFull } from '../../shared/branding';
 import { Alert } from '@sems/ui';
 import { Lock } from 'lucide-vue-next';
 import SaveLine from './SaveLine.vue';
@@ -41,7 +42,7 @@ const round = useRoundStore();
                 <p class="text-lg leading-snug font-bold">Locked</p>
                 <p>
                     Your scores for this round are locked and cannot be changed.
-                    Only the Commission on Audit (COA) can reopen a round.
+                    Only the {{ tabulatorInFull() }} can reopen a round.
                 </p>
             </div>
         </div>
@@ -81,7 +82,7 @@ const round = useRoundStore();
 
         <SaveLine
             v-if="saveLine && round.phase !== 'locked'"
-            class="border-lane border-t pt-3"
+            class="border-lane not-first:border-t not-first:pt-3"
         />
     </div>
 </template>

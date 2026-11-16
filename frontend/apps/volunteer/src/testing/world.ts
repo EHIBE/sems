@@ -261,3 +261,15 @@ export function isDisabled(html: string, label: string): boolean {
 
     return tag !== null && /\sdisabled(?=\s|=|$)/.test(tag);
 }
+
+export function tagsWith(html: string, marker: string): string[] {
+    const tags: string[] = [];
+
+    for (const match of clean(html).matchAll(/<[a-z][^>]*>/g)) {
+        if (match[0].includes(marker)) {
+            tags.push(match[0]);
+        }
+    }
+
+    return tags;
+}

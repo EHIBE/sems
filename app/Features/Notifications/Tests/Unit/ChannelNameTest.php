@@ -6,15 +6,15 @@ use App\Features\Notifications\Broadcasting\ChannelName;
 use App\Features\Notifications\Enums\RecipientGroup;
 
 it('builds the role channels of docs/12 for the staff groups', function (): void {
-    expect(ChannelName::role(RecipientGroup::Coa, 4))->toBe('role.coa.4');
-    expect(ChannelName::role(RecipientGroup::Ssg, 4))->toBe('role.ssg.4');
-    expect(ChannelName::role(RecipientGroup::Tvp, 4))->toBe('role.tvp.4');
-    expect(ChannelName::role(RecipientGroup::Jpg, null))->toBe('role.jpg');
-    expect(ChannelName::role(RecipientGroup::Jpg, 4))->toBe('role.jpg');
+    expect(ChannelName::role(RecipientGroup::Tabulator, 4))->toBe('role.tabulator.4');
+    expect(ChannelName::role(RecipientGroup::Organizer, 4))->toBe('role.organizer.4');
+    expect(ChannelName::role(RecipientGroup::Publication, 4))->toBe('role.publication.4');
+    expect(ChannelName::role(RecipientGroup::Admin, null))->toBe('role.admin');
+    expect(ChannelName::role(RecipientGroup::Admin, 4))->toBe('role.admin');
 });
 
 it('has no role channel for an edition that is not known or for a group that is not staff', function (): void {
-    expect(ChannelName::role(RecipientGroup::Coa, null))->toBeNull();
+    expect(ChannelName::role(RecipientGroup::Tabulator, null))->toBeNull();
     expect(ChannelName::role(RecipientGroup::Volunteer, 4))->toBeNull();
     expect(ChannelName::role(RecipientGroup::Judge, 4))->toBeNull();
 });

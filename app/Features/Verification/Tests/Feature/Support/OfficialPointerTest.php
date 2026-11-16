@@ -35,11 +35,11 @@ it('points the event at a final ranking version and the round at a round version
     $roundId = VerificationWorld::round($event->eventId);
     $final = VerificationWorld::version($event, VersionState::Approved);
     $round = VerificationWorld::version($event, VersionState::Approved, roundId: $roundId);
-    $coa = Users::coa();
+    $tabulator = Users::tabulator();
     $pointer = resolve(OfficialPointer::class);
 
-    $pointer->point($coa, null, verificationLoaded($final));
-    $pointer->point($coa, $roundId, verificationLoaded($round));
+    $pointer->point($tabulator, null, verificationLoaded($final));
+    $pointer->point($tabulator, $roundId, verificationLoaded($round));
 
     expect(VerificationWorld::officialVersion($event->eventId))->toBe($final);
     expect(VerificationWorld::roundOfficialVersion($roundId))->toBe($round);
@@ -69,7 +69,7 @@ it('refuses a round result that is pointed at another round than its own', funct
     $other = VerificationWorld::round($event->eventId, 2);
     $version = VerificationWorld::version($event, VersionState::Approved, roundId: $own);
 
-    $exception = Thrown::by(fn (): bool => verificationPoint(Users::coa(), $other, verificationLoaded($version)), ScopeMismatchException::class);
+    $exception = Thrown::by(fn (): bool => verificationPoint(Users::tabulator(), $other, verificationLoaded($version)), ScopeMismatchException::class);
 
     expect($exception->problemExtensions()['round_id'] ?? null)->toBe($other);
     expect(VerificationWorld::roundOfficialVersion($other))->toBeNull();
@@ -81,7 +81,7 @@ it('refuses a round result that is pointed at as the final ranking', function ()
     $roundId = VerificationWorld::round($event->eventId);
     $version = VerificationWorld::version($event, VersionState::Approved, roundId: $roundId);
 
-    Thrown::by(fn (): bool => verificationPoint(Users::coa(), null, verificationLoaded($version)), ScopeMismatchException::class);
+    Thrown::by(fn (): bool => verificationPoint(Users::tabulator(), null, verificationLoaded($version)), ScopeMismatchException::class);
 
     expect(VerificationWorld::officialVersion($event->eventId))->toBeNull();
 });
@@ -93,7 +93,7 @@ it('refuses a round that belongs to another event than the result', function ():
     $version = VerificationWorld::version($event, VersionState::Approved, roundId: $foreignRound);
     $pointer = resolve(OfficialPointer::class);
 
-    $exception = Thrown::by(fn (): bool => verificationPoint(Users::coa(), $foreignRound, verificationLoaded($version)), ScopeMismatchException::class);
+    $exception = Thrown::by(fn (): bool => verificationPoint(Users::tabulator(), $foreignRound, verificationLoaded($version)), ScopeMismatchException::class);
 
     expect($exception->problemExtensions()['event_id'] ?? null)->toBe($event->eventId);
     Thrown::by(fn () => $pointer->currentVersionId(verificationLoaded($version)), ScopeMismatchException::class);
@@ -127,7 +127,7 @@ it('refuses a round that does not exist', function (): void {
         entries: $stored->entries,
     );
 
-    Thrown::by(fn (): bool => verificationPoint(Users::coa(), $missingRound, $version), ScopeMismatchException::class);
+    Thrown::by(fn (): bool => verificationPoint(Users::tabulator(), $missingRound, $version), ScopeMismatchException::class);
     Thrown::by(fn () => resolve(OfficialPointer::class)->currentVersionId($version), ScopeMismatchException::class);
     expect(VerificationWorld::roundOfficialVersion($roundId))->toBeNull();
 });
@@ -139,4 +139,4 @@ it('refuses everyone but COA and the system to move a pointer', function (string
     expect(fn (): bool => verificationPoint(Users::named($name), null, verificationLoaded($version)))->toThrow(ForbiddenException::class);
 
     expect(VerificationWorld::officialVersion($event->eventId))->toBeNull();
-})->with(['jpg_admin', 'ssg_officer', 'tvp_staff', 'volunteer', 'judge']);
+})->with(['admin', 'organizer', 'publication', 'volunteer', 'judge']);

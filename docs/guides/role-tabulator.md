@@ -1,0 +1,93 @@
+# COA guide
+
+For Commission on Audit members, the only people who can verify results. In the system your role is called **tabulator** and your panel the tabulator panel, shown with the COA label and logo.
+
+## What you do
+
+You check every result before it counts. Only COA can approve, correct, reject, lock or reopen a result, and only COA can unlock a judge's round. Every one of these actions is recorded with your name, the time and your reason. You also manage the volunteers: you create their accounts and assign them to events. At the end you run the final deliberation, where deductions are recorded.
+
+## Getting in
+
+Sign in at `/tabulator` with the email and password JPG gave you. You change the password the first time. The panel opens on the **Verification queue**.
+
+## The screens
+
+| Menu | Screen | What it is for |
+|---|---|---|
+| Verification | **Verification queue** | Results waiting for you, oldest first. The age colour turns amber at half the time limit and red at the limit (30 minutes unless JPG changes it) |
+| Verification | **Event lifecycle** | Each event's state, and **Lock event** when it is finished |
+| Verification | Review (opens from the queue) | The result, the score-sheet photo and the actions |
+| Results | **Consolidation board** | Every scored event in one table, like the COA summary sheet: its status (judging progress, submitted, approved, locked), each team's place and points, a total per category and the overall standing. Official and Projected tabs. **Judge totals** shows each judge's scores and total for a judged event, with missing scores marked. It refreshes every 10 seconds. The final deliberation controls are here too |
+| Results | **Standings** | Official and projected standings. Record a tie decision, or recompute |
+| Events | **Events** | Read only, except the **Volunteers** tab, where you assign volunteers to the event and mark one primary |
+| Judging | **Judging progress** | Which judges have locked. Unlock a judge's round, or enter a missing judge's scores from the paper tally |
+| Judging | **Unlock requests** | Requests from SSG to unlock a judge. Approve or decline |
+| Accounts | **Volunteer accounts** | Create, edit, deactivate, reactivate and reset volunteers. Each new or reset password is shown **once** |
+| System | **Audit log** | Every change and who made it |
+| | **Dashboard** (`/tabulator/dashboard`) | Queue overview, the **Final deliberation** status, judged events waiting to be locked, recent decisions |
+
+## Exporting a table
+
+Most tables have an **Export** button at the top right. Choose CSV, Excel or PDF and press **Download**. The file holds exactly what the table shows now, with your filters, search and sort, for the current edition. A PDF has the organisation logo, the edition, the time it was made and page numbers, ready to print. Projected and rehearsal figures carry a **PROJECTED, NOT OFFICIAL** or **REHEARSAL** band. Every export is written to the audit log. You can export at most 10 files a minute. You can export the consolidation board, standings, judging progress, events and the audit log. The audit log asks for a date range of at most 31 days. **Result sheet** on a review page exports that result with its ranking and every decision.
+
+## Checking a result
+
+1. Open a result from the queue with **Open for review**. It is now reserved for you for about 10 minutes. **Release claim** gives it back.
+2. Compare the ranks with the photo of the score sheet.
+3. Choose one:
+   - **Approve** when it matches. If a photo was promised and has not arrived, approval waits for it, unless you choose **Waive photos**.
+   - **Correct and approve** when you need to change ranks or scores. Give a reason of at least 10 characters.
+   - **Forfeit or disqualify** an entry, with a reason.
+   - **Reject** with a reason of at least 10 characters. The volunteer sees it and sends a new version.
+4. An approved result counts at once in the official standings. It reaches the public page after the release delay.
+5. To keep a final ranking off the public page, untick **Publish after the release delay** in the approve or correct modal. The result is still verified and counts for staff, and shows **Not published**. When it may go out, open it and use **Publish now**: it goes out on the next release run, within a minute. Leave the box ticked for the usual release.
+
+## After approval
+
+| Need | Action |
+|---|---|
+| The event is finished | **Lock event** on the Event lifecycle page. It needs an approved result for the final ranking and for every round. A judged event's judging round counts as done once its final ranking is approved |
+| A mistake is found later | **Reopen**, with a justification of at least 20 characters. Fix it, then approve it again, or **Discard reopen** to keep the old one. The public page shows a **Corrected** tag |
+| A judge must change locked scores | Unlock their round on **Judging progress**, with a reason |
+| A result arrived on paper | Enter it with the audit reason "late entry from paper" |
+
+Two members may click at the same moment. The second one sees "already handled" and the current state. Nothing is done twice.
+
+## Final deliberation
+
+After every scored event is locked, COA records the guideline deductions, once per edition.
+
+1. Lock every scored event. Until then the **Final deliberation** box on the dashboard names the first event that is not locked.
+2. Choose **Start final deliberation** on the dashboard or the consolidation board.
+3. On the consolidation board choose **Record deduction**: the event, the team, the points (at most one decimal) and the guideline or reason (10 to 500 characters). A team's deductions in one event cannot add up to more than its points there.
+4. A wrong deduction cannot be edited. Choose **Remove deduction**, say why, and record it again. **Deductions** lists the active ones.
+5. Check the **Projected** tab. A cell reads "1st, 10.0, less 2.5 = 7.5": the place, the points, the deduction and what is left. The place never changes, only the totals. Official and the public page do not change yet.
+6. Choose **Finalize deliberation**, read the list, write a note of at least 20 characters (who agreed and how) and choose **Finalize and lock**. This cannot be undone. The deductions now count in the official standings, and the public page shows the new totals from the next release or when SSG closes the edition.
+
+Finalize is refused while an event is unlocked (after a reopen, lock it again) or while a team's deductions exceed its points. The board marks such a cell "deductions exceed points"; remove a deduction to fix it. SSG cannot close the edition while the deliberation is in progress.
+
+## Reading the standings
+
+How the overall order is worked out depends on the edition's method, which SSG sets.
+
+- **Accumulated points.** The department with the most points leads.
+- **Percentage-based.** The page says "Percentage-based overall scoring" at the top, and an **Overall score** column (for example 43.75 %) comes before **Points**. The order follows the overall score. Points are still shown.
+
+Open a department's breakdown to check a score. In a percentage edition it starts **By category**, one line per category, for example "Sports (weight 25.00 %): 5000.0 points, category score 100.00 %, adds 25.00 %". The category score is the department's points as a share of the category leader's points, and "adds" is what that category gives to the overall score. The "adds" lines sum to the overall score. **By event** follows. A tie decision is needed when departments are level on the overall score and on every tie-break rule.
+
+Once you approve the first final result of a percentage edition, SSG can no longer change the method or the weights.
+
+## Managing volunteers
+
+1. On **Volunteer accounts**, choose **New volunteer** and give the name, a username and the team. The password is shown **once**: give it to the volunteer, who changes it at the first sign-in.
+2. On **Events**, open an event, go to the **Volunteers** tab and choose **Assign volunteers**. Mark at most one volunteer as primary. A deactivated volunteer is not offered.
+3. A volunteer who forgot the password: **Reset password** on their row. The new password is shown once and their app is signed out.
+4. A lost phone: **Deactivate** the account at once. Anything unsent on that phone is entered from the paper sheet. **Reactivate** when they are back.
+
+You can manage volunteer accounts only. Staff accounts stay with JPG.
+
+## Before the event
+
+A 45-minute walkthrough on the rehearsal edition. To work the event each member must complete the three actions there: approve, reject, and correct with a reason.
+
+Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T2 to T11), [15-roles-and-permissions.md](../15-roles-and-permissions.md), [26-decisions.md](../26-decisions.md) (D63, D79 to D86), [09-scoring-rules.md](../09-scoring-rules.md) (D51, EX-H), [16-ux-and-ui.md](../16-ux-and-ui.md), [10-judging-rules.md](../10-judging-rules.md), [24-training-and-handover.md](../24-training-and-handover.md), [23-runbook.md](../23-runbook.md), OI-88 (age colours), OI-21 (one member approves).

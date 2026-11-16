@@ -55,6 +55,27 @@ final readonly class EloquentCurrentEdition implements CurrentEdition
             ->all();
     }
 
+    public function publicCandidates(): array
+    {
+        $closed = [];
+
+        foreach ($this->all() as $edition) {
+            if ($edition->isRehearsal()) {
+                continue;
+            }
+
+            if ($edition->status === EditionStatus::Active) {
+                return [$edition];
+            }
+
+            if ($edition->status === EditionStatus::Closed) {
+                $closed[] = $edition;
+            }
+        }
+
+        return $closed;
+    }
+
     private function soleRehearsal(): ?EditionData
     {
         if (! $this->settings->boolean(SettingKey::FlagRehearsalVisible)) {
@@ -95,7 +116,7 @@ final readonly class EloquentCurrentEdition implements CurrentEdition
 
         $user = $this->request->user();
 
-        if (! $user instanceof Actor || ! $user->toActorData()->hasRole(Role::JpgAdmin, Role::SsgOfficer)) {
+        if (! $user instanceof Actor || ! $user->toActorData()->hasRole(Role::Admin, Role::Organizer)) {
             return null;
         }
 

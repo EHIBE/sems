@@ -57,9 +57,9 @@ const eventBody = {
     entries: [
         {
             id: 11,
-            department_code: 'BC',
-            department_name: 'Business College',
-            team_name: 'Red Lions',
+            team_code: 'BC',
+            team_name: 'Business College',
+            squad_name: 'Red Lions',
             label: null,
         },
     ],

@@ -27,7 +27,6 @@ use App\Shared\Authorization\ActorData;
 use App\Shared\Support\Clock;
 use Carbon\CarbonImmutable;
 use Database\Factories\AttachmentFactory;
-use Database\Factories\DepartmentFactory;
 use Database\Factories\EditionFactory;
 use Database\Factories\EventEntryFactory;
 use Database\Factories\EventFactory;
@@ -35,6 +34,7 @@ use Database\Factories\EventSessionFactory;
 use Database\Factories\PointsTableRowFactory;
 use Database\Factories\ResultVersionFactory;
 use Database\Factories\RoundFactory;
+use Database\Factories\TeamFactory;
 use Database\Factories\UserFactory;
 
 final class VerificationWorld
@@ -43,7 +43,7 @@ final class VerificationWorld
 
     private const array POINTS = ['10.0', '8.0', '6.0', '4.0', '2.0', '1.0', '1.0', '1.0', '1.0', '1.0', '1.0', '1.0', '1.0', '1.0'];
 
-    private const string DEPARTMENTS_KEY = 'verification.test.departments';
+    private const string TEAMS_KEY = 'verification.test.teams';
 
     public static function activeEdition(int $delayMinutes = 120): int
     {
@@ -86,7 +86,7 @@ final class VerificationWorld
         $codes = [];
 
         foreach (array_slice(self::CODES, 0, $entries) as $position => $code) {
-            $entryId = EventEntryFactory::new()->forEvent($eventId)->forDepartment(self::department($code))->createOne()->id;
+            $entryId = EventEntryFactory::new()->forEvent($eventId)->forTeam(self::team($code))->createOne()->id;
             $entryIds[] = $entryId;
             $codes[$entryId] = $code;
 
@@ -159,9 +159,9 @@ final class VerificationWorld
         return $factory->createOne()->id;
     }
 
-    public static function open(ActorData $coa, int $versionId, int $expected = 1): ResultVersionData
+    public static function open(ActorData $tabulator, int $versionId, int $expected = 1): ResultVersionData
     {
-        return resolve(OpenResultAction::class)->execute($coa, new OpenResultData($versionId, $expected));
+        return resolve(OpenResultAction::class)->execute($tabulator, new OpenResultData($versionId, $expected));
     }
 
     /**
@@ -292,19 +292,19 @@ final class VerificationWorld
         return $ids;
     }
 
-    private static function department(string $code): int
+    private static function team(string $code): int
     {
-        $known = app()->bound(self::DEPARTMENTS_KEY) ? app(self::DEPARTMENTS_KEY) : [];
+        $known = app()->bound(self::TEAMS_KEY) ? app(self::TEAMS_KEY) : [];
         $known = is_array($known) ? $known : [];
 
         if (is_int($known[$code] ?? null)) {
             return $known[$code];
         }
 
-        $id = DepartmentFactory::new()->createOne(['code' => $code, 'team_name' => $code.' team'])->id;
+        $id = TeamFactory::new()->createOne(['code' => $code, 'squad_name' => $code.' team'])->id;
         $known[$code] = $id;
 
-        app()->instance(self::DEPARTMENTS_KEY, $known);
+        app()->instance(self::TEAMS_KEY, $known);
 
         return $id;
     }

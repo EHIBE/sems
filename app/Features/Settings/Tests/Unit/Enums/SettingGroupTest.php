@@ -39,9 +39,9 @@ it('places each key in the documented group', function (SettingKey $key, Setting
 it('names the roles that may edit each group', function (SettingGroup $group, array $roles): void {
     expect($group->editors())->toBe($roles);
 })->with([
-    'thresholds' => [SettingGroup::Thresholds, [Role::JpgAdmin]],
-    'flags' => [SettingGroup::Flags, [Role::JpgAdmin]],
-    'privacy' => [SettingGroup::Privacy, [Role::SsgOfficer, Role::JpgAdmin]],
+    'thresholds' => [SettingGroup::Thresholds, [Role::Admin]],
+    'flags' => [SettingGroup::Flags, [Role::Admin]],
+    'privacy' => [SettingGroup::Privacy, [Role::Organizer, Role::Admin]],
 ]);
 
 it('gives every group a label and a description for the settings pages', function (SettingGroup $group): void {

@@ -10,7 +10,7 @@ use App\Features\Accounts\DTOs\CreatedAccountData;
 use App\Features\Accounts\DTOs\NewStaffUserData;
 use App\Features\Accounts\DTOs\NewVolunteerData;
 use App\Features\Directory\Models\Category;
-use App\Features\Directory\Models\Department;
+use App\Features\Directory\Models\Team;
 use App\Features\Directory\Models\Venue;
 use App\Features\Editions\Actions\CreateRehearsalEditionAction;
 use App\Features\Editions\DTOs\CreateRehearsalEditionData;
@@ -53,10 +53,10 @@ final class DemoRehearsalSeeder extends Seeder
     private const string EDITION_NAME = 'SEMS rehearsal';
 
     private const array STAFF = [
-        ['role' => Role::JpgAdmin, 'username' => 'rehearsal.jpg', 'name' => 'Rehearsal JPG Admin'],
-        ['role' => Role::SsgOfficer, 'username' => 'rehearsal.ssg', 'name' => 'Rehearsal SSG Officer'],
-        ['role' => Role::CoaMember, 'username' => 'rehearsal.coa', 'name' => 'Rehearsal COA Member'],
-        ['role' => Role::TvpStaff, 'username' => 'rehearsal.tvp', 'name' => 'Rehearsal TVP Staff'],
+        ['role' => Role::Admin, 'username' => 'rehearsal.jpg', 'name' => 'Rehearsal JPG Admin'],
+        ['role' => Role::Organizer, 'username' => 'rehearsal.ssg', 'name' => 'Rehearsal SSG Officer'],
+        ['role' => Role::Tabulator, 'username' => 'rehearsal.coa', 'name' => 'Rehearsal COA Member'],
+        ['role' => Role::Publication, 'username' => 'rehearsal.tvp', 'name' => 'Rehearsal TVP Staff'],
     ];
 
     private const array EVENTS = [
@@ -107,11 +107,12 @@ final class DemoRehearsalSeeder extends Seeder
     {
         $system = ActorData::system();
         $staff = $this->createStaff($system);
-        $ssg = $this->actor($staff['rehearsal.ssg'], Role::SsgOfficer, 'Rehearsal SSG Officer');
+        $organizer = $this->actor($staff['rehearsal.ssg'], Role::Organizer, 'Rehearsal SSG Officer');
+        $tabulator = $this->actor($staff['rehearsal.coa'], Role::Tabulator, 'Rehearsal COA Member');
         $volunteers = $this->createVolunteers($system);
 
         $today = CarbonImmutable::now('Asia/Manila')->startOfDay();
-        $edition = resolve(CreateRehearsalEditionAction::class)->execute($ssg, new CreateRehearsalEditionData(
+        $edition = resolve(CreateRehearsalEditionAction::class)->execute($organizer, new CreateRehearsalEditionData(
             self::EDITION_NAME,
             (int) $today->format('Y'),
             $today,
@@ -119,8 +120,8 @@ final class DemoRehearsalSeeder extends Seeder
             2,
         ));
 
-        $this->seedRankEvents($ssg, $edition->id, $today, $volunteers);
-        $this->seedJudgedEvent($system, $ssg, $edition->id, $today, $volunteers);
+        $this->seedRankEvents($organizer, $tabulator, $edition->id, $today, $volunteers);
+        $this->seedJudgedEvent($system, $organizer, $tabulator, $edition->id, $today, $volunteers);
     }
 
     /**
@@ -152,15 +153,15 @@ final class DemoRehearsalSeeder extends Seeder
     {
         $ids = [];
 
-        foreach (Department::query()->orderBy('code')->get() as $department) {
+        foreach (Team::query()->orderBy('code')->get() as $team) {
             $created = resolve(CreateVolunteerAction::class)->execute($system, new NewVolunteerData(
-                'Rehearsal Volunteer '.$department->code,
-                'rehearsal.'.mb_strtolower($department->code),
-                $department->id,
+                'Rehearsal Volunteer '.$team->code,
+                'rehearsal.'.mb_strtolower($team->code),
+                $team->id,
             ));
 
-            $ids[$department->code] = $created->userId;
-            $this->remember('Volunteer '.$department->code, $created);
+            $ids[$team->code] = $created->userId;
+            $this->remember('Volunteer '.$team->code, $created);
         }
 
         return $ids;
@@ -169,10 +170,10 @@ final class DemoRehearsalSeeder extends Seeder
     /**
      * @param  array<string, int>  $volunteers
      */
-    private function seedRankEvents(ActorData $ssg, int $editionId, CarbonImmutable $today, array $volunteers): void
+    private function seedRankEvents(ActorData $organizer, ActorData $tabulator, int $editionId, CarbonImmutable $today, array $volunteers): void
     {
         foreach (self::EVENTS as $row) {
-            $event = resolve(SaveEventAction::class)->execute($ssg, new SaveEventData(
+            $event = resolve(SaveEventAction::class)->execute($organizer, new SaveEventData(
                 null,
                 $editionId,
                 $this->categoryId($row['category']),
@@ -188,7 +189,7 @@ final class DemoRehearsalSeeder extends Seeder
 
             $startsAt = $today->setTime($row['hour'], 0);
 
-            resolve(SaveSessionAction::class)->execute($ssg, new SaveSessionData(
+            resolve(SaveSessionAction::class)->execute($organizer, new SaveSessionData(
                 null,
                 $event->id,
                 $this->venueId($row['venue']),
@@ -204,9 +205,9 @@ final class DemoRehearsalSeeder extends Seeder
                 $rows[] = new PointsRowData($index + 1, $tenths);
             }
 
-            resolve(SavePointsTableAction::class)->execute($ssg, new SavePointsTableData($event->id, $rows));
+            resolve(SavePointsTableAction::class)->execute($organizer, new SavePointsTableData($event->id, $rows));
 
-            resolve(AssignVolunteersAction::class)->execute($ssg, new AssignVolunteersData(
+            resolve(AssignVolunteersAction::class)->execute($tabulator, new AssignVolunteersData(
                 $event->id,
                 [new VolunteerInputData($volunteers[$row['volunteer']], true)],
             ));
@@ -216,9 +217,9 @@ final class DemoRehearsalSeeder extends Seeder
     /**
      * @param  array<string, int>  $volunteers
      */
-    private function seedJudgedEvent(ActorData $system, ActorData $ssg, int $editionId, CarbonImmutable $today, array $volunteers): void
+    private function seedJudgedEvent(ActorData $system, ActorData $organizer, ActorData $tabulator, int $editionId, CarbonImmutable $today, array $volunteers): void
     {
-        $event = resolve(SaveEventAction::class)->execute($ssg, new SaveEventData(
+        $event = resolve(SaveEventAction::class)->execute($organizer, new SaveEventData(
             null,
             $editionId,
             $this->categoryId('hiyas'),
@@ -234,7 +235,7 @@ final class DemoRehearsalSeeder extends Seeder
 
         $startsAt = $today->setTime(19, 0);
 
-        resolve(SaveSessionAction::class)->execute($ssg, new SaveSessionData(
+        resolve(SaveSessionAction::class)->execute($organizer, new SaveSessionData(
             null,
             $event->id,
             $this->venueId('Auditorium'),
@@ -250,7 +251,7 @@ final class DemoRehearsalSeeder extends Seeder
             $rows[] = new PointsRowData($index + 1, $tenths);
         }
 
-        resolve(SavePointsTableAction::class)->execute($ssg, new SavePointsTableData($event->id, $rows));
+        resolve(SavePointsTableAction::class)->execute($organizer, new SavePointsTableData($event->id, $rows));
 
         Round::query()->create([
             'event_id' => $event->id,
@@ -259,7 +260,7 @@ final class DemoRehearsalSeeder extends Seeder
             'kind' => RoundKind::Judged,
         ]);
 
-        resolve(AssignVolunteersAction::class)->execute($ssg, new AssignVolunteersData(
+        resolve(AssignVolunteersAction::class)->execute($tabulator, new AssignVolunteersData(
             $event->id,
             [new VolunteerInputData($volunteers['BC'], true)],
         ));
@@ -272,7 +273,7 @@ final class DemoRehearsalSeeder extends Seeder
             $criteria[] = new CriterionInputData(null, $criterion['name'], $criterion['weightHundredths']);
         }
 
-        resolve(SaveJudgingSetupAction::class)->execute($ssg, new SaveJudgingSetupData(
+        resolve(SaveJudgingSetupAction::class)->execute($organizer, new SaveJudgingSetupData(
             $event->id,
             JudgeMethod::Average,
             new ScaleData(0, 10000, 500),
@@ -280,7 +281,7 @@ final class DemoRehearsalSeeder extends Seeder
         ));
 
         foreach (self::JUDGES as $judge) {
-            $issued = resolve(AssignJudgeAction::class)->execute($ssg, new AssignJudgeData(
+            $issued = resolve(AssignJudgeAction::class)->execute($organizer, new AssignJudgeData(
                 $event->id,
                 $judge['handle'],
                 $judge['name'],

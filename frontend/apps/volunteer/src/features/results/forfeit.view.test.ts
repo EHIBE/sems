@@ -60,14 +60,31 @@ async function openForfeit(
 }
 
 describe('forfeit report (SC-VOL-09, FR-VOL-013)', () => {
-    it('asks for the department, a reason and an optional photo', async () => {
+    it('ignores a load that finishes after a sign-out reset the report (OI-85)', async () => {
+        await renderPath(worldWith(), '/', {
+            prepare: async (pinia) => {
+                const forfeit = useForfeitStore(pinia);
+                const opening = forfeit.open(42);
+
+                forfeit.reset();
+                await opening;
+
+                expect(forfeit.load).toBe('idle');
+                expect(forfeit.event).toBeNull();
+                expect(forfeit.draft).toBeNull();
+            },
+        });
+    });
+
+    it('asks for the team, a reason and an optional photo', async () => {
         const { html, text } = await openForfeit(worldWith());
 
         expect(text).toContain('Report a forfeit');
-        expect(text).toContain('Which department?');
+        expect(text).toContain('Which team?');
         expect(text).toContain('Reason');
         expect(text).toContain('Photo (optional)');
-        expect(text).toContain('Choose the department');
+        expect(text).toContain('Up to 1 photo.');
+        expect(text).toContain('Choose the team');
         expect(html).toContain('<textarea');
         expect(html).toContain('capture="environment"');
     });
@@ -77,7 +94,7 @@ describe('forfeit report (SC-VOL-09, FR-VOL-013)', () => {
             await forfeit.send();
         });
 
-        expect(text).toContain('Choose the department.');
+        expect(text).toContain('Choose the team.');
         expect(text).toContain('Write at least 3 characters.');
     });
 
@@ -174,7 +191,7 @@ describe('validateForfeit', () => {
         photo: null,
     };
 
-    it('accepts a department and a reason of 3 to 1000 characters', () => {
+    it('accepts a team and a reason of 3 to 1000 characters', () => {
         expect(validateForfeit(draft)).toEqual({ entry: null, reason: null });
         expect(validateForfeit({ ...draft, reason: 'abc' }).reason).toBeNull();
         expect(
@@ -194,9 +211,9 @@ describe('validateForfeit', () => {
         ).toBe('Write at most 1000 characters.');
     });
 
-    it('needs a department', () => {
+    it('needs a team', () => {
         expect(validateForfeit({ ...draft, entryId: null }).entry).toBe(
-            'Choose the department.',
+            'Choose the team.',
         );
     });
 });

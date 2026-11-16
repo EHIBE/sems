@@ -9,8 +9,9 @@ use App\Features\Editions\DTOs\OverallScoringData;
 use App\Features\Editions\DTOs\TieBreakRuleData;
 use App\Features\Scoring\DTOs\EntryResultData;
 use App\Features\Standings\DTOs\ComputeStandingsInput;
-use App\Features\Standings\DTOs\StandingDepartmentInput;
+use App\Features\Standings\DTOs\DeductionInput;
 use App\Features\Standings\DTOs\StandingEventInput;
+use App\Features\Standings\DTOs\StandingTeamInput;
 use App\Features\Standings\DTOs\TieDecisionInput;
 
 final readonly class StandingsInputHasher
@@ -30,17 +31,39 @@ final readonly class StandingsInputHasher
         $canonical = [
             'engine' => self::VERSION,
             'view' => $input->view->value,
-            'departments' => $this->departments($input->departments),
+            'departments' => $this->teams($input->teams),
             'events' => $this->events($input->events),
             'rules' => $this->rules($input->rules),
             'tie_decisions' => $this->decisions($input->tieDecisions),
         ];
+
+        if ($input->deductions !== []) {
+            $canonical['deductions'] = $this->deductions($input->deductions);
+        }
 
         if (! $input->scoring->isPercentage()) {
             return $canonical;
         }
 
         return $canonical + ['overall_scoring' => $this->scoring($input->scoring)];
+    }
+
+    /**
+     * @param  array<int, DeductionInput>  $deductions
+     * @return list<array{id: int, event_id: int, team_id: int, points_tenths: int}>
+     */
+    private function deductions(array $deductions): array
+    {
+        $sorted = array_values($deductions);
+
+        usort($sorted, static fn (DeductionInput $left, DeductionInput $right): int => $left->id <=> $right->id);
+
+        return array_map(static fn (DeductionInput $deduction): array => [
+            'id' => $deduction->id,
+            'event_id' => $deduction->eventId,
+            'team_id' => $deduction->teamId,
+            'points_tenths' => $deduction->pointsTenths,
+        ], $sorted);
     }
 
     /**
@@ -63,23 +86,23 @@ final readonly class StandingsInputHasher
     }
 
     /**
-     * @param  array<int, StandingDepartmentInput>  $departments
+     * @param  array<int, StandingTeamInput>  $teams
      * @return list<array<string, mixed>>
      */
-    private function departments(array $departments): array
+    private function teams(array $teams): array
     {
-        $sorted = array_values($departments);
+        $sorted = array_values($teams);
 
-        usort($sorted, static fn (StandingDepartmentInput $left, StandingDepartmentInput $right): int => $left->id <=> $right->id);
+        usort($sorted, static fn (StandingTeamInput $left, StandingTeamInput $right): int => $left->id <=> $right->id);
 
-        return array_map(static fn (StandingDepartmentInput $department): array => [
-            'id' => $department->id,
-            'code' => $department->code,
-            'name' => $department->name,
-            'team_name' => $department->teamName,
-            'color_fill' => $department->colorFill,
-            'color_text' => $department->colorText,
-            'color_outline' => $department->colorOutline,
+        return array_map(static fn (StandingTeamInput $team): array => [
+            'id' => $team->id,
+            'code' => $team->code,
+            'name' => $team->name,
+            'team_name' => $team->squadName,
+            'color_fill' => $team->colorFill,
+            'color_text' => $team->colorText,
+            'color_outline' => $team->colorOutline,
         ], $sorted);
     }
 
@@ -101,7 +124,7 @@ final readonly class StandingsInputHasher
             'tie_policy' => $event->tiePolicy->value,
             'forfeit_policy' => $event->forfeitPolicy->value,
             'points_table' => $this->pairs($event->tenthsByRank),
-            'department_by_entry' => $this->pairs($event->departmentByEntry),
+            'department_by_entry' => $this->pairs($event->teamByEntry),
             'version_id' => $event->versionId,
             'version_number' => $event->versionNumber,
             'corrected' => $event->corrected,
@@ -175,13 +198,13 @@ final readonly class StandingsInputHasher
         usort($sorted, static fn (TieDecisionInput $left, TieDecisionInput $right): int => $left->id <=> $right->id);
 
         return array_map(static function (TieDecisionInput $decision): array {
-            $departmentIds = array_values($decision->departmentIds);
+            $teamIds = array_values($decision->teamIds);
 
-            sort($departmentIds);
+            sort($teamIds);
 
             return [
                 'id' => $decision->id,
-                'department_ids' => $departmentIds,
+                'department_ids' => $teamIds,
                 'decided_order' => array_values($decision->decidedOrder),
             ];
         }, $sorted);

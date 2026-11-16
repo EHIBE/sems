@@ -15,10 +15,10 @@ it('lets every staff role view and list editions', function (Role $role, bool $a
     expect($policy->viewAny($actor))->toBe($allowed)
         ->and($policy->view($actor))->toBe($allowed);
 })->with([
-    'jpg_admin' => [Role::JpgAdmin, true],
-    'ssg_officer' => [Role::SsgOfficer, true],
-    'coa_member' => [Role::CoaMember, true],
-    'tvp_staff' => [Role::TvpStaff, true],
+    'admin' => [Role::Admin, true],
+    'organizer' => [Role::Organizer, true],
+    'tabulator' => [Role::Tabulator, true],
+    'publication' => [Role::Publication, true],
     'volunteer' => [Role::Volunteer, false],
 ]);
 
@@ -33,16 +33,16 @@ it('lets only SSG officers and JPG admins create, update, activate, close and se
         ->and($policy->close($actor))->toBe($allowed)
         ->and($policy->select($actor))->toBe($allowed);
 })->with([
-    'jpg_admin' => [Role::JpgAdmin, true],
-    'ssg_officer' => [Role::SsgOfficer, true],
-    'coa_member' => [Role::CoaMember, false],
-    'tvp_staff' => [Role::TvpStaff, false],
+    'admin' => [Role::Admin, true],
+    'organizer' => [Role::Organizer, true],
+    'tabulator' => [Role::Tabulator, false],
+    'publication' => [Role::Publication, false],
     'volunteer' => [Role::Volunteer, false],
 ]);
 
 it('accepts the actor data object as well as an actor', function (): void {
     $policy = new EditionPolicy;
-    $data = new ActorData(ActorKind::User, 4, Role::SsgOfficer, 'Officer');
+    $data = new ActorData(ActorKind::User, 4, Role::Organizer, 'Officer');
 
     expect($policy->viewAny($data))->toBeTrue()
         ->and($policy->update($data))->toBeTrue();

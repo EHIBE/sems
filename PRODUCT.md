@@ -8,10 +8,10 @@ web
 
 ## Users
 
-- **Volunteers** from the SSG Volunteering Committee enter results at the venues. They use their own phones, often in midday sun on weak 4G, standing up, one-handed, with a paper score sheet in the other hand.
+- **Volunteers** enter results at the venues. COA creates their accounts and assigns them to events (D63). They use their own phones, often in midday sun on weak 4G, standing up, one-handed, with a paper score sheet in the other hand.
 - **Judges** score judged events (rubric events such as pageants and performances). They are guests with little patience for technology, and they sign in with a handle and a six-digit PIN.
-- **COA** (Commission on Audit) is the only verifier. Members work at a command table on a laptop or tablet, approving, rejecting and correcting results under time pressure.
-- **SSG** (Supreme Student Government) runs events, points, schedules, volunteers and settings from a desk.
+- **COA** (Commission on Audit) is the only verifier, and it manages the volunteers. Members work at a command table on a laptop or tablet, approving, rejecting and correcting results under time pressure.
+- **SSG** (Supreme Student Government) runs events, points, schedules and settings from a desk.
 - **TVP** (The Voice Publication) is the student publication. Staff watch the live feed from a desk and post verified results first.
 - **JPG** (Junior Programmers Group) builds and administers the system and watches its health.
 - **Students and the crowd** follow the standings on their phones and on TV screens around the campus, without signing in.
@@ -28,7 +28,8 @@ A result has one path: volunteer or judge, then COA verification, then a delayed
 
 - Five departments compete: BC Red Lions, CEAS Black Manta Rays, CEAT Orange Foxes, CHS White Wolves and SHS Yellow Tamaraws. Department colours are data, not interface chrome.
 - Events are sports, academic, socio-cultural and Hiyas ng NDDU events. Only the final ranking of an event moves the standings. Round results carry no points.
-- Surfaces: four Filament panels (`/jpg`, `/ssg`, `/coa`, `/tvp`), the volunteer app (`/volunteer`) and judge app (`/judge`) as offline-capable PWAs, and the public standings page (`/`) with a TV mode for screens.
+- Roles and panels have general names (D55): admin (JPG), organizer (SSG), tabulator (COA) and publication (TVP), plus a super administrator who edits branding (D57). The competing teams are NDDU's departments (D56). The names, logos and accents NDDU sees are branding settings, seeded with the NDDU values (D58).
+- Surfaces: four Filament panels (`/admin`, `/organizer`, `/tabulator`, `/publication`; `/jpg`, `/ssg`, `/coa`, `/tvp` until SEMS-33), the volunteer app (`/volunteer`) and judge app (`/judge`) as offline-capable PWAs, the public standings page (`/`) with a TV mode for screens, and the read-only public schedule page (`/schedule`).
 - Volunteers work offline first: results wait in an outbox on the phone and are sent when a signal returns. Paper score sheets are photographed as audit evidence.
 - A rehearsal edition with fake data is used for training and never reaches the public page.
 
@@ -45,7 +46,7 @@ A result has one path: volunteer or judge, then COA verification, then a delayed
 ## Brand Commitments
 
 - Name: "Scoring and Event Monitoring System", short name SEMS (D47). App names: "SEMS Volunteer" and "SEMS Judge".
-- Interface chrome is NDDU green and gold (D16, UX-05). Filament panels keep NDDU green `#0B5D33` as their primary colour. Each panel carries its organisation colour as a 4 px top bar and its organisation logo on a white bib plate in the green header band (UX-06).
+- Interface chrome is NDDU green and gold (D16, UX-05). Filament panels keep NDDU green `#0B5D33` as their primary colour. Each panel carries its organisation colour (a branding accent since SEMS-33) as a 4 px top bar and its organisation logo on a white bib plate in the green header band (UX-06).
 - The NDDU seal and the SSG, COA, TVP and JPG logos are organisation marks with permission for use (OI-51, confirmed by the owner for the public page). They appear as organisation marks, never as the SEMS mark.
 - A SEMS mark of its own is the favicon, app icon, wordmark and panel brand (D48).
 - Voice: plain, direct and specific to intramurals, results and verification. No generic marketing copy.

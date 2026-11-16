@@ -130,7 +130,7 @@ final readonly class RecomputeStandingsAction
                 'view' => $view->value,
                 'snapshot_id' => $snapshot->id,
                 'inputs_hash' => $inputsHash,
-                'departments' => count($result->rows),
+                'teams' => count($result->rows),
                 'events_counted' => count($result->events),
             ],
         ));

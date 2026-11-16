@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Notifications\Support;
 
 use App\Features\Events\Events\ScheduleChanged;
-use App\Features\Health\Events\JpgAlertRaised;
+use App\Features\Health\Events\AdminAlertRaised;
 use App\Features\Judging\Events\JudgeRoundLocked;
 use App\Features\Judging\Events\JudgeUnlocked;
 use App\Features\Judging\Events\RoundTabulated;
@@ -46,7 +46,7 @@ final class NotifiedEvents
             TabulationBlocked::class,
             ScheduleChanged::class,
             ReleaseCompleted::class,
-            JpgAlertRaised::class,
+            AdminAlertRaised::class,
         ];
     }
 }

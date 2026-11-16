@@ -1,0 +1,91 @@
+# SSG guide
+
+For Supreme Student Government officers who set up and run the edition. In the system your role is called **organizer** and your panel the organizer panel, shown with the SSG label and logo.
+
+## What you do
+
+You own the setup: the edition, the events and their schedule, the points tables, how the overall standings are totalled, the tie rules, the judges and the public release delay. COA manages the volunteer accounts and assigns volunteers to events. During the event you watch results come in and announce changes. You do not verify results. That is COA's job.
+
+## Getting in
+
+Sign in at `/organizer` with the email and password JPG gave you. You change the password the first time. The panel opens on the dashboard, with **Awaiting results** first. The edition switcher at the top chooses which edition you are working in.
+
+## The screens
+
+| Menu | Screen | What it is for |
+|---|---|---|
+| Verification | **COA activity** | What COA has approved, corrected or rejected |
+| Results | **Standings** | Official and projected (unverified, labelled) standings. In a percentage edition each department also has an **Overall score** |
+| Results | **Result monitor** | Every result and where it is on the path Sent, Verified, Released |
+| Events | **Events** | Each event with its **Entries**, **Points table** and **Sessions** tabs, and an optional release delay override |
+| Events | **Rounds** | Rounds inside an event |
+| Events | **Sessions calendar** | The schedule |
+| Judging | **Judging setup** | Method, criteria, weights and scale per judged event, and the **Judges** tab |
+| Judging | **Judging progress** | Which judges have locked. **Request unlock** asks COA to unlock a judge |
+| Judging | **Unlock requests** | The requests you made and COA's answers |
+| Directory | **Teams**, **Categories**, **Venues** | Reference data. A team is a department. A saved change to a team's names or colours, or to a category name, shows at once on every staff screen and on the public page |
+| Edition | **Editions** | Create, activate and close an edition, set its **Release delay**, and create a rehearsal edition |
+| Edition | **Overall scoring** | How the overall standings are totalled: **Accumulated points** or **Percentage-based**, and the category weights |
+| Edition | **Tie-break rules** | The order of rules that separates departments with equal points |
+| System | **Privacy notice** | The notice staff, volunteers and judges see. **The apps cannot be used while it is empty** |
+
+## Exporting a table
+
+Most tables have an **Export** button at the top right. Choose CSV, Excel or PDF and press **Download**. The file holds exactly what the table shows now, with your filters, search and sort, for the current edition. A PDF has the organisation logo, the edition, the time it was made and page numbers, ready to print. Projected and rehearsal figures carry a **PROJECTED, NOT OFFICIAL** or **REHEARSAL** band. Every export is written to the audit log. You can export at most 10 files a minute. You can export the standings, judging progress, events, the session calendar, rounds, teams, categories and venues. **Result sheet** on a row of the result monitor exports that result with its ranking and every decision.
+
+## Setting up the edition
+
+1. Write the **Privacy notice** first.
+2. Check the teams (the departments), categories and venues.
+3. Create each event with its sessions and entries. A saved session is public at once on the schedule page (`/schedule`) after the page cache of about a minute, with its date, time, venue and the teams entered in the event. Check the times and venue before you save. A changed time or venue shows a Rescheduled tag there.
+4. Enter the **Points table** of every scored event. Once an event's final result is approved, its points table and scoring rules are locked for the edition.
+5. Choose the overall scoring method on **Overall scoring** (see below). Do it before COA approves the first result, because it locks then.
+6. Set up each judged event: method, criteria with weights that total 100, and the scale. Add the judges. Each PIN is shown **once**: print or copy it before you close the window.
+7. Tell COA which events need volunteers. COA creates the volunteer accounts and assigns each volunteer to their events.
+8. Set the edition's release delay (120 minutes unless you change it).
+
+## Choosing how the standings are totalled
+
+Each edition uses one of two methods. The **Editions** list shows which one in its **Overall scoring** column.
+
+| Method | How the overall order is decided |
+|---|---|
+| **Accumulated points** (the default) | Every department's points from every event are added up. The most points leads. A category with big points tables, such as Sports, weighs more than one with small tables |
+| **Percentage-based** | Each category is worth a share of 100 percent that you choose, for example Sports 25, Academic 25, Socio-Cultural 25 and Hiyas 25. The department with the most points in a category earns that category's whole share, and every other department earns a part of it in proportion to its points. The shares are added up into an overall score out of 100 |
+
+To use **Percentage-based**:
+
+1. Open **Overall scoring** and choose **Percentage-based**.
+2. Under **Category weights**, add a line for every category and type its weight. Every category that has a scored event must have a weight. A category with no scored event may have one, and adds nothing until it has results.
+3. Watch the **Total** line. The weights must add up to exactly 100.00, each between 0.01 and 100 with at most two decimals. A weight of 0 is not accepted.
+4. Save. The staff standings change at once. The public page changes at the next release of a result, not at the save. The same goes for the tie-break rules.
+
+Choosing **Accumulated points** again removes the weights. While the edition is percentage-based, an event cannot be scored in a category without a weight, and a category that carries a weight cannot be deleted.
+
+**It locks.** Once COA approves the first final result of the edition, the method and the weights cannot be changed by anyone, and the page shows **Locked**. Settle them before the first approval. The exact percentage formula, and whether anyone may change it after the lock, are still to be confirmed by SSG and COA. Saving the tie-break rules also updates the staff standings at once, and they do not lock.
+
+## Changing a team's look or a category name
+
+When you save a change to a team's code, name, squad name (for example "Red Lions") or colours, or rename a category:
+
+- Every staff screen shows it at once.
+- The public page and TV mode show it at once too, once the edition has released a result. Points, ranks and medals stay exactly as they were, and no result is released by the save.
+- A closed edition keeps its old look. Its record never changes.
+- If you see "The public ranking was released while saving. Nothing was saved, try again.", a release happened at the same moment. Save again.
+
+## During the event
+
+- Watch **Awaiting results** and the **Result monitor**.
+- Announce corrections when COA reopens a result.
+- Reset a judge's PIN from **Judging setup** when a judge is locked out. The PIN card says until when the judge can sign in. If it says sign-in has ended, the event is over and the new PIN cannot sign in.
+- Nobody changes standings by hand. If something looks wrong, tell COA.
+
+## Closing the edition
+
+Close it from **Editions** only when every approved result has been published. The system refuses to close while results wait for release, and says how many. A result the tabulator verified without publishing (**Not published** in the result monitor) also blocks the close until the tabulator publishes it.
+
+## Before the event
+
+A 30-minute walkthrough on the rehearsal edition. To work the event you must set up one event there from scratch.
+
+Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md), [10-judging-rules.md](../10-judging-rules.md), [16-ux-and-ui.md](../16-ux-and-ui.md) (Overall scoring page), [23-runbook.md](../23-runbook.md) (closing the edition, INC-03), [24-training-and-handover.md](../24-training-and-handover.md), D44, D46, D51, D52, FR-PUB-014, FR-SET-010, OI-90, OI-99 to OI-102, D64, FR-PUB-015.

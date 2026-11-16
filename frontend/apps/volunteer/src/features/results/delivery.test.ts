@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vite-plus/test';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { branding } from '../../shared/branding';
 import type { QueueRow } from '../outbox/queueRows';
 import { describeDelivery, latestDelivery } from './delivery';
 
@@ -74,5 +75,30 @@ describe('delivery on the sent screen', () => {
             'forfeit',
         );
         expect(latestDelivery(rows, 'result', 99, 'final')).toBeNull();
+    });
+});
+
+describe('delivery with another branding', () => {
+    const nddu = branding.value;
+
+    afterEach(() => {
+        branding.value = nddu;
+    });
+
+    it('names the branded tabulator', () => {
+        branding.value = {
+            ...nddu,
+            panels: {
+                ...nddu.panels,
+                tabulator: { ...nddu.panels.tabulator, label: 'Audit Desk' },
+            },
+        };
+
+        expect(describeDelivery('sent', true, 'result').heading).toBe(
+            'Sent to Audit Desk',
+        );
+        expect(describeDelivery('sent', true, 'result').detail).toBe(
+            'Audit Desk has your result.',
+        );
     });
 });

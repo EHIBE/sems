@@ -20,7 +20,7 @@ final class FeatureMap
         'Standings' => ['Submissions', 'Events', 'Editions', 'Scoring'],
         'PublicRanking' => ['Standings', 'Submissions', 'Editions', 'Directory', 'Settings', 'Audit'],
         'Notifications' => ['Accounts', 'Settings', 'Editions', 'Events', 'Judging'],
-        'Reporting' => [],
+        'Reporting' => ['Editions'],
         'Health' => ['Submissions', 'Editions'],
     ];
 
@@ -28,7 +28,7 @@ final class FeatureMap
 
     private const array READ_SIDE = ['Reporting'];
 
-    private const array INTERNAL_NAMESPACES = ['Api', 'Filament', 'Listeners', 'Models', 'Policies', 'Providers'];
+    private const array INTERNAL_NAMESPACES = ['Api', 'Listeners', 'Models', 'Policies', 'Providers'];
 
     private const array PUBLIC_NAMESPACES = ['Actions', 'Contracts', 'DTOs', 'Enums', 'Events', 'Exceptions'];
 

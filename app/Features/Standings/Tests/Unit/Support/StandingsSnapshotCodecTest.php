@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use App\Features\Editions\Enums\OverallScoringMethod;
+use App\Features\Standings\DTOs\ComputeStandingsInput;
 use App\Features\Standings\DTOs\ComputeStandingsResult;
+use App\Features\Standings\DTOs\DeductionInput;
 use App\Features\Standings\Exceptions\CorruptSnapshotException;
 use App\Features\Standings\Support\StandingsSnapshotCodec;
 use App\Features\Standings\Tests\Support\Scene;
@@ -22,7 +24,9 @@ function standingsCodecResult(): ComputeStandingsResult
         previous: [Scene::BC => 1, Scene::CEAT => 2, Scene::CEAS => 3, Scene::SHS => 4, Scene::CHS => 5],
     );
 
-    return Scene::compute($events);
+    $base = Scene::input($events);
+
+    return Scene::engine()->execute(new ComputeStandingsInput($base->view, $base->teams, $base->events, $base->rules, [], $base->scoring, [new DeductionInput(1, 4, Scene::CEAT, 30)]));
 }
 
 /**
@@ -121,8 +125,9 @@ it('stores the payload as plain json values only', function (): void {
 it('reads a valid hand-written payload', function (): void {
     $decoded = (new StandingsSnapshotCodec)->decode(standingsCodecPayload([standingsCodecRow()], [standingsCodecEvent(['released_at' => '2026-12-14T06:00:00+00:00'])]));
 
-    expect($decoded->rows[0]->departmentCode)->toBe('BC');
+    expect($decoded->rows[0]->teamCode)->toBe('BC');
     expect($decoded->rows[0]->lines[0]->pointsTenths)->toBe(100);
+    expect($decoded->rows[0]->lines[0]->deductedTenths)->toBe(0);
     expect($decoded->events[0]->releasedAt?->equalTo(CarbonImmutable::parse('2026-12-14 06:00:00', 'UTC')))->toBeTrue();
 });
 
@@ -141,9 +146,28 @@ it('turns a percentage-based result into a version 2 payload and back without lo
     $payload = $codec->encode($result);
     $stored = json_decode(json_encode($payload, JSON_THROW_ON_ERROR), true, 512, JSON_THROW_ON_ERROR);
 
-    expect($payload['schema_version'])->toBe(2);
+    expect($payload['schema_version'])->toBe(StandingsSnapshotCodec::SCHEMA_VERSION);
     expect($payload['scoring_method'])->toBe('percentage');
     expect($codec->decode(is_array($stored) ? $stored : []))->toEqual($result);
+});
+
+it('writes version 3 rows and ranks under team keys', function (): void {
+    $payload = (new StandingsSnapshotCodec)->encode(standingsCodecResult());
+    $encoded = json_encode($payload, JSON_THROW_ON_ERROR);
+
+    expect($payload['schema_version'])->toBe(3)
+        ->and($encoded)->toContain('"team_id":', '"team_code":', '"team_name":', '"squad_name":')
+        ->and($encoded)->not->toContain('department');
+});
+
+it('reads a version 2 payload stored under department keys', function (): void {
+    $payload = ['schema_version' => 2, 'scoring_method' => 'accumulated', 'rows' => [standingsCodecRow(['score_hundredths' => null, 'category_scores' => []])], 'events' => [standingsCodecEvent()]];
+    $decoded = (new StandingsSnapshotCodec)->decode($payload);
+
+    expect($decoded->rows[0]->teamId)->toBe(1)
+        ->and($decoded->rows[0]->teamName)->toBe('Business College')
+        ->and($decoded->rows[0]->squadName)->toBe('Red Lions')
+        ->and($decoded->events[0]->ranks[0]->teamCode)->toBe('BC');
 });
 
 it('refuses a version 2 payload without a scoring method', function (): void {
@@ -172,6 +196,7 @@ it('names the damaged part of a payload', function (string $damage, string $path
         'line' => standingsCodecPayload([standingsCodecRow(['lines' => ['no']])], []),
         'status' => standingsCodecPayload([standingsCodecRow(['lines' => [standingsCodecLine(['status' => 'lost'])]])], []),
         'medal' => standingsCodecPayload([standingsCodecRow(['lines' => [standingsCodecLine(['medal' => 'platinum'])]])], []),
+        'deducted' => standingsCodecPayload([standingsCodecRow(['lines' => [standingsCodecLine(['deducted_tenths' => '3.0'])]])], []),
         'date' => standingsCodecPayload([], [standingsCodecEvent(['released_at' => 'not a date at all'])]),
         'ranks' => standingsCodecPayload([], [standingsCodecEvent(['ranks' => null])]),
         'rows' => ['schema_version' => StandingsSnapshotCodec::SCHEMA_VERSION, 'events' => []],
@@ -187,6 +212,7 @@ it('names the damaged part of a payload', function (string $damage, string $path
     'a line that is not an object' => ['line', 'snapshot.rows[0].lines[0]'],
     'a status that does not exist' => ['status', 'snapshot.rows[0].lines[0].status'],
     'a medal that does not exist' => ['medal', 'snapshot.rows[0].lines[0].medal'],
+    'a deduction that is not a number' => ['deducted', 'snapshot.rows[0].lines[0].deducted_tenths'],
     'a release time that is not a date' => ['date', 'events.released_at'],
     'ranks that are not a list' => ['ranks', 'snapshot.events[0].ranks'],
     'no rows at all' => ['rows', 'snapshot.rows'],

@@ -74,7 +74,7 @@ final class Shuffle
     {
         return new ComputeStandingsInput(
             $input->view,
-            $this->list($input->departments),
+            $this->list($input->teams),
             $this->list(array_map($this->event(...), $input->events)),
             $this->list($input->rules),
             $this->list($input->tieDecisions),
@@ -91,7 +91,7 @@ final class Shuffle
             tiePolicy: $event->tiePolicy,
             forfeitPolicy: $event->forfeitPolicy,
             tenthsByRank: $this->keyed($event->tenthsByRank),
-            departmentByEntry: $this->keyed($event->departmentByEntry),
+            teamByEntry: $this->keyed($event->teamByEntry),
             versionId: $event->versionId,
             versionNumber: $event->versionNumber,
             corrected: $event->corrected,

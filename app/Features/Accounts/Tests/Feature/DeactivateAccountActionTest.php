@@ -36,26 +36,26 @@ it('deactivates a volunteer and ends every token and session at once', function 
     Support::get('/api/v1/me', $bystanderToken)->assertOk();
     Support::post('/api/v1/auth/volunteer/login', ['username' => 'vic', 'password' => 'password'])->assertUnauthorized();
 })->with([
-    'ssg officer' => [Role::SsgOfficer],
-    'jpg administrator' => [Role::JpgAdmin],
+    'tabulator' => [Role::Tabulator],
+    'admin' => [Role::Admin],
 ]);
 
-it('lets a jpg administrator deactivate a staff account and closes the panel to it', function (): void {
-    $admin = Support::userWithRole(Role::JpgAdmin);
-    $coa = User::factory()->coaMember()->create();
-    Support::startSession($coa);
+it('lets a admin deactivate a staff account and closes the panel to it', function (): void {
+    $admin = Support::userWithRole(Role::Admin);
+    $organizer = User::factory()->organizer()->create();
+    Support::startSession($organizer);
 
-    app(DeactivateAccountAction::class)->execute($admin->toActorData(), new AccountTargetData($coa->id));
+    app(DeactivateAccountAction::class)->execute($admin->toActorData(), new AccountTargetData($organizer->id));
 
-    $panel = Panel::make()->id('coa');
+    $panel = Panel::make()->id('organizer');
 
-    expect($coa->refresh()->active)->toBeFalse()
-        ->and(Support::sessionCount($coa))->toBe(0)
-        ->and($coa->canAccessPanel($panel))->toBeFalse();
+    expect($organizer->refresh()->active)->toBeFalse()
+        ->and(Support::sessionCount($organizer))->toBe(0)
+        ->and($organizer->canAccessPanel($panel))->toBeFalse();
 });
 
 it('records the deactivation with the reason', function (): void {
-    $officer = Support::userWithRole(Role::SsgOfficer);
+    $officer = Support::userWithRole(Role::Tabulator);
     $volunteer = User::factory()->volunteer()->create();
 
     app(DeactivateAccountAction::class)->execute($officer->toActorData(), new AccountTargetData($volunteer->id, 'Left the committee'));
@@ -83,25 +83,27 @@ it('refuses the roles that may not deactivate the account and audits the denial'
         ->and(Support::audit('auth.denied'))->toHaveCount(1)
         ->and(Support::audit('account.deactivated'))->toBe([]);
 })->with([
-    'ssg officer on staff' => [Role::SsgOfficer, Role::CoaMember],
-    'ssg officer on jpg administrator' => [Role::SsgOfficer, Role::JpgAdmin],
-    'coa member on volunteer' => [Role::CoaMember, Role::Volunteer],
-    'tvp staff on volunteer' => [Role::TvpStaff, Role::Volunteer],
+    'tabulator on staff' => [Role::Tabulator, Role::Organizer],
+    'tabulator on admin' => [Role::Tabulator, Role::Admin],
+    'tabulator on super admin' => [Role::Tabulator, Role::SuperAdmin],
+    'organizer on volunteer' => [Role::Organizer, Role::Volunteer],
+    'publication staff on volunteer' => [Role::Publication, Role::Volunteer],
     'volunteer on volunteer' => [Role::Volunteer, Role::Volunteer],
-    'coa member on staff' => [Role::CoaMember, Role::TvpStaff],
+    'organizer on staff' => [Role::Organizer, Role::Publication],
 ]);
 
 it('refuses to deactivate the own account', function (): void {
-    $admin = Support::userWithRole(Role::JpgAdmin);
+    $admin = Support::userWithRole(Role::Admin);
 
     expect(fn () => app(DeactivateAccountAction::class)->execute($admin->toActorData(), new AccountTargetData($admin->id)))
         ->toThrow(ForbiddenAccountOperationException::class, 'You cannot deactivate your own account.');
 
-    expect($admin->refresh()->active)->toBeTrue();
+    expect($admin->refresh()->active)->toBeTrue()
+        ->and(Support::audit('auth.denied'))->toHaveCount(1);
 });
 
 it('does nothing for an account that is already inactive', function (): void {
-    $officer = Support::userWithRole(Role::SsgOfficer);
+    $officer = Support::userWithRole(Role::Tabulator);
     $volunteer = User::factory()->volunteer()->inactive()->create();
 
     app(DeactivateAccountAction::class)->execute($officer->toActorData(), new AccountTargetData($volunteer->id));
@@ -110,14 +112,14 @@ it('does nothing for an account that is already inactive', function (): void {
 });
 
 it('does not find an account that does not exist', function (): void {
-    $officer = Support::userWithRole(Role::SsgOfficer);
+    $officer = Support::userWithRole(Role::Tabulator);
 
-    expect(fn () => app(DeactivateAccountAction::class)->execute($officer->toActorData(), new AccountTargetData(9999)))
+    expect(fn () => app(DeactivateAccountAction::class)->execute($officer->toActorData(), new AccountTargetData($officer->id + 1)))
         ->toThrow(ModelNotFoundException::class);
 });
 
 it('keeps the account active when the audit row cannot be written', function (): void {
-    $officer = Support::userWithRole(Role::SsgOfficer);
+    $officer = Support::userWithRole(Role::Tabulator);
     $volunteer = User::factory()->volunteer()->create();
     Support::token($volunteer);
     Support::startSession($volunteer);
@@ -155,8 +157,8 @@ it('reactivates an inactive account so the volunteer can sign in again', functio
         ->and($rows[0]['after'])->toBe(['active' => true])
         ->and($rows[0]['reason'])->toBe('Back for the finals');
 })->with([
-    'ssg officer' => [Role::SsgOfficer],
-    'jpg administrator' => [Role::JpgAdmin],
+    'tabulator' => [Role::Tabulator],
+    'admin' => [Role::Admin],
 ]);
 
 it('refuses reactivation by roles that may not manage the account', function (Role $actorRole, Role $targetRole): void {
@@ -169,14 +171,14 @@ it('refuses reactivation by roles that may not manage the account', function (Ro
     expect($target->refresh()->active)->toBeFalse()
         ->and(Support::audit('auth.denied'))->toHaveCount(1);
 })->with([
-    'ssg officer on staff' => [Role::SsgOfficer, Role::CoaMember],
-    'coa member on volunteer' => [Role::CoaMember, Role::Volunteer],
-    'tvp staff on volunteer' => [Role::TvpStaff, Role::Volunteer],
+    'tabulator on staff' => [Role::Tabulator, Role::Organizer],
+    'organizer on volunteer' => [Role::Organizer, Role::Volunteer],
+    'publication staff on volunteer' => [Role::Publication, Role::Volunteer],
     'volunteer on volunteer' => [Role::Volunteer, Role::Volunteer],
 ]);
 
 it('does nothing when the account is already active', function (): void {
-    $officer = Support::userWithRole(Role::SsgOfficer);
+    $officer = Support::userWithRole(Role::Tabulator);
     $volunteer = User::factory()->volunteer()->create();
 
     app(ReactivateAccountAction::class)->execute($officer->toActorData(), new AccountTargetData($volunteer->id));

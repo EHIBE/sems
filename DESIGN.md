@@ -61,15 +61,15 @@ colors:
     judge-accent-hover: '#c58517'
     judge-accent-edge: '#8a5a0b'
     judge-accent-text: '#6b4500'
-    panel-jpg: '#6e0201'
-    panel-jpg-dark-ink: '#ec7a7a'
-    panel-ssg: '#ffc000'
-    panel-ssg-ink: '#8a5a0b'
-    panel-ssg-dark-ink: '#f3f1ea'
-    panel-coa: '#243e64'
-    panel-coa-dark-ink: '#7fa6db'
-    panel-tvp: '#63041c'
-    panel-tvp-dark-ink: '#ea8299'
+    panel-admin: '#6e0201'
+    panel-admin-dark-ink: '#ec7a7a'
+    panel-organizer: '#ffc000'
+    panel-organizer-ink: '#8a5a0b'
+    panel-organizer-dark-ink: '#f3f1ea'
+    panel-tabulator: '#243e64'
+    panel-tabulator-dark-ink: '#7fa6db'
+    panel-publication: '#63041c'
+    panel-publication-dark-ink: '#ea8299'
     rehearsal: '#fff4db'
     rehearsal-plate: '#fffaf0'
     rehearsal-ink: '#5c3b05'
@@ -235,16 +235,16 @@ components:
 
 SEMS is drawn as the infield of an athletics track. A committed band of NDDU green carries the brand on every surface: the public standings field and TV frame, the Filament panel header band, the panel login band and the volunteer and judge app headers. On it sit white painted lane lines and white bib plates with four pin holes, and the departments race as bibs. Everything outside the infield is a quiet ground (white or a faintly green-tinted grey in light, near-black green in dark) with lists separated by one-pixel lane rules instead of cards. Gold is spent on one thing: the leader on the public page, or the next thing to do on a working screen.
 
-The world lands in two modes. The public page at `/` is a reading surface for a crowd on phones and for TV screens across a gym: the five lanes come first, set in Big Shoulders Display numerals, with the bib placed along its lane by its share of the leader's points. The four staff panels and the two PWAs are operating surfaces: the world shows in the header band, the lane rules, the bib chips and the result path, and stock controls (Filament's, and the `@sems/ui` kit's) do the work. The world lends palette, type and one signature move per surface, never the layout of a working screen.
+The world lands in two modes. The public pages at `/` and `/schedule` are reading surfaces for a crowd on phones (and, at `/`, for TV screens across a gym): the five lanes come first, set in Big Shoulders Display numerals, with the bib placed along its lane by its share of the leader's points. The four staff panels and the two PWAs are operating surfaces: the world shows in the header band, the lane rules, the bib chips and the result path, and stock controls (Filament's, and the `@sems/ui` kit's) do the work. The world lends palette, type and one signature move per surface, never the layout of a working screen.
 
-The build is the source of every value below. Token files: `frontend/packages/ui/src/palette.css` (all `--sems-*` colours for the public page and both PWAs, light, dark by preference and dark by choice), `frontend/packages/ui/src/tokens.css` (Tailwind mapping, radii, shadows, type, motion, tap size), `resources/js/components/public/public-theme.css` (public page), `resources/css/filament/panel/theme.css` (the panel subset) and `app/Shared/Filament/StaffPanel.php` with `PanelAccent.php` (per-panel organisation accents). Narrative and mark detail live in `docs/16-ux-and-ui.md`, section "The Infield design (SEMS-15)".
+The build is the source of every value below. Token files: `frontend/packages/ui/src/palette.css` (all `--sems-*` colours for the public page and both PWAs, light, dark by preference and dark by choice), `frontend/packages/ui/src/tokens.css` (Tailwind mapping, radii, shadows, type, motion, tap size), `resources/js/components/public/public-theme.css` (public page), `resources/css/filament/panel/theme.css` (the panel subset) and `app/Filament/Components/Panel/StaffPanel.php` with `PanelAccent.php` (per-panel organisation accents). Narrative and mark detail live in `docs/16-ux-and-ui.md`, section "The Infield design (SEMS-15)".
 
 **Key Characteristics:**
 
 - NDDU green infield as the one committed colour field, white lane lines and bib plates on it.
 - Gold reserved for the leader or the next action.
 - Lists ruled by 1 px lane lines, not stacked cards.
-- Bib plates with four pin holes carry department codes and organisation logos.
+- Bib plates with four pin holes carry team codes and organisation logos.
 - Three-checkpoint result path: Sent, Verified, Released.
 - System type in the apps, Inter in the panels, Big Shoulders Display on the public page only.
 - Light and dark from one token set, both contrast-tested.
@@ -255,7 +255,7 @@ One green field, one gold signal, and a quiet green-grey ground for everything e
 
 ### Primary
 
-- **NDDU Infield Green** (`infield`, also `primary`): the committed band and field. Public header and standings field, panel header band, login band, PWA header, primary buttons in the volunteer app, completed result-path checkpoints. Darkens to **Night Infield** (`dark-infield`) as a field in dark mode, while `primary` lifts to **Track Light Green** (`dark-primary`) so actions and text stay legible on the dark ground.
+- **NDDU Infield Green** (`infield`, also `primary`): the committed band and field. Public header and standings field, panel header band, login band, PWA header, completed result-path checkpoints. Darkens to **Night Infield** (`dark-infield`) as a field in dark mode, while `primary` lifts to **Track Light Green** (`dark-primary`) so actions and text stay legible on the dark ground.
 - **Deep Infield** (`infield-deep`, `dark-infield-deep`): the PWA header's bottom edge, the TV-mode exit button, primary hover.
 - **Infield Ink and Muted Infield** (`infield-ink`, `infield-muted`, `dark-infield-muted`): text on the green, the muted one for stamps, subtitles and secondary lane text.
 - **Painted Lane Line** (`infield-line`): white rules on the infield. The panel band uses a 28% white version of it (`rgb(255 255 255 / 0.28)`).
@@ -268,8 +268,9 @@ One green field, one gold signal, and a quiet green-grey ground for everything e
 ### Tertiary
 
 - **Bib White** (`bib`, `dark-bib`) with **Bib Ink** (`bib-ink`, `dark-bib-ink`): bib plates and organisation-logo plates. In dark mode the plate becomes a soft off-white (`dark-bib`) rather than pure white.
-- **Organisation accents** (`panel-jpg`, `panel-ssg`, `panel-coa`, `panel-tvp`): each panel's 4 px top bar and its active-navigation ink, from `StaffPanel::accent()`. Each has its own ink for text: SSG's yellow (`panel-ssg`) is drawn only as a bar; its text ink is `panel-ssg-ink` in light and `panel-ssg-dark-ink` in dark. The dark inks (`panel-*-dark-ink`) were lifted so text reaches 4.5:1 on the dark sidebar.
-- **Judge Gold** (`judge-accent`, `-hover`, `-edge`, `-text`): the judge app's `data-app="judge"` accent. The volunteer app's accent is the infield green.
+- **Organisation accents** (`panel-admin`, `panel-organizer`, `panel-tabulator`, `panel-publication`): each panel's 4 px top bar and its active-navigation ink, from `StaffPanel::accent()`. Since SEMS-33 the four values per panel (accent, light ink, dark ink, dark tint) are branding settings that a super administrator can change on the Branding page (D58); the values here are the defaults and the NDDU seed, where admin is JPG, organizer SSG, tabulator COA and publication TVP. Each has its own ink for text: SSG's yellow (`panel-organizer`) is drawn only as a bar; its text ink is `panel-organizer-ink` in light and `panel-organizer-dark-ink` in dark. The dark inks (`panel-*-dark-ink`) were lifted so text reaches 4.5:1 on the dark sidebar.
+- **Judge Gold** (`judge-accent`, `-hover`, `-edge`, `-text`): the judge app's `data-app="judge"` accent.
+- **Tabulator Navy** (`app-accent`, `-hover`, `-edge`, `-text` under `data-app="volunteer"`): the volunteer app's accent since SEMS-44 (D63), the COA panel accent `#243E64` with hover and edge `#1B2F4C`, soft `#E7EDF6`; in dark mode `#7FA6DB`, hover `#9DBBE4`, edge and text `#A9C4E8`, soft `#16233A`. Primary buttons, selected ranks, the active nav item and completed checkpoints in the volunteer app. The header band stays infield green, so the app still reads as SEMS. Hard-coded in `palette.css` because `GET /api/v1/branding` carries no accents (D58).
 
 ### Neutral
 
@@ -293,7 +294,7 @@ Soft pairs, each `-ink` on its own `-bg`, all tested at 4.5:1: `success-*`, `war
 
 **The Field Rule.** The infield green is spent on the band and the field. Below it the ground is quiet; colour there is status, data or the one gold signal.
 
-**The Data Colour Rule.** Department colours are data, never chrome: a stripe on a public bib plate or a swatch dot on a bib chip, always next to the department code and team name.
+**The Data Colour Rule.** Team (department) colours are data, never chrome: a stripe on a public bib plate or a swatch dot on a bib chip, always next to the team code and squad name.
 
 **The Bar Not Text Rule.** An organisation accent is drawn as the panel's 4 px top bar. Text in an organisation's colour uses that panel's ink, so SSG yellow never sets type.
 
@@ -317,15 +318,19 @@ Soft pairs, each `-ink` on its own `-bg`, all tested at 4.5:1: `success-*`, `war
 
 ### Named Rules
 
-**The One Display Face Rule.** Big Shoulders Display appears on the public page only, for numerals, team names, the clock and headings. The PWAs stay on the system stack, the panels on Filament's Inter, and body copy on the public page stays on the system stack.
+**The One Display Face Rule.** Big Shoulders Display appears on the public page and, since SEMS-50, in the judge app, for numerals, team names, the clock and headings. The volunteer app stays on the system stack, the panels on Filament's Inter, and body copy on the public page stays on the system stack.
 
 **The Tabular Rule.** Every score, point total, rank, gap and time uses tabular figures.
 
 ## Layout
 
-The PWAs are one centred column (max 48rem, 16 px side padding, 24 px from 768 px) under a sticky infield header at least 56 px tall, with an optional sticky bottom navigation; safe-area insets are respected. Lists run edge to edge inside the column as lane rows.
+The PWAs are one centred column (max 48rem, 16 px side padding, 24 px from 768 px) under a sticky infield header at least 56 px tall, with an optional sticky bottom navigation; safe-area insets are respected. Lists run edge to edge inside the column as lane rows. Below 1024 px this is the whole layout, phones and tablets alike.
 
-The public page is centred at max 80rem with gutters of 16 px, 24 px from 640 px and 40 px from 1024 px. On phones the five lanes fill the first screen under the header and edition stamp. From 1024 px the field splits into an asymmetric two-column grid (0.85fr to 2.15fr, 4rem gap) with the heading block on the left and the lanes on the right; the recent-results section uses the same split with a sticky heading. Lanes share one subgrid so every lane's finish line sits at the same x. TV mode (`?tv=1`) is full-bleed infield with five lanes filling the viewport height and every size in `vh`.
+From 1024 px (D60) the PWAs have a laptop layout. The header row and the page widen to 72rem with 40 px gutters. When a screen has navigation, the shell becomes a grid: a 15rem side rail on the left (the same `nav` element as the bottom bar, raised surface, a 1 px rule on its inner edge, items sticky under the header) and the page column on the right; the bottom bar is gone, so one `nav` exists at every width. In the DOM the rail stays after `main`, so Tab reaches the page before the rail, as on a phone. Screens without navigation (sign in, privacy, change password) sit in a centred card on the page ground, 28rem wide (42rem for the privacy notice). Account and forfeit stay at 42rem. The home lists (volunteer events, judge rounds) run as two columns of lane rows (`laneGridClasses`). The judge score sheet and review are ruled tables from 1024 px and one panel per entry below it (SEMS-50). Two screens split into panes: the volunteer result form (3fr entries pane, 2fr sticky pane with remarks, photos and Review) and the judge score entry (2fr criteria, 1fr sticky pane with the total and the entry links). The panes are `display: contents` wrappers on a phone, so the phone order and boxes are unchanged. At 200% zoom a 1280 px laptop falls back to the phone layout.
+
+The public page is centred at max 80rem with gutters of 16 px, 24 px from 640 px and 40 px from 1024 px. On phones the five lanes fill the first screen under the header and edition stamp. From 1024 px the field splits into an asymmetric two-column grid (0.85fr to 2.15fr, 4rem gap) with the heading block on the left and the lanes on the right; the recent-results section uses the same split with a sticky heading. Lanes share one subgrid so every lane's finish line sits at the same x. TV mode (`?tv=1`) is full-bleed programme paper (night edition in dark) with five lanes filling the viewport height and every size in `vh`.
+
+The schedule page (`/schedule`, SEMS-45) uses the same centred 80rem column and gutters. The programme masthead carries the title, a Manila time note and the day plates. Below it the rows are mobile first: one column of time plus details on a phone, a status column from 640 px, and the heading with the two filters side by side from 1024 px. The day strip scrolls sideways on its own, never the page.
 
 The panels keep Filament's layout. The header band wraps onto its own line below 64rem, the band's organisation name appears from 40rem, global search collapses to a 44 px icon below 48rem, and the login splits 5fr to 7fr from 48rem. Dashboards use `PanelDashboard` (1 column, 2 from `md`, 3 from `xl`).
 
@@ -362,7 +367,7 @@ Three radii and a circle. Plates (bib plates, rank plates, badges and the sync p
 Square-shouldered, bold and big enough for a thumb in sunlight.
 
 - **Shape:** gently rounded (8px), 2 px border, bold label, at least 44 by 44 px (`md`) or 56 px (`lg`, `icon-lg`).
-- **Primary:** the app accent fill with its edge colour as border: infield green in the volunteer app, gold in the judge app.
+- **Primary:** the app accent fill with its edge colour as border: gold in both PWAs since 2026-11-14 (the volunteer app was tabulator navy).
 - **Secondary:** raised surface, `fg` text, visible `border` outline.
 - **Outline / Ghost / Link:** transparent, accent text and edge, or plain text; link is underlined with a 4 px offset.
 - **Danger / Danger outline:** solid `danger` fill, or `danger` border with `danger-ink` text and a `danger-bg` hover. Sign out in the volunteer app is the danger outline behind a confirm dialog.
@@ -378,15 +383,41 @@ Square-shouldered, bold and big enough for a thumb in sunlight.
 ### Navigation
 
 - **PWA header:** the infield band, sticky, with the SEMS wordmark in `infield-ink`, an app label after a muted vertical rule, a title at 1.125rem 800 and one sync pill, closed by two painted lane lines (`infield-line` at 25%, 4 px apart).
-- **PWA bottom nav:** at least 64 px tall; the active item has a 4 px top bar and soft fill in the app accent, bold accent text.
-- **Public header:** the infield band with the wordmark, nav links underlined 2 px on hover and on the current section, and outlined 44 px buttons.
+- **PWA bottom nav:** at least 64 px tall; the active item has a 4 px top bar and soft fill in the app accent, bold accent text. From 1024 px the same items are rows in the side rail: icon, label, the count badge at the row end, at least 48 px tall, labels never truncated; the active row has a 1 px accent outline (not a side stripe), soft fill and bold accent text, and `aria-current="page"` as before.
+- **Public header:** since SEMS-45 the programme masthead: paper, ink wordmark and links (underlined 2 px on hover and on the current section or page), outlined 44 px buttons, and a 5 px double ink rule below. Links between the public pages are Inertia visits.
 - **Panel header band:** see below. The active sidebar item is a 10% tint of the organisation accent with the organisation ink at weight 600.
+
+### Judge app: the scoreboard (SEMS-50)
+
+The judge app (`/judge`) left the infield in SEMS-50 for an arena scoreboard. The owner chose the direction on 2026-11-14. The scoreboard is the dark theme: `frontend/apps/judge/src/styles.css` overrides every `--sems-*` token on `:root[data-app]` under the same dark selectors as `palette.css`. The light theme keeps the shared light palette with the same type, plates and gold, and the account screen keeps the appearance switch (owner request, 2026-11-14). Since 2026-11-14 the volunteer app wears the same scoreboard: both apps import `frontend/packages/ui/src/scoreboard.css` (font, dark field, gold accent in both themes, display headings), and only the judge keeps its score plates in its own `styles.css`.
+
+- **Field.** Deep green-black ground `#08150E`, panels `#0E2117`, raised `#11281C`, sunken slots `#040C08`, 1 px rules `#2B4A38`, text `#EEF4EF`, muted `#A9BCB0`, control outlines `#7F998A`. The header band stays NDDU green `#0B5D33`. Every text pair is at least 7.8:1 and every control outline at least 6:1.
+- **Gold.** `#F0B43C` with `#111111` ink, for the active score plate, the primary action, the progress bar and the current navigation item, nothing else.
+- **Type.** Big Shoulders Display (self-hosted, precached by the service worker) for headings, criterion names, positions, totals and score digits; the system stack for body text.
+- **Score plates** (`.score-plate`): a filled score is a white plate (`#F4F7F2`, ink `#08150E`) with the digit in Big Shoulders 800 at 1.875rem (1.625rem from 1024 px), 6 px corners and a small shadow; an empty score is a sunken slot with a 2 px dashed outline; the plate being typed in turns gold; an invalid plate takes the danger pair. The one-entry stepper uses the same plates.
+- **Out of the scale.** Every criterion is scored on the event scale (0 to 10 in the demo), never out of its weight. Each plate carries a muted `/10` beside it, each criterion reads `Out of 10 · 30% of total`, and the sheet and one-entry headers say "Score every criterion out of 10, not out of its weight. The app applies the weights for you." The number comes from the scale maximum, not a constant.
+- **Layout.** From 1024 px the score sheet and the review are ruled tables in one panel with a scoreboard header strip (title, scale, `1/5 entries scored` with the gold bar). Below 1024 px each entry is its own panel: position, bib, name and total on top, then one labelled plate per criterion, two or three to a row, with no sideways scroll down to 320 px.
+
+### Public pages: the varsity programme (SEMS-45)
+
+The public pages (`/`, `/schedule` and TV mode) left the infield in SEMS-45 for a printed sports programme. The owner chose the direction on 2026-11-12. The panels and both PWAs keep the infield world above.
+
+- **Paper and ink.** The ground is warm programme paper (`--pub-paper` `#f3ecdb`, `--pub-paper-deep` `#e9dfc6` for the footer) and the type is NDDU green ink (`--pub-ink` `#0b3d24`, muted `#4a5e50`). The night edition (dark by preference or by choice) is green-black paper `#0e1f17` with cream ink `#f0e7cc`, muted `#b6b29c`. `public-theme.css` maps the `--sems-infield*`, `--sems-fg`, `--sems-border-subtle` and `--sems-focus` tokens onto these inside `.pub-root`, so the staff surfaces are untouched. Gold (`lead`) is still the one signal: the leader's lane and the Up next tag.
+- **Programme rules.** The masthead (the navigation) closes with a 5 px double ink rule, and every section and the footer open with the same double rule. Headlines (`.pub-h1`, `.pub-h2`) are uppercase Big Shoulders Display. The page title scales `clamp(2.25rem, 1.4rem + 4vw, 4.75rem)` with 0.92 leading. Rank numerals are 2.25rem.
+- **Standings.** The lanes, bib plates, points scale and gold leader lane of SEMS-17 stay, now in ink on paper. The track drawing is gone.
+- **Race chart.** "The race, day by day" (`RaceChart.vue`, loaded as its own chunk) plots each team's running points per Manila release day from the snapshot's `history`. It shows once there are two days. A "Total points" / "Behind the leader" switch shows either the totals or each team's gap to that day's leader. Each line is the team colour over an ink casing, so white and yellow read on paper and black reads at night. The current leader's line is thicker. Day buttons (44 px) move a dashed cursor, and the readout below lists that day's points. A visually hidden table carries the same numbers.
+- **Schedule.** The chosen day is an ink plate. Each session is a ticket stub: the time stub is split from the event by a 2 px dashed perforation.
+- **Motion.** The masthead rule draws in once on load (700 ms). The race lines draw in one after another (1400 ms each, 120 ms apart), and their day dots fade in after them. The SEMS-17 race of the bibs and the count-up of the points are kept. Moving between `/` and `/schedule` is an Inertia visit with prefetch on hover and a view transition: the masthead stays still while the page leaves upward (180 ms) and the next one rises in (280 ms). Every one of these is off under reduced motion.
 
 ### Infield lanes (signature, public page)
 
-Five lanes on the green field, each a ruled row: rank, a run track holding the bib plate, the points at the finish line, the team name and the gap to the leader. The bib sits along its run by its share of the leader's points. Above the lanes a points scale (0, a quarter, a half, three quarters and the leader's points, the two quarter marks from 640 px) hangs tick marks, and dashed distance markers run down every run at the same three fractions. A 1 px start line opens each run, a trail in the department's colour runs from the start line to the bib, and a double 1 px finish line closes every run at the same x. The leader's lane is gold with `lead-ink` text, ticks and finish line in `lead-ink`. Ties and movement are written in words.
+Five lanes on the green field, each a ruled row: rank, a run track holding the bib plate, the points at the finish line, the squad name and the gap to the leader. The bib sits along its run by its points on the scale, and the leader always reaches the finish line. Above the lanes a points scale hangs round tick marks (steps of 1, 2, 2.5 or 5 times a power of ten, about four spans). It starts at 0, or, when every team has more than half the leader's points, one step below the last team, so close gaps stay visible. Dashed distance markers run down every run under the inner ticks (`--m1` to `--m5`), and below 640 px every second label is hidden. A 1 px start line opens each run, a trail in the department's colour runs from the start line to the bib, and a double 1 px finish line closes every run at the same x. The leader's lane is gold with `lead-ink` text, ticks and finish line in `lead-ink`. Ties and movement are written in words.
 
 The race (SEMS-17, the page's one authored moment): on first load and when TV mode opens, each bib runs from the start line to its place (1100 ms, `--pub-ease`, lanes 90 ms apart), its trail draws behind it with a clip-path, the points count up from zero in step, the scale marks fade in and the track bend in the field draws itself. The server renders the final state, so nothing waits on scripts. On a later snapshot the bib slides 240 ms to its new place, the lane reorders by FLIP, and a white "+points" flag rises above the bib and fades (2.6 s). Next to the update stamp a "Live" pill pulses a ring while polling is healthy, turns to "Reconnecting" or "No connection" otherwise, and one sentence in Big Shoulders states the race ("Red Lions lead Yellow Tamaraws by 17.0 points.").
+
+### Schedule lanes (public, SEMS-45)
+
+The schedule page at `/schedule` is set in the varsity programme (see above). Day plates sit under the masthead; the selected day is an ink plate with `aria-pressed`. Each session is a lane row on a 1 px `border-subtle` line, no cards: the time and the day names are set in Big Shoulders Display, the event is an h3, and the venue, duration and teams follow. Gold is only the "Up next" tag fill (`lead`) plus the soft `accent-bg` tint on those rows. The other tags use status colours: Now and Started success, Done neutral, Rescheduled warning. A line above the list says all N teams take part unless a session lists its teams; a session lists them only when not every team is entered, as a bib chip (code with its colour stripe, plus the squad name), and team colours appear only on that stripe. From 1024 px a row reads like a printed schedule: time, event with its category, venue in its own column, then the status tags. The two filters are 44 px selects. Motion is transform and opacity only, with no colour transitions.
 
 ### Lane rows (kit and panels)
 
@@ -394,10 +425,10 @@ The race (SEMS-17, the page's one authored moment): on first load and when TV mo
 
 ### Bib plates
 
-- **Kit `DepartmentChip`:** white plate, 1 px `border`, 4px radius, at least 32 px tall, 800 weight tabular code, four lane-coloured pin dots, an optional department swatch dot, then the team name.
-- **Public lane bib:** white plate, 4px radius, department colour as a thin top stripe, the code in Big Shoulders 800, four pin holes cut in the lane colour, a small shadow.
+- **Kit `TeamChip`:** white plate, 1 px `border`, 4px radius, at least 32 px tall, 800 weight tabular code, four lane-coloured pin dots, an optional team swatch dot, then the squad name.
+- **Public lane bib:** white plate, 4px radius, team colour as a thin top stripe, the code in Big Shoulders 800, four pin holes cut in the lane colour, a small shadow.
 - **Public result bib:** the same plate at 2rem tall with a `border-subtle` edge.
-- **Result podium (public, SEMS-17):** each released result stands its first three places on podium steps (second, first, third from left; heights 2.75rem, 3.75rem, 2rem), each a `sunken` block with a 1 px `border-subtle` top and sides and the rank in Big Shoulders, on a 1 px `border` floor rule; the fourth and fifth follow as a compact line. Results hang on a 1 px timeline with a dot per release; a release from the last 30 minutes gets a filled `primary` dot with a pulsing ring and a "Just released" success tag.
+- **Result podium (public, SEMS-17):** each released result stands its first three places on podium steps (second, first, third from left), heights 3rem, 4rem and 2.25rem, each a solid `plate` block with the rank in `plate-ink` Big Shoulders, on a 1 px `border` floor rule; the fourth and fifth follow as a compact line. Results hang on a 1 px timeline with a dot per release; a release from the last 30 minutes gets a filled `primary` dot with a pulsing ring and a "Just released" success tag.
 - **Panel `.sems-bib-plate`:** white plate, 8px radius, pin marks in infield green, holding the organisation logo in the header band (36 px) and on the login (60 px, 88 px from 48rem).
 
 ### Result path (signature, staff and volunteer)
@@ -406,7 +437,7 @@ Three numbered checkpoints, Sent, Verified, Released, joined by 1 px connectors.
 
 ### Panel header band (signature)
 
-The Filament top bar becomes the infield: a 4 px organisation-accent bar on top, then the SEMS dark lockup (24 px, 28 px from 64rem), a 1 px band rule, the organisation logo on a bib plate, and two lines: "<Panel> panel, <Organisation>" at 15 px 700 and the edition name in `infield-muted`. Icons and search sit in `infield-ink`; hover is a 12% white wash and focus a 2 px ring in `infield-ink`. The panel login repeats the band as a left column with the lockup, the organisation plate, name and purpose.
+The Filament top bar becomes the infield: a 4 px organisation-accent bar on top, then the SEMS dark lockup (24 px, 28 px from 64rem), a 1 px band rule, the organisation logo from branding on a bib plate, and two lines: "<Panel> panel, <Organisation>" at 15 px 700 and the edition name in `infield-muted`. Icons and search sit in `infield-ink`; hover is a 12% white wash and focus a 2 px ring in `infield-ink`. The panel login repeats the band as a left column with the lockup, the organisation plate, name and purpose.
 
 ### Rehearsal band
 
@@ -431,7 +462,7 @@ Movement uses `transform` and `opacity`; the public page also draws lines with `
 - **Do** put the brand on the infield band and field (`infield`), and keep the ground below it quiet (`page`, `surface`).
 - **Do** spend gold (`lead`) on one thing per screen: the leader or the next action, with `lead-ink` on it.
 - **Do** separate list items with 1 px lane rules and keep 2 px for control outlines.
-- **Do** show a department as its bib plate code plus team name; its colour is a stripe or swatch, never chrome.
+- **Do** show a team as its bib plate code plus squad name; its colour is a stripe or swatch, never chrome.
 - **Do** show a result's state with the three-checkpoint result path wherever that state is already on screen.
 - **Do** keep text at 4.5:1 and UI parts at 3:1 in light and dark, and add every new token pair to `frontend/packages/ui/src/tokens/tokens.test.ts`.
 - **Do** keep touch targets at 44 px (56 px for volunteer rank controls and large buttons), body text at 16 px and inputs at 18 px on phones.
@@ -443,7 +474,7 @@ Movement uses `transform` and `opacity`; the public page also draws lines with `
 ### Don't:
 
 - **Don't** set text in raw gold or in SSG yellow; use `accent-ink`, `accent-soft-ink` or the panel's ink.
-- **Don't** use Big Shoulders Display outside the public page, and don't load any other web font.
+- **Don't** use Big Shoulders Display outside the public page and the judge app, and don't load any other web font.
 - **Don't** add coloured side stripes thicker than 1 px, glass or backdrop blur, glows, gradient text or hard offset shadows.
 - **Don't** add eyebrow or kicker labels, uppercase letter-spaced micro labels, or section numbers.
 - **Don't** use emoji or Unicode glyphs as icons: lucide in the kit and PWAs, inline SVG on the public page, Heroicons in Filament.

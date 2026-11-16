@@ -51,7 +51,7 @@ async function signOut(): Promise<void> {
 
 <template>
     <AppFrame title="Account" subtitle="Your sign-in on this device">
-        <div class="grid gap-5">
+        <div class="grid gap-5 lg:max-w-2xl">
             <div class="grid [&>*]:border-t-0">
                 <Card title="You" :title-level="2">
                     <dl class="grid gap-3 text-base">

@@ -209,7 +209,7 @@ it('refuses the staff roles and audits the denied attempt', function (Role $role
 
     expect($audit)->toHaveCount(1)
         ->and($audit[0]['reason'])->toBe('submissions.edit');
-})->with([Role::JpgAdmin, Role::SsgOfficer, Role::CoaMember, Role::TvpStaff]);
+})->with([Role::Admin, Role::Organizer, Role::Tabulator, Role::Publication]);
 
 it('answers 409 when the event was locked meanwhile', function (): void {
     [$event, $volunteer, $first] = editWorld();

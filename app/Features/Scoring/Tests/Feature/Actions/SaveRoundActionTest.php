@@ -38,7 +38,7 @@ dataset('scoring invalid round inputs', fn (): array => [
 ]);
 
 it('creates a round and audits the new values with the edition of its event', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     ScoringWorld::event(ScoringWorld::catalog(3), 7, [11, 12, 13], editionId: 3);
 
     $saved = app(SaveRoundAction::class)->execute(
@@ -74,12 +74,12 @@ it('lets an SSG officer and a JPG admin save a round', function (User $user): vo
 
     assertDatabaseHas('rounds', ['id' => $saved->id, 'name' => 'Heat 1']);
 })->with([
-    'ssg_officer' => fn (): User => User::factory()->ssgOfficer()->create(),
-    'jpg_admin' => fn (): User => User::factory()->jpgAdmin()->create(),
+    'organizer' => fn (): User => User::factory()->organizer()->create(),
+    'admin' => fn (): User => User::factory()->admin()->create(),
 ]);
 
 it('stores a round without a performance order as a null column', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     ScoringWorld::event(ScoringWorld::catalog(), 7, [11]);
 
     $saved = app(SaveRoundAction::class)->execute($user->toActorData(), RoundInputs::make());
@@ -89,7 +89,7 @@ it('stores a round without a performance order as a null column', function (): v
 });
 
 it('updates a round and audits only the changed fields with their previous values', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     ScoringWorld::event(ScoringWorld::catalog(), 7, [11, 12]);
     $round = Round::factory()->forEvent(7)->inSequence(1)->createOne(['name' => 'Heat 1']);
 
@@ -109,7 +109,7 @@ it('updates a round and audits only the changed fields with their previous value
 });
 
 it('audits a changed performance order as a list before and after', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     ScoringWorld::event(ScoringWorld::catalog(), 7, [11, 12, 13]);
     $round = Round::factory()->forEvent(7)->inSequence(1)->withEntryOrder(11, 12)->createOne(['name' => 'Heat 1']);
 
@@ -125,7 +125,7 @@ it('audits a changed performance order as a list before and after', function ():
 });
 
 it('clears the performance order when an empty list is saved', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     ScoringWorld::event(ScoringWorld::catalog(), 7, [11, 12]);
     $round = Round::factory()->forEvent(7)->inSequence(1)->withEntryOrder(11, 12)->createOne(['name' => 'Heat 1']);
 
@@ -136,7 +136,7 @@ it('clears the performance order when an empty list is saved', function (): void
 });
 
 it('writes nothing and audits nothing when the input equals the stored values', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     ScoringWorld::event(ScoringWorld::catalog(), 7, [11, 12]);
     $round = Round::factory()->forEvent(7)->inSequence(1)->withEntryOrder(11, 12)->createOne(['name' => 'Heat 1']);
 
@@ -150,7 +150,7 @@ it('writes nothing and audits nothing when the input equals the stored values', 
 });
 
 it('never touches the official version pointer when it saves a round', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     ScoringWorld::event(ScoringWorld::catalog(), 7);
     $versionId = ScoringWorld::resultVersion(7);
     $round = Round::factory()->forEvent(7)->inSequence(1)->withOfficialVersion($versionId)->createOne(['name' => 'Heat 1']);
@@ -179,8 +179,8 @@ it('refuses roles that may not manage rounds and audits the denied attempt', fun
         'reason' => 'scoring.manage_rounds',
     ]]);
 })->with([
-    'coa_member' => fn (): User => User::factory()->coaMember()->create(),
-    'tvp_staff' => fn (): User => User::factory()->tvpStaff()->create(),
+    'tabulator' => fn (): User => User::factory()->tabulator()->create(),
+    'publication' => fn (): User => User::factory()->publication()->create(),
     'volunteer' => fn (): User => User::factory()->volunteer()->create(),
 ]);
 
@@ -205,7 +205,7 @@ it('refuses the system and a judge, and names the round in the denial of an upda
 ]);
 
 it('refuses a forbidden actor before it looks anything up', function (): void {
-    $user = User::factory()->coaMember()->create();
+    $user = User::factory()->tabulator()->create();
     $catalog = ScoringWorld::catalog();
 
     $attempt = fn (): mixed => app(SaveRoundAction::class)->execute($user->toActorData(), RoundInputs::make(eventId: 404));
@@ -216,7 +216,7 @@ it('refuses a forbidden actor before it looks anything up', function (): void {
 });
 
 it('refuses an event of another edition with a validation problem on the event field and stores nothing', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     $catalog = ScoringWorld::catalog(1);
     ScoringWorld::event($catalog, 7, [11], editionId: 1);
     ScoringWorld::event($catalog, 8, [21], editionId: 2);
@@ -234,7 +234,7 @@ it('refuses an event of another edition with a validation problem on the event f
 });
 
 it('refuses every event while no edition is current', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     ScoringWorld::event(ScoringWorld::catalog(null), 7);
 
     $attempt = fn (): mixed => app(SaveRoundAction::class)->execute($user->toActorData(), RoundInputs::make());
@@ -244,7 +244,7 @@ it('refuses every event while no edition is current', function (): void {
 });
 
 it('refuses to update a round whose event is not in the current edition and leaves it alone', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     $catalog = ScoringWorld::catalog(1);
     ScoringWorld::event($catalog, 8, editionId: 2);
     $round = Round::factory()->forEvent(8)->inSequence(1)->createOne(['name' => 'Heat 1']);
@@ -260,7 +260,7 @@ it('refuses to update a round whose event is not in the current edition and leav
 });
 
 it('asks the catalog for the current edition once per save', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     $catalog = ScoringWorld::catalog();
     ScoringWorld::event($catalog, 7);
 
@@ -270,7 +270,7 @@ it('asks the catalog for the current edition once per save', function (): void {
 });
 
 it('rejects invalid input with a validation problem that names the field and stores nothing', function (SaveRoundData $input, string $field): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     ScoringWorld::event(ScoringWorld::catalog(), 7, [11, 12]);
 
     $exception = Thrown::by(fn (): mixed => app(SaveRoundAction::class)->execute($user->toActorData(), $input), InvalidRoundException::class);
@@ -283,7 +283,7 @@ it('rejects invalid input with a validation problem that names the field and sto
 })->with('scoring invalid round inputs');
 
 it('rejects a sequence another round of the event already uses and leaves that round alone', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     ScoringWorld::event(ScoringWorld::catalog(), 7);
     $existing = Round::factory()->forEvent(7)->inSequence(1)->createOne(['name' => 'Heat 1']);
 
@@ -301,7 +301,7 @@ it('rejects a sequence another round of the event already uses and leaves that r
 });
 
 it('lets two events use the same sequence', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     $catalog = ScoringWorld::catalog();
     ScoringWorld::event($catalog, 7);
     ScoringWorld::event($catalog, 8);
@@ -313,7 +313,7 @@ it('lets two events use the same sequence', function (): void {
 });
 
 it('tells the caller when another save takes the sequence between the check and the insert', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     ScoringWorld::event(ScoringWorld::catalog(), 7);
     Round::creating(function (): void {
         DB::table('rounds')->insert(['event_id' => 7, 'name' => 'Rival', 'sequence' => 1, 'kind' => 'informational', 'created_at' => now(), 'updated_at' => now()]);
@@ -327,7 +327,7 @@ it('tells the caller when another save takes the sequence between the check and 
 });
 
 it('refuses to move a round to another event', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     $catalog = ScoringWorld::catalog();
     ScoringWorld::event($catalog, 7);
     ScoringWorld::event($catalog, 8);
@@ -344,7 +344,7 @@ it('refuses to move a round to another event', function (): void {
 });
 
 it('rolls the new round back when the audit row cannot be written', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     ScoringWorld::event(ScoringWorld::catalog(), 7);
     app()->instance(AuditRecorder::class, new FailingAuditRecorder);
 
@@ -355,7 +355,7 @@ it('rolls the new round back when the audit row cannot be written', function ():
 });
 
 it('reports an unknown round as not found without auditing', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     ScoringWorld::event(ScoringWorld::catalog(), 7);
 
     $attempt = fn (): mixed => app(SaveRoundAction::class)->execute($user->toActorData(), RoundInputs::make(id: 999));
@@ -372,7 +372,7 @@ it('declares the ability the access matrix lists for it', function (): void {
 });
 
 it('refuses to change the kind of a round once its event has a result version and keeps the round', function (RoundKind $stored, RoundKind $requested): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     ScoringWorld::event(ScoringWorld::catalog(), 7);
     $round = Round::factory()->forEvent(7)->inSequence(1)->createOne(['name' => 'Heat 1', 'kind' => $stored]);
     ScoringWorld::resultVersion(7);
@@ -393,7 +393,7 @@ it('refuses to change the kind of a round once its event has a result version an
 ]);
 
 it('refuses the kind change when the result guard reports a result for the event', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     ScoringWorld::event(ScoringWorld::catalog(), 7);
     $round = Round::factory()->forEvent(7)->inSequence(1)->createOne(['name' => 'Heat 1']);
     app()->instance(EventResultGuard::class, new class implements EventResultGuard
@@ -410,7 +410,7 @@ it('refuses the kind change when the result guard reports a result for the event
 });
 
 it('lets a round change its kind while its event has no result', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     $catalog = ScoringWorld::catalog();
     ScoringWorld::event($catalog, 7);
     ScoringWorld::event($catalog, 8);
@@ -424,7 +424,7 @@ it('lets a round change its kind while its event has no result', function (): vo
 });
 
 it('still lets a round with results rename and reorder while its kind stays', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     ScoringWorld::event(ScoringWorld::catalog(), 7, [11, 12]);
     $round = Round::factory()->forEvent(7)->inSequence(1)->createOne(['name' => 'Heat 1']);
     ScoringWorld::resultVersion(7, $round->id);
@@ -437,7 +437,7 @@ it('still lets a round with results rename and reorder while its kind stays', fu
 });
 
 it('creates a round with any kind even when the event already has results', function (): void {
-    $user = User::factory()->ssgOfficer()->create();
+    $user = User::factory()->organizer()->create();
     ScoringWorld::event(ScoringWorld::catalog(), 7);
     ScoringWorld::resultVersion(7);
 

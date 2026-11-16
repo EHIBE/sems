@@ -29,11 +29,11 @@ final readonly class PublicRankingAccess
 
     public function canViewReleaseStatus(ActorData $actor): bool
     {
-        return $actor->hasRole(Role::JpgAdmin, Role::TvpStaff);
+        return $actor->hasRole(Role::Admin, Role::Publication);
     }
 
     public function canViewUpcomingReleases(ActorData $actor): bool
     {
-        return $actor->hasRole(Role::SsgOfficer, Role::TvpStaff);
+        return $actor->hasRole(Role::Organizer, Role::Publication);
     }
 }

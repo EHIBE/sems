@@ -50,7 +50,7 @@ describe('first view', () => {
         expect(markup).toContain('<h1');
     });
 
-    it('lists the departments in rank order in a labelled ordered list', async () => {
+    it('lists the teams in rank order in a labelled ordered list', async () => {
         const markup = await page(snapshotFixture());
 
         expect(codesInOrder(markup)).toEqual([
@@ -60,8 +60,8 @@ describe('first view', () => {
             'SHS',
             'CHS',
         ]);
-        expect(markup).toContain(
-            '<ol class="pub-lanes" aria-label="Department standings, ranked by points"',
+        expect(markup).toMatch(
+            /<ol class="pub-lanes"[^>]*aria-label="Team standings, ranked by points"/,
         );
         expect(
             markup.match(/<span class="sr-only">Rank <\/span>/g)?.length,
@@ -151,7 +151,7 @@ describe('Leaderboard', () => {
         expect(markup).toMatch(/pub-leader[^>]*data-code="BC"/);
     });
 
-    it('states a tie with the departments involved and keeps both gold', async () => {
+    it('states a tie with the teams involved and keeps both gold', async () => {
         const tied = [
             row('BC', 1, 20, { tied: true }),
             row('CEAT', 1, 20, { tied: true }),
@@ -223,7 +223,7 @@ describe('Leaderboard', () => {
         expect(markup.match(/>Level on points</g)).toHaveLength(2);
     });
 
-    it('renders a single department without a leader highlight', async () => {
+    it('renders a single team without a leader highlight', async () => {
         const markup = await render(Leaderboard, {
             rows: [row('BC', 1, 5)],
             movement: {},
@@ -244,10 +244,10 @@ describe('Leaderboard', () => {
 
     it('keeps long names and very large numbers whole', async () => {
         const long = row('CEAT', 1, 123456.5, {
-            department: {
+            team: {
                 code: 'CEAT',
                 name: 'College of Engineering, Architecture, and Technology Extension Campus Division',
-                team_name: 'Orange Foxes of the Southern Highlands',
+                squad_name: 'Orange Foxes of the Southern Highlands',
                 colors: { fill: '#F26B0F', text: '#000000', outline: null },
             },
         });
@@ -261,7 +261,7 @@ describe('Leaderboard', () => {
         expect(markup).toContain('Orange Foxes of the Southern Highlands');
     });
 
-    it('says how far a department moved with words and not only an arrow', async () => {
+    it('says how far a team moved with words and not only an arrow', async () => {
         const markup = await render(Leaderboard, {
             rows,
             movement: { BC: 1, CEAT: -1 },
@@ -280,10 +280,10 @@ describe('Leaderboard', () => {
 
     it('encodes text that came from the data', async () => {
         const hostile = row('BC', 1, 10, {
-            department: {
+            team: {
                 code: 'BC',
                 name: '<script>alert(1)</script>',
-                team_name: '<img src=x onerror=alert(1)>',
+                squad_name: '<img src=x onerror=alert(1)>',
                 colors: { fill: '#C8102E', text: '#FFFFFF', outline: null },
             },
         });
@@ -432,24 +432,24 @@ describe('states', () => {
             snapshotFixture({ standings: [], recent: [] }),
         );
 
-        expect(markup).toContain('No department has points yet.');
+        expect(markup).toContain('No team has points yet.');
         expect(markup).toContain('No result has been released yet.');
         expect(markup).not.toContain('By event');
     });
 });
 
 describe('results', () => {
-    const departments = Object.fromEntries(
+    const teams = Object.fromEntries(
         snapshotFixture().standings.map((entry) => [
-            entry.department.code,
-            entry.department,
+            entry.team.code,
+            entry.team,
         ]),
     );
 
     it('lists recent results on a timeline with the corrected tag and previous ranks', async () => {
         const markup = await render(RecentResults, {
             results: snapshotFixture().recent,
-            departments,
+            teams,
             nowMs: AFTER_UPDATE,
         });
 
@@ -464,7 +464,7 @@ describe('results', () => {
     it('drops the previous ranks after a day', async () => {
         const markup = await render(RecentResults, {
             results: snapshotFixture().recent,
-            departments,
+            teams,
             nowMs: Date.parse('2026-12-16T09:00:00+08:00'),
         });
 
@@ -472,10 +472,10 @@ describe('results', () => {
         expect(markup).not.toContain('Previous ranks');
     });
 
-    it('shows every place of each event with the team name next to the code', async () => {
+    it('shows every place of each event with the squad name next to the code', async () => {
         const markup = await render(RecentResults, {
             results: snapshotFixture().recent,
-            departments,
+            teams,
             nowMs: AFTER_UPDATE,
         });
 
@@ -495,7 +495,7 @@ describe('results', () => {
         );
         const markup = await render(RecentResults, {
             results: many,
-            departments,
+            teams,
             nowMs: AFTER_UPDATE,
         });
 
@@ -505,14 +505,14 @@ describe('results', () => {
         expect(markup).not.toContain('Event 7');
     });
 
-    it('falls back to the code when a result names an unknown department', async () => {
+    it('falls back to the code when a result names an unknown team', async () => {
         const markup = await render(RecentResults, {
             results: [
                 result('Chess', '2026-12-14T16:05:00+08:00', {
                     ranks: ranks('XYZ'),
                 }),
             ],
-            departments,
+            teams,
             nowMs: AFTER_UPDATE,
         });
 
@@ -526,7 +526,7 @@ describe('results', () => {
                     ranks: ranks('BC'),
                 }),
             ],
-            departments,
+            teams,
             nowMs: AFTER_UPDATE,
         });
 
@@ -643,16 +643,17 @@ describe('chrome', () => {
 });
 
 describe('race track', () => {
-    it('draws a points scale from zero to the leader and hides it from screen readers', async () => {
+    it('draws a points scale with round ticks up to the leader and hides it from screen readers', async () => {
         const markup = await render(Leaderboard, {
             rows: snapshotFixture().standings,
             movement: {},
         });
 
         expect(markup).toMatch(/class="pub-scale" aria-hidden="true"/);
-        expect(markup).toContain('>0.0<');
-        expect(markup).toContain('>13.5<');
-        expect(markup).toContain('>27.0<');
+        expect(markup).toContain('>0<');
+        expect(markup).toContain('>10<');
+        expect(markup).toContain('>20<');
+        expect(markup).not.toContain('>13.5<');
         expect(markup).toContain('pub-trail');
     });
 
@@ -676,10 +677,10 @@ describe('race track', () => {
     it('stands the first three places of a result on a podium and lists the rest', async () => {
         const markup = await render(RecentResults, {
             results: [result('Basketball', '2026-12-14T15:00:00+08:00')],
-            departments: Object.fromEntries(
+            teams: Object.fromEntries(
                 snapshotFixture().standings.map((entry) => [
-                    entry.department.code,
-                    entry.department,
+                    entry.team.code,
+                    entry.team,
                 ]),
             ),
             nowMs: AFTER_UPDATE,
@@ -694,15 +695,15 @@ describe('race track', () => {
     });
 
     it('marks a result released in the last half hour as just released', async () => {
-        const departments = {};
+        const teams = {};
         const fresh = await render(RecentResults, {
             results: [result('Chess', '2026-12-14T16:50:00+08:00')],
-            departments,
+            teams,
             nowMs: AFTER_UPDATE,
         });
         const older = await render(RecentResults, {
             results: [result('Chess', '2026-12-14T15:00:00+08:00')],
-            departments,
+            teams,
             nowMs: AFTER_UPDATE,
         });
 

@@ -9,6 +9,7 @@ use App\Features\Accounts\Exceptions\ForbiddenAccountOperationException;
 use App\Features\Accounts\Models\User;
 use App\Features\Accounts\Support\AccountAccessRevoker;
 use App\Features\Accounts\Support\AccountAuthorizer;
+use App\Features\Accounts\Support\SuperAdminGuard;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditEntryData;
 use App\Shared\Audit\AuditRecorder;
@@ -24,6 +25,7 @@ final readonly class DeactivateAccountAction
     public function __construct(
         private AccountAuthorizer $authorizer,
         private AccountAccessRevoker $revoker,
+        private SuperAdminGuard $superAdmins,
         private ConnectionInterface $db,
         private AuditRecorder $audit,
     ) {}
@@ -35,14 +37,16 @@ final readonly class DeactivateAccountAction
         $this->authorizer->authorize($actor, 'deactivate', $user);
 
         if ($actor->kind === ActorKind::User && $actor->id === $user->id) {
-            throw ForbiddenAccountOperationException::deactivatingOwnAccount();
+            $this->superAdmins->refuse($actor, $user, ForbiddenAccountOperationException::deactivatingOwnAccount());
         }
 
         if (! $user->active) {
             return;
         }
 
-        $this->db->transaction(function () use ($actor, $user, $data): void {
+        $this->superAdmins->auditRefusal($actor, $user, fn () => $this->db->transaction(function () use ($actor, $user, $data): void {
+            $this->superAdmins->assertAnotherActive($user);
+
             $user->active = false;
             $user->save();
 
@@ -57,6 +61,6 @@ final readonly class DeactivateAccountAction
                 after: ['active' => false],
                 reason: $data->reason,
             ));
-        });
+        }));
     }
 }

@@ -73,9 +73,9 @@ describe('response schemas strip unknown keys', () => {
 
         entries.push({
             id: 14,
-            department_code: 'SHS',
-            department_name: 'Senior High',
-            team_name: 'Hawks',
+            team_code: 'SHS',
+            team_name: 'Senior High',
+            squad_name: 'Hawks',
             label: null,
             volunteer: 'Dan',
         });
@@ -224,8 +224,8 @@ describe('the judge schemas', () => {
                 entries: [
                     {
                         id: 31,
-                        department_code: 'BC',
-                        department_name: 'Business College',
+                        team_code: 'BC',
+                        team_name: 'Business College',
                         order: 1,
                         weighted_total: 80,
                     },
@@ -283,8 +283,8 @@ describe('the judge schemas', () => {
                 entries: [
                     {
                         id: 31,
-                        department_code: 'BC',
-                        department_name: 'B',
+                        team_code: 'BC',
+                        team_name: 'B',
                         order: 1,
                         rank: 99,
                     },
@@ -461,7 +461,7 @@ describe('the public snapshot', () => {
 
         expect(parsed.version).toBe(17);
         expect(parsed.generated_at).toBeInstanceOf(Date);
-        expect(parsed.standings[0]?.department.colors.outline).toBeNull();
+        expect(parsed.standings[0]?.team.colors.outline).toBeNull();
         expect(parsed.standings[0]?.points).toBe(27);
         expect(parsed.recent[0]?.released_at).toBeInstanceOf(Date);
     });

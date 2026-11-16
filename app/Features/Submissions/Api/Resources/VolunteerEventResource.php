@@ -69,15 +69,15 @@ final class VolunteerEventResource extends JsonResource
     }
 
     /**
-     * @return array{id: int, department_code: string, department_name: string, team_name: string, label: string|null}
+     * @return array{id: int, team_code: string, team_name: string, squad_name: string, label: string|null}
      */
     private function entry(EntryData $entry): array
     {
         return [
             'id' => $entry->id,
-            'department_code' => $entry->departmentCode,
-            'department_name' => $entry->departmentName,
+            'team_code' => $entry->teamCode,
             'team_name' => $entry->teamName,
+            'squad_name' => $entry->squadName,
             'label' => $entry->label,
         ];
     }

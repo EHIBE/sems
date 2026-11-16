@@ -15,9 +15,9 @@ export function reconcileDraft(
 }
 
 export function codesOf(
-    entries: readonly Pick<EventEntry, 'id' | 'department_code'>[],
+    entries: readonly Pick<EventEntry, 'id' | 'team_code'>[],
 ): Map<number, string> {
-    return new Map(entries.map((entry) => [entry.id, entry.department_code]));
+    return new Map(entries.map((entry) => [entry.id, entry.team_code]));
 }
 
 export function serverFieldMessages(

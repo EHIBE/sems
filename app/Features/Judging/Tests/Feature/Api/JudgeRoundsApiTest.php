@@ -64,7 +64,7 @@ it('lists the event of the token with its judged rounds and the lock state of ea
 
 it('shows a round with its entries in performance order, the criteria, the scale and the lock', function (): void {
     $scene = JudgingWorld::scene(entryOrder: [2, 0]);
-    $names = JudgingWorld::departmentNames($scene);
+    $names = JudgingWorld::teamNames($scene);
     $seat = $scene->seat();
 
     $response = JudgeApi::json('GET', JudgeApi::url('api.judge.rounds.show', $scene->roundId()), judgingToken($seat));
@@ -75,9 +75,9 @@ it('shows a round with its entries in performance order, the criteria, the scale
 
     expect(array_keys($body))->toBe(['id', 'name', 'entries', 'criteria', 'scale', 'lock']);
     expect($body['entries'])->toBe([
-        ['id' => $scene->entryIds[2], 'department_code' => 'CEAS', 'department_name' => $names[$scene->entryIds[2]], 'order' => 1],
-        ['id' => $scene->entryIds[0], 'department_code' => 'BC', 'department_name' => $names[$scene->entryIds[0]], 'order' => 2],
-        ['id' => $scene->entryIds[1], 'department_code' => 'CEAT', 'department_name' => $names[$scene->entryIds[1]], 'order' => 3],
+        ['id' => $scene->entryIds[2], 'team_code' => 'CEAS', 'team_name' => $names[$scene->entryIds[2]], 'order' => 1],
+        ['id' => $scene->entryIds[0], 'team_code' => 'BC', 'team_name' => $names[$scene->entryIds[0]], 'order' => 2],
+        ['id' => $scene->entryIds[1], 'team_code' => 'CEAT', 'team_name' => $names[$scene->entryIds[1]], 'order' => 3],
     ]);
     expect($body['criteria'])->toBe([
         ['id' => $scene->criterionIds[0], 'name' => 'Stage presence', 'weight' => 30],
@@ -272,7 +272,7 @@ it('follows a COA unlock: the locked revision stays, the next revision opens wit
 
     expect(JudgeApi::body(JudgeApi::json('GET', JudgeApi::url('api.judge.rounds.my-scores', $scene->roundId()), $token))['locked'])->toBeTrue();
 
-    resolve(UnlockJudgeRoundAction::class)->execute(JudgingWorld::coa(), new UnlockRoundData($seat->assignmentId, $scene->roundId(), 'The judge mixed up two entries.'));
+    resolve(UnlockJudgeRoundAction::class)->execute(JudgingWorld::tabulator(), new UnlockRoundData($seat->assignmentId, $scene->roundId(), 'The judge mixed up two entries.'));
 
     $reopened = JudgeApi::body(JudgeApi::json('GET', JudgeApi::url('api.judge.rounds.my-scores', $scene->roundId()), $token));
 

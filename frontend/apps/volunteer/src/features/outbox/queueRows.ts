@@ -71,7 +71,7 @@ function describe(item: OutboxItem): {
             subtitle:
                 queued === null
                     ? 'This report could not be read.'
-                    : `${queued.display.department}: ${queued.reason}`,
+                    : `${queued.display.team}: ${queued.reason}`,
             isEdit: false,
         };
     }

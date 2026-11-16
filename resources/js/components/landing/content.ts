@@ -1,3 +1,5 @@
+import type { PageBranding } from './branding';
+
 export interface NavLink {
     href: string;
     label: string;
@@ -6,7 +8,7 @@ export interface NavLink {
 export interface Organisation {
     code: string;
     name: string;
-    logo: string;
+    logo: string | null;
     role: string;
 }
 
@@ -17,13 +19,17 @@ export interface Faq {
 
 export const NAV_LINKS: NavLink[] = [
     { href: '#standings', label: 'Standings' },
+    { href: '#race', label: 'Race' },
     { href: '#results', label: 'Results' },
     { href: '#organisations', label: 'Who runs it' },
     { href: '#faq', label: 'FAQ' },
 ];
 
-export const VERIFICATION_SENTENCE =
-    'Volunteers enter each result at the venue, COA alone verifies it, and it reaches this page only after a release delay of 120 minutes by default, which SSG can change.';
+export function verificationSentence(branding: PageBranding): string {
+    const { organizer, tabulator } = branding.panels;
+
+    return `Volunteers enter each result at the venue, ${tabulator.label} alone verifies it, and it reaches this page only after a release delay of 120 minutes by default, which ${organizer.label} can change.`;
+}
 
 export interface PathStep {
     key: string;
@@ -32,75 +38,94 @@ export interface PathStep {
     action: string;
 }
 
-export const RESULT_PATH: PathStep[] = [
-    {
-        key: 'ssg',
-        name: 'Supreme Student Government',
-        logo: '/images/brand/ssg.png',
-        action: 'Its Volunteering Committee enters the result at the venue.',
-    },
-    {
-        key: 'coa',
-        name: 'Commission on Audit',
-        logo: '/images/brand/coa.png',
-        action: 'Verifies it. Only COA approves, rejects or corrects an official result.',
-    },
-    {
-        key: 'release',
-        name: 'Release delay',
-        logo: null,
-        action: 'The verified result waits out the delay SSG sets, then reaches this page.',
-    },
-    {
-        key: 'tvp',
-        name: 'The Voice Publication',
-        logo: '/images/brand/tvp.png',
-        action: 'The official student publication. It sees results first and posts them.',
-    },
-];
+export function resultPath(branding: PageBranding): PathStep[] {
+    const { organizer, tabulator, publication } = branding.panels;
 
-export const HOST: Organisation = {
-    code: 'nddu',
-    name: 'Notre Dame of Dadiangas University',
-    logo: '/images/brand/nddu.png',
-    role: 'Hosts the Intramurals in General Santos City, where five departments compete.',
-};
+    return [
+        {
+            key: 'organizer',
+            name: organizer.name,
+            logo: organizer.logo_url,
+            action: organizer.description,
+        },
+        {
+            key: 'tabulator',
+            name: tabulator.name,
+            logo: tabulator.logo_url,
+            action: `Verifies it. Only ${tabulator.label} approves, rejects or corrects an official result.`,
+        },
+        {
+            key: 'release',
+            name: 'Release delay',
+            logo: null,
+            action: `The verified result waits out the delay ${organizer.label} sets, then reaches this page.`,
+        },
+        {
+            key: 'publication',
+            name: publication.name,
+            logo: publication.logo_url,
+            action: publication.description,
+        },
+    ];
+}
 
-export const BUILDER: Organisation = {
-    code: 'jpg',
-    name: 'Junior Programmers Group',
-    logo: '/images/brand/jpg.png',
-    role: 'Builds and operates SEMS, the Scoring and Event Monitoring System behind this page.',
-};
+export function credits(branding: PageBranding): Organisation[] {
+    const { organisation, panels } = branding;
+    const where =
+        organisation.location === '' ? '' : ` in ${organisation.location}`;
 
-export const FAQS: Faq[] = [
-    {
-        question: 'Why is a result not here yet?',
-        answer: 'A result appears only after COA verifies it and the release delay has passed. The delay is 120 minutes by default.',
-    },
-    {
-        question: 'Who decides the official results?',
-        answer: 'COA alone verifies, rejects or corrects results. Volunteers and the public page cannot change them.',
-    },
-    {
-        question: 'What if a released result is corrected?',
-        answer: 'The result is marked Corrected with the time, and the previous ranks are shown as a note for 24 hours. Public numbers never change silently.',
-    },
-    {
-        question: 'What happens when two departments tie?',
-        answer: 'The standings show them as tied with a note, and COA decides.',
-    },
-    {
-        question: 'Does this page collect my data?',
-        answer: 'No. It shows department standings only, sets no cookies and collects no personal data. The only thing it stores in your browser is your light or dark theme choice.',
-    },
-];
+    return [
+        {
+            code: 'host',
+            name: organisation.name,
+            logo: organisation.logo_url,
+            role: `Hosts ${branding.public.title}${where}.`,
+        },
+        {
+            code: 'admin',
+            name: panels.admin.name,
+            logo: panels.admin.logo_url,
+            role: 'Builds and operates SEMS, the Scoring and Event Monitoring System behind this page.',
+        },
+    ];
+}
 
-export const STAFF_LINKS: NavLink[] = [
-    { href: '/jpg', label: 'JPG panel' },
-    { href: '/ssg', label: 'SSG panel' },
-    { href: '/coa', label: 'COA panel' },
-    { href: '/tvp', label: 'TVP panel' },
-    { href: '/volunteer', label: 'Volunteer app' },
-    { href: '/judge', label: 'Judge app' },
-];
+export function faqs(branding: PageBranding): Faq[] {
+    const coa = branding.panels.tabulator.label;
+
+    return [
+        {
+            question: 'Why is a result not here yet?',
+            answer: `A result appears only after ${coa} verifies it and the release delay has passed. The delay is 120 minutes by default.`,
+        },
+        {
+            question: 'Who decides the official results?',
+            answer: `${coa} alone verifies, rejects or corrects results. Volunteers and the public page cannot change them.`,
+        },
+        {
+            question: 'What if a released result is corrected?',
+            answer: 'The result is marked Corrected with the time, and the previous ranks are shown as a note for 24 hours. Public numbers never change silently.',
+        },
+        {
+            question: 'What happens when two teams tie?',
+            answer: `The standings show them as tied with a note, and ${coa} decides.`,
+        },
+        {
+            question: 'Does this page collect my data?',
+            answer: 'No. It shows team standings only, sets no cookies and collects no personal data. The only thing it stores in your browser is your light or dark theme choice.',
+        },
+    ];
+}
+
+export function staffLinks(branding: PageBranding): NavLink[] {
+    const { admin, organizer, tabulator, publication } = branding.panels;
+
+    return [
+        { href: '/admin', label: `${admin.label} panel` },
+        { href: '/organizer', label: `${organizer.label} panel` },
+        { href: '/tabulator', label: `${tabulator.label} panel` },
+        { href: '/publication', label: `${publication.label} panel` },
+        { href: '/volunteer', label: 'Volunteer app' },
+        { href: '/judge', label: 'Judge app' },
+    ];
+}

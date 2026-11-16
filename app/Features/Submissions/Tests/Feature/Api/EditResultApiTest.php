@@ -151,7 +151,7 @@ it('answers 401 without a token and 403 for a staff account', function (): void 
     [$event, , $first] = editApiWorld();
 
     Api::json('PUT', editUrl($first->id), null, editPayload($event))->assertUnauthorized();
-    Api::json('PUT', editUrl($first->id), Api::staffToken(Role::CoaMember), editPayload($event))->assertForbidden();
+    Api::json('PUT', editUrl($first->id), Api::staffToken(Role::Tabulator), editPayload($event))->assertForbidden();
 });
 
 it('returns the same version when the edit is sent again with the same client uuid', function (): void {

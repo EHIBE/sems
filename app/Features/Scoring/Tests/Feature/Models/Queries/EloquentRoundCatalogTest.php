@@ -8,6 +8,7 @@ use App\Features\Scoring\Enums\RoundKind;
 use App\Features\Scoring\Models\Queries\EloquentRoundCatalog;
 use App\Features\Scoring\Models\Round;
 use App\Features\Scoring\Tests\Support\ScoringWorld;
+use App\Features\Submissions\Tests\Support\QueryCounter;
 
 it('is the implementation bound to the round catalog contract', function (): void {
     expect(app(RoundCatalog::class))->toBeInstanceOf(EloquentRoundCatalog::class);
@@ -64,5 +65,26 @@ it('tells whether a round belongs to an event', function (): void {
 
     expect($rounds->belongsToEvent($round->id, 7))->toBeTrue()
         ->and($rounds->belongsToEvent($round->id, 8))->toBeFalse()
-        ->and($rounds->belongsToEvent(404, 7))->toBeFalse();
+        ->and($rounds->belongsToEvent($round->id + 1, 7))->toBeFalse();
+});
+
+it('lists the rounds of many events in one query, each the same as for the event alone', function (): void {
+    $catalog = ScoringWorld::catalog();
+    ScoringWorld::event($catalog, 7);
+    ScoringWorld::event($catalog, 8);
+    ScoringWorld::event($catalog, 9);
+    Round::factory()->forEvent(7)->inSequence(2)->createOne(['name' => 'Second']);
+    Round::factory()->forEvent(7)->inSequence(1)->createOne(['name' => 'First']);
+    Round::factory()->forEvent(8)->inSequence(1)->createOne(['name' => 'Elsewhere']);
+    $rounds = app(RoundCatalog::class);
+
+    $batch = [];
+    $queries = QueryCounter::during(static function () use ($rounds, &$batch): void {
+        $batch = $rounds->forEvents([7, 8, 9, 404, 7]);
+    });
+
+    expect($queries)->toBe(1);
+    expect($batch)->toEqual([7 => $rounds->forEvent(7), 8 => $rounds->forEvent(8)]);
+    expect(QueryCounter::during(static fn (): array => $rounds->forEvents([])))->toBe(0);
+    expect($rounds->forEvents([]))->toBe([]);
 });

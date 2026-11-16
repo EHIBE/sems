@@ -23,7 +23,7 @@ const components = [
     'Button',
     'Card',
     'Checkbox',
-    'DepartmentChip',
+    'TeamChip',
     'Dialog',
     'EmptyState',
     'FormField',

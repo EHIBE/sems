@@ -29,7 +29,7 @@ it('releases the claim and records the superseded decision when a re-tabulation 
     $event = VerificationWorld::event();
     $old = VerificationWorld::version($event, VersionState::Superseded);
     $new = VerificationWorld::version($event, number: 2);
-    ClaimFactory::new()->forVersion($old)->heldBy(UserFactory::new()->coaMember()->createOne()->id)->createOne();
+    ClaimFactory::new()->forVersion($old)->heldBy(UserFactory::new()->tabulator()->createOne()->id)->createOne();
 
     event(verificationSupersededSubmission($event->editionId, $event->eventId, $new, $old));
 
@@ -92,4 +92,4 @@ it('refuses everyone but the system to record a superseded result', function (st
 
     expect(AuditRows::all('auth.denied'))->toHaveCount(1);
     expect(Decision::query()->count())->toBe(0);
-})->with(['jpg_admin', 'ssg_officer', 'coa_member', 'tvp_staff', 'volunteer', 'judge']);
+})->with(['admin', 'organizer', 'tabulator', 'publication', 'volunteer', 'judge']);

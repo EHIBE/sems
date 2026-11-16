@@ -4,9 +4,9 @@
 |---|---|
 | Topic | What changed between PRD v0.9 and the current docs, which defects were found, and which findings are still open |
 | Answers | What was wrong in v0.9. What was fixed and where it lives now. What was added. What was left open and why |
-| Owns IDs | `CL-01` to `CL-205` |
+| Owns IDs | `CL-01` to `CL-422` |
 | Related | [01-prd.md](01-prd.md), [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md) |
-| Status | One section per ticket, A to O. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. Section N is SEMS-18, 2026-11-02. Section O is SEMS-19, 2026-11-03. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
+| Status | One section per ticket, A to Z and AA to AC. Section Z is SEMS-50, 2026-11-13. Section AA is SEMS-53, 2026-11-14. Section AB is SEMS-48 and section AC is SEMS-51, both 2026-11-15. Section L is SEMS-16 and section M is SEMS-17, both 2026-11-01. Section N is SEMS-18, 2026-11-02. Section O is SEMS-19, 2026-11-03. Section P is SEMS-20, 2026-11-06. Section Q is SEMS-32, 2026-11-08. Section R is SEMS-33, 2026-11-09. Section S is SEMS-34, 2026-11-10. Section T is SEMS-35, 2026-11-10. Section U is SEMS-42, 2026-11-10. Section V is SEMS-43, 2026-11-11. Section W is SEMS-44, 2026-11-12. Section X is SEMS-45, 2026-11-12. Section Y is SEMS-49, 2026-11-12. The v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). The status history of every numbered file and of the map is kept here (CL-118 to CL-148) |
 
 ## Version history
 
@@ -117,7 +117,7 @@ These need an owner's answer. They are recorded and not decided.
 | Device data wipe on sign-out | OI-61 |
 | The module hour estimates themselves are unverified planning numbers | OI-44 |
 | The production password rule's breach check fails open and needs outbound HTTPS | SEC-02 in [17-security.md](17-security.md) |
-| CI has no `composer audit` or `npm audit`. Dependabot covered GitHub Actions only when this was written, and covers Composer and npm since TB-10 (CL-57) | [17-security.md](17-security.md), [../CLAUDE.md](../CLAUDE.md) |
+| CI has no `composer audit` or `npm audit`. Dependabot covered GitHub Actions only when this was written, and covers Composer and npm since TB-10 (CL-57) | [17-security.md](17-security.md), `CLAUDE.md` |
 
 ## E. Corrections after independent review
 
@@ -125,9 +125,9 @@ The three review passes above found the items below. Each was verified against s
 
 | ID | Finding | Fix | Now in |
 |---|---|---|---|
-| CL-49 | `vite-plus` was described as bundling Vitest, oxlint and oxfmt. They are its dependencies, and it bundles its own Vite 8.2.2, separate from the project's 8.3.4. The PHP floor reason named only Pest and PHPUnit, but the locked Symfony 8.1 components and Composer's platform check already require PHP 8.4.1 | Wording corrected. Both reasons stated | [06-tech-stack.md](06-tech-stack.md), [20-testing.md](20-testing.md), [25-adrs.md](25-adrs.md), [../CLAUDE.md](../CLAUDE.md) |
+| CL-49 | `vite-plus` was described as bundling Vitest, oxlint and oxfmt. They are its dependencies, and it bundles its own Vite 8.2.2, separate from the project's 8.3.4. The PHP floor reason named only Pest and PHPUnit, but the locked Symfony 8.1 components and Composer's platform check already require PHP 8.4.1 | Wording corrected. Both reasons stated | [06-tech-stack.md](06-tech-stack.md), [20-testing.md](20-testing.md), [25-adrs.md](25-adrs.md), `CLAUDE.md` |
 | CL-50 | "Needs" cells for installed packages did not match the lock (`laravel/tinker` `^8.1`, PHPUnit `^13.4.1`, PHPStan `^2.3.0`), and `@laravel/multiplex` is in the lock but not installed on Windows | Corrected from the lockfiles | [06-tech-stack.md](06-tech-stack.md) |
-| CL-51 | The docs said CORS was disabled, but with no `config/cors.php` the framework default allows every origin on `api/*`. `HandleInertiaRequests` shares the whole user today. Filament's config is not published. The production password rule applies to nothing yet because no form calls it | Stated as design with the repo gap recorded | [04-architecture.md](04-architecture.md), [08-api.md](08-api.md), [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md), [17-security.md](17-security.md), [../CLAUDE.md](../CLAUDE.md) |
+| CL-51 | The docs said CORS was disabled, but with no `config/cors.php` the framework default allows every origin on `api/*`. `HandleInertiaRequests` shares the whole user today. Filament's config is not published. The production password rule applies to nothing yet because no form calls it | Stated as design with the repo gap recorded | [04-architecture.md](04-architecture.md), [08-api.md](08-api.md), [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md), [17-security.md](17-security.md), `CLAUDE.md` |
 | CL-52 | A judged event had no path to a final ranking, because tabulation was said to create a round version that carries no points. "Method: not set" had no defined behaviour. A re-tabulation after an unlock had no transition. FR-JDG-003 gave a scale per criterion while the model has one per event | The only judged round yields the final ranking. Tabulation refuses to run while the method is unset (JR-05). T13 widened and T14 added. FR-JDG-003 and FR-JDG-004 corrected | [09-scoring-rules.md](09-scoring-rules.md), [10-judging-rules.md](10-judging-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [02-functional-requirements.md](02-functional-requirements.md) |
 | CL-53 | The approve sequence wrote other features' tables directly, against FEA-04. The round pointer, the event lock and the release delay had no owning Action or contract. Health was said to depend on nothing but listens to events | The sequence uses public Actions. Scoring, Events and Editions contracts named. Health dependency stated | [04-architecture.md](04-architecture.md), [05-feature-map.md](05-feature-map.md), [11-verification-and-audit.md](11-verification-and-audit.md) |
 | CL-54 | Referenced but undefined: `client_created_at`, the performance order of entries, the change-password route, the forfeit photo upload, server-side drafts, and the unlock request record. The sample CSV used a `none` format and an `entry_type` column that do not exist | Added to the data model and API, or recorded (OI-27). CSV sample corrected | [07-data-model.md](07-data-model.md), [08-api.md](08-api.md), [11-verification-and-audit.md](11-verification-and-audit.md), [29-reference-data.md](29-reference-data.md) |
@@ -140,7 +140,7 @@ These are changes to the repository after the TB-2 baseline, not defects in PRD 
 
 | ID | Finding | Fix | Now in |
 |---|---|---|---|
-| CL-57 | The baseline had no local checks: nothing ran before a commit or a push, so failures were found by CI. `composer.json` allowed PHP `^8.3` while the locked packages need 8.4. PHPStan ran at level 7 without strict rules and without `tests/`. Dependabot covered GitHub Actions only. The workflow had no run cancellation, no job timeout and no dependency caches | Husky 9 hooks (`commit-msg`, `pre-commit`, `pre-push`), Rector 2.7, `phpstan-strict-rules` 2.1 and ide-helper 3.7 added (D37, ADR-32). `composer ci:check` is the one gate, run by the pre-push hook and by CI. PHP floor `^8.4`. PHPStan at level `max` with the strict rules, the Pest extension and `tests/`. The existing code was fixed for Rector and the new level: `declare(strict_types=1)` and closure return types where Rector flagged them, the home route written as `Route::get` with `Inertia::render` (the `Route::inertia` macro is typed `mixed`), `array_filter` calls given a callback in `config/app.php` and `config/database.php`, the `@use HasFactory<UserFactory>` docblock kept on `User` after Rector split the trait imports, and the example feature test calling the typed `get()` function instead of `$this->get()`. The three starter migrations are unchanged, because an applied migration is never edited, so Rector skips `database/migrations`. Rector keeps its cache in `storage/framework/cache/rector`, because the shared temp cache made it fail when another project's Rector had run. Rector adds `declare(strict_types=1)` only where it can prove that safe, so 19 files still lack it (drift 22 in `CLAUDE.md`). Dependabot covers Composer and npm. The workflow cancels superseded runs outside `main`, times out at 20 minutes and caches Composer and npm downloads. Docs-only skipping was considered and not added, because a path filter would leave the required check pending | [06-tech-stack.md](06-tech-stack.md), [20-testing.md](20-testing.md), [25-adrs.md](25-adrs.md), [26-decisions.md](26-decisions.md), [03-non-functional-requirements.md](03-non-functional-requirements.md), [04-architecture.md](04-architecture.md), [17-security.md](17-security.md), [24-training-and-handover.md](24-training-and-handover.md), [../CLAUDE.md](../CLAUDE.md) |
+| CL-57 | The baseline had no local checks: nothing ran before a commit or a push, so failures were found by CI. `composer.json` allowed PHP `^8.3` while the locked packages need 8.4. PHPStan ran at level 7 without strict rules and without `tests/`. Dependabot covered GitHub Actions only. The workflow had no run cancellation, no job timeout and no dependency caches | Husky 9 hooks (`commit-msg`, `pre-commit`, `pre-push`), Rector 2.7, `phpstan-strict-rules` 2.1 and ide-helper 3.7 added (D37, ADR-32). `composer ci:check` is the one gate, run by the pre-push hook and by CI. PHP floor `^8.4`. PHPStan at level `max` with the strict rules, the Pest extension and `tests/`. The existing code was fixed for Rector and the new level: `declare(strict_types=1)` and closure return types where Rector flagged them, the home route written as `Route::get` with `Inertia::render` (the `Route::inertia` macro is typed `mixed`), `array_filter` calls given a callback in `config/app.php` and `config/database.php`, the `@use HasFactory<UserFactory>` docblock kept on `User` after Rector split the trait imports, and the example feature test calling the typed `get()` function instead of `$this->get()`. The three starter migrations are unchanged, because an applied migration is never edited, so Rector skips `database/migrations`. Rector keeps its cache in `storage/framework/cache/rector`, because the shared temp cache made it fail when another project's Rector had run. Rector adds `declare(strict_types=1)` only where it can prove that safe, so 19 files still lack it (drift 22 in `CLAUDE.md`). Dependabot covers Composer and npm. The workflow cancels superseded runs outside `main`, times out at 20 minutes and caches Composer and npm downloads. Docs-only skipping was considered and not added, because a path filter would leave the required check pending | [06-tech-stack.md](06-tech-stack.md), [20-testing.md](20-testing.md), [25-adrs.md](25-adrs.md), [26-decisions.md](26-decisions.md), [03-non-functional-requirements.md](03-non-functional-requirements.md), [04-architecture.md](04-architecture.md), [17-security.md](17-security.md), [24-training-and-handover.md](24-training-and-handover.md), `CLAUDE.md` |
 
 ## G. The TB-11 build (MVP #1)
 
@@ -148,7 +148,7 @@ These are changes to the repository after the TB-10 gate, not defects in PRD v0.
 
 | ID | Finding | Fix | Now in |
 |---|---|---|---|
-| CL-58 | The baseline described a repository with no feature. Contract and event names carried a `*` as proposals. The dependency map let Accounts, Settings, Audit and Directory depend on nothing while every feature needed their types. `routes/api.php`, `deploy/`, `frontend/`, the PWAs and the architecture tests were listed as not created. The behaviour of the rehearsal reset, the judge token expiry, idempotent replay, release and backups was not stated | TB-11 built 14 of the 15 features (Reporting is Release 2), the four panels, the two PWAs with four shared packages, the shared kernel, the architecture tests and the access matrix, the deployment templates, the backup configuration and two end-to-end tests. The docs now describe that structure: the real folder tree, the surfaces and routes, the complete dependency matrix with the three edges the build added and the two approved ones, the shared kernel, the corrected approve sequence (each called Action writes its own audit row), the 17 notified events, and the ASSUMED defaults of the open items the build touched. D38 to D43, ADR-33 to ADR-40 and OI-65 to OI-80 record what was settled and what was left. 40 migrations create 36 tables. The suite is 323 PHP test files and about 106 frontend test files (file counts, not results) | [04-architecture.md](04-architecture.md), [05-feature-map.md](05-feature-map.md), [25-adrs.md](25-adrs.md), [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md), [../CLAUDE.md](../CLAUDE.md) |
+| CL-58 | The baseline described a repository with no feature. Contract and event names carried a `*` as proposals. The dependency map let Accounts, Settings, Audit and Directory depend on nothing while every feature needed their types. `routes/api.php`, `deploy/`, `frontend/`, the PWAs and the architecture tests were listed as not created. The behaviour of the rehearsal reset, the judge token expiry, idempotent replay, release and backups was not stated | TB-11 built 14 of the 15 features (Reporting is Release 2), the four panels, the two PWAs with four shared packages, the shared kernel, the architecture tests and the access matrix, the deployment templates, the backup configuration and two end-to-end tests. The docs now describe that structure: the real folder tree, the surfaces and routes, the complete dependency matrix with the three edges the build added and the two approved ones, the shared kernel, the corrected approve sequence (each called Action writes its own audit row), the 17 notified events, and the ASSUMED defaults of the open items the build touched. D38 to D43, ADR-33 to ADR-40 and OI-65 to OI-80 record what was settled and what was left. 40 migrations create 36 tables. The suite is 323 PHP test files and about 106 frontend test files (file counts, not results) | [04-architecture.md](04-architecture.md), [05-feature-map.md](05-feature-map.md), [25-adrs.md](25-adrs.md), [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md), `CLAUDE.md` |
 
 Build waves, from the commits of `feature/TB-11-mvp-1`:
 
@@ -320,7 +320,7 @@ Findings left open by SEMS-15. Each is recorded and not decided.
 | CL-148 | Status history of [30-change-log.md](30-change-log.md) before SEMS-16: Written in TB-2, 2026-10-09. The original v0.9 text is in git history (`git show 9c9eddd:docs/01-prd.md`). Section F records the tooling follow-up of TB-10, 2026-10-09. Section G records the TB-11 build and the docs update that followed it, 2026-10-10. Section H records the defects of the TB-11 review pass and the docs update that followed it, 2026-10-10. Section J records the SEMS-14 rename, 2026-10-17. Section K records the SEMS-15 design, 2026-10-26. | `docs/30-change-log.md` |
 | CL-149 | Table cells over 60 words in the registers of 25, 26 and 27 keep their first sentence and link to a new Details section at the end of the file, where the full text is a bullet list per column. No text was dropped and no ID changed | [25-adrs.md](25-adrs.md), [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md) |
 | CL-150 | The plan to the event was added: 36 steps `NS-01` to `NS-36` in six groups (owner decisions, verification, approvals, build work, checkpoint to training, event-day readiness), each with owner, dependency, exit check and latest safe date, a critical path diagram and the gaps that cannot fit. The TB-2 hour and staffing sections are marked as the plan before the build. Risks R18 and R19 and OI-95 were added, and `NS` joined the glossary | [21-delivery-plan.md](21-delivery-plan.md), [22-risks-and-contingencies.md](22-risks-and-contingencies.md), [27-open-items.md](27-open-items.md), [28-glossary.md](28-glossary.md) |
-| CL-151 | `31-agent-recipes.md` was added: ten recipes (R-1 to R-10) for an API endpoint, a Filament action, an Action, a pure engine, a migration, a channel, an access-matrix row, a PWA screen, a scheduled command and a feature provider, each with the real reference classes and the tests it needs. The map gained a task index with the docs and code to read per kind of task, and rows for the recipes and the prompt template | [31-agent-recipes.md](31-agent-recipes.md), [README.md](README.md) |
+| CL-151 | `31-agent-recipes.md` was added: ten recipes (R-1 to R-10) for an API endpoint, a Filament action, an Action, a pure engine, a migration, a channel, an access-matrix row, a PWA screen, a scheduled command and a feature provider, each with the real reference classes and the tests it needs. The map gained a task index with the docs and code to read per kind of task, and rows for the recipes and the prompt template | `docs/31-agent-recipes.md`, [README.md](README.md) |
 | CL-152 | Eleven human guides were added in the new folder `docs/guides/`: overview, roadmap, one guide per role (SSG, COA, TVP, volunteer, judge), the event-day checklist, the result journey, developer onboarding, and deploy and restore. They use the on-screen labels, put internal IDs in a closing Sources line, own no fact, and carry Mermaid diagrams for the system context, the phases, the critical path, the result path and states, incident triage, the fallback ladder, the gate pipeline and the deployment topology. The map gained a section for human readers and a rule for guides | `docs/guides/`, [README.md](README.md) |
 | CL-153 | `CLAUDE.md` was brought to 2026-11-01: a SEMS-16 state line, the SEMS-15 merge and the branch history, the class name of `PanelNavigationGroup`, Reporting as Release 2, the MySQL 8.4 CI job, the counts of open items, decisions, plan steps and risks, the pagination and idempotency exceptions that the API docs already state, a pending queue ordered by the plan steps, and drift rows 39 to 41 | `CLAUDE.md` |
 
@@ -332,12 +332,12 @@ A local seeder now plays a whole intramurals through the real Actions so every s
 | ID | Change | Where |
 |---|---|---|
 | CL-154 | `DemoIntramuralsSeeder` builds the local demo edition `SEMS Demo Intramurals` (kind real, active) from the FLORA 2026 and SIDHI 2025 schedules: 59 events, 93 sessions, 18 demo accounts, 15 judge seats, and three days of history plus today through the real Actions, released only by `sems:release-due`. Local and testing only, refused beside another real edition and on a second run | [23-runbook.md](23-runbook.md#demo-data), [26-decisions.md](26-decisions.md) D50 |
-| CL-155 | Defect found by the simulation: COA could never lock a judged event whose only judged round is tabulated into the final ranking, because `LockReadiness` asked for a round result that no flow creates ("Round Final round has no approved result"). `RoundScope` moved from Judging to Scoring and gained `feedsFinalRanking()`, and `LockReadiness` skips such a round. The last judged round under `last_round_only` is covered the same way. Two regression tests failed before the fix | `app/Features/Scoring/Support/RoundScope.php`, `app/Features/Verification/Support/LockReadiness.php`, [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md) T8, [guides/role-coa.md](guides/role-coa.md) |
+| CL-155 | Defect found by the simulation: COA could never lock a judged event whose only judged round is tabulated into the final ranking, because `LockReadiness` asked for a round result that no flow creates ("Round Final round has no approved result"). `RoundScope` moved from Judging to Scoring and gained `feedsFinalRanking()`, and `LockReadiness` skips such a round. The last judged round under `last_round_only` is covered the same way. Two regression tests failed before the fix | `app/Features/Scoring/Support/RoundScope.php`, `app/Features/Verification/Support/LockReadiness.php`, [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md) T8, [guides/role-tabulator.md](guides/role-tabulator.md) |
 | CL-156 | `ScenarioClock` (a settable `Clock`) was added to the shared kernel. The seeder binds it only while it runs and restores the system clock afterwards. The branch review found that it returned Manila times, which Eloquent stores as wall time, so audit `occurred_at` and other raw clock columns were 8 hours late. It now returns UTC like `SystemClock`, with a test that an approval and its audit row agree | `app/Shared/Support/ScenarioClock.php`, D50 |
 | CL-157 | Local commands `sems:demo:advance` (one step per run through the real Actions) and `sems:demo:purge` (results and snapshots deleted, edition closed, demo notice cleared, demo accounts deactivated) were added in `routes/console.php`, with the audit action `demo.purged` (52 actions) | [23-runbook.md](23-runbook.md#commands-as-built), [07-data-model.md](07-data-model.md), [11-verification-and-audit.md](11-verification-and-audit.md) |
 | CL-158 | The demo schedule and every data quality resolution it applies were recorded, each ASSUMED for the demo only | [29-reference-data.md](29-reference-data.md#demo-schedule) |
 | CL-159 | D50 records the local demo edition and scopes D41 and PRV-08 to it. OI-96 (Corrected tag on a correction made before the first release), OI-97 (judges of past events cannot sign in to a demo) and OI-98 (demo gender splits) were added. OI-69 now carries the query counts measured with the demo data, OI-75 and OI-92 were brought to the code | [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md) |
-| CL-160 | The rehearsal paragraph of 20 no longer says "fake departments" (the five departments are fixed, D2). The new tests were listed (`DemoIntramuralsSeederTest`, `DemoIntramuralsCommandsTest`), recipe R-11 was added for a simulation seeder, the docs map gained a task row, and the README, the developer onboarding guide and the event-day checklist name the demo data and its clean-up | [20-testing.md](20-testing.md), [31-agent-recipes.md](31-agent-recipes.md), [README.md](README.md), [guides/developer-onboarding.md](guides/developer-onboarding.md), [guides/event-day-checklist.md](guides/event-day-checklist.md) |
+| CL-160 | The rehearsal paragraph of 20 no longer says "fake departments" (the five departments are fixed, D2). The new tests were listed (`DemoIntramuralsSeederTest`, `DemoIntramuralsCommandsTest`), recipe R-11 was added for a simulation seeder, the docs map gained a task row, and the README, the developer onboarding guide and the event-day checklist name the demo data and its clean-up | [20-testing.md](20-testing.md), `docs/31-agent-recipes.md`, [README.md](README.md), [guides/developer-onboarding.md](guides/developer-onboarding.md), [guides/event-day-checklist.md](guides/event-day-checklist.md) |
 | CL-161 | `CLAUDE.md` was brought to the SEMS-17 state: state line, commands, pending queue and drift rows 42 to 45 | `CLAUDE.md` |
 | CL-162 | The public page became a live race track: points scale and distance markers, department trails, double finish line, a race-in with count-up on first load and in TV mode, a "+points" flag on updates, a "Live" pill, a race sentence, a drawn track bend, podium results on a release timeline with a "Just released" mark, and a baton on the result path. No ticker, no reveal hooks, no new dependency or font | [DESIGN.md](../DESIGN.md), [14-public-ranking.md](14-public-ranking.md) |
 | CL-163 | The volunteer and judge apps got painted lane lines under the header, a pulsing ring on the active result-path checkpoint and the next rank plate, connectors that draw in, and lane rows that rise in once (kit tokens `animate-ring`, `animate-draw`) | [DESIGN.md](../DESIGN.md) |
@@ -375,11 +375,11 @@ Each edition now chooses how its overall standings are totalled: Accumulated poi
 | CL-179 | D51 records the per-edition overall scoring method, the ASSUMED formula M1 and lock, the SSG page as the only entry point (a deviation from the clarification default "edition form plus page"), and the alternatives M2, M3 and M4 that the owner was shown | [26-decisions.md](26-decisions.md) |
 | CL-180 | OI-99 (confirm the formula and rounding, and find the earlier percentage rule sheet, P1), OI-100 (who may change the setting after the lock), OI-101 (which categories carry a weight in 2026, and a weight of 0) and OI-102 (the tie-break rules have no lock) were added, with assumptions A17 to A20 and an interview row. Counts: 102 items, 100 open | [27-open-items.md](27-open-items.md) |
 | CL-181 | The terms Overall scoring method, Category weight, Category score and Overall score were added, and the stale assumption range "A1 to A15" now reads "A1 to A20" | [28-glossary.md](28-glossary.md) |
-| CL-182 | The pre-recipe check names the reverse contract pattern (a contract declared by the calling feature and bound by the other, as Editions `StandingsRefresh` is implemented by Standings `RecomputeAfterScoringChange`), and R-4 lists EX-A to EX-I with `ComputeOverallScoresTest` | [31-agent-recipes.md](31-agent-recipes.md) |
+| CL-182 | The pre-recipe check names the reverse contract pattern (a contract declared by the calling feature and bound by the other, as Editions `StandingsRefresh` is implemented by Standings `RecomputeAfterScoringChange`), and R-4 lists EX-A to EX-I with `ComputeOverallScoresTest` | `docs/31-agent-recipes.md` |
 | CL-183 | The task index gained a row for changing the overall scoring method or percentage standings, pointing to 09, D51, OI-99 to OI-102, 14, 16, the SSG guide and R-4 | [README.md](README.md) |
-| CL-184 | The SSG guide explains the two methods, how to choose Percentage-based and enter weights that total 100.00, the guards on events and categories, and the lock at the first approved result | [guides/role-ssg.md](guides/role-ssg.md) |
-| CL-185 | The COA guide explains how to read the overall score and the By category breakdown, and that approving the first result locks the method | [guides/role-coa.md](guides/role-coa.md) |
-| CL-186 | The TVP guide explains the overall score column and how to report a Percentage edition in percentage points | [guides/role-tvp.md](guides/role-tvp.md) |
+| CL-184 | The SSG guide explains the two methods, how to choose Percentage-based and enter weights that total 100.00, the guards on events and categories, and the lock at the first approved result | [guides/role-organizer.md](guides/role-organizer.md) |
+| CL-185 | The COA guide explains how to read the overall score and the By category breakdown, and that approving the first result locks the method | [guides/role-tabulator.md](guides/role-tabulator.md) |
+| CL-186 | The TVP guide explains the overall score column and how to report a Percentage edition in percentage points | [guides/role-publication.md](guides/role-publication.md) |
 | CL-187 | The result journey explains how a verified result moves the overall score in a Percentage edition, and that the public page shows the overall score but not the category breakdown | [guides/result-journey.md](guides/result-journey.md) |
 | CL-188 | `CLAUDE.md` was brought to the SEMS-18 state: state line, pending queue and drift | `CLAUDE.md` |
 | CL-189 | Editions owns `edition_category_weights` and the overall scoring method, its public contracts gained `OverallScoring`, `EditionScoringFacts` (implemented by Events) and `StandingsRefresh` (implemented by Standings), and Standings reads `OverallScoring`. No feature edge was added | [05-feature-map.md](05-feature-map.md) |
@@ -414,8 +414,8 @@ A department saved with new colours in SSG stayed white on the SSG dashboard and
 | CL-201 | AB13 and the release and snapshot integrity text cover the republish | [17-security.md](17-security.md) |
 | CL-202 | The SEMS-19 tests and the two races SQLite cannot reproduce | [20-testing.md](20-testing.md) |
 | CL-203 | The public page row is limited to scoring and tie-break saves, and a new row covers department and category saves | [23-runbook.md](23-runbook.md) |
-| CL-204 | "Republish" added to the glossary, and the ticket template states the D52 exception | [28-glossary.md](28-glossary.md), [prompts/feature-prompt.md](prompts/feature-prompt.md) |
-| CL-205 | The SSG guide and the result journey say in plain words that a department or category save shows at once and releases nothing | [guides/role-ssg.md](guides/role-ssg.md), [guides/result-journey.md](guides/result-journey.md) |
+| CL-204 | "Republish" added to the glossary, and the ticket template states the D52 exception | [28-glossary.md](28-glossary.md), `docs/prompts/feature-prompt.md` |
+| CL-205 | The SSG guide and the result journey say in plain words that a department or category save shows at once and releases nothing | [guides/role-organizer.md](guides/role-organizer.md), [guides/result-journey.md](guides/result-journey.md) |
 
 Findings left open:
 
@@ -424,3 +424,334 @@ Findings left open:
 | Closed editions keep their old department identity, and a republish sends TVP no note | OI-103 |
 | A release that computed its standings before a department save committed publishes one version with the old identity, and neither race is tested | Drift 47 in `CLAUDE.md` |
 | The department colour columns have no storage check on the hex format | Drift 48 in `CLAUDE.md` |
+
+## P. SEMS-20 SSDLC Word documents
+
+The owner asked for the full set of Secure Software Development Life Cycle documents as Word files on the JPG template, written for people: Arial 12 pt, double spaced, 1 inch margins, the JPG logo in the header, diagrams, no em dash. The set has 22 documents, from the document register and the project charter to the system design, database design, interface control, threat model, risk register, privacy impact assessment, test plan, traceability matrix, operations plans and a catalogue of every automated test. Each document is built from an outline in `docs/ssdlc/source` that retells the numbered files and the code; the numbered files stay the owners of every fact. Writing the set found differences between the docs and the code, fixed in the owning files below, and 40 gaps no open item covered, now OI-104 to OI-143.
+
+| ID | Change | Where |
+|---|---|---|
+| CL-206 | The JPG Word template is committed. It is the house style of every Word document: US Letter, 1 inch margins, the JPG logo in the header | `docs/format/document-format.docx` |
+| CL-207 | The build sources of the Word set: the writing rules, one outline per document, the SVG figures, the schema dump and annotations, and the scripts that render the figures, generate the data dictionary, the ERDs and the test catalogue, assemble each document on the template, update its fields in Word and check the format rules | `docs/ssdlc/source/` |
+| CL-208 | Document 00, Document Register, version 1.0, draft for review (All phases) | `docs/ssdlc/00-sems-document-register.docx` |
+| CL-209 | Document 01, Project Charter, version 1.0, draft for review (Initiation) | `docs/ssdlc/01-sems-project-charter.docx` |
+| CL-210 | Document 02, Feasibility Study, version 1.0, draft for review (Initiation) | `docs/ssdlc/02-sems-feasibility-study.docx` |
+| CL-211 | Document 03, Stakeholder and Communication Plan, version 1.0, draft for review (Initiation and Planning) | `docs/ssdlc/03-sems-stakeholder-and-communication-plan.docx` |
+| CL-212 | Document 04, Software Requirements Specification, version 1.0, draft for review (Requirements) | `docs/ssdlc/04-sems-software-requirements-specification.docx` |
+| CL-213 | Document 05, Security Requirements Specification, version 1.0, draft for review (Requirements) | `docs/ssdlc/05-sems-security-requirements-specification.docx` |
+| CL-214 | Document 06, System Design Document, version 1.0, draft for review (Design) | `docs/ssdlc/06-sems-system-design-document.docx` |
+| CL-215 | Document 07, Database Design Document, version 1.0, draft for review (Design) | `docs/ssdlc/07-sems-database-design-document.docx` |
+| CL-216 | Document 08, Interface Control Document, version 1.0, draft for review (Design) | `docs/ssdlc/08-sems-interface-control-document.docx` |
+| CL-217 | Document 09, Threat Model, version 1.0, draft for review (Design) | `docs/ssdlc/09-sems-threat-model.docx` |
+| CL-218 | Document 10, Risk Management Plan and Register, version 1.0, draft for review (Planning, carried through every phase) | `docs/ssdlc/10-sems-risk-management-plan-and-register.docx` |
+| CL-219 | Document 11, Privacy Impact Assessment, version 1.0, draft for review (Requirements and Design) | `docs/ssdlc/11-sems-privacy-impact-assessment.docx` |
+| CL-220 | Document 12, Secure Development Standard, version 1.0, draft for review (Implementation) | `docs/ssdlc/12-sems-secure-development-standard.docx` |
+| CL-221 | Document 13, Test Plan, version 1.0, draft for review (Testing) | `docs/ssdlc/13-sems-test-plan.docx` |
+| CL-222 | Document 14, Requirements Traceability Matrix, version 1.0, draft for review (Requirements through Testing) | `docs/ssdlc/14-sems-requirements-traceability-matrix.docx` |
+| CL-223 | Document 15, Configuration and Change Management Plan, version 1.0, draft for review (Implementation and Maintenance) | `docs/ssdlc/15-sems-configuration-and-change-management-plan.docx` |
+| CL-224 | Document 16, Deployment and Release Plan, version 1.0, draft for review (Deployment) | `docs/ssdlc/16-sems-deployment-and-release-plan.docx` |
+| CL-225 | Document 17, Incident Response and Continuity Plan, version 1.0, draft for review (Operations) | `docs/ssdlc/17-sems-incident-response-and-continuity-plan.docx` |
+| CL-226 | Document 18, User Acceptance Test Plan, version 1.0, draft for review (Testing and Acceptance) | `docs/ssdlc/18-sems-user-acceptance-test-plan.docx` |
+| CL-227 | Document 19, Training, Handover and Maintenance Plan, version 1.0, draft for review (Operations and Retirement) | `docs/ssdlc/19-sems-training-handover-and-maintenance-plan.docx` |
+| CL-228 | Document 20, Security Review and Risk Acceptance, version 1.0, draft for review (Release) | `docs/ssdlc/20-sems-security-review-and-risk-acceptance.docx` |
+| CL-229 | Document 21, Test Case Catalogue, version 1.0, draft for review (Testing) | `docs/ssdlc/21-sems-test-case-catalogue.docx` |
+| CL-230 | As-built notes on FR-VOL-020 (install prompt exists, guide does not), FR-TVP-003 (a per-row Note column, not a banner) and FR-VER-018 (a note is a verification decision with an audit row) | [02-functional-requirements.md](02-functional-requirements.md) |
+| CL-231 | Seven pure engines, not five (ComputeOverallScores, RefreshDirectoryIdentity); ScenarioClock in the shared kernel; two exceptions live in Core/Problems; ARC-19 notes the contract implementations kept in Support | [04-architecture.md](04-architecture.md) |
+| CL-232 | Seven engines in FEA-06 and the feature rows; FEA-11 notes that the architecture test does not classify Support, Console, Jobs or Broadcasting and that nine allowed edges are unused | [05-feature-map.md](05-feature-map.md) |
+| CL-233 | Generated columns are nullable in the live schema; an expired idempotency key is also deleted on reuse; created_at comes from the injected clock; SQLite lacks the foreign key indexes; DM-04 has an as-built note (OI-112); the T13 and T14 decision row is written after commit | [07-data-model.md](07-data-model.md) |
+| CL-234 | The framework routes /sanctum/csrf-cookie and /storage/{path} are listed | [08-api.md](08-api.md) |
+| CL-235 | Stored tie decisions apply after the last rule even without a manual rule | [09-scoring-rules.md](09-scoring-rules.md) |
+| CL-236 | A judge cannot be unlocked once any version of the scope is Approved, Locked or Reopened (OfficialResultGuard) | [10-judging-rules.md](10-judging-rules.md) |
+| CL-237 | The T13 and T14 superseded decision is written by a queued listener after commit; auth.lockout is never written | [11-verification-and-audit.md](11-verification-and-audit.md) |
+| CL-238 | OFF-03 lists what the PWA session really stores; a sent outbox item keeps its row and answer for 7 days | [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md) |
+| CL-239 | The notification url is an absolute URL built from the application URL | [13-notifications.md](13-notifications.md) |
+| CL-240 | categories[] is marked not built; the shared client standings schema lags the D51 document | [14-public-ranking.md](14-public-ranking.md) |
+| CL-241 | The public page sets no XSRF cookie; SecurityHeadersTest covers headers, CSP and the request id only; auth.lockout is never written | [17-security.md](17-security.md) |
+| CL-242 | What stays on a phone after sign-out, and five data rows added to the inventory (free-text fields, notifications, idempotency response bodies, password reset tokens, the typed sign-in identifier) | [18-privacy.md](18-privacy.md) |
+| CL-243 | Enforcing the CSP is a code change and a deploy, because csp_report_only is hard-coded and has no report endpoint (NS-16) | [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [21-delivery-plan.md](21-delivery-plan.md) |
+| CL-244 | VersionStateMachineTest is a table-driven test over the source states of T2 to T14; the CI job most likely runs Pest on a SQLite file (TST-03), read from the files | [20-testing.md](20-testing.md) |
+| CL-245 | The backup card shows Warning after 1.5 intervals; the outbox replay of INC-06 and R9 conflicts with restore step 8 (OI-142) | [22-risks-and-contingencies.md](22-risks-and-contingencies.md), [23-runbook.md](23-runbook.md) |
+| CL-246 | The TVP proof step is missing from the training table (OI-130) | [24-training-and-handover.md](24-training-and-handover.md) |
+| CL-247 | Decisions run D1 to D52 | [25-adrs.md](25-adrs.md) |
+| CL-248 | D39 counts six build-added edges from three features, not three | [26-decisions.md](26-decisions.md) |
+| CL-249 | OI-104 to OI-143 added from the gaps the Word set exposed, OI-65 counts six edges, the register reads 143 items with 141 open | [27-open-items.md](27-open-items.md) |
+| CL-250 | The hooks need npm run prepare or composer setup, because .npmrc sets ignore-scripts; the ticket template no longer claims an XSRF cookie on the public page | [../README.md](../README.md), `docs/prompts/feature-prompt.md` |
+| CL-251 | Map rows for the Word set and a row for human readers | [README.md](README.md) |
+| CL-252 | The essentials set: six concise Word documents (project charter, system design, UI and UX, risk management and contingency, test plan and results, UAT plan), 110 pages, built with the compact layout (header and footer 1 inch from the edge, logo anchored to the page corner, first-line indents, chapters that flow on) after the owner found the full set too detailed | `docs/ssdlc-essentials/` |
+| CL-253 | A reader row for the essentials set | [README.md](README.md) |
+| CL-254 | The essentials charter, system design document and risk plan rewritten in the structure of the owner's model compilation (`01 PROJECT DOCUMENTATION COMPILATION.docx`): the charter gains problem statement, limitations, deliverables by phase, current and proposed business process, forms, tech stack, cost plan and stakeholder register; the SDD gains SDLC method, use cases, four swimlane diagrams, layered architecture, a table-by-table database definition, the scoring engine, a data flow diagram with process and data flow definitions, and 15 screenshots of the local demo build; the risk plan covers RSK-001 to RSK-020 each with assessment and avoidance, reduction, transfer, acceptance and recovery | `docs/ssdlc-essentials/` |
+
+| Finding | Open item |
+|---|---|
+| Nobody is named to pay for the fallback VPS, the domain, off-site backups or printing | OI-119 (P1) |
+| NPC registration, who the Data Protection Officer is, and whether SEMS must be registered | OI-122 (P1) |
+| Risk appetite, review cadence, incident and defect severity scales are not defined | OI-104 to OI-107 |
+| The Word set retells the numbered files, so it goes stale when one changes until it is rebuilt | Drift 49 in `CLAUDE.md` |
+
+## Q. SEMS-32 judge sign-in
+
+The owner could not sign in as a judge in the judge PWA. The local demo judges' events had ended more than six hours earlier, so D42 closed their sign-in, and a right PIN, even one fresh from a PIN reset, was answered and counted like a wrong PIN, toward the 15-minute lockout. The owner answered "all defaults" on 2026-11-08.
+
+| ID | Change | Where |
+|---|---|---|
+| CL-255 | A right PIN after the sign-in window gets the generic 401 without counting toward the lockout and is audited as `assignment_expired` (D53) | [08-api.md](08-api.md), [10-judging-rules.md](10-judging-rules.md), [17-security.md](17-security.md) |
+| CL-256 | The PIN card shows until when sign-in works, or that it has ended | [10-judging-rules.md](10-judging-rules.md), [guides/role-organizer.md](guides/role-organizer.md) |
+| CL-257 | Demo judges past the window cannot sign in even with a fresh PIN, and how to get a working demo PIN; INC-03 says when no reset helps | [23-runbook.md](23-runbook.md) |
+| CL-258 | The judge guide says when sign-in closes | [guides/role-judge.md](guides/role-judge.md) |
+| CL-259 | D53 and the SEMS-32 clarification row | [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md) |
+| CL-260 | OI-144: whether COA or SSG want a different sign-in window | [27-open-items.md](27-open-items.md) |
+
+## R. SEMS-33 general names
+
+The owner asked for a system that another organisation could use, and answered "all defaults" on 2026-11-09 to the nine clarification decisions: a super administrator (1, 2), the payment-gateway Filament layout with model traits (3, 4), generic role and panel names (5), teams for departments (6), and branding with generic code defaults and NDDU seed data (7, 8, 9). The guides `role-coa.md`, `role-ssg.md` and `role-tvp.md` were renamed to `role-tabulator.md`, `role-organizer.md` and `role-publication.md`, and every link to them was fixed, including the historical rows of this file.
+
+| ID | Change | Where |
+|---|---|---|
+| CL-261 | Panel code in `app/Filament/<Panel>` and `app/Filament/Components`, forms and tables from model traits, discovery in `FeaturePanelProvider`, `FilamentLayoutTest`; the shared kernel lost `Filament` | [04-architecture.md](04-architecture.md), [05-feature-map.md](05-feature-map.md) |
+| CL-262 | Generic panel ids and paths, the landing and dashboard paths, the default login `/admin/login` | [04-architecture.md](04-architecture.md), [16-ux-and-ui.md](16-ux-and-ui.md) |
+| CL-263 | Panels served column, the Directory and Settings rows, FEA-08, FEA-10 and FEA-11 | [05-feature-map.md](05-feature-map.md) |
+| CL-264 | `users.role` values, `teams`, `team_id`, `team_ids`, `squad_name`, MySQL constraint names, codec version 3, hasher keys, `AuditSubject`, `Role`, branding keys and types, the two migrations and the seeder order | [07-data-model.md](07-data-model.md) |
+| CL-265 | Team and `squad_name` fields in the profile, volunteer event and judge round, `GET /api/v1/branding` and `GET /branding/{file}` | [08-api.md](08-api.md) |
+| CL-266 | Channel names `role.admin`, `role.organizer`, `role.tabulator`, `role.publication`, and `role.admin` admits `super_admin` | [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md) |
+| CL-267 | Recipient groups, the matrix column names, deep links to `/tabulator/...`, old links answer 404 | [13-notifications.md](13-notifications.md) |
+| CL-268 | `schema_version` 2, `team` and `squad_name`, the reader that accepts old documents, the republish reason `team_identity_changed`, the anchor of the republish section | [14-public-ranking.md](14-public-ranking.md) |
+| CL-269 | Roles table with the old values, `super_admin` and its rules, panel access by panel id, matrix columns and the branding row | [15-roles-and-permissions.md](15-roles-and-permissions.md) |
+| CL-270 | URL map, branded panel labels, logos and accents, the Branding page, class paths of `StaffPanel`, `SemsLogin`, `ResultPath` and `PanelNavigationGroup` | [16-ux-and-ui.md](16-ux-and-ui.md) |
+| CL-271 | SEC-13 super admin, SEC-14 branding, abuse cases AB14 to AB16, the branding asset, the panel paths of the CSP, and their tests | [17-security.md](17-security.md) |
+| CL-272 | Panel tests under `app/Filament`, the discovery spike rename, `TestCase` seeding, the migration tests, matrix actors, the layout arch rule | [20-testing.md](20-testing.md) |
+| CL-273 | `sems:staff:create` role values, the branding seed, the super administrator and `SEMS_SUPERADMIN_PASSWORD` | [23-runbook.md](23-runbook.md) |
+| CL-274 | ADR-44 and the ADR-34 internal namespaces | [25-adrs.md](25-adrs.md) |
+| CL-275 | D54 to D58 and the D22 note | [26-decisions.md](26-decisions.md) |
+| CL-276 | OI-145 to OI-148, the counts and the SEMS-33 interview row | [27-open-items.md](27-open-items.md) |
+| CL-277 | The generic role names next to the NDDU labels, team, squad name, super admin, branding, model trait | [28-glossary.md](28-glossary.md) |
+| CL-278 | Seeded roles, teams and the NDDU branding values | [29-reference-data.md](29-reference-data.md) |
+| CL-279 | R-2 for the `app/Filament` layout and the model traits, R-6 and R-7 renamed, the project agents in `.claude/agents` | `docs/31-agent-recipes.md` |
+| CL-280 | Map, task index rows for panels and branding, the naming convention, the renamed role guides | [README.md](README.md), [guides/overview.md](guides/overview.md), [guides/role-organizer.md](guides/role-organizer.md), [guides/role-tabulator.md](guides/role-tabulator.md), [guides/role-publication.md](guides/role-publication.md), [guides/developer-onboarding.md](guides/developer-onboarding.md), [guides/result-journey.md](guides/result-journey.md) |
+| CL-281 | Product, design and readme: general names with the NDDU labels, panel tokens `panel-admin`, `panel-organizer`, `panel-tabulator`, `panel-publication`, configurable accents, the code layout and setup steps; FR-ACC-004 and the panel paths, the scoring trigger field, the S6 spike result | [../PRODUCT.md](../PRODUCT.md), [../DESIGN.md](../DESIGN.md), [../README.md](../README.md), [02-functional-requirements.md](02-functional-requirements.md), [09-scoring-rules.md](09-scoring-rules.md), [21-delivery-plan.md](21-delivery-plan.md) |
+| CL-282 | Phase 5 review fixes, each with a test: one query for every global setting, a stored logo path read only when it names an upload, logos saved before text on the settings pages, an audited refusal of a change to one's own role or account, `super_admin` in the `sems:staff:create` help and in the accounts by role widget, channel constants named after the generic roles, access-matrix rows only a super administrator passes, every `Tests` folder under `app/` removed from a release, `/branding/` behind the nginx `sems_public` zone, and migration `2026_11_09_141827` that demotes super administrators before the role values roll back | [04-architecture.md](04-architecture.md), [07-data-model.md](07-data-model.md), [17-security.md](17-security.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [26-decisions.md](26-decisions.md) |
+
+Found while writing and left as they are:
+
+| Finding | Where it is tracked |
+|---|---|
+| MySQL constraint names still say department | OI-145 |
+| Stored notifications link to old panel paths | OI-146 |
+| Installed PWA names do not follow branding | OI-147 |
+| The Word SSDLC sets use the old names | OI-148, drift 49 in `CLAUDE.md` |
+
+## S. SEMS-34 not publish option for verified results
+
+The owner asked for an option for the tabulator not to post a verified result, with publishing as the default, and answered "use defaults" on 2026-11-10, adding that the ticked default publishes after the configured delay (120 minutes unless the organizer changes it) and that a publish-now action must be optional, not the primary one.
+
+| ID | Change | Where |
+|---|---|---|
+| CL-283 | D59, the withhold option and Publish now | [26-decisions.md](26-decisions.md) |
+| CL-284 | FR-VER-005 and FR-PUB-002 as built | [02-functional-requirements.md](02-functional-requirements.md) |
+| CL-285 | Meaning of `release_at` null on an official final ranking | [07-data-model.md](07-data-model.md) |
+| CL-286 | T4 note, the withhold and publish-later rules and the `result.release_scheduled` audit action | [11-verification-and-audit.md](11-verification-and-audit.md) |
+| CL-287 | The withheld approval notification text, PUB-01 | [13-notifications.md](13-notifications.md), [14-public-ranking.md](14-public-ranking.md) |
+| CL-288 | Who withholds and publishes, the modal checkbox, Publish now and the Publication badges | [15-roles-and-permissions.md](15-roles-and-permissions.md), [16-ux-and-ui.md](16-ux-and-ui.md) |
+| CL-289 | AB17, the end-to-end test row, the glossary term "Not published", OI-149 | [17-security.md](17-security.md), [20-testing.md](20-testing.md), [28-glossary.md](28-glossary.md), [27-open-items.md](27-open-items.md) |
+| CL-290 | The tabulator, organizer and publication guides and the result journey | [guides/role-tabulator.md](guides/role-tabulator.md), [guides/role-organizer.md](guides/role-organizer.md), [guides/role-publication.md](guides/role-publication.md), [guides/result-journey.md](guides/result-journey.md) |
+
+## T. SEMS-35 laptop layout of the PWAs
+
+The owner asked for a laptop version of the volunteer and judge apps that keeps the phone view as it is, answered "all defaults" to the prompt's questions, and then chose the smaller scope (shell, rail and the key screens) on 2026-11-10.
+
+| ID | Change | Where |
+|---|---|---|
+| CL-291 | D60, the PWA laptop layout | [26-decisions.md](26-decisions.md) |
+| CL-292 | The laptop layout section and the status line | [16-ux-and-ui.md](16-ux-and-ui.md) |
+| CL-293 | Layout and the PWA nav component as built from 1024 px | [../DESIGN.md](../DESIGN.md) |
+| CL-294 | OI-150 (real laptop checks) and OI-151 (left out of the smaller scope) | [27-open-items.md](27-open-items.md) |
+| CL-295 | Using the apps on a laptop | [guides/role-volunteer.md](guides/role-volunteer.md), [guides/role-judge.md](guides/role-judge.md) |
+
+## U. SEMS-42 database indexes and slow paths
+
+The owner asked for the indexes the queries need and for the slow paths, N+1 queries and over-fetching to be found and fixed, measured before and after, with a Pest stress test once the plugin was approved. The owner approved `pest-plugin-stressless` 5.0.2 and the local migrate and rollback, chose the smaller scope (row-scaling reads only) and, when MySQL did not choose the two trial indexes, chose to drop them, all on 2026-11-10.
+
+| ID | Change | Where |
+|---|---|---|
+| CL-296 | D61, measured speed: indexes only with `EXPLAIN` evidence, batch contract reads, query budgets, local stress runs | [26-decisions.md](26-decisions.md) |
+| CL-297 | The batch reads on `EventCatalog`, `ResultVersions` and `RoundCatalog` | [05-feature-map.md](05-feature-map.md) |
+| CL-298 | The index check of SEMS-42, no index added | [07-data-model.md](07-data-model.md) |
+| CL-299 | Query budgets, the before and after counts, `EXPLAIN`, how to run the stress tests and their results | [20-testing.md](20-testing.md) |
+| CL-300 | The measured status of NFR-PERF-002, 004 and 006 | [03-non-functional-requirements.md](03-non-functional-requirements.md) |
+| CL-301 | `pestphp/pest-plugin-stressless` 5.0.2 installed (dev) | [06-tech-stack.md](06-tech-stack.md) |
+| CL-302 | OI-69 closed as fixed, OI-152 (constant repeated lookups and the 100-row queue) and OI-153 (recency indexes) added | [27-open-items.md](27-open-items.md) |
+
+## V. SEMS-43 docs cleanup
+
+The owner asked for a `docs/` folder and a tracked tree that read as the team's own project documentation, without generated prompt files, generated document sets or instruction files for coding tools, and for a rule that each ticket's prompt file is deleted once the work is good for push. The owner answered "use defaults" on 2026-11-11 (D62). Every fact a person still needs was moved into a tracked file before its source left git. The removed files stay in the git history, which was not rewritten.
+
+| ID | Change | Where |
+|---|---|---|
+| CL-303 | `docs/ssdlc/` removed: the 22 Word documents of SEMS-20, their figures and their build sources (247 files). Drift 49 and 50 marked removed | [README.md](README.md), [27-open-items.md](27-open-items.md#repository-drift) |
+| CL-304 | `docs/ssdlc-essentials/` removed: the six short Word documents, their sources and the other team's course compilation that served as their model (18 files) | [README.md](README.md) |
+| CL-305 | `docs/format/document-format.docx` removed: the JPG Word template, used only by the Word build | [README.md](README.md) |
+| CL-306 | The ten tracked files of `docs/prompts/` removed (the ticket template and the prompts of SEMS-17 to SEMS-42), and `/docs/prompts` added to `.gitignore` | [guides/developer-onboarding.md](guides/developer-onboarding.md#project-rules) |
+| CL-307 | `docs/31-agent-recipes.md` removed. Its recipes, with every path and check, are the section "How to add things" of the onboarding guide, without the tool and helper rows. The ids R-1 to R-11 are retired, and the map links the section instead | [guides/developer-onboarding.md](guides/developer-onboarding.md#how-to-add-things), [README.md](README.md) |
+| CL-308 | `docs/reference/trackbase-uss-prd-prompt.md` removed after checking that its facts live in the numbered files: D1 to D17 in 26, U1 to U12 and the interview questions in 27, the baselines in 01, the CHS squad name in 29. Their citations now name the original project brief | [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md), [29-reference-data.md](29-reference-data.md), [reference/README.md](reference/README.md) |
+| CL-309 | The drift list moved from the local project rules file to the section "Repository drift" of 27, rows 4 to 52 with their numbers. Rows 6 and 13 name the `laravel/boost` files and server, row 33 the remaining historical file | [27-open-items.md](27-open-items.md#repository-drift) |
+| CL-310 | The binding project rules moved into the section "Project rules" of the onboarding guide, each linking the file that owns it. The links of the README, 03, 06, 17, 19, 20, 25, 26 and 28 point there or to the drift list | [guides/developer-onboarding.md](guides/developer-onboarding.md#project-rules), [../README.md](../README.md), [03-non-functional-requirements.md](03-non-functional-requirements.md), [06-tech-stack.md](06-tech-stack.md), [17-security.md](17-security.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [20-testing.md](20-testing.md), [25-adrs.md](25-adrs.md), [26-decisions.md](26-decisions.md), [28-glossary.md](28-glossary.md) |
+| CL-311 | `CLAUDE.md` and `.claude/agents/` are no longer tracked: `.gitignore` ignores `/CLAUDE.md` and `/.claude`, and the files stay on disk for local use | [26-decisions.md](26-decisions.md) |
+| CL-312 | The map reads for developers: no read-order item for the local rules file, no rows for the prompts, the Word sets or 31, and new rows for the drift list and the project rules. DM-13 names `php artisan db:table` next to the Boost schema tool, and OI-106 names the removed incident plan | [README.md](README.md), [07-data-model.md](07-data-model.md), [27-open-items.md](27-open-items.md) |
+| CL-313 | OI-148 closed: the Word sets were deleted and are not rebuilt | [27-open-items.md](27-open-items.md) |
+| CL-314 | D62, the repository tracks no tool instruction files, generated prompt files or generated document sets | [26-decisions.md](26-decisions.md) |
+
+## W. SEMS-44 volunteers under the tabulator
+
+The owner said the volunteers belong under COA, not SSG: "The volunteer is under the tabulator. Make it like that." The owner answered "use defaults" to the clarification on 2026-11-12 (D63).
+
+| ID | Change | Where |
+|---|---|---|
+| CL-315 | D63, volunteer accounts and assignments move from the organizer to the tabulator, and the volunteer app takes the tabulator navy | [26-decisions.md](26-decisions.md) |
+| CL-316 | `UserPolicy`: `viewAnyVolunteer`, `createVolunteer` and `manages` admit `admin` and `tabulator` instead of `admin` and `organizer`; `view` of a volunteer no longer has a separate tabulator branch. `VolunteerAssignmentPolicy` `create`, `update`, `delete` and `deleteAny` admit the tabulator only. Access matrix rows `accounts.manage_volunteer`, `accounts.deactivate`, `accounts.reset_password` and `events.assignments.save` moved to `tabulator` | `app/Features/Accounts/Policies/UserPolicy.php`, `app/Features/Events/Policies/VolunteerAssignmentPolicy.php`, `tests/AccessMatrix/AccessMatrix.php` |
+| CL-317 | The volunteer resource moved with `git mv` to `app/Filament/Tabulator/Resources/Volunteers` (`/tabulator/volunteers`), and `/organizer/volunteers` answers 404. Its test moved to `app/Filament/Tabulator/Tests/Resources/Volunteers`. The tests of a read-only tabulator were removed, because no role reads the list without managing it any more | [15-roles-and-permissions.md](15-roles-and-permissions.md), [16-ux-and-ui.md](16-ux-and-ui.md) |
+| CL-318 | `VolunteerAssignmentsRelationManager` moved with `git mv` from the organizer event page to the tabulator event page, where it is the only writable tab (`isReadOnly()` false). The organizer event page has no Volunteers tab | [05-feature-map.md](05-feature-map.md), [guides/role-tabulator.md](guides/role-tabulator.md) |
+| CL-319 | The demo and rehearsal seeders assign volunteers as a tabulator (`DemoSchedule`, `DemoRehearsalSeeder` through `rehearsal.coa`). Volunteers are still created by the system actor | [23-runbook.md](23-runbook.md) |
+| CL-320 | The organizer and tabulator panel descriptions in `SettingKey` and `BrandingTextSeeder` | [29-reference-data.md](29-reference-data.md) |
+| CL-321 | The volunteer app accent tokens in `palette.css` become the tabulator navy in light, dark by preference and dark by choice, with a token test; the header band, `theme-color`, manifest and icons stay green | [../DESIGN.md](../DESIGN.md), [16-ux-and-ui.md](16-ux-and-ui.md) |
+| CL-322 | The generation guard in `useResultFormStore` and `useForfeitStore`, with Vitest, so a load that ends after a sign-out writes nothing (OI-85) | [27-open-items.md](27-open-items.md) |
+| CL-323 | The volunteer home "Nothing coming up" help names the tabulator label instead of the admin label, and the unused `admin()` helper was removed | `frontend/apps/volunteer/src/features/events/HomeView.vue` |
+| CL-324 | FR-ACC-002, FR-ACC-009 and FR-EVT-011 name COA | [02-functional-requirements.md](02-functional-requirements.md) |
+| CL-325 | The RACI row for account creation split into volunteers (COA) and judges (SSG) | [01-prd.md](01-prd.md) |
+| CL-326 | The matrix rows for volunteer accounts and assignments, the super admin rule and the sensitive actions | [15-roles-and-permissions.md](15-roles-and-permissions.md) |
+| CL-327 | AB18 (COA verifies the volunteers it manages, accepted) and AB19 (a forged or stale organizer call) | [17-security.md](17-security.md) |
+| CL-328 | The organizer, tabulator and volunteer terms | [28-glossary.md](28-glossary.md) |
+| CL-329 | INC-10, the local logins and the rehearsal volunteers name COA | [23-runbook.md](23-runbook.md) |
+| CL-330 | The SSG, COA, volunteer and overview guides, the root README and PRODUCT | [guides/role-organizer.md](guides/role-organizer.md), [guides/role-tabulator.md](guides/role-tabulator.md), [guides/role-volunteer.md](guides/role-volunteer.md), [guides/overview.md](guides/overview.md), [../README.md](../README.md), [../PRODUCT.md](../PRODUCT.md) |
+| CL-331 | OI-85 narrowed to the judge store, OI-151 noted, OI-154 (assignment of a closed edition) and OI-155 (result entry in the RACI) added, drift row 53 (old branding texts on seeded databases) | [27-open-items.md](27-open-items.md) |
+
+## X. SEMS-45 public schedule page
+
+The owner asked for a public schedule page: "on the public site there should be a schedule page so NDDU students can see the schedule of each event. It should include the date, time, event, the teams competing, the duration, the venue, and everything else a real schedule needs." The owner answered "use defaults" to the clarification on 2026-11-12 (D64). The same ticket also tracks the project agents in `.claude/agents/` again and changes `.gitignore` to match, on the owner's words "remove their corresponding paths or directories from the .gitignore file" (D65).
+
+| ID | Change | Where |
+|---|---|---|
+| CL-332 | D64 (a read-only public schedule at `/schedule`, superseding NG3 only for that) and D65 (the project agents in `.claude/agents/` are tracked again, superseding D62 only for that folder) | [26-decisions.md](26-decisions.md) |
+| CL-333 | NG3 notes that D64 allows a read-only public schedule, and MVP-15 is added. Ticketing and attendance stay out of scope | [01-prd.md](01-prd.md) |
+| CL-334 | FR-PUB-015, the public schedule page | [02-functional-requirements.md](02-functional-requirements.md) |
+| CL-335 | NFR-PERF-005 notes the schedule prop (1.98 KB gzip for the 93 demo sessions, under the 8 KB budget) and the 2.1 KB growth of the `/` bundle (drift 54) | [03-non-functional-requirements.md](03-non-functional-requirements.md) |
+| CL-336 | PUB-09 and a schedule section: the prop allow-list, the row rules, the markers and the filters | [14-public-ranking.md](14-public-ranking.md) |
+| CL-337 | The Public column of "Events, sessions, entries, rounds" becomes R for the allow-listed schedule fields only | [15-roles-and-permissions.md](15-roles-and-permissions.md) |
+| CL-338 | The schedule prop adds no personal data (PRV) | [18-privacy.md](18-privacy.md) |
+| CL-339 | The schedule terms | [28-glossary.md](28-glossary.md) |
+| CL-340 | The route, the Events read query and the `publicCandidates` rule | [04-architecture.md](04-architecture.md) |
+| CL-341 | The feature map names the public schedule under Events and Editions | [05-feature-map.md](05-feature-map.md) |
+| CL-342 | Inertia and Big Shoulders Display serve both public pages, `/` and `/schedule` | [06-tech-stack.md](06-tech-stack.md) |
+| CL-343 | The schedule read in the data notes | [07-data-model.md](07-data-model.md) |
+| CL-344 | `GET /schedule` beside the other public routes | [08-api.md](08-api.md) |
+| CL-345 | The nginx `location = /schedule` and its shell cache | [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) |
+| CL-346 | ADR-39 | [25-adrs.md](25-adrs.md) |
+| CL-347 | The schedule lanes component subsection, the public pages in Overview and the schedule layout, with no new tokens | [../DESIGN.md](../DESIGN.md) |
+| CL-348 | SC-PUB-03, the `/schedule` URL map row, the wireframe and the section "Public schedule (SEMS-45)", with a "Not verified" line | [16-ux-and-ui.md](16-ux-and-ui.md) |
+| CL-349 | AB20 (a scraper or crafted query on `/schedule`), A07, the Always list and SEC-03 now say public pages | [17-security.md](17-security.md) |
+| CL-350 | The SEMS-45 test table (10 Pest tests in `SchedulePageTest`, 2 for `publicCandidates`, the shared security header test, 16 Vitest tests) and the `/schedule` query budget (9 warm, bound 10) | [20-testing.md](20-testing.md) |
+| CL-351 | The demo schedule note: `/schedule` shows the 93 demo sessions, and unscored events show "Not scored" | [29-reference-data.md](29-reference-data.md) |
+| CL-352 | The guides: overview lists `/schedule`; the SSG guide says saved sessions are public on `/schedule` and a reschedule shows a Rescheduled tag; the event-day checklist says a schedule change shows publicly on reload; the result journey says the schedule shows no unreleased result; developer onboarding names the two public Inertia pages and the tracked project agents (D65) | [guides/overview.md](guides/overview.md) |
+| CL-353 | The public schedule in the product record and the root README | [../PRODUCT.md](../PRODUCT.md), [../README.md](../README.md) |
+| CL-354 | Backend: the `schedule` route and `SchedulePageController`, `PublicScheduleQuery`, `PublicScheduleData`, `PublicSessionData`, `CurrentEdition::publicCandidates()`, which `PublicSnapshotLocator` now reads too | `app/Features/Events/Api/public-routes.php`, `app/Features/Events/Api/Controllers/SchedulePageController.php`, `app/Features/Events/Models/Queries/PublicScheduleQuery.php`, `app/Features/Events/DTOs/` |
+| CL-355 | Frontend: the `Schedule` page, `SchedulePage.vue`, `ScheduleRow.vue`, `schedule.ts`, `schedule.css`, the shared `PublicHead.vue` (also used by `Ranking.vue`), the `hasTvMode` prop and `aria-current` in `LandingNav.vue`, the Schedule link in `LandingPage.vue`, and the "Public pages" list and the privacy line in `LandingFooter.vue` | `resources/js/pages/Schedule.vue`, `resources/js/components/schedule/`, `resources/js/components/public/` |
+| CL-356 | nginx: `location = /schedule`, a copy of `location = /` with the `sems_public` limit and the `sems_shell` cache | `deploy/nginx/sems.conf` |
+| CL-357 | Tests: `SchedulePageTest`, 2 tests in `EloquentCurrentEditionTest`, the public policy test in `SecurityHeadersTest` for both pages, and the Vitest files `schedule.test.ts` and `SchedulePage.test.ts` | `app/Features/Events/Tests/Feature/Api/SchedulePageTest.php`, `app/Features/Editions/Tests/Feature/Models/Queries/EloquentCurrentEditionTest.php`, `tests/Feature/Shared/SecurityHeadersTest.php`, `resources/js/components/schedule/` |
+| CL-358 | The eight project agents (`sems-planner`, `sems-frontend`, `sems-auth-data`, `sems-bug-fixer`, `sems-security`, `sems-builder`, `sems-tests`, `sems-navigator`) are tracked, and `.gitignore` ignores `/.claude/*` except `!/.claude/agents/` | `.claude/agents/`, `.gitignore` |
+| CL-359 | OI-156 (the pages were not seen in a real browser) and drift row 54 (the `/` bundle grew 2.1 KB of JS gzip) | [27-open-items.md](27-open-items.md) |
+| CL-360 | The Rescheduled tag counts only `schedule_changes` rows made from the first Manila day of the edition, so edits while the schedule is drafted do not mark sessions. The rule is in PUB-09's section, the glossary, the data model and the UX table | `app/Features/Events/Models/Queries/PublicScheduleQuery.php`, [14-public-ranking.md](14-public-ranking.md) |
+| CL-361 | `PublicPageRouteGroup` holds the session-less middleware list and cache header once for `/` and `/schedule` | `app/Shared/Http/PublicPageRouteGroup.php`, [04-architecture.md](04-architecture.md) |
+| CL-362 | The schedule reads its address filters through the tested `readQuery`, and the day picker is a labelled group, not a navigation landmark | `resources/js/components/schedule/`, [20-testing.md](20-testing.md) |
+| CL-363 | OI-157 to OI-163 from the repository audit: reopen inside the release delay, tie decisions not reaching the public page, per-IP login limits on shared Wi-Fi, closed editions still editable, a lost release notice, judge lockout by handle, and a snapshot file write race | [27-open-items.md](27-open-items.md) |
+| CL-364 | Public site makeover (owner: "use defaults" on 2026-11-12): the points scale uses round ticks, starts below the last team when every team has more than half the leader's points, keeps the leader at the finish line, and draws its distance markers under the ticks | `resources/js/components/public/motion.ts` (`laneScale`), `Leaderboard.vue`, [../DESIGN.md](../DESIGN.md) |
+| CL-365 | The result podium steps are solid `plate` blocks with clearer heights, the track drawing stays beside the content on wide screens, and TV mode keeps room under the last lane | `resources/js/components/public/public-theme.css`, [../DESIGN.md](../DESIGN.md) |
+| CL-366 | The schedule header has more room, a row reads time, event, venue and status from 1024 px, and the teams are named once above the list unless a session lists its own | `resources/js/components/schedule/`, [14-public-ranking.md](14-public-ranking.md), [16-ux-and-ui.md](16-ux-and-ui.md) |
+| CL-367 | OI-156 lists the widths and modes checked, and drift row 54 records the `/` bundle at 73.4 KB | [27-open-items.md](27-open-items.md) |
+| CL-368 | Public redesign (owner: "Varsity program", NDDU green and gold, signature motion, plus a day-by-day graph, 2026-11-12): the public pages move from the infield to a printed sports programme, ink on paper with a cream-on-green night edition, double programme rules and uppercase headlines. The track drawing is removed | `resources/js/components/public/public-theme.css`, [../DESIGN.md](../DESIGN.md) |
+| CL-369 | The public snapshot carries `history`: each team's running released points at the end of every Manila release day, for accumulated editions | `app/Features/PublicRanking/Actions/Engines/SnapshotBuilder.php`, [14-public-ranking.md](14-public-ranking.md) |
+| CL-370 | "The race, day by day": a line chart of the history with a behind-the-leader view, day buttons, a readout and a hidden data table, loaded as its own chunk once two days have releases | `resources/js/components/public/RaceChart.vue`, `race.ts` |
+| CL-371 | Moving between `/` and `/schedule` is an Inertia visit with prefetch and a view transition, with no page reload | `resources/js/components/landing/LandingNav.vue`, `LandingFooter.vue` |
+| CL-372 | The schedule rows are ticket stubs with a dashed perforation, and the chosen day is an ink plate | `resources/js/components/schedule/schedule.css`, [16-ux-and-ui.md](16-ux-and-ui.md) |
+| CL-373 | Drift row 54 records the `/` bundle at 75.9 KB of JS | [27-open-items.md](27-open-items.md) |
+
+## Y. SEMS-49 project agents and skills
+
+The owner asked to "go over all custom Claude agents in .claude/agents and make them complete. Retain each model and effort. Add the necessary skills related to this project." The owner answered "use defaults" to the clarification on 2026-11-12 (D66). No PHP or TypeScript changed.
+
+| ID | Change | Where |
+|---|---|---|
+| CL-374 | D66: `sems-*` skills are tracked under `.claude/skills/sems-*/`, Boost skills stay ignored, descriptions follow "Does X. Use for A. Not for B (owner)", agents carry tool allow lists and `maxTurns`. It supersedes D65 only for those points | [26-decisions.md](26-decisions.md), `.gitignore` |
+| CL-375 | `sems-quality-gate`: the gate order, how to fix PHPStan, Rector, Pint, `vp check`, `vue-tsc`, Pest and Vitest failures at the root, and the Windows traps of drift 13, 42 and 52. It links `docs/20-testing.md#local-checks` for the gate itself | `.claude/skills/sems-quality-gate/SKILL.md` |
+| CL-376 | `sems-security-review`: the OWASP Top 10:2025 checks mapped to SEMS controls, each with a read-only `git grep` or a read, and the report shape. It links docs 14, 15, 17 and 18 for the controls | `.claude/skills/sems-security-review/SKILL.md` |
+| CL-377 | The read-only agents: `sems-navigator` (lookups, 8 turns), `sems-planner` (plans from the onboarding recipes, 25 turns) and `sems-security` (preloads `sems-security-review`, 25 turns). Each body states its never-do list, inputs, steps and report | `.claude/agents/` |
+| CL-378 | The writer agents drop Bash and keep `Read, Edit, Write, Grep, Glob, PowerShell` with 40 turns: `sems-builder` and `sems-bug-fixer` preload `sems-quality-gate` and `laravel-best-practices`, `sems-tests` preloads `testing-best-practices` and `sems-quality-gate`, `sems-auth-data` preloads `sems-security-review` and `laravel-best-practices`, `sems-frontend` preloads `wayfinder-development` and `tailwindcss-development` | `.claude/agents/` |
+| CL-379 | The eight descriptions name one kind of work each and the neighbour that owns the rest, so no two agents claim the same task. Names, models and effort are unchanged (D65) | `.claude/agents/` |
+| CL-380 | Developer onboarding lists each agent's work and the two project skills | [guides/developer-onboarding.md](guides/developer-onboarding.md) |
+| CL-381 | A01 in the security controls named the old `coa_member` role as the only verifier. It now names `tabulator` (D55, D59) | [17-security.md](17-security.md) |
+
+## Z. SEMS-50 COA tabulation table
+
+The owner asked to follow the COA consolidation workbooks in `docs/coa-excel`, to let judges score all teams at once in a table "similar to MS Excel", to give COA one page that shows the progress and the points of every event, and to fix and secure the judging app. The owner answered "use defaults" to the clarification on 2026-11-13 (D67, D68).
+
+| ID | Change | Where |
+|---|---|---|
+| CL-382 | D68: `/docs/coa-excel` is ignored, because the workbooks hold judge names and private sheet links | `.gitignore`, [26-decisions.md](26-decisions.md) |
+| CL-383 | `TabulateRankSum`: each judge ranks the entries by that judge's own weighted total, the lowest sum of ranks wins, a tie goes to the higher mean total, then stays tied. Golden tests replay the COA vocal solo, departmental parade and Marista Superstar sheets. The tabulation output carries `rank_sum` | `app/Features/Judging/Actions/Engines/TabulateRankSum.php`, `app/Features/Judging/DTOs/TabulationResult.php` |
+| CL-384 | `rank_sum` is selectable on the judging setup and tabulates rounds, with "by the rank sum method" in the result remark. The progress page shows the method label | `app/Features/Judging/Enums/JudgeMethod.php`, `TabulateRoundAction.php`, `JudgingSetupFormTrait.php`, `JudgingProgressPageBase.php` |
+| CL-385 | The judge round opens on a score sheet: every entry and criterion in one table, spreadsheet keys, inline invalid cells, read only when locked, the one-entry screen behind each team name | `frontend/apps/judge/src/features/rounds/ScoreSheet.vue`, `sheet.ts`, `RoundView.vue` |
+| CL-386 | Staff judge sheets end each entry with that judge's total in tenths, or "scores missing" | `app/Features/Judging/Support/ProgressBoard.php` |
+| CL-387 | The COA consolidation board at `/tabulator/consolidation` | `app/Filament/Components/Queries/ConsolidationBoard.php`, `app/Filament/Tabulator/Pages/ConsolidationPage.php` |
+| CL-388 | Fixes from the judging audit: a sign-out is no longer undone by a late assignment write (OI-85), a changed combine method tabulates the rounds again, and Escape restores the score a cell had before the edit | `frontend/apps/judge/src/features/auth/`, `app/Features/Judging/Actions/SaveJudgingSetupAction.php`, `RoundTabulator.php`, `ScoreSheet.vue` |
+| CL-389 | OI-164 to OI-167 record the workbook rules SEMS does not model (bonus, deductions, attendance and WOW, Hiyas weighting and categories), and OI-168 to OI-172 the audit suspicions that were not reproduced | [27-open-items.md](27-open-items.md) |
+| CL-390 | Docs: the score sheet and `rank_sum` in the judging rules, FR-JDG-004, 008 and 013, SC-JDG-03 and SC-COA-08, the COA 2026 point system as reference, and the judge and COA guides | [10-judging-rules.md](10-judging-rules.md), [16-ux-and-ui.md](16-ux-and-ui.md), [29-reference-data.md](29-reference-data.md), [guides/](guides/) |
+| CL-391 | Tests: `TabulateRankSumTest`, rank sum cases in `TabulateRoundActionTest` and `SaveJudgingSetupActionTest`, `ConsolidationPageTest` with a query budget, the totals in `JudgingProgressPagesTest`, `sheet.test.ts`, the sheet cases in `rounds.view.test.ts` and the sign-out case in `session.test.ts` | `app/`, `frontend/apps/judge/src/` |
+| CL-392 | Demo data: `DemoIntramuralsSeeder` adds Ballroom Dancing, a judged event today at 7:00 PM in Covered Area 2 beside Sabayang Pagbigkas, with all five teams on the floor at once, three judges `DMO-BRD-J1` to `J3` and no score yet, to show the judge score sheet | [23-runbook.md](23-runbook.md#demo-data) |
+
+## AA. SEMS-53 Export functions in tables
+
+The owner asked for an export on every needed staff table, as Excel, CSV or PDF, with a PDF in the SEMS look, secure, tested and printable. The clarify answers are D69 to D73.
+
+| ID | Change | Where |
+|---|---|---|
+| CL-393 | `barryvdh/laravel-dompdf` 3.1.2 added and `openspout/openspout` 4.32.0 made a direct dependency, both approved in the clarify answers. ADR-14 amended | `composer.json`, `composer.lock`, [25-adrs.md](25-adrs.md), [06-tech-stack.md](06-tech-stack.md) |
+| CL-394 | The Reporting feature: `ReportFormat`, `ReportKind`, `ReportOrientation`, `ExportReportData`, `ReportDateRange`, `ReportTable`, typed errors, `ReportPolicy` and `ReportingAccess`, `ReportAuthorizer`, `ExportReportAction` and `ReportingFeatureProvider` | `app/Features/Reporting` |
+| CL-395 | Writers: CSV with a byte order mark and RFC 4180 quoting, XLSX with typed numbers and a frozen bold header, PDF through DomPDF, and `CellValue` for formula neutralising | `app/Features/Reporting/Support` |
+| CL-396 | The PDF layout in the infield world: running header and footer, D58 logo and organisation name, accent rule, official stamp, projected and rehearsal bands, meta table, repeating table header, page X of Y | `resources/views/reports` |
+| CL-397 | `report.exported` and `report.throttled` audit actions, the `sems-export` limiter key, `Branding::organisationLogoDataUri` | `app/Shared` |
+| CL-398 | The shared `ExportTableAction`, `TableReport` (rows from the visible table columns) and `ResultSheetReport` | `app/Filament/Components` |
+| CL-399 | Export actions on the standings (three panels), consolidation board, judging progress, organizer events, rounds, teams, categories, venues and session calendar, tabulator events and audit log, the review page and the result monitor (result sheet), and the publication live feed | `app/Filament` |
+| CL-400 | Access matrix rows `reports.export` and `reports.export.<report>`, and the `Reporting => [Editions]` edge | `tests/AccessMatrix/AccessMatrix.php`, `tests/Architecture/FeatureMap.php` |
+| CL-401 | Tests: `ExportReportActionTest` (formats, Unicode, quoting, neutralising, empty tables, bands, page numbers, 500 rows, every report against every role, edition, row cap, rate limit, fail closed), unit tests of the date range, cell values and file names, and `ExportActionsTest` for every panel with a query budget. `ResultMonitorResourceTest` now expects the read-only result sheet action as its only row action | `app/Features/Reporting/Tests`, `app/Filament/Tests/Reporting` |
+| CL-402 | Docs: FR-RPT-001 to 004 and FR-AUD-004, the Reporting row, the export rows of the role matrix, the export screen and PDF layout, export controls in security and privacy, the query budget, item J, D69 to D73, OI-10 closed, OI-76 narrowed, OI-173 to OI-178, the runbook, the event-day checklist and the role guides | [02](02-functional-requirements.md), [05](05-feature-map.md), [15](15-roles-and-permissions.md), [16](16-ux-and-ui.md), [17](17-security.md), [18](18-privacy.md), [20](20-testing.md), [21](21-delivery-plan.md), [26](26-decisions.md), [27](27-open-items.md), guides |
+| CL-403 | Fixes from the security review: the standings and consolidation exports carry the edition the page opened with and are refused (and audited) after an edition switch, a refused edition writes `auth.denied`, and a PDF is capped at 1,000 rows. OI-179 and OI-180 record the findings kept as built | `app/Features/Reporting`, `app/Filament`, [27-open-items.md](27-open-items.md) |
+
+## AB. SEMS-48 Update seeder
+
+The owner asked for the demo seeder to simulate the real event as Vivo Marista, with more events, specific rounds, more judging criteria and every bug the data exposes fixed. The clarify answers are D74 to D78, and what the evidence left open is OI-181 to OI-185.
+
+| ID | Change | Where |
+|---|---|---|
+| CL-404 | The demo edition is `Vivo Marista 2026 (Demo)` and the demo copy says Vivo Marista (D74) | `database/seeders/Demo/DemoScenario.php`, `database/seeders/DemoIntramuralsSeeder.php`, `routes/console.php` |
+| CL-405 | `DemoRoundSpec` types a round row: its session, judged or not, and either the matches (pairings and scores) or the scores of every team. A round's ranking is derived from them (cumulative wins for an elimination day, winners then losers then teams that sat out for a playoff, highest score first for heats and quiz rounds), with the raw scores in thousandths and the pairings in the remarks. A drawn match or a team outside the event throws a named error | `database/seeders/Demo/DemoRoundSpec.php`, `DemoEventSpec.php`, `DemoEventRecord.php` |
+| CL-406 | `DemoSchedule` saves a session per round, informational and judged rounds with a rotating performance order, the event's COA tier as its points table (D76), and per event the judging method, criteria, 0 to 100 scale and three to five judges (D78), all under `last_round_only` for judged events | `database/seeders/Demo/DemoSchedule.php`, `DemoWorldLoader.php` |
+| CL-407 | `DemoHistory` plays every round of each past day (submit, open, approve, or score, lock, tabulate and approve for a judged round) and today's rounds before today's final rankings, approved for an event whose final ranking plays today and submitted for a scheduled tournament | `database/seeders/Demo/DemoHistory.php`, `DemoResultSteps.php` |
+| CL-408 | `sems:demo:advance` plays the next round or final ranking in schedule order, finishes any judged round in progress, and at the end locks every event | `database/seeders/Demo/DemoAdvancer.php` |
+| CL-409 | The scenario: 66 events (D75 splits), 142 named rounds (D77), 9 judged events, 36 criteria, 34 judges, the COA tiers | `database/seeders/Demo/DemoScenario.php` |
+| CL-410 | Tests: the new counts and states, a dataset over every event with rounds, the round derivation and its refusals, a lock refused then allowed, advance to the end with every event locked, purge | `tests/Feature/DemoIntramuralsSeederTest.php`, `tests/Feature/DemoIntramuralsCommandsTest.php` |
+| CL-411 | Docs: D74 to D78 (D50 amended), OI-98, A16, item 45 and OI-181 to OI-185, the demo data in the runbook, the demo schedule and rounds in the reference data, the demo examples in the scoring and judging rules, the test rows and page loads | [26-decisions.md](26-decisions.md), [27-open-items.md](27-open-items.md), [23-runbook.md](23-runbook.md), [29-reference-data.md](29-reference-data.md), [09-scoring-rules.md](09-scoring-rules.md), [10-judging-rules.md](10-judging-rules.md), [20-testing.md](20-testing.md) |
+
+## AC. SEMS-51 COA Final Deliberation and Deductions
+
+The owner asked for a Final Deliberation that COA starts, manages and finalizes from the tabulator dashboard and the consolidation board, with guideline deductions per team and event, raw points kept apart from adjusted points, and strict validation, authorization and audit. The clarify answers are D79 to D86, OI-165 is closed by D79 and D80, and what stays open is OI-186 to OI-188.
+
+| ID | Change | Where |
+|---|---|---|
+| CL-412 | Tables `deliberations` (one per edition) and `deductions` (soft removal), models that refuse deletes and any change after Finalize or removal, factories | `database/migrations/2026_11_15_040557_create_deliberations_table.php`, `database/migrations/2026_11_15_040559_create_deductions_table.php`, `app/Features/Standings/Models` |
+| CL-413 | The engine subtracts active deductions from the team total and category points, so `accumulated`, `percentage` and the `category_points` rule use adjusted points; places, medals and tie decisions never change. Lines carry `deducted_tenths`, the hash covers deductions only when there are some, old snapshots read 0 | `app/Features/Standings/Actions/Engines/ComputeStandings.php`, `app/Features/Standings/Support/{TeamTally,StandingsInputHasher,StandingsSnapshotCodec,SnapshotReader}.php` |
+| CL-414 | The loader applies deductions to Projected while In deliberation and to every view once Finalized | `app/Features/Standings/Support/StandingsInputLoader.php`, `app/Features/Standings/Enums/DeliberationStatus.php` |
+| CL-415 | `StartDeliberationAction`, `RecordDeductionAction`, `RemoveDeductionAction`, `FinalizeDeliberationAction` with `DeliberationRules`, `standings.deliberate` (tabulator only) and four audit actions on two new subjects | `app/Features/Standings/Actions`, `app/Shared/Audit`, `tests/AccessMatrix/AccessMatrix.php` |
+| CL-416 | Closing an edition is refused while its deliberation is in progress through the Editions contract `DeliberationCloseGuard`, rebound by Standings | `app/Features/Editions/Actions/CloseEditionAction.php`, `app/Features/Editions/Contracts/DeliberationCloseGuard.php` |
+| CL-417 | Rehearsal reset and demo purge delete the deliberation and deductions of the edition | `app/Features/Standings/Actions/PurgeStandingsAction.php` |
+| CL-418 | Tabulator dashboard widget with Start and Finalize, and the consolidation board band, Record, Remove, Deductions and Finalize actions, cells "1st, 10.0, less 2.5 = 7.5" and category totals after deductions | `app/Filament/Tabulator/Widgets/DeliberationWidget.php`, `app/Filament/Tabulator/Pages/ConsolidationPage.php`, `app/Filament/Components/{Queries,Actions,Forms}` |
+| CL-419 | Public history uses adjusted points; no deduction, reason or officer reaches the public payload | `app/Features/PublicRanking/Actions/Engines/SnapshotBuilder.php` |
+| CL-420 | Review fixes: the standings page breakdown shows the deduction, and a start that deadlocks with another start is retried so it answers "already started" | `app/Filament/Components/Labels/StandingsLabels.php`, `app/Features/Standings/Actions/StartDeliberationAction.php` |
+| CL-421 | Tests: the engine with deductions and the COA 2026 academic replay, the codec, the loader budget (11), every Action per status and role with audit and rollback, immutability, purge, the close guard, the widget, the board and its query budget, the public payload | [20-testing.md](20-testing.md) |
+| CL-422 | Docs: D79 to D86, OI-165 closed, OI-186 to OI-188, FR-SCR-021, FR-SCR-022, FR-VER-019 to FR-VER-022, SEC-15, AB25 to AB32, the two tables, adjusted points in scoring, the deliberation lifecycle, the public timing, the role matrix, the board and widget, the runbook and the tabulator guides, the glossary and the COA point system note | [02](02-functional-requirements.md), [05](05-feature-map.md), [07](07-data-model.md), [09](09-scoring-rules.md), [11](11-verification-and-audit.md), [14](14-public-ranking.md), [15](15-roles-and-permissions.md), [16](16-ux-and-ui.md), [17](17-security.md), [18](18-privacy.md), [20](20-testing.md), [23](23-runbook.md), [26](26-decisions.md), [27](27-open-items.md), [28](28-glossary.md), [29](29-reference-data.md), [guides](guides/role-tabulator.md) |

@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { tabulator } from '../../shared/branding';
 import type { VolunteerBucket } from '@sems/api-client';
 import {
     EmptyState,
     ErrorState,
     IconButton,
+    laneGridClasses,
     LaneList,
     SkeletonRows,
     Tabs,
@@ -60,7 +62,7 @@ const EMPTY: Record<
     upcoming: {
         title: 'Nothing coming up',
         text: 'Your later events show up here once they are scheduled.',
-        next: 'Ask JPG if you expected an event here.',
+        next: `Ask ${tabulator()} if you expected an event here.`,
     },
     finished: {
         title: 'Nothing finished yet',
@@ -164,6 +166,7 @@ onMounted(() => {
                         <LaneList
                             v-else-if="home.buckets[bucket].items.length > 0"
                             :label="`${LABELS[bucket]} events`"
+                            :class="laneGridClasses"
                         >
                             <EventCard
                                 v-for="item in home.buckets[bucket].items"

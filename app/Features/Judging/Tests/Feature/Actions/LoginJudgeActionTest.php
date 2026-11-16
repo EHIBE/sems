@@ -123,6 +123,25 @@ it('refuses a correct pin for an event that ended more than six hours ago like a
     expect(PersonalAccessToken::query()->count())->toBe(0);
 });
 
+it('never counts a correct pin for an ended event toward the lockout and audits it as an expired assignment', function (): void {
+    $scene = JudgingWorld::scene();
+    $seat = $scene->seat();
+    JudgingWorld::freezeClock('2026-12-14 16:00:01');
+
+    $kinds = judgingFailures($scene, $seat->handle, 6, $seat->pin);
+    $wrong = Thrown::by(fn () => resolve(LoginJudgeAction::class)->execute(judgingLogin($seat->handle, '999999')), InvalidCredentialsException::class);
+
+    expect($kinds)->toBe(array_fill(0, 6, InvalidCredentialsException::class));
+    expect($wrong->problemDetail())->toBe('The credentials are invalid.');
+
+    $judge = Judge::query()->findOrFail($seat->judgeId);
+
+    expect($judge->failed_attempts)->toBe(1);
+    expect($judge->locked_until)->toBeNull();
+    expect(AuditRows::count('judge.lockout'))->toBe(0);
+    expect(array_column(AuditRows::all('auth.login_failed'), 'reason'))->toBe([...array_fill(0, 6, 'assignment_expired'), 'wrong_pin']);
+});
+
 it('answers a wrong pin and an unknown handle with the same error and counts the failure of a real handle', function (): void {
     $scene = JudgingWorld::scene();
     $seat = $scene->seat();
@@ -269,7 +288,7 @@ it('lets SSG or JPG unlock a locked handle at once', function (): void {
     $seat = $scene->seat();
     judgingFailures($scene, $seat->handle, 5);
 
-    resolve(UnlockJudgeAccountAction::class)->execute(JudgingWorld::ssg(), $seat->judgeId);
+    resolve(UnlockJudgeAccountAction::class)->execute(JudgingWorld::organizer(), $seat->judgeId);
 
     expect(resolve(LoginJudgeAction::class)->execute(judgingLogin($seat->handle, $seat->pin))->handle)->toBe($seat->handle);
 });

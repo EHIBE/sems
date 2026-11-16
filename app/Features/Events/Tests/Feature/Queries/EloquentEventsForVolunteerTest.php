@@ -17,7 +17,7 @@ use App\Features\Events\Models\Queries\EloquentEventsForVolunteer;
 use App\Features\Events\Models\VolunteerAssignment;
 use App\Features\Events\Tests\Support\EventsTestSupport as Support;
 use Database\Factories\CategoryFactory;
-use Database\Factories\DepartmentFactory;
+use Database\Factories\TeamFactory;
 use Database\Factories\UserFactory;
 use Database\Factories\VenueFactory;
 use Illuminate\Support\Facades\DB;
@@ -267,7 +267,7 @@ it('returns only the assignments of the volunteer and skips deleted events', fun
     );
 
     expect($names)->toBe(['Mine'])
-        ->and(app(EventsForVolunteer::class)->assignments(999))->toBe([]);
+        ->and(app(EventsForVolunteer::class)->assignments($other->id + 1))->toBe([]);
 });
 
 it('ignores deleted sessions when it sorts an event into a bucket', function (): void {
@@ -293,7 +293,7 @@ it('tells whether a volunteer is assigned to an event', function (): void {
     expect($contract->isAssigned($volunteer->id, $event->id))->toBeTrue()
         ->and($contract->isAssigned($other->id, $event->id))->toBeFalse()
         ->and($contract->isAssigned($volunteer->id, $deleted->id))->toBeFalse()
-        ->and($contract->isAssigned($volunteer->id, 999))->toBeFalse();
+        ->and($contract->isAssigned($volunteer->id, $deleted->id + 1))->toBeFalse();
 });
 
 it('lists the volunteers assigned to an event, lowest user id first', function (): void {
@@ -432,8 +432,8 @@ it('returns the full event detail of an assigned event only', function (): void 
     $volunteer = UserFactory::new()->volunteer()->createOne();
     $other = UserFactory::new()->volunteer()->createOne();
     $event = assignedEvent($volunteer->id, 'Basketball', [['2026-12-14 06:00:00']]);
-    $department = DepartmentFactory::new()->createOne(['code' => 'BC']);
-    EventEntry::factory()->forEvent($event->id)->forDepartment($department->id)->create();
+    $team = TeamFactory::new()->createOne(['code' => 'BC']);
+    EventEntry::factory()->forEvent($event->id)->forTeam($team->id)->create();
     PointsTableRow::factory()->forEvent($event->id)->ranked(1, '10.0')->create();
 
     $detail = app(EventsForVolunteer::class)->find($volunteer->id, $event->id);
@@ -442,10 +442,10 @@ it('returns the full event detail of an assigned event only', function (): void 
         ->and($detail?->event->name)->toBe('Basketball')
         ->and($detail?->sessions)->toHaveCount(1)
         ->and($detail?->entries)->toHaveCount(1)
-        ->and($detail?->entries[0]->departmentCode)->toBe('BC')
+        ->and($detail?->entries[0]->teamCode)->toBe('BC')
         ->and($detail?->pointsTable->tenthsByRank)->toBe([1 => 100]);
     expect(app(EventsForVolunteer::class)->find($other->id, $event->id))->toBeNull()
-        ->and(app(EventsForVolunteer::class)->find($volunteer->id, 999))->toBeNull();
+        ->and(app(EventsForVolunteer::class)->find($volunteer->id, $event->id + 1))->toBeNull();
 });
 
 it('returns no detail for a deleted event', function (): void {

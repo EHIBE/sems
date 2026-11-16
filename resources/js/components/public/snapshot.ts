@@ -1,6 +1,8 @@
 import type {
     ColorTokens,
-    Department,
+    HistoryDay,
+    HistoryPoint,
+    Team,
     RankLine,
     RecentResult,
     ScoringMethod,
@@ -80,26 +82,26 @@ function parseColors(value: unknown): ColorTokens | null {
     return { fill, text: textColor, outline };
 }
 
-function parseDepartment(value: unknown): Department | null {
+function parseTeam(value: unknown): Team | null {
     if (!isRecord(value)) {
         return null;
     }
 
     const code = text(value, 'code');
     const name = text(value, 'name');
-    const teamName = text(value, 'team_name');
+    const squadName = text(value, 'squad_name') ?? text(value, 'team_name');
     const colors = parseColors(value.colors);
 
     if (
         code === null ||
         name === null ||
-        teamName === null ||
+        squadName === null ||
         colors === null
     ) {
         return null;
     }
 
-    return { code, name, team_name: teamName, colors };
+    return { code, name, squad_name: squadName, colors };
 }
 
 function optionalFinite(
@@ -126,7 +128,7 @@ function parseRow(value: unknown): StandingRow | null {
         return null;
     }
 
-    const department = parseDepartment(value.department);
+    const team = parseTeam(value.team ?? value.department);
     const rank = whole(value, 'rank');
     const points = finite(value, 'points');
     const scorePercent = optionalFinite(value, 'score_percent');
@@ -137,7 +139,7 @@ function parseRow(value: unknown): StandingRow | null {
     const tied = flag(value, 'tied');
 
     if (
-        department === null ||
+        team === null ||
         rank === null ||
         points === null ||
         scorePercent === undefined ||
@@ -152,7 +154,7 @@ function parseRow(value: unknown): StandingRow | null {
 
     return {
         rank,
-        department,
+        team,
         points,
         score_percent: scorePercent,
         gold,
@@ -245,6 +247,32 @@ function parseList<T>(
     return items;
 }
 
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+function parseHistoryPoint(value: unknown): HistoryPoint | null {
+    if (!isRecord(value)) {
+        return null;
+    }
+
+    const code = text(value, 'code');
+    const points = finite(value, 'points');
+
+    return code === null || points === null ? null : { code, points };
+}
+
+function parseHistoryDay(value: unknown): HistoryDay | null {
+    if (!isRecord(value)) {
+        return null;
+    }
+
+    const day = text(value, 'day');
+    const points = parseList(value.points, parseHistoryPoint);
+
+    return day === null || !DAY.test(day) || points === null
+        ? null
+        : { day, points };
+}
+
 function parseNotes(value: unknown): string[] | null {
     return parseList(value, (item) => (typeof item === 'string' ? item : null));
 }
@@ -294,6 +322,7 @@ export function parseSnapshot(value: unknown): Snapshot | null {
         scoring_method: method,
         standings,
         recent,
+        history: parseList(value.history, parseHistoryDay) ?? [],
         notes,
     };
 }
@@ -356,13 +385,13 @@ export function raceSummary(
     }
 
     if (leaders.length > 1) {
-        return `${leaders.map((row) => row.department.team_name).join(' and ')} are level on ${scoreWithUnit(standingValue(leaders[0], method), method)}.`;
+        return `${leaders.map((row) => row.team.squad_name).join(' and ')} are level on ${scoreWithUnit(standingValue(leaders[0], method), method)}.`;
     }
 
     const leader = leaders[0];
 
     if (chaser === undefined) {
-        return `${leader.department.team_name} have ${scoreWithUnit(standingValue(leader, method), method)}.`;
+        return `${leader.team.squad_name} have ${scoreWithUnit(standingValue(leader, method), method)}.`;
     }
 
     const margin = roundScore(
@@ -371,7 +400,7 @@ export function raceSummary(
     );
     const unit = method === 'percentage' ? 'percentage points' : 'points';
 
-    return `${leader.department.team_name} lead ${chaser.department.team_name} by ${formatScore(margin, method)} ${unit}.`;
+    return `${leader.team.squad_name} lead ${chaser.team.squad_name} by ${formatScore(margin, method)} ${unit}.`;
 }
 
 export function isFreshRelease(iso: string, nowMs: number): boolean {
@@ -385,7 +414,7 @@ export function isFreshRelease(iso: string, nowMs: number): boolean {
     );
 }
 
-function manilaDay(date: Date): string {
+export function manilaDay(date: Date): string {
     return new Intl.DateTimeFormat('en-CA', {
         timeZone: MANILA,
         year: 'numeric',
@@ -504,14 +533,14 @@ export function movementFor(
     const before: Record<string, number> = {};
 
     for (const row of previous.standings) {
-        before[row.department.code] = row.rank;
+        before[row.team.code] = row.rank;
     }
 
     for (const row of current.standings) {
-        const was = before[row.department.code];
+        const was = before[row.team.code];
 
         if (was !== undefined && was !== row.rank) {
-            moved[row.department.code] = was - row.rank;
+            moved[row.team.code] = was - row.rank;
         }
     }
 

@@ -18,7 +18,7 @@ Training runs on the Rehearsal edition in Phase 4 (Nov 28 to Dec 5), so every au
 | Judges | Short demo | 15 minutes | Handle and PIN, the scoring screen, the blind rule | Each judge scores a sample |
 | COA | Walkthrough | 45 minutes | The review queue, approve, reject, correct with a reason, reopen, the audit log | Each member completes the three actions |
 | SSG | Walkthrough | 30 minutes | Events, points, tie policy, the public delay, PIN reset | SSG sets one event up from scratch |
-| TVP | Walkthrough | 15 minutes | Read-only views and the labels | |
+| TVP | Walkthrough | 15 minutes | Read-only views and the labels | None set. OPS-02 requires one for every role (OI-130) |
 | JPG | Runbook drill | 60 minutes | The incident table, backup restore | One restore and one scheduler recovery |
 
 Materials: a one-page laminated cheat sheet per role, a short screen recording per role (made during the rehearsal), and a FAQ.
@@ -38,10 +38,10 @@ Materials: a one-page laminated cheat sheet per role, a short screen recording p
 
 | Step | Detail | When |
 |---|---|---|
-| Final backup and copy | Final backup, a copy of the final standings taken by hand (exports are Release 2), lock the day's events | Event end |
+| Final backup and copy | Final backup, a PDF and an Excel export of the official standings, lock the day's events | Event end |
 | After-action notes | The incident lead writes the incidents, the causes and the times | T plus 1 day |
 | Rotate secrets | Rotate every secret in `.env` and revoke all tokens | T plus 1 day |
-| Archive the edition | Set the edition to `closed` ([23-runbook.md](23-runbook.md)). It stays readable. Keep the official results readable in the panels (exports are Release 2) | T plus 1 day |
+| Archive the edition | Set the edition to `closed` ([23-runbook.md](23-runbook.md)). It stays readable. Keep the official results readable in the panels, and keep the exported PDFs of the final standings and result sheets | T plus 1 day |
 | Retrospective | A one-hour session with JPG, SSG, COA and TVP. Inputs: the metrics M1 to M10 in [01-prd.md](01-prd.md), the incident list, COA corrections per 100 results (M9), result changes after release (M10), volunteer and judge feedback. Output: changes for the next edition recorded as open items | Within one week |
 | Retention | Photos and audit rows are kept until the retention decision, then deleted by a retention command that is not built yet (OPS-05) | Per OI-25 |
 

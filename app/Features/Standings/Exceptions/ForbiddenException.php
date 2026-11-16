@@ -19,6 +19,11 @@ final class ForbiddenException extends ProblemException
         return new self('You are not allowed to record a tie decision.');
     }
 
+    public static function forDeliberation(): self
+    {
+        return new self('You are not allowed to run the final deliberation or change its deductions.');
+    }
+
     public function problemType(): ProblemType
     {
         return ProblemType::Forbidden;

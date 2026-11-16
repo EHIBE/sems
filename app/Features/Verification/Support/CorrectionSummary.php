@@ -18,7 +18,7 @@ final readonly class CorrectionSummary
     /**
      * @param  array<int, ResultEntryData>  $before
      * @param  array<int, ResultEntryData>  $after
-     * @return list<string> One line per changed entry, at most MAXIMUM_LINES, then "and N more". Department codes only, never a person
+     * @return list<string> One line per changed entry, at most MAXIMUM_LINES, then "and N more". Team codes only, never a person
      */
     public function lines(int $eventId, array $before, array $after): array
     {
@@ -97,6 +97,6 @@ final readonly class CorrectionSummary
 
     private function codeOf(EntryData $entry): string
     {
-        return $entry->label === null ? $entry->departmentCode : $entry->departmentCode.' ('.$entry->label.')';
+        return $entry->label === null ? $entry->teamCode : $entry->teamCode.' ('.$entry->label.')';
     }
 }

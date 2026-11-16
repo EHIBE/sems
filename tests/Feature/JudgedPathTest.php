@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Features\Accounts\Models\User;
 use App\Features\Directory\Models\Category;
-use App\Features\Directory\Models\Department;
+use App\Features\Directory\Models\Team;
 use App\Features\Events\Actions\SaveEventAction;
 use App\Features\Events\DTOs\SaveEventData;
 use App\Features\Events\Enums\ForfeitPolicy;
@@ -62,7 +62,7 @@ function judgedIds(TestResponse $response, string $key): array
 }
 
 /**
- * @return array{event: int, round: int, pin: string, handle: string, coa: User, editionId: int}
+ * @return array{event: int, round: int, pin: string, handle: string, tabulator: User, editionId: int}
  */
 function judgedWorld(): array
 {
@@ -71,10 +71,10 @@ function judgedWorld(): array
     $edition = EditionFactory::new()->real()->active()->createOne();
     TieBreakRuleFactory::new()->createOne(['edition_id' => $edition->id, 'position' => 1]);
 
-    $ssgUser = User::factory()->ssgOfficer()->createOne();
-    $ssg = $ssgUser->toActorData();
+    $organizerUser = User::factory()->organizer()->createOne();
+    $organizer = $organizerUser->toActorData();
 
-    $event = resolve(SaveEventAction::class)->execute($ssg, new SaveEventData(
+    $event = resolve(SaveEventAction::class)->execute($organizer, new SaveEventData(
         null,
         $edition->id,
         Category::query()->where('slug', 'hiyas')->firstOrFail()->id,
@@ -88,13 +88,13 @@ function judgedWorld(): array
         null,
     ));
 
-    foreach (range(1, Department::query()->count()) as $rank) {
+    foreach (range(1, Team::query()->count()) as $rank) {
         PointsTableRowFactory::new()->forEvent($event->id)->ranked($rank, number_format(12 - $rank * 2, 1, '.', ''))->createOne();
     }
 
     $round = RoundFactory::new()->createOne(['event_id' => $event->id, 'name' => 'Final round', 'sequence' => 1, 'kind' => RoundKind::Judged]);
 
-    resolve(SaveJudgingSetupAction::class)->execute($ssg, new SaveJudgingSetupData(
+    resolve(SaveJudgingSetupAction::class)->execute($organizer, new SaveJudgingSetupData(
         $event->id,
         JudgeMethod::Average,
         new ScaleData(0, 10000, 500),
@@ -105,14 +105,14 @@ function judgedWorld(): array
         ],
     ));
 
-    $issued = resolve(AssignJudgeAction::class)->execute($ssg, new AssignJudgeData($event->id, 'HYS-J01', 'Judge One', null));
+    $issued = resolve(AssignJudgeAction::class)->execute($organizer, new AssignJudgeData($event->id, 'HYS-J01', 'Judge One', null));
 
     return [
         'event' => $event->id,
         'round' => $round->id,
         'pin' => $issued->pin,
         'handle' => $issued->handle,
-        'coa' => User::factory()->coaMember()->createOne(),
+        'tabulator' => User::factory()->tabulator()->createOne(),
         'editionId' => $edition->id,
     ];
 }
@@ -172,9 +172,9 @@ it('takes a judged event from PIN login through blind scoring and lock to a COA 
     expect($ranks)->toBe($entryOrder);
     expect(DB::table('tabulations')->count())->toBe(1);
 
-    $coa = $world['coa']->toActorData();
-    resolve(OpenResultAction::class)->execute($coa, new OpenResultData($versionId, 1));
-    resolve(ApproveResultAction::class)->execute($coa, new ApproveResultData($versionId, 1));
+    $tabulator = $world['tabulator']->toActorData();
+    resolve(OpenResultAction::class)->execute($tabulator, new OpenResultData($versionId, 1));
+    resolve(ApproveResultAction::class)->execute($tabulator, new ApproveResultData($versionId, 1));
 
     expect(DB::table('result_versions')->where('id', $versionId)->value('state'))->toBe('approved');
     expect(DB::table('events')->where('id', $world['event'])->value('official_version_id'))->toBe($versionId);

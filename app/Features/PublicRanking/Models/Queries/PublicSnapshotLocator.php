@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Features\PublicRanking\Models\Queries;
 
 use App\Features\Editions\Contracts\CurrentEdition;
-use App\Features\Editions\Enums\EditionStatus;
+use App\Features\Editions\DTOs\EditionData;
 use App\Features\PublicRanking\DTOs\PublishedSnapshotData;
 use App\Features\PublicRanking\Models\PublishedSnapshot;
 
@@ -48,23 +48,7 @@ final readonly class PublicSnapshotLocator
      */
     private function candidates(): array
     {
-        $closed = [];
-
-        foreach ($this->editions->all() as $edition) {
-            if ($edition->isRehearsal()) {
-                continue;
-            }
-
-            if ($edition->status === EditionStatus::Active) {
-                return [$edition->id];
-            }
-
-            if ($edition->status === EditionStatus::Closed) {
-                $closed[] = $edition->id;
-            }
-        }
-
-        return $closed;
+        return array_map(static fn (EditionData $edition): int => $edition->id, $this->editions->publicCandidates());
     }
 
     private function data(PublishedSnapshot $snapshot): PublishedSnapshotData

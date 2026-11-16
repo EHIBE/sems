@@ -7,7 +7,7 @@
 | Owns IDs | Rules `INF-01` to `INF-10` |
 | Decisions | D19, D20, D29, ADR-05, ADR-21, ADR-22, ADR-27 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [06-tech-stack.md](06-tech-stack.md), [14-public-ranking.md](14-public-ranking.md), [17-security.md](17-security.md), [23-runbook.md](23-runbook.md) |
-| Status | Matches `deploy/` as of 2026-11-01. **Nothing has run on a host**, the host is unknown (OI-35) and every capacity figure is an estimate. History in [30-change-log.md](30-change-log.md) section L |
+| Status | Matches `deploy/` as of 2026-11-01, with `location = /schedule` added on 2026-11-12 (SEMS-45, D64). **Nothing has run on a host**, the host is unknown (OI-35) and every capacity figure is an estimate. History in [30-change-log.md](30-change-log.md) section L |
 
 ## Hosting decision
 
@@ -24,7 +24,7 @@ The target is a **university server** with a **VPS fallback** (D20, ADR-22). Lar
 | INF-05 | Database backups run every 15 minutes on event days and nightly before them, off the server and encrypted. A restore is rehearsed. As built: nightly `backup:run` is scheduled, the 15-minute database backup is gated by the setting `flags.backup.frequent` (off by default), the archive is encrypted when `SEMS_BACKUP_ARCHIVE_PASSWORD` is set (an empty value in production is flagged and refused where the application starts the run, OI-83), and the only destination that exists without more work is a folder on the same server. See [Backups and restore](#backups-and-restore) |
 | INF-06 | Secrets live only in the server `.env` and are rotated after the event |
 | INF-07 | A database restore point is taken before every migration on a deploy. `deploy.sh` runs `backup:run --only-db --disable-notifications --isolated` from the currently live release before it migrates, so the very first deploy has none |
-| INF-08 | The release artefact excludes dev dependencies and `app/Features/*/Tests`. `deploy.sh` runs `composer install --no-dev` and then removes the feature test folders |
+| INF-08 | The release artefact excludes dev dependencies and every `Tests` folder under `app/`. `deploy.sh` runs `composer install --no-dev` and then removes the feature and panel test folders |
 | INF-09 | Production sets `APP_DEBUG=false`. The session cookie is Secure by default when `APP_ENV` is `production` (`config/session.php`), and `SESSION_SECURE_COOKIE=true` in the server `.env` says it outright |
 | INF-10 | No deploys from the code freeze (Nov 27) except fixes approved by COA and the SSG liaison |
 
@@ -119,11 +119,11 @@ Defined in `routes/console.php`. Times are in the application timezone, which is
 | TLS and HSTS | HTTPS only | Port 80 redirects to 443. TLS 1.2 and 1.3. `Strict-Transport-Security: max-age=15552000`. Certificate paths `/etc/ssl/sems/*.pem` are placeholders |
 | Unknown host names | Only the event's host reaches the application | Two catch-all `default_server` blocks come first: port 80 answers `444` (closes the connection) and port 443 refuses the TLS handshake (`ssl_reject_handshake on`) for any other host name. The host name `sems.example.edu.ph` is a placeholder (OI-26) |
 | Snapshot | Serve `/board/standings.json` from disk with `Cache-Control: public, max-age=15, stale-while-revalidate=60` and an ETag | An `alias` to `shared/storage/app/board/standings.json`, `etag on`, the header above, zone `sems_public` (30 r/s, burst 60). A missing file falls to PHP |
-| Page shell | Cache `/` and serve it stale when PHP-FPM or MySQL errors (D27). Prove it with spike S5 | `fastcgi_cache sems_shell`, `fastcgi_cache_valid 200 60s`, `fastcgi_cache_use_stale error timeout invalid_header updating http_500 http_502 http_503 http_504`, lock and background update, and an `X-Cache-Status` header. A request that carries an Inertia header (`X-Inertia` or an `X-Inertia-Partial-*` header) bypasses the cache and is not stored (`fastcgi_cache_bypass` and `fastcgi_no_cache`), so a JSON visit never fills the slot that a browser navigation reads. `HTTP_HOST` is passed as the normalised `$host`, not the client's header. The `Cache-Control: max-age=15` that the application sends is expected to take precedence over the 60 s value in nginx, which S5 should confirm |
+| Page shell | Cache `/` and `/schedule` and serve them stale when PHP-FPM or MySQL errors (D27). Prove it with spike S5 | `fastcgi_cache sems_shell`, `fastcgi_cache_valid 200 60s`, `fastcgi_cache_use_stale error timeout invalid_header updating http_500 http_502 http_503 http_504`, lock and background update, and an `X-Cache-Status` header. A request that carries an Inertia header (`X-Inertia` or an `X-Inertia-Partial-*` header) bypasses the cache and is not stored (`fastcgi_cache_bypass` and `fastcgi_no_cache`), so a JSON visit never fills the slot that a browser navigation reads. `HTTP_HOST` is passed as the normalised `$host`, not the client's header. The `Cache-Control: max-age=15` that the application sends is expected to take precedence over the 60 s value in nginx, which S5 should confirm |
 | Static builds | `/volunteer` and `/judge` PWA builds and hashed assets with a one-year cache | `assets/` is `immutable` for one year. The worker, its registration script, the Workbox files and the manifest are `no-cache`. Other paths fall back to the app's `index.html`. Since SEMS-15 the Inertia build under `/build/assets/` is `immutable` for one year, and the root favicons, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `theme-init.js` and `/images/brand/` are cached for 7 days (CL-111) |
 | WebSocket | Proxy `/app` to Reverb over WSS | `location /app` with the upgrade headers to `127.0.0.1:8080`, `proxy_read_timeout 120s` |
-| Headers | Security headers set here and in Laravel middleware ([17-security.md](17-security.md)) | `server_tokens off`, and `nosniff`, `Referrer-Policy` and HSTS at server level. nginx serves the PWA shells and the snapshot file itself, so Laravel's `SecurityHeaders` never runs for them. Every location that sets its own `add_header` repeats HSTS and `Referrer-Policy`, because a location's `add_header` replaces the server-level ones. The `/volunteer` and `/judge` shell location also sends `X-Frame-Options: DENY`, `Permissions-Policy` and a `Content-Security-Policy-Report-Only` policy. The headers of the public page, the panels and the API (CSP, frame and permissions) come from `SecurityHeaders` in Laravel (`Content-Security-Policy-Report-Only` while `sems.security.csp_report_only` is true) |
-| Rate limits | Zones for the API and the public snapshot | `sems_api` 10 r/s burst 40 on `/api/`, `sems_login` 5 r/min burst 5 on the two login routes, `sems_public` on `/` and the snapshot |
+| Headers | Security headers set here and in Laravel middleware ([17-security.md](17-security.md)) | `server_tokens off`, and `nosniff`, `Referrer-Policy` and HSTS at server level. nginx serves the PWA shells and the snapshot file itself, so Laravel's `SecurityHeaders` never runs for them. Every location that sets its own `add_header` repeats HSTS and `Referrer-Policy`, because a location's `add_header` replaces the server-level ones. The `/volunteer` and `/judge` shell location also sends `X-Frame-Options: DENY`, `Permissions-Policy` and a `Content-Security-Policy-Report-Only` policy. The headers of the public page, the panels and the API (CSP, frame and permissions) come from `SecurityHeaders` in Laravel (`Content-Security-Policy-Report-Only` while `sems.security.csp_report_only` is true). As built `config/sems.php` hard-codes `csp_report_only => true` with no environment key, so enforcing the CSP is a code change and a deploy, not an `.env` edit. Neither the Laravel policy nor the nginx shell policy has a `report-uri` or `report-to`, so violations show only in a browser console (OI-113) |
+| Rate limits | Zones for the API and the public snapshot | `sems_api` 10 r/s burst 40 on `/api/`, `sems_login` 5 r/min burst 5 on the two login routes, `sems_public` on `/`, `/schedule` and the snapshot |
 | Compression | gzip on JSON, HTML, JS, CSS | gzip level 5 for JSON, the manifest, CSS, JS and SVG. HTML is covered by the nginx default |
 | Upload size | Photos are at most 1.5 MB | `client_max_body_size 6m` |
 
@@ -215,7 +215,7 @@ DigitalOcean lists Singapore among its data centres (the pricing page does not s
 | Staging | Mirror of production, used for the Rehearsal edition and the load tests |
 | Production | Event use |
 
-Local drift: `.env.example` uses `mysql` since TB-11, so the sqlite default is gone. The dev PATH had MySQL 8.0.46 and the shell Node 25.9.0 when TB-2 looked, and neither was re-checked. These are tracked in [../CLAUDE.md](../CLAUDE.md).
+Local drift: `.env.example` uses `mysql` since TB-11, so the sqlite default is gone. The dev PATH had MySQL 8.0.46 and the shell Node 25.9.0 when TB-2 looked, and neither was re-checked. These are tracked in the [drift list](27-open-items.md#repository-drift).
 
 `deploy/deploy.sh <unpacked release directory>` does the following, in this order. It stops at the first failing step (`set -euo pipefail`). `APP_ROOT` (default `/var/www/sems`) and `SMOKE_URL` (default `https://sems.example.edu.ph`, a placeholder for OI-26) can be overridden.
 
@@ -225,7 +225,7 @@ Local drift: `.env.example` uses `mysql` since TB-11, so the sqlite default is g
 | 1 | Check that the release has `artisan`, that `shared/.env` exists, and that the three build folders exist |
 | 2 | Link `shared/.env` and `shared/storage` into the release |
 | 3 | `composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist` |
-| 4 | Remove `app/Features/*/Tests` |
+| 4 | Remove every `Tests` folder under `app/` |
 | 5 | If a `current` release exists, take a database restore point with `backup:run --only-db --disable-notifications --isolated` from it |
 | 6 | `php artisan migrate --force` |
 | 7 | `php artisan optimize` and `php artisan filament:optimize` |

@@ -109,6 +109,34 @@ it('submits the final ranking of the only judged round when the last active judg
     expect($submitted[0]['actor_type'])->toBe('system');
 });
 
+it('tabulates by the rank sum method when the setup picks it', function (): void {
+    $scene = JudgingWorld::scene(method: JudgeMethod::RankSum);
+
+    JudgingFlow::everyoneLocks($scene, $scene->roundId(), [7000, 9000, 8000]);
+
+    $version = JudgingFlow::versions($scene)[0];
+
+    expect($version->remarks)->toBe('Tabulated from 3 judges by the rank sum method.');
+    expect(judgingTabulatedRanking($version))->toBe([
+        $scene->entryIds[0] => ['rank' => 3, 'raw' => 70000],
+        $scene->entryIds[1] => ['rank' => 1, 'raw' => 90000],
+        $scene->entryIds[2] => ['rank' => 2, 'raw' => 80000],
+    ]);
+
+    $tabulation = Tabulation::query()->sole();
+
+    expect($tabulation->method)->toBe(JudgeMethod::RankSum);
+
+    /** @var list<array<string, mixed>> $entries */
+    $entries = $tabulation->output['entries'];
+
+    expect(array_column($entries, 'rank_sum', 'entry_id'))->toBe([
+        $scene->entryIds[1] => 3,
+        $scene->entryIds[2] => 6,
+        $scene->entryIds[0] => 9,
+    ]);
+});
+
 it('averages the judges per criterion with exact arithmetic', function (): void {
     $scene = JudgingWorld::scene(judges: 2, entries: 2, weightsHundredths: [5000, 5000]);
     $entryOne = $scene->entryIds[0];
@@ -215,7 +243,6 @@ it('blocks a method that is not implemented yet', function (JudgeMethod $method)
     );
 })->with([
     'trimmed mean' => JudgeMethod::TrimmedMean,
-    'rank sum' => JudgeMethod::RankSum,
 ]);
 
 it('throws the blocked tabulation to a direct caller after announcing it', function (): void {
@@ -276,18 +303,18 @@ it('keeps the tabulation out of reach of anyone but the system', function (Role 
     expect(AuditRows::count('auth.denied'))->toBe(1);
     expect(Tabulation::query()->count())->toBe(0);
 })->with([
-    'jpg_admin' => Role::JpgAdmin,
-    'ssg_officer' => Role::SsgOfficer,
-    'coa_member' => Role::CoaMember,
-    'tvp_staff' => Role::TvpStaff,
+    'admin' => Role::Admin,
+    'organizer' => Role::Organizer,
+    'tabulator' => Role::Tabulator,
+    'publication' => Role::Publication,
     'volunteer' => Role::Volunteer,
 ]);
 
 it('supersedes the submitted version when the unlocked judge locks again with other scores', function (): void {
     $scene = JudgingWorld::scene();
     JudgingFlow::everyoneLocks($scene, $scene->roundId(), [9000, 8000, 7000]);
-    $coa = JudgingWorld::user(Role::CoaMember);
-    resolve(UnlockJudgeRoundAction::class)->execute($coa, new UnlockRoundData($scene->seat(0)->assignmentId, $scene->roundId(), 'The judge mixed up two entries.'));
+    $tabulator = JudgingWorld::user(Role::Tabulator);
+    resolve(UnlockJudgeRoundAction::class)->execute($tabulator, new UnlockRoundData($scene->seat(0)->assignmentId, $scene->roundId(), 'The judge mixed up two entries.'));
 
     JudgingFlow::scoreAndLock($scene, $scene->seat(0), $scene->roundId(), [7000, 8000, 9000], 2);
 
@@ -310,8 +337,8 @@ it('supersedes a version that is under review when the round is tabulated again'
     $scene = JudgingWorld::scene();
     JudgingFlow::everyoneLocks($scene, $scene->roundId(), [9000, 8000, 7000]);
     Transitions::moveTo($scene, VersionState::UnderReview);
-    $coa = JudgingWorld::user(Role::CoaMember);
-    resolve(UnlockJudgeRoundAction::class)->execute($coa, new UnlockRoundData($scene->seat(1)->assignmentId, $scene->roundId(), 'The judge asked to fix one score.'));
+    $tabulator = JudgingWorld::user(Role::Tabulator);
+    resolve(UnlockJudgeRoundAction::class)->execute($tabulator, new UnlockRoundData($scene->seat(1)->assignmentId, $scene->roundId(), 'The judge asked to fix one score.'));
 
     JudgingFlow::lock($scene->seat(1), $scene->roundId());
 
@@ -325,8 +352,8 @@ it('supersedes a version that is under review when the round is tabulated again'
 it('treats the lock of the same scores at a new revision as new inputs', function (): void {
     $scene = JudgingWorld::scene();
     JudgingFlow::everyoneLocks($scene, $scene->roundId(), [9000, 8000, 7000]);
-    $coa = JudgingWorld::user(Role::CoaMember);
-    resolve(UnlockJudgeRoundAction::class)->execute($coa, new UnlockRoundData($scene->seat(2)->assignmentId, $scene->roundId(), 'The judge wants to double check.'));
+    $tabulator = JudgingWorld::user(Role::Tabulator);
+    resolve(UnlockJudgeRoundAction::class)->execute($tabulator, new UnlockRoundData($scene->seat(2)->assignmentId, $scene->roundId(), 'The judge wants to double check.'));
 
     JudgingFlow::lock($scene->seat(2), $scene->roundId());
 
@@ -372,8 +399,8 @@ it('uses the revision each judge last locked and nothing from other revisions', 
     $scene = JudgingWorld::scene(judges: 1);
     $seat = $scene->seat();
     JudgingFlow::scoreAndLock($scene, $seat, $scene->roundId(), [9000, 8000, 7000]);
-    $coa = JudgingWorld::user(Role::CoaMember);
-    resolve(UnlockJudgeRoundAction::class)->execute($coa, new UnlockRoundData($seat->assignmentId, $scene->roundId(), 'The judge mixed up the order.'));
+    $tabulator = JudgingWorld::user(Role::Tabulator);
+    resolve(UnlockJudgeRoundAction::class)->execute($tabulator, new UnlockRoundData($seat->assignmentId, $scene->roundId(), 'The judge mixed up the order.'));
     JudgingFlow::save($seat, $scene->roundId(), $scene->scoresPerEntry([5000, 5000, 5000]), 2);
 
     expect(Tabulation::query()->count())->toBe(1);

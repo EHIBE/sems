@@ -22,6 +22,6 @@ final readonly class ActorData
     {
         return $this->kind === ActorKind::User
             && $this->role instanceof Role
-            && in_array($this->role, $roles, true);
+            && (in_array($this->role, $roles, true) || ($this->role === Role::SuperAdmin && in_array(Role::Admin, $roles, true)));
     }
 }

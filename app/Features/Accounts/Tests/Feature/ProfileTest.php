@@ -7,12 +7,12 @@ use App\Features\Accounts\Tests\Support\AccountsTestSupport as Support;
 use Carbon\CarbonImmutable;
 
 beforeEach(function (): void {
-    Support::bindDepartments();
+    Support::bindTeams();
 });
 
-it('returns the profile, department and abilities of the token holder', function (): void {
-    $departmentId = Support::department('CEAT');
-    $volunteer = User::factory()->volunteer()->inDepartment($departmentId)->create(['username' => 'vic', 'name' => 'Vic Reyes']);
+it('returns the profile, team and abilities of the token holder', function (): void {
+    $teamId = Support::team('CEAT');
+    $volunteer = User::factory()->volunteer()->inTeam($teamId)->create(['username' => 'vic', 'name' => 'Vic Reyes']);
 
     Support::get('/api/v1/me', Support::token($volunteer))
         ->assertOk()
@@ -22,16 +22,16 @@ it('returns the profile, department and abilities of the token holder', function
             'name' => 'Vic Reyes',
             'username' => 'vic',
             'role' => 'volunteer',
-            'department' => ['id' => $departmentId, 'code' => 'CEAT', 'name' => 'CEAT College', 'team_name' => 'CEAT Team'],
+            'team' => ['id' => $teamId, 'code' => 'CEAT', 'name' => 'CEAT College', 'squad_name' => 'CEAT Team'],
             'must_change_password' => false,
             'abilities' => ['volunteer'],
         ]);
 });
 
-it('returns a null department for a volunteer without one', function (): void {
+it('returns a null team for a volunteer without one', function (): void {
     $volunteer = User::factory()->volunteer()->create();
 
-    Support::get('/api/v1/me', Support::token($volunteer))->assertOk()->assertJsonPath('department', null);
+    Support::get('/api/v1/me', Support::token($volunteer))->assertOk()->assertJsonPath('team', null);
 });
 
 it('reports that the password must be changed', function (): void {

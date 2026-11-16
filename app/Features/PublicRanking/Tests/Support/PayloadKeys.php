@@ -7,10 +7,11 @@ namespace App\Features\PublicRanking\Tests\Support;
 final class PayloadKeys
 {
     public const array ALLOWED = [
-        'edition', 'name', 'year', 'generated_at', 'version', 'final',
-        'standings', 'rank', 'department', 'code', 'team_name', 'colors', 'fill', 'text', 'outline',
+        'schema_version', 'edition', 'name', 'year', 'generated_at', 'version', 'final',
+        'standings', 'rank', 'team', 'code', 'squad_name', 'colors', 'fill', 'text', 'outline',
         'points', 'score_percent', 'gold', 'silver', 'bronze', 'events_counted', 'tied', 'scoring_method',
         'recent', 'event', 'category', 'ranks', 'released_at', 'corrected', 'previous_ranks',
+        'history', 'day',
         'notes',
     ];
 

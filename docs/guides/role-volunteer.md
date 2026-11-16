@@ -1,6 +1,6 @@
 # Volunteer guide
 
-For SSG Volunteering Committee members who enter results at a venue.
+For volunteers who enter results at a venue. COA (the Commission on Audit) manages your account and assigns you to your events.
 
 ## What you do
 
@@ -8,8 +8,8 @@ You send the final ranking of each event you are assigned to, with a photo of th
 
 ## Getting in
 
-1. Open the volunteer app on your phone (the address SSG gives you, ending in `/volunteer`). Add it to your home screen when the phone offers it.
-2. **Sign in** with the username and password SSG gave you.
+1. Open the volunteer app on your phone (the address COA gives you, ending in `/volunteer`). Add it to your home screen when the phone offers it.
+2. **Sign in** with the username and password COA gave you.
 3. The first time, the app asks you to **change your password**.
 4. Read the **privacy notice** and accept it. If the app says the notice is not available yet, tell SSG. You cannot go further until SSG has written it.
 
@@ -24,6 +24,8 @@ You send the final ranking of each event you are assigned to, with a photo of th
 | **Queue** | Results that are waiting to be sent. Use **Sync now** when you are back online |
 | **History** | What you sent, and what COA did with it |
 | **Account** | Your details and sign out |
+
+On a laptop or a wide window the menu moves from the bottom of the screen to the left side, with the same four items. On the result form the ranking is on the left, and the remarks, photos and **Review** button stay in view on the right.
 
 ## Sending a result
 
@@ -43,8 +45,8 @@ If the app cannot send at all, use the paper sheet. COA enters it later.
 
 | Problem | What to do |
 |---|---|
-| You forgot your password | Ask SSG to reset it |
-| You lost your phone | Tell SSG or JPG at once. They deactivate your account. Anything still unsent on that phone is entered from the paper sheet |
+| You forgot your password | Ask COA to reset it |
+| You lost your phone | Tell COA or JPG at once. They deactivate your account. Anything still unsent on that phone is entered from the paper sheet |
 | A result looks wrong after sending | Change it within 10 minutes, otherwise tell COA |
 | The app shows an error you do not understand | Ask a floater volunteer, then JPG |
 

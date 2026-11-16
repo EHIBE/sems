@@ -21,12 +21,12 @@ it('stores the selected edition id in the session', function (Role $role): void 
 
     expect(app(Session::class)->get('sems.edition_id'))->toBe($edition->id);
 })->with([
-    'ssg_officer' => Role::SsgOfficer,
-    'jpg_admin' => Role::JpgAdmin,
+    'organizer' => Role::Organizer,
+    'admin' => Role::Admin,
 ]);
 
 it('replaces an earlier selection and clears it when given no edition', function (): void {
-    $actor = Users::actor(Role::SsgOfficer);
+    $actor = Users::actor(Role::Organizer);
     $first = Edition::factory()->rehearsal()->createOne();
     $second = Edition::factory()->rehearsal()->createOne();
     $action = app(SelectEditionAction::class);
@@ -44,19 +44,19 @@ it('replaces an earlier selection and clears it when given no edition', function
 it('does not audit a selection, because it changes no stored data', function (): void {
     $edition = Edition::factory()->createOne();
 
-    app(SelectEditionAction::class)->execute(Users::actor(Role::SsgOfficer), $edition->id);
+    app(SelectEditionAction::class)->execute(Users::actor(Role::Organizer), $edition->id);
 
     expect(AuditLogReader::all())->toBe([]);
 });
 
 it('refuses an edition that does not exist and keeps the earlier selection', function (): void {
-    $actor = Users::actor(Role::SsgOfficer);
+    $actor = Users::actor(Role::Organizer);
     $edition = Edition::factory()->createOne();
     $action = app(SelectEditionAction::class);
     $action->execute($actor, $edition->id);
 
-    $attempt = function () use ($action, $actor): void {
-        $action->execute($actor, 999);
+    $attempt = function () use ($action, $actor, $edition): void {
+        $action->execute($actor, $edition->id + 1);
     };
 
     $exception = Thrown::by($attempt, EditionNotFoundException::class);
@@ -86,8 +86,8 @@ it('refuses anyone but an SSG officer or a JPG admin, audits the denial and leav
         'reason' => 'editions.manage: select',
     ]]);
 })->with([
-    'coa_member' => fn (): ActorData => Users::actor(Role::CoaMember),
-    'tvp_staff' => fn (): ActorData => Users::actor(Role::TvpStaff),
+    'tabulator' => fn (): ActorData => Users::actor(Role::Tabulator),
+    'publication' => fn (): ActorData => Users::actor(Role::Publication),
     'volunteer' => fn (): ActorData => Users::actor(Role::Volunteer),
     'judge' => fn (): ActorData => Users::judge(),
     'system' => ActorData::system(),
@@ -95,10 +95,10 @@ it('refuses anyone but an SSG officer or a JPG admin, audits the denial and leav
 
 it('refuses to clear the selection for a role outside the policy', function (): void {
     $edition = Edition::factory()->createOne();
-    app(SelectEditionAction::class)->execute(Users::actor(Role::SsgOfficer), $edition->id);
+    app(SelectEditionAction::class)->execute(Users::actor(Role::Organizer), $edition->id);
 
     $attempt = function (): void {
-        app(SelectEditionAction::class)->execute(Users::actor(Role::CoaMember), null);
+        app(SelectEditionAction::class)->execute(Users::actor(Role::Tabulator), null);
     };
 
     expect($attempt)->toThrow(ForbiddenException::class)

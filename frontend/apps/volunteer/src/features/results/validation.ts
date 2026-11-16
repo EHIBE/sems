@@ -1,3 +1,4 @@
+import { tabulator } from '../../shared/branding';
 import { PHOTO_MAX_PER_PARENT } from '@sems/offline-queue';
 import { MAX_REMARKS_LENGTH } from '../../shared/config';
 import type { ResultDraft } from './draft';
@@ -123,7 +124,7 @@ export function validateDraft(
 
     if (photoCount === 0) {
         warnings.push(
-            'No photo of the score sheet is attached. COA may ask you for one.',
+            `No photo of the score sheet is attached. ${tabulator()} may ask you for one.`,
         );
     }
 

@@ -14,7 +14,7 @@ use App\Shared\Authorization\Role;
 use Database\Factories\JudgeFactory;
 use Illuminate\Support\Facades\Gate;
 
-const JUDGING_ACTORS = ['jpg_admin', 'ssg_officer', 'coa_member', 'tvp_staff', 'volunteer', 'judge', 'system'];
+const JUDGING_ACTORS = ['admin', 'organizer', 'tabulator', 'publication', 'volunteer', 'judge', 'system'];
 
 function judgingActorNamed(string $name): ActorData
 {
@@ -26,34 +26,34 @@ function judgingActorNamed(string $name): ActorData
 }
 
 dataset('judging abilities', [
-    'view progress' => [JudgingSetup::class, 'viewAny', 'jpg_admin,ssg_officer,coa_member,tvp_staff'],
-    'view one setup' => [JudgingSetup::class, 'view', 'jpg_admin,ssg_officer,coa_member,tvp_staff'],
-    'update a setup' => [JudgingSetup::class, 'update', 'jpg_admin,ssg_officer'],
-    'manage the setup' => [JudgingSetup::class, 'manageSetup', 'jpg_admin,ssg_officer'],
-    'use the judge reset tools' => [JudgingSetup::class, 'resetTools', 'jpg_admin'],
-    'request an unlock' => [JudgingSetup::class, 'requestUnlock', 'ssg_officer'],
-    'unlock a judge' => [JudgingSetup::class, 'unlock', 'coa_member'],
-    'enter scores for a judge' => [JudgingSetup::class, 'enterScores', 'coa_member'],
-    'answer an unlock request' => [JudgingSetup::class, 'answerRequest', 'coa_member'],
+    'view progress' => [JudgingSetup::class, 'viewAny', 'admin,organizer,tabulator,publication'],
+    'view one setup' => [JudgingSetup::class, 'view', 'admin,organizer,tabulator,publication'],
+    'update a setup' => [JudgingSetup::class, 'update', 'admin,organizer'],
+    'manage the setup' => [JudgingSetup::class, 'manageSetup', 'admin,organizer'],
+    'use the judge reset tools' => [JudgingSetup::class, 'resetTools', 'admin'],
+    'request an unlock' => [JudgingSetup::class, 'requestUnlock', 'organizer'],
+    'unlock a judge' => [JudgingSetup::class, 'unlock', 'tabulator'],
+    'enter scores for a judge' => [JudgingSetup::class, 'enterScores', 'tabulator'],
+    'answer an unlock request' => [JudgingSetup::class, 'answerRequest', 'tabulator'],
     'score a round' => [JudgingSetup::class, 'score', 'judge'],
     'tabulate a round' => [JudgingSetup::class, 'tabulate', 'system'],
     'create a setup' => [JudgingSetup::class, 'createSetup', 'system'],
     'create a setup in the panel' => [JudgingSetup::class, 'create', ''],
     'delete a setup' => [JudgingSetup::class, 'delete', ''],
-    'list judge assignments' => [JudgeAssignment::class, 'viewAny', 'jpg_admin,ssg_officer,coa_member'],
-    'create a judge assignment' => [JudgeAssignment::class, 'create', 'jpg_admin,ssg_officer'],
-    'update a judge assignment' => [JudgeAssignment::class, 'update', 'jpg_admin,ssg_officer'],
-    'delete a judge assignment' => [JudgeAssignment::class, 'delete', 'jpg_admin,ssg_officer'],
-    'list judges' => [Judge::class, 'viewAny', 'jpg_admin,ssg_officer,coa_member'],
-    'create a judge' => [Judge::class, 'create', 'jpg_admin,ssg_officer'],
-    'update a judge' => [Judge::class, 'update', 'jpg_admin,ssg_officer'],
+    'list judge assignments' => [JudgeAssignment::class, 'viewAny', 'admin,organizer,tabulator'],
+    'create a judge assignment' => [JudgeAssignment::class, 'create', 'admin,organizer'],
+    'update a judge assignment' => [JudgeAssignment::class, 'update', 'admin,organizer'],
+    'delete a judge assignment' => [JudgeAssignment::class, 'delete', 'admin,organizer'],
+    'list judges' => [Judge::class, 'viewAny', 'admin,organizer,tabulator'],
+    'create a judge' => [Judge::class, 'create', 'admin,organizer'],
+    'update a judge' => [Judge::class, 'update', 'admin,organizer'],
     'delete a judge' => [Judge::class, 'delete', ''],
-    'list judge scores' => [JudgeScore::class, 'viewAny', 'jpg_admin,ssg_officer,coa_member,tvp_staff'],
+    'list judge scores' => [JudgeScore::class, 'viewAny', 'admin,organizer,tabulator,publication'],
     'change a judge score in the panel' => [JudgeScore::class, 'update', ''],
     'delete a judge score' => [JudgeScore::class, 'delete', ''],
-    'list unlock requests' => [UnlockRequest::class, 'viewAny', 'ssg_officer,coa_member'],
-    'file an unlock request' => [UnlockRequest::class, 'create', 'ssg_officer'],
-    'answer an unlock request in the panel' => [UnlockRequest::class, 'update', 'coa_member'],
+    'list unlock requests' => [UnlockRequest::class, 'viewAny', 'organizer,tabulator'],
+    'file an unlock request' => [UnlockRequest::class, 'create', 'organizer'],
+    'answer an unlock request in the panel' => [UnlockRequest::class, 'update', 'tabulator'],
     'delete an unlock request' => [UnlockRequest::class, 'delete', ''],
 ]);
 
@@ -72,8 +72,8 @@ it('lets a judge view only the own judge record', function (): void {
 
     expect(Gate::forUser($judge)->allows('view', $own))->toBeTrue();
     expect(Gate::forUser($judge)->allows('view', $other))->toBeFalse();
-    expect(Gate::forUser(JudgingWorld::user(Role::TvpStaff))->allows('view', $own))->toBeFalse();
-    expect(Gate::forUser(JudgingWorld::user(Role::CoaMember))->allows('view', $own))->toBeTrue();
+    expect(Gate::forUser(JudgingWorld::user(Role::Publication))->allows('view', $own))->toBeFalse();
+    expect(Gate::forUser(JudgingWorld::user(Role::Tabulator))->allows('view', $own))->toBeTrue();
 });
 
 it('denies a guest every ability', function (string $model, string $ability): void {

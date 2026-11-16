@@ -45,14 +45,14 @@ it('stores a decision with its enum states and its creation time and nothing to 
 
 it('maps a decision to its data object', function (): void {
     $versionId = VerificationWorld::version(VerificationWorld::event());
-    $coa = Users::with(Role::CoaMember);
-    $stored = DecisionFactory::new()->forVersion($versionId)->decidedBy($coa->toActorData()->id)->note('A note.')->createOne();
+    $tabulator = Users::with(Role::Tabulator);
+    $stored = DecisionFactory::new()->forVersion($versionId)->decidedBy($tabulator->toActorData()->id)->note('A note.')->createOne();
 
     $data = Decision::query()->findOrFail($stored->id)->toData();
 
     expect($data->id)->toBe($stored->id);
     expect($data->resultVersionId)->toBe($versionId);
-    expect($data->decidedBy)->toBe($coa->toActorData()->id);
+    expect($data->decidedBy)->toBe($tabulator->toActorData()->id);
     expect($data->decision)->toBe(VerificationDecision::Note);
     expect($data->fromState)->toBeNull();
     expect($data->toState)->toBeNull();

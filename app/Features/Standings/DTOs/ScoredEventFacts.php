@@ -11,7 +11,7 @@ final readonly class ScoredEventFacts
 {
     /**
      * @param  array<int, int>  $tenthsByRank  Points table in integer tenths keyed by rank from 1
-     * @param  array<int, int>  $departmentByEntry  Department id keyed by event entry id
+     * @param  array<int, int>  $teamByEntry  Team id keyed by event entry id
      */
     public function __construct(
         public int $eventId,
@@ -21,6 +21,6 @@ final readonly class ScoredEventFacts
         public TiePolicy $tiePolicy,
         public ForfeitPolicy $forfeitPolicy,
         public array $tenthsByRank,
-        public array $departmentByEntry,
+        public array $teamByEntry,
     ) {}
 }

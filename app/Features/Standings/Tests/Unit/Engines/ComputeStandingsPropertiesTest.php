@@ -47,7 +47,7 @@ it('hands out exactly the points the event engine awards, never more or less', f
     expect(array_sum(array_map(static fn (StandingRowData $row): int => $row->totalPointsTenths, $result->rows)))->toBe(StandingsOracle::awardedTenths($input));
 })->with('standings seeds');
 
-it('never lets a department that has more points rank below one that has fewer', function (int $seed): void {
+it('never lets a team that has more points rank below one that has fewer', function (int $seed): void {
     $result = Scene::engine()->execute(RandomScene::input($seed));
 
     foreach ($result->rows as $row) {

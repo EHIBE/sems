@@ -47,6 +47,7 @@ final readonly class ReleaseOverviewQuery
         $official = $this->results->forEvents(array_keys($events), ResultView::Official);
         $waiting = [];
         $released = 0;
+        $withheld = 0;
 
         foreach ($events as $eventId => $event) {
             $result = $official[$eventId] ?? null;
@@ -61,9 +62,13 @@ final readonly class ReleaseOverviewQuery
                 continue;
             }
 
-            if ($result->releaseAt instanceof CarbonImmutable) {
-                $waiting[] = new UpcomingReleaseData($eventId, $event->eventName, $event->categoryName, $result->releaseAt, $result->corrected);
+            if (! $result->releaseAt instanceof CarbonImmutable) {
+                $withheld++;
+
+                continue;
             }
+
+            $waiting[] = new UpcomingReleaseData($eventId, $event->eventName, $event->categoryName, $result->releaseAt, $result->corrected);
         }
 
         usort($waiting, static fn (UpcomingReleaseData $left, UpcomingReleaseData $right): int => [$left->releaseAt->getTimestamp(), $left->eventId] <=> [$right->releaseAt->getTimestamp(), $right->eventId]);
@@ -78,6 +83,7 @@ final readonly class ReleaseOverviewQuery
             isRehearsal: $edition->isRehearsal(),
             waiting: $waiting,
             releasedCount: $released,
+            withheldCount: $withheld,
             lastReleasedAt: $lastReleasedAt,
             snapshotVersion: $snapshot instanceof PublishedSnapshotData ? $snapshot->version : null,
             oldestDueAt: $oldestDueAt,

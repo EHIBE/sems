@@ -17,7 +17,9 @@ final class InvalidSettingValueException extends ProblemException
         $message = match ($key->type()) {
             SettingType::Integer => sprintf('%s must be a whole number from 0 to %d.', $key->label(), UpdateSettingData::MAX_INTEGER),
             SettingType::Boolean => sprintf('%s must be on or off.', $key->label()),
-            SettingType::String => sprintf('%s must be valid text of at most %d characters.', $key->label(), UpdateSettingData::MAX_STRING_LENGTH),
+            SettingType::String => sprintf('%s must be valid text of at most %d characters.', $key->label(), $key->maxLength()),
+            SettingType::Colour => sprintf('%s must be a six-digit hex colour such as #1E7A49.', $key->label()),
+            SettingType::Image => sprintf('%s must be a PNG, JPEG or WebP image uploaded here.', $key->label()),
         };
 
         return new self($message, ['errors' => [$key->value => [$message]]]);
