@@ -303,6 +303,11 @@ final class AccessMatrix
                 fn (User $actor): bool => Gate::forUser($actor)->allows('deliberate', StandingSnapshot::class),
             ),
             MatrixRow::ability(
+                'standings.award',
+                ['tabulator'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('award', StandingSnapshot::class),
+            ),
+            MatrixRow::ability(
                 'standings.view',
                 ['admin', 'organizer', 'tabulator', 'publication'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('viewAny', StandingSnapshot::class),

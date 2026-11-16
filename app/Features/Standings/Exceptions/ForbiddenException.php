@@ -24,6 +24,11 @@ final class ForbiddenException extends ProblemException
         return new self('You are not allowed to run the final deliberation or change its deductions.');
     }
 
+    public static function forAward(): self
+    {
+        return new self('You are not allowed to record or remove an addition.');
+    }
+
     public function problemType(): ProblemType
     {
         return ProblemType::Forbidden;

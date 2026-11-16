@@ -35,4 +35,9 @@ final readonly class StandingsPolicy
     {
         return $this->access->canDeliberate($this->access->data($actor));
     }
+
+    public function award(Actor|ActorData $actor): bool
+    {
+        return $this->access->canAward($this->access->data($actor));
+    }
 }
