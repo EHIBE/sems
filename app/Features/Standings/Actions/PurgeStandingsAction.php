@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Standings\Actions;
 
+use App\Features\Standings\Models\Addition;
 use App\Features\Standings\Models\Deduction;
 use App\Features\Standings\Models\Deliberation;
 use App\Features\Standings\Models\StandingSnapshot;
@@ -19,6 +20,7 @@ final readonly class PurgeStandingsAction implements RehearsalPurger
         StandingSnapshot::query()->where('edition_id', $editionId)->delete();
         TieDecision::query()->where('edition_id', $editionId)->delete();
         Deduction::query()->where('edition_id', $editionId)->delete();
+        Addition::query()->where('edition_id', $editionId)->delete();
         Deliberation::query()->where('edition_id', $editionId)->delete();
     }
 }
