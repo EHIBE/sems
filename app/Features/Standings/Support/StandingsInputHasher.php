@@ -8,6 +8,7 @@ use App\Features\Editions\DTOs\CategoryWeightData;
 use App\Features\Editions\DTOs\OverallScoringData;
 use App\Features\Editions\DTOs\TieBreakRuleData;
 use App\Features\Scoring\DTOs\EntryResultData;
+use App\Features\Standings\DTOs\AdditionInput;
 use App\Features\Standings\DTOs\ComputeStandingsInput;
 use App\Features\Standings\DTOs\DeductionInput;
 use App\Features\Standings\DTOs\StandingEventInput;
@@ -41,6 +42,10 @@ final readonly class StandingsInputHasher
             $canonical['deductions'] = $this->deductions($input->deductions);
         }
 
+        if ($input->additions !== []) {
+            $canonical['additions'] = $this->additions($input->additions);
+        }
+
         if (! $input->scoring->isPercentage()) {
             return $canonical;
         }
@@ -63,6 +68,25 @@ final readonly class StandingsInputHasher
             'event_id' => $deduction->eventId,
             'team_id' => $deduction->teamId,
             'points_tenths' => $deduction->pointsTenths,
+        ], $sorted);
+    }
+
+    /**
+     * @param  array<int, AdditionInput>  $additions
+     * @return list<array{id: int, team_id: int, event_id: int|null, awarded_on: string, points_tenths: int}>
+     */
+    private function additions(array $additions): array
+    {
+        $sorted = array_values($additions);
+
+        usort($sorted, static fn (AdditionInput $left, AdditionInput $right): int => $left->id <=> $right->id);
+
+        return array_map(static fn (AdditionInput $addition): array => [
+            'id' => $addition->id,
+            'team_id' => $addition->teamId,
+            'event_id' => $addition->eventId,
+            'awarded_on' => $addition->awardedOn,
+            'points_tenths' => $addition->pointsTenths,
         ], $sorted);
     }
 
