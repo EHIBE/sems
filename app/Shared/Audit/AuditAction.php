@@ -58,6 +58,8 @@ enum AuditAction: string
     case DeliberationFinalized = 'deliberation.finalized';
     case DeductionRecorded = 'deduction.recorded';
     case DeductionRemoved = 'deduction.removed';
+    case AdditionRecorded = 'addition.recorded';
+    case AdditionRemoved = 'addition.removed';
     case ReleaseRun = 'release.run';
     case RehearsalReset = 'rehearsal.reset';
     case DemoPurged = 'demo.purged';

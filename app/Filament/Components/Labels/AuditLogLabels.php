@@ -79,6 +79,7 @@ final class AuditLogLabels
             'settings', 'edition', 'directory' => Heroicon::OutlinedCog6Tooth,
             'standings', 'tie' => Heroicon::OutlinedTrophy,
             'deliberation', 'deduction' => Heroicon::OutlinedScale,
+            'addition' => Heroicon::OutlinedPlusCircle,
             'release' => Heroicon::OutlinedMegaphone,
             'rehearsal', 'demo' => Heroicon::OutlinedArrowPath,
             'backup' => Heroicon::OutlinedCloudArrowUp,
@@ -150,7 +151,7 @@ final class AuditLogLabels
             'judge', 'judging' => 'info',
             'auth' => 'danger',
             'account', 'rehearsal', 'demo' => 'warning',
-            'standings', 'tie', 'release' => 'success',
+            'standings', 'tie', 'release', 'addition' => 'success',
             'deliberation', 'deduction' => 'warning',
             default => 'gray',
         };
