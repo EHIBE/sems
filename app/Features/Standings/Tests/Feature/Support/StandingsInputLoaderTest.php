@@ -6,6 +6,7 @@ use App\Features\Standings\Enums\DeliberationStatus;
 use App\Features\Standings\Enums\StandingView;
 use App\Features\Standings\Support\StandingsInputLoader;
 use App\Features\Submissions\Tests\Support\QueryCounter;
+use Database\Factories\AdditionFactory;
 use Database\Factories\DeductionFactory;
 use Database\Factories\DeliberationFactory;
 use Database\Factories\EditionFactory;
@@ -14,7 +15,7 @@ use Database\Factories\EventFactory;
 use Database\Factories\PointsTableRowFactory;
 use Database\Factories\TeamFactory;
 
-it('loads the facts of many scored events and deductions with the same number of queries as one', function (): void {
+it('loads the facts of many scored events, deductions and additions with the same number of queries as one', function (): void {
     $editionId = EditionFactory::new()->real()->active()->createOne()->id;
     $deliberation = DeliberationFactory::new()->forEdition($editionId)->createOne();
     $teamIds = [TeamFactory::new()->createOne()->id, TeamFactory::new()->createOne()->id];
@@ -25,6 +26,7 @@ it('loads the facts of many scored events and deductions with the same number of
             EventEntryFactory::new()->forEvent($eventId)->forTeam($teamId)->createOne();
             PointsTableRowFactory::new()->forEvent($eventId)->ranked($position + 1, '5.0')->createOne();
             DeductionFactory::new()->in($deliberation, $eventId, $teamId)->tenths(5)->count(5)->create();
+            AdditionFactory::new()->forTeam($editionId, $teamId)->createOne(['title' => 'Best Speaker '.$eventId]);
         }
     };
 
@@ -41,8 +43,9 @@ it('loads the facts of many scored events and deductions with the same number of
     expect($facts->events)->toHaveCount(10);
     expect($facts->teams)->toHaveCount(2);
     expect($facts->deductions)->toHaveCount(100);
+    expect($facts->additions)->toHaveCount(20);
     expect($ten)->toBe($one);
-    expect($ten)->toBeLessThanOrEqual(11);
+    expect($ten)->toBeLessThanOrEqual(12);
 });
 
 it('applies deductions to the projected view while in deliberation and to every view once finalized', function (DeliberationStatus $status, array $expected): void {
