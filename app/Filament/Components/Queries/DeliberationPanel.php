@@ -95,7 +95,7 @@ final readonly class DeliberationPanel
     {
         $teams = $this->names($editionId)['teams'];
 
-        return Addition::query()
+        return array_values(Addition::query()
             ->where('edition_id', $editionId)
             ->whereNull('removed_at')
             ->orderBy('awarded_on')
@@ -103,8 +103,7 @@ final readonly class DeliberationPanel
             ->get(['team_id', 'title', 'awarded_on', 'points_tenths'])
             ->map(static fn (Addition $addition): string => ($teams[$addition->team_id] ?? 'Team '.$addition->team_id).', '.$addition->title.' on '
                 .$addition->awarded_on->toDateString().': +'.PointsText::fromTenths($addition->points_tenths))
-            ->values()
-            ->all();
+            ->all());
     }
 
     /**
