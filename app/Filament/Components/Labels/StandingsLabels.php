@@ -58,6 +58,20 @@ final class StandingsLabels
             .PercentText::fromHundredths($score->contributionHundredths).' %';
     }
 
+    /**
+     * @return list<string> One line per awarded day, oldest first
+     */
+    public static function additions(StandingRowData $row): array
+    {
+        $lines = [];
+
+        foreach ($row->additionsByDay as $day => $tenths) {
+            $lines[] = $day.': +'.PointsText::fromTenths($tenths);
+        }
+
+        return $lines;
+    }
+
     public static function line(EventPointsLineData $line): string
     {
         $points = PointsText::fromTenths($line->pointsTenths).' points';
