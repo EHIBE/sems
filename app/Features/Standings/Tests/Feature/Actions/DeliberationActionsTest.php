@@ -243,7 +243,7 @@ it('finalizes, audits the note and applies the deductions to the official and re
         ->and($deliberation->finalized_by)->toBe($tabulator->id)
         ->and($deliberation->finalize_note)->toBe(FINALIZE_NOTE)
         ->and($audit[0]['reason'])->toBe(FINALIZE_NOTE)
-        ->and(CanonicalJson::of($audit[0]['after']))->toBe(CanonicalJson::of(['status' => 'finalized', 'deductions' => 2, 'deducted_tenths' => 50]))
+        ->and(CanonicalJson::of($audit[0]['after']))->toBe(CanonicalJson::of(['status' => 'finalized', 'deductions' => 2, 'deducted_tenths' => 50, 'additions' => 0]))
         ->and(latestTotals($world, StandingView::Official))->toMatchArray(['BC' => $officialBefore['BC'] - 30, 'CEAT' => $officialBefore['CEAT'] - 20])
         ->and(latestTotals($world, StandingView::Released))->toMatchArray(['BC' => 70, 'CEAT' => 80])
         ->and(latestTotals($world, StandingView::Projected))->toBe(latestTotals($world, StandingView::Official));

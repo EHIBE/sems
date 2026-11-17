@@ -10,6 +10,7 @@ use App\Features\Standings\Enums\StandingView;
 use App\Features\Standings\Exceptions\DeliberationStateException;
 use App\Features\Standings\Exceptions\ForbiddenException;
 use App\Features\Standings\Exceptions\InvalidDeductionException;
+use App\Features\Standings\Models\Addition;
 use App\Features\Standings\Models\Deduction;
 use App\Features\Standings\Models\Deliberation;
 use App\Features\Standings\Policies\StandingsAccess;
@@ -89,6 +90,7 @@ final readonly class FinalizeDeliberationAction
                 'status' => DeliberationStatus::Finalized->value,
                 'deductions' => $count,
                 'deducted_tenths' => $tenths,
+                'additions' => Addition::query()->where('edition_id', $editionId)->whereNull('removed_at')->count(),
             ],
             reason: $note,
         ));
