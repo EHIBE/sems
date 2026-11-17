@@ -28,7 +28,7 @@ final class AdditionFactory extends Factory
             'event_id' => null,
             'points_tenths' => 750,
             'title' => 'Best Debater',
-            'awarded_on' => '2026-02-10',
+            'awarded_on' => '2026-12-13',
             'place' => null,
             'note' => null,
             'recorded_by' => UserFactory::new()->tabulator(),
