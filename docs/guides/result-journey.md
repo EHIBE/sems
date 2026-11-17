@@ -47,6 +47,8 @@ Judged events take a different first step. Each judge scores every entry in the 
 
 **Deductions.** After every event is locked, COA holds one final deliberation and may take points from a team in an event, each with a reason (for example a dress-code guideline). The places never change, only the totals: the team keeps its place and medal in that event, and its category points and overall total go down. Deductions show first in the projected standings, and in the official standings and on the public page only after COA finalizes. The public page shows the new totals, never a reason.
 
+**Additions.** SSG decides special awards (for example Best Debater) and ranks the teams' quarters at the end of each day (War on Waste). COA records each as an addition. It adds to the team's overall total only: event points, category points, places and medals stay the same. Additions count in the staff standings at once, and on the public page from the next release, on the day they were awarded. The public page shows the new totals, never a title, a note or who recorded it.
+
 Nothing is ever overwritten. Every version and every decision is kept with who did it, when, and why. COA and JPG can read that history in the audit log.
 
 ## What the public never sees
@@ -56,6 +58,7 @@ Nothing is ever overwritten. Every version and every decision is kept with who d
 - Anything from the rehearsal edition used for training.
 - Results on the schedule page. `/schedule` shows when and where events are played and the teams entered, never an unreleased result.
 - Deduction reasons, or who recorded a deduction.
+- Addition titles, notes and places, or who recorded an addition.
 - Names of volunteers or judges, judge scores, photos, or any personal data. The public page shows departments, points and, in a percentage edition, the overall score only. The per-category breakdown stays on the staff screens.
 
 ## The states, for the curious
@@ -77,4 +80,4 @@ stateDiagram-v2
 
 The full state machine, with every rule and every transition, is in [11 Verification and audit](../11-verification-and-audit.md).
 
-Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T1 to T14), [09-scoring-rules.md](../09-scoring-rules.md) (D51, A17 to A19), [14-public-ranking.md](../14-public-ranking.md) (D29, D52, PUB rules), [10-judging-rules.md](../10-judging-rules.md), [12-realtime-and-offline-sync.md](../12-realtime-and-offline-sync.md), OI-14 (edit window, ASSUMED), D64, D79 to D86, PUB-09.
+Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T1 to T14), [09-scoring-rules.md](../09-scoring-rules.md) (D51, A17 to A19), [14-public-ranking.md](../14-public-ranking.md) (D29, D52, PUB rules), [10-judging-rules.md](../10-judging-rules.md), [12-realtime-and-offline-sync.md](../12-realtime-and-offline-sync.md), OI-14 (edit window, ASSUMED), D64, D79 to D96, PUB-09.
