@@ -8,6 +8,7 @@ use App\Features\Editions\Contracts\CurrentEdition;
 use App\Features\Editions\DTOs\EditionData;
 use App\Features\Editions\Enums\EditionStatus;
 use App\Features\Standings\Actions\RecordAdditionAction;
+use App\Features\Standings\Actions\RecordAdditionRankingAction;
 use App\Features\Standings\Actions\RemoveAdditionAction;
 use App\Features\Standings\DTOs\AdditionData;
 use App\Features\Standings\DTOs\DeliberationData;
@@ -28,6 +29,8 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -221,6 +224,7 @@ final class AdditionsPage extends Page implements HasTable
     {
         return [
             $this->recordAction(),
+            $this->recordRankingAction(),
         ];
     }
 
@@ -273,6 +277,55 @@ final class AdditionsPage extends Page implements HasTable
                 }
 
                 Notification::make()->success()->title('Addition recorded')->send();
+            });
+    }
+
+    private function recordRankingAction(): Action
+    {
+        return Action::make('recordRanking')
+            ->label('Record ranking')
+            ->icon(Heroicon::OutlinedListBullet)
+            ->color('gray')
+            ->visible(fn (): bool => $this->canChangeAdditions())
+            ->modalHeading('Record a daily ranking')
+            ->modalDescription('One addition per team for the same title and day, for example War on Waste. Teams may share a place and points. Remove the row of a team that gets no points. Nothing is saved if any row is refused.')
+            ->modalSubmitActionLabel('Record ranking')
+            ->schema(fn (): array => [
+                TextInput::make('title')
+                    ->label('Title')
+                    ->helperText('For example War on Waste.')
+                    ->required()
+                    ->minLength(AdditionData::MINIMUM_TITLE_LENGTH)
+                    ->maxLength(AdditionData::MAXIMUM_TITLE_LENGTH),
+                $this->dayInput(),
+                Repeater::make('rows')
+                    ->label('Teams')
+                    ->schema([
+                        Hidden::make('team_id'),
+                        TextInput::make('place')
+                            ->label('Place')
+                            ->required()
+                            ->integer()
+                            ->minValue(1),
+                        $this->pointsInput('points'),
+                    ])
+                    ->columns(2)
+                    ->default(fn (): array => array_map(static fn (int $teamId): array => ['team_id' => $teamId], array_keys($this->names()['teams'])))
+                    ->itemLabel(fn (array $state): string => $this->names()['teams'][FormValues::integer($state['team_id'] ?? null)] ?? 'Team')
+                    ->addable(false)
+                    ->reorderable(false)
+                    ->minItems(1),
+            ])
+            ->action(function (array $data, RecordAdditionRankingAction $recordRanking): void {
+                abort_if($this->editionId === null, 404);
+
+                try {
+                    $recordRanking->execute(PanelActor::current(), AdditionFormData::ranking($this->editionId, $data));
+                } catch (ProblemException $problemException) {
+                    ActionFeedback::halt($problemException);
+                }
+
+                Notification::make()->success()->title('Ranking recorded')->send();
             });
     }
 
