@@ -6,7 +6,7 @@
 | Answers | Which teams (the NDDU departments), categories, venues and branding are seeded. What the two reference schedules contain. How many scoreable events there are and on what basis. Which problems the source schedules have |
 | Owns IDs | Data quality issues `DQ-F1` to `DQ-F10`, `DQ-S1` to `DQ-S10` |
 | Related | [07-data-model.md](07-data-model.md), [21-delivery-plan.md](21-delivery-plan.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [27-open-items.md](27-open-items.md) |
-| Status | Rebuilt in TB-2 from the two PDFs in `docs/reference/`, which are the source. The 2026 event list is not known (OI-49). Updated 2026-11-01 in SEMS-17 with the demo schedule, and 2026-11-09 in SEMS-33 with the role values, teams and the branding seed, and 2026-11-12 in SEMS-44 with the organizer and tabulator descriptions, and 2026-11-12 in SEMS-45 with the schedule page note, and 2026-11-15 in SEMS-51 with the deductions note. History in [30-change-log.md](30-change-log.md) sections M, R and W |
+| Status | Rebuilt in TB-2 from the two PDFs in `docs/reference/`, which are the source. The 2026 event list is not known (OI-49). Updated 2026-11-01 in SEMS-17 with the demo schedule, and 2026-11-09 in SEMS-33 with the role values, teams and the branding seed, and 2026-11-12 in SEMS-44 with the organizer and tabulator descriptions, and 2026-11-12 in SEMS-45 with the schedule page note, and 2026-11-15 in SEMS-51 with the deductions note, and 2026-11-18 in SEMS-52 with the additions note. History in [30-change-log.md](30-change-log.md) sections M, R and W |
 
 ## Seed data
 
@@ -126,7 +126,7 @@ Read from the COA University Week 2026 consolidation workbook in `docs/coa-excel
 | Sports | 1000, 900, 800, 750 | 500, 400, 300, 250 | Pickleball faculty: 1000 to every college |
 | Hiyas | Ginoo and Binibini 2500, 2350, 2175, 1975 | Best in Talent and Close-door Interview 325, 275, 225, 175 | Special awards 250, 225, 200, 175 |
 
-Also added by hand in the workbook and not in SEMS: attendance per major event (OI-166), WOW cleanliness 300 (OI-166) and bonus points (OI-164). Deductions are no longer by hand only: since SEMS-51 COA records each one in SEMS per team and event during the final deliberation, and a category total is the sum of its events (D79, D80, OI-165 closed). The workbook also lists deductions with no event; COA records such a deduction against the event it relates to (OI-186). SEMS seeds no deduction. The workbook carries four teams (BC, CEAT, CEAS, CHS), while SEMS seeds five.
+Still added by hand in the workbook and not in SEMS: attendance per major event (OI-166, NG3). Bonus points and WOW cleanliness are no longer by hand: since SEMS-52 COA records each as an addition, typing the points SSG decided, and SEMS never presets them (D87 to D92, OI-164 closed). SEMS seeds no addition. Deductions are no longer by hand only: since SEMS-51 COA records each one in SEMS per team and event during the final deliberation, and a category total is the sum of its events (D79, D80, OI-165 closed). The workbook also lists deductions with no event; COA records such a deduction against the event it relates to (OI-186). SEMS seeds no deduction. The workbook carries four teams (BC, CEAT, CEAS, CHS), while SEMS seeds five.
 
 ## Sample event import (CSV)
 

@@ -6,7 +6,7 @@
 | Answers | What a word means here. Which word to use for a domain concept. What an ID prefix stands for |
 | Owns IDs | none |
 | Related | [README.md](README.md), [05-feature-map.md](05-feature-map.md) |
-| Status | Checked 2026-11-01, overall scoring terms added 2026-11-02 (SEMS-18), "Republish" added 2026-11-03 (SEMS-19). Generic role and panel names, team, squad name, super admin and branding added 2026-11-09 (SEMS-33). Organizer, tabulator and volunteer updated 2026-11-12 (SEMS-44, D63). Schedule, Venue and Rescheduled added 2026-11-12 (SEMS-45, D64). Final deliberation, Deduction, Raw points and Adjusted points added 2026-11-15 (SEMS-51). Code names, variables and UI copy use these domain terms. History in [30-change-log.md](30-change-log.md) sections L, N, O, R and W |
+| Status | Checked 2026-11-01, overall scoring terms added 2026-11-02 (SEMS-18), "Republish" added 2026-11-03 (SEMS-19). Generic role and panel names, team, squad name, super admin and branding added 2026-11-09 (SEMS-33). Organizer, tabulator and volunteer updated 2026-11-12 (SEMS-44, D63). Schedule, Venue and Rescheduled added 2026-11-12 (SEMS-45, D64). Final deliberation, Deduction, Raw points and Adjusted points added 2026-11-15 (SEMS-51). Addition, Special award, Daily ranking, War on Waste, Additions figure and Total added 2026-11-18 (SEMS-52). Code names, variables and UI copy use these domain terms. History in [30-change-log.md](30-change-log.md) sections L, N, O, R and W |
 
 ## Organisations and people
 
@@ -84,6 +84,12 @@ The system names its roles generically (D55). The NDDU deployment labels them wi
 | Deduction | Points COA takes from one team in one event during the final deliberation, in tenths greater than 0, with a reason (D80). It lowers the team's totals and never changes a place, medal or tie decision. It is removed softly with a reason, never edited. Not a correction |
 | Raw points | The points a team earned for its place in an event, from the points table. Deductions never change them |
 | Adjusted points | Raw points less the active deductions. They feed the team total, category points and the overall score: in Projected while in deliberation, in every view once finalized (D81, D82). They can go below zero after a reopen |
+| Addition | Points COA adds to one team's total for a special award or a daily ranking that SSG decided, in tenths greater than 0, with a title and the day it counts in (D87, D91). It adds to the total and the `accumulated` order only, never to event points, category points, places, medals or tie decisions (D90). It is removed softly with a reason, never edited. Not a correction |
+| Special award | An addition for a recognition such as Best Debater or Best Speaker, often linked to the event it was won in. Several stack for one team |
+| Daily ranking | Additions recorded together for one title and day, one per team with a place and points, for example War on Waste (D92). Teams may tie |
+| War on Waste (WOW) | The end-of-day SSG ranking of the teams by how clean their quarters are, recorded as a daily ranking |
+| Additions figure | A team's active additions shown apart from its adjusted points: the Additions row on the consolidation board and the Additions column on the standings page |
+| Total | A team's adjusted points plus its active additions. In a `percentage` edition the overall score ignores additions and they show beside it (OI-189) |
 
 Filipino terms in the schedules. The readings are plain-language, not official definitions, and SSG confirms them: **Lathalain** is a Filipino feature-article contest listed as an academic event with a judging session. **Tanghal Tula** is a poetry performance. **Sabayang Pagbigkas** is choral recitation. **Talumpati** is a speech. **Tagisan ng Talino** is a quiz contest. **Larong Pinoy** are traditional Filipino games. **Barrio Fiesta** is a village-fiesta style event. The local games **Alotanay, Dampa, Takyan, Labay Tunga and Bagoongay** are named in the schedules, and their rules are not documented here.
 
