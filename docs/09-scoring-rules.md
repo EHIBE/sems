@@ -5,9 +5,9 @@
 | Topic | How results become points and standings, deterministically |
 | Answers | How a rank becomes points. What ties, forfeits and rounds do. How standings and tie-breaks work. How corrections propagate. What the pure engines take and return |
 | Owns IDs | Worked examples `EX-A` to `EX-I`. Requirements are `FR-SCR-*` in [02-functional-requirements.md](02-functional-requirements.md) |
-| Decisions | D9 to D14, D28, D29, D51, D79 to D83 in [26-decisions.md](26-decisions.md) |
+| Decisions | D9 to D14, D28, D29, D51, D79 to D83, D89 to D91 in [26-decisions.md](26-decisions.md) |
 | Related | [10-judging-rules.md](10-judging-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [07-data-model.md](07-data-model.md), [14-public-ranking.md](14-public-ranking.md) |
-| Status | **No point values are defined** (D13, OI-07). Numbers below are illustrative. Checked against the engines 2026-11-02, recalculation triggers 2026-11-03 (SEMS-19), the `squad_name` trigger field 2026-11-09 (SEMS-33), deductions and adjusted points 2026-11-15 (SEMS-51, D79 to D83). The percentage method and its formula are ASSUMED (A17 to A20, OI-99). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19) and R (SEMS-33) |
+| Status | **No point values are defined** (D13, OI-07). Numbers below are illustrative. Checked against the engines 2026-11-02, recalculation triggers 2026-11-03 (SEMS-19), the `squad_name` trigger field 2026-11-09 (SEMS-33), deductions and adjusted points 2026-11-15 (SEMS-51, D79 to D83), additions 2026-11-18 (SEMS-52, D89 to D91). The percentage method and its formula are ASSUMED (A17 to A20, OI-99). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19) and R (SEMS-33) |
 
 ## Concepts
 
@@ -25,6 +25,7 @@
 | Deduction | Points taken from one team in one event, with a reason, recorded in the final deliberation (D80) |
 | Raw points | The points from the points table for the final rank. Never changed by a deduction |
 | Adjusted points | Raw points less the active deductions of that team in that event, where the view applies them (D81, D82) |
+| Addition | A positive bonus to one team's total that is not a place in an event: a special award such as Best Debater, or one row of a daily ranking such as War on Waste (D90, D91) |
 | Overall scoring method | Per edition: `accumulated` (order by total points, the default) or `percentage` (order by the overall score). D51 |
 | Category weight | In a `percentage` edition, the share of 100 percent a category is worth. Set by SSG |
 | Category score | 100 times a department's adjusted points in a category divided by the category leader's points. Shown to staff |
@@ -114,7 +115,7 @@ Each edition has an overall scoring method (`OverallScoringMethod`, FR-SCR-019, 
 | Step | Rule |
 |---|---|
 | Input | Official final versions (official view), the official version, else the newest Submitted or Under review version (projected view), or published versions only (released view for the public page) |
-| Per department | Sum of adjusted points from all entries of that department in all counted events. Computed in both methods |
+| Per department | Sum of adjusted points from all entries of that department in all counted events, plus its active additions. Computed in both methods |
 | Medal counts | Gold is rank 1, silver is rank 2, bronze is rank 3. Shared ranks count for the shared rank number |
 | Overall score | `percentage` only: the sum of the category contributions below. `accumulated` has none |
 | Ordering | `accumulated`: total points. `percentage`: overall score. Then the tie-break rules in order |
@@ -134,6 +135,21 @@ COA records deductions in the final deliberation (FR-SCR-021, FR-SCR-022, D79 to
 | What never changes | Places, medals, events counted, forfeits and tie decisions |
 | Views | Projected applies every active deduction while In deliberation. Official and Released apply them only once Finalized. A deduction for an event the view does not count is left out of that view |
 | Removed deductions | Never applied |
+
+### Additions
+
+COA records additions on the Additions page (FR-SCR-023, FR-SCR-024, D87 to D92). They are stored in `additions`, apart from the results ([07-data-model.md](07-data-model.md)). SEMS never presets or invents their points: SSG decides, COA types them.
+
+| Rule | Behaviour |
+|---|---|
+| Target | One team with an entry in a scored event of the edition, in integer tenths from 1 to 100000, with a title and an awarded day. Several per team are allowed and they stack |
+| Total | Total points = the sum of adjusted event points plus the active additions. The engine adds them apart from the event lines and shows them as a separate Additions figure |
+| What additions never touch | Raw and adjusted event points, category points, category ranks, places, medals, events counted, forfeits and tie decisions |
+| `accumulated` | The total with additions orders the standings, and the `total_points` tie-break rule compares it, so an addition can break or make a tie |
+| `percentage` | Additions show beside the overall score and do not change it or the order (OI-189) |
+| `category_points` rule | Ignores additions |
+| Views | Projected and Official apply every active addition at once. Released applies them from the next release run (OI-190). Removed additions are never applied |
+| Public history | Each released addition counts on its awarded Manila day ([14-public-ranking.md](14-public-ranking.md)) |
 
 ### Percentage method
 
@@ -185,12 +201,12 @@ SSG orders the list (D14). `event_rank` and `category_points` take their paramet
 
 | Rule | Behaviour |
 |---|---|
-| `total_points` | Higher total first. In a `percentage` edition it compares the overall score instead, exactly at 0.01. Always first in the list |
+| `total_points` | Higher total first, additions included (D90). In a `percentage` edition it compares the overall score instead, exactly at 0.01. Always first in the list |
 | `gold_count` | More gold first |
 | `silver_count` | More silver first |
 | `bronze_count` | More bronze first |
 | `event_rank` | Better rank in a named event first |
-| `category_points` | More points in a named category first. Adjusted points in both methods (D81) |
+| `category_points` | More points in a named category first. Adjusted points in both methods (D81), never additions (D90) |
 | `fewer_forfeits` | Fewer forfeit or disqualified entries first |
 | `manual` | COA decides. Stored decision with reason (`tie_decisions`) |
 
@@ -205,14 +221,14 @@ The engines below are pure functions in the Scoring and Standings features ([05-
 | Engine | Input (plain data) | Output (plain data) |
 |---|---|---|
 | `ComputeEventPoints` | The entries of one final ranking (status, rank), the event's points table, tie policy and forfeit policy | Per entry: displayed rank, points, medal |
-| `ComputeStandings` | The set of counted versions, the points tables, the policies, the tie-break rule list, the stored tie decisions, the view, the edition's overall scoring method and weights, and the deductions that apply to the view | Per department: rank, total points (adjusted), medal counts, events counted, tied flag, the per-event points breakdown with raw points and deducted tenths, and in `percentage` the overall score and the per-category breakdown |
+| `ComputeStandings` | The set of counted versions, the points tables, the policies, the tie-break rule list, the stored tie decisions, the view, the edition's overall scoring method and weights, the deductions that apply to the view, and the active additions | Per department: rank, total points (adjusted, with additions), the additions figure and its tenths by awarded day, medal counts, events counted, tied flag, the per-event points breakdown with raw points and deducted tenths, and in `percentage` the overall score and the per-category breakdown |
 | `ComputeOverallScores` | Category points per department in tenths, and the category weights in hundredths | Per department: overall score in hundredths, and per category the weight, points, category score and contribution. Called by `ComputeStandings` only in `percentage` |
 
 Rules for all three:
 
 1. Points are computed in integer tenths and converted to `decimal(6,1)` at the boundary. Raw scores use integer thousandths. This avoids float error and the missing decimal type in SQLite.
 2. Input order never changes the output. The tie between departments that no rule separates is reported as tied, never broken by row order.
-3. Recomputing twice gives the same rows and the same `inputs_hash`. The hash of an `accumulated` edition is the same as before SEMS-18. A `percentage` edition adds the method and each weight's category id, name and hundredths, so changing them changes the hash. The hash gains a `deductions` key only when deductions apply, so the hash of an edition without deductions is unchanged.
+3. Recomputing twice gives the same rows and the same `inputs_hash`. The hash of an `accumulated` edition is the same as before SEMS-18. A `percentage` edition adds the method and each weight's category id, name and hundredths, so changing them changes the hash. The hash gains a `deductions` key only when deductions apply, so the hash of an edition without deductions is unchanged. It gains an `additions` key (id, team, event, day, points) only when an addition is active, so the hash of an edition without additions is unchanged and recording or removing one changes it.
 4. Percentages are computed in integer hundredths of a percent and shown with two decimals.
 
 Algorithm of `ComputeEventPoints`:
