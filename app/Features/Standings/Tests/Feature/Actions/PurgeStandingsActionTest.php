@@ -3,12 +3,14 @@
 declare(strict_types=1);
 
 use App\Features\Standings\Actions\PurgeStandingsAction;
+use App\Features\Standings\Models\Addition;
 use App\Features\Standings\Models\Deduction;
 use App\Features\Standings\Models\Deliberation;
 use App\Features\Standings\Models\StandingSnapshot;
 use App\Features\Standings\Models\TieDecision;
 use App\Shared\Rehearsal\PurgeOrder;
 use App\Shared\Rehearsal\RehearsalPurger;
+use Database\Factories\AdditionFactory;
 use Database\Factories\DeductionFactory;
 use Database\Factories\DeliberationFactory;
 use Database\Factories\EditionFactory;
@@ -41,6 +43,18 @@ it('deletes the deliberation and the deductions of the edition, finalized or not
 
     expect(Deliberation::query()->pluck('id')->all())->toBe([$other->id])
         ->and(Deduction::query()->pluck('edition_id')->all())->toBe([$other->edition_id]);
+});
+
+it('deletes the additions of the edition, active or removed, and nothing else', function (): void {
+    $rehearsal = EditionFactory::new()->rehearsal()->createOne();
+    $real = EditionFactory::new()->real()->createOne();
+    AdditionFactory::new()->state(['edition_id' => $rehearsal->id])->createOne();
+    AdditionFactory::new()->state(['edition_id' => $rehearsal->id, 'title' => 'War on Waste', 'removed_at' => '2026-12-14 02:00:00', 'removal_reason' => 'Recorded twice by mistake.'])->createOne();
+    $kept = AdditionFactory::new()->state(['edition_id' => $real->id])->createOne();
+
+    app(PurgeStandingsAction::class)->execute($rehearsal->id);
+
+    expect(Addition::query()->pluck('id')->all())->toBe([$kept->id]);
 });
 
 it('does nothing for an edition without standings', function (): void {
