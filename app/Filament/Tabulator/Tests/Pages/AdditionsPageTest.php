@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Features\Reporting\Actions\ExportReportAction;
+use App\Features\Reporting\Enums\ReportFormat;
+use App\Features\Reporting\Enums\ReportKind;
+use App\Features\Reporting\Tests\Support\ReportFiles;
 use App\Features\Standings\Actions\FinalizeDeliberationAction;
 use App\Features\Standings\Actions\RecordAdditionAction;
 use App\Features\Standings\Actions\StartDeliberationAction;
@@ -16,11 +20,13 @@ use App\Features\Standings\Tests\Support\Users;
 use App\Features\Submissions\Tests\Support\QueryCounter;
 use App\Filament\Components\Notification\ProblemNotification;
 use App\Filament\Components\Queries\ConsolidationBoard;
+use App\Filament\Components\Support\TableReport;
 use App\Filament\Tabulator\Pages\AdditionsPage;
 use App\Filament\Tabulator\Pages\StandingsPage;
 use App\Shared\Authorization\Role;
 use Database\Factories\AdditionFactory;
 use Filament\Facades\Filament;
+use Filament\Tables\Contracts\HasTable;
 use Livewire\Livewire;
 
 use function Pest\Laravel\actingAs;
@@ -68,18 +74,19 @@ it('records an addition and shows it in the table, on the board and in the stand
         ->assertHasNoActionErrors()
         ->assertNotified('Addition recorded')
         ->assertSee('Best Debater')
-        ->assertSee('+7.5');
+        ->assertSee('7.5');
 
     $addition = Addition::query()->sole();
     $rows = resolve(ConsolidationBoard::class)->of($world->editionId, StandingView::Official)['rows'];
 
     expect($addition->points_tenths)->toBe(75)
         ->and($addition->event_id)->toBe(StandingsWorld::CHESS)
-        ->and($rows['additions']['team_'.Scene::SHS])->toBe('+7.5')
+        ->and($rows['additions']['team_'.Scene::SHS])->toBe('7.5')
         ->and($rows['additions']['team_'.Scene::BC])->toBe('-');
 
     Livewire::test(StandingsPage::class)
-        ->assertSee('+7.5');
+        ->assertSee('Additions')
+        ->assertSee('7.5');
 });
 
 it('refuses a points value with more than one decimal place in the form', function (): void {
@@ -176,4 +183,37 @@ it('reads the page with the same number of queries for one and for two hundred a
     $many = QueryCounter::during(static fn () => Livewire::test(AdditionsPage::class)->set('tableRecordsPerPage', 100));
 
     expect($many)->toBe($one);
+});
+
+it('reads the board and the standings page with the same number of queries for one and for two hundred additions', function (): void {
+    $world = additionsWorld();
+    $tabulator = Users::with(Role::Tabulator)->toActorData();
+    resolve(RecordAdditionAction::class)->execute($tabulator, new AdditionData($world->editionId, Scene::BC, 750, 'Best Speaker', '2026-12-13'));
+    $read = static fn (): int => QueryCounter::during(static function () use ($world): void {
+        resolve(ConsolidationBoard::class)->of($world->editionId, StandingView::Official);
+        Livewire::test(StandingsPage::class);
+    });
+    $read();
+    $one = $read();
+
+    foreach (range(1, 199) as $index) {
+        AdditionFactory::new()->forTeam($world->editionId, array_keys(Scene::teams())[$index % 5])->on('2026-12-13')->createOne(['title' => 'Award '.$index]);
+    }
+
+    resolve(RecordAdditionAction::class)->execute($tabulator, new AdditionData($world->editionId, Scene::CEAT, 750, 'Best Anchor', '2026-12-13'));
+
+    expect($read())->toBe($one);
+});
+
+it('exports the additions as the table shows them with a formula-like title neutralised', function (): void {
+    $world = additionsWorld();
+    AdditionFactory::new()->forTeam($world->editionId, Scene::BC)->createOne(['title' => '=HYPERLINK("x")']);
+
+    $page = Livewire::test(AdditionsPage::class)->instance();
+    $data = TableReport::data($page instanceof HasTable ? $page : throw new LogicException('The additions page has no table.'), ReportKind::Additions, ReportFormat::Csv, sourceEditionId: $world->editionId);
+    $rows = ReportFiles::csv(ReportFiles::bytes(resolve(ExportReportAction::class)->execute(Users::actor(Role::Tabulator), $data)));
+
+    expect($data->columns)->toBe(['Day', 'Title', 'Team', 'Event', 'Place', 'Points', 'Status'])
+        ->and($rows[1][1] ?? null)->toBe("'=HYPERLINK(\"x\")")
+        ->and($rows[1][5] ?? null)->toBe('75.0');
 });

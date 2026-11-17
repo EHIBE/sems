@@ -178,7 +178,7 @@ final class AdditionsPage extends Page implements HasTable
                     ->placeholder('-'),
                 TextColumn::make('points_tenths')
                     ->label('Points')
-                    ->formatStateUsing(fn (int $state): string => '+'.PointsText::fromTenths($state))
+                    ->formatStateUsing(fn (int $state): string => PointsText::fromTenths($state))
                     ->weight(FontWeight::Bold)
                     ->sortable(),
                 TextColumn::make('status')

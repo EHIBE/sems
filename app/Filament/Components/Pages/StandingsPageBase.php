@@ -298,7 +298,7 @@ abstract class StandingsPageBase extends Page implements HasTable
                 'team' => $row->teamCode,
                 'squad' => $row->squadName,
                 'score' => $row->scoreHundredths === null ? null : PercentText::fromHundredths($row->scoreHundredths).' %',
-                'additions' => $row->additionsTenths === 0 ? null : '+'.PointsText::fromTenths($row->additionsTenths),
+                'additions' => $row->additionsTenths === 0 ? null : PointsText::fromTenths($row->additionsTenths),
                 'points' => PointsText::fromTenths($row->totalPointsTenths),
                 'gold' => $row->gold,
                 'silver' => $row->silver,

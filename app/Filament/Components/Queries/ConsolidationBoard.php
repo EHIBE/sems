@@ -317,7 +317,7 @@ final readonly class ConsolidationBoard
         ];
 
         foreach (array_keys($teams) as $teamId) {
-            $row['team_'.$teamId] = ($tenths[$teamId] ?? 0) === 0 ? '-' : '+'.PointsText::fromTenths($tenths[$teamId]);
+            $row['team_'.$teamId] = ($tenths[$teamId] ?? 0) === 0 ? '-' : PointsText::fromTenths($tenths[$teamId]);
         }
 
         return $row;
