@@ -7,6 +7,7 @@ namespace App\Filament\Tabulator\Pages;
 use App\Features\Editions\Contracts\CurrentEdition;
 use App\Features\Editions\DTOs\EditionData;
 use App\Features\Editions\Enums\EditionStatus;
+use App\Features\Reporting\Enums\ReportKind;
 use App\Features\Standings\Actions\RecordAdditionAction;
 use App\Features\Standings\Actions\RecordAdditionRankingAction;
 use App\Features\Standings\Actions\RemoveAdditionAction;
@@ -15,6 +16,7 @@ use App\Features\Standings\DTOs\DeliberationData;
 use App\Features\Standings\Models\Addition;
 use App\Features\Standings\Models\StandingSnapshot;
 use App\Features\Standings\Support\PointsText;
+use App\Filament\Components\Actions\ExportTableAction;
 use App\Filament\Components\Concerns\PanelActor;
 use App\Filament\Components\Forms\AdditionFormData;
 use App\Filament\Components\Forms\FormValues;
@@ -225,6 +227,10 @@ final class AdditionsPage extends Page implements HasTable
         return [
             $this->recordAction(),
             $this->recordRankingAction(),
+            ExportTableAction::make()
+                ->report(ReportKind::Additions)
+                ->edition(fn (): ?int => $this->editionId)
+                ->visible(fn (): bool => $this->editionId !== null && ExportTableAction::allows(ReportKind::Additions)),
         ];
     }
 

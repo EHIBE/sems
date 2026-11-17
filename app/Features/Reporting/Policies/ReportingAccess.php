@@ -29,7 +29,7 @@ final readonly class ReportingAccess
     public static function rolesFor(ReportKind $kind): array
     {
         return match ($kind) {
-            ReportKind::AuditLog => [Role::Tabulator],
+            ReportKind::AuditLog, ReportKind::Additions => [Role::Tabulator],
             ReportKind::Standings, ReportKind::ResultFeed => [Role::Organizer, Role::Tabulator, Role::Publication],
             ReportKind::ConsolidationBoard,
             ReportKind::JudgingProgress,
