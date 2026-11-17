@@ -4,10 +4,10 @@
 |---|---|
 | Topic | What is protected, who attacks it, and the controls that stop them, organised by OWASP Top 10:2025 |
 | Answers | Which control covers which risk. What each abuse case does and how it is stopped. What the repo already does and what is still to build. How security is tested |
-| Owns IDs | Abuse cases `AB1` to `AB32`, controls `SEC-01` to `SEC-15` |
-| Decisions | D6, D15, D26, D34, D42, D44, D51, D57, D58, D79 to D86, ADR-09, ADR-11, ADR-27, ADR-29, ADR-41 to ADR-43 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
+| Owns IDs | Abuse cases `AB1` to `AB42`, controls `SEC-01` to `SEC-16` |
+| Decisions | D6, D15, D26, D34, D42, D44, D51, D57, D58, D79 to D96, ADR-09, ADR-11, ADR-27, ADR-29, ADR-41 to ADR-43 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [15-roles-and-permissions.md](15-roles-and-permissions.md), [11-verification-and-audit.md](11-verification-and-audit.md), [08-api.md](08-api.md), [18-privacy.md](18-privacy.md), [20-testing.md](20-testing.md) |
-| Status | Checked against the code 2026-11-01, and the overall scoring setting on 2026-11-02 (SEC-12), and the identity-only republish on 2026-11-03 (AB13, SEMS-19), and the `super_admin` role and branding on 2026-11-09 (SEC-13, SEC-14, AB14 to AB16, SEMS-33), and volunteers under the tabulator on 2026-11-12 (AB18, AB19, SEMS-44, D63), and the public schedule page on 2026-11-12 (AB20, SEMS-45, D64), and the final deliberation on 2026-11-15 (SEC-15, AB25 to AB32, SEMS-51). No control was exercised on a host, device or browser (OI-70, OI-71). History in [30-change-log.md](30-change-log.md) sections L, N and O |
+| Status | Checked against the code 2026-11-01, and the overall scoring setting on 2026-11-02 (SEC-12), and the identity-only republish on 2026-11-03 (AB13, SEMS-19), and the `super_admin` role and branding on 2026-11-09 (SEC-13, SEC-14, AB14 to AB16, SEMS-33), and volunteers under the tabulator on 2026-11-12 (AB18, AB19, SEMS-44, D63), and the public schedule page on 2026-11-12 (AB20, SEMS-45, D64), and the final deliberation on 2026-11-15 (SEC-15, AB25 to AB32, SEMS-51), and COA additions on 2026-11-18 (SEC-16, AB33 to AB42, SEMS-52). No control was exercised on a host, device or browser (OI-70, OI-71). History in [30-change-log.md](30-change-log.md) sections L, N and O |
 
 ## Assets and trust boundaries
 
@@ -67,6 +67,7 @@ Always:
 | SEC-13 | **Super admin (D57).** Only a `super_admin` or the system actor grants, changes or removes the role (`UserPolicy::grantSuperAdmin`, checked by `CreateStaffUserAction` and `UpdateStaffUserAction`), and only a `super_admin` manages a `super_admin` account. `SuperAdminGuard` refuses to deactivate or demote the last active `super_admin` under a row lock, and audits the refusal as `auth.denied`. The local account's password comes only from `SEMS_SUPERADMIN_PASSWORD`, and `LocalAccountsSeeder` refuses when it is empty |
 | SEC-14 | **Branding (D58).** Listed under "Branding" below |
 | SEC-15 | **Final deliberation (D79 to D86).** Controls for the COA deliberation and its deductions. Each is listed under "Final deliberation" below |
+| SEC-16 | **Additions (D87 to D96).** Controls for COA special awards and daily rankings. Each is listed under "Additions" below |
 
 **Overall scoring setting (SEC-12).**
 
@@ -95,6 +96,14 @@ Always:
 - A09: `deliberation.started`, `deduction.recorded`, `deduction.removed` and `deliberation.finalized` rows are written in the transaction of the change, with the reason or note. A refusal of the state or the input is 409 `version-conflict` (`DeliberationStateException`) or 422 `validation-failed` (`InvalidDeductionException`).
 - A10: a failed audit row rolls back the change and the recompute together. A deduction for an event a view does not count is left out of that view. Adjusted points below zero are kept exact and flagged on the board, not clamped.
 
+**Additions (SEC-16).**
+
+- A01: only `tabulator` records, ranks and removes (`standings.award`, `StandingsPolicy::award`, an access matrix row). `RecordAdditionAction`, `RecordAdditionRankingAction` and `RemoveAdditionAction` carry `#[RequiresAbility('standings.award')]` and call `StandingsAuthorizer::authorizeAward`, which writes `auth.denied` (subject `addition`, reason `standings.award`) on refusal. The page `canAccess`, each action `visible()` and the export check the same ability, and the page's edition id is a `#[Locked]` Livewire property. A team must have an entry in a scored event of the edition, an event must belong to the edition and the team must have a place in its official result. An addition id must be an active addition of the edition: unknown, foreign and removed ids get the same answer.
+- A05: `AdditionData` and `AdditionRules` trim the title (3 to 100 characters) and the note (up to 500), take points as integer tenths from 1 to 100000, a place of 1 or more, and a real Manila date inside the edition and not after today. The removal reason is 10 to 500 characters. On MySQL check constraints back the points range and the place. Titles, notes, reasons, team and event names render as text, never `->html()`, and the export neutralises a formula-like cell. `Addition` has an explicit `#[Fillable]` list.
+- A06: every write runs in one transaction, locks the deliberation row when it exists and re-checks the window inside it: an active edition and a deliberation that is Not started or In deliberation (`DeliberationStatus::canChangeAdditions`). A ranking validates every row and every team with one read and writes in one transaction, so a bad row saves nothing. The unique `active_key` (edition, team, day, trimmed and case-folded title) stops a replayed day or a double click, also on SQLite. `Addition` allows only its one soft removal and refuses any single delete. No rate limiter: the writes are tabulator-only, audited and few (D94).
+- A08: additions never touch event points, category points, places, medals or tie decisions (D90). Released carries them only from the next release run, and the public payload keys and `schema_version` are unchanged, with totals only (D89, D95). The standings input hash covers the additions.
+- A09: `addition.recorded` (one per ranking row) and `addition.removed` rows are written in the transaction of the change with the team, event, day, place and points, and the title or the removal reason. `deliberation.finalized` also counts the active additions. A refusal of the window is 409 `version-conflict` (`DeliberationStateException`), of the input 422 `validation-failed` (`InvalidAdditionException`).
+- A10: a failed audit row rolls back the addition, the whole ranking or the removal together with the recompute. An empty ranking, an edition with no teams and a stale or removed row each get a typed refusal.
 ## STRIDE
 
 | Threat | Example | Control | Test |
@@ -170,6 +179,20 @@ Every staff export goes through `ExportReportAction` (`app/Features/Reporting`):
 | AB31 | Deductions or reasons leak to the public or to a non-COA role before Finalize | Official and Released ignore deductions until Finalize. The public payload keys are unchanged and carry only adjusted totals, never a reason or officer (`SnapshotBuilderTest`). Only `standings.deliberate` sees the controls and the list (`ConsolidationDeliberationTest`) |
 | AB32 | A non-tabulator role calls a deliberation Action by hand | `#[RequiresAbility]` and `StandingsAuthorizer` refuse with 403 and an `auth.denied` row for every other role (`DeliberationActionsTest`, access matrix) |
 
+### Additions (SEMS-52)
+
+| ID | Abuse | Response |
+|---|---|---|
+| AB33 | A tabulator records or removes an addition after Finalize, or in a draft or closed edition | The window is re-checked inside the transaction under the deliberation row lock. The refusal is 409 and changes nothing (`AdditionActionsTest`) |
+| AB34 | The same War on Waste day is recorded twice, a ranking is replayed or double-clicked | The unique `active_key` refuses an active addition with the same title, day and team, and a ranking writes in one transaction, so nothing is doubled |
+| AB35 | A typo of 75000 for 75, a zero or a negative amount | Points are integer tenths from 1 to 100000 (DTO, Action and a MySQL check). The modal shows the points before save |
+| AB36 | An addition on another edition's event, a team outside the edition or the event, or a forged addition id on removal | Scope checks in the Action, `#[Locked]` edition id, and one answer for an unknown, foreign or removed id |
+| AB37 | A future day or a day outside the edition to pre-load points | The day must be a real Manila date inside the edition and not after today, from `Clock` and the edition dates |
+| AB38 | An addition leaks a title, note or officer to the public, or lifts a category rank | The public payload carries totals only (`SnapshotBuilderTest`), and the engine keeps additions out of event and category points (`ComputeStandingsAdditionsTest`) |
+| AB39 | Someone rewrites the addition history quietly | No edit and no delete: removal is soft with who, when and why, every change is an audit row with before and after, and nothing changes after Finalize |
+| AB40 | Polling turns the page, the board or the standings page into an N+1 storm | Fixed query budgets with 1 and 200 additions (`AdditionsPageTest`, `StandingsInputLoaderTest`) |
+| AB41 | Rehearsal additions are taken as real | Every query is scoped to the edition, the panel shows the rehearsal band, and a rehearsal reset purges the additions |
+| AB42 | A non-tabulator role calls an addition Action by hand | `#[RequiresAbility]` and `StandingsAuthorizer` refuse with 403 and an `auth.denied` row for every other role (`AdditionActionsTest`, access matrix) |
 ## Release and snapshot integrity
 
 The public snapshot is generated by one Action from the official versions, written atomically (temp file then rename), and carries `generated_at` and `version`. The scheduler `sems:release-due` runs every minute, publishes versions whose `release_at` has passed, and rebuilds the snapshot. If the scheduler stops, the page freezes and does not leak. A health check alerts JPG when the last run is older than 3 minutes ([14-public-ranking.md](14-public-ranking.md)). The payload names its edition (`edition.id`), the board route serves the file only when that id is the current public edition's, and a release run removes a file that belongs to no current snapshot (ADR-39). nginx can serve an old file for up to one scheduler tick (60 s) before that removal.
@@ -194,6 +217,7 @@ Since D52 one more writer exists: `RepublishSnapshotAction`, called after the or
 | Public schedule | The exact allow-listed props with no `participant_names`, no session and no cookie, the active real edition only and never a rehearsal, soft-deleted rows left out (`SchedulePageTest`), and the public CSP on `/schedule` (`SecurityHeadersTest`) |
 | Overall scoring setting | Every validation rule, the lock and its audit, roles, a forged save after the lock and a forged edition id (`SaveOverallScoringActionTest`, `OverallScoringPageTest`, `OverallScoringPolicyTest`). The Accumulated public document and inputs hash are unchanged (`SnapshotBuilderTest`, `StandingsInputHasherTest`) |
 | Final deliberation | Each Action allowed and refused per status and role, the cap, scope, rollback, an HTML-looking reason, the close guard, and no deduction or reason in the public snapshot (`DeliberationActionsTest`, `ConsolidationDeliberationTest`, `CloseEditionActionTest`, `SnapshotBuilderTest`) |
+| Additions | Each Action allowed and refused per window and role, every input limit, scope, duplicates, rollback of a record, a whole ranking and a removal, an HTML-looking title, a formula-like export cell, and totals only in the public snapshot (`AdditionActionsTest`, `AdditionsPageTest`, `ComputeStandingsAdditionsTest`, `SnapshotBuilderTest`) |
 | Super admin and branding | Who may grant or remove `super_admin`, the last-super-admin guard and its audit (`SuperAdminAccountsTest`, `UserPolicyTest`), branding groups only for a `super_admin` (`SettingPolicyTest`, `BrandingPageTest`), value types and fallbacks (`BrandingSettingsTest`), logo upload and replacement (`UploadSettingImageActionTest`) |
 | Audit completeness | Every state change and every denial writes a row |
 | Dependency audit | `composer audit` and `npm audit` in CI (not wired yet) |
