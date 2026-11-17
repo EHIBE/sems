@@ -27,6 +27,16 @@ it('lets the four staff roles view, COA and the system recompute, and COA alone 
     expect($access->canDecideTie($actor))->toBe($decide);
 })->with('standings actors');
 
+it('lets COA alone record and remove additions', function (ActorData $actor, bool $view, bool $recompute, bool $decide): void {
+    $access = new StandingsAccess;
+    $policy = new StandingsPolicy($access);
+
+    expect($access->canAward($actor))->toBe($decide)
+        ->and($policy->award($actor))->toBe($decide)
+        ->and($policy->award(new FakeActor($actor)))->toBe($decide)
+        ->and(StandingsAccess::AWARD_ABILITY)->toBe('standings.award');
+})->with('standings actors');
+
 it('answers the policy the same way for the actor data and for the user behind it', function (ActorData $actor, bool $view, bool $recompute, bool $decide): void {
     $policy = new StandingsPolicy(new StandingsAccess);
     $user = new FakeActor($actor);
