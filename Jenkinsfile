@@ -25,7 +25,7 @@ pipeline {
         DB_DATABASE        = 'sems-db-testing'
         DB_FOREIGN_KEYS    = 'true'
         DB_USERNAME        = 'laravel'
-        DB_PASSWORD        = 'secure_password_here'
+        DB_PASSWORD        = 'your_database_password'
 
         SESSION_DRIVER        = 'database'
         SESSION_SECURE_COOKIE = 'false'
