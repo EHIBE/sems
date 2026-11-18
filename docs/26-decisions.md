@@ -4,9 +4,9 @@
 |---|---|
 | Topic | Product and process decisions that are made and binding, with where each came from |
 | Answers | What was decided and by whom. Which ID a decision has. Which decisions were added after the PRD draft |
-| Owns IDs | `D1` to `D96` |
+| Owns IDs | `D1` to `D100` |
 | Related | [25-adrs.md](25-adrs.md) (architecture decisions), [27-open-items.md](27-open-items.md) (what is not decided) |
-| Status | D1 to D96, updated 2026-11-18 in SEMS-52 (D87 to D96) and 2026-11-15 in SEMS-51 (D79 to D86). Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections M, N, O, Q, R, V, W and Y |
+| Status | D1 to D100, updated 2026-11-19 in SEMS-55 (D97 to D100), 2026-11-18 in SEMS-52 (D87 to D96) and 2026-11-15 in SEMS-51 (D79 to D86). Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections M, N, O, Q, R, V, W and Y |
 
 A decision is changed only by a new decision that names the one it replaces. Unknowns are open items, not decisions.
 
@@ -226,6 +226,17 @@ The owner answered the SEMS-52 clarify questions on 2026-11-18 with "use default
 | D94 | Screens: a tabulator Additions page (table, filters by day, title, team and event, Record addition, Record ranking, Remove and a tabulator-only Additions export), an Additions row on the consolidation board above the overall row and an Additions column and breakdown on the standings page. The breakdown order is raw points, deductions, adjusted points, Additions, then the total. The figure shows without a plus sign so an export keeps it a number. Addition writes get no rate limiter (as D86) | Owner, SEMS-52 generator answer 9, clarify answer 3 |
 | D95 | Public `history`: a released addition counts on its awarded Manila day. Each standings row carries its additions by day (`additions_by_day` in the snapshot, missing in an old snapshot reads as none), so the last history point equals the total. No public key is added and `schema_version` stays | Owner, SEMS-52 generator answer 10, clarify answer 6 |
 | D96 | Rehearsal editions: additions work the same under the rehearsal band, and the rehearsal reset and the demo purge delete them | Owner, SEMS-52 clarify answer 5 |
+
+## Decisions added in SEMS-55
+
+The owner answered the SEMS-55 clarify questions on 2026-11-19: the proxy that ends TLS runs on the same host, no Cloudflare is in front ("only nginx"), the test server is a QA server and stays `local`, and "use defaults" for the merge, the secrets, broadcasting and the bare-metal nginx file.
+
+| ID | Decision | Source |
+|---|---|---|
+| D97 | The Jenkins test server (`https://test.sems-nddu.site`) runs `APP_ENV=local` with `APP_DEBUG=false`. The app treats every environment other than `production` alike, so `local` keeps the fixed-password seeders working for QA, and `APP_DEBUG=false` is the control that keeps stack traces and config off a reachable host. No `staging` allow list was added to the seeders | Owner, SEMS-55 clarify answer 4 |
+| D98 | Proxy trust: `bootstrap/app.php` trusts only `X-Forwarded-For`, `-Host`, `-Port` and `-Proto`, and the trusted addresses come from `TRUSTED_PROXIES` (a comma list, trimmed, empty entries dropped, empty trusts nobody) through `config/trustedproxy.php`, the key Laravel's `TrustProxies` middleware reads on every request. It is not in `config/sems.php` because `withMiddleware()` runs before config is loaded on a real request. No `*`. The test server trusts `172.16.0.0/12` (the Docker bridge range) and publishes the container on `127.0.0.1:14004` only, so the host nginx is the only way in | Owner, SEMS-55 clarify answers 1 and 2 |
+| D99 | `AppServiceProvider` forces the `https` scheme when `APP_URL` starts with `https://`, so `APP_URL` alone drives it on every host and the tests keep `http://localhost`. No `ASSET_URL` and no Livewire `asset_url`: Livewire 4 serves its script from a route, so the URL generator decides its scheme | Owner, SEMS-55 clarify answer 3 |
+| D100 | The test deploy files from `testing` are merged into the fix branch once. Every secret of the Jenkinsfile comes from Jenkins credentials (`sems-testing-app-key`, `sems-testing-db-password`, `sems-testing-local-accounts-password`, `sems-testing-superadmin-password`), and every value committed earlier on `testing` is rotated; history is not rewritten. The test server keeps `BROADCAST_CONNECTION=log` (OI-194), and `deploy/nginx/sems.conf` is unchanged | Owner, SEMS-55 clarify answers 1, 5, 7 and 8 |
 
 ## Details
 
