@@ -10,7 +10,7 @@ pipeline {
 
         // Production-mode application, intentionally served over HTTP for testing.
         APP_NAME   = 'Scoring and Event Monitoring System'
-        APP_ENV    = 'production'
+        APP_ENV    = 'local'
         APP_KEY    = 'base64:8ZSeDPEZM0LTpL+dGZrOSM5bzAz5+EMzciwzB6zit6w='
         APP_DEBUG  = 'false'
         APP_URL = 'https://test.sems-nddu.site/'
@@ -19,9 +19,13 @@ pipeline {
         LOG_CHANNEL = 'stack'
         LOG_LEVEL   = 'info'
 
-        DB_CONNECTION   = 'sqlite'
-        DB_DATABASE     = '/data/database/database.sqlite'
-        DB_FOREIGN_KEYS = 'true'
+        DB_CONNECTION      = 'mysql'
+        DB_HOST            = '127.0.0.1'
+        DB_PORT            = '3306'
+        DB_DATABASE        = 'sems-db-testing'
+        DB_FOREIGN_KEYS    = 'true'
+        DB_USERNAME        = 'laravel'
+        DB_PASSWORD        = 'secure_password_here'
 
         SESSION_DRIVER        = 'database'
         SESSION_SECURE_COOKIE = 'false'
