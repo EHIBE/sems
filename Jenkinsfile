@@ -2,10 +2,10 @@ pipeline {
     agent any
 
     environment {
-        IMAGE_REPO = 'sems'
-        CONTAINER  = 'sems'
-        VOLUME     = 'sems-data'
-        DATA_DIR   = '/data'
+        IMAGE_REPO                   = 'sems'
+        CONTAINER                    = 'sems'
+        VOLUME                       = 'sems-data'
+        DATA_DIR                     = '/data'
         HOST_PORT                    = '14004'
         HOST_BIND                    = '127.0.0.1'
 
