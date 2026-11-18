@@ -60,6 +60,7 @@ if [ "${SEMS_SEED_ON_FIRST_BOOT:-true}" = true ]; then
 fi
 
 php artisan optimize
+php artisan filament:optimize
 chown -R www-data:www-data bootstrap/cache "$DATA_DIR/storage"
 
 exec "$@"
