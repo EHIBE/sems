@@ -12,7 +12,7 @@ pipeline {
         // QA test server behind the host nginx, which ends TLS and proxies to 127.0.0.1:HOST_PORT.
         APP_NAME                     = 'Scoring and Event Monitoring System'
         APP_ENV                      = 'local'
-        APP_KEY                      = credentials('sems-testing-app-key')
+        APP_KEY                      = 'base64:8ZSeDPEZM0LTpL+dGZrOSM5bzAz5+EMzciwzB6zit6w='
         APP_DEBUG                    = 'false'
         APP_URL                      = 'https://test.sems-nddu.site'
         TRUSTED_PROXIES              = '172.16.0.0/12'
@@ -26,8 +26,7 @@ pipeline {
         DB_DATABASE                  = 'sems-db-testing'
         DB_FOREIGN_KEYS              = 'true'
         DB_USERNAME                  = 'laravel'
-        DB_PASSWORD                  = credentials('sems-testing-db-password')
-
+        DB_PASSWORD                  = 'your_database_password'
         SESSION_DRIVER               = 'database'
         SESSION_SECURE_COOKIE        = 'true'
         CACHE_STORE                  = 'database'
@@ -36,8 +35,8 @@ pipeline {
         BROADCAST_CONNECTION         = 'log'
         MAIL_MAILER                  = 'log'
 
-        SEMS_LOCAL_ACCOUNTS_PASSWORD = credentials('sems-testing-local-accounts-password')
-        SEMS_SUPERADMIN_PASSWORD     = credentials('sems-testing-superadmin-password')
+        SEMS_LOCAL_ACCOUNTS_PASSWORD = 'Sems-Live-Testing-2026'
+        SEMS_SUPERADMIN_PASSWORD     = 'iamderick'
         SEMS_SEED_ON_FIRST_BOOT      = 'true'
     }
 
