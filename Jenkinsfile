@@ -27,6 +27,7 @@ pipeline {
         DB_USERNAME        = 'laravel'
         DB_PASSWORD        = 'your_database_password'
 
+
         SESSION_DRIVER        = 'database'
         SESSION_SECURE_COOKIE = 'false'
         CACHE_STORE           = 'database'
@@ -36,6 +37,7 @@ pipeline {
         MAIL_MAILER           = 'log'
 
         SEMS_LOCAL_ACCOUNTS_PASSWORD = 'Sems-Live-Testing-2026'
+        SEMS_SUPERADMIN_PASSWORD='iamderick'
         SEMS_SEED_ON_FIRST_BOOT      = 'true'
     }
 
@@ -92,6 +94,7 @@ pipeline {
                       -e BROADCAST_CONNECTION -e MAIL_MAILER \
                       -e SEMS_LOCAL_ACCOUNTS_PASSWORD \
                       -e SEMS_SEED_ON_FIRST_BOOT \
+                      -e SEMS_SUPERADMIN_PASSWORD \
                       "${IMAGE_REPO}:${BUILD_NUMBER}"
                 '''
             }
