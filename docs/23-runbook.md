@@ -201,6 +201,16 @@ The scripts are in `deploy/`. Neither has been run against a host, so the first 
 | Deploy a release | `deploy/deploy.sh <unpacked release directory>` with `APP_ROOT` and `SMOKE_URL` set for the host | The release directory has `public/build`, `public/volunteer` and `public/judge`, and `shared/.env` exists. COA is told, because the queue workers and Reverb restart and sockets reconnect | The script prints the previous release path. Write it down. Open the Health page and check the cards, then run the manual smoke test (CHK-01 to CHK-07) that the script does not do |
 | Roll back | `deploy/rollback.sh <previous release directory>` | Decide whether the migration of the failed release changed the schema. The script does not restore the database | Probes `/up` and `/api/v1/health`. If the schema changed, restore the restore point from the section above, then check the Health page |
 
+### Test server
+
+The QA test server is redeployed by Jenkins on every merge into `testing` ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md#test-server)). Live updates are off there (OI-194). After the SEMS-55 merge and after any change to the host:
+
+- [ ] Jenkins has the four credentials: `sems-testing-app-key`, `sems-testing-db-password`, `sems-testing-local-accounts-password`, `sems-testing-superadmin-password` (Secret text). Every value committed earlier on `testing` is rotated, and the MySQL user's password changed to match (OI-193).
+- [ ] The `Jenkinsfile` has `APP_ENV=local`, `APP_DEBUG=false` (D97), `APP_URL=https://test.sems-nddu.site` with no trailing slash, no `ASSET_URL`, `TRUSTED_PROXIES=172.16.0.0/12` and `SESSION_SECURE_COOKIE=true`.
+- [ ] The host nginx proxies to `http://127.0.0.1:14004` and sends `X-Forwarded-For`, `X-Forwarded-Host`, `X-Forwarded-Port` and `X-Forwarded-Proto` (OI-195). No Cloudflare is in front. If one is ever added, its SSL/TLS mode is Full or Full (strict), never Flexible.
+- [ ] The container runs `optimize` and `filament:optimize` on every boot. On a host without the container, run `php artisan optimize:clear`, then `php artisan optimize` and `php artisan filament:optimize`, and restart PHP-FPM and the queue worker.
+- [ ] Open `https://test.sems-nddu.site/admin/login`: the browser console has no Mixed Content error, the Livewire script loads over `https://`, the response has `Strict-Transport-Security`, and each local account signs in.
+
 ## Health page
 
 The JPG panel Health page shows nine cards. Each links to the incident that usually explains it.
