@@ -22,7 +22,7 @@ The target is a **university server** with a **VPS fallback** (D20, ADR-22). Lar
 | INF-03 | Queue, cache and sessions use the `database` driver until the load test shows a need for Valkey or Redis (ADR-05) |
 | INF-04 | The open-file limit for Reverb is raised and checked in spike S5 |
 | INF-05 | Database backups run every 15 minutes on event days and nightly before them, off the server and encrypted. A restore is rehearsed. As built: nightly `backup:run` is scheduled, the 15-minute database backup is gated by the setting `flags.backup.frequent` (off by default), the archive is encrypted when `SEMS_BACKUP_ARCHIVE_PASSWORD` is set (an empty value in production is flagged and refused where the application starts the run, OI-83), and the only destination that exists without more work is a folder on the same server. See [Backups and restore](#backups-and-restore) |
-| INF-06 | Secrets live only in the server `.env` and are rotated after the event. On the Jenkins test server they live only in Jenkins credentials (D100) |
+| INF-06 | Secrets live only in the server `.env` and are rotated after the event. The Jenkins test server is the exception: its secrets are literals in the `Jenkinsfile` (D100, OI-193) |
 | INF-07 | A database restore point is taken before every migration on a deploy. `deploy.sh` runs `backup:run --only-db --disable-notifications --isolated` from the currently live release before it migrates, so the very first deploy has none |
 | INF-08 | The release artefact excludes dev dependencies and every `Tests` folder under `app/`. `deploy.sh` runs `composer install --no-dev` and then removes the feature and panel test folders |
 | INF-09 | Production sets `APP_DEBUG=false`. The session cookie is Secure by default when `APP_ENV` is `production` (`config/session.php`), and `SESSION_SECURE_COOKIE=true` in the server `.env` says it outright |
@@ -249,20 +249,20 @@ The host nginx ends TLS and proxies plain HTTP to the container, which Jenkins p
 | `HOST_BIND`, `HOST_PORT` | `127.0.0.1`, `14004` | Literal |
 | `APP_NAME`, `APP_LOCALE` | `Scoring and Event Monitoring System`, `en` | Literal |
 | `APP_ENV`, `APP_DEBUG` | `local`, `false` | Literal (D97) |
-| `APP_KEY` | | Credential `sems-testing-app-key` |
+| `APP_KEY` | | Literal, a test-only value (D100) |
 | `APP_URL` | `https://test.sems-nddu.site` | Literal. No `ASSET_URL` |
 | `TRUSTED_PROXIES` | `172.16.0.0/12` | Literal (D98) |
 | `LOG_CHANNEL`, `LOG_LEVEL` | `stack`, `info` | Literal |
 | `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_FOREIGN_KEYS` | `mysql`, `host.docker.internal`, `3306`, `sems-db-testing`, `laravel`, `true` | Literal. MySQL runs on the host |
-| `DB_PASSWORD` | | Credential `sems-testing-db-password` |
+| `DB_PASSWORD` | | Literal, a test-only value (D100) |
 | `SESSION_DRIVER`, `SESSION_SECURE_COOKIE` | `database`, `true` | Literal |
 | `CACHE_STORE`, `QUEUE_CONNECTION`, `FILESYSTEM_DISK` | `database`, `database`, `local` | Literal |
 | `BROADCAST_CONNECTION`, `MAIL_MAILER` | `log`, `log` | Literal. Live updates are off (OI-194) |
-| `SEMS_LOCAL_ACCOUNTS_PASSWORD`, `SEMS_SUPERADMIN_PASSWORD` | | Credentials `sems-testing-local-accounts-password`, `sems-testing-superadmin-password` |
+| `SEMS_LOCAL_ACCOUNTS_PASSWORD`, `SEMS_SUPERADMIN_PASSWORD` | | Literals, test-only values (D100) |
 | `SEMS_SEED_ON_FIRST_BOOT` | `true` | Literal |
 | `BUILD_NUMBER` | The Jenkins build | Derived, tags the image |
 
-A missing credential fails the build before the deploy stage. The `sh` blocks are single-quoted, so Groovy never puts a secret into the script text, and Jenkins masks bound values in the console. The post-deployment checklist is in [23-runbook.md](23-runbook.md#test-server).
+The secrets are literals in the `Jenkinsfile`, as the DevOps engineer set it up (D100). Anyone who can read the repository can read them, so they are test-only values and are never reused elsewhere (OI-193). The `sh` blocks are single-quoted and nothing echoes the environment. The post-deployment checklist is in [23-runbook.md](23-runbook.md#test-server).
 
 ## Configuration keys
 
