@@ -20,7 +20,7 @@ pipeline {
         LOG_LEVEL   = 'info'
 
         DB_CONNECTION      = 'mysql'
-        DB_HOST            = '127.0.0.1'
+        DB_HOST            = 'host.docker.internal'
         DB_PORT            = '3306'
         DB_DATABASE        = 'sems-db-testing'
         DB_FOREIGN_KEYS    = 'true'
