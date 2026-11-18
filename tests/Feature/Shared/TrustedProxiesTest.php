@@ -59,12 +59,17 @@ it('ignores forwarded headers from an address it does not trust', function (arra
 ]);
 
 it('reads TRUSTED_PROXIES as a trimmed comma list and trusts nobody when it is empty', function (string $value, array $expected): void {
-    putenv("TRUSTED_PROXIES={$value}");
+    $original = $_SERVER['TRUSTED_PROXIES'] ?? null;
+    $_SERVER['TRUSTED_PROXIES'] = $value;
 
     try {
         expect(require config_path('trustedproxy.php'))->toBe(['proxies' => $expected]);
     } finally {
-        putenv('TRUSTED_PROXIES');
+        if ($original === null) {
+            unset($_SERVER['TRUSTED_PROXIES']);
+        } else {
+            $_SERVER['TRUSTED_PROXIES'] = $original;
+        }
     }
 })->with([
     'two entries with blanks' => [' 172.17.0.1 , ,10.0.0.0/8,', ['172.17.0.1', '10.0.0.0/8']],
