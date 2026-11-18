@@ -7,9 +7,8 @@ pipeline {
         VOLUME                       = 'sems-data'
         DATA_DIR                     = '/data'
         HOST_PORT                    = '14004'
-        HOST_BIND                    = '127.0.0.1'
 
-        // QA test server behind the host nginx, which ends TLS and proxies to 127.0.0.1:HOST_PORT.
+        // QA test server behind the host nginx, which ends TLS and proxies to HOST_PORT.
         APP_NAME                     = 'Scoring and Event Monitoring System'
         APP_ENV                      = 'local'
         APP_KEY                      = 'base64:8ZSeDPEZM0LTpL+dGZrOSM5bzAz5+EMzciwzB6zit6w='
@@ -80,7 +79,7 @@ pipeline {
                     docker run -d \
                       --name "${CONTAINER}" \
                       --restart unless-stopped \
-                      -p "${HOST_BIND}:${HOST_PORT}:80" \
+                      -p "${HOST_PORT}:80" \
                       -v "${VOLUME}:${DATA_DIR}" \
                       --add-host=host.docker.internal:host-gateway \
                       -e APP_NAME -e APP_ENV -e APP_KEY -e APP_DEBUG \
