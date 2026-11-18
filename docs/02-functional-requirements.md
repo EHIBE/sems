@@ -4,9 +4,9 @@
 |---|---|
 | Topic | What each module must do, as numbered requirements with acceptance criteria |
 | Answers | What a feature must do and at which priority. Which scenario proves it. Which decision or open item shapes it |
-| Owns IDs | `FR-ACC-001` to `FR-AUD-005` (183 requirements across 13 modules) |
+| Owns IDs | `FR-ACC-001` to `FR-AUD-005` (188 requirements across 13 modules) |
 | Related | [01-prd.md](01-prd.md) (scope), [03-non-functional-requirements.md](03-non-functional-requirements.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [20-testing.md](20-testing.md) |
-| Status | Checked against the code 2026-11-01. FR-SCR-019, FR-SCR-020 and FR-SET-010 added on 2026-11-02 (SEMS-18). FR-PUB-014 added on 2026-11-03 (SEMS-19). As built notes on FR-VOL-020, FR-VER-018 and FR-TVP-003 added on 2026-11-06 (SEMS-20). FR-ACC-004 and the panel paths renamed on 2026-11-09 (SEMS-33, D55, D57). FR-VER-005 and FR-PUB-002 as built on 2026-11-10 (SEMS-34, D59). FR-ACC-002, FR-ACC-009 and FR-EVT-011 moved to COA on 2026-11-12 (SEMS-44, D63). FR-PUB-015 added on 2026-11-12 (SEMS-45, D64). FR-SCR-021, FR-SCR-022 and FR-VER-019 to FR-VER-022 added, FR-SCR-003 and FR-SCR-010 reworded, on 2026-11-15 (SEMS-51, D79 to D86). A row says "As built" where the code differs. History in [30-change-log.md](30-change-log.md) sections L, N, O, R and W |
+| Status | Checked against the code 2026-11-01. FR-SCR-019, FR-SCR-020 and FR-SET-010 added on 2026-11-02 (SEMS-18). FR-PUB-014 added on 2026-11-03 (SEMS-19). As built notes on FR-VOL-020, FR-VER-018 and FR-TVP-003 added on 2026-11-06 (SEMS-20). FR-ACC-004 and the panel paths renamed on 2026-11-09 (SEMS-33, D55, D57). FR-VER-005 and FR-PUB-002 as built on 2026-11-10 (SEMS-34, D59). FR-ACC-002, FR-ACC-009 and FR-EVT-011 moved to COA on 2026-11-12 (SEMS-44, D63). FR-PUB-015 added on 2026-11-12 (SEMS-45, D64). FR-SCR-021, FR-SCR-022 and FR-VER-019 to FR-VER-022 added, FR-SCR-003 and FR-SCR-010 reworded, on 2026-11-15 (SEMS-51, D79 to D86). FR-SCR-023, FR-SCR-024 and FR-VER-023 to FR-VER-025 added, FR-SCR-003 and FR-SCR-010 reworded, on 2026-11-18 (SEMS-52, D87 to D96). A row says "As built" where the code differs. History in [30-change-log.md](30-change-log.md) sections L, N, O, R and W |
 
 Priority labels: **M** = MVP, **R2** = Release 2, **S** = Stretch. Detail for data fields lives in [07-data-model.md](07-data-model.md). IDs follow `FR-<MODULE>-<number>` and are stable. Each Gherkin scenario has one named Pest test ([20-testing.md](20-testing.md)).
 
@@ -100,14 +100,14 @@ Full rules are in [scoring rules](09-scoring-rules.md).
 |---|---|---|
 | FR-SCR-001 | Support three formats: `rank_points`, `round_robin`, `rubric` (decision D9) | M for `rank_points` and `rubric`, R2 for `round_robin` |
 | FR-SCR-002 | An event has zero or more rounds. Round results are stored, verified through the same COA state machine and shown to staff, but never change standings and are not shown publicly (D12, D28) | M |
-| FR-SCR-003 | The event's final ranking is the only input to standings, together with the finalized deductions of the final deliberation (FR-SCR-021, D81) | M |
+| FR-SCR-003 | The event's final ranking is the only input to standings, together with the finalized deductions of the final deliberation (FR-SCR-021, D81) and the active additions (FR-SCR-023, D90) | M |
 | FR-SCR-004 | Points per entry = points table value for its final rank, after tie and forfeit policies | M |
 | FR-SCR-005 | Tie policy per event: `average`, `share_higher`, `share_lower`. Default `average` (ASSUMED, open item OI-05) | M |
 | FR-SCR-006 | Forfeit and disqualification: entry status `forfeit`, `disqualified` or `no_show`, points 0 and no rank, listed after the competing entries. Remaining entries are re-ranked contiguously under the `close_gap` policy (ASSUMED, OI-06) | M |
 | FR-SCR-007 | A volunteer can report a forfeit. The status becomes official only when COA approves (D10) | M |
 | FR-SCR-008 | COA can set `disqualified` with a required reason | M |
 | FR-SCR-009 | COA can change rank or score of a submitted result with a required reason (D11) | M |
-| FR-SCR-010 | Standings are a pure function of the official result versions (state Approved or Locked) and the deductions that apply to the view (FR-SCR-022). Recomputing twice gives the same output | M |
+| FR-SCR-010 | Standings are a pure function of the official result versions (state Approved or Locked) and the deductions that apply to the view (FR-SCR-022), plus the active additions (FR-SCR-024). Recomputing twice gives the same output | M |
 | FR-SCR-011 | Two staff standings views: official (Approved or Locked) and projected (adds Submitted and Under review, labeled). The public page uses a third, released view | M |
 | FR-SCR-012 | Tie-break rule list per edition, ordered, set by SSG (D14). Rule types in [scoring rules](09-scoring-rules.md) | M |
 | FR-SCR-013 | Unresolved tie after the rule list is shown as "Tied" and flagged to COA for a manual decision | M |
@@ -120,6 +120,8 @@ Full rules are in [scoring rules](09-scoring-rules.md).
 | FR-SCR-020 | Percentage formula, edge rules and ranking ([scoring rules](09-scoring-rules.md) "Overall standings"): a category adds weight times points over the category leader's points, rounded half up to 0.01 percent. The `total_points` tie-break rule (FR-SCR-012) compares the overall score, and equal scores fall to the rest of the list or to "Tied" (FR-SCR-013). As built the formula is ASSUMED (OI-99) | M |
 | FR-SCR-021 | Adjusted points: a team's points in an event are its raw points less its active deductions in that event. Raw points never change. Adjusted points feed the team total, category points, the `accumulated` total, the `percentage` overall score and the `category_points` tie-break rule. Places, medals, events counted and tie decisions do not change. Adjusted points can go below zero (D81) | M |
 | FR-SCR-022 | Deductions per view: Projected applies every active deduction while the deliberation is In deliberation. Official and Released apply them only once it is Finalized. A deduction for an event a view does not count is left out of that view (D82) | M |
+| FR-SCR-023 | Additions: an addition is a positive bonus to one team's total that is not a place in an event, such as a special award (Best Debater) or a daily ranking (War on Waste). Additions count toward the team total and the `accumulated` order only, shown as a separate Additions figure. Event points, adjusted event points, category points, category ranks, places, medals and tie decisions never change. The `total_points` tie-break compares the total with additions, the `category_points` rule ignores them. In a `percentage` edition additions show beside the overall score and do not change it (D90, OI-189) | M |
+| FR-SCR-024 | Additions per view: Projected and Official apply every active addition at once. Released applies them from the next release run. Removed additions are never applied (D89, OI-190) | M |
 
 ## Volunteer PWA (FR-VOL)
 
@@ -252,6 +254,9 @@ Scenario: Auto-tabulation
 | FR-VER-020 | **Record deduction** while In deliberation: one team in one event, points in tenths greater than 0, a reason of 10 to 500 characters. The team must have a place in the official final ranking of the event, and the active deductions of a team in an event never exceed its official raw points there. **Remove deduction** is soft, needs a reason of 10 to 500 characters and only works while In deliberation. There is no edit (D80) | M |
 | FR-VER-021 | **Finalize deliberation** needs a note of at least 20 characters, re-checks that every scored event is locked and refuses while any team's deductions in an event exceed its official points, naming each. It recomputes the official, projected and released standings (D83, D84) | M |
 | FR-VER-022 | Closing an edition, real or rehearsal, is refused while its deliberation is In deliberation. A reopen stays allowed during deliberation (D83) | M |
+| FR-VER-023 | **Record addition**, `tabulator` only (ability `standings.award`), while the edition is active and its final deliberation is Not started or In deliberation: one team with an entry in a scored event of the edition, points in tenths from 1 to 100000, a trimmed title of 3 to 100 characters, an awarded day (a Manila date inside the edition, not after today), and optionally an event of the edition where the team has a place in the official final ranking, a place of 1 or more and a note of up to 500 characters. Several per team are allowed. Finalize freezes every addition (D87, D88, D91) | M |
+| FR-VER-024 | **Record ranking** saves one addition per team for one title and day in one transaction. Ties are allowed. The whole ranking is refused when any row is invalid or when a team already has an active addition with the same title (trimmed, case folded) on that day, backed by a unique key in storage (D92) | M |
+| FR-VER-025 | **Remove addition** is soft, needs a reason of 10 to 500 characters and works only in the same window. An unknown, foreign or already removed addition gets one answer. There is no edit: remove and record again (D93) | M |
 
 **Acceptance criteria**
 

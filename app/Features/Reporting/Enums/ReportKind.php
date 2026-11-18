@@ -8,6 +8,7 @@ enum ReportKind: string
 {
     case Standings = 'standings';
     case ConsolidationBoard = 'consolidation-board';
+    case Additions = 'additions';
     case JudgingProgress = 'judging-progress';
     case ResultSheet = 'result-sheet';
     case Events = 'events';
@@ -30,6 +31,7 @@ enum ReportKind: string
         return match ($this) {
             self::Standings => 'Standings',
             self::ConsolidationBoard => 'Consolidation board',
+            self::Additions => 'Additions',
             self::JudgingProgress => 'Judging progress',
             self::ResultSheet => 'Result sheet',
             self::Events => 'Events',

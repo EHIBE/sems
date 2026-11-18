@@ -4,7 +4,7 @@ For Commission on Audit members, the only people who can verify results. In the 
 
 ## What you do
 
-You check every result before it counts. Only COA can approve, correct, reject, lock or reopen a result, and only COA can unlock a judge's round. Every one of these actions is recorded with your name, the time and your reason. You also manage the volunteers: you create their accounts and assign them to events. At the end you run the final deliberation, where deductions are recorded.
+You check every result before it counts. Only COA can approve, correct, reject, lock or reopen a result, and only COA can unlock a judge's round. Every one of these actions is recorded with your name, the time and your reason. You also manage the volunteers: you create their accounts and assign them to events. You record the additions SSG decides: special awards and the daily War on Waste ranking. At the end you run the final deliberation, where deductions are recorded.
 
 ## Getting in
 
@@ -18,7 +18,8 @@ Sign in at `/tabulator` with the email and password JPG gave you. You change the
 | Verification | **Event lifecycle** | Each event's state, and **Lock event** when it is finished |
 | Verification | Review (opens from the queue) | The result, the score-sheet photo and the actions |
 | Results | **Consolidation board** | Every scored event in one table, like the COA summary sheet: its status (judging progress, submitted, approved, locked), each team's place and points, a total per category and the overall standing. Official and Projected tabs. **Judge totals** shows each judge's scores and total for a judged event, with missing scores marked. It refreshes every 10 seconds. The final deliberation controls are here too |
-| Results | **Standings** | Official and projected standings. Record a tie decision, or recompute |
+| Results | **Standings** | Official and projected standings, with an **Additions** column and the additions by day in **Breakdown**. Record a tie decision, or recompute |
+| Results | **Additions** | Special awards and daily rankings. Record, remove and export them |
 | Events | **Events** | Read only, except the **Volunteers** tab, where you assign volunteers to the event and mark one primary |
 | Judging | **Judging progress** | Which judges have locked. Unlock a judge's round, or enter a missing judge's scores from the paper tally |
 | Judging | **Unlock requests** | Requests from SSG to unlock a judge. Approve or decline |
@@ -66,6 +67,17 @@ After every scored event is locked, COA records the guideline deductions, once p
 
 Finalize is refused while an event is unlocked (after a reopen, lock it again) or while a team's deductions exceed its points. The board marks such a cell "deductions exceed points"; remove a deduction to fix it. SSG cannot close the edition while the deliberation is in progress.
 
+## Additions
+
+SSG decides special awards (for example Best Debater) and the end-of-day War on Waste ranking. You encode them on the **Additions** page. An addition adds to the team total and the overall order only. Places, medals, event and category points never change.
+
+1. For an award, choose **Record addition**: the title, the team, the points (at most one decimal), the day it counts in, and when it belongs to an event, the event (the team must have a place in its official result). A place and a note are optional.
+2. For War on Waste, choose **Record ranking** at the end of the day: the title, the day, then a place and points for each team. Teams may tie. Remove the row of a team that gets no points. One refused row saves nothing.
+3. The same title on the same day for the same team is refused, whatever the case or spaces.
+4. A wrong addition cannot be edited. Choose **Remove** on its row, say why (10 to 500 characters), and record it again.
+
+You can record additions while the edition is active, before and during the final deliberation. Finalize freezes them, and the page then shows "Additions are frozen". They count in the official standings at once, and on the public page from the next release, as totals only. The Finalize list shows the active additions too.
+
 ## Reading the standings
 
 How the overall order is worked out depends on the edition's method, which SSG sets.
@@ -90,4 +102,4 @@ You can manage volunteer accounts only. Staff accounts stay with JPG.
 
 A 45-minute walkthrough on the rehearsal edition. To work the event each member must complete the three actions there: approve, reject, and correct with a reason.
 
-Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T2 to T11), [15-roles-and-permissions.md](../15-roles-and-permissions.md), [26-decisions.md](../26-decisions.md) (D63, D79 to D86), [09-scoring-rules.md](../09-scoring-rules.md) (D51, EX-H), [16-ux-and-ui.md](../16-ux-and-ui.md), [10-judging-rules.md](../10-judging-rules.md), [24-training-and-handover.md](../24-training-and-handover.md), [23-runbook.md](../23-runbook.md), OI-88 (age colours), OI-21 (one member approves).
+Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T2 to T11), [15-roles-and-permissions.md](../15-roles-and-permissions.md), [26-decisions.md](../26-decisions.md) (D63, D79 to D96), [09-scoring-rules.md](../09-scoring-rules.md) (D51, EX-H), [16-ux-and-ui.md](../16-ux-and-ui.md), [10-judging-rules.md](../10-judging-rules.md), [24-training-and-handover.md](../24-training-and-handover.md), [23-runbook.md](../23-runbook.md), OI-88 (age colours), OI-21 (one member approves).

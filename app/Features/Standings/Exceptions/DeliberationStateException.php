@@ -39,6 +39,11 @@ final class DeliberationStateException extends ProblemException
         return new self('The final deliberation is finalized. Its deductions can no longer change.', ['rule' => 'finalized', 'edition_id' => $editionId]);
     }
 
+    public static function additionsFinalized(int $editionId): self
+    {
+        return new self('The final deliberation is finalized. Its additions can no longer change.', ['rule' => 'finalized', 'edition_id' => $editionId]);
+    }
+
     /**
      * @param  list<string>  $breaches
      */

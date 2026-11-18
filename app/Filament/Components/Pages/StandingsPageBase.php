@@ -148,10 +148,15 @@ abstract class StandingsPageBase extends Page implements HasTable
                     ->weight(FontWeight::Bold)
                     ->tooltip('Sum of the weighted category scores, out of 100 percent')
                     ->visible(fn (): bool => $this->selectedStandings()?->isPercentage() === true),
+                TextColumn::make('additions')
+                    ->label('Additions')
+                    ->placeholder('-')
+                    ->tooltip('Special awards and daily rankings, already in the points')
+                    ->visible(fn (): bool => array_any($this->selectedStandings()->rows ?? [], static fn (StandingRowData $row): bool => $row->additionsTenths !== 0)),
                 TextColumn::make('points')
                     ->label('Points')
                     ->weight(FontWeight::Bold)
-                    ->tooltip('Total points of the counted events'),
+                    ->tooltip('Total points of the counted events and additions'),
                 TextColumn::make('gold')->label('Gold')->tooltip('First places'),
                 TextColumn::make('silver')->label('Silver')->tooltip('Second places'),
                 TextColumn::make('bronze')->label('Bronze')->tooltip('Third places'),
@@ -293,6 +298,7 @@ abstract class StandingsPageBase extends Page implements HasTable
                 'team' => $row->teamCode,
                 'squad' => $row->squadName,
                 'score' => $row->scoreHundredths === null ? null : PercentText::fromHundredths($row->scoreHundredths).' %',
+                'additions' => $row->additionsTenths === 0 ? null : PointsText::fromTenths($row->additionsTenths),
                 'points' => PointsText::fromTenths($row->totalPointsTenths),
                 'gold' => $row->gold,
                 'silver' => $row->silver,
@@ -348,12 +354,18 @@ abstract class StandingsPageBase extends Page implements HasTable
      */
     private function breakdownComponents(?StandingRowData $row): array
     {
-        if (! $row instanceof StandingRowData || $row->lines === []) {
+        if (! $row instanceof StandingRowData || ($row->lines === [] && $row->additionsByDay === [])) {
             return [Text::make('No counted results for this team yet.')];
         }
 
+        $additions = $row->additionsByDay === [] ? [] : [
+            Text::make('Additions, added to the total only'),
+            UnorderedList::make(StandingsLabels::additions($row))->columns(1),
+            Text::make('Total: '.PointsText::fromTenths($row->totalPointsTenths).' points'),
+        ];
+
         if ($row->categoryScores === []) {
-            return [UnorderedList::make(array_map(StandingsLabels::line(...), $row->lines))->columns(1)];
+            return [UnorderedList::make(array_map(StandingsLabels::line(...), $row->lines))->columns(1), ...$additions];
         }
 
         return [
@@ -361,6 +373,7 @@ abstract class StandingsPageBase extends Page implements HasTable
             UnorderedList::make(array_map(StandingsLabels::category(...), $row->categoryScores))->columns(1),
             Text::make('By event'),
             UnorderedList::make(array_map(StandingsLabels::line(...), $row->lines))->columns(1),
+            ...$additions,
         ];
     }
 }

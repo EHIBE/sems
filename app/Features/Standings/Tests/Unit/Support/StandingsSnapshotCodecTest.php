@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Features\Editions\Enums\OverallScoringMethod;
+use App\Features\Standings\DTOs\AdditionInput;
 use App\Features\Standings\DTOs\ComputeStandingsInput;
 use App\Features\Standings\DTOs\ComputeStandingsResult;
 use App\Features\Standings\DTOs\DeductionInput;
@@ -26,7 +27,7 @@ function standingsCodecResult(): ComputeStandingsResult
 
     $base = Scene::input($events);
 
-    return Scene::engine()->execute(new ComputeStandingsInput($base->view, $base->teams, $base->events, $base->rules, [], $base->scoring, [new DeductionInput(1, 4, Scene::CEAT, 30)]));
+    return Scene::engine()->execute(new ComputeStandingsInput($base->view, $base->teams, $base->events, $base->rules, [], $base->scoring, [new DeductionInput(1, 4, Scene::CEAT, 30)], [new AdditionInput(1, Scene::SHS, null, '2026-12-13', 75), new AdditionInput(2, Scene::SHS, 4, '2026-12-12', 300)]));
 }
 
 /**
@@ -120,6 +121,7 @@ it('stores the payload as plain json values only', function (): void {
     expect($encoded)->toContain('"status":"competing"');
     expect($encoded)->toContain('"medal":"gold"');
     expect($encoded)->toContain('"medal":null');
+    expect($encoded)->toContain('"additions_tenths":375,"additions_by_day":[{"day":"2026-12-12","points_tenths":300},{"day":"2026-12-13","points_tenths":75}]');
 });
 
 it('reads a valid hand-written payload', function (): void {
@@ -128,6 +130,8 @@ it('reads a valid hand-written payload', function (): void {
     expect($decoded->rows[0]->teamCode)->toBe('BC');
     expect($decoded->rows[0]->lines[0]->pointsTenths)->toBe(100);
     expect($decoded->rows[0]->lines[0]->deductedTenths)->toBe(0);
+    expect($decoded->rows[0]->additionsTenths)->toBe(0);
+    expect($decoded->rows[0]->additionsByDay)->toBe([]);
     expect($decoded->events[0]->releasedAt?->equalTo(CarbonImmutable::parse('2026-12-14 06:00:00', 'UTC')))->toBeTrue();
 });
 

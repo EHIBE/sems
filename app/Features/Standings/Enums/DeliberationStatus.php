@@ -21,6 +21,11 @@ enum DeliberationStatus: string implements HasColor, HasIcon, HasLabel
         return $this === self::InDeliberation;
     }
 
+    public function canChangeAdditions(): bool
+    {
+        return $this !== self::Finalized;
+    }
+
     public function appliesDeductionsTo(StandingView $view): bool
     {
         return $this === self::Finalized || ($this === self::InDeliberation && $view === StandingView::Projected);

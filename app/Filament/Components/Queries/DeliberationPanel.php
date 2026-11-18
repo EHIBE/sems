@@ -11,6 +11,7 @@ use App\Features\Standings\Contracts\DeliberationQuery;
 use App\Features\Standings\DTOs\DeductionRowData;
 use App\Features\Standings\DTOs\DeliberationData;
 use App\Features\Standings\Exceptions\DeliberationStateException;
+use App\Features\Standings\Models\Addition;
 use App\Features\Standings\Models\StandingSnapshot;
 use App\Features\Standings\Support\DeliberationRules;
 use App\Features\Standings\Support\PointsText;
@@ -47,7 +48,7 @@ final readonly class DeliberationPanel
     public function summary(DeliberationData $deliberation): string
     {
         if ($deliberation->isFinalized()) {
-            return 'Finalized by '.$this->who($deliberation->finalizedBy).' on '.$this->time($deliberation->finalizedAt).'. Every deduction is locked and counts in the official and released standings.';
+            return 'Finalized by '.$this->who($deliberation->finalizedBy).' on '.$this->time($deliberation->finalizedAt).'. Every deduction and addition is locked and counts in the official and released standings.';
         }
 
         if ($deliberation->isDeliberating()) {
@@ -85,6 +86,24 @@ final readonly class DeliberationPanel
                 .PointsText::fromTenths($deduction->pointsTenths).'. '.$deduction->reason,
             $deliberation->deductions,
         );
+    }
+
+    /**
+     * @return list<string> One line per active addition: team, title, day and points
+     */
+    public function additionLines(int $editionId): array
+    {
+        $teams = $this->names($editionId)['teams'];
+
+        return array_values(Addition::query()
+            ->where('edition_id', $editionId)
+            ->whereNull('removed_at')
+            ->orderBy('awarded_on')
+            ->orderBy('id')
+            ->get(['team_id', 'title', 'awarded_on', 'points_tenths'])
+            ->map(static fn (Addition $addition): string => ($teams[$addition->team_id] ?? 'Team '.$addition->team_id).', '.$addition->title.' on '
+                .$addition->awarded_on->toDateString().': +'.PointsText::fromTenths($addition->points_tenths))
+            ->all());
     }
 
     /**

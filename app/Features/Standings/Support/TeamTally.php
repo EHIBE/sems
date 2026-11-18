@@ -37,6 +37,11 @@ final class TeamTally
      */
     private array $deductedByEvent = [];
 
+    /**
+     * @var array<string, int> Added tenths keyed by awarded day
+     */
+    private array $addedByDay = [];
+
     public function __construct(public readonly StandingTeamInput $team) {}
 
     public function record(int $entryId, EventPointsLineData $line): void
@@ -62,6 +67,29 @@ final class TeamTally
 
         $this->totalTenths -= $tenths;
         $this->deductedByEvent[$eventId] = ($this->deductedByEvent[$eventId] ?? 0) + $tenths;
+    }
+
+    public function add(string $awardedOn, int $tenths): void
+    {
+        $this->totalTenths += $tenths;
+        $this->addedByDay[$awardedOn] = ($this->addedByDay[$awardedOn] ?? 0) + $tenths;
+    }
+
+    public function additionsTenths(): int
+    {
+        return array_sum($this->addedByDay);
+    }
+
+    /**
+     * @return array<string, int> Added tenths keyed by awarded day, oldest first
+     */
+    public function additionsByDay(): array
+    {
+        $byDay = $this->addedByDay;
+
+        ksort($byDay, SORT_STRING);
+
+        return $byDay;
     }
 
     public function totalTenths(): int

@@ -17,6 +17,8 @@ final readonly class StandingsAccess
 
     public const string DELIBERATE_ABILITY = 'standings.deliberate';
 
+    public const string AWARD_ABILITY = 'standings.award';
+
     public function data(Actor|ActorData $actor): ActorData
     {
         return $actor instanceof Actor ? $actor->toActorData() : $actor;
@@ -38,6 +40,11 @@ final readonly class StandingsAccess
     }
 
     public function canDeliberate(ActorData $actor): bool
+    {
+        return $actor->hasRole(Role::Tabulator);
+    }
+
+    public function canAward(ActorData $actor): bool
     {
         return $actor->hasRole(Role::Tabulator);
     }

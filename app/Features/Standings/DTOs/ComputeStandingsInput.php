@@ -17,6 +17,7 @@ final readonly class ComputeStandingsInput
      * @param  array<int, TieBreakRuleData>  $rules
      * @param  array<int, TieDecisionInput>  $tieDecisions
      * @param  array<int, DeductionInput>  $deductions  The deductions this view applies
+     * @param  array<int, AdditionInput>  $additions  The active additions, added to the team total only
      */
     public function __construct(
         public StandingView $view,
@@ -26,5 +27,6 @@ final readonly class ComputeStandingsInput
         public array $tieDecisions,
         public OverallScoringData $scoring = new OverallScoringData(OverallScoringMethod::Accumulated),
         public array $deductions = [],
+        public array $additions = [],
     ) {}
 }

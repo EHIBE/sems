@@ -4,9 +4,9 @@
 |---|---|
 | Topic | Product and process decisions that are made and binding, with where each came from |
 | Answers | What was decided and by whom. Which ID a decision has. Which decisions were added after the PRD draft |
-| Owns IDs | `D1` to `D86` |
+| Owns IDs | `D1` to `D96` |
 | Related | [25-adrs.md](25-adrs.md) (architecture decisions), [27-open-items.md](27-open-items.md) (what is not decided) |
-| Status | D1 to D86, updated 2026-11-15 in SEMS-51 (D79 to D86). Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections M, N, O, Q, R, V, W and Y |
+| Status | D1 to D96, updated 2026-11-18 in SEMS-52 (D87 to D96) and 2026-11-15 in SEMS-51 (D79 to D86). Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections M, N, O, Q, R, V, W and Y |
 
 A decision is changed only by a new decision that names the one it replaces. Unknowns are open items, not decisions.
 
@@ -209,6 +209,23 @@ The owner answered the SEMS-51 clarify questions on 2026-11-15 with "use default
 | D84 | Finalize asks for a note of at least 20 characters, stored on the deliberation and its `deliberation.finalized` audit row, in a modal that lists every active deduction. No typed confirmation word (owner-approved pushback on clarify answer 5) | Owner, SEMS-51 clarify answer 5 |
 | D85 | The public page shows adjusted totals only after Finalize and never a reason or an officer. Finalize recomputes the released standings, and the public snapshot carries them from the next release run that publishes a result, or from the final snapshot when SSG closes the edition. A team or category save after Finalize triggers the identity republish (D52), which copies the latest released standings and so also carries the adjusted totals: accepted, because they are final by then. No new publish path is added | Owner, SEMS-51 generator answer 9, clarify answer 8 |
 | D86 | Deduction writes get no rate limiter: they are tabulator-only, audited and few, and no panel write limiter exists. The board export carries the adjusted cells through the existing export, with no new report kind | Owner, SEMS-51 clarify answers 6, 7 and 10 |
+
+## Decisions added in SEMS-52
+
+The owner answered the SEMS-52 clarify questions on 2026-11-18 with "use defaults", both the generator's twelve and the eight asked after reading the code (a ninth, on commit dates, is process only). They close OI-164, narrow OI-166 to attendance and amend D67 and D76 for additions (attendance stays out, NG3).
+
+| ID | Decision | Source |
+|---|---|---|
+| D87 | COA Additions (SEMS-52): special awards and daily rankings are positive additions to a team's overall tally. SSG decides an award or a ranking off-system and COA encodes it. Only `tabulator` records or removes one (ability `standings.award`, D59). No award catalogue and no preset point tiers: COA types the points. No demo additions are seeded | Owner, SEMS-52 generator answers 1, 2 and 11 |
+| D88 | Window: an addition is recorded or removed only while the edition is Active and its final deliberation is Not started or In deliberation (`DeliberationStatus::canChangeAdditions()`). Finalize freezes additions as it freezes deductions. A Draft or Closed edition refuses every addition action. The Finalize modal also lists the active additions (team, title, day, points), and the `deliberation.finalized` audit row gains the active addition count | Owner, SEMS-52 generator answer 3, clarify answer 2 |
+| D89 | Views: Projected and Official apply every active addition at once, and every addition write recomputes them in its transaction (as a tie decision does). Released carries additions from the next release run that publishes a result, through the existing path (the OI-187 pattern, OI-190). The public page shows totals only, never a title, a note, a place, a reason or an officer | Owner, SEMS-52 generator answer 4, clarify answer 4 |
+| D90 | An addition counts toward the team total and the `accumulated` overall order only, shown as a separate Additions figure. It never changes event points, adjusted event points, category points, category rank, places, medals or tie decisions. The `total_points` tie-break compares the total with additions, the `category_points` tie-break ignores them. In a `percentage` edition additions show beside the overall score and do not change it (OI-189) | Owner, SEMS-52 generator answer 5 |
+| D91 | One addition: a team that has an entry in a scored event of the edition (the teams the standings already hold; any other team is refused), points in integer tenths from 1 to 100000 (a typo guard), a title trimmed to 3 to 100 characters, an optional event of the edition in whose official final ranking the team has a place, an awarded day that is a Manila date inside the edition's start and end and not after today, an optional place of 1 or more and an optional note up to 500 characters. Several per team are allowed and stack | Owner, SEMS-52 generator answer 6, clarify answer 7 |
+| D92 | Record ranking takes a title and a day, then a place and points per team, and saves one addition per team in one transaction. Ties are allowed. An active addition with the same edition, team, day and title (trimmed and case folded) is refused, backed by the unique nullable `active_key` column, which removal clears. There is no separate title key column | Owner, SEMS-52 generator answer 7, clarify answers 1 and 8 |
+| D93 | Removal is soft, with a trimmed reason of 10 to 500 characters (who, when, why kept). There is no edit: remove and record again (the D80 pattern) | Owner, SEMS-52 generator answer 8 |
+| D94 | Screens: a tabulator Additions page (table, filters by day, title, team and event, Record addition, Record ranking, Remove and a tabulator-only Additions export), an Additions row on the consolidation board above the overall row and an Additions column and breakdown on the standings page. The breakdown order is raw points, deductions, adjusted points, Additions, then the total. The figure shows without a plus sign so an export keeps it a number. Addition writes get no rate limiter (as D86) | Owner, SEMS-52 generator answer 9, clarify answer 3 |
+| D95 | Public `history`: a released addition counts on its awarded Manila day. Each standings row carries its additions by day (`additions_by_day` in the snapshot, missing in an old snapshot reads as none), so the last history point equals the total. No public key is added and `schema_version` stays | Owner, SEMS-52 generator answer 10, clarify answer 6 |
+| D96 | Rehearsal editions: additions work the same under the rehearsal band, and the rehearsal reset and the demo purge delete them | Owner, SEMS-52 clarify answer 5 |
 
 ## Details
 

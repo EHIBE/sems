@@ -313,6 +313,83 @@ it('shows finalized deductions only as the adjusted points and history, never as
         ->and($json)->not->toContain('reason');
 });
 
+/**
+ * @param  array<string, int>  $byDay
+ */
+function rowWithAdditions(StandingRowData $row, array $byDay, int $eventTenths): StandingRowData
+{
+    return new StandingRowData(
+        teamId: $row->teamId,
+        teamCode: $row->teamCode,
+        teamName: $row->teamName,
+        squadName: $row->squadName,
+        colorFill: $row->colorFill,
+        colorText: $row->colorText,
+        colorOutline: $row->colorOutline,
+        rank: $row->rank,
+        totalPointsTenths: $row->totalPointsTenths,
+        gold: $row->gold,
+        silver: $row->silver,
+        bronze: $row->bronze,
+        eventsCounted: 1,
+        forfeitCount: 0,
+        tied: false,
+        lines: [new EventPointsLineData(1, 1, 'Basketball', EntryStatus::Competing, $row->rank, $eventTenths, null)],
+        additionsTenths: array_sum($byDay),
+        additionsByDay: $byDay,
+    );
+}
+
+it('adds each released addition to the history on its awarded day and shows totals only, never a title or a place', function (): void {
+    $events = [FixtureStandings::event('Basketball', 'Sports', ['BC' => 1, 'CEAT' => 2], FixtureStandings::at('2026-12-13 02:00:00'), eventId: 1)];
+    $bc = FixtureStandings::row('BC', 1, 100 + 300 + 75, gold: 1);
+    $ceat = FixtureStandings::row('CEAT', 2, 80 + 300, silver: 1);
+    $rows = [
+        rowWithAdditions($bc, ['2026-12-12' => 300, '2026-12-14' => 75], 100),
+        rowWithAdditions($ceat, ['2026-12-12' => 300], 80),
+    ];
+
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input(FixtureStandings::standings($rows, $events)));
+    $json = new SnapshotJson()->encode($payload);
+
+    expect($payload['standings'][0]['points'])->toBe(47.5)
+        ->and($payload['history'])->toBe([
+            ['day' => '2026-12-12', 'points' => [['code' => 'BC', 'points' => 30.0], ['code' => 'CEAT', 'points' => 30.0]]],
+            ['day' => '2026-12-13', 'points' => [['code' => 'BC', 'points' => 40.0], ['code' => 'CEAT', 'points' => 38.0]]],
+            ['day' => '2026-12-14', 'points' => [['code' => 'BC', 'points' => 47.5], ['code' => 'CEAT', 'points' => 38.0]]],
+        ])
+        ->and(PayloadKeys::violations($payload))->toBe([])
+        ->and($json)->not->toContain('addition')
+        ->and($json)->not->toContain('place');
+});
+
+it('leaves an addition awarded after the generation day out of the history', function (): void {
+    $row = new StandingRowData(
+        teamId: 1,
+        teamCode: 'BC',
+        teamName: 'Business College',
+        squadName: 'Red Lions',
+        colorFill: null,
+        colorText: null,
+        colorOutline: null,
+        rank: 1,
+        totalPointsTenths: 75,
+        gold: 0,
+        silver: 0,
+        bronze: 0,
+        eventsCounted: 0,
+        forfeitCount: 0,
+        tied: false,
+        lines: [],
+        additionsTenths: 75,
+        additionsByDay: ['2026-12-15' => 75],
+    );
+
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input(FixtureStandings::standings([$row])));
+
+    expect($payload['history'])->toBe([]);
+});
+
 it('puts only allow listed keys in the document', function (): void {
     $events = [
         FixtureStandings::event('Basketball', 'Sports', ['CEAT' => 1, 'BC' => 2], FixtureStandings::at('2026-12-14 08:00:00'), corrected: true, previous: ['BC' => 1, 'CEAT' => 2]),

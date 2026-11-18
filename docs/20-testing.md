@@ -7,7 +7,7 @@
 | Owns IDs | Rules `TST-01` to `TST-13` |
 | Decisions | D21, D24, D37, D51, ADR-16, ADR-19, ADR-32 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [05-feature-map.md](05-feature-map.md), [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md) |
-| Status | Matches the hooks, the gate and CI as of 2026-11-01. Every count carries its date. The SEMS-18 tests were added on 2026-11-02, the SEMS-19 tests on 2026-11-03. The SEMS-33 panel test layout, migration tests, TestCase seeding and matrix actors on 2026-11-09. The SEMS-42 query budgets and stress tests on 2026-11-10. The SEMS-45 schedule page tests on 2026-11-12. The SEMS-51 final deliberation tests on 2026-11-15. History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18) and O (SEMS-19) |
+| Status | Matches the hooks, the gate and CI as of 2026-11-01. Every count carries its date. The SEMS-18 tests were added on 2026-11-02, the SEMS-19 tests on 2026-11-03. The SEMS-33 panel test layout, migration tests, TestCase seeding and matrix actors on 2026-11-09. The SEMS-42 query budgets and stress tests on 2026-11-10. The SEMS-45 schedule page tests on 2026-11-12. The SEMS-51 final deliberation tests on 2026-11-15. The SEMS-52 additions tests on 2026-11-18. History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18) and O (SEMS-19) |
 
 ## Rules
 
@@ -120,7 +120,7 @@ As built (`tests/AccessMatrix`):
 
 | File | What it does |
 |---|---|
-| `AccessMatrix.php` | The data: a `MatrixRow` per ability (77 rows at the time of TB-11, 78 since SEMS-18 added `editions.overall_scoring.manage`, and SEMS-51 added `standings.deliberate`, tabulator only) and per authenticated API route (18 rows), each with the actors allowed (`super_admin`, `admin`, `organizer`, `tabulator`, `publication`, `volunteer`, `judge`, `guest`; a row that allows `admin` also allows `super_admin`, `MatrixRow`) and a probe closure that exercises the real policy or route |
+| `AccessMatrix.php` | The data: a `MatrixRow` per ability (77 rows at the time of TB-11, 78 since SEMS-18 added `editions.overall_scoring.manage`, and SEMS-51 added `standings.deliberate` and SEMS-52 `standings.award`, both tabulator only) and per authenticated API route (18 rows), each with the actors allowed (`super_admin`, `admin`, `organizer`, `tabulator`, `publication`, `volunteer`, `judge`, `guest`; a row that allows `admin` also allows `super_admin`, `MatrixRow`) and a probe closure that exercises the real policy or route |
 | `AbilityMatrixTest.php` | Every ability row against every `Role`: allowed exactly as listed, denied otherwise |
 | `RouteMatrixTest.php` | Every authenticated route against every `Role` with a bearer token, allowed exactly as listed, and every route answers a guest with 401. The positive judge case is covered by the judge API tests (`JudgeTokenScopingApiTest` and the others in `app/Features/Judging/Tests/Feature/Api`), because a judge is not a `Role` |
 | `AccessMatrixCoverageTest.php` | Scans `app/Features` for every `#[RequiresAbility]` and the route table for every `auth:sanctum` route and fails on any that has no row. Two self-tests prove a missing ability and a missing route are caught |
@@ -223,6 +223,24 @@ Tests added by SEMS-51 for the final deliberation and deductions (D79 to D86):
 
 Not tested: the MySQL check constraints run only on MySQL (the Actions enforce the same rules), and the start-versus-close race (OI-188).
 
+Tests added by SEMS-52 for COA additions (D87 to D96):
+
+| File | Covers |
+|---|---|
+| `app/Features/Standings/Tests/Unit/Engines/ComputeStandingsAdditionsTest.php` | The total changes exactly by the additions while event lines, places, medals and events stay, stacked awards summed by day, a team with no event points, a tie broken and a tie made, the `category_points` rule ignores additions, the `percentage` score unchanged, deductions and additions apart, the same result and hash in any order and a new hash when one changes, and the COA 2026 summary golden replay with team codes only (categories after deductions plus total bonus give the grand total, category ranks ignore the bonus) |
+| `app/Features/Standings/Tests/Unit/Support/StandingsSnapshotCodecTest.php` | `additions_tenths` and `additions_by_day` round trip, an old payload reads as none |
+| `app/Features/Standings/Tests/Feature/Support/StandingsInputLoaderTest.php` | The query budget of 12 with 100 deductions and 20 additions |
+| `app/Features/Standings/Tests/Feature/Actions/AdditionActionsTest.php` | Record, ranking and removal allowed and refused per window (Not started, In deliberation, Finalized, draft and closed edition) and per role, every input limit, the first and last edition day, scope, the trimmed and case-folded duplicate rule and the unique `active_key`, stacked awards, a tied ranking, a whole ranking refused by one row, one answer for unknown, foreign and removed ids, the audit rows, rollback with `FailingAuditRecorder`, and Released unchanged until it is recomputed |
+| `app/Features/Standings/Tests/Feature/Actions/PurgeStandingsActionTest.php` | A rehearsal reset deletes the edition's additions, active or removed, and nothing else |
+| `app/Features/Standings/Tests/Feature/Models/AdditionTest.php` | No single delete, only the one soft removal, the factory duplicate key |
+| `app/Features/Standings/Tests/Feature/Actions/DeliberationActionsTest.php` | `deliberation.finalized` counts the active additions |
+| `app/Features/Standings/Tests/Unit/Policies/StandingsAccessTest.php` | Only COA holds `standings.award` in the access and the policy |
+| `app/Features/Audit/Tests/Unit/AuditCatalogueTest.php` | `addition.recorded`, `addition.removed` and the subject `addition` |
+| `app/Filament/Tabulator/Tests/Pages/AdditionsPageTest.php` | Who opens the page, the empty state, record with the board and standings figure, the form regex, a refusal as a notification, a tied ranking from the modal, removal, an HTML-looking title and note as text, the frozen state, the page, board and standings page query budgets, and the export with a formula-like title neutralised |
+| `app/Features/PublicRanking/Tests/Unit/Engines/SnapshotBuilderTest.php` | Released additions on their awarded day in `history`, a day after the generation day left out, totals only with no title or place |
+| `tests/AccessMatrix/AccessMatrix.php` | The row `standings.award` |
+
+Not tested: the MySQL check constraints of `additions` run only on MySQL (the Actions enforce the same rules), and a release run that carries the additions end to end (the Released view is tested at the Action and builder level, OI-190).
 ## Architecture tests
 
 | Test | Rule |
@@ -284,8 +302,9 @@ SEMS-42 (2026-11-10, D61). Speed is proven in the suite by query counts, never b
 | Organizer result monitor | 7 | `app/Filament/Organizer/Tests/Resources/ResultMonitor/ResultMonitorResourceTest.php` |
 | Judging progress (`ProgressBoard::rows`) | 10 | `app/Features/Judging/Tests/Feature/Queries/ProgressBoardTest.php` |
 | A list export (teams, 30 and 499 rows, read in one 500-row chunk) | 12, constant | `app/Filament/Tests/Reporting/ExportActionsTest.php` |
-| Standings facts of a recompute (`StandingsInputLoader::facts`, inside every approval, correction and tie decision) | 11 (9 until SEMS-51 added the deliberation status and the active deductions) | `app/Features/Standings/Tests/Feature/Support/StandingsInputLoaderTest.php` |
+| Standings facts of a recompute (`StandingsInputLoader::facts`, inside every approval, correction and tie decision) | 12 (9 until SEMS-51 added the deliberation status and the active deductions, 11 until SEMS-52 added the active additions) | `app/Features/Standings/Tests/Feature/Support/StandingsInputLoaderTest.php` |
 | Deliberation reads of the consolidation board (`DeliberationPanel`, 1 event and 1 deduction against 30 events and 50 deductions) | 17, constant | `app/Filament/Tabulator/Tests/Pages/ConsolidationDeliberationTest.php` |
+| Additions page, consolidation board and standings page (1 addition against 200 additions) | Constant | `app/Filament/Tabulator/Tests/Pages/AdditionsPageTest.php` |
 | Public schedule (`PublicScheduleQuery::forPublicEdition`, `/schedule`) | 10 (constant, 9 warm) | `app/Features/Events/Tests/Feature/Api/SchedulePageTest.php` |
 | Batch contract reads (`forEvents`, `entriesForEvents`, `sessionsForEvents`, `pointsTablesForEvents`, `latestPerScopeForEvents`, `findMany`) | 1 or 2 each, 0 for an empty list | The catalog query tests of Scoring, Events and Submissions |
 

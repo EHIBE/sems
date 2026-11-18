@@ -7,7 +7,7 @@
 | Owns IDs | Screens `SC-*`, rules `UX-01` to `UX-06` |
 | Decisions | D16, D18, D48, D51, D63 in [26-decisions.md](26-decisions.md). Open: OI-23 (official colours), OI-51 (logo permission), OI-89 (logo clear space, minimum size and misuse), OI-90 (empty privacy notice) |
 | Related | [14-public-ranking.md](14-public-ranking.md), [02-functional-requirements.md](02-functional-requirements.md), [03-non-functional-requirements.md](03-non-functional-requirements.md), [../DESIGN.md](../DESIGN.md) (design system record), [../PRODUCT.md](../PRODUCT.md) (product record for design work) |
-| Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01, and the overall scoring screens added on 2026-11-02 (SEMS-18). Panel paths, panel code paths, the Branding page and branded labels, logos and accents as of 2026-11-09 (SEMS-33, D55, D58). The PWA laptop layout as of 2026-11-10 (SEMS-35, D60). Volunteer screens in the tabulator panel and the navy volunteer accent as of 2026-11-12 (SEMS-44, D63). The public schedule page (SC-PUB-03) as of 2026-11-12 (SEMS-45, D64). The final deliberation widget and the deduction controls of the consolidation board as of 2026-11-15 (SEMS-51, D79 to D86). History in [30-change-log.md](30-change-log.md) sections L, N and W |
+| Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01, and the overall scoring screens added on 2026-11-02 (SEMS-18). Panel paths, panel code paths, the Branding page and branded labels, logos and accents as of 2026-11-09 (SEMS-33, D55, D58). The PWA laptop layout as of 2026-11-10 (SEMS-35, D60). Volunteer screens in the tabulator panel and the navy volunteer accent as of 2026-11-12 (SEMS-44, D63). The public schedule page (SC-PUB-03) as of 2026-11-12 (SEMS-45, D64). The final deliberation widget and the deduction controls of the consolidation board as of 2026-11-15 (SEMS-51, D79 to D86). The Additions page, the board Additions row and the standings Additions column as of 2026-11-18 (SEMS-52, D87 to D96). History in [30-change-log.md](30-change-log.md) sections L, N and W |
 
 ## Rules
 
@@ -65,6 +65,7 @@ One domain removes CORS problems and lets cookie sessions and tokens coexist.
 | SC-COA-03 | COA | Standings (official and projected, tie flags) | COA | M |
 | SC-COA-04 | COA | Judging progress and tabulation | COA | M |
 | SC-COA-08 | COA | Consolidation board (SEMS-50): every scored event, its status, each team's place and points, category totals and the overall standing. Since SEMS-51 also the final deliberation and its deductions | COA | M |
+| SC-COA-09 | COA | Additions (SEMS-52): special awards and daily rankings that add to the team total only, with record, record ranking, remove and export | COA | M |
 | SC-COA-05 | COA | Audit log | COA | M |
 | SC-COA-06 | COA | Champion certification | COA | R2 |
 | SC-COA-07 | COA | Reports: an **Export** action on each exportable table, no separate screen (SEMS-53) | COA, SSG, TVP | Built |
@@ -576,6 +577,32 @@ After every scored event is locked, COA runs one final deliberation per edition 
 | Finalized | Success colour, lock icon, "Finalized by <name> on <date and time> Manila time". Start, record, remove and finalize are gone. The list stays readable |
 
 Reasons, team names and event names render as text, never as HTML. The board export carries the adjusted cells.
+
+The Finalize modal also lists every active addition ("BC, Best Debater on 2026-12-13: +7.5") under the deductions, or "No addition was recorded.", because Finalize freezes them too (D88). The finalized text reads "Every deduction and addition is locked".
+
+### Additions (SEMS-52)
+
+SSG decides a special award or a daily ranking off-system and COA encodes it (D87). An addition adds to the team total and the overall order only, never to an event, a category, a place or a medal (D90). Only a user with `standings.award` (the tabulator role) sees the page.
+
+| Screen | Layout |
+|---|---|
+| Additions page (`/tabulator/additions`, Results group, after the standings) | Subheading with the edition. A table: Day, Title (with the note under it), Team, Event ("Standalone" when none), Place ("-" when none), Points, Status (Active or Removed badge with an icon, the removal reason under it). Newest day first, 25 rows a page. Filters: Active only (on by default), Day, Title, Team, Event. Empty state "No additions yet" |
+| Record addition (header action) | Title (3 to 100 characters), Team, Points (at most one decimal), Day (Manila date, default today, inside the edition and not after today), optional Event (the team must have a place in its official result), optional Place, optional Note (up to 500 characters) |
+| Record ranking (header action) | Title, Day, then one repeater row per team of the edition (team code as the row label) with Place and Points. A team that gets nothing is removed from the list. Ties are allowed. Nothing is saved if any row is refused |
+| Remove (row action on an active addition) | A reason of 10 to 500 characters. The row stays, marked Removed |
+| Export (header action) | The usual export of the table as shown (report kind `additions`, tabulator only) |
+| Consolidation board | An "Additions" row above the overall row when any team has one, with each team's additions figure or "-". The overall row shows the total with additions |
+| Standings page | An "Additions" column before Points when any team has one. **Breakdown** lists the event lines, then "Additions, added to the total only" with one line per awarded day, then "Total: N points" |
+
+| State | Look |
+|---|---|
+| Open (edition active, deliberation Not started or In deliberation) | Record addition, Record ranking and Remove are shown |
+| Frozen (deliberation Finalized) | A success callout "Additions are frozen" with who finalized it and when. Every write control is gone. The table stays readable |
+| Closed (edition not active) | A gray callout "Additions are closed". Every write control is gone |
+| Refused | The danger notification with the reason, for example "That team already has an active addition with this title on this day." |
+| Rehearsal | The rehearsal band of the panel, as on every page |
+
+The figure is a plain number in tenths with its label, never a colour alone, and never a plus sign, so an export keeps it as a number (D94). Titles, notes, reasons, team and event names render as text, never as HTML.
 
 ## Exports (SEMS-53)
 

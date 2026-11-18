@@ -26,6 +26,8 @@ final readonly class ConsolidationBoard
 
     public const string KIND_CATEGORY = 'category';
 
+    public const string KIND_ADDITIONS = 'additions';
+
     public const string KIND_OVERALL = 'overall';
 
     private const int FINAL_SCOPE = 0;
@@ -38,7 +40,7 @@ final readonly class ConsolidationBoard
     ) {}
 
     /**
-     * Team codes keyed by team id, best rank first, and one row per scored event, one total row per category and one overall row.
+     * Team codes keyed by team id, best rank first, and one row per scored event, one total row per category, one additions row when any team has one and one overall row.
      * A row holds kind, category, event, event_id, status, tone, is_judged and one cell per team keyed "team_{id}".
      *
      * @return array{teams: array<int, string>, rows: array<string, array<string, mixed>>}
@@ -65,6 +67,10 @@ final readonly class ConsolidationBoard
             }
 
             $rows['category_'.$categoryId] = $this->categoryRow($inCategory, $teams, $lines);
+        }
+
+        if ($this->hasAdditions($standings)) {
+            $rows['additions'] = $this->additionsRow($teams, $standings);
         }
 
         if ($events !== []) {
@@ -278,6 +284,40 @@ final readonly class ConsolidationBoard
         foreach (array_keys($teams) as $teamId) {
             $standing = $byTeam[$teamId] ?? null;
             $row['team_'.$teamId] = $standing instanceof StandingRowData ? $this->overallText($standing) : '-';
+        }
+
+        return $row;
+    }
+
+    private function hasAdditions(?StandingsData $standings): bool
+    {
+        return array_any($standings->rows ?? [], static fn (StandingRowData $row): bool => $row->additionsTenths !== 0);
+    }
+
+    /**
+     * @param  array<int, string>  $teams
+     * @return array<string, mixed>
+     */
+    private function additionsRow(array $teams, ?StandingsData $standings): array
+    {
+        $tenths = [];
+
+        foreach ($standings->rows ?? [] as $standing) {
+            $tenths[$standing->teamId] = $standing->additionsTenths;
+        }
+
+        $row = [
+            'kind' => self::KIND_ADDITIONS,
+            'category' => 'Additions',
+            'event' => 'Additions',
+            'event_id' => null,
+            'status' => 'Special awards and daily rankings, added to the total only',
+            'tone' => 'gray',
+            'is_judged' => false,
+        ];
+
+        foreach (array_keys($teams) as $teamId) {
+            $row['team_'.$teamId] = ($tenths[$teamId] ?? 0) === 0 ? '-' : PointsText::fromTenths($tenths[$teamId]);
         }
 
         return $row;

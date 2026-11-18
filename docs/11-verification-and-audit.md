@@ -5,9 +5,9 @@
 | Topic | The lifecycle of a result version, who may move it, and the append-only audit trail |
 | Answers | Which states exist. Which transitions are allowed, for whom, with which guards and side effects. Which transitions create a new row. How concurrency and claims work. What the audit log records |
 | Owns IDs | Transitions `T1` to `T14`, audit rules `AUD-01` to `AUD-08` |
-| Decisions | D6, D10, D11, D26, D28, D79 to D84 in [26-decisions.md](26-decisions.md) |
+| Decisions | D6, D10, D11, D26, D28, D79 to D84, D87, D88, D92, D93 in [26-decisions.md](26-decisions.md) |
 | Related | [07-data-model.md](07-data-model.md), [09-scoring-rules.md](09-scoring-rules.md), [10-judging-rules.md](10-judging-rules.md), [15-roles-and-permissions.md](15-roles-and-permissions.md) |
-| Status | Only COA approves, rejects, corrects, locks, reopens or unlocks. Checked against the code 2026-11-01. The final deliberation added 2026-11-15 (SEMS-51, D79 to D84). History in [30-change-log.md](30-change-log.md) sections L and M (SEMS-17) |
+| Status | Only COA approves, rejects, corrects, locks, reopens or unlocks. Checked against the code 2026-11-01. The final deliberation added 2026-11-15 (SEMS-51, D79 to D84). Additions and their freeze by Finalize added 2026-11-18 (SEMS-52, D87, D88, D92, D93). History in [30-change-log.md](30-change-log.md) sections L and M (SEMS-17) |
 
 ## Event result lifecycle (what staff see)
 
@@ -116,7 +116,7 @@ stateDiagram-v2
 | Start | Not started (no row) | In deliberation | The edition is active. It has at least one scored event and every scored event is locked, else the first one by name is named ("Chess is not locked. Lock every scored event first."). No deliberation exists yet, and the unique `edition_id` catches a race | Deliberation row. Audit `deliberation.started` |
 | Record deduction | In deliberation | In deliberation | Reason of 10 to 500 characters, points greater than 0. The team has a place in the official final ranking of the event. The active sum after it is at most the team's official raw points in that event | Deduction row. Recompute projected. Audit `deduction.recorded` |
 | Remove deduction | In deliberation | In deliberation | Reason of 10 to 500 characters. An active deduction of this deliberation | Soft removal. Recompute projected. Audit `deduction.removed` |
-| Finalize | In deliberation | Finalized | Note of at least 20 characters. Every scored event is locked again. No team's active deductions in an event exceed its current official points, else each team and event is listed | Set `finalized_at`, `finalized_by`, `finalize_note`. Recompute official, projected and released. Audit `deliberation.finalized` |
+| Finalize | In deliberation | Finalized | Note of at least 20 characters. Every scored event is locked again. No team's active deductions in an event exceed its current official points, else each team and event is listed | Set `finalized_at`, `finalized_by`, `finalize_note`. Recompute official, projected and released. Audit `deliberation.finalized` with the active deduction count, deducted tenths and active addition count (`additions`). The finalize modal lists every active deduction and addition (D84, D88) |
 
 Notes:
 
@@ -125,6 +125,20 @@ Notes:
 - A COA reopen (T9) stays allowed during deliberation. Finalize then refuses until the event is locked again, and lists every team and event whose deductions exceed its new official points (D83).
 - Closing an edition, real or rehearsal, is refused while it is In deliberation (409, "The final deliberation is in progress, close the edition after COA finalizes it."). Not started and Finalized do not block (D83).
 - A start that commits in the same instant the edition closes leaves an inert deliberation, because every step refuses a closed edition (OI-188).
+
+### Additions and the deliberation window
+
+COA records additions (special awards and daily rankings) outside the deliberation steps, from the Additions page, ability `standings.award` (FR-VER-023 to FR-VER-025, D87). They share the deliberation as their window (D88):
+
+| Step | Allowed when | Guard | Side effects |
+|---|---|---|---|
+| Record addition | Edition active, deliberation Not started or In deliberation | Title, points, day, place, note, team and event scope ([09-scoring-rules.md](09-scoring-rules.md#additions)). No active addition with the same title, team and day | Addition row. Recompute official and projected. Audit `addition.recorded` |
+| Record ranking | The same | The same for every row, each team once. One refused row refuses the whole ranking | One addition row and one `addition.recorded` row per team. Recompute official and projected once |
+| Remove addition | The same | Reason of 10 to 500 characters. An active addition of this edition, else one answer for an unknown, foreign or removed id | Soft removal, active key cleared. Recompute official and projected. Audit `addition.removed` |
+
+- Each step authorises, takes the row lock of the deliberation when one exists, re-checks the edition and the status under that lock and writes its audit rows in one transaction. A failing audit row rolls the whole step back, a whole ranking included.
+- Finalized freezes every addition: each step refuses with 409 ("Its additions can no longer change."). A closed or draft edition refuses every step.
+- The unique `active_key` refuses a replayed ranking or a double click in storage, so an addition is never doubled (D92).
 
 ## Volunteer-facing status
 
@@ -162,7 +176,7 @@ Notes:
 | `action` | string | For example `result.approved`, `judge.unlocked`, `auth.denied` |
 | `subject_type`, `subject_id` | string, bigint | Result version, event, judge, setting |
 | `before`, `after` | json | Changed fields only |
-| `reason` | text, nullable | Required for reject, correct, reopen, discard, unlock, disqualify, photo waiver, recording and removing a deduction, and finalizing a deliberation (the finalize note) |
+| `reason` | text, nullable | Required for reject, correct, reopen, discard, unlock, disqualify, photo waiver, recording and removing a deduction, removing an addition (recording one stores its title), and finalizing a deliberation (the finalize note) |
 | `ip`, `user_agent` | string | For staff and token requests |
 | `prev_hash`, `hash` | char(64) | Stretch S-6, not built: the columns do not exist (OI-76). SHA-256 of `prev_hash` plus the canonical JSON of the row |
 
@@ -177,7 +191,7 @@ Notes:
 | AUD-07 | COA can export the audit log for a date range as CSV (R2, FR-AUD-004) |
 | AUD-08 | The audit viewer is filterable and visible to COA and JPG (FR-AUD-004) |
 
-Audit action catalogue. Names marked `*` were proposals in TB-2 and are now implemented. The code holds 59 actions (`app/Shared/Audit/AuditAction.php`) and this table lists the main ones. The full list is in [07-data-model.md](07-data-model.md).
+Audit action catalogue. Names marked `*` were proposals in TB-2 and are now implemented. The code holds 61 actions (`app/Shared/Audit/AuditAction.php`) and this table lists the main ones. The full list is in [07-data-model.md](07-data-model.md).
 
 | Group | Actions |
 |---|---|
@@ -188,6 +202,7 @@ Audit action catalogue. Names marked `*` were proposals in TB-2 and are now impl
 | Setup | `event.created`*, `event.updated`*, `event.rescheduled`, `points_table.updated`*, `settings.updated`*, `edition.updated`* |
 | Standings and release | `standings.recomputed`*, `tie.decided`*, `release.run`* |
 | Final deliberation | `deliberation.started`, `deduction.recorded`, `deduction.removed`, `deliberation.finalized` (D79) |
+| Additions | `addition.recorded` (subject `addition`, after: `team_id`, `event_id`, `awarded_on`, `place`, `points_tenths`, reason: the title) and `addition.removed` (before: the same keys and `active` true, after: `active` false, reason: the removal reason). A refusal writes `auth.denied` with the reason `standings.award` and subject `addition` (D87, D93) |
 | Local demo | `demo.purged`, written once by `sems:demo:purge` (D50) |
 
 As built `auth.lockout` is a case of `AuditAction` (and in the catalogue test) but nothing writes it. A judge PIN lockout writes `judge.lockout`. A volunteer sign-in that hits the `sems-login` limiter is refused with no lockout audit row (OI-141).

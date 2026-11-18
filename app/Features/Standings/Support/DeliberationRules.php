@@ -120,7 +120,7 @@ final readonly class DeliberationRules
         return $breaches;
     }
 
-    private function official(ActorData $actor, int $editionId): ?StandingsData
+    public function official(ActorData $actor, int $editionId): ?StandingsData
     {
         return $this->recompute->execute($actor, $editionId, StandingView::Official)[0] ?? null;
     }

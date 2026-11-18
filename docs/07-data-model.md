@@ -7,7 +7,7 @@
 | Owns IDs | Rules `DM-01` to `DM-13` |
 | Decisions | D19, D21, D26, D28, D32, D33, D51, D79 to D81 in [26-decisions.md](26-decisions.md) |
 | Related | [05-feature-map.md](05-feature-map.md) (table ownership), [11-verification-and-audit.md](11-verification-and-audit.md), [08-api.md](08-api.md) |
-| Status | Matches the 47 migrations and the models as of 2026-11-09. SEMS-19 (2026-11-03) changed no schema. SEMS-45 (2026-11-12) changed no schema and added the public schedule read described under edition scoping. SEMS-33 renamed the stored staff roles and `departments` to `teams` (D55, D56) and added the branding settings (D58). SEMS-51 (2026-11-15) added `deliberations` and `deductions` (migrations `2026_11_15_040557` and `2026_11_15_040559`, D79, D80). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19) and R (SEMS-33) |
+| Status | Matches the 47 migrations and the models as of 2026-11-09. SEMS-19 (2026-11-03) changed no schema. SEMS-45 (2026-11-12) changed no schema and added the public schedule read described under edition scoping. SEMS-33 renamed the stored staff roles and `departments` to `teams` (D55, D56) and added the branding settings (D58). SEMS-51 (2026-11-15) added `deliberations` and `deductions` (migrations `2026_11_15_040557` and `2026_11_15_040559`, D79, D80). SEMS-52 (2026-11-18) added `additions` (migration `2026_11_16_010412`, D87, D91 to D93). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19) and R (SEMS-33) |
 
 ## Rules
 
@@ -48,6 +48,7 @@ erDiagram
     EDITIONS |o--o{ NOTIFICATION_LOG : scopes
     USERS ||--o{ TIE_DECISIONS : decided_by
     DELIBERATIONS ||--o{ DEDUCTIONS : holds
+    EDITIONS ||--o{ ADDITIONS : scopes
     EVENTS ||--o{ DEDUCTIONS : "deducted in"
     TEAMS ||--o{ DEDUCTIONS : "deducted from"
     USERS ||--o{ DELIBERATIONS : "started_by, finalized_by"
@@ -421,6 +422,17 @@ erDiagram
         bigint recorded_by FK
         bigint removed_by FK "nullable"
     }
+    ADDITIONS {
+        bigint id PK
+        bigint edition_id FK
+        bigint team_id FK
+        bigint event_id FK "nullable"
+        int points_tenths
+        date awarded_on
+        string active_key "UK, nullable"
+        bigint recorded_by FK
+        bigint removed_by FK "nullable"
+    }
     PUBLISHED_SNAPSHOTS {
         bigint id PK
         bigint edition_id FK
@@ -771,6 +783,32 @@ Rules for the deliberation and its deductions:
 - Adjusted points are not stored on any result row: the engine derives them (FR-SCR-021). Each snapshot line stores `deducted_tenths`, and a line without it reads as 0, so `SCHEMA_VERSION` stays 3.
 - Each write is audited in the same transaction: `deliberation.started`, `deduction.recorded`, `deduction.removed`, `deliberation.finalized`.
 
+**`additions`** (migration `2026_11_16_010412`). A positive bonus to one team's total that is not a place in an event: a special award or one row of a daily ranking (D87, D91). Owned by Standings. One table serves both shapes: an event-linked award sets `event_id`, a daily ranking sets `place`.
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| `edition_id` | bigint | no | FK `editions` |
+| `team_id` | bigint | no | FK `teams`. The team must have an entry in a scored event of the edition, checked in the Action |
+| `event_id` | bigint | yes | FK `events`. When set, an event of the edition where the team has a place in the official final ranking |
+| `points_tenths` | unsigned int | no | Integer tenths, 1 to 100000. MySQL check `additions_points_range` |
+| `title` | string(100) | no | Trimmed, 3 to 100 characters, validated in the Action |
+| `awarded_on` | date | no | A Manila calendar date inside the edition's `starts_on` to `ends_on`, not after today |
+| `place` | unsigned smallint | yes | 1 or more. MySQL check `additions_place_positive` |
+| `note` | string(500) | yes | Trimmed, up to 500 characters |
+| `recorded_by` | bigint | no | FK `users` |
+| `active_key` | string(160) | yes | UK. Edition, team, awarded day and trimmed, case folded title while the addition is active. Cleared on removal, so only active rows collide (D92) |
+| `removed_at` | timestamp | yes | Set once by a soft removal |
+| `removed_by` | bigint | yes | FK `users` |
+| `removal_reason` | string(500) | yes | 10 to 500 characters, validated in the Action |
+
+Rules for additions:
+
+- Only the foreign key indexes and the unique `active_key` exist. No other index was added (D61).
+- An addition is never deleted one by one. Its only update is the one-time soft removal (`removed_at`, `removed_by`, `removal_reason`, `active_key` cleared). An addition is active while `removed_at` is null (D93).
+- An addition is recorded or removed only while the edition is active and its deliberation is Not started or In deliberation. Finalize freezes every addition (D88). The window, the team and event scope and the day bounds span rows or features and live in the Action.
+- Additions are not stored on any result row: the engine adds them to the team total (FR-SCR-023). Each snapshot row stores `additions_tenths` and `additions_by_day` (a list of `day` and `points_tenths`), and a row without them reads as 0 and none, so `SCHEMA_VERSION` stays 3. `StandingsInputHasher` adds an `additions` block (id, team, event, day, points, by id) only when an addition is active, so earlier hashes stay valid.
+- Each write is audited in the same transaction: `addition.recorded` (one row per team of a ranking) and `addition.removed`.
+
 **`published_snapshots`** (insert-only): `edition_id` FK, `version` unsigned int, `payload` json (the document in [14-public-ranking.md](14-public-ranking.md)). UK (`edition_id`, `version`). The version is the previous maximum plus one, and the same document is written to `storage/app/board/standings.json`. Since SEMS-19 a team or category save can also append a row (`RepublishSnapshotAction`, D52): a new version with the same released content and only the team and category identity refreshed, audited as `release.run` with `versions_released` 0 and the reason `team_identity_changed` (`department_identity_changed` on rows before SEMS-33) or `category_name_changed` ([14-public-ranking.md](14-public-ranking.md#republish-after-a-team-or-category-change)). The document carries `schema_version` 2 since SEMS-33.
 
 ### Audit, notifications, settings
@@ -861,6 +899,8 @@ Created on MySQL 8.4 only (DM-08). On SQLite the Action enforces the same rule a
 | `judge_tally_photos` | `judge_tally_photos_size_limit` | `size <= 1572864` |
 | `deliberations` | `deliberations_status_valid` | `status in ('in_deliberation', 'finalized')` |
 | `deductions` | `deductions_points_positive` | `points_tenths > 0` |
+| `additions` | `additions_points_range` | `points_tenths > 0` and `points_tenths <= 100000` |
+| `additions` | `additions_place_positive` | `place is null` or `place >= 1` |
 
 ## Generated columns
 
@@ -902,8 +942,8 @@ Backed string enums, cases in TitleCase, values in snake_case ([04-architecture.
 | `TieRuleType` | `total_points`, `gold_count`, `silver_count`, `bronze_count`, `event_rank`, `category_points`, `fewer_forfeits`, `manual`. The parameter of `event_rank` and `category_points` is stored in `param_event_id` and `param_category_id`, not in the value |
 | `UnlockRequestStatus` | `pending`, `approved`, `declined` |
 | `ActorKind` | `user`, `judge`, `system`. Stored in `audit_log.actor_type` |
-| `AuditAction` | Dotted names that group by subject: `result.submitted`, `result.opened`, `result.claim_expired`, `result.approved`, `result.corrected`, `result.rejected`, `result.locked`, `result.reopened`, `result.reopen_approved`, `result.reopen_discarded`, `result.superseded`, `result.note_added`, `result.photo_waived`, `result.photo_attached`, `result.published`, `forfeit.reported`, `forfeit.confirmed`, `forfeit.dismissed`, `forfeit.photo_attached`, `entry.disqualified`, `judge.locked`, `judge.unlocked`, `judge.assigned`, `judge.assignment_removed`, `judge.scores_entered_by_coa`, `judge.pin_reset`, `judge.lockout`, `judge.unlock_requested`, `judge.unlock_request_answered`, `judging.setup_updated`, `auth.login_failed`, `auth.lockout`, `auth.denied`, `account.created`, `account.updated`, `account.deactivated`, `account.password_reset`, `event.created`, `event.updated`, `event.rescheduled`, `points_table.updated`, `round.updated`, `settings.updated`, `edition.updated`, `directory.updated`, `standings.recomputed`, `tie.decided`, `deliberation.started`, `deliberation.finalized`, `deduction.recorded`, `deduction.removed`, `release.run`, `rehearsal.reset`, `demo.purged`, `backup.triggered`, `job.retried` |
-| `AuditSubject` | `user`, `judge`, `judge_assignment`, `judging_setup`, `edition`, `event`, `event_session`, `points_table`, `round`, `result_version`, `result_entry`, `forfeit_report`, `setting`, `team`, `department` (`LegacyDepartment`, kept for audit rows written before SEMS-33; new rows use `team`), `category`, `venue`, `standing`, `deliberation`, `deduction`, `release`, `backup`, `failed_job` |
+| `AuditAction` | Dotted names that group by subject: `result.submitted`, `result.opened`, `result.claim_expired`, `result.approved`, `result.corrected`, `result.rejected`, `result.locked`, `result.reopened`, `result.reopen_approved`, `result.reopen_discarded`, `result.superseded`, `result.note_added`, `result.photo_waived`, `result.photo_attached`, `result.published`, `forfeit.reported`, `forfeit.confirmed`, `forfeit.dismissed`, `forfeit.photo_attached`, `entry.disqualified`, `judge.locked`, `judge.unlocked`, `judge.assigned`, `judge.assignment_removed`, `judge.scores_entered_by_coa`, `judge.pin_reset`, `judge.lockout`, `judge.unlock_requested`, `judge.unlock_request_answered`, `judging.setup_updated`, `auth.login_failed`, `auth.lockout`, `auth.denied`, `account.created`, `account.updated`, `account.deactivated`, `account.password_reset`, `event.created`, `event.updated`, `event.rescheduled`, `points_table.updated`, `round.updated`, `settings.updated`, `edition.updated`, `directory.updated`, `standings.recomputed`, `tie.decided`, `deliberation.started`, `deliberation.finalized`, `deduction.recorded`, `deduction.removed`, `addition.recorded`, `addition.removed`, `release.run`, `rehearsal.reset`, `demo.purged`, `backup.triggered`, `job.retried` |
+| `AuditSubject` | `user`, `judge`, `judge_assignment`, `judging_setup`, `edition`, `event`, `event_session`, `points_table`, `round`, `result_version`, `result_entry`, `forfeit_report`, `setting`, `team`, `department` (`LegacyDepartment`, kept for audit rows written before SEMS-33; new rows use `team`), `category`, `venue`, `standing`, `deliberation`, `deduction`, `addition`, `release`, `backup`, `failed_job` |
 | `NotificationType` | `result.submitted`, `result.under_review`, `result.approved`, `result.corrected`, `result.rejected`, `result.reopened`, `result.locked`, `result.late_evidence`, `forfeit.reported`, `judging.round_locked`, `judging.round_tabulated`, `judging.tabulation_blocked`, `judging.unlocked`, `schedule.changed`, `release.completed`, `verification.queue_age_exceeded`, `health.alert` |
 | `NotificationChannel` | `database`, `reverb`, `web_push`, `telegram`, `messenger`, `email`. Only the first two are used. The rest are the planned channels, and `isExternal()` is true for them (NTF-04) |
 | `DeliveryStatus` | `sent`, `failed`, `skipped` |
@@ -920,12 +960,13 @@ D26: **content is append-only, lifecycle is a projection.** The rule that was wr
 | `verification_decisions`, `tie_decisions`, `audit_log`, `schedule_changes`, `tabulations`, `standing_snapshots`, `published_snapshots`, `notification_log`, `judge_tally_photos` | Insert-only. No update or delete path, and the model refuses both |
 | `deliberations` | Status moves forward once, from `in_deliberation` to `finalized`, with `finalized_at`, `finalized_by` and `finalize_note`. The model refuses any update once `finalized` and every delete (D79) |
 | `deductions` | One update only, while In deliberation: the soft removal (`removed_at`, `removed_by`, `removal_reason`). The model refuses every delete (D80) |
+| `additions` | One update only, before Finalize: the soft removal (`removed_at`, `removed_by`, `removal_reason`, `active_key` cleared). The model refuses every other update and every delete (D93) |
 | `forfeit_reports` | Only `status` (and `updated_at`) may change. The model refuses any other update and every delete |
 | `unlock_requests` | One update only, while `pending`: the answer columns (`status`, `answered_by`, `answered_at`, `answer_reason`). The model refuses anything after that and every delete |
 | `judge_scores`, `judge_round_locks` | Draft scores of an unlocked revision are mutable. A locked revision never changes (the model refuses an update or delete of a score whose revision has a lock row, also after that lock was unlocked). Unlock sets `unlocked_at`, `unlocked_by` and `unlock_reason` once, and later edits create a new revision |
 | `verification_claims`, `idempotency_keys` | Ephemeral. Claims are deleted on release or expiry (`sems:verification:expire-claims`). Keys expire after 7 days (`sems:idempotency:prune`) |
 | `events`, `event_sessions`, `event_entries`, `teams`, `users` | Soft delete. Blocked when results exist |
-| Rehearsal edition data | Deleted by `sems:rehearsal:reset`: the results, verification claims and decisions, judge scores, locks, tally photos, unlock requests, tabulations, standing snapshots, tie decisions, the deliberation and its deductions, the notification log of the edition, the photo files (deleted after the transaction commits) and the official pointers. The scenario (events, entries, points tables, assignments, rounds, judges) stays, and so does the audit log, which gets one `rehearsal.reset` row |
+| Rehearsal edition data | Deleted by `sems:rehearsal:reset`: the results, verification claims and decisions, judge scores, locks, tally photos, unlock requests, tabulations, standing snapshots, tie decisions, the deliberation and its deductions, the additions, the notification log of the edition, the photo files (deleted after the transaction commits) and the official pointers. The scenario (events, entries, points tables, assignments, rounds, judges) stays, and so does the audit log, which gets one `rehearsal.reset` row |
 | Photos | Kept for the retention period (OI-25), then deleted by a scheduled command for archived editions. That command is not built. The rehearsal reset is the only job that deletes photo files |
 
 How it is enforced:
@@ -936,7 +977,7 @@ How it is enforced:
 
 ## Edition scoping and multi-edition design
 
-- `edition_id` is carried directly by `events`, `tie_break_rules`, `edition_category_weights`, `settings` (optional), `standing_snapshots`, `published_snapshots`, `tie_decisions`, `deliberations`, `deductions`, `audit_log` (optional) and `notification_log` (optional). Everything else reaches an edition through its event.
+- `edition_id` is carried directly by `events`, `tie_break_rules`, `edition_category_weights`, `settings` (optional), `standing_snapshots`, `published_snapshots`, `tie_decisions`, `deliberations`, `deductions`, `additions`, `audit_log` (optional) and `notification_log` (optional). Everything else reaches an edition through its event.
 - Global tables are `teams`, `categories` and `venues`. Per-edition overrides, such as a changed team colour, would go in an `edition_teams` table. They are not needed in MVP because teams are fixed (D2).
 - A scope applies the current edition to every edition-specific query. Rehearsal editions use the same code path with `kind = rehearsal`. Rehearsal data never reaches the public snapshot or external channels.
 - The current edition is `CurrentEdition::resolve()`: the edition an admin or organizer user selected in the switcher, else the active real edition, else the only rehearsal edition that is not closed while `flags.rehearsal_visible` is on (D45, ASSUMED). `activeReal()` is real-only and is what the release run and Health use. The public pages use `CurrentEdition::publicCandidates()`: the active real edition alone, else the closed real editions newest first, never a rehearsal edition (D64).
@@ -949,7 +990,7 @@ How it is enforced:
 | Topic | Note |
 |---|---|
 | Starter migrations | `0001_01_01_000000_create_users_table` (also `password_reset_tokens` and `sessions`), `..._create_cache_table` and `..._create_jobs_table` are applied. They are never edited. Migration `000200` changes `users` |
-| Order as built | `2026_10_10_0001xx` directory tables, `000200` and `000210` accounts and tokens, `000300` and `000310` settings and audit log, `000400` editions, `000410` the edition foreign keys of settings and audit log, `0005xx` events, sessions, entries, points table, volunteer assignments, schedule changes and tie-break rules, `000600` rounds, `0007xx` result versions, entries, forfeit reports, attachments and idempotency keys, `000750` the circular pointers, `0008xx` verification, `0009xx` judging, `0010xx` standing snapshots and tie decisions, `0011xx` published snapshots, `0012xx` the notification log and the notifications table, then in SEMS-18 `2026_11_02_092123` (the overall scoring column of `editions`) and `2026_11_02_092125` (`edition_category_weights`), and in SEMS-33 `2026_11_08_181246` (stored staff role values), `2026_11_08_183750` (`departments` to `teams`) and `2026_11_09_141827` (no change on the way up; on rollback it turns `super_admin` into `admin` first, so the older code, which has no super administrator, can read every account). All three are reversible and tested in `tests/Feature/Migrations`. SEMS-51 added `2026_11_15_040557` (`deliberations`) and `2026_11_15_040559` (`deductions`) |
+| Order as built | `2026_10_10_0001xx` directory tables, `000200` and `000210` accounts and tokens, `000300` and `000310` settings and audit log, `000400` editions, `000410` the edition foreign keys of settings and audit log, `0005xx` events, sessions, entries, points table, volunteer assignments, schedule changes and tie-break rules, `000600` rounds, `0007xx` result versions, entries, forfeit reports, attachments and idempotency keys, `000750` the circular pointers, `0008xx` verification, `0009xx` judging, `0010xx` standing snapshots and tie decisions, `0011xx` published snapshots, `0012xx` the notification log and the notifications table, then in SEMS-18 `2026_11_02_092123` (the overall scoring column of `editions`) and `2026_11_02_092125` (`edition_category_weights`), and in SEMS-33 `2026_11_08_181246` (stored staff role values), `2026_11_08_183750` (`departments` to `teams`) and `2026_11_09_141827` (no change on the way up; on rollback it turns `super_admin` into `admin` first, so the older code, which has no super administrator, can read every account). All three are reversible and tested in `tests/Feature/Migrations`. SEMS-51 added `2026_11_15_040557` (`deliberations`) and `2026_11_15_040559` (`deductions`). SEMS-52 added `2026_11_16_010412` (`additions`) |
 | Circular foreign key | `events` and `rounds` point at `result_versions` and `result_versions` points back at them. Migration `000750` adds both pointer foreign keys with `Schema::table` after the three tables exist. It runs on both engines and the S8 test proves the pointer is enforced |
 | Check constraints | `DB::statement` behind a MySQL driver guard, see [Check constraints](#check-constraints). Applied migrations are not edited, so a new rule is a new migration |
 | JSON | `json` columns work on both engines. SQLite stores them as text |

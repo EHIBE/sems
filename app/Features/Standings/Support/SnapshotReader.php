@@ -118,6 +118,14 @@ final readonly class SnapshotReader
         return $items;
     }
 
+    /**
+     * @return list<self>
+     */
+    public function itemsOr(string $key): array
+    {
+        return array_key_exists($key, $this->data) ? $this->items($key) : [];
+    }
+
     private function at(string $key): string
     {
         return $this->path.'.'.$key;

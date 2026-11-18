@@ -41,6 +41,10 @@ final readonly class ComputeStandings
             ($tallies[$deduction->teamId] ?? null)?->deduct($deduction->eventId, $deduction->pointsTenths);
         }
 
+        foreach ($input->additions as $addition) {
+            ($tallies[$addition->teamId] ?? null)?->add($addition->awardedOn, $addition->pointsTenths);
+        }
+
         if ($input->scoring->isPercentage()) {
             $this->assignOverallScores($input, $tallies);
         }
@@ -256,6 +260,8 @@ final readonly class ComputeStandings
             lines: $tally->lines(),
             scoreHundredths: $tally->overall()?->scoreHundredths,
             categoryScores: $tally->overall()->categories ?? [],
+            additionsTenths: $tally->additionsTenths(),
+            additionsByDay: $tally->additionsByDay(),
         );
     }
 

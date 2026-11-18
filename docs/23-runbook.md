@@ -6,7 +6,7 @@
 | Answers | Who decides what. What to check at T minus 1 day and T minus 2 hours. What to do for each incident. When to declare a fallback. What the paper kit holds |
 | Owns IDs | Incidents `INC-01` to `INC-12`, checks `CHK-01` to `CHK-07` |
 | Related | [22-risks-and-contingencies.md](22-risks-and-contingencies.md) (fallback ladder), [20-testing.md](20-testing.md) (the seven hand-checked flows), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [24-training-and-handover.md](24-training-and-handover.md) |
-| Status | Commands checked against the code 2026-11-01, the demo data section and commands added in SEMS-17, the overall scoring section and the paper kit tally added in SEMS-18 (2026-11-02), the department save row added in SEMS-19 (2026-11-03), the role values, the branding seed and the super administrator added in SEMS-33 (2026-11-09), volunteers under COA in INC-10 and the demo data in SEMS-44 (2026-11-12), the final deliberation in SEMS-51 (2026-11-15). **No step has been rehearsed on a host.** Names and phone numbers are filled in before the event. History in [30-change-log.md](30-change-log.md) sections L, M, N and O |
+| Status | Commands checked against the code 2026-11-01, the demo data section and commands added in SEMS-17, the overall scoring section and the paper kit tally added in SEMS-18 (2026-11-02), the department save row added in SEMS-19 (2026-11-03), the role values, the branding seed and the super administrator added in SEMS-33 (2026-11-09), volunteers under COA in INC-10 and the demo data in SEMS-44 (2026-11-12), the final deliberation in SEMS-51 (2026-11-15), additions in SEMS-52 (2026-11-18). **No step has been rehearsed on a host.** Names and phone numbers are filled in before the event. History in [30-change-log.md](30-change-log.md) sections L, M, N and O |
 
 ## Roles
 
@@ -28,7 +28,7 @@ Decision rights: the incident lead alone declares a fallback level. COA alone ru
 | T minus 2 hours | Smoke test of the flows CHK-01 to CHK-05, Wi-Fi check at each venue |
 | Event start | The health page is open on the incident lead's phone |
 | During events | COA verifies in order, SSG watches the board, JPG watches health |
-| Event end | Final backup, a PDF and an Excel export of the official standings and the consolidation board (**Export** on each page), lock the day's events |
+| Event end | Final backup, a PDF and an Excel export of the official standings and the consolidation board (**Export** on each page), lock the day's events. COA records the day's War on Waste ranking ([Additions](#additions)) |
 | T plus 1 day | COA runs and finalizes the final deliberation ([Final deliberation](#final-deliberation)). Check that every approved final ranking is published, then close the edition ([Closing the edition](#closing-the-edition)). After-action notes, rotate secrets, archive the edition ([24-training-and-handover.md](24-training-and-handover.md)) |
 
 ## Commands as built
@@ -46,7 +46,7 @@ Run from `/var/www/sems/current` as the web user (`sudo -u www-data php artisan 
 | `sems:health:backup-frequent` | none | Queues a database-only backup when `flags.backup.frequent` is on. Prints `Queued a database backup.` or `No backup queued.` | Every 15 minutes |
 | `backup:run` | `--only-db`, `--only-files`, `--disable-notifications`, `--isolated` (package options) | Writes an archive to every backup disk, encrypted when `SEMS_BACKUP_ARCHIVE_PASSWORD` is set. `--isolated` takes the command lock and exits at once when another backup holds it | Daily 02:00 Manila with `--isolated`, the deploy script with `--isolated`, and the JPG Backups page through `RunBackupJob` (`--isolated=75`, exit code 75 is a warning). By hand, use `--isolated` too |
 | `backup:clean` | none | Applies the retention rules | Daily 02:30 Manila |
-| `sems:rehearsal:reset` | `{edition?}` (id, optional when exactly one rehearsal edition exists), `--force` | Deletes every result of a rehearsal edition, including its final deliberation and deductions (SEMS-51), and restarts its scenario. Asks for confirmation unless `--force`. Refuses an edition that is not a rehearsal. Photo files are deleted after the transaction commits, so a failure leaves rows and files together and the command can be run again. Prints `Rehearsal edition "..." was reset (N data groups cleared).` | By hand. What it clears is listed in [07-data-model.md](07-data-model.md). Accounts stay |
+| `sems:rehearsal:reset` | `{edition?}` (id, optional when exactly one rehearsal edition exists), `--force` | Deletes every result of a rehearsal edition, including its final deliberation, deductions (SEMS-51) and additions (SEMS-52), and restarts its scenario. Asks for confirmation unless `--force`. Refuses an edition that is not a rehearsal. Photo files are deleted after the transaction commits, so a failure leaves rows and files together and the command can be run again. Prints `Rehearsal edition "..." was reset (N data groups cleared).` | By hand. What it clears is listed in [07-data-model.md](07-data-model.md). Accounts stay |
 | `sems:demo:advance` | none | Moves the local demo edition one step through the real Actions: approves the oldest result under review, else opens the oldest submitted result, else lets the next judge of a judged round in progress score and lock, else submits the final ranking of the next scheduled event. Prints the step, or `The demo has nothing left to advance.` | Local only (`APP_ENV` `local` or `testing`), never scheduled. Needs the active demo edition ([Demo data](#demo-data)) |
 | `sems:demo:purge` | `--force` | Deletes every result and published snapshot of the demo edition, closes it, clears the demo privacy notice and deactivates the demo accounts except `demo.jpg`. Asks for confirmation unless `--force`, then runs `sems:release-due` to remove the snapshot file | Local only. Writes one `demo.purged` audit row. Deactivate `demo.jpg` from another JPG account |
 | `sems:staff:create` | `{role}` (`super_admin`, `admin`, `organizer`, `tabulator`, `publication`; `jpg_admin`, `ssg_officer`, `coa_member` and `tvp_staff` until SEMS-33), `{name}`, `{username}`, `{email}` | Creates a staff account and prints its generated password once. The user must change it at first sign-in. It is the only way to create the first `super_admin` on a host ([15-roles-and-permissions.md](15-roles-and-permissions.md#super-admin-rules)) | By hand, for the first admin account. Later accounts are made in the admin panel |
@@ -137,6 +137,30 @@ COA records guideline deductions per team and event once every scored event is l
 | 6 | SSG closes the edition ([Closing the edition](#closing-the-edition)). The final snapshot carries the adjusted totals. Until then the public page shows them only from the next release run that publishes a result (D85, OI-187) |
 
 With no deduction recorded, Finalize keeps every total as it is. A deliberation that was never started does not block the close.
+
+## Additions
+
+COA encodes the special awards and daily rankings SSG decides, on the **Additions** page of the tabulator panel (D87 to D96). Only a `tabulator` account can record or remove one. An addition adds to the team total and the overall order only, never to an event, a category, a place or a medal. Additions are recorded while the edition is active and until COA finalizes the final deliberation, which freezes them. They count in the Official and Projected standings at once, and on the public page from the next release run, as totals only (OI-190). SEMS never presets the points: COA types what SSG decided.
+
+Record a special award (for example Best Debater):
+
+| Step | Action |
+|---|---|
+| 1 | Open **Additions** and choose **Record addition** |
+| 2 | Type the title (3 to 100 characters), choose the team, type the points (at most one decimal, up to 10,000.0) and the day it counts in (Manila, inside the edition, not after today) |
+| 3 | For an award of an event, choose the event. The team must have a place in that event's official result. Add a place or a note when useful |
+| 4 | Choose **Record addition**. It shows in the table, in the Additions row of the consolidation board and in the Additions column of the standings page at once |
+
+Record the end-of-day War on Waste ranking:
+
+| Step | Action |
+|---|---|
+| 1 | Choose **Record ranking** on the Additions page |
+| 2 | Type the title (War on Waste) and the day |
+| 3 | Type a place and the points for each team. Teams may share a place and points. Remove the row of a team that gets no points |
+| 4 | Choose **Record ranking**. One addition per team is saved in one step. Nothing is saved if any row is refused, and the same title on the same day for the same team is refused (case and spaces do not matter) |
+
+A wrong addition cannot be edited. Choose **Remove** on its row, say why (10 to 500 characters), and record it again. The removed row stays on record. No demo additions are seeded (D87).
 
 ## Closing the edition
 
