@@ -73,15 +73,20 @@ pipeline {
             steps {
                 sh '''
                     set -eu
+        
                     docker rm -f "${CONTAINER}" 2>/dev/null || true
+        
                     docker run -d \
                       --name "${CONTAINER}" \
                       --restart unless-stopped \
                       -p "${HOST_PORT}:80" \
                       -v "${VOLUME}:${DATA_DIR}" \
+                      --add-host=host.docker.internal:host-gateway \
                       -e APP_NAME -e APP_ENV -e APP_KEY -e APP_DEBUG \
                       -e APP_URL -e ASSET_URL -e APP_LOCALE -e LOG_CHANNEL -e LOG_LEVEL \
-                      -e DB_CONNECTION -e DB_DATABASE -e DB_FOREIGN_KEYS \
+                      -e DB_CONNECTION -e DB_HOST -e DB_PORT \
+                      -e DB_DATABASE -e DB_USERNAME -e DB_PASSWORD \
+                      -e DB_FOREIGN_KEYS \
                       -e SESSION_DRIVER -e SESSION_SECURE_COOKIE \
                       -e CACHE_STORE -e QUEUE_CONNECTION -e FILESYSTEM_DISK \
                       -e BROADCAST_CONNECTION -e MAIL_MAILER \
