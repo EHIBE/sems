@@ -241,12 +241,12 @@ Local drift: `.env.example` uses `mysql` since TB-11, so the sqlite default is g
 
 The `testing` branch carries `Jenkinsfile`, `Dockerfile`, `.dockerignore`, `.Dockerfile.check` and `deploy/docker/` (`entrypoint.sh`, `nginx.conf`, `supervisor.conf`). Jenkins builds the image, keeps the `sems-data` volume, runs the container and waits for `/api/v1/health` inside it. The entrypoint links storage into the volume, runs `migrate --force`, seeds once per fresh volume (the `.seeded` marker), then `optimize` and `filament:optimize` on every boot, so the cached config always holds the values of that run.
 
-The host nginx ends TLS and proxies plain HTTP to the container, which Jenkins publishes on `127.0.0.1:14004` only. The container sees the Docker bridge gateway as the client, so `TRUSTED_PROXIES=172.16.0.0/12` lets Laravel read the forwarded scheme, host, port and client address (D98, OI-196). `APP_URL` is `https://` without a trailing slash, so URLs are `https` even without the forwarded headers (D99).
+The host nginx ends TLS and proxies plain HTTP to the container, which Jenkins publishes on port `14004`, as the DevOps engineer set it up. The container sees the Docker bridge gateway as the client, so `TRUSTED_PROXIES=172.16.0.0/12` lets Laravel read the forwarded scheme, host, port and client address (D98, OI-196). `APP_URL` is `https://` without a trailing slash, so URLs are `https` even without the forwarded headers (D99).
 
 | Key | Value | Source |
 |---|---|---|
 | `IMAGE_REPO`, `CONTAINER`, `VOLUME`, `DATA_DIR` | `sems`, `sems`, `sems-data`, `/data` | Literal |
-| `HOST_BIND`, `HOST_PORT` | `127.0.0.1`, `14004` | Literal |
+| `HOST_PORT` | `14004` | Literal |
 | `APP_NAME`, `APP_LOCALE` | `Scoring and Event Monitoring System`, `en` | Literal |
 | `APP_ENV`, `APP_DEBUG` | `local`, `false` | Literal (D97) |
 | `APP_KEY` | | Literal, a test-only value (D100) |
