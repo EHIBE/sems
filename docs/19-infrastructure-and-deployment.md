@@ -7,7 +7,7 @@
 | Owns IDs | Rules `INF-01` to `INF-10` |
 | Decisions | D19, D20, D29, ADR-05, ADR-21, ADR-22, ADR-27 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [06-tech-stack.md](06-tech-stack.md), [14-public-ranking.md](14-public-ranking.md), [17-security.md](17-security.md), [23-runbook.md](23-runbook.md) |
-| Status | Matches `deploy/` as of 2026-11-01, with `location = /schedule` added on 2026-11-12 (SEMS-45, D64). **Nothing has run on a host**, the host is unknown (OI-35) and every capacity figure is an estimate. History in [30-change-log.md](30-change-log.md) section L |
+| Status | Matches `deploy/` as of 2026-11-01, with `location = /schedule` added on 2026-11-12 (SEMS-45, D64). The Jenkins test server and `TRUSTED_PROXIES` added on 2026-11-19 (SEMS-55, D97 to D100). **Nothing has run on a host**, the host is unknown (OI-35) and every capacity figure is an estimate. History in [30-change-log.md](30-change-log.md) section L |
 
 ## Hosting decision
 
@@ -22,7 +22,7 @@ The target is a **university server** with a **VPS fallback** (D20, ADR-22). Lar
 | INF-03 | Queue, cache and sessions use the `database` driver until the load test shows a need for Valkey or Redis (ADR-05) |
 | INF-04 | The open-file limit for Reverb is raised and checked in spike S5 |
 | INF-05 | Database backups run every 15 minutes on event days and nightly before them, off the server and encrypted. A restore is rehearsed. As built: nightly `backup:run` is scheduled, the 15-minute database backup is gated by the setting `flags.backup.frequent` (off by default), the archive is encrypted when `SEMS_BACKUP_ARCHIVE_PASSWORD` is set (an empty value in production is flagged and refused where the application starts the run, OI-83), and the only destination that exists without more work is a folder on the same server. See [Backups and restore](#backups-and-restore) |
-| INF-06 | Secrets live only in the server `.env` and are rotated after the event |
+| INF-06 | Secrets live only in the server `.env` and are rotated after the event. On the Jenkins test server they live only in Jenkins credentials (D100) |
 | INF-07 | A database restore point is taken before every migration on a deploy. `deploy.sh` runs `backup:run --only-db --disable-notifications --isolated` from the currently live release before it migrates, so the very first deploy has none |
 | INF-08 | The release artefact excludes dev dependencies and every `Tests` folder under `app/`. `deploy.sh` runs `composer install --no-dev` and then removes the feature and panel test folders |
 | INF-09 | Production sets `APP_DEBUG=false`. The session cookie is Secure by default when `APP_ENV` is `production` (`config/session.php`), and `SESSION_SECURE_COOKIE=true` in the server `.env` says it outright |
@@ -116,7 +116,7 @@ Defined in `routes/console.php`. Times are in the application timezone, which is
 
 | Concern | Requirement | In `deploy/nginx/sems.conf` |
 |---|---|---|
-| TLS and HSTS | HTTPS only | Port 80 redirects to 443. TLS 1.2 and 1.3. `Strict-Transport-Security: max-age=15552000`. Certificate paths `/etc/ssl/sems/*.pem` are placeholders |
+| TLS and HSTS | HTTPS only | Port 80 redirects to 443. TLS 1.2 and 1.3. `Strict-Transport-Security: max-age=15552000`. Certificate paths `/etc/ssl/sems/*.pem` are placeholders. Behind a proxy that ends TLS (the test server), Laravel adds HSTS only when the request comes from an address in `TRUSTED_PROXIES` with `X-Forwarded-Proto: https` (D98) |
 | Unknown host names | Only the event's host reaches the application | Two catch-all `default_server` blocks come first: port 80 answers `444` (closes the connection) and port 443 refuses the TLS handshake (`ssl_reject_handshake on`) for any other host name. The host name `sems.example.edu.ph` is a placeholder (OI-26) |
 | Snapshot | Serve `/board/standings.json` from disk with `Cache-Control: public, max-age=15, stale-while-revalidate=60` and an ETag | An `alias` to `shared/storage/app/board/standings.json`, `etag on`, the header above, zone `sems_public` (30 r/s, burst 60). A missing file falls to PHP |
 | Page shell | Cache `/` and `/schedule` and serve them stale when PHP-FPM or MySQL errors (D27). Prove it with spike S5 | `fastcgi_cache sems_shell`, `fastcgi_cache_valid 200 60s`, `fastcgi_cache_use_stale error timeout invalid_header updating http_500 http_502 http_503 http_504`, lock and background update, and an `X-Cache-Status` header. A request that carries an Inertia header (`X-Inertia` or an `X-Inertia-Partial-*` header) bypasses the cache and is not stored (`fastcgi_cache_bypass` and `fastcgi_no_cache`), so a JSON visit never fills the slot that a browser navigation reads. `HTTP_HOST` is passed as the normalised `$host`, not the client's header. The `Cache-Control: max-age=15` that the application sends is expected to take precedence over the 60 s value in nginx, which S5 should confirm |
@@ -214,6 +214,7 @@ DigitalOcean lists Singapore among its data centres (the pricing page does not s
 | Local | Development. PHP 8.5 (Herd), Node 22, MySQL 8.4 (a container or a local install). Tests run on SQLite in memory |
 | Staging | Mirror of production, used for the Rehearsal edition and the load tests |
 | Production | Event use |
+| Test (Jenkins) | QA at `https://test.sems-nddu.site`. One Docker container (nginx, PHP-FPM, supervisor) built and run by the `Jenkinsfile` on the merge into `testing`, behind the host nginx that ends TLS. See [Test server](#test-server) |
 
 Local drift: `.env.example` uses `mysql` since TB-11, so the sqlite default is gone. The dev PATH had MySQL 8.0.46 and the shell Node 25.9.0 when TB-2 looked, and neither was re-checked. These are tracked in the [drift list](27-open-items.md#repository-drift).
 
@@ -236,6 +237,33 @@ Local drift: `.env.example` uses `mysql` since TB-11, so the sqlite default is g
 
 `deploy/rollback.sh <previous release directory>` switches `current` back, restarts the workers and Reverb, and probes `/up` and `/api/v1/health`. **It does not restore the database.** The restore point taken in step 5 is restored by hand ([23-runbook.md](23-runbook.md)), and the script says so when it ends. Both scripts are executable in git and have never been run. There are no deploys from the freeze (Nov 27) except fixes approved by COA and the SSG liaison. The starter `composer.json` runs `filament:upgrade` after autoload dump and `boost:update` after update. Production installs use `--no-dev`, and `composer install --no-dev` was not run with these hooks in TB-11, so confirm they do not need dev packages when the first deploy is built. The seven critical flows ([20-testing.md](20-testing.md)) are still a manual smoke test that the script does not perform.
 
+### Test server
+
+The `testing` branch carries `Jenkinsfile`, `Dockerfile`, `.dockerignore`, `.Dockerfile.check` and `deploy/docker/` (`entrypoint.sh`, `nginx.conf`, `supervisor.conf`). Jenkins builds the image, keeps the `sems-data` volume, runs the container and waits for `/api/v1/health` inside it. The entrypoint links storage into the volume, runs `migrate --force`, seeds once per fresh volume (the `.seeded` marker), then `optimize` and `filament:optimize` on every boot, so the cached config always holds the values of that run.
+
+The host nginx ends TLS and proxies plain HTTP to the container, which Jenkins publishes on `127.0.0.1:14004` only. The container sees the Docker bridge gateway as the client, so `TRUSTED_PROXIES=172.16.0.0/12` lets Laravel read the forwarded scheme, host, port and client address (D98, OI-196). `APP_URL` is `https://` without a trailing slash, so URLs are `https` even without the forwarded headers (D99).
+
+| Key | Value | Source |
+|---|---|---|
+| `IMAGE_REPO`, `CONTAINER`, `VOLUME`, `DATA_DIR` | `sems`, `sems`, `sems-data`, `/data` | Literal |
+| `HOST_BIND`, `HOST_PORT` | `127.0.0.1`, `14004` | Literal |
+| `APP_NAME`, `APP_LOCALE` | `Scoring and Event Monitoring System`, `en` | Literal |
+| `APP_ENV`, `APP_DEBUG` | `local`, `false` | Literal (D97) |
+| `APP_KEY` | | Credential `sems-testing-app-key` |
+| `APP_URL` | `https://test.sems-nddu.site` | Literal. No `ASSET_URL` |
+| `TRUSTED_PROXIES` | `172.16.0.0/12` | Literal (D98) |
+| `LOG_CHANNEL`, `LOG_LEVEL` | `stack`, `info` | Literal |
+| `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_FOREIGN_KEYS` | `mysql`, `host.docker.internal`, `3306`, `sems-db-testing`, `laravel`, `true` | Literal. MySQL runs on the host |
+| `DB_PASSWORD` | | Credential `sems-testing-db-password` |
+| `SESSION_DRIVER`, `SESSION_SECURE_COOKIE` | `database`, `true` | Literal |
+| `CACHE_STORE`, `QUEUE_CONNECTION`, `FILESYSTEM_DISK` | `database`, `database`, `local` | Literal |
+| `BROADCAST_CONNECTION`, `MAIL_MAILER` | `log`, `log` | Literal. Live updates are off (OI-194) |
+| `SEMS_LOCAL_ACCOUNTS_PASSWORD`, `SEMS_SUPERADMIN_PASSWORD` | | Credentials `sems-testing-local-accounts-password`, `sems-testing-superadmin-password` |
+| `SEMS_SEED_ON_FIRST_BOOT` | `true` | Literal |
+| `BUILD_NUMBER` | The Jenkins build | Derived, tags the image |
+
+A missing credential fails the build before the deploy stage. The `sh` blocks are single-quoted, so Groovy never puts a secret into the script text, and Jenkins masks bound values in the console. The post-deployment checklist is in [23-runbook.md](23-runbook.md#test-server).
+
 ## Configuration keys
 
 Placeholders only. Values are never committed, and `env()` is read only inside `config/` files. The upper rows are in `.env.example` today. The lower rows are planned and not added.
@@ -247,6 +275,7 @@ Placeholders only. Values are never committed, and `env()` is read only inside `
 | Backups | `SEMS_BACKUP_OFFSITE_DISK`, `SEMS_BACKUP_ARCHIVE_PASSWORD`, `SEMS_BACKUP_NOTIFY_TO`, `DB_DUMP_BINARY_PATH` | In `.env.example`, empty. `SEMS_BACKUP_NOTIFY_TO` is read by `config/backup.php` and no notification currently uses it |
 | Problem types | `SEMS_PROBLEM_BASE_URL` | In `.env.example`, a placeholder URL (OI-26) |
 | Database | `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | In `.env.example` |
+| Proxies | `TRUSTED_PROXIES` | In `.env.example`, empty, which trusts nobody. A comma list of addresses or CIDRs read by `config/trustedproxy.php`. Set it to the reverse proxy's address when a proxy in front of PHP ends TLS (D98). The bare-metal `deploy/nginx/sems.conf` ends TLS itself and needs none |
 | Session | `SESSION_SECURE_COOKIE=true` in production, `APP_DEBUG=false` | `.env.example` carries the local values (`false` for the cookie flag, `true` for debug). `config/session.php` defaults the cookie to Secure when `APP_ENV` is `production`. Production sets both (INF-09) |
 | Telegram (R2) | `TELEGRAM_BOT_TOKEN`, group chat id | Planned, not added |
 | Web push (R2) | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Planned, not added |

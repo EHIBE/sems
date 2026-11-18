@@ -372,6 +372,7 @@ The workflow `.github/workflows/tests.yml` runs `composer setup` and then `compo
 | Dependency audits | `composer audit`, `npm audit` | Planned |
 | Frontend unit | `npm test` (`vp test run`) | Wired in `composer ci:check`, after `composer check` and before `composer test`, so the pre-push hook and CI run it. 132 files, no DOM (OI-74) |
 | Browser, E2E, axe | Pest browser, Playwright | Planned, needs approval |
+| Test server deploy | `Jenkinsfile` on `testing` | Wired since SEMS-55. Builds the Docker image and redeploys the QA test server, then waits for `/api/v1/health`. It runs no gate and no test, so a branch reaches `testing` only after the GitHub CI check passes ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md#test-server)) |
 
 After feature tests pass, ask for the full suite to be run with `php artisan test --compact`.
 
