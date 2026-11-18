@@ -12,7 +12,7 @@ pipeline {
         APP_NAME   = 'Scoring and Event Monitoring System'
         APP_ENV    = 'local'
         APP_KEY    = 'base64:8ZSeDPEZM0LTpL+dGZrOSM5bzAz5+EMzciwzB6zit6w='
-        APP_DEBUG  = 'false'
+        APP_DEBUG  = 'true'
         APP_URL = 'https://test.sems-nddu.site/'
         ASSET_URL = 'https://test.sems-nddu.site/'
         APP_LOCALE = 'en'
