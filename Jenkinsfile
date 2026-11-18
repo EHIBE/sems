@@ -6,38 +6,38 @@ pipeline {
         CONTAINER  = 'sems'
         VOLUME     = 'sems-data'
         DATA_DIR   = '/data'
-        HOST_PORT  = '14004'
+        HOST_PORT                    = '14004'
+        HOST_BIND                    = '127.0.0.1'
 
-        // Production-mode application, intentionally served over HTTP for testing.
-        APP_NAME   = 'Scoring and Event Monitoring System'
-        APP_ENV    = 'local'
-        APP_KEY    = 'base64:8ZSeDPEZM0LTpL+dGZrOSM5bzAz5+EMzciwzB6zit6w='
-        APP_DEBUG  = 'true'
-        APP_URL = 'https://test.sems-nddu.site/'
-        ASSET_URL = 'https://test.sems-nddu.site/'
-        APP_LOCALE = 'en'
-        LOG_CHANNEL = 'stack'
-        LOG_LEVEL   = 'info'
+        // QA test server behind the host nginx, which ends TLS and proxies to 127.0.0.1:HOST_PORT.
+        APP_NAME                     = 'Scoring and Event Monitoring System'
+        APP_ENV                      = 'local'
+        APP_KEY                      = credentials('sems-testing-app-key')
+        APP_DEBUG                    = 'false'
+        APP_URL                      = 'https://test.sems-nddu.site'
+        TRUSTED_PROXIES              = '172.16.0.0/12'
+        APP_LOCALE                   = 'en'
+        LOG_CHANNEL                  = 'stack'
+        LOG_LEVEL                    = 'info'
 
-        DB_CONNECTION      = 'mysql'
-        DB_HOST            = 'host.docker.internal'
-        DB_PORT            = '3306'
-        DB_DATABASE        = 'sems-db-testing'
-        DB_FOREIGN_KEYS    = 'true'
-        DB_USERNAME        = 'laravel'
-        DB_PASSWORD        = 'your_database_password'
+        DB_CONNECTION                = 'mysql'
+        DB_HOST                      = 'host.docker.internal'
+        DB_PORT                      = '3306'
+        DB_DATABASE                  = 'sems-db-testing'
+        DB_FOREIGN_KEYS              = 'true'
+        DB_USERNAME                  = 'laravel'
+        DB_PASSWORD                  = credentials('sems-testing-db-password')
 
+        SESSION_DRIVER               = 'database'
+        SESSION_SECURE_COOKIE        = 'true'
+        CACHE_STORE                  = 'database'
+        QUEUE_CONNECTION             = 'database'
+        FILESYSTEM_DISK              = 'local'
+        BROADCAST_CONNECTION         = 'log'
+        MAIL_MAILER                  = 'log'
 
-        SESSION_DRIVER        = 'database'
-        SESSION_SECURE_COOKIE = 'false'
-        CACHE_STORE           = 'database'
-        QUEUE_CONNECTION      = 'database'
-        FILESYSTEM_DISK       = 'local'
-        BROADCAST_CONNECTION  = 'log'
-        MAIL_MAILER           = 'log'
-
-        SEMS_LOCAL_ACCOUNTS_PASSWORD = 'Sems-Live-Testing-2026'
-        SEMS_SUPERADMIN_PASSWORD='iamderick'
+        SEMS_LOCAL_ACCOUNTS_PASSWORD = credentials('sems-testing-local-accounts-password')
+        SEMS_SUPERADMIN_PASSWORD     = credentials('sems-testing-superadmin-password')
         SEMS_SEED_ON_FIRST_BOOT      = 'true'
     }
 
@@ -75,17 +75,17 @@ pipeline {
             steps {
                 sh '''
                     set -eu
-        
+
                     docker rm -f "${CONTAINER}" 2>/dev/null || true
-        
+
                     docker run -d \
                       --name "${CONTAINER}" \
                       --restart unless-stopped \
-                      -p "${HOST_PORT}:80" \
+                      -p "${HOST_BIND}:${HOST_PORT}:80" \
                       -v "${VOLUME}:${DATA_DIR}" \
                       --add-host=host.docker.internal:host-gateway \
                       -e APP_NAME -e APP_ENV -e APP_KEY -e APP_DEBUG \
-                      -e APP_URL -e ASSET_URL -e APP_LOCALE -e LOG_CHANNEL -e LOG_LEVEL \
+                      -e APP_URL -e TRUSTED_PROXIES -e APP_LOCALE -e LOG_CHANNEL -e LOG_LEVEL \
                       -e DB_CONNECTION -e DB_HOST -e DB_PORT \
                       -e DB_DATABASE -e DB_USERNAME -e DB_PASSWORD \
                       -e DB_FOREIGN_KEYS \
@@ -127,11 +127,11 @@ pipeline {
 
     post {
         success {
-            echo 'SEMS HTTP testing deployment succeeded.'
+            echo 'SEMS testing deployment succeeded.'
         }
         failure {
             echo 'SEMS testing deployment failed.'
-            sh 'docker logs --tail 200 sems 2>/dev/null || true'
+            sh 'docker logs --tail 200 "${CONTAINER}" 2>/dev/null || true'
         }
     }
 }
