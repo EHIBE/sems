@@ -4,31 +4,19 @@ declare(strict_types=1);
 
 namespace App\Features\PublicRanking\Actions;
 
-use App\Features\Directory\Contracts\CategoryList;
-use App\Features\Directory\Contracts\TeamList;
-use App\Features\Directory\DTOs\TeamData;
 use App\Features\Editions\Contracts\CurrentEdition;
 use App\Features\Editions\DTOs\EditionData;
-use App\Features\PublicRanking\Actions\Engines\RefreshDirectoryIdentity;
 use App\Features\PublicRanking\DTOs\PublishedSnapshotData;
 use App\Features\PublicRanking\DTOs\ReleaseResultData;
 use App\Features\PublicRanking\Enums\ReleaseOutcome;
 use App\Features\PublicRanking\Exceptions\SnapshotConflictException;
-use App\Features\PublicRanking\Exceptions\SnapshotWriteException;
-use App\Features\PublicRanking\Models\Queries\PublicSnapshotLocator;
 use App\Features\PublicRanking\Policies\PublicRankingAccess;
 use App\Features\PublicRanking\Support\PublicRankingAuthorizer;
-use App\Features\PublicRanking\Support\SnapshotDelivery;
-use App\Features\PublicRanking\Support\SnapshotPublisher;
-use App\Features\Standings\Contracts\StandingsQuery;
-use App\Features\Standings\DTOs\StandingsData;
-use App\Features\Standings\Enums\StandingView;
+use App\Features\PublicRanking\Support\SnapshotRepublisher;
 use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\RequiresAbility;
 use App\Shared\Support\Clock;
-use Carbon\CarbonImmutable;
-use Illuminate\Contracts\Debug\ExceptionHandler;
-use Illuminate\Database\Connection;
+use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\UniqueConstraintViolationException;
 
 #[RequiresAbility(PublicRankingAccess::RELEASE_ABILITY)]
@@ -37,15 +25,8 @@ final readonly class RepublishSnapshotAction
     public function __construct(
         private PublicRankingAuthorizer $authorizer,
         private CurrentEdition $editions,
-        private PublicSnapshotLocator $snapshots,
-        private StandingsQuery $standings,
-        private TeamList $teams,
-        private CategoryList $categories,
-        private RefreshDirectoryIdentity $identity,
-        private SnapshotPublisher $publisher,
-        private SnapshotDelivery $delivery,
-        private Connection $database,
-        private ExceptionHandler $exceptions,
+        private SnapshotRepublisher $republisher,
+        private ConnectionInterface $database,
         private Clock $clock,
     ) {}
 
@@ -63,7 +44,7 @@ final readonly class RepublishSnapshotAction
 
         try {
             /** @var PublishedSnapshotData|null $snapshot */
-            $snapshot = $this->database->transaction(fn (): ?PublishedSnapshotData => $this->republish($actor, $edition, $reason, $now));
+            $snapshot = $this->database->transaction(fn (): ?PublishedSnapshotData => $this->republisher->republish($actor, $edition, $reason, $now));
         } catch (UniqueConstraintViolationException $uniqueConstraintViolationException) {
             throw SnapshotConflictException::releasedMeanwhile($edition->id, $uniqueConstraintViolationException);
         }
@@ -72,63 +53,6 @@ final readonly class RepublishSnapshotAction
             return ReleaseResultData::idle();
         }
 
-        $this->database->afterCommit(fn () => $this->deliver($snapshot, $now));
-
         return new ReleaseResultData(ReleaseOutcome::Republished, $edition->id, $snapshot->version, 0);
-    }
-
-    private function republish(ActorData $actor, EditionData $edition, string $reason, CarbonImmutable $now): ?PublishedSnapshotData
-    {
-        $latest = $this->snapshots->newest($edition->id);
-        $released = $this->standings->latest($edition->id, StandingView::Released);
-
-        if (! $latest instanceof PublishedSnapshotData || ! $released instanceof StandingsData) {
-            return null;
-        }
-
-        if ($this->snapshots->lockedNewestVersion($edition->id) !== $latest->version) {
-            throw SnapshotConflictException::releasedMeanwhile($edition->id);
-        }
-
-        $refreshed = $this->identity->execute($released, $this->teamsById(), $this->categoryNames());
-
-        return $this->publisher->store($actor, $edition, $refreshed, $now, false, 0, $reason);
-    }
-
-    private function deliver(PublishedSnapshotData $snapshot, CarbonImmutable $now): void
-    {
-        try {
-            $this->delivery->deliver($snapshot, 0, $now);
-        } catch (SnapshotWriteException $snapshotWriteException) {
-            $this->exceptions->report($snapshotWriteException);
-        }
-    }
-
-    /**
-     * @return array<int, TeamData>
-     */
-    private function teamsById(): array
-    {
-        $byId = [];
-
-        foreach ($this->teams->all() as $team) {
-            $byId[$team->id] = $team;
-        }
-
-        return $byId;
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    private function categoryNames(): array
-    {
-        $names = [];
-
-        foreach ($this->categories->all() as $category) {
-            $names[$category->id] = $category->name;
-        }
-
-        return $names;
     }
 }
