@@ -43,4 +43,17 @@ final readonly class CurtainData
             && $this->message === $other->message
             && $this->revealAt?->getTimestamp() === $other->revealAt?->getTimestamp();
     }
+
+    /**
+     * @return array{mode: string, headline: string, message: string|null, reveal_at: string|null}
+     */
+    public function auditValues(): array
+    {
+        return [
+            'mode' => $this->mode->value,
+            'headline' => $this->headline,
+            'message' => $this->message,
+            'reveal_at' => $this->revealAt?->utc()->toIso8601String(),
+        ];
+    }
 }
