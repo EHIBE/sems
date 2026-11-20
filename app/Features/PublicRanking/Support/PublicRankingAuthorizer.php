@@ -27,13 +27,40 @@ final readonly class PublicRankingAuthorizer
             return;
         }
 
+        $this->deny($actor, AuditSubject::Release, PublicRankingAccess::RELEASE_ABILITY);
+
+        throw ForbiddenException::forRelease();
+    }
+
+    public function authorizeCurtain(ActorData $actor): void
+    {
+        if ($this->gate->forUser($actor)->allows('curtain', PublishedSnapshot::class)) {
+            return;
+        }
+
+        $this->deny($actor, AuditSubject::StandingsCurtain, PublicRankingAccess::CURTAIN_ABILITY);
+
+        throw ForbiddenException::forCurtain();
+    }
+
+    public function authorizeReveal(ActorData $actor): void
+    {
+        if ($this->gate->forUser($actor)->allows('reveal', PublishedSnapshot::class)) {
+            return;
+        }
+
+        $this->deny($actor, AuditSubject::StandingsCurtain, PublicRankingAccess::REVEAL_ABILITY);
+
+        throw ForbiddenException::forCurtain();
+    }
+
+    private function deny(ActorData $actor, AuditSubject $subject, string $ability): void
+    {
         $this->audit->execute(new AuditEntryData(
             action: AuditAction::AuthDenied,
             actor: $actor,
-            subject: AuditSubject::Release,
-            reason: PublicRankingAccess::RELEASE_ABILITY,
+            subject: $subject,
+            reason: $ability,
         ));
-
-        throw ForbiddenException::forRelease();
     }
 }
