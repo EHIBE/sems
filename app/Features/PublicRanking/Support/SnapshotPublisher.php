@@ -9,6 +9,7 @@ use App\Features\PublicRanking\Actions\Engines\SnapshotBuilder;
 use App\Features\PublicRanking\DTOs\PublishedSnapshotData;
 use App\Features\PublicRanking\DTOs\SnapshotInput;
 use App\Features\PublicRanking\Models\PublishedSnapshot;
+use App\Features\PublicRanking\Models\Queries\StandingsCurtainQuery;
 use App\Features\Standings\DTOs\StandingsData;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditEntryData;
@@ -25,6 +26,7 @@ final readonly class SnapshotPublisher
         private PublicSnapshotSettings $settings,
         private AuditRecorder $audit,
         private Branding $branding,
+        private StandingsCurtainQuery $curtains,
     ) {}
 
     public function store(
@@ -49,6 +51,7 @@ final readonly class SnapshotPublisher
             noteHours: $this->settings->correctionNoteHours,
             timezone: $this->settings->timezone,
             tabulatorLabel: $this->branding->panelLabel('tabulator'),
+            curtain: $this->curtains->forEdition($edition->id),
         ));
 
         $snapshot = PublishedSnapshot::query()->create([
