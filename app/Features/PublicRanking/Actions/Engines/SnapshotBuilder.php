@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Features\PublicRanking\Actions\Engines;
 
+use App\Features\PublicRanking\DTOs\CurtainData;
 use App\Features\PublicRanking\DTOs\SnapshotInput;
+use App\Features\PublicRanking\Enums\CurtainMode;
 use App\Features\Standings\DTOs\EventRankData;
 use App\Features\Standings\DTOs\StandingEventData;
 use App\Features\Standings\DTOs\StandingRowData;
@@ -12,10 +14,11 @@ use App\Features\Standings\DTOs\StandingRowData;
 /**
  * @phpstan-type RankLine array{rank: int, code: string}
  * @phpstan-type TeamLine array{code: string, name: string, squad_name: string, colors: array{fill: string|null, text: string|null, outline: string|null}}
- * @phpstan-type StandingLine array{rank: int, team: TeamLine, points: float, score_percent?: float, gold: int, silver: int, bronze: int, events_counted: int, tied: bool}
+ * @phpstan-type StandingLine array{rank: int, team: TeamLine|null, points: float, score_percent?: float, gold: int, silver: int, bronze: int, events_counted: int, tied: bool}
  * @phpstan-type RecentLine array{event: string, category: string, ranks: list<RankLine>, released_at: string, corrected: bool, previous_ranks: list<RankLine>}
  * @phpstan-type HistoryLine array{day: string, points: list<array{code: string, points: float}>}
- * @phpstan-type SnapshotPayload array{schema_version: int, edition: array{id: int, name: string, year: int}, generated_at: string, version: int, final: bool, scoring_method?: string, standings: list<StandingLine>, recent: list<RecentLine>, history: list<HistoryLine>, notes: list<string>}
+ * @phpstan-type CurtainLine array{mode: string, headline: string, message: string|null, reveal_at: string|null}
+ * @phpstan-type SnapshotPayload array{schema_version: int, edition: array{id: int, name: string, year: int}, generated_at: string, version: int, final: bool, scoring_method?: string, standings: list<StandingLine>, recent: list<RecentLine>, history: list<HistoryLine>, notes: list<string>, curtain?: CurtainLine}
  */
 final readonly class SnapshotBuilder
 {
@@ -43,12 +46,49 @@ final readonly class SnapshotBuilder
             $head['scoring_method'] = $input->standings->method->value;
         }
 
+        $curtain = $input->curtain;
+
+        if (! $curtain instanceof CurtainData) {
+            return $head + [
+                'standings' => array_values(array_map($this->standing(...), $input->standings->rows)),
+                'recent' => $this->recent($input),
+                'history' => $percentage ? [] : $this->history($input),
+                'notes' => $this->notes($input->standings->rows, $percentage ? self::PERCENTAGE_TIE_NOTE : self::TIE_NOTE, $input->tabulatorLabel),
+            ];
+        }
+
         return $head + [
-            'standings' => array_values(array_map($this->standing(...), $input->standings->rows)),
+            'standings' => $curtain->mode === CurtainMode::Anonymous ? $this->anonymous($input->standings->rows) : [],
             'recent' => $this->recent($input),
-            'history' => $percentage ? [] : $this->history($input),
-            'notes' => $this->notes($input->standings->rows, $percentage ? self::PERCENTAGE_TIE_NOTE : self::TIE_NOTE, $input->tabulatorLabel),
+            'history' => [],
+            'notes' => [],
+            'curtain' => [
+                'mode' => $curtain->mode->value,
+                'headline' => $curtain->headline,
+                'message' => $curtain->message,
+                'reveal_at' => $curtain->revealAt?->setTimezone($input->timezone)->toIso8601String(),
+            ],
         ];
+    }
+
+    /**
+     * @param  array<int, StandingRowData>  $rows
+     * @return list<StandingLine>
+     */
+    private function anonymous(array $rows): array
+    {
+        $lines = [];
+
+        foreach ($rows as $row) {
+            $line = $this->standing($row);
+            $line['team'] = null;
+            $lines[] = $line;
+        }
+
+        usort($lines, static fn (array $left, array $right): int => [$left['rank'], $right['points'], $right['gold'], $right['silver'], $right['bronze'], $right['events_counted']]
+            <=> [$right['rank'], $left['points'], $left['gold'], $left['silver'], $left['bronze'], $left['events_counted']]);
+
+        return $lines;
     }
 
     /**

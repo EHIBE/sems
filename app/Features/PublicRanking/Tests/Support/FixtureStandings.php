@@ -8,6 +8,7 @@ use App\Features\Editions\DTOs\EditionData;
 use App\Features\Editions\Enums\EditionKind;
 use App\Features\Editions\Enums\EditionStatus;
 use App\Features\Editions\Enums\OverallScoringMethod;
+use App\Features\PublicRanking\DTOs\CurtainData;
 use App\Features\PublicRanking\DTOs\SnapshotInput;
 use App\Features\Standings\DTOs\EventRankData;
 use App\Features\Standings\DTOs\StandingEventData;
@@ -129,6 +130,7 @@ final class FixtureStandings
         bool $final = false,
         int $recentLimit = 20,
         int $noteHours = 24,
+        ?CurtainData $curtain = null,
     ): SnapshotInput {
         return new SnapshotInput(
             standings: $standings,
@@ -140,6 +142,7 @@ final class FixtureStandings
             noteHours: $noteHours,
             timezone: 'Asia/Manila',
             tabulatorLabel: 'COA',
+            curtain: $curtain,
         );
     }
 
