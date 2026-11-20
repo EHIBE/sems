@@ -14,6 +14,11 @@ final class ForbiddenException extends ProblemException
         return new self('You are not allowed to run the public release.');
     }
 
+    public static function forCurtain(): self
+    {
+        return new self('You are not allowed to hide or reveal the public standings.');
+    }
+
     public function problemType(): ProblemType
     {
         return ProblemType::Forbidden;
