@@ -91,6 +91,7 @@ Legend: C create, R read, U update, D delete (soft), X execute a named action, `
 | Judge unlock | - | request | X | - | - | - | - |
 | Final deliberation: start, record and remove deductions, finalize (D79) | - | - | X (`standings.deliberate`), R (deductions and reasons on the dashboard widget and the consolidation board) | - | - | - | - (adjusted totals only, after Finalize, in released standings, D85) |
 | Additions: record, record a daily ranking, remove (D87) | - | - | X (`standings.award`), R (the Additions page, the board Additions row, the standings Additions column) | - | - | - | - (totals only, in released standings, D89) |
+| Standings curtain: hide, edit, reveal the public standings (D101) | R (the release status line, D107) | - | X (`publicranking.curtain`, `publicranking.reveal`), R (the Public standings page) | R (the release status line, D107) | - | - | - (sees the curtain or the anonymous lanes) |
 | Standings, official | R | R | R | R | - | - | R (released only) |
 | Standings, projected | R | R | R | R | - | - | - |
 | Public snapshot (released data) | R | R | R | R | R | R | R |
@@ -131,6 +132,7 @@ Only `tabulator` can approve, reject, correct, lock, reopen or unlock. Verificat
 | Confirm a forfeit or no show as official | `tabulator` |
 | Start the final deliberation, record or remove a deduction, finalize the deliberation (D79) | `tabulator` (ability `standings.deliberate`). Every other role, the system actor and a guest are refused, and the refusal is audited as `auth.denied` with the subject `deliberation`. Finalized is permanent: nobody reopens it |
 | Record an addition, record a daily ranking, remove an addition (D87) | `tabulator` (ability `standings.award`). Every other role, the system actor and a guest are refused, and the refusal is audited as `auth.denied` with the subject `addition`. After Finalize nobody changes an addition (D88) |
+| Hide the public standings behind a curtain, edit the curtain, reveal the standings (D101, D103) | `tabulator` (abilities `publicranking.curtain` and `publicranking.reveal`). The system actor holds `publicranking.reveal` only for the scheduled reveal in `sems:release-due`, and only once `reveal_at` has passed. Every other role, the system actor on a hide and a guest are refused, and the refusal is audited as `auth.denied` with the subject `standings_curtain` |
 | Report a forfeit | `volunteer`, `organizer`. As built only `volunteer` can: `ForfeitReportPolicy::report` and the only entry point, the volunteer API, admit volunteers (OI-82) |
 | Disqualify an entry | `tabulator` |
 | Create or deactivate staff accounts | `admin` (and `super_admin`). Only a `super_admin` creates, changes or deactivates a `super_admin`, and never the last active one (D57) |

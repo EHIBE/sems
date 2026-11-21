@@ -24,7 +24,7 @@ This section is engineering guidance, not legal advice. NDDU's data protection o
 | ID | Rule |
 |---|---|
 | PRV-01 | Collect only what a feature needs. No birth dates, addresses or contact numbers for participants. No grades, health or government ID numbers |
-| PRV-02 | The public pages show department standings and, since SEMS-45 (D64), the event schedule (`/schedule`: date, time, event, category, venue and the entered teams). No personal data, no judge identities, no volunteer names, no photos (FR-PUB-012). `participant_names` stays hidden on both pages (PUB-09). Whether placement names may ever appear is OI-15 |
+| PRV-02 | The public pages show department standings and, since SEMS-45 (D64), the event schedule (`/schedule`: date, time, event, category, venue and the entered teams). No personal data, no judge identities, no volunteer names, no photos (FR-PUB-012). `participant_names` stays hidden on both pages (PUB-09). Whether placement names may ever appear is OI-15. Since SEMS-56 the standings curtain adds only the tabulator's headline, message and reveal time to the public document, and never who hid or revealed it (PUB-10) |
 | PRV-03 | Participant rosters are not collected unless SSG supplies them (OI-40). `event_entries.participant_names` exists but stays empty by default |
 | PRV-04 | Participant photos (faces) are not collected. Score-sheet photos are collected because they are the audit evidence (FR-VOL-006, FR-VER-004) |
 | PRV-05 | Judge PINs and passwords are hashed. Secrets, tokens and PINs are never logged ([17-security.md](17-security.md)) |
