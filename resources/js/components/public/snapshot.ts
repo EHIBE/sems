@@ -1,5 +1,6 @@
 import type {
     ColorTokens,
+    Curtain,
     HistoryDay,
     HistoryPoint,
     Team,
@@ -123,12 +124,16 @@ function parseScoringMethod(value: unknown): ScoringMethod | null {
     return value === 'accumulated' || value === 'percentage' ? value : null;
 }
 
-function parseRow(value: unknown): StandingRow | null {
+function parseRow(value: unknown, anonymous: boolean): StandingRow | null {
     if (!isRecord(value)) {
         return null;
     }
 
-    const team = parseTeam(value.team ?? value.department);
+    if (anonymous && value.team !== null) {
+        return null;
+    }
+
+    const team = anonymous ? null : parseTeam(value.team ?? value.department);
     const rank = whole(value, 'rank');
     const points = finite(value, 'points');
     const scorePercent = optionalFinite(value, 'score_percent');
@@ -139,7 +144,7 @@ function parseRow(value: unknown): StandingRow | null {
     const tied = flag(value, 'tied');
 
     if (
-        team === null ||
+        (team === null && !anonymous) ||
         rank === null ||
         points === null ||
         scorePercent === undefined ||
@@ -277,6 +282,33 @@ function parseNotes(value: unknown): string[] | null {
     return parseList(value, (item) => (typeof item === 'string' ? item : null));
 }
 
+function parseCurtain(value: unknown): Curtain | null | undefined {
+    if (value === undefined || value === null) {
+        return null;
+    }
+
+    if (!isRecord(value)) {
+        return undefined;
+    }
+
+    const mode = value.mode;
+    const headline = text(value, 'headline');
+    const message = nullableText(value, 'message');
+    const revealAt = nullableText(value, 'reveal_at');
+
+    if (
+        (mode !== 'curtain' && mode !== 'anonymous') ||
+        headline === null ||
+        message === undefined ||
+        revealAt === undefined ||
+        (revealAt !== null && !isMoment(revealAt))
+    ) {
+        return undefined;
+    }
+
+    return { mode, headline, message, reveal_at: revealAt };
+}
+
 export function parseSnapshot(value: unknown): Snapshot | null {
     if (!isRecord(value) || !isRecord(value.edition)) {
         return null;
@@ -288,7 +320,16 @@ export function parseSnapshot(value: unknown): Snapshot | null {
     const version = whole(value, 'version');
     const final = flag(value, 'final');
     const method = parseScoringMethod(value.scoring_method);
-    const standings = parseList(value.standings, parseRow);
+    const curtain = parseCurtain(value.curtain);
+
+    if (curtain === undefined) {
+        return null;
+    }
+
+    const anonymous = curtain?.mode === 'anonymous';
+    const standings = parseList(value.standings, (item) =>
+        parseRow(item, anonymous),
+    );
     const recent = parseList(value.recent, parseRecent);
     const notes = parseNotes(value.notes);
 
@@ -320,10 +361,14 @@ export function parseSnapshot(value: unknown): Snapshot | null {
         version,
         final,
         scoring_method: method,
-        standings,
+        standings: curtain?.mode === 'curtain' ? [] : standings,
         recent,
-        history: parseList(value.history, parseHistoryDay) ?? [],
-        notes,
+        history:
+            curtain === null
+                ? (parseList(value.history, parseHistoryDay) ?? [])
+                : [],
+        notes: curtain === null ? notes : [],
+        curtain,
     };
 }
 
@@ -380,18 +425,18 @@ export function raceSummary(
     const leaders = rows.filter((row) => row.rank === 1);
     const chaser = rows.find((row) => row.rank !== 1);
 
-    if (leaders.length === 0) {
+    if (leaders.length === 0 || rows.some((row) => row.team === null)) {
         return '';
     }
 
     if (leaders.length > 1) {
-        return `${leaders.map((row) => row.team.squad_name).join(' and ')} are level on ${scoreWithUnit(standingValue(leaders[0], method), method)}.`;
+        return `${leaders.map((row) => row.team?.squad_name).join(' and ')} are level on ${scoreWithUnit(standingValue(leaders[0], method), method)}.`;
     }
 
     const leader = leaders[0];
 
     if (chaser === undefined) {
-        return `${leader.team.squad_name} have ${scoreWithUnit(standingValue(leader, method), method)}.`;
+        return `${leader.team?.squad_name} have ${scoreWithUnit(standingValue(leader, method), method)}.`;
     }
 
     const margin = roundScore(
@@ -400,7 +445,7 @@ export function raceSummary(
     );
     const unit = method === 'percentage' ? 'percentage points' : 'points';
 
-    return `${leader.team.squad_name} lead ${chaser.team.squad_name} by ${formatScore(margin, method)} ${unit}.`;
+    return `${leader.team?.squad_name} lead ${chaser.team?.squad_name} by ${formatScore(margin, method)} ${unit}.`;
 }
 
 export function isFreshRelease(iso: string, nowMs: number): boolean {
@@ -533,18 +578,39 @@ export function movementFor(
     const before: Record<string, number> = {};
 
     for (const row of previous.standings) {
-        before[row.team.code] = row.rank;
+        if (row.team !== null) {
+            before[row.team.code] = row.rank;
+        }
     }
 
     for (const row of current.standings) {
-        const was = before[row.team.code];
+        const was = row.team === null ? undefined : before[row.team.code];
 
-        if (was !== undefined && was !== row.rank) {
+        if (row.team !== null && was !== undefined && was !== row.rank) {
             moved[row.team.code] = was - row.rank;
         }
     }
 
     return moved;
+}
+
+export function revealCountdown(iso: string, nowMs: number): string {
+    const minutes = Math.ceil((Date.parse(iso) - nowMs) / 60_000);
+
+    if (Number.isNaN(minutes) || minutes <= 0) {
+        return 'Revealing shortly';
+    }
+
+    const hours = Math.floor(minutes / 60);
+    const rest = minutes % 60;
+
+    if (hours === 0) {
+        return `In ${plural(rest, 'minute')}`;
+    }
+
+    return rest === 0
+        ? `In ${plural(hours, 'hour')}`
+        : `In ${plural(hours, 'hour')} ${plural(rest, 'minute')}`;
 }
 
 export function ordinal(rank: number): string {

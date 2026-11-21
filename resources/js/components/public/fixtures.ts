@@ -125,6 +125,7 @@ export function snapshotFixture(extra: Partial<Snapshot> = {}): Snapshot {
         ],
         notes: [],
         ...extra,
+        curtain: extra.curtain ?? null,
     };
 }
 
