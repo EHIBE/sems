@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Features\PublicRanking\Actions\HideStandingsAction;
+use App\Features\PublicRanking\DTOs\CurtainData;
+use App\Features\PublicRanking\Enums\CurtainMode;
 use App\Features\PublicRanking\Tests\Support\FixtureStandings;
 use App\Features\PublicRanking\Tests\Support\FrozenClock;
 use App\Features\PublicRanking\Tests\Support\PublicRankingWorld;
@@ -319,3 +322,25 @@ it('registers each widget in its own panels only', function (string $panel, stri
     'status not in organizer' => ['organizer', PublicationReleaseStatusWidget::class, false],
     'status not in tabulator' => ['tabulator', AdminReleaseStatusWidget::class, false],
 ]);
+
+it('warns the publication staff not to post the standings while they are hidden', function (): void {
+    releaseWidgetSignIn(Role::Publication, 'publication');
+    $world = PublicRankingWorld::activeReal();
+    Releases::afterReleasing($world);
+    resolve(HideStandingsAction::class)->execute(
+        Releases::staff('tabulator'),
+        new CurtainData(CurtainMode::Anonymous, 'Who leads?', null, FixtureStandings::at('2026-12-14 08:30:00')),
+    );
+
+    releaseWidget(PublicationReleaseStatusWidget::class)
+        ->assertSee('Public standings')
+        ->assertSee('Hidden (Anonymous)')
+        ->assertSee('Reveal at 14 Dec 2026, 16:30 Manila time. Do not post the standings until they are revealed.');
+});
+
+it('says nothing about a curtain while the standings are shown', function (): void {
+    releaseWidgetSignIn(Role::Publication, 'publication');
+    Releases::afterReleasing(PublicRankingWorld::activeReal());
+
+    releaseWidget(PublicationReleaseStatusWidget::class)->assertDontSee('Public standings');
+});

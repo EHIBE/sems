@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Filament\Components\Widgets;
 
+use App\Features\PublicRanking\DTOs\CurtainData;
 use App\Features\PublicRanking\DTOs\ReleaseOverviewData;
 use App\Features\PublicRanking\Enums\ReleaseFreshness;
 use App\Features\PublicRanking\Models\Queries\ReleaseOverviewQuery;
 use App\Features\PublicRanking\Support\PublicSnapshotSettings;
 use App\Filament\Components\Concerns\ReleaseWidgetAccess;
+use App\Shared\Settings\BrandingLabel;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Filament\Support\Icons\Heroicon;
@@ -68,11 +70,31 @@ abstract class ReleaseStatusWidgetBase extends Widget
             return [$this->rehearsal($overview)];
         }
 
-        return [
+        $rows = [
             $this->lastRelease($overview),
             $this->freshness($overview),
             $this->results($overview),
         ];
+
+        return $overview->curtain instanceof CurtainData ? [$this->curtain($overview->curtain), ...$rows] : $rows;
+    }
+
+    /**
+     * @return ReadingRow
+     */
+    private function curtain(CurtainData $curtain): array
+    {
+        $reveal = $curtain->revealAt instanceof CarbonImmutable
+            ? 'Reveal at '.$curtain->revealAt->setTimezone($this->settings->timezone)->format('j M Y, H:i').' Manila time.'
+            : BrandingLabel::tabulator().' reveals them from the tabulator panel.';
+
+        return $this->row(
+            'Public standings',
+            'Hidden ('.$curtain->mode->getLabel().')',
+            $reveal.' Do not post the standings until they are revealed.',
+            'warning',
+            Heroicon::OutlinedEyeSlash,
+        );
     }
 
     /**
