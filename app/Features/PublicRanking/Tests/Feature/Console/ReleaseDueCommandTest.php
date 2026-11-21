@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Features\PublicRanking\Actions\HideStandingsAction;
+use App\Features\PublicRanking\DTOs\CurtainData;
+use App\Features\PublicRanking\Enums\CurtainMode;
 use App\Features\PublicRanking\Tests\Support\Artisans;
 use App\Features\PublicRanking\Tests\Support\FixtureStandings;
 use App\Features\PublicRanking\Tests\Support\FrozenClock;
@@ -129,4 +132,30 @@ it('fails with a message when the file of an earlier edition cannot be removed',
         ->assertExitCode(1);
 
     expect(file_exists($path))->toBeTrue();
+});
+
+it('reveals the hidden standings once their reveal time has passed, before releasing', function (): void {
+    $path = SnapshotPath::fresh();
+    $clock = FrozenClock::at('2026-12-14 08:00:00');
+    $world = PublicRankingWorld::activeReal();
+    Releases::afterReleasing($world);
+    resolve(HideStandingsAction::class)->execute(
+        Releases::staff('tabulator'),
+        new CurtainData(CurtainMode::Curtain, 'Results at the closing programme', null, FixtureStandings::at('2026-12-14 08:30:00')),
+    );
+
+    Artisans::run('sems:release-due')
+        ->doesntExpectOutputToContain('Revealed the hidden public standings')
+        ->assertExitCode(0);
+
+    expect(Releases::fileDocument($path)['standings'])->toBe([]);
+
+    $clock->advanceSeconds(1800);
+
+    Artisans::run('sems:release-due')
+        ->expectsOutputToContain('Revealed the hidden public standings at their scheduled time.')
+        ->assertExitCode(0);
+
+    expect(Releases::fileDocument($path))->not->toHaveKey('curtain')
+        ->and(Releases::fileDocument($path)['standings'])->toHaveCount(5);
 });

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\PublicRanking\Console;
 
 use App\Features\PublicRanking\Actions\ReleaseDueAction;
+use App\Features\PublicRanking\Actions\RevealStandingsAction;
 use App\Features\PublicRanking\DTOs\ReleaseResultData;
 use App\Features\PublicRanking\Enums\ReleaseOutcome;
 use App\Features\PublicRanking\Exceptions\SnapshotWriteException;
@@ -15,10 +16,14 @@ final class ReleaseDueCommand extends Command
 {
     protected $signature = 'sems:release-due';
 
-    protected $description = 'Publish the final rankings whose release time has passed and rewrite the public snapshot';
+    protected $description = 'Reveal hidden standings whose reveal time has passed, publish the final rankings whose release time has passed and rewrite the public snapshot';
 
-    public function handle(ReleaseDueAction $action): int
+    public function handle(RevealStandingsAction $reveal, ReleaseDueAction $action): int
     {
+        if ($reveal->execute(ActorData::system())) {
+            $this->info('Revealed the hidden public standings at their scheduled time.');
+        }
+
         try {
             $result = $action->execute(ActorData::system());
         } catch (SnapshotWriteException $snapshotWriteException) {
