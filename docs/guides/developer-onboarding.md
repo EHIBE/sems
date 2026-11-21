@@ -91,7 +91,7 @@ Data
 - One `DB::transaction` per multi-step write, with its audit row inside. Events dispatch after commit.
 - Result versions, result entries, verification decisions, locked judge scores, tie decisions and audit rows are append-only. Only the lifecycle columns of `result_versions` move (D26). Standings are recomputed, never edited ([11](../11-verification-and-audit.md)).
 - Every volunteer create (result, forfeit report, photo) takes an `Idempotency-Key` header, stored in `idempotency_keys`. The judge lock is idempotent by its natural key, result versions carry a unique `client_uuid`, and updates send `expected_version_number` and get 409 on a mismatch ([08](../08-api.md)).
-- Scope edition queries by edition. Rehearsal editions never reach the public snapshot or an external channel. Only the release command rebuilds the public snapshot, written atomically. The one exception is D52: a department or category save republishes the active real edition's snapshot with only the identity refreshed, never releasing a result ([14](../14-public-ranking.md)).
+- Scope edition queries by edition. Rehearsal editions never reach the public snapshot or an external channel. Only the release command rebuilds the public snapshot, written atomically. The exceptions are D52, a department or category save republishes the active real edition's snapshot with only the identity refreshed, and D104, a standings curtain hide, edit or reveal republishes the public edition's snapshot the same way; neither ever releases a result ([14](../14-public-ranking.md)).
 
 Security (controls in [17](../17-security.md))
 
