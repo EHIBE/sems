@@ -7,6 +7,7 @@ namespace App\Features\PublicRanking\Actions;
 use App\Features\Editions\DTOs\EditionData;
 use App\Features\PublicRanking\Exceptions\CurtainNotAllowedException;
 use App\Features\PublicRanking\Exceptions\SnapshotConflictException;
+use App\Features\PublicRanking\Models\Queries\PublicSnapshotLocator;
 use App\Features\PublicRanking\Models\Queries\StandingsCurtainQuery;
 use App\Features\PublicRanking\Models\StandingsCurtain;
 use App\Features\PublicRanking\Policies\PublicRankingAccess;
@@ -34,6 +35,7 @@ final readonly class RevealStandingsAction
     public function __construct(
         private PublicRankingAuthorizer $authorizer,
         private StandingsCurtainQuery $curtains,
+        private PublicSnapshotLocator $snapshots,
         private SnapshotRepublisher $republisher,
         private AuditRecorder $audit,
         private ConnectionInterface $database,
@@ -62,6 +64,7 @@ final readonly class RevealStandingsAction
 
     private function reveal(ActorData $actor, EditionData $edition, bool $isScheduled, CarbonImmutable $now): bool
     {
+        $this->snapshots->lockedNewestVersion($edition->id);
         $row = $this->curtains->lockedForEdition($edition->id);
 
         if (! $row instanceof StandingsCurtain) {
