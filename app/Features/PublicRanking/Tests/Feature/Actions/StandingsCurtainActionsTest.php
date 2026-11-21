@@ -10,6 +10,7 @@ use App\Features\PublicRanking\Events\ReleaseCompleted;
 use App\Features\PublicRanking\Exceptions\CurtainNotAllowedException;
 use App\Features\PublicRanking\Exceptions\ForbiddenException;
 use App\Features\PublicRanking\Exceptions\InvalidCurtainException;
+use App\Features\PublicRanking\Exceptions\SnapshotWriteException;
 use App\Features\PublicRanking\Models\StandingsCurtain;
 use App\Features\PublicRanking\Tests\Support\AuditRows;
 use App\Features\PublicRanking\Tests\Support\FailingAuditRecorder;
@@ -23,7 +24,10 @@ use App\Shared\Audit\AuditRecorder;
 use App\Shared\Authorization\ActorData;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Exceptions;
 use Tests\Support\Thrown;
+
+use function Pest\Laravel\get;
 
 afterEach(function (): void {
     SnapshotPath::cleanUp();
@@ -322,4 +326,19 @@ it('rolls back the curtain and its snapshot version when the audit row cannot be
     expect(StandingsCurtain::query()->count())->toBe(0)
         ->and(Releases::snapshotCount())->toBe(1)
         ->and(file_get_contents($path))->toBe($before);
+});
+
+it('withdraws the old file when the masked file cannot be written, so the board falls back to the masked row', function (): void {
+    $path = SnapshotPath::fresh();
+    FrozenClock::at('2026-12-14 08:00:00');
+    Releases::afterReleasing(PublicRankingWorld::activeReal());
+    $tabulator = Releases::staff('tabulator');
+    Releases::failingFile();
+    Exceptions::fake();
+
+    hide($tabulator, curtainOf());
+
+    Exceptions::assertReported(SnapshotWriteException::class);
+    expect(file_exists($path))->toBeFalse()
+        ->and(Releases::decode(get(route('board.standings'))->getContent())['standings'])->toBe([]);
 });

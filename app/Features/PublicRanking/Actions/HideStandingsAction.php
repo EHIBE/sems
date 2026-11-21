@@ -9,6 +9,7 @@ use App\Features\PublicRanking\DTOs\CurtainData;
 use App\Features\PublicRanking\Exceptions\CurtainNotAllowedException;
 use App\Features\PublicRanking\Exceptions\InvalidCurtainException;
 use App\Features\PublicRanking\Exceptions\SnapshotConflictException;
+use App\Features\PublicRanking\Models\Queries\PublicSnapshotLocator;
 use App\Features\PublicRanking\Models\Queries\StandingsCurtainQuery;
 use App\Features\PublicRanking\Models\StandingsCurtain;
 use App\Features\PublicRanking\Policies\PublicRankingAccess;
@@ -35,6 +36,7 @@ final readonly class HideStandingsAction
     public function __construct(
         private PublicRankingAuthorizer $authorizer,
         private StandingsCurtainQuery $curtains,
+        private PublicSnapshotLocator $snapshots,
         private SnapshotRepublisher $republisher,
         private AuditRecorder $audit,
         private ConnectionInterface $database,
@@ -63,6 +65,7 @@ final readonly class HideStandingsAction
 
     private function hide(ActorData $actor, EditionData $edition, CurtainData $curtain, CarbonImmutable $now): bool
     {
+        $this->snapshots->lockedNewestVersion($edition->id);
         $existing = $this->curtains->lockedForEdition($edition->id);
         $before = $existing instanceof StandingsCurtain ? $this->curtains->data($existing) : null;
 
@@ -77,7 +80,7 @@ final readonly class HideStandingsAction
             'reveal_at' => $curtain->revealAt,
         ]);
 
-        $snapshot = $this->republisher->republish($actor, $edition, $before instanceof CurtainData ? self::UPDATED_REASON : self::HIDDEN_REASON, $now);
+        $snapshot = $this->republisher->republish($actor, $edition, $before instanceof CurtainData ? self::UPDATED_REASON : self::HIDDEN_REASON, $now, true);
 
         $this->audit->execute(new AuditEntryData(
             action: $before instanceof CurtainData ? AuditAction::StandingsCurtainUpdated : AuditAction::StandingsHidden,
