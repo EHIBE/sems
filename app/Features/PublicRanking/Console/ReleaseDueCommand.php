@@ -11,6 +11,8 @@ use App\Features\PublicRanking\Enums\ReleaseOutcome;
 use App\Features\PublicRanking\Exceptions\SnapshotWriteException;
 use App\Shared\Authorization\ActorData;
 use Illuminate\Console\Command;
+use Illuminate\Contracts\Debug\ExceptionHandler;
+use Throwable;
 
 final class ReleaseDueCommand extends Command
 {
@@ -18,10 +20,15 @@ final class ReleaseDueCommand extends Command
 
     protected $description = 'Reveal hidden standings whose reveal time has passed, publish the final rankings whose release time has passed and rewrite the public snapshot';
 
-    public function handle(RevealStandingsAction $reveal, ReleaseDueAction $action): int
+    public function handle(RevealStandingsAction $reveal, ReleaseDueAction $action, ExceptionHandler $exceptions): int
     {
-        if ($reveal->execute(ActorData::system())) {
-            $this->info('Revealed the hidden public standings at their scheduled time.');
+        try {
+            if ($reveal->execute(ActorData::system())) {
+                $this->info('Revealed the hidden public standings at their scheduled time.');
+            }
+        } catch (Throwable $throwable) {
+            $exceptions->report($throwable);
+            $this->error('The scheduled reveal failed and runs again next minute: '.$throwable->getMessage());
         }
 
         try {

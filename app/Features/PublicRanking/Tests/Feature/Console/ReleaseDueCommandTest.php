@@ -5,14 +5,18 @@ declare(strict_types=1);
 use App\Features\PublicRanking\Actions\HideStandingsAction;
 use App\Features\PublicRanking\DTOs\CurtainData;
 use App\Features\PublicRanking\Enums\CurtainMode;
+use App\Features\PublicRanking\Models\StandingsCurtain;
 use App\Features\PublicRanking\Tests\Support\Artisans;
+use App\Features\PublicRanking\Tests\Support\FailingAuditRecorder;
 use App\Features\PublicRanking\Tests\Support\FixtureStandings;
 use App\Features\PublicRanking\Tests\Support\FrozenClock;
 use App\Features\PublicRanking\Tests\Support\PublicRankingWorld;
 use App\Features\PublicRanking\Tests\Support\Releases;
 use App\Features\PublicRanking\Tests\Support\SnapshotPath;
+use App\Shared\Audit\AuditRecorder;
 use Database\Factories\EditionFactory;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Exceptions;
 
 afterEach(function (): void {
     SnapshotPath::cleanUp();
@@ -158,4 +162,26 @@ it('reveals the hidden standings once their reveal time has passed, before relea
 
     expect(Releases::fileDocument($path))->not->toHaveKey('curtain')
         ->and(Releases::fileDocument($path)['standings'])->toHaveCount(5);
+});
+
+it('reports a failed scheduled reveal and still runs the release', function (): void {
+    SnapshotPath::fresh();
+    $clock = FrozenClock::at('2026-12-14 08:00:00');
+    $world = PublicRankingWorld::activeReal();
+    Releases::afterReleasing($world);
+    resolve(HideStandingsAction::class)->execute(
+        Releases::staff('tabulator'),
+        new CurtainData(CurtainMode::Curtain, 'Results at the closing programme', null, FixtureStandings::at('2026-12-14 08:30:00')),
+    );
+    $clock->advanceSeconds(3600);
+    app()->instance(AuditRecorder::class, new FailingAuditRecorder);
+    Exceptions::fake();
+
+    Artisans::run('sems:release-due')
+        ->expectsOutputToContain('The scheduled reveal failed and runs again next minute')
+        ->expectsOutputToContain('Nothing to release.')
+        ->assertExitCode(0);
+
+    Exceptions::assertReported(RuntimeException::class);
+    expect(StandingsCurtain::query()->count())->toBe(1);
 });
