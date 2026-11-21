@@ -241,6 +241,21 @@ Tests added by SEMS-52 for COA additions (D87 to D96):
 | `tests/AccessMatrix/AccessMatrix.php` | The row `standings.award` |
 
 Not tested: the MySQL check constraints of `additions` run only on MySQL (the Actions enforce the same rules), and a release run that carries the additions end to end (the Released view is tested at the Action and builder level, OI-190).
+
+Standings curtain (SEMS-56):
+
+| Test | What it proves |
+|---|---|
+| `app/Features/PublicRanking/Tests/Unit/Engines/SnapshotBuilderTest.php` | With no curtain the document is unchanged. Curtain: the exact top-level keys with `curtain` last, empty `standings`, `history` and `notes`, `recent` kept, the reveal time in Manila time. Anonymous: the exact standing keys with `team` null and no code, name, squad name or colour in `standings`, tied rows ordered by numbers and not by team code, `score_percent` kept in a percentage edition |
+| `app/Features/PublicRanking/Tests/Feature/Actions/StandingsCurtainActionsTest.php` | Hide in both modes stores a new version, writes the file, sends no `ReleaseCompleted` and writes `standings.hidden` and `release.run` rows. The same values store nothing, an edit writes `standings.curtain_updated` with before and after. A release while hidden stays masked, the closed-edition final snapshot stays hidden until the reveal, a curtain saved before the first release applies to it. Reveal now restores the full standings, a reveal of shown standings is refused, the system reveals only once `reveal_at` has passed and never without one. Every other role (and the system on a hide) is refused with `auth.denied`, every copy limit and a past reveal time is refused, a rehearsal-only setup is refused, and a failing audit write rolls back the row and the version |
+| `app/Features/PublicRanking/Tests/Feature/Console/ReleaseDueCommandTest.php` | `sems:release-due` reveals a due curtain before releasing, and leaves a curtain alone before its time |
+| `app/Features/PublicRanking/Tests/Feature/Http/StandingsCurtainHttpTest.php` | `/board/standings.json`, `/api/v1/public/standings` and the `snapshot` prop of `/` carry the same masked payload with no cookie, in both modes; the ETag changes on the hide and the reveal; a shown document has no `curtain` key |
+| `app/Filament/Tabulator/Tests/Pages/PublicStandingsPageTest.php` | Hide from the page with the default headline, trimmed text and a Manila reveal time stored in UTC; the hidden state and Reveal now; a refusal as a notification; HTML-looking text escaped; no action without a public edition; the page refused to every other role; six changes a minute |
+| `app/Filament/Tests/PublicRanking/ReleaseWidgetsTest.php` | The publication release status warns while hidden and says nothing while shown |
+| `resources/js/components/public/StandingsCurtain.test.ts` | The parser reads all three shapes and refuses a null team without an anonymous curtain, a team in anonymous standings and a malformed curtain; `isNewer` takes a hide and a reveal; the countdown in minutes and "Revealing shortly"; the curtain on the page with escaped text and no lanes; mystery bibs with no code, name or colour |
+| `app/Features/Audit/Tests/Unit/AuditCatalogueTest.php`, `tests/AccessMatrix/AccessMatrix.php` | The three audit actions and the subject; the rows `publicranking.curtain` and `publicranking.reveal` (tabulator only) |
+
+Not tested: the race between a hide and a release, which needs MySQL (OI-199), and a real browser on the venue TV.
 ## Architecture tests
 
 | Test | Rule |
