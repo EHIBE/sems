@@ -131,7 +131,7 @@ it('keeps the standing rows in the order the standings gave them', function (): 
 
     $payload = new SnapshotBuilder()->execute(FixtureStandings::input($standings));
 
-    expect(array_map(static fn (array $row): string => $row['team']['code'], $payload['standings']))->toBe(['CEAT', 'BC', 'CHS']);
+    expect(array_map(static fn (array $row): string => $row['team']['code'] ?? '', $payload['standings']))->toBe(['CEAT', 'BC', 'CHS']);
 });
 
 it('lists at most the recent limit, the most recently released first', function (): void {
