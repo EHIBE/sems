@@ -10,6 +10,11 @@ use App\Shared\Core\Problems\ProblemType;
 
 final class InvalidCurtainException extends ProblemException
 {
+    public static function mode(): self
+    {
+        return new self('Choose Curtain or Anonymous.', ['field' => 'mode']);
+    }
+
     public static function headline(): self
     {
         return new self(sprintf('The headline must be one line of %d to %d characters.', CurtainData::HEADLINE_MIN_LENGTH, CurtainData::HEADLINE_MAX_LENGTH), ['field' => 'headline']);
