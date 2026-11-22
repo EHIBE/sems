@@ -11,6 +11,7 @@ final readonly class ActorData
         public ?int $id,
         public ?Role $role,
         public string $name,
+        public ?int $impersonatorId = null,
     ) {}
 
     public static function system(): self
@@ -23,5 +24,14 @@ final readonly class ActorData
         return $this->kind === ActorKind::User
             && $this->role instanceof Role
             && (in_array($this->role, $roles, true) || ($this->role === Role::SuperAdmin && in_array(Role::Admin, $roles, true)));
+    }
+
+    public function impersonatedBy(?int $impersonatorId): self
+    {
+        if ($this->kind !== ActorKind::User || $impersonatorId === $this->id) {
+            return $this;
+        }
+
+        return new self($this->kind, $this->id, $this->role, $this->name, $impersonatorId);
     }
 }
