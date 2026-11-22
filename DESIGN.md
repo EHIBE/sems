@@ -456,7 +456,7 @@ A rehearsal edition is marked once per surface by a diagonally hatched band. In 
 
 ### View as banner (SEMS-57)
 
-While a super administrator views SEMS as another staff account (D112), a solid ink bar (`plate`, `#111827`) 3.25rem tall is fixed at the top of every panel page, the wrong panel page and the error pages, with a 1 px gold (`lead`) bottom rule. It is not a rehearsal marker and carries no hatching. White text, an inline eye icon, "Viewing as <name> (<role label>)" and one gold button, "Return to <impersonator name>" (`lead` with `lead-ink`, 44 px high, 2 px white focus ring). Gold appears only on Return. Under 40rem the role and the impersonator name hide and the button reads "Return". The bar is the first focusable element, never dismissible, hidden in print, and uses no script.
+While a super administrator views SEMS as another staff account (D112), a solid ink bar (`plate`, `#111827`) 3.25rem tall is fixed at the top of every panel page, the wrong panel page and the error pages, with a 1 px gold (`lead`) bottom rule. It is not a rehearsal marker and carries no hatching. On the left, the incognito icon in a round translucent badge, "Viewing as" in 75% white, the name in bold and the role label in a translucent pill; on the right, one gold button with a back arrow, "Return to <impersonator name>" (`lead` with `lead-ink`, 44 px high, 2 px white focus ring). Gold appears only on Return. Under 40rem the role and the impersonator name hide and the button reads "Return". The bar is the first focusable element, never dismissible, hidden in print, and uses no script.
 
 ### Error and wrong panel pages (SEMS-57)
 
