@@ -6,7 +6,7 @@
 | Answers | Who decides what. What to check at T minus 1 day and T minus 2 hours. What to do for each incident. When to declare a fallback. What the paper kit holds |
 | Owns IDs | Incidents `INC-01` to `INC-12`, checks `CHK-01` to `CHK-07` |
 | Related | [22-risks-and-contingencies.md](22-risks-and-contingencies.md) (fallback ladder), [20-testing.md](20-testing.md) (the seven hand-checked flows), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [24-training-and-handover.md](24-training-and-handover.md) |
-| Status | Commands checked against the code 2026-11-01, the demo data section and commands added in SEMS-17, the overall scoring section and the paper kit tally added in SEMS-18 (2026-11-02), the department save row added in SEMS-19 (2026-11-03), the role values, the branding seed and the super administrator added in SEMS-33 (2026-11-09), volunteers under COA in INC-10 and the demo data in SEMS-44 (2026-11-12), the final deliberation in SEMS-51 (2026-11-15), additions in SEMS-52 (2026-11-18). **No step has been rehearsed on a host.** Names and phone numbers are filled in before the event. History in [30-change-log.md](30-change-log.md) sections L, M, N and O |
+| Status | Commands checked against the code 2026-11-01, the demo data section and commands added in SEMS-17, the overall scoring section and the paper kit tally added in SEMS-18 (2026-11-02), the department save row added in SEMS-19 (2026-11-03), the role values, the branding seed and the super administrator added in SEMS-33 (2026-11-09), volunteers under COA in INC-10 and the demo data in SEMS-44 (2026-11-12), the final deliberation in SEMS-51 (2026-11-15), additions in SEMS-52 (2026-11-18), View as another staff account and the wrong panel page updated 2026-11-22 in SEMS-57. **No step has been rehearsed on a host.** Names and phone numbers are filled in before the event. History in [30-change-log.md](30-change-log.md) sections L, M, N and O |
 
 ## Roles
 
@@ -62,11 +62,26 @@ The names, labels, logos and accents on the panels, the login and the public pag
 
 To change branding, a `super_admin` opens `/admin/branding` ([16-ux-and-ui.md](16-ux-and-ui.md)). Logos are served at `/branding/{file}`, so no `storage:link` is needed.
 
+## View as another staff account
+
+A `super_admin` can open SEMS as another active staff account to see their panel exactly as they do and help them (D108 to D111).
+
+| Step | Action |
+|---|---|
+| 1 | Sign in to `/admin` as a super administrator and open **Staff users** |
+| 2 | Choose **View as** on the person's row and confirm. You land on their panel home with the dark banner on top |
+| 3 | Work as needed. Everything you do is recorded as them, with you as the impersonator |
+| 4 | To return, choose **Return to <your name>** in the banner (or open `/filament-impersonate/leave`). You are back on **Staff users** with full rights |
+
+Signing out while viewing as signs you out completely. If **View as** is greyed out on a row, hover it for the reason (own account, another super administrator, inactive, must change password, or a volunteer).
+
+If a staff member says they see "This is the X panel", they opened another team's panel. The page has a button to their own panel (D113).
+
 ## Rehearsal data
 
 `php artisan db:seed` loads the branding (`BrandingSeeder`, D58) and the reference data (teams, categories, venues). `php artisan db:seed --class=DemoRehearsalSeeder` then builds the demo day through the same Actions the panels use. It needs the reference data first and refuses to run when a rehearsal edition already exists (use `sems:rehearsal:reset`). The whole seeding runs in one database transaction, so a failure leaves nothing half-built, and it creates the judged round with `Round::query()->create` and not a factory, so it also runs after `composer install --no-dev`.
 
-`php artisan db:seed --class=LocalAccountsSeeder` creates fixed local logins for the four staff roles (`admin`, `organizer`, `tabulator`, `publication`) and four volunteers (emails `aa@aa.com` to `hh@hh.com`, usernames `jpg`, `ssg`, `coa`, `tvp`, `volunteer1` to `volunteer4`), and one `super_admin`, Ehibe (email `ehibe@ehibe.com`, username `ehibe`, D57). The password is read from `SEMS_LOCAL_ACCOUNTS_PASSWORD` in `.env` and the super administrator's from `SEMS_SUPERADMIN_PASSWORD` (through `config/sems.php`, `local_accounts.superadmin_password`), never from the repository. The seeder creates nothing when either is empty, and refuses to run unless `APP_ENV` is `local` or `testing`. Staff sign in to the panels with the email, volunteers to the app with the username. The `coa` login manages the volunteers on **Volunteer accounts** in the tabulator panel (D63). It skips an account whose username or email already exists.
+`php artisan db:seed --class=LocalAccountsSeeder` creates fixed local logins for the four staff roles (`admin`, `organizer`, `tabulator`, `publication`) and four volunteers (emails `aa@aa.com` to `hh@hh.com`, usernames `jpg`, `ssg`, `coa`, `tvp`, `volunteer1` to `volunteer4`), and one `super_admin`, EHIBE (email `ehibe@ehibe.com`, username `ehibe`, D57). The password is read from `SEMS_LOCAL_ACCOUNTS_PASSWORD` in `.env` and the super administrator's from `SEMS_SUPERADMIN_PASSWORD` (through `config/sems.php`, `local_accounts.superadmin_password`), never from the repository. The seeder creates nothing when either is empty, and refuses to run unless `APP_ENV` is `local` or `testing`. Staff sign in to the panels with the email, volunteers to the app with the username. The `coa` login manages the volunteers on **Volunteer accounts** in the tabulator panel (D63). It skips an account whose username or email already exists.
 
 | Created | Detail |
 |---|---|

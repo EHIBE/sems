@@ -7,6 +7,7 @@ namespace App\Features\Audit\Actions;
 use App\Features\Audit\Models\AuditLogEntry;
 use App\Shared\Audit\AuditEntryData;
 use App\Shared\Audit\AuditRecorder;
+use App\Shared\Authorization\ImpersonationContext;
 use App\Shared\Support\Clock;
 use Illuminate\Http\Request;
 
@@ -17,6 +18,7 @@ final readonly class RecordAuditAction implements AuditRecorder
     public function __construct(
         private Request $request,
         private Clock $clock,
+        private ImpersonationContext $impersonation,
     ) {}
 
     public function execute(AuditEntryData $entry): void
@@ -26,6 +28,7 @@ final readonly class RecordAuditAction implements AuditRecorder
             'occurred_at' => $this->clock->now(),
             'actor_type' => $entry->actor->kind,
             'actor_id' => $entry->actor->id,
+            'impersonator_id' => $entry->actor->impersonatorId ?? $entry->actor->impersonatedBy($this->impersonation->impersonatorId())->impersonatorId,
             'action' => $entry->action,
             'subject_type' => $entry->subject,
             'subject_id' => $entry->subjectId,

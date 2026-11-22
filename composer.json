@@ -18,7 +18,8 @@
         "laravel/wayfinder": "^0.1.14",
         "openspout/openspout": "^4.32",
         "spatie/laravel-backup": "^10.3",
-        "spatie/laravel-data": "^4.23"
+        "spatie/laravel-data": "^4.23",
+        "stechstudio/filament-impersonate": "5.7"
     },
     "require-dev": {
         "barryvdh/laravel-ide-helper": "^3.7",

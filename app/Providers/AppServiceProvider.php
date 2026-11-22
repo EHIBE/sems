@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Filament\Components\Auth\SemsLogoutController;
 use App\Filament\Components\Queries\CurrentEditionEvents;
 use App\Filament\Components\Queries\JudgedEventNames;
 use App\Filament\Components\Queries\ResultListingContext;
@@ -12,6 +13,7 @@ use App\Shared\Media\PhotoStore;
 use App\Shared\Support\Clock;
 use App\Shared\Support\SystemClock;
 use Carbon\CarbonImmutable;
+use Filament\Auth\Http\Controllers\LogoutController;
 use Illuminate\Contracts\Filesystem\Factory as Filesystems;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
@@ -29,6 +31,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->scoped(CurrentEditionEvents::class);
         $this->app->scoped(JudgedEventNames::class);
         $this->app->scoped(ResultListingContext::class);
+        $this->app->bind(LogoutController::class, SemsLogoutController::class);
 
         $this->app->bind(PhotoStore::class, function (Application $app): PhotoStore {
             $disk = config('sems.photos.disk');

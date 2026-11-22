@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Filament\Components\Auth;
 
+use App\Features\Accounts\Models\User;
 use App\Filament\Components\Panel\StaffPanel;
 use App\Shared\Settings\SettingKey;
 use App\Shared\Settings\SettingsReader;
 use Filament\Auth\Pages\Login;
 use Filament\Facades\Filament;
 use Filament\Support\Enums\Width;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\QueryException;
 
@@ -24,6 +26,11 @@ final class SemsLogin extends Login
     public function boot(SettingsReader $settings): void
     {
         $this->settings = $settings;
+    }
+
+    protected function isUserAllowedToAccessPanel(Authenticatable $user): bool
+    {
+        return $user instanceof User && $user->isActive() && StaffPanel::forRole($user->role) instanceof StaffPanel;
     }
 
     public function hasLogo(): bool

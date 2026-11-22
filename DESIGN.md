@@ -225,6 +225,15 @@ components:
         textColor: '{colors.rehearsal-ink}'
         rounded: '{rounded.control}'
         padding: '4px 12px'
+    viewas-banner:
+        backgroundColor: '{colors.plate}'
+        textColor: '{colors.page}'
+        height: '3.25rem'
+    error-card:
+        backgroundColor: '{colors.page}'
+        textColor: '{colors.fg}'
+        rounded: '{rounded.card}'
+        padding: '24px'
 ---
 
 # Design System: SEMS
@@ -444,6 +453,14 @@ The Filament top bar becomes the infield: a 4 px organisation-accent bar on top,
 ### Rehearsal band
 
 A rehearsal edition is marked once per surface by a diagonally hatched band. In the panels it sits under the header band: hatched rehearsal ground with a 1 px gold bottom rule and a centred plate, "Rehearsal edition: training data, never published", with an icon. In the volunteer app it is the kit `Banner` of kind `rehearsal`: alternating `accent-bg` and `warning-bg` stripes at 135 degrees, "Rehearsal edition. Nothing here is official." The judge app shows no rehearsal marker.
+
+### View as banner (SEMS-57)
+
+While a super administrator views SEMS as another staff account (D112), a solid ink bar (`plate`, `#111827`) 3.25rem tall is fixed at the top of every panel page, the wrong panel page and the error pages, with a 1 px gold (`lead`) bottom rule. It is not a rehearsal marker and carries no hatching. On the left, the incognito icon in a round translucent badge, "Viewing as" in 75% white, the name in bold and the role label in a translucent pill; on the right, one gold button with a back arrow, "Return to <impersonator name>" (`lead` with `lead-ink`, 44 px high, 2 px white focus ring). Gold appears only on Return. Under 40rem the role and the impersonator name hide and the button reads "Return". The bar is the first focusable element, never dismissible, hidden in print, and uses no script.
+
+### Error and wrong panel pages (SEMS-57)
+
+The 403, 404, 419 and 500 pages and the wrong panel page (D113) share one self-contained layout with inline styles. The SEMS lockup (28 px) sits on the green infield band (at least 56 px), with a 4 px accent bar on top (the refused panel's accent on the wrong panel page) and two painted lane lines along its foot. Below, one card is centred on the `surface` ground: at most 32rem wide, 12px radius, a 1 px `border-subtle` rule, no shadow. The card opens on an infield field, crossed by a pair of 28% white lane lines, that carries the page's sign. On an error page this is the code on a bib plate (white, 4px radius, four pin marks, 800-weight 2.75rem tabular digits, the small plate shadow). On the wrong panel page it is the refused panel's logo plate, a dashed lane arrow, and the viewer's own panel plate, which is ringed in `infield-ink` and captioned "Your panel" while the refused one reads "<label> panel" in `infield-muted`. Inactive accounts and volunteers see only the refused plate. Below the field are an 800-weight heading (1.375rem, 1.5rem from 30rem), muted body text, and the actions. There is one primary green button with a trailing arrow, and the wrong panel page adds an outlined "Sign out" with its icon. Buttons stack full width on phones and sit in a row from 30rem. "Error <code>. Reference <request id>" closes the card in small type under a 1 px rule. Focus is a 3 px `focus` outline at 2 px offset. Light and dark follow `prefers-color-scheme`: dark uses the `dark-*` grounds and text, and the card is `dark-surface-raised` on `dark-page`. There is no glass, glow, gradient or gold.
 
 ### Sync pill
 

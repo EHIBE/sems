@@ -8,7 +8,7 @@ You own the setup: the edition, the events and their schedule, the points tables
 
 ## Getting in
 
-Sign in at `/organizer` with the email and password JPG gave you. You change the password the first time. The panel opens on the dashboard, with **Awaiting results** first. The edition switcher at the top chooses which edition you are working in.
+Sign in at `/organizer` with the email and password JPG gave you. You change the password the first time. The panel opens on the dashboard, with **Awaiting results** first. The edition switcher at the top chooses which edition you are working in. If you open another team's panel, you see a page that says which panel it is, with a button to your own panel.
 
 ## The screens
 

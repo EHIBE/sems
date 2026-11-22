@@ -7,6 +7,7 @@ namespace App\Filament\Components\Notification;
 use App\Features\Accounts\DTOs\CreatedAccountData;
 use App\Features\Accounts\Exceptions\ForbiddenAccountOperationException;
 use Filament\Notifications\Notification;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Validation\ValidationException;
 
 final class AccountFeedback
@@ -21,7 +22,7 @@ final class AccountFeedback
             ->send();
     }
 
-    public static function failed(string $title, ValidationException|ForbiddenAccountOperationException $exception): void
+    public static function failed(string $title, ValidationException|ForbiddenAccountOperationException|AuthorizationException $exception): void
     {
         $message = $exception instanceof ValidationException
             ? implode(' ', $exception->validator->errors()->all())

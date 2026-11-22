@@ -6,7 +6,7 @@
 | Answers | What a word means here. Which word to use for a domain concept. What an ID prefix stands for |
 | Owns IDs | none |
 | Related | [README.md](README.md), [05-feature-map.md](05-feature-map.md) |
-| Status | Checked 2026-11-01, overall scoring terms added 2026-11-02 (SEMS-18), "Republish" added 2026-11-03 (SEMS-19). Generic role and panel names, team, squad name, super admin and branding added 2026-11-09 (SEMS-33). Organizer, tabulator and volunteer updated 2026-11-12 (SEMS-44, D63). Schedule, Venue and Rescheduled added 2026-11-12 (SEMS-45, D64). Final deliberation, Deduction, Raw points and Adjusted points added 2026-11-15 (SEMS-51). Addition, Special award, Daily ranking, War on Waste, Additions figure and Total added 2026-11-18 (SEMS-52). Code names, variables and UI copy use these domain terms. History in [30-change-log.md](30-change-log.md) sections L, N, O, R and W |
+| Status | Checked 2026-11-01, overall scoring terms added 2026-11-02 (SEMS-18), "Republish" added 2026-11-03 (SEMS-19). Generic role and panel names, team, squad name, super admin and branding added 2026-11-09 (SEMS-33). Organizer, tabulator and volunteer updated 2026-11-12 (SEMS-44, D63). Schedule, Venue and Rescheduled added 2026-11-12 (SEMS-45, D64). Final deliberation, Deduction, Raw points and Adjusted points added 2026-11-15 (SEMS-51). Addition, Special award, Daily ranking, War on Waste, Additions figure and Total added 2026-11-18 (SEMS-52). Impersonate, Impersonator, Target and Wrong panel page added 2026-11-22 (SEMS-57). Code names, variables and UI copy use these domain terms. History in [30-change-log.md](30-change-log.md) sections L, N, O, R and W |
 
 ## Organisations and people
 
@@ -24,6 +24,9 @@ The system names its roles generically (D55). The NDDU deployment labels them wi
 | Term | Meaning |
 |---|---|
 | Super admin | The `super_admin` role ("Super administrator", D57). Signs in to the admin panel, has every admin right, edits branding and alone manages `super_admin` accounts. The last active one cannot be removed |
+| Impersonate, View as | A super admin opens SEMS as another active staff account to see and act exactly as it, with every audit row stamped with the real person (D108, D109) |
+| Impersonator | The super admin behind an impersonated session, stored as `audit_log.impersonator_id` |
+| Target | The account being viewed as |
 | Admin | The `admin` role, the technical operator (accounts, settings, health). JPG in the NDDU deployment. `jpg_admin` until SEMS-33 |
 | Organizer | The `organizer` role, which owns events, points and schedules. SSG in the NDDU deployment. `ssg_officer` until SEMS-33. It owned the volunteers until SEMS-44 (D63) |
 | Tabulator | The `tabulator` role, the sole verifier of results, which also manages the volunteer accounts and assigns volunteers to events (D63). COA in the NDDU deployment. `coa_member` until SEMS-33 |
@@ -133,6 +136,7 @@ Filipino terms in the schedules. The readings are plain-language, not official d
 | Pure engine | A function of plain data with no database, clock or randomness |
 | Entry point | A controller, Filament class, console command or Inertia route that parses, authorises and delegates |
 | Panel | A Filament admin area with its own provider, path and role: `admin`, `organizer`, `tabulator`, `publication`. Its code is in `app/Filament/<Panel>` |
+| Wrong panel page | The 403 page a signed-in user sees on another team's panel, with a link to their own (D113) |
 | PWA | Progressive Web App. Here the volunteer and judge apps |
 | Inertia | The adapter that renders Vue pages from Laravel routes. Used for the public page |
 | Wayfinder | The generator of typed route and action functions for the frontend |

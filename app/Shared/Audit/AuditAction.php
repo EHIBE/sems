@@ -44,6 +44,8 @@ enum AuditAction: string
     case AccountUpdated = 'account.updated';
     case AccountDeactivated = 'account.deactivated';
     case AccountPasswordReset = 'account.password_reset';
+    case AccountImpersonationStarted = 'account.impersonation_started';
+    case AccountImpersonationEnded = 'account.impersonation_ended';
     case EventCreated = 'event.created';
     case EventUpdated = 'event.updated';
     case EventRescheduled = 'event.rescheduled';

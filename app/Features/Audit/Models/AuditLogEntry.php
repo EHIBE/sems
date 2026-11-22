@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property CarbonImmutable $occurred_at
  * @property ActorKind $actor_type
  * @property int|null $actor_id
+ * @property int|null $impersonator_id
  * @property AuditAction $action
  * @property AuditSubject|null $subject_type
  * @property int|null $subject_id
@@ -36,6 +37,7 @@ use Illuminate\Database\Eloquent\Model;
     'occurred_at',
     'actor_type',
     'actor_id',
+    'impersonator_id',
     'action',
     'subject_type',
     'subject_id',

@@ -24,3 +24,7 @@ Route::withoutMiddleware([
             ->name('pwa.'.$app);
     }
 });
+
+Route::get('{path}', static fn (): never => abort(404))
+    ->where('path', '(?!api/|staff/|broadcasting/).+')
+    ->fallback();

@@ -6,7 +6,7 @@
 | Answers | What law applies. Which columns and files are personal data. What the public page may show. Who the processors are. What the breach clock is |
 | Owns IDs | Rules `PRV-01` to `PRV-08` |
 | Related | [07-data-model.md](07-data-model.md), [17-security.md](17-security.md), [14-public-ranking.md](14-public-ranking.md), [27-open-items.md](27-open-items.md) |
-| Status | Draft for the DPO review (OI-38). Checked against the code 2026-11-01, and the data inventory again on 2026-11-06 (SEMS-20). PRV-02 and the inventory updated on 2026-11-12 for the public schedule (SEMS-45, D64). The free-text row updated on 2026-11-15 for deductions (SEMS-51), and on 2026-11-18 for additions (SEMS-52). History in [30-change-log.md](30-change-log.md) section L |
+| Status | Draft for the DPO review (OI-38). Checked against the code 2026-11-01, and the data inventory again on 2026-11-06 (SEMS-20). PRV-02 and the inventory updated on 2026-11-12 for the public schedule (SEMS-45, D64). The free-text row updated on 2026-11-15 for deductions (SEMS-51), and on 2026-11-18 for additions (SEMS-52). The View as section updated 2026-11-22 in SEMS-57 (D109, D112, D113). History in [30-change-log.md](30-change-log.md) section L |
 
 This section is engineering guidance, not legal advice. NDDU's data protection officer or legal office decides (OI-38).
 
@@ -54,6 +54,10 @@ The Telegram group chat id is configuration, not a database column, and is not p
 ## Exports (SEMS-53)
 
 An export carries only the columns the exporting role already sees on the screen. Judges appear by handle where the screen shows handles. The result sheet leaves out the volunteer's name. The audit export (tabulator only) carries the actor name and IP address the audit screen shows. It does not carry the user agent or the before and after values. Export files are not stored: each is written to a temporary file and deleted once sent. Who exported what is kept in the audit log (`report.exported`).
+
+## View as and the wrong-panel page (SEMS-57)
+
+While a super admin views SEMS as another staff account, the banner shows only the target's name and role label and the super admin's own name, escaped (D112). The audit log stores only ids: the real person behind each row goes into `audit_log.impersonator_id`, and the audit viewer and export show `user #1 as user #7` (D109). The wrong-panel page names only the refused panel and the viewer's own role, and shows no data of the refused panel (D113).
 
 ## Principles applied
 

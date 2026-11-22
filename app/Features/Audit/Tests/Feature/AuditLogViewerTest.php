@@ -296,3 +296,11 @@ it('offers no way to create, change or delete an entry', function (string $panel
     expect((bool) $resource::canDelete($entry))->toBeFalse();
     expect((bool) $resource::canView($entry))->toBeTrue();
 })->with(auditViewerPanels());
+
+it('shows the real impersonator in front of the impersonated actor', function (string $panel, string $page, Role $role): void {
+    $viewer = auditViewerSignIn($panel, $role);
+    $target = User::factory()->tabulator()->create();
+    AuditEntries::create(['actor_id' => $target->id, 'impersonator_id' => $viewer->id]);
+
+    Livewire::test($page)->assertSeeText('user #'.$viewer->id.' as user #'.$target->id);
+})->with(auditViewerPanels());

@@ -4,9 +4,9 @@
 |---|---|
 | Topic | What each module must do, as numbered requirements with acceptance criteria |
 | Answers | What a feature must do and at which priority. Which scenario proves it. Which decision or open item shapes it |
-| Owns IDs | `FR-ACC-001` to `FR-AUD-005` (188 requirements across 13 modules) |
+| Owns IDs | `FR-ACC-001` to `FR-AUD-005` (190 requirements across 13 modules) |
 | Related | [01-prd.md](01-prd.md) (scope), [03-non-functional-requirements.md](03-non-functional-requirements.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [20-testing.md](20-testing.md) |
-| Status | Checked against the code 2026-11-01. FR-SCR-019, FR-SCR-020 and FR-SET-010 added on 2026-11-02 (SEMS-18). FR-PUB-014 added on 2026-11-03 (SEMS-19). As built notes on FR-VOL-020, FR-VER-018 and FR-TVP-003 added on 2026-11-06 (SEMS-20). FR-ACC-004 and the panel paths renamed on 2026-11-09 (SEMS-33, D55, D57). FR-VER-005 and FR-PUB-002 as built on 2026-11-10 (SEMS-34, D59). FR-ACC-002, FR-ACC-009 and FR-EVT-011 moved to COA on 2026-11-12 (SEMS-44, D63). FR-PUB-015 added on 2026-11-12 (SEMS-45, D64). FR-SCR-021, FR-SCR-022 and FR-VER-019 to FR-VER-022 added, FR-SCR-003 and FR-SCR-010 reworded, on 2026-11-15 (SEMS-51, D79 to D86). FR-SCR-023, FR-SCR-024 and FR-VER-023 to FR-VER-025 added, FR-SCR-003 and FR-SCR-010 reworded, on 2026-11-18 (SEMS-52, D87 to D96). A row says "As built" where the code differs. History in [30-change-log.md](30-change-log.md) sections L, N, O, R and W |
+| Status | Checked against the code 2026-11-01. FR-SCR-019, FR-SCR-020 and FR-SET-010 added on 2026-11-02 (SEMS-18). FR-PUB-014 added on 2026-11-03 (SEMS-19). As built notes on FR-VOL-020, FR-VER-018 and FR-TVP-003 added on 2026-11-06 (SEMS-20). FR-ACC-004 and the panel paths renamed on 2026-11-09 (SEMS-33, D55, D57). FR-VER-005 and FR-PUB-002 as built on 2026-11-10 (SEMS-34, D59). FR-ACC-002, FR-ACC-009 and FR-EVT-011 moved to COA on 2026-11-12 (SEMS-44, D63). FR-PUB-015 added on 2026-11-12 (SEMS-45, D64). FR-SCR-021, FR-SCR-022 and FR-VER-019 to FR-VER-022 added, FR-SCR-003 and FR-SCR-010 reworded, on 2026-11-15 (SEMS-51, D79 to D86). FR-SCR-023, FR-SCR-024 and FR-VER-023 to FR-VER-025 added, FR-SCR-003 and FR-SCR-010 reworded, on 2026-11-18 (SEMS-52, D87 to D96). FR-JPG-008 reversed, FR-ACC-014 and FR-ACC-015 added, on 2026-11-22 (SEMS-57, D108 to D113). A row says "As built" where the code differs. History in [30-change-log.md](30-change-log.md) sections L, N, O, R and W |
 
 Priority labels: **M** = MVP, **R2** = Release 2, **S** = Stretch. Detail for data fields lives in [07-data-model.md](07-data-model.md). IDs follow `FR-<MODULE>-<number>` and are stable. Each Gherkin scenario has one named Pest test ([20-testing.md](20-testing.md)).
 
@@ -30,6 +30,8 @@ Priority labels: **M** = MVP, **R2** = Release 2, **S** = Stretch. Detail for da
 | FR-ACC-011 | Filament's built-in two-factor sign-in is enabled for `admin`, `organizer` and `tabulator` (D34). Filament 5.10.1 ships `multiFactorAuthentication()` with app and email providers. Spike S6 confirms the setup | R2 |
 | FR-ACC-012 | Idle session timeout for panels: 120 minutes | M |
 | FR-ACC-013 | Bulk volunteer import from CSV | R2 |
+| FR-ACC-014 | A `super_admin` can "View as" an active `admin`, `organizer`, `tabulator` or `publication` account from the staff users table (FR-JPG-008). The session acts as the target with the target's rights only. Every audit row written in it stores the target as actor and the super admin as impersonator (`audit_log.impersonator_id`). Start and stop are audited as `account.impersonation_started` and `account.impersonation_ended`. A dark banner on every page names the target and offers "Return to <impersonator name>", which goes back to `/admin/staff-users` (D108 to D112) | M |
+| FR-ACC-015 | A signed-in user who opens a panel they cannot enter gets a 403 wrong panel page that names the panel and their role and links to their own panel, and never shows data of the refused panel. An inactive account or a volunteer with a web session is signed out at once and told "This account is not active" or "Volunteers use the volunteer app". JSON and Livewire requests keep a plain 403, and a guest still gets the panel's login. The 403, 404, 419 and 500 pages are styled, show "Error <code>. Reference <request id>" and no trace, and lead to the viewer's own panel or the public page. `api/*` keeps problem+json, `staff/*` and `broadcasting/*` keep their plain 401. Login on another panel's login form signs in any active staff user with a panel, who then lands on the wrong panel page with one click to their own (D113) | M |
 
 **Acceptance criteria**
 
@@ -37,7 +39,8 @@ Priority labels: **M** = MVP, **R2** = Release 2, **S** = Stretch. Detail for da
 Scenario: Volunteer is locked out of other panels
   Given a user with role volunteer
   When they open /tabulator or /organizer in a browser
-  Then they receive a 403 page and no panel data is loaded
+  Then they receive the 403 page "Volunteers use the volunteer app" and no panel data is loaded
+  And their web session is signed out
 
 Scenario: Judge PIN lockout
   Given judge handle HYS-J03 with 5 consecutive failed PIN attempts
@@ -328,7 +331,7 @@ Scenario: Non-COA cannot verify
 | FR-JPG-005 | Read-only log viewer with level filter | R2 |
 | FR-JPG-006 | Feature flags: notification channels on or off, rehearsal mode visibility, maintenance banner | M |
 | FR-JPG-007 | System settings editor for values not owned by SSG (timeouts, thresholds) | M |
-| FR-JPG-008 | No impersonation. Support uses password reset and a read-only "view as" screen if needed later. Reason: impersonation would let a developer act as COA, which breaks the audit meaning | M |
+| FR-JPG-008 | Only a `super_admin` can impersonate ("View as"), and only an active `admin`, `organizer`, `tabulator` or `publication` account. Never another `super_admin`, the own account, a `volunteer` or a judge. Inactive, removed and must-change-password accounts are refused, and a refused row shows its reason. Start is checked by the `accounts.impersonate` ability and the policy, refused with 403 and `auth.denied`, and limited to 10 starts a minute per super admin. Every action runs as the target with the target's rights only, and every audit row stores the real impersonator (FR-ACC-014). Reason: the owner must see each panel exactly as its users do, to support them during the intramurals (D108, D109; reverses the earlier No impersonation) | M |
 | FR-JPG-009 | Database and storage backup status, and a manual backup trigger | M |
 | FR-JPG-010 | Pulse dashboard embedded or linked for performance and Reverb metrics | R2 |
 

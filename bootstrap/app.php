@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Filament\Components\Auth\WrongPanelPage;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Shared\Core\Problems\ProblemJsonRenderer;
 use App\Shared\Http\Middleware\AssignRequestId;
@@ -16,6 +17,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -56,6 +58,10 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (AuthenticationException $exception, Request $request): ?Response => $request->is('staff/*', 'broadcasting/*')
                 ? response('Unauthenticated.', 401)
                 : null,
+        );
+
+        $exceptions->render(
+            fn (HttpExceptionInterface $exception, Request $request): ?Response => WrongPanelPage::render($exception, $request),
         );
 
         $exceptions->render(

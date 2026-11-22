@@ -8,9 +8,12 @@ use App\Features\Accounts\Models\User;
 use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\ActorKind;
 use App\Shared\Authorization\Role;
+use Illuminate\Auth\Access\Response;
 
 final class UserPolicy
 {
+    private const array IMPERSONABLE_ROLES = [Role::Admin, Role::Organizer, Role::Tabulator, Role::Publication];
+
     public function viewAny(User|ActorData $actor): bool
     {
         return $this->data($actor)->hasRole(Role::Admin, Role::Organizer, Role::Tabulator);
@@ -86,6 +89,42 @@ final class UserPolicy
     public function changePassword(User|ActorData $actor, User $target): bool
     {
         return $this->isSelf($this->data($actor), $target);
+    }
+
+    public function impersonateAny(User|ActorData $actor): bool
+    {
+        $data = $this->data($actor);
+
+        return $data->kind === ActorKind::User && $data->role === Role::SuperAdmin;
+    }
+
+    public function impersonate(User|ActorData $actor, User $target): Response
+    {
+        $data = $this->data($actor);
+
+        if (! $this->impersonateAny($data)) {
+            return Response::deny('Only a super administrator can view SEMS as another account.');
+        }
+
+        if ($this->isSelf($data, $target)) {
+            return Response::deny('This is your own account.');
+        }
+
+        if (! in_array($target->role, self::IMPERSONABLE_ROLES, true)) {
+            return Response::deny($target->role === Role::SuperAdmin
+                ? 'A super administrator account cannot be viewed as.'
+                : 'Volunteer accounts sign in to the volunteer app, not a panel.');
+        }
+
+        if ($target->trashed() || ! $target->active) {
+            return Response::deny('This account is not active.');
+        }
+
+        if ($target->must_change_password) {
+            return Response::deny('This account must change its password before it can be viewed as.');
+        }
+
+        return Response::allow();
     }
 
     public function delete(): bool

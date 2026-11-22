@@ -35,6 +35,8 @@ it('defines the audit action named in the specification catalogue', function (st
     'account.created',
     'account.deactivated',
     'account.password_reset',
+    'account.impersonation_started',
+    'account.impersonation_ended',
     'event.created',
     'event.updated',
     'event.rescheduled',

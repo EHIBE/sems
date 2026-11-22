@@ -26,6 +26,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Notifications\DatabaseNotificationCollection;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Gate;
 use Laravel\Sanctum\HasApiTokens;
 use Laravel\Sanctum\PersonalAccessToken;
 
@@ -88,6 +89,16 @@ final class User extends Authenticatable implements ActivityAware, Actor, Filame
     public function toActorData(): ActorData
     {
         return new ActorData(ActorKind::User, $this->id, $this->role, $this->name);
+    }
+
+    public function canImpersonate(): bool
+    {
+        return Gate::forUser($this)->allows('impersonateAny', self::class);
+    }
+
+    public function canBeImpersonated(): bool
+    {
+        return Gate::allows('impersonate', $this);
     }
 
     public function mustChangePassword(): bool

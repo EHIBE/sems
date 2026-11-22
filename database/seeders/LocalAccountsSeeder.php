@@ -22,7 +22,7 @@ final class LocalAccountsSeeder extends Seeder
 {
     private const array ENVIRONMENTS = ['local', 'testing'];
 
-    private const array SUPER_ADMIN = ['name' => 'Ehibe', 'username' => 'ehibe', 'email' => 'ehibe@ehibe.com'];
+    private const array SUPER_ADMIN = ['name' => 'EHIBE', 'username' => 'ehibe', 'email' => 'ehibe@ehibe.com'];
 
     private const array STAFF = [
         ['name' => 'JPG', 'username' => 'jpg', 'email' => 'aa@aa.com', 'role' => Role::Admin],

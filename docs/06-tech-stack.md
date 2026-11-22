@@ -6,7 +6,7 @@
 | Answers | Which version of X do we use. Is X installed. Why is the PHP floor 8.4. Which JS toolchain is real. What needs approval before it is added |
 | Owns IDs | none. Decisions are ADR-02, ADR-04 (superseded), ADR-13 (superseded), ADR-21 to ADR-24 and ADR-32 in [25-adrs.md](25-adrs.md) |
 | Related | [04-architecture.md](04-architecture.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [20-testing.md](20-testing.md) |
-| Status | Installed versions match the lockfiles, re-checked 2026-11-01. The Inertia rows name `/schedule` as of 2026-11-12 (SEMS-45, D64). Planned packages keep the PRD research of 2026-10-07 and each needs approval. History in [30-change-log.md](30-change-log.md) section L |
+| Status | Installed versions match the lockfiles, re-checked 2026-11-01. The Inertia rows name `/schedule` as of 2026-11-12 (SEMS-45, D64). `stechstudio/filament-impersonate` added 2026-11-22 (SEMS-57, D110). Planned packages keep the PRD research of 2026-10-07 and each needs approval. History in [30-change-log.md](30-change-log.md) section L |
 
 **Rule.** Do not add or change a dependency without approval (see [Project rules](guides/developer-onboarding.md#project-rules)). Re-verify the version, the support window and the PHP, Node, Laravel, Filament and Vue compatibility at the moment of adding.
 
@@ -62,6 +62,7 @@ PHP packages. "Installed" is read from `composer.lock`. Rows with status "Planne
 | `dedoc/scramble` | not installed | 0.13.47 | PHP 8.1+, Laravel 10 to 13 | OpenAPI docs | Use, dev and JPG only | Planned, needs approval |
 | `barryvdh/laravel-dompdf` | 3.1.2 (with `dompdf/dompdf` 3.1.6) | 3.1.2 | PHP 8.1+, Laravel 9 to 13 | PDF | Use. `PdfReportWriter` builds `Dompdf` with remote, PHP and JavaScript off and DejaVu Sans. The wrapper itself is not called (OI-177) | Installed (SEMS-53, approved) |
 | `openspout/openspout` | 4.32.0 | 4.32.0 | PHP 8.2+ | XLSX writing and reading | Use. `XlsxReportWriter` writes typed cells and a frozen header. Was installed through `filament/actions` and is now a direct dependency | Installed (SEMS-53, approved) |
+| `stechstudio/filament-impersonate` | 5.7.0 | n/a | `filament/filament ^4.0\|^5.0` | Super admin View as (impersonation) | Use, approved by the owner 2026-11-22 (D110). Wrapped, never forked; no session id rotation and a GET leave route in the plugin (OI-200) | Installed (SEMS-57, approved) |
 | `maatwebsite/excel` | not installed | 4.0.3 | PHP ^8.3, Laravel 12 or 13 | Excel export | Not used. openspout writes XLSX (ADR-14 amended, D69) | Rejected |
 | `spatie/laravel-pdf` | not installed | 2.14.0 | PHP 8.2+, Laravel 11 to 13 | PDF via Chromium | Rejected for MVP. Needs a browser driver (ADR-14) | Rejected |
 | `intervention/image` | 4.3.4 (with `intervention/gif` 5.0.1) | 4.3.4 | PHP >= 8.3, GD or Imagick or libvips | Thumbnails | Use (server side, small) | Installed (TB-11). No application class uses it yet: `PhotoStore` decodes, re-orients and re-encodes with the GD extension directly |
