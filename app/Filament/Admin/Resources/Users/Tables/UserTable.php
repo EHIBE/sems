@@ -9,6 +9,7 @@ use App\Filament\Admin\Resources\Users\UserResource;
 use App\Filament\Components\Actions\DeactivateAccountTableAction;
 use App\Filament\Components\Actions\ReactivateAccountTableAction;
 use App\Filament\Components\Actions\ResetPasswordTableAction;
+use App\Filament\Components\Actions\ViewAsTableAction;
 use App\Shared\Settings\BrandingLabel;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
@@ -37,6 +38,7 @@ final class UserTable
             ])
             ->recordActions([
                 EditAction::make(),
+                ViewAsTableAction::make(),
                 DeactivateAccountTableAction::make(),
                 ReactivateAccountTableAction::make(),
                 ResetPasswordTableAction::make(),
