@@ -225,6 +225,15 @@ components:
         textColor: '{colors.rehearsal-ink}'
         rounded: '{rounded.control}'
         padding: '4px 12px'
+    viewas-banner:
+        backgroundColor: '{colors.plate}'
+        textColor: '{colors.page}'
+        height: '3.25rem'
+    error-card:
+        backgroundColor: '{colors.page}'
+        textColor: '{colors.fg}'
+        rounded: '{rounded.card}'
+        padding: '24px'
 ---
 
 # Design System: SEMS
@@ -444,6 +453,14 @@ The Filament top bar becomes the infield: a 4 px organisation-accent bar on top,
 ### Rehearsal band
 
 A rehearsal edition is marked once per surface by a diagonally hatched band. In the panels it sits under the header band: hatched rehearsal ground with a 1 px gold bottom rule and a centred plate, "Rehearsal edition: training data, never published", with an icon. In the volunteer app it is the kit `Banner` of kind `rehearsal`: alternating `accent-bg` and `warning-bg` stripes at 135 degrees, "Rehearsal edition. Nothing here is official." The judge app shows no rehearsal marker.
+
+### View as banner (SEMS-57)
+
+While a super administrator views SEMS as another staff account (D112), a solid ink bar (`plate`, `#111827`) 3.25rem tall is fixed at the top of every panel page, the wrong panel page and the error pages, with a 1 px gold (`lead`) bottom rule. It is not a rehearsal marker and carries no hatching. White text, an inline eye icon, "Viewing as <name> (<role label>)" and one gold button, "Return to <impersonator name>" (`lead` with `lead-ink`, 44 px high, 2 px white focus ring). Gold appears only on Return. Under 40rem the role and the impersonator name hide and the button reads "Return". The bar is the first focusable element, never dismissible, hidden in print, and uses no script.
+
+### Error and wrong panel pages (SEMS-57)
+
+The 403, 404, 419 and 500 pages and the wrong panel page (D113) share one self-contained layout with inline styles: the SEMS lockup (28 px) on the green infield band (at least 56 px) with a 4 px accent bar on top (the panel accent on the wrong panel page), then one card on the `surface` ground: `page` fill, 1 px `border-subtle` rule, 12px radius, 24 px padding, at most 32rem wide, an 800-weight 1.5rem heading and muted body text. One primary button (green fill, 2 px border, 8px radius, at least 44 px tall); the wrong panel page adds a secondary outlined "Sign out". Focus is a 2 px `focus` outline at 2 px offset. "Error <code>. Reference <request id>" sits in small type. Light and dark follow `prefers-color-scheme` (dark uses the `dark-*` grounds and text). No glass, glow, gradient or shadow, and no gold.
 
 ### Sync pill
 
