@@ -100,7 +100,7 @@ it('answers a wrong password and an unknown email with the same message', functi
     assertGuest();
 });
 
-it('refuses an inactive account and an account of another panel with the same message', function (User $user): void {
+it('refuses an inactive account and a volunteer with the same message', function (User $user): void {
     Filament::setCurrentPanel('tabulator');
 
     Livewire::test(SemsLogin::class)
@@ -112,8 +112,24 @@ it('refuses an inactive account and an account of another panel with the same me
     assertGuest();
 })->with([
     'inactive tabulator' => fn (): User => User::factory()->tabulator()->inactive()->create(['email' => 'off@example.test']),
+    'inactive organizer' => fn (): User => User::factory()->organizer()->inactive()->create(['email' => 'ssg@example.test']),
+    'volunteer' => fn (): User => User::factory()->volunteer()->create(['email' => 'vol@example.test']),
+]);
+
+it('signs in active staff of another panel and sends them on to the wrong panel page', function (User $user): void {
+    Filament::setCurrentPanel('tabulator');
+
+    Livewire::test(SemsLogin::class)
+        ->set('data.email', $user->email)
+        ->set('data.password', 'password')
+        ->call('authenticate')
+        ->assertRedirect(Filament::getPanel('tabulator')->getUrl());
+
+    assertAuthenticatedAs($user);
+})->with([
     'organizer' => fn (): User => User::factory()->organizer()->create(['email' => 'ssg@example.test']),
     'publication staff' => fn (): User => User::factory()->publication()->create(['email' => 'tvp@example.test']),
+    'super admin' => fn (): User => User::factory()->superAdmin()->create(['email' => 'root@example.test']),
 ]);
 
 it('throttles after five attempts and does not sign in on the sixth', function (): void {
