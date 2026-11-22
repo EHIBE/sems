@@ -47,7 +47,7 @@ it('refuses every role but the super admin and audits the refusal', function (Ro
     'volunteer' => [Role::Volunteer],
 ]);
 
-it('refuses a target that cannot be viewed as with its plain reason and audits it', function (Closure $target, string $reason): void {
+it('refuses a target that cannot be viewed as with its plain reason and audits it', /** @param Closure(User): User $target */ function (Closure $target, string $reason): void {
     $superAdmin = User::factory()->superAdmin()->create();
 
     expect(fn () => app(StartImpersonationAction::class)->execute($superAdmin->toActorData(), new AccountTargetData($target($superAdmin)->id)))

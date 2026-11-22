@@ -137,7 +137,7 @@ it('lets only a super admin view as an admin, organizer, tabulator or publicatio
     expect(Gate::forUser($actor)->allows('impersonate', $target))->toBe($expected);
 })->with($impersonationCases);
 
-it('refuses to view as an account that cannot be used, with a plain reason', function (Closure $target, string $reason): void {
+it('refuses to view as an account that cannot be used, with a plain reason', /** @param Closure(User): User $target */ function (Closure $target, string $reason): void {
     $superAdmin = User::factory()->superAdmin()->create();
 
     $response = Gate::forUser($superAdmin)->inspect('impersonate', $target($superAdmin));
