@@ -23,6 +23,10 @@ final readonly class RateLimiters
 
     public const int STANDINGS_CURTAIN_PER_MINUTE = 6;
 
+    public const string IMPERSONATION = 'sems-impersonation';
+
+    public const int IMPERSONATION_PER_MINUTE = 10;
+
     public function __construct(private Repository $config) {}
 
     public function register(): void
