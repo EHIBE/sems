@@ -82,3 +82,17 @@ it('records nothing when a session that is not impersonating is signed out', fun
 
     expect(Support::audit('account.impersonation_ended'))->toBe([]);
 });
+
+it('signs out on return when the super admin password changed while viewing as', function (): void {
+    $superAdmin = User::factory()->superAdmin()->create();
+    $tabulator = User::factory()->tabulator()->create();
+    actingAs($superAdmin);
+    impersonationManager()->enter($superAdmin, $tabulator, 'web');
+    $superAdmin->forceFill(['password' => 'a-new-password-for-ehibe'])->save();
+
+    impersonationManager()->leave();
+
+    expect(auth()->guest())->toBeTrue()
+        ->and(Support::audit('account.impersonation_ended')[0]['reason'] ?? null)->toBe(ImpersonationSession::PASSWORD_CHANGED_REASON)
+        ->and(Support::audit('account.impersonation_ended')[0]['actor_id'] ?? null)->toBe($superAdmin->id);
+});
