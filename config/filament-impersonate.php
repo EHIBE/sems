@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'redirect_to' => env('FILAMENT_IMPERSONATE_REDIRECT', '/admin/users'),
+    'redirect_to' => env('FILAMENT_IMPERSONATE_REDIRECT', '/admin/staff-users'),
 
     'leave_middleware' => env('FILAMENT_IMPERSONATE_LEAVE_MIDDLEWARE', 'web'),
 
