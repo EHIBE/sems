@@ -41,6 +41,8 @@ final class WrongPanelPage
             'code' => Response::HTTP_FORBIDDEN,
             'accent' => $refused->accent()->variables(),
             'title' => $refused->label().' panel',
+            'from' => self::plate($refused),
+            'to' => $own instanceof StaffPanel ? self::plate($own) : null,
             ...self::content($user, $refused, $own, $role),
         ], Response::HTTP_FORBIDDEN);
     }
@@ -74,6 +76,14 @@ final class WrongPanelPage
             'primary' => ['url' => route('pwa.volunteer'), 'label' => 'Open the volunteer app'],
             'signOutUrl' => null,
         ];
+    }
+
+    /**
+     * @return array{label: string, logo: string|null}
+     */
+    private static function plate(StaffPanel $panel): array
+    {
+        return ['label' => $panel->label(), 'logo' => $panel->logoUrl()];
     }
 
     private static function signOut(Request $request): void

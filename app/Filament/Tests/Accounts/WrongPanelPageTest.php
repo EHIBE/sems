@@ -37,6 +37,7 @@ it('tells a staff user which panel this is and leads them to their own', functio
         ->assertSee('href="'.$own->homeUrl().'"', false)
         ->assertSee('action="'.route('filament.'.$own->value.'.auth.logout').'"', false)
         ->assertSee('Sign out')
+        ->assertSeeInOrder([$refused->label().' panel', 'Your panel'])
         ->assertDontSee('This page is not open to your account');
 
     expect(auth()->check())->toBeTrue();
@@ -49,6 +50,7 @@ it('signs out an inactive account and says why', function (): void {
         ->assertForbidden()
         ->assertSee('This account is not active')
         ->assertSee('Go to the SEMS home page')
+        ->assertDontSee('Your panel')
         ->assertDontSee('Sign out');
 
     expect(auth()->guest())->toBeTrue();
