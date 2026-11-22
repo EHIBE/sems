@@ -37,7 +37,7 @@ Run from `/var/www/sems/current` as the web user (`sudo -u www-data php artisan 
 
 | Command | Arguments | What it does and prints | Notes |
 |---|---|---|---|
-| `sems:release-due` | none | Publishes the final rankings whose release time has passed and rewrites the snapshot file. Prints `Nothing to release.`, `Released N result(s) as snapshot version V.`, `Rewrote the snapshot file for version V.`, `Marked snapshot version V as final.` or `Removed the snapshot file because no snapshot belongs to the current edition.`. Exits 1 with an error line when the file cannot be written | Every minute. By hand for INC-01. Safe to repeat. A removed file is expected when the active real edition has no snapshot yet |
+| `sems:release-due` | none | First reveals hidden standings whose reveal time has passed and prints `Revealed the hidden public standings at their scheduled time.` (SEMS-56). A failed reveal is reported, prints `The scheduled reveal failed and runs again next minute: ...`, and the release still runs. Then publishes the final rankings whose release time has passed and rewrites the snapshot file. Prints `Nothing to release.`, `Released N result(s) as snapshot version V.`, `Rewrote the snapshot file for version V.`, `Marked snapshot version V as final.` or `Removed the snapshot file because no snapshot belongs to the current edition.`. Exits 1 with an error line when the file cannot be written | Every minute. By hand for INC-01. Safe to repeat. A removed file is expected when the active real edition has no snapshot yet |
 | `sems:verification:expire-claims` | none | Returns results whose COA claim expired to the queue. Prints `Released X claims, dropped Y stale claims, skipped Z that changed meanwhile.` | Every minute |
 | `sems:verification:check-queue-age` | none | Raises the queue age alert when the oldest waiting result is older than `verification.sla_minutes`. Prints `Raised N queue age alerts.` | Every 5 minutes |
 | `sems:idempotency:prune` | none | Deletes expired idempotency keys. Prints `Pruned N idempotency keys.` | Daily |
@@ -161,6 +161,21 @@ Record the end-of-day War on Waste ranking:
 | 4 | Choose **Record ranking**. One addition per team is saved in one step. Nothing is saved if any row is refused, and the same title on the same day for the same team is refused (case and spaces do not matter) |
 
 A wrong addition cannot be edited. Choose **Remove** on its row, say why (10 to 500 characters), and record it again. The removed row stays on record. No demo additions are seeded (D87).
+
+## Hiding the standings for the final reveal
+
+COA hides the public standings during the final deliberation and reveals them at the closing programme, on the **Public standings** page of the tabulator panel (D101 to D107). Releases keep running behind the curtain, so the reveal shows the full current standings at once and Health stays quiet.
+
+| Step | Action |
+|---|---|
+| 1 | Before the final day: make sure the release with SEMS-56 is deployed and the public page was reloaded on the venue TV (OI-197) |
+| 2 | Open **Public standings** and choose **Hide standings** |
+| 3 | Choose **Curtain** (only the headline and message) or **Anonymous** (ranks and points with mystery bibs). Type the headline, for example "Results at the closing programme", an optional message such as "Covered Court 1", and, if wanted, a reveal time in Manila time |
+| 4 | Choose **Hide standings**. Open the public page and TV mode: within about 45 seconds an open page shows the curtain, and a new visit within 60 seconds. Tell TVP not to post the standings; their release status says "Hidden" |
+| 5 | To change the text or the mode, choose **Edit curtain** and save |
+| 6 | At the reveal, choose **Reveal now** and confirm, or let the reveal time pass: the next `sems:release-due` run (at most one minute) opens the curtain. Open pages show the full standings within about 45 seconds and play the race-in once |
+
+If the page says "The public ranking was released while saving. Nothing was saved, try again.", save again. Who hid, edited and revealed, and when, is in the audit log (`standings.hidden`, `standings.curtain_updated`, `standings.revealed`). A closed edition can stay hidden until the closing ceremony.
 
 ## Closing the edition
 

@@ -26,6 +26,16 @@ final readonly class PublishedSnapshotPolicy
         return $this->access->canViewUpcomingReleases($this->access->data($actor));
     }
 
+    public function curtain(Actor|ActorData $actor): bool
+    {
+        return $this->access->canCurtain($this->access->data($actor));
+    }
+
+    public function reveal(Actor|ActorData $actor): bool
+    {
+        return $this->access->canReveal($this->access->data($actor));
+    }
+
     public function create(): bool
     {
         return false;

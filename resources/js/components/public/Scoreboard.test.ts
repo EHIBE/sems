@@ -440,10 +440,9 @@ describe('states', () => {
 
 describe('results', () => {
     const teams = Object.fromEntries(
-        snapshotFixture().standings.map((entry) => [
-            entry.team.code,
-            entry.team,
-        ]),
+        snapshotFixture().standings.flatMap((entry) =>
+            entry.team === null ? [] : [[entry.team.code, entry.team]],
+        ),
     );
 
     it('lists recent results on a timeline with the corrected tag and previous ranks', async () => {
@@ -678,10 +677,9 @@ describe('race track', () => {
         const markup = await render(RecentResults, {
             results: [result('Basketball', '2026-12-14T15:00:00+08:00')],
             teams: Object.fromEntries(
-                snapshotFixture().standings.map((entry) => [
-                    entry.team.code,
-                    entry.team,
-                ]),
+                snapshotFixture().standings.flatMap((entry) =>
+                    entry.team === null ? [] : [[entry.team.code, entry.team]],
+                ),
             ),
             nowMs: AFTER_UPDATE,
         });

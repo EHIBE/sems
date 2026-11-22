@@ -57,6 +57,10 @@ The system names its roles generically (D55). The NDDU deployment labels them wi
 | Event | A competition that earns points (for example Basketball) |
 | Session, match | A scheduled occurrence of an event (date, time, venue) |
 | Schedule | The public, read-only list of sessions at `/schedule`: date, time, duration, event, category, venue and entered teams (SEMS-45, D64) |
+| Curtain, standings curtain | COA hiding the public standings for the final reveal, set on the Public standings page of the tabulator panel. Also the name of the mode that shows only a headline and a message instead of the lanes (SEMS-56, D101) |
+| Anonymous standings | The curtain mode that keeps ranks and points on the public page but hides which team holds them (D101) |
+| Mystery bib | The neutral ink bib with a "?" that stands for a team in anonymous standings (D101) |
+| Reveal | Opening the curtain, by Reveal now or at the reveal time, so the public sees the full current standings again (D102) |
 | Venue | Where a session is played. The public schedule shows "Venue to be announced" when it is not set |
 | Rescheduled | A tag on the public schedule showing the time of a session's latest change to its time or venue, counting only changes made from the first day of the edition |
 | Entry | A competing unit in an event, by default one per team |

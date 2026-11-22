@@ -103,7 +103,7 @@ Defined in `routes/console.php`. Times are in the application timezone, which is
 
 | Command | When | Purpose |
 |---|---|---|
-| `sems:release-due` | every minute, without overlap | Publish due final rankings and rewrite the snapshot file ([14-public-ranking.md](14-public-ranking.md)) |
+| `sems:release-due` | every minute, without overlap | Reveal hidden standings whose reveal time has passed (SEMS-56, D102), then publish due final rankings and rewrite the snapshot file ([14-public-ranking.md](14-public-ranking.md)) |
 | `sems:verification:expire-claims` | every minute, without overlap | Send results whose COA claim expired back to the queue |
 | `sems:verification:check-queue-age` | every 5 minutes, without overlap | Raise the queue age alert to SSG and COA |
 | `sems:idempotency:prune` | daily, without overlap | Delete idempotency keys older than 7 days |

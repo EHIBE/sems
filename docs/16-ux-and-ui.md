@@ -604,6 +604,28 @@ SSG decides a special award or a daily ranking off-system and COA encodes it (D8
 
 The figure is a plain number in tenths with its label, never a colour alone, and never a plus sign, so an export keeps it as a number (D94). Titles, notes, reasons, team and event names render as text, never as HTML.
 
+### Standings curtain (SEMS-56)
+
+COA hides the public standings for the final reveal and reveals them (D101 to D107). Only a user with `publicranking.curtain` (the tabulator role) sees the page.
+
+| Screen | Layout |
+|---|---|
+| Public standings page (`/tabulator/public-standings`, Results group, after the Additions) | Subheading "Hide the public standings for the final reveal, then reveal them. Releases keep running behind the curtain." One callout with the state below |
+| Hide standings or Edit curtain (header action) | A modal "Hide the public standings" or "Edit the curtain": What the public sees (Curtain or Anonymous, each with a one-line description), Headline (3 to 80 characters, filled with "Standings are hidden for the final reveal" the first time), Message (optional, up to 500 characters, line breaks kept), Reveal automatically at (optional, Manila time, minutes only). Submit "Hide standings" or "Save curtain" |
+| Reveal now (header action, while hidden) | A confirmation modal "Reveal the standings of {edition}" naming the mode: "Now hidden in Curtain mode. Everyone sees the full current standings within a minute." Submit "Reveal now" |
+| Release status widget (publication and admin dashboards) | While hidden, a warning row first: "Public standings", "Hidden (Curtain)" or "Hidden (Anonymous)", and "Reveal at 14 Dec 2026, 16:00 Manila time." or "COA reveals them from the tabulator panel." followed by "Do not post the standings until they are revealed." |
+
+| State | Look |
+|---|---|
+| No public edition | A warning callout "There is no public edition" and no action |
+| Shown | An info callout "The public standings of {edition} are shown" and Hide standings |
+| Hidden | A warning callout "Hidden: Curtain" or "Hidden: Anonymous" with the headline in quotes and "Reveals automatically at {time} Manila time." or "Reveals when you press Reveal now.", then Edit curtain and Reveal now |
+| Refused | A danger notification with the reason (for example "The reveal time must be in the future."), nothing saved. Six changes a minute per tabulator at most ("Too many changes") |
+
+The headline and message render as text, never as HTML. Who hid or revealed, and when, is in the audit log (D105).
+
+The public side (SC-PUB-01 and TV mode) is in [14-public-ranking.md](14-public-ranking.md#page-behaviour): the curtain with its countdown, the anonymous lanes with mystery bibs, and the reveal.
+
 ## Exports (SEMS-53)
 
 Every exportable table has a grey **Export** header action (the result monitor has a **Result sheet** row action). It opens a small modal: CSV, Excel or PDF as toggle buttons, PDF first, plus From and To dates on the audit log. **Download** saves the file at once. A refusal shows the usual danger notification. The file holds the columns, rows, order, filters and search the table shows, never hidden or toggled-off columns.

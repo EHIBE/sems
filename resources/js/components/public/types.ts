@@ -13,9 +13,18 @@ export interface Team {
 
 export type ScoringMethod = 'accumulated' | 'percentage';
 
+export type CurtainMode = 'curtain' | 'anonymous';
+
+export interface Curtain {
+    mode: CurtainMode;
+    headline: string;
+    message: string | null;
+    reveal_at: string | null;
+}
+
 export interface StandingRow {
     rank: number;
-    team: Team;
+    team: Team | null;
     points: number;
     score_percent: number | null;
     gold: number;
@@ -59,4 +68,5 @@ export interface Snapshot {
     recent: RecentResult[];
     history: HistoryDay[];
     notes: string[];
+    curtain: Curtain | null;
 }

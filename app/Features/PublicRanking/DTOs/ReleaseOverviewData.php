@@ -24,6 +24,7 @@ final readonly class ReleaseOverviewData
         public ?CarbonImmutable $oldestDueAt,
         public ReleaseFreshness $freshness,
         public CarbonImmutable $asOf,
+        public ?CurtainData $curtain = null,
     ) {}
 
     public function waitingCount(): int

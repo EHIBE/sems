@@ -19,6 +19,7 @@ import {
     raceSummary,
     staleMinutes,
 } from '@/components/public/snapshot';
+import StandingsCurtain from '@/components/public/StandingsCurtain.vue';
 import StatusBanners from '@/components/public/StatusBanners.vue';
 import type { Team, Snapshot } from '@/components/public/types';
 import { calm } from '@/components/public/motion';
@@ -151,7 +152,9 @@ const teams = computed(() => {
     const byCode: Record<string, Team> = {};
 
     for (const row of snapshot.value?.standings ?? []) {
-        byCode[row.team.code] = row.team;
+        if (row.team !== null) {
+            byCode[row.team.code] = row.team;
+        }
     }
 
     return byCode;
@@ -160,6 +163,10 @@ const teams = computed(() => {
 watch(polling.snapshot, (next, previous) => {
     if (next !== null) {
         movement.value = movementFor(previous, next);
+    }
+
+    if (next !== null && next.curtain === null && previous?.curtain) {
+        startRace();
     }
 });
 
@@ -384,6 +391,11 @@ onBeforeUnmount(() => {
                             </ol>
                         </div>
                         <template v-else>
+                            <StandingsCurtain
+                                v-if="snapshot.curtain !== null"
+                                :curtain="snapshot.curtain"
+                                :now-ms="nowMs"
+                            />
                             <Leaderboard
                                 v-if="snapshot.standings.length > 0"
                                 :rows="snapshot.standings"
@@ -391,7 +403,10 @@ onBeforeUnmount(() => {
                                 :race="racing"
                                 :method="scoringMethod"
                             />
-                            <p v-else class="pub-empty pub-empty-title">
+                            <p
+                                v-else-if="snapshot.curtain === null"
+                                class="pub-empty pub-empty-title"
+                            >
                                 No team has points yet.
                             </p>
                             <ul

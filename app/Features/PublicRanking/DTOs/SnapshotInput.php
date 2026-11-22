@@ -20,5 +20,6 @@ final readonly class SnapshotInput
         public int $noteHours,
         public string $timezone,
         public string $tabulatorLabel,
+        public ?CurtainData $curtain = null,
     ) {}
 }

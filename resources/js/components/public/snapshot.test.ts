@@ -37,10 +37,10 @@ describe('parseSnapshot', () => {
             standings: current.standings.map(({ team, ...rest }) => ({
                 ...rest,
                 department: {
-                    code: team.code,
-                    name: team.name,
-                    team_name: team.squad_name,
-                    colors: team.colors,
+                    code: team?.code,
+                    name: team?.name,
+                    team_name: team?.squad_name,
+                    colors: team?.colors,
                 },
             })),
         };
@@ -48,8 +48,8 @@ describe('parseSnapshot', () => {
         expect(parseSnapshot(JSON.parse(JSON.stringify(old)))).toEqual(
             parseSnapshot(JSON.parse(JSON.stringify(current))),
         );
-        expect(parseSnapshot(old)?.standings[0]?.team.squad_name).toBe(
-            current.standings[0]?.team.squad_name,
+        expect(parseSnapshot(old)?.standings[0]?.team?.squad_name).toBe(
+            current.standings[0]?.team?.squad_name,
         );
     });
 

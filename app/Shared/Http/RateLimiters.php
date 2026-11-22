@@ -19,6 +19,10 @@ final readonly class RateLimiters
 
     public const string EXPORT = 'sems-export';
 
+    public const string STANDINGS_CURTAIN = 'sems-standings-curtain';
+
+    public const int STANDINGS_CURTAIN_PER_MINUTE = 6;
+
     public function __construct(private Repository $config) {}
 
     public function register(): void

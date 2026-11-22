@@ -13,6 +13,7 @@ final class PayloadKeys
         'recent', 'event', 'category', 'ranks', 'released_at', 'corrected', 'previous_ranks',
         'history', 'day',
         'notes',
+        'curtain', 'mode', 'headline', 'message', 'reveal_at',
     ];
 
     public const array ALLOWED_PATHS = ['edition.id'];

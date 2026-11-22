@@ -28,6 +28,7 @@ enum AuditSubject: string
     case Deduction = 'deduction';
     case Addition = 'addition';
     case Release = 'release';
+    case StandingsCurtain = 'standings_curtain';
     case Backup = 'backup';
     case FailedJob = 'failed_job';
 }

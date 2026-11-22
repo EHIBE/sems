@@ -528,6 +528,16 @@ final class AccessMatrix
                 fn (User $actor): bool => Gate::forUser($actor)->allows('release', PublishedSnapshot::class),
             ),
             MatrixRow::ability(
+                'publicranking.curtain',
+                ['tabulator'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('curtain', PublishedSnapshot::class),
+            ),
+            MatrixRow::ability(
+                'publicranking.reveal',
+                ['tabulator'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('reveal', PublishedSnapshot::class),
+            ),
+            MatrixRow::ability(
                 'notifications.log.view',
                 ['admin'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('viewAny', NotificationLogEntry::class),

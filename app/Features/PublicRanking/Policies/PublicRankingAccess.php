@@ -17,6 +17,10 @@ final readonly class PublicRankingAccess
 
     public const string VIEW_UPCOMING_RELEASES_ABILITY = 'publicranking.view_upcoming_releases';
 
+    public const string CURTAIN_ABILITY = 'publicranking.curtain';
+
+    public const string REVEAL_ABILITY = 'publicranking.reveal';
+
     public function data(Actor|ActorData $actor): ActorData
     {
         return $actor instanceof Actor ? $actor->toActorData() : $actor;
@@ -30,6 +34,16 @@ final readonly class PublicRankingAccess
     public function canViewReleaseStatus(ActorData $actor): bool
     {
         return $actor->hasRole(Role::Admin, Role::Publication);
+    }
+
+    public function canCurtain(ActorData $actor): bool
+    {
+        return $actor->hasRole(Role::Tabulator);
+    }
+
+    public function canReveal(ActorData $actor): bool
+    {
+        return $actor->kind === ActorKind::System || $actor->hasRole(Role::Tabulator);
     }
 
     public function canViewUpcomingReleases(ActorData $actor): bool

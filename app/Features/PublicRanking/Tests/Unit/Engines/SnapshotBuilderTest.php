@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Features\Editions\Enums\OverallScoringMethod;
 use App\Features\PublicRanking\Actions\Engines\SnapshotBuilder;
+use App\Features\PublicRanking\DTOs\CurtainData;
+use App\Features\PublicRanking\Enums\CurtainMode;
 use App\Features\PublicRanking\Support\SnapshotJson;
 use App\Features\PublicRanking\Tests\Support\FixtureStandings;
 use App\Features\PublicRanking\Tests\Support\PayloadKeys;
@@ -12,6 +14,8 @@ use App\Features\Scoring\Enums\Medal;
 use App\Features\Standings\DTOs\EventPointsLineData;
 use App\Features\Standings\DTOs\StandingEventData;
 use App\Features\Standings\DTOs\StandingRowData;
+use App\Features\Standings\DTOs\StandingsData;
+use Carbon\CarbonImmutable;
 
 it('builds the public document of docs/14 from released standings', function (): void {
     $standings = FixtureStandings::standings(
@@ -127,7 +131,7 @@ it('keeps the standing rows in the order the standings gave them', function (): 
 
     $payload = new SnapshotBuilder()->execute(FixtureStandings::input($standings));
 
-    expect(array_map(static fn (array $row): string => $row['team']['code'], $payload['standings']))->toBe(['CEAT', 'BC', 'CHS']);
+    expect(array_map(static fn (array $row): string => $row['team']['code'] ?? '', $payload['standings']))->toBe(['CEAT', 'BC', 'CHS']);
 });
 
 it('lists at most the recent limit, the most recently released first', function (): void {
@@ -464,4 +468,78 @@ it('leaves the scoring method and overall scores out of an accumulated points do
 
     expect($payload)->not->toHaveKey('scoring_method')
         ->and($payload['standings'][0])->not->toHaveKey('score_percent');
+});
+
+function curtainStandings(): StandingsData
+{
+    return FixtureStandings::standings(
+        [
+            FixtureStandings::row('CEAS', 1, 300, gold: 2, events: 3),
+            FixtureStandings::row('BC', 2, 200, events: 2, tied: true),
+            FixtureStandings::row('CEAT', 2, 200, gold: 1, events: 2, tied: true),
+        ],
+        [
+            FixtureStandings::event('Basketball', 'Sports', ['CEAS' => 1, 'BC' => 2], FixtureStandings::at('2026-12-13 08:00:00')),
+            FixtureStandings::event('Dance', 'Culture', ['CEAT' => 1, 'CEAS' => 2], FixtureStandings::at('2026-12-14 08:00:00')),
+        ],
+    );
+}
+
+it('hides the standings, the race chart and the tie notes behind a curtain and keeps the recent results', function (): void {
+    $curtain = new CurtainData(CurtainMode::Curtain, 'Results at the closing programme', "Covered Court 1\nat 16:00", CarbonImmutable::parse('2026-12-14 08:00:00', 'UTC'));
+
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input(curtainStandings(), curtain: $curtain));
+
+    expect(array_keys($payload))->toBe(['schema_version', 'edition', 'generated_at', 'version', 'final', 'standings', 'recent', 'history', 'notes', 'curtain'])
+        ->and($payload['standings'])->toBe([])
+        ->and($payload['history'])->toBe([])
+        ->and($payload['notes'])->toBe([])
+        ->and(array_column($payload['recent'], 'event'))->toBe(['Dance', 'Basketball'])
+        ->and($payload['curtain'] ?? null)->toBe([
+            'mode' => 'curtain',
+            'headline' => 'Results at the closing programme',
+            'message' => "Covered Court 1\nat 16:00",
+            'reveal_at' => '2026-12-14T16:00:00+08:00',
+        ])
+        ->and(PayloadKeys::violations($payload))->toBe([]);
+});
+
+it('keeps ranks and points but no team identity in anonymous standings', function (): void {
+    $curtain = new CurtainData(CurtainMode::Anonymous, 'Who leads?');
+
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input(curtainStandings(), curtain: $curtain));
+    $standings = new SnapshotJson()->encode(['standings' => $payload['standings']]);
+
+    expect($payload['standings'])->toHaveCount(3)
+        ->and(array_keys($payload['standings'][0]))->toBe(['rank', 'team', 'points', 'gold', 'silver', 'bronze', 'events_counted', 'tied'])
+        ->and(array_map(fn (array $line): mixed => $line['team'], $payload['standings']))->toBe([null, null, null])
+        ->and(array_column($payload['standings'], 'points'))->toBe([30.0, 20.0, 20.0])
+        ->and($payload['history'])->toBe([])
+        ->and($payload['notes'])->toBe([])
+        ->and($payload['curtain'] ?? null)->toBe(['mode' => 'anonymous', 'headline' => 'Who leads?', 'message' => null, 'reveal_at' => null])
+        ->and(PayloadKeys::violations($payload))->toBe([]);
+
+    foreach (['BC', 'CEAT', 'CEAS', 'Red Lions', 'Business College', '#C8102E'] as $identity) {
+        expect($standings)->not->toContain($identity);
+    }
+});
+
+it('orders tied anonymous rows by their numbers, never by team code', function (): void {
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input(curtainStandings(), curtain: new CurtainData(CurtainMode::Anonymous, 'Who leads?')));
+
+    expect(array_column($payload['standings'], 'rank'))->toBe([1, 2, 2])
+        ->and(array_column($payload['standings'], 'gold'))->toBe([2, 1, 0]);
+});
+
+it('keeps the overall score in anonymous standings of a percentage-based edition', function (): void {
+    $standings = FixtureStandings::standings([
+        FixtureStandings::row('CEAS', 1, 3280, scoreHundredths: 5000),
+        FixtureStandings::row('BC', 2, 5540, scoreHundredths: 4375),
+    ], method: OverallScoringMethod::Percentage);
+
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input($standings, curtain: new CurtainData(CurtainMode::Anonymous, 'Who leads?')));
+
+    expect($payload['scoring_method'] ?? null)->toBe('percentage')
+        ->and(array_column($payload['standings'], 'score_percent'))->toBe([50.0, 43.75])
+        ->and(array_map(fn (array $line): mixed => $line['team'], $payload['standings']))->toBe([null, null]);
 });

@@ -32,6 +32,7 @@ final readonly class ReleaseOverviewQuery
         private PublicSnapshotLocator $snapshots,
         private SettingsReader $settings,
         private Clock $clock,
+        private StandingsCurtainQuery $curtains,
     ) {}
 
     public function current(): ?ReleaseOverviewData
@@ -89,6 +90,7 @@ final readonly class ReleaseOverviewQuery
             oldestDueAt: $oldestDueAt,
             freshness: $this->freshness($edition, $oldestDueAt, $lastReleasedAt, $now),
             asOf: $now,
+            curtain: $edition->isRehearsal() ? null : $this->curtains->forEdition($edition->id),
         );
     }
 

@@ -9,6 +9,8 @@ use App\Features\PublicRanking\Actions\Engines\SnapshotBuilder;
 use App\Features\PublicRanking\DTOs\PublishedSnapshotData;
 use App\Features\PublicRanking\DTOs\SnapshotInput;
 use App\Features\PublicRanking\Models\PublishedSnapshot;
+use App\Features\PublicRanking\Models\Queries\StandingsCurtainQuery;
+use App\Features\PublicRanking\Models\StandingsCurtain;
 use App\Features\Standings\DTOs\StandingsData;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditEntryData;
@@ -25,6 +27,7 @@ final readonly class SnapshotPublisher
         private PublicSnapshotSettings $settings,
         private AuditRecorder $audit,
         private Branding $branding,
+        private StandingsCurtainQuery $curtains,
     ) {}
 
     public function store(
@@ -38,6 +41,7 @@ final readonly class SnapshotPublisher
     ): PublishedSnapshotData {
         $previous = $this->previousVersion($edition->id);
         $version = $previous + 1;
+        $curtain = $this->curtains->lockedForEdition($edition->id);
 
         $payload = $this->builder->execute(new SnapshotInput(
             standings: $standings,
@@ -49,6 +53,7 @@ final readonly class SnapshotPublisher
             noteHours: $this->settings->correctionNoteHours,
             timezone: $this->settings->timezone,
             tabulatorLabel: $this->branding->panelLabel('tabulator'),
+            curtain: $curtain instanceof StandingsCurtain ? $this->curtains->data($curtain) : null,
         ));
 
         $snapshot = PublishedSnapshot::query()->create([
