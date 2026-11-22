@@ -18,6 +18,7 @@ use STS\FilamentImpersonate\ImpersonateManager;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\get;
+use function Pest\Laravel\post;
 
 beforeEach(function (): void {
     Filament::setCurrentPanel('admin');
@@ -171,4 +172,20 @@ it('names the account in the confirmation with its html escaped', function (): v
 
     $page->assertMountedActionModalSee('View SEMS as <b>Maria</b>?');
     $page->assertMountedActionModalDontSeeHtml('<b>Maria</b>');
+});
+
+it('ends the impersonation and signs the super admin out when the target signs out', function (): void {
+    $superAdmin = User::factory()->superAdmin()->create();
+    $tabulator = User::factory()->tabulator()->create();
+    actingAs($superAdmin);
+    Livewire::test(ListUsers::class)->callTableAction('viewAs', $tabulator);
+
+    post(route('filament.tabulator.auth.logout'))->assertRedirect();
+
+    expect(auth()->guest())->toBeTrue()
+        ->and(viewAsManager()->isImpersonating())->toBeFalse()
+        ->and(Support::audit('account.impersonation_ended')[0]['actor_id'] ?? null)->toBe($superAdmin->id)
+        ->and(Support::audit('account.impersonation_ended')[0]['subject_id'] ?? null)->toBe($tabulator->id);
+
+    get('/admin')->assertRedirect(url('/admin/login'));
 });
