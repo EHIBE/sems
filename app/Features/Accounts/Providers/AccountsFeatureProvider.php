@@ -13,6 +13,8 @@ use App\Features\Accounts\Models\Queries\EloquentRecipientsForRole;
 use App\Features\Accounts\Models\Queries\EloquentVolunteerList;
 use App\Features\Accounts\Models\User;
 use App\Features\Accounts\Policies\UserPolicy;
+use App\Features\Accounts\Support\PluginImpersonationContext;
+use App\Shared\Authorization\ImpersonationContext;
 use App\Shared\Http\ApiRouteGroup;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -24,6 +26,7 @@ final class AccountsFeatureProvider extends ServiceProvider
         $this->app->bind(RecipientsForRole::class, EloquentRecipientsForRole::class);
         $this->app->bind(VolunteerList::class, EloquentVolunteerList::class);
         $this->app->bind(ActorLookup::class, EloquentActorLookup::class);
+        $this->app->bind(ImpersonationContext::class, PluginImpersonationContext::class);
     }
 
     public function boot(Gate $gate): void
