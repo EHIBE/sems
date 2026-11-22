@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Components\Panel;
 
+use App\Shared\Authorization\Role;
 use App\Shared\Settings\Branding;
 
 enum StaffPanel: string
@@ -12,6 +13,16 @@ enum StaffPanel: string
     case Organizer = 'organizer';
     case Tabulator = 'tabulator';
     case Publication = 'publication';
+
+    public static function forRole(Role $role): ?self
+    {
+        return self::tryFrom($role->panelId() ?? '');
+    }
+
+    public function homeUrl(): string
+    {
+        return url($this->value);
+    }
 
     public function label(): string
     {
