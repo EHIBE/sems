@@ -7,7 +7,7 @@
 | Owns IDs | Transitions `T1` to `T14`, audit rules `AUD-01` to `AUD-08` |
 | Decisions | D6, D10, D11, D26, D28, D79 to D84, D87, D88, D92, D93 in [26-decisions.md](26-decisions.md) |
 | Related | [07-data-model.md](07-data-model.md), [09-scoring-rules.md](09-scoring-rules.md), [10-judging-rules.md](10-judging-rules.md), [15-roles-and-permissions.md](15-roles-and-permissions.md) |
-| Status | Only COA approves, rejects, corrects, locks, reopens or unlocks. Checked against the code 2026-11-01. The final deliberation added 2026-11-15 (SEMS-51, D79 to D84). Additions and their freeze by Finalize added 2026-11-18 (SEMS-52, D87, D88, D92, D93). History in [30-change-log.md](30-change-log.md) sections L and M (SEMS-17) |
+| Status | Only COA approves, rejects, corrects, locks, reopens or unlocks. Checked against the code 2026-11-01. The final deliberation added 2026-11-15 (SEMS-51, D79 to D84). Additions and their freeze by Finalize added 2026-11-18 (SEMS-52, D87, D88, D92, D93). Audit under impersonation added 2026-11-22 (SEMS-57, D109). History in [30-change-log.md](30-change-log.md) sections L and M (SEMS-17) |
 
 ## Event result lifecycle (what staff see)
 
@@ -173,6 +173,7 @@ COA records additions (special awards and daily rankings) outside the deliberati
 | `edition_id` | FK, nullable | Scope. Null before an edition is resolved |
 | `occurred_at` | timestamp, UTC | Server time |
 | `actor_type`, `actor_id` | string, bigint | `user`, `judge` or `system` |
+| `impersonator_id` | FK `users`, nullable | The real super admin behind an impersonated session, null otherwise (D109) |
 | `action` | string | For example `result.approved`, `judge.unlocked`, `auth.denied` |
 | `subject_type`, `subject_id` | string, bigint | Result version, event, judge, setting |
 | `before`, `after` | json | Changed fields only |
@@ -191,14 +192,16 @@ COA records additions (special awards and daily rankings) outside the deliberati
 | AUD-07 | COA can export the audit log for a date range as CSV (R2, FR-AUD-004) |
 | AUD-08 | The audit viewer is filterable and visible to COA and JPG (FR-AUD-004) |
 
-Audit action catalogue. Names marked `*` were proposals in TB-2 and are now implemented. The code holds 61 actions (`app/Shared/Audit/AuditAction.php`) and this table lists the main ones. The full list is in [07-data-model.md](07-data-model.md).
+**Audit under impersonation (D109).** Every row written while a super admin views SEMS as another account stores the target as actor and the super admin as `impersonator_id`. A row of the super admin's own account, or a system row, never carries it. Start writes `account.impersonation_started` (actor the super admin, subject the target user, after `{role}`) in a transaction before the session switches, so a failed audit write refuses the start. Return writes `account.impersonation_ended` (actor the super admin, subject the target). A forced end writes `account.impersonation_ended` with a reason: with the target as actor and the impersonator stamped when the target's password changed or the super admin cannot be restored on return, and with the super admin as actor when the super admin's own password changed meanwhile (the session is then signed out on return). On database sessions, revoking the target deletes the session row and writes no end row (OI-206). The audit viewer and the audit export show such an actor as `user #1 as user #7`.
+
+Audit action catalogue. Names marked `*` were proposals in TB-2 and are now implemented. The code holds 66 actions (`app/Shared/Audit/AuditAction.php`) and this table lists the main ones. The full list is in [07-data-model.md](07-data-model.md).
 
 | Group | Actions |
 |---|---|
 | Results | `result.submitted`, `result.opened`, `result.claim_expired`*, `result.approved`, `result.corrected`, `result.rejected`, `result.locked`, `result.reopened`, `result.reopen_approved`*, `result.reopen_discarded`*, `result.superseded`*, `result.photo_waived`* |
 | Entries | `forfeit.reported`, `forfeit.confirmed`*, `entry.disqualified` |
 | Judging | `judge.locked`, `judge.unlocked`, `judge.assignment_removed`*, `judge.scores_entered_by_coa`*, `judge.pin_reset`, `judge.lockout` |
-| Auth | `auth.login_failed`*, `auth.lockout`, `auth.denied`, `account.created`*, `account.deactivated`*, `account.password_reset` |
+| Auth | `auth.login_failed`*, `auth.lockout`, `auth.denied`, `account.created`*, `account.deactivated`*, `account.password_reset`, `account.impersonation_started`, `account.impersonation_ended` (D109) |
 | Setup | `event.created`*, `event.updated`*, `event.rescheduled`, `points_table.updated`*, `settings.updated`*, `edition.updated`* |
 | Standings and release | `standings.recomputed`*, `tie.decided`*, `release.run`* |
 | Final deliberation | `deliberation.started`, `deduction.recorded`, `deduction.removed`, `deliberation.finalized` (D79) |
