@@ -7,7 +7,7 @@
 | Owns IDs | Rules `TST-01` to `TST-13` |
 | Decisions | D21, D24, D37, D51, ADR-16, ADR-19, ADR-32 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [05-feature-map.md](05-feature-map.md), [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md) |
-| Status | Matches the hooks, the gate and CI as of 2026-11-01. Every count carries its date. The SEMS-18 tests were added on 2026-11-02, the SEMS-19 tests on 2026-11-03. The SEMS-33 panel test layout, migration tests, TestCase seeding and matrix actors on 2026-11-09. The SEMS-42 query budgets and stress tests on 2026-11-10. The SEMS-45 schedule page tests on 2026-11-12. The SEMS-51 final deliberation tests on 2026-11-15. The SEMS-52 additions tests on 2026-11-18. History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18) and O (SEMS-19) |
+| Status | Matches the hooks, the gate and CI as of 2026-11-01. Every count carries its date. The SEMS-18 tests were added on 2026-11-02, the SEMS-19 tests on 2026-11-03. The SEMS-33 panel test layout, migration tests, TestCase seeding and matrix actors on 2026-11-09. The SEMS-42 query budgets and stress tests on 2026-11-10. The SEMS-45 schedule page tests on 2026-11-12. The SEMS-51 final deliberation tests on 2026-11-15. The SEMS-52 additions tests on 2026-11-18. The SEMS-57 impersonation, wrong-panel and error page tests updated 2026-11-22. History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18) and O (SEMS-19) |
 
 ## Rules
 
@@ -120,7 +120,7 @@ As built (`tests/AccessMatrix`):
 
 | File | What it does |
 |---|---|
-| `AccessMatrix.php` | The data: a `MatrixRow` per ability (77 rows at the time of TB-11, 78 since SEMS-18 added `editions.overall_scoring.manage`, and SEMS-51 added `standings.deliberate` and SEMS-52 `standings.award`, both tabulator only) and per authenticated API route (18 rows), each with the actors allowed (`super_admin`, `admin`, `organizer`, `tabulator`, `publication`, `volunteer`, `judge`, `guest`; a row that allows `admin` also allows `super_admin`, `MatrixRow`) and a probe closure that exercises the real policy or route |
+| `AccessMatrix.php` | The data: a `MatrixRow` per ability (77 rows at the time of TB-11, 78 since SEMS-18 added `editions.overall_scoring.manage`, and SEMS-51 added `standings.deliberate` and SEMS-52 `standings.award`, both tabulator only, and SEMS-57 `accounts.impersonate`, `super_admin` only) and per authenticated API route (18 rows), each with the actors allowed (`super_admin`, `admin`, `organizer`, `tabulator`, `publication`, `volunteer`, `judge`, `guest`; a row that allows `admin` also allows `super_admin`, `MatrixRow`) and a probe closure that exercises the real policy or route |
 | `AbilityMatrixTest.php` | Every ability row against every `Role`: allowed exactly as listed, denied otherwise |
 | `RouteMatrixTest.php` | Every authenticated route against every `Role` with a bearer token, allowed exactly as listed, and every route answers a guest with 401. The positive judge case is covered by the judge API tests (`JudgeTokenScopingApiTest` and the others in `app/Features/Judging/Tests/Feature/Api`), because a judge is not a `Role` |
 | `AccessMatrixCoverageTest.php` | Scans `app/Features` for every `#[RequiresAbility]` and the route table for every `auth:sanctum` route and fails on any that has no row. Two self-tests prove a missing ability and a missing route are caught |
@@ -257,6 +257,27 @@ Standings curtain (SEMS-56):
 | `app/Features/Audit/Tests/Unit/AuditCatalogueTest.php`, `tests/AccessMatrix/AccessMatrix.php` | The three audit actions and the subject; the rows `publicranking.curtain` and `publicranking.reveal` (tabulator only) |
 
 Not tested: the race between a hide and a release, which needs MySQL (OI-199), and a real browser on the venue TV.
+
+Super admin View as, the wrong-panel page and the error pages (SEMS-57, D108 to D113):
+
+| File | Covers |
+|---|---|
+| `tests/Unit/Shared/ActorDataTest.php` | `impersonatedBy`, and no admin rights leak to an impersonated actor |
+| `app/Features/Accounts/Tests/Feature/UserPolicyTest.php` | Every role against every target role, the refused targets, nesting refused, the model delegation |
+| `app/Features/Accounts/Tests/Feature/StartImpersonationActionTest.php` | Every role refused with `auth.denied`, every refused target with its reason, rollback with `FailingAuditRecorder` (`app/Features/Accounts/Tests/Support`) |
+| `app/Features/Accounts/Tests/Feature/ImpersonationSessionTest.php` | The session id and CSRF token rotate on start and on return, the end rows, the forced end |
+| `app/Features/Accounts/Tests/Feature/ImpersonationContextTest.php` | The impersonator id read from the session |
+| `app/Features/Audit/Tests/Feature/RecordAuditActionTest.php` and `AuditLogViewerTest.php` | The impersonator stamp, null when not impersonating, never on own or system rows; the viewer label |
+| `app/Filament/Tests/Reporting/ExportActionsTest.php` | The impersonator in the audit export label |
+| `app/Filament/Tests/Accounts/ViewAsActionTest.php` | Start, land, act with the impersonator stamped on a real Action row (`CreateVolunteerAction`), the target's rights only, forged calls ignored, disabled rows with their reason, nesting refused, return to `/admin/staff-users`, the rate limit, the escaped modal, sign out ends both, `AuthenticateSession` keeps the session and drops it after a target password change, the hash re-stored after return |
+| `app/Filament/Tests/Accounts/ImpersonationBannerTest.php` | The banner on every page, escaped names, absent when not impersonating, no script |
+| `app/Filament/Tests/Accounts/WrongPanelPageTest.php` | Every staff role on every other panel, inactive and volunteer signed out, nothing of the refused panel shown, JSON and Livewire keep a plain 403, the banner with escaped names, a target deactivated mid-session ends with a record |
+| `app/Filament/Components/Panel/Tests/StaffPanelTest.php` and `app/Filament/Components/Auth/Tests/SemsLoginTest.php` | Staff of another panel signed in, inactive and volunteer accounts refused |
+| `tests/Feature/Shared/ErrorPagesTest.php` | The styled 403, 404, 419 and 500, the own-panel link, the request id, no trace, `api/*` and `staff/*` unchanged, a guest still gets the login, retired paths 404, the 404 inside the session |
+| `tests/Feature/Shared/EndFailedImpersonationTest.php` | A failed restore on return signs out and audits |
+| `tests/AccessMatrix/AccessMatrix.php` | The row `accounts.impersonate` (`super_admin` only) |
+
+Not tested: the local check in a browser as each role, light and dark, keyboard only, 320 px (OI-203).
 ## Architecture tests
 
 | Test | Rule |
