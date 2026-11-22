@@ -40,6 +40,7 @@ it('lets the super admin view as an active tabulator and lands on the tabulator 
     Livewire::test(ListUsers::class)
         ->assertTableActionVisible('viewAs', $tabulator)
         ->assertTableActionEnabled('viewAs', $tabulator)
+        ->assertTableActionHasIcon('viewAs', 'impersonate-icon', $tabulator)
         ->callTableAction('viewAs', $tabulator)
         ->assertRedirect(url('/tabulator'));
 

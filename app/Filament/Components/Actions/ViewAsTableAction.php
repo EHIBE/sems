@@ -12,10 +12,8 @@ use App\Filament\Components\Concerns\PanelActor;
 use App\Filament\Components\Notification\AccountFeedback;
 use App\Filament\Components\Panel\StaffPanel;
 use App\Shared\Http\RateLimiters;
-use App\Shared\Settings\BrandingLabel;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
-use Filament\Support\Icons\Heroicon;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -34,15 +32,14 @@ final class ViewAsTableAction extends Impersonate
 
         $this
             ->label('View as')
-            ->icon(Heroicon::OutlinedEye)
             ->color('gray')
             ->visible(fn (): bool => $this->canStart())
             ->disabled(fn (User $record): bool => Gate::denies('impersonate', $record))
             ->tooltip(fn (User $record): ?string => Gate::inspect('impersonate', $record)->message())
             ->requiresConfirmation()
-            ->modalIcon(Heroicon::OutlinedEye)
+            ->modalIcon('impersonate-icon')
             ->modalHeading(fn (User $record): string => 'View SEMS as '.$record->name.'?')
-            ->modalDescription(fn (User $record): string => $this->description($record))
+            ->modalDescription('You act as this account, and every action is logged with your name.')
             ->modalSubmitActionLabel('View as')
             ->backTo(fn (): string => UserResource::getUrl('index'))
             ->redirectTo(fn (User $record): string => StaffPanel::forRole($record->role)?->homeUrl() ?? UserResource::getUrl('index'))
@@ -69,14 +66,6 @@ final class ViewAsTableAction extends Impersonate
         $user = Filament::auth()->user();
 
         return $user instanceof User && $user->canImpersonate();
-    }
-
-    private function description(User $record): string
-    {
-        $panel = StaffPanel::forRole($record->role)?->label() ?? 'their';
-
-        return 'You will see the '.$panel.' panel exactly as '.$record->name.' ('.BrandingLabel::role($record->role).') sees it. '
-            .'Everything you do is recorded as this account, with you as the impersonator. Use Return in the banner to come back.';
     }
 
     private function throttle(?int $actorId): void
