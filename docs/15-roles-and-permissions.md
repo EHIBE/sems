@@ -5,9 +5,9 @@
 | Topic | Who may do what, and how that is enforced on the server |
 | Answers | Which role can reach which panel or token surface. Which role may act on which resource. How a forged request is stopped. How the matrix is tested |
 | Owns IDs | Rules `ACL-01` to `ACL-12` |
-| Decisions | D1, D6, D8, D22, D34, D51, D55, D57, D58, D63, D79, D87, ADR-09, ADR-10 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
+| Decisions | D1, D6, D8, D22, D34, D51, D55, D57, D58, D63, D79, D87, D108 to D113, ADR-09, ADR-10 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [11-verification-and-audit.md](11-verification-and-audit.md), [17-security.md](17-security.md), [08-api.md](08-api.md), [20-testing.md](20-testing.md) |
-| Status | Checked against the policies 2026-11-02 (SEMS-18 added the overall scoring row), and on 2026-11-09 for the SEMS-33 role names, the `super_admin` role and branding (D55, D57, D58), and on 2026-11-12 for volunteers under the tabulator (D63) and the public schedule (SEMS-45, D64), and on 2026-11-15 for the final deliberation (SEMS-51, D79), and on 2026-11-18 for COA additions (SEMS-52, D87). Cells say where a right is policy only or not built. History in [30-change-log.md](30-change-log.md) sections L, N, R and W |
+| Status | Checked against the policies 2026-11-02 (SEMS-18 added the overall scoring row), and on 2026-11-09 for the SEMS-33 role names, the `super_admin` role and branding (D55, D57, D58), and on 2026-11-12 for volunteers under the tabulator (D63) and the public schedule (SEMS-45, D64), and on 2026-11-15 for the final deliberation (SEMS-51, D79), and on 2026-11-18 for COA additions (SEMS-52, D87), and updated 2026-11-22 in SEMS-57 for the super admin View as and the wrong-panel page (D108 to D113). Cells say where a right is policy only or not built. History in [30-change-log.md](30-change-log.md) sections L, N, R and W |
 
 ## Roles (D22, D55, D57)
 
@@ -39,6 +39,8 @@ Panel access by role. `canAccessPanel(Panel $panel)` compares `Role::panelId()` 
 | `publication` | no | no | no | yes |
 | `volunteer` | no | no | no | no |
 
+A signed-in user who opens a panel their role cannot enter gets a 403 wrong-panel page that names the panel and their own role and links to their own panel, and never shows data of the refused panel. An inactive account or a volunteer with a web session is signed out at once. A guest still gets that panel's login, and JSON and Livewire requests keep a plain 403 (D113).
+
 Whether an `admin` should also enter the other panels read-only is not stated in the PRD. The default is no, and the admins get support and read screens inside the admin panel (OI-60).
 
 ### Super admin rules
@@ -49,6 +51,7 @@ Whether an `admin` should also enter the other panels read-only is not stated in
 | Who manages a `super_admin` account (edit, deactivate, reactivate, reset password) | Only a `super_admin` (`UserPolicy::manages`). An `admin` manages the other staff accounts, and an `admin` or `tabulator` the volunteer accounts (D63) |
 | The last active `super_admin` | `SuperAdminGuard` refuses to deactivate or demote it, with 403 and an `auth.denied` audit row |
 | Branding | Only a `super_admin` views or saves the branding setting groups (`SettingGroup::editors`), on `/admin/branding`. A denied open of the page is audited |
+| View as (impersonate, D108 to D111) | Only a `super_admin` (`UserPolicy::impersonate`, ability `accounts.impersonate`), from the "View as" row action on Staff users. Targets: active `admin`, `organizer`, `tabulator` and `publication` accounts. Never another `super_admin`, the own account, a `volunteer`, a judge, or an inactive, removed or must-change-password account, and never from inside an impersonated session. Every action runs with the target's rights only, and every audit row stores the real impersonator in `audit_log.impersonator_id` |
 | First account | `LocalAccountsSeeder` creates one locally from `SEMS_SUPERADMIN_PASSWORD` ([23-runbook.md](23-runbook.md)). As built `sems:staff:create` also accepts `super_admin`, because it checks `Role::isStaff()` and runs as the system actor, though its help and error text name only the four other staff roles |
 
 ## Resolved contradictions
@@ -68,6 +71,7 @@ Legend: C create, R read, U update, D delete (soft), X execute a named action, `
 |---|---|---|---|---|---|---|---|
 | Staff users (CRUD) | CRUD (a `super_admin` account only by a `super_admin`) | - | - | - | - | - | - |
 | Grant, change or remove `super_admin` (D57) | `super_admin` only | - | - | - | - | - | - |
+| View as another staff account (`accounts.impersonate`, D108) | `super_admin` only | - | - | - | - | - | - |
 | Branding: names, labels, logos, accents (D58) | `super_admin` only (Branding page) | - | - | - | - | - | R (names, labels and logos through `GET /api/v1/branding` and `/branding/{file}`) |
 | Volunteer accounts (D63) | CRUD (policy only, no admin screen, OI-60) | - (names only, on the result monitor) | CRUD (no delete: deactivate and reactivate) | - | own R | - | - |
 | Judge records | R | CRUD | R | - | - | own R | - |
@@ -117,7 +121,7 @@ An admin is read-only on scoring data and has write access only to support data.
 | ACL-07 | **Judge isolation.** Judge API resources are built by explicit allow-list serialisers. They never serialise relations that can reach other judges ([08-api.md](08-api.md)) |
 | ACL-08 | **Denied attempts are logged** to the audit table with actor, route and result, for every denied privileged attempt |
 | ACL-09 | **Channel authorisation.** Every private and presence channel in `routes/channels.php` is authorised by role and edition ([12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md)) |
-| ACL-10 | **No impersonation.** An admin resets credentials and never acts as another user, because impersonation would let a developer act as a tabulator and break the audit meaning (FR-JPG-008) |
+| ACL-10 | **Super admin View as only (D108, reverses the earlier "no impersonation" rule and FR-JPG-008).** Only a `super_admin` impersonates, and only an active `admin`, `organizer`, `tabulator` or `publication` account. `UserPolicy::impersonate` decides and gives the refusal reason. `StartImpersonationAction` (`#[RequiresAbility('accounts.impersonate')]`) re-checks through `AccountAuthorizer`, refuses with 403 and an `auth.denied` row, and writes `account.impersonation_started` before the user is swapped. While impersonating every action runs with the target's rights only, every audit row stores the real impersonator in `audit_log.impersonator_id`, and a second impersonation is refused (no nesting). The session id and CSRF token rotate on start and on return. An `admin` still resets credentials and never acts as another user (D109, D110) |
 | ACL-11 | **Mass assignment.** Fillable lists are explicit (the `Fillable` attribute). Models are never unguarded. Role, team, state and points are never filled from request input. Validated DTOs are passed to Actions |
 | ACL-12 | **Access matrix test.** One Pest dataset runs every role against every protected action and asserts allow or deny. A protected route or Action that is not in the dataset fails the test, so a change to the matrix without a test change fails CI. As built the dataset is hand-written rows keyed by ability or route (`tests/AccessMatrix/AccessMatrix.php`), and panel entry is tested apart in `app/Features/Accounts/Tests/Feature/PanelAccessTest.php` |
 
@@ -137,6 +141,7 @@ Only `tabulator` can approve, reject, correct, lock, reopen or unlock. Verificat
 | Disqualify an entry | `tabulator` |
 | Create or deactivate staff accounts | `admin` (and `super_admin`). Only a `super_admin` creates, changes or deactivates a `super_admin`, and never the last active one (D57) |
 | Edit branding | `super_admin` (D58) |
+| View as another staff account (impersonate) | `super_admin` (ability `accounts.impersonate`, D108). Every other role is refused with 403 and an `auth.denied` row |
 | Create, edit, deactivate or reactivate volunteer accounts, reset volunteer passwords | `tabulator`, `admin` (admin by policy only, the screen is in the tabulator panel). Never a staff or `super_admin` account through the volunteer screens (D63) |
 | Assign volunteers to events, mark the primary | `tabulator` (D63) |
 | Generate or reset a judge PIN, unlock a judge handle after lockout | `organizer`, `admin` |
