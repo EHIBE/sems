@@ -24,6 +24,8 @@ The idea is simple. A result is entered once at the venue, checked once by COA, 
 
 The system itself uses general names, so another school could use it: the admin, organizer, tabulator and publication panels. At NDDU they carry the JPG, SSG, COA and TVP names and logos, and the competing teams are the departments.
 
+To support staff, the super administrator can **View as** any active staff account from **Staff users**. A banner shows whose view it is, with a **Return** button, and everything done is recorded with the super administrator as the impersonator.
+
 ## How the pieces fit
 
 ```mermaid
@@ -58,4 +60,4 @@ As of 1 November 2026 the system is built and tested on the developers' machines
 | New JPG developer | [Developer onboarding](developer-onboarding.md) |
 | Whoever deploys or restores | [Deploy and restore](deploy-and-restore.md) |
 
-Sources: [01-prd.md](../01-prd.md), [04-architecture.md](../04-architecture.md), [15-roles-and-permissions.md](../15-roles-and-permissions.md), [21-delivery-plan.md](../21-delivery-plan.md), D1 to D17, D55 to D58, D64, FR-PUB-015.
+Sources: [01-prd.md](../01-prd.md), [04-architecture.md](../04-architecture.md), [15-roles-and-permissions.md](../15-roles-and-permissions.md), [21-delivery-plan.md](../21-delivery-plan.md), D1 to D17, D55 to D58, D64, D108 to D113, FR-PUB-015.
