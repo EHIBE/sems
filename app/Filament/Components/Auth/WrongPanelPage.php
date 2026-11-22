@@ -26,7 +26,7 @@ final class WrongPanelPage
 
         $refused = StaffPanel::tryFrom($panel->getId());
 
-        if (! $refused instanceof StaffPanel || $request->expectsJson() || $request->hasHeader('X-Livewire') || $user->canAccessPanel($panel)) {
+        if (! $refused instanceof StaffPanel || ! $request->hasSession() || $request->expectsJson() || $request->hasHeader('X-Livewire') || $user->canAccessPanel($panel)) {
             return null;
         }
 
