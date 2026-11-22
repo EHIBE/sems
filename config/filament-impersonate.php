@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Shared\Http\Middleware\EndFailedImpersonation;
+
 return [
     'redirect_to' => env('FILAMENT_IMPERSONATE_REDIRECT', '/admin/staff-users'),
 
-    'leave_middleware' => env('FILAMENT_IMPERSONATE_LEAVE_MIDDLEWARE', 'web'),
+    'leave_middleware' => ['web', EndFailedImpersonation::class],
 
     'route_prefix' => env('FILAMENT_IMPERSONATE_ROUTE_PREFIX'),
 
