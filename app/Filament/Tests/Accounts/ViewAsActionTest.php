@@ -12,11 +12,13 @@ use App\Filament\Components\Concerns\PanelActor;
 use App\Shared\Authorization\Role;
 use App\Shared\Http\RateLimiters;
 use Filament\Facades\Filament;
+use Illuminate\Auth\SessionGuard;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Livewire;
 use STS\FilamentImpersonate\ImpersonateManager;
 
 use function Pest\Laravel\actingAs;
+use function Pest\Laravel\followingRedirects;
 use function Pest\Laravel\get;
 use function Pest\Laravel\post;
 
@@ -189,3 +191,46 @@ it('ends the impersonation and signs the super admin out when the target signs o
 
     get('/admin')->assertRedirect(url('/admin/login'));
 });
+
+it('keeps the impersonated session through the password hash check and drops it once the target password changes', function (): void {
+    $superAdmin = User::factory()->superAdmin()->create();
+    $tabulator = User::factory()->tabulator()->create();
+    actingAs($superAdmin);
+    viewAsManager()->enter($superAdmin, $tabulator, 'web');
+
+    followingRedirects()->get('/tabulator')->assertOk();
+    followingRedirects()->get('/tabulator')->assertOk();
+
+    expect(auth()->id())->toBe($tabulator->id)
+        ->and(session('password_hash_web'))->toBe(sessionPasswordHash($tabulator));
+
+    $tabulator->forceFill(['password' => 'a-new-password-for-coa'])->save();
+    auth()->forgetGuards();
+
+    get('/tabulator')->assertRedirect(url('/tabulator/login'));
+
+    expect(auth()->guest())->toBeTrue()
+        ->and(viewAsManager()->isImpersonating())->toBeFalse()
+        ->and(Support::audit('account.impersonation_ended')[0]['impersonator_id'] ?? null)->toBe($superAdmin->id);
+});
+
+it('stores the super admin password hash again after the return so no stale hash is kept', function (): void {
+    $superAdmin = User::factory()->superAdmin()->create();
+    $tabulator = User::factory()->tabulator()->create();
+    actingAs($superAdmin);
+    viewAsManager()->enter($superAdmin, $tabulator, 'web');
+    followingRedirects()->get('/tabulator')->assertOk();
+
+    get(route('filament-impersonate.leave'));
+    followingRedirects()->get('/admin')->assertOk();
+
+    expect(auth()->id())->toBe($superAdmin->id)
+        ->and(session('password_hash_web'))->toBe(sessionPasswordHash($superAdmin));
+});
+
+function sessionPasswordHash(User $user): string
+{
+    $guard = auth()->guard('web');
+
+    return $guard instanceof SessionGuard ? $guard->hashPasswordForCookie($user->password) : '';
+}
