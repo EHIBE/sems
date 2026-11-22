@@ -8,7 +8,7 @@ You check every result before it counts. Only COA can approve, correct, reject, 
 
 ## Getting in
 
-Sign in at `/tabulator` with the email and password JPG gave you. You change the password the first time. The panel opens on the **Verification queue**.
+Sign in at `/tabulator` with the email and password JPG gave you. You change the password the first time. The panel opens on the **Verification queue**. If you open another team's panel, you see a page that says which panel it is, with a button to your own panel.
 
 ## The screens
 
