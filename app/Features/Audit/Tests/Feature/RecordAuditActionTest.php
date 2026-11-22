@@ -204,3 +204,56 @@ it('removes the audit row when the transaction of the change rolls back', functi
     expect($failingChange)->toThrow(RuntimeException::class)
         ->and(AuditLogEntry::query()->count())->toBe(0);
 });
+
+it('leaves the impersonator empty when nobody is impersonating', function (): void {
+    AuditEntries::recorder(app(Clock::class))->execute(new AuditEntryData(
+        action: AuditAction::ResultApproved,
+        actor: new ActorData(ActorKind::User, AuditEntries::userId('maria'), Role::Tabulator, 'Maria Santos'),
+    ));
+
+    expect(AuditLogEntry::query()->sole()->impersonator_id)->toBeNull();
+});
+
+it('stamps the real impersonator on a row the impersonated user writes', function (): void {
+    $impersonatorId = AuditEntries::userId('ehibe');
+    $targetId = AuditEntries::userId('maria');
+
+    AuditEntries::recorder(app(Clock::class), impersonatorId: $impersonatorId)->execute(new AuditEntryData(
+        action: AuditAction::ResultApproved,
+        actor: new ActorData(ActorKind::User, $targetId, Role::Tabulator, 'Maria Santos'),
+    ));
+
+    $entry = AuditLogEntry::query()->sole();
+
+    expect($entry->actor_id)->toBe($targetId)
+        ->and($entry->impersonator_id)->toBe($impersonatorId);
+});
+
+it('takes the impersonator the actor already carries', function (): void {
+    $impersonatorId = AuditEntries::userId('ehibe');
+    $targetId = AuditEntries::userId('maria');
+
+    AuditEntries::recorder(app(Clock::class))->execute(new AuditEntryData(
+        action: AuditAction::ResultApproved,
+        actor: new ActorData(ActorKind::User, $targetId, Role::Tabulator, 'Maria Santos', $impersonatorId),
+    ));
+
+    expect(AuditLogEntry::query()->sole()->impersonator_id)->toBe($impersonatorId);
+});
+
+it('never stamps the impersonator on their own row or on a system row', function (ActorKind $kind): void {
+    $impersonatorId = AuditEntries::userId('ehibe');
+    $actor = $kind === ActorKind::User
+        ? new ActorData(ActorKind::User, $impersonatorId, Role::SuperAdmin, 'Ehibe')
+        : ActorData::system();
+
+    AuditEntries::recorder(app(Clock::class), impersonatorId: $impersonatorId)->execute(new AuditEntryData(
+        action: AuditAction::ResultApproved,
+        actor: $actor,
+    ));
+
+    expect(AuditLogEntry::query()->sole()->impersonator_id)->toBeNull();
+})->with([
+    'own row' => [ActorKind::User],
+    'system row' => [ActorKind::System],
+]);

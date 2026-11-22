@@ -53,12 +53,25 @@ final class AuditEntries
         ]);
     }
 
-    public static function recorder(Clock $clock, string $ip = '203.0.113.7', string $userAgent = 'PestBrowser/1.0'): RecordAuditAction
+    public static function recorder(Clock $clock, string $ip = '203.0.113.7', string $userAgent = 'PestBrowser/1.0', ?int $impersonatorId = null): RecordAuditAction
     {
         return new RecordAuditAction(
             Request::create('/tabulator/results', 'POST', server: ['REMOTE_ADDR' => $ip, 'HTTP_USER_AGENT' => $userAgent]),
             $clock,
+            new FixedImpersonationContext($impersonatorId),
         );
+    }
+
+    public static function userId(string $username): int
+    {
+        return DB::table('users')->insertGetId([
+            'name' => ucfirst($username),
+            'username' => $username,
+            'password' => 'not-a-real-hash',
+            'role' => 'tabulator',
+            'created_at' => '2026-10-10 00:00:00',
+            'updated_at' => '2026-10-10 00:00:00',
+        ]);
     }
 
     public static function recorderWithoutRequestDetails(Clock $clock): RecordAuditAction
@@ -67,6 +80,6 @@ final class AuditEntries
         $request->server->remove('REMOTE_ADDR');
         $request->headers->remove('User-Agent');
 
-        return new RecordAuditAction($request, $clock);
+        return new RecordAuditAction($request, $clock, new FixedImpersonationContext);
     }
 }
