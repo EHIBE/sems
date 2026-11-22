@@ -244,7 +244,7 @@ it('takes the impersonator the actor already carries', function (): void {
 it('never stamps the impersonator on their own row or on a system row', function (ActorKind $kind): void {
     $impersonatorId = AuditEntries::userId('ehibe');
     $actor = $kind === ActorKind::User
-        ? new ActorData(ActorKind::User, $impersonatorId, Role::SuperAdmin, 'Ehibe')
+        ? new ActorData(ActorKind::User, $impersonatorId, Role::SuperAdmin, 'EHIBE')
         : ActorData::system();
 
     AuditEntries::recorder(app(Clock::class), impersonatorId: $impersonatorId)->execute(new AuditEntryData(

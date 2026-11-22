@@ -67,7 +67,7 @@ it('creates the super administrator with its own password from the environment',
 
     $superAdmin = User::query()->where('email', 'ehibe@ehibe.com')->sole();
 
-    expect($superAdmin->name)->toBe('Ehibe')
+    expect($superAdmin->name)->toBe('EHIBE')
         ->and($superAdmin->role)->toBe(Role::SuperAdmin)
         ->and($superAdmin->active)->toBeTrue()
         ->and($superAdmin->must_change_password)->toBeFalse()

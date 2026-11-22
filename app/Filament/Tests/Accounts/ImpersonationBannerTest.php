@@ -17,26 +17,26 @@ function viewAsBannerTarget(User $superAdmin, User $target): void
 }
 
 it('shows the banner with the target, the role label and the way back on every page of the target panel', function (string $path): void {
-    $superAdmin = User::factory()->superAdmin()->create(['name' => 'Ehibe']);
+    $superAdmin = User::factory()->superAdmin()->create(['name' => 'EHIBE']);
     viewAsBannerTarget($superAdmin, User::factory()->tabulator()->create(['name' => 'Maria Santos']));
 
     followingRedirects()->get($path)
         ->assertOk()
         ->assertSee('Viewing as')
         ->assertSee('Maria Santos')
-        ->assertSee('(COA member)')
-        ->assertSee('to Ehibe')
+        ->assertSee('COA member')
+        ->assertSee('to EHIBE')
         ->assertSee(route('filament-impersonate.leave'));
 })->with(['/tabulator', '/tabulator/volunteers']);
 
 it('escapes the names in the banner', function (): void {
-    $superAdmin = User::factory()->superAdmin()->create(['name' => '<i>Ehibe</i>']);
+    $superAdmin = User::factory()->superAdmin()->create(['name' => '<i>EHIBE</i>']);
     viewAsBannerTarget($superAdmin, User::factory()->organizer()->create(['name' => '<script>alert(1)</script>']));
 
     followingRedirects()->get('/organizer')
         ->assertOk()
         ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false)
-        ->assertSee('&lt;i&gt;Ehibe&lt;/i&gt;', false)
+        ->assertSee('&lt;i&gt;EHIBE&lt;/i&gt;', false)
         ->assertDontSee('<script>alert(1)</script>', false);
 });
 

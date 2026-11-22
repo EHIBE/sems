@@ -23,7 +23,7 @@ it('stamps the impersonator on a user actor and keeps the rest', function (): vo
 });
 
 it('never stamps a user as their own impersonator', function (): void {
-    $actor = new ActorData(ActorKind::User, 1, Role::SuperAdmin, 'Ehibe')->impersonatedBy(1);
+    $actor = new ActorData(ActorKind::User, 1, Role::SuperAdmin, 'EHIBE')->impersonatedBy(1);
 
     expect($actor->impersonatorId)->toBeNull();
 });

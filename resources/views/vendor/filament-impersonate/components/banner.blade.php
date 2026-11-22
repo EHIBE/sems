@@ -38,13 +38,14 @@
             z-index: 45;
             display: flex;
             align-items: center;
-            justify-content: center;
-            gap: 0.75rem;
+            justify-content: space-between;
+            gap: 1rem;
             height: var(--sems-viewas-height);
             padding: 0 1rem;
             background: #111827;
             color: #ffffff;
             border-bottom: 1px solid #d99625;
+            box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
             font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
             font-size: 0.875rem;
             line-height: 1.25rem;
@@ -53,31 +54,73 @@
         .sems-viewas-text {
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.625rem;
             min-width: 0;
             margin: 0;
         }
 
-        .sems-viewas-text svg {
+        .sems-viewas-badge {
             flex: none;
-            width: 1.25rem;
-            height: 1.25rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2rem;
+            height: 2rem;
+            border-radius: 9999px;
+            background: rgb(255 255 255 / 0.1);
+            box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+        }
+
+        .sems-viewas-badge svg {
+            width: auto;
+            height: 1rem;
         }
 
         .sems-viewas-who {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            min-width: 0;
+        }
+
+        .sems-viewas-label {
+            flex: none;
+            color: rgb(255 255 255 / 0.75);
+        }
+
+        .sems-viewas-who strong {
             overflow: hidden;
+            min-width: 0;
+            font-weight: 700;
             white-space: nowrap;
             text-overflow: ellipsis;
         }
 
-        .sems-viewas-who strong {
-            font-weight: 700;
+        .sems-viewas-role {
+            flex: none;
+            padding: 0.125rem 0.5rem;
+            border-radius: 9999px;
+            background: rgb(255 255 255 / 0.12);
+            font-size: 0.75rem;
+            font-weight: 500;
+            line-height: 1rem;
+            white-space: nowrap;
+        }
+
+        .sems-viewas-sr {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
         }
 
         .sems-viewas-return {
             flex: none;
             display: inline-flex;
             align-items: center;
+            gap: 0.375rem;
             min-height: 2.75rem;
             padding: 0 1rem;
             border-radius: 0.5rem;
@@ -85,7 +128,14 @@
             color: #111111;
             font-weight: 600;
             text-decoration: none;
+            white-space: nowrap;
             transition: background-color 150ms ease;
+        }
+
+        .sems-viewas-return svg {
+            flex: none;
+            width: 1rem;
+            height: 1rem;
         }
 
         .sems-viewas-return:hover {
@@ -123,12 +173,13 @@
 
     <aside class="sems-viewas" aria-label="Viewing as another account">
         <p class="sems-viewas-text" role="status">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-            </svg>
-            <span class="sems-viewas-who">Viewing as <strong>{{ $banner['target'] }}</strong><span class="sems-viewas-role"> ({{ $banner['role'] }})</span></span>
+            <span class="sems-viewas-badge">@svg('impersonate-icon')</span>
+            <span class="sems-viewas-who">
+                <span class="sems-viewas-label">Viewing as</span>
+                <strong>{{ $banner['target'] }}</strong>
+                <span class="sems-viewas-role"><span class="sems-viewas-sr">, </span>{{ $banner['role'] }}</span>
+            </span>
         </p>
-        <a class="sems-viewas-return" href="{{ $banner['leaveUrl'] }}">Return<span class="sems-viewas-return-name">&nbsp;to {{ $banner['impersonator'] }}</span></a>
+        <a class="sems-viewas-return" href="{{ $banner['leaveUrl'] }}">@svg('heroicon-o-arrow-uturn-left', ['aria-hidden' => 'true'])<span>Return</span><span class="sems-viewas-return-name">&nbsp;to {{ $banner['impersonator'] }}</span></a>
     </aside>
 @endif
