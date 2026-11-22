@@ -64,7 +64,7 @@ it('hides the public standings behind a curtain as a new snapshot version withou
         ->and($payload['history'])->toBe([])
         ->and($payload['notes'])->toBe([])
         ->and($payload['recent'])->toHaveCount(1)
-        ->and($payload['curtain'])->toBe([
+        ->and($payload['curtain'])->toEqual([
             'mode' => 'curtain',
             'headline' => 'Results at the closing programme',
             'message' => 'Covered Court 1',

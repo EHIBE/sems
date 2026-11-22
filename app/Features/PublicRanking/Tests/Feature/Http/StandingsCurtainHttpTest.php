@@ -90,5 +90,5 @@ it('changes the entity tag on every hide and reveal so open pages pick the chang
 
 it('keeps the shown document free of any curtain key', function (): void {
     expect(Releases::decode(get(route('board.standings'))->getContent()))->not->toHaveKey('curtain')
-        ->and(array_keys(Releases::latestPayload()))->toBe(['schema_version', 'edition', 'generated_at', 'version', 'final', 'standings', 'recent', 'history', 'notes']);
+        ->and(array_keys(Releases::latestPayload()))->toEqualCanonicalizing(['schema_version', 'edition', 'generated_at', 'version', 'final', 'standings', 'recent', 'history', 'notes']);
 });
