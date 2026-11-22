@@ -156,7 +156,7 @@ final class AccountsTestSupport
     }
 
     /**
-     * @return array<int, array{actor_type: string, actor_id: int|null, subject_type: string|null, subject_id: int|null, before: array<string, mixed>|null, after: array<string, mixed>|null, reason: string|null}>
+     * @return array<int, array{actor_type: string, actor_id: int|null, impersonator_id: int|null, subject_type: string|null, subject_id: int|null, before: array<string, mixed>|null, after: array<string, mixed>|null, reason: string|null}>
      */
     public static function audit(string $action): array
     {
@@ -166,6 +166,7 @@ final class AccountsTestSupport
             $rows[] = [
                 'actor_type' => self::text($row, 'actor_type') ?? '',
                 'actor_id' => self::number($row, 'actor_id'),
+                'impersonator_id' => self::number($row, 'impersonator_id'),
                 'subject_type' => self::text($row, 'subject_type'),
                 'subject_id' => self::number($row, 'subject_id'),
                 'before' => self::decode(self::text($row, 'before')),

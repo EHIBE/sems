@@ -88,6 +88,11 @@ final class AccessMatrix
                 fn (User $actor): bool => Gate::forUser($actor->toActorData())->allows('grantSuperAdmin', User::class),
             ),
             MatrixRow::ability(
+                'accounts.impersonate',
+                ['super_admin'],
+                fn (User $actor): bool => Gate::forUser($actor->toActorData())->allows('impersonate', User::factory()->tabulator()->create()),
+            ),
+            MatrixRow::ability(
                 'audit.view',
                 ['admin', 'tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('viewAny', AuditLogEntry::class),
