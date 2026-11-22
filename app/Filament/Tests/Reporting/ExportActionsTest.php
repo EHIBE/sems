@@ -30,6 +30,7 @@ use App\Filament\Tabulator\Resources\Events\Pages\ListEvents as TabulatorListEve
 use App\Shared\Authorization\Role;
 use Database\Factories\EditionFactory;
 use Database\Factories\TeamFactory;
+use Database\Factories\UserFactory;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\DB;
@@ -282,4 +283,18 @@ it('reads a list export with the same number of queries for 30 and 499 teams', f
 
     expect($many)->toBe($few)
         ->and($many)->toBeLessThanOrEqual(12);
+});
+
+it('exports the real impersonator in front of the impersonated actor', function (): void {
+    Filament::setCurrentPanel('tabulator');
+    VerificationWorld::freezeClock('2026-12-14 06:00:00');
+    $current = VerificationWorld::activeEdition();
+    $tabulator = UserFactory::new()->tabulator()->createOne();
+    $impersonator = UserFactory::new()->superAdmin()->createOne();
+    DB::table('audit_log')->insert(['edition_id' => $current, 'occurred_at' => '2026-12-10 02:00:00', 'actor_type' => 'user', 'actor_id' => $tabulator->id, 'impersonator_id' => $impersonator->id, 'action' => 'result.approved']);
+    actingAs($tabulator);
+
+    $cells = implode(' ', array_merge(...exportedCsv(Livewire::test(TabulatorListAuditLogEntries::class), ['from' => '2026-12-01', 'to' => '2026-12-14'])));
+
+    expect($cells)->toContain('user #'.$impersonator->id.' as user #'.$tabulator->id);
 });

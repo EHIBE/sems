@@ -21,7 +21,13 @@ final class AuditLogLabels
             return $entry->actor_type->value;
         }
 
-        return $entry->actor_type->value.' #'.$entry->actor_id;
+        $actor = $entry->actor_type->value.' #'.$entry->actor_id;
+
+        if ($entry->impersonator_id === null) {
+            return $actor;
+        }
+
+        return ActorKind::User->value.' #'.$entry->impersonator_id.' as '.$actor;
     }
 
     public static function subject(AuditLogEntry $entry): ?string
