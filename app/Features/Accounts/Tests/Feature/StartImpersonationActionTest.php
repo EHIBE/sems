@@ -47,21 +47,36 @@ it('refuses every role but the super admin and audits the refusal', function (Ro
     'volunteer' => [Role::Volunteer],
 ]);
 
-it('refuses a target that cannot be viewed as with its plain reason and audits it', /** @param Closure(User): User $target */ function (Closure $target, string $reason): void {
-    $superAdmin = User::factory()->superAdmin()->create();
+function refusedImpersonationTarget(string $kind, User $superAdmin): User
+{
+    $factory = User::factory();
 
-    expect(fn () => app(StartImpersonationAction::class)->execute($superAdmin->toActorData(), new AccountTargetData($target($superAdmin)->id)))
+    return match ($kind) {
+        'own account' => $superAdmin,
+        'another super admin' => $factory->superAdmin()->createOne(),
+        'volunteer' => $factory->volunteer()->createOne(),
+        'inactive' => $factory->organizer()->inactive()->createOne(),
+        'removed' => tap($factory->organizer()->createOne())->delete(),
+        default => $factory->publication()->mustChangePassword()->createOne(),
+    };
+}
+
+it('refuses a target that cannot be viewed as with its plain reason and audits it', function (string $kind, string $reason): void {
+    $superAdmin = User::factory()->superAdmin()->createOne();
+    $targetId = refusedImpersonationTarget($kind, $superAdmin)->id;
+
+    expect(fn () => app(StartImpersonationAction::class)->execute($superAdmin->toActorData(), new AccountTargetData($targetId)))
         ->toThrow(AuthorizationException::class, $reason);
 
     expect(Support::audit('account.impersonation_started'))->toBe([])
         ->and(Support::audit('auth.denied'))->toHaveCount(1);
 })->with([
-    'own account' => [fn (User $superAdmin): User => $superAdmin, 'This is your own account.'],
-    'another super admin' => [fn (): User => User::factory()->superAdmin()->create(), 'A super administrator account cannot be viewed as.'],
-    'volunteer' => [fn (): User => User::factory()->volunteer()->create(), 'Volunteer accounts sign in to the volunteer app, not a panel.'],
-    'inactive' => [fn (): User => User::factory()->organizer()->inactive()->create(), 'This account is not active.'],
-    'removed' => [fn (): User => tap(User::factory()->organizer()->create())->delete(), 'This account is not active.'],
-    'must change password' => [fn (): User => User::factory()->publication()->mustChangePassword()->create(), 'This account must change its password before it can be viewed as.'],
+    'own account' => ['own account', 'This is your own account.'],
+    'another super admin' => ['another super admin', 'A super administrator account cannot be viewed as.'],
+    'volunteer' => ['volunteer', 'Volunteer accounts sign in to the volunteer app, not a panel.'],
+    'inactive' => ['inactive', 'This account is not active.'],
+    'removed' => ['removed', 'This account is not active.'],
+    'must change password' => ['must change password', 'This account must change its password before it can be viewed as.'],
 ]);
 
 it('refuses the start when the audit row cannot be written', function (): void {
