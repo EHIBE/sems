@@ -9,6 +9,8 @@ use App\Shared\Authorization\ActorKind;
 use App\Shared\Authorization\Role;
 use Illuminate\Support\Facades\Gate;
 
+use function Pest\Laravel\actingAs;
+
 it('allows an ability to the roles the access matrix names and to nobody else', function (string $ability, string $target, array $allowed): void {
     $subject = match ($target) {
         'staff' => User::factory()->tabulator()->create(),
@@ -157,4 +159,25 @@ it('refuses a second view as from inside an impersonated admin session', functio
 
     expect(Gate::forUser($impersonatedAdmin)->allows('impersonate', User::factory()->tabulator()->create()))->toBeFalse()
         ->and(Gate::forUser($impersonatedAdmin)->allows('impersonateAny', User::class))->toBeFalse();
+});
+
+it('answers the plugin checks from the policy alone', function (): void {
+    $superAdmin = User::factory()->superAdmin()->create();
+    $admin = User::factory()->admin()->create();
+    $tabulator = User::factory()->tabulator()->create();
+    $inactive = User::factory()->tabulator()->inactive()->create();
+
+    expect($superAdmin->canImpersonate())->toBeTrue()
+        ->and($admin->canImpersonate())->toBeFalse()
+        ->and($tabulator->canBeImpersonated())->toBeFalse();
+
+    actingAs($superAdmin);
+
+    expect($tabulator->canBeImpersonated())->toBeTrue()
+        ->and($inactive->canBeImpersonated())->toBeFalse()
+        ->and($superAdmin->canBeImpersonated())->toBeFalse();
+
+    actingAs($admin);
+
+    expect($tabulator->canBeImpersonated())->toBeFalse();
 });
