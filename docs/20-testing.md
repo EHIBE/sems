@@ -408,6 +408,8 @@ How to run, with Herd serving the site:
 
 5. Each storm uses up one result scope. When none is left the storm test fails with a message to reseed. Restore the local data afterwards (`composer reset`, or the `migrate:fresh` and demo seed of step 1).
 
+Run `php artisan view:cache` first after any `optimize:clear`: on a cold view cache, 50 clients compile the same Blade view at once and Windows refuses the overlapping `rename()` of the compiled file, so a few requests answer 500 (seen once in SEMS-58 on `/`: 2 of 104 failed, then 0 with warm views). The host never sees this, because `deploy/deploy.sh` and the container entrypoint run `php artisan optimize`, which compiles the views before traffic.
+
 Ad hoc: `vendor/bin/pest stress <url> --concurrency=50 --duration=10`. On its first run the plugin downloads k6 2.1.0 from GitHub releases into `vendor/pestphp/pest-plugin-stressless/bin` without a checksum, so run it only on a developer machine, never in CI or on a host.
 
 ### Benchmark 2026-11-25
