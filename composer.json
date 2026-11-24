@@ -109,7 +109,7 @@
             "@php artisan config:clear --ansi",
             "@php artisan route:clear --ansi",
             "@php artisan event:clear --ansi",
-            "@php artisan test"
+            "@php artisan test --parallel"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
