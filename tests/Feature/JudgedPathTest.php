@@ -32,7 +32,6 @@ use Illuminate\Auth\AuthManager;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
-use LogicException;
 
 use function Pest\Laravel\getJson;
 use function Pest\Laravel\postJson;

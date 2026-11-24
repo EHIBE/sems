@@ -29,7 +29,6 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Illuminate\Testing\PendingCommand;
 use Inertia\Testing\AssertableInertia;
-use LogicException;
 
 use function Pest\Laravel\artisan;
 use function Pest\Laravel\get;

@@ -22,7 +22,6 @@ use Illuminate\Broadcasting\BroadcastException;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Queue\Jobs\FakeJob;
 use Illuminate\Support\Facades\Event;
-use LogicException;
 
 /**
  * @return list<int>
