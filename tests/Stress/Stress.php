@@ -43,7 +43,7 @@ final class Stress
         return $result;
     }
 
-    public static function setting(string $key): string
+    private static function setting(string $key): string
     {
         $value = config('sems.stress.'.$key);
 
@@ -98,7 +98,7 @@ final class Stress
      * @param  array<string, string>  $headers
      * @return array<array-key, mixed>
      */
-    public static function read(string $path, array $headers): array
+    private static function read(string $path, array $headers): array
     {
         $body = Http::withHeaders($headers)->get(self::HOST.$path)->throw()->json();
 
