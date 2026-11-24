@@ -90,7 +90,7 @@ Conventions that cost time in TB-11 and are binding for new tests:
 | E2E and offline | Playwright 1.63.0 | Planned, needs approval | Volunteer and judge PWAs: offline submit, reconnect sync | Spike S3 scenarios, also on real devices |
 | Accessibility | axe-core with Playwright 4.13.0 | Planned, needs approval | Contrast, labels, focus | No serious or critical issues |
 | Load | k6 2.3.0 | Planned, needs approval | [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md) | Pass criteria met |
-| Stress (local) | `pestphp/pest-plugin-stressless` 5.0.2, which runs k6 2.1.0 | Installed (dev), SEMS-42. Not part of `composer ci:check` | Public and volunteer read paths on the local Herd site | No failure. See "Query budgets and stress runs" |
+| Stress (local) | `pestphp/pest-plugin-stressless` 5.0.2, which runs k6 2.1.0 | Installed (dev), SEMS-42, widened in SEMS-58 (D114). Not part of `composer ci:check` | Public, volunteer and judge read paths, cross-role refusal and one duplicate-submission storm on the local Herd site | No failure. See "Query budgets and stress runs" |
 | Query budgets | Pest with `QueryCounter` | Installed, in use | The number of queries of each hot page, read and command | Constant in the number of rows, at most the budget. See "Query budgets and stress runs" |
 
 Coverage targets (NFR-MAINT-003): 90 percent line coverage for Scoring and Verification, 70 percent elsewhere. CI runs with `coverage: none`, so a coverage driver is added when the targets are enforced.
@@ -323,7 +323,7 @@ The gate is one command. Its parts are defined here, and other files link to thi
 |---|---|
 | `composer ci:check` | `composer check`, then `npm test` (Vitest), then `composer test` |
 | `composer check` | `refactor:check` (Rector dry run), `lint:check` (Pint test mode), `types:check` (PHPStan), `npm run check` (`vp check`), `npm run types:check` (`vue-tsc`) |
-| `composer test` | `artisan config:clear`, `route:clear` and `event:clear`, then `artisan test`. A route cache (left by `composer reset`, which runs `optimize`) names unnamed routes `generated::...`, and the access-matrix coverage test would report `broadcasting/auth` as missing |
+| `composer test` | `artisan config:clear`, `route:clear` and `event:clear`, then `artisan test --parallel` (D115, SEMS-58; was `artisan test`). A route cache (left by `composer reset`, which runs `optimize`) names unnamed routes `generated::...`, and the access-matrix coverage test would report `broadcasting/auth` as missing |
 | `composer fix` | Rector, Pint, then `npm run check:fix` |
 
 ## Query budgets and stress runs
@@ -369,17 +369,76 @@ Before SEMS-42 the standings facts read the teams, the entries and the points ta
 
 `EXPLAIN` on the local MySQL 8.0 (read-only, 2026-11-10): the hot queries use the indexes of [07-data-model.md](07-data-model.md). Only the unfiltered newest-first lists of the admin audit log and notification log scan the table (`type: ALL`, `Using filesort`), and MySQL kept that plan even with an index on the sort column at the local volume, so none was added (OI-153).
 
-Stress runs (`tests/Stress/ReadPathsStressTest.php`) hit only the local Herd site `https://scoring-and-event-monitoring-system.test`, which is fixed in the file, and only read paths. No suite in `phpunit.xml` includes `tests/Stress`, so `composer ci:check` never runs them. Run them with Herd serving the site:
+`EXPLAIN ANALYZE` again in SEMS-58 (local MySQL 8.0.46, not 8.4, 2026-11-24). The admin audit log list (`App\Filament\Components\Tables\AuditLogTable`, `defaultSort('occurred_at', 'desc')`, 25 per page) runs `SELECT * FROM audit_log ORDER BY occurred_at DESC, id DESC LIMIT 25`. At 1,041 demo rows MySQL now chooses an index on the sort column, so `audit_log (occurred_at)` was added (migration `2026_11_24_145125_add_occurred_at_index_to_audit_log_table`, reversible, rollback tested). This reverses the SEMS-42 finding for the audit log. It was the only speed fix in SEMS-58.
 
-```powershell
-$env:SEMS_LOCAL_ACCOUNTS_PASSWORD = '<the value in .env>'
-vendor/bin/pest tests/Stress
-Remove-Item Env:SEMS_LOCAL_ACCOUNTS_PASSWORD
-```
+| Plan | Audit log list |
+|---|---|
+| Before | `Sort: occurred_at DESC, id DESC` over `Table scan on audit_log` (1,041 rows), 6.2 ms |
+| After | `Index scan on audit_log using audit_log_occurred_at_index (reverse)` (25 rows), 0.10 ms |
 
-Without the password the volunteer reads are skipped (`phpunit.xml` blanks it). The volunteer test signs in once as `volunteer1` and signs out at the end. Paths behind `sems-api-read` (240 per minute) run as one client inside its limit, because many clients from one IP get 429, which is the limiter working. Ad hoc: `vendor/bin/pest stress <url> --concurrency=50 --duration=10`. On its first run the plugin downloads k6 2.1.0 from GitHub releases into `vendor/pestphp/pest-plugin-stressless/bin` without a checksum, so run it only on a developer machine, never in CI or on a host.
+The edition-filtered list keeps `audit_log_edition_id_occurred_at_index` (reverse range scan, unchanged). The review queue uses `result_versions_state_submitted_at_index` (0.06 ms), no change needed. The notification log stays without an index: it has 0 rows in the demo, so no plan can prove one (OI-153 stays open for it). No query budget above changed in SEMS-58, and no new hot read was found: the stressed volunteer and judge reads are the "Volunteer and judge API reads" row (4 to 14).
 
-Results on 2026-11-10. The plugin prints the average request time, not p95. A queue worker was delivering the demo notifications during the run.
+Stress runs (`tests/Stress`) hit only the local Herd site `https://scoring-and-event-monitoring-system.test`. No suite in `phpunit.xml` includes `tests/Stress`, so `composer ci:check` and CI never run them. SEMS-42 stressed read paths only (D61). SEMS-58 widened that (D114): the suite also signs in as a demo volunteer and a demo judge, stresses every volunteer and judge read, proves each role is refused the other's reads under load, and storms one result submission. Stress writes run only on the local demo edition. Panels are not stressed (the Filament sign-in is a Livewire form, and the panel query budgets cover them). The tests assert zero failed requests only, never a time.
+
+| File | What it proves |
+|---|---|
+| `Stress.php` | Shared class `Tests\Stress\Stress`: the host, `SECONDS` 10, `LIMITED_SECONDS` 5, `PUBLIC_VIEWERS` 50, `STORM_CLIENTS` 2, `STORM_SECONDS` 3, a sign-in helper per actor, sign-out, and `measured()`, which prints one benchmark row per run from the stressless Duration API |
+| `ReadPathsStressTest.php` | `/`, `/schedule` and `/board/standings.json` at 50 clients for 10 s, and `/api/v1/public/standings`, `/api/v1/branding` and `/api/v1/privacy-notice` at 1 client for 5 s, with no failure |
+| `VolunteerReadsStressTest.php` | `/api/v1/me`, `/api/v1/volunteer/assignments`, `/api/v1/volunteer/results` and `/api/v1/volunteer/events/{first assignment}` at 1 client for 5 s each, then every request to `/api/v1/judge/assignments` is refused (403) |
+| `JudgeReadsStressTest.php` | `/api/v1/me`, `/api/v1/judge/assignments`, `/api/v1/judge/rounds/{first round}` and its `my-scores`, then every request to `/api/v1/volunteer/assignments` is refused (403) |
+| `SubmissionStormStressTest.php` | Finds the first unlocked assignment with an unsubmitted scope, posts one ranked result with one `Idempotency-Key` from 2 clients for 3 s, expects zero failures and version 1 for that scope |
+
+Each signed-in test signs in once and signs out in `finally`. The whole run uses 3 sign-ins, inside the login limit of 5 per minute per IP. Paths behind `sems-api-read` (240 per minute) run as one client inside its limit, because many clients from one IP get 429, which is the limiter working. The credentials come from shell variables, read through the `stress` keys of `config/sems.php` (placeholders in `.env.example`): `SEMS_STRESS_VOLUNTEER`, `SEMS_STRESS_VOLUNTEER_PASSWORD`, `SEMS_STRESS_JUDGE` and `SEMS_STRESS_JUDGE_PIN`. Without them the signed-in tests are skipped. They are never committed. The old `volunteer1` sign-in (`SEMS_LOCAL_ACCOUNTS_PASSWORD`) is no longer used, because `volunteer1` has no assignments and read empty lists.
+
+How to run, with Herd serving the site:
+
+1. `php artisan optimize:clear`, then `php artisan migrate:fresh --seed` and `php artisan db:seed --class=DemoIntramuralsSeeder`. The seeder prints the demo passwords and judge PINs once. Keep them out of the repo.
+2. Sign in once in the volunteer PWA as a demo volunteer (for example `demo.bc1`) and change the password. A demo volunteer must change it before any read (`403 password-change-required`).
+3. Pick a judge of an event that is still open (for example `DMO-TLM-J1`, Talumpati). A judge of a past event is refused at sign-in.
+4. Set the variables, run, then clear them:
+
+   ```powershell
+   $env:SEMS_STRESS_VOLUNTEER = 'demo.bc1'
+   $env:SEMS_STRESS_VOLUNTEER_PASSWORD = '<new password>'
+   $env:SEMS_STRESS_JUDGE = 'DMO-TLM-J1'
+   $env:SEMS_STRESS_JUDGE_PIN = '<pin>'
+   vendor/bin/pest tests/Stress
+   Remove-Item Env:SEMS_STRESS_*
+   ```
+
+5. Each storm uses up one result scope. When none is left the storm test fails with a message to reseed. Restore the local data afterwards (`composer reset`, or the `migrate:fresh` and demo seed of step 1).
+
+Ad hoc: `vendor/bin/pest stress <url> --concurrency=50 --duration=10`. On its first run the plugin downloads k6 2.1.0 from GitHub releases into `vendor/pestphp/pest-plugin-stressless/bin` without a checksum, so run it only on a developer machine, never in CI or on a host.
+
+### Benchmark 2026-11-25
+
+SEMS-58, run 2: all 9 tests passed, 36 assertions, 132 s. Local MySQL 8.0.46.
+
+| Path | Clients | Run | Requests | Rate | Success | Avg ms | Med ms | p90 ms | p95 ms |
+|---|---|---|---|---|---|---|---|---|---|
+| `/` | 50 | 16.0 s | 126 | 7.89/s | 100.0 % | 5015 | 6169 | 6790 | 7072 |
+| `/schedule` | 50 | 17.0 s | 113 | 6.66/s | 100.0 % | 5760 | 6639 | 7522 | 7652 |
+| `/board/standings.json` | 50 | 11.1 s | 267 | 24.08/s | 100.0 % | 1902 | 2037 | 2213 | 2261 |
+| `/api/v1/public/standings` | 1 | 5.0 s | 29 | 5.78/s | 100.0 % | 172 | 153 | 219 | 238 |
+| `/api/v1/branding` | 1 | 5.0 s | 26 | 5.18/s | 100.0 % | 191 | 168 | 197 | 287 |
+| `/api/v1/privacy-notice` | 1 | 5.1 s | 26 | 5.10/s | 100.0 % | 194 | 182 | 220 | 298 |
+| `/api/v1/me` (volunteer) | 1 | 5.1 s | 25 | 4.92/s | 100.0 % | 201 | 191 | 241 | 302 |
+| `/api/v1/volunteer/assignments` | 1 | 5.2 s | 21 | 4.07/s | 100.0 % | 244 | 224 | 276 | 360 |
+| `/api/v1/volunteer/results` | 1 | 5.1 s | 21 | 4.13/s | 100.0 % | 240 | 226 | 271 | 368 |
+| `/api/v1/volunteer/events/51` | 1 | 5.1 s | 20 | 3.91/s | 100.0 % | 253 | 234 | 357 | 411 |
+| `/api/v1/judge/assignments` as the volunteer (refused) | 1 | 5.2 s | 24 | 4.62/s | 0.0 % (every request 403, expected) | 213 | 198 | 243 | 352 |
+| `/api/v1/me` (judge) | 1 | 5.1 s | 19 | 3.71/s | 100.0 % | 267 | 215 | 355 | 691 |
+| `/api/v1/judge/assignments` | 1 | 5.1 s | 21 | 4.12/s | 100.0 % | 240 | 205 | 253 | 356 |
+| `/api/v1/judge/rounds/133` | 1 | 5.1 s | 21 | 4.12/s | 100.0 % | 240 | 214 | 342 | 466 |
+| `/api/v1/judge/rounds/133/my-scores` | 1 | 5.1 s | 24 | 4.68/s | 100.0 % | 212 | 180 | 252 | 370 |
+| `/api/v1/volunteer/assignments` as the judge (refused) | 1 | 5.3 s | 28 | 5.30/s | 0.0 % (every request 403, expected) | 187 | 171 | 213 | 306 |
+| `POST /api/v1/volunteer/events/51/results` storm, one key | 2 | 3.1 s | 29 | 9.35/s | 100.0 % (1 created, 28 replayed 200 with `Idempotency-Replayed: true`) | 208 | 182 | 321 | 366 |
+
+A replayed submission returns the same fields as the 201 body in a different key order (MySQL JSON storage). That is equal JSON, not a bug. No speed fix was made to these paths in SEMS-58, so the difference from 2026-11-10 is Herd load, not code.
+
+### Benchmark 2026-11-10 (before)
+
+SEMS-42. The plugin printed the average request time only. A queue worker was delivering the demo notifications during the run.
 
 | Path | Clients | Requests | Success | Average |
 |---|---|---|---|---|
@@ -391,11 +450,31 @@ Results on 2026-11-10. The plugin prints the average request time, not p95. A qu
 | `/api/v1/volunteer/assignments` | 1 for 5 s | 10 | 100 percent | 471 ms |
 | `/api/v1/volunteer/results` | 1 for 5 s | 11 | 100 percent | 445 ms |
 
-A single request to Laravel's empty `/up` takes 0.5 to 0.8 s through Herd on this machine, and at 50 clients Herd serves 6 to 11 requests per second, so these times measure the local Herd PHP workers, not SEMS. `/api/v1/branding` at 50 clients from one IP answered 429 with `Retry-After`. NFR-PERF-002, 004 and 006 stay unmeasured until the k6 load test on the host (OI-70). Judge reads were not stressed, because the local data has no judge with a known PIN.
+A single request to Laravel's empty `/up` takes 0.5 to 1.1 s through Herd on this machine (0.5 to 0.8 s on 2026-11-10), and at 50 clients Herd serves 6 to 24 requests per second, so these times measure the local Herd PHP workers, not SEMS. `/api/v1/branding` at 50 clients from one IP answered 429 with `Retry-After`. NFR-PERF-002, 004 and 006 stay unmeasured until the k6 load test on the host (OI-70). Judge reads are stressed since SEMS-58 (D114), signed in as a demo judge of an open event. Until then they were not, because the local data had no judge with a known PIN.
 
 ## CI gates
 
-The workflow `.github/workflows/tests.yml` runs `composer setup` and then `composer ci:check` (TST-12). The runner has no MySQL, so the job creates `database/database.sqlite` and sets `DB_CONNECTION=sqlite` and `DB_DATABASE` for both steps, because `.env.example` points at MySQL. A second job, `mysql`, runs `migrate:fresh --seed` and the whole suite on a MySQL 8.4 service (`DB_CONNECTION=mysql` overrides the SQLite value of `phpunit.xml`). Tests compare JSON columns through `Tests\Support\CanonicalJson`, because MySQL returns object keys in a different order than SQLite. A new run on the same branch cancels the older one, except on `main`. The `ci` job times out after 45 minutes and the `mysql` job after 90 (the Pest stage alone took 12 to 22 minutes locally at the end of TB-11). Composer downloads are cached on `composer.lock` and npm downloads on `package-lock.json`. A local hook can be skipped, so the CI check is the backstop. It must be made a required check on `main` in the GitHub branch rules. That is a repository setting for the owner and is not done by the code (tracked in the [drift list](27-open-items.md#repository-drift)).
+The workflow `.github/workflows/tests.yml` (TST-12) has three jobs since SEMS-58 (D115). Until then one `ci` job ran `composer setup` and `composer ci:check` serially, and a `mysql` job ran the whole suite on MySQL 8.4.
+
+| Job | Runs | Timeout |
+|---|---|---|
+| `check` | `composer setup`, `composer check`, `npm test` | 30 min |
+| `tests` (matrix, `shard: [1, 2, 3, 4]`) | `./vendor/bin/pest --parallel --shard=N/4` on SQLite | 45 min |
+| `mysql` (matrix, `shard: [1, 2, 3, 4]`) | `./vendor/bin/pest --parallel --shard=N/4` on a MySQL 8.4 service. `migrate:fresh --seed` runs on shard 1 only | 45 min (was 90) |
+
+Both matrices set `fail-fast: false`, so one failing shard does not cancel the others. The runner has no MySQL, so the `check` and `tests` jobs create `database/database.sqlite` and set `DB_CONNECTION=sqlite` and `DB_DATABASE`, because `.env.example` points at MySQL. In `mysql`, `DB_CONNECTION=mysql` overrides the SQLite value of `phpunit.xml`. Tests compare JSON columns through `Tests\Support\CanonicalJson`, because MySQL returns object keys in a different order than SQLite. Pinned action SHAs, `contents: read`, `persist-credentials: false` and the concurrency group are kept: a new run on the same branch cancels the older one, except on `main`. Composer downloads are cached on `composer.lock` and npm downloads on `package-lock.json`.
+
+Measured locally on 2026-11-24 (16 logical cores):
+
+| Run | Tests | Result | Time |
+|---|---|---|---|
+| Serial `php artisan test --compact` | 8,674 | 8,673 passed, 1 skipped, 93,312 assertions | 1,696 s (28.3 min), slightly high because other local work ran beside it |
+| `vendor/bin/pest --parallel --compact` | 8,674 | 8,673 passed, 1 skipped, 93,312 assertions | 412 s (6.9 min), 4.1 times faster |
+| `vendor/bin/pest --shard=N/4 --list-tests` | 3,078 + 1,922 + 1,850 + 1,824 = 8,674 | Same count as serial | Not timed |
+
+Pest splits shards by test file without a timing file, so shard 1 is the heaviest. `--update-shards` (a committed `tests/.pest/shards.json`) would balance them by time and was not added, because it is not needed yet. The first parallel run failed at load: `tests/Feature/EndToEndTest.php`, `tests/Feature/JudgedPathTest.php` and `app/Features/Notifications/Tests/Feature/DeliveryPipelineTest.php` had `use LogicException;` in files without a namespace. PHP warns that such a `use` has no effect, and under paratest the file loads after Laravel's error handler, which turns the warning into an exception. The three no-op imports were removed (commit a3f0bd4).
+
+The new matrix has not run on GitHub yet. It needs a push by the owner, then all 8 shard jobs and the `check` job must be green (drift 59). A local hook can be skipped, so the CI check is the backstop. It must be made a required check on `main` in the GitHub branch rules, now under the new job names `check`, `tests (1..4)` and `mysql (1..4)` (drift 21). That is a repository setting for the owner and is not done by the code (tracked in the [drift list](27-open-items.md#repository-drift)).
 
 | Gate | Command | Status |
 |---|---|---|
@@ -404,14 +483,14 @@ The workflow `.github/workflows/tests.yml` runs `composer setup` and then `compo
 | PHP types | `composer types:check` (PHPStan) | Wired in `composer check`, level `max` |
 | JS lint and format | `npm run check` | Wired in `composer check` |
 | JS types | `npm run types:check` | Wired in `composer check` |
-| PHP tests | `php artisan test` | Wired in `composer test` |
-| MySQL 8.4 migration job | CI job `mysql` | Wired. Green on `main` on 2026-10-11 |
-| Dependency audits | `composer audit`, `npm audit` | Planned |
+| PHP tests | `php artisan test --parallel` locally, `./vendor/bin/pest --parallel --shard=N/4` in CI | Wired in `composer test` and the CI `tests` matrix (D115, SEMS-58). Matrix not yet seen on GitHub (drift 59) |
+| MySQL 8.4 migration job | CI matrix `mysql`, `migrate:fresh --seed` on shard 1 | Wired. Green on `main` on 2026-10-11 as one job. The 4-shard form is not yet seen on GitHub (drift 59) |
+| Dependency audits | `composer audit`, `npm audit --omit=dev` | Run by hand in SEMS-58 (2026-11-25): 14 Composer advisories and 1 npm advisory, reported only, bumps need owner approval (OI-208). Still not wired in CI (drift 8) |
 | Frontend unit | `npm test` (`vp test run`) | Wired in `composer ci:check`, after `composer check` and before `composer test`, so the pre-push hook and CI run it. 132 files, no DOM (OI-74) |
 | Browser, E2E, axe | Pest browser, Playwright | Planned, needs approval |
 | Test server deploy | `Jenkinsfile` on `testing` | Wired since SEMS-55. Builds the Docker image and redeploys the QA test server, then waits for `/api/v1/health`. It runs no gate and no test, so a branch reaches `testing` only after the GitHub CI check passes ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md#test-server)) |
 
-After feature tests pass, ask for the full suite to be run with `php artisan test --compact`.
+After feature tests pass, ask for the full suite to be run with `php artisan optimize:clear` and then `vendor/bin/pest --parallel` (was `php artisan test --compact`, which takes about 28 minutes serially).
 
 ## Critical flows to test by hand before every event
 
