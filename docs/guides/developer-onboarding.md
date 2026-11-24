@@ -57,11 +57,21 @@ flowchart LR
     A["git commit"] -->|"pre-commit"| B["Rector, model docblocks, Pint, vp check, re-stage"]
     B -->|"commit-msg"| C["Subject is type: [SEMS-n] Action item"]
     C -->|"git push, pre-push"| D["composer ci:check"]
-    D -->|"push"| E["GitHub Actions: ci job on SQLite"]
-    D -->|"push"| F["GitHub Actions: mysql job on MySQL 8.4"]
+    D -->|"push"| G["GitHub Actions: check job"]
+    D -->|"push"| E["GitHub Actions: tests, 4 shards on SQLite"]
+    D -->|"push"| F["GitHub Actions: mysql, 4 shards on MySQL 8.4"]
 ```
 
-`composer ci:check` runs Rector in dry run, Pint, PHPStan at the strictest level, `vp check`, the TypeScript checks, Vitest and Pest. It takes 14 to 25 minutes locally. Never skip a hook. Fix what it reports.
+`composer ci:check` runs Rector in dry run, Pint, PHPStan at the strictest level, `vp check`, the TypeScript checks, Vitest and Pest. It took 14 to 25 minutes locally before SEMS-58. Pest now runs with `--parallel` (D115): `composer test` clears the config, route and event caches, then runs `php artisan test --parallel`. The full suite took 412 s against 1,696 s serial on a 16-thread machine (2026-11-24). Never skip a hook. Fix what it reports.
+
+Tests:
+
+- Run `php artisan optimize:clear` before any test run. Cached config overrides the test database in `phpunit.xml`, and the run would wipe your local MySQL.
+- One file or one test: `php artisan test --compact tests/Feature/SomeTest.php` or `php artisan test --compact --filter=Name`. These stay serial and are fast enough.
+- The whole suite: `composer test`.
+- The stress suite (`tests/Stress`) runs only against your local Herd site, never in CI or on a host. Steps in [23-runbook.md](../23-runbook.md#stress-run), coverage and benchmarks in [20-testing.md](../20-testing.md#query-budgets-and-stress-runs).
+
+On Windows the pre-commit hook can fail or hang after `ide-helper:models -RW` rewrites the model docblocks: `pint --parallel` stops with `Failed to write file ... no reason available`, or its workers sit idle (drift 42, seen again in SEMS-58). Run `vendor/bin/pint <changed model files>` (serial), then retry the commit. It passed within four tries in SEMS-58. Never skip the hook.
 
 ## Your first week
 
@@ -111,7 +121,7 @@ Process
 - No dependency change, destructive command or new top-level folder without approval ([06](../06-tech-stack.md)). Work in the local environment only.
 - No code comments. PHPDoc only for analyser types (generics, array shapes, `@property`, `@return`).
 - Tests prove behaviour, not one-off scripts or tinker. Never weaken or delete a test or silence an error to pass. PHPStan runs at level `max` with no baseline and no inline ignore, and an `ignoreErrors` entry needs an identifier, a path and a written reason (TST-13). Tests use the typed `Pest\Laravel` functions (`get()`, `actingAs()`), and call `->run()` on `artisan()` before asserting the state it changes ([20](../20-testing.md#rules)).
-- Run `vendor/bin/pint --dirty` after any PHP change, then the narrowest tests, then the full suite with `php artisan test --compact`.
+- Run `vendor/bin/pint --dirty` after any PHP change, then the narrowest tests, then the full suite with `composer test` (parallel). Run `php artisan optimize:clear` first.
 - Build a feature completely, with no stubs or placeholders. Edit files in place, never in a parallel copy. Update the owning doc and the [docs map](../README.md), and record a new difference between docs and code in the [drift list](../27-open-items.md#repository-drift).
 - Git: commit as one line `type: [SEMS-#] Action item` with a conventional type (D49). Stage only the files of the commit, never `git add -A` or `git add .`. Never skip a hook with `--no-verify` or `HUSKY=0`, fix what it reports. No push, merge, rebase, reset or amend unless the ticket allows it.
 - Ticket prompts go in `docs/prompts/`, which git ignores. Delete a ticket's prompt file once the owner says the work is good for push (D62).
@@ -266,7 +276,7 @@ Tests (copy `tests/Feature/DemoIntramuralsSeederTest.php`): seed `DatabaseSeeder
 
 ### Finish every change
 
-1. Pint, then the narrowest tests, then `php artisan test --compact`.
+1. `php artisan optimize:clear`, Pint, then the narrowest tests, then `composer test`.
 2. `composer types:check` and `npm run types:check` when types changed.
 3. Update the owning doc, the [docs map](../README.md) if a file was added, and the [drift list](../27-open-items.md#repository-drift) if docs and code now differ.
 4. Commit as `type: [SEMS-#] Action item` from PowerShell, staging only the files of that commit (D49).
