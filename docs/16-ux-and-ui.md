@@ -7,7 +7,7 @@
 | Owns IDs | Screens `SC-*`, rules `UX-01` to `UX-06` |
 | Decisions | D16, D18, D48, D51, D63 in [26-decisions.md](26-decisions.md). Open: OI-23 (official colours), OI-51 (logo permission), OI-89 (logo clear space, minimum size and misuse), OI-90 (empty privacy notice) |
 | Related | [14-public-ranking.md](14-public-ranking.md), [02-functional-requirements.md](02-functional-requirements.md), [03-non-functional-requirements.md](03-non-functional-requirements.md), [../DESIGN.md](../DESIGN.md) (design system record), [../PRODUCT.md](../PRODUCT.md) (product record for design work) |
-| Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01, and the overall scoring screens added on 2026-11-02 (SEMS-18). Panel paths, panel code paths, the Branding page and branded labels, logos and accents as of 2026-11-09 (SEMS-33, D55, D58). The PWA laptop layout as of 2026-11-10 (SEMS-35, D60). Volunteer screens in the tabulator panel and the navy volunteer accent as of 2026-11-12 (SEMS-44, D63). The public schedule page (SC-PUB-03) as of 2026-11-12 (SEMS-45, D64). The final deliberation widget and the deduction controls of the consolidation board as of 2026-11-15 (SEMS-51, D79 to D86). The Additions page, the board Additions row and the standings Additions column as of 2026-11-18 (SEMS-52, D87 to D96). The View as action and banner, the wrong panel page and the styled error pages updated 2026-11-22 in SEMS-57 (D111 to D113). History in [30-change-log.md](30-change-log.md) sections L, N and W |
+| Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01, and the overall scoring screens added on 2026-11-02 (SEMS-18). Panel paths, panel code paths, the Branding page and branded labels, logos and accents as of 2026-11-09 (SEMS-33, D55, D58). The PWA laptop layout as of 2026-11-10 (SEMS-35, D60). Volunteer screens in the tabulator panel and the navy volunteer accent as of 2026-11-12 (SEMS-44, D63). The public schedule page (SC-PUB-03) as of 2026-11-12 (SEMS-45, D64). The final deliberation widget and the deduction controls of the consolidation board as of 2026-11-15 (SEMS-51, D79 to D86). The Additions page, the board Additions row and the standings Additions column as of 2026-11-18 (SEMS-52, D87 to D96). The View as action and banner, the wrong panel page and the styled error pages updated 2026-11-22 in SEMS-57 (D111 to D113). The empty responsive pass table added 2026-11-25 in SEMS-58 (OI-209). History in [30-change-log.md](30-change-log.md) sections L, N and W |
 
 ## Rules
 
@@ -657,4 +657,33 @@ The PDF is one layout in the infield world of DESIGN.md, `resources/views/report
 - The verification record of a result sheet in a boxed list under the table, and "End of report · N rows".
 
 Portrait for six columns or fewer, landscape above. DejaVu Sans (shipped with DomPDF) renders ñ and accents. Emoji print as missing glyphs (OI-173).
+
+## Responsive pass (SEMS-58)
+
+SEMS-58 did not run this pass: the agent session had no browser. It is the owner's step, by hand on Herd in Chrome DevTools (device toolbar, Rendering for dark and reduced motion, Performance for the vitals), and it is open as OI-209. Write "Pass" or what failed in each cell.
+
+| Surface and pages | 320 px | 375 px | 768 px | 1024 px | 1440 px | Light | Dark | Keyboard only | Reduced motion |
+|---|---|---|---|---|---|---|---|---|---|
+| Every panel: sign-in, Change password, wrong panel page, error pages 403, 404, 419, 500, View as banner | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked |
+| Admin (`/admin`): dashboard, System health, Staff users, Backups, Failed jobs, Audit log, Branding | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked |
+| Organizer (`/organizer`): dashboard, events list and form, Sessions calendar, Result monitor, Standings, Overall scoring | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked |
+| Tabulator (`/tabulator`): dashboard, verification queue, result review, Standings, consolidation board with final deliberation, Additions, Volunteer accounts | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked |
+| Publication (`/publication`): dashboard, live feed, Standings | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked |
+| Volunteer app: Login, Change password, My events, event detail, result form with photo, submit review, Queue, History | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked |
+| Judge app: PIN login, assigned events and rounds, score sheet, review and lock, Unsent scores | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked |
+| Public page `/` | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked |
+| Public page `/` in TV mode (`?tv=1`) | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked |
+| Public schedule `/schedule` | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked |
+
+Core Web Vitals and feel, measured on `/`, `/schedule` and both apps (OI-209):
+
+| Target | Value | Measured |
+|---|---|---|
+| Largest Contentful Paint (LCP) | 2.5 s or less | Not checked |
+| Interaction to Next Paint (INP) | 200 ms or less | Not checked |
+| Cumulative Layout Shift (CLS) | 0.1 or less | Not checked |
+| Time to First Byte (TTFB) | 0.8 s or less, on the host (Herd times measure the local workers) | Not checked |
+| Tap feedback | Visible within 100 ms | Not checked |
+| Layout shift on load | None | Not checked |
+| Touch targets | At least 44 px | Not checked |
 
