@@ -69,6 +69,11 @@ final class TeamSeeder extends Seeder
             if ($team->trashed()) {
                 $team->restore();
             }
+
+            if ($team->logo_path === null) {
+                $team->logo_path = 'images/teams/'.strtolower($team->code).'.webp';
+                $team->save();
+            }
         }
     }
 }
