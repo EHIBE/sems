@@ -66,10 +66,11 @@ final class TelegramText
 
     /**
      * @param  list<array{text: string, callback_data: string}>  $buttons
+     * @param  int<1, max>  $perRow
      * @return list<list<array{text: string, callback_data: string}>>
      */
     public static function rows(array $buttons, int $perRow = 2): array
     {
-        return array_values(array_chunk($buttons, $perRow));
+        return array_chunk($buttons, $perRow);
     }
 }
