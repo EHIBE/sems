@@ -9,6 +9,8 @@ use App\Features\Events\Tests\Support\EventsTestSupport as Support;
 use App\Filament\Organizer\Resources\Events\Pages\EditEvent;
 use App\Filament\Organizer\Resources\Events\RelationManagers\SessionsRelationManager;
 use App\Shared\Authorization\Role;
+use Database\Factories\EventEntryFactory;
+use Database\Factories\TeamFactory;
 use Database\Factories\VenueFactory;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
@@ -108,6 +110,29 @@ it('reschedules a session when its venue or time is edited and announces the cha
         ->and($changed->label)->toBe('Semi-finals')
         ->and($announced)->toHaveCount(1);
     assertDatabaseCount('schedule_changes', 1);
+});
+
+it('sets the matchup of a session from the teams entered in the event, filled again on edit', function (): void {
+    actingAs(Support::user(Role::Organizer));
+    $event = Event::factory()->create();
+    $bc = EventEntryFactory::new()->forEvent($event->id)->forTeam(TeamFactory::new()->createOne(['code' => 'BC'])->id)->createOne();
+    $ceat = EventEntryFactory::new()->forEvent($event->id)->forTeam(TeamFactory::new()->createOne(['code' => 'CEAT'])->id)->createOne();
+    $foreign = EventEntryFactory::new()->createOne();
+
+    Livewire::test(SessionsRelationManager::class, ['ownerRecord' => $event, 'pageClass' => EditEvent::class])
+        ->callAction(TestAction::make('create')->table(), ['starts_at' => '2026-12-14 14:00:00', 'entry_ids' => [$bc->id, $ceat->id]])
+        ->assertHasNoFormErrors();
+
+    $session = EventSession::query()->sole();
+
+    expect($session->entries()->pluck('event_entries.id')->sort()->values()->all())->toBe([$bc->id, $ceat->id]);
+
+    Livewire::test(SessionsRelationManager::class, ['ownerRecord' => $event, 'pageClass' => EditEvent::class])
+        ->mountAction(TestAction::make('edit')->table($session))
+        ->assertSchemaStateSet(['entry_ids' => [$bc->id, $ceat->id]])
+        ->callMountedAction(['entry_ids' => [$foreign->id]]);
+
+    expect($session->entries()->pluck('event_entries.id')->sort()->values()->all())->toBe([$bc->id, $ceat->id]);
 });
 
 it('deletes a session through the delete action', function (): void {
