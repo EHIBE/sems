@@ -232,6 +232,7 @@ function movedLabel(code: string): string {
                         class="pub-bib-stripe"
                         :style="stripePaint(row.team.colors)"
                     ></span>
+                    <TeamLogo :team="row.team" />
                     <span class="pub-bib-code">{{ row.team.code }}</span>
                     <span class="pub-pins"></span>
                 </span>
