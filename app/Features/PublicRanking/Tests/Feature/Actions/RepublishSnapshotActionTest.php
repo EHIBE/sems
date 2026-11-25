@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Features\Directory\Models\Team;
 use App\Features\PublicRanking\Actions\RepublishSnapshotAction;
 use App\Features\PublicRanking\Enums\ReleaseOutcome;
 use App\Features\PublicRanking\Events\ReleaseCompleted;
@@ -107,6 +108,7 @@ it('republishes the public snapshot with the saved team colours and the same res
         ->and(teamLine($after, 5))->toBe([
             'code' => 'CHS',
             'colors' => ['fill' => '#1D4ED8', 'outline' => null, 'text' => '#FFFFFF'],
+            'logo' => null,
             'name' => 'College of Health Sciences',
             'squad_name' => 'White Wolves',
         ])
@@ -124,6 +126,18 @@ it('republishes the public snapshot with the saved team colours and the same res
         ->and(data_get(lastReleaseRun(), 'after.versions_released'))->toBe(0);
 
     Event::assertNotDispatched(ReleaseCompleted::class);
+});
+
+it('publishes the logo of each team that has one and none for the others', function (): void {
+    SnapshotPath::fresh();
+    FrozenClock::at('2026-12-14 08:00:00');
+    $world = PublicRankingWorld::activeReal();
+    Team::query()->where('code', 'CHS')->update(['logo_path' => 'images/teams/chs.webp']);
+
+    Releases::afterReleasing($world);
+
+    expect(data_get(teamLine(Releases::latestPayload(), 5), 'logo'))->toBe('/images/teams/chs.webp')
+        ->and(data_get(teamLine(Releases::latestPayload(), 1), 'logo'))->toBeNull();
 });
 
 it('never publishes a result whose release time has not come', function (): void {

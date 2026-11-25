@@ -13,7 +13,7 @@ use App\Features\Standings\DTOs\StandingRowData;
 
 /**
  * @phpstan-type RankLine array{rank: int, code: string}
- * @phpstan-type TeamLine array{code: string, name: string, squad_name: string, colors: array{fill: string|null, text: string|null, outline: string|null}}
+ * @phpstan-type TeamLine array{code: string, name: string, squad_name: string, colors: array{fill: string|null, text: string|null, outline: string|null}, logo: string|null}
  * @phpstan-type StandingLine array{rank: int, team: TeamLine|null, points: float, score_percent?: float, gold: int, silver: int, bronze: int, events_counted: int, tied: bool}
  * @phpstan-type RecentLine array{event: string, category: string, ranks: list<RankLine>, released_at: string, corrected: bool, previous_ranks: list<RankLine>}
  * @phpstan-type HistoryLine array{day: string, points: list<array{code: string, points: float}>}
@@ -50,7 +50,7 @@ final readonly class SnapshotBuilder
 
         if (! $curtain instanceof CurtainData) {
             return $head + [
-                'standings' => array_values(array_map($this->standing(...), $input->standings->rows)),
+                'standings' => array_values(array_map(fn (StandingRowData $row): array => $this->standing($row, $input->logos), $input->standings->rows)),
                 'recent' => $this->recent($input),
                 'history' => $percentage ? [] : $this->history($input),
                 'notes' => $this->notes($input->standings->rows, $percentage ? self::PERCENTAGE_TIE_NOTE : self::TIE_NOTE, $input->tabulatorLabel),
@@ -80,7 +80,7 @@ final readonly class SnapshotBuilder
         $lines = [];
 
         foreach ($rows as $row) {
-            $line = $this->standing($row);
+            $line = $this->standing($row, []);
             $line['team'] = null;
             $lines[] = $line;
         }
@@ -92,9 +92,10 @@ final readonly class SnapshotBuilder
     }
 
     /**
+     * @param  array<string, string>  $logos
      * @return StandingLine
      */
-    private function standing(StandingRowData $row): array
+    private function standing(StandingRowData $row, array $logos): array
     {
         $line = [
             'rank' => $row->rank,
@@ -107,6 +108,7 @@ final readonly class SnapshotBuilder
                     'text' => $row->colorText,
                     'outline' => $row->colorOutline,
                 ],
+                'logo' => $logos[$row->teamCode] ?? null,
             ],
             'points' => $row->totalPointsTenths / 10.0,
         ];

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\PublicRanking\Support;
 
+use App\Features\Directory\Contracts\TeamList;
 use App\Features\Editions\DTOs\EditionData;
 use App\Features\PublicRanking\Actions\Engines\SnapshotBuilder;
 use App\Features\PublicRanking\DTOs\PublishedSnapshotData;
@@ -28,6 +29,7 @@ final readonly class SnapshotPublisher
         private AuditRecorder $audit,
         private Branding $branding,
         private StandingsCurtainQuery $curtains,
+        private TeamList $teams,
     ) {}
 
     public function store(
@@ -54,6 +56,7 @@ final readonly class SnapshotPublisher
             timezone: $this->settings->timezone,
             tabulatorLabel: $this->branding->panelLabel('tabulator'),
             curtain: $curtain instanceof StandingsCurtain ? $this->curtains->data($curtain) : null,
+            logos: $this->logos(),
         ));
 
         $snapshot = PublishedSnapshot::query()->create([
@@ -80,6 +83,24 @@ final readonly class SnapshotPublisher
         ));
 
         return new PublishedSnapshotData($edition->id, $version, $payload);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function logos(): array
+    {
+        $logos = [];
+
+        foreach ($this->teams->all() as $team) {
+            $url = $team->logoUrl();
+
+            if ($url !== null) {
+                $logos[$team->code] = $url;
+            }
+        }
+
+        return $logos;
     }
 
     private function previousVersion(int $editionId): int
