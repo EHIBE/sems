@@ -6,6 +6,9 @@ use App\Features\Telegram\Api\Controllers\TelegramWebhookController;
 use App\Features\Telegram\Jobs\HandleTelegramUpdateJob;
 use App\Features\Telegram\Tests\Support\TelegramWorld;
 use App\Shared\Http\RateLimiters;
+use Illuminate\Bus\Dispatcher as BusDispatcher;
+use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
 
 use function Pest\Laravel\postJson;
@@ -67,4 +70,18 @@ it('limits the webhook route per address', function (): void {
     }
 
     postJson('/api/v1/telegram/webhook', webhookUpdate(), [TelegramWebhookController::SECRET_HEADER => TelegramWorld::SECRET])->assertTooManyRequests();
+});
+
+it('accepts the same update again when queueing it failed, so the retry of Telegram is not lost', function (): void {
+    app()->instance(Dispatcher::class, new class(app()) extends BusDispatcher
+    {
+        public function dispatch(mixed $command): never
+        {
+            throw new RuntimeException('queue down');
+        }
+    });
+
+    postJson('/api/v1/telegram/webhook', webhookUpdate(77), [TelegramWebhookController::SECRET_HEADER => TelegramWorld::SECRET])->assertServerError();
+
+    expect(Cache::has('telegram-update:77'))->toBeFalse();
 });
