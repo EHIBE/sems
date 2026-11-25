@@ -37,6 +37,6 @@ final class SystemSettingsPage extends Page
      */
     protected static function groups(): array
     {
-        return [SettingGroup::Thresholds, SettingGroup::Flags];
+        return [SettingGroup::Thresholds, SettingGroup::Flags, SettingGroup::Telegram];
     }
 }

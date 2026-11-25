@@ -216,6 +216,7 @@ trait EditsSettingGroups
             SettingGroup::Thresholds => Heroicon::OutlinedClock,
             SettingGroup::Flags => Heroicon::OutlinedFlag,
             SettingGroup::Privacy => Heroicon::OutlinedShieldCheck,
+            SettingGroup::Telegram => Heroicon::OutlinedPaperAirplane,
             SettingGroup::BrandingRoles => Heroicon::OutlinedIdentification,
             default => Heroicon::OutlinedSwatch,
         };
@@ -225,6 +226,15 @@ trait EditsSettingGroups
     {
         $name = $this->fieldName($key);
         $hint = 'Default: '.$this->describeDefault($key);
+
+        if ($key->isTelegramChat()) {
+            return TextInput::make($name)
+                ->label($key->label())
+                ->trim()
+                ->regex(SettingKey::TELEGRAM_CHAT_PATTERN)
+                ->placeholder('-1001234567890')
+                ->helperText($hint);
+        }
 
         return match ($key->type()) {
             SettingType::Integer => TextInput::make($name)
