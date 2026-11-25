@@ -41,7 +41,9 @@ it('links an entry to a session once and drops the link with the session', funct
     $entry = EventEntry::factory()->forEvent($event->id)->forTeam(TeamFactory::new()->createOne()->id)->create();
     $session->entries()->attach($entry->id);
 
-    expect(fn (): mixed => $session->entries()->attach($entry->id))->toThrow(UniqueConstraintViolationException::class)
+    expect(function () use ($session, $entry): void {
+        $session->entries()->attach($entry->id);
+    })->toThrow(UniqueConstraintViolationException::class)
         ->and($session->entries()->pluck('event_entries.id')->all())->toBe([$entry->id]);
 
     $session->forceDelete();

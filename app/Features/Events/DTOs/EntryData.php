@@ -17,5 +17,6 @@ final readonly class EntryData
         public ?string $colorFill = null,
         public ?string $colorText = null,
         public ?string $colorOutline = null,
+        public ?string $logoUrl = null,
     ) {}
 }

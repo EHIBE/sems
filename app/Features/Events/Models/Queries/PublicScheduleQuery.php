@@ -12,6 +12,7 @@ use App\Features\Events\DTOs\EventData;
 use App\Features\Events\DTOs\PublicScheduleData;
 use App\Features\Events\DTOs\PublicSessionData;
 use App\Features\Events\DTOs\SessionData;
+use App\Features\Events\Models\EventEntry;
 use App\Features\Events\Models\ScheduleChange;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Config\Repository;
@@ -42,19 +43,29 @@ final readonly class PublicScheduleQuery
 
         $eventIds = array_keys($events);
         $entries = $this->catalog->entriesForEvents($eventIds);
+        $sessionsByEvent = $this->catalog->sessionsForEvents($eventIds);
+        $playing = $this->playingEntries(array_merge([], ...array_map(
+            static fn (array $eventSessions): array => array_map(static fn (SessionData $session): int => $session->id, array_values($eventSessions)),
+            array_values($sessionsByEvent),
+        )));
         $sessions = [];
         $teams = [];
 
-        foreach ($this->catalog->sessionsForEvents($eventIds) as $eventId => $eventSessions) {
+        foreach ($sessionsByEvent as $eventId => $eventSessions) {
             $codes = [];
 
             foreach ($entries[$eventId] ?? [] as $entry) {
                 $teams[$entry->teamCode] ??= $entry;
-                $codes[$entry->teamCode] = $entry->teamCode;
+                $codes[$entry->id] = $entry->teamCode;
             }
 
             foreach ($eventSessions as $session) {
-                $sessions[] = [$session, $events[$eventId], array_values($codes)];
+                $matchup = array_values(array_unique(array_filter(array_map(
+                    static fn (int $entryId): ?string => $codes[$entryId] ?? null,
+                    $playing[$session->id] ?? [],
+                ), static fn (?string $code): bool => $code !== null)));
+
+                $sessions[] = [$session, $events[$eventId], $matchup === [] ? array_values(array_unique($codes)) : $matchup, $matchup !== []];
             }
         }
 
@@ -70,7 +81,7 @@ final readonly class PublicScheduleQuery
     }
 
     /**
-     * @param  list<array{SessionData, EventData, list<string>}>  $rows
+     * @param  list<array{SessionData, EventData, list<string>, bool}>  $rows
      * @return list<PublicSessionData>
      */
     private function publicSessions(array $rows, CarbonImmutable $editionStart): array
@@ -89,8 +100,38 @@ final readonly class PublicScheduleQuery
             categoryName: $row[1]->categoryName,
             isScored: $row[1]->isScored,
             teamCodes: $row[2],
+            isMatchup: $row[3],
             rescheduledAt: $rescheduledAt[$row[0]->id] ?? null,
         ), $rows);
+    }
+
+    /**
+     * @param  list<int>  $sessionIds
+     * @return array<int, list<int>> The entry ids that play in each session, in the order they were linked, keyed by session id
+     */
+    private function playingEntries(array $sessionIds): array
+    {
+        if ($sessionIds === []) {
+            return [];
+        }
+
+        $playing = [];
+
+        $rows = EventEntry::query()
+            ->join('event_session_entries', 'event_session_entries.event_entry_id', '=', 'event_entries.id')
+            ->whereIn('event_session_entries.event_session_id', $sessionIds)
+            ->orderBy('event_session_entries.id')
+            ->get(['event_entries.id', 'event_session_entries.event_session_id']);
+
+        foreach ($rows as $row) {
+            $sessionId = $row->getAttribute('event_session_id');
+
+            if (is_numeric($sessionId)) {
+                $playing[(int) $sessionId][] = $row->id;
+            }
+        }
+
+        return $playing;
     }
 
     /**
