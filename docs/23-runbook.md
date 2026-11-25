@@ -87,7 +87,7 @@ Optional (D117 to D119). SEMS works the same without it. Deploy it only with the
 | Step | Action |
 |---|---|
 | 1 | In Telegram, open the chat with `@BotFather` (blue tick), send `/newbot`, give a display name (for example "SEMS Bot") and a username ending in `bot` (for example `nddu_sems_bot`). BotFather replies with the token. Leave privacy mode on (`/setprivacy` shows Enabled) and joining groups allowed (`/setjoingroups` shows Enabled) |
-| 2 | Put `TELEGRAM_BOT_TOKEN` (the token from BotFather), `TELEGRAM_BOT_USERNAME` (the username, without `@`) and `TELEGRAM_WEBHOOK_SECRET` in the server `.env` only. Make the secret with `php -r "echo bin2hex(random_bytes(32));"` (64 hex characters). Then run `php artisan optimize`. Never commit or paste them in chat |
+| 2 | Put `TELEGRAM_BOT_TOKEN` (the token from BotFather), `TELEGRAM_BOT_USERNAME` (the username, without `@`) and `TELEGRAM_WEBHOOK_SECRET` in the server `.env` only, and `TELEGRAM_AUTHORIZED_USERS` (comma list of the Telegram usernames allowed to run `/pending` and `/link`, `@` optional, D120). Make the secret with `php -r "echo bin2hex(random_bytes(32));"` (64 hex characters). Then run `php artisan optimize`. Never commit or paste them in chat |
 | 3 | After the deploy, run `php artisan sems:telegram:webhook` and `php artisan sems:telegram:commands` as the web user |
 | 4 | Add the bot to each staff group (COA, SSG, TVP, JPG). Send `/link` there. The bot answers with the group's chat id |
 | 5 | An admin pastes each id on `/admin` System settings, section **Telegram groups**, then turns on **Telegram notifications** under **Feature flags** |
