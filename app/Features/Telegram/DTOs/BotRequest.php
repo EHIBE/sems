@@ -19,6 +19,7 @@ final readonly class BotRequest
         public ChatKind $chatKind,
         public string $command,
         public string $argument = '',
+        public ?string $username = null,
     ) {}
 
     public static function fromUpdate(TelegramUpdate $update, string $botUsername): ?self
@@ -37,7 +38,7 @@ final readonly class BotRequest
 
         $argument = trim(preg_replace('/\s+/u', ' ', $match[$update->isCallback() ? 2 : 3] ?? '') ?? '');
 
-        return new self($update->chatId, $update->chatKind, $match[1], mb_substr($argument, 0, self::MAX_ARGUMENT_LENGTH));
+        return new self($update->chatId, $update->chatKind, $match[1], mb_substr($argument, 0, self::MAX_ARGUMENT_LENGTH), $update->username);
     }
 
     public function isGroup(): bool

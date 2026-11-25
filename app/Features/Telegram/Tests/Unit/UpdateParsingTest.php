@@ -37,6 +37,15 @@ it('reads a button press with its callback id', function (): void {
     expect(TelegramUpdate::fromPayload(callbackUpdate('v1:results:17.0')))->toEqual(new TelegramUpdate(8, -100, ChatKind::Supergroup, 'v1:results:17.0', 'cb-1'));
 });
 
+it('reads the sender username of a message and of a button press', function (): void {
+    $message = ['update_id' => 7, 'message' => ['chat' => ['id' => 42, 'type' => 'private'], 'from' => ['id' => 9, 'username' => 'Artoria_910'], 'text' => '/pending']];
+    $press = ['update_id' => 8, 'callback_query' => ['id' => 'cb-1', 'data' => 'v1:pending', 'from' => ['id' => 9, 'username' => 'artoria_910'], 'message' => ['chat' => ['id' => -100, 'type' => 'supergroup']]]];
+
+    expect(TelegramUpdate::fromPayload($message)?->username)->toBe('Artoria_910')
+        ->and(TelegramUpdate::fromPayload($press)?->username)->toBe('artoria_910')
+        ->and(TelegramUpdate::fromPayload(messageUpdate('/pending'))?->username)->toBeNull();
+});
+
 it('ignores every other update shape', function (array $payload): void {
     expect(TelegramUpdate::fromPayload($payload))->toBeNull();
 })->with([

@@ -16,6 +16,7 @@ final readonly class TelegramUpdate
         public ChatKind $chatKind,
         public string $text,
         public ?string $callbackQueryId = null,
+        public ?string $username = null,
     ) {}
 
     /**
@@ -39,7 +40,7 @@ final readonly class TelegramUpdate
             return null;
         }
 
-        return self::fromMessage($updateId, ['data' => $callback['data'] ?? null, 'chat' => $callback['message']['chat'] ?? null], $callback['id'], 'data');
+        return self::fromMessage($updateId, ['data' => $callback['data'] ?? null, 'chat' => $callback['message']['chat'] ?? null, 'from' => $callback['from'] ?? null], $callback['id'], 'data');
     }
 
     public function isCallback(): bool
@@ -65,6 +66,9 @@ final readonly class TelegramUpdate
             return null;
         }
 
-        return new self($updateId, $chat['id'], $kind, $text, $callbackQueryId);
+        $from = $message['from'] ?? null;
+        $username = is_array($from) && is_string($from['username'] ?? null) ? $from['username'] : null;
+
+        return new self($updateId, $chat['id'], $kind, $text, $callbackQueryId, $username);
     }
 }
