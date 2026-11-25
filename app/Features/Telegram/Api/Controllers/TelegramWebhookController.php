@@ -12,6 +12,7 @@ use Illuminate\Contracts\Config\Repository as Config;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 final class TelegramWebhookController
 {
@@ -33,7 +34,13 @@ final class TelegramWebhookController
         $update = TelegramUpdate::fromPayload($request->json()->all());
 
         if ($update instanceof TelegramUpdate && $cache->add('telegram-update:'.$update->updateId, true, self::REPLAY_WINDOW_SECONDS)) {
-            $bus->dispatch(new HandleTelegramUpdateJob($update));
+            try {
+                $bus->dispatch(new HandleTelegramUpdateJob($update));
+            } catch (Throwable $throwable) {
+                $cache->forget('telegram-update:'.$update->updateId);
+
+                throw $throwable;
+            }
         }
 
         return new Response('', Response::HTTP_OK);
