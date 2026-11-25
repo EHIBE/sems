@@ -6,7 +6,9 @@ use App\Features\Submissions\Contracts\RejectionReasons;
 use App\Features\Submissions\Events\ResultSubmitted;
 use App\Features\Submissions\Models\Queries\NoRejectionReasons;
 use App\Features\Verification\Actions\PurgeVerificationAction;
+use App\Features\Verification\Contracts\PendingReviews;
 use App\Features\Verification\Models\Queries\EloquentRejectionReasons;
+use App\Features\Verification\Models\Queries\ReviewQueue;
 use App\Features\Verification\Providers\VerificationFeatureProvider;
 use App\Filament\Organizer\Pages\VerificationActivityPage as OrganizerActivityPage;
 use App\Filament\Publication\Pages\VerificationActivityPage as PublicationActivityPage;
@@ -30,6 +32,10 @@ it('replaces the default rejection reasons of Submissions with its own', functio
 
     expect($bound::class)->toBe(EloquentRejectionReasons::class);
     expect($bound::class)->not->toBe(NoRejectionReasons::class);
+});
+
+it('binds the pending reviews contract to the review queue', function (): void {
+    expect(resolve(PendingReviews::class))->toBeInstanceOf(ReviewQueue::class);
 });
 
 it('tags the purger for the rehearsal reset', function (): void {
