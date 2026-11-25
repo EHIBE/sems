@@ -14,7 +14,7 @@ final class InvalidSettingValueException extends ProblemException
 {
     public static function forKey(SettingKey $key): self
     {
-        $message = match ($key->type()) {
+        $message = $key->isTelegramChat() ? sprintf('%s must be a Telegram chat id such as -1001234567890, or empty.', $key->label()) : match ($key->type()) {
             SettingType::Integer => sprintf('%s must be a whole number from 0 to %d.', $key->label(), UpdateSettingData::MAX_INTEGER),
             SettingType::Boolean => sprintf('%s must be on or off.', $key->label()),
             SettingType::String => sprintf('%s must be valid text of at most %d characters.', $key->label(), $key->maxLength()),

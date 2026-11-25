@@ -12,6 +12,7 @@ enum SettingGroup: string
     case Thresholds = 'thresholds';
     case Flags = 'flags';
     case Privacy = 'privacy';
+    case Telegram = 'telegram';
     case BrandingOrganisation = 'branding_organisation';
     case BrandingAdmin = 'branding_admin';
     case BrandingOrganizer = 'branding_organizer';
@@ -45,6 +46,7 @@ enum SettingGroup: string
             self::Flags => [
                 SettingKey::FlagReverbNotifications,
                 SettingKey::FlagDatabaseNotifications,
+                SettingKey::FlagTelegramNotifications,
                 SettingKey::FlagRehearsalVisible,
                 SettingKey::FlagMaintenanceBanner,
                 SettingKey::MaintenanceBannerText,
@@ -52,6 +54,12 @@ enum SettingGroup: string
             ],
             self::Privacy => [
                 SettingKey::PrivacyNotice,
+            ],
+            self::Telegram => [
+                SettingKey::TelegramChatTabulator,
+                SettingKey::TelegramChatOrganizer,
+                SettingKey::TelegramChatPublication,
+                SettingKey::TelegramChatAdmin,
             ],
             default => array_values(array_filter(SettingKey::cases(), fn (SettingKey $key): bool => self::forKey($key) === $this)),
         };
@@ -63,7 +71,7 @@ enum SettingGroup: string
     public function editors(): array
     {
         return match ($this) {
-            self::Thresholds, self::Flags => [Role::Admin],
+            self::Thresholds, self::Flags, self::Telegram => [Role::Admin],
             self::Privacy => [Role::Organizer, Role::Admin],
             default => [Role::SuperAdmin],
         };
@@ -73,6 +81,10 @@ enum SettingGroup: string
     {
         if ($key->isBranding()) {
             return self::brandingGroupOf($key);
+        }
+
+        if ($key->isTelegramChat()) {
+            return self::Telegram;
         }
 
         return match ($key) {
@@ -94,6 +106,7 @@ enum SettingGroup: string
             self::Thresholds => 'Timeouts and thresholds',
             self::Flags => 'Feature flags',
             self::Privacy => 'Privacy notice',
+            self::Telegram => 'Telegram groups',
             self::BrandingOrganisation => 'Organisation and public page',
             self::BrandingAdmin => 'Admin panel',
             self::BrandingOrganizer => 'Organizer panel',
@@ -109,6 +122,7 @@ enum SettingGroup: string
             self::Thresholds => 'Timeouts and alert thresholds used by the system.',
             self::Flags => 'Switch notification channels, rehearsal visibility, the maintenance banner and frequent backups on or off.',
             self::Privacy => 'Shown on the staff login page, on the first login of volunteers and judges, and in the public page footer.',
+            self::Telegram => 'The Telegram group of each role that gets its staff alerts. Send /link in the group to see its chat id. Leave empty to send nothing.',
             self::BrandingOrganisation => 'The host organisation, and the title and logo of the public standings page.',
             self::BrandingRoles => 'How each role is named on staff screens, in the volunteer and judge apps and on the public page.',
             default => 'The name, description, logo and accent colours people see on this panel.',
