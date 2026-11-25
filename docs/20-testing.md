@@ -7,7 +7,7 @@
 | Owns IDs | Rules `TST-01` to `TST-13` |
 | Decisions | D21, D24, D37, D51, ADR-16, ADR-19, ADR-32 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [05-feature-map.md](05-feature-map.md), [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md) |
-| Status | Matches the hooks, the gate and CI as of 2026-11-01. Every count carries its date. The SEMS-18 tests were added on 2026-11-02, the SEMS-19 tests on 2026-11-03. The SEMS-33 panel test layout, migration tests, TestCase seeding and matrix actors on 2026-11-09. The SEMS-42 query budgets and stress tests on 2026-11-10. The SEMS-45 schedule page tests on 2026-11-12. The SEMS-51 final deliberation tests on 2026-11-15. The SEMS-52 additions tests on 2026-11-18. The SEMS-57 impersonation, wrong-panel and error page tests updated 2026-11-22. History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18) and O (SEMS-19) |
+| Status | Matches the hooks, the gate and CI as of 2026-11-01. Every count carries its date. The SEMS-18 tests were added on 2026-11-02, the SEMS-19 tests on 2026-11-03. The SEMS-33 panel test layout, migration tests, TestCase seeding and matrix actors on 2026-11-09. The SEMS-42 query budgets and stress tests on 2026-11-10. The SEMS-45 schedule page tests on 2026-11-12. The SEMS-51 final deliberation tests on 2026-11-15. The SEMS-52 additions tests on 2026-11-18. The SEMS-57 impersonation, wrong-panel and error page tests updated 2026-11-22. The SEMS-60 Telegram tests added 2026-11-25. History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18) and O (SEMS-19) |
 
 ## Rules
 
@@ -278,6 +278,27 @@ Super admin View as, the wrong-panel page and the error pages (SEMS-57, D108 to 
 | `tests/AccessMatrix/AccessMatrix.php` | The row `accounts.impersonate` (`super_admin` only) |
 
 Not tested: the local check in a browser as each role, light and dark, keyboard only, 320 px (OI-203).
+
+Telegram (SEMS-60, D117 to D119). Every Telegram call is faked with `Http::fake` and `preventStrayRequests`, so no test reaches Telegram:
+
+| File | Covers |
+|---|---|
+| `app/Features/Telegram/Tests/Feature/TelegramClientTest.php` | JSON to the fixed host, HTML with link previews off, the 429 retry hint, permanent and temporary failures, the new chat id of an upgraded group, no token in the error of an unreachable API, no call without a token |
+| `app/Features/Telegram/Tests/Feature/MessageFormatterTest.php` | The alert lines with Manila time and the Open button, escaping, whole blocks dropped to stay in the limit, callback data within 64 bytes |
+| `app/Features/Telegram/Tests/Feature/TelegramAlertTest.php` | Staff groups only (never the judge part), the admin group only for a system alert, skips while the flag is off or the token is missing, nothing for a role without a group, 429 release, a removed bot failing at once, temporary failures retried, the per-chat hold |
+| `app/Features/Telegram/Tests/Feature/TelegramRehearsalAlertTest.php` | A rehearsal edition writes `skipped` and sends nothing (NTF-04) |
+| `app/Features/Telegram/Tests/Feature/PublicBoardCommandsTest.php` | `/standings`, `/medals`, `/results` and `/department` from the released snapshot, the percentage score, no standings before the first release or for a rehearsal, the curtain, exact and partial event names, expired buttons, the reply limits |
+| `app/Features/Telegram/Tests/Feature/ScheduleCommandsTest.php` | `/schedule` for today, tomorrow and a date with day buttons, a refused day, `/live`, `/upcoming` grouped by day, and nothing live or ahead |
+| `app/Features/Telegram/Tests/Feature/StaffCommandsTest.php` | `/link`, `/pending` refused outside the tabulator and organizer groups, the waiting results and today's events without a result, and the review queue read in a constant number of queries |
+| `app/Features/Telegram/Tests/Feature/UpdateDispatcherTest.php` | Routing a command and a button press, unknown commands, malformed button data, the 20 commands a minute per chat, `/help` and `/start` from the registry, the update job's 429 release and permanent failure |
+| `app/Features/Telegram/Tests/Feature/TelegramWebhookTest.php` | The secret header, no secret configured, a repeated `update_id`, an unhandled update, the per-IP limit |
+| `app/Features/Telegram/Tests/Feature/TelegramConsoleTest.php` | `sems:telegram:webhook` (set, refused without a valid secret or over http, `--delete`), `sems:telegram:commands`, `sems:telegram:poll` (drains once, keeps the offset, refused outside local) |
+| `app/Features/Telegram/Tests/Feature/TelegramFeatureProviderTest.php` | The provider is in `bootstrap/providers.php`, listens to `NotificationPrepared`, serves the throttled webhook route, and registers every command once and the three console commands |
+| `app/Features/Telegram/Tests/Unit/UpdateParsingTest.php` | Update shapes, command parsing and button data |
+| Settings tests (`UpdateSettingActionTest`, `DatabaseSettingsReaderTest`, `SettingGroupTest`, `SettingPolicyTest`) and `app/Filament/Admin/Tests/Pages/SystemSettingsPageTest.php` | The chat id rule, the fallback to empty, the `telegram` group for admins only, the "Telegram groups" section saved and a bad chat id refused |
+| `EventsFeatureProviderTest`, `VerificationFeatureProviderTest` | The bindings of `PublicSchedule` and `PendingReviews` |
+
+Not tested: a real bot, a real group and the real Bot API (OI-210).
 ## Architecture tests
 
 | Test | Rule |
@@ -342,6 +363,7 @@ SEMS-42 (2026-11-10, D61). Speed is proven in the suite by query counts, never b
 | Standings facts of a recompute (`StandingsInputLoader::facts`, inside every approval, correction and tie decision) | 12 (9 until SEMS-51 added the deliberation status and the active deductions, 11 until SEMS-52 added the active additions) | `app/Features/Standings/Tests/Feature/Support/StandingsInputLoaderTest.php` |
 | Deliberation reads of the consolidation board (`DeliberationPanel`, 1 event and 1 deduction against 30 events and 50 deductions) | 17, constant | `app/Filament/Tabulator/Tests/Pages/ConsolidationDeliberationTest.php` |
 | Additions page, consolidation board and standings page (1 addition against 200 additions) | Constant | `app/Filament/Tabulator/Tests/Pages/AdditionsPageTest.php` |
+| Telegram `/pending` (`PendingReviews::rows` and today's events, 3 waiting results against 7) | Constant (SEMS-60) | `app/Features/Telegram/Tests/Feature/StaffCommandsTest.php` |
 | Public schedule (`PublicScheduleQuery::forPublicEdition`, `/schedule`) | 10 (constant, 10 warm since SEMS-59: one more read for the session teams) | `app/Features/Events/Tests/Feature/Api/SchedulePageTest.php` |
 | Batch contract reads (`forEvents`, `entriesForEvents`, `sessionsForEvents`, `pointsTablesForEvents`, `latestPerScopeForEvents`, `findMany`) | 1 or 2 each, 0 for an empty list | The catalog query tests of Scoring, Events and Submissions |
 
