@@ -342,7 +342,7 @@ SEMS-42 (2026-11-10, D61). Speed is proven in the suite by query counts, never b
 | Standings facts of a recompute (`StandingsInputLoader::facts`, inside every approval, correction and tie decision) | 12 (9 until SEMS-51 added the deliberation status and the active deductions, 11 until SEMS-52 added the active additions) | `app/Features/Standings/Tests/Feature/Support/StandingsInputLoaderTest.php` |
 | Deliberation reads of the consolidation board (`DeliberationPanel`, 1 event and 1 deduction against 30 events and 50 deductions) | 17, constant | `app/Filament/Tabulator/Tests/Pages/ConsolidationDeliberationTest.php` |
 | Additions page, consolidation board and standings page (1 addition against 200 additions) | Constant | `app/Filament/Tabulator/Tests/Pages/AdditionsPageTest.php` |
-| Public schedule (`PublicScheduleQuery::forPublicEdition`, `/schedule`) | 10 (constant, 9 warm) | `app/Features/Events/Tests/Feature/Api/SchedulePageTest.php` |
+| Public schedule (`PublicScheduleQuery::forPublicEdition`, `/schedule`) | 10 (constant, 10 warm since SEMS-59: one more read for the session teams) | `app/Features/Events/Tests/Feature/Api/SchedulePageTest.php` |
 | Batch contract reads (`forEvents`, `entriesForEvents`, `sessionsForEvents`, `pointsTablesForEvents`, `latestPerScopeForEvents`, `findMany`) | 1 or 2 each, 0 for an empty list | The catalog query tests of Scoring, Events and Submissions |
 
 Page loads measured before and after on the demo data (`DemoIntramuralsSeeder`, 52 scored events, 31 result versions): the queries of the first GET of each page, counted with `DB::listen` in a temporary test that was not kept (2026-11-10).

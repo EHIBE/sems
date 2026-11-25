@@ -113,7 +113,7 @@ Target: under 8 KB gzip (NFR-PERF-005). The earlier estimate of about 20 KB unco
 | `version` | Integer counter, equal to `published_snapshots.version`. Each edition counts from 1. A republish after a team or category change also takes the next version (D52) |
 | `final` | Boolean. True only for the snapshot stored when the edition was closed |
 | `scoring_method` | `"percentage"`, written after `final`, only when the edition uses the percentage method ([09-scoring-rules.md](09-scoring-rules.md#overall-standings), D51). Absent for an accumulated edition |
-| `standings[]` | `rank`, `team` (`code`, `name`, `squad_name`, `colors` with `fill`, `text`, `outline`), `points` (a number with one decimal, the points total in both methods: the adjusted total once the final deliberation is Finalized, D81, D85, plus the released additions, D90), `score_percent` (percentage editions only, after `points`: the overall score, a number with up to two decimals), `gold`, `silver`, `bronze`, `events_counted`, `tied` |
+| `standings[]` | `rank`, `team` (`code`, `name`, `squad_name`, `colors` with `fill`, `text`, `outline`, and since SEMS-59 `logo`: `/images/teams/<code>.webp` or null, taken from the Directory team list when the snapshot is written, D116; the page keeps only a path of that shape), `points` (a number with one decimal, the points total in both methods: the adjusted total once the final deliberation is Finalized, D81, D85, plus the released additions, D90), `score_percent` (percentage editions only, after `points`: the overall score, a number with up to two decimals), `gold`, `silver`, `bronze`, `events_counted`, `tied` |
 | `recent[]` | Last 20 released final rankings, newest first: `event`, `category`, `ranks[]` (`rank`, `code`), `released_at`, `corrected`, `previous_ranks[]` while the correction is less than 24 hours old (`sems.public_snapshot.correction_note_hours`) |
 | `history[]` | SEMS-45: one entry per Manila day with a release, oldest first: `day` (`YYYY-MM-DD`) and `points[]` (`code`, `points`), each team's running total of released points at the end of that day, summed from the counted final rankings by their release time. Each event adds its adjusted points, which equal the raw points until Finalize. Since SEMS-52 each released addition also adds on its awarded day, and a day with only additions has its own entry (D95). Empty in a percentage edition. A document published before SEMS-45 has no `history`; the page then hides the race chart |
 | `curtain` | SEMS-56, only while the standings are hidden, after `notes`: `mode` (`curtain` or `anonymous`), `headline`, `message` (text or null, line breaks kept), `reveal_at` (ISO 8601 with `+08:00`, or null). `schema_version` stays 2 and a shown document has no `curtain` key (D106). With it, `standings` is empty (Curtain) or carries `team: null` on every row (Anonymous), and `history` and `notes` are empty |
@@ -147,7 +147,8 @@ Example (illustrative numbers consistent with EX-A to EX-D in [09-scoring-rules.
         "code": "BC",
         "name": "Business College",
         "squad_name": "Red Lions",
-        "colors": { "fill": "#C8102E", "text": "#C8102E", "outline": null }
+        "colors": { "fill": "#C8102E", "text": "#C8102E", "outline": null },
+        "logo": "/images/teams/bc.webp"
       },
       "points": 27.0,
       "gold": 2,
@@ -252,9 +253,9 @@ A read-only page at `GET /schedule` shows when and where each event is played (F
 
 - The route `schedule` renders the page `Schedule`. It is owned by Events (`app/Features/Events/Api/public-routes.php`, controller `SchedulePageController`) and has the same middleware as `/`: no session, no cookies, `Cache-Control: public, max-age=15, stale-while-revalidate=60`. `HandleInertiaRequests` shares only the application name.
 - The edition is the first of `CurrentEdition::publicCandidates()`: the active real edition alone, else the closed real editions newest first, never a rehearsal edition. `PublicSnapshotLocator` reads the same method, so there is one rule. A closed edition shows a Final tag.
-- `PublicScheduleQuery::forPublicEdition()` returns the `schedule` prop (or null) through the Events catalog and one read of `schedule_changes`. The query count is constant: 9 warm, test bound 10 (D61).
+- `PublicScheduleQuery::forPublicEdition()` returns the `schedule` prop (or null) through the Events catalog and one read of `schedule_changes`. The query count is constant: 10 warm since SEMS-59 (one read of `event_session_entries` joined through `event_entries`), test bound 10 (D61).
 - Times are UTC ISO 8601 strings and the browser shows Asia/Manila in 24-hour form. Sessions are ordered by start time, then event name, then session id. Days are grouped by Manila date, with "Day N" from `day_number` when it is set. The page opens on today, else the next day with sessions, else the first day.
-- Each row shows the time, the duration (end minus start), the event, the category, the venue and the teams. The teams of an event are shown on each of its sessions, because the data model has no per-session matchups.
+- Each row shows the time, the duration (end minus start), the event, the category, the venue and the teams. Since SEMS-59 (D116) a session that lists the entries playing in it shows those teams, and a session of exactly two such teams is a matchup: both logos and codes facing each other across "vs", with the squad names, for example "Basketball (Men), Elimination Day 1 · Game 1: CEAT vs SHS". A session that lists none shows the teams entered in its event, as before.
 - Markers are recomputed every 60 s from the clock, with no polling. Viewers reload to see changes. Now: started and not ended. Started: started, no end time, same Manila day. Done: the end time has passed, or there is no end time and its Manila day has passed. Up next: all sessions at the earliest upcoming start.
 - Team and category filters run in the browser and are kept in the URL query (`day`, `team`, `category`). Unknown values are ignored and never echoed. The server reads no input. There is no venue filter, TV mode, calendar export or reminders.
 - A "Rescheduled" tag shows the time of the latest `schedule_changes` row made on or after the first day of the edition (Manila time). Time and venue edits made while the schedule is still being drafted, before that day, do not count. There is no "Result released" tag, because Events may not read Submissions. The page links back to the standings.
@@ -264,8 +265,8 @@ A read-only page at `GET /schedule` shows when and where each event is played (F
 | Key | Fields |
 |---|---|
 | `schedule.edition` | `name`, `year`, `final` |
-| `schedule.teams` | `code`, `name`, `squad_name`, `colors` (`fill`, `text`, `outline`). Only the teams entered in an event that has a session |
-| `schedule.sessions` | `starts_at`, `ends_at`, `label`, `day`, `venue`, `event`, `category`, `scored`, `teams` (codes), `rescheduled_at` |
+| `schedule.teams` | `code`, `name`, `squad_name`, `colors` (`fill`, `text`, `outline`), `logo` (a `/images/teams/<code>.webp` path or null, SEMS-59). Only the teams entered in an event that has a session |
+| `schedule.sessions` | `starts_at`, `ends_at`, `label`, `day`, `venue`, `event`, `category`, `scored`, `teams` (codes: the session's own teams when it lists them, else the event's), `matchup` (true when the session lists its teams), `rescheduled_at` |
 | `branding` | The same as `/` |
 
 ### States
@@ -276,7 +277,9 @@ A read-only page at `GET /schedule` shows when and where each event is played (F
 | Edition without sessions | An empty state |
 | Filter with no match | A no-match message |
 | Every team of the edition entered | Nothing on the row. A line above the list says "All N teams take part unless a session lists its teams." |
-| Some teams entered | A bib chip with the code, plus the squad name |
+| Some teams entered | The team logo, a bib chip with the code, plus the squad name |
+| Head-to-head session (`matchup` with two teams) | Both logos with code and squad name, home and away across "vs" ("against" for screen readers). Stacked under each logo below 640 px, side by side from 640 px |
+| Logo missing or not loading | A plate with the team code in its place, the same size, so nothing shifts |
 | Scored event with no entry | "Teams to be announced" |
 | Unscored event | "Not scored", no teams |
 | Null end time | "End time to be announced", no duration |
