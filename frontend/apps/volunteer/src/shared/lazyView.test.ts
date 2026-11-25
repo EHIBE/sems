@@ -1,5 +1,10 @@
-import { describe, expect, it } from 'vite-plus/test';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import { lazyView } from './lazyView';
+
+// The real view imports the whole @sems/ui barrel, whose cold transform can pass the timeout under a parallel run.
+vi.mock('./chrome/OfflineView.vue', () => ({
+    default: { name: 'OfflineView' },
+}));
 
 describe('lazyView', () => {
     it('returns the screen when its chunk loads', async () => {
@@ -13,6 +18,6 @@ describe('lazyView', () => {
             throw new Error('Failed to fetch dynamically imported module');
         })();
 
-        expect(loaded.default).toBeDefined();
-    }, 30_000);
+        expect(loaded.default).toEqual({ name: 'OfflineView' });
+    });
 });
