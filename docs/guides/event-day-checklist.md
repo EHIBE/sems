@@ -21,6 +21,7 @@ The full runbook, with every command, is [23 Event-day runbook](../23-runbook.md
 - [ ] The frequent backup setting is on for event days.
 - [ ] The real edition is active. Rehearsal accounts are deactivated. No demo edition and no `demo.*` account exist on the host (the demo is local only).
 - [ ] Phones are charged. Volunteers and judges have signed in once.
+- [ ] If Telegram is approved for use: the bot is in the COA, SSG, TVP and JPG groups, each group's `/link` number is saved in **Telegram groups**, the **Telegram notifications** flag is on, and `/standings` answers in each group.
 - [ ] The paper kit is packed: score sheets, pens, event lists, the department list, an offline copy of the standings, phone numbers.
 
 ## Two hours before start
@@ -39,6 +40,7 @@ The full runbook, with every command, is [23 Event-day runbook](../23-runbook.md
 - SSG watches the public board. TVP posts verified results.
 - A schedule change made by the SSG liaison shows publicly on `/schedule` when viewers reload, within about a minute and a half, with a Rescheduled tag.
 - Paper results go to the COA desk and are entered with the reason "late entry from paper".
+- The Telegram groups get the same short alerts as the bell, and `/pending` in the COA or SSG group lists what waits. The panel stays the place to act. If Telegram stops, nothing else stops.
 
 ## When something breaks
 
@@ -79,6 +81,6 @@ Before the event the level is set at the 20 November checkpoint. On the day, the
 - [ ] COA records the day's War on Waste ranking from SSG (**Record ranking** on the Additions page) and any special award of the day.
 - [ ] Final day: if COA wants a big reveal, COA hides the public standings on the **Public standings** page before the deliberation, TVP stops posting standings, and COA reveals them at the closing programme with **Reveal now** or a reveal time.
 - [ ] After the last event day: COA locks every scored event, then runs the final deliberation, records any deductions and finalizes it with a note.
-- [ ] Next day: check every approved result is published and the final deliberation is finalized, then SSG closes the edition. The close is refused while the deliberation is in progress. The final snapshot carries the totals after deductions. Write the after-action notes, rotate the secrets, and hold the retrospective within a week.
+- [ ] Next day: check every approved result is published and the final deliberation is finalized, then SSG closes the edition. The close is refused while the deliberation is in progress. The final snapshot carries the totals after deductions. Write the after-action notes, rotate the secrets (the Telegram bot token too), and hold the retrospective within a week.
 
-Sources: [23-runbook.md](../23-runbook.md) (CHK-01 to CHK-07, INC-01 to INC-12), [22-risks-and-contingencies.md](../22-risks-and-contingencies.md) (FB-0 to FB-3), [24-training-and-handover.md](../24-training-and-handover.md), OI-42, D64, D79 to D96, FR-PUB-015.
+Sources: [23-runbook.md](../23-runbook.md) (CHK-01 to CHK-07, INC-01 to INC-12), [22-risks-and-contingencies.md](../22-risks-and-contingencies.md) (FB-0 to FB-3), [24-training-and-handover.md](../24-training-and-handover.md), [13-notifications.md](../13-notifications.md) (Telegram), OI-42, D64, D79 to D96, D117 to D119, FR-PUB-015.
