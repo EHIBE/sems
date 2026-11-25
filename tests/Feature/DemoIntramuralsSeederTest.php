@@ -112,7 +112,8 @@ it('seeds one active Vivo Marista demo edition with the merged schedule, rounds,
     expect(DB::table('events')->where('is_scored', true)->count())->toBe(59);
     expect(DB::table('events')->where('is_judged', true)->count())->toBe(9);
     expect(DB::table('events')->where('is_judged', true)->where('round_rule', 'last_round_only')->count())->toBe(9);
-    expect(DB::table('event_sessions')->count())->toBe(172);
+    expect(DB::table('event_sessions')->count())->toBe(362);
+    expect(DB::table('event_session_entries')->count())->toBe(540);
     expect(DB::table('event_entries')->count())->toBe(330);
     expect(DB::table('event_entries')->whereNotNull('participant_names')->count())->toBe(0);
     expect(DB::table('points_table_rows')->count())->toBe(295);
@@ -130,6 +131,38 @@ it('seeds one active Vivo Marista demo edition with the merged schedule, rounds,
     expect(DB::table('users')->where('username', 'like', 'demo.%')->count())->toBe(18);
     expect(DB::table('users')->where('username', 'like', 'demo.%')->where('role', 'volunteer')->count())->toBe(10);
     expect(DB::table('tie_break_rules')->orderBy('position')->pluck('rule_type')->all())->toBe(['total_points', 'manual']);
+});
+
+it('seeds every head-to-head game as its own session with its two teams, as the round remarks pair them', function (): void {
+    seed(DemoIntramuralsSeeder::class);
+
+    $games = DB::table('event_sessions')
+        ->join('events', 'events.id', '=', 'event_sessions.event_id')
+        ->join('event_session_entries', 'event_session_entries.event_session_id', '=', 'event_sessions.id')
+        ->join('event_entries', 'event_entries.id', '=', 'event_session_entries.event_entry_id')
+        ->join('teams', 'teams.id', '=', 'event_entries.team_id')
+        ->where('events.name', 'Basketball (Men)')
+        ->where('event_sessions.label', 'like', 'Elimination Day 1%')
+        ->orderBy('event_sessions.starts_at')
+        ->orderBy('teams.code')
+        ->get(['event_sessions.label', 'teams.code']);
+    $pairs = [];
+
+    foreach ($games as $game) {
+        if (is_string($game->label) && is_string($game->code)) {
+            $pairs[$game->label][] = $game->code;
+        }
+    }
+
+    expect($pairs)->toBe([
+        'Elimination Day 1 · Game 1' => ['CEAT', 'SHS'],
+        'Elimination Day 1 · Game 2' => ['BC', 'CHS'],
+        'Elimination Day 1 · Game 3' => ['CHS', 'SHS'],
+        'Elimination Day 1 · Game 4' => ['CEAS', 'CEAT'],
+        'Elimination Day 1 · Game 5' => ['CEAS', 'CHS'],
+        'Elimination Day 1 · Game 6' => ['BC', 'SHS'],
+    ]);
+    expect(DB::table('event_sessions')->join('events', 'events.id', '=', 'event_sessions.event_id')->where('events.name', 'Basketball (Men)')->where('event_sessions.label', 'Championship')->count())->toBe(1);
 });
 
 function demoRoundState(string $event, string $round): ?string
