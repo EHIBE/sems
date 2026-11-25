@@ -53,7 +53,7 @@ The Telegram group chat id is configuration and is not personal data. Since SEMS
 
 ## Telegram (SEMS-60)
 
-SEMS-60 adds no table and stores no personal data (D117). The bot keeps no Telegram user, name or message: only the group chat ids as settings, each handled `update_id` in the cache for 24 hours, and the `notification_log` rows with `recipient_type` `telegram.<role>` and no person. A refused webhook call logs the caller's IP. Telegram receives the one-line alert summaries (event, category and edition names, the status and a deep link to the panel), never scores or ranks, and the public data a command shows. That makes Telegram a processor of those summaries (OI-38).
+SEMS-60 adds no table and stores no personal data (D117). The bot keeps no Telegram user, name or message: only the group chat ids as settings, each handled `update_id` in the cache for 24 hours, and the `notification_log` rows with `recipient_type` `telegram.<role>` and no person. A refused webhook call logs the caller's IP. Telegram receives the one-line alert summaries (event, category and edition names, the status and a deep link to the panel), never scores or ranks, and the public data a command shows. One summary names a person: the tabulator group gets the `result.under_review` alert with the name of the tabulator who claimed the result, as the in-app alert does. Whether that is allowed in a Telegram group is OI-213. That makes Telegram a processor of those summaries (OI-38).
 
 ## Exports (SEMS-53)
 
