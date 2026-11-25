@@ -23,7 +23,7 @@ final readonly class UpdateDispatcher
     public function dispatch(TelegramUpdate $update): void
     {
         $username = $this->config->get('services.telegram.username');
-        $request = BotRequest::fromUpdate($update, is_string($username) ? $username : '');
+        $request = BotRequest::fromUpdate($update, is_string($username) ? ltrim($username, '@') : '');
 
         if ($request instanceof BotRequest && $this->throttle->allowsCommand($request->chatId)) {
             $command = $this->registry->find($request->command);
