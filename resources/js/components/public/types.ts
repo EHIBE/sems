@@ -9,6 +9,7 @@ export interface Team {
     name: string;
     squad_name: string;
     colors: ColorTokens;
+    logo?: string | null;
 }
 
 export type ScoringMethod = 'accumulated' | 'percentage';

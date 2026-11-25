@@ -8,6 +8,7 @@ import {
     watch,
 } from 'vue';
 import AnimatedPoints from './AnimatedPoints.vue';
+import TeamLogo from './TeamLogo.vue';
 import { stripePaint } from './colors';
 import { laneScale, laneShare } from './motion';
 import {
@@ -231,6 +232,7 @@ function movedLabel(code: string): string {
                         class="pub-bib-stripe"
                         :style="stripePaint(row.team.colors)"
                     ></span>
+                    <TeamLogo :team="row.team" />
                     <span class="pub-bib-code">{{ row.team.code }}</span>
                     <span class="pub-pins"></span>
                 </span>
@@ -255,6 +257,7 @@ function movedLabel(code: string): string {
             </span>
             <span class="pub-lane-who">
                 <template v-if="row.team !== null">
+                    <TeamLogo :team="row.team" />
                     <span class="sr-only">{{ `${row.team.code}, ` }}</span>
                     <span class="pub-team">{{ row.team.squad_name }}</span>
                 </template>

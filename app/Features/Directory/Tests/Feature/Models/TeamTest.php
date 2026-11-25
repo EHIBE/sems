@@ -81,3 +81,15 @@ it('builds the team data object from the stored columns', function (): void {
         ->and($data->colorOutline)->toBe('#6B7280')
         ->and($data->logoPath)->toBe('logos/chs.png');
 });
+
+it('gives a logo url only for a team logo file under images/teams', function (?string $logoPath, ?string $logoUrl): void {
+    $data = Team::factory()->create(['logo_path' => $logoPath])->toData();
+
+    expect($data->logoUrl())->toBe($logoUrl);
+})->with([
+    'a seeded logo' => ['images/teams/ceat.webp', '/images/teams/ceat.webp'],
+    'no logo' => [null, null],
+    'another folder' => ['logos/chs.png', null],
+    'a path that climbs out' => ['images/teams/../../.env', null],
+    'an absolute url' => ['https://example.com/images/teams/bc.webp', null],
+]);

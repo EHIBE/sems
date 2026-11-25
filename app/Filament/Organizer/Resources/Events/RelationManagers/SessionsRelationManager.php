@@ -7,6 +7,7 @@ namespace App\Filament\Organizer\Resources\Events\RelationManagers;
 use App\Features\Directory\Contracts\VenueList;
 use App\Features\Events\Actions\DeleteSessionAction;
 use App\Features\Events\Actions\SaveSessionAction;
+use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\DTOs\SaveSessionData;
 use App\Features\Events\Models\Event;
 use App\Features\Events\Models\EventSession;
@@ -86,6 +87,17 @@ final class SessionsRelationManager extends RelationManager
                         ->prefix('Day')
                         ->columnSpan(['default' => 2, 'md' => 1]),
                 ]),
+            Section::make('Matchup')
+                ->description('The teams that play in this session, shown on the public schedule. Leave empty when every entered team takes part.')
+                ->icon(Heroicon::OutlinedUserGroup)
+                ->schema([
+                    Select::make('entry_ids')
+                        ->label('Teams')
+                        ->multiple()
+                        ->options(fn (EventCatalog $catalog): array => $this->entryOptions($catalog))
+                        ->native(false)
+                        ->placeholder('Every entered team'),
+                ]),
         ]);
     }
 
@@ -140,6 +152,11 @@ final class SessionsRelationManager extends RelationManager
             ])
             ->recordActions([
                 EditAction::make()
+                    ->mutateRecordDataUsing(function (array $data, EventSession $record): array {
+                        $data['entry_ids'] = $record->entries()->pluck('event_entries.id')->all();
+
+                        return $data;
+                    })
                     ->using(function (EventSession $record, array $data, SaveSessionAction $saveSession): Model {
                         /** @var array<string, mixed> $data */
                         try {
@@ -175,6 +192,20 @@ final class SessionsRelationManager extends RelationManager
         }
 
         return $owner->id;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function entryOptions(EventCatalog $catalog): array
+    {
+        $options = [];
+
+        foreach ($catalog->entries($this->ownerEventId()) as $entry) {
+            $options[$entry->id] = $entry->label === null ? $entry->teamCode.' · '.$entry->squadName : $entry->teamCode.' · '.$entry->label;
+        }
+
+        return $options;
     }
 
     /**

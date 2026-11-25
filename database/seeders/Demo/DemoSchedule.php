@@ -117,8 +117,10 @@ final readonly class DemoSchedule
             null,
         ));
 
+        $entryIds = $this->entryIds($event->id);
+
         foreach ($spec->sessions as $session) {
-            $this->session($cast->organizer, $event->id, $calendar, $session);
+            $this->session($cast->organizer, $event->id, $calendar, $session, $entryIds);
         }
 
         $volunteer = $cast->volunteerFor($spec->index);
@@ -130,7 +132,6 @@ final readonly class DemoSchedule
         $this->savePointsTable->execute($cast->organizer, new SavePointsTableData($event->id, $this->pointsRows($spec)));
         $this->assignVolunteers->execute($cast->tabulator(), new AssignVolunteersData($event->id, [new VolunteerInputData((int) $volunteer->id, true)]));
 
-        $entryIds = $this->entryIds($event->id);
         $roundIds = [];
 
         foreach ($spec->rounds as $round) {
@@ -149,8 +150,14 @@ final readonly class DemoSchedule
         return new DemoEventRecord($spec, $event->id, $entryIds, $volunteer, $roundIds, $judges);
     }
 
-    private function session(ActorData $organizer, int $eventId, DemoCalendar $calendar, DemoSessionSpec $session): void
+    /**
+     * @param  array<string, int>  $entryIds  Entry ids of the event keyed by team code
+     */
+    private function session(ActorData $organizer, int $eventId, DemoCalendar $calendar, DemoSessionSpec $session, array $entryIds): void
     {
+        $playing = array_map(static fn (string $code): int => $entryIds[$code] ?? throw new RuntimeException('The demo session '.$session->label.' names a team without an entry.'), $session->teams);
+        sort($playing);
+
         $this->saveSession->execute($organizer, new SaveSessionData(
             null,
             $eventId,
@@ -159,6 +166,7 @@ final readonly class DemoSchedule
             $session->endsAt === null ? null : $calendar->at($session->day, $session->endsAt),
             $session->label,
             (string) $session->day,
+            $playing === [] ? null : $playing,
         ));
     }
 

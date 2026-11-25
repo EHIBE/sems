@@ -10,6 +10,9 @@ use Carbon\CarbonImmutable;
 
 final readonly class SnapshotInput
 {
+    /**
+     * @param  array<string, string>  $logos  Team logo urls keyed by team code
+     */
     public function __construct(
         public StandingsData $standings,
         public EditionData $edition,
@@ -21,5 +24,6 @@ final readonly class SnapshotInput
         public string $timezone,
         public string $tabulatorLabel,
         public ?CurtainData $curtain = null,
+        public array $logos = [],
     ) {}
 }

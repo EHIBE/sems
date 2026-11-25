@@ -32,6 +32,7 @@ function schedule(sessions: ScheduleSession[]): Schedule {
                 name: 'Business College',
                 squad_name: 'Red Lions',
                 colors,
+                logo: '/images/teams/bc.webp',
             },
             {
                 code: 'CEAT',
@@ -148,5 +149,41 @@ describe('SchedulePage', () => {
         ).toBe(true);
         expect(markup).not.toContain('TV mode');
         expect(markup).toContain('set no cookies and collect no personal data');
+    });
+
+    it('shows a head-to-head session as both teams with their logos across vs, and the code where a logo is missing', async () => {
+        const markup = await render(
+            schedule([
+                session({
+                    label: 'Elimination Day 1 · Game 1',
+                    teams: ['BC', 'CEAT'],
+                    matchup: true,
+                }),
+            ]),
+        );
+
+        expect(markup).toContain('sch-match');
+        expect(markup).toContain('Elimination Day 1 · Game 1');
+        expect(markup).toContain('src="/images/teams/bc.webp"');
+        expect(markup).toContain('<span class="pub-crest-code">CEAT</span>');
+        const match = markup.slice(markup.indexOf('sch-match'));
+
+        expect(match.indexOf('Red Lions')).toBeGreaterThan(-1);
+        expect(match.indexOf('Red Lions')).toBeLessThan(
+            match.indexOf(' against '),
+        );
+        expect(match.indexOf(' against ')).toBeLessThan(
+            match.indexOf('Orange Foxes'),
+        );
+    });
+
+    it('lists the teams of a session that is not a two-team matchup with their logos', async () => {
+        const markup = await render(
+            schedule([session({ teams: ['BC', 'CEAT'], matchup: false })]),
+        );
+
+        expect(markup).not.toContain('sch-match');
+        expect(markup).toContain('sch-teams');
+        expect(markup).toContain('src="/images/teams/bc.webp"');
     });
 });

@@ -542,7 +542,7 @@ Rules for the overall scoring column and the weights:
 
 ### Directory
 
-**`teams`**: `code` string UK, `name`, `squad_name` (labelled "Squad name"), `color_fill`, `color_text`, `color_outline` (nullable), `logo_path` (nullable). Soft deletes. Until SEMS-33 the table was `departments` and `squad_name` was `team_name` (migration `2026_11_08_183750`, reversible, D56). The NDDU deployment's teams are its academic departments.
+**`teams`**: `code` string UK, `name`, `squad_name` (labelled "Squad name"), `color_fill`, `color_text`, `color_outline` (nullable), `logo_path` (nullable). Soft deletes. Until SEMS-33 the table was `departments` and `squad_name` was `team_name` (migration `2026_11_08_183750`, reversible, D56). The NDDU deployment's teams are its academic departments. Since SEMS-59 `TeamSeeder` sets `logo_path` to `images/teams/<code>.webp` (a 256 px WebP in `public/images/teams`, made from the owner's files in `docs/logos`) only where it is empty, and no form edits it. `TeamData::logoUrl()` returns `/images/teams/<code>.webp` only for a path of that shape, else null (D116).
 
 **`categories`**: `slug` string UK, `name`, `color_token`, `sort` unsigned smallint. Categories are data, not an enum, because the two reference schedules use different category sets ([29-reference-data.md](29-reference-data.md)). A category that an edition category weight references cannot be deleted (the foreign key refuses it).
 
@@ -566,6 +566,13 @@ Rules for the overall scoring column and the weights:
 | `official_version_id` | bigint | yes | FK `result_versions`. Points at the official **final ranking** version only (D28). Mutable pointer |
 | `locked_at` | timestamp | yes | Set when a tabulator locks the event |
 | `deleted_at` | timestamp | yes | Soft delete |
+
+**`event_session_entries`** (SEMS-59, D116): the entries that play in a session, so the public schedule shows a game as "BC vs CEAT". A session with no row here is played by every entry of its event.
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| `event_session_id` | bigint | no | FK `event_sessions`, cascade on delete. Unique with `event_entry_id` |
+| `event_entry_id` | bigint | no | FK `event_entries`, cascade on delete. Indexed. `SaveSessionAction` accepts only entries of the session's own event. A soft-deleted entry drops out of the schedule because the read joins through `EventEntry` |
 
 **`event_sessions`**
 

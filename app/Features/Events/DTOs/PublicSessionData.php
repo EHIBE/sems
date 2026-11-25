@@ -9,7 +9,7 @@ use Carbon\CarbonImmutable;
 final readonly class PublicSessionData
 {
     /**
-     * @param  list<string>  $teamCodes
+     * @param  list<string>  $teamCodes  The teams that play in the session when it lists them, else the teams entered in the event
      */
     public function __construct(
         public CarbonImmutable $startsAt,
@@ -21,11 +21,12 @@ final readonly class PublicSessionData
         public string $categoryName,
         public bool $isScored,
         public array $teamCodes,
+        public bool $isMatchup,
         public ?CarbonImmutable $rescheduledAt,
     ) {}
 
     /**
-     * @return array{starts_at: string, ends_at: string|null, label: string|null, day: float|null, venue: string|null, event: string, category: string, scored: bool, teams: list<string>, rescheduled_at: string|null}
+     * @return array{starts_at: string, ends_at: string|null, label: string|null, day: float|null, venue: string|null, event: string, category: string, scored: bool, teams: list<string>, matchup: bool, rescheduled_at: string|null}
      */
     public function toArray(): array
     {
@@ -39,6 +40,7 @@ final readonly class PublicSessionData
             'category' => $this->categoryName,
             'scored' => $this->isScored,
             'teams' => $this->teamCodes,
+            'matchup' => $this->isMatchup,
             'rescheduled_at' => $this->rescheduledAt?->utc()->toIso8601String(),
         ];
     }

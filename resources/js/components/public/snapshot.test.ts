@@ -30,6 +30,24 @@ function percentageFixture() {
 }
 
 describe('parseSnapshot', () => {
+    it('keeps a team logo only when it is a team image of this site', () => {
+        const logoOf = (logo: unknown): string | null | undefined => {
+            const document = JSON.parse(JSON.stringify(snapshotFixture())) as {
+                standings: { team: Record<string, unknown> }[];
+            };
+
+            document.standings[0].team.logo = logo;
+
+            return parseSnapshot(document)?.standings[0]?.team?.logo;
+        };
+
+        expect(logoOf('/images/teams/bc.webp')).toBe('/images/teams/bc.webp');
+        expect(logoOf(undefined)).toBeNull();
+        expect(logoOf('https://example.com/images/teams/bc.webp')).toBeNull();
+        expect(logoOf('/images/teams/../../evil.webp')).toBeNull();
+        expect(logoOf('javascript:alert(1)')).toBeNull();
+    });
+
     it('reads a snapshot published before teams replaced departments', () => {
         const current = snapshotFixture();
         const old = {

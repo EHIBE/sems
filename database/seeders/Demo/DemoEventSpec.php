@@ -51,7 +51,7 @@ final readonly class DemoEventSpec
             $round = DemoRoundSpec::fromRow($row['name'], $offset + 1, $roundRow, $ranks, $wins);
             $wins = ($roundRow['cumulative'] ?? false) ? $round->winsAfter($wins) : $wins;
             $rounds[] = $round;
-            $sessions[] = $round->session;
+            array_push($sessions, ...($round->games === [] ? [$round->session] : $round->games));
         }
 
         $judging = $row['judging'] ?? null;

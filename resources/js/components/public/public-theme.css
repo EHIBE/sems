@@ -868,6 +868,43 @@ html[data-theme='dark']:has(.pub-root),
     font-size: 1rem;
 }
 
+.pub-crest {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    box-sizing: border-box;
+    width: var(--pub-crest, 2.5rem);
+    height: var(--pub-crest, 2.5rem);
+    overflow: hidden;
+    border: 1px solid var(--sems-border-subtle);
+    border-radius: 50%;
+    background: var(--sems-bib);
+    color: var(--sems-bib-ink);
+    box-shadow: 0 1px 3px var(--sems-shadow);
+}
+
+.pub-crest-art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.pub-crest-code {
+    font-family: var(--pub-display);
+    font-size: calc(var(--pub-crest, 2.5rem) * 0.36);
+    font-weight: 800;
+    line-height: 1;
+}
+
+.pub-bibplate .pub-crest {
+    display: none;
+}
+
+.pub-lane-who .pub-crest {
+    --pub-crest: calc(var(--pub-team) * 1.75);
+}
+
 .pub-previous {
     margin: 0.875rem 0 0;
     color: var(--sems-fg-muted);
@@ -1243,7 +1280,7 @@ html[data-theme='dark']:has(.pub-root),
 .pub-tv {
     --pub-gutter: 3vw;
     --pub-rank-col: 6vh;
-    --pub-bib-w: 13vh;
+    --pub-bib-w: 20vh;
     --pub-bib-h: 8vh;
     --pub-bib-code: 5.4vh;
     --pub-points: 7.2vh;
@@ -1394,6 +1431,18 @@ html[data-theme='dark']:has(.pub-root),
 
 .pub-tv .pub-pins {
     inset: 0.9vh 0 0;
+}
+
+.pub-tv .pub-bibplate {
+    grid-auto-flow: column;
+    gap: 1vh;
+    justify-content: center;
+}
+
+.pub-tv .pub-bibplate .pub-crest {
+    --pub-crest: 5vh;
+    display: inline-grid;
+    margin-top: 0.9vh;
 }
 
 .pub-tv .pub-bib-stripe {

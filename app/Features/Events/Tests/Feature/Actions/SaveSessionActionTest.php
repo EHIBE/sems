@@ -8,10 +8,12 @@ use App\Features\Events\Events\ScheduleChanged;
 use App\Features\Events\Exceptions\EventValidationException;
 use App\Features\Events\Exceptions\ForbiddenException;
 use App\Features\Events\Models\Event;
+use App\Features\Events\Models\EventEntry;
 use App\Features\Events\Models\EventSession;
 use App\Features\Events\Tests\Support\EventsTestSupport as Support;
 use App\Shared\Authorization\Role;
 use Carbon\CarbonImmutable;
+use Database\Factories\TeamFactory;
 use Database\Factories\VenueFactory;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Event as EventFacade;
@@ -19,7 +21,10 @@ use Tests\Support\Thrown;
 
 use function Pest\Laravel\assertDatabaseCount;
 
-function sessionInput(int $eventId, ?int $id = null, ?int $venueId = null, string $startsAt = '2026-12-14 01:00:00', ?string $endsAt = null, ?string $label = null, ?string $day = null): SaveSessionData
+/**
+ * @param  list<int>|null  $entryIds
+ */
+function sessionInput(int $eventId, ?int $id = null, ?int $venueId = null, string $startsAt = '2026-12-14 01:00:00', ?string $endsAt = null, ?string $label = null, ?string $day = null, ?array $entryIds = null): SaveSessionData
 {
     return new SaveSessionData(
         id: $id,
@@ -29,6 +34,7 @@ function sessionInput(int $eventId, ?int $id = null, ?int $venueId = null, strin
         endsAt: $endsAt === null ? null : CarbonImmutable::parse($endsAt, 'UTC'),
         label: $label,
         dayNumber: $day,
+        entryIds: $entryIds,
     );
 }
 
@@ -191,4 +197,59 @@ it('reports an unknown event or a session of another event as not found', functi
 
     expect(fn (): mixed => app(SaveSessionAction::class)->execute($actor, sessionInput($session->event_id + 1)))->toThrow(ModelNotFoundException::class);
     expect(fn (): mixed => app(SaveSessionAction::class)->execute($actor, sessionInput($other->id, $session->id)))->toThrow(ModelNotFoundException::class);
+});
+
+/**
+ * @return list<int>
+ */
+function matchupEntries(int $eventId, string ...$codes): array
+{
+    return array_values(array_map(
+        static fn (string $code): int => EventEntry::factory()->forEvent($eventId)->forTeam(TeamFactory::new()->createOne(['code' => $code])->id)->create()->id,
+        $codes,
+    ));
+}
+
+it('saves the teams that play in a new session and audits them', function (): void {
+    $event = Event::factory()->create();
+    [$bc, $ceat] = matchupEntries($event->id, 'BC', 'CEAT');
+
+    $saved = app(SaveSessionAction::class)->execute(Support::actor(Role::Organizer), sessionInput($event->id, label: 'Elimination Day 1 · Game 1', entryIds: [$bc, $ceat]));
+
+    expect(EventSession::query()->findOrFail($saved->id)->entries()->pluck('event_entries.id')->sort()->values()->all())->toBe([$bc, $ceat])
+        ->and(Support::audit()[0]['after'])->toMatchArray(['entry_ids' => [$bc, $ceat]]);
+});
+
+it('changes the teams of a session once and writes nothing when they are the same', function (): void {
+    $event = Event::factory()->create();
+    [$bc, $ceat, $shs] = matchupEntries($event->id, 'BC', 'CEAT', 'SHS');
+    $actor = Support::actor(Role::Organizer);
+    $saved = app(SaveSessionAction::class)->execute($actor, sessionInput($event->id, entryIds: [$bc, $ceat]));
+
+    app(SaveSessionAction::class)->execute($actor, sessionInput($event->id, $saved->id, entryIds: [$bc, $shs]));
+    app(SaveSessionAction::class)->execute($actor, sessionInput($event->id, $saved->id, entryIds: [$bc, $shs]));
+    app(SaveSessionAction::class)->execute($actor, sessionInput($event->id, $saved->id));
+
+    $audit = Support::audit();
+
+    expect(EventSession::query()->findOrFail($saved->id)->entries()->pluck('event_entries.id')->sort()->values()->all())->toBe([$bc, $shs])
+        ->and($audit)->toHaveCount(2)
+        ->and($audit[1]['before'])->toBe(['entry_ids' => [$bc, $ceat]])
+        ->and($audit[1]['after'])->toBe(['entry_ids' => [$bc, $shs]]);
+});
+
+it('refuses a team that is not entered in the event of the session', function (): void {
+    $event = Event::factory()->create();
+    [$bc] = matchupEntries($event->id, 'BC');
+    [$foreign] = matchupEntries(Event::factory()->create()->id, 'CEAT');
+
+    $exception = Thrown::by(
+        fn (): mixed => app(SaveSessionAction::class)->execute(Support::actor(Role::Organizer), sessionInput($event->id, entryIds: [$bc, $foreign])),
+        EventValidationException::class,
+    );
+
+    expect($exception->problemExtensions())->toHaveKey('errors.entry_ids')
+        ->and(Support::audit())->toBe([]);
+    assertDatabaseCount('event_sessions', 0);
+    assertDatabaseCount('event_session_entries', 0);
 });

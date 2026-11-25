@@ -16,4 +16,13 @@ final readonly class TeamData
         public ?string $colorOutline,
         public ?string $logoPath,
     ) {}
+
+    public function logoUrl(): ?string
+    {
+        if ($this->logoPath === null || preg_match('/\Aimages\/teams\/[a-z0-9-]+\.webp\z/', $this->logoPath) !== 1) {
+            return null;
+        }
+
+        return '/'.$this->logoPath;
+    }
 }

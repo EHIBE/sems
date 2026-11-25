@@ -23,6 +23,7 @@ final class EntryMapper
             colorFill: $team->colorFill,
             colorText: $team->colorText,
             colorOutline: $team->colorOutline,
+            logoUrl: $team->logoUrl(),
         );
     }
 }

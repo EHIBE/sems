@@ -19,7 +19,7 @@ final readonly class PublicScheduleData
     ) {}
 
     /**
-     * @return array{edition: array{name: string, year: int, final: bool}, teams: list<array{code: string, name: string, squad_name: string, colors: array{fill: string|null, text: string|null, outline: string|null}}>, sessions: list<array{starts_at: string, ends_at: string|null, label: string|null, day: float|null, venue: string|null, event: string, category: string, scored: bool, teams: list<string>, rescheduled_at: string|null}>}
+     * @return array{edition: array{name: string, year: int, final: bool}, teams: list<array{code: string, name: string, squad_name: string, colors: array{fill: string|null, text: string|null, outline: string|null}, logo: string|null}>, sessions: list<array{starts_at: string, ends_at: string|null, label: string|null, day: float|null, venue: string|null, event: string, category: string, scored: bool, teams: list<string>, matchup: bool, rescheduled_at: string|null}>}
      */
     public function toArray(): array
     {
@@ -30,6 +30,7 @@ final readonly class PublicScheduleData
                 'name' => $team->teamName,
                 'squad_name' => $team->squadName,
                 'colors' => ['fill' => $team->colorFill, 'text' => $team->colorText, 'outline' => $team->colorOutline],
+                'logo' => $team->logoUrl,
             ], $this->teams),
             'sessions' => array_map(static fn (PublicSessionData $session): array => $session->toArray(), $this->sessions),
         ];

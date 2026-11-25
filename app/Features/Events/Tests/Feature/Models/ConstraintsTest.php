@@ -35,6 +35,22 @@ it('allows one entry per team and label, treating a missing label as an empty la
     expect(EventEntry::factory()->forEvent($event->id)->forTeam($team->id)->labelled('Women')->create())->toBeInstanceOf(EventEntry::class);
 });
 
+it('links an entry to a session once and drops the link with the session', function (): void {
+    $event = Event::factory()->create();
+    $session = EventSession::factory()->create(['event_id' => $event->id]);
+    $entry = EventEntry::factory()->forEvent($event->id)->forTeam(TeamFactory::new()->createOne()->id)->create();
+    $session->entries()->attach($entry->id);
+
+    expect(function () use ($session, $entry): void {
+        $session->entries()->attach($entry->id);
+    })->toThrow(UniqueConstraintViolationException::class)
+        ->and($session->entries()->pluck('event_entries.id')->all())->toBe([$entry->id]);
+
+    $session->forceDelete();
+
+    expect(DB::table('event_session_entries')->count())->toBe(0);
+});
+
 it('allows one primary volunteer per event and one assignment per volunteer', function (): void {
     $event = Event::factory()->create();
     $vic = UserFactory::new()->volunteer()->createOne();

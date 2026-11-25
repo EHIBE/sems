@@ -99,10 +99,33 @@ it('hands the page only the allow listed fields of each session and team', funct
 
     expect(array_keys($schedule))->toBe(['edition', 'teams', 'sessions']);
     expect($schedule['edition'])->toBe(['name' => 'Intramurals 2026', 'year' => $edition->year, 'final' => false]);
-    expect(array_keys($session))->toBe(['starts_at', 'ends_at', 'label', 'day', 'venue', 'event', 'category', 'scored', 'teams', 'rescheduled_at']);
-    expect(array_keys($teamProp))->toBe(['code', 'name', 'squad_name', 'colors']);
+    expect(array_keys($session))->toBe(['starts_at', 'ends_at', 'label', 'day', 'venue', 'event', 'category', 'scored', 'teams', 'matchup', 'rescheduled_at']);
+    expect(array_keys($teamProp))->toBe(['code', 'name', 'squad_name', 'colors', 'logo']);
     expect($session['teams'])->toBe(['BC']);
     expect(json_encode($schedule))->not->toContain('Juan Dela Cruz');
+});
+
+it('shows the teams that play a session as a matchup with their logos, and the event teams on the other sessions', function (): void {
+    $edition = EditionFactory::new()->real()->active()->createOne();
+    $eventId = scheduledEvent($edition->id, 'Basketball (Men)', 2);
+    $entries = [];
+
+    foreach (['BC', 'CEAT', 'SHS'] as $code) {
+        $team = TeamFactory::new()->createOne(['code' => $code, 'logo_path' => 'images/teams/'.strtolower($code).'.webp']);
+        $entries[$code] = EventEntryFactory::new()->forEvent($eventId)->forTeam($team->id)->createOne();
+    }
+
+    EventSession::query()->where('event_id', $eventId)->orderBy('starts_at')->firstOrFail()->entries()->attach([$entries['BC']->id, $entries['CEAT']->id]);
+    EventSession::query()->where('event_id', $eventId)->orderByDesc('starts_at')->firstOrFail()->entries()->attach([$entries['SHS']->id]);
+    $entries['SHS']->delete();
+
+    expect(scheduleProp())
+        ->toHaveKey('sessions.0.teams', ['BC', 'CEAT'])
+        ->toHaveKey('sessions.0.matchup', true)
+        ->toHaveKey('sessions.1.teams', ['BC', 'CEAT'])
+        ->toHaveKey('sessions.1.matchup', false)
+        ->toHaveKey('teams.0.logo', '/images/teams/bc.webp')
+        ->toHaveKey('teams.1.logo', '/images/teams/ceat.webp');
 });
 
 it('shows the active real edition and never a rehearsal edition', function (): void {
@@ -200,7 +223,8 @@ it('reads the schedule in the same number of queries for one session or many', f
 
     foreach (['Tennis', 'Table Tennis', 'Chess'] as $name) {
         $more = scheduledEvent($edition->id, $name, 3);
-        EventEntryFactory::new()->forEvent($more)->count(2)->create();
+        $entries = EventEntryFactory::new()->forEvent($more)->count(2)->create();
+        EventSession::query()->where('event_id', $more)->firstOrFail()->entries()->attach($entries->modelKeys());
     }
 
     DB::flushQueryLog();
