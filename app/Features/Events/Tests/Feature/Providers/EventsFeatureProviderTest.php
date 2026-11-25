@@ -7,6 +7,7 @@ use App\Features\Events\Contracts\EventAvailability;
 use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\Contracts\EventResultGuard;
 use App\Features\Events\Contracts\EventsForVolunteer;
+use App\Features\Events\Contracts\PublicSchedule;
 use App\Features\Events\Models\Event;
 use App\Features\Events\Models\EventEntry;
 use App\Features\Events\Models\EventSession;
@@ -15,6 +16,7 @@ use App\Features\Events\Models\Queries\EloquentEventAvailability;
 use App\Features\Events\Models\Queries\EloquentEventCatalog;
 use App\Features\Events\Models\Queries\EloquentEventsForVolunteer;
 use App\Features\Events\Models\Queries\EloquentTieBreakParameterOptions;
+use App\Features\Events\Models\Queries\PublicScheduleQuery;
 use App\Features\Events\Models\VolunteerAssignment;
 use App\Features\Events\Policies\EventEntryPolicy;
 use App\Features\Events\Policies\EventPolicy;
@@ -37,6 +39,7 @@ it('binds the contracts of Events and the tie-break option contract of Editions'
     'event availability' => [EventAvailability::class, EloquentEventAvailability::class],
     'volunteer events' => [EventsForVolunteer::class, EloquentEventsForVolunteer::class],
     'tie-break options' => [TieBreakParameterOptions::class, EloquentTieBreakParameterOptions::class],
+    'public schedule' => [PublicSchedule::class, PublicScheduleQuery::class],
 ]);
 
 it('resolves the result guard to an implementation of the contract', function (): void {

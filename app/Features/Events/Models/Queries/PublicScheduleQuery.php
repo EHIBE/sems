@@ -8,6 +8,7 @@ use App\Features\Editions\Contracts\CurrentEdition;
 use App\Features\Editions\DTOs\EditionData;
 use App\Features\Editions\Enums\EditionStatus;
 use App\Features\Events\Contracts\EventCatalog;
+use App\Features\Events\Contracts\PublicSchedule;
 use App\Features\Events\DTOs\EventData;
 use App\Features\Events\DTOs\PublicScheduleData;
 use App\Features\Events\DTOs\PublicSessionData;
@@ -17,7 +18,7 @@ use App\Features\Events\Models\ScheduleChange;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Config\Repository;
 
-final readonly class PublicScheduleQuery
+final readonly class PublicScheduleQuery implements PublicSchedule
 {
     private const string FALLBACK_TIMEZONE = 'Asia/Manila';
 
