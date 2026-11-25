@@ -16,6 +16,7 @@ use App\Features\Scoring\Providers\ScoringFeatureProvider;
 use App\Features\Settings\Providers\SettingsFeatureProvider;
 use App\Features\Standings\Providers\StandingsFeatureProvider;
 use App\Features\Submissions\Providers\SubmissionsFeatureProvider;
+use App\Features\Telegram\Providers\TelegramFeatureProvider;
 use App\Features\Verification\Providers\VerificationFeatureProvider;
 use App\Providers\AppServiceProvider;
 use App\Providers\Filament\AdminPanelProvider;
@@ -39,6 +40,7 @@ return [
     PublicRankingFeatureProvider::class,
     NotificationsFeatureProvider::class,
     HealthFeatureProvider::class,
+    TelegramFeatureProvider::class,
     ReportingFeatureProvider::class,
     AdminPanelProvider::class,
     OrganizerPanelProvider::class,
