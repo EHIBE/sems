@@ -9,7 +9,7 @@ use App\Features\Events\DTOs\SessionData;
 use App\Features\Submissions\Contracts\ResultVersions;
 use App\Features\Submissions\DTOs\ResultVersionData;
 use App\Features\Submissions\Enums\VersionState;
-use App\Features\Telegram\Contracts\BotCommand;
+use App\Features\Telegram\Contracts\StaffCommand;
 use App\Features\Telegram\DTOs\BotRequest;
 use App\Features\Telegram\DTOs\TelegramReply;
 use App\Features\Telegram\Support\MessageFormatter;
@@ -19,7 +19,7 @@ use App\Features\Verification\Contracts\PendingReviews;
 use App\Features\Verification\DTOs\ReviewQueueFilter;
 use App\Features\Verification\DTOs\ReviewQueueRowData;
 
-final readonly class PendingCommand implements BotCommand
+final readonly class PendingCommand implements StaffCommand
 {
     public const string REFUSAL = 'This command works only in the tabulator or organizer group linked to SEMS.';
 

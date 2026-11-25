@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Features\Telegram\Support\Commands;
 
-use App\Features\Telegram\Contracts\BotCommand;
+use App\Features\Telegram\Contracts\StaffCommand;
 use App\Features\Telegram\DTOs\BotRequest;
 use App\Features\Telegram\DTOs\TelegramReply;
 use App\Features\Telegram\Support\StaffGroups;
 use App\Features\Telegram\Support\TelegramText;
 
-final readonly class LinkCommand implements BotCommand
+final readonly class LinkCommand implements StaffCommand
 {
     public function __construct(private StaffGroups $groups) {}
 

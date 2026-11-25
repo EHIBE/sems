@@ -39,6 +39,7 @@
         <env name="APP_URL" value="http://localhost"/>
         <env name="SEMS_LOCAL_ACCOUNTS_PASSWORD" value=""/>
         <env name="SEMS_SUPERADMIN_PASSWORD" value=""/>
+        <env name="TELEGRAM_AUTHORIZED_USERS" value=""/>
         <env name="DB_CONNECTION" value="sqlite"/>
         <env name="DB_DATABASE" value=":memory:"/>
         <env name="DB_URL" value=""/>

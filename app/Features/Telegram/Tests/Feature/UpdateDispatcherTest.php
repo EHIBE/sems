@@ -10,6 +10,7 @@ use App\Features\Telegram\Support\ChatThrottle;
 use App\Features\Telegram\Support\Commands\StartCommand;
 use App\Features\Telegram\Support\UpdateDispatcher;
 use App\Features\Telegram\Tests\Support\BoardWorld;
+use App\Features\Telegram\Tests\Support\TelegramSettings;
 use App\Features\Telegram\Tests\Support\TelegramWorld;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -101,4 +102,27 @@ it('answers a group command addressed to the bot when the username is configured
     app(UpdateDispatcher::class)->dispatch(new TelegramUpdate(1, -100, ChatKind::Group, '/standings@sems_test_bot'));
 
     expect(sentMethods())->toBe(['sendMessage']);
+});
+
+it('runs a staff command only for a sender on the authorized list, whatever the case or @', function (string $configured, ?string $sender, bool $allowed): void {
+    TelegramSettings::use();
+    config(['services.telegram.authorized_users' => $configured]);
+
+    app(UpdateDispatcher::class)->dispatch(new TelegramUpdate(1, (int) TelegramSettings::TABULATOR_CHAT, ChatKind::Supergroup, '/link', username: $sender));
+
+    Http::assertSent(fn (Request $request): bool => ($request['text'] === UpdateDispatcher::NOT_AUTHORIZED) !== $allowed);
+})->with([
+    'listed' => ['artoria_910', 'artoria_910', true],
+    'listed with an @ and other case' => [' @Artoria_910 ,someone_else', 'ARTORIA_910', true],
+    'not listed' => ['artoria_910', 'intruder', false],
+    'no username' => ['artoria_910', null, false],
+    'empty list' => ['', 'artoria_910', false],
+]);
+
+it('keeps the public commands open to every sender', function (): void {
+    config(['services.telegram.authorized_users' => 'artoria_910']);
+
+    app(UpdateDispatcher::class)->dispatch(new TelegramUpdate(1, 42, ChatKind::Private, '/help', username: 'stranger'));
+
+    Http::assertSent(fn (Request $request): bool => is_string($request['text']) && str_starts_with($request['text'], '<b>Commands</b>'));
 });
