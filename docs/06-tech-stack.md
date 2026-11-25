@@ -75,7 +75,8 @@ PHP packages. "Installed" is read from `composer.lock`. Rows with status "Planne
 | `sentry/sentry-laravel` | not installed | 4.28.0 | Laravel 6 to 13 | Error tracking | Use (free tier terms not verified) | Planned, needs approval |
 | `pestphp/pest` | 5.3.1 | 5.3.0 | PHP ^8.4, PHPUnit ^13.4.1 (lockfile) | Tests | Use | Installed |
 | `pestphp/pest-plugin-laravel` | 5.0.1 | 5.0.1 | PHP ^8.4, Laravel ^13.23.0, Pest ^5.0.1 | Laravel helpers | Use | Installed |
-| `pestphp/pest-plugin-stressless` | 5.0.2 | n/a | PHP ^8.4, Pest ^5.0.3, ext-curl, ext-zip. Downloads the k6 2.1.0 binary from GitHub releases into its own `bin` folder on the first run | Local stress runs of read paths against the Herd site (D61) | Use, approved 2026-11-10 | Installed (dev) |
+| `pestphp/pest-plugin-stressless` | 5.0.2 | n/a | PHP ^8.4, Pest ^5.0.3, ext-curl, ext-zip. Downloads the k6 2.1.0 binary from GitHub releases into its own `bin` folder on the first run | Local stress runs against the Herd site: read paths (D61), and since SEMS-58 signed-in volunteer and judge reads, cross-role refusal and one duplicate-submission storm (D114) | Use, approved 2026-11-10 | Installed (dev) |
+| `brianium/paratest` | 7.26.0 | n/a | Required by Pest | Parallel test runner behind `--parallel`. Since SEMS-58 `composer test` runs `php artisan test --parallel`, and CI runs `./vendor/bin/pest --parallel --shard=N/4` in two 4-shard matrices (D115) | Transitive of Pest | Installed |
 | `pestphp/pest-plugin-browser` | not installed | 5.1.1 | PHP 8.4+, Pest ^5.2.1 | Browser tests | Use for panels | Planned, needs approval |
 | `larastan/larastan` | 3.13.0 | 3.12.3 | PHP 8.2+, Laravel 11.44.2, 12.4.1 or 13+, PHPStan ^2.3.0 (lockfile) | Static analysis | Use | Installed |
 | `phpstan/phpstan` | 2.3.1 | 2.3.0 | PHP ^7.4 or ^8.0 | Static analysis | Use at level `max` (10). `phpstan.neon` is at `max` since TB-10 | Installed |

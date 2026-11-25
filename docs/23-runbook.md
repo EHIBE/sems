@@ -6,7 +6,7 @@
 | Answers | Who decides what. What to check at T minus 1 day and T minus 2 hours. What to do for each incident. When to declare a fallback. What the paper kit holds |
 | Owns IDs | Incidents `INC-01` to `INC-12`, checks `CHK-01` to `CHK-07` |
 | Related | [22-risks-and-contingencies.md](22-risks-and-contingencies.md) (fallback ladder), [20-testing.md](20-testing.md) (the seven hand-checked flows), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [24-training-and-handover.md](24-training-and-handover.md) |
-| Status | Commands checked against the code 2026-11-01, the demo data section and commands added in SEMS-17, the overall scoring section and the paper kit tally added in SEMS-18 (2026-11-02), the department save row added in SEMS-19 (2026-11-03), the role values, the branding seed and the super administrator added in SEMS-33 (2026-11-09), volunteers under COA in INC-10 and the demo data in SEMS-44 (2026-11-12), the final deliberation in SEMS-51 (2026-11-15), additions in SEMS-52 (2026-11-18), View as another staff account and the wrong panel page updated 2026-11-22 in SEMS-57. **No step has been rehearsed on a host.** Names and phone numbers are filled in before the event. History in [30-change-log.md](30-change-log.md) sections L, M, N and O |
+| Status | Commands checked against the code 2026-11-01, the demo data section and commands added in SEMS-17, the overall scoring section and the paper kit tally added in SEMS-18 (2026-11-02), the department save row added in SEMS-19 (2026-11-03), the role values, the branding seed and the super administrator added in SEMS-33 (2026-11-09), volunteers under COA in INC-10 and the demo data in SEMS-44 (2026-11-12), the final deliberation in SEMS-51 (2026-11-15), additions in SEMS-52 (2026-11-18), View as another staff account and the wrong panel page updated 2026-11-22 in SEMS-57, the local stress run added 2026-11-25 in SEMS-58. **No step has been rehearsed on a host.** Names and phone numbers are filled in before the event. History in [30-change-log.md](30-change-log.md) sections L, M, N and O |
 
 ## Roles
 
@@ -122,6 +122,18 @@ Results, as counted after a run: 92 result versions (72 approved, 4 locked, 1 un
 To see the event live, run `php artisan queue:work` (notifications), `php artisan reverb:start` (realtime) and `php artisan schedule:work` (releases and claim expiry), then repeat `php artisan sems:demo:advance` during the demo. The seeding queues its notifications after commit, so the first worker run delivers them all at once. The PWAs need `npm run build:pwa` first. Demo accounts must change their password at first sign-in, and judges of an event whose last session ended more than six hours ago cannot sign in (D42), even with a fresh PIN. The PIN card says when sign-in ends. Demo PINs are shown once at seeding: SSG resets a PIN in the judging setup of an event that has not ended yet, or the owner approves a fresh seed (pending queue item 7).
 
 The generated passwords and PINs are printed once and never stored in clear text. To clean up, run `php artisan sems:demo:purge --force`. The demo edition itself stays, closed, because its audit rows keep it (D26, D50), so the seeder runs again only on a fresh local database. Starting fresh (`migrate:fresh --seed`) is destructive and needs the owner's approval.
+
+## Stress run
+
+The stress suite (`tests/Stress`, D61, D114) runs only against the local Herd site `https://scoring-and-event-monitoring-system.test` on the local demo edition. Never run it in CI or against a host: it signs in, writes a result, and its first run downloads k6 without a checksum. What each file covers is in [20-testing.md](20-testing.md#query-budgets-and-stress-runs).
+
+1. `php artisan optimize:clear`, then `php artisan migrate:fresh --seed` and `php artisan db:seed --class=DemoIntramuralsSeeder`. The seeder prints the demo passwords and judge PINs once. Keep them out of the repo and out of chat.
+2. Sign in once in the volunteer app as a demo volunteer (for example `demo.bc1`) and change the password. Demo volunteers must change it before any read (`403 password-change-required`).
+3. Pick a judge of an event that is still open (for example `DMO-TLM-J1`, Talumpati). A judge of a past event is refused at sign-in.
+4. In PowerShell set `$env:SEMS_STRESS_VOLUNTEER`, `$env:SEMS_STRESS_VOLUNTEER_PASSWORD`, `$env:SEMS_STRESS_JUDGE` and `$env:SEMS_STRESS_JUDGE_PIN`, run `php artisan view:cache` (a cold view cache makes a few public requests fail on Windows, see [20-testing.md](20-testing.md#query-budgets-and-stress-runs)), run `vendor/bin/pest tests/Stress`, then `Remove-Item Env:SEMS_STRESS_*`. Without the variables the signed-in tests are skipped.
+5. Each storm uses up one result scope. When none is left the storm test fails with a message to reseed. Restore the local data afterwards with `composer reset`, or the `migrate:fresh --seed` and demo seed of step 1.
+
+Each run prints one markdown row per path: path, clients, run length, requests, rate, success, then avg, med, p90 and p95 in ms. Paste the rows under a new dated benchmark in [20-testing.md](20-testing.md#benchmark-2026-11-25). The test passes on zero failed requests, never on a time. The two refused reads show 0.0 % success with every request answered 403, which is expected. Herd on Windows serves a single `/up` in 0.5 to 1.1 s, so the times measure the local Herd workers, not SEMS or the host.
 
 ## Overall scoring method
 

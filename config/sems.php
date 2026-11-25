@@ -37,4 +37,11 @@ return [
         'password' => env('SEMS_LOCAL_ACCOUNTS_PASSWORD'),
         'superadmin_password' => env('SEMS_SUPERADMIN_PASSWORD'),
     ],
+
+    'stress' => [
+        'volunteer' => env('SEMS_STRESS_VOLUNTEER'),
+        'volunteer_password' => env('SEMS_STRESS_VOLUNTEER_PASSWORD'),
+        'judge' => env('SEMS_STRESS_JUDGE'),
+        'judge_pin' => env('SEMS_STRESS_JUDGE_PIN'),
+    ],
 ];
