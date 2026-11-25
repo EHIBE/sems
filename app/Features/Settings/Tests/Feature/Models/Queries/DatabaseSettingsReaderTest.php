@@ -30,6 +30,8 @@ it('returns the documented default when nothing is stored', function (SettingKey
     'scheduler stale alert' => [SettingKey::HealthSchedulerStaleMinutes, 3],
     'realtime notifications flag' => [SettingKey::FlagReverbNotifications, true],
     'database notifications flag' => [SettingKey::FlagDatabaseNotifications, true],
+    'telegram notifications flag, off until an admin turns it on' => [SettingKey::FlagTelegramNotifications, false],
+    'tabulator telegram group' => [SettingKey::TelegramChatTabulator, ''],
     'rehearsal visibility flag' => [SettingKey::FlagRehearsalVisible, true],
     'maintenance banner flag' => [SettingKey::FlagMaintenanceBanner, false],
     'frequent backups flag' => [SettingKey::FlagFrequentBackups, false],
@@ -136,3 +138,13 @@ it('ignores a stored logo path that does not name an uploaded logo', function (s
 
     expect(app(SettingsReader::class)->string(SettingKey::BrandingOrganisationLogo))->toBe('');
 })->with(['../../.env', 'branding/../../.env', 'https://example.test/logo.png', 'branding/logo.svg']);
+
+it('reads a stored Telegram chat id and falls back to empty for a malformed one', function (string $stored, string $expected): void {
+    Setting::query()->create(['key' => SettingKey::TelegramChatTabulator->value, 'value' => $stored]);
+
+    expect(app(SettingsReader::class)->string(SettingKey::TelegramChatTabulator))->toBe($expected);
+})->with([
+    'a supergroup id' => ['-1001234567890', '-1001234567890'],
+    'text' => ['not-a-chat', ''],
+    'a padded id' => [' -100 ', ''],
+]);
