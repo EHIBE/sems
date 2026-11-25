@@ -35,6 +35,16 @@ final class SetTelegramWebhookCommand extends Command
                 return self::FAILURE;
             }
 
+            $me = $client->call('getMe');
+            $actual = is_array($me) && is_string($me['username'] ?? null) ? $me['username'] : '';
+            $configured = $config->get('services.telegram.username');
+
+            if ($actual === '' || ! is_string($configured) || strcasecmp(ltrim($configured, '@'), $actual) !== 0) {
+                $this->error("Set TELEGRAM_BOT_USERNAME={$actual} (the bot's username from BotFather), or group commands are ignored.");
+
+                return self::FAILURE;
+            }
+
             $client->call('setWebhook', ['url' => $url, 'secret_token' => $secret, 'allowed_updates' => ['message', 'callback_query']]);
         } catch (TelegramApiException $telegramApiException) {
             $this->error($telegramApiException->getMessage());
