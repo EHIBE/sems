@@ -8,9 +8,11 @@ use App\Features\Events\DTOs\SessionData;
 use Carbon\CarbonImmutable;
 use Database\Factories\EventSessionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -24,6 +26,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property CarbonImmutable|null $deleted_at
+ * @property-read Collection<int, EventEntry> $entries
+ * @property-read int|null $entries_count
  * @property-read Event|null $event
  *
  * @method static \Database\Factories\EventSessionFactory factory($count = null, $state = [])
@@ -54,6 +58,14 @@ final class EventSession extends Model
     public function event(): BelongsTo
     {
         return $this->belongsTo(Event::class);
+    }
+
+    /**
+     * @return BelongsToMany<EventEntry, $this>
+     */
+    public function entries(): BelongsToMany
+    {
+        return $this->belongsToMany(EventEntry::class, 'event_session_entries')->withTimestamps();
     }
 
     public function toData(?string $venueName): SessionData
