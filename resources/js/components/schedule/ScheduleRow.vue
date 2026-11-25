@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { formatClock, formatStamp } from '@/components/public/snapshot';
 import TeamChip from '@/components/public/TeamChip.vue';
+import TeamLogo from '@/components/public/TeamLogo.vue';
 import type { Team } from '@/components/public/types';
 import {
     durationLabel,
@@ -35,6 +36,11 @@ const entered = computed(() =>
 
         return team === undefined ? [] : [team];
     }),
+);
+const headToHead = computed(() =>
+    props.session.matchup === true && entered.value.length === 2
+        ? entered.value
+        : null,
 );
 </script>
 
@@ -88,12 +94,30 @@ const entered = computed(() =>
                         : `${session.category}, not scored`
                 }}</span>
             </p>
+            <p v-if="headToHead !== null" class="sch-match">
+                <template v-for="(team, side) in headToHead" :key="team.code"
+                    ><span v-if="side === 1" class="sch-vs"
+                        ><span aria-hidden="true">vs</span
+                        ><span class="sr-only"> against </span></span
+                    ><span
+                        class="sch-side"
+                        :data-side="side === 0 ? 'home' : 'away'"
+                        ><TeamLogo :team="team" /><span class="sch-side-name"
+                            ><span class="sch-side-code">{{ team.code }}</span
+                            ><span class="sch-side-squad">{{
+                                team.squad_name
+                            }}</span></span
+                        ></span
+                    ></template
+                >
+            </p>
             <ul
-                v-if="!isEveryTeam && entered.length > 0"
+                v-else-if="!isEveryTeam && entered.length > 0"
                 class="sch-teams"
                 aria-label="Teams"
             >
                 <li v-for="team in entered" :key="team.code" class="sch-team">
+                    <TeamLogo :team="team" />
                     <TeamChip :code="team.code" :colors="team.colors" />
                     <span>{{ team.squad_name }}</span>
                 </li>

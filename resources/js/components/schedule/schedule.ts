@@ -11,6 +11,7 @@ export interface ScheduleSession {
     category: string;
     scored: boolean;
     teams: string[];
+    matchup?: boolean;
     rescheduled_at: string | null;
 }
 
