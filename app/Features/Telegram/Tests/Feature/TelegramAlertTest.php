@@ -36,7 +36,7 @@ function telegramChats(): array
     $chats = [];
 
     foreach (Http::recorded() as [$request]) {
-        $chats[] = (int) $request['chat_id'];
+        $chats[] = is_numeric($request['chat_id']) ? (int) $request['chat_id'] : 0;
     }
 
     sort($chats);
@@ -49,16 +49,19 @@ function tabulatorAlert(MatrixWorld $world): NotificationPrepared
     return new NotificationPrepared(Plans::plan(Plans::compose($world->event('result_approved')), 'tabulator'));
 }
 
-beforeEach(function (): void {
-    $this->world = MatrixWorld::create();
-    $this->freshWorld = false;
+function alertWorld(): MatrixWorld
+{
+    $world = MatrixWorld::create();
     TelegramWorld::boot('2026-12-14 06:00:00');
     TelegramSettings::use();
     NotificationWorld::recordBroadcasts();
-});
+
+    return $world;
+}
 
 it('sends a submitted result to the tabulator, organizer and publication groups and logs each attempt', function (): void {
-    event($this->world->event('result_submitted'));
+    $world = alertWorld();
+    event($world->event('result_submitted'));
 
     expect(telegramChats())->toBe([(int) TelegramSettings::PUBLICATION_CHAT, (int) TelegramSettings::ORGANIZER_CHAT, (int) TelegramSettings::TABULATOR_CHAT])
         ->and(telegramRows())->toBe([
@@ -67,55 +70,61 @@ it('sends a submitted result to the tabulator, organizer and publication groups 
             'telegram.tabulator' => 'sent',
         ]);
 
-    Http::assertSent(fn (Request $request): bool => str_starts_with((string) $request['text'], '<b>[SUBMITTED]</b> Basketball (Sports)'));
+    Http::assertSent(fn (Request $request): bool => is_string($request['text']) && str_starts_with($request['text'], '<b>[SUBMITTED]</b> Basketball (Sports)'));
 });
 
 it('sends a system alert to the admin group only', function (): void {
-    event($this->world->event('health_alert'));
+    $world = alertWorld();
+    event($world->event('health_alert'));
 
     expect(telegramChats())->toBe([(int) TelegramSettings::ADMIN_CHAT])
         ->and(telegramRows())->toBe(['telegram.admin' => 'sent']);
 });
 
 it('never sends the judge part of a notification to Telegram', function (): void {
-    event($this->world->event('judge_unlocked'));
+    $world = alertWorld();
+    event($world->event('judge_unlocked'));
 
     expect(telegramChats())->toBe([(int) TelegramSettings::ORGANIZER_CHAT, (int) TelegramSettings::TABULATOR_CHAT])
         ->and(array_keys(telegramRows()))->toBe(['telegram.organizer', 'telegram.tabulator']);
 });
 
 it('skips every group while the flag is off', function (): void {
+    $world = alertWorld();
     TelegramSettings::use(enabled: false);
 
-    event($this->world->event('result_approved'));
+    event($world->event('result_approved'));
 
     Http::assertNothingSent();
     expect(array_values(array_unique(telegramRows())))->toBe(['skipped: '.SendTelegramAlertAction::DISABLED_REASON]);
 });
 
 it('skips every group while the bot token is missing', function (): void {
+    $world = alertWorld();
     config(['services.telegram.token' => '']);
 
-    event($this->world->event('result_approved'));
+    event($world->event('result_approved'));
 
     Http::assertNothingSent();
     expect(array_values(array_unique(telegramRows())))->toBe(['skipped: '.SendTelegramAlertAction::NOT_CONFIGURED_REASON]);
 });
 
 it('writes nothing for a role without a group', function (): void {
+    $world = alertWorld();
     TelegramSettings::use(chats: ['tabulator' => TelegramSettings::TABULATOR_CHAT]);
 
-    event($this->world->event('result_approved'));
+    event($world->event('result_approved'));
 
     expect(telegramChats())->toBe([(int) TelegramSettings::TABULATOR_CHAT])
         ->and(telegramRows())->toBe(['telegram.tabulator' => 'sent']);
 });
 
 it('waits for the retry hint of a 429 and logs the failed attempt', function (): void {
+    $world = alertWorld();
     TelegramWorld::respond(['ok' => false, 'parameters' => ['retry_after' => 9]], 429);
     $listener = app(SendTelegramAlertOnPrepared::class)->withFakeQueueInteractions();
 
-    $listener->handle(tabulatorAlert($this->world));
+    $listener->handle(tabulatorAlert($world));
 
     $listener->assertReleased(9);
 
@@ -123,10 +132,11 @@ it('waits for the retry hint of a 429 and logs the failed attempt', function ():
 });
 
 it('fails at once without retrying when the bot was removed from the group', function (): void {
+    $world = alertWorld();
     TelegramWorld::respond(['ok' => false, 'description' => 'Forbidden: bot was kicked from the supergroup chat'], 403);
     $listener = app(SendTelegramAlertOnPrepared::class)->withFakeQueueInteractions();
 
-    $listener->handle(tabulatorAlert($this->world));
+    $listener->handle(tabulatorAlert($world));
 
     $listener->assertFailed();
 
@@ -134,18 +144,20 @@ it('fails at once without retrying when the bot was removed from the group', fun
 });
 
 it('rethrows a temporary failure so the queue retries it', function (): void {
+    $world = alertWorld();
     TelegramWorld::respond(['ok' => false, 'description' => 'Bad Gateway'], 502);
     $listener = app(SendTelegramAlertOnPrepared::class)->withFakeQueueInteractions();
 
-    expect(fn () => $listener->handle(tabulatorAlert($this->world)))->toThrow(RuntimeException::class);
+    expect(fn () => $listener->handle(tabulatorAlert($world)))->toThrow(RuntimeException::class);
     expect(telegramRows()['telegram.tabulator'])->toStartWith('failed:');
 });
 
 it('holds a second message to the same group inside one second', function (): void {
+    $world = alertWorld();
     $listener = app(SendTelegramAlertOnPrepared::class)->withFakeQueueInteractions();
 
-    $listener->handle(tabulatorAlert($this->world));
-    $listener->handle(tabulatorAlert($this->world));
+    $listener->handle(tabulatorAlert($world));
+    $listener->handle(tabulatorAlert($world));
 
     $listener->assertReleased(1);
 
