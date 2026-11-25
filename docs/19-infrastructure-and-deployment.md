@@ -7,7 +7,7 @@
 | Owns IDs | Rules `INF-01` to `INF-10` |
 | Decisions | D19, D20, D29, ADR-05, ADR-21, ADR-22, ADR-27 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [06-tech-stack.md](06-tech-stack.md), [14-public-ranking.md](14-public-ranking.md), [17-security.md](17-security.md), [23-runbook.md](23-runbook.md) |
-| Status | Matches `deploy/` as of 2026-11-01, with `location = /schedule` added on 2026-11-12 (SEMS-45, D64). The Jenkins test server and `TRUSTED_PROXIES` added on 2026-11-19 (SEMS-55, D97 to D100). **Nothing has run on a host**, the host is unknown (OI-35) and every capacity figure is an estimate. History in [30-change-log.md](30-change-log.md) section L |
+| Status | Matches `deploy/` as of 2026-11-01, with `location = /schedule` added on 2026-11-12 (SEMS-45, D64). The Jenkins test server and `TRUSTED_PROXIES` added on 2026-11-19 (SEMS-55, D97 to D100). The Telegram keys, egress and webhook added on 2026-11-25 (SEMS-60, D119). **Nothing has run on a host**, the host is unknown (OI-35) and every capacity figure is an estimate. History in [30-change-log.md](30-change-log.md) section L |
 
 ## Hosting decision
 
@@ -95,6 +95,8 @@ Software needs: PHP 8.4 or 8.5 with extensions (`bcmath`, `ctype`, `curl`, `dom`
 | Scheduler | cron, every minute | `schedule:run`, which runs the entries below |
 | Health check | cron, every 5 minutes | `sems:health:check`, outside the scheduler on purpose, so a stopped scheduler is still noticed |
 
+Telegram adds no process (INF-01, D119). The queue workers send the alerts and answer the updates. Telegram calls the webhook through nginx, and the Telegram console commands are run by hand after a deploy, not scheduled ([23-runbook.md](23-runbook.md#telegram-bot)).
+
 The cron file is `deploy/cron/sems` (user `www-data`, for `/etc/cron.d`). The supervisor file is `deploy/supervisor/sems.conf`. Both assume the layout `/var/www/sems/{current,shared}`.
 
 ### Scheduler entries
@@ -175,7 +177,7 @@ Questions for NDDU IT (OI-35, OI-36):
 | 7 | Can nginx page caching be configured | Yes |
 | 8 | Cron access | Yes |
 | 9 | Domain and TLS | A subdomain such as the event site, with a TLS certificate |
-| 10 | Outbound HTTPS to Telegram, push services and `api.pwnedpasswords.com` | Allowed |
+| 10 | Outbound HTTPS to Telegram (`api.telegram.org`, used since SEMS-60), push services and `api.pwnedpasswords.com` | Allowed |
 | 11 | Campus network upload and Wi-Fi capacity at the venues | Stated |
 | 12 | Backup and snapshot policy | Stated |
 | 13 | Who is on call during the event | A named contact |
@@ -277,7 +279,7 @@ Placeholders only. Values are never committed, and `env()` is read only inside `
 | Database | `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | In `.env.example` |
 | Proxies | `TRUSTED_PROXIES` | In `.env.example`, empty, which trusts nobody. A comma list of addresses or CIDRs read by `config/trustedproxy.php`. Set it to the reverse proxy's address when a proxy in front of PHP ends TLS (D98). The bare-metal `deploy/nginx/sems.conf` ends TLS itself and needs none |
 | Session | `SESSION_SECURE_COOKIE=true` in production, `APP_DEBUG=false` | `.env.example` carries the local values (`false` for the cookie flag, `true` for debug). `config/session.php` defaults the cookie to Secure when `APP_ENV` is `production`. Production sets both (INF-09) |
-| Telegram (R2) | `TELEGRAM_BOT_TOKEN`, group chat id | Planned, not added |
+| Telegram (SEMS-60, D119) | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`, read by `config/services.php` (`services.telegram.token`, `username`, `webhook_secret`) | In `.env.example`, empty. Set them in the server `.env` only and rotate the token after the event (INF-06). The webhook needs `APP_URL` on public HTTPS (Telegram allows ports 443, 80, 88 and 8443). The group chat ids are settings, not keys (D117) |
 | Web push (R2) | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Planned, not added |
 | Error tracking | Sentry DSN | Planned, not added |
 | Off-server backup | The keys of the chosen disk (for `s3`: `AWS_*`) and its Flysystem adapter package | Not added. The `s3` disk in `config/filesystems.php` reads `AWS_*` values that `.env.example` does not list |
@@ -289,7 +291,7 @@ Placeholders only. Values are never committed, and `env()` is read only inside `
 | University hosting | 0 | 0 | If NDDU provides a VM |
 | Fallback VPS (4 GiB, DigitalOcean) | $24 per month | $48 per month (8 GiB) | Verified prices, billing per second since 2026-01-01 |
 | Domain | Depends on the registrar | | Not researched. A university subdomain is preferred |
-| Telegram bot | 0 | 0 | Free |
+| Telegram bot | 0 | 0 | Free. Paid broadcasts are never used (SEMS-60) |
 | Web push | 0 | 0 | No fee for the standard protocol |
 | Sentry | Free tier terms not verified | | Check before use |
 | Off-site backup storage | Campus storage or small object storage | | Price not researched |
