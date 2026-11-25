@@ -345,7 +345,7 @@ Detail in [notifications](13-notifications.md).
 | FR-NTF-002 | Routing per role ([notifications](13-notifications.md)) | M |
 | FR-NTF-003 | In-app realtime through Reverb and Filament notifications in all four panels | M |
 | FR-NTF-004 | Web push to PWAs, COA and TVP | R2 |
-| FR-NTF-005 | Telegram bot posting into a group chat | R2 |
+| FR-NTF-005 | Telegram bot posting into a group chat. Built in SEMS-60 as staff alerts to one group per staff role, set by an admin in System settings, and a bot with read-only commands (standings, medals, results, schedule, and pending work in the tabulator and organizer groups) (D117, D118). Off until the flag is on and a chat id is set | R2, built |
 | FR-NTF-006 | Messenger group posting | S (likely blocked, [notifications](13-notifications.md)) |
 | FR-NTF-007 | Email | S |
 | FR-NTF-008 | Per-user channel preferences, with COA SLA alerts not mutable | R2 |
