@@ -5,9 +5,9 @@
 | Topic | Which events notify whom, through which channels, with what payload, retry and fallback |
 | Answers | Who is told when a result changes. Which channels are MVP, R2 or Stretch and what each costs and risks. What happens when a channel fails. Why Telegram and not Messenger |
 | Owns IDs | Rules `NTF-01` to `NTF-08`. Requirements are `FR-NTF-*` in [02-functional-requirements.md](02-functional-requirements.md) |
-| Decisions | D3 (notifications through all four channels), ADR-17 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
+| Decisions | D3 (notifications through all four channels), D117 to D119 (Telegram), ADR-17 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [05-feature-map.md](05-feature-map.md) (domain events), [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md), [18-privacy.md](18-privacy.md) |
-| Status | Reverb and database notifications are built. Web push, Telegram, Messenger, email, preferences and the digest are not (OI-67). Checked 2026-11-01, the SEMS-19 republish on 2026-11-03, channel names, recipient groups and deep links on 2026-11-09 (SEMS-33, D55). History in [30-change-log.md](30-change-log.md) sections L and O (SEMS-19) |
+| Status | Reverb and database notifications are built. Telegram staff group alerts and the read-only bot are built in SEMS-60 on 2026-11-25 (D117 to D119), not checked with a real bot (OI-210), and deployed only with the approval of COA and the SSG liaison (INF-10). Web push, Messenger, email, preferences and the digest are not (OI-67). Checked 2026-11-01, the SEMS-19 republish on 2026-11-03, channel names, recipient groups and deep links on 2026-11-09 (SEMS-33, D55). History in [30-change-log.md](30-change-log.md) sections L, O (SEMS-19) and AJ (SEMS-60) |
 
 ## Rules
 
@@ -16,7 +16,7 @@
 | NTF-01 | One notification object feeds every channel. A channel adapter only formats and sends |
 | NTF-02 | Notifications are produced by listeners on domain events ([05-feature-map.md](05-feature-map.md)). The Notifications feature never reaches into another feature's models. It reads other features through contracts and listens to their public events |
 | NTF-03 | Listeners are queued. Events dispatch after commit, so nothing is sent before the transaction commits |
-| NTF-04 | Notifications from a rehearsal edition never use real Telegram groups, push endpoints or email (FR-NTF-012). In-app delivery inside the rehearsal is allowed. `ChannelPolicy` allows the two in-app channels in a rehearsal and refuses every channel whose `isExternal()` is true. A refused adapter writes a `skipped` row. No external adapter exists yet |
+| NTF-04 | Notifications from a rehearsal edition never use real Telegram groups, push endpoints or email (FR-NTF-012). In-app delivery inside the rehearsal is allowed. `ChannelPolicy` allows the two in-app channels in a rehearsal and refuses every channel whose `isExternal()` is true. A refused adapter writes a `skipped` row. Telegram is the one external adapter (SEMS-60, D117) |
 | NTF-05 | The core path needs no outside service: Reverb, the database notification, and the publication live feed. A chat app is an enhancement |
 | NTF-06 | Tabulator queue-age (SLA) alerts cannot be muted by tabulators (FR-NTF-008). No mute exists, because `notification_preferences` is not built |
 | NTF-07 | Every channel attempt writes `notification_log` rows with status, attempts and error (FR-NTF-009). The log never stores secrets or message bodies beyond the type and the subject id |
@@ -33,23 +33,27 @@ flowchart LR
     N --> B[BroadcastRealtimeOnPrepared, queued]
     D --> I[notifications rows, then DatabaseNotificationsStored on user.id]
     B --> R[BroadcastNotification on role, user or judge channels]
+    N --> T[SendTelegramAlertOnPrepared, queued, Telegram feature]
+    T --> G[Telegram group of each staff role with a chat id]
     D --> L[notification_log]
     B --> L
+    T --> L
 ```
 
 1. A domain event of another feature is dispatched after its transaction commits. `NotificationsFeatureProvider` listens to the 17 classes in `NotifiedEvents`: `ResultSubmitted`, `ForfeitReported`, `LateEvidenceAttached` (Submissions), `ResultOpenedForReview`, `ResultApproved`, `ResultCorrected`, `ResultRejected`, `ResultReopened`, `ResultLocked`, `QueueAgeExceeded` (Verification), `JudgeRoundLocked`, `RoundTabulated`, `JudgeUnlocked`, `TabulationBlocked` (Judging), `ScheduleChanged` (Events), `ReleaseCompleted` (PublicRanking) and `AdminAlertRaised` (Health).
 2. `PrepareNotificationsOnDomainEvent` (queued after commit) calls `NotifyAction`. The composers (`ResultComposer`, `JudgingComposer`, `OperationsComposer`) load the edition and event through contracts and build one `PlannedNotification` for each audience: the staff roles, the owning volunteer, the assigned volunteers, the judge seat or the assigned judges. An audience with no recipients is dropped. A plan carries a random delivery key, the message, the audience, whether the edition is a rehearsal, and the subject id.
-3. `NotifyAction` dispatches `NotificationPrepared` for each plan. Two queued listeners handle it independently, so a failure of one channel does not block the other:
+3. `NotifyAction` dispatches `NotificationPrepared` for each plan. Three queued listeners handle it independently, so a failure of one channel does not block another:
    - `StoreDatabaseNotificationsOnPrepared` writes a Filament database notification for each user in the audience (`notifications` table, one row per user, an id derived from the delivery key and the user so a retry cannot duplicate), then dispatches `DatabaseNotificationsStored` to each `user.{id}` channel so open panels refetch the bell.
    - `BroadcastRealtimeOnPrepared` publishes `BroadcastNotification` to the private channel of the audience: `role.{tabulator|organizer|publication}.{edition}` or `role.admin` for staff (the `RecipientGroup` values `tabulator`, `organizer`, `publication`, `admin`), `user.{id}` for volunteers, `judge.{assignment}` for judges. Up to 100 channels go in one call ([12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md)).
+   - `SendTelegramAlertOnPrepared` (Telegram feature, SEMS-60) posts the same message to the Telegram group of each staff audience that has a chat id. See [Telegram as built](#telegram-as-built).
 4. Each channel step goes through `DeliveryAttempt`, which writes the `notification_log` rows: `sent`, `failed` (then the exception is rethrown so the queue retries) or `skipped` with the reason.
-5. The three listeners and the `DatabaseNotificationsStored` broadcast are queued after commit with `tries` 3 and `backoff` 5 s then 15 s. A job that fails all three times lands in `failed_jobs`, where the admin panel lists it and a retry action puts it back ([23-runbook.md](23-runbook.md)).
+5. The three Notifications listeners and the `DatabaseNotificationsStored` broadcast are queued after commit with `tries` 3 and `backoff` 5 s then 15 s. The Telegram listener has its own limits ([Retry, rate limits and fallback](#retry-rate-limits-and-fallback)). A job that fails all three times lands in `failed_jobs`, where the admin panel lists it and a retry action puts it back ([23-runbook.md](23-runbook.md)).
 
-The feature flags `flags.notifications.database` and `flags.notifications.reverb` (settings, default on) switch each channel off per edition or globally. A switched-off channel writes `skipped` rows.
+The feature flags `flags.notifications.database` and `flags.notifications.reverb` (settings, default on) and `flags.notifications.telegram` (default off, D117) switch each channel off per edition or globally. A switched-off channel writes `skipped` rows.
 
 ## Events and recipients
 
-"Yes" means the role is notified. The NDDU labels of the staff columns are SSG (organizer), COA (tabulator), TVP (publication) and JPG (admin). A `super_admin` gets what an admin gets. The domain event that triggers each row is in [05-feature-map.md](05-feature-map.md). The type column is the `NotificationType` value that appears in `notification_log` and in the realtime message name.
+"Yes" means the role is notified. The NDDU labels of the staff columns are SSG (organizer), COA (tabulator), TVP (publication) and JPG (admin). A `super_admin` gets what an admin gets. The domain event that triggers each row is in [05-feature-map.md](05-feature-map.md). The type column is the `NotificationType` value that appears in `notification_log` and in the realtime message name. Since SEMS-60 every "Yes" in a staff column also goes to that role's Telegram group when an admin has set its chat id and the Telegram flag is on (D117). The volunteer and judge columns never reach Telegram (NTF-08).
 
 | Event | Type | Organizer | Tabulator | Publication | Volunteer (owner) | Judge | Admin |
 |---|---|---|---|---|---|---|---|
@@ -79,14 +83,14 @@ The queue-age and health alerts repeat at most every 30 minutes while the condit
 
 ## Channels compared
 
-Priority: MVP is in-app realtime and Filament database notifications, both built. R2 is web push and Telegram. Stretch is Messenger and email. The `NotificationChannel` enum already names all six, so a later adapter adds a listener and not a schema change.
+Priority: MVP is in-app realtime and Filament database notifications, both built. R2 is web push and Telegram. Telegram is built (SEMS-60), web push is not. Stretch is Messenger and email. The `NotificationChannel` enum already names all six, so a later adapter adds a listener and not a schema change.
 
 | Channel | MVP? | Cost | Setup difficulty | Failure modes | Notes |
 |---|---|---|---|---|---|
 | In-app realtime (Laravel Reverb 1.12.0) | MVP, built | Free | Low to medium | Server restart drops sockets. Needs a long-running process and open-file limits. Over 1,000 connections needs `ext-uv`. Staff and volunteer connections total about 120, so the default event loop is enough | Panels use Filament's Echo support (`config/filament.php` `broadcasting.echo`, from the `REVERB_*` values). The PWAs use `@sems/echo` |
 | Filament database notifications | MVP, built | Free | Low | Polling delay (30 s) | Safe fallback when sockets fail. Every panel has the bell |
 | Web push (webpush channel 13.0.1 + minishlink/web-push 11.0.0) | R2, not built | Free | Medium | iOS needs iOS 16.4 or newer and an installed PWA. Not available in the EU on iOS 17.4 and newer (outside the project's users). Apple rejects requests with a missing or invalid `VAPID_SUBJECT` | Needs PHP extensions curl, mbstring, openssl, optional gmp or bcmath. Not installed |
-| Telegram bot (channel 8.0.0, Bot API 10.3) | R2, not built | Free | Low | Group limit 20 messages per minute. About 1 message per second per chat. 429 responses carry a retry hint. Bot must be added to the group by a member | Group chat id is a negative number. Privacy mode does not block bot sends. Not installed |
+| Telegram bot (Bot API 10.5, through Laravel's HTTP client, D119) | R2, built in SEMS-60 (D117). Off until the flag is on and a chat id is set | Free. Paid broadcasts are never used | Low | About 1 message per second per chat, 20 per minute per group, about 30 per second overall. 429 responses carry `retry_after`. A member must add the bot to the group. A group upgraded to a supergroup gets a new chat id | Group chat id is a negative number. Privacy mode stays on: groups deliver only commands, replies to the bot and service messages, and it does not block bot sends. No channel package is installed |
 | Messenger | S | Free API, effort high | High | Official overview says a person must start the conversation. The overview describes one-to-one messaging between a Page and a person and does not describe posting into group chats. Business verification is needed if people without an app role use it | Treat group posting as unavailable until proven (see Messenger and Telegram below) |
 | Email | S | Depends on the provider (not verified, OI-31) | Low | Spam folders, delays | Used for password resets only if ever enabled. `MAIL_MAILER=log` in `.env.example` |
 
@@ -107,25 +111,27 @@ All channels derive from one notification object (`NotificationMessage`). The re
 
 Summaries are one line and never list scores. Reasons are cut at 200 characters, correction changes at 5 lines of 60 characters, and a health alert at 280. The `status` is a short label of the type (Submitted, Under review, Verified, Corrected, Rejected, Reopened, Late evidence, Forfeit reported, Locked, Tabulated, Blocked, Unlocked, Rescheduled, Released, Overdue, or the alert severity). The Filament database notification stores the title, body, status, icon and an Open button built from the same message, with the text escaped.
 
-Web push payload stays under about 4 KB. Telegram text stays under the 4,096 character message limit (a long-standing Bot API limit, not re-read in this research pass, so check before build). Both are planned and not built.
+Web push payload stays under about 4 KB (planned, not built). Telegram text stays within the 4,096 character message limit (Bot API 10.5, checked in SEMS-60): a reply drops whole lines and ends with "More not shown." when it would pass 4,096 bytes.
 
-Telegram template (planned):
+Telegram alert as built (D117). The template planned before SEMS-60 listed the ranks and is not used, because summaries never list scores or ranks:
 
 ```
-[VERIFIED] Basketball (Sports)
-1 BC, 2 CEAT, 3 CEAS, 4 SHS, 5 CHS
-Verified by COA at 14:05. Public release at 16:05.
+<b>[VERIFIED]</b> Basketball (Sports)
+Basketball final ranking verified. Public release at 16:05.
+2026-intramurals, 14:05
 ```
+
+Line 1 is the status label in capitals, the event and the category. Line 2 is the summary. Line 3 is the edition and the time in Manila. An **Open** button carries the deep link. The text is sent in HTML parse mode with link previews off, and every stored text is escaped.
 
 ## Retry, rate limits and fallback
 
 | Rule | Value |
 |---|---|
 | Prepare, database and broadcast listeners | `tries` 3, backoff 5 s then 15 s, queued with the after-commit option so nothing sends before the transaction commits. Built |
-| Telegram | Max 15 messages per minute per group (under the 20 limit). Respect `retry_after`. A queue rate limiter holds the rest. Planned, not built |
+| Telegram | Built (D117). `SendTelegramAlertOnPrepared`: `tries` 10, `maxExceptions` 3, backoff 5 s then 15 s, queued after commit. At most 1 message per second and 15 per minute per chat (`ChatThrottle`, a cache rate limiter, under the 20 limit). A hold or a Telegram 429 releases the job for the `retry_after` seconds. A permanent 4xx (bot removed or blocked, group upgraded to a supergroup) fails the job at once into `failed_jobs`; for an upgrade the error names the new chat id. Other errors are retried |
 | Web push | Expired subscriptions (404 or 410) are removed automatically by the channel package. Planned, not built |
 | Digest | More than 5 events to one channel in 30 seconds become one digest line (R2). Not built |
-| Fallback order for staff | Reverb socket, then Filament database notification polling (30 s), then Telegram, then email. The first two are built |
+| Fallback order for staff | Reverb socket, then Filament database notification polling (30 s), then Telegram, then email. The first three are built. Telegram sends only with the flag on and a chat id set |
 | Fallback order for volunteers | Reverb socket while the app is open, then web push (R2), then the app's own status polling every 60 seconds. The socket and the polling are built |
 | Delivery log | One row per target and channel attempt with status and error, listed in the admin panel (Notification log) and deleted with the rehearsal edition on reset |
 | Rehearsal | Notifications from rehearsal editions never use real Telegram groups or push endpoints (`ChannelPolicy`) |
@@ -136,10 +142,40 @@ Verified by COA at 14:05. Public release at 16:05.
 |---|---|
 | `notification_preferences` and per-user mute | Release 2. The table has no migration ([07-data-model.md](07-data-model.md)) |
 | Web push and `push_subscriptions` | Release 2 |
-| Telegram adapter and its rate limiter | Release 2 |
+| Telegram per-user linking, private-chat alerts, a Telegram panel page, `/me`, `/alerts`, `/unlink`, `/events`, `/event`, `/team`, `/brackets`, paging by editing a message, an automatic move to a supergroup's new chat id, per-scope command menus | Not built, by decision (D117, D118) |
 | Messenger, email | Stretch |
 | Digest line | Release 2 |
 | Presence channel `presence-coa-queue.{edition}` | Release 2 |
+
+## Telegram as built
+
+SEMS-60 (D117 to D119). The Telegram feature (`app/Features/Telegram`) is a read-side feature and an event listener. It owns no table. Its only write is the `notification_log` row, through the Notifications helper `DeliveryAttempt`, which calls `RecordDeliveryAction` ([05-feature-map.md](05-feature-map.md)).
+
+| Part | As built |
+|---|---|
+| Alerts | One group per staff role. The chat ids are the settings `telegram.chat.tabulator`, `telegram.chat.organizer`, `telegram.chat.publication` and `telegram.chat.admin`, set by an admin on System settings, section "Telegram groups". With no chat id for a role nothing is sent and no log row is written |
+| Log rows | Channel `telegram`, `recipient_type` `telegram.<role>`, no `recipient_id`. `skipped` with the rehearsal reason (NTF-04, FR-NTF-012), "Telegram notifications are switched off." or "The Telegram bot token is not set.", else `sent` or `failed` through `DeliveryAttempt` (NTF-07) |
+| `health.alert` | Goes to the admin group only, like the in-app alert |
+| Bot API client | `TelegramClient`: fixed host `https://api.telegram.org`, connect timeout 3 s, total timeout 10 s, no redirects, JSON POST. Methods used: `sendMessage`, `answerCallbackQuery`, `setWebhook`, `deleteWebhook`, `setMyCommands`, `getUpdates`. A connection failure becomes "Telegram could not be reached for <method>." without the original message, so the token in the URL never reaches a log, `failed_jobs` or `notification_log` |
+| Updates | Webhook `POST /api/v1/telegram/webhook` ([08-api.md](08-api.md)), then the queued `HandleTelegramUpdateJob` (`tries` 5, `maxExceptions` 2, backoff 5 s then 15 s; a 429 releases, a permanent 4xx fails). On local machines `sems:telegram:poll` reads updates instead ([23-runbook.md](23-runbook.md#telegram-bot)) |
+| Command parsing | Names match `[a-z0-9_]{1,32}`. A mention of another bot is ignored. Arguments are cut at 64 characters. Button data is `v1:<command>[:<argument>]`, at most 64 bytes, and every button press is answered. Each chat may send 20 commands a minute; more are ignored. An unknown command gets "Unknown command. Send /help to see what I can do." |
+
+Commands (registry `TelegramFeatureProvider::COMMANDS`, so `/help`, `/start` and the published menu read one list):
+
+| Command | Answer |
+|---|---|
+| `/start`, `/help` | A welcome and the command list, with menu buttons |
+| `/standings` | Rank, a tie mark, team code and points (the overall score in a percentage edition), "Last updated" in Manila time and one button per team |
+| `/medals` | Teams by gold, then silver, then bronze |
+| `/department <code or name>` | A team found by its code or a unique part of its name: rank, points, medals, events counted and its placings in the recent results |
+| `/results [event]` | The snapshot's `recent` list (the last 20 released final rankings). With no argument, one button each. With an argument, the exact event name first, then a unique part, with buttons when several match. A button carries the snapshot version and answers "This button expired. Send /results again." once a newer version is published. Older results are not reachable from the bot (OI-212) |
+| `/schedule [today\|tomorrow\|YYYY-MM-DD]` | The sessions of a Manila day with Previous day and Next day buttons |
+| `/live` | Sessions started and not ended, or started today with no end time |
+| `/upcoming` | The next 10 sessions, grouped by day |
+| `/pending` | Only in the chat set as the tabulator or organizer group, checked on every call. The results in the review queue (event, category, scope, state, age in minutes) and today's scored, non-judged events of the current edition whose session started today and that have no final ranking yet, or only a draft, rejected or discarded version. Elsewhere: "This command works only in the tabulator or organizer group linked to SEMS." |
+| `/link` | The chat id, the chat kind, the roles whose alerts the chat gets, and how an admin links it |
+
+The standings, medal, department and result commands read only the newest released public snapshot through PublicRanking's `ShowPublishedSnapshotAction`, the same document as the public page. While the standings curtain is on (D101 to D106) they answer "Standings are hidden" with the headline, the message and the reveal time; `/results` still lists `recent`, which stays public under the curtain (OI-198). Before the first release they answer "No standings yet. Standings appear after the first verified result is released." The schedule commands read the Events contract `PublicSchedule`, the same source as `/schedule`. Session lines show the time, event, category, round or session label, venue and teams, and a two-team session as "A vs B".
 
 ## Messenger and Telegram: findings and recommendation
 
@@ -147,6 +183,6 @@ Verified by COA at 14:05. Public release at 16:05.
 |---|---|---|
 | Can a Telegram bot post into a group | Yes, if added to the group. Limits above | Official Bot FAQ |
 | Can a Messenger Page bot post into an existing group chat | The Messenger Platform overview does not describe it. It says a person must initiate the conversation, and the standard window is 24 hours with the Human Agent tag extending to 7 days. One search result (an older news article title) mentions bots in groups, but it predates the current platform | Official overview, not conclusive for groups. Group posting could not be confirmed |
-| Recommendation | Use Telegram for group posts. Keep Messenger as Stretch with no commitment | Needs a team decision (OI-12) |
+| Recommendation | Use Telegram for group posts. Keep Messenger as Stretch with no commitment | Built in SEMS-60 (D117). Whether SSG, COA and TVP use Telegram groups is still OI-12 |
 
-**Challenge:** if SSG, COA and TVP use a Messenger group today, adopting Telegram means all three orgs must move to one Telegram group. That is a people change, not a code change. The system works without any chat app because in-app notifications and the TVP feed are the core path.
+**Challenge:** if SSG, COA and TVP use a Messenger group today, adopting Telegram means each org must create or join its own Telegram group with the bot in it (one group per role, D117). That is a people change, not a code change. The system works without any chat app because in-app notifications and the TVP feed are the core path.
