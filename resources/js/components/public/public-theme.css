@@ -877,7 +877,7 @@ html[data-theme='dark']:has(.pub-root),
     height: var(--pub-crest, 2.5rem);
     overflow: hidden;
     border: 1px solid var(--sems-border-subtle);
-    border-radius: var(--pub-radius-plate);
+    border-radius: 50%;
     background: var(--sems-bib);
     color: var(--sems-bib-ink);
     box-shadow: 0 1px 3px var(--sems-shadow);
