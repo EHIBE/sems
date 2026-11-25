@@ -7,11 +7,13 @@
 | Owns IDs | Rules `API-01` to `API-12`, problem types `PT-01` to `PT-11` |
 | Decisions | D18, D28, D32, D35 in [26-decisions.md](26-decisions.md) |
 | Related | [07-data-model.md](07-data-model.md), [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md) |
-| Status | Matches the 23 `/api/v1` routes and the routes outside it as of 2026-11-09 (SEMS-33 added `GET /branding` and `GET /branding/{file}`, and renamed department fields to team fields, D56, D58). SEMS-45 added `GET /schedule` on 2026-11-12 (D64). History in [30-change-log.md](30-change-log.md) sections L and R |
+| Status | Matches the 23 `/api/v1` routes and the routes outside it as of 2026-11-09 (SEMS-33 added `GET /branding` and `GET /branding/{file}`, and renamed department fields to team fields, D56, D58). SEMS-45 added `GET /schedule` on 2026-11-12 (D64). SEMS-60 added `POST /telegram/webhook` on 2026-11-25 (D119). History in [30-change-log.md](30-change-log.md) sections L, R and AJ |
 
 ## Scope
 
 REST over JSON at `/api/v1`, used by the volunteer PWA and the judge PWA. Staff actions run through Filament (Livewire), not this API, which keeps the attack surface small. There is no verification route in the API at all, so verification is never reachable with a PWA token. If a staff REST route is added later (for example for verification), it must live in a tabulator-only group behind session authentication and call the same Action classes.
+
+One route is called by Telegram, not by a PWA: `POST /api/v1/telegram/webhook` (SEMS-60, D119). It takes no token and is guarded by the secret header instead (see [Public and operations](#public-and-operations)).
 
 The public pages do not use the API. The page `/` does not use it for its normal path. It reads the static snapshot at `/board/standings.json` (see [14-public-ranking.md](14-public-ranking.md)). `GET /api/v1/public/standings` serves the same payload from the application as a fallback.
 
@@ -42,6 +44,7 @@ Rate limits (named limiters in `App\Shared\Http\RateLimiters`, values in `config
 | Judge PIN | `LoginJudgeAction` | 5 consecutive failures per handle, then locked for 15 minutes (900 s). An organizer or an admin can unlock and reset |
 | Writes | `sems-api-write` | 60 per minute per token hash once the request is authenticated, per IP otherwise (a bearer string that does not authenticate gets no bucket of its own) |
 | Reads | `sems-api-read` | 240 per minute per token hash once the request is authenticated, per IP otherwise |
+| Telegram webhook | `sems-telegram-webhook` (`RateLimiters::TELEGRAM_WEBHOOK`, SEMS-60) | 300 per minute per IP |
 
 nginx adds its own request-rate zones in front ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md)).
 
@@ -111,6 +114,7 @@ All need `Authenticate:sanctum` and a token whose ability matches `judge:event:{
 | `GET /privacy-notice` | `privacy-notice.show` | None | `200` | `{ "notice": "..." }`, the text the organizer maintains |
 | `GET /branding` | `branding.show` | None | `200` | The branding names and logo URLs (D58): `organisation` (`name`, `short_name`, `location`, `logo_url`), `public` (`title`, `logo_url`), `panels` keyed by panel id (`label`, `name`, `description`, `logo_url`) and `roles` keyed by role value (the label). No personal data, no accents. Throttle `sems-api-read` |
 | `GET /public/standings` | `api.public.standings` | None | `200` | The released snapshot, with `ETag` and `Cache-Control: public, max-age=15, stale-while-revalidate=60`. `404` `PT-07` before the first release. Fallback for the static file |
+| `POST /telegram/webhook` | `api.telegram.webhook` | The header `X-Telegram-Bot-Api-Secret-Token`, compared with `TELEGRAM_WEBHOOK_SECRET` by `hash_equals` | `200`, `403` or `429` | Telegram updates (SEMS-60, D119). A missing or wrong secret, and any request while no secret is configured, gets `403` with an empty body, a warning with the IP in the log, and nothing queued. Accepted: `message` and `callback_query` updates from private, group and supergroup chats with text of at most 200 characters. Anything else gets `200` and is ignored. Each `update_id` is handled once (cache, 24 hours). It answers `200` with an empty body and queues `HandleTelegramUpdateJob`. Throttle `sems-telegram-webhook`, whose `429` is `PT-08` |
 | `GET /health` | `api.health` | None | `200` or `503` | `{ "status": "ok" }` or `{ "status": "degraded" }`. Checks the database and the cache, and the cache check uses a key that is unique to the request (`HealthCacheKeys::serviceProbe`), so two probes never share one. No versions or secrets. `Cache-Control: no-store` |
 
 ### Outside `/api/v1`
