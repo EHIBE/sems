@@ -7,7 +7,7 @@
 | Owns IDs | Rules `DM-01` to `DM-13` |
 | Decisions | D19, D21, D26, D28, D32, D33, D51, D79 to D81 in [26-decisions.md](26-decisions.md) |
 | Related | [05-feature-map.md](05-feature-map.md) (table ownership), [11-verification-and-audit.md](11-verification-and-audit.md), [08-api.md](08-api.md) |
-| Status | Matches the 47 migrations and the models as of 2026-11-09. SEMS-19 (2026-11-03) changed no schema. SEMS-45 (2026-11-12) changed no schema and added the public schedule read described under edition scoping. SEMS-33 renamed the stored staff roles and `departments` to `teams` (D55, D56) and added the branding settings (D58). SEMS-51 (2026-11-15) added `deliberations` and `deductions` (migrations `2026_11_15_040557` and `2026_11_15_040559`, D79, D80). SEMS-52 (2026-11-18) added `additions` (migration `2026_11_16_010412`, D87, D91 to D93). SEMS-57 (2026-11-22) added `audit_log.impersonator_id` (D109). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19) and R (SEMS-33) |
+| Status | Matches the 47 migrations and the models as of 2026-11-09. SEMS-19 (2026-11-03) changed no schema. SEMS-45 (2026-11-12) changed no schema and added the public schedule read described under edition scoping. SEMS-33 renamed the stored staff roles and `departments` to `teams` (D55, D56) and added the branding settings (D58). SEMS-51 (2026-11-15) added `deliberations` and `deductions` (migrations `2026_11_15_040557` and `2026_11_15_040559`, D79, D80). SEMS-52 (2026-11-18) added `additions` (migration `2026_11_16_010412`, D87, D91 to D93). SEMS-57 (2026-11-22) added `audit_log.impersonator_id` (D109). SEMS-60 (2026-11-25) added no table: five Telegram setting keys and the `telegram` channel in use (D117). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19) and R (SEMS-33) |
 
 ## Rules
 
@@ -846,13 +846,13 @@ The `prev_hash` and `hash` columns of the stretch hash chain (S-6) are not built
 |---|---|---|---|
 | `edition_id` | bigint | yes | FK `editions`. Null for alerts that belong to no edition (admin health alerts). Index (`edition_id`, `created_at`). Rehearsal reset deletes the rows of its edition |
 | `notification_type` | string | no | `NotificationType` value, for example `result.approved`. Index (`notification_type`, `created_at`) |
-| `channel` | string | no | `NotificationChannel`: `database` and `reverb` are used. The other cases name the channels of Release 2 and Stretch |
-| `recipient_type` | string | no | `user`, `judge`, or `role.organizer`, `role.tabulator`, `role.publication`, `role.admin` for a role channel (`role.ssg`, `role.coa`, `role.tvp`, `role.jpg` on rows before SEMS-33) |
-| `recipient_id` | bigint | yes | The user id, the judge assignment id, or the edition id for a role channel (null for `role.admin`) |
+| `channel` | string | no | `NotificationChannel`: `database`, `reverb` and, since SEMS-60, `telegram` are used. The other cases name the channels of Release 2 and Stretch |
+| `recipient_type` | string | no | `user`, `judge`, or `role.organizer`, `role.tabulator`, `role.publication`, `role.admin` for a role channel (`role.ssg`, `role.coa`, `role.tvp`, `role.jpg` on rows before SEMS-33), or `telegram.organizer`, `telegram.tabulator`, `telegram.publication`, `telegram.admin` for a Telegram group (SEMS-60, D117) |
+| `recipient_id` | bigint | yes | The user id, the judge assignment id, or the edition id for a role channel (null for `role.admin` and for a Telegram group) |
 | `subject_id` | bigint | yes | The record the message is about, for example the result version id |
 | `status` | string | no | `DeliveryStatus`: `sent`, `failed`, `skipped`. Index (`status`, `created_at`) |
 | `attempts` | unsigned smallint | no | Default 1. The queue attempt number that produced the row |
-| `error` | text | yes | The exception class and message with links replaced by `[url]`, cut at 500 characters. For `skipped` it holds the reason (rehearsal edition on an external channel, or the channel flag is off). Never a message body or a secret |
+| `error` | text | yes | The exception class and message with links replaced by `[url]`, cut at 500 characters. For `skipped` it holds the reason (rehearsal edition on an external channel, the channel flag is off, or the Telegram bot token is not set). Never a message body or a secret |
 
 **`notifications`**: Laravel's database notification table (uuid `id`, `type`, morph `notifiable`, `data` text, `read_at`, timestamps), created by migration `001210`. The Filament bell reads it. `id` is a UUID v5 of the delivery key and the user id, and rows are written with `insertOrIgnore`, so a retried job cannot duplicate a notification.
 
@@ -871,11 +871,13 @@ The `prev_hash` and `hash` columns of the stretch hash chain (S-6) are not built
 | `health.scheduler_stale_minutes` | integer | 3 | Scheduler stale alert |
 | `flags.notifications.reverb` | boolean | true | Realtime notifications |
 | `flags.notifications.database` | boolean | true | Database notifications |
+| `flags.notifications.telegram` | boolean | false | Telegram notifications (SEMS-60, D117) |
 | `flags.rehearsal_visible` | boolean | true | Show rehearsal editions |
 | `flags.maintenance_banner` | boolean | false | Maintenance banner |
 | `flags.backup.frequent` | boolean | false | Backup every 15 minutes |
 | `privacy.notice` | string | empty | Privacy notice text |
 | `maintenance.banner_text` | string | empty | Maintenance banner text |
+| `telegram.chat.tabulator`, `telegram.chat.organizer`, `telegram.chat.publication`, `telegram.chat.admin` | string | empty | The Telegram group chat id of each staff role (SEMS-60, D117). Empty means that role gets nothing on Telegram |
 | `branding.*` (44 keys) | string, colour or image | Generic, see below | Organisation, public page, panel and role names, logos and accents (D58) |
 
 Branding keys (SEMS-33, D58) are global (`edition_id` null) and only a `super_admin` edits them, on the Branding page. The code defaults are generic names (for example "Host organisation", "Admin", "Tabulation committee"), no logo, and accents equal to the NDDU accents. `BrandingSeeder` writes the NDDU values ([29-reference-data.md](29-reference-data.md#branding)).
@@ -889,7 +891,7 @@ Branding keys (SEMS-33, D58) are global (`edition_id` null) and only a `super_ad
 | `branding.panel.<panel>.accent`, `.accent_ink`, `.accent_dark_ink`, `.accent_dark_tint` | colour |
 | `branding.role.<role>.label`, for `super_admin`, `admin`, `organizer`, `tabulator`, `publication` and `volunteer` | string |
 
-A `colour` value is a six-digit hex such as `#243E64`, validated on save, and the reader falls back to the default for a stored value that is not one. An `image` value is a path `branding/<40 letters and digits>.png`, `.jpg` or `.webp` on the public disk, set only by an upload ([17-security.md](17-security.md)). Setting groups (`SettingGroup`): `thresholds`, `flags`, `privacy`, and the six branding groups `branding_organisation`, `branding_admin`, `branding_organizer`, `branding_tabulator`, `branding_publication` and `branding_roles`.
+A `colour` value is a six-digit hex such as `#243E64`, validated on save, and the reader falls back to the default for a stored value that is not one. An `image` value is a path `branding/<40 letters and digits>.png`, `.jpg` or `.webp` on the public disk, set only by an upload ([17-security.md](17-security.md)). A Telegram chat id is empty or matches `-?[1-9][0-9]{0,15}`, validated on save, and the reader falls back to empty for a stored value that is not one. Only an admin edits them, on the System settings page (group `telegram`, "Telegram groups"). Setting groups (`SettingGroup`): `thresholds`, `flags`, `privacy`, `telegram` (SEMS-60), and the six branding groups `branding_organisation`, `branding_admin`, `branding_organizer`, `branding_tabulator`, `branding_publication` and `branding_roles`.
 
 ## Check constraints
 
@@ -955,7 +957,7 @@ Backed string enums, cases in TitleCase, values in snake_case ([04-architecture.
 | `AuditAction` | Dotted names that group by subject: `result.submitted`, `result.opened`, `result.claim_expired`, `result.approved`, `result.corrected`, `result.rejected`, `result.locked`, `result.reopened`, `result.reopen_approved`, `result.reopen_discarded`, `result.superseded`, `result.note_added`, `result.photo_waived`, `result.photo_attached`, `result.published`, `forfeit.reported`, `forfeit.confirmed`, `forfeit.dismissed`, `forfeit.photo_attached`, `entry.disqualified`, `judge.locked`, `judge.unlocked`, `judge.assigned`, `judge.assignment_removed`, `judge.scores_entered_by_coa`, `judge.pin_reset`, `judge.lockout`, `judge.unlock_requested`, `judge.unlock_request_answered`, `judging.setup_updated`, `auth.login_failed`, `auth.lockout`, `auth.denied`, `account.created`, `account.updated`, `account.deactivated`, `account.password_reset`, `account.impersonation_started`, `account.impersonation_ended`, `event.created`, `event.updated`, `event.rescheduled`, `points_table.updated`, `round.updated`, `settings.updated`, `edition.updated`, `directory.updated`, `standings.recomputed`, `tie.decided`, `deliberation.started`, `deliberation.finalized`, `deduction.recorded`, `deduction.removed`, `addition.recorded`, `addition.removed`, `release.run`, `rehearsal.reset`, `demo.purged`, `backup.triggered`, `job.retried` |
 | `AuditSubject` | `user`, `judge`, `judge_assignment`, `judging_setup`, `edition`, `event`, `event_session`, `points_table`, `round`, `result_version`, `result_entry`, `forfeit_report`, `setting`, `team`, `department` (`LegacyDepartment`, kept for audit rows written before SEMS-33; new rows use `team`), `category`, `venue`, `standing`, `deliberation`, `deduction`, `addition`, `release`, `backup`, `failed_job` |
 | `NotificationType` | `result.submitted`, `result.under_review`, `result.approved`, `result.corrected`, `result.rejected`, `result.reopened`, `result.locked`, `result.late_evidence`, `forfeit.reported`, `judging.round_locked`, `judging.round_tabulated`, `judging.tabulation_blocked`, `judging.unlocked`, `schedule.changed`, `release.completed`, `verification.queue_age_exceeded`, `health.alert` |
-| `NotificationChannel` | `database`, `reverb`, `web_push`, `telegram`, `messenger`, `email`. Only the first two are used. The rest are the planned channels, and `isExternal()` is true for them (NTF-04) |
+| `NotificationChannel` | `database`, `reverb`, `web_push`, `telegram`, `messenger`, `email`. `database`, `reverb` and, since SEMS-60, `telegram` are used. The rest are the planned channels. `isExternal()` is true for every case but the first two (NTF-04) |
 | `DeliveryStatus` | `sent`, `failed`, `skipped` |
 
 ## History, immutability and deletion policy
