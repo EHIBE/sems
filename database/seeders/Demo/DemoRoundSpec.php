@@ -8,9 +8,12 @@ use RuntimeException;
 
 final readonly class DemoRoundSpec
 {
+    private const int GAME_MINUTES = 60;
+
     /**
      * @param  array<string, int>  $ranks
      * @param  array<string, int>  $rawScores  Raw scores in thousandths, keyed by team code
+     * @param  list<DemoSessionSpec>  $games  One session per head-to-head game, inside the round's session, empty for a round without matches
      */
     public function __construct(
         public string $name,
@@ -20,6 +23,7 @@ final readonly class DemoRoundSpec
         public array $ranks,
         public array $rawScores,
         public ?string $remarks,
+        public array $games = [],
     ) {}
 
     /**
@@ -98,7 +102,37 @@ final readonly class DemoRoundSpec
         $byes = $isCumulative ? array_diff(array_keys($finalRanks), array_keys($raw)) : [];
         $remarks = $name.': '.implode(', ', $pairings).($byes === [] ? '' : ', bye '.implode(' and ', $byes)).'.'.($note === null ? '' : ' '.$note);
 
-        return new self($name, $sequence, $session, false, self::ranked($standing), self::thousandths($isCumulative ? $standing : $raw), $remarks);
+        return new self($name, $sequence, $session, false, self::ranked($standing), self::thousandths($isCumulative ? $standing : $raw), $remarks, self::games($name, $session, $matches));
+    }
+
+    /**
+     * @param  list<array{string, int|float, string, int|float}>  $matches
+     * @return list<DemoSessionSpec>
+     */
+    private static function games(string $name, DemoSessionSpec $round, array $matches): array
+    {
+        $start = self::minutes($round->startsAt);
+        $slot = $round->endsAt === null ? self::GAME_MINUTES : intdiv(self::minutes($round->endsAt) - $start, count($matches));
+        $games = [];
+
+        foreach ($matches as $index => [$home, , $away]) {
+            $label = count($matches) === 1 ? $name : $name.' · Game '.($index + 1);
+            $games[] = new DemoSessionSpec($round->day, self::clock($start + $index * $slot), self::clock($start + ($index + 1) * $slot), $round->venue, $label, [$home, $away]);
+        }
+
+        return $games;
+    }
+
+    private static function minutes(string $time): int
+    {
+        [$hour, $minute] = array_map(intval(...), explode(':', $time));
+
+        return $hour * 60 + $minute;
+    }
+
+    private static function clock(int $minutes): string
+    {
+        return sprintf('%02d:%02d', intdiv($minutes, 60), $minutes % 60);
     }
 
     /**
