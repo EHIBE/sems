@@ -69,7 +69,7 @@ flowchart LR
 
 ## What will not happen before the event
 
-Exports (CSV, Excel and PDF of the staff tables) are built. Two-factor sign-in, Telegram and push notifications, certification, extra judging methods, a spreadsheet import of events, per-category champions and a multi-stage pageant structure are all "Release 2". They come only if the 20 November checkpoint is clearly green, and the recommendation is to leave them for the next edition.
+Exports (CSV, Excel and PDF of the staff tables) are built. Telegram is built too: each staff team can get its alerts in its own Telegram group, and a bot answers questions about the standings and the schedule. It goes live only if COA and the SSG liaison approve it during the freeze. Two-factor sign-in, push notifications, certification, extra judging methods, a spreadsheet import of events, per-category champions and a multi-stage pageant structure are all "Release 2". They come only if the 20 November checkpoint is clearly green, and the recommendation is to leave them for the next edition.
 
 If something goes wrong, there is a ladder of fallbacks, from a reduced system down to Google Forms and Sheets and finally paper. The [event-day checklist](event-day-checklist.md) shows when each one applies.
 
