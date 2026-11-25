@@ -94,3 +94,11 @@ it('fails the update job at once when the chat refuses the bot', function (): vo
 
     $job->assertFailed();
 });
+
+it('answers a group command addressed to the bot when the username is configured with an @', function (): void {
+    config(['services.telegram.username' => '@sems_test_bot']);
+
+    app(UpdateDispatcher::class)->dispatch(new TelegramUpdate(1, -100, ChatKind::Group, '/standings@sems_test_bot'));
+
+    expect(sentMethods())->toBe(['sendMessage']);
+});

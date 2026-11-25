@@ -28,10 +28,22 @@ beforeEach(function (): void {
     TelegramWorld::boot();
 });
 
-it('points the bot at the webhook route with the secret and the two update kinds', function (): void {
+function readyForWebhook(string $botUsername = 'sems_test_bot'): void
+{
     config(['app.url' => 'https://sems.example', 'services.telegram.webhook_secret' => 'a-long-enough-secret_123']);
     url()->forceRootUrl('https://sems.example');
     url()->forceScheme('https');
+    Http::swap(new Factory);
+    Http::preventStrayRequests();
+    Http::fake([
+        'api.telegram.org/*/getMe' => Http::response(['ok' => true, 'result' => ['id' => 1, 'is_bot' => true, 'username' => $botUsername]]),
+        'api.telegram.org/*' => Http::response(['ok' => true, 'result' => true]),
+    ]);
+}
+
+it('points the bot at the webhook route with the secret and the two update kinds', function (string $configuredUsername): void {
+    readyForWebhook();
+    config(['services.telegram.username' => $configuredUsername]);
 
     telegramCommand('sems:telegram:webhook')->expectsOutput('Webhook set to https://sems.example/api/v1/telegram/webhook.')->assertSuccessful();
 
@@ -39,7 +51,16 @@ it('points the bot at the webhook route with the secret and the two update kinds
         && $request['url'] === 'https://sems.example/api/v1/telegram/webhook'
         && $request['secret_token'] === 'a-long-enough-secret_123'
         && $request['allowed_updates'] === ['message', 'callback_query']);
-});
+})->with(['as BotFather shows it' => 'sems_test_bot', 'with an @' => '@SEMS_Test_Bot']);
+
+it('refuses to set the webhook when the bot username does not match the token', function (string $configuredUsername): void {
+    readyForWebhook('real_sems_bot');
+    config(['services.telegram.username' => $configuredUsername]);
+
+    telegramCommand('sems:telegram:webhook')->expectsOutputToContain('Set TELEGRAM_BOT_USERNAME=real_sems_bot')->assertFailed();
+
+    Http::assertNotSent(fn (Request $request): bool => str_ends_with($request->url(), '/setWebhook'));
+})->with(['wrong' => 'sems_test_bot', 'empty' => '']);
 
 it('refuses to set the webhook without a valid secret or over plain http', function (string $url, string $secret): void {
     url()->forceRootUrl($url);
