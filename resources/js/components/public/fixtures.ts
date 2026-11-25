@@ -57,6 +57,7 @@ export function row(
             name: team.name,
             squad_name: team.team,
             colors: team.colors,
+            logo: null,
         },
         points,
         score_percent: null,

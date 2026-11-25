@@ -83,6 +83,8 @@ function parseColors(value: unknown): ColorTokens | null {
     return { fill, text: textColor, outline };
 }
 
+const TEAM_LOGO = /^\/images\/teams\/[a-z0-9-]+\.webp$/;
+
 function parseTeam(value: unknown): Team | null {
     if (!isRecord(value)) {
         return null;
@@ -102,7 +104,15 @@ function parseTeam(value: unknown): Team | null {
         return null;
     }
 
-    return { code, name, squad_name: squadName, colors };
+    const logo = text(value, 'logo');
+
+    return {
+        code,
+        name,
+        squad_name: squadName,
+        colors,
+        logo: logo !== null && TEAM_LOGO.test(logo) ? logo : null,
+    };
 }
 
 function optionalFinite(

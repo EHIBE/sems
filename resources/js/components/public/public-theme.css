@@ -868,6 +868,39 @@ html[data-theme='dark']:has(.pub-root),
     font-size: 1rem;
 }
 
+.pub-crest {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    box-sizing: border-box;
+    width: var(--pub-crest, 2.5rem);
+    height: var(--pub-crest, 2.5rem);
+    overflow: hidden;
+    border: 1px solid var(--sems-border-subtle);
+    border-radius: var(--pub-radius-plate);
+    background: var(--sems-bib);
+    color: var(--sems-bib-ink);
+    box-shadow: 0 1px 3px var(--sems-shadow);
+}
+
+.pub-crest-art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.pub-crest-code {
+    font-family: var(--pub-display);
+    font-size: calc(var(--pub-crest, 2.5rem) * 0.36);
+    font-weight: 800;
+    line-height: 1;
+}
+
+.pub-lane-who .pub-crest {
+    --pub-crest: calc(var(--pub-team) * 1.75);
+}
+
 .pub-previous {
     margin: 0.875rem 0 0;
     color: var(--sems-fg-muted);
