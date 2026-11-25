@@ -96,7 +96,7 @@ Built screens that have no SC id yet (read from `app/Filament/<Panel>` and the P
 | Surface | Screens |
 |---|---|
 | Every panel | "Change password" (`/{panel}/change-password`), the notification bell, the dashboard |
-| JPG | "System health", "Backups", "Failed jobs", "Notification log", "Audit log", "System settings", "Branding" (`/admin/branding`, `super_admin` only, D58) |
+| JPG | "System health", "Backups", "Failed jobs", "Notification log", "Audit log", "System settings" (with the "Telegram groups" section since SEMS-60, D117), "Branding" (`/admin/branding`, `super_admin` only, D58) |
 | SSG | "Rounds", "Standings" (Official and Projected tabs), "COA activity" (`/organizer/tabulator-activity`, labelled with the tabulator panel label from branding), "Judging progress", "Unlock requests", "Privacy notice", "Sessions calendar" |
 | COA | "Event lifecycle", "Events" (read-only, with the "Volunteers" tab where COA assigns volunteers, D63), "Volunteer accounts" (SC-SSG-06, D63), "Unlock requests", "Dashboard" (`/tabulator/dashboard`) |
 | TVP | "Events" (read-only), "Judging progress" (read-only), "COA activity", "Dashboard" (`/publication/dashboard`) |
