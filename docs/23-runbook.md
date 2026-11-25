@@ -6,7 +6,7 @@
 | Answers | Who decides what. What to check at T minus 1 day and T minus 2 hours. What to do for each incident. When to declare a fallback. What the paper kit holds |
 | Owns IDs | Incidents `INC-01` to `INC-12`, checks `CHK-01` to `CHK-07` |
 | Related | [22-risks-and-contingencies.md](22-risks-and-contingencies.md) (fallback ladder), [20-testing.md](20-testing.md) (the seven hand-checked flows), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [24-training-and-handover.md](24-training-and-handover.md) |
-| Status | Commands checked against the code 2026-11-01, the demo data section and commands added in SEMS-17, the overall scoring section and the paper kit tally added in SEMS-18 (2026-11-02), the department save row added in SEMS-19 (2026-11-03), the role values, the branding seed and the super administrator added in SEMS-33 (2026-11-09), volunteers under COA in INC-10 and the demo data in SEMS-44 (2026-11-12), the final deliberation in SEMS-51 (2026-11-15), additions in SEMS-52 (2026-11-18), View as another staff account and the wrong panel page updated 2026-11-22 in SEMS-57, the local stress run added 2026-11-25 in SEMS-58. **No step has been rehearsed on a host.** Names and phone numbers are filled in before the event. History in [30-change-log.md](30-change-log.md) sections L, M, N and O |
+| Status | Commands checked against the code 2026-11-01, the demo data section and commands added in SEMS-17, the overall scoring section and the paper kit tally added in SEMS-18 (2026-11-02), the department save row added in SEMS-19 (2026-11-03), the role values, the branding seed and the super administrator added in SEMS-33 (2026-11-09), volunteers under COA in INC-10 and the demo data in SEMS-44 (2026-11-12), the final deliberation in SEMS-51 (2026-11-15), additions in SEMS-52 (2026-11-18), View as another staff account and the wrong panel page updated 2026-11-22 in SEMS-57, the local stress run added 2026-11-25 in SEMS-58, the Telegram bot setup and its commands added 2026-11-25 in SEMS-60 (D117 to D119). **No step has been rehearsed on a host.** Names and phone numbers are filled in before the event. History in [30-change-log.md](30-change-log.md) sections L, M, N and O |
 
 ## Roles
 
@@ -50,6 +50,9 @@ Run from `/var/www/sems/current` as the web user (`sudo -u www-data php artisan 
 | `sems:demo:advance` | none | Moves the local demo edition one step through the real Actions: approves the oldest result under review, else opens the oldest submitted result, else lets the next judge of a judged round in progress score and lock, else submits the final ranking of the next scheduled event. Prints the step, or `The demo has nothing left to advance.` | Local only (`APP_ENV` `local` or `testing`), never scheduled. Needs the active demo edition ([Demo data](#demo-data)) |
 | `sems:demo:purge` | `--force` | Deletes every result and published snapshot of the demo edition, closes it, clears the demo privacy notice and deactivates the demo accounts except `demo.jpg`. Asks for confirmation unless `--force`, then runs `sems:release-due` to remove the snapshot file | Local only. Writes one `demo.purged` audit row. Deactivate `demo.jpg` from another JPG account |
 | `sems:staff:create` | `{role}` (`super_admin`, `admin`, `organizer`, `tabulator`, `publication`; `jpg_admin`, `ssg_officer`, `coa_member` and `tvp_staff` until SEMS-33), `{name}`, `{username}`, `{email}` | Creates a staff account and prints its generated password once. The user must change it at first sign-in. It is the only way to create the first `super_admin` on a host ([15-roles-and-permissions.md](15-roles-and-permissions.md#super-admin-rules)) | By hand, for the first admin account. Later accounts are made in the admin panel |
+| `sems:telegram:webhook` | `--delete` | Points the bot at `api.telegram.webhook` on `APP_URL` with `TELEGRAM_WEBHOOK_SECRET` and the update kinds `message` and `callback_query`. Prints `Webhook set to <url>.`, or with `--delete` removes it and prints `Webhook removed.`. Refuses unless `APP_URL` is https and the secret is 16 to 256 characters of `A-Z a-z 0-9 _ -` | By a person after a deploy that changes the host or the secret (SEMS-60) |
+| `sems:telegram:commands` | none | Publishes the bot command menu (`setMyCommands`) with every registered command. Prints `Registered N commands.` | By a person after a deploy that changes the commands (SEMS-60) |
+| `sems:telegram:poll` | none | Reads waiting updates once (at most 10 batches), answers each and keeps the offset in the cache. Prints `Handled N updates.` Does not work while a webhook is set | Local and testing only, refused elsewhere. Run `sems:telegram:webhook --delete` first on a test bot (SEMS-60) |
 | `sems:audit:verify` | not built | The audit hash chain check (stretch S-6) | Not built |
 
 Framework commands the team uses: `php artisan migrate --force`, `php artisan db:seed` (reference data), `php artisan queue:restart`, `php artisan queue:retry {uuid}` (the Failed jobs page does the same with an audit row), `php artisan down` and `up`, and `sudo supervisorctl status`.
@@ -76,6 +79,31 @@ A `super_admin` can open SEMS as another active staff account to see their panel
 Signing out while viewing as signs you out completely. If **View as** is greyed out on a row, hover it for the reason (own account, another super administrator, inactive, must change password, or a volunteer).
 
 If a staff member says they see "This is the X panel", they opened another team's panel. The page has a button to their own panel (D113).
+
+## Telegram bot
+
+Optional (D117 to D119). SEMS works the same without it. Deploy it only with the approval of COA and the SSG liaison during the freeze (INF-10). The bot has never run against a real group (OI-210), so the first run is a test bot and a test group.
+
+| Step | Action |
+|---|---|
+| 1 | Create the bot with BotFather. Keep privacy mode on, and allow the bot to join groups |
+| 2 | Put `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME` and `TELEGRAM_WEBHOOK_SECRET` (16 to 256 characters of `A-Z a-z 0-9 _ -`) in the server `.env` only. Never commit or paste them in chat |
+| 3 | After the deploy, run `php artisan sems:telegram:webhook` and `php artisan sems:telegram:commands` as the web user |
+| 4 | Add the bot to each staff group (COA, SSG, TVP, JPG). Send `/link` there. The bot answers with the group's chat id |
+| 5 | An admin pastes each id on `/admin` System settings, section **Telegram groups**, then turns on **Telegram notifications** under **Feature flags** |
+| 6 | Check: send `/standings` in a group and `/pending` in the COA group. Alerts of a rehearsal edition are skipped by design (NTF-04) and show as `skipped` in the Notification log |
+| 7 | After the event, rotate the token with BotFather and set the new token in `.env` (INF-06) |
+
+Never point a shared or production bot's webhook at a local machine. On a laptop, use a separate test bot with `sems:telegram:webhook --delete` and `sems:telegram:poll`.
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| "Telegram webhook refused" warnings with an IP in the log | A wrong or missing secret header, or no secret set | Check `TELEGRAM_WEBHOOK_SECRET`, then run `sems:telegram:webhook` again |
+| A `failed_jobs` row that names a new chat id | The group was upgraded to a supergroup, so its chat id changed | Paste the new id in **Telegram groups**, then retry the job from the Failed jobs page |
+| A failed job that says "bot was kicked" | The bot was removed from the group | Re-add the bot to the group |
+| `skipped` rows "Telegram notifications are switched off." or "The Telegram bot token is not set." in the Notification log | The flag is off or the token is missing | Turn on the flag, or set the token in `.env` |
+| No row at all for a role | No chat id is set for that role | Paste the chat id, or leave it empty on purpose |
+| `/pending` says "This command works only in the tabulator or organizer group linked to SEMS." | The chat is not the group set for COA or SSG | Send it in the linked group, or check the chat id with `/link` |
 
 ## Rehearsal data
 
