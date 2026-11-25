@@ -7,7 +7,9 @@ namespace App\Features\Events\Actions;
 use App\Features\Events\DTOs\RescheduleSessionData;
 use App\Features\Events\DTOs\SaveSessionData;
 use App\Features\Events\DTOs\SessionData;
+use App\Features\Events\Exceptions\EventValidationException;
 use App\Features\Events\Models\Event;
+use App\Features\Events\Models\EventEntry;
 use App\Features\Events\Models\EventSession;
 use App\Features\Events\Support\EventAuthorizer;
 use App\Features\Events\Support\EventSnapshot;
@@ -79,13 +81,21 @@ final readonly class SaveSessionAction
         ]);
         $session->save();
 
+        $after = ['event_id' => $event->id, ...EventSnapshot::session($session)];
+
+        if ($input->entryIds !== null) {
+            $this->assertEntries($event->id, $input->entryIds);
+            $session->entries()->sync($input->entryIds);
+            $after['entry_ids'] = $input->entryIds;
+        }
+
         $this->audit->execute(new AuditEntryData(
             action: AuditAction::EventUpdated,
             actor: $actor,
             subject: AuditSubject::EventSession,
             subjectId: $session->id,
             editionId: $event->edition_id,
-            after: ['event_id' => $event->id, ...EventSnapshot::session($session)],
+            after: $after,
         ));
 
         return $session->toData($this->rules->venueName($session->venue_id));
@@ -113,14 +123,25 @@ final readonly class SaveSessionAction
         $before = EventSnapshot::session($session);
 
         $session->fill(['label' => $label, 'day_number' => $dayNumber]);
+        $after = EventSnapshot::session($session);
 
-        [$changedBefore, $changedAfter] = EventSnapshot::difference($before, EventSnapshot::session($session));
+        if ($input->entryIds !== null) {
+            $this->assertEntries($event->id, $input->entryIds);
+            $before['entry_ids'] = $this->storedEntryIds($session);
+            $after['entry_ids'] = $input->entryIds;
+        }
+
+        [$changedBefore, $changedAfter] = EventSnapshot::difference($before, $after);
 
         if ($changedAfter === []) {
             return $session->toData($this->rules->venueName($session->venue_id));
         }
 
         $session->save();
+
+        if (array_key_exists('entry_ids', $changedAfter)) {
+            $session->entries()->sync($input->entryIds ?? []);
+        }
 
         $this->audit->execute(new AuditEntryData(
             action: AuditAction::EventUpdated,
@@ -133,6 +154,30 @@ final readonly class SaveSessionAction
         ));
 
         return $session->toData($this->rules->venueName($session->venue_id));
+    }
+
+    /**
+     * @param  list<int>  $entryIds
+     */
+    private function assertEntries(int $eventId, array $entryIds): void
+    {
+        if (EventEntry::query()->where('event_id', $eventId)->whereKey($entryIds)->count() !== count($entryIds)) {
+            throw EventValidationException::field('entry_ids', 'Pick only teams entered in this event.');
+        }
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function storedEntryIds(EventSession $session): array
+    {
+        $ids = [];
+
+        foreach ($session->entries()->orderBy('event_entries.id')->get(['event_entries.id']) as $entry) {
+            $ids[] = $entry->id;
+        }
+
+        return $ids;
     }
 
     private function movesSchedule(EventSession $session, SaveSessionData $input, CarbonImmutable $startsAt, ?CarbonImmutable $endsAt): bool
