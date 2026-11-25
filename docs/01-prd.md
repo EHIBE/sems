@@ -7,7 +7,7 @@
 | Prepared for | Junior Programmers Group (JPG), NDDU. Project lead: EHIBE |
 | Stakeholders to approve | Supreme Student Government (SSG), Commission on Audit (COA), The Voice Publication (TVP) |
 | Event served | NDDU Intramurals 2026, December 12 to 19, 2026 (dates not final, OI-43) |
-| Status | Draft v0.10, not approved by SSG, COA or TVP. MVP-1 to MVP-13 are built and not verified on devices or the host ([21-delivery-plan.md](21-delivery-plan.md)). Checked 2026-11-01. Volunteer accounts moved to COA in the RACI on 2026-11-12 (SEMS-44, D63). MVP-15, the public schedule page, is built on 2026-11-12 (SEMS-45, D64) and not checked in a browser (OI-156). History in [30-change-log.md](30-change-log.md) sections L and W |
+| Status | Draft v0.10, not approved by SSG, COA or TVP. MVP-1 to MVP-13 are built and not verified on devices or the host ([21-delivery-plan.md](21-delivery-plan.md)). Checked 2026-11-01. Volunteer accounts moved to COA in the RACI on 2026-11-12 (SEMS-44, D63). MVP-15, the public schedule page, is built on 2026-11-12 (SEMS-45, D64) and not checked in a browser (OI-156). R2-3, Telegram, is built on 2026-11-25 as staff group alerts and a read-only bot (SEMS-60, D117 to D119), not checked with a real bot (OI-210) and deployed only with the approval of COA and the SSG liaison (INF-10). History in [30-change-log.md](30-change-log.md) sections L, W and AJ |
 | Owns IDs | Goals `G1` to `G7`, non-goals `NG1` to `NG7`, metrics `M1` to `M10`, scope items `MVP-1` to `MVP-15`, `R2-1` to `R2-8`, `S-1` to `S-6` |
 | Topic | What the product is for, who it serves, what it must achieve, and what is in and out of scope. Everything else is in the numbered files linked from [README.md](README.md) |
 
@@ -234,7 +234,7 @@ R = does the work, A = accountable, C = consulted, I = informed.
 |---|---|
 | R2-1 | Round-robin standings with in-event tie-breakers |
 | R2-2 | Rank-sum and trimmed-mean judging methods (average ships in MVP) |
-| R2-3 | Telegram bot posting into groups |
+| R2-3 | Telegram bot posting into groups. Built in SEMS-60: one group per staff role gets the staff alerts, and a bot answers read-only commands (D117, D118). Deploy waits for COA and the SSG liaison (D119) |
 | R2-4 | Web push for PWAs, COA and TVP |
 | R2-5 | CSV schedule import |
 | R2-6 | Exports: official results PDF, standings Excel, audit export |
