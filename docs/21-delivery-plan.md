@@ -7,7 +7,7 @@
 | Owns IDs | Spikes `S1` to `S8`, phases `PH-0` to `PH-6`, plan steps `NS-01` to `NS-36` |
 | Decisions | D29, D30, D31 in [26-decisions.md](26-decisions.md) |
 | Related | [22-risks-and-contingencies.md](22-risks-and-contingencies.md) (fallback ladder), [01-prd.md](01-prd.md) (scope), [20-testing.md](20-testing.md), [27-open-items.md](27-open-items.md) |
-| Status | The calendar is the project lead's assumption (OI-43). "Built" means code and automated tests, not verified. The plan to the event was added 2026-11-01. The overall scoring method was added to NS-04, NS-10, NS-23, NS-26 and NS-28 on 2026-11-02 (SEMS-18). The S6 result names the SEMS-33 discovery test (2026-11-09). History in [30-change-log.md](30-change-log.md) sections L and N |
+| Status | The calendar is the project lead's assumption (OI-43). "Built" means code and automated tests, not verified. The plan to the event was added 2026-11-01. The overall scoring method was added to NS-04, NS-10, NS-23, NS-26 and NS-28 on 2026-11-02 (SEMS-18). The S6 result names the SEMS-33 discovery test (2026-11-09). Telegram (R2) built in SEMS-60 on 2026-11-25 and gated for deploy (D119). History in [30-change-log.md](30-change-log.md) sections L, N and AJ |
 
 ## Calendar
 
@@ -56,14 +56,14 @@ Scope items are `MVP-1` to `MVP-14` in [01-prd.md](01-prd.md). Three words are u
 | MVP-6 TVP panel | Built: result feed with status badges and copy summary, events, standings, judging progress | Not run in a real browser |
 | MVP-7 SSG panel | Built: events, points, volunteers, judges and judging setup, rounds, tie-break rules, unlock requests, result monitor, privacy notice | System settings are in the JPG panel (OI-60) |
 | MVP-8 Judge PWA | Built: PIN login, blind weighted scoring, `average` method, lock and submit, offline queue, unlock | The other methods are R2. Not verified on a real device |
-| MVP-9 Realtime and database notifications | Built (Reverb, Filament bell, delivery log) | Not verified against a real Reverb server and worker. Web push and Telegram are R2 and not built |
+| MVP-9 Realtime and database notifications | Built (Reverb, Filament bell, delivery log) | Not verified against a real Reverb server and worker. Telegram (R2) is built in SEMS-60 and not checked with a real bot (OI-210); it is deployed only with the approval of COA and the SSG liaison (D119). Web push is R2 and not built |
 | MVP-10 Public ranking page | Built: session-less page, snapshot file, release command and delay, final badge | nginx cache, stale shell and release timing not verified (S5, load test). `og:image` added in SEMS-15 (CL-101) |
 | MVP-11 JPG panel | Built: staff accounts, judge PIN reset and unlock tools, health cards, backups, failed jobs, notification log, system settings | None known |
 | MVP-12 Rehearsal edition and reset command | Built: rehearsal editions, `sems:rehearsal:reset`, `DemoRehearsalSeeder` | No rehearsal has been run with real devices and staff |
 | MVP-13 Backups, HTTPS, deploy script, tests | Built: backup configuration and schedule, nginx file with TLS, deploy and rollback scripts, engine and verification tests | Backup restore never done. The only destination is on the same server. HTTPS, nginx, supervisor and the scripts never ran on a host |
 | MVP-14 Printed paper-only fallback kit | Not built. The sample score sheet is in [23-runbook.md](23-runbook.md) | Not a code item |
 
-Also not built, by decision: two-factor sign-in (D34, Release 2), the Release 2 items of [01-prd.md](01-prd.md) (extra judging methods, Telegram, web push, CSV import, certification, per-category champions, multi-stage Hiyas), and notification preferences.
+Also not built, by decision: two-factor sign-in (D34, Release 2), the Release 2 items of [01-prd.md](01-prd.md) (extra judging methods, web push, CSV import, certification, per-category champions, multi-stage Hiyas), and notification preferences.
 
 Not verified anywhere in TB-11: the offline behaviour on real phones (S3), the real host and its caching (S5), the load test, HTTPS, the backup restore drill, a real-browser run of the panels and the PWAs, an accessibility run, MySQL 8.4 on the real host (the CI job `mysql` runs every migration and the suite on MySQL 8.4), and the frontend suite against a DOM (it runs without one).
 
@@ -81,7 +81,7 @@ Planning estimates in hours, taken unchanged from the PRD. They are not commitme
 | F | Public snapshot, scheduler and page | 30 | Built. The nginx cache and stale shell are not verified (S5) |
 | G | Volunteer PWA with offline | 50 | Built. Not verified on a real device (S3). First-route JavaScript about 161 KB gzipped after SEMS-15 against the 150 KB target of NFR-PERF-001 (OI-73) |
 | H | Judge PWA and judging methods | 35 | Built with the `average` method. `trimmed_mean` and `rank_sum` are R2 and blocked by design |
-| I | Notifications | 20 | The MVP channels (Reverb, database) are built. Web push, Telegram, preferences and the digest are not built (R2) |
+| I | Notifications | 20 | The MVP channels (Reverb, database) are built. Telegram is built in SEMS-60 (R2, D117 to D119). Web push, preferences and the digest are not built (R2) |
 | J | Reports and exports (Release 2) | 12 | Exports built in SEMS-53 (D69 to D73). Certification (FR-RPT-005) and the photo zip (FR-RPT-006) are not built |
 | K | Testing, load test, hardening, docs (plus testing inside each module) | 9 | Tests and docs built. Load test, restore drill, accessibility and browser tests not done |
 | | **Sum of all modules** | **346** | |
@@ -178,7 +178,7 @@ Today against the calendar: PH-1 ends 2026-11-01. The Nov 20 checkpoint is 19 da
 |---|---|---|---|---|---|---|
 | NS-23 | Fix what the owners decide on the open gaps, one ticket each: OI-87 (panel login audit), OI-88, OI-82, OI-86, OI-78, OI-83, OI-85, OI-91, OI-92, OI-93, and re-run the golden tests after NS-04, including EX-H and EX-I if OI-99 changes the Percentage formula | Each is a known difference between the docs and the code | JPG | NS-04, NS-09 | Each closed with tests and the gate green | Nov 27 |
 | NS-24 | Act on what NS-18 measures: the volunteer bundle (OI-73), the per-row queries (OI-69), the nightly recompute-and-compare (OI-66). SEMS-58 added the `audit_log (occurred_at)` index (OI-153) and re-measured the bundles on 2026-11-25: volunteer 165.4 KB, judge 142.5 KB, `/` 78.4 KB of JS (OI-73, drift 25 and 54) | Only the load test shows whether these matter | JPG | NS-18 | Budget met, or the cost accepted in writing | Nov 27 |
-| NS-25 | Release 2 items: two-factor sign-in (D34), Telegram, web push, `trimmed_mean`, certification (exports landed in SEMS-53, `rank_sum` in SEMS-50), CSV import, per-category champions, multi-stage Hiyas (OI-67, OI-76) | They land only if the Nov 20 checkpoint is green (D30) | JPG | NS-27 | Not started before the checkpoint | Recommended: defer to the next edition |
+| NS-25 | Release 2 items: two-factor sign-in (D34), web push, `trimmed_mean`, certification (exports landed in SEMS-53, `rank_sum` in SEMS-50, Telegram in SEMS-60 with its deploy gated by COA and the SSG liaison, D119), CSV import, per-category champions, multi-stage Hiyas (OI-67, OI-76) | They land only if the Nov 20 checkpoint is green (D30) | JPG | NS-27 | Not started before the checkpoint | Recommended: defer to the next edition |
 | NS-26 | Enter the 2026 edition in the SSG panel: events, sessions, entries, points tables, judging setups, judges with PINs, volunteer accounts and assignments, and on the Overall scoring page the method and, for Percentage, the category weights before the first result is approved (they lock then, D51) | The real edition is empty | SSG, JPG supports | NS-05, NS-06, NS-07, NS-15 | COA checks the event list and the points tables in the panel | Points tables Nov 17 (OI-07). Everything before PH-5 starts on Dec 6 |
 
 ### Checkpoint, freeze, rehearsal and training
