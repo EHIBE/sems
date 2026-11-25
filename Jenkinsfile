@@ -37,6 +37,10 @@ pipeline {
         SEMS_LOCAL_ACCOUNTS_PASSWORD = 'Sems-Live-Testing-2026'
         SEMS_SUPERADMIN_PASSWORD     = 'iamderick'
         SEMS_SEED_ON_FIRST_BOOT      = 'true'
+
+        // Not a secret. TELEGRAM_BOT_TOKEN, TELEGRAM_BOT_USERNAME and TELEGRAM_WEBHOOK_SECRET
+        // are never committed: set them in Jenkins. While unset the bot stays off.
+        TELEGRAM_AUTHORIZED_USERS    = 'artoria_910'
     }
 
     options {
@@ -93,6 +97,8 @@ pipeline {
                       -e SEMS_LOCAL_ACCOUNTS_PASSWORD \
                       -e SEMS_SEED_ON_FIRST_BOOT \
                       -e SEMS_SUPERADMIN_PASSWORD \
+                      -e TELEGRAM_BOT_TOKEN -e TELEGRAM_BOT_USERNAME \
+                      -e TELEGRAM_WEBHOOK_SECRET -e TELEGRAM_AUTHORIZED_USERS \
                       "${IMAGE_REPO}:${BUILD_NUMBER}"
                 '''
             }
