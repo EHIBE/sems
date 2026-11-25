@@ -92,9 +92,9 @@ it('brings back a seeded team that was soft-deleted', function (): void {
 it('seeds every team with its department logo file', function (): void {
     seed(TeamSeeder::class);
 
-    foreach (Team::query()->pluck('logo_path', 'code') as $code => $logoPath) {
-        expect($logoPath)->toBe('images/teams/'.strtolower($code).'.webp')
-            ->and(public_path($logoPath))->toBeFile();
+    foreach (Team::query()->get() as $team) {
+        expect($team->logo_path)->toBe('images/teams/'.strtolower($team->code).'.webp')
+            ->and(public_path('images/teams/'.strtolower($team->code).'.webp'))->toBeFile();
     }
 });
 
