@@ -22,7 +22,7 @@
 | Public page shell on Inertia surviving PHP down | Feasible with a condition | nginx stale cache works only if the shell has no `Set-Cookie` | Spike S5 (R17) |
 | Release scheduler | Feasible | Laravel scheduler minute cadence | Cron access |
 | Generated columns and circular foreign keys on both engines | Feasible | Spike S8 passed on SQLite, and the CI job `mysql` runs every migration on MySQL 8.4 | The real host's MySQL (S5) |
-| Telegram notifications | Feasible | Official channel package 8.0.0 | Bot created, chat ids captured |
+| Telegram notifications | Feasible, built in SEMS-60 (D117 to D119) | Laravel's HTTP client against the Bot API, no channel package | Bot created, chat ids captured (OI-211), a check with a real bot (OI-210) |
 | Messenger notifications | Not recommended | Group posting could not be confirmed, policies are restrictive | Use Telegram. OI-12 |
 | Web push | Feasible with limits | iOS needs the PWA installed to the Home Screen | Document for volunteers |
 | PHP 8.4 and MySQL 8.4 on the university host | Unknown | Host unknown | S5 and the fallback VPS |
