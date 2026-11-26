@@ -11,6 +11,7 @@ use App\Features\Judging\Models\Judge;
 use App\Features\Judging\Models\JudgeAssignment;
 use App\Features\Judging\Policies\JudgingAccess;
 use App\Features\Judging\Support\JudgedEvents;
+use App\Features\Judging\Support\JudgeLockout;
 use App\Features\Judging\Support\JudgeSeats;
 use App\Features\Judging\Support\JudgeTokens;
 use App\Features\Judging\Support\JudgingAuthorizer;
@@ -35,6 +36,7 @@ final readonly class ResetJudgePinAction
         private SetupReader $setups,
         private JudgeSeats $seats,
         private JudgeTokens $tokens,
+        private JudgeLockout $lockout,
         private PinIssuer $pins,
         private TokenExpiry $expiry,
         private AuditRecorder $audit,
@@ -60,13 +62,14 @@ final readonly class ResetJudgePinAction
             throw InvalidJudgingActionException::assignmentRemoved();
         }
 
-        $judge = Judge::query()->findOrFail($assignment->judge_id);
+        $judge = Judge::query()->lockForUpdate()->findOrFail($assignment->judge_id);
         $pin = $this->pins->issue($this->seats->otherActivePinHashes($judge->id, $setup->id));
 
         $assignment->fill(['pin_hash' => $pin->hash, 'pin_issued_at' => $this->clock->now()]);
         $assignment->save();
 
         $this->tokens->revokeForEvent($judge->id, $event->id);
+        $clearedLockout = $this->lockout->clear($judge);
 
         $this->audit->execute(new AuditEntryData(
             action: AuditAction::JudgePinReset,
@@ -74,7 +77,8 @@ final readonly class ResetJudgePinAction
             subject: AuditSubject::JudgeAssignment,
             subjectId: $assignment->id,
             editionId: $event->editionId,
-            after: ['judge_id' => $judge->id, 'handle' => $judge->handle, 'event_id' => $event->id],
+            before: $clearedLockout,
+            after: ['judge_id' => $judge->id, 'handle' => $judge->handle, 'event_id' => $event->id, 'lockout_cleared' => $clearedLockout !== null],
         ));
 
         return $this->issued($assignment, $judge, $event, $pin->plain);
