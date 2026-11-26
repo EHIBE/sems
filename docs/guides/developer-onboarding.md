@@ -26,7 +26,7 @@ flowchart TB
     ACT -->|"talk to other features through"| CON["Contracts, DTOs, public Actions"]
 ```
 
-- **14 features** live in `app/Features` (Accounts, Editions, Directory, Events, Submissions, Verification, Scoring, Judging, Standings, PublicRanking, Notifications, Audit, Settings, Health). Each holds its own Actions, models, API, Filament screens, tests and provider.
+- **16 features** live in `app/Features` (Accounts, Editions, Directory, Events, Submissions, Verification, Scoring, Judging, Standings, PublicRanking, Notifications, Reporting, Audit, Settings, Health, Telegram). Each holds its own Actions, models, API, Filament screens, tests and provider.
 - **`app/Shared`** holds what every feature needs and none owns: roles and actors, the audit recorder, settings, the clock, problem responses, HTTP middleware.
 - **Four Filament panels**: `admin`, `organizer`, `tabulator`, `publication` (JPG, SSG, COA and TVP at NDDU). Panel screens live in `app/Filament/<Panel>`, shared panel parts in `app/Filament/Components`, and each feature's models carry the traits that build their forms and tables. The panel finds its own folder only.
 - **Two Vue apps** for phones, in `frontend/apps/volunteer` and `frontend/apps/judge`, on shared packages in `frontend/packages`. They talk to `/api/v1` with tokens.

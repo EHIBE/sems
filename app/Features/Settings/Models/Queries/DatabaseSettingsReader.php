@@ -50,6 +50,10 @@ final class DatabaseSettingsReader implements SettingsReader
             return (string) $key->defaultValue();
         }
 
+        if ($key->isTelegramChat() && preg_match(SettingKey::TELEGRAM_CHAT_PATTERN, $value) !== 1) {
+            return (string) $key->defaultValue();
+        }
+
         if ($key->type() === SettingType::Colour && preg_match(UpdateSettingData::COLOUR_PATTERN, $value) !== 1) {
             return (string) $key->defaultValue();
         }

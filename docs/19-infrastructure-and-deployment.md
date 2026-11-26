@@ -7,7 +7,7 @@
 | Owns IDs | Rules `INF-01` to `INF-10` |
 | Decisions | D19, D20, D29, ADR-05, ADR-21, ADR-22, ADR-27 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [06-tech-stack.md](06-tech-stack.md), [14-public-ranking.md](14-public-ranking.md), [17-security.md](17-security.md), [23-runbook.md](23-runbook.md) |
-| Status | Matches `deploy/` as of 2026-11-01, with `location = /schedule` added on 2026-11-12 (SEMS-45, D64). The Jenkins test server and `TRUSTED_PROXIES` added on 2026-11-19 (SEMS-55, D97 to D100). **Nothing has run on a host**, the host is unknown (OI-35) and every capacity figure is an estimate. History in [30-change-log.md](30-change-log.md) section L |
+| Status | Matches `deploy/` as of 2026-11-01, with `location = /schedule` added on 2026-11-12 (SEMS-45, D64). The Jenkins test server and `TRUSTED_PROXIES` added on 2026-11-19 (SEMS-55, D97 to D100). The Telegram keys, egress and webhook added on 2026-11-25 (SEMS-60, D119). **Nothing has run on a host**, the host is unknown (OI-35) and every capacity figure is an estimate. History in [30-change-log.md](30-change-log.md) section L |
 
 ## Hosting decision
 
@@ -95,6 +95,8 @@ Software needs: PHP 8.4 or 8.5 with extensions (`bcmath`, `ctype`, `curl`, `dom`
 | Scheduler | cron, every minute | `schedule:run`, which runs the entries below |
 | Health check | cron, every 5 minutes | `sems:health:check`, outside the scheduler on purpose, so a stopped scheduler is still noticed |
 
+Telegram adds no process (INF-01, D119). The queue workers send the alerts and answer the updates. Telegram calls the webhook through nginx, and the Telegram console commands are run by hand after a deploy, not scheduled ([23-runbook.md](23-runbook.md#telegram-bot)).
+
 The cron file is `deploy/cron/sems` (user `www-data`, for `/etc/cron.d`). The supervisor file is `deploy/supervisor/sems.conf`. Both assume the layout `/var/www/sems/{current,shared}`.
 
 ### Scheduler entries
@@ -175,7 +177,7 @@ Questions for NDDU IT (OI-35, OI-36):
 | 7 | Can nginx page caching be configured | Yes |
 | 8 | Cron access | Yes |
 | 9 | Domain and TLS | A subdomain such as the event site, with a TLS certificate |
-| 10 | Outbound HTTPS to Telegram, push services and `api.pwnedpasswords.com` | Allowed |
+| 10 | Outbound HTTPS to Telegram (`api.telegram.org`, used since SEMS-60), push services and `api.pwnedpasswords.com` | Allowed |
 | 11 | Campus network upload and Wi-Fi capacity at the venues | Stated |
 | 12 | Backup and snapshot policy | Stated |
 | 13 | Who is on call during the event | A named contact |
@@ -239,7 +241,7 @@ Local drift: `.env.example` uses `mysql` since TB-11, so the sqlite default is g
 
 ### Test server
 
-The `testing` branch carries `Jenkinsfile`, `Dockerfile`, `.dockerignore`, `.Dockerfile.check` and `deploy/docker/` (`entrypoint.sh`, `nginx.conf`, `supervisor.conf`). Jenkins builds the image, keeps the `sems-data` volume, runs the container and waits for `/api/v1/health` inside it. The entrypoint links storage into the volume, runs `migrate --force`, seeds once per fresh volume (the `.seeded` marker), then `optimize` and `filament:optimize` on every boot, so the cached config always holds the values of that run.
+The `testing` branch carries `Jenkinsfile`, `Dockerfile`, `.dockerignore`, `.Dockerfile.check` and `deploy/docker/` (`entrypoint.sh`, `nginx.conf`, `supervisor.conf`). Jenkins builds the image, keeps the `sems-data` volume, runs the container and waits for `/api/v1/health` inside it. The entrypoint links storage into the volume, runs `migrate --force`, seeds once per fresh volume (the `.seeded` marker), then `optimize` and `filament:optimize` on every boot, so the cached config always holds the values of that run. Supervisor runs PHP-FPM, nginx, one `queue:work database` worker and `schedule:work`.
 
 The host nginx ends TLS and proxies plain HTTP to the container, which Jenkins publishes on port `14004`, as the DevOps engineer set it up. The container sees the Docker bridge gateway as the client, so `TRUSTED_PROXIES=172.16.0.0/12` lets Laravel read the forwarded scheme, host, port and client address (D98, OI-196). `APP_URL` is `https://` without a trailing slash, so URLs are `https` even without the forwarded headers (D99).
 
@@ -260,6 +262,9 @@ The host nginx ends TLS and proxies plain HTTP to the container, which Jenkins p
 | `BROADCAST_CONNECTION`, `MAIL_MAILER` | `log`, `log` | Literal. Live updates are off (OI-194) |
 | `SEMS_LOCAL_ACCOUNTS_PASSWORD`, `SEMS_SUPERADMIN_PASSWORD` | | Literals, test-only values (D100) |
 | `SEMS_SEED_ON_FIRST_BOOT` | `true` | Literal |
+| `TELEGRAM_AUTHORIZED_USERS` | `artoria_910` | Literal, not a secret (D120) |
+| `TELEGRAM_BOT_USERNAME` | `SEMSDevBot` | Literal. The test bot, never the production bot |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` | | Literals, test-only values (D100). Once the test server sets its webhook, `sems:telegram:poll` with the same bot stops working on laptops |
 | `BUILD_NUMBER` | The Jenkins build | Derived, tags the image |
 
 The secrets are literals in the `Jenkinsfile`, as the DevOps engineer set it up (D100). Anyone who can read the repository can read them, so they are test-only values and are never reused elsewhere (OI-193). The `sh` blocks are single-quoted and nothing echoes the environment. The post-deployment checklist is in [23-runbook.md](23-runbook.md#test-server).
@@ -277,7 +282,7 @@ Placeholders only. Values are never committed, and `env()` is read only inside `
 | Database | `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | In `.env.example` |
 | Proxies | `TRUSTED_PROXIES` | In `.env.example`, empty, which trusts nobody. A comma list of addresses or CIDRs read by `config/trustedproxy.php`. Set it to the reverse proxy's address when a proxy in front of PHP ends TLS (D98). The bare-metal `deploy/nginx/sems.conf` ends TLS itself and needs none |
 | Session | `SESSION_SECURE_COOKIE=true` in production, `APP_DEBUG=false` | `.env.example` carries the local values (`false` for the cookie flag, `true` for debug). `config/session.php` defaults the cookie to Secure when `APP_ENV` is `production`. Production sets both (INF-09) |
-| Telegram (R2) | `TELEGRAM_BOT_TOKEN`, group chat id | Planned, not added |
+| Telegram (SEMS-60, D119, D120) | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`, `TELEGRAM_AUTHORIZED_USERS`, read by `config/services.php` (`services.telegram.token`, `username`, `webhook_secret`, `authorized_users`) | In `.env.example`, empty. Set them in the server `.env` only and rotate the token after the event (INF-06). The webhook needs `APP_URL` on public HTTPS (Telegram allows ports 443, 80, 88 and 8443). The group chat ids are settings, not keys (D117) |
 | Web push (R2) | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Planned, not added |
 | Error tracking | Sentry DSN | Planned, not added |
 | Off-server backup | The keys of the chosen disk (for `s3`: `AWS_*`) and its Flysystem adapter package | Not added. The `s3` disk in `config/filesystems.php` reads `AWS_*` values that `.env.example` does not list |
@@ -289,7 +294,7 @@ Placeholders only. Values are never committed, and `env()` is read only inside `
 | University hosting | 0 | 0 | If NDDU provides a VM |
 | Fallback VPS (4 GiB, DigitalOcean) | $24 per month | $48 per month (8 GiB) | Verified prices, billing per second since 2026-01-01 |
 | Domain | Depends on the registrar | | Not researched. A university subdomain is preferred |
-| Telegram bot | 0 | 0 | Free |
+| Telegram bot | 0 | 0 | Free. Paid broadcasts are never used (SEMS-60) |
 | Web push | 0 | 0 | No fee for the standard protocol |
 | Sentry | Free tier terms not verified | | Check before use |
 | Off-site backup storage | Campus storage or small object storage | | Price not researched |

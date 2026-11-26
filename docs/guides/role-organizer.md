@@ -84,8 +84,24 @@ When you save a change to a team's code, name, squad name (for example "Red Lion
 
 Close it from **Editions** only when every approved result has been published. The system refuses to close while results wait for release, and says how many. A result the tabulator verified without publishing (**Not published** in the result monitor) also blocks the close until the tabulator publishes it.
 
+## Telegram group
+
+If SSG wants alerts on Telegram, SSG makes one Telegram group and adds the SEMS bot. Send `/link` in the group and give the number it shows to JPG, who pastes it in the system settings and turns Telegram on. The group then gets the same short alerts as your bell, for example a result submitted, approved or corrected, a blocked tabulation or an overdue COA queue, with an **Open** button to the panel. Alerts never show scores or ranks. Nothing is sent until COA and the SSG liaison approve the deploy.
+
+| Send | You get |
+|---|---|
+| `/standings` | The released public standings, the same as the public page |
+| `/medals` | The medal table |
+| `/results` or `/results <event>` | The latest released results, one button per event |
+| `/department <code or name>` | One department's rank, points, medals and placings |
+| `/schedule`, `/live`, `/upcoming` | Today's sessions, what is playing now, and the next sessions |
+| `/link` | This group's chat id and which alerts it gets |
+| `/pending` | Results waiting for COA with their age, and today's events that have no result yet. It works only in the SSG and COA groups |
+
+The bot only reads, and only released results. Anyone in a group can use the read commands.
+
 ## Before the event
 
 A 30-minute walkthrough on the rehearsal edition. To work the event you must set up one event there from scratch.
 
-Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md), [10-judging-rules.md](../10-judging-rules.md), [16-ux-and-ui.md](../16-ux-and-ui.md) (Overall scoring page), [23-runbook.md](../23-runbook.md) (closing the edition, INC-03), [24-training-and-handover.md](../24-training-and-handover.md), D44, D46, D51, D52, FR-PUB-014, FR-SET-010, OI-90, OI-99 to OI-102, D64, FR-PUB-015.
+Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md), [10-judging-rules.md](../10-judging-rules.md), [16-ux-and-ui.md](../16-ux-and-ui.md) (Overall scoring page), [23-runbook.md](../23-runbook.md) (closing the edition, INC-03), [24-training-and-handover.md](../24-training-and-handover.md), D44, D46, D51, D52, FR-PUB-014, FR-SET-010, OI-90, OI-99 to OI-102, D64, FR-PUB-015, D117, D118, [13-notifications.md](../13-notifications.md) (Telegram).

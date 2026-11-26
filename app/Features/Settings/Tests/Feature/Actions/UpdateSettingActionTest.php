@@ -132,6 +132,11 @@ it('rejects a value of the wrong type or range without writing anything', functi
     'text sent as a flag' => [SettingKey::PrivacyNotice, false],
     'text above the maximum length' => [SettingKey::PrivacyNotice, str_repeat('a', 5001)],
     'text that is not valid UTF-8' => [SettingKey::MaintenanceBannerText, "\xC3\x28"],
+    'a chat id with letters' => [SettingKey::TelegramChatTabulator, '-100abc'],
+    'a chat id with a leading zero' => [SettingKey::TelegramChatTabulator, '0123'],
+    'a chat id with spaces' => [SettingKey::TelegramChatOrganizer, ' -1001 '],
+    'a chat id above 16 digits' => [SettingKey::TelegramChatAdmin, '-12345678901234567'],
+    'a chat id sent as a number' => [SettingKey::TelegramChatPublication, -100123],
 ]);
 
 it('names the setting in the problem document of an invalid value', function (SettingKey $key, int|bool|string $value, string $message): void {
@@ -149,6 +154,7 @@ it('names the setting in the problem document of an invalid value', function (Se
     'a number' => [SettingKey::VerificationSlaMinutes, -1, 'Queue age alert (minutes) must be a whole number from 0 to 10080.'],
     'a flag' => [SettingKey::FlagMaintenanceBanner, 'yes', 'Maintenance banner must be on or off.'],
     'text' => [SettingKey::PrivacyNotice, str_repeat('a', 5001), 'Privacy notice must be valid text of at most 5000 characters.'],
+    'a chat id' => [SettingKey::TelegramChatTabulator, 'abc', 'Tabulator group chat id must be a Telegram chat id such as -1001234567890, or empty.'],
 ]);
 
 it('accepts the limits of each type and keeps the stored type', function (SettingKey $key, int|bool|string $value): void {
@@ -163,6 +169,10 @@ it('accepts the limits of each type and keeps the stored type', function (Settin
     'an empty notice' => [SettingKey::PrivacyNotice, ''],
     'a notice of exactly the maximum length' => [SettingKey::PrivacyNotice, str_repeat('a', 5000)],
     'a notice of multibyte characters at the maximum length' => [SettingKey::PrivacyNotice, str_repeat('é', 5000)],
+    'a supergroup chat id' => [SettingKey::TelegramChatTabulator, '-1001234567890'],
+    'a private chat id' => [SettingKey::TelegramChatAdmin, '123456789'],
+    'an empty chat id' => [SettingKey::TelegramChatOrganizer, ''],
+    'the Telegram flag turned on' => [SettingKey::FlagTelegramNotifications, true],
 ]);
 
 it('rejects an edition id that is not a positive number', function (int $editionId): void {

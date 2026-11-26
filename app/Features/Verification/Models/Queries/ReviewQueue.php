@@ -12,6 +12,7 @@ use App\Features\Submissions\Contracts\ResultVersions;
 use App\Features\Submissions\DTOs\ResultVersionData;
 use App\Features\Submissions\DTOs\ReviewQueueFilterData;
 use App\Features\Submissions\Enums\VersionState;
+use App\Features\Verification\Contracts\PendingReviews;
 use App\Features\Verification\DTOs\ReviewQueueFilter;
 use App\Features\Verification\DTOs\ReviewQueueRowData;
 use App\Features\Verification\Models\Claim;
@@ -20,7 +21,7 @@ use App\Shared\Settings\SettingKey;
 use App\Shared\Settings\SettingsReader;
 use App\Shared\Support\Clock;
 
-final readonly class ReviewQueue
+final readonly class ReviewQueue implements PendingReviews
 {
     public const int MAX_ROWS = 100;
 

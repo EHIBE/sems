@@ -29,6 +29,11 @@ it('places each key in the documented group', function (SettingKey $key, Setting
     'scheduler stale alert' => [SettingKey::HealthSchedulerStaleMinutes, SettingGroup::Thresholds],
     'realtime notifications flag' => [SettingKey::FlagReverbNotifications, SettingGroup::Flags],
     'database notifications flag' => [SettingKey::FlagDatabaseNotifications, SettingGroup::Flags],
+    'telegram notifications flag' => [SettingKey::FlagTelegramNotifications, SettingGroup::Flags],
+    'tabulator telegram group' => [SettingKey::TelegramChatTabulator, SettingGroup::Telegram],
+    'organizer telegram group' => [SettingKey::TelegramChatOrganizer, SettingGroup::Telegram],
+    'publication telegram group' => [SettingKey::TelegramChatPublication, SettingGroup::Telegram],
+    'admin telegram group' => [SettingKey::TelegramChatAdmin, SettingGroup::Telegram],
     'rehearsal visibility flag' => [SettingKey::FlagRehearsalVisible, SettingGroup::Flags],
     'maintenance banner flag' => [SettingKey::FlagMaintenanceBanner, SettingGroup::Flags],
     'maintenance banner text' => [SettingKey::MaintenanceBannerText, SettingGroup::Flags],
@@ -41,6 +46,7 @@ it('names the roles that may edit each group', function (SettingGroup $group, ar
 })->with([
     'thresholds' => [SettingGroup::Thresholds, [Role::Admin]],
     'flags' => [SettingGroup::Flags, [Role::Admin]],
+    'telegram' => [SettingGroup::Telegram, [Role::Admin]],
     'privacy' => [SettingGroup::Privacy, [Role::Organizer, Role::Admin]],
 ]);
 

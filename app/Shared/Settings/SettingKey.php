@@ -15,11 +15,16 @@ enum SettingKey: string
     case HealthSchedulerStaleMinutes = 'health.scheduler_stale_minutes';
     case FlagReverbNotifications = 'flags.notifications.reverb';
     case FlagDatabaseNotifications = 'flags.notifications.database';
+    case FlagTelegramNotifications = 'flags.notifications.telegram';
     case FlagRehearsalVisible = 'flags.rehearsal_visible';
     case FlagMaintenanceBanner = 'flags.maintenance_banner';
     case FlagFrequentBackups = 'flags.backup.frequent';
     case PrivacyNotice = 'privacy.notice';
     case MaintenanceBannerText = 'maintenance.banner_text';
+    case TelegramChatOrganizer = 'telegram.chat.organizer';
+    case TelegramChatTabulator = 'telegram.chat.tabulator';
+    case TelegramChatPublication = 'telegram.chat.publication';
+    case TelegramChatAdmin = 'telegram.chat.admin';
     case BrandingOrganisationName = 'branding.organisation.name';
     case BrandingOrganisationShortName = 'branding.organisation.short_name';
     case BrandingOrganisationLogo = 'branding.organisation.logo';
@@ -67,7 +72,11 @@ enum SettingKey: string
 
     public const int MAX_TEXT_LENGTH = 5000;
 
+    public const string TELEGRAM_CHAT_PATTERN = '/\A(-?[1-9][0-9]{0,15})?\z/';
+
     private const string BRANDING_PREFIX = 'branding.';
+
+    private const string TELEGRAM_CHAT_PREFIX = 'telegram.chat.';
 
     private const array BRANDING = [
         'branding.organisation.name' => [SettingType::String, 'Host organisation', 'Organisation name', 120],
@@ -126,6 +135,16 @@ enum SettingKey: string
         return self::from(self::BRANDING_PREFIX.'role.'.$role.'.label');
     }
 
+    public static function telegramChat(string $role): ?self
+    {
+        return self::tryFrom(self::TELEGRAM_CHAT_PREFIX.$role);
+    }
+
+    public function isTelegramChat(): bool
+    {
+        return str_starts_with($this->value, self::TELEGRAM_CHAT_PREFIX);
+    }
+
     public function isBranding(): bool
     {
         return str_starts_with($this->value, self::BRANDING_PREFIX);
@@ -149,6 +168,7 @@ enum SettingKey: string
             self::HealthSchedulerStaleMinutes => SettingType::Integer,
             self::FlagReverbNotifications,
             self::FlagDatabaseNotifications,
+            self::FlagTelegramNotifications,
             self::FlagRehearsalVisible,
             self::FlagMaintenanceBanner,
             self::FlagFrequentBackups => SettingType::Boolean,
@@ -175,6 +195,7 @@ enum SettingKey: string
             self::FlagReverbNotifications,
             self::FlagDatabaseNotifications,
             self::FlagRehearsalVisible => true,
+            self::FlagTelegramNotifications,
             self::FlagMaintenanceBanner,
             self::FlagFrequentBackups => false,
             default => '',
@@ -213,7 +234,12 @@ enum SettingKey: string
             self::FlagRehearsalVisible => 'Show rehearsal editions',
             self::FlagMaintenanceBanner => 'Maintenance banner',
             self::FlagFrequentBackups => 'Backup every 15 minutes',
+            self::FlagTelegramNotifications => 'Telegram notifications',
             self::PrivacyNotice => 'Privacy notice',
+            self::TelegramChatOrganizer => 'Organizer group chat id',
+            self::TelegramChatTabulator => 'Tabulator group chat id',
+            self::TelegramChatPublication => 'Publication group chat id',
+            self::TelegramChatAdmin => 'Admin group chat id',
             default => 'Maintenance banner text',
         };
     }

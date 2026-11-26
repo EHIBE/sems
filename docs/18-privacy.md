@@ -6,7 +6,7 @@
 | Answers | What law applies. Which columns and files are personal data. What the public page may show. Who the processors are. What the breach clock is |
 | Owns IDs | Rules `PRV-01` to `PRV-08` |
 | Related | [07-data-model.md](07-data-model.md), [17-security.md](17-security.md), [14-public-ranking.md](14-public-ranking.md), [27-open-items.md](27-open-items.md) |
-| Status | Draft for the DPO review (OI-38). Checked against the code 2026-11-01, and the data inventory again on 2026-11-06 (SEMS-20). PRV-02 and the inventory updated on 2026-11-12 for the public schedule (SEMS-45, D64). The free-text row updated on 2026-11-15 for deductions (SEMS-51), and on 2026-11-18 for additions (SEMS-52). The View as section updated 2026-11-22 in SEMS-57 (D109, D112, D113). History in [30-change-log.md](30-change-log.md) section L |
+| Status | Draft for the DPO review (OI-38). Checked against the code 2026-11-01, and the data inventory again on 2026-11-06 (SEMS-20). PRV-02 and the inventory updated on 2026-11-12 for the public schedule (SEMS-45, D64). The free-text row updated on 2026-11-15 for deductions (SEMS-51), and on 2026-11-18 for additions (SEMS-52). The View as section updated 2026-11-22 in SEMS-57 (D109, D112, D113). Telegram added 2026-11-25 in SEMS-60 (D117). History in [30-change-log.md](30-change-log.md) section L |
 
 This section is engineering guidance, not legal advice. NDDU's data protection officer or legal office decides (OI-38).
 
@@ -49,7 +49,11 @@ This section is engineering guidance, not legal advice. NDDU's data protection o
 | Idempotency replay store | `idempotency_keys.response_body` | Volunteers | Replaying the stored answer to a repeated create | Personal (the stored API answer for that volunteer's result, forfeit report or photo) | 7 days (`EnforceIdempotency::RETENTION_DAYS`). Deleted daily by `sems:idempotency:prune`, and an expired key is also deleted when the same key is sent again |
 | Password reset tokens | `password_reset_tokens` (framework starter table) | Staff | None: SEMS has no self-service password reset, and nothing writes the table | Personal if used (email) | Empty as built |
 
-The Telegram group chat id is configuration, not a database column, and is not personal data. OI-39 asked whether "score-sheet or participant photos" are allowed. These docs read it as two cases: participant photos are not collected (PRV-04), and score-sheet photos are part of the MVP and may show names and signatures. The DPO confirms.
+The Telegram group chat id is configuration and is not personal data. Since SEMS-60 it is a setting value (`telegram.chat.<role>` in `settings`), one per staff role group, never a person's id (D117). OI-39 asked whether "score-sheet or participant photos" are allowed. These docs read it as two cases: participant photos are not collected (PRV-04), and score-sheet photos are part of the MVP and may show names and signatures. The DPO confirms.
+
+## Telegram (SEMS-60)
+
+SEMS-60 adds no table and stores no personal data (D117). The bot keeps no Telegram user, name or message: only the group chat ids as settings, each handled `update_id` in the cache for 24 hours, and the `notification_log` rows with `recipient_type` `telegram.<role>` and no person. A refused webhook call logs the caller's IP. Telegram receives the one-line alert summaries (event, category and edition names, the status and a deep link to the panel), never scores or ranks, and the public data a command shows. One summary names a person: the tabulator group gets the `result.under_review` alert with the name of the tabulator who claimed the result, as the in-app alert does. Whether that is allowed in a Telegram group is OI-213. That makes Telegram a processor of those summaries (OI-38).
 
 ## Exports (SEMS-53)
 
@@ -69,7 +73,7 @@ While a super admin views SEMS as another staff account, the banner shows only t
 | Minimisation | No birth dates, addresses or contact numbers for participants |
 | Security | The controls in [17-security.md](17-security.md) |
 | Access and correction | JPG processes requests through SSG (PRV-07) |
-| Processors | The university server or VPS provider, and Sentry if enabled. Telegram and web push services receive only result summaries and push endpoints. A data-sharing note is needed if a VPS abroad is used (OI-38) |
+| Processors | The university server or VPS provider, and Sentry if enabled. Telegram (built in SEMS-60, used once an admin links a group) receives only the one-line alert summaries and the public data the bot shows. Web push services (not built) would receive only push endpoints. A data-sharing note is needed if a VPS abroad is used (OI-38) |
 
 ## Breach response
 

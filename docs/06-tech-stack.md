@@ -6,7 +6,7 @@
 | Answers | Which version of X do we use. Is X installed. Why is the PHP floor 8.4. Which JS toolchain is real. What needs approval before it is added |
 | Owns IDs | none. Decisions are ADR-02, ADR-04 (superseded), ADR-13 (superseded), ADR-21 to ADR-24 and ADR-32 in [25-adrs.md](25-adrs.md) |
 | Related | [04-architecture.md](04-architecture.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [20-testing.md](20-testing.md) |
-| Status | Installed versions match the lockfiles, re-checked 2026-11-01. The Inertia rows name `/schedule` as of 2026-11-12 (SEMS-45, D64). `stechstudio/filament-impersonate` added 2026-11-22 (SEMS-57, D110). Planned packages keep the PRD research of 2026-10-07 and each needs approval. History in [30-change-log.md](30-change-log.md) section L |
+| Status | Installed versions match the lockfiles, re-checked 2026-11-01. The Inertia rows name `/schedule` as of 2026-11-12 (SEMS-45, D64). `stechstudio/filament-impersonate` added 2026-11-22 (SEMS-57, D110). The Telegram channel package marked not needed on 2026-11-25 (SEMS-60, D119). Planned packages keep the PRD research of 2026-10-07 and each needs approval. History in [30-change-log.md](30-change-log.md) section L |
 
 **Rule.** Do not add or change a dependency without approval (see [Project rules](guides/developer-onboarding.md#project-rules)). Re-verify the version, the support window and the PHP, Node, Laravel, Filament and Vue compatibility at the moment of adding.
 
@@ -66,7 +66,7 @@ PHP packages. "Installed" is read from `composer.lock`. Rows with status "Planne
 | `maatwebsite/excel` | not installed | 4.0.3 | PHP ^8.3, Laravel 12 or 13 | Excel export | Not used. openspout writes XLSX (ADR-14 amended, D69) | Rejected |
 | `spatie/laravel-pdf` | not installed | 2.14.0 | PHP 8.2+, Laravel 11 to 13 | PDF via Chromium | Rejected for MVP. Needs a browser driver (ADR-14) | Rejected |
 | `intervention/image` | 4.3.4 (with `intervention/gif` 5.0.1) | 4.3.4 | PHP >= 8.3, GD or Imagick or libvips | Thumbnails | Use (server side, small) | Installed (TB-11). No application class uses it yet: `PhotoStore` decodes, re-orients and re-encodes with the GD extension directly |
-| `laravel-notification-channels/telegram` | not installed | 8.0.0 | PHP ^8.3, Laravel 12 or 13 | Telegram | Use (R2) | Planned, needs approval |
+| `laravel-notification-channels/telegram` | not installed | 8.0.0 | PHP ^8.3, Laravel 12 or 13 | Telegram | Not used. SEMS-60 calls the Bot API with Laravel's HTTP client (`TelegramClient`), and `irazasyed/telegram-bot-sdk` stays out too (D119) | Not needed |
 | `laravel-notification-channels/webpush` | not installed | 13.0.1 | PHP 8.2+, Laravel 12 or 13.13+ | Web push | Use (R2) | Planned, needs approval |
 | `minishlink/web-push` | not installed | 11.0.0 | PHP 8.2+, curl, mbstring, openssl | Push library (pulled in by the channel) | Transitive of the web push channel | Transitive |
 | `spatie/laravel-backup` | 10.3.3 (with `spatie/db-dumper` 4.1.1, `spatie/laravel-package-tools` 1.93.3, `spatie/laravel-signal-aware-command` 2.1.2, `spatie/temporary-directory` 2.4.0) | 10.3.3 | PHP 8.3+, Laravel 12.40+ or 13, `ext-zip` | Backups. `config/backup.php`, disk `backups`, scheduled in `routes/console.php` | Use | Installed (TB-11) |

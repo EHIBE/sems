@@ -110,8 +110,24 @@ Once you approve the first final result of a percentage edition, SSG can no long
 
 You can manage volunteer accounts only. Staff accounts stay with JPG.
 
+## Telegram group
+
+If COA wants alerts on Telegram, COA makes one Telegram group and adds the SEMS bot. Send `/link` in the group and give the number it shows to JPG. JPG pastes it in the system settings and turns Telegram on. From then on the group gets the same short alerts as your bell, for example a new result, a correction or an overdue queue, each with an **Open** button to the panel. Alerts never show scores or ranks. The alerts start only after COA and the SSG liaison approve the deploy.
+
+| Send | You get |
+|---|---|
+| `/standings` | The released public standings, the same as the public page |
+| `/medals` | The medal table |
+| `/results` or `/results <event>` | The latest released results, one button per event |
+| `/department <code or name>` | One department's rank, points, medals and placings |
+| `/schedule`, `/live`, `/upcoming` | Today's sessions, what is playing now, and the next sessions |
+| `/link` | This group's chat id and which alerts it gets |
+| `/pending` | Results waiting for review with their age, and today's events that have no result yet. It works only in the COA and SSG groups |
+
+The bot only reads. It never shows unreleased results, and while the standings are hidden it says so. Approving and correcting stay in the panel.
+
 ## Before the event
 
 A 45-minute walkthrough on the rehearsal edition. To work the event each member must complete the three actions there: approve, reject, and correct with a reason.
 
-Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T2 to T11), [15-roles-and-permissions.md](../15-roles-and-permissions.md), [26-decisions.md](../26-decisions.md) (D63, D79 to D96), [09-scoring-rules.md](../09-scoring-rules.md) (D51, EX-H), [16-ux-and-ui.md](../16-ux-and-ui.md), [10-judging-rules.md](../10-judging-rules.md), [24-training-and-handover.md](../24-training-and-handover.md), [23-runbook.md](../23-runbook.md), OI-88 (age colours), OI-21 (one member approves).
+Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T2 to T11), [15-roles-and-permissions.md](../15-roles-and-permissions.md), [26-decisions.md](../26-decisions.md) (D63, D79 to D96, D117, D118), [13-notifications.md](../13-notifications.md) (Telegram), [09-scoring-rules.md](../09-scoring-rules.md) (D51, EX-H), [16-ux-and-ui.md](../16-ux-and-ui.md), [10-judging-rules.md](../10-judging-rules.md), [24-training-and-handover.md](../24-training-and-handover.md), [23-runbook.md](../23-runbook.md), OI-88 (age colours), OI-21 (one member approves).

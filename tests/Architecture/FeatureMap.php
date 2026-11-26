@@ -22,11 +22,12 @@ final class FeatureMap
         'Notifications' => ['Accounts', 'Settings', 'Editions', 'Events', 'Judging'],
         'Reporting' => ['Editions'],
         'Health' => ['Submissions', 'Editions'],
+        'Telegram' => [],
     ];
 
-    private const array EVENT_LISTENERS = ['Notifications', 'Health'];
+    private const array EVENT_LISTENERS = ['Notifications', 'Health', 'Telegram'];
 
-    private const array READ_SIDE = ['Reporting'];
+    private const array READ_SIDE = ['Reporting', 'Telegram'];
 
     private const array INTERNAL_NAMESPACES = ['Api', 'Listeners', 'Models', 'Policies', 'Providers'];
 

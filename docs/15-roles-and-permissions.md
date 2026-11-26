@@ -5,9 +5,9 @@
 | Topic | Who may do what, and how that is enforced on the server |
 | Answers | Which role can reach which panel or token surface. Which role may act on which resource. How a forged request is stopped. How the matrix is tested |
 | Owns IDs | Rules `ACL-01` to `ACL-12` |
-| Decisions | D1, D6, D8, D22, D34, D51, D55, D57, D58, D63, D79, D87, D108 to D113, ADR-09, ADR-10 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
+| Decisions | D1, D6, D8, D22, D34, D51, D55, D57, D58, D63, D79, D87, D108 to D113, D117, D118, ADR-09, ADR-10 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [11-verification-and-audit.md](11-verification-and-audit.md), [17-security.md](17-security.md), [08-api.md](08-api.md), [20-testing.md](20-testing.md) |
-| Status | Checked against the policies 2026-11-02 (SEMS-18 added the overall scoring row), and on 2026-11-09 for the SEMS-33 role names, the `super_admin` role and branding (D55, D57, D58), and on 2026-11-12 for volunteers under the tabulator (D63) and the public schedule (SEMS-45, D64), and on 2026-11-15 for the final deliberation (SEMS-51, D79), and on 2026-11-18 for COA additions (SEMS-52, D87), and updated 2026-11-22 in SEMS-57 for the super admin View as and the wrong-panel page (D108 to D113). Cells say where a right is policy only or not built. History in [30-change-log.md](30-change-log.md) sections L, N, R and W |
+| Status | Checked against the policies 2026-11-02 (SEMS-18 added the overall scoring row), and on 2026-11-09 for the SEMS-33 role names, the `super_admin` role and branding (D55, D57, D58), and on 2026-11-12 for volunteers under the tabulator (D63) and the public schedule (SEMS-45, D64), and on 2026-11-15 for the final deliberation (SEMS-51, D79), and on 2026-11-18 for COA additions (SEMS-52, D87), and updated 2026-11-22 in SEMS-57 for the super admin View as and the wrong-panel page (D108 to D113), and on 2026-11-25 in SEMS-60 for the Telegram groups and `/pending` (D117, D118). Cells say where a right is policy only or not built. History in [30-change-log.md](30-change-log.md) sections L, N, R and W |
 
 ## Roles (D22, D55, D57)
 
@@ -104,7 +104,12 @@ Legend: C create, R read, U update, D delete (soft), X execute a named action, `
 | Reports and exports (SEMS-53, D70) | - | X: standings, consolidation board, judging progress, result sheet, events, schedule, rounds, teams, categories, venues | X: the same plus the audit log and additions (`reports.export.additions`, SEMS-52) | X: standings and the result feed | - | - | - |
 | Rehearsal edition | CRU, plus reset (no delete) | CRU, plus reset (no delete) | R | R | - | - | - |
 | System health, jobs, logs | R, X | - | - | - | - | - | - |
+| Telegram groups: link a staff group by its chat id, the Telegram flag (D117) | U (System settings, "Telegram groups" and "Feature flags") | - | - | - | - | - | - |
+| Telegram `/pending` (D118) | - | R (only in the chat set as the organizer group) | R (only in the chat set as the tabulator group) | - | - | - | - |
+| Telegram bot read commands: standings, medals, department, results, schedule, live, upcoming (D118) | R | R | R | R | R | R | R (released snapshot and public schedule only, never a rehearsal edition) |
 | Notification preferences (Release 2, not built, OI-67) | own | own | own (SLA alerts fixed) | own | own | - | - |
+
+Telegram has no SEMS account. A command is authorised by the chat it comes from, never by the person: `/pending` checks on every call that the chat id equals the tabulator or organizer group setting, and the other commands show only public data. Only an admin links a group, by pasting the chat id that `/link` shows into System settings (D117).
 
 An admin is read-only on scoring data and has write access only to support data. **ASSUMED**: developers may read pre-release scores because they operate the system. If the organizers or the tabulators object, the alternative is to hide result detail from the admins and give them only counts.
 

@@ -43,8 +43,23 @@ SSG chooses how each edition's standings are totalled.
 
 In a percentage edition, report the overall score as a percentage and gaps as percentage points, for example "Black Manta Rays lead Red Lions by 6.25 percentage points". The public page and TV mode use the same words.
 
+## Telegram group
+
+If TVP wants alerts on Telegram, TVP makes one Telegram group and adds the SEMS bot. Send `/link` in the group and give the number it shows to JPG, who pastes it in the system settings and turns Telegram on. The group then gets the same short alerts as your bell, for example a result submitted or approved and a public release done, with an **Open** button to the panel. Alerts never show scores or ranks. Nothing is sent until COA and the SSG liaison approve the deploy.
+
+| Send | You get |
+|---|---|
+| `/standings` | The released public standings, the same as the public page |
+| `/medals` | The medal table |
+| `/results` or `/results <event>` | The latest released results, one button per event |
+| `/department <code or name>` | One department's rank, points, medals and placings |
+| `/schedule`, `/live`, `/upcoming` | Today's sessions, what is playing now, and the next sessions |
+| `/link` | This group's chat id and which alerts it gets |
+
+The commands show only what the public page shows. An alert that a result is approved is not a release: post it only once it is **Verified**, as above.
+
 ## Before the event
 
 A 15-minute walkthrough on the rehearsal edition, which uses fake data and is never public.
 
-Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md) (D51), [14-public-ranking.md](../14-public-ranking.md), [16-ux-and-ui.md](../16-ux-and-ui.md), [24-training-and-handover.md](../24-training-and-handover.md), D8, OI-16.
+Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md) (D51), [14-public-ranking.md](../14-public-ranking.md), [16-ux-and-ui.md](../16-ux-and-ui.md), [24-training-and-handover.md](../24-training-and-handover.md), [13-notifications.md](../13-notifications.md) (Telegram), D8, OI-16, D117, D118.

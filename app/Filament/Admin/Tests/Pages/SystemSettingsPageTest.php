@@ -25,7 +25,7 @@ beforeEach(function (): void {
     Filament::setCurrentPanel('admin');
 });
 
-it('opens for the admin with both setting groups', function (): void {
+it('opens for the admin with every setting group', function (): void {
     actingAs(Users::with(Role::Admin));
 
     get('/admin/system-settings')
@@ -35,6 +35,8 @@ it('opens for the admin with both setting groups', function (): void {
         ->assertSee('Queue age alert (minutes)')
         ->assertSee('Feature flags')
         ->assertSee('Maintenance banner text')
+        ->assertSee('Telegram groups')
+        ->assertSee('Tabulator group chat id')
         ->assertDontSee('Privacy notice');
 });
 
@@ -83,10 +85,15 @@ it('opens with the documented defaults', function (): void {
         'health_scheduler_stale_minutes' => 3,
         'flags_notifications_reverb' => true,
         'flags_notifications_database' => true,
+        'flags_notifications_telegram' => false,
         'flags_rehearsal_visible' => true,
         'flags_maintenance_banner' => false,
         'maintenance_banner_text' => '',
         'flags_backup_frequent' => false,
+        'telegram_chat_tabulator' => '',
+        'telegram_chat_organizer' => '',
+        'telegram_chat_publication' => '',
+        'telegram_chat_admin' => '',
     ]);
 });
 
@@ -230,4 +237,30 @@ it('shows an error and audits the refusal when the action denies a save the page
         'actor_id' => $admin->getAuthIdentifier(),
         'reason' => 'settings.update refused for verification.sla_minutes',
     ]);
+});
+
+it('saves a Telegram group chat id for a role', function (): void {
+    actingAs(Users::with(Role::Admin));
+
+    Livewire::test(SystemSettingsPage::class)
+        ->fillForm(['telegram_chat_tabulator' => '-1001234567890', 'flags_notifications_telegram' => true])
+        ->call('save')
+        ->assertHasNoFormErrors()
+        ->assertNotified('Settings saved');
+
+    $reader = app(SettingsReader::class);
+
+    expect($reader->string(SettingKey::TelegramChatTabulator))->toBe('-1001234567890')
+        ->and($reader->boolean(SettingKey::FlagTelegramNotifications))->toBeTrue();
+});
+
+it('rejects a Telegram chat id that is not a number and saves nothing', function (): void {
+    actingAs(Users::with(Role::Admin));
+
+    Livewire::test(SystemSettingsPage::class)
+        ->fillForm(['telegram_chat_organizer' => '@ssg_group'])
+        ->call('save')
+        ->assertHasFormErrors(['telegram_chat_organizer']);
+
+    expect(Setting::query()->where('key', 'not like', 'branding.%')->count())->toBe(0);
 });

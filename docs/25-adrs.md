@@ -6,7 +6,7 @@
 | Answers | Why a technology or structure was chosen. Which decision replaced which. What was rejected |
 | Owns IDs | `ADR-01` to `ADR-44` |
 | Related | [26-decisions.md](26-decisions.md) (product and process decisions D1 to D65), [06-tech-stack.md](06-tech-stack.md), [04-architecture.md](04-architecture.md) |
-| Status | ADR-01 to ADR-44, checked 2026-11-01. ADR-34 lists the SEMS-18 contracts (2026-11-02). ADR-39 notes the SEMS-19 republish (2026-11-03, D52). ADR-44 moves the panel code to `app/Filament` (2026-11-09, SEMS-33, D54). ADR-39 covers `/schedule` too (2026-11-12, SEMS-45, D64). Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections L, N, O and R |
+| Status | ADR-01 to ADR-44, checked 2026-11-01. ADR-34 lists the SEMS-18 contracts (2026-11-02). ADR-39 notes the SEMS-19 republish (2026-11-03, D52). ADR-44 moves the panel code to `app/Filament` (2026-11-09, SEMS-33, D54). ADR-39 covers `/schedule` too (2026-11-12, SEMS-45, D64). ADR-17 status updated for Telegram (2026-11-25, SEMS-60, D117 to D119). Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections L, N, O and R |
 
 A superseded ADR keeps its number and its text. The status column says what replaced it. IDs are never reused.
 
@@ -30,7 +30,7 @@ A superseded ADR keeps its number and its text. The status column says what repl
 | ADR-14 | **Amended in SEMS-53 (D69)**. DomPDF writes every PDF. openspout, a direct dependency, writes XLSX, and plain `fputcsv` writes CSV. Laravel Excel is not used | DomPDF for PDFs, openspout for Excel | Pure PHP, no Chromium on a small server. openspout was already locked through Filament and streams rows | Browsershot or `spatie/laravel-pdf` with Chromium (heavy), Laravel Excel (a second spreadsheet stack), Filament queued `ExportAction` (files kept on disk, a second engine, see D69) |
 | ADR-15 | Accepted. The volunteer app resizes on a canvas. The server decodes, re-orients and re-encodes with GD in `PhotoStore` (JPEG or WebP, 1.5 MB), so `intervention/image` is installed and unused (OI-77) | Client-side canvas resize. Intervention Image only for thumbnails | Saves bandwidth. No stale client library | `browser-image-compression` (last published 2023) |
 | ADR-16 | Accepted. The arch tests were written in TB-11 (`tests/Architecture`, ADR-34). Deptrac was not needed | Pest arch tests enforce feature isolation. Deptrac is the fallback | Already in the stack, no extra tool | Deptrac first |
-| ADR-17 | Accepted. Layers one and two (Reverb, database) were built in TB-11. Telegram, web push and email are not built (OI-67) | Notification channels in layers: Reverb, database notifications, then Telegram and web push | Core path needs no outside service | Messenger first |
+| ADR-17 | Accepted. Layers one and two (Reverb, database) were built in TB-11. Telegram was built in SEMS-60 as staff group alerts and a read-only bot, with no channel package (D117 to D119). Web push and email are not built (OI-67) | Notification channels in layers: Reverb, database notifications, then Telegram and web push | Core path needs no outside service | Messenger first |
 | ADR-18 | Accepted. Timing in D29. Built in TB-11 as `sems:release-due`, every minute (ADR-39) | Public release by a minute scheduler and a timestamp | Survives restarts, easy to audit | Two-hour delayed queue job |
 | ADR-19 | **Amended by ADR-23**. Vitest comes with vite-plus as a dependency. Playwright is planned | Pest 5 for PHP, Vitest 5 and Playwright 1.63 for the frontend | Matches stack |  |
 

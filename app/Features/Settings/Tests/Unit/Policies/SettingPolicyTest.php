@@ -20,8 +20,8 @@ it('grants each actor exactly the groups it may edit', function (ActorData $acto
             ->and($policy->view($actor, $group))->toBe($expected, $group->value);
     }
 })->with([
-    'super admin' => [Actors::user(Role::SuperAdmin), ['thresholds' => true, 'flags' => true, 'privacy' => true]],
-    'admin' => [Actors::user(Role::Admin), ['thresholds' => true, 'flags' => true, 'privacy' => true]],
+    'super admin' => [Actors::user(Role::SuperAdmin), ['thresholds' => true, 'flags' => true, 'privacy' => true, 'telegram' => true]],
+    'admin' => [Actors::user(Role::Admin), ['thresholds' => true, 'flags' => true, 'privacy' => true, 'telegram' => true]],
     'organizer' => [Actors::user(Role::Organizer), ['thresholds' => false, 'flags' => false, 'privacy' => true]],
     'tabulator' => [Actors::user(Role::Tabulator), ['thresholds' => false, 'flags' => false, 'privacy' => false]],
     'publication' => [Actors::user(Role::Publication), ['thresholds' => false, 'flags' => false, 'privacy' => false]],
