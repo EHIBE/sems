@@ -8,7 +8,7 @@ You follow results as they are verified and post them first. Your panel is read 
 
 ## Getting in
 
-Sign in at `/publication` with the email and password JPG gave you. You change the password the first time. The panel opens on the **Live feed**. If you open another team's panel, you see a page that says which panel it is, with a button to your own panel.
+Sign in at `/publication` with the email and password JPG gave you. Leave **Remember me** unchecked on a shared computer: closing the browser then signs you out. You change the password the first time. The panel opens on the **Live feed**. If you open another team's panel, you see a page that says which panel it is, with a button to your own panel.
 
 ## The screens
 
