@@ -12,7 +12,7 @@ You score each entry of your round against the criteria SSG set, then lock your 
 2. **Sign in** with your **Judge handle** and **PIN**. SSG gives you both, usually on a printed card. Keep the PIN to yourself.
 3. Read the **privacy notice** and accept it. If the app says it is not available yet, tell SSG.
 
-After five wrong PINs in a row the handle is blocked for 15 minutes. SSG or JPG can reset your PIN or lift the block.
+After five wrong PINs in a row the handle is blocked for 15 minutes. SSG or JPG can reset your PIN or lift the block. A new PIN works at once, even right after a block.
 
 ## The screens
 
@@ -25,7 +25,7 @@ After five wrong PINs in a row the handle is blocked for 15 minutes. SSG or JPG 
 | **Unsent scores** | Scores waiting for a signal. They send by themselves when you are back online |
 | **Account** | Sign out |
 
-On a laptop or a wide window the menu moves from the bottom of the screen to the left side. On the score entry screen your total and the **Next entry** (or review) button stay in view to the right of the criteria. **Lock this round?** is at the end of the review list, as on a phone.
+On a laptop, a tablet or any window 768 px wide or more, the menu moves from the bottom of the screen to the left side. On the score entry screen your total and the **Next entry** (or review) button stay in view to the right of the criteria. **Lock this round?** is at the end of the review list, as on a phone.
 
 ## Scoring
 
@@ -37,7 +37,7 @@ On a laptop or a wide window the menu moves from the bottom of the screen to the
 
 | Problem | What to do |
 |---|---|
-| Your PIN does not work or the handle is blocked | Ask SSG or JPG for a reset, then sign in again. Sign-in for an event closes six hours after its last session ends (at the end of that day plus six hours if the session has no end time), and after that no PIN works |
+| Your PIN does not work or the handle is blocked | Ask SSG or JPG for a reset, then sign in again. Sign-in for an event closes six hours after its last session ends (at the end of that day plus six hours if the session has no end time), and after that no PIN works: the app then says "Your sign-in window for this event has closed. Ask the event staff." |
 | The app cannot connect | Keep scoring. Your scores wait in **Unsent scores** |
 | You cannot score at all | Score on the paper tally. COA enters it with a photo of the tally |
 
