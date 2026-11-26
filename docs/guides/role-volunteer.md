@@ -9,7 +9,7 @@ You send the final ranking of each event you are assigned to, with a photo of th
 ## Getting in
 
 1. Open the volunteer app on your phone (the address COA gives you, ending in `/volunteer`). Add it to your home screen when the phone offers it.
-2. **Sign in** with the username and password COA gave you.
+2. **Sign in** with the username and password COA gave you. Tap the eye button to see the password you typed, and tap it again to hide it.
 3. The first time, the app asks you to **change your password**.
 4. Read the **privacy notice** and accept it. If the app says the notice is not available yet, tell SSG. You cannot go further until SSG has written it.
 
@@ -25,7 +25,7 @@ You send the final ranking of each event you are assigned to, with a photo of th
 | **History** | What you sent, and what COA did with it |
 | **Account** | Your details and sign out |
 
-On a laptop or a wide window the menu moves from the bottom of the screen to the left side, with the same four items. On the result form the ranking is on the left, and the remarks, photos and **Review** button stay in view on the right.
+On a laptop, a tablet or any window 768 px wide or more, the menu moves from the bottom of the screen to the left side, with the same four items. On the result form the ranking is on the left, and the remarks, photos and **Review** button stay in view on the right.
 
 ## Sending a result
 
