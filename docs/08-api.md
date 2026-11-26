@@ -41,7 +41,7 @@ Rate limits (named limiters in `App\Shared\Http\RateLimiters`, values in `config
 | Surface | Limiter | Limit |
 |---|---|---|
 | Login (volunteer and judge) | `sems-login` | 5 per minute per IP and 5 per minute per lowercase username or handle |
-| Judge PIN | `LoginJudgeAction` | 5 consecutive failures per handle, then locked for 15 minutes (900 s). An organizer or an admin can unlock and reset |
+| Judge PIN | `LoginJudgeAction` | 5 consecutive failures per handle, then locked for 15 minutes (900 s). An organizer or an admin can unlock and reset, and a PIN reset also clears the lockout (D121) |
 | Writes | `sems-api-write` | 60 per minute per token hash once the request is authenticated, per IP otherwise (a bearer string that does not authenticate gets no bucket of its own) |
 | Reads | `sems-api-read` | 240 per minute per token hash once the request is authenticated, per IP otherwise |
 | Telegram webhook | `sems-telegram-webhook` (`RateLimiters::TELEGRAM_WEBHOOK`, SEMS-60) | 300 per minute per IP |
@@ -58,8 +58,8 @@ Lockout and enumeration:
 
 1. Failed attempts are counted per handle. For a real handle the counter is persisted in `judges.failed_attempts` and `locked_until`, under a row lock. For an unknown handle the same count is kept in the cache, keyed on a hash of the handle and remembered for 30 days, so it does not decay sooner than the persisted counter of a real handle, which never decays on its own.
 2. After 5 failures the response is the same for real and unknown handles: `429` with `Retry-After` and one generic message. This satisfies FR-ACC-007 (a lockout and an unlock time) and the rule that login failures never reveal whether a handle exists.
-3. A wrong credential always returns the same `401` message, whatever the cause. A handle with no active assignment, and a PIN whose event has already ended, are answered like a wrong PIN. A right PIN whose event has ended does not count toward the lockout and is audited with reason `assignment_expired`, so a judge is never locked out for a right PIN (D53).
-4. A successful login resets the counter. An audit row is written for each failure and for each lockout.
+3. A wrong credential always returns the same `401` message, whatever the cause. A handle with no active assignment is answered like a wrong PIN. A right PIN whose event's sign-in window has ended gets `403` `forbidden` with the `detail` `sign-in-window-closed` (D122); only the holder of the right handle and PIN can reach that answer. It does not count toward the lockout and is audited with reason `assignment_expired`, so a judge is never locked out for a right PIN (D53).
+4. A successful login resets the counter, and so do an unlock and a PIN reset (D121). An audit row is written for each failure and for each lockout.
 
 A lockout can be triggered by someone who knows a handle. An organizer or an admin can unlock a judge, and the limiter also throttles per IP. This is recorded as abuse case AB7 in [17-security.md](17-security.md).
 
@@ -143,7 +143,7 @@ The `type` URI is `{base}/{slug}`. The base is `config('sems.problem_base_url')`
 | ID | `type` slug | Status | When | Extensions |
 |---|---|---|---|---|
 | PT-01 | `unauthenticated` | 401 | Missing, invalid or expired token, or wrong credentials at login. The PWA pauses its queue and asks the owner to sign in again. Idempotency keys stay valid | none |
-| PT-02 | `forbidden` | 403 | Missing ability, wrong role, or a rule refusal. The `detail` is a stable code in these cases: `edit-window-closed`, `password-change-required`. Judged results are refused with a sentence | none |
+| PT-02 | `forbidden` | 403 | Missing ability, wrong role, or a rule refusal. The `detail` is a stable code in these cases: `edit-window-closed`, `password-change-required`, `sign-in-window-closed` (judge login with a right PIN after the sign-in window, D122). Judged results are refused with a sentence | none |
 | PT-03 | `version-conflict` | 409 | `expected_version_number` mismatch, a version already holds the scope, the result is not in a state that allows the change, the event is locked, the edition is closed, a forfeit report is already resolved, or a duplicate request is still in progress | `current` (`version_number`, `state`) when a version is involved, and `retryable` (`false` when retrying cannot help, `true` for an in-progress duplicate) |
 | PT-04 | `idempotency-key-reused` | 422 | Same key with a different payload, actor or route, or the same `client_uuid` with different content | none |
 | PT-05 | `validation-failed` | 422 | Field errors. Also invalid rank order, score out of range, weights not 100, a missing or malformed `Idempotency-Key`, a round that is not ready to lock. The framework's own HTTP exceptions with another 4xx status are rendered here with that status | `errors`, a map of field to messages |
