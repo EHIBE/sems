@@ -263,7 +263,8 @@ The host nginx ends TLS and proxies plain HTTP to the container, which Jenkins p
 | `SEMS_LOCAL_ACCOUNTS_PASSWORD`, `SEMS_SUPERADMIN_PASSWORD` | | Literals, test-only values (D100) |
 | `SEMS_SEED_ON_FIRST_BOOT` | `true` | Literal |
 | `TELEGRAM_AUTHORIZED_USERS` | `artoria_910` | Literal, not a secret (D120) |
-| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` | | Passed through from the Jenkins environment, never committed. While unset the bot is off |
+| `TELEGRAM_BOT_USERNAME` | `SEMSDevBot` | Literal. The test bot, never the production bot |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` | | Literals, test-only values (D100). Once the test server sets its webhook, `sems:telegram:poll` with the same bot stops working on laptops |
 | `BUILD_NUMBER` | The Jenkins build | Derived, tags the image |
 
 The secrets are literals in the `Jenkinsfile`, as the DevOps engineer set it up (D100). Anyone who can read the repository can read them, so they are test-only values and are never reused elsewhere (OI-193). The `sh` blocks are single-quoted and nothing echoes the environment. The post-deployment checklist is in [23-runbook.md](23-runbook.md#test-server).
