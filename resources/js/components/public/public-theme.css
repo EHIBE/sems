@@ -2177,7 +2177,9 @@ html[data-theme='dark']:has(.pub-root),
 }
 
 .pub-nav {
-    position: relative;
+    position: sticky;
+    top: 0;
+    z-index: 9;
     border-bottom: 5px double var(--pub-ink);
 }
 
