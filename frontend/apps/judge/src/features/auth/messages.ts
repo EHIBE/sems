@@ -1,11 +1,19 @@
+import { isSignInWindowClosed } from '@sems/api-client';
 import { describeFailure } from '../../shared/problems';
 import { PIN_LENGTH } from '../../shared/config';
 
 export const SIGN_IN_FAILED = 'The handle or the PIN is not correct.';
 
+export const SIGN_IN_WINDOW_CLOSED =
+    'Your sign-in window for this event has closed. Ask the event staff.';
+
 export const SIGN_IN_INPUT_HINT = `Enter your handle and your ${PIN_LENGTH}-digit PIN.`;
 
 export function describeLoginFailure(error: unknown): string {
+    if (isSignInWindowClosed(error)) {
+        return SIGN_IN_WINDOW_CLOSED;
+    }
+
     const failure = describeFailure(error);
 
     switch (failure.kind) {
