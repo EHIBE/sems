@@ -76,7 +76,7 @@ The system names its roles generically (D55). The NDDU deployment labels them wi
 | Verified | The label TVP and the notifications use for a result in state Approved or Locked. The state name is Approved |
 | Not published | A verified final ranking that the tabulator withheld from publication: Approved or Locked with no `release_at`. It counts for staff and never reaches the public until **Publish now** (D59). Its siblings are **Release at** (scheduled) and **Published** |
 | Unlock (round) | COA reopens a judge's locked round, with a reason. The judge's next edits become the next revision |
-| Unlock (handle) | SSG or JPG clears a PIN lockout on a judge handle |
+| Unlock (handle) | SSG or JPG clears a PIN lockout on a judge handle. A PIN reset clears it too (D121) |
 | Forfeit, disqualified, no show | Entry statuses that earn 0 points and no rank |
 | Tie policy | How points are shared when entries tie: `average`, `share_higher`, `share_lower` |
 | Tie-break rule list | The ordered list SSG sets to separate departments with equal totals. Its first rule, `total_points`, compares the overall score in Percentage mode |
