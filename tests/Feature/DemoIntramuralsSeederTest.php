@@ -315,7 +315,7 @@ it('stores no clear-text password or PIN and lets a staff member, a volunteer an
         ->assertJsonPath('event.name', 'Hiyas ng NDDU: Binibini');
 
     resolve(AuthManager::class)->forgetGuards();
-    postJson('/api/v1/auth/judge/login', ['handle' => 'DMO-VSO-J1', 'pin' => demoSecret($output, 'DMO-VSO-J1')])->assertUnauthorized();
+    postJson('/api/v1/auth/judge/login', ['handle' => 'DMO-VSO-J1', 'pin' => demoSecret($output, 'DMO-VSO-J1')])->assertForbidden()->assertJsonPath('detail', 'sign-in-window-closed');
 });
 
 it('seeds a demo privacy notice when the notice is empty', function (): void {
