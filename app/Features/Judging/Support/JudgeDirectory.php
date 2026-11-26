@@ -10,14 +10,11 @@ use App\Features\Judging\DTOs\JudgeDirectoryRow;
 use App\Features\Judging\Models\Judge;
 use App\Features\Judging\Models\JudgeAssignment;
 use App\Features\Judging\Models\JudgingSetup;
-use App\Shared\Support\Clock;
-use Carbon\CarbonImmutable;
 
 final readonly class JudgeDirectory
 {
     public function __construct(
         private EventCatalog $events,
-        private Clock $clock,
     ) {}
 
     /**
@@ -40,7 +37,6 @@ final readonly class JudgeDirectory
             return [];
         }
 
-        $now = $this->clock->now();
         $needle = mb_strtolower(trim($search));
         $rows = [];
 
@@ -51,7 +47,7 @@ final readonly class JudgeDirectory
                 continue;
             }
 
-            $row = $this->row($assignment, $assignment->judge, $event, $now);
+            $row = $this->row($assignment, $assignment->judge, $event);
 
             if ($this->matches($row, $needle)) {
                 $rows[] = $row;
@@ -91,7 +87,7 @@ final readonly class JudgeDirectory
         return $eventBySetup;
     }
 
-    private function row(JudgeAssignment $assignment, Judge $judge, EventData $event, CarbonImmutable $now): JudgeDirectoryRow
+    private function row(JudgeAssignment $assignment, Judge $judge, EventData $event): JudgeDirectoryRow
     {
         return new JudgeDirectoryRow(
             $assignment->id,
@@ -105,7 +101,6 @@ final readonly class JudgeDirectory
             $assignment->isActive(),
             $judge->failed_attempts,
             $judge->locked_until,
-            $judge->isLockedOut($now),
         );
     }
 }

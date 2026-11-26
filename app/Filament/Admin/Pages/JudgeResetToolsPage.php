@@ -12,13 +12,14 @@ use App\Features\Judging\Support\DisplayTime;
 use App\Features\Judging\Support\JudgeDirectory;
 use App\Filament\Components\Concerns\PanelActor;
 use App\Filament\Components\Infolists\PinCard;
+use App\Filament\Components\Labels\JudgeSeatStatus;
 use App\Filament\Components\Notification\DetailedActionFeedback;
 use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Shared\Authorization\Actor;
 use App\Shared\Core\Problems\ProblemException;
 use App\Shared\Settings\BrandingLabel;
+use App\Shared\Support\Clock;
 use BackedEnum;
-use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
@@ -53,6 +54,8 @@ final class JudgeResetToolsPage extends Page implements HasTable
 
     private JudgeDirectory $directory;
 
+    private Clock $clock;
+
     public static function canAccess(): bool
     {
         $user = Filament::auth()->user();
@@ -60,9 +63,10 @@ final class JudgeResetToolsPage extends Page implements HasTable
         return $user instanceof Actor && Gate::forUser($user)->allows('resetTools', JudgingSetup::class);
     }
 
-    public function boot(JudgeDirectory $directory): void
+    public function boot(JudgeDirectory $directory, Clock $clock): void
     {
         $this->directory = $directory;
+        $this->clock = $clock;
     }
 
     public function mount(): void
@@ -103,14 +107,9 @@ final class JudgeResetToolsPage extends Page implements HasTable
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
-                    ->icon(static fn (string $state): Heroicon => $state === 'Active' ? Heroicon::OutlinedCheckCircle : Heroicon::OutlinedUserMinus)
-                    ->color(static fn (string $state): string => $state === 'Active' ? 'success' : 'gray'),
-                TextColumn::make('account')
-                    ->label('Account')
-                    ->badge()
-                    ->icon(static fn (string $state): Heroicon => $state === 'Open' ? Heroicon::OutlinedLockOpen : Heroicon::OutlinedLockClosed)
-                    ->color(static fn (string $state): string => $state === 'Open' ? 'gray' : 'danger')
-                    ->tooltip('Locked out after too many wrong PINs. Unlock it here or reset the PIN.'),
+                    ->icon(fn (mixed $record): Heroicon => $this->seatStatusOf($record)->icon())
+                    ->color(fn (mixed $record): string => $this->seatStatusOf($record)->color())
+                    ->tooltip('Wrong PINs from any device count. Five in a row lock the judge out for 15 minutes. Unlock it here or reset the PIN.'),
             ])
             ->recordActions([$this->resetPinAction(), $this->unlockAccountAction()])
             ->paginated([25, 50, 100])
@@ -190,6 +189,7 @@ final class JudgeResetToolsPage extends Page implements HasTable
     private function record(JudgeDirectoryRow $row): array
     {
         $timezone = DisplayTime::timezone();
+        $now = $this->clock->now();
 
         return [
             'assignment_id' => $row->assignmentId,
@@ -199,21 +199,16 @@ final class JudgeResetToolsPage extends Page implements HasTable
             'affiliation' => $row->affiliation,
             'event' => $row->eventName,
             'pin_issued_at' => $row->pinIssuedAt->setTimezone($timezone)->format('j M Y H:i'),
-            'status' => $row->isActive ? 'Active' : 'Removed',
-            'account' => $this->accountState($row, $timezone),
+            'status' => JudgeSeatStatus::label($row->isActive, $row->failedAttempts, $row->lockedUntil, $now),
+            'seat_status' => JudgeSeatStatus::of($row->isActive, $row->failedAttempts, $row->lockedUntil, $now)->value,
             'is_active' => $row->isActive,
             'has_lockout_state' => $row->hasLockoutState(),
         ];
     }
 
-    private function accountState(JudgeDirectoryRow $row, string $timezone): string
+    private function seatStatusOf(mixed $record): JudgeSeatStatus
     {
-        return match (true) {
-            $row->isLockedOut => 'Locked out until '.($row->lockedUntil?->setTimezone($timezone)->format('j M Y H:i') ?? ''),
-            $row->failedAttempts > 0 => 'Failed attempts: '.$row->failedAttempts,
-            $row->lockedUntil instanceof CarbonImmutable => 'Lockout expired',
-            default => 'Open',
-        };
+        return JudgeSeatStatus::tryFrom($this->textOf($record, 'seat_status')) ?? JudgeSeatStatus::Active;
     }
 
     private function idOf(mixed $record, string $key): int

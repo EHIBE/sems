@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Features\Judging\Actions\LoginJudgeAction;
+use App\Features\Judging\DTOs\LoginJudgeData;
+use App\Features\Judging\Exceptions\InvalidCredentialsException;
 use App\Features\Judging\Models\Judge;
 use App\Features\Judging\Models\JudgeAssignment;
 use App\Features\Judging\Models\JudgingSetup;
@@ -9,6 +12,7 @@ use App\Features\Judging\Tests\Support\AuditRows;
 use App\Features\Judging\Tests\Support\JudgingPageUsers;
 use App\Features\Judging\Tests\Support\JudgingWorld;
 use App\Features\Judging\Tests\Support\Scene;
+use App\Features\Submissions\Tests\Support\QueryCounter;
 use App\Filament\Organizer\Resources\JudgingSetups\Pages\EditJudgingSetup;
 use App\Filament\Organizer\Resources\JudgingSetups\RelationManagers\JudgesRelationManager;
 use Carbon\CarbonImmutable;
@@ -19,6 +23,7 @@ use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\PersonalAccessToken;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
+use Tests\Support\Thrown;
 
 use function Pest\Laravel\actingAs;
 
@@ -66,6 +71,48 @@ it('lists the judges of the event with their handle, name, affiliation and state
         ->assertSee('Cultural office')
         ->assertSee('Removed')
         ->assertSee('Active');
+});
+
+it('shows failed attempts, the lockout and an expired lock in one status badge', function (): void {
+    $scene = JudgingWorld::scene(judges: 4);
+    Judge::query()->whereKey($scene->seat(0)->judgeId)->update(['failed_attempts' => 1]);
+    Judge::query()->whereKey($scene->seat(1)->judgeId)->update(['failed_attempts' => 5, 'locked_until' => '2026-12-14 06:10:00']);
+    Judge::query()->whereKey($scene->seat(2)->judgeId)->update(['failed_attempts' => 5, 'locked_until' => '2026-12-14 05:00:00']);
+    actingAs(JudgingPageUsers::with('organizer'));
+
+    judgingJudgesManager($scene)
+        ->assertSee('Failed attempts 1 of 5')
+        ->assertSee('Locked out until 14:10 (10 min left)')
+        ->assertDontSee('Failed attempts 5 of 5');
+});
+
+it('shows a wrong pin from another device on the next poll without a reload', function (): void {
+    $scene = JudgingWorld::scene(judges: 1);
+    $seat = $scene->seat();
+    actingAs(JudgingPageUsers::with('organizer'));
+
+    $component = judgingJudgesManager($scene)->assertSee('Active')->assertDontSee('Failed attempts');
+
+    Thrown::by(fn () => resolve(LoginJudgeAction::class)->execute(new LoginJudgeData($seat->handle, '000000')), InvalidCredentialsException::class);
+    $component->call('$refresh')->assertSee('Failed attempts 1 of 5');
+
+    for ($attempt = 2; $attempt <= LoginJudgeAction::MAX_FAILURES; $attempt++) {
+        Thrown::by(fn () => resolve(LoginJudgeAction::class)->execute(new LoginJudgeData($seat->handle, '000000')), Throwable::class);
+    }
+
+    $component->call('$refresh')->assertSee('Locked out until 14:15 (15 min left)');
+});
+
+it('renders the judges with the same number of queries whatever their count', function (): void {
+    $few = JudgingWorld::scene(judges: 2);
+    $many = JudgingWorld::scene(judges: 12, handlePrefix: 'MNY');
+    actingAs(JudgingPageUsers::with('organizer'));
+    judgingJudgesManager($few);
+
+    $fewQueries = QueryCounter::during(fn () => judgingJudgesManager($few)->call('$refresh'));
+    $manyQueries = QueryCounter::during(fn () => judgingJudgesManager($many)->call('$refresh'));
+
+    expect($manyQueries)->toBe($fewQueries);
 });
 
 it('assigns a judge, shows the pin card once and stores only the hash', function (): void {

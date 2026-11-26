@@ -20,7 +20,6 @@ final readonly class JudgeDirectoryRow
         public bool $isActive,
         public int $failedAttempts,
         public ?CarbonImmutable $lockedUntil,
-        public bool $isLockedOut,
     ) {}
 
     public function hasLockoutState(): bool

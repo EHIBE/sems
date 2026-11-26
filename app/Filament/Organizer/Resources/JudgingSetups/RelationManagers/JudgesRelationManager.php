@@ -15,6 +15,7 @@ use App\Features\Judging\Models\JudgingSetup;
 use App\Features\Judging\Support\DisplayTime;
 use App\Filament\Components\Concerns\PanelActor;
 use App\Filament\Components\Infolists\PinCard;
+use App\Filament\Components\Labels\JudgeSeatStatus;
 use App\Filament\Components\Notification\DetailedActionFeedback;
 use App\Shared\Authorization\Actor;
 use App\Shared\Core\Problems\ProblemException;
@@ -40,7 +41,7 @@ final class JudgesRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(static fn (Builder $query): Builder => $query->with('judge'))
+            ->modifyQueryUsing(static fn (Builder $query): Builder => $query->with('judge:id,handle,name,affiliation,failed_attempts,locked_until'))
             ->recordTitleAttribute('id')
             ->columns([
                 TextColumn::make('judge.handle')
@@ -61,16 +62,10 @@ final class JudgesRelationManager extends RelationManager
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
-                    ->state(static fn (JudgeAssignment $record): string => $record->isActive() ? 'Active' : 'Removed')
-                    ->icon(static fn (string $state): Heroicon => $state === 'Active' ? Heroicon::OutlinedCheckCircle : Heroicon::OutlinedUserMinus)
-                    ->color(static fn (string $state): string => $state === 'Active' ? 'success' : 'gray'),
-                TextColumn::make('account')
-                    ->label('Account')
-                    ->state(fn (JudgeAssignment $record): string => $this->accountState($record))
-                    ->badge()
-                    ->icon(static fn (string $state): Heroicon => $state === 'Open' ? Heroicon::OutlinedLockOpen : Heroicon::OutlinedLockClosed)
-                    ->tooltip('Locked out after too many wrong PINs')
-                    ->color(static fn (string $state): string => $state === 'Open' ? 'gray' : 'danger'),
+                    ->state(static fn (JudgeAssignment $record, Clock $clock): string => JudgeSeatStatus::label($record->isActive(), $record->judge->failed_attempts, $record->judge->locked_until, $clock->now()))
+                    ->icon(static fn (JudgeAssignment $record, Clock $clock): Heroicon => self::seatStatus($record, $clock)->icon())
+                    ->color(static fn (JudgeAssignment $record, Clock $clock): string => self::seatStatus($record, $clock)->color())
+                    ->tooltip('Wrong PINs from any device count. Five in a row lock the judge out for 15 minutes.'),
             ])
             ->defaultSort('id')
             ->defaultPaginationPageOption(25)
@@ -209,15 +204,9 @@ final class JudgesRelationManager extends RelationManager
         return $record->judge->failed_attempts > 0 || $record->judge->locked_until !== null;
     }
 
-    private function accountState(JudgeAssignment $record): string
+    private static function seatStatus(JudgeAssignment $record, Clock $clock): JudgeSeatStatus
     {
-        $judge = $record->judge;
-
-        return match (true) {
-            $judge->isLockedOut(resolve(Clock::class)->now()) => 'Locked out',
-            $judge->failed_attempts > 0 => 'Failed attempts: '.$judge->failed_attempts,
-            default => 'Open',
-        };
+        return JudgeSeatStatus::of($record->isActive(), $record->judge->failed_attempts, $record->judge->locked_until, $clock->now());
     }
 
     private function canManage(): bool

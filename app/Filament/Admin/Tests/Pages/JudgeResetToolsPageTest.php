@@ -117,12 +117,11 @@ it('lists every judge of the current edition with the event and the account stat
         ->assertOk()
         ->assertSee(['HYS-J01', 'HYS-J02', 'HYS-J03', 'HYS-J04', 'HYS-J05', 'Judge 1', 'Judge 5', 'Cultural office'])
         ->assertSee(JudgingWorld::eventName($scene))
-        ->assertSee('Locked out until 14 Dec 2026 14:10')
-        ->assertSee('Failed attempts: 2')
-        ->assertSee('Lockout expired')
+        ->assertSee('Locked out until 14:10 (10 min left)')
+        ->assertSee('Failed attempts 2 of 5')
         ->assertSee('Removed')
         ->assertSee('Active')
-        ->assertSee('Open')
+        ->assertDontSee('Lockout expired')
         ->assertDontSee('REH-J01')
         ->assertDontSee(JudgingWorld::eventName($rehearsal));
 });
@@ -231,7 +230,7 @@ it('resets a pin, shows it once in a modal and keeps it out of storage', functio
     expect($rows[0]['actor_id'])->toBe($admin->toActorData()->id);
     expect($rows[0]['subject_id'])->toBe($seat->assignmentId);
     expect($rows[0]['edition_id'])->toBe($scene->editionId);
-    expect(CanonicalJson::of($rows[0]['after']))->toBe(CanonicalJson::of(['judge_id' => $seat->judgeId, 'handle' => $seat->handle, 'event_id' => $scene->eventId]));
+    expect(CanonicalJson::of($rows[0]['after']))->toBe(CanonicalJson::of(['judge_id' => $seat->judgeId, 'handle' => $seat->handle, 'event_id' => $scene->eventId, 'lockout_cleared' => false]));
 
     $component->unmountAction();
     $component->assertDontSee($pin);
