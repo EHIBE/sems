@@ -42,6 +42,7 @@ final class JudgesRelationManager extends RelationManager
     {
         return $table
             ->modifyQueryUsing(static fn (Builder $query): Builder => $query->with('judge:id,handle,name,affiliation,failed_attempts,locked_until'))
+            ->poll('5s')
             ->recordTitleAttribute('id')
             ->columns([
                 TextColumn::make('judge.handle')

@@ -111,6 +111,7 @@ final class JudgeResetToolsPage extends Page implements HasTable
                     ->color(fn (mixed $record): string => $this->seatStatusOf($record)->color())
                     ->tooltip('Wrong PINs from any device count. Five in a row lock the judge out for 15 minutes. Unlock it here or reset the PIN.'),
             ])
+            ->poll('5s')
             ->recordActions([$this->resetPinAction(), $this->unlockAccountAction()])
             ->paginated([25, 50, 100])
             ->defaultPaginationPageOption(25)

@@ -73,17 +73,19 @@ it('lists the judges of the event with their handle, name, affiliation and state
         ->assertSee('Active');
 });
 
-it('shows failed attempts, the lockout and an expired lock in one status badge', function (): void {
+it('shows failed attempts, the lockout and an expired lock in one status badge that polls every five seconds', function (): void {
     $scene = JudgingWorld::scene(judges: 4);
     Judge::query()->whereKey($scene->seat(0)->judgeId)->update(['failed_attempts' => 1]);
     Judge::query()->whereKey($scene->seat(1)->judgeId)->update(['failed_attempts' => 5, 'locked_until' => '2026-12-14 06:10:00']);
     Judge::query()->whereKey($scene->seat(2)->judgeId)->update(['failed_attempts' => 5, 'locked_until' => '2026-12-14 05:00:00']);
     actingAs(JudgingPageUsers::with('organizer'));
 
-    judgingJudgesManager($scene)
+    $component = judgingJudgesManager($scene)
         ->assertSee('Failed attempts 1 of 5')
         ->assertSee('Locked out until 14:10 (10 min left)')
         ->assertDontSee('Failed attempts 5 of 5');
+
+    expect($component->instance()->getTable()->getPollingInterval())->toBe('5s');
 });
 
 it('shows a wrong pin from another device on the next poll without a reload', function (): void {

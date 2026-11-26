@@ -124,6 +124,8 @@ it('lists every judge of the current edition with the event and the account stat
         ->assertDontSee('Lockout expired')
         ->assertDontSee('REH-J01')
         ->assertDontSee(JudgingWorld::eventName($rehearsal));
+
+    expect(judgeToolsPage()->instance()->getTable()->getPollingInterval())->toBe('5s');
 });
 
 it('shows a judge once for each event the judge is assigned to', function (): void {
