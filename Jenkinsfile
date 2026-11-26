@@ -38,8 +38,10 @@ pipeline {
         SEMS_SUPERADMIN_PASSWORD     = 'iamderick'
         SEMS_SEED_ON_FIRST_BOOT      = 'true'
 
-        // Not a secret. TELEGRAM_BOT_TOKEN, TELEGRAM_BOT_USERNAME and TELEGRAM_WEBHOOK_SECRET
-        // are never committed: set them in Jenkins. While unset the bot stays off.
+        // Test-only bot, like the other secrets here (D100). Rotate it in BotFather if it leaks.
+        TELEGRAM_BOT_TOKEN           = '8853783304:AAGrdqa7bd2DD5N0flSMspSVv3EXB6hDGX0'
+        TELEGRAM_BOT_USERNAME        = 'SEMSDevBot'
+        TELEGRAM_WEBHOOK_SECRET      = '2a52afef1d5d27acad7eb0c8975e3387873cf364cfa0b0b9235f95ee7786b893'
         TELEGRAM_AUTHORIZED_USERS    = 'artoria_910'
     }
 
