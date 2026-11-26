@@ -7,6 +7,7 @@ namespace App\Features\Judging\Actions;
 use App\Features\Judging\Exceptions\NotFoundException;
 use App\Features\Judging\Models\Judge;
 use App\Features\Judging\Policies\JudgingAccess;
+use App\Features\Judging\Support\JudgeLockout;
 use App\Features\Judging\Support\JudgingAuthorizer;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditEntryData;
@@ -21,6 +22,7 @@ final readonly class UnlockJudgeAccountAction
 {
     public function __construct(
         private JudgingAuthorizer $authorizer,
+        private JudgeLockout $lockout,
         private AuditRecorder $audit,
         private ConnectionInterface $database,
     ) {}
@@ -42,18 +44,11 @@ final readonly class UnlockJudgeAccountAction
     {
         $judge = Judge::query()->lockForUpdate()->find($judgeId) ?? throw NotFoundException::for('judge');
 
-        if ($judge->failed_attempts === 0 && $judge->locked_until === null) {
+        $before = $this->lockout->clear($judge);
+
+        if ($before === null) {
             return false;
         }
-
-        $before = [
-            'failed_attempts' => $judge->failed_attempts,
-            'locked_until' => $judge->locked_until?->utc()->toIso8601String(),
-        ];
-
-        $judge->failed_attempts = 0;
-        $judge->locked_until = null;
-        $judge->save();
 
         $this->audit->execute(new AuditEntryData(
             action: AuditAction::AccountUpdated,
