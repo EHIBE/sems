@@ -20,7 +20,7 @@ Sign in at `/organizer` with the email and password JPG gave you. You change the
 | Events | **Events** | Each event with its **Entries**, **Points table** and **Sessions** tabs, and an optional release delay override |
 | Events | **Rounds** | Rounds inside an event |
 | Events | **Sessions calendar** | The schedule |
-| Judging | **Judging setup** | Method, criteria, weights and scale per judged event, and the **Judges** tab |
+| Judging | **Judging setup** | Method, criteria, weights and scale per judged event, and the **Judges** tab. Its **Status** shows Active, Failed attempts N of 5, Locked out until a time, or Removed, and refreshes every 5 seconds |
 | Judging | **Judging progress** | Which judges have locked. **Request unlock** asks COA to unlock a judge |
 | Judging | **Unlock requests** | The requests you made and COA's answers |
 | Directory | **Teams**, **Categories**, **Venues** | Reference data. A team is a department. A saved change to a team's names or colours, or to a category name, shows at once on every staff screen and on the public page |
@@ -77,7 +77,7 @@ When you save a change to a team's code, name, squad name (for example "Red Lion
 
 - Watch **Awaiting results** and the **Result monitor**.
 - Announce corrections when COA reopens a result.
-- Reset a judge's PIN from **Judging setup** when a judge is locked out. The PIN card says until when the judge can sign in. If it says sign-in has ended, the event is over and the new PIN cannot sign in.
+- Reset a judge's PIN from **Judging setup** when a judge is locked out. The reset also lifts the block, so the new PIN works at once. The PIN card says until when the judge can sign in. If it says sign-in has ended, the event is over and the new PIN cannot sign in.
 - Nobody changes standings by hand. If something looks wrong, tell COA.
 
 ## Closing the edition
