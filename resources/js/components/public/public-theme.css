@@ -41,9 +41,14 @@
 }
 
 html:has(.pub-root) {
+    --pub-nav-height: 4rem;
     background: var(--pub-ground);
     scrollbar-color: var(--sems-border) var(--pub-ground);
     scroll-padding-top: 1rem;
+}
+
+html:has(.pub-nav) {
+    scroll-padding-top: calc(var(--pub-nav-height) + 5px + 1rem);
 }
 
 html:has(.pub-root),
@@ -221,7 +226,7 @@ html[data-theme='dark']:has(.pub-root),
     flex-wrap: wrap;
     align-items: center;
     gap: 0 1rem;
-    min-height: 4rem;
+    min-height: var(--pub-nav-height);
 }
 
 .pub-brand {
