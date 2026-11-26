@@ -10,7 +10,10 @@ use App\Shared\Settings\SettingKey;
 use App\Shared\Settings\SettingsReader;
 use Database\Seeders\BrandingSeeder;
 use Filament\Facades\Filament;
+use Illuminate\Auth\SessionGuard;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -80,6 +83,29 @@ it('signs in an active user of the panel', function (StaffPanel $panel): void {
 
     assertAuthenticatedAs($user);
 })->with(StaffPanel::cases());
+
+it('gives the panel a session cookie that ends when the browser closes', function (StaffPanel $panel): void {
+    $sessionCookie = config('session.cookie');
+    $cookie = get('/'.$panel->value.'/login')->assertOk()->getCookie(is_string($sessionCookie) ? $sessionCookie : '', false);
+
+    expect($cookie?->getExpiresTime())->toBe(0);
+})->with(StaffPanel::cases());
+
+it('sets the remember cookie only when Remember me is checked', function (bool $remember): void {
+    $user = staffFor(StaffPanel::Tabulator);
+    Filament::setCurrentPanel(StaffPanel::Tabulator->value);
+
+    Livewire::test(SemsLogin::class)
+        ->set('data.email', $user->email)
+        ->set('data.password', 'password')
+        ->set('data.remember', $remember)
+        ->call('authenticate')
+        ->assertRedirect(Filament::getPanel(StaffPanel::Tabulator->value)->getUrl());
+
+    $guard = Auth::guard('web');
+
+    expect($guard instanceof SessionGuard && Cookie::hasQueued($guard->getRecallerName()))->toBe($remember);
+})->with(['unchecked' => false, 'checked' => true]);
 
 it('answers a wrong password and an unknown email with the same message', function (): void {
     $user = staffFor(StaffPanel::Tabulator);
