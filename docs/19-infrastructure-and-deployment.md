@@ -25,7 +25,7 @@ The target is a **university server** with a **VPS fallback** (D20, ADR-22). Lar
 | INF-06 | Secrets live only in the server `.env` and are rotated after the event. The Jenkins test server is the exception: its secrets are literals in the `Jenkinsfile` (D100, OI-193) |
 | INF-07 | A database restore point is taken before every migration on a deploy. `deploy.sh` runs `backup:run --only-db --disable-notifications --isolated` from the currently live release before it migrates, so the very first deploy has none |
 | INF-08 | The release artefact excludes dev dependencies and every `Tests` folder under `app/`. `deploy.sh` runs `composer install --no-dev` and then removes the feature and panel test folders |
-| INF-09 | Production sets `APP_DEBUG=false`. The session cookie is Secure by default when `APP_ENV` is `production` (`config/session.php`), and `SESSION_SECURE_COOKIE=true` in the server `.env` says it outright |
+| INF-09 | Production sets `APP_DEBUG=false`. The session cookie is Secure by default when `APP_ENV` is `production` (`config/session.php`), and `SESSION_SECURE_COOKIE=true` in the server `.env` says it outright. The session cookie ends when the browser closes (`SESSION_EXPIRE_ON_CLOSE=true`, D125) |
 | INF-10 | No deploys from the code freeze (Nov 27) except fixes approved by COA and the SSG liaison |
 
 ## Workload model
@@ -257,7 +257,7 @@ The host nginx ends TLS and proxies plain HTTP to the container, which Jenkins p
 | `LOG_CHANNEL`, `LOG_LEVEL` | `stack`, `info` | Literal |
 | `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_FOREIGN_KEYS` | `mysql`, `host.docker.internal`, `3306`, `sems-db-testing`, `laravel`, `true` | Literal. MySQL runs on the host |
 | `DB_PASSWORD` | | Literal, a test-only value (D100) |
-| `SESSION_DRIVER`, `SESSION_SECURE_COOKIE` | `database`, `true` | Literal |
+| `SESSION_DRIVER`, `SESSION_SECURE_COOKIE`, `SESSION_EXPIRE_ON_CLOSE` | `database`, `true`, `true` | Literal |
 | `CACHE_STORE`, `QUEUE_CONNECTION`, `FILESYSTEM_DISK` | `database`, `database`, `local` | Literal |
 | `BROADCAST_CONNECTION`, `MAIL_MAILER` | `log`, `log` | Literal. Live updates are off (OI-194) |
 | `SEMS_LOCAL_ACCOUNTS_PASSWORD`, `SEMS_SUPERADMIN_PASSWORD` | | Literals, test-only values (D100) |
@@ -281,7 +281,7 @@ Placeholders only. Values are never committed, and `env()` is read only inside `
 | Problem types | `SEMS_PROBLEM_BASE_URL` | In `.env.example`, a placeholder URL (OI-26) |
 | Database | `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | In `.env.example` |
 | Proxies | `TRUSTED_PROXIES` | In `.env.example`, empty, which trusts nobody. A comma list of addresses or CIDRs read by `config/trustedproxy.php`. Set it to the reverse proxy's address when a proxy in front of PHP ends TLS (D98). The bare-metal `deploy/nginx/sems.conf` ends TLS itself and needs none |
-| Session | `SESSION_SECURE_COOKIE=true` in production, `APP_DEBUG=false` | `.env.example` carries the local values (`false` for the cookie flag, `true` for debug). `config/session.php` defaults the cookie to Secure when `APP_ENV` is `production`. Production sets both (INF-09) |
+| Session | `SESSION_SECURE_COOKIE=true` in production, `SESSION_EXPIRE_ON_CLOSE=true` everywhere (D125), `APP_DEBUG=false` | `.env.example` carries the local values (`false` for the cookie flag, `true` for expire on close, `true` for debug). `config/session.php` defaults expire on close to `true`. `config/session.php` defaults the cookie to Secure when `APP_ENV` is `production`. Production sets both (INF-09) |
 | Telegram (SEMS-60, D119, D120) | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`, `TELEGRAM_AUTHORIZED_USERS`, read by `config/services.php` (`services.telegram.token`, `username`, `webhook_secret`, `authorized_users`) | In `.env.example`, empty. Set them in the server `.env` only and rotate the token after the event (INF-06). The webhook needs `APP_URL` on public HTTPS (Telegram allows ports 443, 80, 88 and 8443). The group chat ids are settings, not keys (D117) |
 | Web push (R2) | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Planned, not added |
 | Error tracking | Sentry DSN | Planned, not added |
