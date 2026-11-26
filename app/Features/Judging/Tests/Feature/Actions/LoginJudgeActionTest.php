@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Features\Judging\Actions\LoginJudgeAction;
 use App\Features\Judging\Actions\UnlockJudgeAccountAction;
 use App\Features\Judging\DTOs\LoginJudgeData;
+use App\Features\Judging\Exceptions\ForbiddenException;
 use App\Features\Judging\Exceptions\InvalidCredentialsException;
 use App\Features\Judging\Exceptions\JudgeLockedOutException;
 use App\Features\Judging\Models\Judge;
@@ -112,14 +113,15 @@ it('expires the token at the end of the login day plus six hours when the event 
     expect($issued->expiresAt->utc()->toIso8601String())->toBe('2026-12-14T21:59:59+00:00');
 });
 
-it('refuses a correct pin for an event that ended more than six hours ago like any wrong credential', function (): void {
+it('refuses a correct pin for an event that ended more than six hours ago with the sign-in window closed problem', function (): void {
     $scene = JudgingWorld::scene();
     $seat = $scene->seat();
     JudgingWorld::freezeClock('2026-12-14 16:00:01');
 
-    $exception = Thrown::by(fn () => resolve(LoginJudgeAction::class)->execute(judgingLogin($seat->handle, $seat->pin)), InvalidCredentialsException::class);
+    $exception = Thrown::by(fn () => resolve(LoginJudgeAction::class)->execute(judgingLogin($seat->handle, $seat->pin)), ForbiddenException::class);
 
-    expect($exception->problemType())->toBe(ProblemType::Unauthenticated);
+    expect($exception->problemType())->toBe(ProblemType::Forbidden);
+    expect($exception->problemDetail())->toBe(ForbiddenException::SIGN_IN_WINDOW_CLOSED);
     expect(PersonalAccessToken::query()->count())->toBe(0);
 });
 
@@ -131,7 +133,7 @@ it('never counts a correct pin for an ended event toward the lockout and audits 
     $kinds = judgingFailures($scene, $seat->handle, 6, $seat->pin);
     $wrong = Thrown::by(fn () => resolve(LoginJudgeAction::class)->execute(judgingLogin($seat->handle, '999999')), InvalidCredentialsException::class);
 
-    expect($kinds)->toBe(array_fill(0, 6, InvalidCredentialsException::class));
+    expect($kinds)->toBe(array_fill(0, 6, ForbiddenException::class));
     expect($wrong->problemDetail())->toBe('The credentials are invalid.');
 
     $judge = Judge::query()->findOrFail($seat->judgeId);

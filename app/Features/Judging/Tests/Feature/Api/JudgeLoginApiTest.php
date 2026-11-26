@@ -67,6 +67,25 @@ it('answers a wrong pin and an unknown handle with the same 401 problem', functi
     ]);
 });
 
+it('answers a correct pin after the sign-in window with the 403 sign-in-window-closed problem and a wrong pin with the generic 401', function (): void {
+    $scene = JudgingWorld::scene();
+    $seat = $scene->seat();
+    JudgingWorld::freezeClock('2026-12-14 16:00:01');
+
+    $closed = JudgeApi::json('POST', judgingLoginUrl(), null, ['handle' => $seat->handle, 'pin' => $seat->pin]);
+    $wrong = JudgeApi::json('POST', judgingLoginUrl(), null, ['handle' => $seat->handle, 'pin' => '999999']);
+
+    $closed->assertForbidden()->assertHeader('Content-Type', 'application/problem+json');
+    expect(JudgeApi::body($closed))->toBe([
+        'type' => 'https://sems.example/problems/forbidden',
+        'title' => 'Forbidden',
+        'status' => 403,
+        'detail' => 'sign-in-window-closed',
+    ]);
+    $wrong->assertUnauthorized();
+    expect(PersonalAccessToken::query()->count())->toBe(0);
+});
+
 it('locks a real handle after five failures with a 429 problem and the seconds to wait', function (): void {
     $scene = JudgingWorld::scene();
     $seat = $scene->seat();

@@ -6,6 +6,7 @@ namespace App\Features\Judging\Actions;
 
 use App\Features\Judging\DTOs\IssuedJudgeTokenData;
 use App\Features\Judging\DTOs\LoginJudgeData;
+use App\Features\Judging\Exceptions\ForbiddenException;
 use App\Features\Judging\Exceptions\InvalidCredentialsException;
 use App\Features\Judging\Exceptions\JudgeLockedOutException;
 use App\Features\Judging\Models\Judge;
@@ -48,9 +49,9 @@ final readonly class LoginJudgeAction
         $handle = mb_strtoupper(trim($data->handle));
         $judge = $handle === '' ? null : Judge::query()->where('handle', $handle)->first();
 
-        /** @var IssuedJudgeTokenData|InvalidCredentialsException|JudgeLockedOutException $outcome */
+        /** @var IssuedJudgeTokenData|ForbiddenException|InvalidCredentialsException|JudgeLockedOutException $outcome */
         $outcome = $this->database->transaction(
-            fn (): IssuedJudgeTokenData|InvalidCredentialsException|JudgeLockedOutException => $judge instanceof Judge
+            fn (): IssuedJudgeTokenData|ForbiddenException|InvalidCredentialsException|JudgeLockedOutException => $judge instanceof Judge
                 ? $this->attempt($judge->id, $data->pin)
                 : $this->attemptUnknown($handle, $data->pin),
         );
@@ -62,7 +63,7 @@ final readonly class LoginJudgeAction
         throw $outcome;
     }
 
-    private function attempt(int $judgeId, string $pin): IssuedJudgeTokenData|InvalidCredentialsException|JudgeLockedOutException
+    private function attempt(int $judgeId, string $pin): IssuedJudgeTokenData|ForbiddenException|InvalidCredentialsException|JudgeLockedOutException
     {
         $judge = Judge::query()->lockForUpdate()->findOrFail($judgeId);
         $now = $this->clock->now();
@@ -86,7 +87,7 @@ final readonly class LoginJudgeAction
             $judge->save();
             $this->recordFailure($judge, 'assignment_expired');
 
-            return new InvalidCredentialsException;
+            return ForbiddenException::signInWindowClosed();
         }
 
         $judge->failed_attempts = 0;
