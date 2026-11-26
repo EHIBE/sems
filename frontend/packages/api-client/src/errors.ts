@@ -45,6 +45,7 @@ export type NetworkFailure = 'timeout' | 'network';
 
 export const EDIT_WINDOW_CLOSED = 'edit-window-closed';
 export const PASSWORD_CHANGE_REQUIRED = 'password-change-required';
+export const SIGN_IN_WINDOW_CLOSED = 'sign-in-window-closed';
 
 const RETRYABLE_STATUSES: ReadonlySet<number> = new Set([
     408, 425, 429, 500, 502, 503, 504,
@@ -282,6 +283,14 @@ export function isEditWindowClosed(error: unknown): error is ProblemError {
         error instanceof ProblemError &&
         error.status === 403 &&
         error.detail === EDIT_WINDOW_CLOSED
+    );
+}
+
+export function isSignInWindowClosed(error: unknown): error is ProblemError {
+    return (
+        error instanceof ProblemError &&
+        error.status === 403 &&
+        error.detail === SIGN_IN_WINDOW_CLOSED
     );
 }
 
