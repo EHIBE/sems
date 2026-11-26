@@ -37,6 +37,8 @@ describe('login screen (SC-VOL-01)', () => {
         expect(html).toContain('autocomplete="username"');
         expect(html).toContain('autocomplete="current-password"');
         expect(html).toContain('type="password"');
+        expect(html).toContain('aria-label="Show password"');
+        expect(html).toContain('aria-pressed="false"');
         expect(clean(html)).toMatch(/<label[^>]*>Username/);
         expect(clean(html)).toMatch(/<label[^>]*>Password/);
         expect(html).toContain('<h1');
@@ -184,6 +186,7 @@ describe('forced password change (FR-ACC-008)', () => {
         expect(html).toContain('data-met="false"');
         expect(html).toContain('(not yet)');
         expect(html).toContain('autocomplete="new-password"');
+        expect(html.match(/aria-label="Show password"/g)).toHaveLength(3);
         expect(isDisabled(html, 'Save new password')).toBe(true);
     });
 

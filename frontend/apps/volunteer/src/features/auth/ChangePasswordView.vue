@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Alert, Button, FormField, Input } from '@sems/ui';
+import { Alert, Button, FormField, PasswordInput } from '@sems/ui';
 import { Check, Circle } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
@@ -70,9 +70,8 @@ async function submit(): Promise<void> {
                 :error="errors.current"
                 required
             >
-                <Input
+                <PasswordInput
                     v-model="current"
-                    type="password"
                     autocomplete="current-password"
                     name="current_password"
                     required
@@ -80,9 +79,8 @@ async function submit(): Promise<void> {
             </FormField>
 
             <FormField label="New password" :error="errors.password" required>
-                <Input
+                <PasswordInput
                     v-model="next"
-                    type="password"
                     autocomplete="new-password"
                     name="password"
                     required
@@ -122,9 +120,8 @@ async function submit(): Promise<void> {
                 :error="mismatch"
                 required
             >
-                <Input
+                <PasswordInput
                     v-model="confirmation"
-                    type="password"
                     autocomplete="new-password"
                     name="password_confirmation"
                     required
