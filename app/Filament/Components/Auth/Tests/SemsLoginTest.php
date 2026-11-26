@@ -10,7 +10,6 @@ use App\Shared\Settings\SettingKey;
 use App\Shared\Settings\SettingsReader;
 use Database\Seeders\BrandingSeeder;
 use Filament\Facades\Filament;
-use Illuminate\Auth\SessionGuard;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cookie;
@@ -102,9 +101,7 @@ it('sets the remember cookie only when Remember me is checked', function (bool $
         ->call('authenticate')
         ->assertRedirect(Filament::getPanel(StaffPanel::Tabulator->value)->getUrl());
 
-    $guard = Auth::guard('web');
-
-    expect($guard instanceof SessionGuard && Cookie::hasQueued($guard->getRecallerName()))->toBe($remember);
+    expect(Cookie::hasQueued(Auth::guard('web')->getRecallerName()))->toBe($remember);
 })->with(['unchecked' => false, 'checked' => true]);
 
 it('answers a wrong password and an unknown email with the same message', function (): void {
