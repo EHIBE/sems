@@ -23,12 +23,12 @@ Priority labels: **M** = MVP, **R2** = Release 2, **S** = Stretch. Detail for da
 | FR-ACC-004 | Panel access is decided by role in `canAccessPanel`. Roles: `super_admin` and `admin` (admin panel), `organizer`, `tabulator`, `publication` (D55, D57) | M |
 | FR-ACC-005 | Volunteers authenticate to the volunteer PWA and receive a Sanctum token with ability `volunteer` and expiry of 14 days | M |
 | FR-ACC-006 | Judges authenticate with handle + PIN and receive a token for the one event whose PIN matches, with ability `judge:event:{id}` and expiry at event end plus 6 hours, stored in UTC (D32, D42) | M |
-| FR-ACC-007 | 5 consecutive failed PIN attempts per judge handle lock the handle for 15 minutes. The response is the same for real and unknown handles. SSG or JPG can unlock and reset (D32) | M |
+| FR-ACC-007 | 5 consecutive failed PIN attempts per judge handle lock the handle for 15 minutes. The response is the same for real and unknown handles. SSG or JPG can unlock and reset; a PIN reset also lifts the lockout (D32, D121). The organizer and admin judge tables show the failed attempts and the lock within 5 seconds (D123). A right PIN after the sign-in window gets its own message (D122) | M |
 | FR-ACC-008 | Initial passwords are generated, shown once, and must be changed at first login | M |
 | FR-ACC-009 | COA and JPG can reset volunteer passwords without email. SSG, COA and TVP staff reset through JPG (D63) | M |
 | FR-ACC-010 | Deactivating an account revokes all its tokens, ends its sessions and rotates its remember token. The routes that sit outside the panels and use a web session or staff token (`/broadcasting/auth`, `/staff/attachments/{attachment}`) refuse a deactivated account, or one that must change its password, with 403 (ADR-41, ADR-43) | M |
 | FR-ACC-011 | Filament's built-in two-factor sign-in is enabled for `admin`, `organizer` and `tabulator` (D34). Filament 5.10.1 ships `multiFactorAuthentication()` with app and email providers. Spike S6 confirms the setup | R2 |
-| FR-ACC-012 | Idle session timeout for panels: 120 minutes | M |
+| FR-ACC-012 | Idle session timeout for panels: 120 minutes. Without Remember me the panel session also ends when the browser closes (D125) | M |
 | FR-ACC-013 | Bulk volunteer import from CSV | R2 |
 | FR-ACC-014 | A `super_admin` can "View as" an active `admin`, `organizer`, `tabulator` or `publication` account from the staff users table (FR-JPG-008). The session acts as the target with the target's rights only. Every audit row written in it stores the target as actor and the super admin as impersonator (`audit_log.impersonator_id`). Start and stop are audited as `account.impersonation_started` and `account.impersonation_ended`. A dark banner on every page names the target and offers "Return to <impersonator name>", which goes back to `/admin/staff-users` (D108 to D112) | M |
 | FR-ACC-015 | A signed-in user who opens a panel they cannot enter gets a 403 wrong panel page that names the panel and their role and links to their own panel, and never shows data of the refused panel. An inactive account or a volunteer with a web session is signed out at once and told "This account is not active" or "Volunteers use the volunteer app". JSON and Livewire requests keep a plain 403, and a guest still gets the panel's login. The 403, 404, 419 and 500 pages are styled, show "Error <code>. Reference <request id>" and no trace, and lead to the viewer's own panel or the public page. `api/*` keeps problem+json, `staff/*` and `broadcasting/*` keep their plain 401. Login on another panel's login form signs in any active staff user with a panel, who then lands on the wrong panel page with one click to their own (D113) | M |
@@ -133,7 +133,7 @@ Full rules are in [scoring rules](09-scoring-rules.md).
 
 | ID | Requirement | Pri |
 |---|---|---|
-| FR-VOL-001 | Login with username and password. Stays signed in for the token lifetime | M |
+| FR-VOL-001 | Login with username and password, with a show and hide button on the password field (SEMS-65). Stays signed in for the token lifetime | M |
 | FR-VOL-002 | Home shows Today, Upcoming and Finished lists of the volunteer's assigned events | M |
 | FR-VOL-003 | Event detail shows venue, time, entries, points table (read-only) and status | M |
 | FR-VOL-004 | Result form adapts to the scoring format (rank entry with drag order or pick-per-rank, optional raw score, remarks) | M |
