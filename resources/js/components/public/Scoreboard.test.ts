@@ -563,7 +563,7 @@ describe('TV mode', () => {
         expect(markup).not.toContain('class="pub-nav"');
         expect(markup).not.toContain('Menu');
         expect(markup.match(/NDDU Intramurals 2026/g)).toHaveLength(1);
-        expect(markup).toContain('pub-tv-exit');
+        expect(markup).toContain('>Exit TV mode<');
     });
 
     it('offers the switch in the normal header', async () => {
