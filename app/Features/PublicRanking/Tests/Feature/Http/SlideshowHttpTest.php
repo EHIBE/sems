@@ -69,13 +69,26 @@ it('reads the slides in one query', function (): void {
 it('serves a stored slide image with its type, nosniff and a long cache, and sets no cookie', function (): void {
     $name = Str::random(40).'.png';
     Storage::disk(SlideData::DISK)->put('slides/'.$name, 'png-bytes');
+    Slide::factory()->create(['image_path' => 'slides/'.$name]);
 
     get(route(SlideData::IMAGE_ROUTE, ['file' => $name]))
         ->assertOk()
         ->assertHeader('Content-Type', 'image/png')
         ->assertHeader('X-Content-Type-Options', 'nosniff')
-        ->assertHeader('Cache-Control', 'immutable, max-age=31536000, public')
+        ->assertHeader('Cache-Control', 'max-age=300, public')
         ->assertHeaderMissing('Set-Cookie');
+});
+
+it('answers 404 for the image of a slide that is turned off or deleted', function (): void {
+    $name = Str::random(40).'.png';
+    Storage::disk(SlideData::DISK)->put('slides/'.$name, 'png-bytes');
+    $slide = Slide::factory()->inactive()->create(['image_path' => 'slides/'.$name]);
+
+    get(route(SlideData::IMAGE_ROUTE, ['file' => $name]))->assertNotFound();
+
+    $slide->delete();
+
+    get(route(SlideData::IMAGE_ROUTE, ['file' => $name]))->assertNotFound();
 });
 
 it('answers 404 for a missing file or a name that is not a stored slide name', function (string $path): void {

@@ -20,9 +20,9 @@ trait SlideTableTrait
         return [
             ImageColumn::make('preview')
                 ->label('Preview')
-                ->state(fn (Slide $record): ?string => $record->image_path === null ? null : route(SlideData::IMAGE_ROUTE, ['file' => basename($record->image_path)]))
+                ->state(fn (Slide $record): ?string => $record->image_path === null || ! $record->is_active ? null : route(SlideData::IMAGE_ROUTE, ['file' => basename($record->image_path)]))
                 ->imageHeight('3rem')
-                ->placeholder('Built-in'),
+                ->placeholder(fn (Slide $record): string => $record->kind->isBuiltIn() ? 'Built-in' : 'Turned off'),
             TextColumn::make('kind')
                 ->label('Slide')
                 ->formatStateUsing(fn (Slide $record): string => $record->kind->label())

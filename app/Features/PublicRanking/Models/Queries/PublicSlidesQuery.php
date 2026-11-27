@@ -31,4 +31,9 @@ final readonly class PublicSlidesQuery
             'duration_ms' => $slide->durationSeconds() * 1000,
         ])->all());
     }
+
+    public function isShown(string $path): bool
+    {
+        return Slide::query()->where('image_path', $path)->where('is_active', true)->exists();
+    }
 }
