@@ -4,7 +4,7 @@
 |---|---|
 | Topic | Screens, navigation, design tokens, wireframes and accessibility for the three surfaces that people touch: panels, PWAs and the public page |
 | Answers | Which screens exist and for whom. Which colours, fonts and spacing apply. How team colours stay readable. What the key screens look like. What accessibility is required |
-| Owns IDs | Screens `SC-*`, rules `UX-01` to `UX-06` |
+| Owns IDs | Screens `SC-*` (to SC-PUB-04 and SC-SSG-13), rules `UX-01` to `UX-06` |
 | Decisions | D16, D18, D48, D51, D63 in [26-decisions.md](26-decisions.md). Open: OI-23 (official colours), OI-51 (logo permission), OI-89 (logo clear space, minimum size and misuse), OI-90 (empty privacy notice) |
 | Related | [14-public-ranking.md](14-public-ranking.md), [02-functional-requirements.md](02-functional-requirements.md), [03-non-functional-requirements.md](03-non-functional-requirements.md), [../DESIGN.md](../DESIGN.md) (design system record), [../PRODUCT.md](../PRODUCT.md) (product record for design work) |
 | Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01, and the overall scoring screens added on 2026-11-02 (SEMS-18). Panel paths, panel code paths, the Branding page and branded labels, logos and accents as of 2026-11-09 (SEMS-33, D55, D58). The PWA laptop layout as of 2026-11-10 (SEMS-35, D60). Volunteer screens in the tabulator panel and the navy volunteer accent as of 2026-11-12 (SEMS-44, D63). The public schedule page (SC-PUB-03) as of 2026-11-12 (SEMS-45, D64). The final deliberation widget and the deduction controls of the consolidation board as of 2026-11-15 (SEMS-51, D79 to D86). The Additions page, the board Additions row and the standings Additions column as of 2026-11-18 (SEMS-52, D87 to D96). The View as action and banner, the wrong panel page and the styled error pages updated 2026-11-22 in SEMS-57 (D111 to D113). The empty responsive pass table added 2026-11-25 in SEMS-58 (OI-209). History in [30-change-log.md](30-change-log.md) sections L, N and W |
@@ -60,6 +60,7 @@ One domain removes CORS problems and lets cookie sessions and tokens coexist.
 | SC-SSG-10 | SSG | Rehearsal editions | SSG | M |
 | SC-SSG-11 | SSG | CSV import preview | SSG | R2 |
 | SC-SSG-12 | SSG | Overall scoring (method and category weights, D51) | SSG | M |
+| SC-SSG-13 | SSG | TV slideshow (SEMS-66): the slide list with preview, kind, alt text, duration and an On toggle, drag to reorder, an image slide form (upload, alt text, duration), built-in slides edited for duration only | SSG | M |
 | SC-COA-01 | COA | Verification queue | COA | M |
 | SC-COA-02 | COA | Result review (photo side by side, actions) | COA | M |
 | SC-COA-03 | COA | Standings (official and projected, tie flags) | COA | M |
@@ -90,6 +91,7 @@ One domain removes CORS problems and lets cookie sessions and tokens coexist.
 | SC-PUB-01 | Public | Standings and recent results | Anyone | M |
 | SC-PUB-02 | Public | Category tabs | Anyone | R2 |
 | SC-PUB-03 | Public | Schedule by day, venue and teams | Anyone | M |
+| SC-PUB-04 | Public | TV slideshow (`?tv=1`): the slides full screen with a progress bar and kiosk controls (SEMS-66) | Anyone | M |
 
 Built screens that have no SC id yet (read from `app/Filament/<Panel>` and the PWA routers on 2026-11-01, paths and the Branding page re-read 2026-11-09). The SC ids keep their organisation prefixes (SC-SSG, SC-COA, SC-TVP, SC-JPG), which name the organizer, tabulator, publication and admin panels. The on-screen labels are in quotes.
 
@@ -676,6 +678,25 @@ SEMS-58 did not run this pass: the agent session had no browser. It is the owner
 | Public page `/` | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked |
 | Public page `/` in TV mode (`?tv=1`) | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked |
 | Public schedule `/schedule` | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked | Not checked |
+
+### TV mode checks (SEMS-66)
+
+The SEMS-66 session had no browser, so none of these was run (OI-217). Check on the venue TV or a laptop on Herd with Chrome DevTools, and write "Pass" or what failed. Each slide plays for its duration (Standings 25 s, Latest results 15 s, SEMS introduction 10 s, Official partnership 10 s, Made by JPG 8 s, an image 10 s, or the override), then crossfades in 700 ms. The controls are Previous, Pause or Play, Next, "Slide N of M", Full screen and Exit TV mode; Space, Left, Right and Escape work from the keyboard.
+
+| Check | 1280 x 720 | 1366 x 768 | 1920 x 1080 | 2560 x 1440 | 3840 x 2160 |
+|---|---|---|---|---|---|
+| Every slide fits without scrolling, light | Not checked | Not checked | Not checked | Not checked | Not checked |
+| Every slide fits without scrolling, dark | Not checked | Not checked | Not checked | Not checked | Not checked |
+| Reduced motion: instant cut, no race-in, no progress bar | Not checked | Not checked | Not checked | Not checked | Not checked |
+| Keyboard only: controls reachable, focus visible, rotation holds on focus | Not checked | Not checked | Not checked | Not checked | Not checked |
+| Curtain up: Standings shows the curtain, Latest results is skipped | Not checked | Not checked | Not checked | Not checked | Not checked |
+| A 1920 x 1080 image slide fills the screen; a broken image is skipped | Not checked | Not checked | Not checked | Not checked | Not checked |
+
+| Soak | Result |
+|---|---|
+| 30 minutes of playback: slide times stay on schedule (no drift) | Not checked |
+| 30 minutes of playback: JS heap and DOM node count do not grow (Performance monitor) | Not checked |
+| Screen Wake Lock keeps the screen on; full screen enters and leaves | Not checked |
 
 Core Web Vitals and feel, measured on `/`, `/schedule` and both apps (OI-209):
 
