@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Features\PublicRanking\Providers;
 
 use App\Features\Directory\Contracts\DirectoryChangeFollowUp;
+use App\Features\PublicRanking\Actions\SaveSlideAction;
 use App\Features\PublicRanking\Console\ReleaseDueCommand;
+use App\Features\PublicRanking\DTOs\SlideData;
 use App\Features\PublicRanking\Models\PublishedSnapshot;
 use App\Features\PublicRanking\Models\Slide;
 use App\Features\PublicRanking\Policies\PublishedSnapshotPolicy;
@@ -16,8 +18,10 @@ use App\Features\PublicRanking\Support\SnapshotFile;
 use App\Features\PublicRanking\Support\SnapshotJson;
 use App\Shared\Http\ApiRouteGroup;
 use App\Shared\Http\RateLimiters;
+use App\Shared\Media\PhotoStore;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\Config\Repository;
+use Illuminate\Contracts\Filesystem\Factory as Filesystems;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 
@@ -36,6 +40,10 @@ final class PublicRankingFeatureProvider extends ServiceProvider
         );
 
         $this->app->bind(DirectoryChangeFollowUp::class, RefreshAfterDirectoryChange::class);
+
+        $this->app->when(SaveSlideAction::class)
+            ->needs(PhotoStore::class)
+            ->give(static fn (Application $app): PhotoStore => new PhotoStore($app->make(Filesystems::class), SlideData::DISK, PhotoStore::LOGO_TYPES));
     }
 
     public function boot(Gate $gate): void

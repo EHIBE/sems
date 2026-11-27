@@ -29,7 +29,7 @@ final class SlideFactory extends Factory
             'image_path' => 'slides/'.Str::random(40).'.png',
             'image_alt' => 'Sponsor advertisement',
             'duration_seconds' => null,
-            'position' => fn (): int => (int) Slide::query()->max('position') + 1,
+            'position' => 100,
             'is_active' => true,
         ];
     }

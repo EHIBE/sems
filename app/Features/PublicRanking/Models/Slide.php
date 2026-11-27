@@ -39,6 +39,20 @@ final class Slide extends Model
         return $this->duration_seconds ?? $this->kind->defaultSeconds();
     }
 
+    /**
+     * @return array{kind: string, image_alt: string|null, duration_seconds: int|null, position: int, is_active: bool}
+     */
+    public function auditValues(): array
+    {
+        return [
+            'kind' => $this->kind->value,
+            'image_alt' => $this->image_alt,
+            'duration_seconds' => $this->duration_seconds,
+            'position' => $this->position,
+            'is_active' => $this->is_active,
+        ];
+    }
+
     protected static function newFactory(): SlideFactory
     {
         return SlideFactory::new();
