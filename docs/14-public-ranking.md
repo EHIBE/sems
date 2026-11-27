@@ -263,7 +263,7 @@ TV mode (`?tv=1` or the toggle) plays the slides of the `slides` prop full scree
 
 | Event | Behaviour |
 |---|---|
-| A slide's time is up | 700 ms crossfade to the next playable slide; an instant cut under reduced motion |
+| A slide's time is up | The page turn to the next playable slide (D132): a 900 ms wipe behind a moving ink rule, the old slide sinking back, then the new content rising in order; a 300 ms fade under reduced motion |
 | Snapshot poll (30 s) | Updates the standings and results in place; the timer and the slide do not change |
 | Slide list refresh | `router.reload({ only: ['slides'] })` every 5 minutes and when the tab returns; the new list applies at the next slide. A failed refresh keeps the current list |
 | Pointer move or focus | The controls show for 3 s: Previous, Pause or Play, Next, "Slide N of M", Full screen, Exit TV mode |
