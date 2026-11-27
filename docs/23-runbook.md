@@ -233,6 +233,20 @@ COA hides the public standings during the final deliberation and reveals them at
 
 If the page says "The public ranking was released while saving. Nothing was saved, try again.", save again. Who hid, edited and revealed, and when, is in the audit log (`standings.hidden`, `standings.curtain_updated`, `standings.revealed`). A closed edition can stay hidden until the closing ceremony.
 
+## TV slideshow
+
+SSG runs the venue TV slideshow in the Organizer panel under **Results**, **TV slideshow** (D126). Open the public page with `?tv=1` (or **TV mode** in the navigation) on the TV and choose **Full screen** in the controls, which show when the mouse moves.
+
+| Step | Action |
+|---|---|
+| 1 | Before the event, check the five built-in slides are in the order you want and turned on. Standings always stays on |
+| 2 | Add an advertisement or sponsor graphic with **New image slide**: a PNG, JPEG or WebP of at most 1.5 MB, designed at 1920 by 1080, with alt text that says what it shows. Leave the duration empty for 10 seconds |
+| 3 | Drag the rows to change the order, and use the **On** toggle to take a slide off the TV without deleting it |
+| 4 | A change reaches the TV within 5 minutes, at the next slide. To see it at once, reload the TV page |
+| 5 | A wrong image: turn it off or delete it. Its link stops working at once; a TV that already loaded it drops it within 5 minutes |
+
+"Too many uploads" means more than 10 images in a minute; wait a minute. "The slideshow already has 30 custom slides" means delete one first. Who changed what is in the audit log (`slideshow.updated`).
+
 ## Closing the edition
 
 Closing stops releases for good (PUB-05), so the system refuses to close a real edition while an approved final ranking has not been published (D46).
