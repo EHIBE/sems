@@ -118,7 +118,7 @@ describe('AppShell', () => {
         );
     });
 
-    it('turns the bottom navigation into a left rail beside a 72rem page from 1024 px', async () => {
+    it('turns the bottom navigation into a left rail beside a 72rem page from 768 px', async () => {
         const { html } = await render(
             AppShell,
             { title: 'Today', navLabel: 'Main' },
@@ -131,21 +131,21 @@ describe('AppShell', () => {
         expect(navs[0]?.get('aria-label')).toBe('Main');
         expect(classesOf(navs[0])).toContain('sticky');
         expect(classesOf(navs[0])).toContain('bottom-0');
-        expect(classesOf(navs[0])).toContain('lg:static');
-        expect(classesOf(navs[0])).toContain('lg:col-start-2');
-        expect(classesOf(navs[0])).toContain('lg:border-r');
+        expect(classesOf(navs[0])).toContain('md:static');
+        expect(classesOf(navs[0])).toContain('md:col-start-2');
+        expect(classesOf(navs[0])).toContain('md:border-r');
         expect(main).toContain('max-w-3xl');
-        expect(main).toContain('lg:col-start-3');
+        expect(main).toContain('md:col-start-3');
         expect(main).toContain('lg:px-10');
         expect(html).toContain('lg:max-w-6xl');
         expect(html).toContain(
-            'lg:grid-cols-[minmax(0,1fr)_15rem_minmax(0,57rem)_minmax(0,1fr)]',
+            'md:grid-cols-[minmax(0,1fr)_15rem_minmax(0,57rem)_minmax(0,1fr)]',
         );
         expect(
             classesOf(
                 elementWith(html, 'section', 'aria-label', 'Notifications'),
             ),
-        ).toContain('lg:pb-4');
+        ).toContain('md:pb-4');
     });
 
     it('widens a page without navigation to 72rem and never adds a rail', async () => {
@@ -153,7 +153,7 @@ describe('AppShell', () => {
         const main = classesOf(elementWith(html, 'main', 'id'));
 
         expect(elementsOf(html, 'nav')).toHaveLength(0);
-        expect(html).not.toContain('lg:grid');
+        expect(html).not.toContain('md:grid');
         expect(main).toContain('max-w-3xl');
         expect(main).toContain('lg:max-w-6xl');
         expect(main).toContain('lg:px-10');
@@ -223,11 +223,11 @@ describe('BottomNavItem', () => {
 
         expect(link).toContain('flex-col');
         expect(link).toContain('border-t-4');
-        expect(link).toContain('lg:flex-row');
-        expect(link).toContain('lg:border');
-        expect(link).toContain('lg:min-h-12');
-        expect(html).toContain('lg:ml-auto');
-        expect(html).toContain('lg:whitespace-normal');
+        expect(link).toContain('md:flex-row');
+        expect(link).toContain('md:border');
+        expect(link).toContain('md:min-h-12');
+        expect(html).toContain('md:ml-auto');
+        expect(html).toContain('md:whitespace-normal');
         expect(elementsOf(html, 'a')[0]?.get('aria-current')).toBe('page');
     });
 

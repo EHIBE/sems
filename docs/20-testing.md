@@ -7,7 +7,7 @@
 | Owns IDs | Rules `TST-01` to `TST-13` |
 | Decisions | D21, D24, D37, D51, ADR-16, ADR-19, ADR-32 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [05-feature-map.md](05-feature-map.md), [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md) |
-| Status | Matches the hooks, the gate and CI as of 2026-11-01. Every count carries its date. The SEMS-18 tests were added on 2026-11-02, the SEMS-19 tests on 2026-11-03. The SEMS-33 panel test layout, migration tests, TestCase seeding and matrix actors on 2026-11-09. The SEMS-42 query budgets and stress tests on 2026-11-10. The SEMS-45 schedule page tests on 2026-11-12. The SEMS-51 final deliberation tests on 2026-11-15. The SEMS-52 additions tests on 2026-11-18. The SEMS-57 impersonation, wrong-panel and error page tests updated 2026-11-22. The SEMS-60 Telegram tests added 2026-11-25. History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18) and O (SEMS-19) |
+| Status | Matches the hooks, the gate and CI as of 2026-11-01. Every count carries its date. The SEMS-18 tests were added on 2026-11-02, the SEMS-19 tests on 2026-11-03. The SEMS-33 panel test layout, migration tests, TestCase seeding and matrix actors on 2026-11-09. The SEMS-42 query budgets and stress tests on 2026-11-10. The SEMS-45 schedule page tests on 2026-11-12. The SEMS-51 final deliberation tests on 2026-11-15. The SEMS-52 additions tests on 2026-11-18. The SEMS-57 impersonation, wrong-panel and error page tests updated 2026-11-22. The SEMS-60 Telegram tests added 2026-11-25. The SEMS-65 QA fix tests added 2026-11-27. History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18) and O (SEMS-19) |
 
 ## Rules
 
@@ -299,6 +299,20 @@ Telegram (SEMS-60, D117 to D119). Every Telegram call is faked with `Http::fake`
 | `EventsFeatureProviderTest`, `VerificationFeatureProviderTest` | The bindings of `PublicSchedule` and `PendingReviews` |
 
 Not tested: a real bot, a real group and the real Bot API (OI-210).
+
+QA fixes (SEMS-65, D121 to D125):
+
+| File | Covers |
+|---|---|
+| `app/Features/Judging/Tests/Feature/Actions/JudgeAssignmentActionsTest.php` | A judge locked after 5 wrong PINs signs in with the reset PIN at once and the old PIN fails; the reset audit row carries the cleared lockout; a failed audit write rolls the PIN and the clear back |
+| `LoginJudgeActionTest.php` (same folder) and `app/Features/Judging/Tests/Feature/Api/JudgeLoginApiTest.php` | A right PIN after the window gets `403` `sign-in-window-closed` and still never counts toward the lockout; a wrong PIN keeps the generic `401` |
+| `app/Filament/Organizer/Tests/Resources/JudgingSetups/JudgesRelationManagerTest.php`, `app/Filament/Admin/Tests/Pages/JudgeResetToolsPageTest.php` | The Status badge for each state, a wrong PIN from another device shown on the next refresh, the 5 s poll |
+| `app/Filament/Components/Auth/Tests/SemsLoginTest.php` | The panel session cookie has no expiry on every panel; the remember cookie is queued only when Remember me is checked |
+| `frontend/packages/ui/src/components/form/form.test.ts`, `frontend/apps/volunteer/src/features/auth/auth.view.test.ts` | `PasswordInput`: hidden by default, its name and `aria-pressed`, attributes on the input, FormField wiring, the value never on the button; the eye button on the volunteer sign-in and on each change-password field |
+| `frontend/packages/ui/src/components/layout/layout.test.ts` | The side rail classes at `md` (768 px) and none without navigation |
+| `frontend/apps/judge/src/features/auth/session.test.ts`, `frontend/packages/api-client/src/errors.test.ts` | The window-closed message, any other `403` still generic, and `isSignInWindowClosed` |
+
+Not tested by Vitest (no DOM, OI-74): the click on the eye button and the sticky public nav, the anchor offset and the scale labels. They were checked in headless Chromium on 2026-11-27 at 320, 360, 375, 390, 414, 767, 768, 910, 1024, 1093, 1280 and 1366 px (SEMS-65).
 ## Architecture tests
 
 | Test | Rule |
@@ -364,6 +378,7 @@ SEMS-42 (2026-11-10, D61). Speed is proven in the suite by query counts, never b
 | Deliberation reads of the consolidation board (`DeliberationPanel`, 1 event and 1 deduction against 30 events and 50 deductions) | 17, constant | `app/Filament/Tabulator/Tests/Pages/ConsolidationDeliberationTest.php` |
 | Additions page, consolidation board and standings page (1 addition against 200 additions) | Constant | `app/Filament/Tabulator/Tests/Pages/AdditionsPageTest.php` |
 | Telegram `/pending` (`PendingReviews::rows` and today's events, 3 waiting results against 7) | Constant (SEMS-60) | `app/Features/Telegram/Tests/Feature/StaffCommandsTest.php` |
+| Organizer Judges table (2 judges against 12, one refresh of the 5 s poll) | Constant (SEMS-65) | `app/Filament/Organizer/Tests/Resources/JudgingSetups/JudgesRelationManagerTest.php` |
 | Public schedule (`PublicScheduleQuery::forPublicEdition`, `/schedule`) | 10 (constant, 10 warm since SEMS-59: one more read for the session teams) | `app/Features/Events/Tests/Feature/Api/SchedulePageTest.php` |
 | Batch contract reads (`forEvents`, `entriesForEvents`, `sessionsForEvents`, `pointsTablesForEvents`, `latestPerScopeForEvents`, `findMany`) | 1 or 2 each, 0 for an empty list | The catalog query tests of Scoring, Events and Submissions |
 

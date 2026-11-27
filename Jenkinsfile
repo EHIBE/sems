@@ -28,6 +28,7 @@ pipeline {
         DB_PASSWORD                  = 'your_database_password'
         SESSION_DRIVER               = 'database'
         SESSION_SECURE_COOKIE        = 'true'
+        SESSION_EXPIRE_ON_CLOSE      = 'true'
         CACHE_STORE                  = 'database'
         QUEUE_CONNECTION             = 'database'
         FILESYSTEM_DISK              = 'local'
@@ -93,7 +94,7 @@ pipeline {
                       -e DB_CONNECTION -e DB_HOST -e DB_PORT \
                       -e DB_DATABASE -e DB_USERNAME -e DB_PASSWORD \
                       -e DB_FOREIGN_KEYS \
-                      -e SESSION_DRIVER -e SESSION_SECURE_COOKIE \
+                      -e SESSION_DRIVER -e SESSION_SECURE_COOKIE -e SESSION_EXPIRE_ON_CLOSE \
                       -e CACHE_STORE -e QUEUE_CONNECTION -e FILESYSTEM_DISK \
                       -e BROADCAST_CONNECTION -e MAIL_MAILER \
                       -e SEMS_LOCAL_ACCOUNTS_PASSWORD \

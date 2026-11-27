@@ -6,6 +6,7 @@ import {
     describeLoginFailure,
     SIGN_IN_FAILED,
     SIGN_IN_INPUT_HINT,
+    SIGN_IN_WINDOW_CLOSED,
 } from './messages';
 import { eventIdOfAbilities, isSessionExpired, SessionError } from './session';
 import { useSessionStore } from './useSessionStore';
@@ -184,6 +185,24 @@ describe('failed sign-ins', () => {
         );
         expect(SIGN_IN_FAILED).not.toMatch(
             /exist|unknown|handle does|no such/i,
+        );
+    });
+
+    it('tell a judge with the right PIN that the sign-in window closed and keep any other 403 generic', () => {
+        const closed = (detail: string): ProblemError =>
+            new ProblemError({
+                type: 'https://sems.example/problems/forbidden',
+                title: 'Forbidden',
+                status: 403,
+                detail,
+                endpoint: '/api/v1/auth/judge/login',
+            });
+
+        expect(describeLoginFailure(closed('sign-in-window-closed'))).toBe(
+            SIGN_IN_WINDOW_CLOSED,
+        );
+        expect(describeLoginFailure(closed('Not allowed.'))).toBe(
+            SIGN_IN_FAILED,
         );
     });
 

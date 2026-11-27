@@ -16,6 +16,7 @@ import {
     isRateLimited,
     isRetryable,
     isRoundLocked,
+    isSignInWindowClosed,
     isUnauthenticated,
     isUnsupportedMediaType,
     isValidationFailed,
@@ -181,7 +182,13 @@ describe('classification helpers', () => {
                 }),
             ),
         ).toBe(true);
+        expect(
+            isSignInWindowClosed(
+                problem(403, 'forbidden', { detail: 'sign-in-window-closed' }),
+            ),
+        ).toBe(true);
         expect(isEditWindowClosed(problem(403, 'forbidden'))).toBe(false);
+        expect(isSignInWindowClosed(problem(403, 'forbidden'))).toBe(false);
         expect(isPasswordChangeRequired(problem(403, 'forbidden'))).toBe(false);
     });
 

@@ -5,6 +5,7 @@ import Checkbox from './Checkbox.vue';
 import FormField from './FormField.vue';
 import Input from './Input.vue';
 import Label from './Label.vue';
+import PasswordInput from './PasswordInput.vue';
 import RadioGroup from './RadioGroup.vue';
 import Select from './Select.vue';
 import Stepper from './Stepper.vue';
@@ -16,6 +17,61 @@ const options = [
     { value: 'ceat', label: 'CEAT Orange Foxes' },
     { value: 'chs', label: 'CHS White Wolves', disabled: true },
 ];
+
+describe('PasswordInput', () => {
+    it('starts hidden with a named eye button that is not pressed', async () => {
+        const { html } = await render(PasswordInput, { modelValue: 'secret' });
+        const input = elementsOf(html, 'input')[0];
+        const toggle = elementWith(
+            html,
+            'button',
+            'data-testid',
+            'password-toggle',
+        );
+
+        expect(input?.get('type')).toBe('password');
+        expect(toggle?.get('type')).toBe('button');
+        expect(toggle?.get('aria-label')).toBe('Show password');
+        expect(toggle?.get('aria-pressed')).toBe('false');
+    });
+
+    it('passes the field attributes to the input and keeps the value off the button', async () => {
+        const { html } = await render(PasswordInput, {
+            modelValue: 'secret',
+            name: 'password',
+            autocomplete: 'current-password',
+            required: true,
+            invalid: true,
+        });
+        const input = elementsOf(html, 'input')[0];
+        const toggle = elementWith(
+            html,
+            'button',
+            'data-testid',
+            'password-toggle',
+        );
+
+        expect(input?.get('name')).toBe('password');
+        expect(input?.get('autocomplete')).toBe('current-password');
+        expect(input?.get('aria-invalid')).toBe('true');
+        expect(input?.has('required')).toBe(true);
+        expect(input?.get('spellcheck')).toBe('false');
+        expect([...(toggle?.values() ?? [])].join(' ')).not.toContain('secret');
+    });
+
+    it('takes its id and error wiring from the FormField around it', async () => {
+        const { html } = await render(
+            FormField,
+            { label: 'Password', error: 'Wrong password' },
+            { default: () => h(PasswordInput, { modelValue: '' }) },
+        );
+        const input = elementsOf(html, 'input')[0];
+        const label = elementsOf(html, 'label')[0];
+
+        expect(input?.get('id')).toBe(label?.get('for'));
+        expect(input?.get('aria-invalid')).toBe('true');
+    });
+});
 
 describe('Input', () => {
     it('is a 44 px text input with its value', async () => {

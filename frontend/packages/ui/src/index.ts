@@ -13,6 +13,7 @@ export type {
 } from './components/button/button.variants';
 
 export { default as Input } from './components/form/Input.vue';
+export { default as PasswordInput } from './components/form/PasswordInput.vue';
 export { default as Textarea } from './components/form/Textarea.vue';
 export { default as Label } from './components/form/Label.vue';
 export { default as FormField } from './components/form/FormField.vue';

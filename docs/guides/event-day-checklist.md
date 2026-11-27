@@ -51,7 +51,7 @@ flowchart TD
     B -->|"no"| D{"Can volunteers send?"}
     D -->|"no"| E["Check the phone's Queue and press Sync now. Else use paper"]
     D -->|"yes"| F{"Is a judge locked out?"}
-    F -->|"yes"| G["SSG or JPG resets the PIN"]
+    F -->|"yes"| G["SSG or JPG resets the PIN (this also lifts the block)"]
     F -->|"no"| H{"Was a wrong result published?"}
     H -->|"yes"| I["COA reopens and corrects. SSG announces"]
     H -->|"no"| J{"Is the server down?"}

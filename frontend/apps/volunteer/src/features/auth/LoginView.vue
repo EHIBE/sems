@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Alert, Button, FormField, Input } from '@sems/ui';
+import { Alert, Button, FormField, Input, PasswordInput } from '@sems/ui';
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AuthFrame from '../../shared/chrome/AuthFrame.vue';
@@ -84,9 +84,8 @@ async function submit(): Promise<void> {
             </FormField>
 
             <FormField label="Password" required>
-                <Input
+                <PasswordInput
                     v-model="password"
-                    type="password"
                     autocomplete="current-password"
                     name="password"
                     required

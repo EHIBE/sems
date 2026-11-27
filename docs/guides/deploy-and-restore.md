@@ -69,7 +69,7 @@ Write down how long the restore took. Nobody knows yet, and the event-day recove
 Jenkins builds and runs `https://test.sems-nddu.site` in one Docker container whenever `testing` changes. Nobody deploys it by hand. Check it after the first deploy and after any change to Jenkins or the host nginx:
 
 - [ ] The secrets in the `Jenkinsfile` are test-only values, never reused on staging or production (D100, OI-193).
-- [ ] The `Jenkinsfile` has `APP_ENV=local`, `APP_DEBUG=false` (D97), `APP_URL=https://test.sems-nddu.site` with no trailing slash, no `ASSET_URL`, `TRUSTED_PROXIES=172.16.0.0/12` and `SESSION_SECURE_COOKIE=true`.
+- [ ] The `Jenkinsfile` has `APP_ENV=local`, `APP_DEBUG=false` (D97), `APP_URL=https://test.sems-nddu.site` with no trailing slash, no `ASSET_URL`, `TRUSTED_PROXIES=172.16.0.0/12` and `SESSION_SECURE_COOKIE=true`, `SESSION_EXPIRE_ON_CLOSE=true` (D125).
 - [ ] The host nginx proxies to port `14004` and sends `X-Forwarded-For`, `X-Forwarded-Host`, `X-Forwarded-Port` and `X-Forwarded-Proto` (OI-195). No Cloudflare is in front. If one is ever added, its SSL/TLS mode is Full or Full (strict), never Flexible.
 - [ ] The container runs `optimize` and `filament:optimize` on every boot. On a host without the container, run `php artisan optimize:clear`, then `php artisan optimize` and `php artisan filament:optimize`, and restart PHP-FPM and the queue worker.
 - [ ] Open `https://test.sems-nddu.site/admin/login`: the browser console has no Mixed Content error, the Livewire script loads over `https://`, the response has `Strict-Transport-Security`, and each local account signs in.

@@ -385,7 +385,7 @@ The accent is the 4 px top border of the header band and of the login layout, an
 
 **One token source for the PWAs.** `frontend/packages/ui/src/tokens.css`. Per-app accent through `data-app="volunteer"` (green-led until SEMS-44, the tabulator navy since D63) or `data-app="judge"` (gold-led) on `<html>`, hooks `--sems-app-accent`, `-ink`, `-soft`, `-hover`, `-edge`, `-text`. Added tokens: lane rule `--sems-lane`, plate `--sems-plate` and `--sems-plate-ink`, numeral scale `text-score-md|lg|xl` (28, 40, 64 px, tabular), motion `ease-sems` and 120, 180, 240 ms. All new pairs are asserted in `tokens.test.ts` (accent ink on accent 7.5 to 9.7, plate ink 15.6 to 17.7). The weakest point is the gold fill on white (2.52:1), identified by its label (7.5:1) and dark edge. In TB-11 the public page kept its own `--pub-*` set in `public-theme.css` with the same hex values. Since SEMS-15 the colours live in `frontend/packages/ui/src/palette.css`, which `tokens.css` and `public-theme.css` both import, and `--pub-*` keeps only layout, size and motion values and aliases of the palette.
 
-**Component vocabulary** (`@sems/ui`): `Wordmark`, `ScoreNumeral`, `RankPlate` (leader, tie), `LaneList` and `LaneRow` (rows separated by lane rules instead of cards), `PageHeader`, `SyncPill` (queued, sending, synced, failed, conflict; icon, words and colour), `OfflineBanner`, `InstallPrompt`, `ErrorState`, `OfflinePage`, `SkeletonRows`, `ConfirmDialog` (states the consequences, double-tap guard). `Card` defaults to the lane look.
+**Component vocabulary** (`@sems/ui`): `Wordmark`, `ScoreNumeral`, `RankPlate` (leader, tie), `LaneList` and `LaneRow` (rows separated by lane rules instead of cards), `PageHeader`, `SyncPill` (queued, sending, synced, failed, conflict; icon, words and colour), `OfflineBanner`, `InstallPrompt`, `ErrorState`, `OfflinePage`, `SkeletonRows`, `ConfirmDialog` (states the consequences, double-tap guard), `PasswordInput` (a password field with an eye button named "Show password" or "Hide password" with `aria-pressed`, hidden by default and hidden again when the field is cleared; used on the volunteer sign-in and change-password screens, SEMS-65). `Card` defaults to the lane look.
 
 **Public page** (`/`, Inertia `Ranking`): header with wordmark and theme toggle, the leaderboard first (rank plate, department bib plate, points, movement in words, leader on the gold lane, explicit tie notes), a By event view from the per-event ranks in the recent results, a timeline of recent results, how results are verified and released, partners, FAQ, footer. SEMS-15 removed the ticker, the By event view and the partners section and rebuilt the page as the infield track. The current page is described in [14-public-ranking.md](14-public-ranking.md). TV mode (`?tv=1` or the toggle): large type, clock and updated stamp, no navigation. Subtle motion (row reorder 240 ms, points tick 120 ms, transform and opacity only, off under reduced motion). States: not released, loading, stale, offline, fetch error, single department, ties, long names, very large numbers, final. The snapshot has no movement or per-event standings field: movement is derived in the client from consecutive snapshots.
 
@@ -475,11 +475,11 @@ Not verified on any surface: real phones, screen readers, sunlight, keyboard-onl
 
 ## Laptop layout of the PWAs (SEMS-35)
 
-D60. Below 1024 px (`lg`) both apps render exactly as before. From 1024 px:
+D60. Below 1024 px (`lg`) both apps render exactly as before, except the side rail, which takes the place of the bottom bar from 768 px (`md`, D124) so a laptop at 125 to 150 percent display scaling gets it. From 1024 px:
 
 | Area | Volunteer | Judge |
 |---|---|---|
-| Shell | `AppShell`: header row and page at 72rem with 40 px gutters, a 15rem side rail replaces the bottom bar (the same `nav` element), toasts drop their nav offset | Same kit |
+| Shell | `AppShell`: header row and page at 72rem with 40 px gutters. From 768 px a 15rem side rail replaces the bottom bar (the same `nav` element) and toasts drop their nav offset (D124) | Same kit |
 | Navigation | Events, Queue, History, Account as rail rows, badge at the row end | Rounds, Unsent scores, Account as rail rows |
 | Home | My events: the lane rows in two columns (`laneGridClasses`) | My rounds: the same two columns |
 | Work screen | Result form (SC-VOL-04): an entries pane (alerts, ranking, who competed, scores) and a sticky pane (remarks, photos, Review, report a forfeit), both inside one `form`. The review step is capped at 42rem | Score entry: a criteria pane and a sticky pane (total, save line, previous and next entry or review), the entry links stacked |
@@ -548,7 +548,7 @@ As built on branch `feature/SEMS-45-add-schedule-page`, 2026-11-12. The rule is 
 | Look | Since the SEMS-45 redesign, the varsity programme of [../DESIGN.md](../DESIGN.md): ink on paper, double programme rules, ticket-stub rows with a dashed perforation, and an ink plate for the chosen day |
 | Wide layout | From 1024 px each row is time, event with its category (and teams when listed), venue in its own column, then the status tags |
 | Markers | Recomputed every 60 s from the clock: Done, Now, Started and gold Up next. A "Rescheduled" tag shows the latest change time made from the first day of the edition. No polling; viewers reload |
-| Navigation | A "Schedule" link in the landing nav (`aria-current="page"` on the schedule), no TV mode link on this page, and a "Public pages" list in the footer |
+| Navigation | A "Schedule" link in the landing nav (`aria-current="page"` on the schedule), no TV mode link on this page, and a "Public pages" list in the footer. The nav stays at the top while the page scrolls on every width, and section anchors land below it (SEMS-65); TV mode has no nav |
 | Accessibility | `<time datetime>` on every time, h1 page title, h2 day, h3 event. Motion is transform and opacity only |
 
 Seen in headless Chrome with device emulation at 320, 360, 390, 414, 768, 834, 1024, 1280, 1366, 1440, 1920 and 2560 px, phone and tablet landscape, light and dark, 200% zoom, reduced motion and TV mode at 1920 by 1080: no horizontal scroll, layout shift at most 0.015, no console error, no touch target under 44 px. Not verified: a screen reader, Safari and Firefox, real phones in sunlight, notched safe areas and the venue TV (OI-156).

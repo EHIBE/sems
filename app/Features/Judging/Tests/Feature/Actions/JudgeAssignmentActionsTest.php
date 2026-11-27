@@ -3,18 +3,23 @@
 declare(strict_types=1);
 
 use App\Features\Judging\Actions\AssignJudgeAction;
+use App\Features\Judging\Actions\LoginJudgeAction;
 use App\Features\Judging\Actions\RemoveJudgeAssignmentAction;
 use App\Features\Judging\Actions\ResetJudgePinAction;
 use App\Features\Judging\Actions\UnlockJudgeAccountAction;
 use App\Features\Judging\DTOs\AssignJudgeData;
+use App\Features\Judging\DTOs\LoginJudgeData;
 use App\Features\Judging\Exceptions\ForbiddenException;
+use App\Features\Judging\Exceptions\InvalidCredentialsException;
 use App\Features\Judging\Exceptions\InvalidJudgingActionException;
 use App\Features\Judging\Exceptions\NotFoundException;
 use App\Features\Judging\Models\Judge;
 use App\Features\Judging\Models\JudgeAssignment;
 use App\Features\Judging\Tests\Support\AuditRows;
+use App\Features\Judging\Tests\Support\FailingAuditRecorder;
 use App\Features\Judging\Tests\Support\JudgingWorld;
 use App\Features\Judging\Tests\Support\Problems;
+use App\Shared\Audit\AuditRecorder;
 use App\Shared\Authorization\Role;
 use App\Shared\Authorization\TokenAbilities;
 use App\Shared\Core\Problems\ProblemType;
@@ -219,6 +224,48 @@ it('resets the pin, revokes the tokens of the judge for that event and audits th
     expect($rows)->toHaveCount(1);
     expect($rows[0]['subject_id'])->toBe($seat->assignmentId);
     expect(json_encode(DB::table('audit_log')->get()))->not->toContain($issued->pin);
+});
+
+it('clears the lockout on a pin reset so the new pin signs the judge in at once and the old pin fails', function (): void {
+    $scene = JudgingWorld::scene(judges: 1);
+    $seat = $scene->seat();
+
+    for ($attempt = 1; $attempt <= LoginJudgeAction::MAX_FAILURES; $attempt++) {
+        Thrown::by(fn () => resolve(LoginJudgeAction::class)->execute(new LoginJudgeData($seat->handle, '000000')), Throwable::class);
+    }
+
+    $lockedUntil = Judge::query()->findOrFail($seat->judgeId)->locked_until;
+
+    expect($lockedUntil)->not->toBeNull();
+
+    $issued = resolve(ResetJudgePinAction::class)->execute(JudgingWorld::user(Role::Organizer), $seat->assignmentId);
+    $judge = Judge::query()->findOrFail($seat->judgeId);
+
+    expect($judge->failed_attempts)->toBe(0);
+    expect($judge->locked_until)->toBeNull();
+
+    $row = AuditRows::all('judge.pin_reset')[0];
+
+    expect(CanonicalJson::of($row['before']))->toBe(CanonicalJson::of(['failed_attempts' => LoginJudgeAction::MAX_FAILURES, 'locked_until' => $lockedUntil?->utc()->toIso8601String()]));
+    expect(CanonicalJson::of($row['after']))->toBe(CanonicalJson::of(['judge_id' => $seat->judgeId, 'handle' => $seat->handle, 'event_id' => $scene->eventId, 'lockout_cleared' => true]));
+    expect(Thrown::by(fn () => resolve(LoginJudgeAction::class)->execute(new LoginJudgeData($seat->handle, $seat->pin)), InvalidCredentialsException::class)->problemType())->toBe(ProblemType::Unauthenticated);
+    expect(resolve(LoginJudgeAction::class)->execute(new LoginJudgeData($seat->handle, $issued->pin))->handle)->toBe($seat->handle);
+});
+
+it('rolls the new pin and the lockout clear back when the reset audit row cannot be written', function (): void {
+    $scene = JudgingWorld::scene(judges: 1);
+    $seat = $scene->seat();
+    $oldHash = JudgeAssignment::query()->sole()->pin_hash;
+    Judge::query()->whereKey($seat->judgeId)->update(['failed_attempts' => 5, 'locked_until' => '2026-12-14 06:10:00']);
+    app()->instance(AuditRecorder::class, new FailingAuditRecorder);
+
+    expect(fn () => resolve(ResetJudgePinAction::class)->execute(JudgingWorld::user(Role::Organizer), $seat->assignmentId))->toThrow(RuntimeException::class);
+
+    $judge = Judge::query()->findOrFail($seat->judgeId);
+
+    expect(JudgeAssignment::query()->sole()->pin_hash)->toBe($oldHash);
+    expect($judge->failed_attempts)->toBe(5);
+    expect($judge->locked_until)->not->toBeNull();
 });
 
 it('refuses to reset the pin of a removed assignment and of an unknown one', function (): void {
