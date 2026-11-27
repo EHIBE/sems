@@ -745,24 +745,67 @@ html[data-theme='dark']:has(.pub-root),
     }
 }
 
-.pub-tv-exit {
+.pub-tv-controls {
     position: fixed;
-    top: 1rem;
     right: 1rem;
+    bottom: 1.25rem;
+    left: 1rem;
     z-index: 5;
-    background: var(--sems-infield-deep);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border-radius: var(--pub-radius-control);
+    background: var(--sems-infield);
     color: var(--sems-infield-ink);
+    font-size: max(1rem, 2vh);
     opacity: 0;
     transition: opacity var(--pub-fast) var(--pub-ease);
 }
 
-.pub-tv-exit:hover {
-    background: var(--sems-infield-deep);
+.pub-root[data-awake] .pub-tv-controls,
+.pub-tv-controls:focus-within {
+    opacity: 1;
 }
 
-.pub-root[data-awake] .pub-tv-exit,
-.pub-tv-exit:focus-visible {
-    opacity: 1;
+.pub-tv-count {
+    margin: 0 0.5rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.pub-tv-exit,
+.pub-tv-exit:hover {
+    background: var(--sems-infield-deep);
+    color: var(--sems-infield-ink);
+}
+
+.pub-tv-progress {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    z-index: 4;
+    width: 100%;
+    height: max(3px, 0.4vh);
+    background: var(--sems-fg-muted);
+    opacity: 0.45;
+    transform-origin: left;
+    animation: pub-tv-progress linear forwards;
+}
+
+.pub-tv-progress[data-paused] {
+    animation-play-state: paused;
+}
+
+@keyframes pub-tv-progress {
+    from {
+        transform: scaleX(0);
+    }
+
+    to {
+        transform: scaleX(1);
+    }
 }
 
 .pub-section {
@@ -1295,6 +1338,133 @@ html[data-theme='dark']:has(.pub-root),
     background: var(--sems-infield);
 }
 
+.pub-tv main {
+    display: grid;
+}
+
+.pub-tv main > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+}
+
+.pub-slide {
+    display: grid;
+    box-sizing: border-box;
+    min-height: 100dvh;
+    place-items: center;
+    padding: 6vh var(--pub-gutter);
+    background: var(--sems-infield);
+}
+
+.pub-slide[data-kind='image'] {
+    padding: 0;
+}
+
+.pub-slide-image {
+    display: block;
+    width: 100vw;
+    height: 100dvh;
+    object-fit: contain;
+}
+
+.pub-slide-body {
+    display: grid;
+    justify-items: center;
+    gap: 3vh;
+    width: min(100%, 160vh);
+    text-align: center;
+}
+
+.pub-slide-body .pub-wordmark {
+    height: 8vh;
+}
+
+.pub-slide-title {
+    margin: 0;
+    padding-top: 2vh;
+    border-top: 5px double currentColor;
+    font-family: var(--pub-display);
+    font-size: 8vh;
+    font-weight: 800;
+    line-height: 0.95;
+    text-transform: uppercase;
+    text-wrap: balance;
+}
+
+.pub-slide-lede {
+    max-width: 40ch;
+    margin: 0;
+    font-size: 3.6vh;
+    line-height: 1.35;
+    text-wrap: balance;
+}
+
+.pub-slide-note {
+    margin: 0;
+    color: var(--sems-fg-muted);
+    font-size: 2.6vh;
+}
+
+.pub-slide-partners {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4vh 4vw;
+    width: 100%;
+    margin: 2vh 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+@media (max-width: 40rem) {
+    .pub-slide-partners {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.pub-slide-partners li {
+    display: grid;
+    justify-items: center;
+    gap: 1.5vh;
+}
+
+.pub-slide-partners img,
+.pub-slide-credit img {
+    width: 20vh;
+    height: 20vh;
+    object-fit: contain;
+}
+
+.pub-slide-partners strong {
+    font-family: var(--pub-display);
+    font-size: 5vh;
+    font-weight: 800;
+}
+
+.pub-slide-partners span {
+    color: var(--sems-fg-muted);
+    font-size: 2.4vh;
+}
+
+.pub-slide[data-kind='latest_results'] .pub-slide-body {
+    justify-items: stretch;
+    text-align: start;
+    font-size: 2.4vh;
+}
+
+.pub-slide .pub-more {
+    display: none;
+}
+
+.pub-slide-enter-active,
+.pub-slide-leave-active {
+    transition: opacity 700ms var(--pub-ease);
+}
+
+.pub-slide-enter-from,
+.pub-slide-leave-to {
+    opacity: 0;
+}
+
 .pub-tv .pub-field {
     display: flex;
     flex-direction: column;
@@ -1478,8 +1648,14 @@ html[data-theme='dark']:has(.pub-root),
     .pub-bibplate,
     .pub-button,
     .pub-faq-icon,
-    .pub-tv-exit {
+    .pub-tv-controls,
+    .pub-slide-enter-active,
+    .pub-slide-leave-active {
         transition: none;
+    }
+
+    .pub-tv-progress {
+        display: none;
     }
 
     .pub-skeleton {
