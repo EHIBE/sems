@@ -4,7 +4,7 @@
 |---|---|
 | Topic | What is protected, who attacks it, and the controls that stop them, organised by OWASP Top 10:2025 |
 | Answers | Which control covers which risk. What each abuse case does and how it is stopped. What the repo already does and what is still to build. How security is tested |
-| Owns IDs | Abuse cases `AB1` to `AB59`, controls `SEC-01` to `SEC-17` |
+| Owns IDs | Abuse cases `AB1` to `AB69`, controls `SEC-01` to `SEC-17` |
 | Decisions | D6, D15, D26, D34, D42, D44, D51, D57, D58, D79 to D96, D108 to D113, D117 to D119, ADR-09, ADR-11, ADR-27, ADR-29, ADR-41 to ADR-43 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [15-roles-and-permissions.md](15-roles-and-permissions.md), [11-verification-and-audit.md](11-verification-and-audit.md), [08-api.md](08-api.md), [18-privacy.md](18-privacy.md), [20-testing.md](20-testing.md) |
 | Status | Checked against the code 2026-11-01, and the overall scoring setting on 2026-11-02 (SEC-12), and the identity-only republish on 2026-11-03 (AB13, SEMS-19), and the `super_admin` role and branding on 2026-11-09 (SEC-13, SEC-14, AB14 to AB16, SEMS-33), and volunteers under the tabulator on 2026-11-12 (AB18, AB19, SEMS-44, D63), and the public schedule page on 2026-11-12 (AB20, SEMS-45, D64), and the final deliberation on 2026-11-15 (SEC-15, AB25 to AB32, SEMS-51), and COA additions on 2026-11-18 (SEC-16, AB33 to AB42, SEMS-52), and updated 2026-11-22 in SEMS-57 for the super admin View as and the wrong-panel and error pages (AB6, AB51, D108 to D113), and updated 2026-11-25 in SEMS-58 for the local stress tests and the dependency audits (AB11, D114, OI-208), and in SEMS-60 for Telegram (SEC-17, AB54 to AB59, D117 to D119). No control was exercised on a host, device or browser (OI-70, OI-71). History in [30-change-log.md](30-change-log.md) sections L, N and O |
@@ -86,6 +86,7 @@ Always:
 - A08: a logo is uploaded through `PhotoStore` only: real content type (PNG, JPEG or WebP; SVG is refused), at most 1.5 MB and 25 million pixels, re-encoded with GD, which drops metadata and appended data, and stored under a random 40-character name on the public disk. The old file is deleted only after the commit, and a failed save deletes the new one. At most 10 uploads per minute per person (`EditsSettingGroups`).
 - A05 and A02: `GET /branding/{file}` accepts only the generated name pattern, is rate limited by the nginx `sems_public` zone, serves the file with its real content type and `X-Content-Type-Options: nosniff`, and needs no `storage:link`.
 - A09: each save writes a `settings.updated` audit row with the key and the value before and after.
+- TV slideshow (SEMS-66, D128): slide images follow the same `PhotoStore` path on the private `local` disk under `slides/`. `GET /slides/{file}` accepts only the generated name pattern, answers only for an active slide, is rate limited by the nginx `sems_public` zone, sends the stored type, `nosniff` and `Cache-Control: public, max-age=300`, and is session-less. Slide alt text is escaped by Vue and Filament; never pass user text to `ImageColumn::extraImgAttributes()` (OI-224). The CSP is unchanged because the images are same origin
 - Privacy: `GET /api/v1/branding` returns names, labels, descriptions and logo URLs only, no personal data.
 
 **Final deliberation (SEC-15).**
@@ -236,6 +237,12 @@ Every staff export goes through `ExportReportAction` (`app/Features/Reporting`):
 | AB61 | Probing whether a handle exists through the window-closed answer | Only a right handle and PIN reach `sign-in-window-closed`; a wrong PIN and an unknown handle get the same `401` (D122, `JudgeLoginApiTest`) |
 | AB62 | A staff session left open on a shared or kiosk browser | The panel session cookie ends when the browser closes unless Remember me was checked (D125, `SemsLoginTest`). Sign-out clears both cookies. The browser restore limit is in SEC-11 |
 | AB63 | Shoulder surfing on a shown password | The volunteer password field is hidden by default and hides again when the field is cleared after a sign-in attempt; the value never leaves the input (`form.test.ts`) |
+| AB64 | An organizer uploads a script, HTML, SVG or a polyglot as a slide image | `PhotoStore` checks the real type with `finfo`, decodes and re-encodes with GD, stores a random 40-character name on the private `local` disk; `GET /slides/{file}` serves only the stored type with `nosniff`. A copied image URL answers 404 once its slide is off or deleted, and browsers may cache it for 5 minutes (OI-225) |
+| AB65 | A decompression bomb, a huge image or a flood of uploads fills the disk | 1.5 MB and 25 megapixels before decoding, 10 uploads a minute per organizer (logged when hit), at most 30 organizer slides, the replaced or deleted file removed after commit, the new file removed when the write fails |
+| AB66 | Deleting or blanking the standings on the venue TV | Built-in slides cannot be deleted, Standings cannot be turned off, and the Actions re-check this on every forged Livewire call |
+| AB67 | Abusive or misleading content on the public TV | Only the organizer writes slides, and every change writes a `slideshow.updated` audit row with the actor and an impersonator through `ImpersonationContext` |
+| AB68 | A slide shows standings that the curtain hides | Slides never carry standings data; the Standings and Latest results slides render the masked snapshot, and Latest results is skipped while the curtain is up (PUB-11) |
+| AB69 | Flooding `GET /slides/{file}` to starve PHP | The nginx `sems_public` zone rate limits `/slides/` like `/branding/`; a wrong name is refused by the route pattern before any disk read |
 
 ## Release and snapshot integrity
 
