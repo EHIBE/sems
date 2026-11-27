@@ -19,6 +19,7 @@ use App\Features\Health\DTOs\HealthCardData;
 use App\Features\Judging\Models\JudgingSetup;
 use App\Features\Notifications\Models\NotificationLogEntry;
 use App\Features\PublicRanking\Models\PublishedSnapshot;
+use App\Features\PublicRanking\Models\Slide;
 use App\Features\Reporting\DTOs\ReportTable;
 use App\Features\Reporting\Enums\ReportKind;
 use App\Features\Scoring\Models\Round;
@@ -541,6 +542,11 @@ final class AccessMatrix
                 'publicranking.reveal',
                 ['tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('reveal', PublishedSnapshot::class),
+            ),
+            MatrixRow::ability(
+                'publicranking.manage_slides',
+                ['organizer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('manage', Slide::class),
             ),
             MatrixRow::ability(
                 'notifications.log.view',

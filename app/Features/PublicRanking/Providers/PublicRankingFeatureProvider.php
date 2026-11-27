@@ -7,7 +7,9 @@ namespace App\Features\PublicRanking\Providers;
 use App\Features\Directory\Contracts\DirectoryChangeFollowUp;
 use App\Features\PublicRanking\Console\ReleaseDueCommand;
 use App\Features\PublicRanking\Models\PublishedSnapshot;
+use App\Features\PublicRanking\Models\Slide;
 use App\Features\PublicRanking\Policies\PublishedSnapshotPolicy;
+use App\Features\PublicRanking\Policies\SlidePolicy;
 use App\Features\PublicRanking\Support\PublicSnapshotSettings;
 use App\Features\PublicRanking\Support\RefreshAfterDirectoryChange;
 use App\Features\PublicRanking\Support\SnapshotFile;
@@ -39,6 +41,7 @@ final class PublicRankingFeatureProvider extends ServiceProvider
     public function boot(Gate $gate): void
     {
         $gate->policy(PublishedSnapshot::class, PublishedSnapshotPolicy::class);
+        $gate->policy(Slide::class, SlidePolicy::class);
 
         ApiRouteGroup::register(__DIR__.'/../Api/routes.php', ['throttle:'.RateLimiters::API_READ]);
 

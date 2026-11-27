@@ -6,6 +6,7 @@ namespace App\Features\PublicRanking\Support;
 
 use App\Features\PublicRanking\Exceptions\ForbiddenException;
 use App\Features\PublicRanking\Models\PublishedSnapshot;
+use App\Features\PublicRanking\Models\Slide;
 use App\Features\PublicRanking\Policies\PublicRankingAccess;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditEntryData;
@@ -54,12 +55,24 @@ final readonly class PublicRankingAuthorizer
         throw ForbiddenException::forCurtain();
     }
 
-    private function deny(ActorData $actor, AuditSubject $subject, string $ability): void
+    public function authorizeSlides(ActorData $actor, ?int $slideId = null): void
+    {
+        if ($this->gate->forUser($actor)->allows('manage', Slide::class)) {
+            return;
+        }
+
+        $this->deny($actor, AuditSubject::Slide, PublicRankingAccess::MANAGE_SLIDES_ABILITY, $slideId);
+
+        throw ForbiddenException::forSlides();
+    }
+
+    private function deny(ActorData $actor, AuditSubject $subject, string $ability, ?int $subjectId = null): void
     {
         $this->audit->execute(new AuditEntryData(
             action: AuditAction::AuthDenied,
             actor: $actor,
             subject: $subject,
+            subjectId: $subjectId,
             reason: $ability,
         ));
     }

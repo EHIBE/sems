@@ -29,6 +29,7 @@ enum AuditSubject: string
     case Addition = 'addition';
     case Release = 'release';
     case StandingsCurtain = 'standings_curtain';
+    case Slide = 'slide';
     case Backup = 'backup';
     case FailedJob = 'failed_job';
 }
