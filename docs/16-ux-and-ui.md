@@ -681,7 +681,7 @@ SEMS-58 did not run this pass: the agent session had no browser. It is the owner
 
 ### TV mode checks (SEMS-66)
 
-The SEMS-66 session had no browser, so none of these was run (OI-217). Check on the venue TV or a laptop on Herd with Chrome DevTools, and write "Pass" or what failed. Each slide plays for its duration (Standings 25 s, Latest results 15 s, SEMS introduction 10 s, Official partnership 10 s, Made by JPG 8 s, an image 10 s, or the override), then crossfades in 700 ms. The controls are Previous, Pause or Play, Next, "Slide N of M", Full screen and Exit TV mode; Space, Left, Right and Escape work from the keyboard.
+The SEMS-66 session had no browser, so none of these was run (OI-217). Check on the venue TV or a laptop on Herd with Chrome DevTools, and write "Pass" or what failed. Each slide plays for its duration (Standings 25 s, Latest results 15 s, SEMS introduction 10 s, Official partnership 10 s, Made by JPG 8 s, an image 10 s, or the override), then turns to the next with the page turn of D132 (900 ms wipe and ink rule, content rising after). The controls are Previous, Pause or Play, Next, "Slide N of M", Full screen and Exit TV mode; Space, Left, Right and Escape work from the keyboard.
 
 | Check | 1280 x 720 | 1366 x 768 | 1920 x 1080 | 2560 x 1440 | 3840 x 2160 |
 |---|---|---|---|---|---|
