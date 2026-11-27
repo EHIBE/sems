@@ -21,6 +21,8 @@ final readonly class PublicRankingAccess
 
     public const string REVEAL_ABILITY = 'publicranking.reveal';
 
+    public const string MANAGE_SLIDES_ABILITY = 'publicranking.manage_slides';
+
     public function data(Actor|ActorData $actor): ActorData
     {
         return $actor instanceof Actor ? $actor->toActorData() : $actor;
@@ -49,5 +51,10 @@ final readonly class PublicRankingAccess
     public function canViewUpcomingReleases(ActorData $actor): bool
     {
         return $actor->hasRole(Role::Organizer, Role::Publication);
+    }
+
+    public function canManageSlides(ActorData $actor): bool
+    {
+        return $actor->hasRole(Role::Organizer);
     }
 }

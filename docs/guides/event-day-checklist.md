@@ -32,6 +32,7 @@ The full runbook, with every command, is [23 Event-day runbook](../23-runbook.md
 - [ ] A judge scores and cannot see the other judges.
 - [ ] SSG resets a judge PIN and the old sign-in stops working.
 - [ ] The Wi-Fi works at each venue.
+- [ ] The venue TV plays the slideshow (`/?tv=1`, **Full screen**): every slide shows, the standings slide is current, and the screen does not sleep. SSG has checked every image slide that is on.
 
 ## During the day
 

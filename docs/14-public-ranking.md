@@ -4,10 +4,10 @@
 |---|---|
 | Topic | The public standings page, the delayed release of verified results, the snapshot file and its caching |
 | Answers | What the public sees and when. How a result is released. What the snapshot contains. How the page survives a traffic spike and a PHP or database outage. How long release takes |
-| Owns IDs | Rules `PUB-01` to `PUB-09`. Requirements are `FR-PUB-*` in [02-functional-requirements.md](02-functional-requirements.md) |
+| Owns IDs | Rules `PUB-01` to `PUB-12`. Requirements are `FR-PUB-*` in [02-functional-requirements.md](02-functional-requirements.md) |
 | Decisions | D7, D18, D64, D27, D29, D51, D52, D85, D89, D95, ADR-18, ADR-20, ADR-27 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [04-architecture.md](04-architecture.md) |
-| Status | Matches the page as of 2026-11-02, with the SEMS-17 race track and the SEMS-18 percentage mode, and as of 2026-11-03 with the SEMS-19 republish after a team or category change (D52). The schedule page, PUB-09, the footer wording, the `history` key, the race chart and the varsity programme look as of 2026-11-12 (SEMS-45, D64). Team fields, `schema_version` 2 and branding as of 2026-11-09 (SEMS-33, D56, D58). Adjusted totals after the final deliberation as of 2026-11-15 (SEMS-51, D85). Totals and history with COA additions as of 2026-11-18 (SEMS-52, D89, D95). The nginx behaviour has never run on a host (S5). History in [30-change-log.md](30-change-log.md) sections L, N (SEMS-18) and O (SEMS-19) |
+| Status | TV mode is the SEMS-66 slideshow as of 2026-11-27 (D126 to D131, PUB-11 and PUB-12). Matches the page as of 2026-11-02, with the SEMS-17 race track and the SEMS-18 percentage mode, and as of 2026-11-03 with the SEMS-19 republish after a team or category change (D52). The schedule page, PUB-09, the footer wording, the `history` key, the race chart and the varsity programme look as of 2026-11-12 (SEMS-45, D64). Team fields, `schema_version` 2 and branding as of 2026-11-09 (SEMS-33, D56, D58). Adjusted totals after the final deliberation as of 2026-11-15 (SEMS-51, D85). Totals and history with COA additions as of 2026-11-18 (SEMS-52, D89, D95). The nginx behaviour has never run on a host (S5). History in [30-change-log.md](30-change-log.md) sections L, N (SEMS-18) and O (SEMS-19) |
 
 ## Purpose and rules
 
@@ -25,6 +25,8 @@ Show verified team standings to anyone, after the release delay, with no login a
 | PUB-08 | A correction after release is visible: a **Corrected** tag, the time, and the previous rank as a note for 24 hours. Public numbers never change silently |
 | PUB-09 | The schedule page (D64) sends only the allow-listed fields of [Schedule page (SEMS-45)](#schedule-page-sems-45): never `participant_names`, staff, judge or volunteer names, user ids, result states, `schedule_changes.before`, `after` or `changed_by`, soft-deleted rows or a rehearsal edition. The server chooses the edition and reads no input. The page shows no result, so no unreleased result can reach it |
 | PUB-10 | The standings curtain (SEMS-56, D101 to D107). While the tabulator hides the standings, every stored version carries a `curtain` key and no team identity in `standings`, no `history` and no `notes`. The masking happens on the server in `SnapshotBuilder` before storage, so the page, TV mode, the file, the API and the `snapshot` prop of `/` all carry the same masked payload. The browser never holds the hidden standings and never reveals by itself. See [Standings curtain](#standings-curtain-sems-56) |
+| PUB-11 | TV mode is a slideshow (SEMS-66, D126 to D131). The organizer manages the slides in the Organizer panel; built-in slides render from code, the branding and the existing masked snapshot, never from standings data of their own, so the curtain hides the standings slide exactly as it hides the board and Latest results is skipped while the curtain is up. Outside TV mode the page is unchanged. See [TV slideshow](#tv-slideshow-sems-66) |
+| PUB-12 | The `slides` prop of `/` carries only the active slides in order, each with `kind`, `image_url`, `image_alt` and `duration_ms`. It never carries an id, a path, a disk, a timestamp or a user. Slide images are served by `GET /slides/{file}` only while their slide is on |
 
 ## Release process
 
@@ -197,6 +199,7 @@ A percentage document differs only in these fields (illustrative, EX-H in [09-sc
 | `GET /board/standings.json` | `board.standings` | The file `storage/app/board/standings.json` as written when its `edition.id` is the current public edition's, otherwise the newest `published_snapshots` row of that edition. `404` with `{"message": "Standings will appear after the first verified result is released."}` when no snapshot belongs to the current edition. `ETag`, and `304` on `If-None-Match`. Same cache header |
 | `GET /api/v1/public/standings` | `api.public.standings` | The newest `published_snapshots` payload from the database, with the same ETag and cache headers. `404` problem+json before the first release ([08-api.md](08-api.md)) |
 | `GET /schedule` | `schedule` | The Inertia page `Schedule` with the public edition's sessions as a prop (or null before a real edition exists). No session, no cookies. Same `Cache-Control` as `/` |
+| `GET /slides/{file}` | `slides.image` | A slide image from the private `local` disk (`slides/`), only while an active slide points at it, else `404`. `file` must match 40 letters and digits with `.png`, `.jpg` or `.webp`. The stored type, `nosniff`, `Cache-Control: public, max-age=300`, no session and no cookies. nginx rate limits it in the `sems_public` zone like `/branding/` |
 
 The document the page shows, the file and the API all come from the same `published_snapshots` payload, so they never disagree. Which edition is served: the active real edition, else the closed real editions. Rehearsal editions are skipped. The edition is chosen by `PublicSnapshotLocator`, which does not follow the edition switcher or the rehearsal fallback of D45.
 
@@ -245,6 +248,30 @@ When the snapshot has `"scoring_method": "percentage"` (SEMS-18, D51), the page 
 - The raw points stay in the lane meta, for example "554.0 points."
 - Per-category public standings stay Release 2 (FR-SCR-015, FR-PUB-008), so the category breakdown is shown to staff only.
 
+### TV slideshow (SEMS-66)
+
+TV mode (`?tv=1` or the toggle) plays the slides of the `slides` prop full screen in order and loops (D126 to D131). `resources/js/components/public/tvSlides.ts` parses the prop (unknown kinds, bad durations and image slides without a URL or alt text are dropped; without a Standings slide the Standings slide is added) and holds the skip and step rules; `useSlideshow.ts` times each slide from `performance.now()`, never from a repeating interval; `TvSlide.vue` renders every kind but Standings, and `TvControls.vue` holds the kiosk controls.
+
+| Slide | Default | Content |
+|---|---|---|
+| Standings | 25 s, always on | The TV board as before: wordmark, title, updated stamp, live pill, race line, clock, lanes, curtain or empty state. The race-in replays each time it enters |
+| Latest results | 15 s | The released results of the snapshot (`RecentResults`). Skipped while there is none or the curtain is up |
+| SEMS introduction | 10 s | The wordmark, "SEMS, the Scoring and Event Monitoring System", the verification sentence with the tabulator label, the edition name (D130) |
+| Official partnership | 10 s | "An official partnership of" over the logo, label and name of the admin, organizer, tabulator and publication panels, from the branding |
+| Made by JPG | 8 s | The admin panel logo, "Made by" its label, its name and the credit line of the organisations section |
+| Image | 10 s | An organizer graphic, letterboxed full bleed with its alt text. Skipped from then on if it fails to load |
+
+| Event | Behaviour |
+|---|---|
+| A slide's time is up | The page turn to the next playable slide (D132): a 900 ms wipe behind a moving ink rule, the old slide sinking back, then the new content rising in order; a 300 ms fade under reduced motion |
+| Snapshot poll (30 s) | Updates the standings and results in place; the timer and the slide do not change |
+| Slide list refresh | `router.reload({ only: ['slides'] })` every 5 minutes and when the tab returns; the new list applies at the next slide. A failed refresh keeps the current list |
+| Pointer move or focus | The controls show for 3 s: Previous, Pause or Play, Next, "Slide N of M", Full screen, Exit TV mode |
+| Keys | Space pauses or plays, Left and Right step, Escape exits |
+| A control has focus, or the tab is hidden | Rotation holds and resumes with the time that was left (WCAG 2.2.2) |
+| TV mode starts or ends | Screen Wake Lock is requested or released, full screen is left on exit; a browser that refuses either keeps playing |
+| Empty or invalid prop | Only the Standings slide plays |
+
 ## Schedule page (SEMS-45)
 
 A read-only page at `GET /schedule` shows when and where each event is played (FR-PUB-015, D64). It is a second Inertia page beside the standings. It reads no results, so it is not tied to the release delay.
@@ -292,6 +319,6 @@ A read-only page at `GET /schedule` shows when and where each event is played (F
 - Team colours only on small badges and bars, never as text on white without the accessible variant ([16-ux-and-ui.md](16-ux-and-ui.md)).
 - The page sets a title (`{edition name} standings`), a description, `og:type`, `og:title`, `og:description`, the Twitter `summary` card and, since SEMS-15, `og:image` with its width, height and alt: `/images/brand/og-sems.png` (1200 x 630, the SEMS wordmark on the infield green). The owner confirmed OI-51 for the public page. The URL is absolute when `VITE_APP_URL` is set at build time (`.env.example` sets it from `APP_URL`), otherwise root-relative.
 - No analytics scripts and no cookies. The only browser storage is the light or dark choice in `localStorage` under the shared key `sems.theme`, the same key and `data-theme` contract as the PWAs (`@sems/ui/theme`). A choice stored under the old key `sems.public.theme` is moved to the shared key once and the old key is removed. `/theme-init.js` (same origin, so it passes `script-src 'self'`) applies the stored choice and the matching `theme-color` before the first paint. If SSG wants counts, use server access logs only.
-- Dark mode (follows the system setting, with a toggle) and WCAG 2.2 AA (FR-PUB-010) by design. TV mode (`?tv=1` or the toggle) shows the full-bleed infield with every lane, the clock and the updated stamp, and no controls until the pointer moves or a control gets focus. The display face is the self-hosted Big Shoulders Display ([06-tech-stack.md](06-tech-stack.md)). No accessibility tool has been run against the page (axe is not installed, [20-testing.md](20-testing.md)).
+- Dark mode (follows the system setting, with a toggle) and WCAG 2.2 AA (FR-PUB-010) by design. TV mode (`?tv=1` or the toggle) is the slideshow of [TV slideshow](#tv-slideshow-sems-66): its Standings slide shows the full-bleed infield with every lane, the clock and the updated stamp, and the controls stay hidden until the pointer moves or a control gets focus. The display face is the self-hosted Big Shoulders Display ([06-tech-stack.md](06-tech-stack.md)). No accessibility tool has been run against the page (axe is not installed, [20-testing.md](20-testing.md)).
 - English only (OI-18).
 - The page footer lists the public pages (Standings, Schedule) and states: "These pages show team standings and the event schedule only, set no cookies and collect no personal data." The schedule page sets its title (`{edition name} schedule`), description and the same `og:image` through the shared `PublicHead.vue`.

@@ -46,6 +46,10 @@ Until SEMS-44 the organizer description read "Events, points, schedules and volu
 
 The logos are copied from `public/images/brand` through the photo pipeline to the public disk under random names. The dark-mode inks and tints are in [16-ux-and-ui.md](16-ux-and-ui.md).
 
+### TV slides
+
+The migration that creates `public_slides` inserts the five built-in TV slides once, in this order, all on (D127, D129): Standings (25 s), Latest results (15 s), SEMS introduction (10 s), Official partnership of JPG, SSG, COA and TVP (10 s), Made by JPG (8 s). Their text and logos come from the code and the branding above (D130). No organizer slide, advertisement or sponsor is seeded.
+
 ## Scoreable events by schedule
 
 Counts are computed from the transcription below. A "scoreable candidate" is a competition that may earn points. Ceremonies, services, masses and the awarding are excluded (OI-46). Each named competition is one event, and its rounds, shooting, editing, judging and repeat days are sessions. Gender splits are unknown (OI-08), so the real count may be higher.

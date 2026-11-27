@@ -111,7 +111,7 @@ Defined in `routes/console.php`. Times are in the application timezone, which is
 | `sems:idempotency:prune` | daily, without overlap | Delete idempotency keys older than 7 days |
 | `sems:health:heartbeat` | every minute | Record that the scheduler ticked, for the Scheduler health card |
 | `sems:health:backup-frequent` | every 15 minutes, without overlap | Queue a database-only backup when `flags.backup.frequent` is on |
-| `backup:run --isolated` | daily at 02:00 Manila, without overlap | Full backup (database and `storage/app/private`). `--isolated` makes it take the package's command lock, so it does not run beside a backup that JPG started or that the deploy script took |
+| `backup:run --isolated` | daily at 02:00 Manila, without overlap | Full backup (database and `storage/app/private`, which holds the TV slide images under `slides/` on the `local` disk, D128). `--isolated` makes it take the package's command lock, so it does not run beside a backup that JPG started or that the deploy script took |
 | `backup:clean` | daily at 02:30 Manila, without overlap | Apply the retention rules |
 
 ## nginx responsibilities

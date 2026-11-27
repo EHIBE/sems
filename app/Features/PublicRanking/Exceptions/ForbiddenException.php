@@ -19,6 +19,11 @@ final class ForbiddenException extends ProblemException
         return new self('You are not allowed to hide or reveal the public standings.');
     }
 
+    public static function forSlides(): self
+    {
+        return new self('You are not allowed to change the TV slideshow.');
+    }
+
     public function problemType(): ProblemType
     {
         return ProblemType::Forbidden;

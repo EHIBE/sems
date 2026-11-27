@@ -31,6 +31,7 @@ This section is engineering guidance, not legal advice. NDDU's data protection o
 | PRV-06 | A privacy notice is shown on the staff login page, on first login of a volunteer and a judge (FR-SET-007), and in the public page footer. SSG edits the text. As built the staff login and both PWAs show the SSG text, and the public footer shows a fixed statement (no cookies, no personal data) instead (OI-93) |
 | PRV-07 | Access and correction requests are processed by JPG through SSG. COA corrections follow [11-verification-and-audit.md](11-verification-and-audit.md) |
 | PRV-08 | Rehearsal editions use fake accounts and fake data. They never contain real personal data |
+| PRV-09 | TV slides hold no personal data: the `slides` prop carries only the kind, the image URL, the alt text and the duration, never a user, an id or a path (PUB-12). Organizer graphics must not show photos of people (D130). SSG checks an image before turning it on |
 
 ## Data inventory
 
