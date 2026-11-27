@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Features\PublicRanking\Models;
 
 use App\Features\PublicRanking\Enums\SlideKind;
+use App\Features\PublicRanking\Models\Traits\Forms\SlideFormTrait;
+use App\Features\PublicRanking\Models\Traits\Tables\SlideTableTrait;
 use Carbon\CarbonImmutable;
 use Database\Factories\SlideFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -31,6 +33,9 @@ final class Slide extends Model
 {
     /** @use HasFactory<SlideFactory> */
     use HasFactory;
+
+    use SlideFormTrait;
+    use SlideTableTrait;
 
     protected $table = 'public_slides';
 
