@@ -17,6 +17,7 @@ Sign in at `/organizer` with the email and password JPG gave you. Leave **Rememb
 | Verification | **COA activity** | What COA has approved, corrected or rejected |
 | Results | **Standings** | Official and projected (unverified, labelled) standings. In a percentage edition each department also has an **Overall score** |
 | Results | **Result monitor** | Every result and where it is on the path Sent, Verified, Released |
+| Results | **TV slideshow** | The slides the venue TV plays in TV mode: drag to reorder, the **On** toggle, **New image slide** for an advertisement or sponsor graphic (PNG, JPEG or WebP, at most 1.5 MB, 1920 by 1080, with alt text), and a duration of 5 to 120 seconds. The five built-in slides can be reordered, turned off (not Standings) and timed, but not deleted |
 | Events | **Events** | Each event with its **Entries**, **Points table** and **Sessions** tabs, and an optional release delay override |
 | Events | **Rounds** | Rounds inside an event |
 | Events | **Sessions calendar** | The schedule |
