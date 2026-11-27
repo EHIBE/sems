@@ -4,15 +4,18 @@ import { parsePageBranding } from '@/components/landing/branding';
 import LandingPage from '@/components/landing/LandingPage.vue';
 import PublicHead from '@/components/public/PublicHead.vue';
 import { parseSnapshot } from '@/components/public/snapshot';
+import { parseSlides } from '@/components/public/tvSlides';
 import { standings } from '@/routes/board';
 
 const props = defineProps<{
     snapshot: unknown;
     branding?: unknown;
+    slides?: unknown;
 }>();
 
 const initial = computed(() => parseSnapshot(props.snapshot));
 const branding = computed(() => parsePageBranding(props.branding));
+const slides = computed(() => parseSlides(props.slides));
 const endpoint = standings.url();
 
 const heading = computed(() =>
@@ -33,5 +36,10 @@ const description = computed(
 
 <template>
     <PublicHead :title="title" :description="description" />
-    <LandingPage :initial="initial" :endpoint="endpoint" :branding="branding" />
+    <LandingPage
+        :initial="initial"
+        :endpoint="endpoint"
+        :branding="branding"
+        :slides="slides"
+    />
 </template>

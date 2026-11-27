@@ -3,6 +3,7 @@ import { renderToString } from 'vue/server-renderer';
 import { describe, expect, it } from 'vitest';
 import { ndduBranding, snapshotFixture } from '@/components/public/fixtures';
 import { parseSnapshot } from '@/components/public/snapshot';
+import { parseSlides } from '@/components/public/tvSlides';
 import { DEFAULT_PAGE_BRANDING, parsePageBranding } from './branding';
 import FaqSection from './FaqSection.vue';
 import LandingNav from './LandingNav.vue';
@@ -192,6 +193,50 @@ describe('LandingNav', () => {
 
         expect(markup.match(/aria-current="location"/g)).toHaveLength(1);
         expect(markup).toMatch(/aria-current="location"[^>]*>Who runs it/);
+    });
+});
+
+describe('LandingPage in TV mode', () => {
+    async function renderTv(tv: boolean): Promise<string> {
+        return renderToString(
+            createSSRApp(LandingPage, {
+                initial: parseSnapshot(snapshotFixture()),
+                endpoint: '/board/standings.json',
+                branding: ndduBranding(),
+                now: Date.parse('2026-12-14T16:10:00+08:00'),
+                tv,
+                slides: parseSlides([
+                    {
+                        kind: 'partners',
+                        image_url: null,
+                        image_alt: null,
+                        duration_ms: 10000,
+                    },
+                ]),
+            }),
+        );
+    }
+
+    it('opens on the standings slide with the clock, the progress bar and the controls', async () => {
+        const markup = await renderTv(true);
+
+        expect(markup).toContain('id="standings"');
+        expect(markup).toContain('data-clock');
+        expect(markup).toContain('pub-tv-progress');
+        expect(markup).toContain('animation-duration:25000ms');
+        expect(markup).toContain('aria-label="Slideshow controls"');
+        expect(markup).toContain('Slide 1 of 1');
+        expect(markup).not.toContain('id="faq"');
+        expect(markup).not.toContain('An official partnership of');
+    });
+
+    it('renders the normal page without any slideshow part', async () => {
+        const markup = await renderTv(false);
+
+        expect(markup).toContain('id="faq"');
+        expect(markup).not.toContain('pub-tv-progress');
+        expect(markup).not.toContain('Slideshow controls');
+        expect(markup).not.toContain('Exit TV mode');
     });
 });
 

@@ -21,9 +21,13 @@ import {
 } from '@/components/public/snapshot';
 import StandingsCurtain from '@/components/public/StandingsCurtain.vue';
 import StatusBanners from '@/components/public/StatusBanners.vue';
+import TvControls from '@/components/public/TvControls.vue';
+import TvSlideView from '@/components/public/TvSlide.vue';
+import { slideKey, type TvSlide } from '@/components/public/tvSlides';
 import type { Team, Snapshot } from '@/components/public/types';
 import { calm } from '@/components/public/motion';
 import { usePageMotion } from '@/components/public/usePageMotion';
+import { useSlideshow } from '@/components/public/useSlideshow';
 import { useSnapshotPolling } from '@/components/public/useSnapshotPolling';
 import { useTheme } from '@/components/public/useTheme';
 import { schedule } from '@/routes';
@@ -50,8 +54,9 @@ const props = withDefaults(
         branding?: PageBranding;
         now?: number;
         tv?: boolean;
+        slides?: TvSlide[];
     }>(),
-    { branding: () => DEFAULT_PAGE_BRANDING },
+    { branding: () => DEFAULT_PAGE_BRANDING, slides: () => [] },
 );
 
 const polling = useSnapshotPolling({
@@ -71,10 +76,30 @@ let sleeper: ReturnType<typeof setTimeout> | null = null;
 let finisher: ReturnType<typeof setTimeout> | null = null;
 
 const snapshot = polling.snapshot;
+const {
+    current: slide,
+    index: slideIndex,
+    count: slideCount,
+    cycle: slideCycle,
+    isPaused: isSlidePaused,
+    isRunning: isSlideRunning,
+    isFullscreen,
+    ...slideshow
+} = useSlideshow({
+    slides: () => props.slides,
+    hasResults: () =>
+        snapshot.value !== null &&
+        snapshot.value.curtain === null &&
+        snapshot.value.recent.length > 0,
+    onExit: () => setTv(false),
+});
 const online = polling.online;
 const status = polling.status;
 const isDark = theme.isDark;
 
+const showStandings = computed(
+    () => !tv.value || slide.value.kind === 'standings',
+);
 const hasRace = computed(() => (snapshot.value?.history.length ?? 0) >= 2);
 const links = computed(() =>
     NAV_LINKS.filter(
@@ -160,6 +185,12 @@ const teams = computed(() => {
     return byCode;
 });
 
+watch(slideCycle, () => {
+    if (tv.value && slide.value.kind === 'standings') {
+        startRace();
+    }
+});
+
 watch(polling.snapshot, (next, previous) => {
     if (next !== null) {
         movement.value = movementFor(previous, next);
@@ -210,6 +241,12 @@ function setTv(value: boolean): void {
     tv.value = value;
     awake.value = false;
 
+    if (value) {
+        slideshow.start();
+    } else {
+        slideshow.stop();
+    }
+
     try {
         const url = new URL(window.location.href);
 
@@ -242,6 +279,10 @@ onMounted(() => {
         tv.value = props.tv ?? false;
     }
 
+    if (tv.value) {
+        slideshow.start();
+    }
+
     ticker = setInterval(tick, 1000);
     polling.start();
     startRace();
@@ -272,7 +313,6 @@ onBeforeUnmount(() => {
         :data-awake="awake ? '' : undefined"
         :data-race="racing ? '' : undefined"
         @pointermove="wake"
-        @keydown.esc="tv && setTv(false)"
     >
         <a href="#content" class="pub-skip">Skip to the standings</a>
         <LandingNav
@@ -285,164 +325,176 @@ onBeforeUnmount(() => {
         />
 
         <main id="content" tabindex="-1">
-            <section
-                id="standings"
-                aria-labelledby="standings-heading"
-                class="pub-field"
-                :aria-busy="loading"
-            >
-                <div class="pub-wrap pub-field-grid">
-                    <div class="pub-field-head">
-                        <Wordmark v-if="tv" />
-                        <div class="pub-title">
-                            <h1 class="pub-h1">{{ title }}</h1>
-                            <span
-                                v-if="snapshot?.final"
-                                class="pub-tag pub-tag-final"
-                                >Final</span
-                            >
-                        </div>
-                        <p v-if="snapshot !== null" class="pub-stamp">
-                            <span aria-live="polite"
-                                >Updated
-                                <time :datetime="snapshot.generated_at">{{
-                                    updatedAt
-                                }}</time>
-                                Manila time.</span
-                            ><template v-if="checked !== ''">
-                                Checked {{ checked }}.</template
-                            >
-                        </p>
-                        <p
-                            v-if="snapshot !== null"
-                            class="pub-live"
-                            :data-state="live"
-                        >
-                            <span class="pub-live-dot" aria-hidden="true"></span
-                            >{{ liveLabel }}
-                        </p>
-                        <p v-if="raceLine !== ''" class="pub-race-line">
-                            {{ raceLine }}
-                        </p>
-                        <p
-                            v-if="scoringMethod === 'percentage'"
-                            class="pub-method"
-                            data-method
-                        >
-                            Percentage-based standings. Each category is worth a
-                            set share of 100 percent, and the category winner
-                            earns all of it.
-                        </p>
-                        <p v-if="tv" class="pub-clock" data-clock>
-                            <span class="sr-only">Time now </span>{{ clock }}
-                        </p>
-                    </div>
-
-                    <div class="pub-board">
-                        <h2 id="standings-heading" class="sr-only">
-                            Standings
-                        </h2>
-                        <StatusBanners
-                            v-if="snapshot !== null"
-                            :online="online"
-                            :status="status"
-                            :updated-at="updatedAt"
-                            :has-snapshot="true"
-                            :stale-minutes="stale"
-                        />
-
-                        <LeaderboardSkeleton v-if="loading" />
-                        <div
-                            v-else-if="snapshot === null"
-                            class="pub-empty"
-                            role="status"
-                            :data-tone="failure ?? 'empty'"
-                        >
-                            <div class="pub-empty-text">
-                                <template v-if="failure === 'offline'">
-                                    <p class="pub-empty-title">
-                                        You are offline.
-                                    </p>
-                                    <p>
-                                        The standings load when your connection
-                                        returns.
-                                    </p>
-                                </template>
-                                <template v-else-if="failure === 'error'">
-                                    <p class="pub-empty-title">
-                                        Could not load the standings.
-                                    </p>
-                                    <p>Trying again shortly.</p>
-                                </template>
-                                <template v-else>
-                                    <p class="pub-empty-title">
-                                        No standings yet
-                                    </p>
-                                    <p>
-                                        Standings will appear after the first
-                                        verified result is released
-                                    </p>
-                                </template>
-                            </div>
-                            <ol class="pub-empty-lanes" aria-hidden="true">
-                                <li v-for="lane in 5" :key="lane">
-                                    {{ lane }}
-                                </li>
-                            </ol>
-                        </div>
-                        <template v-else>
-                            <StandingsCurtain
-                                v-if="snapshot.curtain !== null"
-                                :curtain="snapshot.curtain"
-                                :now-ms="nowMs"
-                            />
-                            <Leaderboard
-                                v-if="snapshot.standings.length > 0"
-                                :rows="snapshot.standings"
-                                :movement="movement"
-                                :race="racing"
-                                :method="scoringMethod"
-                            />
-                            <p
-                                v-else-if="snapshot.curtain === null"
-                                class="pub-empty pub-empty-title"
-                            >
-                                No team has points yet.
-                            </p>
-                            <ul
-                                v-if="snapshot.notes.length > 0"
-                                class="pub-notes"
-                            >
-                                <li v-for="note in snapshot.notes" :key="note">
-                                    <svg
-                                        width="18"
-                                        height="18"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="2"
-                                        stroke-linecap="round"
-                                        aria-hidden="true"
-                                    >
-                                        <circle cx="12" cy="12" r="9" />
-                                        <path d="M12 11v5.5M12 7.5h.01" />
-                                    </svg>
-                                    <span>{{ note }}</span>
-                                </li>
-                            </ul>
-                        </template>
-                    </div>
-                </div>
-                <button
-                    v-if="tv"
-                    type="button"
-                    class="pub-button pub-tv-exit"
-                    aria-pressed="true"
-                    @click="setTv(false)"
+            <Transition name="pub-slide">
+                <section
+                    v-if="showStandings"
+                    id="standings"
+                    aria-labelledby="standings-heading"
+                    class="pub-field"
+                    :aria-busy="loading"
                 >
-                    Exit TV mode
-                </button>
-            </section>
+                    <div class="pub-wrap pub-field-grid">
+                        <div class="pub-field-head">
+                            <Wordmark v-if="tv" />
+                            <div class="pub-title">
+                                <h1 class="pub-h1">{{ title }}</h1>
+                                <span
+                                    v-if="snapshot?.final"
+                                    class="pub-tag pub-tag-final"
+                                    >Final</span
+                                >
+                            </div>
+                            <p v-if="snapshot !== null" class="pub-stamp">
+                                <span aria-live="polite"
+                                    >Updated
+                                    <time :datetime="snapshot.generated_at">{{
+                                        updatedAt
+                                    }}</time>
+                                    Manila time.</span
+                                ><template v-if="checked !== ''">
+                                    Checked {{ checked }}.</template
+                                >
+                            </p>
+                            <p
+                                v-if="snapshot !== null"
+                                class="pub-live"
+                                :data-state="live"
+                            >
+                                <span
+                                    class="pub-live-dot"
+                                    aria-hidden="true"
+                                ></span
+                                >{{ liveLabel }}
+                            </p>
+                            <p v-if="raceLine !== ''" class="pub-race-line">
+                                {{ raceLine }}
+                            </p>
+                            <p
+                                v-if="scoringMethod === 'percentage'"
+                                class="pub-method"
+                                data-method
+                            >
+                                Percentage-based standings. Each category is
+                                worth a set share of 100 percent, and the
+                                category winner earns all of it.
+                            </p>
+                            <p v-if="tv" class="pub-clock" data-clock>
+                                <span class="sr-only">Time now </span
+                                >{{ clock }}
+                            </p>
+                        </div>
+
+                        <div class="pub-board">
+                            <h2 id="standings-heading" class="sr-only">
+                                Standings
+                            </h2>
+                            <StatusBanners
+                                v-if="snapshot !== null"
+                                :online="online"
+                                :status="status"
+                                :updated-at="updatedAt"
+                                :has-snapshot="true"
+                                :stale-minutes="stale"
+                            />
+
+                            <LeaderboardSkeleton v-if="loading" />
+                            <div
+                                v-else-if="snapshot === null"
+                                class="pub-empty"
+                                role="status"
+                                :data-tone="failure ?? 'empty'"
+                            >
+                                <div class="pub-empty-text">
+                                    <template v-if="failure === 'offline'">
+                                        <p class="pub-empty-title">
+                                            You are offline.
+                                        </p>
+                                        <p>
+                                            The standings load when your
+                                            connection returns.
+                                        </p>
+                                    </template>
+                                    <template v-else-if="failure === 'error'">
+                                        <p class="pub-empty-title">
+                                            Could not load the standings.
+                                        </p>
+                                        <p>Trying again shortly.</p>
+                                    </template>
+                                    <template v-else>
+                                        <p class="pub-empty-title">
+                                            No standings yet
+                                        </p>
+                                        <p>
+                                            Standings will appear after the
+                                            first verified result is released
+                                        </p>
+                                    </template>
+                                </div>
+                                <ol class="pub-empty-lanes" aria-hidden="true">
+                                    <li v-for="lane in 5" :key="lane">
+                                        {{ lane }}
+                                    </li>
+                                </ol>
+                            </div>
+                            <template v-else>
+                                <StandingsCurtain
+                                    v-if="snapshot.curtain !== null"
+                                    :curtain="snapshot.curtain"
+                                    :now-ms="nowMs"
+                                />
+                                <Leaderboard
+                                    v-if="snapshot.standings.length > 0"
+                                    :rows="snapshot.standings"
+                                    :movement="movement"
+                                    :race="racing"
+                                    :method="scoringMethod"
+                                />
+                                <p
+                                    v-else-if="snapshot.curtain === null"
+                                    class="pub-empty pub-empty-title"
+                                >
+                                    No team has points yet.
+                                </p>
+                                <ul
+                                    v-if="snapshot.notes.length > 0"
+                                    class="pub-notes"
+                                >
+                                    <li
+                                        v-for="note in snapshot.notes"
+                                        :key="note"
+                                    >
+                                        <svg
+                                            width="18"
+                                            height="18"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="2"
+                                            stroke-linecap="round"
+                                            aria-hidden="true"
+                                        >
+                                            <circle cx="12" cy="12" r="9" />
+                                            <path d="M12 11v5.5M12 7.5h.01" />
+                                        </svg>
+                                        <span>{{ note }}</span>
+                                    </li>
+                                </ul>
+                            </template>
+                        </div>
+                    </div>
+                </section>
+                <TvSlideView
+                    v-else
+                    :key="slideKey(slide)"
+                    :slide="slide"
+                    :branding="branding"
+                    :title="title"
+                    :results="snapshot?.recent ?? []"
+                    :teams="teams"
+                    :now-ms="nowMs"
+                    @failed="slideshow.imageFailed"
+                />
+            </Transition>
 
             <template v-if="!tv">
                 <section
@@ -480,6 +532,27 @@ onBeforeUnmount(() => {
             </template>
         </main>
 
-        <LandingFooter v-if="!tv" :title="title" :branding="branding" />
+        <template v-if="tv">
+            <span
+                :key="slideCycle"
+                class="pub-tv-progress"
+                aria-hidden="true"
+                :style="{ animationDuration: `${slide.durationMs}ms` }"
+                :data-paused="isSlideRunning ? undefined : ''"
+            ></span>
+            <TvControls
+                :position="slideIndex + 1"
+                :count="slideCount"
+                :is-paused="isSlidePaused"
+                :is-fullscreen="isFullscreen"
+                @previous="slideshow.previous"
+                @toggle="slideshow.togglePause"
+                @next="slideshow.next"
+                @fullscreen="slideshow.toggleFullscreen"
+                @exit="setTv(false)"
+                @hold="slideshow.setHeld"
+            />
+        </template>
+        <LandingFooter v-else :title="title" :branding="branding" />
     </div>
 </template>
