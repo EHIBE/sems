@@ -63,7 +63,7 @@ it('reads the slides in one query', function (): void {
 
     slideshowProp();
 
-    expect(collect(DB::getQueryLog())->filter(fn (array $query): bool => str_contains((string) $query['query'], 'public_slides'))->count())->toBe(1);
+    expect(collect(DB::getQueryLog())->filter(fn (array $query): bool => str_contains($query['query'], 'public_slides'))->count())->toBe(1);
 });
 
 it('serves a stored slide image with its type, nosniff and a long cache, and sets no cookie', function (): void {
