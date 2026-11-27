@@ -41,7 +41,8 @@ A result has one path: volunteer or judge, then COA verification, then a delayed
 - Judges never see other judges' scores, ranks or totals.
 - Volunteer and judge apps must stay small (first route under 150 KB gzipped JavaScript), work on low-end Android phones and survive weak connections.
 - No new dependency without approval. Assets are self-hosted. The public page and the PWAs load no inline script and no third-party origin. The Content-Security-Policy ships in report-only mode until it is checked on the host (OI-70).
-- Undecided: official department colour values (OI-23), sponsor display on the public page (OI-30), the domain name (OI-26).
+- Undecided: official department colour values (OI-23), the domain name (OI-26). Sponsor display is decided: organizers may upload sponsor graphics as TV slides, and none is seeded or invented (D130, closes OI-30).
+- The public page shows no photos of people. Organizer-uploaded slide graphics appear only in TV mode (D130).
 
 ## Brand Commitments
 
