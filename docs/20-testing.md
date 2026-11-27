@@ -258,6 +258,20 @@ Standings curtain (SEMS-56):
 
 Not tested: the race between a hide and a release, which needs MySQL (OI-199), and a real browser on the venue TV.
 
+TV slideshow (SEMS-66, D126 to D131):
+
+| Test | What it proves |
+|---|---|
+| `app/Features/PublicRanking/Tests/Feature/Actions/SlideActionsTest.php` | The five built-in slides in order with their durations; create, edit, image replacement, toggle, reorder and delete, each with one `slideshow.updated` row; the old file removed only after commit and nothing left when the audit write fails; SVG, HTML renamed to PNG and oversized files refused; alt text, duration bounds, the 30-slide cap and the 10-a-minute upload limit; built-in slides refuse content and delete, Standings refuses off; super admin, admin, tabulator, publication and volunteer refused on every Action with `auth.denied` |
+| `app/Features/PublicRanking/Tests/Feature/Http/SlideshowHttpTest.php` | The exact `slides` prop (active slides in order, four keys, no id or path), one query for the slides, `GET /slides/{file}` with type, `nosniff`, 5-minute cache and no cookie, and 404 for a missing file, a bad name, path traversal, an SVG and a slide that is off or deleted |
+| `app/Filament/Organizer/Tests/Resources/Slides/SlideResourceTest.php` | The list in order with a constant number of queries, escaped alt text (markup and quotes), create from an upload, required fields and the duration range, a broken upload refused with a notification, built-in slides edited for duration only, toggle, reorder and delete through the Actions, 403 for every other staff role and the login redirect for a guest |
+| `app/Features/Audit/Tests/Unit/AuditCatalogueTest.php`, `tests/AccessMatrix/AccessMatrix.php` | The action `slideshow.updated`, the subject `slide` and the row `publicranking.manage_slides` (organizer only) |
+| `resources/js/components/public/tvSlides.test.ts` | The parser drops unknown kinds, bad durations and incomplete image slides and falls back to Standings; skip rules, never empty, stepping and following a reorder |
+| `resources/js/components/public/useSlideshow.test.ts` | Durations and the loop, skipping results, a list change at the next boundary, pause and resume with the time left, hold on focus and hidden tab, keys, a failed image, the 5-minute refresh and a clean stop |
+| `resources/js/components/public/TvSlide.test.ts`, `LandingPage.test.ts` | Every slide kind renders with escaped text, the controls are labelled in words, TV mode opens on Standings with the progress bar and controls, and the normal page has no slideshow part |
+
+Not tested: a real browser (OI-217).
+
 Super admin View as, the wrong-panel page and the error pages (SEMS-57, D108 to D113):
 
 | File | Covers |
