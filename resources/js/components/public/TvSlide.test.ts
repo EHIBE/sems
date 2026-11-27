@@ -44,6 +44,10 @@ describe('TvSlide', () => {
 
         expect(markup).toContain('Latest results');
         expect(markup).toContain('Basketball');
+        expect(markup).toContain('Released 15:00');
+        expect(markup.indexOf('1st')).toBeLessThan(markup.indexOf('2nd'));
+        expect(markup.indexOf('2nd')).toBeLessThan(markup.indexOf('3rd'));
+        expect(markup).not.toContain('4th');
     });
 
     it('introduces SEMS with the verifier from the branding and the edition', async () => {
@@ -53,6 +57,7 @@ describe('TvSlide', () => {
             'SEMS, the Scoring and Event Monitoring System',
         );
         expect(markup).toContain('COA alone verifies them.');
+        expect(markup.match(/class="pub-slide-step"/g)).toHaveLength(3);
         expect(markup).toContain('NDDU Intramurals 2026');
     });
 
@@ -74,7 +79,7 @@ describe('TvSlide', () => {
     it('credits the builder with the existing credit line', async () => {
         const markup = await render('credits');
 
-        expect(markup).toContain('Made by JPG');
+        expect(markup).toContain('<span>Made by</span> JPG');
         expect(markup).toContain('Junior Programmers Group');
         expect(markup).toContain('Builds and operates SEMS');
     });

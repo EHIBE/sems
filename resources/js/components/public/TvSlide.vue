@@ -2,12 +2,16 @@
 import { computed } from 'vue';
 import type { PageBranding, PanelKey } from '@/components/landing/branding';
 import { credits } from '@/components/landing/content';
-import RecentResults from './RecentResults.vue';
+import { formatClock, formatStamp, ordinal } from './snapshot';
+import TeamChip from './TeamChip.vue';
+import TeamLogo from './TeamLogo.vue';
 import type { TvSlide } from './tvSlides';
 import type { RecentResult, Team } from './types';
 import Wordmark from './Wordmark.vue';
 
 const PARTNERS: PanelKey[] = ['admin', 'organizer', 'tabulator', 'publication'];
+const RESULTS_SHOWN = 4;
+const PODIUM = 3;
 
 const props = defineProps<{
     slide: TvSlide;
@@ -20,6 +24,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ failed: [url: string] }>();
 
+const clock = computed(() => formatClock(new Date(props.nowMs).toISOString()));
 const partners = computed(() =>
     PARTNERS.map((key) => ({ key, ...props.branding.panels[key] })),
 );
@@ -29,7 +34,21 @@ const makerRole = computed(
         credits(props.branding).find((credit) => credit.code === 'admin')
             ?.role ?? '',
 );
-const verifier = computed(() => props.branding.panels.tabulator.label);
+const steps = computed(() => [
+    'Volunteers submit results.',
+    `${props.branding.panels.tabulator.label} alone verifies them.`,
+    'The public ranking shows only verified results, released after a delay.',
+]);
+const latest = computed(() =>
+    props.results.slice(0, RESULTS_SHOWN).map((result) => ({
+        result,
+        released: formatStamp(result.released_at, props.nowMs),
+        podium: result.ranks.slice(0, PODIUM).map((line) => ({
+            ...line,
+            team: props.teams[line.code] ?? null,
+        })),
+    })),
+);
 
 function failed(): void {
     if (props.slide.imageUrl !== null) {
@@ -48,52 +67,135 @@ function failed(): void {
             decoding="async"
             @error="failed"
         />
-        <div v-else-if="slide.kind === 'latest_results'" class="pub-slide-body">
-            <h2 class="pub-slide-title">Latest results</h2>
-            <RecentResults :results="results" :teams="teams" :now-ms="nowMs" />
-        </div>
-        <div v-else-if="slide.kind === 'sems_intro'" class="pub-slide-body">
-            <Wordmark />
-            <h2 class="pub-slide-title">
-                SEMS, the Scoring and Event Monitoring System
-            </h2>
-            <p class="pub-slide-lede">
-                Volunteers submit results. {{ verifier }} alone verifies them.
-                The public ranking shows only verified results, released after a
-                delay.
-            </p>
-            <p class="pub-slide-note">{{ title }}</p>
-        </div>
-        <div v-else-if="slide.kind === 'partners'" class="pub-slide-body">
-            <h2 class="pub-slide-title">An official partnership of</h2>
-            <ul class="pub-slide-partners">
-                <li v-for="partner in partners" :key="partner.key">
+        <template v-else>
+            <header class="pub-slide-mast">
+                <Wordmark />
+                <p class="pub-slide-edition">{{ title }}</p>
+                <p class="pub-slide-clock">
+                    <span class="sr-only">Time now </span>{{ clock }}
+                </p>
+            </header>
+
+            <div v-if="slide.kind === 'latest_results'" class="pub-slide-page">
+                <h2 class="pub-slide-title pub-rise">Latest results</h2>
+                <ol class="pub-slide-results">
+                    <li
+                        v-for="(row, index) in latest"
+                        :key="`${row.result.event}-${row.result.released_at}`"
+                        class="pub-rise"
+                        :style="{ '--i': index + 1 }"
+                    >
+                        <div class="pub-slide-event">
+                            <h3>{{ row.result.event }}</h3>
+                            <p>
+                                {{ row.result.category }}. Released
+                                {{ row.released
+                                }}<template v-if="row.result.corrected"
+                                    >.
+                                    <span class="pub-tag"
+                                        >Corrected</span
+                                    ></template
+                                >
+                            </p>
+                        </div>
+                        <ol class="pub-slide-podium">
+                            <li
+                                v-for="place in row.podium"
+                                :key="place.code"
+                                :data-rank="place.rank"
+                            >
+                                <span class="pub-slide-place">{{
+                                    ordinal(place.rank)
+                                }}</span>
+                                <TeamLogo
+                                    v-if="place.team !== null"
+                                    :team="place.team"
+                                />
+                                <span class="pub-slide-team">
+                                    <TeamChip
+                                        :code="place.code"
+                                        :colors="place.team?.colors ?? null"
+                                    />
+                                    <span>{{
+                                        place.team?.squad_name ?? place.code
+                                    }}</span>
+                                </span>
+                            </li>
+                        </ol>
+                    </li>
+                </ol>
+            </div>
+
+            <div v-else-if="slide.kind === 'sems_intro'" class="pub-slide-page">
+                <h2 class="pub-slide-title pub-slide-title-xl pub-rise">
+                    SEMS, the Scoring and Event Monitoring System
+                </h2>
+                <ol class="pub-slide-steps">
+                    <li
+                        v-for="(step, index) in steps"
+                        :key="index"
+                        class="pub-rise"
+                        :style="{ '--i': index + 1 }"
+                    >
+                        <span class="pub-slide-step" aria-hidden="true">{{
+                            index + 1
+                        }}</span>
+                        <p>{{ step }}</p>
+                    </li>
+                </ol>
+            </div>
+
+            <div v-else-if="slide.kind === 'partners'" class="pub-slide-page">
+                <h2 class="pub-slide-title pub-rise">
+                    An official partnership of
+                </h2>
+                <ul class="pub-slide-partners">
+                    <li
+                        v-for="(partner, index) in partners"
+                        :key="partner.key"
+                        class="pub-rise"
+                        :style="{ '--i': index + 1 }"
+                    >
+                        <span class="pub-slide-plate">
+                            <img
+                                v-if="partner.logo_url !== null"
+                                :src="partner.logo_url"
+                                :alt="`${partner.name} logo`"
+                                width="160"
+                                height="160"
+                            />
+                        </span>
+                        <strong>{{ partner.label }}</strong>
+                        <span>{{ partner.name }}</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div
+                v-else-if="slide.kind === 'credits'"
+                class="pub-slide-page pub-slide-credit"
+            >
+                <span class="pub-slide-plate pub-rise">
                     <img
-                        v-if="partner.logo_url !== null"
-                        :src="partner.logo_url"
-                        :alt="`${partner.name} logo`"
+                        v-if="maker.logo_url !== null"
+                        :src="maker.logo_url"
+                        :alt="`${maker.name} logo`"
                         width="160"
                         height="160"
                     />
-                    <strong>{{ partner.label }}</strong>
-                    <span>{{ partner.name }}</span>
-                </li>
-            </ul>
-        </div>
-        <div
-            v-else-if="slide.kind === 'credits'"
-            class="pub-slide-body pub-slide-credit"
-        >
-            <img
-                v-if="maker.logo_url !== null"
-                :src="maker.logo_url"
-                :alt="`${maker.name} logo`"
-                width="160"
-                height="160"
-            />
-            <h2 class="pub-slide-title">Made by {{ maker.label }}</h2>
-            <p class="pub-slide-lede">{{ maker.name }}</p>
-            <p class="pub-slide-note">{{ makerRole }}</p>
-        </div>
+                </span>
+                <div>
+                    <h2 class="pub-slide-maker pub-rise" style="--i: 1">
+                        <span>Made by</span> {{ maker.label }}
+                    </h2>
+                    <p class="pub-slide-lede pub-rise" style="--i: 2">
+                        {{ maker.name }}
+                    </p>
+                    <p class="pub-slide-note pub-rise" style="--i: 3">
+                        {{ makerRole }}
+                    </p>
+                </div>
+            </div>
+        </template>
     </section>
 </template>
