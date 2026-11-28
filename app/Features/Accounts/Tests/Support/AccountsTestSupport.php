@@ -6,7 +6,6 @@ namespace App\Features\Accounts\Tests\Support;
 
 use App\Features\Accounts\DTOs\NewStaffUserData;
 use App\Features\Accounts\Models\User;
-use App\Features\Directory\Contracts\TeamList;
 use App\Shared\Authorization\Role;
 use App\Shared\Support\Clock;
 use Carbon\CarbonImmutable;
@@ -45,24 +44,6 @@ final class AccountsTestSupport
     public static function newStaff(Role $role = Role::Tabulator, string $username = 'coa.one', string $email = 'coa.one@example.test'): NewStaffUserData
     {
         return new NewStaffUserData('Tabulator One', $username, $email, $role);
-    }
-
-    public static function team(string $code = 'BC'): int
-    {
-        return DB::table('teams')->insertGetId([
-            'code' => $code,
-            'name' => $code.' College',
-            'squad_name' => $code.' Team',
-            'color_fill' => '#C8102E',
-            'color_text' => '#FFFFFF',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-    }
-
-    public static function bindTeams(): void
-    {
-        app()->instance(TeamList::class, new DatabaseTeamList);
     }
 
     /**

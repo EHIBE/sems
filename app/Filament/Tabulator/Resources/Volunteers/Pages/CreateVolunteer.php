@@ -32,13 +32,10 @@ final class CreateVolunteer extends CreateRecord
      */
     protected function handleRecordCreation(array $data): User
     {
-        $teamId = $data['team_id'] ?? null;
-
         try {
             $created = app(CreateVolunteerAction::class)->execute(CurrentActor::data(), new NewVolunteerData(
                 is_string($data['name'] ?? null) ? $data['name'] : '',
                 is_string($data['username'] ?? null) ? $data['username'] : '',
-                is_numeric($teamId) ? (int) $teamId : null,
             ));
         } catch (ValidationException $validationException) {
             throw AccountFeedback::formErrors($validationException);

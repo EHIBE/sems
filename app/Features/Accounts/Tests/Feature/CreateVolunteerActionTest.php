@@ -14,17 +14,12 @@ use Tests\Support\CanonicalJson;
 
 use function Pest\Laravel\assertDatabaseCount;
 
-beforeEach(function (): void {
-    Support::bindTeams();
-});
-
 it('lets the tabulator and the admin create a volunteer account', function (Role $role): void {
-    $teamId = Support::team('CHS');
     $actor = Support::userWithRole($role);
 
     $created = app(CreateVolunteerAction::class)->execute(
         $actor->toActorData(),
-        new NewVolunteerData('Vic Reyes', 'Vic.Reyes', $teamId),
+        new NewVolunteerData('Vic Reyes', 'Vic.Reyes'),
     );
 
     $volunteer = User::query()->findOrFail($created->userId);
@@ -33,7 +28,6 @@ it('lets the tabulator and the admin create a volunteer account', function (Role
         ->and($volunteer->username)->toBe('vic.reyes')
         ->and($volunteer->name)->toBe('Vic Reyes')
         ->and($volunteer->email)->toBeNull()
-        ->and($volunteer->team_id)->toBe($teamId)
         ->and($volunteer->active)->toBeTrue()
         ->and($volunteer->must_change_password)->toBeTrue()
         ->and($created->username)->toBe('vic.reyes')
@@ -42,15 +36,6 @@ it('lets the tabulator and the admin create a volunteer account', function (Role
     'tabulator' => [Role::Tabulator],
     'admin' => [Role::Admin],
 ]);
-
-it('creates a volunteer without a team', function (): void {
-    $created = app(CreateVolunteerAction::class)->execute(
-        Support::userWithRole(Role::Tabulator)->toActorData(),
-        new NewVolunteerData('Vic Reyes', 'vic'),
-    );
-
-    expect(User::query()->findOrFail($created->userId)->team_id)->toBeNull();
-});
 
 it('lets another feature or a seeder create a volunteer as the system actor', function (): void {
     $created = app(CreateVolunteerAction::class)->execute(ActorData::system(), new NewVolunteerData('Rehearsal Rey', 'rehearsal.rey'));
@@ -75,25 +60,11 @@ it('refuses the roles that may not manage volunteers and audits the denial', fun
     'volunteer' => [Role::Volunteer],
 ]);
 
-it('rejects a team that does not exist', function (): void {
-    $officer = Support::userWithRole(Role::Tabulator);
-
-    try {
-        app(CreateVolunteerAction::class)->execute($officer->toActorData(), new NewVolunteerData('Vic Reyes', 'vic', 999));
-        $errors = [];
-    } catch (ValidationException $validationException) {
-        $errors = array_keys($validationException->errors());
-    }
-
-    expect($errors)->toBe(['team_id']);
-    assertDatabaseCount('users', 1);
-});
-
 it('rejects invalid volunteer details', function (string $name, string $username, ?string $email, string $field): void {
     $officer = Support::userWithRole(Role::Tabulator);
 
     try {
-        app(CreateVolunteerAction::class)->execute($officer->toActorData(), new NewVolunteerData($name, $username, null, $email));
+        app(CreateVolunteerAction::class)->execute($officer->toActorData(), new NewVolunteerData($name, $username, $email));
         $errors = [];
     } catch (ValidationException $validationException) {
         $errors = array_keys($validationException->errors());
@@ -124,24 +95,23 @@ it('stores an optional email only when one is given', function (): void {
     $officer = Support::userWithRole(Role::Tabulator)->toActorData();
     $action = app(CreateVolunteerAction::class);
 
-    $withMail = $action->execute($officer, new NewVolunteerData('Vic Reyes', 'vic', null, ' Vic@Example.test '));
-    $blankMail = $action->execute($officer, new NewVolunteerData('Dan Cruz', 'dan', null, '   '));
+    $withMail = $action->execute($officer, new NewVolunteerData('Vic Reyes', 'vic', ' Vic@Example.test '));
+    $blankMail = $action->execute($officer, new NewVolunteerData('Dan Cruz', 'dan', '   '));
 
     expect(User::query()->findOrFail($withMail->userId)->email)->toBe('vic@example.test')
         ->and(User::query()->findOrFail($blankMail->userId)->email)->toBeNull();
 });
 
 it('writes one audit row without any password', function (): void {
-    $teamId = Support::team();
     $officer = Support::userWithRole(Role::Tabulator);
 
-    $created = app(CreateVolunteerAction::class)->execute($officer->toActorData(), new NewVolunteerData('Vic Reyes', 'vic', $teamId));
+    $created = app(CreateVolunteerAction::class)->execute($officer->toActorData(), new NewVolunteerData('Vic Reyes', 'vic'));
 
     $rows = Support::audit('account.created');
 
     expect($rows)->toHaveCount(1)
         ->and($rows[0]['actor_id'])->toBe($officer->id)
         ->and($rows[0]['subject_id'])->toBe($created->userId)
-        ->and(CanonicalJson::of($rows[0]['after']))->toBe(CanonicalJson::of(['username' => 'vic', 'role' => 'volunteer', 'team_id' => $teamId, 'active' => true]))
+        ->and(CanonicalJson::of($rows[0]['after']))->toBe(CanonicalJson::of(['username' => 'vic', 'role' => 'volunteer', 'active' => true]))
         ->and(Support::everythingAudited())->not->toContain($created->initialPassword);
 });

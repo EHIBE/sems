@@ -127,7 +127,6 @@ final class LocalAccountsSeeder extends Seeder
             $created = resolve(CreateVolunteerAction::class)->execute($system, new NewVolunteerData(
                 $row['name'],
                 $row['username'],
-                null,
                 $row['email'],
             ));
 
