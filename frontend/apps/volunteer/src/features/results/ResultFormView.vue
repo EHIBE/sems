@@ -4,6 +4,7 @@ import {
     Alert,
     Button,
     buttonVariants,
+    EmptyState,
     ErrorState,
     FormField,
     RadioGroup,
@@ -15,6 +16,7 @@ import {
     ChevronRight,
     CircleCheck,
     CloudUpload,
+    Hourglass,
     WifiOff,
 } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
@@ -24,6 +26,7 @@ import { EDIT_WINDOW_MINUTES, MAX_REMARKS_LENGTH } from '../../shared/config';
 import { formatWhen } from '../../shared/format';
 import { useSyncStore } from '../outbox/useSyncStore';
 import EntryStatusList from './EntryStatusList.vue';
+import MatchFields from './MatchFields.vue';
 import PhotoPicker from './PhotoPicker.vue';
 import RankPicker from './RankPicker.vue';
 import RankReorder from './RankReorder.vue';
@@ -200,6 +203,27 @@ onBeforeUnmount(() => {
                 </RouterLink>
             </ErrorState>
 
+            <EmptyState
+                v-else-if="form.waitingFor !== null"
+                data-testid="match-waiting"
+                :title="`This match waits for ${form.waitingFor}`"
+                description="You can enter the result once both sides are known."
+                :icon="Hourglass"
+            >
+                <RouterLink
+                    :to="backTarget"
+                    :class="
+                        buttonVariants({
+                            variant: 'primary',
+                            size: 'lg',
+                            class: 'w-full max-w-xs',
+                        })
+                    "
+                >
+                    Back to the event
+                </RouterLink>
+            </EmptyState>
+
             <template v-else-if="draft !== null && form.event !== null">
                 <div
                     v-if="form.step === 'sent'"
@@ -347,106 +371,128 @@ onBeforeUnmount(() => {
                                 below.
                             </Alert>
 
-                            <section
-                                class="grid gap-3"
-                                aria-labelledby="rank-heading"
-                            >
-                                <h2
-                                    id="rank-heading"
-                                    class="text-xl font-extrabold tracking-tight"
-                                >
-                                    Ranking
-                                </h2>
-                                <FormField
-                                    label="How do you want to rank?"
-                                    group
-                                >
-                                    <RadioGroup
-                                        :model-value="draft.rankMode"
-                                        :options="rankModes"
-                                        label="How do you want to rank?"
-                                        @update:model-value="setMode"
-                                    />
-                                </FormField>
-                                <RankPicker
-                                    v-if="draft.rankMode === 'pick'"
-                                    :entries="entries"
-                                    :drafts="draft.entries"
-                                    :errors="errors.entries"
-                                    :server-errors="form.serverErrors"
-                                    @rank="form.updateRank"
-                                />
-                                <RankReorder
-                                    v-else
-                                    :entries="entries"
-                                    :drafts="draft.entries"
-                                    :errors="errors.entries"
-                                    :server-errors="form.serverErrors"
-                                    @order="form.moveCompeting"
-                                    @tie="form.updateTie"
-                                    @use-order="form.rankAsShown"
-                                />
-                            </section>
+                            <MatchFields
+                                v-if="form.isMatch"
+                                :sides="form.matchSides"
+                                :drafts="draft.entries"
+                                :errors="errors"
+                                :picked="draft.outcomePicked === true"
+                                @score="form.updateMatchScore"
+                                @outcome="form.updateMatchOutcome"
+                                @walkover="form.updateWalkover"
+                            />
 
-                            <section
-                                class="border-lane grid gap-3 border-b py-3"
-                                aria-labelledby="status-heading"
-                                data-testid="who-competed"
-                            >
-                                <div
-                                    class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2"
+                            <template v-else>
+                                <section
+                                    class="grid gap-3"
+                                    aria-labelledby="rank-heading"
                                 >
-                                    <div class="grid min-w-0 gap-0.5">
-                                        <h2
-                                            id="status-heading"
-                                            class="text-lg font-extrabold"
-                                        >
-                                            Who competed
-                                        </h2>
-                                        <p
-                                            class="text-base"
-                                            data-testid="who-competed-summary"
-                                        >
-                                            {{ competedSummary }}
-                                        </p>
-                                    </div>
-                                    <Button
-                                        variant="outline"
-                                        :aria-expanded="statusesOpen"
-                                        aria-controls="entry-statuses"
-                                        @click="statusesOpen = !statusesOpen"
+                                    <h2
+                                        id="rank-heading"
+                                        class="text-xl font-extrabold tracking-tight"
                                     >
-                                        {{ statusesOpen ? 'Done' : 'Change' }}
-                                    </Button>
-                                </div>
-                                <div v-if="statusesOpen" id="entry-statuses">
-                                    <EntryStatusList
-                                        :entries="entries"
-                                        :drafts="draft.entries"
-                                        @change="form.updateStatus"
-                                    />
-                                </div>
-                            </section>
-
-                            <details class="group border-lane border-b py-3">
-                                <summary
-                                    class="min-h-tap flex cursor-pointer list-none items-center gap-2 text-lg font-extrabold [&::-webkit-details-marker]:hidden"
-                                >
-                                    <ChevronRight
-                                        aria-hidden="true"
-                                        class="ease-sems size-5 shrink-0 transition-transform duration-180 group-open:rotate-90 motion-reduce:transition-none"
-                                    />
-                                    Scores (optional)
-                                </summary>
-                                <div class="mt-3">
-                                    <ScoreFields
+                                        Ranking
+                                    </h2>
+                                    <FormField
+                                        label="How do you want to rank?"
+                                        group
+                                    >
+                                        <RadioGroup
+                                            :model-value="draft.rankMode"
+                                            :options="rankModes"
+                                            label="How do you want to rank?"
+                                            @update:model-value="setMode"
+                                        />
+                                    </FormField>
+                                    <RankPicker
+                                        v-if="draft.rankMode === 'pick'"
                                         :entries="entries"
                                         :drafts="draft.entries"
                                         :errors="errors.entries"
-                                        @score="form.updateRawScore"
+                                        :server-errors="form.serverErrors"
+                                        @rank="form.updateRank"
                                     />
-                                </div>
-                            </details>
+                                    <RankReorder
+                                        v-else
+                                        :entries="entries"
+                                        :drafts="draft.entries"
+                                        :errors="errors.entries"
+                                        :server-errors="form.serverErrors"
+                                        @order="form.moveCompeting"
+                                        @tie="form.updateTie"
+                                        @use-order="form.rankAsShown"
+                                    />
+                                </section>
+
+                                <section
+                                    class="border-lane grid gap-3 border-b py-3"
+                                    aria-labelledby="status-heading"
+                                    data-testid="who-competed"
+                                >
+                                    <div
+                                        class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2"
+                                    >
+                                        <div class="grid min-w-0 gap-0.5">
+                                            <h2
+                                                id="status-heading"
+                                                class="text-lg font-extrabold"
+                                            >
+                                                Who competed
+                                            </h2>
+                                            <p
+                                                class="text-base"
+                                                data-testid="who-competed-summary"
+                                            >
+                                                {{ competedSummary }}
+                                            </p>
+                                        </div>
+                                        <Button
+                                            variant="outline"
+                                            :aria-expanded="statusesOpen"
+                                            aria-controls="entry-statuses"
+                                            @click="
+                                                statusesOpen = !statusesOpen
+                                            "
+                                        >
+                                            {{
+                                                statusesOpen ? 'Done' : 'Change'
+                                            }}
+                                        </Button>
+                                    </div>
+                                    <div
+                                        v-if="statusesOpen"
+                                        id="entry-statuses"
+                                    >
+                                        <EntryStatusList
+                                            :entries="entries"
+                                            :drafts="draft.entries"
+                                            @change="form.updateStatus"
+                                        />
+                                    </div>
+                                </section>
+
+                                <details
+                                    class="group border-lane border-b py-3"
+                                >
+                                    <summary
+                                        class="min-h-tap flex cursor-pointer list-none items-center gap-2 text-lg font-extrabold [&::-webkit-details-marker]:hidden"
+                                    >
+                                        <ChevronRight
+                                            aria-hidden="true"
+                                            class="ease-sems size-5 shrink-0 transition-transform duration-180 group-open:rotate-90 motion-reduce:transition-none"
+                                        />
+                                        Scores (optional)
+                                    </summary>
+                                    <div class="mt-3">
+                                        <ScoreFields
+                                            :entries="entries"
+                                            :drafts="draft.entries"
+                                            :errors="errors.entries"
+                                            @score="form.updateRawScore"
+                                        />
+                                    </div>
+                                </details>
+                            </template>
                         </div>
 
                         <div

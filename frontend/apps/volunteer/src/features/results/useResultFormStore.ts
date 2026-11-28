@@ -1,11 +1,12 @@
 import { tabulator } from '../../shared/branding';
-import type { VolunteerEvent } from '@sems/api-client';
+import type { EventEntry, VolunteerEvent } from '@sems/api-client';
 import { PHOTO_MAX_PER_PARENT, type Unsubscribe } from '@sems/offline-queue';
 import { defineStore } from 'pinia';
 import { computed, ref, shallowRef } from 'vue';
 import { describeFailure } from '../../shared/problems';
 import type { OwnerRuntime } from '../../shared/runtime';
 import { useServices } from '../../shared/services';
+import { matchupOf } from '../events/rounds';
 import { parseScopeKey, scopeLabel } from '../events/scope';
 import { scopesForEvent } from '../events/scopes';
 import { useEventStore } from '../events/useEventStore';
@@ -23,6 +24,19 @@ import {
     type ResultDraft,
 } from './draft';
 import { codesOf, reconcileDraft, serverFieldMessages } from './draftTools';
+import {
+    isMatchRound,
+    matchReadiness,
+    setMatchOutcome,
+    setMatchScore,
+    setWalkover,
+    sideEntries,
+    validateMatch,
+    withPickedFlag,
+    type MatchOutcome,
+    type MatchReadiness,
+    type MatchSideNumber,
+} from './match';
 import {
     parseQueuedResult,
     summarizeDraft,
@@ -75,13 +89,31 @@ export const useResultFormStore = defineStore('result-form', () => {
     let pendingSave = false;
     let generation = 0;
 
-    const validation = computed(() =>
-        draft.value === null
-            ? null
-            : validateDraft(draft.value, {
-                  existingPhotos: existingPhotos.value,
-              }),
+    const waitingFor = ref<string | null>(null);
+
+    const round = computed(
+        () =>
+            event.value?.rounds.find(
+                (candidate) => candidate.id === draft.value?.roundId,
+            ) ?? null,
     );
+    const isMatch = computed(() => isMatchRound(round.value));
+    const matchSides = computed(() =>
+        round.value === null || event.value === null
+            ? []
+            : matchupOf(round.value.sides, event.value.entries),
+    );
+    const validation = computed(() => {
+        if (draft.value === null) {
+            return null;
+        }
+
+        const options = { existingPhotos: existingPhotos.value };
+
+        return isMatch.value
+            ? validateMatch(draft.value, options)
+            : validateDraft(draft.value, options);
+    });
     const scope = computed(() =>
         draft.value === null || event.value === null
             ? ''
@@ -129,6 +161,31 @@ export const useResultFormStore = defineStore('result-form', () => {
         restoredAt.value = null;
         existingPhotos.value = 0;
         rejectionReason.value = null;
+        waitingFor.value = null;
+    }
+
+    function readinessFor(
+        current: VolunteerEvent,
+        roundId: number | null,
+    ): MatchReadiness | null {
+        const found = current.rounds.find(
+            (candidate) => candidate.id === roundId,
+        );
+
+        return found !== undefined && isMatchRound(found)
+            ? matchReadiness(found)
+            : null;
+    }
+
+    function formEntries(
+        current: VolunteerEvent,
+        roundId: number | null,
+    ): EventEntry[] {
+        const readiness = readinessFor(current, roundId);
+
+        return readiness?.ready === true
+            ? sideEntries(current.entries, readiness.entryIds)
+            : current.entries;
     }
 
     function scopeStateFor(roundId: number | null) {
@@ -234,7 +291,7 @@ export const useResultFormStore = defineStore('result-form', () => {
         draft.value = draftFromResultEntries(
             current.id,
             queued.round_id,
-            current.entries,
+            formEntries(current, queued.round_id),
             queued.entries,
             queued.remarks,
         );
@@ -272,7 +329,7 @@ export const useResultFormStore = defineStore('result-form', () => {
         draft.value = draftFromResultEntries(
             current.id,
             roundId,
-            current.entries,
+            formEntries(current, roundId),
             state.edit.version.entries,
             state.edit.version.remarks,
         );
@@ -308,8 +365,8 @@ export const useResultFormStore = defineStore('result-form', () => {
 
         draft.value =
             rejected === undefined
-                ? emptyDraft(current.id, roundId, current.entries)
-                : draftFromVersion(rejected, current.entries);
+                ? emptyDraft(current.id, roundId, formEntries(current, roundId))
+                : draftFromVersion(rejected, formEntries(current, roundId));
         rejectionReason.value = state.reason;
     }
 
@@ -344,12 +401,19 @@ export const useResultFormStore = defineStore('result-form', () => {
         }
 
         if (saved === null) {
-            draft.value = emptyDraft(current.id, roundId, current.entries);
+            draft.value = emptyDraft(
+                current.id,
+                roundId,
+                formEntries(current, roundId),
+            );
 
             return;
         }
 
-        draft.value = reconcileDraft(saved.draft, current.entries);
+        draft.value = reconcileDraft(
+            saved.draft,
+            formEntries(current, roundId),
+        );
         restoredAt.value = saved.savedAt;
     }
 
@@ -406,6 +470,23 @@ export const useResultFormStore = defineStore('result-form', () => {
                 return;
             }
 
+            if (parsed.roundId === null && !state.event.whole_event) {
+                fail(
+                    `The final ranking is not assigned to you. Ask ${tabulator()} if it should be.`,
+                );
+
+                return;
+            }
+
+            const readiness = readinessFor(state.event, parsed.roundId);
+
+            if (readiness !== null && !readiness.ready) {
+                waitingFor.value = readiness.waitingFor;
+                load.value = 'ready';
+
+                return;
+            }
+
             if (params.fix !== null) {
                 await openFix(params.fix, state.event, mine);
             } else if (params.edit) {
@@ -418,6 +499,10 @@ export const useResultFormStore = defineStore('result-form', () => {
 
             if (!isCurrent(runtime, mine)) {
                 return;
+            }
+
+            if (readiness !== null && draft.value !== null) {
+                draft.value = withPickedFlag(draft.value);
             }
 
             if (!hasFailed()) {
@@ -517,6 +602,24 @@ export const useResultFormStore = defineStore('result-form', () => {
                 entries: rankInDisplayedOrder(current.entries),
                 checked: false,
             });
+        }
+    }
+
+    function updateMatchScore(side: MatchSideNumber, text: string): void {
+        if (draft.value !== null) {
+            change(setMatchScore(draft.value, side, text));
+        }
+    }
+
+    function updateMatchOutcome(outcome: MatchOutcome): void {
+        if (draft.value !== null) {
+            change(setMatchOutcome(draft.value, outcome));
+        }
+    }
+
+    function updateWalkover(absent: MatchSideNumber | null): void {
+        if (draft.value !== null) {
+            change(setWalkover(draft.value, absent));
         }
     }
 
@@ -709,6 +812,9 @@ export const useResultFormStore = defineStore('result-form', () => {
         restoredAt,
         existingPhotos,
         rejectionReason,
+        waitingFor,
+        isMatch,
+        matchSides,
         validation,
         scope,
         codes,
@@ -724,6 +830,9 @@ export const useResultFormStore = defineStore('result-form', () => {
         moveCompeting,
         updateTie,
         rankAsShown,
+        updateMatchScore,
+        updateMatchOutcome,
+        updateWalkover,
         updateChecked,
         addPhotos,
         removePhoto,
