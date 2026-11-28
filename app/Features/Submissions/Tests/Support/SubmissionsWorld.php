@@ -82,9 +82,10 @@ final class SubmissionsWorld
         return $volunteer->toActorData();
     }
 
-    public static function assign(int $eventId, int $userId, bool $primary = false): void
+    public static function assign(int $eventId, int $userId, bool $primary = false, ?int $roundId = null): void
     {
         $factory = VolunteerAssignmentFactory::new()->forEvent($eventId)->forVolunteer($userId);
+        $factory = $roundId === null ? $factory : $factory->forRound($roundId);
 
         ($primary ? $factory->primary() : $factory)->createOne();
     }

@@ -96,6 +96,7 @@ it('accepts a result for an informational round of the event', function (): void
     $event = SubmissionsWorld::event(entries: 2);
     $volunteer = SubmissionsWorld::volunteer($event->eventId);
     $roundId = SubmissionsWorld::round($event->eventId);
+    SubmissionsWorld::assign($event->eventId, (int) $volunteer->id, roundId: $roundId);
 
     $result = app(SubmitResultAction::class)->execute($volunteer, ResultInputs::newResult($event->eventId, ResultInputs::ranked($event->entryIds), roundId: $roundId));
 
@@ -107,6 +108,7 @@ it('keeps a round and the final ranking apart so both can be submitted', functio
     $event = SubmissionsWorld::event(entries: 2);
     $volunteer = SubmissionsWorld::volunteer($event->eventId);
     $roundId = SubmissionsWorld::round($event->eventId);
+    SubmissionsWorld::assign($event->eventId, (int) $volunteer->id, roundId: $roundId);
     $action = app(SubmitResultAction::class);
 
     $round = $action->execute($volunteer, ResultInputs::newResult($event->eventId, ResultInputs::ranked($event->entryIds), roundId: $roundId));
@@ -429,6 +431,7 @@ it('leaves a judged round to the judging tabulation but lets a volunteer submit 
     $volunteer = SubmissionsWorld::volunteer($event->eventId);
     $judgedRound = SubmissionsWorld::round($event->eventId, judged: true, sequence: 1);
     $plainRound = SubmissionsWorld::round($event->eventId, sequence: 2);
+    SubmissionsWorld::assign($event->eventId, (int) $volunteer->id, roundId: $plainRound);
     $action = app(SubmitResultAction::class);
 
     Thrown::by(

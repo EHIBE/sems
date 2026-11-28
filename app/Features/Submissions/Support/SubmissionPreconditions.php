@@ -40,8 +40,18 @@ final readonly class SubmissionPreconditions
         $event = $this->event($actor, $eventId);
 
         $this->guardScope($actor, $event, $roundId);
+        $this->guardAssignedScope($actor, $event, $roundId);
 
         return $event;
+    }
+
+    private function guardAssignedScope(ActorData $actor, EventData $event, ?int $roundId): void
+    {
+        if ($actor->kind !== ActorKind::User || $this->volunteers->assignedScopes((int) $actor->id, $event->id)->covers($roundId)) {
+            return;
+        }
+
+        $this->authorizer->refuse($actor, AuditSubject::Event, $event->id, $event->editionId, self::NOT_ASSIGNED, NotFoundException::for('event'));
     }
 
     public function event(ActorData $actor, int $eventId): EventData

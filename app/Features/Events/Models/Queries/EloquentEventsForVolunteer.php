@@ -9,6 +9,7 @@ use App\Features\Directory\Contracts\VenueList;
 use App\Features\Editions\Contracts\CurrentEdition;
 use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\Contracts\EventsForVolunteer;
+use App\Features\Events\DTOs\AssignedScopesData;
 use App\Features\Events\DTOs\EventData;
 use App\Features\Events\DTOs\VolunteerAssignmentData;
 use App\Features\Events\DTOs\VolunteerEventData;
@@ -121,6 +122,31 @@ final readonly class EloquentEventsForVolunteer implements EventsForVolunteer
             ->where('event_id', $eventId)
             ->whereHas('event')
             ->exists();
+    }
+
+    public function assignedScopes(int $userId, int $eventId): AssignedScopesData
+    {
+        $wholeEvent = false;
+        $roundIds = [];
+
+        $rows = VolunteerAssignment::query()
+            ->where('user_id', $userId)
+            ->where('event_id', $eventId)
+            ->whereHas('event')
+            ->orderBy('round_id')
+            ->get(['id', 'event_id', 'round_id']);
+
+        foreach ($rows as $assignment) {
+            if ($assignment->round_id === null) {
+                $wholeEvent = true;
+
+                continue;
+            }
+
+            $roundIds[] = $assignment->round_id;
+        }
+
+        return new AssignedScopesData($wholeEvent, $roundIds);
     }
 
     public function assignedUserIds(int $eventId): array

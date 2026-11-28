@@ -452,6 +452,7 @@ it('accepts a result for an informational round', function (): void {
     $event = SubmissionsWorld::event(entries: 2);
     $volunteer = Api::volunteer($event->eventId);
     $roundId = SubmissionsWorld::round($event->eventId);
+    SubmissionsWorld::assign($event->eventId, $volunteer->userId, roundId: $roundId);
 
     Api::json('POST', submitUrl($event->eventId), $volunteer->token, submitPayload($event, ['round_id' => $roundId]), ['Idempotency-Key' => API_SUBMIT_KEY])
         ->assertCreated()
