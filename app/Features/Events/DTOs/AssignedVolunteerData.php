@@ -11,5 +11,6 @@ final readonly class AssignedVolunteerData
         public string $name,
         public string $username,
         public bool $isPrimary,
+        public ?int $roundId = null,
     ) {}
 }

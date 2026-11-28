@@ -6,6 +6,7 @@ namespace App\Features\Events\Actions;
 
 use App\Features\Accounts\Contracts\VolunteerList;
 use App\Features\Accounts\DTOs\VolunteerData;
+use App\Features\Events\Contracts\RoundSchedule;
 use App\Features\Events\DTOs\AssignedVolunteerData;
 use App\Features\Events\DTOs\AssignVolunteersData;
 use App\Features\Events\DTOs\VolunteerInputData;
@@ -31,6 +32,7 @@ final readonly class AssignVolunteersAction
         private AuditRecorder $audit,
         private VolunteerList $volunteers,
         private Clock $clock,
+        private RoundSchedule $rounds,
     ) {}
 
     /**
@@ -47,10 +49,11 @@ final readonly class AssignVolunteersAction
             $input->eventId,
         );
 
-        $desired = $this->desiredPrimaryFlags($input->volunteers);
-        $known = $this->volunteers->byIds(array_keys($desired));
+        $desired = $this->desired($input);
+        $userIds = array_values(array_unique(array_map(static fn (VolunteerInputData $volunteer): int => $volunteer->userId, $desired)));
+        $known = $this->volunteers->byIds($userIds);
 
-        foreach (array_keys($desired) as $userId) {
+        foreach ($userIds as $userId) {
             if (! isset($known[$userId])) {
                 throw EventValidationException::field('volunteers', 'A selected volunteer does not exist.');
             }
@@ -60,30 +63,42 @@ final readonly class AssignVolunteersAction
     }
 
     /**
-     * @param  array<int, VolunteerInputData>  $volunteers
-     * @return array<int, bool>
+     * @return array<string, VolunteerInputData> The desired assignments keyed by scope and user
      */
-    private function desiredPrimaryFlags(array $volunteers): array
+    private function desired(AssignVolunteersData $input): array
     {
-        $flags = [];
+        $roundIds = [];
 
-        foreach ($volunteers as $volunteer) {
-            if (isset($flags[$volunteer->userId])) {
-                throw EventValidationException::field('volunteers', 'A volunteer can be assigned to an event only once.');
+        foreach ($this->rounds->forEvents([$input->eventId])[$input->eventId] ?? [] as $round) {
+            $roundIds[$round->id] = true;
+        }
+
+        $desired = [];
+        $primaries = [];
+
+        foreach ($input->volunteers as $volunteer) {
+            if ($volunteer->roundId !== null && ! isset($roundIds[$volunteer->roundId])) {
+                throw EventValidationException::field('volunteers', 'A volunteer can be assigned only to a round of this event.');
             }
 
-            $flags[$volunteer->userId] = $volunteer->isPrimary;
+            if (isset($desired[$volunteer->scopeKey()])) {
+                throw EventValidationException::field('volunteers', 'A volunteer can be assigned to the same round, or to the whole event, only once.');
+            }
+
+            $desired[$volunteer->scopeKey()] = $volunteer;
+            $scope = $volunteer->roundId ?? 0;
+            $primaries[$scope] = ($primaries[$scope] ?? 0) + ($volunteer->isPrimary ? 1 : 0);
         }
 
-        if (count(array_filter($flags)) > 1) {
-            throw EventValidationException::field('volunteers', 'Only one volunteer can be the primary volunteer of an event.');
+        if ($primaries !== [] && max($primaries) > 1) {
+            throw EventValidationException::field('volunteers', 'Only one volunteer can be the primary volunteer of a round or of the whole event.');
         }
 
-        return $flags;
+        return $desired;
     }
 
     /**
-     * @param  array<int, bool>  $desired
+     * @param  array<string, VolunteerInputData>  $desired
      * @param  array<int, VolunteerData>  $known
      * @return array<int, AssignedVolunteerData>
      */
@@ -92,21 +107,19 @@ final readonly class AssignVolunteersAction
         $event = Event::query()->lockForUpdate()->findOrFail($eventId);
 
         $existing = [];
-        $ids = [];
 
         $stored = VolunteerAssignment::query()
             ->where('event_id', $event->id)
-            ->get(['id', 'event_id', 'user_id', 'is_primary']);
+            ->get(['id', 'event_id', 'round_id', 'user_id', 'is_primary']);
 
         foreach ($stored as $assignment) {
-            $existing[$assignment->user_id] = $assignment->is_primary;
-            $ids[$assignment->user_id] = $assignment->id;
+            $existing[($assignment->round_id ?? 0).':'.$assignment->user_id] = $assignment;
         }
 
         $added = array_diff_key($desired, $existing);
 
-        foreach (array_keys($added) as $userId) {
-            if (! $known[$userId]->active) {
+        foreach ($added as $volunteer) {
+            if (! $known[$volunteer->userId]->active) {
                 throw EventValidationException::field('volunteers', 'A deactivated volunteer cannot be assigned to an event.');
             }
         }
@@ -115,13 +128,15 @@ final readonly class AssignVolunteersAction
         $demoted = [];
         $promoted = [];
 
-        foreach ($existing as $userId => $isPrimary) {
-            if (! isset($desired[$userId])) {
-                $removed[] = $ids[$userId];
-            } elseif ($isPrimary && ! $desired[$userId]) {
-                $demoted[] = $ids[$userId];
-            } elseif (! $isPrimary && $desired[$userId]) {
-                $promoted[] = $ids[$userId];
+        foreach ($existing as $key => $assignment) {
+            $wanted = $desired[$key] ?? null;
+
+            if (! $wanted instanceof VolunteerInputData) {
+                $removed[] = $assignment->id;
+            } elseif ($assignment->is_primary && ! $wanted->isPrimary) {
+                $demoted[] = $assignment->id;
+            } elseif (! $assignment->is_primary && $wanted->isPrimary) {
+                $promoted[] = $assignment->id;
             }
         }
 
@@ -129,7 +144,10 @@ final readonly class AssignVolunteersAction
             return $this->describeAll($desired, $known);
         }
 
-        $before = $this->format($existing);
+        $before = $this->format(array_map(
+            static fn (VolunteerAssignment $assignment): VolunteerInputData => new VolunteerInputData($assignment->user_id, $assignment->is_primary, $assignment->round_id),
+            $existing,
+        ));
 
         $this->remove($removed);
         $this->setPrimary($demoted, false);
@@ -150,7 +168,7 @@ final readonly class AssignVolunteersAction
     }
 
     /**
-     * @param  array<int, bool>  $added
+     * @param  array<string, VolunteerInputData>  $added
      */
     private function insert(int $eventId, array $added): void
     {
@@ -161,11 +179,12 @@ final readonly class AssignVolunteersAction
         $now = $this->clock->now();
         $rows = [];
 
-        foreach ($added as $userId => $isPrimary) {
+        foreach ($added as $volunteer) {
             $rows[] = [
                 'event_id' => $eventId,
-                'user_id' => $userId,
-                'is_primary' => $isPrimary,
+                'round_id' => $volunteer->roundId,
+                'user_id' => $volunteer->userId,
+                'is_primary' => $volunteer->isPrimary,
                 'created_at' => $now,
                 'updated_at' => $now,
             ];
@@ -199,24 +218,24 @@ final readonly class AssignVolunteersAction
     }
 
     /**
-     * @param  array<int, bool>  $flags
-     * @return array<int, array{user_id: int, is_primary: bool}>
+     * @param  array<string, VolunteerInputData>  $volunteers
+     * @return list<array{user_id: int, round_id: int|null, is_primary: bool}>
      */
-    private function format(array $flags): array
+    private function format(array $volunteers): array
     {
-        ksort($flags);
-
         $rows = [];
 
-        foreach ($flags as $userId => $isPrimary) {
-            $rows[] = ['user_id' => $userId, 'is_primary' => $isPrimary];
+        foreach ($volunteers as $volunteer) {
+            $rows[] = ['user_id' => $volunteer->userId, 'round_id' => $volunteer->roundId, 'is_primary' => $volunteer->isPrimary];
         }
+
+        usort($rows, static fn (array $left, array $right): int => [$left['round_id'] ?? 0, $left['user_id']] <=> [$right['round_id'] ?? 0, $right['user_id']]);
 
         return $rows;
     }
 
     /**
-     * @param  array<int, bool>  $desired
+     * @param  array<string, VolunteerInputData>  $desired
      * @param  array<int, VolunteerData>  $known
      * @return array<int, AssignedVolunteerData>
      */
@@ -224,11 +243,12 @@ final readonly class AssignVolunteersAction
     {
         $assigned = [];
 
-        foreach ($desired as $userId => $isPrimary) {
-            $assigned[] = new AssignedVolunteerData($userId, $known[$userId]->name, $known[$userId]->username, $isPrimary);
+        foreach ($desired as $volunteer) {
+            $user = $known[$volunteer->userId];
+            $assigned[] = new AssignedVolunteerData($volunteer->userId, $user->name, $user->username, $volunteer->isPrimary, $volunteer->roundId);
         }
 
-        usort($assigned, static fn (AssignedVolunteerData $left, AssignedVolunteerData $right): int => [$left->name, $left->userId] <=> [$right->name, $right->userId]);
+        usort($assigned, static fn (AssignedVolunteerData $left, AssignedVolunteerData $right): int => [$left->roundId ?? 0, $left->name, $left->userId] <=> [$right->roundId ?? 0, $right->name, $right->userId]);
 
         return $assigned;
     }

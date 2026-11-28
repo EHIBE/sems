@@ -14,6 +14,7 @@ use App\Features\Events\Tests\Support\EventsTestSupport as Support;
 use App\Features\Events\Tests\Support\FailingAuditRecorder;
 use App\Shared\Audit\AuditRecorder;
 use App\Shared\Authorization\Role;
+use Database\Factories\RoundFactory;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Tests\Support\Thrown;
@@ -70,8 +71,8 @@ it('assigns volunteers to an event with one primary and audits it', function ():
         ->and($audit[0]['edition_id'])->toBe($event->edition_id)
         ->and($audit[0]['before'])->toBe(['volunteers' => []])
         ->and($audit[0]['after'])->toBe(['volunteers' => [
-            ['user_id' => $vic->id, 'is_primary' => true],
-            ['user_id' => $dan->id, 'is_primary' => false],
+            ['user_id' => $vic->id, 'round_id' => null, 'is_primary' => true],
+            ['user_id' => $dan->id, 'round_id' => null, 'is_primary' => false],
         ]]);
 });
 
@@ -166,8 +167,8 @@ it('rejects an invalid volunteer set and keeps the previous assignments', functi
     expect(assignedFlags($event->id))->toBe([$kept->id => false]);
     expect(Support::audit())->toBe([]);
 })->with([
-    'two primary volunteers' => [fn (int $other, int $inactive, int $staff, int $event): AssignVolunteersData => volunteersInput($event, [$other => true, $inactive => true]), 'Only one volunteer can be the primary volunteer of an event.'],
-    'the same volunteer twice' => [fn (int $other, int $inactive, int $staff, int $event): AssignVolunteersData => new AssignVolunteersData($event, [new VolunteerInputData($other), new VolunteerInputData($other)]), 'A volunteer can be assigned to an event only once.'],
+    'two primary volunteers' => [fn (int $other, int $inactive, int $staff, int $event): AssignVolunteersData => volunteersInput($event, [$other => true, $inactive => true]), 'Only one volunteer can be the primary volunteer of a round or of the whole event.'],
+    'the same volunteer twice' => [fn (int $other, int $inactive, int $staff, int $event): AssignVolunteersData => new AssignVolunteersData($event, [new VolunteerInputData($other), new VolunteerInputData($other)]), 'A volunteer can be assigned to the same round, or to the whole event, only once.'],
     'an unknown user' => [fn (int $other, int $inactive, int $staff, int $event): AssignVolunteersData => volunteersInput($event, [9999 => false]), 'A selected volunteer does not exist.'],
     'a staff account' => [fn (int $other, int $inactive, int $staff, int $event): AssignVolunteersData => volunteersInput($event, [$staff => false]), 'A selected volunteer does not exist.'],
     'a newly assigned deactivated volunteer' => [fn (int $other, int $inactive, int $staff, int $event): AssignVolunteersData => volunteersInput($event, [$inactive => false]), 'A deactivated volunteer cannot be assigned to an event.'],
@@ -213,4 +214,91 @@ it('rolls the assignments back when the audit row cannot be written', function (
 
     expect($attempt)->toThrow(RuntimeException::class, 'The audit log is unavailable.');
     expect(assignedFlags($event->id))->toBe([]);
+});
+
+it('assigns one volunteer to two rounds and another to a later round, each with its own primary', function (): void {
+    $actor = Support::actor(Role::Tabulator);
+    $event = Event::factory()->create();
+    $round1 = RoundFactory::new()->forEvent($event->id)->inSequence(1)->create();
+    $round2 = RoundFactory::new()->forEvent($event->id)->inSequence(2)->create();
+    $round3 = RoundFactory::new()->forEvent($event->id)->inSequence(3)->create();
+    $ana = UserFactory::new()->volunteer()->createOne(['name' => 'Ana Lim']);
+    $ben = UserFactory::new()->volunteer()->createOne(['name' => 'Ben Uy']);
+
+    $assigned = app(AssignVolunteersAction::class)->execute($actor, new AssignVolunteersData($event->id, [
+        new VolunteerInputData($ana->id, true, $round1->id),
+        new VolunteerInputData($ana->id, true, $round2->id),
+        new VolunteerInputData($ben->id, true, $round3->id),
+    ]));
+
+    expect(array_map(static fn (AssignedVolunteerData $volunteer): array => [$volunteer->roundId, $volunteer->userId, $volunteer->isPrimary], $assigned))->toBe([
+        [$round1->id, $ana->id, true],
+        [$round2->id, $ana->id, true],
+        [$round3->id, $ben->id, true],
+    ])
+        ->and(VolunteerAssignment::query()->orderBy('round_id')->pluck('round_id')->all())->toBe([$round1->id, $round2->id, $round3->id])
+        ->and(Support::audit()[0]['after'])->toBe(['volunteers' => [
+            ['user_id' => $ana->id, 'round_id' => $round1->id, 'is_primary' => true],
+            ['user_id' => $ana->id, 'round_id' => $round2->id, 'is_primary' => true],
+            ['user_id' => $ben->id, 'round_id' => $round3->id, 'is_primary' => true],
+        ]]);
+});
+
+it('keeps a whole-event assignment beside round assignments and removes only the round that is dropped', function (): void {
+    $actor = Support::actor(Role::Tabulator);
+    $event = Event::factory()->create();
+    $round1 = RoundFactory::new()->forEvent($event->id)->inSequence(1)->create();
+    $round2 = RoundFactory::new()->forEvent($event->id)->inSequence(2)->create();
+    $ana = UserFactory::new()->volunteer()->createOne();
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($ana->id)->primary()->create();
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($ana->id)->forRound($round1->id)->create();
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($ana->id)->forRound($round2->id)->create();
+
+    app(AssignVolunteersAction::class)->execute($actor, new AssignVolunteersData($event->id, [
+        new VolunteerInputData($ana->id, true),
+        new VolunteerInputData($ana->id, false, $round1->id),
+    ]));
+
+    expect(VolunteerAssignment::query()->orderBy('id')->get(['round_id', 'is_primary'])->map(fn (VolunteerAssignment $row): array => [$row->round_id, $row->is_primary])->all())
+        ->toBe([[null, true], [$round1->id, false]])
+        ->and(Support::audit()[0]['before'])->toBe(['volunteers' => [
+            ['user_id' => $ana->id, 'round_id' => null, 'is_primary' => true],
+            ['user_id' => $ana->id, 'round_id' => $round1->id, 'is_primary' => false],
+            ['user_id' => $ana->id, 'round_id' => $round2->id, 'is_primary' => false],
+        ]]);
+});
+
+it('refuses a round of another event and two primaries for one round', function (): void {
+    $actor = Support::actor(Role::Tabulator);
+    $event = Event::factory()->create();
+    $round = RoundFactory::new()->forEvent($event->id)->inSequence(1)->create();
+    $foreign = RoundFactory::new()->forEvent(Event::factory()->create()->id)->inSequence(1)->create();
+    $ana = UserFactory::new()->volunteer()->createOne();
+    $ben = UserFactory::new()->volunteer()->createOne();
+    $assign = app(AssignVolunteersAction::class);
+
+    $foreignRound = Thrown::by(fn (): mixed => $assign->execute($actor, new AssignVolunteersData($event->id, [new VolunteerInputData($ana->id, false, $foreign->id)])), EventValidationException::class);
+    $twoPrimaries = Thrown::by(fn (): mixed => $assign->execute($actor, new AssignVolunteersData($event->id, [
+        new VolunteerInputData($ana->id, true, $round->id),
+        new VolunteerInputData($ben->id, true, $round->id),
+    ])), EventValidationException::class);
+
+    expect($foreignRound->getMessage())->toBe('A volunteer can be assigned only to a round of this event.')
+        ->and($twoPrimaries->getMessage())->toBe('Only one volunteer can be the primary volunteer of a round or of the whole event.')
+        ->and(VolunteerAssignment::query()->count())->toBe(0);
+});
+
+it('reads one form row with several rounds as one assignment per round and no rounds as the whole event', function (): void {
+    $input = AssignVolunteersData::fromForm(7, [
+        ['user_id' => '3', 'round_ids' => ['11', 12], 'is_primary' => true],
+        ['user_id' => 4, 'round_ids' => []],
+    ]);
+
+    expect($input->volunteers)->toEqual([
+        new VolunteerInputData(3, true, 11),
+        new VolunteerInputData(3, true, 12),
+        new VolunteerInputData(4, false),
+    ]);
+    expect(fn (): AssignVolunteersData => AssignVolunteersData::fromForm(7, [['user_id' => 3, 'round_ids' => ['x']]]))
+        ->toThrow(EventValidationException::class);
 });

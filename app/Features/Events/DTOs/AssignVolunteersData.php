@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Events\DTOs;
 
+use App\Features\Events\Exceptions\EventValidationException;
 use Illuminate\Support\Arr;
 
 final readonly class AssignVolunteersData
@@ -35,9 +36,36 @@ final readonly class AssignVolunteersData
                 continue;
             }
 
-            $volunteers[] = new VolunteerInputData((int) $user, (bool) Arr::get($row, 'is_primary', false));
+            $isPrimary = (bool) Arr::get($row, 'is_primary', false);
+            $roundIds = self::roundIds(Arr::get($row, 'round_ids'));
+
+            foreach ($roundIds === [] ? [null] : $roundIds as $roundId) {
+                $volunteers[] = new VolunteerInputData((int) $user, $isPrimary, $roundId);
+            }
         }
 
         return new self($eventId, $volunteers);
+    }
+
+    /**
+     * @return list<int>
+     */
+    private static function roundIds(mixed $value): array
+    {
+        if (! is_array($value)) {
+            return [];
+        }
+
+        $ids = [];
+
+        foreach ($value as $roundId) {
+            if (! is_int($roundId) && (! is_string($roundId) || ! ctype_digit($roundId))) {
+                throw EventValidationException::field('volunteers', 'A volunteer can be assigned only to a round of this event.');
+            }
+
+            $ids[(int) $roundId] = (int) $roundId;
+        }
+
+        return array_values($ids);
     }
 }
