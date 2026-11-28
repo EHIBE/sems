@@ -7,10 +7,13 @@ import {
 } from '@sems/api-client';
 import { describe, expect, it } from 'vite-plus/test';
 import {
+    assignedRound,
     assignment,
     at,
     eventDetail,
     latest,
+    matchRound,
+    round,
     version,
 } from '../../testing/fixtures';
 import { fakeGateway } from '../../testing/fakes';
@@ -208,7 +211,73 @@ describe('home (SC-VOL-02)', () => {
     });
 });
 
+describe('home with per-round assignments (SEMS-67)', () => {
+    it('shows a round card with the matchup, day, time and venue that opens the round form', async () => {
+        const { gateway } = gatewayFor({
+            assignments: {
+                today: [
+                    assignment({
+                        whole_event: false,
+                        days: 'Day 1 to Day 5',
+                        rounds: [assignedRound({ is_primary: true })],
+                    }),
+                ],
+            },
+        });
+        const { html, text } = await renderPath(createWorld(gateway), '/');
+
+        expect(html).toContain('href="/events/42/result/round-9"');
+        expect(html).not.toContain('href="/events/42"');
+        expect(inlineTextOf(html, 'round-name')).toBe('Round 1');
+        expect(text).toContain('BC vs Winner of Round 1');
+        expect(text).toContain('Day 1, 14 Dec 2026, 15:00 to 16:00');
+        expect(text).toContain('Gym');
+        expect(text).toContain('Day 1 to Day 5');
+        expect(text).toContain('Primary');
+    });
+
+    it('lists the event card and the round cards by start time', async () => {
+        const { gateway } = gatewayFor({
+            assignments: {
+                today: [
+                    assignment({
+                        rounds: [
+                            assignedRound({
+                                id: 3,
+                                starts_at: at('2026-12-14T08:00:00+08:00'),
+                            }),
+                        ],
+                    }),
+                ],
+            },
+        });
+        const { html } = await renderPath(createWorld(gateway), '/');
+
+        expect(html.indexOf('data-round="3"')).toBeLessThan(
+            html.indexOf('data-event="42"'),
+        );
+        expect(html).toContain('href="/events/42"');
+    });
+});
+
 describe('event detail (SC-VOL-03)', () => {
+    it('offers only the assigned rounds, with their schedule and matchup, when the volunteer does not cover the whole event', async () => {
+        const { gateway } = gatewayFor({
+            event: eventDetail({
+                whole_event: false,
+                rounds: [matchRound()],
+            }),
+        });
+        const { html, text } = await loadEvent(createWorld(gateway));
+
+        expect(html).toContain('href="/events/42/result/round-9"');
+        expect(text).not.toContain('Final ranking');
+        expect(html).not.toContain('href="/events/42/result/final"');
+        expect(text).toContain('BC Red Lions vs CEAT Orange Foxes');
+        expect(text).toContain('Day 1, 14 Dec 2026, 15:00 to 16:00');
+        expect(text).toContain('Gym');
+    });
+
     it('shows when and where, the entries and the read-only points table', async () => {
         const { gateway } = gatewayFor();
         const { html, text } = await loadEvent(createWorld(gateway));
@@ -231,18 +300,18 @@ describe('event detail (SC-VOL-03)', () => {
         const { gateway } = gatewayFor({
             event: eventDetail({
                 rounds: [
-                    {
+                    round({
                         id: 8,
                         name: 'Group stage',
                         sequence: 1,
                         kind: 'informational',
-                    },
-                    {
+                    }),
+                    round({
                         id: 9,
                         name: 'Semifinal',
                         sequence: 2,
                         kind: 'informational',
-                    },
+                    }),
                 ],
             }),
         });
@@ -266,12 +335,12 @@ describe('event detail (SC-VOL-03)', () => {
         const { gateway } = gatewayFor({
             event: eventDetail({
                 rounds: [
-                    {
+                    round({
                         id: 8,
                         name: 'Talent round',
                         sequence: 1,
                         kind: 'judged',
-                    },
+                    }),
                 ],
             }),
         });
