@@ -18,7 +18,9 @@ use App\Filament\Organizer\Resources\Events\Pages\CreateEvent;
 use App\Filament\Organizer\Resources\Events\Pages\EditEvent;
 use App\Filament\Organizer\Resources\Events\Pages\ListEvents;
 use App\Shared\Authorization\Role;
+use Carbon\CarbonImmutable;
 use Database\Factories\CategoryFactory;
+use Database\Factories\RoundFactory;
 use Database\Factories\TeamFactory;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
@@ -388,3 +390,17 @@ it('keeps an event when a read-only role forges the delete action', function (Ro
     'publication' => Role::Publication,
     'admin' => Role::Admin,
 ]);
+
+it('shows the days each event spans over its rounds', function (): void {
+    $edition = Support::edition();
+    Support::useEdition($edition);
+    actingAs(Support::user(Role::Organizer));
+    $basketball = Event::factory()->forEdition($edition->id)->create(['name' => 'Basketball (Men)']);
+    RoundFactory::new()->forEvent($basketball->id)->inSequence(1)->scheduled(new CarbonImmutable('2027-03-23 00:00:00'), null, '1')->createOne();
+    RoundFactory::new()->forEvent($basketball->id)->inSequence(4)->scheduled(new CarbonImmutable('2027-03-27 08:00:00'), null, '5')->createOne();
+    $hipHop = Event::factory()->forEdition($edition->id)->create(['name' => 'Hip hop']);
+
+    Livewire::test(ListEvents::class)
+        ->assertTableColumnStateSet('days', 'Day 1 to Day 5', $basketball)
+        ->assertTableColumnStateSet('days', null, $hipHop);
+});
