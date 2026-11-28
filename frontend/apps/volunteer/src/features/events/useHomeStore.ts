@@ -5,6 +5,7 @@ import { computed, ref } from 'vue';
 import { describeFailure } from '../../shared/problems';
 import type { OwnerRuntime } from '../../shared/runtime';
 import { useSyncStore } from '../outbox/useSyncStore';
+import { homeCards, type HomeCard } from './rounds';
 
 export type LoadStatus = 'idle' | 'loading' | 'ready' | 'error';
 
@@ -43,6 +44,12 @@ export const useHomeStore = defineStore('home', () => {
     const changed = ref<number[]>([]);
     const refreshing = ref(false);
     let generation = 0;
+
+    const cards = computed<Record<VolunteerBucket, HomeCard[]>>(() => ({
+        today: homeCards(buckets.value.today.items),
+        upcoming: homeCards(buckets.value.upcoming.items),
+        finished: homeCards(buckets.value.finished.items),
+    }));
 
     const rehearsal = computed(() =>
         BUCKETS.some((bucket) =>
@@ -152,6 +159,7 @@ export const useHomeStore = defineStore('home', () => {
         active,
         changed,
         refreshing,
+        cards,
         rehearsal,
         load,
         refreshAll,
