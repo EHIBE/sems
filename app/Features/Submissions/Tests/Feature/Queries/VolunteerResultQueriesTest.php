@@ -192,6 +192,7 @@ it('shows the latest version of each scope of an event to an assigned volunteer'
     $roundId = SubmissionsWorld::round($event->eventId);
     $vic = SubmissionsWorld::volunteer($event->eventId);
     $dan = SubmissionsWorld::volunteer($event->eventId);
+    SubmissionsWorld::assign($event->eventId, (int) $vic->id, roundId: $roundId);
     ResultVersionFactory::new()->forEvent($event->eventId)->numbered(1)->byUser((int) $vic->id)->rejected()->createOne();
     $newest = ResultVersionFactory::new()->forEvent($event->eventId)->numbered(2)->byUser((int) $dan->id)->underReview()->createOne();
     ResultVersionFactory::new()->forEvent($event->eventId)->forRound($roundId)->numbered(1)->byUser((int) $vic->id)->approved()->createOne();
@@ -211,6 +212,7 @@ it('hands the rounds of the event over in sequence order and never those of anot
     $late = RoundFactory::new()->forEvent($event->eventId)->inSequence(2)->judged()->createOne();
     $early = RoundFactory::new()->forEvent($event->eventId)->inSequence(1)->informational()->createOne();
     RoundFactory::new()->forEvent($other->eventId)->inSequence(1)->createOne();
+    SubmissionsWorld::assign($event->eventId, (int) $vic->id, roundId: $early->id);
 
     $detail = app(ShowVolunteerEventAction::class)->execute($vic, $event->eventId);
 
