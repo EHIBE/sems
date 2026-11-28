@@ -37,7 +37,7 @@ final class SessionsRelationManager extends RelationManager
 
     public function form(Schema $schema): Schema
     {
-        return $schema->components([
+        return $schema->columns(1)->components([
             Section::make('Schedule')
                 ->description('When the session starts and ends, in '.DisplayTimezone::name().' time.')
                 ->icon(Heroicon::OutlinedClock)

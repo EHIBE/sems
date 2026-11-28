@@ -11,6 +11,6 @@ final class RoundForm
 {
     public static function configure(Schema $schema): Schema
     {
-        return $schema->components(Round::getForm());
+        return $schema->columns(1)->components(Round::getForm());
     }
 }
