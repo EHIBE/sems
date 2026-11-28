@@ -6,6 +6,7 @@ use App\Features\Accounts\Models\User;
 use App\Features\Editions\Enums\EditionKind;
 use App\Features\Editions\Enums\EditionStatus;
 use App\Features\Events\Contracts\EventsForVolunteer;
+use App\Features\Events\DTOs\AssignedRoundData;
 use App\Features\Events\DTOs\VolunteerAssignmentData;
 use App\Features\Events\DTOs\VolunteerEventData;
 use App\Features\Events\Enums\VolunteerBucket;
@@ -16,7 +17,10 @@ use App\Features\Events\Models\PointsTableRow;
 use App\Features\Events\Models\Queries\EloquentEventsForVolunteer;
 use App\Features\Events\Models\VolunteerAssignment;
 use App\Features\Events\Tests\Support\EventsTestSupport as Support;
+use Carbon\CarbonImmutable;
 use Database\Factories\CategoryFactory;
+use Database\Factories\RoundFactory;
+use Database\Factories\RoundSideFactory;
 use Database\Factories\TeamFactory;
 use Database\Factories\UserFactory;
 use Database\Factories\VenueFactory;
@@ -455,4 +459,74 @@ it('returns no detail for a deleted event', function (): void {
     $event->delete();
 
     expect(app(EventsForVolunteer::class)->find($volunteer->id, $event->id))->toBeNull();
+});
+
+it('lists one card per assigned round in the bucket of its own day, with the matchup and venue', function (): void {
+    $volunteer = UserFactory::new()->volunteer()->createOne();
+    $event = Event::factory()->create(['name' => 'Basketball (Men)']);
+    $ceat = EventEntry::factory()->forEvent($event->id)->forTeam(TeamFactory::new()->create(['code' => 'CEAT'])->id)->create();
+    $shs = EventEntry::factory()->forEvent($event->id)->forTeam(TeamFactory::new()->create(['code' => 'SHS'])->id)->create();
+    $court = VenueFactory::new()->create(['name' => 'Covered Area 1']);
+    $today = RoundFactory::new()->forEvent($event->id)->inSequence(1)->match()
+        ->scheduled(new CarbonImmutable('2026-12-14 01:00:00'), null, '1', $court->id)->createOne(['name' => 'Round 1']);
+    RoundSideFactory::new()->forRound($today->id, 1)->entry($ceat->id)->create();
+    RoundSideFactory::new()->forRound($today->id, 2)->entry($shs->id)->create();
+    $later = RoundFactory::new()->forEvent($event->id)->inSequence(2)->match()
+        ->scheduled(new CarbonImmutable('2026-12-17 01:00:00'), null, '4')->createOne(['name' => 'Round 2']);
+    RoundSideFactory::new()->forRound($later->id, 1)->create(['source_round_id' => $today->id, 'source_outcome' => 'winner']);
+    RoundSideFactory::new()->forRound($later->id, 2)->entry($shs->id)->create();
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->forRound($today->id)->primary()->create();
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->forRound($later->id)->create();
+    $reader = app(EventsForVolunteer::class);
+
+    $todayList = $reader->assignments($volunteer->id, VolunteerBucket::Today);
+    $upcomingList = $reader->assignments($volunteer->id, VolunteerBucket::Upcoming);
+
+    expect($todayList)->toHaveCount(1)
+        ->and($todayList[0]->isWholeEvent)->toBeFalse()
+        ->and($todayList[0]->isPrimary)->toBeTrue()
+        ->and($todayList[0]->venueName)->toBe('Covered Area 1')
+        ->and(array_map(static fn (AssignedRoundData $round): ?string => $round->matchup(), $todayList[0]->rounds))->toBe(['CEAT vs SHS'])
+        ->and($upcomingList)->toHaveCount(1)
+        ->and(array_map(static fn (AssignedRoundData $round): ?string => $round->matchup(), $upcomingList[0]->rounds))->toBe(['Winner of Round 1 vs SHS'])
+        ->and($reader->assignments($volunteer->id, VolunteerBucket::Finished))->toBe([]);
+});
+
+it('keeps an event in a bucket for its whole-event volunteer and lists none of its rounds there', function (): void {
+    $volunteer = UserFactory::new()->volunteer()->createOne();
+    $event = assignedEvent($volunteer->id, 'Hip hop', [['2026-12-14 02:00:00']]);
+
+    $today = app(EventsForVolunteer::class)->assignments($volunteer->id, VolunteerBucket::Today);
+
+    expect($today)->toHaveCount(1)
+        ->and($today[0]->eventId)->toBe($event->id)
+        ->and($today[0]->isWholeEvent)->toBeTrue()
+        ->and($today[0]->rounds)->toBe([]);
+});
+
+it('lists every assigned round of a volunteer by start time with its event, day and matchup in a constant number of queries', function (): void {
+    $volunteer = UserFactory::new()->volunteer()->createOne();
+    $other = UserFactory::new()->volunteer()->createOne();
+    $names = [];
+
+    foreach (['Volleyball' => '2026-12-16 01:00:00', 'Basketball' => '2026-12-15 01:00:00', 'Futsal' => '2026-12-14 01:00:00'] as $name => $startsAt) {
+        $event = Event::factory()->create(['name' => $name]);
+        $home = EventEntry::factory()->forEvent($event->id)->create();
+        $away = EventEntry::factory()->forEvent($event->id)->create();
+        $round = RoundFactory::new()->forEvent($event->id)->inSequence(1)->match()->scheduled(new CarbonImmutable($startsAt), null, '1')->createOne(['name' => 'Round 1']);
+        RoundSideFactory::new()->forRound($round->id, 1)->entry($home->id)->create();
+        RoundSideFactory::new()->forRound($round->id, 2)->entry($away->id)->create();
+        VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->forRound($round->id)->create();
+        VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($other->id)->forRound($round->id)->create();
+        $names[] = $name;
+    }
+
+    DB::enableQueryLog();
+    $rounds = app(EventsForVolunteer::class)->assignedRounds($volunteer->id);
+    $queries = count(DB::getQueryLog());
+
+    expect(array_map(static fn (AssignedRoundData $round): string => $round->eventName, $rounds))->toBe(['Futsal', 'Basketball', 'Volleyball'])
+        ->and($rounds[0]->dayNumber)->toBe('1.0')
+        ->and($rounds[0]->matchup())->toContain(' vs ')
+        ->and($queries)->toBeLessThanOrEqual(7);
 });

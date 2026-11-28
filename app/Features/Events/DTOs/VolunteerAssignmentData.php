@@ -8,6 +8,9 @@ use Carbon\CarbonImmutable;
 
 final readonly class VolunteerAssignmentData
 {
+    /**
+     * @param  list<AssignedRoundData>  $rounds  The assigned rounds of the event in this bucket, by start time
+     */
     public function __construct(
         public int $eventId,
         public string $eventName,
@@ -17,5 +20,7 @@ final readonly class VolunteerAssignmentData
         public ?string $venueName,
         public bool $isLocked,
         public bool $editionIsRehearsal = false,
+        public bool $isWholeEvent = true,
+        public array $rounds = [],
     ) {}
 }
