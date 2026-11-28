@@ -51,6 +51,20 @@ final readonly class SessionRules
         return $matches[1].'.'.($matches[2] ?? '0');
     }
 
+    /**
+     * @return array<int, string> Venue names keyed by id
+     */
+    public function venueOptions(): array
+    {
+        $options = [];
+
+        foreach ($this->venues->all() as $venue) {
+            $options[$venue->id] = $venue->name;
+        }
+
+        return $options;
+    }
+
     public function venueName(?int $venueId): ?string
     {
         return $venueId === null ? null : $this->venues->find($venueId)?->name;

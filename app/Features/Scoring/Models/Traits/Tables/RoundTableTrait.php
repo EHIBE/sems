@@ -7,6 +7,7 @@ namespace App\Features\Scoring\Models\Traits\Tables;
 use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Scoring\Models\Round;
 use App\Filament\Components\Queries\CurrentEditionEvents;
+use App\Filament\Components\Support\DisplayTimezone;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -36,6 +37,20 @@ trait RoundTableTrait
             TextColumn::make('kind')
                 ->label('Kind')
                 ->badge(),
+            TextColumn::make('format')
+                ->label('Format')
+                ->badge(),
+            TextColumn::make('starts_at')
+                ->label('Starts')
+                ->icon(Heroicon::OutlinedClock)
+                ->dateTime('M j, g:i A', DisplayTimezone::name())
+                ->placeholder('Not scheduled')
+                ->sortable(),
+            TextColumn::make('day_number')
+                ->label('Day')
+                ->formatStateUsing(fn (mixed $state): string => is_numeric($state) ? 'Day '.rtrim(rtrim((string) $state, '0'), '.') : '')
+                ->placeholder('Not set')
+                ->toggleable(),
             TextColumn::make('entries')
                 ->label('Entries')
                 ->icon(Heroicon::OutlinedUserGroup)
