@@ -19,6 +19,7 @@ use Carbon\CarbonImmutable;
 use Database\Factories\EventEntryFactory;
 use Database\Factories\RoundFactory;
 use Database\Factories\VenueFactory;
+use Illuminate\Support\Facades\DB;
 use Tests\Support\Thrown;
 
 /**
@@ -255,4 +256,15 @@ it('leaves an existing ranked round unchanged when it is saved again without a s
     app(SaveRoundAction::class)->execute(organizerActor(), matchRound(1, [], id: $round->id, format: RoundFormat::Ranked));
 
     expect(AuditLogReader::all())->toBe([]);
+});
+
+it('stores a start given in Manila time as the same moment in UTC', function (): void {
+    matchEvent();
+    $manila = new CarbonImmutable('2027-03-23 08:00:00', 'Asia/Manila');
+
+    $round = app(SaveRoundAction::class)->execute(organizerActor(), matchRound(1, [entrySide(1, 11), entrySide(2, 12)], startsAt: $manila, endsAt: $manila->addHour()));
+
+    expect($round->startsAt?->utc()->toDateTimeString())->toBe('2027-03-23 00:00:00')
+        ->and(DB::table('rounds')->where('id', $round->id)->value('starts_at'))->toBe('2027-03-23 00:00:00')
+        ->and(DB::table('rounds')->where('id', $round->id)->value('ends_at'))->toBe('2027-03-23 01:00:00');
 });

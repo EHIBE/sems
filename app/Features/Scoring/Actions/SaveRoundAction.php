@@ -227,8 +227,8 @@ final readonly class SaveRoundAction
             'entry_order' => $input->entryOrder === [] ? null : $input->entryOrder,
             'format' => $input->format,
             'venue_id' => $input->startsAt instanceof CarbonImmutable ? $input->venueId : null,
-            'starts_at' => $input->startsAt,
-            'ends_at' => $input->endsAt,
+            'starts_at' => $input->startsAt?->utc(),
+            'ends_at' => $input->endsAt?->utc(),
             'day_number' => $input->startsAt instanceof CarbonImmutable ? $this->schedule->normalizedDayNumber($input->dayNumber) : null,
         ]);
 
