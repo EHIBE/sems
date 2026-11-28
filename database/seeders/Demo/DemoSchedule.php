@@ -39,8 +39,11 @@ use App\Features\Judging\DTOs\CriterionInputData;
 use App\Features\Judging\DTOs\SaveJudgingSetupData;
 use App\Features\Judging\DTOs\ScaleData;
 use App\Features\Scoring\Actions\SaveRoundAction;
+use App\Features\Scoring\DTOs\RoundSideData;
 use App\Features\Scoring\DTOs\SaveRoundData;
+use App\Features\Scoring\Enums\RoundFormat;
 use App\Features\Scoring\Enums\RoundKind;
+use App\Features\Scoring\Enums\SideOutcome;
 use App\Shared\Authorization\ActorData;
 use RuntimeException;
 
@@ -130,24 +133,60 @@ final readonly class DemoSchedule
         }
 
         $this->savePointsTable->execute($cast->organizer, new SavePointsTableData($event->id, $this->pointsRows($spec)));
-        $this->assignVolunteers->execute($cast->tabulator(), new AssignVolunteersData($event->id, [new VolunteerInputData((int) $volunteer->id, true)]));
 
         $roundIds = [];
+        $idsBySequence = [];
+        $assignments = [new VolunteerInputData((int) $volunteer->id, true)];
+        $roundVolunteers = [];
 
         foreach ($spec->rounds as $round) {
-            $roundIds[$round->name] = $this->saveRound->execute($cast->organizer, new SaveRoundData(
-                null,
-                $event->id,
-                $round->name,
-                $round->sequence,
-                $round->isJudged ? RoundKind::Judged : RoundKind::Informational,
-                $round->isJudged ? $this->performanceOrder($entryIds, $round->sequence) : [],
-            ))->id;
+            $saved = $this->saveRound->execute($cast->organizer, new SaveRoundData(
+                id: null,
+                eventId: $event->id,
+                name: $round->name,
+                sequence: $round->sequence,
+                kind: $round->isJudged ? RoundKind::Judged : RoundKind::Informational,
+                entryOrder: $round->isJudged ? $this->performanceOrder($entryIds, $round->sequence) : [],
+                format: $round->isMatch() ? RoundFormat::Match : RoundFormat::Ranked,
+                venueId: $round->session->venue === null ? null : $this->venueId($round->session->venue),
+                startsAt: $calendar->at($round->session->day, $round->session->startsAt),
+                endsAt: $round->session->endsAt === null ? null : $calendar->at($round->session->day, $round->session->endsAt),
+                dayNumber: (string) $round->session->day,
+                sides: $this->sides($round, $entryIds, $idsBySequence),
+            ));
+            $roundIds[$round->name] = $saved->id;
+            $idsBySequence[$round->sequence] = $saved->id;
+
+            if (! $round->isJudged) {
+                $roundVolunteer = $cast->volunteerFor($spec->index + $round->session->day);
+                $assignments[] = new VolunteerInputData((int) $roundVolunteer->id, true, $saved->id);
+                $roundVolunteers[$saved->id] = $roundVolunteer;
+            }
         }
+
+        $this->assignVolunteers->execute($cast->tabulator(), new AssignVolunteersData($event->id, $assignments));
 
         $judges = $spec->isJudged() ? $this->judging($cast, $editionId, $event, $spec, $credentials) : [];
 
-        return new DemoEventRecord($spec, $event->id, $entryIds, $volunteer, $roundIds, $judges);
+        return new DemoEventRecord($spec, $event->id, $entryIds, $volunteer, $roundIds, $judges, $roundVolunteers);
+    }
+
+    /**
+     * @param  array<string, int>  $entryIds
+     * @param  array<int, int>  $idsBySequence  Round ids keyed by sequence
+     * @return list<RoundSideData>
+     */
+    private function sides(DemoRoundSpec $round, array $entryIds, array $idsBySequence): array
+    {
+        $sides = [];
+
+        foreach ($round->sides as $index => [$kind, $value]) {
+            $sides[] = $kind === 'entry'
+                ? new RoundSideData($index + 1, $entryIds[(string) $value] ?? throw new RuntimeException('The demo round '.$round->name.' names a team without an entry.'))
+                : new RoundSideData($index + 1, null, $idsBySequence[(int) $value] ?? throw new RuntimeException('The demo round '.$round->name.' takes a team from an unknown round.'), SideOutcome::from($kind));
+        }
+
+        return $sides;
     }
 
     /**

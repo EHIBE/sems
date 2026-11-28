@@ -13,7 +13,7 @@ final readonly class DemoRoundSpec
     /**
      * @param  array<string, int>  $ranks
      * @param  array<string, int>  $rawScores  Raw scores in thousandths, keyed by team code
-     * @param  list<DemoSessionSpec>  $games  One session per head-to-head game, inside the round's session, empty for a round without matches
+     * @param  list<array{0: 'entry'|'winner'|'loser', 1: string|int}>  $sides  The two sides of a match: a team code, or the winner or loser of the round with that sequence; empty for a ranked round
      */
     public function __construct(
         public string $name,
@@ -23,43 +23,53 @@ final readonly class DemoRoundSpec
         public array $ranks,
         public array $rawScores,
         public ?string $remarks,
-        public array $games = [],
+        public array $sides = [],
     ) {}
 
     /**
      * @param  array{name: string, session: array{int, string, string|null, string}, judged?: bool, ranks?: array<string, int>, cumulative?: bool, matches?: list<array{string, int|float, string, int|float}>, scores?: array<string, int|float>, note?: string}  $row
      * @param  array<string, int>  $finalRanks
-     * @param  array<string, int>  $wins  Wins carried over from the earlier cumulative rounds of the event
+     * @param  array<string, array{int, bool}>  $lastPlayoff  The sequence of the last playoff match of each team and whether the team won it
+     * @return list<self> A ranked or judged round, or one match round per game of the row
      */
-    public static function fromRow(string $event, int $sequence, array $row, array $finalRanks, array $wins): self
+    public static function fromRow(string $event, int $sequence, array $row, array $finalRanks, array $lastPlayoff): array
     {
         [$day, $startsAt, $endsAt, $venue] = $row['session'];
         $session = new DemoSessionSpec($day, $startsAt, $endsAt, $venue, $row['name']);
 
         if ($row['judged'] ?? false) {
-            return new self($row['name'], $sequence, $session, true, $row['ranks'] ?? $finalRanks, [], null);
+            return [new self($row['name'], $sequence, $session, true, $row['ranks'] ?? $finalRanks, [], null)];
         }
 
         if (isset($row['scores'])) {
-            return self::scored($event, $sequence, $row['name'], $session, $row['scores'], $finalRanks, $row['note'] ?? null);
+            return [self::scored($event, $sequence, $row['name'], $session, $row['scores'], $finalRanks, $row['note'] ?? null)];
         }
 
         $matches = $row['matches'] ?? throw new RuntimeException('The demo round '.$row['name'].' of '.$event.' has no matches, scores or judges.');
 
-        return self::played($event, $sequence, $row['name'], $session, $matches, $row['cumulative'] ?? false, $finalRanks, $wins, $row['note'] ?? null);
+        return self::matches($event, $sequence, $row['name'], $session, $matches, ($row['cumulative'] ?? false) ? [] : $lastPlayoff, $finalRanks, $row['note'] ?? null);
     }
 
     /**
-     * @param  array<string, int>  $wins
-     * @return array<string, int>
+     * @param  array<string, array{int, bool}>  $lastPlayoff
+     * @return array<string, array{int, bool}>
      */
-    public function winsAfter(array $wins): array
+    public function afterPlayoff(array $lastPlayoff): array
     {
-        foreach ($this->rawScores as $code => $thousandths) {
-            $wins[$code] = intdiv($thousandths, 1000);
+        if (! $this->isMatch()) {
+            return $lastPlayoff;
         }
 
-        return $wins;
+        foreach ($this->ranks as $code => $rank) {
+            $lastPlayoff[$code] = [$this->sequence, $rank === 1];
+        }
+
+        return $lastPlayoff;
+    }
+
+    public function isMatch(): bool
+    {
+        return $this->sides !== [];
     }
 
     /**
@@ -75,52 +85,55 @@ final readonly class DemoRoundSpec
 
     /**
      * @param  list<array{string, int|float, string, int|float}>  $matches
+     * @param  array<string, array{int, bool}>  $lastPlayoff
      * @param  array<string, int>  $finalRanks
-     * @param  array<string, int>  $wins
+     * @return list<self>
      */
-    private static function played(string $event, int $sequence, string $name, DemoSessionSpec $session, array $matches, bool $isCumulative, array $finalRanks, array $wins, ?string $note): self
+    private static function matches(string $event, int $sequence, string $stage, DemoSessionSpec $window, array $matches, array $lastPlayoff, array $finalRanks, ?string $note): array
     {
-        $standing = $isCumulative ? $wins + array_fill_keys(array_keys($finalRanks), 0) : array_fill_keys(array_keys($finalRanks), 0);
-        $raw = [];
-        $pairings = [];
+        $start = self::minutes($window->startsAt);
+        $slot = $window->endsAt === null ? self::GAME_MINUTES : intdiv(self::minutes($window->endsAt) - $start, count($matches));
+        $rounds = [];
 
-        foreach ($matches as [$home, $homeScore, $away, $awayScore]) {
-            self::assertTeams($event, $name, [$home, $away], $finalRanks, false);
+        foreach ($matches as $index => [$home, $homeScore, $away, $awayScore]) {
+            self::assertTeams($event, $stage, [$home, $away], $finalRanks, false);
 
             if ($homeScore === $awayScore) {
-                throw new RuntimeException('The demo round '.$name.' of '.$event.' has a drawn match.');
+                throw new RuntimeException('The demo round '.$stage.' of '.$event.' has a drawn match.');
             }
 
-            $winner = $homeScore > $awayScore ? $home : $away;
-            $standing[$winner] += $isCumulative ? 1 : 2;
-            $standing[$homeScore > $awayScore ? $away : $home] += $isCumulative ? 0 : 1;
-            $raw[$home] = $homeScore;
-            $raw[$away] = $awayScore;
-            $pairings[] = $home.' '.$homeScore.' vs '.$away.' '.$awayScore;
+            $number = $sequence + $index;
+            $game = new DemoSessionSpec($window->day, self::clock($start + $index * $slot), self::clock($start + ($index + 1) * $slot), $window->venue, 'Round '.$number);
+            $label = count($matches) === 1 ? $stage : $stage.', game '.($index + 1);
+
+            $rounds[] = new self(
+                'Round '.$number,
+                $number,
+                $game,
+                false,
+                [$home => $homeScore > $awayScore ? 1 : 2, $away => $homeScore > $awayScore ? 2 : 1],
+                self::thousandths([$home => $homeScore, $away => $awayScore]),
+                $label.': '.$home.' '.$homeScore.' vs '.$away.' '.$awayScore.'.'.($note === null ? '' : ' '.$note),
+                [self::side($home, $lastPlayoff), self::side($away, $lastPlayoff)],
+            );
         }
 
-        $byes = $isCumulative ? array_diff(array_keys($finalRanks), array_keys($raw)) : [];
-        $remarks = $name.': '.implode(', ', $pairings).($byes === [] ? '' : ', bye '.implode(' and ', $byes)).'.'.($note === null ? '' : ' '.$note);
-
-        return new self($name, $sequence, $session, false, self::ranked($standing), self::thousandths($isCumulative ? $standing : $raw), $remarks, self::games($name, $session, $matches));
+        return $rounds;
     }
 
     /**
-     * @param  list<array{string, int|float, string, int|float}>  $matches
-     * @return list<DemoSessionSpec>
+     * @param  array<string, array{int, bool}>  $lastPlayoff
+     * @return array{0: 'entry'|'winner'|'loser', 1: string|int}
      */
-    private static function games(string $name, DemoSessionSpec $round, array $matches): array
+    private static function side(string $code, array $lastPlayoff): array
     {
-        $start = self::minutes($round->startsAt);
-        $slot = $round->endsAt === null ? self::GAME_MINUTES : intdiv(self::minutes($round->endsAt) - $start, count($matches));
-        $games = [];
-
-        foreach ($matches as $index => [$home, , $away]) {
-            $label = count($matches) === 1 ? $name : $name.' · Game '.($index + 1);
-            $games[] = new DemoSessionSpec($round->day, self::clock($start + $index * $slot), self::clock($start + ($index + 1) * $slot), $round->venue, $label, [$home, $away]);
+        if (! isset($lastPlayoff[$code])) {
+            return ['entry', $code];
         }
 
-        return $games;
+        [$sequence, $won] = $lastPlayoff[$code];
+
+        return [$won ? 'winner' : 'loser', $sequence];
     }
 
     private static function minutes(string $time): int
