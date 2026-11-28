@@ -53,7 +53,8 @@ final readonly class MessageFormatter
 
     public function session(PublicSessionData $session): string
     {
-        $parts = [$session->eventName.' ('.$session->categoryName.')'];
+        $spansDays = $session->days !== null && str_contains($session->days, ' to ');
+        $parts = [$session->eventName.' ('.$session->categoryName.($spansDays ? ', '.$session->days : '').')'];
 
         foreach ([$session->label, $session->venueName ?? 'Venue to be announced', $this->teams($session)] as $part) {
             if ($part !== null && $part !== '') {
@@ -124,6 +125,10 @@ final readonly class MessageFormatter
 
     private function teams(PublicSessionData $session): string
     {
+        if ($session->isScored && count($session->sides) === 2) {
+            return implode(' vs ', array_map(static fn (array $side): string => $side['label'], $session->sides));
+        }
+
         if (! $session->isScored || $session->teamCodes === []) {
             return '';
         }

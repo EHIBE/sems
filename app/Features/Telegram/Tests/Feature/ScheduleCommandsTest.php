@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 use App\Features\Telegram\Tests\Support\BoardWorld;
 use App\Features\Telegram\Tests\Support\TelegramWorld;
+use Carbon\CarbonImmutable;
 use Database\Factories\CategoryFactory;
 use Database\Factories\EventEntryFactory;
 use Database\Factories\EventFactory;
 use Database\Factories\EventSessionFactory;
+use Database\Factories\RoundFactory;
+use Database\Factories\RoundSideFactory;
 use Database\Factories\TeamFactory;
 use Database\Factories\VenueFactory;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @param  array{edition: int, category: int, venue: int}  $place
@@ -86,4 +90,20 @@ it('says so when nothing is live or ahead', function (): void {
 
     expect(BoardWorld::ask('live')->text)->toBe('Nothing is being played right now.')
         ->and(BoardWorld::ask('upcoming')->text)->toBe('No more sessions scheduled.');
+});
+
+it('shows a match round as its matchup, a side still to be decided by its placeholder, and the days a long event spans', function (): void {
+    $category = CategoryFactory::new()->createOne(['name' => 'Ball games'])->id;
+    $event = EventFactory::new()->forEdition((int) DB::table('editions')->value('id'))->inCategory($category)->createOne(['name' => 'Futsal']);
+    $home = EventEntryFactory::new()->forEvent($event->id)->forTeam(TeamFactory::new()->createOne(['code' => 'CAS'])->id)->createOne();
+    $away = EventEntryFactory::new()->forEvent($event->id)->forTeam(TeamFactory::new()->createOne(['code' => 'SHS'])->id)->createOne();
+    $round1 = RoundFactory::new()->forEvent($event->id)->inSequence(1)->match()->scheduled(new CarbonImmutable('2026-12-14 04:00:00'), null, '1')->createOne(['name' => 'Round 1']);
+    RoundSideFactory::new()->forRound($round1->id, 1)->entry($home->id)->create();
+    RoundSideFactory::new()->forRound($round1->id, 2)->entry($away->id)->create();
+    $round2 = RoundFactory::new()->forEvent($event->id)->inSequence(2)->match()->scheduled(new CarbonImmutable('2026-12-15 04:00:00'), null, '2')->createOne(['name' => 'Round 2']);
+    RoundSideFactory::new()->forRound($round2->id, 1)->create(['source_round_id' => $round1->id, 'source_outcome' => 'winner']);
+    RoundSideFactory::new()->forRound($round2->id, 2)->entry($away->id)->create();
+
+    expect(BoardWorld::ask('schedule')->text)->toContain('<b>12:00</b> Futsal (Ball games, Day 1 to Day 2) · Round 1 · Venue to be announced · CAS vs SHS')
+        ->and(BoardWorld::ask('schedule', 'tomorrow')->text)->toContain('Round 2 · Venue to be announced · Winner of Round 1 vs SHS');
 });
