@@ -37,11 +37,21 @@ const entered = computed(() =>
         return team === undefined ? [] : [team];
     }),
 );
-const headToHead = computed(() =>
-    props.session.matchup === true && entered.value.length === 2
-        ? entered.value
-        : null,
-);
+const headToHead = computed(() => {
+    const sides = props.session.sides ?? [];
+
+    if (sides.length === 2) {
+        return sides.map((side) => ({
+            label: side.label,
+            team: side.team === null ? undefined : props.teams[side.team],
+        }));
+    }
+
+    return props.session.matchup === true && entered.value.length === 2
+        ? entered.value.map((team) => ({ label: team.code, team }))
+        : null;
+});
+const spansDays = computed(() => (props.session.days ?? '').includes(' to '));
 </script>
 
 <template>
@@ -88,25 +98,39 @@ const headToHead = computed(() =>
                     </svg>
                     <span class="sr-only">Venue: </span
                     >{{ session.venue ?? 'Venue to be announced' }}</span
-                ><span class="sch-kind">{{
-                    session.scored
-                        ? session.category
-                        : `${session.category}, not scored`
-                }}</span>
+                ><span class="sch-kind"
+                    >{{
+                        session.scored
+                            ? session.category
+                            : `${session.category}, not scored`
+                    }}<template v-if="spansDays">
+                        · {{ session.days }}</template
+                    ></span
+                >
             </p>
             <p v-if="headToHead !== null" class="sch-match">
-                <template v-for="(team, side) in headToHead" :key="team.code"
+                <template
+                    v-for="(entry, side) in headToHead"
+                    :key="`${side}-${entry.label}`"
                     ><span v-if="side === 1" class="sch-vs"
                         ><span aria-hidden="true">vs</span
                         ><span class="sr-only"> against </span></span
                     ><span
                         class="sch-side"
                         :data-side="side === 0 ? 'home' : 'away'"
-                        ><TeamLogo :team="team" /><span class="sch-side-name"
-                            ><span class="sch-side-code">{{ team.code }}</span
-                            ><span class="sch-side-squad">{{
-                                team.squad_name
-                            }}</span></span
+                        :data-pending="entry.team === undefined ? '' : null"
+                        ><TeamLogo
+                            v-if="entry.team !== undefined"
+                            :team="entry.team"
+                        /><span class="sch-side-name"
+                            ><span class="sch-side-code">{{
+                                entry.team?.code ?? entry.label
+                            }}</span
+                            ><span
+                                v-if="entry.team !== undefined"
+                                class="sch-side-squad"
+                                >{{ entry.team.squad_name }}</span
+                            ></span
                         ></span
                     ></template
                 >

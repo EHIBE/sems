@@ -235,6 +235,13 @@
     line-height: 1;
 }
 
+.sch-side[data-pending] .sch-side-code {
+    color: var(--sems-fg-muted);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
 .sch-side-squad {
     color: var(--sems-fg-muted);
     font-size: 0.8125rem;
