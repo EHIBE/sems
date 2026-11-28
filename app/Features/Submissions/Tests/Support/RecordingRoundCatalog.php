@@ -21,6 +21,11 @@ final class RecordingRoundCatalog implements RoundCatalog
         return $this->inner->find($roundId);
     }
 
+    public function findMany(array $roundIds): array
+    {
+        return $this->inner->findMany($roundIds);
+    }
+
     public function forEvent(int $eventId): array
     {
         $this->askedForEvents[] = $eventId;

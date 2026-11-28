@@ -11,6 +11,12 @@ interface RoundCatalog
     public function find(int $roundId): ?RoundData;
 
     /**
+     * @param  list<int>  $roundIds
+     * @return array<int, RoundData> The rounds found, keyed by id
+     */
+    public function findMany(array $roundIds): array;
+
+    /**
      * @return array<int, RoundData>
      */
     public function forEvent(int $eventId): array;
