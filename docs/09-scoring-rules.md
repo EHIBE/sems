@@ -5,18 +5,21 @@
 | Topic | How results become points and standings, deterministically |
 | Answers | How a rank becomes points. What ties, forfeits and rounds do. How standings and tie-breaks work. How corrections propagate. What the pure engines take and return |
 | Owns IDs | Worked examples `EX-A` to `EX-I`. Requirements are `FR-SCR-*` in [02-functional-requirements.md](02-functional-requirements.md) |
-| Decisions | D9 to D14, D28, D29, D51, D79 to D83, D89 to D91 in [26-decisions.md](26-decisions.md) |
+| Decisions | D9 to D14, D28, D29, D51, D79 to D83, D89 to D91, D133, D135, D136 in [26-decisions.md](26-decisions.md) |
 | Related | [10-judging-rules.md](10-judging-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [07-data-model.md](07-data-model.md), [14-public-ranking.md](14-public-ranking.md) |
-| Status | **No point values are defined** (D13, OI-07). Numbers below are illustrative. Checked against the engines 2026-11-02, recalculation triggers 2026-11-03 (SEMS-19), the `squad_name` trigger field 2026-11-09 (SEMS-33), deductions and adjusted points 2026-11-15 (SEMS-51, D79 to D83), additions 2026-11-18 (SEMS-52, D89 to D91). The percentage method and its formula are ASSUMED (A17 to A20, OI-99). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19) and R (SEMS-33) |
+| Status | **No point values are defined** (D13, OI-07). Numbers below are illustrative. Checked against the engines 2026-11-02, recalculation triggers 2026-11-03 (SEMS-19), the `squad_name` trigger field 2026-11-09 (SEMS-33), deductions and adjusted points 2026-11-15 (SEMS-51, D79 to D83), additions 2026-11-18 (SEMS-52, D89 to D91), match rounds and sides 2026-11-28 (SEMS-67, D133, D135, D136). The percentage method and its formula are ASSUMED (A17 to A20, OI-99). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19) and R (SEMS-33) |
 
 ## Concepts
 
 | Term | Meaning |
 |---|---|
-| Event | A competition that earns points (for example Basketball). One event can have many sessions |
-| Session | A scheduled occurrence (date, time, venue). Round 1 on Day 1 is one session |
+| Event | A competition that earns points (for example Basketball). An event is a range: Basketball (Men) can run from Day 1 to Day 5. Its span is read from its rounds and sessions, never stored (D137). An event may have no rounds (for example Hip hop): one whole event with a final ranking only |
+| Session | A scheduled slot (date, time, venue) of an event without rounds, or a production session such as an opening. Since SEMS-67 a round carries its own time, so a round is no longer a session (D133) |
 | Entry | A competing unit in an event. Default one per department. Belongs to exactly one department |
-| Round | A stage inside an event (for example Debate Round 1). Round results are stored, verified and shown to staff. They carry no points and have no weight in standings (D12) |
+| Round | One scheduled competitive unit of an event, at one specific time and venue, named "Round 1", "Round 2" and so on unless SSG names it. A round is `match` or `ranked` (D133). Round results are stored, verified and shown to staff. They carry no points and have no weight in standings (D12) |
+| Match round | One head-to-head game between side 1 and side 2, for example Round 1 CEAT vs SHS, or Round 3 Winner of Round 1 vs Winner of Round 2. A match is not a ranking |
+| Ranked round | A round that ranks a field: heats, Swiss, quiz or a judged show. Judged rounds are always ranked |
+| Side | One of the two places of a match: a team of the event, or the winner or loser of an earlier round of the same event, resolved on read from that round's official result |
 | Result version | An immutable record of a ranking and statuses for an event or one of its rounds, with a lifecycle state ([11-verification-and-audit.md](11-verification-and-audit.md)) |
 | Final ranking | The ranks per entry in the official version whose `round_id` is NULL. The only input to standings (D28) |
 | Points table | Per event: rank to points. Set by SSG (D13) |
@@ -87,12 +90,16 @@ The lock does not lift by itself. A reopen of a locked result clears the event l
 ## Rounds
 
 - Each round has its own result versions with entries (rank or score), verified through the same COA state machine as the final ranking (D28).
+- A match round's result is a win, a draw or a walkover between its two sides, in the same payload (D135): a win ranks the sides 1 and 2, a draw ranks both 1, and a walkover ranks the winner 1 and gives the absent side `forfeit`, `no_show` or `disqualified` with no rank. The optional `raw_score` is each side's score. A match result is refused while a side is still unresolved.
+- A side that names an earlier round resolves on read to the winner or loser of that round's official (approved) result. A draw leaves both placeholders ("Winner of Round 1", "Loser of Round 1"), and a walkover counts the absent side as loser. One resolver (`Scoring\Support\SideResolver`) serves the panels, the API, the public schedule and the bot.
+- Once a later round that takes a round's winner or loser has a submitted, under review, approved or locked result, COA cannot approve a correction of the earlier round that changes its winner or loser (D136, [11-verification-and-audit.md](11-verification-and-audit.md)). A correction that keeps the winner passes.
+- No engine derives placings from the bracket (NG4). The final ranking is still entered as its own result.
 - Round results appear in the volunteer app, the COA queue and the staff panels for context. The public page and the public snapshot show final rankings only.
 - Round results never change standings (D12).
 - A round the event defines still needs an approved result before the event can be locked: the lock (T8) is refused with "Round X has no approved result" ([11-verification-and-audit.md](11-verification-and-audit.md)).
 - The exception is a judged round whose tabulation is the event's final ranking: the only judged round, or the last judged round under `last_round_only` (`RoundScope::feedsFinalRanking`). It has no result of its own, and the approved final ranking covers it. Fixed in SEMS-17, when the lock refused every judged event.
 - Some events derive the final ranking from rounds. A per-event **round combination rule** says how: `last_round_only`, `sum_of_round_scores`, `weighted_rounds`. This does not contradict D12, because it still produces one final ranking per event. Which events need it is OI-50. Default: the final ranking is entered directly by the volunteer, or for a judged event it is the tabulated ranking of its judging round, and the other rounds are informational. A judged event with exactly one judged round, which is how Hiyas is configured until OI-02 is answered, gets its final ranking from that round's tabulation. Events with several judged rounds need OI-50. As built only `last_round_only` has an effect. SSG can still pick `sum_of_round_scores` and `weighted_rounds` on the event form, and nothing uses them (OI-92).
-- The demo (D77) shows how a bracket fits this model without a match table: a tournament is a sequence of informational rounds (Elimination, Semifinals, Battle for Third, Championship) whose results rank every entry, with the pairings and scores in the remarks. Since SEMS-59 (D116) each game also has its own session listing its two entries (`event_session_entries`), so the schedule shows who plays whom; scores stay in the remarks and never reach the schedule. The lock of Basketball (Men) is refused while its Semifinals result is only submitted, and allowed once every round is approved.
+- Since SEMS-67 (D133, which amends D77 and D116) a bracket is a sequence of match rounds: Round 1 Team A vs Team B, Round 2 Team C vs Team D, Round 3 Winner of Round 1 vs Winner of Round 2, Round 4 Loser of Round 1 vs Loser of Round 2. Each game is one round with its own time and venue, and the schedule shows who plays whom; scores never reach the schedule. There is still no bracket engine or placing engine (NG4, D9). The lock of an event is refused while any of its non-final rounds has no approved result.
 
 ## Round-robin events (R2)
 

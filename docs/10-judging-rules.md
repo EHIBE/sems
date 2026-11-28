@@ -19,7 +19,7 @@
 | PIN | 6 random digits, per judge per event (D15). Hashed at rest. Shown once at creation or reset. A printable PIN card is available |
 | Scale | One scale per setup: minimum, maximum and step. The same scale applies to every criterion |
 | Criteria | Name, weight and sequence. Weights total 100. A save that does not total 100 is refused: "Weights total 90, expected 100" |
-| Round | A judging stage with its own entry order. A round-level criteria override is R2 and has no column yet |
+| Round | A judging stage with its own entry order. A judged round is always `ranked`, never a match (D133). A round-level criteria override is R2 and has no column yet |
 | Score | Judge assignment, round, entry, criterion, value, revision |
 | Lock | A judge locks a round. Locked scores never change. COA can unlock with a reason, which opens the next revision |
 

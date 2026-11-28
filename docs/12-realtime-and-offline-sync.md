@@ -7,7 +7,7 @@
 | Owns IDs | Rules `RT-01` to `RT-06`, `OFF-01` to `OFF-12` |
 | Decisions | D4 (PWAs offline-capable), D26, D28, D32, ADR-06, ADR-09, ADR-12 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [08-api.md](08-api.md), [11-verification-and-audit.md](11-verification-and-audit.md), [13-notifications.md](13-notifications.md), [03-non-functional-requirements.md](03-non-functional-requirements.md) |
-| Status | Checked against the code 2026-11-01. Verified with fakes only: not on a phone, IndexedDB, a real websocket or nginx (S3, S5). Channel names as of 2026-11-09 (SEMS-33, D55). History in [30-change-log.md](30-change-log.md) sections L and R |
+| Status | Checked against the code 2026-11-01. Verified with fakes only: not on a phone, IndexedDB, a real websocket or nginx (S3, S5). Channel names as of 2026-11-09 (SEMS-33, D55). The round fields of SEMS-67 parse in old and cached responses, and old queued items still sync, as of 2026-11-28 (D134, D135). History in [30-change-log.md](30-change-log.md) sections L, R and AM |
 
 ## Realtime with Reverb
 
@@ -65,6 +65,8 @@ A volunteer edit inside the edit window sends `PUT /volunteer/results/{version}`
 
 A result for a round carries `round_id`. A result for the final ranking carries `round_id: null` (D28).
 
+**Round fields and old copies (SEMS-67).** The volunteer schemas in `@sems/api-client` give every new field a default (`whole_event`, `days`, the assigned `rounds` with `format`, schedule and `sides`), so a response from an older server and a copy cached before the update still parse. The cache is not wiped and the Dexie schema version stays at 1. A match result is queued in the same payload shape as any round result (D135), so items queued before the update still sync, and old drafts still load. A queued result for a round the volunteer is no longer assigned to gets `404` and goes to `needs_fix`, like an event that is no longer assigned (D134).
+
 **Judge app.** Scores are drafted on the device (`draft:{round}` in `results_cache`) and saved to the outbox as one coalesced `judge_scores` item per round after an 800 ms pause. The round list and the lock state are refreshed every 30 seconds while online. The lock is a `judge_lock` item that runs after the scores. A locked round is read-only on the device until a tabulator unlocks it, which arrives as `judging.unlocked` on the judge channel and in the next refresh.
 
 ## Offline flow
@@ -110,6 +112,8 @@ flowchart TD
 | Forfeit report or attachment upload | The edition is closed, or the volunteer is no longer assigned | 409 with `retryable: false`, or 404. The item goes to `needs_fix` | `version-conflict` (PT-03), `not-found` (PT-07) |
 | Any sync call | Token expired or revoked | 401. Queue pauses | `unauthenticated` (PT-01) |
 | Any sync call | Event not assigned, or record not the owner's | 404. The item goes to `needs_fix` | `not-found` (PT-07) |
+| Create or edit result | The volunteer is not assigned to that round, or not to the whole event for a final ranking (SEMS-67, D134) | 404. The item goes to `needs_fix` | `not-found` (PT-07) |
+| Create result for a match round | A side is still unresolved, or the entries are not a win, a draw or a walkover of the two sides (D135) | 422. The item goes to `needs_fix` | `validation-failed` (PT-05) |
 
 ## Capacity, with the arithmetic
 
