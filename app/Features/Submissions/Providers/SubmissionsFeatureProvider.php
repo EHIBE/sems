@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Submissions\Providers;
 
 use App\Features\Events\Contracts\EventResultGuard;
+use App\Features\Scoring\Contracts\RoundResults;
 use App\Features\Submissions\Actions\PurgeResultsAction;
 use App\Features\Submissions\Console\PruneIdempotencyKeysCommand;
 use App\Features\Submissions\Contracts\OfficialResults;
@@ -21,6 +22,7 @@ use App\Features\Submissions\Models\Queries\EloquentOfficialResults;
 use App\Features\Submissions\Models\Queries\EloquentPendingForfeitReports;
 use App\Features\Submissions\Models\Queries\EloquentReleasableResults;
 use App\Features\Submissions\Models\Queries\EloquentResultVersions;
+use App\Features\Submissions\Models\Queries\EloquentRoundResults;
 use App\Features\Submissions\Models\Queries\EloquentVersionAttachments;
 use App\Features\Submissions\Models\Queries\NoRejectionReasons;
 use App\Features\Submissions\Models\ResultVersion;
@@ -52,6 +54,7 @@ final class SubmissionsFeatureProvider extends ServiceProvider
     public function boot(Gate $gate): void
     {
         $this->app->bind(EventResultGuard::class, EloquentEventResultGuard::class);
+        $this->app->bind(RoundResults::class, EloquentRoundResults::class);
 
         $gate->policy(ResultVersion::class, ResultVersionPolicy::class);
         $gate->policy(Attachment::class, AttachmentPolicy::class);
