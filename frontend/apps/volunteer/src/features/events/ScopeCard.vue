@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { tabulator } from '../../shared/branding';
+import type { EventEntry } from '@sems/api-client';
 import {
     Badge,
     buttonVariants,
@@ -18,13 +19,18 @@ import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import { describeEditWindow } from '../results/editWindow';
 import { resultPathFor } from '../results/resultPath';
+import RoundFacts from './RoundFacts.vue';
 import type { ScopeState } from './scope';
 
-const props = defineProps<{
-    eventId: number;
-    state: ScopeState;
-    now: Date;
-}>();
+const props = withDefaults(
+    defineProps<{
+        eventId: number;
+        state: ScopeState;
+        now: Date;
+        entries?: readonly EventEntry[];
+    }>(),
+    { entries: () => [] },
+);
 
 const resultRoute = computed(() => ({
     name: 'result' as const,
@@ -106,6 +112,12 @@ const path = computed(() => resultPathFor(props.state.status));
                     >Not sent yet</Badge
                 >
             </span>
+
+            <RoundFacts
+                v-if="state.round !== null"
+                :round="state.round"
+                :entries="entries"
+            />
 
             <ResultPath
                 v-if="path !== null"

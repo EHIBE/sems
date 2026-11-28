@@ -29,12 +29,17 @@ export function scopesForEvent(input: ScopesInput): ScopeState[] {
             ...common,
             roundId: round.id,
             label: round.name,
+            round,
             judged: round.kind === 'judged',
             latest:
                 event.latest.find((latest) => latest.round_id === round.id) ??
                 null,
         }),
     );
+
+    if (!event.whole_event) {
+        return states;
+    }
 
     states.push(
         computeScopeState({

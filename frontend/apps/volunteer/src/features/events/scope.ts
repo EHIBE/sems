@@ -31,6 +31,7 @@ export interface ScopeState {
     key: string;
     roundId: number | null;
     label: string;
+    round: EventRound | null;
     status: ScopeStatusKey;
     reason: string | null;
     source: 'device' | 'server' | 'none';
@@ -46,6 +47,7 @@ export interface ScopeInput {
     eventId: number;
     roundId: number | null;
     label: string;
+    round?: EventRound | null;
     judged: boolean;
     eventLocked: boolean;
     latest: LatestVersion | null;
@@ -206,6 +208,7 @@ function baseState(input: ScopeInput): ScopeState {
         key: scopeKey(input.roundId),
         roundId: input.roundId,
         label: input.label,
+        round: input.round ?? null,
         status: 'not_submitted',
         reason: null,
         source: 'none',
