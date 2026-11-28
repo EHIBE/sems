@@ -73,7 +73,7 @@ it('approves the result under review first, then opens the oldest submitted resu
     expect(demoFinalState('Campus Patrol'))->toBe('approved');
     expect(demoFinalState('Tanghal Tula'))->toBe('submitted');
 
-    expect(demoCommand('sems:demo:advance')->expectsOutputToContain('opened the Semifinals result of Basketball (Men)')->run())->toBe(0);
+    expect(demoCommand('sems:demo:advance')->expectsOutputToContain('opened the Round 11 result of Basketball (Men)')->run())->toBe(0);
     expect(demoFinalState('Tanghal Tula'))->toBe('submitted');
     expect(DB::table('verification_claims')->count())->toBe(1);
 });
@@ -81,7 +81,7 @@ it('approves the result under review first, then opens the oldest submitted resu
 it('finishes the judged round in progress before it starts a new event', function (): void {
     seed(DemoIntramuralsSeeder::class);
 
-    foreach (range(1, 21) as $step) {
+    foreach (range(1, 85) as $step) {
         demoCommand('sems:demo:advance')->run();
     }
 
@@ -161,6 +161,6 @@ it('refuses to purge outside local and testing and changes nothing', function ()
     Config::set('app.env', 'production');
 
     expect(demoCommand('sems:demo:purge', ['--force' => true])->run())->toBe(1);
-    expect(DB::table('result_versions')->count())->toBe(92);
+    expect(DB::table('result_versions')->count())->toBe(235);
     expect(DB::table('editions')->where('kind', 'real')->value('status'))->toBe('active');
 });

@@ -81,7 +81,7 @@ final readonly class DemoResultSteps
 
     public function submitRound(DemoEventRecord $record, DemoRoundSpec $round): ResultVersionData
     {
-        return $this->submitEntries($record, $record->roundId($round->name), $record->entries($round->ranks, $record->spec->forfeit, $round->rawScores), $round->remarks, 0);
+        return $this->submitEntries($record, $record->roundId($round->name), $record->entries($round->ranks, $round->isMatch() ? null : $record->spec->forfeit, $round->rawScores), $round->remarks, 0);
     }
 
     /**
@@ -89,7 +89,7 @@ final readonly class DemoResultSteps
      */
     public function edit(DemoEventRecord $record, ResultVersionData $version, array $ranks): ResultVersionData
     {
-        return $this->edit->execute($record->volunteer, new EditResultData(
+        return $this->edit->execute($record->volunteerFor($version->roundId), new EditResultData(
             $version->id,
             $version->versionNumber,
             DemoUuid::for($record->spec->name, (string) $version->roundId, 'edit', (string) $version->versionNumber),
@@ -195,7 +195,7 @@ final readonly class DemoResultSteps
      */
     private function submitEntries(DemoEventRecord $record, ?int $roundId, array $entries, ?string $remarks, int $photosExpected): ResultVersionData
     {
-        return $this->submit->execute($record->volunteer, new NewResultData(
+        return $this->submit->execute($record->volunteerFor($roundId), new NewResultData(
             $record->eventId,
             $roundId,
             DemoUuid::for($record->spec->name, (string) $roundId, 'submit', (string) $this->nextNumber($record->eventId, $roundId)),
