@@ -11,6 +11,7 @@ use App\Filament\Components\Actions\ResetPasswordTableAction;
 use App\Filament\Tabulator\Resources\Volunteers\VolunteerResource;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 
@@ -35,6 +36,7 @@ final class VolunteerTable
                     ->visible(fn (): bool => VolunteerResource::canCreate()),
             ])
             ->recordActions([
+                ViewAction::make()->label('Rounds'),
                 EditAction::make(),
                 DeactivateAccountTableAction::make(),
                 ReactivateAccountTableAction::make(),
