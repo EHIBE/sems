@@ -33,7 +33,7 @@ final readonly class LockReadiness
                 continue;
             }
 
-            $outcomes[] = $this->check('Round '.$round->name, $round->officialVersionId, $latest[$round->id] ?? null);
+            $outcomes[] = $this->check(str_starts_with($round->name, 'Round ') ? $round->name : 'Round '.$round->name, $round->officialVersionId, $latest[$round->id] ?? null);
         }
 
         $official = [];

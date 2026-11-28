@@ -270,3 +270,14 @@ it('locks nothing when the event cannot be marked as locked', function (): void 
     expect(Decision::query()->count())->toBe(0);
     Event::assertNotDispatched(ResultLocked::class);
 });
+
+it('names a round that is already called Round once in the blocking list', function (): void {
+    $event = VerificationWorld::event();
+    VerificationWorld::round($event->eventId, 1, 'Round 1');
+    $final = VerificationWorld::version($event, VersionState::Approved);
+    VerificationWorld::point($event->eventId, $final);
+
+    $exception = Thrown::by(fn (): array => verificationLockAction()->execute(Users::tabulator(), $event->eventId), LockBlockedException::class);
+
+    expect($exception->problemExtensions()['blocking'] ?? null)->toBe(['Round 1 has no approved result']);
+});
