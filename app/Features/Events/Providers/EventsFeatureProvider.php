@@ -11,6 +11,7 @@ use App\Features\Events\Contracts\EventAvailability;
 use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\Contracts\EventResultGuard;
 use App\Features\Events\Contracts\EventsForVolunteer;
+use App\Features\Events\Contracts\EventSpans;
 use App\Features\Events\Contracts\PublicSchedule;
 use App\Features\Events\Contracts\RoundSchedule;
 use App\Features\Events\Models\Event;
@@ -21,6 +22,7 @@ use App\Features\Events\Models\Queries\EloquentEditionScoringFacts;
 use App\Features\Events\Models\Queries\EloquentEventAvailability;
 use App\Features\Events\Models\Queries\EloquentEventCatalog;
 use App\Features\Events\Models\Queries\EloquentEventsForVolunteer;
+use App\Features\Events\Models\Queries\EloquentEventSpans;
 use App\Features\Events\Models\Queries\EloquentTieBreakParameterOptions;
 use App\Features\Events\Models\Queries\NoEventResults;
 use App\Features\Events\Models\Queries\NoRoundSchedule;
@@ -46,6 +48,7 @@ final class EventsFeatureProvider extends ServiceProvider
         $this->app->bind(PublicSchedule::class, PublicScheduleQuery::class);
         $this->app->bind(EventResultGuard::class, NoEventResults::class);
         $this->app->bind(RoundSchedule::class, NoRoundSchedule::class);
+        $this->app->bind(EventSpans::class, EloquentEventSpans::class);
         $this->app->bind(TieBreakParameterOptions::class, EloquentTieBreakParameterOptions::class);
         $this->app->bind(EditionScoringFacts::class, EloquentEditionScoringFacts::class);
 

@@ -17,4 +17,9 @@ final readonly class NoRoundSchedule implements RoundSchedule
     {
         return [];
     }
+
+    public function spans(array $eventIds): array
+    {
+        return [];
+    }
 }

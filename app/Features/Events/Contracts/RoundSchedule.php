@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Events\Contracts;
 
+use App\Features\Events\DTOs\EventSpanData;
 use App\Features\Events\DTOs\ScheduledRoundData;
 
 interface RoundSchedule
@@ -19,4 +20,10 @@ interface RoundSchedule
      * @return array<int, ScheduledRoundData> The rounds found with their sides resolved, keyed by round id
      */
     public function findMany(array $roundIds): array;
+
+    /**
+     * @param  list<int>  $eventIds
+     * @return array<int, EventSpanData> The first start and last end of the scheduled rounds of each event, keyed by event id
+     */
+    public function spans(array $eventIds): array;
 }

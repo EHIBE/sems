@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Features\Scoring\Models\Queries;
 
 use App\Features\Events\Contracts\RoundSchedule;
+use App\Features\Events\DTOs\EventSpanData;
 use App\Features\Events\DTOs\MatchupSideData;
 use App\Features\Events\DTOs\ScheduledRoundData;
 use App\Features\Scoring\Contracts\RoundCatalog;
 use App\Features\Scoring\DTOs\ResolvedSideData;
 use App\Features\Scoring\DTOs\RoundData;
 use App\Features\Scoring\Enums\RoundKind;
+use App\Features\Scoring\Models\Round;
 use App\Features\Scoring\Support\RoundSides;
 
 final readonly class EloquentRoundSchedule implements RoundSchedule
@@ -54,6 +56,33 @@ final readonly class EloquentRoundSchedule implements RoundSchedule
         }
 
         return $scheduled;
+    }
+
+    public function spans(array $eventIds): array
+    {
+        if ($eventIds === []) {
+            return [];
+        }
+
+        $spans = [];
+
+        $rows = Round::query()
+            ->whereIn('event_id', array_values(array_unique($eventIds)))
+            ->whereNotNull('starts_at')
+            ->groupBy('event_id')
+            ->selectRaw('event_id, min(starts_at) as first_starts_at, max(coalesce(ends_at, starts_at)) as last_ends_at, min(day_number) as first_day, max(day_number) as last_day')
+            ->toBase()
+            ->get();
+
+        foreach ($rows as $row) {
+            $span = EventSpanData::fromAggregate($row);
+
+            if ($span instanceof EventSpanData && is_numeric($row->event_id)) {
+                $spans[(int) $row->event_id] = $span;
+            }
+        }
+
+        return $spans;
     }
 
     /**
