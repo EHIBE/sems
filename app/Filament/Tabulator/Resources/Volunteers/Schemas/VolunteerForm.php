@@ -11,6 +11,6 @@ final class VolunteerForm
 {
     public static function configure(Schema $schema): Schema
     {
-        return $schema->components(User::getVolunteerForm());
+        return $schema->columns(1)->components(User::getVolunteerForm());
     }
 }
