@@ -11,6 +11,7 @@ use App\Features\Directory\Tests\Support\FailingAuditRecorder;
 use App\Shared\Audit\AuditRecorder;
 use App\Shared\Core\Problems\ProblemType;
 use App\Shared\Core\Problems\RecordInUseException;
+use Database\Factories\EventEntryFactory;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Tests\Support\Thrown;
 
@@ -65,10 +66,10 @@ it('lets an SSG officer and a JPG admin delete a team', function (User $user): v
     'admin' => fn (): User => User::factory()->admin()->create(),
 ]);
 
-it('refuses to delete a team that users still belong to', function (): void {
+it('refuses to delete a team that an event still enters', function (): void {
     $user = User::factory()->organizer()->create();
-    $team = Team::factory()->create();
-    User::factory()->volunteer()->inTeam($team->id)->create();
+    $team = Team::factory()->createOne();
+    EventEntryFactory::new()->forTeam($team->id)->createOne();
 
     $attempt = function () use ($user, $team): void {
         app(DeleteTeamAction::class)->execute($user->toActorData(), $team->id);
@@ -84,11 +85,10 @@ it('refuses to delete a team that users still belong to', function (): void {
         ->and(AuditLogReader::all())->toBe([]);
 });
 
-it('still refuses to delete a team that only soft-deleted users belong to', function (): void {
+it('still refuses to delete a team that only a removed entry names', function (): void {
     $user = User::factory()->organizer()->create();
-    $team = Team::factory()->create();
-    $volunteer = User::factory()->volunteer()->inTeam($team->id)->create();
-    $volunteer->delete();
+    $team = Team::factory()->createOne();
+    EventEntryFactory::new()->forTeam($team->id)->createOne()->delete();
 
     $attempt = function () use ($user, $team): void {
         app(DeleteTeamAction::class)->execute($user->toActorData(), $team->id);

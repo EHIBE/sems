@@ -13,9 +13,19 @@ use function Pest\Laravel\artisan;
 
 const RENAME_TEAMS_MIGRATION = 'database/migrations/2026_11_08_183750_rename_departments_to_teams.php';
 
-function runRenameTeams(string $command): void
+const DROP_USER_TEAM_MIGRATION = 'database/migrations/2026_11_28_160518_drop_team_id_from_users_table.php';
+
+beforeEach(function (): void {
+    runRenameTeams('migrate:rollback', DROP_USER_TEAM_MIGRATION);
+});
+
+afterEach(function (): void {
+    runRenameTeams('migrate', DROP_USER_TEAM_MIGRATION);
+});
+
+function runRenameTeams(string $command, string $migration = RENAME_TEAMS_MIGRATION): void
 {
-    $pending = artisan($command, ['--path' => base_path(RENAME_TEAMS_MIGRATION), '--realpath' => true]);
+    $pending = artisan($command, ['--path' => base_path($migration), '--realpath' => true]);
 
     if (! $pending instanceof PendingCommand) {
         throw new LogicException('The migration command did not run.');
