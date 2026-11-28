@@ -10,6 +10,8 @@ final readonly class PublicSessionData
 {
     /**
      * @param  list<string>  $teamCodes  The teams that play in the session when it lists them, else the teams entered in the event
+     * @param  list<array{team: string|null, label: string}>  $sides  The two sides of a match round, a side not known yet by its placeholder such as "Winner of Round 1"; empty otherwise
+     * @param  string|null  $days  The days the whole event spans, such as "Day 1 to Day 5"
      */
     public function __construct(
         public CarbonImmutable $startsAt,
@@ -23,10 +25,12 @@ final readonly class PublicSessionData
         public array $teamCodes,
         public bool $isMatchup,
         public ?CarbonImmutable $rescheduledAt,
+        public array $sides = [],
+        public ?string $days = null,
     ) {}
 
     /**
-     * @return array{starts_at: string, ends_at: string|null, label: string|null, day: float|null, venue: string|null, event: string, category: string, scored: bool, teams: list<string>, matchup: bool, rescheduled_at: string|null}
+     * @return array{starts_at: string, ends_at: string|null, label: string|null, day: float|null, venue: string|null, event: string, category: string, scored: bool, teams: list<string>, matchup: bool, rescheduled_at: string|null, sides: list<array{team: string|null, label: string}>, days: string|null}
      */
     public function toArray(): array
     {
@@ -42,6 +46,8 @@ final readonly class PublicSessionData
             'teams' => $this->teamCodes,
             'matchup' => $this->isMatchup,
             'rescheduled_at' => $this->rescheduledAt?->utc()->toIso8601String(),
+            'sides' => $this->sides,
+            'days' => $this->days,
         ];
     }
 }

@@ -15,6 +15,11 @@ final readonly class EventSpanData
         public ?string $lastDay,
     ) {}
 
+    public static function of(CarbonImmutable $startsAt, ?CarbonImmutable $endsAt, ?string $dayNumber): self
+    {
+        return new self($startsAt, $endsAt ?? $startsAt, $dayNumber, $dayNumber);
+    }
+
     public static function fromAggregate(object $row): ?self
     {
         $first = $row->first_starts_at ?? null;
