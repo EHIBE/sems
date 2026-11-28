@@ -305,7 +305,7 @@ it('stores no clear-text password or PIN and lets a staff member, a volunteer an
     $output = demoSeedOutput();
 
     $organizerPassword = demoSecret($output, 'demo.ssg1');
-    $volunteerPassword = demoSecret($output, 'demo.bc1');
+    $volunteerPassword = demoSecret($output, 'demo.vol1');
     $judgePin = demoSecret($output, 'DMO-HYB-J1');
 
     foreach (['users', 'judge_assignments', 'judges', 'audit_log'] as $table) {
@@ -320,7 +320,7 @@ it('stores no clear-text password or PIN and lets a staff member, a volunteer an
 
     Carbon::setTestNow(demoFirstDay()->addDays(DemoScenario::TODAY_DAY)->setTime(12, 0));
 
-    postJson('/api/v1/auth/volunteer/login', ['username' => 'demo.bc1', 'password' => $volunteerPassword])->assertOk();
+    postJson('/api/v1/auth/volunteer/login', ['username' => 'demo.vol1', 'password' => $volunteerPassword])->assertOk();
 
     resolve(AuthManager::class)->forgetGuards();
     $judgeToken = postJson('/api/v1/auth/judge/login', ['handle' => 'DMO-HYB-J1', 'pin' => $judgePin])->assertOk()->json('token');

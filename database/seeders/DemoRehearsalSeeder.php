@@ -10,7 +10,6 @@ use App\Features\Accounts\DTOs\CreatedAccountData;
 use App\Features\Accounts\DTOs\NewStaffUserData;
 use App\Features\Accounts\DTOs\NewVolunteerData;
 use App\Features\Directory\Models\Category;
-use App\Features\Directory\Models\Team;
 use App\Features\Directory\Models\Venue;
 use App\Features\Editions\Actions\CreateRehearsalEditionAction;
 use App\Features\Editions\DTOs\CreateRehearsalEditionData;
@@ -60,14 +59,22 @@ final class DemoRehearsalSeeder extends Seeder
     ];
 
     private const array EVENTS = [
-        ['name' => 'Rehearsal Basketball', 'category' => 'sports', 'venue' => 'Covered Area 1', 'hour' => 14, 'volunteer' => 'BC'],
-        ['name' => 'Rehearsal Volleyball', 'category' => 'sports', 'venue' => 'Covered Area 2', 'hour' => 15, 'volunteer' => 'CEAS'],
-        ['name' => 'Rehearsal Chess', 'category' => 'academic', 'venue' => 'Library', 'hour' => 13, 'volunteer' => 'CEAT'],
-        ['name' => 'Rehearsal Quiz Bee', 'category' => 'academic', 'venue' => 'Auditorium', 'hour' => 16, 'volunteer' => 'CHS'],
-        ['name' => 'Rehearsal Dance Showdown', 'category' => 'socio-cultural', 'venue' => 'Auditorium', 'hour' => 18, 'volunteer' => 'SHS'],
+        ['name' => 'Rehearsal Basketball', 'category' => 'sports', 'venue' => 'Covered Area 1', 'hour' => 14, 'volunteer' => 'rehearsal.vol1'],
+        ['name' => 'Rehearsal Volleyball', 'category' => 'sports', 'venue' => 'Covered Area 2', 'hour' => 15, 'volunteer' => 'rehearsal.vol2'],
+        ['name' => 'Rehearsal Chess', 'category' => 'academic', 'venue' => 'Library', 'hour' => 13, 'volunteer' => 'rehearsal.vol3'],
+        ['name' => 'Rehearsal Quiz Bee', 'category' => 'academic', 'venue' => 'Auditorium', 'hour' => 16, 'volunteer' => 'rehearsal.vol4'],
+        ['name' => 'Rehearsal Dance Showdown', 'category' => 'socio-cultural', 'venue' => 'Auditorium', 'hour' => 18, 'volunteer' => 'rehearsal.vol5'],
     ];
 
     private const array POINTS_TENTHS = [100, 80, 60, 40, 20];
+
+    private const array VOLUNTEERS = [
+        'rehearsal.vol1' => 'Rehearsal Volunteer One',
+        'rehearsal.vol2' => 'Rehearsal Volunteer Two',
+        'rehearsal.vol3' => 'Rehearsal Volunteer Three',
+        'rehearsal.vol4' => 'Rehearsal Volunteer Four',
+        'rehearsal.vol5' => 'Rehearsal Volunteer Five',
+    ];
 
     private const array JUDGES = [
         ['handle' => 'RHS-J01', 'name' => 'Rehearsal Judge One'],
@@ -153,15 +160,11 @@ final class DemoRehearsalSeeder extends Seeder
     {
         $ids = [];
 
-        foreach (Team::query()->orderBy('code')->get() as $team) {
-            $created = resolve(CreateVolunteerAction::class)->execute($system, new NewVolunteerData(
-                'Rehearsal Volunteer '.$team->code,
-                'rehearsal.'.mb_strtolower($team->code),
-                $team->id,
-            ));
+        foreach (self::VOLUNTEERS as $username => $name) {
+            $created = resolve(CreateVolunteerAction::class)->execute($system, new NewVolunteerData($name, $username));
 
-            $ids[$team->code] = $created->userId;
-            $this->remember('Volunteer '.$team->code, $created);
+            $ids[$username] = $created->userId;
+            $this->remember('Volunteer', $created);
         }
 
         return $ids;
@@ -262,7 +265,7 @@ final class DemoRehearsalSeeder extends Seeder
 
         resolve(AssignVolunteersAction::class)->execute($tabulator, new AssignVolunteersData(
             $event->id,
-            [new VolunteerInputData($volunteers['BC'], true)],
+            [new VolunteerInputData($volunteers['rehearsal.vol1'], true)],
         ));
 
         resolve(CreateJudgingSetupAction::class)->execute($system, $editionId, $event->id);

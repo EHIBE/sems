@@ -9,7 +9,6 @@ use App\Features\Accounts\Actions\CreateVolunteerAction;
 use App\Features\Accounts\DTOs\NewStaffUserData;
 use App\Features\Accounts\DTOs\NewVolunteerData;
 use App\Features\Accounts\Models\User;
-use App\Features\Directory\Models\Team;
 use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\ActorKind;
 use App\Shared\Authorization\Role;
@@ -60,14 +59,10 @@ final readonly class DemoAccounts
         $volunteers = [];
 
         foreach (DemoScenario::VOLUNTEERS as $row) {
-            $created = $this->createVolunteer->execute($system, new NewVolunteerData(
-                $row['name'],
-                $row['username'],
-                $this->teamId($row['team']),
-            ));
+            $created = $this->createVolunteer->execute($system, new NewVolunteerData($row['name'], $row['username']));
 
             $volunteers[] = new ActorData(ActorKind::User, $created->userId, Role::Volunteer, $row['name']);
-            $credentials->add('Volunteer '.$row['team'], $created->username, $created->initialPassword);
+            $credentials->add('Volunteer', $created->username, $created->initialPassword);
         }
 
         return new DemoCast(
@@ -93,12 +88,5 @@ final readonly class DemoAccounts
             [$actor('demo.coa1'), $actor('demo.coa2'), $actor('demo.coa3')],
             array_map($actor, array_column(DemoScenario::VOLUNTEERS, 'username')),
         );
-    }
-
-    private function teamId(string $code): int
-    {
-        $id = Team::query()->where('code', $code)->value('id');
-
-        return is_int($id) ? $id : throw new RuntimeException('Run the reference seeders first: team '.$code.' is missing.');
     }
 }
