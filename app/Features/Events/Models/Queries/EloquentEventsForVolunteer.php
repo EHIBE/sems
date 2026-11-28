@@ -9,6 +9,7 @@ use App\Features\Directory\Contracts\VenueList;
 use App\Features\Editions\Contracts\CurrentEdition;
 use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\Contracts\EventsForVolunteer;
+use App\Features\Events\Contracts\EventSpans;
 use App\Features\Events\Contracts\RoundSchedule;
 use App\Features\Events\DTOs\AssignedRoundData;
 use App\Features\Events\DTOs\AssignedScopesData;
@@ -38,6 +39,7 @@ final readonly class EloquentEventsForVolunteer implements EventsForVolunteer
         private Repository $config,
         private CurrentEdition $editions,
         private RoundSchedule $rounds,
+        private EventSpans $spans,
     ) {}
 
     public function assignments(int $userId, ?VolunteerBucket $bucket = null): array
@@ -57,6 +59,7 @@ final readonly class EloquentEventsForVolunteer implements EventsForVolunteer
         $sessionsByEvent = $this->sessionsByEvent($eventIds);
         $roundsByEvent = $this->rounds->forEvents($eventIds);
         $teamCodes = $this->teamCodes($eventIds);
+        $spans = $this->spans->forEvents($eventIds);
         $rehearsalEditions = $this->rehearsalEditionIds();
 
         $categoryNames = $this->categoryNames();
@@ -105,6 +108,7 @@ final readonly class EloquentEventsForVolunteer implements EventsForVolunteer
                 editionIsRehearsal: isset($rehearsalEditions[$event->edition_id]),
                 isWholeEvent: $isWholeEvent,
                 rounds: $rounds,
+                days: ($spans[$event->id] ?? null)?->label($this->timezone()),
             );
         }
 

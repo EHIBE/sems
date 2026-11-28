@@ -33,6 +33,7 @@ final class VolunteerAssignmentResource extends JsonResource
             'rehearsal' => $this->assignment->editionIsRehearsal,
             'whole_event' => $this->assignment->isWholeEvent,
             'rounds' => array_map($this->round(...), $this->assignment->rounds),
+            'days' => $this->assignment->days,
         ];
     }
 

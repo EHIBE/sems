@@ -22,5 +22,6 @@ final readonly class VolunteerAssignmentData
         public bool $editionIsRehearsal = false,
         public bool $isWholeEvent = true,
         public array $rounds = [],
+        public ?string $days = null,
     ) {}
 }

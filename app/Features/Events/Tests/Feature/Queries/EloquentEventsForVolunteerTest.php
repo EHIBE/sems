@@ -486,6 +486,7 @@ it('lists one card per assigned round in the bucket of its own day, with the mat
         ->and($todayList[0]->isWholeEvent)->toBeFalse()
         ->and($todayList[0]->isPrimary)->toBeTrue()
         ->and($todayList[0]->venueName)->toBe('Covered Area 1')
+        ->and($todayList[0]->days)->toBe('Day 1 to Day 4')
         ->and(array_map(static fn (AssignedRoundData $round): ?string => $round->matchup(), $todayList[0]->rounds))->toBe(['CEAT vs SHS'])
         ->and($upcomingList)->toHaveCount(1)
         ->and(array_map(static fn (AssignedRoundData $round): ?string => $round->matchup(), $upcomingList[0]->rounds))->toBe(['Winner of Round 1 vs SHS'])

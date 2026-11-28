@@ -70,6 +70,7 @@ it('lists the assignments of the signed-in volunteer with an allow-listed shape'
             'rehearsal' => false,
             'whole_event' => true,
             'rounds' => [],
+            'days' => 'Dec 14',
         ]]]);
 });
 
