@@ -6,6 +6,8 @@ import {
     at,
     eventDetail,
     latest,
+    matchRound,
+    round,
     version,
 } from '../../testing/fixtures';
 import {
@@ -183,12 +185,12 @@ describe('result form (SC-VOL-04)', () => {
         const world = worldWith({
             event: eventDetail({
                 rounds: [
-                    {
+                    round({
                         id: 8,
                         name: 'Group stage',
                         sequence: 1,
                         kind: 'informational',
-                    },
+                    }),
                 ],
             }),
         });
@@ -511,7 +513,12 @@ describe('opening the form from other places', () => {
         const world = worldWith({
             event: eventDetail({
                 rounds: [
-                    { id: 8, name: 'Talent', sequence: 1, kind: 'judged' },
+                    round({
+                        id: 8,
+                        name: 'Talent',
+                        sequence: 1,
+                        kind: 'judged',
+                    }),
                 ],
             }),
         });
@@ -677,5 +684,171 @@ describe('opening the form from other places', () => {
         );
 
         expect(html).toContain('aria-busy="true"');
+    });
+});
+
+describe('match result form (SEMS-67)', () => {
+    const matchEvent = () =>
+        eventDetail({ whole_event: false, rounds: [matchRound()] });
+
+    it('shows the two sides, scores, outcome and walkover instead of the ranking', async () => {
+        const { html, text } = await openForm(
+            worldWith({ event: matchEvent() }),
+            params({ scope: 'round-9' }),
+            (form) => {
+                form.updateMatchScore(1, '3');
+                form.updateMatchScore(2, '1');
+            },
+        );
+
+        expect(html).toContain('data-testid="match-form"');
+        expect(text).toContain('BC Red Lions vs CEAT Orange Foxes');
+        expect(text).toContain('Did both sides play?');
+        expect(text).toContain('Score for BC Red Lions (optional)');
+        expect(text).toContain('Filled in from the higher score.');
+        expect(text).toContain('Draw');
+        expect(text).not.toContain('How do you want to rank?');
+        expect(text).not.toContain('Who competed');
+        expect(html).toContain('Score sheet photos');
+    });
+
+    it('asks who won before review', async () => {
+        const { text } = await openForm(
+            worldWith({ event: matchEvent() }),
+            params({ scope: 'round-9' }),
+            (form) => {
+                expect(form.review()).toBe(false);
+            },
+        );
+
+        expect(text).toContain('Pick who won, or choose Draw.');
+    });
+
+    it('queues exactly the two side entries for a walkover', async () => {
+        const { pinia } = await openForm(
+            worldWith({ event: matchEvent() }),
+            params({ scope: 'round-9' }),
+            async (form) => {
+                form.updateWalkover(2);
+                form.updateRemarks('CEAT did not show');
+                expect(form.review()).toBe(true);
+                form.updateChecked(true);
+                expect(await form.send()).toBe(true);
+            },
+        );
+        const [item] = await runtimeOf(pinia).outbox.list();
+
+        expect(item?.payload).toMatchObject({
+            op: 'create',
+            round_id: 9,
+            remarks: 'CEAT did not show',
+            entries: [
+                {
+                    event_entry_id: 11,
+                    status: 'competing',
+                    rank: 1,
+                    raw_score: null,
+                },
+                {
+                    event_entry_id: 12,
+                    status: 'forfeit',
+                    rank: null,
+                    raw_score: null,
+                },
+            ],
+        });
+    });
+
+    it('queues a draw only when chosen, with the scores', async () => {
+        const { pinia } = await openForm(
+            worldWith({ event: matchEvent() }),
+            params({ scope: 'round-9' }),
+            async (form) => {
+                form.updateMatchScore(1, '0.5');
+                form.updateMatchScore(2, '0.5');
+                expect(form.review()).toBe(false);
+                form.updateMatchOutcome('draw');
+                expect(form.review()).toBe(true);
+                form.updateChecked(true);
+                await form.send();
+            },
+        );
+        const [item] = await runtimeOf(pinia).outbox.list();
+
+        expect(item?.payload['entries']).toEqual([
+            {
+                event_entry_id: 11,
+                status: 'competing',
+                rank: 1,
+                raw_score: 0.5,
+            },
+            {
+                event_entry_id: 12,
+                status: 'competing',
+                rank: 1,
+                raw_score: 0.5,
+            },
+        ]);
+    });
+
+    it('waits for an unresolved side instead of opening the form', async () => {
+        const { html, text } = await openForm(
+            worldWith({
+                event: eventDetail({
+                    rounds: [
+                        matchRound({
+                            sides: [
+                                {
+                                    side: 1,
+                                    entry_id: 11,
+                                    team_code: null,
+                                    label: 'BC',
+                                },
+                                {
+                                    side: 2,
+                                    entry_id: null,
+                                    team_code: null,
+                                    label: 'Winner of Round 1',
+                                },
+                            ],
+                        }),
+                    ],
+                }),
+            }),
+            params({ scope: 'round-9' }),
+        );
+
+        expect(html).toContain('data-testid="match-waiting"');
+        expect(text).toContain('This match waits for Winner of Round 1');
+        expect(html).not.toContain('data-testid="result-form"');
+    });
+
+    it('does not open the final ranking for a volunteer without the whole event', async () => {
+        const { text } = await openForm(
+            worldWith({ event: matchEvent() }),
+            params(),
+        );
+
+        expect(text).toContain('The final ranking is not assigned to you.');
+    });
+
+    it('restores a saved match draft with the side entries only', async () => {
+        const world = worldWith({ event: matchEvent() });
+
+        await openForm(world, params({ scope: 'round-9' }), async (form) => {
+            form.updateMatchOutcome('side_2');
+            form.flush();
+            await settle();
+        });
+
+        const { pinia, text } = await openForm(
+            world,
+            params({ scope: 'round-9' }),
+        );
+        const form = useResultFormStore(pinia);
+
+        expect(text).toContain('were restored');
+        expect(form.draft?.entries.map((entry) => entry.rank)).toEqual([2, 1]);
+        expect(form.draft?.outcomePicked).toBe(true);
     });
 });

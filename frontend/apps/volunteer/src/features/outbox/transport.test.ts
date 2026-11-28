@@ -165,6 +165,47 @@ describe('sending a queued result', () => {
         });
     });
 
+    it('still delivers a result queued before per-round assignments, unchanged (SEMS-67)', async () => {
+        const { api, calls } = fakeApi();
+        const queued = {
+            op: 'create',
+            round_id: 8,
+            client_created_at: '2026-12-14T14:02:11+08:00',
+            entries: [
+                {
+                    event_entry_id: 11,
+                    status: 'competing',
+                    rank: 1,
+                    raw_score: 3,
+                },
+                {
+                    event_entry_id: 12,
+                    status: 'forfeit',
+                    rank: null,
+                    raw_score: null,
+                },
+            ],
+            remarks: null,
+            photos_expected: 0,
+            display,
+        };
+        const result = await createVolunteerTransport(api).send(
+            item({ payload: queued }),
+            null,
+            context,
+        );
+
+        expect(calls.submit[0]?.[1]).toEqual({
+            client_uuid: UUID_A,
+            round_id: 8,
+            client_created_at: '2026-12-14T14:02:11+08:00',
+            entries: queued.entries,
+            remarks: null,
+            photos_expected: 0,
+        });
+        expect(result).toMatchObject({ outcome: 'sent' });
+    });
+
     it('puts an edit with the expected version number', async () => {
         const { api, calls } = fakeApi();
         const payload = buildQueuedEdit({
