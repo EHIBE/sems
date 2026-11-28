@@ -1,4 +1,6 @@
 import type {
+    AssignmentRound,
+    EventRound,
     LatestVersion,
     ResultVersion,
     VolunteerLoginResponse,
@@ -18,6 +20,7 @@ export function eventDetail(
         name: 'Basketball',
         category: 'Sports',
         rehearsal: false,
+        whole_event: true,
         sessions: [
             {
                 id: 1,
@@ -60,6 +63,65 @@ export function eventDetail(
     };
 }
 
+export function round(overrides: Partial<EventRound> = {}): EventRound {
+    return {
+        id: 8,
+        name: 'Group stage',
+        sequence: 1,
+        kind: 'informational',
+        format: 'ranked',
+        starts_at: null,
+        ends_at: null,
+        day: null,
+        venue: null,
+        sides: [],
+        ...overrides,
+    };
+}
+
+export function matchRound(overrides: Partial<EventRound> = {}): EventRound {
+    return round({
+        id: 9,
+        name: 'Round 1',
+        format: 'match',
+        starts_at: at('2026-12-14T15:00:00+08:00'),
+        ends_at: at('2026-12-14T16:00:00+08:00'),
+        day: '1.0',
+        venue: 'Gym',
+        sides: [
+            { side: 1, entry_id: 11, team_code: null, label: 'BC' },
+            { side: 2, entry_id: 12, team_code: null, label: 'CEAT' },
+        ],
+        ...overrides,
+    });
+}
+
+export function assignedRound(
+    overrides: Partial<AssignmentRound> = {},
+): AssignmentRound {
+    return {
+        id: 9,
+        name: 'Round 1',
+        sequence: 1,
+        format: 'match',
+        is_primary: false,
+        starts_at: at('2026-12-14T15:00:00+08:00'),
+        ends_at: at('2026-12-14T16:00:00+08:00'),
+        day: '1.0',
+        venue: 'Gym',
+        sides: [
+            { side: 1, entry_id: 11, team_code: 'BC', label: 'BC' },
+            {
+                side: 2,
+                entry_id: null,
+                team_code: null,
+                label: 'Winner of Round 1',
+            },
+        ],
+        ...overrides,
+    };
+}
+
 export function assignment(overrides: Partial<Assignment> = {}): Assignment {
     return {
         id: 42,
@@ -70,6 +132,9 @@ export function assignment(overrides: Partial<Assignment> = {}): Assignment {
         venue: 'Covered Area 1',
         locked: false,
         rehearsal: false,
+        whole_event: true,
+        days: null,
+        rounds: [],
         ...overrides,
     };
 }

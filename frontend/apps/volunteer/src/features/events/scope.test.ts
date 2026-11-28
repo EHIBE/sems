@@ -1,7 +1,7 @@
 import type { OutboxItem } from '@sems/offline-queue';
 import { newItem, UUID_A, UUID_B } from '@sems/offline-queue/testing';
 import { describe, expect, it } from 'vite-plus/test';
-import { eventDetail, latest, version } from '../../testing/fixtures';
+import { eventDetail, latest, round, version } from '../../testing/fixtures';
 import { emptyDraft, setRank } from '../results/draft';
 import { buildQueuedCreate } from '../results/payload';
 import { versionToJson } from '../outbox/transport';
@@ -85,12 +85,12 @@ describe('scope keys', () => {
 
     it('names a round from the event and falls back to its number', () => {
         const rounds = [
-            {
+            round({
                 id: 7,
                 name: 'Semifinal',
                 sequence: 1,
                 kind: 'informational' as const,
-            },
+            }),
         ];
 
         expect(scopeLabel(null, rounds)).toBe('Final ranking');
@@ -350,24 +350,24 @@ describe('scopesForEvent', () => {
         const states = scopesForEvent({
             event: eventDetail({
                 rounds: [
-                    {
+                    round({
                         id: 9,
                         name: 'Final round',
                         sequence: 2,
                         kind: 'informational',
-                    },
-                    {
+                    }),
+                    round({
                         id: 8,
                         name: 'Group stage',
                         sequence: 1,
                         kind: 'informational',
-                    },
-                    {
+                    }),
+                    round({
                         id: 10,
                         name: 'Judged round',
                         sequence: 3,
                         kind: 'judged',
-                    },
+                    }),
                 ],
             }),
             locked: false,

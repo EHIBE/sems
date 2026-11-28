@@ -4,7 +4,13 @@ import type { ResultHistoryPage, ResultVersion } from '@sems/api-client';
 import { describe, expect, it } from 'vite-plus/test';
 import { createRepository } from '../../shared/repository';
 import { fakeGateway } from '../../testing/fakes';
-import { assignment, at, eventDetail, version } from '../../testing/fixtures';
+import {
+    assignment,
+    at,
+    eventDetail,
+    round,
+    version,
+} from '../../testing/fixtures';
 import { createChangeLookup, toastForChange } from './changes';
 import { createScheduleTracker, scheduleSignature } from './schedule';
 import { createStatusSync } from './statusSync';
@@ -225,12 +231,12 @@ describe('notifications for a status change', () => {
         [
             eventDetail({
                 rounds: [
-                    {
+                    round({
                         id: 8,
                         name: 'Group stage',
                         sequence: 1,
                         kind: 'informational',
-                    },
+                    }),
                 ],
             }),
         ],
