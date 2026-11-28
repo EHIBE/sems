@@ -92,7 +92,7 @@ final readonly class CreateRevisionAction
         $remarks = $input->remarks ?? $source->remarks;
 
         if ($input->entries !== []) {
-            $this->validator->validate($event, $entries, $remarks, 0);
+            $this->validator->validate($event, $source->round_id, $entries, $remarks, 0);
         }
 
         $before = [...$this->auditor->lifecycle($source), 'entries' => $this->auditor->entries($sourceEntries)];

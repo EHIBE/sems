@@ -72,7 +72,7 @@ final readonly class EditResultAction
 
         $event = $this->preconditions->check($actor, $source->event_id, $source->round_id);
 
-        $this->validator->validate($event, $input->entries, $input->remarks, $input->photosExpected);
+        $this->validator->validate($event, $source->round_id, $input->entries, $input->remarks, $input->photosExpected);
 
         try {
             return $this->database->transaction(fn (): ResultVersionData => $this->edit($actor, $input, $event));
