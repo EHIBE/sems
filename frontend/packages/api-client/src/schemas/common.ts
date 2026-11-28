@@ -62,6 +62,8 @@ export const forfeitReportStatusSchema = z.enum([
 
 export const roundKindSchema = z.enum(['informational', 'judged']);
 
+export const roundFormatSchema = z.enum(['match', 'ranked']);
+
 export const volunteerBucketSchema = z.enum(['today', 'upcoming', 'finished']);
 
 export const roleSchema = z.enum([
@@ -79,6 +81,7 @@ export type VersionState = z.output<typeof versionStateSchema>;
 export type AttachmentKind = z.output<typeof attachmentKindSchema>;
 export type ForfeitReportStatus = z.output<typeof forfeitReportStatusSchema>;
 export type RoundKind = z.output<typeof roundKindSchema>;
+export type RoundFormat = z.output<typeof roundFormatSchema>;
 export type VolunteerBucket = z.output<typeof volunteerBucketSchema>;
 export type Role = z.output<typeof roleSchema>;
 export type ActorKind = z.output<typeof actorKindSchema>;

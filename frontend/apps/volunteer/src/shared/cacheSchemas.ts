@@ -1,7 +1,10 @@
 import {
+    countSchema,
     entryStatusSchema,
-    eventRoundSchema,
     idSchema,
+    roundFormatSchema,
+    roundKindSchema,
+    roundSideSchema,
     versionStateSchema,
     type Assignment,
     type VolunteerEvent,
@@ -9,6 +12,15 @@ import {
 import { z } from 'zod';
 
 const dateOrNull = z.date().nullable();
+
+const cachedRoundScheduleShape = {
+    format: roundFormatSchema.default('ranked'),
+    starts_at: dateOrNull.default(null),
+    ends_at: dateOrNull.default(null),
+    day: z.string().nullable().default(null),
+    venue: z.string().nullable().default(null),
+    sides: z.array(roundSideSchema).default([]),
+};
 
 export const cachedAssignmentSchema = z.object({
     id: idSchema,
@@ -19,6 +31,19 @@ export const cachedAssignmentSchema = z.object({
     venue: z.string().nullable(),
     locked: z.boolean(),
     rehearsal: z.boolean(),
+    whole_event: z.boolean().default(true),
+    days: z.string().nullable().default(null),
+    rounds: z
+        .array(
+            z.object({
+                id: idSchema,
+                name: z.string(),
+                sequence: countSchema,
+                is_primary: z.boolean().default(false),
+                ...cachedRoundScheduleShape,
+            }),
+        )
+        .default([]),
 }) satisfies z.ZodType<Assignment>;
 
 export const cachedAssignmentListSchema = z.array(cachedAssignmentSchema);
@@ -28,6 +53,7 @@ export const cachedEventSchema = z.object({
     name: z.string(),
     category: z.string(),
     rehearsal: z.boolean(),
+    whole_event: z.boolean().default(true),
     sessions: z.array(
         z.object({
             id: idSchema,
@@ -46,7 +72,15 @@ export const cachedEventSchema = z.object({
         }),
     ),
     points_table: z.array(z.object({ rank: idSchema, points: z.number() })),
-    rounds: z.array(eventRoundSchema),
+    rounds: z.array(
+        z.object({
+            id: idSchema,
+            name: z.string(),
+            sequence: countSchema,
+            kind: roundKindSchema,
+            ...cachedRoundScheduleShape,
+        }),
+    ),
     latest: z.array(
         z.object({
             round_id: idSchema.nullable(),
