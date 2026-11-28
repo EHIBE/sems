@@ -116,7 +116,7 @@ Never point a shared or production bot's webhook at a local machine. On a laptop
 |---|---|
 | Edition | `SEMS rehearsal`, kind rehearsal, three days from today, release delay 2 minutes |
 | Staff | `rehearsal.jpg`, `rehearsal.ssg`, `rehearsal.coa`, `rehearsal.tvp`, each with a generated password |
-| Volunteers | One per team, `rehearsal.<code>` in lower case, each assigned to one event by `rehearsal.coa` (D63) |
+| Volunteers | Five, `rehearsal.vol1` to `rehearsal.vol5`, with no department (D140), each assigned to one event by `rehearsal.coa` (D63) |
 | Events | Five rank events (`Rehearsal Basketball`, `Volleyball`, `Chess`, `Quiz Bee`, `Dance Showdown`) with sessions and a demo points table, and one judged event `Rehearsal Hiyas` with a judged final round |
 | Judges | `RHS-J01`, `RHS-J02`, `RHS-J03` with PINs, a 0 to 10 scale in steps of 0.5 and three criteria weighted 30, 40 and 30 |
 
@@ -132,7 +132,7 @@ Guards. It refuses, and changes nothing, unless `APP_ENV` is `local` or `testing
 |---|---|
 | Edition | `Vivo Marista 2026 (Demo)`, kind real, active, overall method accumulated, Day 0 to Day 5 with today as Day 3 (Asia/Manila), release delay 120 minutes, tie-break rules `total_points` then `manual` |
 | Staff | `demo.jpg`, `demo.ssg1`, `demo.ssg2`, `demo.coa1` to `demo.coa3`, `demo.tvp1`, `demo.tvp2`, emails `<username>@demo.example.test`, generated passwords |
-| Volunteers | Two per team, `demo.<code>1` and `demo.<code>2`. Since SEMS-67 (D134) each round that is not judged gets a primary volunteer, rotated by its day, and each scored event keeps one primary whole-event volunteer for the final ranking: 370 assignments, 311 of them per round |
+| Volunteers | Ten, `demo.vol1` to `demo.vol10`, with no department (D140). Since SEMS-67 (D134) each round that is not judged gets a primary volunteer, rotated by its day, and each scored event keeps one primary whole-event volunteer for the final ranking: 370 assignments, 311 of them per round |
 | Events | 66 events: the 59 of the FLORA 2026 and SIDHI 2025 schedules plus Ballroom Dancing, with Basketball, Volleyball, Futsal, Badminton, Table Tennis, Sepak Takraw and Chess split into Men and Women and Hiyas ng NDDU split into Binibini and Ginoo (D75). 59 scored, 7 not scored, 30 sessions (production and other events without rounds; rounds create no session since SEMS-67, D133), 0 session team links, tie policy `average`, forfeit policy `close_gap` |
 | Points tables | The COA 2026 tier of each event (D76): Academic major 1000, 875, 750, 625, 500, Academic minor 500, 425, 350, 275, 200, Socio-Cultural 1000, 875, 750, 625, 500, Sports major 1000, 900, 800, 750, 700, Sports minor 500, 400, 300, 250, 200, Hiyas 2500, 2350, 2175, 1975, 1775. Fifth place is ASSUMED. 295 rows |
 | Rounds | 332 rounds with their own schedule (SEMS-67, D133): 270 match rounds, one per game, named "Round N", with 540 sides, 66 of them the winner or loser of an earlier round (Basketball (Men) Battle for Third is "Loser of Round 11 vs Loser of Round 12"), 41 other ranked rounds (heats, Swiss chess rounds, quiz rounds, traditional games) and 21 judged rounds. The blueprint is in [29-reference-data.md](29-reference-data.md#demo-rounds) |
@@ -157,7 +157,7 @@ The generated passwords and PINs are printed once and never stored in clear text
 The stress suite (`tests/Stress`, D61, D114) runs only against the local Herd site `https://scoring-and-event-monitoring-system.test` on the local demo edition. Never run it in CI or against a host: it signs in, writes a result, and its first run downloads k6 without a checksum. What each file covers is in [20-testing.md](20-testing.md#query-budgets-and-stress-runs).
 
 1. `php artisan optimize:clear`, then `php artisan migrate:fresh --seed` and `php artisan db:seed --class=DemoIntramuralsSeeder`. The seeder prints the demo passwords and judge PINs once. Keep them out of the repo and out of chat.
-2. Sign in once in the volunteer app as a demo volunteer (for example `demo.bc1`) and change the password. Demo volunteers must change it before any read (`403 password-change-required`).
+2. Sign in once in the volunteer app as a demo volunteer (for example `demo.vol1`) and change the password. Demo volunteers must change it before any read (`403 password-change-required`).
 3. Pick a judge of an event that is still open (for example `DMO-TLM-J1`, Talumpati). A judge of a past event is refused at sign-in.
 4. In PowerShell set `$env:SEMS_STRESS_VOLUNTEER`, `$env:SEMS_STRESS_VOLUNTEER_PASSWORD`, `$env:SEMS_STRESS_JUDGE` and `$env:SEMS_STRESS_JUDGE_PIN`, run `php artisan view:cache` (a cold view cache makes a few public requests fail on Windows, see [20-testing.md](20-testing.md#query-budgets-and-stress-runs)), run `vendor/bin/pest tests/Stress`, then `Remove-Item Env:SEMS_STRESS_*`. Without the variables the signed-in tests are skipped.
 5. Each storm uses up one result scope. When none is left the storm test fails with a message to reseed. Restore the local data afterwards with `composer reset`, or the `migrate:fresh --seed` and demo seed of step 1.

@@ -18,7 +18,7 @@ Priority labels: **M** = MVP, **R2** = Release 2, **S** = Stretch. Detail for da
 | ID | Requirement | Pri |
 |---|---|---|
 | FR-ACC-001 | JPG creates staff accounts for SSG, COA, TVP and JPG users and assigns exactly one role each | M |
-| FR-ACC-002 | COA creates, edits, deactivates and reactivates volunteer accounts (name, username, initial password or invite, optional department), in the tabulator panel. JPG may by policy. SSG may not (D63) | M |
+| FR-ACC-002 | COA creates, edits, deactivates and reactivates volunteer accounts (name, username, initial password or invite), in the tabulator panel. A volunteer has no department: every volunteer is a COA member (D140). JPG may by policy. SSG may not (D63) | M |
 | FR-ACC-003 | Judges are identity records, not user accounts. Each judge has a handle (for example `HYS-J03`) and a PIN per event | M |
 | FR-ACC-004 | Panel access is decided by role in `canAccessPanel`. Roles: `super_admin` and `admin` (admin panel), `organizer`, `tabulator`, `publication` (D55, D57) | M |
 | FR-ACC-005 | Volunteers authenticate to the volunteer PWA and receive a Sanctum token with ability `volunteer` and expiry of 14 days | M |

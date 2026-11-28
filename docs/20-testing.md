@@ -464,12 +464,12 @@ Each signed-in test signs in once and signs out in `finally`. The whole run uses
 How to run, with Herd serving the site:
 
 1. `php artisan optimize:clear`, then `php artisan migrate:fresh --seed` and `php artisan db:seed --class=DemoIntramuralsSeeder`. The seeder prints the demo passwords and judge PINs once. Keep them out of the repo.
-2. Sign in once in the volunteer PWA as a demo volunteer (for example `demo.bc1`) and change the password. A demo volunteer must change it before any read (`403 password-change-required`).
+2. Sign in once in the volunteer PWA as a demo volunteer (for example `demo.vol1`) and change the password. A demo volunteer must change it before any read (`403 password-change-required`).
 3. Pick a judge of an event that is still open (for example `DMO-TLM-J1`, Talumpati). A judge of a past event is refused at sign-in.
 4. Set the variables, run, then clear them:
 
    ```powershell
-   $env:SEMS_STRESS_VOLUNTEER = 'demo.bc1'
+   $env:SEMS_STRESS_VOLUNTEER = 'demo.vol1'
    $env:SEMS_STRESS_VOLUNTEER_PASSWORD = '<new password>'
    $env:SEMS_STRESS_JUDGE = 'DMO-TLM-J1'
    $env:SEMS_STRESS_JUDGE_PIN = '<pin>'
