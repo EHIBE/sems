@@ -11,6 +11,6 @@ final class UserForm
 {
     public static function configure(Schema $schema): Schema
     {
-        return $schema->components(User::getForm());
+        return $schema->columns(1)->components(User::getForm());
     }
 }
