@@ -7,7 +7,7 @@
 | Owns IDs | Screens `SC-*` (to SC-PUB-04 and SC-SSG-13), rules `UX-01` to `UX-06` |
 | Decisions | D16, D18, D48, D51, D63 in [26-decisions.md](26-decisions.md). Open: OI-23 (official colours), OI-51 (logo permission), OI-89 (logo clear space, minimum size and misuse), OI-90 (empty privacy notice) |
 | Related | [14-public-ranking.md](14-public-ranking.md), [02-functional-requirements.md](02-functional-requirements.md), [03-non-functional-requirements.md](03-non-functional-requirements.md), [../DESIGN.md](../DESIGN.md) (design system record), [../PRODUCT.md](../PRODUCT.md) (product record for design work) |
-| Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01, and the overall scoring screens added on 2026-11-02 (SEMS-18). Panel paths, panel code paths, the Branding page and branded labels, logos and accents as of 2026-11-09 (SEMS-33, D55, D58). The PWA laptop layout as of 2026-11-10 (SEMS-35, D60). Volunteer screens in the tabulator panel and the navy volunteer accent as of 2026-11-12 (SEMS-44, D63). The public schedule page (SC-PUB-03) as of 2026-11-12 (SEMS-45, D64). The final deliberation widget and the deduction controls of the consolidation board as of 2026-11-15 (SEMS-51, D79 to D86). The Additions page, the board Additions row and the standings Additions column as of 2026-11-18 (SEMS-52, D87 to D96). The View as action and banner, the wrong panel page and the styled error pages updated 2026-11-22 in SEMS-57 (D111 to D113). The empty responsive pass table added 2026-11-25 in SEMS-58 (OI-209). History in [30-change-log.md](30-change-log.md) sections L, N and W |
+| Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01, and the overall scoring screens added on 2026-11-02 (SEMS-18). Panel paths, panel code paths, the Branding page and branded labels, logos and accents as of 2026-11-09 (SEMS-33, D55, D58). The PWA laptop layout as of 2026-11-10 (SEMS-35, D60). Volunteer screens in the tabulator panel and the navy volunteer accent as of 2026-11-12 (SEMS-44, D63). The public schedule page (SC-PUB-03) as of 2026-11-12 (SEMS-45, D64). The final deliberation widget and the deduction controls of the consolidation board as of 2026-11-15 (SEMS-51, D79 to D86). The Additions page, the board Additions row and the standings Additions column as of 2026-11-18 (SEMS-52, D87 to D96). The View as action and banner, the wrong panel page and the styled error pages updated 2026-11-22 in SEMS-57 (D111 to D113). The empty responsive pass table added 2026-11-25 in SEMS-58 (OI-209). The round form, the volunteer round cards and match form, and the volunteer View page added 2026-11-28 in SEMS-67 (D133 to D137). History in [30-change-log.md](30-change-log.md) sections L, N, W and AM |
 
 ## Rules
 
@@ -53,7 +53,7 @@ One domain removes CORS problems and lets cookie sessions and tokens coexist.
 | SC-SSG-03 | SSG | Departments, categories, venues | SSG | M |
 | SC-SSG-04 | SSG | Events list and event form (format, points, entries) | SSG | M |
 | SC-SSG-05 | SSG | Sessions calendar and reschedule | SSG | M |
-| SC-SSG-06 | COA (moved from SSG by D63, the id is kept) | Volunteer accounts (`/tabulator/volunteers`) and assignments (the Volunteers tab of `/tabulator/events/{id}`) | COA | M |
+| SC-SSG-06 | COA (moved from SSG by D63, the id is kept) | Volunteer accounts (`/tabulator/volunteers`, with a View page and its "Assigned rounds" list since SEMS-67) and assignments per round or whole event (the Volunteers tab of `/tabulator/events/{id}`, D134) | COA | M |
 | SC-SSG-07 | SSG | Judging setup (judges, PINs, criteria, method) | SSG | M |
 | SC-SSG-08 | SSG | Tie-break rule list | SSG | M |
 | SC-SSG-09 | SSG | All results monitor | SSG | M |
@@ -74,9 +74,9 @@ One domain removes CORS problems and lets cookie sessions and tokens coexist.
 | SC-TVP-02 | TVP | Result detail with copy summary | TVP | M |
 | SC-TVP-03 | TVP | Projected standings | TVP | M |
 | SC-VOL-01 | Volunteer | Login | Volunteer | M |
-| SC-VOL-02 | Volunteer | Home (Today, Upcoming, Finished) | Volunteer | M |
-| SC-VOL-03 | Volunteer | Event detail | Volunteer | M |
-| SC-VOL-04 | Volunteer | Result form (round or final) | Volunteer | M |
+| SC-VOL-02 | Volunteer | Home (Today, Upcoming, Finished), with one card per assigned round since SEMS-67 | Volunteer | M |
+| SC-VOL-03 | Volunteer | Event detail (only the assigned scopes since SEMS-67) | Volunteer | M |
+| SC-VOL-04 | Volunteer | Result form (round or final), and the match form of a match round (SEMS-67) | Volunteer | M |
 | SC-VOL-05 | Volunteer | Photo capture and review | Volunteer | M |
 | SC-VOL-06 | Volunteer | Submit review | Volunteer | M |
 | SC-VOL-07 | Volunteer | Outbox (Queued, Sent) | Volunteer | M |
@@ -99,8 +99,8 @@ Built screens that have no SC id yet (read from `app/Filament/<Panel>` and the P
 |---|---|
 | Every panel | "Change password" (`/{panel}/change-password`), the notification bell, the dashboard |
 | JPG | "System health", "Backups", "Failed jobs", "Notification log", "Audit log", "System settings" (with the "Telegram groups" section since SEMS-60, D117), "Branding" (`/admin/branding`, `super_admin` only, D58) |
-| SSG | "Rounds", "Standings" (Official and Projected tabs), "COA activity" (`/organizer/tabulator-activity`, labelled with the tabulator panel label from branding), "Judging progress", "Unlock requests", "Privacy notice", "Sessions calendar" |
-| COA | "Event lifecycle", "Events" (read-only, with the "Volunteers" tab where COA assigns volunteers, D63), "Volunteer accounts" (SC-SSG-06, D63), "Unlock requests", "Dashboard" (`/tabulator/dashboard`) |
+| SSG | "Rounds" (with the Schedule and Matchup sections since SEMS-67), "Standings" (Official and Projected tabs), "COA activity" (`/organizer/tabulator-activity`, labelled with the tabulator panel label from branding), "Judging progress", "Unlock requests", "Privacy notice", "Sessions calendar" |
+| COA | "Event lifecycle", "Events" (read-only, with the "Volunteers" tab where COA assigns volunteers, D63, and a "Days" column since SEMS-67), "Volunteer accounts" (SC-SSG-06, D63, with the "Rounds" row action to the volunteer View page since SEMS-67), "Unlock requests", "Dashboard" (`/tabulator/dashboard`) |
 | TVP | "Events" (read-only), "Judging progress" (read-only), "COA activity", "Dashboard" (`/publication/dashboard`) |
 | Volunteer app | "Change password", "Privacy notice", "Account", "History". The outbox is labelled "Queue" (`/queue`) and the home screen "My events" |
 | Judge app | "Privacy notice", "Account", and the outbox labelled "Unsent scores" (`/queue`) |
@@ -709,4 +709,21 @@ Core Web Vitals and feel, measured on `/`, `/schedule` and both apps (OI-209):
 | Tap feedback | Visible within 100 ms | Not checked |
 | Layout shift on load | None | Not checked |
 | Touch targets | At least 44 px | Not checked |
+
+## Rounds, matches and per-round assignment (SEMS-67)
+
+As built on branch `feature/SEMS-67-change-to-per-round`, 2026-11-28. The rules are D133 to D137 and FR-EVT-020 to FR-EVT-022, FR-SCR-025, FR-SCR-026, FR-VOL-021 and FR-VOL-022 in [02-functional-requirements.md](02-functional-requirements.md). No new design token.
+
+| Screen | As built |
+|---|---|
+| Organizer round form ("Rounds") | Section Round: event, "Round name" (optional; left empty it reads "Round {sequence}"), sequence. Section Schedule: Starts, Ends (optional, after the start), Venue, Day number, in Asia/Manila. Section Matchup: Format (Match or Ranked, locked once the event has results), then Side 1 and Side 2, each offering the event's teams or "Winner of" or "Loser of" an earlier round. Section Judging and order as before. A refused save shows the `InvalidRoundException` sentence as a notification |
+| Organizer and tabulator event lists | A "Days" column with the event span: "Day 1 to Day 5", "Day 1", or "Mar 23 to Mar 27" when day numbers are missing (D137) |
+| Tabulator event view, Volunteers tab | "Assign volunteers": each row picks a volunteer, any number of rounds (empty means the whole event, which is the bulk assign) and a Primary toggle. The table shows Volunteer, "Covers" (a round or the whole event) and Primary |
+| Tabulator volunteer View page (`/tabulator/volunteers/{record}`, "Rounds" row action) | Read-only relation manager "Assigned rounds": day, date, time (Asia/Manila), venue, event (a link to the tabulator event view), round, matchup ("CEAT vs SHS" or "Winner of Round 1 vs Loser of Round 1"), a primary star, and the result state (the newest version label or "Not entered"). Sorted by start, 25 per page, filters by day and event, constant query count. Not on the Admin Users view (OI-237) |
+| Volunteer home (SC-VOL-02) | The Today, Upcoming and Finished buckets show an event card for a whole-event assignment and one round card per assigned round (`RoundCard.vue`, `RoundFacts.vue`): event, round, the matchup across "vs", day, time, venue, a primary badge and the event's day span, ordered by start time |
+| Volunteer event page (SC-VOL-03) | Lists only the scopes assigned to the volunteer, and appends "Final ranking" only for a whole-event volunteer |
+| Volunteer match form (SC-VOL-04, `MatchFields.vue`) | Both sides, "Did both sides play?" ("Both sides played", or "{side} did not play (walkover)", which then reads "{other side} wins by walkover."), one score per side, "Who won?" pre-filled from the higher score until picked by hand, Draw only when chosen, then remarks, photos, the review tick and the offline submit through the outbox. A side not known yet shows "This match waits for {placeholder}" and the form cannot be sent |
+| Public schedule (SC-PUB-03) | Scheduled rounds sit beside sessions. A match round is a matchup like a two-team session; a side not known yet shows its placeholder in muted text with no logo. A multi-day event shows its span in the category line ([14-public-ranking.md](14-public-ranking.md)) |
+
+Not checked by hand: the PWA at 360 px and offline in a browser (OI-235). The Vitest suites cover the round cards, the card order, the scopes without the final ranking, the match logic and the match form payload.
 
