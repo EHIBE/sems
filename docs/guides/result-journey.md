@@ -31,6 +31,8 @@ How a verified result moves the standings depends on the edition's method, which
 - **Accumulated points.** The event's points are added to each department's total.
 - **Percentage-based.** Each category is worth a share of 100 percent. The department with the most points in a category earns its whole share, and the others earn a part in proportion to their points. A new result can move every department's score in that category, because the leader's points can change. Categories with no result yet add nothing, and scores only rise as results come in. The public page shows the overall score as a percentage, with the points beside it.
 
+**Rounds and matches.** Many events play rounds before the final ranking. Each round has its own time and venue and its own assigned volunteer. A match round is one game between two sides, and its result is a win, a draw or a walkover. A later round can take "Winner of Round 1": that side is filled in from Round 1's verified result, and until then the later round cannot take a result. Round results go through the same COA checks but never change the standings and never appear on the public page. Only the final ranking counts.
+
 Judged events take a different first step. Each judge scores every entry in the judge app and locks the round. When all judges have locked, the system combines the scores into a ranking and puts it in the COA queue. From there the path is the same.
 
 ## When something has to change later
@@ -41,6 +43,7 @@ Judged events take a different first step. Each judge scores every entry in the 
 | COA finds a mistake before approving | COA corrects it with a reason. Staff screens show it as "Corrected and approved" |
 | The tabulator verifies a result but it must not go public yet | The tabulator unticks **Publish after the release delay**. The result counts for staff, shows **Not published**, and reaches the public page only after the tabulator uses **Publish now**. While a withheld correction waits, the public keeps the last published numbers |
 | A mistake is found after approval or release | COA **reopens** the result with a written justification, fixes it and approves it again. The public page shows a **Corrected** tag |
+| COA must change who won a match whose winner already played the next round | Refused until COA reopens the next round. A correction that keeps the same winner goes through |
 | A judge needs to change locked scores | COA unlocks that judge's round with a reason, the judge changes and locks again, and the round is tabulated again |
 | An event is finished | COA **locks** it. It can only change again through a reopen |
 | SSG changes a team's (department's) colours or names, or a category name | Staff screens and the public page update at once. Nothing is released, and points and ranks stay the same. A closed edition keeps its old look |
@@ -81,4 +84,4 @@ stateDiagram-v2
 
 The full state machine, with every rule and every transition, is in [11 Verification and audit](../11-verification-and-audit.md).
 
-Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T1 to T14), [09-scoring-rules.md](../09-scoring-rules.md) (D51, A17 to A19), [14-public-ranking.md](../14-public-ranking.md) (D29, D52, PUB rules), [10-judging-rules.md](../10-judging-rules.md), [12-realtime-and-offline-sync.md](../12-realtime-and-offline-sync.md), OI-14 (edit window, ASSUMED), D64, D79 to D96, PUB-09.
+Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T1 to T14), [09-scoring-rules.md](../09-scoring-rules.md) (D51, A17 to A19), [14-public-ranking.md](../14-public-ranking.md) (D29, D52, PUB rules), [10-judging-rules.md](../10-judging-rules.md), [12-realtime-and-offline-sync.md](../12-realtime-and-offline-sync.md), OI-14 (edit window, ASSUMED), D64, D79 to D96, D133 to D136, PUB-09.

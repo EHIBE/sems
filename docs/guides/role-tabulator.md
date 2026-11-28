@@ -21,10 +21,10 @@ Sign in at `/tabulator` with the email and password JPG gave you. Leave **Rememb
 | Results | **Standings** | Official and projected standings, with an **Additions** column and the additions by day in **Breakdown**. Record a tie decision, or recompute |
 | Results | **Additions** | Special awards and daily rankings. Record, remove and export them |
 | Results | **Public standings** | Hide the public standings for the final reveal (Curtain or Anonymous), edit the curtain, and reveal them |
-| Events | **Events** | Read only, except the **Volunteers** tab, where you assign volunteers to the event and mark one primary |
+| Events | **Events** | Read only, with a **Days** column, except the **Volunteers** tab. There **Assign volunteers** picks a volunteer, any number of rounds, and **Primary**. Leave the rounds empty to assign the whole event: that covers the final ranking only, not the rounds. Each round and the whole event has at most one primary. The **Covers** column shows what each row covers |
 | Judging | **Judging progress** | Which judges have locked. Unlock a judge's round, or enter a missing judge's scores from the paper tally |
 | Judging | **Unlock requests** | Requests from SSG to unlock a judge. Approve or decline |
-| Accounts | **Volunteer accounts** | Create, edit, deactivate, reactivate and reset volunteers. Each new or reset password is shown **once** |
+| Accounts | **Volunteer accounts** | Create, edit, deactivate, reactivate and reset volunteers. Each new or reset password is shown **once**. **Rounds** opens a volunteer's page with **Assigned rounds**: day, date, time, venue, event, round, who plays, primary and the result state, in start order, with day and event filters |
 | System | **Audit log** | Every change and who made it |
 | | **Dashboard** (`/tabulator/dashboard`) | Queue overview, the **Final deliberation** status, judged events waiting to be locked, recent decisions |
 
@@ -51,6 +51,7 @@ Most tables have an **Export** button at the top right. Choose CSV, Excel or PDF
 | The event is finished | **Lock event** on the Event lifecycle page. It needs an approved result for the final ranking and for every round. A judged event's judging round counts as done once its final ranking is approved |
 | A mistake is found later | **Reopen**, with a justification of at least 20 characters. Fix it, then approve it again, or **Discard reopen** to keep the old one. The public page shows a **Corrected** tag |
 | A judge must change locked scores | Unlock their round on **Judging progress**, with a reason |
+| The winner of a match round must change, but its winner or loser already played the next round | The approval is refused: "The winner of Round 1 cannot change while Round 2 has a result. Reopen Round 2 first." Reopen the later round, then correct the earlier one. A correction that keeps the same winner goes through |
 | A result arrived on paper | Enter it with the audit reason "late entry from paper" |
 
 Two members may click at the same moment. The second one sees "already handled" and the current state. Nothing is done twice.
@@ -120,7 +121,7 @@ If COA wants alerts on Telegram, COA makes one Telegram group and adds the SEMS 
 | `/medals` | The medal table |
 | `/results` or `/results <event>` | The latest released results, one button per event |
 | `/department <code or name>` | One department's rank, points, medals and placings |
-| `/schedule`, `/live`, `/upcoming` | Today's sessions, what is playing now, and the next sessions |
+| `/schedule`, `/live`, `/upcoming` | Today's sessions and rounds, what is playing now, and the next ones. A match shows "CEAT vs SHS", or "Winner of Round 1" while a side is not known |
 | `/link` | This group's chat id and which alerts it gets |
 | `/pending` | Results waiting for review with their age, and today's events that have no result yet. It works only in the COA and SSG groups |
 
@@ -130,4 +131,4 @@ The bot only reads. It never shows unreleased results, and while the standings a
 
 A 45-minute walkthrough on the rehearsal edition. To work the event each member must complete the three actions there: approve, reject, and correct with a reason.
 
-Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T2 to T11), [15-roles-and-permissions.md](../15-roles-and-permissions.md), [26-decisions.md](../26-decisions.md) (D63, D79 to D96, D117, D118), [13-notifications.md](../13-notifications.md) (Telegram), [09-scoring-rules.md](../09-scoring-rules.md) (D51, EX-H), [16-ux-and-ui.md](../16-ux-and-ui.md), [10-judging-rules.md](../10-judging-rules.md), [24-training-and-handover.md](../24-training-and-handover.md), [23-runbook.md](../23-runbook.md), OI-88 (age colours), OI-21 (one member approves).
+Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T2 to T11), [15-roles-and-permissions.md](../15-roles-and-permissions.md), [26-decisions.md](../26-decisions.md) (D63, D79 to D96, D117, D118, D134, D136), [13-notifications.md](../13-notifications.md) (Telegram), [09-scoring-rules.md](../09-scoring-rules.md) (D51, EX-H), [16-ux-and-ui.md](../16-ux-and-ui.md), [10-judging-rules.md](../10-judging-rules.md), [24-training-and-handover.md](../24-training-and-handover.md), [23-runbook.md](../23-runbook.md), OI-88 (age colours), OI-21 (one member approves).

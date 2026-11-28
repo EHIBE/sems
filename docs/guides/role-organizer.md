@@ -19,7 +19,7 @@ Sign in at `/organizer` with the email and password JPG gave you. Leave **Rememb
 | Results | **Result monitor** | Every result and where it is on the path Sent, Verified, Released |
 | Results | **TV slideshow** | The slides the venue TV plays in TV mode: drag to reorder, the **On** toggle, **New image slide** for an advertisement or sponsor graphic (PNG, JPEG or WebP, at most 1.5 MB, 1920 by 1080, with alt text), and a duration of 5 to 120 seconds. The five built-in slides can be reordered, turned off (not Standings) and timed, but not deleted |
 | Events | **Events** | Each event with its **Entries**, **Points table** and **Sessions** tabs, and an optional release delay override |
-| Events | **Rounds** | Rounds inside an event |
+| Events | **Rounds** | The rounds of an event, each with its own time, venue and day. A round is a **Match** (one game between Side 1 and Side 2) or **Ranked** (heats, Swiss, quiz, judged shows) |
 | Events | **Sessions calendar** | The schedule |
 | Judging | **Judging setup** | Method, criteria, weights and scale per judged event, and the **Judges** tab. Its **Status** shows Active, Failed attempts N of 5, Locked out until a time, or Removed, and refreshes every 5 seconds |
 | Judging | **Judging progress** | Which judges have locked. **Request unlock** asks COA to unlock a judge |
@@ -38,11 +38,11 @@ Most tables have an **Export** button at the top right. Choose CSV, Excel or PDF
 
 1. Write the **Privacy notice** first.
 2. Check the teams (the departments), categories and venues.
-3. Create each event with its sessions and entries. A saved session is public at once on the schedule page (`/schedule`) after the page cache of about a minute, with its date, time, venue and the teams entered in the event. Check the times and venue before you save. A changed time or venue shows a Rescheduled tag there.
+3. Create each event with its entries, and its rounds or sessions. Give every round its start, end, venue and day. Leave the name empty to call it "Round 1", "Round 2" and so on. For a match, pick Side 1 and Side 2: a team, or the **Winner of** or **Loser of** an earlier round of the same event. An event without rounds, such as a show with one final ranking, keeps sessions only. Two rounds of one event cannot overlap at one venue, and the format and sides lock once results exist. The events list shows the days each event spans. A saved session is public at once on the schedule page (`/schedule`) after the page cache of about a minute, with its date, time, venue and the teams entered in the event. Check the times and venue before you save. A changed time or venue shows a Rescheduled tag there.
 4. Enter the **Points table** of every scored event. Once an event's final result is approved, its points table and scoring rules are locked for the edition.
 5. Choose the overall scoring method on **Overall scoring** (see below). Do it before COA approves the first result, because it locks then.
 6. Set up each judged event: method, criteria with weights that total 100, and the scale. Add the judges. Each PIN is shown **once**: print or copy it before you close the window.
-7. Tell COA which events need volunteers. COA creates the volunteer accounts and assigns each volunteer to their events.
+7. Tell COA which events and rounds need volunteers. COA creates the volunteer accounts and assigns each volunteer to rounds or to a whole event.
 8. Set the edition's release delay (120 minutes unless you change it).
 
 ## Choosing how the standings are totalled
@@ -95,7 +95,7 @@ If SSG wants alerts on Telegram, SSG makes one Telegram group and adds the SEMS 
 | `/medals` | The medal table |
 | `/results` or `/results <event>` | The latest released results, one button per event |
 | `/department <code or name>` | One department's rank, points, medals and placings |
-| `/schedule`, `/live`, `/upcoming` | Today's sessions, what is playing now, and the next sessions |
+| `/schedule`, `/live`, `/upcoming` | Today's sessions and rounds, what is playing now, and the next ones |
 | `/link` | This group's chat id and which alerts it gets |
 | `/pending` | Results waiting for COA with their age, and today's events that have no result yet. It works only in the SSG and COA groups |
 
@@ -105,4 +105,4 @@ The bot only reads, and only released results. Anyone in a group can use the rea
 
 A 30-minute walkthrough on the rehearsal edition. To work the event you must set up one event there from scratch.
 
-Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md), [10-judging-rules.md](../10-judging-rules.md), [16-ux-and-ui.md](../16-ux-and-ui.md) (Overall scoring page), [23-runbook.md](../23-runbook.md) (closing the edition, INC-03), [24-training-and-handover.md](../24-training-and-handover.md), D44, D46, D51, D52, FR-PUB-014, FR-SET-010, OI-90, OI-99 to OI-102, D64, FR-PUB-015, D117, D118, [13-notifications.md](../13-notifications.md) (Telegram).
+Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md), [10-judging-rules.md](../10-judging-rules.md), [16-ux-and-ui.md](../16-ux-and-ui.md) (Overall scoring page), [23-runbook.md](../23-runbook.md) (closing the edition, INC-03), [24-training-and-handover.md](../24-training-and-handover.md), D44, D46, D51, D52, FR-PUB-014, FR-SET-010, OI-90, OI-99 to OI-102, D64, FR-PUB-015, D117, D118, D133, D137, [13-notifications.md](../13-notifications.md) (Telegram).

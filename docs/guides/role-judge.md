@@ -37,7 +37,7 @@ On a laptop, a tablet or any window 768 px wide or more, the menu moves from the
 
 | Problem | What to do |
 |---|---|
-| Your PIN does not work or the handle is blocked | Ask SSG or JPG for a reset, then sign in again. Sign-in for an event closes six hours after its last session ends (at the end of that day plus six hours if the session has no end time), and after that no PIN works: the app then says "Your sign-in window for this event has closed. Ask the event staff." |
+| Your PIN does not work or the handle is blocked | Ask SSG or JPG for a reset, then sign in again. Sign-in for an event closes six hours after its last session or round ends (at the end of that day plus six hours if it has no end time), and after that no PIN works: the app then says "Your sign-in window for this event has closed. Ask the event staff." |
 | The app cannot connect | Keep scoring. Your scores wait in **Unsent scores** |
 | You cannot score at all | Score on the paper tally. COA enters it with a photo of the tally |
 
