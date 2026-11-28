@@ -39,6 +39,11 @@ final class VolunteerAssignmentFactory extends Factory
         return $this->state(fn (array $attributes): array => ['user_id' => $userId]);
     }
 
+    public function forRound(int $roundId): static
+    {
+        return $this->state(fn (array $attributes): array => ['round_id' => $roundId]);
+    }
+
     public function primary(): static
     {
         return $this->state(fn (array $attributes): array => ['is_primary' => true]);

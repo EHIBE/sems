@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * @property int $id
  * @property int $event_id
+ * @property int|null $round_id
+ * @property int|null $scope_key
  * @property int $user_id
  * @property bool $is_primary
  * @property int|null $primary_slot
@@ -25,7 +27,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
-#[Fillable(['event_id', 'user_id', 'is_primary'])]
+#[Fillable(['event_id', 'round_id', 'user_id', 'is_primary'])]
 final class VolunteerAssignment extends Model
 {
     /** @use HasFactory<VolunteerAssignmentFactory> */
@@ -53,6 +55,8 @@ final class VolunteerAssignment extends Model
     {
         return [
             'event_id' => 'integer',
+            'round_id' => 'integer',
+            'scope_key' => 'integer',
             'user_id' => 'integer',
             'is_primary' => 'boolean',
         ];
