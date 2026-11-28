@@ -11,6 +11,6 @@ final class CategoryForm
 {
     public static function configure(Schema $schema): Schema
     {
-        return $schema->components(Category::getForm());
+        return $schema->columns(1)->components(Category::getForm());
     }
 }

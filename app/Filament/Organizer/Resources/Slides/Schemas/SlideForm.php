@@ -11,6 +11,6 @@ final class SlideForm
 {
     public static function configure(Schema $schema): Schema
     {
-        return $schema->components(Slide::getForm());
+        return $schema->columns(1)->components(Slide::getForm());
     }
 }

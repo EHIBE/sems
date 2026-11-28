@@ -11,6 +11,6 @@ final class TeamForm
 {
     public static function configure(Schema $schema): Schema
     {
-        return $schema->components(Team::getForm());
+        return $schema->columns(1)->components(Team::getForm());
     }
 }
