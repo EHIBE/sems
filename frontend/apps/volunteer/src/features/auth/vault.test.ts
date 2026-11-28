@@ -14,8 +14,6 @@ const session: StoredSession = {
         id: 7,
         name: 'Vic',
         username: 'vic',
-        teamCode: 'BC',
-        teamName: 'Business College',
         mustChangePassword: false,
     },
 };

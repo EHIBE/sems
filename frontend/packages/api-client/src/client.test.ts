@@ -746,7 +746,6 @@ describe('the profile of a judge', () => {
                     name: 'Judge Reyes',
                     username: null,
                     role: null,
-                    team: null,
                     abilities: ['judge:event:42'],
                 }),
             ),
@@ -755,7 +754,6 @@ describe('the profile of a judge', () => {
         await expect(client.me()).resolves.toMatchObject({
             kind: 'judge',
             role: null,
-            team: null,
             abilities: ['judge:event:42'],
         });
     });

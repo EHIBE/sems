@@ -598,3 +598,23 @@ describe('per-round assignments (SEMS-67)', () => {
         ).toBe(false);
     });
 });
+
+describe('a profile without a team (SEMS-67)', () => {
+    it('reads a profile with no team and drops the team an older server still sends', () => {
+        const current = profileSchema.parse(profileJson());
+        const older = profileSchema.parse(
+            profileJson({
+                team: {
+                    id: 3,
+                    code: 'BC',
+                    name: 'Business College',
+                    squad_name: 'Red Lions',
+                },
+            }),
+        );
+
+        expect(current).not.toHaveProperty('team');
+        expect(older).not.toHaveProperty('team');
+        expect(older.username).toBe('vic');
+    });
+});

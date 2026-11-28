@@ -194,7 +194,6 @@ export function loginResponse(
             name: 'Vic Volunteer',
             username: 'vic',
             role: 'volunteer',
-            team: null,
             must_change_password: false,
         },
         ...overrides,
