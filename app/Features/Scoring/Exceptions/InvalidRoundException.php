@@ -78,6 +78,67 @@ final class InvalidRoundException extends ProblemException
         );
     }
 
+    public static function formatLocked(int $roundId): self
+    {
+        return new self('The format of a round cannot change once the round has a result.', ['field' => 'format', 'round_id' => $roundId]);
+    }
+
+    public static function judgedRoundIsRanked(): self
+    {
+        return new self('A judged round ranks its entries, so it cannot be a match.', ['field' => 'format']);
+    }
+
+    public static function matchNeedsTwoSides(): self
+    {
+        return new self('A match needs side 1 and side 2.', ['field' => 'side_1']);
+    }
+
+    public static function sidesOnlyForMatch(): self
+    {
+        return new self('Only a match has sides.', ['field' => 'format']);
+    }
+
+    public static function sameSideTwice(int $side): self
+    {
+        return new self('The same team or source cannot play on both sides of a match.', ['field' => 'side_'.$side]);
+    }
+
+    public static function foreignSideEntry(int $side, int $entryId): self
+    {
+        return new self("Entry {$entryId} does not belong to this event.", ['field' => 'side_'.$side, 'entry_id' => $entryId]);
+    }
+
+    public static function sourceNotEarlier(int $side, int $sourceRoundId): self
+    {
+        return new self(
+            'A side can only take the winner or loser of an earlier round of the same event.',
+            ['field' => 'side_'.$side, 'source_round_id' => $sourceRoundId],
+        );
+    }
+
+    public static function dependentNotLater(int $dependentRoundId): self
+    {
+        return new self(
+            'A later round takes its team from this round, so this round must keep a lower sequence than that round.',
+            ['field' => 'sequence', 'round_id' => $dependentRoundId],
+        );
+    }
+
+    public static function sidesLocked(int $roundId): self
+    {
+        return new self('The sides of a match cannot change once the match has a result.', ['field' => 'side_1', 'round_id' => $roundId]);
+    }
+
+    public static function endWithoutStart(): self
+    {
+        return new self('Set the start time before the end time.', ['field' => 'starts_at']);
+    }
+
+    public static function overlaps(int $roundId): self
+    {
+        return new self('Another round of this event is at the same venue at that time.', ['field' => 'starts_at', 'round_id' => $roundId]);
+    }
+
     public static function unknownVersion(int $versionId, QueryException $previous): self
     {
         return new self(

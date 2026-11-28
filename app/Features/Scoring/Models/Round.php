@@ -101,6 +101,14 @@ final class Round extends Model
     }
 
     /**
+     * @return list<string>
+     */
+    public function sideChoices(): array
+    {
+        return array_values($this->sides->map(fn (RoundSide $side): string => $side->toData()->choice())->all());
+    }
+
+    /**
      * @return list<int>
      */
     public function entryOrder(): array

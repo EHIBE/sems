@@ -64,7 +64,7 @@ it('creates a round and audits the new values with the edition of its event', fu
         ->and($audit[0]['subject_type'])->toBe('round')
         ->and($audit[0]['subject_id'])->toBe($saved->id)
         ->and($audit[0]['before'])->toBeNull()
-        ->and($audit[0]['after'])->toEqual(['event_id' => 7, 'name' => 'Heat 1', 'sequence' => 1, 'kind' => 'judged', 'entry_order' => [13, 11]]);
+        ->and($audit[0]['after'])->toEqual(['event_id' => 7, 'name' => 'Heat 1', 'sequence' => 1, 'kind' => 'judged', 'entry_order' => [13, 11], 'format' => 'ranked', 'venue_id' => null, 'starts_at' => null, 'ends_at' => null, 'day_number' => null, 'sides' => []]);
 });
 
 it('lets an SSG officer and a JPG admin save a round', function (User $user): void {

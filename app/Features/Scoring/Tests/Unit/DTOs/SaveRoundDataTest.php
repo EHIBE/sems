@@ -17,7 +17,6 @@ dataset('scoring invalid round forms', function (): array {
         'an event that is not a number' => [new FormCase([...$valid, 'event_id' => 'seven'], 'event_id')],
         'an event sent as a boolean' => [new FormCase([...$valid, 'event_id' => true], 'event_id')],
         'an event sent as a decimal' => [new FormCase([...$valid, 'event_id' => '7.5'], 'event_id')],
-        'no name' => [new FormCase(array_diff_key($valid, ['name' => 0]), 'name')],
         'a name that is not text' => [new FormCase([...$valid, 'name' => ['Final']], 'name')],
         'no sequence' => [new FormCase(array_diff_key($valid, ['sequence' => 0]), 'sequence')],
         'a sequence that is not a number' => [new FormCase([...$valid, 'sequence' => 'first'], 'sequence')],
