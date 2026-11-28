@@ -526,8 +526,8 @@ it('forbids volunteers and guests from the list', function (): void {
 it('creates a scheduled match whose second side is the winner of an earlier round', function (): void {
     actingAs(User::factory()->organizer()->create());
     ScoringWorld::event(ScoringWorld::catalog(), 7, [11, 12, 13]);
-    EventEntryFactory::new()->forEvent(7)->create(['id' => 11]);
-    $venue = VenueFactory::new()->create(['name' => 'Covered Area 1']);
+    EventEntryFactory::new()->forEvent(7)->createOne(['id' => 11]);
+    $venue = VenueFactory::new()->createOne(['name' => 'Covered Area 1']);
     $round1 = Round::factory()->forEvent(7)->inSequence(1)->createOne(['name' => 'Round 1']);
 
     Livewire::test(CreateRound::class)
@@ -560,8 +560,8 @@ it('creates a scheduled match whose second side is the winner of an earlier roun
 it('shows the stored sides of a match on its edit form and hides them for a ranked round', function (): void {
     actingAs(User::factory()->organizer()->create());
     ScoringWorld::event(ScoringWorld::catalog(), 7, [11, 12]);
-    EventEntryFactory::new()->forEvent(7)->create(['id' => 11]);
-    EventEntryFactory::new()->forEvent(7)->create(['id' => 12]);
+    EventEntryFactory::new()->forEvent(7)->createOne(['id' => 11]);
+    EventEntryFactory::new()->forEvent(7)->createOne(['id' => 12]);
     $match = Round::factory()->forEvent(7)->inSequence(1)->match()->createOne(['name' => 'Round 1']);
     RoundSide::factory()->forRound($match->id, 1)->entry(11)->create();
     RoundSide::factory()->forRound($match->id, 2)->entry(12)->create();
@@ -577,7 +577,7 @@ it('shows the stored sides of a match on its edit form and hides them for a rank
 it('shows a refused match as a notification and saves nothing', function (): void {
     actingAs(User::factory()->organizer()->create());
     ScoringWorld::event(ScoringWorld::catalog(), 7, [11, 12]);
-    EventEntryFactory::new()->forEvent(7)->create(['id' => 11]);
+    EventEntryFactory::new()->forEvent(7)->createOne(['id' => 11]);
 
     Livewire::test(CreateRound::class)
         ->fillForm(['event_id' => 7, 'sequence' => 1, 'kind' => 'informational', 'format' => 'match', 'side_1' => 'entry:11', 'side_2' => 'entry:11'])

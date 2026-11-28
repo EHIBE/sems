@@ -36,10 +36,10 @@ function assignedRoundsWorld(): array
 {
     $volunteer = UserFactory::new()->volunteer()->createOne(['name' => 'Ana Lim']);
     $other = UserFactory::new()->volunteer()->createOne();
-    $event = Event::factory()->create(['name' => 'Basketball (Men)']);
-    $ceat = EventEntry::factory()->forEvent($event->id)->forTeam(TeamFactory::new()->create(['code' => 'CEAT'])->id)->create();
-    $shs = EventEntry::factory()->forEvent($event->id)->forTeam(TeamFactory::new()->create(['code' => 'SHS'])->id)->create();
-    $venue = VenueFactory::new()->create(['name' => 'Vivomarista Court']);
+    $event = Event::factory()->createOne(['name' => 'Basketball (Men)']);
+    $ceat = EventEntry::factory()->forEvent($event->id)->forTeam(TeamFactory::new()->createOne(['code' => 'CEAT'])->id)->createOne();
+    $shs = EventEntry::factory()->forEvent($event->id)->forTeam(TeamFactory::new()->createOne(['code' => 'SHS'])->id)->createOne();
+    $venue = VenueFactory::new()->createOne(['name' => 'Vivomarista Court']);
 
     $round1 = RoundFactory::new()->forEvent($event->id)->inSequence(1)->match()
         ->scheduled(new CarbonImmutable('2027-03-23 00:00:00'), new CarbonImmutable('2027-03-23 01:00:00'), '1', $venue->id)->createOne(['name' => 'Round 1']);
@@ -51,9 +51,9 @@ function assignedRoundsWorld(): array
     RoundSideFactory::new()->forRound($round3->id, 2)->create(['source_round_id' => $round1->id, 'source_outcome' => 'loser']);
     $notMine = RoundFactory::new()->forEvent($event->id)->inSequence(2)->createOne(['name' => 'Round 2']);
 
-    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->forRound($round1->id)->primary()->create();
-    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->forRound($round3->id)->create();
-    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($other->id)->forRound($notMine->id)->create();
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->forRound($round1->id)->primary()->createOne();
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->forRound($round3->id)->createOne();
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($other->id)->forRound($notMine->id)->createOne();
 
     return ['volunteer' => $volunteer, 'other' => $other];
 }
@@ -95,11 +95,11 @@ it('reads the rounds in a constant number of queries however many are assigned',
     Livewire::test(AssignedRoundsRelationManager::class, ['ownerRecord' => $volunteer, 'pageClass' => ViewVolunteer::class]);
     $few = count(DB::getQueryLog());
 
-    $event = Event::factory()->create();
+    $event = Event::factory()->createOne();
 
     foreach (range(1, 5) as $sequence) {
         $round = RoundFactory::new()->forEvent($event->id)->inSequence($sequence)->scheduled(new CarbonImmutable('2027-03-24 0'.$sequence.':00:00'))->createOne();
-        VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->forRound($round->id)->create();
+        VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->forRound($round->id)->createOne();
     }
 
     DB::flushQueryLog();

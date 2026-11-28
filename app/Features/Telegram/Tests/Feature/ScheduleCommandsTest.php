@@ -94,7 +94,7 @@ it('says so when nothing is live or ahead', function (): void {
 
 it('shows a match round as its matchup, a side still to be decided by its placeholder, and the days a long event spans', function (): void {
     $category = CategoryFactory::new()->createOne(['name' => 'Ball games'])->id;
-    $event = EventFactory::new()->forEdition((int) DB::table('editions')->value('id'))->inCategory($category)->createOne(['name' => 'Futsal']);
+    $event = EventFactory::new()->forEdition(is_numeric($editionId = DB::table('editions')->value('id')) ? (int) $editionId : 0)->inCategory($category)->createOne(['name' => 'Futsal']);
     $home = EventEntryFactory::new()->forEvent($event->id)->forTeam(TeamFactory::new()->createOne(['code' => 'CAS'])->id)->createOne();
     $away = EventEntryFactory::new()->forEvent($event->id)->forTeam(TeamFactory::new()->createOne(['code' => 'SHS'])->id)->createOne();
     $round1 = RoundFactory::new()->forEvent($event->id)->inSequence(1)->match()->scheduled(new CarbonImmutable('2026-12-14 04:00:00'), null, '1')->createOne(['name' => 'Round 1']);

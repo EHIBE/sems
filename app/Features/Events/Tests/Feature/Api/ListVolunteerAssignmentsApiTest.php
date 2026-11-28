@@ -53,8 +53,8 @@ it('lists the assignments of the signed-in volunteer with an allow-listed shape'
     Support::useEdition($edition);
     $category = CategoryFactory::new()->createOne(['name' => 'Sports']);
     $venue = VenueFactory::new()->createOne(['name' => 'Covered Area 1']);
-    $event = Event::factory()->forEdition($edition->id)->inCategory($category->id)->create(['name' => 'Basketball']);
-    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->primary()->create();
+    $event = Event::factory()->forEdition($edition->id)->inCategory($category->id)->createOne(['name' => 'Basketball']);
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->primary()->createOne();
     EventSession::factory()->forEvent($event->id)->startingAt('2026-12-14 06:00:00')->atVenue($venue->id)->create();
 
     assignmentsRequest($token)
@@ -79,10 +79,10 @@ it('marks an assignment of a rehearsal edition as rehearsal and a real one as no
     $real = Support::edition(EditionKind::Real, EditionStatus::Active, 'Real');
     $rehearsal = Support::edition(EditionKind::Rehearsal, EditionStatus::Draft, 'Rehearsal');
     Support::useEdition($real, $rehearsal);
-    $official = Event::factory()->forEdition($real->id)->create(['name' => 'Official event']);
-    $practice = Event::factory()->forEdition($rehearsal->id)->create(['name' => 'Practice event']);
-    VolunteerAssignment::factory()->forEvent($official->id)->forVolunteer($volunteer->id)->create();
-    VolunteerAssignment::factory()->forEvent($practice->id)->forVolunteer($volunteer->id)->create();
+    $official = Event::factory()->forEdition($real->id)->createOne(['name' => 'Official event']);
+    $practice = Event::factory()->forEdition($rehearsal->id)->createOne(['name' => 'Practice event']);
+    VolunteerAssignment::factory()->forEvent($official->id)->forVolunteer($volunteer->id)->createOne();
+    VolunteerAssignment::factory()->forEvent($practice->id)->forVolunteer($volunteer->id)->createOne();
 
     $response = assignmentsRequest($token)->assertOk();
 
@@ -94,8 +94,8 @@ it('marks the rehearsal flag on a bucket filtered list too', function (): void {
     [$volunteer, $token] = volunteerWithToken();
     $rehearsal = Support::edition(EditionKind::Rehearsal, EditionStatus::Active, 'Rehearsal');
     Support::useEdition($rehearsal);
-    $practice = Event::factory()->forEdition($rehearsal->id)->create(['name' => 'Practice event']);
-    VolunteerAssignment::factory()->forEvent($practice->id)->forVolunteer($volunteer->id)->create();
+    $practice = Event::factory()->forEdition($rehearsal->id)->createOne(['name' => 'Practice event']);
+    VolunteerAssignment::factory()->forEvent($practice->id)->forVolunteer($volunteer->id)->createOne();
     EventSession::factory()->forEvent($practice->id)->startingAt('2026-12-14 06:00:00')->create();
 
     assignmentsRequest($token, '?bucket=today')
@@ -110,8 +110,8 @@ it('returns the rehearsal flag as a boolean on every item', function (): void {
     Support::useEdition($real);
 
     foreach (['One', 'Two', 'Three'] as $name) {
-        $event = Event::factory()->forEdition($real->id)->create(['name' => $name]);
-        VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->create();
+        $event = Event::factory()->forEdition($real->id)->createOne(['name' => $name]);
+        VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->createOne();
     }
 
     $response = assignmentsRequest($token)->assertOk();
@@ -127,8 +127,8 @@ it('returns an empty list for a volunteer without assignments', function (): voi
 
 it('returns null for the next start and the venue when nothing is scheduled', function (): void {
     [$volunteer, $token] = volunteerWithToken();
-    $event = Event::factory()->create();
-    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->create();
+    $event = Event::factory()->createOne();
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->createOne();
 
     assignmentsRequest($token)
         ->assertOk()
@@ -140,10 +140,10 @@ it('returns null for the next start and the venue when nothing is scheduled', fu
 it('returns only the assignments of the token holder', function (): void {
     [$volunteer, $token] = volunteerWithToken();
     $other = UserFactory::new()->volunteer()->createOne();
-    $mine = Event::factory()->create(['name' => 'Mine']);
-    $theirs = Event::factory()->create(['name' => 'Theirs']);
-    VolunteerAssignment::factory()->forEvent($mine->id)->forVolunteer($volunteer->id)->create();
-    VolunteerAssignment::factory()->forEvent($theirs->id)->forVolunteer($other->id)->create();
+    $mine = Event::factory()->createOne(['name' => 'Mine']);
+    $theirs = Event::factory()->createOne(['name' => 'Theirs']);
+    VolunteerAssignment::factory()->forEvent($mine->id)->forVolunteer($volunteer->id)->createOne();
+    VolunteerAssignment::factory()->forEvent($theirs->id)->forVolunteer($other->id)->createOne();
 
     $response = assignmentsRequest($token)->assertOk();
 
@@ -159,8 +159,8 @@ it('filters by bucket', function (): void {
         'Upcoming event' => '2026-12-20 06:00:00',
         'Finished event' => '2026-12-10 06:00:00',
     ] as $name => $startsAt) {
-        $event = Event::factory()->create(['name' => $name]);
-        VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->create();
+        $event = Event::factory()->createOne(['name' => $name]);
+        VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->createOne();
         EventSession::factory()->forEvent($event->id)->startingAt($startsAt)->create();
     }
 
@@ -172,8 +172,8 @@ it('filters by bucket', function (): void {
 
 it('shows a locked event as locked in the finished bucket', function (): void {
     [$volunteer, $token] = volunteerWithToken();
-    $event = Event::factory()->locked()->create(['name' => 'Chess']);
-    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->create();
+    $event = Event::factory()->locked()->createOne(['name' => 'Chess']);
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->createOne();
 
     assignmentsRequest($token, '?bucket=finished')
         ->assertOk()

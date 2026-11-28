@@ -156,7 +156,7 @@ it('seeds every game as its own match round with its two teams, and a playoff as
 
     foreach ($sides as $side) {
         if (is_string($side->name)) {
-            $pairs[$side->name][] = is_string($side->code) ? $side->code : $side->source_outcome.' of '.$side->source_name;
+            $pairs[$side->name][] = is_string($side->code) ? $side->code : (is_string($side->source_outcome) && is_string($side->source_name) ? $side->source_outcome.' of '.$side->source_name : '');
         }
     }
 

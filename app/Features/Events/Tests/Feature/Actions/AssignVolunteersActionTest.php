@@ -49,7 +49,7 @@ function assignedFlags(int $eventId): array
 
 it('assigns volunteers to an event with one primary and audits it', function (): void {
     $actor = Support::actor(Role::Tabulator);
-    $event = Event::factory()->create();
+    $event = Event::factory()->createOne();
     $vic = UserFactory::new()->volunteer()->createOne(['name' => 'Vic Reyes', 'username' => 'vic']);
     $dan = UserFactory::new()->volunteer()->createOne(['name' => 'Dan Cruz', 'username' => 'dan']);
 
@@ -77,7 +77,7 @@ it('assigns volunteers to an event with one primary and audits it', function ():
 });
 
 it('accepts a set without a primary volunteer', function (): void {
-    $event = Event::factory()->create();
+    $event = Event::factory()->createOne();
     $vic = UserFactory::new()->volunteer()->createOne();
 
     app(AssignVolunteersAction::class)->execute(Support::actor(Role::Tabulator), volunteersInput($event->id, [$vic->id => false]));
@@ -87,7 +87,7 @@ it('accepts a set without a primary volunteer', function (): void {
 
 it('moves the primary flag to another volunteer without breaking the one-primary key', function (): void {
     $actor = Support::actor(Role::Tabulator);
-    $event = Event::factory()->create();
+    $event = Event::factory()->createOne();
     $vic = UserFactory::new()->volunteer()->createOne();
     $dan = UserFactory::new()->volunteer()->createOne();
     app(AssignVolunteersAction::class)->execute($actor, volunteersInput($event->id, [$vic->id => true, $dan->id => false]));
@@ -99,7 +99,7 @@ it('moves the primary flag to another volunteer without breaking the one-primary
 
 it('removes volunteers that are left out and adds new ones', function (): void {
     $actor = Support::actor(Role::Tabulator);
-    $event = Event::factory()->create();
+    $event = Event::factory()->createOne();
     $vic = UserFactory::new()->volunteer()->createOne();
     $dan = UserFactory::new()->volunteer()->createOne();
     $eve = UserFactory::new()->volunteer()->createOne();
@@ -113,7 +113,7 @@ it('removes volunteers that are left out and adds new ones', function (): void {
 
 it('writes and audits nothing when the set does not change', function (): void {
     $actor = Support::actor(Role::Tabulator);
-    $event = Event::factory()->create();
+    $event = Event::factory()->createOne();
     $vic = UserFactory::new()->volunteer()->createOne();
     app(AssignVolunteersAction::class)->execute($actor, volunteersInput($event->id, [$vic->id => true]));
 
@@ -124,7 +124,7 @@ it('writes and audits nothing when the set does not change', function (): void {
 
 it('clears all assignments when the set is empty', function (): void {
     $actor = Support::actor(Role::Tabulator);
-    $event = Event::factory()->create();
+    $event = Event::factory()->createOne();
     $vic = UserFactory::new()->volunteer()->createOne();
     app(AssignVolunteersAction::class)->execute($actor, volunteersInput($event->id, [$vic->id => true]));
 
@@ -136,7 +136,7 @@ it('clears all assignments when the set is empty', function (): void {
 
 it('keeps a volunteer that was deactivated after the assignment', function (): void {
     $actor = Support::actor(Role::Tabulator);
-    $event = Event::factory()->create();
+    $event = Event::factory()->createOne();
     $vic = UserFactory::new()->volunteer()->createOne();
     app(AssignVolunteersAction::class)->execute($actor, volunteersInput($event->id, [$vic->id => true]));
     $vic->forceFill(['active' => false])->save();
@@ -147,9 +147,9 @@ it('keeps a volunteer that was deactivated after the assignment', function (): v
 });
 
 it('rejects an invalid volunteer set and keeps the previous assignments', function (Closure $flags, string $message): void {
-    $event = Event::factory()->create();
+    $event = Event::factory()->createOne();
     $kept = UserFactory::new()->volunteer()->createOne();
-    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($kept->id)->create();
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($kept->id)->createOne();
     $other = UserFactory::new()->volunteer()->createOne();
     $inactive = UserFactory::new()->volunteer()->inactive()->createOne();
     $staff = UserFactory::new()->tabulator()->createOne();
@@ -175,7 +175,7 @@ it('rejects an invalid volunteer set and keeps the previous assignments', functi
 ]);
 
 it('lets only the COA member assign volunteers and audits the refusals', function (Role $role): void {
-    $event = Event::factory()->create();
+    $event = Event::factory()->createOne();
     $vic = UserFactory::new()->volunteer()->createOne();
     $actor = Support::actor($role);
 
@@ -205,7 +205,7 @@ it('reports an unknown event as not found', function (): void {
 });
 
 it('rolls the assignments back when the audit row cannot be written', function (): void {
-    $event = Event::factory()->create();
+    $event = Event::factory()->createOne();
     $vic = UserFactory::new()->volunteer()->createOne();
     $actor = Support::actor(Role::Tabulator);
     app()->instance(AuditRecorder::class, new FailingAuditRecorder);
@@ -218,10 +218,10 @@ it('rolls the assignments back when the audit row cannot be written', function (
 
 it('assigns one volunteer to two rounds and another to a later round, each with its own primary', function (): void {
     $actor = Support::actor(Role::Tabulator);
-    $event = Event::factory()->create();
-    $round1 = RoundFactory::new()->forEvent($event->id)->inSequence(1)->create();
-    $round2 = RoundFactory::new()->forEvent($event->id)->inSequence(2)->create();
-    $round3 = RoundFactory::new()->forEvent($event->id)->inSequence(3)->create();
+    $event = Event::factory()->createOne();
+    $round1 = RoundFactory::new()->forEvent($event->id)->inSequence(1)->createOne();
+    $round2 = RoundFactory::new()->forEvent($event->id)->inSequence(2)->createOne();
+    $round3 = RoundFactory::new()->forEvent($event->id)->inSequence(3)->createOne();
     $ana = UserFactory::new()->volunteer()->createOne(['name' => 'Ana Lim']);
     $ben = UserFactory::new()->volunteer()->createOne(['name' => 'Ben Uy']);
 
@@ -246,13 +246,13 @@ it('assigns one volunteer to two rounds and another to a later round, each with 
 
 it('keeps a whole-event assignment beside round assignments and removes only the round that is dropped', function (): void {
     $actor = Support::actor(Role::Tabulator);
-    $event = Event::factory()->create();
-    $round1 = RoundFactory::new()->forEvent($event->id)->inSequence(1)->create();
-    $round2 = RoundFactory::new()->forEvent($event->id)->inSequence(2)->create();
+    $event = Event::factory()->createOne();
+    $round1 = RoundFactory::new()->forEvent($event->id)->inSequence(1)->createOne();
+    $round2 = RoundFactory::new()->forEvent($event->id)->inSequence(2)->createOne();
     $ana = UserFactory::new()->volunteer()->createOne();
-    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($ana->id)->primary()->create();
-    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($ana->id)->forRound($round1->id)->create();
-    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($ana->id)->forRound($round2->id)->create();
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($ana->id)->primary()->createOne();
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($ana->id)->forRound($round1->id)->createOne();
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($ana->id)->forRound($round2->id)->createOne();
 
     app(AssignVolunteersAction::class)->execute($actor, new AssignVolunteersData($event->id, [
         new VolunteerInputData($ana->id, true),
@@ -270,9 +270,9 @@ it('keeps a whole-event assignment beside round assignments and removes only the
 
 it('refuses a round of another event and two primaries for one round', function (): void {
     $actor = Support::actor(Role::Tabulator);
-    $event = Event::factory()->create();
-    $round = RoundFactory::new()->forEvent($event->id)->inSequence(1)->create();
-    $foreign = RoundFactory::new()->forEvent(Event::factory()->create()->id)->inSequence(1)->create();
+    $event = Event::factory()->createOne();
+    $round = RoundFactory::new()->forEvent($event->id)->inSequence(1)->createOne();
+    $foreign = RoundFactory::new()->forEvent(Event::factory()->createOne()->id)->inSequence(1)->createOne();
     $ana = UserFactory::new()->volunteer()->createOne();
     $ben = UserFactory::new()->volunteer()->createOne();
     $assign = app(AssignVolunteersAction::class);

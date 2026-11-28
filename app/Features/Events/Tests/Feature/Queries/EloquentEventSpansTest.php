@@ -11,7 +11,7 @@ use Database\Factories\RoundFactory;
 use Illuminate\Support\Facades\DB;
 
 it('spans an event from its first round to its last and follows a moved round on the next read', function (): void {
-    $event = Event::factory()->create();
+    $event = Event::factory()->createOne();
     RoundFactory::new()->forEvent($event->id)->inSequence(1)->scheduled(new CarbonImmutable('2027-03-23 00:00:00'), null, '1')->createOne();
     $last = RoundFactory::new()->forEvent($event->id)->inSequence(4)->scheduled(new CarbonImmutable('2027-03-27 08:00:00'), null, '5')->createOne();
     $spans = app(EventSpans::class);
@@ -24,13 +24,13 @@ it('spans an event from its first round to its last and follows a moved round on
 });
 
 it('merges the sessions of an event with its rounds and names a single day once', function (): void {
-    $event = Event::factory()->create();
+    $event = Event::factory()->createOne();
     EventSession::factory()->forEvent($event->id)->startingAt('2027-03-23 01:00:00', '2027-03-23 03:00:00')->labelled('Opening', '1')->create();
     RoundFactory::new()->forEvent($event->id)->inSequence(1)->scheduled(new CarbonImmutable('2027-03-23 05:00:00'), null, '1')->createOne();
-    $sessionsOnly = Event::factory()->create();
+    $sessionsOnly = Event::factory()->createOne();
     EventSession::factory()->forEvent($sessionsOnly->id)->startingAt('2027-03-24 01:00:00')->create();
     EventSession::factory()->forEvent($sessionsOnly->id)->startingAt('2027-03-25 01:00:00')->create();
-    $nothing = Event::factory()->create();
+    $nothing = Event::factory()->createOne();
 
     $spans = app(EventSpans::class)->forEvents([$event->id, $sessionsOnly->id, $nothing->id]);
 
@@ -49,7 +49,7 @@ it('reads the spans of many events in two queries', function (): void {
     }
 
     DB::enableQueryLog();
-    app(EventSpans::class)->forEvents($events->pluck('id')->all());
+    app(EventSpans::class)->forEvents(array_values(array_map(static fn (Event $event): int => $event->id, $events->all())));
 
     expect(DB::getQueryLog())->toHaveCount(2);
 });

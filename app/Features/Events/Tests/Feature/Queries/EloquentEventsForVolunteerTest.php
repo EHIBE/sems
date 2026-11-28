@@ -174,8 +174,8 @@ it('describes each assignment with category, primary flag, next session, venue a
     $volunteer = UserFactory::new()->volunteer()->createOne();
     $category = CategoryFactory::new()->createOne(['name' => 'Sports']);
     $venue = VenueFactory::new()->createOne(['name' => 'Covered Area 1']);
-    $event = Event::factory()->inCategory($category->id)->create(['name' => 'Basketball']);
-    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->primary()->create();
+    $event = Event::factory()->inCategory($category->id)->createOne(['name' => 'Basketball']);
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->primary()->createOne();
     EventSession::factory()->forEvent($event->id)->startingAt('2026-12-14 06:00:00')->atVenue($venue->id)->create();
     EventSession::factory()->forEvent($event->id)->startingAt('2026-12-14 00:00:00')->create();
 
@@ -198,8 +198,8 @@ it('flags the assignments of a rehearsal edition and leaves the real ones unflag
     $volunteer = UserFactory::new()->volunteer()->createOne();
 
     foreach ([[$real->id, 'Official event'], [$rehearsal->id, 'Practice event']] as [$editionId, $name]) {
-        $event = Event::factory()->forEdition($editionId)->create(['name' => $name]);
-        VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->create();
+        $event = Event::factory()->forEdition($editionId)->createOne(['name' => $name]);
+        VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->createOne();
     }
 
     $flags = [];
@@ -215,8 +215,8 @@ it('keeps the rehearsal flag when a bucket is asked for', function (): void {
     $rehearsal = Support::edition(EditionKind::Rehearsal, EditionStatus::Active, 'Rehearsal');
     Support::useEdition($rehearsal);
     $volunteer = UserFactory::new()->volunteer()->createOne();
-    $event = Event::factory()->forEdition($rehearsal->id)->create(['name' => 'Practice event']);
-    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->create();
+    $event = Event::factory()->forEdition($rehearsal->id)->createOne(['name' => 'Practice event']);
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->createOne();
     EventSession::factory()->forEvent($event->id)->startingAt('2026-12-14 06:00:00')->create();
 
     $assignments = app(EventsForVolunteer::class)->assignments($volunteer->id, VolunteerBucket::Today);
@@ -230,8 +230,8 @@ it('reads the editions once however many events the volunteer has', function ():
     $volunteer = UserFactory::new()->volunteer()->createOne();
 
     foreach (['Chess', 'Darts', 'Futsal', 'Soccer'] as $name) {
-        $event = Event::factory()->forEdition($rehearsal->id)->create(['name' => $name]);
-        VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->create();
+        $event = Event::factory()->forEdition($rehearsal->id)->createOne(['name' => $name]);
+        VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->createOne();
     }
 
     DB::enableQueryLog();
@@ -302,13 +302,13 @@ it('tells whether a volunteer is assigned to an event', function (): void {
 
 it('lists the volunteers assigned to an event, lowest user id first', function (): void {
     Support::useEdition(Support::edition());
-    $event = Event::factory()->create();
+    $event = Event::factory()->createOne();
     $users = UserFactory::new()->volunteer()->createMany(4)->all();
     $ids = array_map(fn (User $user): int => $user->id, $users);
     sort($ids);
 
     foreach ([$ids[2], $ids[0], $ids[3], $ids[1]] as $userId) {
-        VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($userId)->create();
+        VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($userId)->createOne();
     }
 
     $assigned = app(EventsForVolunteer::class)->assignedUserIds($event->id);
@@ -318,28 +318,28 @@ it('lists the volunteers assigned to an event, lowest user id first', function (
 
 it('lists the primary and the other volunteers and leaves out nobody who is assigned', function (): void {
     Support::useEdition(Support::edition());
-    $event = Event::factory()->create();
+    $event = Event::factory()->createOne();
     $primary = UserFactory::new()->volunteer()->createOne();
     $regular = UserFactory::new()->volunteer()->createOne();
     $inactive = UserFactory::new()->volunteer()->inactive()->createOne();
-    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($primary->id)->primary()->create();
-    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($regular->id)->create();
-    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($inactive->id)->create();
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($primary->id)->primary()->createOne();
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($regular->id)->createOne();
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($inactive->id)->createOne();
 
     expect(app(EventsForVolunteer::class)->assignedUserIds($event->id))->toBe([$primary->id, $regular->id, $inactive->id]);
 });
 
 it('leaves out the volunteers of other events', function (): void {
     Support::useEdition(Support::edition());
-    $event = Event::factory()->create();
-    $other = Event::factory()->create();
+    $event = Event::factory()->createOne();
+    $other = Event::factory()->createOne();
     $mine = UserFactory::new()->volunteer()->createOne();
     $theirs = UserFactory::new()->volunteer()->createOne();
     $both = UserFactory::new()->volunteer()->createOne();
-    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($mine->id)->create();
-    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($both->id)->create();
-    VolunteerAssignment::factory()->forEvent($other->id)->forVolunteer($theirs->id)->create();
-    VolunteerAssignment::factory()->forEvent($other->id)->forVolunteer($both->id)->create();
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($mine->id)->createOne();
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($both->id)->createOne();
+    VolunteerAssignment::factory()->forEvent($other->id)->forVolunteer($theirs->id)->createOne();
+    VolunteerAssignment::factory()->forEvent($other->id)->forVolunteer($both->id)->createOne();
 
     $contract = app(EventsForVolunteer::class);
 
@@ -349,7 +349,7 @@ it('leaves out the volunteers of other events', function (): void {
 
 it('returns an empty list for an event without volunteers or an unknown id', function (int $offset): void {
     Support::useEdition(Support::edition());
-    $event = Event::factory()->create();
+    $event = Event::factory()->createOne();
     $contract = app(EventsForVolunteer::class);
 
     expect($contract->assignedUserIds($event->id))->toBe([])
@@ -372,11 +372,11 @@ it('returns an empty list for zero and a negative id', function (int $eventId): 
 
 it('no longer lists a volunteer whose assignment was removed', function (): void {
     Support::useEdition(Support::edition());
-    $event = Event::factory()->create();
+    $event = Event::factory()->createOne();
     $kept = UserFactory::new()->volunteer()->createOne();
     $removed = UserFactory::new()->volunteer()->createOne();
-    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($kept->id)->create();
-    $assignment = VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($removed->id)->create();
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($kept->id)->createOne();
+    $assignment = VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($removed->id)->createOne();
 
     expect(app(EventsForVolunteer::class)->assignedUserIds($event->id))->toBe([$kept->id, $removed->id]);
 
@@ -402,10 +402,10 @@ it('lists no volunteers for a deleted event, matching who counts as assigned', f
 
 it('lists the volunteers of an event with a single query', function (): void {
     Support::useEdition(Support::edition());
-    $event = Event::factory()->create();
+    $event = Event::factory()->createOne();
 
     foreach (UserFactory::new()->volunteer()->createMany(3) as $volunteer) {
-        VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->create();
+        VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->createOne();
     }
 
     $contract = app(EventsForVolunteer::class);
@@ -421,9 +421,9 @@ it('lists the volunteers of an event with a single query', function (): void {
 
 it('returns whole numbers for the ids', function (): void {
     Support::useEdition(Support::edition());
-    $event = Event::factory()->create();
+    $event = Event::factory()->createOne();
     $volunteer = UserFactory::new()->volunteer()->createOne();
-    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->create();
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->createOne();
 
     $assigned = app(EventsForVolunteer::class)->assignedUserIds($event->id);
 
@@ -437,7 +437,7 @@ it('returns the full event detail of an assigned event only', function (): void 
     $other = UserFactory::new()->volunteer()->createOne();
     $event = assignedEvent($volunteer->id, 'Basketball', [['2026-12-14 06:00:00']]);
     $team = TeamFactory::new()->createOne(['code' => 'BC']);
-    EventEntry::factory()->forEvent($event->id)->forTeam($team->id)->create();
+    EventEntry::factory()->forEvent($event->id)->forTeam($team->id)->createOne();
     PointsTableRow::factory()->forEvent($event->id)->ranked(1, '10.0')->create();
 
     $detail = app(EventsForVolunteer::class)->find($volunteer->id, $event->id);
@@ -463,10 +463,10 @@ it('returns no detail for a deleted event', function (): void {
 
 it('lists one card per assigned round in the bucket of its own day, with the matchup and venue', function (): void {
     $volunteer = UserFactory::new()->volunteer()->createOne();
-    $event = Event::factory()->create(['name' => 'Basketball (Men)']);
-    $ceat = EventEntry::factory()->forEvent($event->id)->forTeam(TeamFactory::new()->create(['code' => 'CEAT'])->id)->create();
-    $shs = EventEntry::factory()->forEvent($event->id)->forTeam(TeamFactory::new()->create(['code' => 'SHS'])->id)->create();
-    $court = VenueFactory::new()->create(['name' => 'Covered Area 1']);
+    $event = Event::factory()->createOne(['name' => 'Basketball (Men)']);
+    $ceat = EventEntry::factory()->forEvent($event->id)->forTeam(TeamFactory::new()->createOne(['code' => 'CEAT'])->id)->createOne();
+    $shs = EventEntry::factory()->forEvent($event->id)->forTeam(TeamFactory::new()->createOne(['code' => 'SHS'])->id)->createOne();
+    $court = VenueFactory::new()->createOne(['name' => 'Covered Area 1']);
     $today = RoundFactory::new()->forEvent($event->id)->inSequence(1)->match()
         ->scheduled(new CarbonImmutable('2026-12-14 01:00:00'), null, '1', $court->id)->createOne(['name' => 'Round 1']);
     RoundSideFactory::new()->forRound($today->id, 1)->entry($ceat->id)->create();
@@ -475,8 +475,8 @@ it('lists one card per assigned round in the bucket of its own day, with the mat
         ->scheduled(new CarbonImmutable('2026-12-17 01:00:00'), null, '4')->createOne(['name' => 'Round 2']);
     RoundSideFactory::new()->forRound($later->id, 1)->create(['source_round_id' => $today->id, 'source_outcome' => 'winner']);
     RoundSideFactory::new()->forRound($later->id, 2)->entry($shs->id)->create();
-    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->forRound($today->id)->primary()->create();
-    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->forRound($later->id)->create();
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->forRound($today->id)->primary()->createOne();
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->forRound($later->id)->createOne();
     $reader = app(EventsForVolunteer::class);
 
     $todayList = $reader->assignments($volunteer->id, VolunteerBucket::Today);
@@ -511,14 +511,14 @@ it('lists every assigned round of a volunteer by start time with its event, day 
     $names = [];
 
     foreach (['Volleyball' => '2026-12-16 01:00:00', 'Basketball' => '2026-12-15 01:00:00', 'Futsal' => '2026-12-14 01:00:00'] as $name => $startsAt) {
-        $event = Event::factory()->create(['name' => $name]);
-        $home = EventEntry::factory()->forEvent($event->id)->create();
-        $away = EventEntry::factory()->forEvent($event->id)->create();
+        $event = Event::factory()->createOne(['name' => $name]);
+        $home = EventEntry::factory()->forEvent($event->id)->createOne();
+        $away = EventEntry::factory()->forEvent($event->id)->createOne();
         $round = RoundFactory::new()->forEvent($event->id)->inSequence(1)->match()->scheduled(new CarbonImmutable($startsAt), null, '1')->createOne(['name' => 'Round 1']);
         RoundSideFactory::new()->forRound($round->id, 1)->entry($home->id)->create();
         RoundSideFactory::new()->forRound($round->id, 2)->entry($away->id)->create();
-        VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->forRound($round->id)->create();
-        VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($other->id)->forRound($round->id)->create();
+        VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($volunteer->id)->forRound($round->id)->createOne();
+        VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($other->id)->forRound($round->id)->createOne();
         $names[] = $name;
     }
 

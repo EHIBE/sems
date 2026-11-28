@@ -76,14 +76,14 @@ function matchEvent(int $eventId = 7, array $entryIds = [11, 12, 13, 14], ?FakeE
     ScoringWorld::event($catalog ?? ScoringWorld::catalog(), $eventId, $entryIds);
 
     foreach ($entryIds as $entryId) {
-        EventEntryFactory::new()->forEvent($eventId)->create(['id' => $entryId]);
+        EventEntryFactory::new()->forEvent($eventId)->createOne(['id' => $entryId]);
     }
 }
 
 it('builds a four-round bracket where later rounds take the winners and losers of earlier ones', function (): void {
     matchEvent();
     $actor = organizerActor();
-    $venue = VenueFactory::new()->create();
+    $venue = VenueFactory::new()->createOne();
     $save = app(SaveRoundAction::class);
     $day1 = new CarbonImmutable('2027-03-23 00:00:00');
 
@@ -166,7 +166,10 @@ it('refuses a match with a bad pair of sides', function (Closure $input, string 
     matchEvent(catalog: $catalog);
     matchEvent(8, [21], $catalog);
 
-    $thrown = Thrown::by(fn (): mixed => app(SaveRoundAction::class)->execute(organizerActor(), $input()), InvalidRoundException::class);
+    $data = $input();
+    $round = $data instanceof SaveRoundData ? $data : throw new LogicException('The dataset gives no round input.');
+
+    $thrown = Thrown::by(fn (): mixed => app(SaveRoundAction::class)->execute(organizerActor(), $round), InvalidRoundException::class);
 
     expect($thrown)->toBeInstanceOf(InvalidRoundException::class)
         ->and($thrown->getMessage())->toBe($message)
@@ -183,8 +186,8 @@ it('refuses overlapping rounds of one event at one venue and allows them at anot
     matchEvent();
     $actor = organizerActor();
     $save = app(SaveRoundAction::class);
-    $court = VenueFactory::new()->create();
-    $field = VenueFactory::new()->create();
+    $court = VenueFactory::new()->createOne();
+    $field = VenueFactory::new()->createOne();
     $start = new CarbonImmutable('2027-03-23 00:00:00');
     $save->execute($actor, matchRound(1, [entrySide(1, 11), entrySide(2, 12)], startsAt: $start, endsAt: $start->addHour(), venueId: $court->id));
 
@@ -251,7 +254,7 @@ it('refuses a side choice it cannot read', function (string $choice): void {
 
 it('leaves an existing ranked round unchanged when it is saved again without a schedule', function (): void {
     matchEvent();
-    $round = RoundFactory::new()->forEvent(7)->inSequence(1)->create(['name' => 'Round 1']);
+    $round = RoundFactory::new()->forEvent(7)->inSequence(1)->createOne(['name' => 'Round 1']);
 
     app(SaveRoundAction::class)->execute(organizerActor(), matchRound(1, [], id: $round->id, format: RoundFormat::Ranked));
 

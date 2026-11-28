@@ -38,7 +38,7 @@ final readonly class SideResolver
             return new ResolvedSideData($side->side, $side->eventEntryId, null);
         }
 
-        $sourceName = ($sourceRounds[$side->sourceRoundId] ?? null)?->name ?? 'an earlier round';
+        $sourceName = isset($sourceRounds[$side->sourceRoundId]) ? $sourceRounds[$side->sourceRoundId]->name : 'an earlier round';
         $outcome = $outcomes[$side->sourceRoundId] ?? null;
 
         return new ResolvedSideData(

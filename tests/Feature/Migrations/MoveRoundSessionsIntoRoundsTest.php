@@ -33,25 +33,25 @@ function runRoundSessionsMigration(string $command): void
  */
 function roundSessionsWorld(): array
 {
-    $event = EventFactory::new()->create();
-    $home = EventEntryFactory::new()->forEvent($event->id)->create();
-    $away = EventEntryFactory::new()->forEvent($event->id)->create();
-    EventEntryFactory::new()->forEvent($event->id)->create();
-    $venue = VenueFactory::new()->create();
+    $event = EventFactory::new()->createOne();
+    $home = EventEntryFactory::new()->forEvent($event->id)->createOne();
+    $away = EventEntryFactory::new()->forEvent($event->id)->createOne();
+    EventEntryFactory::new()->forEvent($event->id)->createOne();
+    $venue = VenueFactory::new()->createOne();
 
-    $match = RoundFactory::new()->forEvent($event->id)->inSequence(1)->create(['name' => 'Round 1']);
-    $ranked = RoundFactory::new()->forEvent($event->id)->inSequence(2)->create(['name' => 'Heat 1']);
-    $unscheduled = RoundFactory::new()->forEvent($event->id)->inSequence(3)->create(['name' => 'Final']);
+    $match = RoundFactory::new()->forEvent($event->id)->inSequence(1)->createOne(['name' => 'Round 1']);
+    $ranked = RoundFactory::new()->forEvent($event->id)->inSequence(2)->createOne(['name' => 'Heat 1']);
+    $unscheduled = RoundFactory::new()->forEvent($event->id)->inSequence(3)->createOne(['name' => 'Final']);
 
     $matchSession = EventSessionFactory::new()->forEvent($event->id)->atVenue($venue->id)
-        ->startingAt('2027-03-23 00:00:00', '2027-03-23 01:00:00')->labelled('Round 1', '1.0')->create();
+        ->startingAt('2027-03-23 00:00:00', '2027-03-23 01:00:00')->labelled('Round 1', '1.0')->createOne();
     $matchSession->entries()->sync([$home->id, $away->id]);
 
     $rankedSession = EventSessionFactory::new()->forEvent($event->id)->atVenue($venue->id)
-        ->startingAt('2027-03-24 02:00:00')->labelled('Heat 1', '2.0')->create();
+        ->startingAt('2027-03-24 02:00:00')->labelled('Heat 1', '2.0')->createOne();
 
     $otherSession = EventSessionFactory::new()->forEvent($event->id)
-        ->startingAt('2027-03-25 02:00:00')->labelled('Opening', '3.0')->create();
+        ->startingAt('2027-03-25 02:00:00')->labelled('Opening', '3.0')->createOne();
 
     return [
         'event' => $event->id,
@@ -109,10 +109,10 @@ it('restores every session and its teams on rollback and moves them again on the
 });
 
 it('keeps a round scheduled after the move as a session on rollback', function (): void {
-    $event = EventFactory::new()->create();
-    $entry = EventEntryFactory::new()->forEvent($event->id)->create();
+    $event = EventFactory::new()->createOne();
+    $entry = EventEntryFactory::new()->forEvent($event->id)->createOne();
     $round = RoundFactory::new()->forEvent($event->id)->inSequence(1)->match()
-        ->scheduled(new CarbonImmutable('2027-03-23 00:00:00'), null, '1.0')->create(['name' => 'Round 1']);
+        ->scheduled(new CarbonImmutable('2027-03-23 00:00:00'), null, '1.0')->createOne(['name' => 'Round 1']);
     DB::table('round_sides')->insert(['round_id' => $round->id, 'side' => 1, 'event_entry_id' => $entry->id]);
 
     runRoundSessionsMigration('migrate:rollback');

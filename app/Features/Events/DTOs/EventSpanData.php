@@ -46,8 +46,8 @@ final readonly class EventSpanData
         return new self(
             $left->firstStartsAt->min($right->firstStartsAt),
             $left->lastEndsAt->max($right->lastEndsAt),
-            self::day($left->firstDay, $right->firstDay, min(...)),
-            self::day($left->lastDay, $right->lastDay, max(...)),
+            self::day($left->firstDay, $right->firstDay, static fn (float $one, float $two): float => min($one, $two)),
+            self::day($left->lastDay, $right->lastDay, static fn (float $one, float $two): float => max($one, $two)),
         );
     }
 

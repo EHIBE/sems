@@ -110,7 +110,7 @@ final class AssignedRoundsRelationManager extends RelationManager
     }
 
     /**
-     * @param  array<string, mixed>  $filters
+     * @param  array<array-key, mixed>  $filters
      * @return LengthAwarePaginator<int, array<string, mixed>>
      */
     private function paginated(array $filters, int $page, int $perPage): LengthAwarePaginator
@@ -198,14 +198,14 @@ final class AssignedRoundsRelationManager extends RelationManager
     }
 
     /**
-     * @return array<string, string>
+     * @return array<int, string>
      */
     private function eventOptions(): array
     {
         $options = [];
 
         foreach ($this->assigned() as $round) {
-            $options[(string) $round->eventId] = $round->eventName;
+            $options[$round->eventId] = $round->eventName;
         }
 
         asort($options);
@@ -214,7 +214,7 @@ final class AssignedRoundsRelationManager extends RelationManager
     }
 
     /**
-     * @param  array<string, mixed>  $filters
+     * @param  array<array-key, mixed>  $filters
      */
     private function filterValue(array $filters, string $name): ?string
     {

@@ -20,17 +20,17 @@ use Illuminate\Support\Facades\DB;
  */
 function sidesBracket(): array
 {
-    $event = EventFactory::new()->create();
+    $event = EventFactory::new()->createOne();
     $entries = [];
 
     foreach (range(1, 2) as $ignored) {
-        $entries[] = EventEntryFactory::new()->forEvent($event->id)->create()->id;
+        $entries[] = EventEntryFactory::new()->forEvent($event->id)->createOne()->id;
     }
 
-    $round1 = RoundFactory::new()->forEvent($event->id)->inSequence(1)->match()->create(['name' => 'Round 1']);
+    $round1 = RoundFactory::new()->forEvent($event->id)->inSequence(1)->match()->createOne(['name' => 'Round 1']);
     RoundSideFactory::new()->forRound($round1->id, 1)->entry($entries[0])->create();
     RoundSideFactory::new()->forRound($round1->id, 2)->entry($entries[1])->create();
-    $final = RoundFactory::new()->forEvent($event->id)->inSequence(2)->match()->create(['name' => 'Round 2']);
+    $final = RoundFactory::new()->forEvent($event->id)->inSequence(2)->match()->createOne(['name' => 'Round 2']);
     RoundSideFactory::new()->forRound($final->id, 1)->source($round1->id, SideOutcome::Winner)->create();
     RoundSideFactory::new()->forRound($final->id, 2)->source($round1->id, SideOutcome::Loser)->create();
 
@@ -42,7 +42,7 @@ function sidesBracket(): array
  */
 function approveRound(int $eventId, Round $round, array $entries): void
 {
-    $version = ResultVersionFactory::new()->create(['event_id' => $eventId, 'round_id' => $round->id, 'state' => 'approved']);
+    $version = ResultVersionFactory::new()->createOne(['event_id' => $eventId, 'round_id' => $round->id, 'state' => 'approved']);
 
     foreach ($entries as [$entryId, $rank, $status]) {
         ResultEntryFactory::new()->create(['result_version_id' => $version->id, 'event_entry_id' => $entryId, 'rank' => $rank, 'status' => $status]);

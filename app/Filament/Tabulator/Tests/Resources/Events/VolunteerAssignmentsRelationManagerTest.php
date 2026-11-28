@@ -23,12 +23,12 @@ beforeEach(function (): void {
 
 it('lists the volunteers of the event with their names and the primary flag', function (): void {
     actingAs(Support::user(Role::Tabulator));
-    $event = Event::factory()->create();
+    $event = Event::factory()->createOne();
     $vic = UserFactory::new()->volunteer()->createOne(['name' => 'Vic Reyes', 'username' => 'vic']);
     $dan = UserFactory::new()->volunteer()->createOne(['name' => 'Dan Cruz', 'username' => 'dan']);
-    $primary = VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($vic->id)->primary()->create();
-    $regular = VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($dan->id)->create();
-    $foreign = VolunteerAssignment::factory()->create();
+    $primary = VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($vic->id)->primary()->createOne();
+    $regular = VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($dan->id)->createOne();
+    $foreign = VolunteerAssignment::factory()->createOne();
 
     Livewire::test(VolunteerAssignmentsRelationManager::class, ['ownerRecord' => $event, 'pageClass' => ViewEvent::class])
         ->assertOk()
@@ -40,7 +40,7 @@ it('lists the volunteers of the event with their names and the primary flag', fu
 
 it('shows an empty state and the assign action on the tabulator event page', function (): void {
     actingAs(Support::user(Role::Tabulator));
-    $event = Event::factory()->create();
+    $event = Event::factory()->createOne();
 
     Livewire::test(VolunteerAssignmentsRelationManager::class, ['ownerRecord' => $event, 'pageClass' => ViewEvent::class])
         ->assertOk()
@@ -50,9 +50,9 @@ it('shows an empty state and the assign action on the tabulator event page', fun
 
 it('opens the volunteers form filled with the current assignments', function (): void {
     actingAs(Support::user(Role::Tabulator));
-    $event = Event::factory()->create();
+    $event = Event::factory()->createOne();
     $vic = UserFactory::new()->volunteer()->createOne();
-    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($vic->id)->primary()->create();
+    VolunteerAssignment::factory()->forEvent($event->id)->forVolunteer($vic->id)->primary()->createOne();
 
     Livewire::test(VolunteerAssignmentsRelationManager::class, ['ownerRecord' => $event, 'pageClass' => ViewEvent::class])
         ->mountAction(TestAction::make('assignVolunteers')->table())
@@ -67,7 +67,7 @@ it('opens the volunteers form filled with the current assignments', function ():
 
 it('assigns volunteers through the assign action and audits it', function (): void {
     actingAs(Support::user(Role::Tabulator));
-    $event = Event::factory()->create();
+    $event = Event::factory()->createOne();
     $vic = UserFactory::new()->volunteer()->createOne();
     $dan = UserFactory::new()->volunteer()->createOne();
 
@@ -86,7 +86,7 @@ it('assigns volunteers through the assign action and audits it', function (): vo
 
 it('does not offer a deactivated volunteer or a staff account and refuses them', function (): void {
     actingAs(Support::user(Role::Tabulator));
-    $event = Event::factory()->create();
+    $event = Event::factory()->createOne();
     $gone = UserFactory::new()->volunteer()->inactive()->createOne();
     $staff = UserFactory::new()->tabulator()->createOne();
 
@@ -101,7 +101,7 @@ it('does not offer a deactivated volunteer or a staff account and refuses them',
 
 it('tells the officer about two primary volunteers and changes nothing', function (): void {
     actingAs(Support::user(Role::Tabulator));
-    $event = Event::factory()->create();
+    $event = Event::factory()->createOne();
     $vic = UserFactory::new()->volunteer()->createOne();
     $dan = UserFactory::new()->volunteer()->createOne();
 
@@ -117,7 +117,7 @@ it('tells the officer about two primary volunteers and changes nothing', functio
 
 it('keeps the assignments when a role without the right forges the action', function (Role $role): void {
     actingAs(Support::user($role));
-    $event = Event::factory()->create();
+    $event = Event::factory()->createOne();
     $vic = UserFactory::new()->volunteer()->createOne();
 
     Livewire::test(VolunteerAssignmentsRelationManager::class, ['ownerRecord' => $event, 'pageClass' => ViewEvent::class])
@@ -133,7 +133,7 @@ it('keeps the assignments when a role without the right forges the action', func
 
 it('assigns one volunteer to two rounds and another to the whole event, and lists what each covers', function (): void {
     actingAs(Support::user(Role::Tabulator));
-    $event = Event::factory()->create();
+    $event = Event::factory()->createOne();
     $round1 = RoundFactory::new()->forEvent($event->id)->inSequence(1)->createOne(['name' => 'Round 1']);
     $round2 = RoundFactory::new()->forEvent($event->id)->inSequence(2)->createOne(['name' => 'Round 2']);
     $ana = UserFactory::new()->volunteer()->createOne(['name' => 'Ana Lim', 'username' => 'ana']);

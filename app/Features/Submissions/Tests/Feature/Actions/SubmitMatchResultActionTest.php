@@ -67,18 +67,53 @@ it('keeps a whole-event assignment for the final ranking but not for a round', f
     expect($final->isFinalRanking())->toBeTrue();
 });
 
+/**
+ * @param  array<mixed>  $rows
+ * @return list<array{0: string, 1: EntryStatus, 2: int|null, 3: int|null}>
+ */
+function matchRows(array $rows): array
+{
+    $typed = [];
+
+    foreach ($rows as $row) {
+        if (is_array($row) && is_string($row[0] ?? null) && ($row[1] ?? null) instanceof EntryStatus) {
+            $typed[] = [$row[0], $row[1], is_int($row[2] ?? null) ? $row[2] : null, is_int($row[3] ?? null) ? $row[3] : null];
+        }
+    }
+
+    return $typed;
+}
+
+/**
+ * @param  list<array{0: string, 1: EntryStatus, 2: int|null, 3: int|null}>  $entries
+ * @return list<ResultEntryData>
+ */
+function matchEntries(array $entries, int $a, int $b): array
+{
+    return array_map(static fn (array $row): ResultEntryData => new ResultEntryData($row[0] === 'a' ? $a : $b, $row[1], $row[2], $row[3]), $entries);
+}
+
+/**
+ * @param  list<array{0: string, 1: EntryStatus, 2: int|null, 3: int|null}>  $entries
+ * @return list<array{EntryStatus, int|null, int|null}>
+ */
+function matchExpected(array $entries): array
+{
+    return array_map(static fn (array $row): array => [$row[1], $row[2], $row[3]], $entries);
+}
+
 it('stores a win, a draw and a walkover as a two-entry ranking', function (array $entries): void {
     $event = SubmissionsWorld::event(entries: 3);
     [$a, $b] = $event->entryIds;
     $round = matchBetween($event->eventId, 1, $a, $b);
     $volunteer = SubmissionsWorld::volunteer();
     SubmissionsWorld::assign($event->eventId, (int) $volunteer->id, roundId: $round);
-    $built = array_map(static fn (array $row): ResultEntryData => new ResultEntryData($row[0] === 'a' ? $a : $b, $row[1], $row[2], $row[3]), $entries);
+    $built = matchEntries(matchRows($entries), $a, $b);
 
     $result = app(SubmitResultAction::class)->execute($volunteer, ResultInputs::newResult($event->eventId, $built, roundId: $round));
 
     expect(array_map(static fn (ResultEntryData $entry): array => [$entry->status, $entry->rank, $entry->rawScoreThousandths], $result->entries))
-        ->toBe(array_map(static fn (array $row): array => [$row[1], $row[2], $row[3]], $entries));
+        ->toBe(matchExpected(matchRows($entries)));
 })->with([
     'a win with scores' => [[['a', EntryStatus::Competing, 1, 3000], ['b', EntryStatus::Competing, 2, 1000]]],
     'a chess draw' => [[['a', EntryStatus::Competing, 1, 500], ['b', EntryStatus::Competing, 1, 500]]],
@@ -92,7 +127,10 @@ it('refuses a match result that names another entry or has no winner', function 
     $volunteer = SubmissionsWorld::volunteer();
     SubmissionsWorld::assign($event->eventId, (int) $volunteer->id, roundId: $round);
 
-    $thrown = Thrown::by(fn (): mixed => app(SubmitResultAction::class)->execute($volunteer, ResultInputs::newResult($event->eventId, $entries($a, $b, $c), roundId: $round)), InvalidResultException::class);
+    $given = $entries($a, $b, $c);
+    $built = is_array($given) ? array_values(array_filter($given, static fn (mixed $entry): bool => $entry instanceof ResultEntryData)) : [];
+
+    $thrown = Thrown::by(fn (): mixed => app(SubmitResultAction::class)->execute($volunteer, ResultInputs::newResult($event->eventId, $built, roundId: $round)), InvalidResultException::class);
 
     expect(Problems::errors($thrown)['entries'] ?? [])->toBe([$message])
         ->and(ResultVersion::query()->count())->toBe(0);
