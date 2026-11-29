@@ -104,10 +104,9 @@ it('hides the award winner controls before the deliberation starts, lists the aw
     resolve(StartDeliberationAction::class)->execute($tabulator, $world->editionId);
     resolve(AssignAwardWinnerAction::class)->execute($tabulator, new AwardWinnerData($world->editionId, $debater->id, Scene::SHS, 'Juan Dela Cruz'));
 
-    Livewire::test(ConsolidationPage::class)
-        ->mountAction('finalizeDeliberation')
-        ->assertMountedActionModalSee('Chess: Best Debater (+75.0), SHS, Juan Dela Cruz')
-        ->assertMountedActionModalSee('no winner yet');
+    $finalize = Livewire::test(ConsolidationPage::class)->mountAction('finalizeDeliberation');
+    $finalize->assertMountedActionModalSee('Chess: Best Debater (+75.0), SHS, Juan Dela Cruz');
+    $finalize->assertMountedActionModalSee('no winner yet');
 
     resolve(FinalizeDeliberationAction::class)->execute($tabulator, $world->editionId, 'COA read every award winner aloud and agreed.');
 
