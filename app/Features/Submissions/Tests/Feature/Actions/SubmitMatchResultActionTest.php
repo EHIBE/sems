@@ -7,6 +7,7 @@ use App\Features\Scoring\Enums\EntryStatus;
 use App\Features\Scoring\Enums\SideOutcome;
 use App\Features\Submissions\Actions\SubmitResultAction;
 use App\Features\Submissions\DTOs\ResultEntryData;
+use App\Features\Submissions\Exceptions\ForbiddenException;
 use App\Features\Submissions\Exceptions\InvalidResultException;
 use App\Features\Submissions\Exceptions\NotFoundException;
 use App\Features\Submissions\Models\ResultVersion;
@@ -16,6 +17,7 @@ use App\Features\Submissions\Tests\Support\ResultInputs;
 use App\Features\Submissions\Tests\Support\SubmissionsWorld;
 use Database\Factories\RoundFactory;
 use Database\Factories\RoundSideFactory;
+use Illuminate\Support\Facades\DB;
 use Tests\Support\Thrown;
 
 function matchBetween(int $eventId, int $sequence, int $home, int $away): int
@@ -67,6 +69,18 @@ it('keeps a whole-event assignment for the final ranking but not for a round', f
 
     expect($final->isFinalRanking())->toBeTrue();
 });
+
+it('refuses a typed final ranking for an event whose bracket builds it and audits the refusal', function (string $format): void {
+    $event = SubmissionsWorld::event(entries: 2);
+    DB::table('events')->where('id', $event->eventId)->update(['competition_format' => $format]);
+    $volunteer = SubmissionsWorld::volunteer($event->eventId);
+
+    $thrown = Thrown::by(fn (): mixed => app(SubmitResultAction::class)->execute($volunteer, ResultInputs::newResult($event->eventId, ResultInputs::ranked($event->entryIds))), ForbiddenException::class);
+
+    expect($thrown->problemDetail())->toBe('The final ranking of a bracket or round robin event is built from its approved matches.')
+        ->and(ResultVersion::query()->count())->toBe(0)
+        ->and(AuditRows::all()[0]['reason'] ?? null)->toBe('submissions.bracket_ranking_is_automatic');
+})->with(['round_robin', 'single_elimination', 'double_elimination']);
 
 /**
  * @param  array<mixed>  $rows

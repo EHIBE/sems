@@ -26,6 +26,8 @@ final readonly class SubmissionPreconditions
 
     public const string JUDGED_RESULTS_ARE_AUTOMATIC = 'submissions.judged_results_are_automatic';
 
+    public const string BRACKET_RANKING_IS_AUTOMATIC = 'submissions.bracket_ranking_is_automatic';
+
     public function __construct(
         private EventCatalog $events,
         private EventAvailability $availability,
@@ -125,6 +127,17 @@ final readonly class SubmissionPreconditions
             }
 
             $isJudgedScope = $round->kind === RoundKind::Judged;
+        }
+
+        if ($roundId === null && $event->competitionFormat->isGenerated() && ! $this->access->isSystem($actor)) {
+            $this->authorizer->refuse(
+                $actor,
+                AuditSubject::Event,
+                $event->id,
+                $event->editionId,
+                self::BRACKET_RANKING_IS_AUTOMATIC,
+                ForbiddenException::bracketRankingIsAutomatic(),
+            );
         }
 
         if ($isJudgedScope && ! $this->access->isSystem($actor)) {
