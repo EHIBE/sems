@@ -151,7 +151,7 @@ final readonly class DeliberationPanel
 
             $choices[$award->id] = ($events[$award->event_id] ?? 'Event '.$award->event_id).': '.$award->title
                 .($award->points_tenths > 0 ? ' (+'.PointsText::fromTenths($award->points_tenths).')' : '').', '
-                .($winner instanceof AwardWinner ? implode(', ', [$names['teams'][$winner->team_id] ?? 'Team '.$winner->team_id, ...$winner->winner_names]) : 'no winner yet');
+                .($winner instanceof AwardWinner ? implode(', ', [$names['teams'][$winner->team_id] ?? 'Team '.$winner->team_id, ...$winner->names()]) : 'no winner yet');
         }
 
         return $choices;

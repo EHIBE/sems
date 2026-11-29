@@ -74,7 +74,7 @@ final readonly class EloquentDeliberationQuery implements DeliberationQuery
                 awardTitle: $winner->award->title,
                 eventName: $eventNames[$winner->award->event_id] ?? '',
                 teamId: $winner->team_id,
-                winnerNames: $winner->winner_names,
+                winnerNames: $winner->names(),
                 pointsTenths: $winner->award->points_tenths,
                 awardedOn: $winner->awarded_on->toDateString(),
             ))

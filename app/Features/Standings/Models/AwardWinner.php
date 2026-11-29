@@ -46,9 +46,17 @@ final class AwardWinner extends Model
         return ! $this->removed_at instanceof CarbonImmutable;
     }
 
+    /**
+     * @return list<string>
+     */
+    public function names(): array
+    {
+        return array_values(array_filter($this->winner_names, is_string(...)));
+    }
+
     public function namesText(): string
     {
-        return implode(', ', $this->winner_names);
+        return implode(', ', $this->names());
     }
 
     /**
