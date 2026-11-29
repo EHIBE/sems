@@ -26,6 +26,7 @@ use App\Filament\Components\Actions\ExportTableAction;
 use App\Filament\Components\Concerns\PanelActor;
 use App\Filament\Components\Forms\DeductionFormData;
 use App\Filament\Components\Forms\FormValues;
+use App\Filament\Components\Infolists\FactList;
 use App\Filament\Components\Notification\ActionFeedback;
 use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Filament\Components\Queries\ConsolidationBoard;
@@ -48,7 +49,6 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Text;
-use Filament\Schemas\Components\UnorderedList;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontWeight;
@@ -287,9 +287,12 @@ final class ConsolidationPage extends Page implements HasTable
             ->modalSubmitAction(false)
             ->modalCancelActionLabel('Close')
             ->schema(fn (): array => [
-                $this->deliberation()->hasDeductions()
-                    ? UnorderedList::make($this->deliberationPanel->lines($this->deliberation()))->columns(1)
-                    : Text::make('No deduction is recorded.'),
+                FactList::section(
+                    'Active deductions',
+                    Heroicon::OutlinedMinusCircle,
+                    $this->deliberation()->hasDeductions() ? $this->deliberationPanel->lines($this->deliberation()) : [],
+                    'No deduction is recorded.',
+                ),
             ]);
     }
 
@@ -424,11 +427,9 @@ final class ConsolidationPage extends Page implements HasTable
             ->schema(fn (): array => [$this->awardList()]);
     }
 
-    private function awardList(): Text|UnorderedList
+    private function awardList(): Section
     {
-        $lines = $this->deliberationPanel->awardLines($this->editionId ?? 0);
-
-        return $lines === [] ? Text::make('No award is set up for this edition.') : UnorderedList::make($lines)->columns(1);
+        return FactList::section('Awards', Heroicon::OutlinedTrophy, $this->deliberationPanel->awardLines($this->editionId ?? 0), 'No award is set up for this edition.');
     }
 
     private function canChangeAwardWinners(): bool
@@ -549,7 +550,7 @@ final class ConsolidationPage extends Page implements HasTable
                     ? [Text::make('No judges are assigned to this event yet.')]
                     : array_map(
                         static fn (JudgeSheetData $sheet): Section => Section::make($sheet->handle.' - '.$sheet->statusText)
-                            ->schema([UnorderedList::make($sheet->lines)->columns(1)])
+                            ->schema([FactList::entry($sheet->lines, '-')])
                             ->compact(),
                         $sheets,
                     ));

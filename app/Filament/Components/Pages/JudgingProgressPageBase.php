@@ -13,6 +13,7 @@ use App\Features\Judging\Models\JudgingSetup;
 use App\Features\Judging\Support\ProgressBoard;
 use App\Features\Reporting\Enums\ReportKind;
 use App\Filament\Components\Actions\ExportTableAction;
+use App\Filament\Components\Infolists\FactList;
 use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Shared\Authorization\Actor;
 use BackedEnum;
@@ -22,7 +23,6 @@ use Filament\Pages\Page;
 use Filament\Schemas\Components\EmbeddedTable;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Text;
-use Filament\Schemas\Components\UnorderedList;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
@@ -226,7 +226,7 @@ abstract class JudgingProgressPageBase extends Page implements HasTable
 
         return array_map(
             static fn (JudgeSheetData $sheet): Section => Section::make($sheet->handle.' - '.$sheet->statusText)
-                ->schema([UnorderedList::make($sheet->lines)->columns(1)])
+                ->schema([FactList::entry($sheet->lines, '-')])
                 ->collapsible(),
             $sheets,
         );

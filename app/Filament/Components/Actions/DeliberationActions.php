@@ -9,6 +9,7 @@ use App\Features\Standings\Actions\StartDeliberationAction;
 use App\Features\Standings\DTOs\DeductionData;
 use App\Features\Standings\Enums\DeliberationStatus;
 use App\Filament\Components\Concerns\PanelActor;
+use App\Filament\Components\Infolists\FactList;
 use App\Filament\Components\Notification\ActionFeedback;
 use App\Filament\Components\Queries\DeliberationPanel;
 use App\Shared\Core\Problems\ProblemException;
@@ -16,8 +17,7 @@ use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
-use Filament\Schemas\Components\Text;
-use Filament\Schemas\Components\UnorderedList;
+use Filament\Schemas\Components\Section;
 use Filament\Support\Icons\Heroicon;
 
 final class DeliberationActions
@@ -98,25 +98,25 @@ final class DeliberationActions
             });
     }
 
-    private static function deductionList(DeliberationPanel $panel, ?int $editionId): Text|UnorderedList
+    private static function deductionList(DeliberationPanel $panel, ?int $editionId): Section
     {
         $lines = $editionId === null ? [] : $panel->lines($panel->of($editionId));
 
-        return $lines === [] ? Text::make('No deduction was recorded. Finalizing keeps every total as it is.') : UnorderedList::make($lines)->columns(1);
+        return FactList::section('Deductions', Heroicon::OutlinedMinusCircle, $lines, 'No deduction was recorded. Finalizing keeps every total as it is.');
     }
 
-    private static function additionList(DeliberationPanel $panel, ?int $editionId): Text|UnorderedList
+    private static function additionList(DeliberationPanel $panel, ?int $editionId): Section
     {
         $lines = $editionId === null ? [] : $panel->additionLines($editionId);
 
-        return $lines === [] ? Text::make('No addition was recorded.') : UnorderedList::make($lines)->columns(1);
+        return FactList::section('Additions', Heroicon::OutlinedPlusCircle, $lines, 'No addition was recorded.');
     }
 
-    private static function awardList(DeliberationPanel $panel, ?int $editionId): Text|UnorderedList
+    private static function awardList(DeliberationPanel $panel, ?int $editionId): Section
     {
         $lines = $editionId === null ? [] : $panel->awardLines($editionId);
 
-        return $lines === [] ? Text::make('No award is set up for this edition.') : UnorderedList::make($lines)->columns(1);
+        return FactList::section('Awards', Heroicon::OutlinedTrophy, $lines, 'No award is set up for this edition.');
     }
 
     private static function statusIs(DeliberationPanel $panel, ?int $editionId, DeliberationStatus $status): bool
