@@ -517,8 +517,12 @@ onBeforeUnmount(() => {
                             Latest results
                         </h2>
                         <RecentResults
-                            v-if="snapshot.recent.length > 0"
+                            v-if="
+                                snapshot.recent.length > 0 ||
+                                snapshot.awards.length > 0
+                            "
                             :results="snapshot.recent"
+                            :awards="snapshot.awards"
                             :teams="teams"
                             :now-ms="nowMs"
                         />

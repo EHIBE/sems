@@ -2,7 +2,7 @@ import { createSSRApp, type Component } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import { describe, expect, it } from 'vitest';
 import LandingPage from '@/components/landing/LandingPage.vue';
-import { ranks, result, row, snapshotFixture } from './fixtures';
+import { awardWinner, ranks, result, row, snapshotFixture } from './fixtures';
 import Leaderboard from './Leaderboard.vue';
 import LeaderboardSkeleton from './LeaderboardSkeleton.vue';
 import RecentResults from './RecentResults.vue';
@@ -458,6 +458,41 @@ describe('results', () => {
         expect(markup).toContain(
             'Previous ranks: 1 BC, 2 CEAT, 3 CEAS, 4 SHS, 5 CHS',
         );
+    });
+
+    it('lists the awardees with the winner, the squad and the points, escaped', async () => {
+        const markup = await render(RecentResults, {
+            results: [],
+            awards: [
+                awardWinner({ name: '<img src=x onerror=alert(1)>' }),
+                awardWinner({
+                    award: 'Best Speaker',
+                    code: null,
+                    points: 0,
+                    name: 'Maria Santos',
+                }),
+            ],
+            teams,
+            nowMs: AFTER_UPDATE,
+        });
+
+        expect(markup).toContain('Awards');
+        expect(markup).toContain('Best Debater');
+        expect(markup).toContain('+75.0 points');
+        expect(markup).toContain('&lt;img src=x onerror=alert(1)&gt;');
+        expect(markup).not.toContain('<img src=x');
+        expect(markup).toContain('Maria Santos');
+        expect(markup.match(/points</g)?.length ?? 0).toBe(1);
+    });
+
+    it('shows no awards group without awardees', async () => {
+        const markup = await render(RecentResults, {
+            results: snapshotFixture().recent,
+            teams,
+            nowMs: AFTER_UPDATE,
+        });
+
+        expect(markup).not.toContain('Awards');
     });
 
     it('drops the previous ranks after a day', async () => {
