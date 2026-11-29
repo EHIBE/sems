@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders\Demo;
 
+use App\Features\Events\Enums\CompetitionFormat;
 use App\Features\Judging\Enums\JudgeMethod;
 use App\Shared\Authorization\Role;
 
@@ -255,13 +256,17 @@ final class DemoScenario
                 ['name' => 'Final Dance', 'session' => [3, '19:00', null, 'Covered Area 2'], 'judged' => true],
             ]],
         ['name' => 'Basketball (Men)', 'category' => 'sports', 'scored' => true, 'tier' => 'sports_major', 'outcome' => DemoOutcome::Scheduled,
-            'ranks' => ['CEAT' => 1, 'BC' => 2, 'CEAS' => 3, 'CHS' => 4, 'SHS' => 5],
-            'rounds' => [
-                ['name' => 'Elimination Day 1', 'session' => [1, '10:00', '17:00', 'Covered Area 1'], 'cumulative' => true, 'matches' => [['CEAT', 68, 'SHS', 61], ['CHS', 70, 'BC', 72], ['SHS', 64, 'CHS', 81], ['CEAS', 55, 'CEAT', 59], ['CHS', 69, 'CEAS', 77], ['BC', 88, 'SHS', 80]]],
-                ['name' => 'Elimination Day 2', 'session' => [2, '08:00', '11:00', 'Covered Area 1'], 'cumulative' => true, 'matches' => [['CEAS', 63, 'BC', 52], ['CEAT', 70, 'CHS', 66], ['BC', 58, 'CEAT', 74], ['SHS', 64, 'CEAS', 66]]],
-                ['name' => 'Semifinals', 'session' => [3, '08:00', '11:00', 'Covered Area 1'], 'matches' => [['CEAT', 79, 'CHS', 73], ['CEAS', 69, 'BC', 71]]],
-                ['name' => 'Battle for Third', 'session' => [5, '08:00', '09:30', 'Covered Area 1'], 'matches' => [['CHS', 60, 'CEAS', 65]]],
-                ['name' => 'Championship', 'session' => [5, '10:00', '12:00', 'Covered Area 1'], 'matches' => [['CEAT', 84, 'BC', 78]]],
+            'bracket' => [
+                'format' => CompetitionFormat::SingleElimination,
+                'seeding' => ['CEAT', 'BC', 'CEAS', 'CHS', 'SHS'],
+                'third' => true,
+                'matches' => [
+                    [[1, '10:00', '11:30', 'Covered Area 1'], [1, null, null]],
+                    [[3, '08:00', '09:30', 'Covered Area 1'], [1, 79, 73]],
+                    [[3, '10:00', '11:30', 'Covered Area 1'], [1, 71, 69], true],
+                    [[5, '08:00', '09:30', 'Covered Area 1'], [2, 60, 65]],
+                    [[5, '10:00', '12:00', 'Covered Area 1'], [1, 84, 78]],
+                ],
             ]],
         ['name' => 'Basketball (Women)', 'category' => 'sports', 'scored' => true, 'tier' => 'sports_major', 'outcome' => DemoOutcome::Scheduled,
             'ranks' => ['CHS' => 1, 'CEAS' => 2, 'SHS' => 3, 'BC' => 4, 'CEAT' => 5],
@@ -273,13 +278,20 @@ final class DemoScenario
                 ['name' => 'Championship', 'session' => [5, '15:00', '17:00', 'Covered Area 1'], 'matches' => [['CHS', 84, 'CEAS', 78]]],
             ]],
         ['name' => 'Volleyball (Men)', 'category' => 'sports', 'scored' => true, 'tier' => 'sports_major', 'outcome' => DemoOutcome::Scheduled,
-            'ranks' => ['SHS' => 1, 'BC' => 2, 'CHS' => 3, 'CEAT' => 4, 'CEAS' => 5],
-            'rounds' => [
-                ['name' => 'Elimination Day 1', 'session' => [2, '09:00', '12:00', 'Covered Area 2'], 'cumulative' => true, 'matches' => [['SHS', 2, 'CEAS', 0], ['CEAT', 1, 'BC', 2], ['CEAS', 1, 'CEAT', 2], ['CHS', 0, 'SHS', 2], ['CEAT', 1, 'CHS', 2], ['BC', 2, 'CEAS', 0]]],
-                ['name' => 'Elimination Day 2', 'session' => [3, '09:00', '12:00', 'Covered Area 2'], 'cumulative' => true, 'matches' => [['CHS', 2, 'BC', 1], ['SHS', 2, 'CEAT', 1], ['BC', 0, 'SHS', 2], ['CEAS', 1, 'CHS', 2]]],
-                ['name' => 'Semifinals', 'session' => [4, '09:00', '11:00', 'Covered Area 2'], 'matches' => [['SHS', 2, 'CEAT', 0], ['CHS', 1, 'BC', 2]]],
-                ['name' => 'Battle for Third', 'session' => [5, '09:00', '10:00', 'Covered Area 2'], 'matches' => [['CEAT', 1, 'CHS', 2]]],
-                ['name' => 'Championship', 'session' => [5, '10:30', '12:00', 'Covered Area 2'], 'matches' => [['SHS', 2, 'BC', 0]]],
+            'bracket' => [
+                'format' => CompetitionFormat::DoubleElimination,
+                'seeding' => ['SHS', 'BC', 'CHS', 'CEAT', 'CEAS'],
+                'matches' => [
+                    [[2, '09:00', '10:00', 'Covered Area 2'], [1, 2, 1]],
+                    [[3, '09:00', '10:00', 'Covered Area 2'], [1, 2, 0]],
+                    [[3, '10:30', '11:30', 'Covered Area 2'], [2, 1, 2]],
+                    [[4, '09:00', '10:00', 'Covered Area 2'], [2, 0, 2]],
+                    [[4, '10:30', '11:30', 'Covered Area 2'], [1, 2, 1]],
+                    [[4, '13:00', '14:00', 'Covered Area 2'], [2, 1, 2]],
+                    [[5, '09:00', '10:00', 'Covered Area 2'], [2, 1, 2]],
+                    [[5, '10:30', '12:00', 'Covered Area 2'], [2, 1, 2]],
+                    [[5, '13:00', '14:30', 'Covered Area 2'], [1, 2, 1]],
+                ],
             ]],
         ['name' => 'Volleyball (Women)', 'category' => 'sports', 'scored' => true, 'tier' => 'sports_major', 'outcome' => DemoOutcome::Scheduled,
             'ranks' => ['CEAS' => 1, 'CEAT' => 2, 'BC' => 3, 'SHS' => 4, 'CHS' => 5],
@@ -360,13 +372,21 @@ final class DemoScenario
         ['name' => 'Likas Teatro Play', 'category' => 'partner-clubs', 'scored' => false, 'outcome' => DemoOutcome::NotScored,
             'sessions' => [[4, '08:00', '17:00', 'Auditorium', null]]],
         ['name' => 'Chess (Men)', 'category' => 'sports', 'scored' => true, 'tier' => 'sports_minor', 'outcome' => DemoOutcome::Scheduled,
-            'ranks' => ['CEAS' => 1, 'SHS' => 2, 'CEAT' => 3, 'BC' => 4, 'CHS' => 5],
-            'rounds' => [
-                ['name' => 'Round 1', 'session' => [4, '08:00', '09:00', 'Library'], 'scores' => ['CEAS' => 1, 'SHS' => 1, 'BC' => 0.5, 'CHS' => 0.5, 'CEAT' => 0], 'note' => 'Cumulative points; a bye scores one point.'],
-                ['name' => 'Round 2', 'session' => [4, '09:15', '10:15', 'Library'], 'scores' => ['CEAS' => 2, 'SHS' => 1.5, 'CEAT' => 1, 'CHS' => 1, 'BC' => 0.5]],
-                ['name' => 'Round 3', 'session' => [4, '10:30', '11:30', 'Library'], 'scores' => ['CEAS' => 2.5, 'SHS' => 2.5, 'CEAT' => 2, 'BC' => 1, 'CHS' => 1]],
-                ['name' => 'Round 4', 'session' => [4, '13:00', '14:00', 'Library'], 'scores' => ['CEAS' => 3.5, 'CEAT' => 3, 'SHS' => 2.5, 'BC' => 2, 'CHS' => 1]],
-                ['name' => 'Round 5', 'session' => [4, '14:15', '15:15', 'Library'], 'scores' => ['CEAS' => 4.5, 'SHS' => 3.5, 'CEAT' => 3, 'BC' => 2.5, 'CHS' => 1.5]],
+            'bracket' => [
+                'format' => CompetitionFormat::RoundRobin,
+                'seeding' => ['CEAS', 'SHS', 'CEAT', 'BC', 'CHS'],
+                'matches' => [
+                    [[2, '08:00', '09:00', 'Library'], [1, 1, 0]],
+                    [[2, '09:15', '10:15', 'Library'], [0, 0.5, 0.5]],
+                    [[2, '10:30', '11:30', 'Library'], [2, 0, 1]],
+                    [[2, '13:00', '14:00', 'Library'], [1, 1, 0]],
+                    [[3, '08:00', '09:00', 'Library'], [1, 1, 0]],
+                    [[3, '09:15', '10:15', 'Library'], [2, 0, 1]],
+                    [[3, '10:30', '11:30', 'Library'], [0, 0.5, 0.5]],
+                    [[4, '08:00', '09:00', 'Library'], [2, 0, 1]],
+                    [[4, '09:15', '10:15', 'Library'], [1, 1, 0]],
+                    [[4, '10:30', '11:30', 'Library'], [1, 1, 0]],
+                ],
             ]],
         ['name' => 'Chess (Women)', 'category' => 'sports', 'scored' => true, 'tier' => 'sports_minor', 'outcome' => DemoOutcome::Scheduled,
             'ranks' => ['SHS' => 1, 'BC' => 2, 'CEAS' => 3, 'CHS' => 4, 'CEAT' => 5],

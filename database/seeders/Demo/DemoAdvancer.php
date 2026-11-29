@@ -93,7 +93,7 @@ final readonly class DemoAdvancer
         foreach ($this->waitingEvents($world) as $record) {
             $round = $this->nextRound($record);
 
-            if (! $round instanceof DemoRoundSpec && $record->spec->isJudged()) {
+            if (! $round instanceof DemoRoundSpec && ($record->spec->isJudged() || $record->spec->isGenerated())) {
                 continue;
             }
 

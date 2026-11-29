@@ -81,7 +81,7 @@ final readonly class DemoResultSteps
 
     public function submitRound(DemoEventRecord $record, DemoRoundSpec $round): ResultVersionData
     {
-        return $this->submitEntries($record, $record->roundId($round->name), $record->entries($round->ranks, $round->isMatch() ? null : $record->spec->forfeit, $round->rawScores), $round->remarks, 0);
+        return $this->submitEntries($record, $record->roundId($round->name), $record->entries($round->ranks, $round->absent ?? ($round->isMatch() ? null : $record->spec->forfeit), $round->rawScores), $round->remarks, 0);
     }
 
     /**

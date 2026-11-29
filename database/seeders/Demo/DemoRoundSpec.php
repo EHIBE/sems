@@ -14,6 +14,8 @@ final readonly class DemoRoundSpec
      * @param  array<string, int>  $ranks
      * @param  array<string, int>  $rawScores  Raw scores in thousandths, keyed by team code
      * @param  list<array{0: 'entry'|'winner'|'loser', 1: string|int}>  $sides  The two sides of a match: a team code, or the winner or loser of the round with that sequence; empty for a ranked round
+     * @param  string|null  $absent  The team of a generated match that did not play, so the other team wins by walkover
+     * @param  bool  $isAwaiting  Whether a generated match played today is left awaiting approval
      */
     public function __construct(
         public string $name,
@@ -24,7 +26,44 @@ final readonly class DemoRoundSpec
         public array $rawScores,
         public ?string $remarks,
         public array $sides = [],
+        public ?string $absent = null,
+        public bool $isAwaiting = false,
     ) {}
+
+    /**
+     * @param  list<array{0: 'entry'|'winner'|'loser', 1: string|int}>  $sides
+     * @param  int<0, 2>  $winnerSide  The side that won, 1 or 2, or 0 for a draw
+     */
+    public static function bracketMatch(string $name, int $sequence, DemoSessionSpec $session, string $home, string $away, int $winnerSide, int|float|null $homeScore, int|float|null $awayScore, array $sides, bool $isAwaiting): self
+    {
+        if ($homeScore === null || $awayScore === null) {
+            [$winner, $absent] = match ($winnerSide) {
+                1 => [$home, $away],
+                2 => [$away, $home],
+                default => throw new RuntimeException('The demo match '.$name.' is a walkover with no winner.'),
+            };
+
+            return new self($name, $sequence, $session, false, [$winner => 1], [], $name.': '.$absent.' did not play, '.$winner.' wins by walkover.', $sides, $absent, $isAwaiting);
+        }
+
+        $scored = match ($homeScore <=> $awayScore) {
+            0 => 0,
+            1 => 1,
+            default => 2,
+        };
+
+        if ($scored !== $winnerSide) {
+            throw new RuntimeException('The demo match '.$name.' has scores that do not match its winner.');
+        }
+
+        $ranks = match ($winnerSide) {
+            0 => [$home => 1, $away => 1],
+            1 => [$home => 1, $away => 2],
+            default => [$home => 2, $away => 1],
+        };
+
+        return new self($name, $sequence, $session, false, $ranks, self::thousandths([$home => $homeScore, $away => $awayScore]), $name.': '.$home.' '.$homeScore.' vs '.$away.' '.$awayScore.'.'.($winnerSide === 0 ? ' Drawn.' : ''), $sides, null, $isAwaiting);
+    }
 
     /**
      * @param  array{name: string, session: array{int, string, string|null, string}, judged?: bool, ranks?: array<string, int>, cumulative?: bool, matches?: list<array{string, int|float, string, int|float}>, scores?: array<string, int|float>, note?: string}  $row

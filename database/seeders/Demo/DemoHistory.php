@@ -288,7 +288,8 @@ final readonly class DemoHistory
 
         foreach ($world->events as $record) {
             foreach ($this->roundsOn($record, DemoScenario::TODAY_DAY) as $round) {
-                $tasks[] = [$now->subMinutes($minutesAgo), $this->roundTask($world, $record, $round, $record->spec->outcome !== DemoOutcome::Scheduled)];
+                $isApproved = $record->spec->isGenerated() ? ! $round->isAwaiting : $record->spec->outcome !== DemoOutcome::Scheduled;
+                $tasks[] = [$now->subMinutes($minutesAgo), $this->roundTask($world, $record, $round, $isApproved)];
                 $minutesAgo -= self::TODAY_ROUND_GAP_MINUTES;
             }
         }

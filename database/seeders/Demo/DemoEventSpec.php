@@ -7,6 +7,9 @@ namespace Database\Seeders\Demo;
 use App\Features\Judging\Enums\JudgeMethod;
 use RuntimeException;
 
+/**
+ * @phpstan-import-type BracketRow from DemoBracketSpec
+ */
 final readonly class DemoEventSpec
 {
     /**
@@ -31,10 +34,11 @@ final readonly class DemoEventSpec
         public JudgeMethod $method,
         public int $judgeCount,
         public array $criteria,
+        public ?DemoBracketSpec $bracket = null,
     ) {}
 
     /**
-     * @param  array{name: string, category: string, scored: bool, outcome: DemoOutcome, sessions?: list<array{int, string, string|null, string|null, string|null}>, tier?: string, ranks?: array<string, int>, forfeit?: string, judging?: array{panel: string, method: JudgeMethod, judges: int, criteria: string}, rounds?: list<array{name: string, session: array{int, string, string|null, string}, judged?: bool, ranks?: array<string, int>, cumulative?: bool, matches?: list<array{string, int|float, string, int|float}>, scores?: array<string, int|float>, note?: string}>}  $row
+     * @param  array{name: string, category: string, scored: bool, outcome: DemoOutcome, sessions?: list<array{int, string, string|null, string|null, string|null}>, tier?: string, ranks?: array<string, int>, forfeit?: string, bracket?: BracketRow, judging?: array{panel: string, method: JudgeMethod, judges: int, criteria: string}, rounds?:list<array{name: string, session: array{int, string, string|null, string}, judged?: bool, ranks?: array<string, int>, cumulative?: bool, matches?: list<array{string, int|float, string, int|float}>, scores?: array<string, int|float>, note?: string}>}  $row
      */
     public static function fromRow(int $index, array $row): self
     {
@@ -45,7 +49,8 @@ final readonly class DemoEventSpec
         }
 
         $ranks = $row['ranks'] ?? [];
-        $rounds = [];
+        $bracket = isset($row['bracket']) ? DemoBracketSpec::fromRow($row['name'], $row['bracket']) : null;
+        $rounds = $bracket instanceof DemoBracketSpec ? $bracket->rounds : [];
         $lastPlayoff = [];
 
         foreach ($row['rounds'] ?? [] as $roundRow) {
@@ -74,7 +79,13 @@ final readonly class DemoEventSpec
             $judging['method'] ?? JudgeMethod::Unset,
             $judging['judges'] ?? 0,
             $judging === null ? [] : DemoScenario::CRITERIA[$judging['criteria']],
+            $bracket,
         );
+    }
+
+    public function isGenerated(): bool
+    {
+        return $this->bracket instanceof DemoBracketSpec;
     }
 
     public function isJudged(): bool

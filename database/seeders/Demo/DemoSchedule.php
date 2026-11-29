@@ -26,6 +26,7 @@ use App\Features\Events\DTOs\SaveEventData;
 use App\Features\Events\DTOs\SavePointsTableData;
 use App\Features\Events\DTOs\SaveSessionData;
 use App\Features\Events\DTOs\VolunteerInputData;
+use App\Features\Events\Enums\CompetitionFormat;
 use App\Features\Events\Enums\ForfeitPolicy;
 use App\Features\Events\Enums\RoundRule;
 use App\Features\Events\Enums\ScoringFormat;
@@ -38,7 +39,10 @@ use App\Features\Judging\DTOs\AssignJudgeData;
 use App\Features\Judging\DTOs\CriterionInputData;
 use App\Features\Judging\DTOs\SaveJudgingSetupData;
 use App\Features\Judging\DTOs\ScaleData;
+use App\Features\Scoring\Actions\GenerateBracketAction;
 use App\Features\Scoring\Actions\SaveRoundAction;
+use App\Features\Scoring\DTOs\GenerateBracketData;
+use App\Features\Scoring\DTOs\RoundData;
 use App\Features\Scoring\DTOs\RoundSideData;
 use App\Features\Scoring\DTOs\SaveRoundData;
 use App\Features\Scoring\Enums\RoundFormat;
@@ -66,6 +70,7 @@ final readonly class DemoSchedule
         private SavePointsTableAction $savePointsTable,
         private AssignVolunteersAction $assignVolunteers,
         private SaveRoundAction $saveRound,
+        private GenerateBracketAction $bracketGenerator,
         private CreateJudgingSetupAction $createJudgingSetup,
         private SaveJudgingSetupAction $saveJudgingSetup,
         private AssignJudgeAction $assignJudge,
@@ -118,9 +123,11 @@ final readonly class DemoSchedule
             ForfeitPolicy::CloseGap,
             $spec->isJudged() ? RoundRule::LastRoundOnly : RoundRule::None,
             null,
+            $spec->bracket->format ?? CompetitionFormat::FinalRankingOnly,
         ));
 
         $entryIds = $this->entryIds($event->id);
+        $generated = $spec->bracket instanceof DemoBracketSpec ? $this->generateBracket($cast->organizer, $event->id, $spec->bracket, $entryIds) : [];
 
         foreach ($spec->sessions as $session) {
             $this->session($cast->organizer, $event->id, $calendar, $session, $entryIds);
@@ -140,8 +147,9 @@ final readonly class DemoSchedule
         $roundVolunteers = [];
 
         foreach ($spec->rounds as $round) {
+            $planned = $spec->isGenerated() ? $this->plannedRound($generated, $round) : null;
             $saved = $this->saveRound->execute($cast->organizer, new SaveRoundData(
-                id: null,
+                id: $planned?->id,
                 eventId: $event->id,
                 name: $round->name,
                 sequence: $round->sequence,
@@ -152,7 +160,7 @@ final readonly class DemoSchedule
                 startsAt: $calendar->at($round->session->day, $round->session->startsAt),
                 endsAt: $round->session->endsAt === null ? null : $calendar->at($round->session->day, $round->session->endsAt),
                 dayNumber: (string) $round->session->day,
-                sides: $this->sides($round, $entryIds, $idsBySequence),
+                sides: $planned->sides ?? $this->sides($round, $entryIds, $idsBySequence),
             ));
             $roundIds[$round->name] = $saved->id;
             $idsBySequence[$round->sequence] = $saved->id;
@@ -169,6 +177,34 @@ final readonly class DemoSchedule
         $judges = $spec->isJudged() ? $this->judging($cast, $editionId, $event, $spec, $credentials) : [];
 
         return new DemoEventRecord($spec, $event->id, $entryIds, $volunteer, $roundIds, $judges, $roundVolunteers);
+    }
+
+    /**
+     * @param  array<string, int>  $entryIds
+     * @return array<string, RoundData> The rounds the generator made, keyed by name
+     */
+    private function generateBracket(ActorData $organizer, int $eventId, DemoBracketSpec $bracket, array $entryIds): array
+    {
+        $seeding = array_map(static fn (string $code): int => $entryIds[$code] ?? throw new RuntimeException('The demo bracket names a team without an entry.'), $bracket->seeding);
+        $generated = [];
+
+        foreach ($this->bracketGenerator->execute($organizer, new GenerateBracketData($eventId, $seeding, $bracket->withThirdPlace)) as $round) {
+            $generated[$round->name] = $round;
+        }
+
+        return $generated;
+    }
+
+    /**
+     * @param  array<string, RoundData>  $generated
+     */
+    private function plannedRound(array $generated, DemoRoundSpec $round): RoundData
+    {
+        $planned = $generated[$round->name] ?? null;
+
+        return $planned instanceof RoundData && $planned->sequence === $round->sequence
+            ? $planned
+            : throw new RuntimeException('The generator made no match '.$round->name.' at sequence '.$round->sequence.'.');
     }
 
     /**
