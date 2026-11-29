@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Features\Standings\Actions\PurgeStandingsAction;
 use App\Features\Standings\Models\Addition;
+use App\Features\Standings\Models\Award;
+use App\Features\Standings\Models\AwardWinner;
 use App\Features\Standings\Models\Deduction;
 use App\Features\Standings\Models\Deliberation;
 use App\Features\Standings\Models\StandingSnapshot;
@@ -11,9 +13,12 @@ use App\Features\Standings\Models\TieDecision;
 use App\Shared\Rehearsal\PurgeOrder;
 use App\Shared\Rehearsal\RehearsalPurger;
 use Database\Factories\AdditionFactory;
+use Database\Factories\AwardFactory;
+use Database\Factories\AwardWinnerFactory;
 use Database\Factories\DeductionFactory;
 use Database\Factories\DeliberationFactory;
 use Database\Factories\EditionFactory;
+use Database\Factories\EventFactory;
 use Database\Factories\StandingSnapshotFactory;
 use Database\Factories\TieDecisionFactory;
 
@@ -55,6 +60,21 @@ it('deletes the additions of the edition, active or removed, and nothing else', 
     app(PurgeStandingsAction::class)->execute($rehearsal->id);
 
     expect(Addition::query()->pluck('id')->all())->toBe([$kept->id]);
+});
+
+it('deletes the award winners and their additions of the edition and keeps its award catalogue', function (): void {
+    $rehearsal = EditionFactory::new()->rehearsal()->createOne();
+    $deliberation = DeliberationFactory::new()->createOne(['edition_id' => $rehearsal->id]);
+    $award = AwardFactory::new()->createOne(['edition_id' => $rehearsal->id, 'event_id' => EventFactory::new()->forEdition($rehearsal->id)->createOne()->id]);
+    $addition = AdditionFactory::new()->state(['edition_id' => $rehearsal->id])->createOne();
+    AwardWinnerFactory::new()->forAward($award, $deliberation, $addition->team_id)->createOne(['addition_id' => $addition->id]);
+    $kept = AwardWinnerFactory::new()->createOne();
+
+    app(PurgeStandingsAction::class)->execute($rehearsal->id);
+
+    expect(AwardWinner::query()->pluck('id')->all())->toBe([$kept->id])
+        ->and(Addition::query()->where('edition_id', $rehearsal->id)->count())->toBe(0)
+        ->and(Award::query()->whereKey($award->id)->exists())->toBeTrue();
 });
 
 it('does nothing for an edition without standings', function (): void {

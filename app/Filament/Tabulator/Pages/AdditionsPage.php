@@ -153,7 +153,7 @@ final class AdditionsPage extends Page implements HasTable
     public function table(Table $table): Table
     {
         return $table
-            ->query(fn (): Builder => Addition::query()->where('edition_id', $this->editionId ?? 0))
+            ->query(fn (): Builder => Addition::query()->where('edition_id', $this->editionId ?? 0)->with('awardWinner:id,addition_id,winner_names'))
             ->columns([
                 TextColumn::make('awarded_on')
                     ->label('Day')
@@ -176,6 +176,15 @@ final class AdditionsPage extends Page implements HasTable
                 TextColumn::make('place')
                     ->label('Place')
                     ->placeholder('-'),
+                TextColumn::make('awardWinner.id')
+                    ->label('Award winner')
+                    ->formatStateUsing(function (Addition $record): string {
+                        $names = $record->awardWinner?->namesText() ?? '';
+
+                        return $names === '' ? 'The team' : $names;
+                    })
+                    ->placeholder('-')
+                    ->wrap(),
                 TextColumn::make('points_tenths')
                     ->label('Points')
                     ->formatStateUsing(fn (int $state): string => PointsText::fromTenths($state))
@@ -341,7 +350,7 @@ final class AdditionsPage extends Page implements HasTable
             ->label('Remove')
             ->icon(Heroicon::OutlinedArrowUturnLeft)
             ->color('gray')
-            ->visible(fn (Addition $record): bool => $record->isActive() && $this->canChangeAdditions())
+            ->visible(fn (Addition $record): bool => $record->isActive() && $record->awardWinner === null && $this->canChangeAdditions())
             ->modalHeading(fn (Addition $record): string => 'Remove the addition: '.$record->title)
             ->modalDescription('The addition stops counting. It stays on record with who removed it, when and why.')
             ->modalSubmitActionLabel('Remove addition')

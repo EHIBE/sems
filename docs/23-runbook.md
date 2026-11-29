@@ -216,7 +216,29 @@ Record the end-of-day War on Waste ranking:
 | 3 | Type a place and the points for each team. Teams may share a place and points. Remove the row of a team that gets no points |
 | 4 | Choose **Record ranking**. One addition per team is saved in one step. Nothing is saved if any row is refused, and the same title on the same day for the same team is refused (case and spaces do not matter) |
 
-A wrong addition cannot be edited. Choose **Remove** on its row, say why (10 to 500 characters), and record it again. The removed row stays on record. No demo additions are seeded (D87).
+A wrong addition cannot be edited. Choose **Remove** on its row, say why (10 to 500 characters), and record it again. The removed row stays on record. No demo additions are seeded (D87). An addition that belongs to an award winner shows its winner and cannot be removed here (see [Awards](#awards)).
+
+## Awards
+
+Since SEMS-69 SSG sets up the one-winner awards of each event, and COA assigns each winner in the final deliberation (D142 to D146). The winner's points go to the team. Edition-wide awards (Best Float, Pabibo) and the four-place Hiyas special awards stay manual additions above (OI-244).
+
+Create the awards (organizer, before or during the event days):
+
+| Step | Action |
+|---|---|
+| 1 | In the organizer panel open **Results**, **Awards** and choose **New award** |
+| 2 | Choose the event (for example Debate), type the title (Best Debater, 3 to 100 characters) and the points (75, at most one decimal; 0 for a recognition only award such as Best Speaker) and save |
+| 3 | An award can be edited or deleted while it has no winner. Once it had a winner, Delete archives it. After Finalize or once the edition is closed nothing changes |
+
+Assign the winners (COA, in the final deliberation):
+
+| Step | Action |
+|---|---|
+| 1 | Start the final deliberation ([Final deliberation](#final-deliberation)) |
+| 2 | On the consolidation board choose **Assign award winner**, choose the award, the team (only the teams placed in that event are offered) and type the winner's name. SSG has the winner's consent to publish it: it is shown on the public page after release (D143) |
+| 3 | A wrong winner is fixed with **Remove award winner** (say why, 10 to 500 characters) and assigned again. Its points are removed with it |
+| 4 | **Award winners** lists every award and its winner. Finalize lists them too, with "no winner yet" for any left open, and freezes them |
+| 5 | The public page and TV mode show the awardees from the next run that publishes after Finalize, usually the final snapshot when SSG closes the edition (OI-243). The curtain hides them |
 
 ## Hiding the standings for the final reveal
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { row, snapshotFixture } from './fixtures';
+import { awardWinner, row, snapshotFixture } from './fixtures';
 import {
+    awardPointsText,
     describeRanks,
     formatAgo,
     movementFor,
@@ -434,5 +435,60 @@ describe('isFreshRelease', () => {
                 snapshotFixture({ history: [{ day: 'soon', points: [] }] }),
             )?.history,
         ).toEqual([]);
+    });
+});
+
+describe('awards', () => {
+    it('reads the awardees, an anonymous one without a team and a team one without a name', () => {
+        const awards = [
+            awardWinner(),
+            awardWinner({ award: 'Best Speaker', code: null, points: 0 }),
+            awardWinner({ award: 'Best Float', name: null }),
+        ];
+        const document = JSON.parse(
+            JSON.stringify(snapshotFixture({ awards })),
+        );
+
+        expect(parseSnapshot(document)?.awards).toEqual(awards);
+    });
+
+    it('reads a snapshot without the key, or with a broken one, as no awardee', () => {
+        const old = JSON.parse(JSON.stringify(snapshotFixture()));
+        delete old.awards;
+
+        expect(parseSnapshot(old)?.awards).toEqual([]);
+        expect(
+            parseSnapshot({ ...old, awards: [{ award: 'Best Debater' }] })
+                ?.awards,
+        ).toEqual([]);
+        expect(
+            parseSnapshot({
+                ...old,
+                awards: [awardWinner({ awarded_on: 'soon' })],
+            })?.awards,
+        ).toEqual([]);
+    });
+
+    it('shows no awardee behind the curtain', () => {
+        const document = JSON.parse(
+            JSON.stringify(
+                snapshotFixture({
+                    awards: [awardWinner()],
+                    curtain: {
+                        mode: 'curtain',
+                        headline: 'Soon',
+                        message: null,
+                        reveal_at: null,
+                    },
+                }),
+            ),
+        );
+
+        expect(parseSnapshot(document)?.awards).toEqual([]);
+    });
+
+    it('words the award points and nothing for a 0 point award', () => {
+        expect(awardPointsText(7.5)).toBe('+7.5 points');
+        expect(awardPointsText(0)).toBeNull();
     });
 });

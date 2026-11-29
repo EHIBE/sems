@@ -4,10 +4,10 @@
 |---|---|
 | Topic | What is protected, who attacks it, and the controls that stop them, organised by OWASP Top 10:2025 |
 | Answers | Which control covers which risk. What each abuse case does and how it is stopped. What the repo already does and what is still to build. How security is tested |
-| Owns IDs | Abuse cases `AB1` to `AB76`, controls `SEC-01` to `SEC-17` |
+| Owns IDs | Abuse cases `AB1` to `AB86`, controls `SEC-01` to `SEC-18` |
 | Decisions | D6, D15, D26, D34, D42, D44, D51, D57, D58, D79 to D96, D108 to D113, D117 to D119, ADR-09, ADR-11, ADR-27, ADR-29, ADR-41 to ADR-43 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [15-roles-and-permissions.md](15-roles-and-permissions.md), [11-verification-and-audit.md](11-verification-and-audit.md), [08-api.md](08-api.md), [18-privacy.md](18-privacy.md), [20-testing.md](20-testing.md) |
-| Status | Checked against the code 2026-11-01, and the overall scoring setting on 2026-11-02 (SEC-12), and the identity-only republish on 2026-11-03 (AB13, SEMS-19), and the `super_admin` role and branding on 2026-11-09 (SEC-13, SEC-14, AB14 to AB16, SEMS-33), and volunteers under the tabulator on 2026-11-12 (AB18, AB19, SEMS-44, D63), and the public schedule page on 2026-11-12 (AB20, SEMS-45, D64), and the final deliberation on 2026-11-15 (SEC-15, AB25 to AB32, SEMS-51), and COA additions on 2026-11-18 (SEC-16, AB33 to AB42, SEMS-52), and updated 2026-11-22 in SEMS-57 for the super admin View as and the wrong-panel and error pages (AB6, AB51, D108 to D113), and updated 2026-11-25 in SEMS-58 for the local stress tests and the dependency audits (AB11, D114, OI-208), and in SEMS-60 for Telegram (SEC-17, AB54 to AB59, D117 to D119), and on 2026-11-28 in SEMS-67 for round scopes and match results (AB70 to AB76, D133 to D136). No control was exercised on a host, device or browser (OI-70, OI-71). History in [30-change-log.md](30-change-log.md) sections L, N, O and AM |
+| Status | SEC-18 and AB77 to AB86 added on 2026-11-29 (SEMS-69). Checked against the code 2026-11-01, and the overall scoring setting on 2026-11-02 (SEC-12), and the identity-only republish on 2026-11-03 (AB13, SEMS-19), and the `super_admin` role and branding on 2026-11-09 (SEC-13, SEC-14, AB14 to AB16, SEMS-33), and volunteers under the tabulator on 2026-11-12 (AB18, AB19, SEMS-44, D63), and the public schedule page on 2026-11-12 (AB20, SEMS-45, D64), and the final deliberation on 2026-11-15 (SEC-15, AB25 to AB32, SEMS-51), and COA additions on 2026-11-18 (SEC-16, AB33 to AB42, SEMS-52), and updated 2026-11-22 in SEMS-57 for the super admin View as and the wrong-panel and error pages (AB6, AB51, D108 to D113), and updated 2026-11-25 in SEMS-58 for the local stress tests and the dependency audits (AB11, D114, OI-208), and in SEMS-60 for Telegram (SEC-17, AB54 to AB59, D117 to D119), and on 2026-11-28 in SEMS-67 for round scopes and match results (AB70 to AB76, D133 to D136). No control was exercised on a host, device or browser (OI-70, OI-71). History in [30-change-log.md](30-change-log.md) sections L, N, O and AM |
 
 ## Assets and trust boundaries
 
@@ -40,7 +40,7 @@ Trust boundaries: public internet to nginx, nginx to Laravel, Laravel to the dat
 
 Always:
 
-- Collect and expose only the data a feature needs. No personal data, judge identities, volunteer names or photos on the public pages.
+- Collect and expose only the data a feature needs. No personal data, judge identities, volunteer names or photos on the public pages. The one exception is the typed name of an award winner, public by design after Finalize (D143).
 - Keep secrets out of code, logs, errors and responses.
 - Share only the needed user fields in `HandleInertiaRequests`, never the whole model. As built it shares the application name only, and the public pages have no user.
 - Scope every route-model binding to its parent and to the actor, so a nested id cannot reach another actor's record.
@@ -69,6 +69,7 @@ Always:
 | SEC-15 | **Final deliberation (D79 to D86).** Controls for the COA deliberation and its deductions. Each is listed under "Final deliberation" below |
 | SEC-16 | **Additions (D87 to D96).** Controls for COA special awards and daily rankings. Each is listed under "Additions" below |
 | SEC-17 | **Telegram (D117 to D119).** Controls for the webhook, the bot commands and the staff group alerts. Each is listed under "Telegram (SEMS-60)" below |
+| SEC-18 | **Awards (D142 to D146).** Controls for the organizer award catalogue, the COA award winners and the public winner names. Each is listed under "Awards (SEC-18)" below |
 
 **Overall scoring setting (SEC-12).**
 
@@ -106,6 +107,16 @@ Always:
 - A08: additions never touch event points, category points, places, medals or tie decisions (D90). Released carries them only from the next release run, and the public payload keys and `schema_version` are unchanged, with totals only (D89, D95). The standings input hash covers the additions.
 - A09: `addition.recorded` (one per ranking row) and `addition.removed` rows are written in the transaction of the change with the team, event, day, place and points, and the title or the removal reason. `deliberation.finalized` also counts the active additions. A refusal of the window is 409 `version-conflict` (`DeliberationStateException`), of the input 422 `validation-failed` (`InvalidAdditionException`).
 - A10: a failed audit row rolls back the addition, the whole ranking or the removal together with the recompute. An empty ranking, an edition with no teams and a stale or removed row each get a typed refusal.
+**Awards (SEC-18).**
+
+- A01: only `organizer` manages awards (`standings.manage_awards`, `StandingsPolicy::manageAwards`, `AwardPolicy` for the resource, an access matrix row) and only `tabulator` assigns or removes a winner (`standings.assign_award_winner`, an access matrix row). The Actions carry `#[RequiresAbility]` and call `StandingsAuthorizer`, which writes `auth.denied` with subject `award` or `award_winner`. The resource is scoped to the current edition, and the board's edition id is `#[Locked]`. A forged Livewire call by a role that only views the board is ignored (`ConsolidationAwardsTest`).
+- A05: `AwardRules` trims titles and winner names to 3 to 100 characters on one line with no control character, takes award points as integer tenths from 0 to 100000 (MySQL check `awards_points_range`) and a removal reason of 10 to 500 characters. Titles, names and reasons render through Filament escaping and Vue interpolation, never `v-html` or `HtmlString`.
+- A06: the winner steps lock the deliberation row and allow only In deliberation. The points come from the stored award, never from the form, and the team must have a place in the award event's official result. The unique `active_key` keeps one active winner per award, and the award's own key keeps one open title per event. An award with an active winner, after Finalize or in a closed edition refuses every change.
+- A08: the winner's points travel only as an addition, so the engine and the tally are unchanged (D90). Removal is soft with a reason, and Finalize freezes the winners.
+- A09: `award.created`, `award.updated`, `award.archived`, `award.deleted`, `award.winner_assigned` and `award.winner_removed` rows are written in the transaction with the before and after keys and the reason. The linked addition keeps its own audit rows. The winner name appears only in staff-only audit rows beside the public snapshot.
+- A10: a failed audit row rolls back the winner, its addition and the recompute together.
+- Privacy: the public document carries only the award title, event, team code, winner name, points and day, after Finalize, and never under the curtain; anonymous mode drops the team (D145).
+
 ## STRIDE
 
 | Threat | Example | Control | Test |
@@ -243,6 +254,21 @@ Every staff export goes through `ExportReportAction` (`app/Features/Reporting`):
 | AB67 | Abusive or misleading content on the public TV | Only the organizer writes slides, and every change writes a `slideshow.updated` audit row with the actor and an impersonator through `ImpersonationContext` |
 | AB68 | A slide shows standings that the curtain hides | Slides never carry standings data; the Standings and Latest results slides render the masked snapshot, and Latest results is skipped while the curtain is up (PUB-11) |
 | AB69 | Flooding `GET /slides/{file}` to starve PHP | The nginx `sems_public` zone rate limits `/slides/` like `/branding/`; a wrong name is refused by the route pattern before any disk read |
+
+### Awards (SEMS-69)
+
+| ID | Abuse | Response |
+|---|---|---|
+| AB77 | A tabulator assigns or removes a winner before the deliberation starts or after Finalize | The status is re-checked under the deliberation row lock, and anything but In deliberation refuses with 409 `version-conflict` (`AwardWinnerActionsTest`) |
+| AB78 | An organizer raises an award's points after a winner is set, to lift a team | An award with an active winner, after Finalize or in a closed edition refuses every change with 409, and the edit and delete actions are hidden |
+| AB79 | A double click or a replay assigns the same award twice | The unique `active_key` (the award id) refuses a second active winner, so there is one addition only |
+| AB80 | A forged points value, or an award, event or winner id from another edition | Points are read from the stored award. Award and winner ids are scoped to the edition, and an unknown, foreign, archived or removed id gets one answer |
+| AB81 | A team with no place in the event wins its award | `AdditionRules::assertTeams` with the award event (the D91 rule), and the form offers only the placed teams |
+| AB82 | An organizer, admin or publication user forges the assign call | `standings.assign_award_winner` is tabulator only; the Action refuses with 403 and `auth.denied`, and the hidden board action ignores a forged call |
+| AB83 | A winner is removed after release to change the tally | Removal is allowed only while In deliberation, needs a reason and is audited; Finalize freezes it, so a released total never moves this way |
+| AB84 | A winner name leaks before Finalize or under the curtain | `finalizedAwardees` is empty until Finalize, and the builder leaves the key out under the curtain and drops the team in anonymous mode (`SnapshotBuilderTest`, `AwardeesFeedTest`) |
+| AB85 | A name is used to publish an insult or someone else's data | COA types it inside the audited deliberation, one line of 3 to 100 characters with no control character; a removal with a reason republishes without it on the next run |
+| AB86 | Award spam by an organizer | One open title per event (case folded) and the points cap; no rate limiter was asked for |
 
 ### Rounds and match results (SEMS-67)
 

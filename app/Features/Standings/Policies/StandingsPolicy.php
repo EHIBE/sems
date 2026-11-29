@@ -40,4 +40,14 @@ final readonly class StandingsPolicy
     {
         return $this->access->canAward($this->access->data($actor));
     }
+
+    public function manageAwards(Actor|ActorData $actor): bool
+    {
+        return $this->access->canManageAwards($this->access->data($actor));
+    }
+
+    public function assignAwardWinner(Actor|ActorData $actor): bool
+    {
+        return $this->access->canAssignAwardWinners($this->access->data($actor));
+    }
 }

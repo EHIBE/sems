@@ -156,6 +156,7 @@ The import is a Release 2 feature (FR-EVT-015) with a dry-run preview.
 - Days are relative to the day the seeder runs: Day 0 to Day 5, with today as Day 3 in Asia/Manila. No calendar date is written into the data (OI-43).
 - Basketball, Volleyball, Futsal, Badminton, Table Tennis, Sepak Takraw and Chess are split into Men and Women events, and Hiyas ng NDDU into `Hiyas ng NDDU: Binibini` and `Hiyas ng NDDU: Ginoo`, as the COA workbooks judge the two titles apart (D75, OI-98). No other event is split.
 - Chess stays Sports, as both schedules colour it.
+- Awards (SEMS-69, D146): Best Debater (75 points) and Best Speaker (0 points) for Debate, with no winner and no name. Every other award of the COA workbook is left to SSG.
 - Each scored event gets the COA 2026 tier of its category as its points table (D76). Major: the Sports team tournaments Basketball, Volleyball, Futsal, Softball, Soccer, Sepak Takraw, plus Darts and Pickleball; the Academic Debate, Campus Patrol, Sabayang Pagbigkas, Tanghal Tula, Tagisan ng Talino, Short Film Making, Quiz Bowl, Dramatic Skit and Trailer Making: Drama Parody. Minor: every other Sports and Academic event, Badminton, Table Tennis and Chess included, as the workbook scores them. Socio-Cultural and Hiyas have one tier each. Fifth place is ASSUMED: the workbook has four teams.
 - The public page `/schedule` (SEMS-45) shows the demo's 30 sessions and its scheduled rounds locally (one row per game since SEMS-59, a match round per game since SEMS-67), and the 7 unscored events appear with "Not scored".
 

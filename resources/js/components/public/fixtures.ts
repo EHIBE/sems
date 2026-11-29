@@ -3,6 +3,7 @@ import type {
     PanelBranding,
 } from '@/components/landing/branding';
 import type {
+    AwardWinner,
     ColorTokens,
     HistoryDay,
     RankLine,
@@ -90,6 +91,18 @@ export function result(
     };
 }
 
+export function awardWinner(extra: Partial<AwardWinner> = {}): AwardWinner {
+    return {
+        award: 'Best Debater',
+        event: 'Debate',
+        code: 'SHS',
+        name: 'Juan Dela Cruz',
+        points: 75,
+        awarded_on: '2026-12-14',
+        ...extra,
+    };
+}
+
 export function snapshotFixture(extra: Partial<Snapshot> = {}): Snapshot {
     return {
         edition: { name: 'NDDU Intramurals 2026', year: 2026 },
@@ -113,6 +126,7 @@ export function snapshotFixture(extra: Partial<Snapshot> = {}): Snapshot {
                 previous_ranks: ranks('BC', 'CEAT', 'CEAS', 'SHS', 'CHS'),
             }),
         ],
+        awards: [],
         history: [
             day('2026-12-12', { BC: 5, CEAT: 10, CEAS: 8, SHS: 4, CHS: 2 }),
             day('2026-12-13', { BC: 15, CEAT: 18, CEAS: 13, SHS: 8, CHS: 4 }),

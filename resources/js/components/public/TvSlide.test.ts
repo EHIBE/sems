@@ -1,7 +1,7 @@
 import { createSSRApp } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import { describe, expect, it } from 'vitest';
-import { ndduBranding, result } from './fixtures';
+import { awardWinner, ndduBranding, result } from './fixtures';
 import TvControls from './TvControls.vue';
 import TvSlide from './TvSlide.vue';
 import type { SlideKind } from './tvSlides';
@@ -9,6 +9,7 @@ import type { SlideKind } from './tvSlides';
 async function render(
     kind: SlideKind,
     imageUrl: string | null = null,
+    awards = [] as ReturnType<typeof awardWinner>[],
 ): Promise<string> {
     return renderToString(
         createSSRApp(TvSlide, {
@@ -24,6 +25,7 @@ async function render(
             results: [result('Basketball', '2026-12-14T15:00:00+08:00')],
             teams: {},
             nowMs: Date.parse('2026-12-14T16:10:00+08:00'),
+            awards,
         }),
     );
 }
@@ -48,6 +50,23 @@ describe('TvSlide', () => {
         expect(markup.indexOf('1st')).toBeLessThan(markup.indexOf('2nd'));
         expect(markup.indexOf('2nd')).toBeLessThan(markup.indexOf('3rd'));
         expect(markup).not.toContain('4th');
+    });
+
+    it('lists the awardees after the results with the winner and the points, escaped', async () => {
+        const markup = await render('latest_results', null, [
+            awardWinner({ name: '<b>Juan</b>' }),
+            awardWinner({ award: 'Best Speaker', code: null, points: 0 }),
+            awardWinner({ award: 'Best Anchor' }),
+        ]);
+
+        expect(markup).toContain('Best Debater');
+        expect(markup).toContain('+75.0 points');
+        expect(markup).toContain('&lt;b&gt;Juan&lt;/b&gt;');
+        expect(markup).toContain('Best Speaker');
+        expect(markup).not.toContain('Best Anchor');
+        expect(markup.indexOf('Basketball')).toBeLessThan(
+            markup.indexOf('Best Debater'),
+        );
     });
 
     it('introduces SEMS with the verifier from the branding and the edition', async () => {

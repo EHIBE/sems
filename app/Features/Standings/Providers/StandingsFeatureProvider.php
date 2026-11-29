@@ -9,10 +9,12 @@ use App\Features\Editions\Contracts\StandingsRefresh;
 use App\Features\Standings\Actions\PurgeStandingsAction;
 use App\Features\Standings\Contracts\DeliberationQuery;
 use App\Features\Standings\Contracts\StandingsQuery;
+use App\Features\Standings\Models\Award;
 use App\Features\Standings\Models\Queries\EloquentDeliberationCloseGuard;
 use App\Features\Standings\Models\Queries\EloquentDeliberationQuery;
 use App\Features\Standings\Models\Queries\EloquentStandingsQuery;
 use App\Features\Standings\Models\StandingSnapshot;
+use App\Features\Standings\Policies\AwardPolicy;
 use App\Features\Standings\Policies\StandingsPolicy;
 use App\Features\Standings\Support\RecomputeAfterScoringChange;
 use App\Shared\Rehearsal\RehearsalPurger;
@@ -33,5 +35,6 @@ final class StandingsFeatureProvider extends ServiceProvider
     public function boot(Gate $gate): void
     {
         $gate->policy(StandingSnapshot::class, StandingsPolicy::class);
+        $gate->policy(Award::class, AwardPolicy::class);
     }
 }

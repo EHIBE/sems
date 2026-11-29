@@ -68,6 +68,28 @@ final readonly class StandingsAuthorizer
         throw ForbiddenException::forAward();
     }
 
+    public function authorizeAwardCatalogue(ActorData $actor, int $editionId): void
+    {
+        if ($this->gate->forUser($actor)->allows('manageAwards', StandingSnapshot::class)) {
+            return;
+        }
+
+        $this->deny($actor, StandingsAccess::MANAGE_AWARDS_ABILITY, $editionId, AuditSubject::Award);
+
+        throw ForbiddenException::forAwardCatalogue();
+    }
+
+    public function authorizeAwardWinner(ActorData $actor, int $editionId): void
+    {
+        if ($this->gate->forUser($actor)->allows('assignAwardWinner', StandingSnapshot::class)) {
+            return;
+        }
+
+        $this->deny($actor, StandingsAccess::ASSIGN_AWARD_WINNER_ABILITY, $editionId, AuditSubject::AwardWinner);
+
+        throw ForbiddenException::forAwardWinner();
+    }
+
     private function deny(ActorData $actor, string $ability, int $editionId, AuditSubject $subject = AuditSubject::Standing): void
     {
         $this->audit->execute(new AuditEntryData(

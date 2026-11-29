@@ -2,25 +2,30 @@
 import { computed } from 'vue';
 import type { PageBranding, PanelKey } from '@/components/landing/branding';
 import { credits } from '@/components/landing/content';
-import { formatClock, formatStamp, ordinal } from './snapshot';
+import { awardPointsText, formatClock, formatStamp, ordinal } from './snapshot';
 import TeamChip from './TeamChip.vue';
 import TeamLogo from './TeamLogo.vue';
 import type { TvSlide } from './tvSlides';
-import type { RecentResult, Team } from './types';
+import type { AwardWinner, RecentResult, Team } from './types';
 import Wordmark from './Wordmark.vue';
 
 const PARTNERS: PanelKey[] = ['admin', 'organizer', 'tabulator', 'publication'];
 const RESULTS_SHOWN = 4;
+const AWARDS_SHOWN = 2;
 const PODIUM = 3;
 
-const props = defineProps<{
-    slide: TvSlide;
-    branding: PageBranding;
-    title: string;
-    results: RecentResult[];
-    teams: Record<string, Team>;
-    nowMs: number;
-}>();
+const props = withDefaults(
+    defineProps<{
+        slide: TvSlide;
+        branding: PageBranding;
+        title: string;
+        results: RecentResult[];
+        teams: Record<string, Team>;
+        nowMs: number;
+        awards?: AwardWinner[];
+    }>(),
+    { awards: () => [] },
+);
 
 const emit = defineEmits<{ failed: [url: string] }>();
 
@@ -39,15 +44,24 @@ const steps = computed(() => [
     `${props.branding.panels.tabulator.label} alone verifies them.`,
     'The public ranking shows only verified results, released after a delay.',
 ]);
-const latest = computed(() =>
-    props.results.slice(0, RESULTS_SHOWN).map((result) => ({
-        result,
-        released: formatStamp(result.released_at, props.nowMs),
-        podium: result.ranks.slice(0, PODIUM).map((line) => ({
-            ...line,
-            team: props.teams[line.code] ?? null,
-        })),
+const awardees = computed(() =>
+    props.awards.slice(0, AWARDS_SHOWN).map((winner) => ({
+        winner,
+        team: winner.code === null ? null : (props.teams[winner.code] ?? null),
+        points: awardPointsText(winner.points),
     })),
+);
+const latest = computed(() =>
+    props.results
+        .slice(0, RESULTS_SHOWN - awardees.value.length)
+        .map((result) => ({
+            result,
+            released: formatStamp(result.released_at, props.nowMs),
+            podium: result.ranks.slice(0, PODIUM).map((line) => ({
+                ...line,
+                team: props.teams[line.code] ?? null,
+            })),
+        })),
 );
 
 function failed(): void {
@@ -118,6 +132,43 @@ function failed(): void {
                                     />
                                     <span>{{
                                         place.team?.squad_name ?? place.code
+                                    }}</span>
+                                </span>
+                            </li>
+                        </ol>
+                    </li>
+                    <li
+                        v-for="(row, index) in awardees"
+                        :key="`${row.winner.event}-${row.winner.award}`"
+                        class="pub-rise"
+                        :style="{ '--i': latest.length + index + 1 }"
+                    >
+                        <div class="pub-slide-event">
+                            <h3>{{ row.winner.award }}</h3>
+                            <p>
+                                {{ row.winner.event
+                                }}<template v-if="row.points !== null"
+                                    >.
+                                    <span class="pub-tag">{{
+                                        row.points
+                                    }}</span></template
+                                >
+                            </p>
+                        </div>
+                        <ol class="pub-slide-podium">
+                            <li>
+                                <TeamLogo
+                                    v-if="row.team !== null"
+                                    :team="row.team"
+                                />
+                                <span class="pub-slide-team">
+                                    <TeamChip
+                                        v-if="row.winner.code !== null"
+                                        :code="row.winner.code"
+                                        :colors="row.team?.colors ?? null"
+                                    />
+                                    <span v-if="row.winner.name !== null">{{
+                                        row.winner.name
                                     }}</span>
                                 </span>
                             </li>

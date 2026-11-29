@@ -27,6 +27,8 @@ enum AuditSubject: string
     case Deliberation = 'deliberation';
     case Deduction = 'deduction';
     case Addition = 'addition';
+    case Award = 'award';
+    case AwardWinner = 'award_winner';
     case Release = 'release';
     case StandingsCurtain = 'standings_curtain';
     case Slide = 'slide';

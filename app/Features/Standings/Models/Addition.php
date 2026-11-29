@@ -10,6 +10,7 @@ use Database\Factories\AdditionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * @property int $id
@@ -28,6 +29,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $removal_reason
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read AwardWinner|null $awardWinner
  *
  * @method static \Database\Factories\AdditionFactory factory($count = null, $state = [])
  *
@@ -49,6 +51,14 @@ final class Addition extends Model
     public function isActive(): bool
     {
         return ! $this->removed_at instanceof CarbonImmutable;
+    }
+
+    /**
+     * @return HasOne<AwardWinner, $this>
+     */
+    public function awardWinner(): HasOne
+    {
+        return $this->hasOne(AwardWinner::class);
     }
 
     protected static function newFactory(): AdditionFactory

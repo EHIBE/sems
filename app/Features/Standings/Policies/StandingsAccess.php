@@ -19,6 +19,10 @@ final readonly class StandingsAccess
 
     public const string AWARD_ABILITY = 'standings.award';
 
+    public const string MANAGE_AWARDS_ABILITY = 'standings.manage_awards';
+
+    public const string ASSIGN_AWARD_WINNER_ABILITY = 'standings.assign_award_winner';
+
     public function data(Actor|ActorData $actor): ActorData
     {
         return $actor instanceof Actor ? $actor->toActorData() : $actor;
@@ -45,6 +49,16 @@ final readonly class StandingsAccess
     }
 
     public function canAward(ActorData $actor): bool
+    {
+        return $actor->hasRole(Role::Tabulator);
+    }
+
+    public function canManageAwards(ActorData $actor): bool
+    {
+        return $actor->hasRole(Role::Organizer);
+    }
+
+    public function canAssignAwardWinners(ActorData $actor): bool
     {
         return $actor->hasRole(Role::Tabulator);
     }

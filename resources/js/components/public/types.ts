@@ -49,6 +49,15 @@ export interface RecentResult {
     previous_ranks: RankLine[];
 }
 
+export interface AwardWinner {
+    award: string;
+    event: string;
+    code: string | null;
+    name: string | null;
+    points: number;
+    awarded_on: string;
+}
+
 export interface HistoryPoint {
     code: string;
     points: number;
@@ -67,6 +76,7 @@ export interface Snapshot {
     scoring_method: ScoringMethod;
     standings: StandingRow[];
     recent: RecentResult[];
+    awards: AwardWinner[];
     history: HistoryDay[];
     notes: string[];
     curtain: Curtain | null;

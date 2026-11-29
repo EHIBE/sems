@@ -4,7 +4,7 @@
 |---|---|
 | Topic | Screens, navigation, design tokens, wireframes and accessibility for the three surfaces that people touch: panels, PWAs and the public page |
 | Answers | Which screens exist and for whom. Which colours, fonts and spacing apply. How team colours stay readable. What the key screens look like. What accessibility is required |
-| Owns IDs | Screens `SC-*` (to SC-PUB-04 and SC-SSG-13), rules `UX-01` to `UX-06` |
+| Owns IDs | Screens `SC-*` (to SC-PUB-04 and SC-SSG-14), rules `UX-01` to `UX-06` |
 | Decisions | D16, D18, D48, D51, D63 in [26-decisions.md](26-decisions.md). Open: OI-23 (official colours), OI-51 (logo permission), OI-89 (logo clear space, minimum size and misuse), OI-90 (empty privacy notice) |
 | Related | [14-public-ranking.md](14-public-ranking.md), [02-functional-requirements.md](02-functional-requirements.md), [03-non-functional-requirements.md](03-non-functional-requirements.md), [../DESIGN.md](../DESIGN.md) (design system record), [../PRODUCT.md](../PRODUCT.md) (product record for design work) |
 | Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01, and the overall scoring screens added on 2026-11-02 (SEMS-18). Panel paths, panel code paths, the Branding page and branded labels, logos and accents as of 2026-11-09 (SEMS-33, D55, D58). The PWA laptop layout as of 2026-11-10 (SEMS-35, D60). Volunteer screens in the tabulator panel and the navy volunteer accent as of 2026-11-12 (SEMS-44, D63). The public schedule page (SC-PUB-03) as of 2026-11-12 (SEMS-45, D64). The final deliberation widget and the deduction controls of the consolidation board as of 2026-11-15 (SEMS-51, D79 to D86). The Additions page, the board Additions row and the standings Additions column as of 2026-11-18 (SEMS-52, D87 to D96). The View as action and banner, the wrong panel page and the styled error pages updated 2026-11-22 in SEMS-57 (D111 to D113). The empty responsive pass table added 2026-11-25 in SEMS-58 (OI-209). The round form, the volunteer round cards and match form, and the volunteer View page added 2026-11-28 in SEMS-67 (D133 to D137). History in [30-change-log.md](30-change-log.md) sections L, N, W and AM |
@@ -61,12 +61,13 @@ One domain removes CORS problems and lets cookie sessions and tokens coexist.
 | SC-SSG-11 | SSG | CSV import preview | SSG | R2 |
 | SC-SSG-12 | SSG | Overall scoring (method and category weights, D51) | SSG | M |
 | SC-SSG-13 | SSG | TV slideshow (SEMS-66): the slide list with preview, kind, alt text, duration and an On toggle, drag to reorder, an image slide form (upload, alt text, duration), built-in slides edited for duration only | SSG | M |
+| SC-SSG-14 | SSG | Awards (SEMS-69): the awards of the current edition with event, title, points and winner status (No winner yet, Assigned with the winner's name, Archived), create and edit (event, title, points), and delete or archive | SSG | M |
 | SC-COA-01 | COA | Verification queue | COA | M |
 | SC-COA-02 | COA | Result review (photo side by side, actions) | COA | M |
 | SC-COA-03 | COA | Standings (official and projected, tie flags) | COA | M |
 | SC-COA-04 | COA | Judging progress and tabulation | COA | M |
-| SC-COA-08 | COA | Consolidation board (SEMS-50): every scored event, its status, each team's place and points, category totals and the overall standing. Since SEMS-51 also the final deliberation and its deductions | COA | M |
-| SC-COA-09 | COA | Additions (SEMS-52): special awards and daily rankings that add to the team total only, with record, record ranking, remove and export | COA | M |
+| SC-COA-08 | COA | Consolidation board (SEMS-50): every scored event, its status, each team's place and points, category totals and the overall standing. Since SEMS-51 also the final deliberation and its deductions, and since SEMS-69 the award winners | COA | M |
+| SC-COA-09 | COA | Additions (SEMS-52): special awards and daily rankings that add to the team total only, with record, record ranking, remove and export. Since SEMS-69 an Award winner column, and award-linked additions are read-only | COA | M |
 | SC-COA-05 | COA | Audit log | COA | M |
 | SC-COA-06 | COA | Champion certification | COA | R2 |
 | SC-COA-07 | COA | Reports: an **Export** action on each exportable table, no separate screen (SEMS-53) | COA, SSG, TVP | Built |
@@ -609,6 +610,23 @@ SSG decides a special award or a daily ranking off-system and COA encodes it (D8
 | Rehearsal | The rehearsal band of the panel, as on every page |
 
 The figure is a plain number in tenths with its label, never a colour alone, and never a plus sign, so an export keeps it as a number (D94). Titles, notes, reasons, team and event names render as text, never as HTML.
+
+### Awards (SEMS-69)
+
+SSG sets up the awards of each event and COA assigns each winner in the final deliberation (D142, D144). Only a user with `standings.manage_awards` (the organizer role) sees the Awards resource, and only a user with `standings.assign_award_winner` (the tabulator role) sees the award winner actions.
+
+| Screen | Layout |
+|---|---|
+| Awards (`/organizer/awards`, Results group, sort 7 after Public standings) | A table of the current edition sorted by event and title: Event, Title, Points, Winner (badge No winner yet, Assigned with the winner's name under it, or Archived). Edit and Delete show only on an award without an active winner that is not archived. Empty state "No awards yet" |
+| New award and Edit award | One "Award" section: Event (a searchable select of the current edition's events), Title (3 to 100 characters), Points (at most one decimal, default 0, "Enter 0 to recognise the winner without points") |
+| Delete | Deletes an award that never had a winner ("Award deleted"), else archives it ("Award archived") |
+| Assign award winner (consolidation board header action, In deliberation only) | Award (the open awards without a winner, "Chess: Best Debater (+75.0), no winner yet"), Team (only the teams with a place in the award event's official result), Winner (toggle: The team, One person, Several people; D147), Winner name for one person (3 to 100 characters, helper "Shown on the public page after release."), Winner names for several people (2 to 10 tags of 3 to 100 characters, Enter after each). The team shows no name |
+| Remove award winner (board header action, In deliberation only) | Award winner (the active winners) and a reason of 10 to 500 characters |
+| Award winners (board header action with a count badge, from In deliberation on) | A read-only list of every open award: "Event: Title (+points), TEAM, Name" or "no winner yet" |
+| Finalize modal | The award list follows the deductions and additions, or "No award is set up for this edition." |
+| Additions page | An Award winner column (also in the export). An award-linked addition has no Remove action |
+
+Titles, names and reasons render as text, never as HTML. A refusal is the usual danger notification, for example "Best Debater already has a winner. Remove it first."
 
 ### Standings curtain (SEMS-56)
 

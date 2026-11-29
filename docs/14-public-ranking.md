@@ -7,7 +7,7 @@
 | Owns IDs | Rules `PUB-01` to `PUB-12`. Requirements are `FR-PUB-*` in [02-functional-requirements.md](02-functional-requirements.md) |
 | Decisions | D7, D18, D64, D27, D29, D51, D52, D85, D89, D95, ADR-18, ADR-20, ADR-27 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [04-architecture.md](04-architecture.md) |
-| Status | Scheduled rounds, match sides and event spans on the schedule page as of 2026-11-28 (SEMS-67, D133, D137). TV mode is the SEMS-66 slideshow as of 2026-11-27 (D126 to D131, PUB-11 and PUB-12). Matches the page as of 2026-11-02, with the SEMS-17 race track and the SEMS-18 percentage mode, and as of 2026-11-03 with the SEMS-19 republish after a team or category change (D52). The schedule page, PUB-09, the footer wording, the `history` key, the race chart and the varsity programme look as of 2026-11-12 (SEMS-45, D64). Team fields, `schema_version` 2 and branding as of 2026-11-09 (SEMS-33, D56, D58). Adjusted totals after the final deliberation as of 2026-11-15 (SEMS-51, D85). Totals and history with COA additions as of 2026-11-18 (SEMS-52, D89, D95). The nginx behaviour has never run on a host (S5). History in [30-change-log.md](30-change-log.md) sections L, N (SEMS-18), O (SEMS-19) and AM (SEMS-67) |
+| Status | Award winners in the snapshot, the latest results and the TV slide as of 2026-11-29 (SEMS-69, D145). Scheduled rounds, match sides and event spans on the schedule page as of 2026-11-28 (SEMS-67, D133, D137). TV mode is the SEMS-66 slideshow as of 2026-11-27 (D126 to D131, PUB-11 and PUB-12). Matches the page as of 2026-11-02, with the SEMS-17 race track and the SEMS-18 percentage mode, and as of 2026-11-03 with the SEMS-19 republish after a team or category change (D52). The schedule page, PUB-09, the footer wording, the `history` key, the race chart and the varsity programme look as of 2026-11-12 (SEMS-45, D64). Team fields, `schema_version` 2 and branding as of 2026-11-09 (SEMS-33, D56, D58). Adjusted totals after the final deliberation as of 2026-11-15 (SEMS-51, D85). Totals and history with COA additions as of 2026-11-18 (SEMS-52, D89, D95). The nginx behaviour has never run on a host (S5). History in [30-change-log.md](30-change-log.md) sections L, N (SEMS-18), O (SEMS-19) and AM (SEMS-67) |
 
 ## Purpose and rules
 
@@ -87,6 +87,16 @@ COA additions (special awards and daily rankings, D87) add to a team's total onl
 2. `history` adds each addition on its awarded Manila day. A day with only additions still gets a point. An addition whose day is after the generation day is left out until then. The last point equals the total once every result is released.
 3. No title, note, place, removal reason or officer of an addition is in the document.
 
+### Award winners (SEMS-69)
+
+SSG sets up awards per event and COA assigns each winner in the final deliberation (D142, D144). The public document carries the winners from the first run that publishes after Finalize (D145). A winner with points is also an addition, so its points reach `points` and `history` exactly as an addition does (above).
+
+1. `SnapshotPublisher` reads `DeliberationQuery::finalizedAwardees`, which is empty until the deliberation is Finalized, so nothing about a winner is public while COA deliberates. Only active winners of open awards are read, so a removed winner or an archived award leaves the next published snapshot.
+2. The key `awards` is written after `recent` only when there is at least one awardee. Every earlier document is byte for byte as before and `schema_version` stays 2 (the D95 and D106 pattern). An old document without the key shows no Awards group.
+3. Only the award title, the event name, the team code, the winner's name, the points and the day are in the document, never a reason, an officer or a removed winner. The name is public by design (D143, [18-privacy.md](18-privacy.md)).
+4. Curtain mode leaves the key out. Anonymous mode keeps the award, event, name and points with `code` null.
+5. Finalize itself does not publish, so the awardees usually first appear in the final snapshot stored when SSG closes the edition (OI-243).
+
 ### Standings curtain (SEMS-56)
 
 During the final deliberation SSG hides the public standings for suspense and reveals them in a big reveal (D101). The organizer does it on the Public standings page of the organizer panel (D141, SEMS-68; the tabulator panel until then) ([16-ux-and-ui.md](16-ux-and-ui.md#standings-curtain-sems-56)).
@@ -105,7 +115,7 @@ Why a scheduled command and not a delayed queue job (ADR-18): the queue docs not
 
 ## Snapshot content
 
-Target: under 8 KB gzip (NFR-PERF-005). The earlier estimate of about 20 KB uncompressed and about 5 KB gzip was made for 50 recent results. The snapshot now carries 20 (`sems.public_snapshot.recent_limit`), so it is smaller. The load test replaces the estimate with a measurement.
+Target: under 8 KB gzip (NFR-PERF-005). SEMS-69 measured the local snapshot (5 standings, 20 recent results, no history) at 930 bytes gzip, and 1070 bytes with six awardees, about 23 bytes each (OI-245). The earlier estimate of about 20 KB uncompressed and about 5 KB gzip was made for 50 recent results. The snapshot now carries 20 (`sems.public_snapshot.recent_limit`), so it is smaller. The load test replaces the estimate with a measurement.
 
 | Field | Content |
 |---|---|
@@ -117,6 +127,7 @@ Target: under 8 KB gzip (NFR-PERF-005). The earlier estimate of about 20 KB unco
 | `scoring_method` | `"percentage"`, written after `final`, only when the edition uses the percentage method ([09-scoring-rules.md](09-scoring-rules.md#overall-standings), D51). Absent for an accumulated edition |
 | `standings[]` | `rank`, `team` (`code`, `name`, `squad_name`, `colors` with `fill`, `text`, `outline`, and since SEMS-59 `logo`: `/images/teams/<code>.webp` or null, taken from the Directory team list when the snapshot is written, D116; the page keeps only a path of that shape), `points` (a number with one decimal, the points total in both methods: the adjusted total once the final deliberation is Finalized, D81, D85, plus the released additions, D90), `score_percent` (percentage editions only, after `points`: the overall score, a number with up to two decimals), `gold`, `silver`, `bronze`, `events_counted`, `tied` |
 | `recent[]` | Last 20 released final rankings, newest first: `event`, `category`, `ranks[]` (`rank`, `code`), `released_at`, `corrected`, `previous_ranks[]` while the correction is less than 24 hours old (`sems.public_snapshot.correction_note_hours`) |
+| `awards[]` | SEMS-69, only when there is an awardee, after `recent`: one entry per active winner of an open award once the final deliberation is finalized, newest first: `award`, `event`, `code` (null in anonymous mode), `name` (the winner names joined with commas, null when the team itself won, D147), `points` (the award points, 0 for a recognition only award), `awarded_on` (`YYYY-MM-DD`, Manila). Left out under the curtain (D145) |
 | `history[]` | SEMS-45: one entry per Manila day with a release, oldest first: `day` (`YYYY-MM-DD`) and `points[]` (`code`, `points`), each team's running total of released points at the end of that day, summed from the counted final rankings by their release time. Each event adds its adjusted points, which equal the raw points until Finalize. Since SEMS-52 each released addition also adds on its awarded day, and a day with only additions has its own entry (D95). Empty in a percentage edition. A document published before SEMS-45 has no `history`; the page then hides the race chart |
 | `curtain` | SEMS-56, only while the standings are hidden, after `notes`: `mode` (`curtain` or `anonymous`), `headline`, `message` (text or null, line breaks kept), `reveal_at` (ISO 8601 with `+08:00`, or null). `schema_version` stays 2 and a shown document has no `curtain` key (D106). With it, `standings` is empty (Curtain) or carries `team: null` on every row (Anonymous), and `history` and `notes` are empty |
 | `categories[]` | R2 per-category standings. **Not built:** `SnapshotBuilder` never writes this key, so no published document contains it |
@@ -236,6 +247,7 @@ The page is `resources/js/pages/Ranking.vue`, which renders `resources/js/compon
 | Curtain (SEMS-56) | The standings area between double ink rules: "Standings hidden for the final reveal", the headline in Big Shoulders Display, the message as plain text with its line breaks, and "Reveal at 16:00, Manila time. In 25 minutes" in tabular figures, "Revealing shortly" once the time has passed. No lane, rank, point, race chart or tie note. TV mode shows the curtain full height. The countdown changes once a minute and is not announced by screen readers |
 | Anonymous (SEMS-56) | A short curtain above the lanes, then the lanes with ranks and points, each with a neutral ink mystery bib showing "?" and "Mystery team". No race sentence, race chart or tie note |
 | Revealed (SEMS-56) | The next poll brings the full standings and the race-in plays once |
+| Awards (SEMS-69) | Once the deliberation is finalized and published, an "Awards" group heads the latest results: each award title, its event, "+7.5 points" above 0 points, and the winner's name with the team chip and squad name (the name only in anonymous mode). The section shows when there are results or awards. All text goes through Vue interpolation, never `v-html` |
 
 ### Percentage mode
 
@@ -255,7 +267,7 @@ TV mode (`?tv=1` or the toggle) plays the slides of the `slides` prop full scree
 | Slide | Default | Content |
 |---|---|---|
 | Standings | 25 s, always on | The TV board as before: wordmark, title, updated stamp, live pill, race line, clock, lanes, curtain or empty state. The race-in replays each time it enters |
-| Latest results | 15 s | The released results of the snapshot (`RecentResults`). Skipped while there is none or the curtain is up |
+| Latest results | 15 s | The released results of the snapshot (`RecentResults`) and, since SEMS-69, up to two awardees after them (four rows in all). Skipped while there is neither or the curtain is up |
 | SEMS introduction | 10 s | The wordmark, "SEMS, the Scoring and Event Monitoring System", the verification sentence with the tabulator label, the edition name (D130) |
 | Official partnership | 10 s | "An official partnership of" over the logo, label and name of the admin, organizer, tabulator and publication panels, from the branding |
 | Made by JPG | 8 s | The admin panel logo, "Made by" its label, its name and the credit line of the organisations section |
@@ -325,4 +337,4 @@ A read-only page at `GET /schedule` shows when and where each event is played (F
 - No analytics scripts and no cookies. The only browser storage is the light or dark choice in `localStorage` under the shared key `sems.theme`, the same key and `data-theme` contract as the PWAs (`@sems/ui/theme`). A choice stored under the old key `sems.public.theme` is moved to the shared key once and the old key is removed. `/theme-init.js` (same origin, so it passes `script-src 'self'`) applies the stored choice and the matching `theme-color` before the first paint. If SSG wants counts, use server access logs only.
 - Dark mode (follows the system setting, with a toggle) and WCAG 2.2 AA (FR-PUB-010) by design. TV mode (`?tv=1` or the toggle) is the slideshow of [TV slideshow](#tv-slideshow-sems-66): its Standings slide shows the full-bleed infield with every lane, the clock and the updated stamp, and the controls stay hidden until the pointer moves or a control gets focus. The display face is the self-hosted Big Shoulders Display ([06-tech-stack.md](06-tech-stack.md)). No accessibility tool has been run against the page (axe is not installed, [20-testing.md](20-testing.md)).
 - English only (OI-18).
-- The page footer lists the public pages (Standings, Schedule) and states: "These pages show team standings and the event schedule only, set no cookies and collect no personal data." The schedule page sets its title (`{edition name} schedule`), description and the same `og:image` through the shared `PublicHead.vue`.
+- The page footer lists the public pages (Standings, Schedule) and states: "These pages show team standings, award winners and the event schedule only, set no cookies and collect no personal data." The schedule page sets its title (`{edition name} schedule`), description and the same `og:image` through the shared `PublicHead.vue`.

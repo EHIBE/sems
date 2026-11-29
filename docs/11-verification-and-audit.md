@@ -141,6 +141,19 @@ COA records additions (special awards and daily rankings) outside the deliberati
 - Finalized freezes every addition: each step refuses with 409 ("Its additions can no longer change."). A closed or draft edition refuses every step.
 - The unique `active_key` refuses a replayed ranking or a double click in storage, so an addition is never doubled (D92).
 
+### Award winners in the final deliberation
+
+SSG sets up the awards of each event in the organizer panel (Awards, D142). COA assigns each winner only while the deliberation is In deliberation, from the consolidation board, ability `standings.assign_award_winner` (FR-VER-026, FR-VER-027, D144):
+
+| Step | Allowed when | Guard | Side effects |
+|---|---|---|---|
+| Assign award winner | Edition active, deliberation In deliberation | An open award of this edition with no active winner, a team with a place in the official result of its event, the team itself or 1 to 10 winner names of 3 to 100 characters on one line (D147). Else one answer for an unknown, foreign or archived award | Winner row. With points, one addition through Record addition (its guards, audit and recompute). Audit `award.winner_assigned` |
+| Remove award winner | The same | Reason of 10 to 500 characters. An active winner of this edition, else one answer | Soft removal, active key cleared. The linked addition removed through Remove addition. Audit `award.winner_removed` |
+
+- Both steps take the deliberation row lock and re-check the status under it. Not started and Finalized refuse with 409 ("Award winners are assigned or removed only while the final deliberation is in progress."). The unique `active_key` refuses a second winner, a replay or a double click.
+- The Additions page shows an award-linked addition read-only with its winner, and Remove addition refuses it ("Remove the winner from the consolidation board instead.").
+- Finalize is allowed with unassigned awards. Its modal lists every open award with its points and its winner or "no winner yet", and `deliberation.finalized` gains `award_winners`, the count of active winners. Finalize freezes every winner.
+
 ## Volunteer-facing status
 
 | Status shown in the PWA | Source |
@@ -207,6 +220,7 @@ Audit action catalogue. Names marked `*` were proposals in TB-2 and are now impl
 | Standings and release | `standings.recomputed`*, `tie.decided`*, `release.run`* |
 | Final deliberation | `deliberation.started`, `deduction.recorded`, `deduction.removed`, `deliberation.finalized` (D79) |
 | Additions | `addition.recorded` (subject `addition`, after: `team_id`, `event_id`, `awarded_on`, `place`, `points_tenths`, reason: the title) and `addition.removed` (before: the same keys and `active` true, after: `active` false, reason: the removal reason). A refusal writes `auth.denied` with the reason `standings.award` and subject `addition` (D87, D93) |
+| Awards | `award.created` and `award.updated` (subject `award`, before and after: `event_id`, `title`, `points_tenths`), `award.archived` and `award.deleted` (before: the same keys). `award.winner_assigned` (subject `award_winner`, after: `award_id`, `event_id`, `team_id`, `winner_name`, `points_tenths`, `awarded_on`, reason: the award title) and `award.winner_removed` (before: `award_id`, `team_id`, `winner_name`, `awarded_on`, `addition_id`, `active` true, after: `active` false, reason: the removal reason). A refusal writes `auth.denied` with the reason `standings.manage_awards` (subject `award`) or `standings.assign_award_winner` (subject `award_winner`) (D142, D144) |
 | Local demo | `demo.purged`, written once by `sems:demo:purge` (D50) |
 
 As built `auth.lockout` is a case of `AuditAction` (and in the catalogue test) but nothing writes it. A judge PIN lockout writes `judge.lockout`. A volunteer sign-in that hits the `sems-login` limiter is refused with no lockout audit row (OI-141).

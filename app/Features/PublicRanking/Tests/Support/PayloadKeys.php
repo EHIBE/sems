@@ -11,6 +11,7 @@ final class PayloadKeys
         'standings', 'rank', 'team', 'code', 'squad_name', 'colors', 'fill', 'text', 'outline', 'logo',
         'points', 'score_percent', 'gold', 'silver', 'bronze', 'events_counted', 'tied', 'scoring_method',
         'recent', 'event', 'category', 'ranks', 'released_at', 'corrected', 'previous_ranks',
+        'awards', 'award', 'awarded_on',
         'history', 'day',
         'notes',
         'curtain', 'mode', 'headline', 'message', 'reveal_at',

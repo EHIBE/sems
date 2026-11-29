@@ -314,6 +314,16 @@ final class AccessMatrix
                 fn (User $actor): bool => Gate::forUser($actor)->allows('award', StandingSnapshot::class),
             ),
             MatrixRow::ability(
+                'standings.manage_awards',
+                ['organizer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('manageAwards', StandingSnapshot::class),
+            ),
+            MatrixRow::ability(
+                'standings.assign_award_winner',
+                ['tabulator'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('assignAwardWinner', StandingSnapshot::class),
+            ),
+            MatrixRow::ability(
                 'standings.view',
                 ['admin', 'organizer', 'tabulator', 'publication'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('viewAny', StandingSnapshot::class),

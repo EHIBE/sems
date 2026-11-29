@@ -1,22 +1,27 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import {
+    awardPointsText,
     describeRanks,
     formatStamp,
     isFreshRelease,
     previousRanksFor,
 } from './snapshot';
 import TeamChip from './TeamChip.vue';
-import type { Team, RecentResult } from './types';
+import type { AwardWinner, Team, RecentResult } from './types';
 
 const FIRST_SHOWN = 6;
 const PODIUM = 3;
 
-const props = defineProps<{
-    results: RecentResult[];
-    teams: Record<string, Team>;
-    nowMs: number;
-}>();
+const props = withDefaults(
+    defineProps<{
+        results: RecentResult[];
+        teams: Record<string, Team>;
+        nowMs: number;
+        awards?: AwardWinner[];
+    }>(),
+    { awards: () => [] },
+);
 
 const showAll = ref(false);
 
@@ -32,6 +37,47 @@ function isFresh(result: RecentResult): boolean {
 
 <template>
     <div class="pub-results-list">
+        <template v-if="awards.length > 0">
+            <h3 class="pub-h3">Awards</h3>
+            <ol class="pub-results" aria-label="Awards">
+                <li
+                    v-for="winner in awards"
+                    :key="`${winner.event}-${winner.award}`"
+                    class="pub-result"
+                >
+                    <span class="pub-result-dot" aria-hidden="true"></span>
+                    <div class="pub-result-head">
+                        <h4 class="pub-h3">{{ winner.award }}</h4>
+                        <p class="pub-meta">{{ winner.event }}</p>
+                        <span
+                            v-if="awardPointsText(winner.points) !== null"
+                            class="pub-tag"
+                            >{{ awardPointsText(winner.points) }}</span
+                        >
+                    </div>
+                    <ol class="pub-places">
+                        <li class="pub-place">
+                            <TeamChip
+                                v-if="winner.code !== null"
+                                :code="winner.code"
+                                :colors="teams[winner.code]?.colors ?? null"
+                            />
+                            <span class="pub-place-team">{{
+                                [
+                                    winner.name,
+                                    winner.code === null
+                                        ? null
+                                        : (teams[winner.code]?.squad_name ??
+                                          winner.code),
+                                ]
+                                    .filter((part) => part !== null)
+                                    .join(', ')
+                            }}</span>
+                        </li>
+                    </ol>
+                </li>
+            </ol>
+        </template>
         <ol id="results-list" class="pub-results">
             <li
                 v-for="result in shown"

@@ -8,10 +8,14 @@ use App\Features\Accounts\Contracts\ActorLookup;
 use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\DTOs\EventData;
 use App\Features\Standings\Contracts\DeliberationQuery;
+use App\Features\Standings\Contracts\StandingsQuery;
 use App\Features\Standings\DTOs\DeductionRowData;
 use App\Features\Standings\DTOs\DeliberationData;
+use App\Features\Standings\Enums\StandingView;
 use App\Features\Standings\Exceptions\DeliberationStateException;
 use App\Features\Standings\Models\Addition;
+use App\Features\Standings\Models\Award;
+use App\Features\Standings\Models\AwardWinner;
 use App\Features\Standings\Models\StandingSnapshot;
 use App\Features\Standings\Support\DeliberationRules;
 use App\Features\Standings\Support\PointsText;
@@ -31,6 +35,7 @@ final readonly class DeliberationPanel
         private DeliberationRules $rules,
         private ActorLookup $actors,
         private EventCatalog $events,
+        private StandingsQuery $standings,
     ) {}
 
     public static function allows(): bool
@@ -38,6 +43,13 @@ final readonly class DeliberationPanel
         $user = Filament::auth()->user();
 
         return $user instanceof Actor && Gate::forUser($user)->allows('deliberate', StandingSnapshot::class);
+    }
+
+    public static function allowsAwardWinners(): bool
+    {
+        $user = Filament::auth()->user();
+
+        return $user instanceof Actor && Gate::forUser($user)->allows('assignAwardWinner', StandingSnapshot::class);
     }
 
     public function of(int $editionId): DeliberationData
@@ -104,6 +116,82 @@ final readonly class DeliberationPanel
             ->map(static fn (Addition $addition): string => ($teams[$addition->team_id] ?? 'Team '.$addition->team_id).', '.$addition->title.' on '
                 .$addition->awarded_on->toDateString().': +'.PointsText::fromTenths($addition->points_tenths))
             ->all());
+    }
+
+    /**
+     * @return list<string> One line per open award: event, title and its winner, or that it has none yet
+     */
+    public function awardLines(int $editionId): array
+    {
+        return array_values($this->awardChoices($editionId));
+    }
+
+    /**
+     * @return array<int, string> Each open award of the edition keyed by its id, with its event, points and winner
+     */
+    public function awardChoices(int $editionId, bool $withoutWinnerOnly = false): array
+    {
+        $names = $this->names($editionId);
+        $events = array_column(array_map(static fn (EventData $event): array => [$event->id, $event->name], $this->events->forEdition($editionId)), 1, 0);
+        $awards = Award::query()
+            ->where('edition_id', $editionId)
+            ->whereNull('archived_at')
+            ->with('activeWinner:id,award_id,team_id,winner_names')
+            ->orderBy('event_id')
+            ->orderBy('title')
+            ->get(['id', 'event_id', 'title', 'points_tenths']);
+        $choices = [];
+
+        foreach ($awards as $award) {
+            $winner = $award->activeWinner;
+
+            if ($withoutWinnerOnly && $winner instanceof AwardWinner) {
+                continue;
+            }
+
+            $choices[$award->id] = ($events[$award->event_id] ?? 'Event '.$award->event_id).': '.$award->title
+                .($award->points_tenths > 0 ? ' (+'.PointsText::fromTenths($award->points_tenths).')' : '').', '
+                .($winner instanceof AwardWinner ? implode(', ', [$names['teams'][$winner->team_id] ?? 'Team '.$winner->team_id, ...$winner->names()]) : 'no winner yet');
+        }
+
+        return $choices;
+    }
+
+    /**
+     * @return array<int, string> Team codes keyed by team id: the teams with a place in the official result of the award's event
+     */
+    public function eligibleTeams(int $editionId, mixed $awardId): array
+    {
+        $eventId = is_numeric($awardId) ? Award::query()->where('edition_id', $editionId)->whereKey((int) $awardId)->value('event_id') : null;
+        $official = $this->standings->latest($editionId, StandingView::Official);
+        $teams = [];
+
+        foreach ($official->rows ?? [] as $row) {
+            foreach ($row->lines as $line) {
+                if ($line->eventId === $eventId && $line->displayedRank !== null) {
+                    $teams[$row->teamId] = $row->teamCode;
+                }
+            }
+        }
+
+        asort($teams);
+
+        return $teams;
+    }
+
+    /**
+     * @return array<int, string> Each active award winner keyed by its id, as a choice for removal
+     */
+    public function winnerChoices(int $editionId): array
+    {
+        $lines = $this->awardChoices($editionId);
+        $choices = [];
+
+        foreach (AwardWinner::query()->whereIn('award_id', array_keys($lines))->whereNull('removed_at')->get(['id', 'award_id']) as $winner) {
+            $choices[$winner->id] = $lines[$winner->award_id];
+        }
+
+        return $choices;
     }
 
     /**

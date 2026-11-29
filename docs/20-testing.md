@@ -120,7 +120,7 @@ As built (`tests/AccessMatrix`):
 
 | File | What it does |
 |---|---|
-| `AccessMatrix.php` | The data: a `MatrixRow` per ability (77 rows at the time of TB-11, 78 since SEMS-18 added `editions.overall_scoring.manage`, and SEMS-51 added `standings.deliberate` and SEMS-52 `standings.award`, both tabulator only, and SEMS-57 `accounts.impersonate`, `super_admin` only) and per authenticated API route (18 rows), each with the actors allowed (`super_admin`, `admin`, `organizer`, `tabulator`, `publication`, `volunteer`, `judge`, `guest`; a row that allows `admin` also allows `super_admin`, `MatrixRow`) and a probe closure that exercises the real policy or route |
+| `AccessMatrix.php` | The data: a `MatrixRow` per ability (77 rows at the time of TB-11, 78 since SEMS-18 added `editions.overall_scoring.manage`, and SEMS-51 added `standings.deliberate` and SEMS-52 `standings.award`, both tabulator only, SEMS-57 `accounts.impersonate`, `super_admin` only, and SEMS-69 `standings.manage_awards`, organizer only, and `standings.assign_award_winner`, tabulator only) and per authenticated API route (18 rows), each with the actors allowed (`super_admin`, `admin`, `organizer`, `tabulator`, `publication`, `volunteer`, `judge`, `guest`; a row that allows `admin` also allows `super_admin`, `MatrixRow`) and a probe closure that exercises the real policy or route |
 | `AbilityMatrixTest.php` | Every ability row against every `Role`: allowed exactly as listed, denied otherwise |
 | `RouteMatrixTest.php` | Every authenticated route against every `Role` with a bearer token, allowed exactly as listed, and every route answers a guest with 401. The positive judge case is covered by the judge API tests (`JudgeTokenScopingApiTest` and the others in `app/Features/Judging/Tests/Feature/Api`), because a judge is not a `Role` |
 | `AccessMatrixCoverageTest.php` | Scans `app/Features` for every `#[RequiresAbility]` and the route table for every `auth:sanctum` route and fails on any that has no row. Two self-tests prove a missing ability and a missing route are caught |
@@ -241,6 +241,30 @@ Tests added by SEMS-52 for COA additions (D87 to D96):
 | `tests/AccessMatrix/AccessMatrix.php` | The row `standings.award` |
 
 Not tested: the MySQL check constraints of `additions` run only on MySQL (the Actions enforce the same rules), and a release run that carries the additions end to end (the Released view is tested at the Action and builder level, OI-190).
+
+Tests added by SEMS-69 for awards (D142 to D146):
+
+| File | Covers |
+|---|---|
+| `app/Features/Standings/Tests/Feature/Actions/AwardCatalogueActionsTest.php` | Create, edit, delete and archive with audit rows; every input limit (title length, one line, control characters, points 0 to 100000, an event of another edition); one open title per event, case folded; organizer only with `auth.denied` for admin, tabulator, publication, volunteer and the system actor; locked by an active winner, after Finalize and in a closed edition; rollback when the audit row fails |
+| `app/Features/Standings/Tests/Feature/Actions/AwardWinnerActionsTest.php` | A winner with points is one linked addition and the total grows by exactly those points while event lines and medals stay; a 0-point award adds nothing; the day held inside the edition; removal drops the addition and the total, then a reassign works; a second winner, a replay and a short reason refused; a team without a place and an unknown team refused; one answer for unknown, foreign and archived awards; Not started and Finalized refused; tabulator only with `auth.denied`; the Additions removal refused for a linked addition; rollback when an audit row fails; `deliberation.finalized` counts `award_winners` |
+| `app/Features/Standings/Tests/Feature/Models/AwardWinnerTest.php` | No single delete, only the one soft removal, the active key is the award id |
+| `app/Features/Standings/Tests/Feature/Models/Queries/EloquentDeliberationQueryAwardeesTest.php` | No awardee before Finalize; after it only active winners of open awards, newest first |
+| `app/Features/Standings/Tests/Feature/Actions/PurgeStandingsActionTest.php` | A rehearsal reset deletes the award winners and their additions and keeps the awards |
+| `app/Features/Standings/Tests/Unit/Policies/StandingsAccessTest.php` | Only SSG manages awards and only COA assigns winners, in the access, the policy and `AwardPolicy` |
+| `app/Features/Audit/Tests/Unit/AuditCatalogueTest.php` | The six `award.*` actions and the subjects `award` and `award_winner` |
+| `app/Filament/Organizer/Tests/Resources/Awards/AwardResourceTest.php` | Organizer only; the list of the current edition with event, points and winner status; create, validate, a duplicate as a problem, edit, delete; another edition's award is 404; an escaped title; a fixed query count for 1 and 21 awards with winners |
+| `app/Filament/Tabulator/Tests/Pages/ConsolidationAwardsTest.php` | Assign with only the placed teams offered, a team without a place refused on submit, remove, the escaped award list, the controls hidden before start and after Finalize, the Finalize modal list, a forged assign call by admin, organizer and publication ignored |
+| `app/Filament/Tabulator/Tests/Pages/AdditionsPageTest.php` | The Award winner column, escaped, no Remove on a linked addition, the export columns |
+| `app/Features/PublicRanking/Tests/Unit/Engines/SnapshotBuilderTest.php` | `awards` after `recent` with team code and points, no key without awardees, none under the curtain, no team in anonymous mode |
+| `app/Features/PublicRanking/Tests/Feature/Http/AwardeesFeedTest.php` | Both feeds carry the finalized awardee with `schema_version` 2; nothing while In deliberation |
+| `resources/js/components/public/snapshot.test.ts` | Parsing awardees, an anonymous one, a missing or broken key read as none, none behind the curtain, the points wording |
+| `resources/js/components/public/Scoreboard.test.ts` | The Awards group with winner, squad and points, escaped; no group without awardees |
+| `resources/js/components/public/TvSlide.test.ts` | Up to two awardees after the results on the Latest results slide, escaped |
+| `tests/Feature/DemoIntramuralsSeederTest.php` | The two demo awards and no winner |
+| `tests/AccessMatrix/AccessMatrix.php` | The rows `standings.manage_awards` and `standings.assign_award_winner` |
+
+Not tested: the MySQL check `awards_points_range` runs only on MySQL (the Actions enforce the same rule), and the whole flow by hand in a browser (OI-242).
 
 Standings curtain (SEMS-56):
 

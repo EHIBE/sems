@@ -112,7 +112,7 @@ export function faqs(branding: PageBranding): Faq[] {
         },
         {
             question: 'Does this page collect my data?',
-            answer: 'No. It shows team standings only, sets no cookies and collects no personal data. The only thing it stores in your browser is your light or dark theme choice.',
+            answer: 'No. It shows team standings and award winners only, sets no cookies and collects no personal data. The only thing it stores in your browser is your light or dark theme choice.',
         },
     ];
 }

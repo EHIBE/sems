@@ -136,6 +136,9 @@ it('seeds one active Vivo Marista demo edition with the merged schedule, rounds,
     expect(DB::table('users')->where('username', 'like', 'demo.%')->count())->toBe(18);
     expect(DB::table('users')->where('username', 'like', 'demo.%')->where('role', 'volunteer')->count())->toBe(10);
     expect(DB::table('tie_break_rules')->orderBy('position')->pluck('rule_type')->all())->toBe(['total_points', 'manual']);
+    expect(DB::table('awards')->join('events', 'events.id', '=', 'awards.event_id')->orderBy('awards.title')->get(['events.name', 'awards.title', 'awards.points_tenths'])->map(fn (object $award): array => (array) $award)->all())
+        ->toBe([['name' => 'Debate', 'title' => 'Best Debater', 'points_tenths' => 750], ['name' => 'Debate', 'title' => 'Best Speaker', 'points_tenths' => 0]]);
+    expect(DB::table('award_winners')->count())->toBe(0);
 });
 
 it('seeds every game as its own match round with its two teams, and a playoff as the winners and losers of earlier rounds', function (): void {

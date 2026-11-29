@@ -6,10 +6,12 @@ use App\Features\Reporting\Actions\ExportReportAction;
 use App\Features\Reporting\Enums\ReportFormat;
 use App\Features\Reporting\Enums\ReportKind;
 use App\Features\Reporting\Tests\Support\ReportFiles;
+use App\Features\Standings\Actions\AssignAwardWinnerAction;
 use App\Features\Standings\Actions\FinalizeDeliberationAction;
 use App\Features\Standings\Actions\RecordAdditionAction;
 use App\Features\Standings\Actions\StartDeliberationAction;
 use App\Features\Standings\DTOs\AdditionData;
+use App\Features\Standings\DTOs\AwardWinnerData;
 use App\Features\Standings\Enums\StandingView;
 use App\Features\Standings\Exceptions\InvalidAdditionException;
 use App\Features\Standings\Models\Addition;
@@ -25,6 +27,7 @@ use App\Filament\Tabulator\Pages\AdditionsPage;
 use App\Filament\Tabulator\Pages\StandingsPage;
 use App\Shared\Authorization\Role;
 use Database\Factories\AdditionFactory;
+use Database\Factories\AwardFactory;
 use Filament\Facades\Filament;
 use Filament\Tables\Contracts\HasTable;
 use Livewire\Livewire;
@@ -156,6 +159,21 @@ it('renders an html-looking title and note as text', function (): void {
         ->assertDontSee('<script>', false);
 });
 
+it('shows an award linked addition with its winner, escaped, and without a remove action', function (): void {
+    $world = additionsWorld();
+    $tabulator = Users::with(Role::Tabulator)->toActorData();
+    resolve(StartDeliberationAction::class)->execute($tabulator, $world->editionId);
+    $award = AwardFactory::new()->titled('Best Debater')->createOne(['edition_id' => $world->editionId, 'event_id' => StandingsWorld::CHESS]);
+    $winner = resolve(AssignAwardWinnerAction::class)->execute($tabulator, new AwardWinnerData($world->editionId, $award->id, Scene::SHS, ['<i>Juan</i> Dela Cruz']));
+    $manual = AdditionFactory::new()->forTeam($world->editionId, Scene::BC)->on('2026-12-13')->createOne(['title' => 'War on Waste']);
+
+    Livewire::test(AdditionsPage::class)
+        ->assertSee('<i>Juan</i> Dela Cruz')
+        ->assertDontSee('<i>Juan', false)
+        ->assertTableActionHidden('removeAddition', Addition::query()->findOrFail($winner->addition_id))
+        ->assertTableActionVisible('removeAddition', $manual);
+});
+
 it('freezes every write control once the final deliberation is finalized', function (): void {
     $world = additionsWorld();
     $tabulator = Users::with(Role::Tabulator)->toActorData();
@@ -213,7 +231,7 @@ it('exports the additions as the table shows them with a formula-like title neut
     $data = TableReport::data($page instanceof HasTable ? $page : throw new LogicException('The additions page has no table.'), ReportKind::Additions, ReportFormat::Csv, sourceEditionId: $world->editionId);
     $rows = ReportFiles::csv(ReportFiles::bytes(resolve(ExportReportAction::class)->execute(Users::actor(Role::Tabulator), $data)));
 
-    expect($data->columns)->toBe(['Day', 'Title', 'Team', 'Event', 'Place', 'Points', 'Status'])
+    expect($data->columns)->toBe(['Day', 'Title', 'Team', 'Event', 'Place', 'Award winner', 'Points', 'Status'])
         ->and($rows[1][1] ?? null)->toBe("'=HYPERLINK(\"x\")")
-        ->and($rows[1][5] ?? null)->toBe('75.0');
+        ->and($rows[1][6] ?? null)->toBe('75.0');
 });

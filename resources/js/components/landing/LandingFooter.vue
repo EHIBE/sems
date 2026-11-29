@@ -25,8 +25,8 @@ const links = computed(() => staffLinks(props.branding));
                     standings.
                 </p>
                 <p class="pub-footer-privacy">
-                    These pages show team standings and the event schedule only,
-                    set no cookies and collect no personal data.
+                    These pages show team standings, award winners and the event
+                    schedule only, set no cookies and collect no personal data.
                 </p>
                 <ul class="pub-footer-links" aria-label="Public pages">
                     <li>
