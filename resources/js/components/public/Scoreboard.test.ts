@@ -471,6 +471,7 @@ describe('results', () => {
                     points: 0,
                     name: 'Maria Santos',
                 }),
+                awardWinner({ award: 'Best Float', name: null }),
             ],
             teams,
             nowMs: AFTER_UPDATE,
@@ -482,7 +483,8 @@ describe('results', () => {
         expect(markup).toContain('&lt;img src=x onerror=alert(1)&gt;');
         expect(markup).not.toContain('<img src=x');
         expect(markup).toContain('Maria Santos');
-        expect(markup.match(/points</g)?.length ?? 0).toBe(1);
+        expect(markup).toContain('pub-place-team">Yellow Tamaraws</span>');
+        expect(markup.match(/points</g)?.length ?? 0).toBe(2);
     });
 
     it('shows no awards group without awardees', async () => {

@@ -439,10 +439,11 @@ describe('isFreshRelease', () => {
 });
 
 describe('awards', () => {
-    it('reads the awardees and an anonymous one without a team', () => {
+    it('reads the awardees, an anonymous one without a team and a team one without a name', () => {
         const awards = [
             awardWinner(),
             awardWinner({ award: 'Best Speaker', code: null, points: 0 }),
+            awardWinner({ award: 'Best Float', name: null }),
         ];
         const document = JSON.parse(
             JSON.stringify(snapshotFixture({ awards })),
