@@ -6,6 +6,8 @@ namespace Database\Seeders\Demo;
 
 use App\Features\Settings\Actions\UpdateSettingAction;
 use App\Features\Settings\DTOs\UpdateSettingData;
+use App\Features\Standings\Actions\SaveAwardAction;
+use App\Features\Standings\DTOs\AwardData;
 use App\Shared\Settings\SettingKey;
 use App\Shared\Settings\SettingsReader;
 use App\Shared\Support\ScenarioClock;
@@ -19,6 +21,7 @@ final readonly class DemoRunner
         private DemoHistory $history,
         private UpdateSettingAction $updateSetting,
         private SettingsReader $settings,
+        private SaveAwardAction $saveAward,
     ) {}
 
     public function seed(ScenarioClock $clock, DemoCalendar $calendar, DemoCredentials $credentials, CarbonImmutable $now): bool
@@ -26,9 +29,17 @@ final readonly class DemoRunner
         $cast = $this->accounts->create($credentials);
         $world = $this->schedule->build($cast, $calendar, $credentials);
         $noticeWasSeeded = $this->seedPrivacyNotice($cast);
+        $this->seedAwards($world, $cast);
         $this->history->play($world, $clock, $now);
 
         return $noticeWasSeeded;
+    }
+
+    private function seedAwards(DemoWorld $world, DemoCast $cast): void
+    {
+        foreach (DemoScenario::AWARDS as [$event, $title, $pointsTenths]) {
+            $this->saveAward->execute($cast->organizer, new AwardData($world->editionId, $world->event($event)->eventId, $title, $pointsTenths));
+        }
     }
 
     private function seedPrivacyNotice(DemoCast $cast): bool

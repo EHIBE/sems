@@ -19,6 +19,14 @@ final class DemoScenario
 
     public const string PRIVACY_NOTICE = 'Demo placeholder, not the SSG privacy notice. This local SEMS demo holds fictional accounts and results only. SSG and the data protection officer must replace this text with the approved notice before any real use.';
 
+    /**
+     * Awards SSG sets up for the demo, with no winner: event, title and points in tenths.
+     */
+    public const array AWARDS = [
+        ['Debate', 'Best Debater', 750],
+        ['Debate', 'Best Speaker', 0],
+    ];
+
     public const array TIERS = [
         'academic_major' => [10000, 8750, 7500, 6250, 5000],
         'academic_minor' => [5000, 4250, 3500, 2750, 2000],
