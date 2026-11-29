@@ -68,9 +68,9 @@ After every scored event is locked, COA records the guideline deductions, once p
 
 While the deliberation is in progress, set the winner of each award SSG set up:
 
-- Choose **Assign award winner** on the consolidation board, pick the award, the team (only the teams with a place in that event are offered) and type the winner's name. The award's points go to the team's total as an addition. A 0-point award adds nothing.
+- Choose **Assign award winner** on the consolidation board, pick the award and the team (only the teams with a place in that event are offered), then choose who won: **The team**, **One person** (type the name) or **Several people** (type each name and press Enter, up to 10). The award's points go to the team's total as an addition. A 0-point award adds nothing.
 - A wrong winner is fixed with **Remove award winner** (say why) and assigned again. **Award winners** lists every award and its winner, and Finalize lists them too, with "no winner yet" for any left open.
-- The winner's name is shown on the public page after release. You cannot assign or remove a winner before you start or after you finalize.
+- The winner names are shown on the public page after release; a team winner shows only the team. You cannot assign or remove a winner before you start or after you finalize.
 
 Finalize is refused while an event is unlocked (after a reopen, lock it again) or while a team's deductions exceed its points. The board marks such a cell "deductions exceed points"; remove a deduction to fix it. SSG cannot close the edition while the deliberation is in progress.
 
