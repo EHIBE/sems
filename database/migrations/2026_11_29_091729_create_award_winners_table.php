@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('team_id')->constrained('teams');
             $table->foreignId('deliberation_id')->constrained('deliberations');
             $table->foreignId('addition_id')->nullable()->unique()->constrained('additions');
-            $table->string('winner_name', 100);
+            $table->json('winner_names');
             $table->date('awarded_on');
             $table->foreignId('recorded_by')->constrained('users');
             $table->unsignedBigInteger('active_key')->nullable()->unique();

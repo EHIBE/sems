@@ -29,7 +29,7 @@ final class AwardWinnerFactory extends Factory
             'team_id' => TeamFactory::new(),
             'deliberation_id' => DeliberationFactory::new(),
             'addition_id' => null,
-            'winner_name' => 'Juan Dela Cruz',
+            'winner_names' => ['Juan Dela Cruz'],
             'awarded_on' => '2026-12-18',
             'recorded_by' => UserFactory::new()->tabulator(),
         ];

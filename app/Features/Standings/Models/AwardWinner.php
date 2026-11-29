@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $team_id
  * @property int $deliberation_id
  * @property int|null $addition_id
- * @property string $winner_name
+ * @property array<array-key, mixed> $winner_names
  * @property CarbonImmutable $awarded_on
  * @property int $recorded_by
  * @property int|null $active_key
@@ -33,7 +33,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
-#[Fillable(['award_id', 'team_id', 'deliberation_id', 'addition_id', 'winner_name', 'awarded_on', 'recorded_by', 'active_key', 'removed_at', 'removed_by', 'removal_reason'])]
+#[Fillable(['award_id', 'team_id', 'deliberation_id', 'addition_id', 'winner_names', 'awarded_on', 'recorded_by', 'active_key', 'removed_at', 'removed_by', 'removal_reason'])]
 final class AwardWinner extends Model
 {
     /** @use HasFactory<AwardWinnerFactory> */
@@ -44,6 +44,11 @@ final class AwardWinner extends Model
     public function isActive(): bool
     {
         return ! $this->removed_at instanceof CarbonImmutable;
+    }
+
+    public function namesText(): string
+    {
+        return implode(', ', $this->winner_names);
     }
 
     /**
@@ -82,6 +87,7 @@ final class AwardWinner extends Model
             'team_id' => 'integer',
             'deliberation_id' => 'integer',
             'addition_id' => 'integer',
+            'winner_names' => 'array',
             'awarded_on' => 'immutable_date',
             'recorded_by' => 'integer',
             'active_key' => 'integer',
