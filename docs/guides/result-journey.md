@@ -52,6 +52,8 @@ Judged events take a different first step. Each judge scores every entry in the 
 
 **Additions.** SSG decides special awards (for example Best Debater) and ranks the teams' quarters at the end of each day (War on Waste). COA records each as an addition. It adds to the team's overall total only: event points, category points, places and medals stay the same. Additions count in the staff standings at once, and on the public page from the next release, on the day they were awarded. The public page shows the new totals, never a title, a note or who recorded it.
 
+**Awards.** SSG sets up the awards of each event, such as Best Debater for Debate, with their points. In the final deliberation COA picks each winner: the team and the individual's name. An award with points becomes an addition for that team; a 0-point award only names the winner. Once COA finalizes, the next published update (usually the final one when SSG closes the edition) lists each award, its event, the team and the winner's name in the latest results and on the TV, unless the standings are hidden.
+
 Nothing is ever overwritten. Every version and every decision is kept with who did it, when, and why. COA and JPG can read that history in the audit log.
 
 ## What the public never sees
@@ -63,7 +65,8 @@ Nothing is ever overwritten. Every version and every decision is kept with who d
 - Deduction reasons, or who recorded a deduction.
 - Addition titles, notes and places, or who recorded an addition.
 - While SSG hides the standings for the final reveal: the team lanes (or, in Anonymous mode, which team holds each place), the race chart and the tie notes. Results still pass every step above and are released behind the curtain, so the reveal shows the full current standings at once.
-- Names of volunteers or judges, judge scores, photos, or any personal data. The public page shows departments, points and, in a percentage edition, the overall score only. The per-category breakdown stays on the staff screens.
+- Award winners before COA finalizes the deliberation, or while the standings are hidden.
+- Names of volunteers or judges, judge scores, photos, or any personal data other than the names of award winners. The public page shows departments, points and, in a percentage edition, the overall score only. The per-category breakdown stays on the staff screens.
 
 ## The states, for the curious
 
