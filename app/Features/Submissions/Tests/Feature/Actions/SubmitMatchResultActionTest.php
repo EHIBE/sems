@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Features\Scoring\Enums\BracketSide;
 use App\Features\Scoring\Enums\EntryStatus;
 use App\Features\Scoring\Enums\SideOutcome;
 use App\Features\Submissions\Actions\SubmitResultAction;
@@ -138,6 +139,36 @@ it('refuses a match result that names another entry or has no winner', function 
     'a third entry' => [fn (int $a, int $b, int $c): array => [new ResultEntryData($a, EntryStatus::Competing, 1, null), new ResultEntryData($c, EntryStatus::Competing, 2, null)], 'A match result names exactly the two sides of the match.'],
     'two winners at rank 2' => [fn (int $a, int $b, int $c): array => [new ResultEntryData($a, EntryStatus::Competing, 2, null), new ResultEntryData($b, EntryStatus::Competing, 2, null)], 'A match result is a win, a draw or a walkover: rank 1 and 2, both rank 1, or rank 1 against a side that did not play.'],
     'both sides absent' => [fn (int $a, int $b, int $c): array => [new ResultEntryData($a, EntryStatus::Forfeit, null, null), new ResultEntryData($b, EntryStatus::NoShow, null, null)], 'A match result is a win, a draw or a walkover: rank 1 and 2, both rank 1, or rank 1 against a side that did not play.'],
+]);
+
+it('refuses a draw in an elimination match and accepts it in a round robin match', function (BracketSide $bracket, bool $isRefused): void {
+    $event = SubmissionsWorld::event(entries: 2);
+    [$a, $b] = $event->entryIds;
+    $round = RoundFactory::new()->forEvent($event->eventId)->inSequence(1)->inBracket($bracket, 1, 1)->createOne(['name' => 'Final']);
+    RoundSideFactory::new()->forRound($round->id, 1)->entry($a)->create();
+    RoundSideFactory::new()->forRound($round->id, 2)->entry($b)->create();
+    $volunteer = SubmissionsWorld::volunteer();
+    SubmissionsWorld::assign($event->eventId, (int) $volunteer->id, roundId: $round->id);
+    $draw = [new ResultEntryData($a, EntryStatus::Competing, 1, 2000), new ResultEntryData($b, EntryStatus::Competing, 1, 2000)];
+
+    $attempt = fn (): mixed => app(SubmitResultAction::class)->execute($volunteer, ResultInputs::newResult($event->eventId, $draw, roundId: $round->id));
+
+    if ($isRefused) {
+        expect(Problems::errors(Thrown::by($attempt, InvalidResultException::class))['entries'] ?? [])->toBe(['An elimination match needs a winner. Enter who won, or a walkover.'])
+            ->and(ResultVersion::query()->count())->toBe(0);
+
+        return;
+    }
+
+    $attempt();
+
+    expect(ResultVersion::query()->count())->toBe(1);
+})->with([
+    'winners bracket' => [BracketSide::Winners, true],
+    'losers bracket' => [BracketSide::Losers, true],
+    'grand final' => [BracketSide::GrandFinal, true],
+    'battle for third' => [BracketSide::ThirdPlace, true],
+    'round robin' => [BracketSide::Group, false],
 ]);
 
 it('refuses a result for a match whose side still waits for an earlier round', function (): void {
