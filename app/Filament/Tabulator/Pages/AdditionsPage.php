@@ -153,7 +153,7 @@ final class AdditionsPage extends Page implements HasTable
     public function table(Table $table): Table
     {
         return $table
-            ->query(fn (): Builder => Addition::query()->where('edition_id', $this->editionId ?? 0)->with('awardWinner:id,addition_id,winner_name'))
+            ->query(fn (): Builder => Addition::query()->where('edition_id', $this->editionId ?? 0)->with('awardWinner:id,addition_id,winner_names'))
             ->columns([
                 TextColumn::make('awarded_on')
                     ->label('Day')
@@ -176,8 +176,13 @@ final class AdditionsPage extends Page implements HasTable
                 TextColumn::make('place')
                     ->label('Place')
                     ->placeholder('-'),
-                TextColumn::make('awardWinner.winner_name')
+                TextColumn::make('awardWinner.id')
                     ->label('Award winner')
+                    ->formatStateUsing(function (Addition $record): string {
+                        $names = $record->awardWinner?->namesText() ?? '';
+
+                        return $names === '' ? 'The team' : $names;
+                    })
                     ->placeholder('-')
                     ->wrap(),
                 TextColumn::make('points_tenths')

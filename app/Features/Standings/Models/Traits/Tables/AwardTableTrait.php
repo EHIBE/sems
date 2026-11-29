@@ -42,7 +42,7 @@ trait AwardTableTrait
                     $record->activeWinner instanceof AwardWinner => 'success',
                     default => 'warning',
                 })
-                ->description(fn (Award $record): string => $record->activeWinner->winner_name ?? ''),
+                ->description(fn (Award $record): string => $record->activeWinner?->namesText() ?? ''),
         ];
     }
 

@@ -136,7 +136,7 @@ final readonly class DeliberationPanel
         $awards = Award::query()
             ->where('edition_id', $editionId)
             ->whereNull('archived_at')
-            ->with('activeWinner:id,award_id,team_id,winner_name')
+            ->with('activeWinner:id,award_id,team_id,winner_names')
             ->orderBy('event_id')
             ->orderBy('title')
             ->get(['id', 'event_id', 'title', 'points_tenths']);
@@ -151,7 +151,7 @@ final readonly class DeliberationPanel
 
             $choices[$award->id] = ($events[$award->event_id] ?? 'Event '.$award->event_id).': '.$award->title
                 .($award->points_tenths > 0 ? ' (+'.PointsText::fromTenths($award->points_tenths).')' : '').', '
-                .($winner instanceof AwardWinner ? ($names['teams'][$winner->team_id] ?? 'Team '.$winner->team_id).', '.$winner->winner_name : 'no winner yet');
+                .($winner instanceof AwardWinner ? implode(', ', [$names['teams'][$winner->team_id] ?? 'Team '.$winner->team_id, ...$winner->winner_names]) : 'no winner yet');
         }
 
         return $choices;
