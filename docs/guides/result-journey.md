@@ -33,6 +33,8 @@ How a verified result moves the standings depends on the edition's method, which
 
 **Rounds and matches.** Many events play rounds before the final ranking. Each round has its own time and venue and its own assigned volunteer. A match round is one game between two sides, and its result is a win, a draw or a walkover. A later round can take "Winner of Round 1": that side is filled in from Round 1's verified result, and until then the later round cannot take a result. Round results go through the same COA checks but never change the standings and never appear on the public page. Only the final ranking counts.
 
+**Final ranking from a bracket.** When SSG picks a round robin, single elimination or double elimination for an event, the system builds its matches. The volunteer enters each match and COA approves it. An elimination match needs a winner, so a draw is refused there. When COA approves the last match that is needed, the system builds the event's final ranking from the bracket, or from the league table in a round robin, and puts it in the COA queue with the note "Built from the approved matches of the bracket.". COA approves it once, and from there the path is the same. Nobody types that final ranking. The places follow the bracket, never the number of wins: in double elimination the champion can have fewer wins than the runner-up.
+
 Judged events take a different first step. Each judge scores every entry in the judge app and locks the round. When all judges have locked, the system combines the scores into a ranking and puts it in the COA queue. From there the path is the same.
 
 ## When something has to change later
@@ -87,4 +89,4 @@ stateDiagram-v2
 
 The full state machine, with every rule and every transition, is in [11 Verification and audit](../11-verification-and-audit.md).
 
-Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T1 to T14), [09-scoring-rules.md](../09-scoring-rules.md) (D51, A17 to A19), [14-public-ranking.md](../14-public-ranking.md) (D29, D52, PUB rules), [10-judging-rules.md](../10-judging-rules.md), [12-realtime-and-offline-sync.md](../12-realtime-and-offline-sync.md), OI-14 (edit window, ASSUMED), D64, D79 to D96, D133 to D136, PUB-09.
+Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T1 to T14), [09-scoring-rules.md](../09-scoring-rules.md) (D51, A17 to A19), [14-public-ranking.md](../14-public-ranking.md) (D29, D52, PUB rules), [10-judging-rules.md](../10-judging-rules.md), [12-realtime-and-offline-sync.md](../12-realtime-and-offline-sync.md), OI-14 (edit window, ASSUMED), D64, D79 to D96, D133 to D136, D151 to D153, PUB-09.

@@ -17,7 +17,7 @@ Sign in at `/publication` with the email and password JPG gave you. Leave **Reme
 | Results | **Live feed** | Every result with its place on the path Sent, Verified, Released. **Copy summary** gives you text ready to paste |
 | Results | **Standings** | Official standings, and projected standings that include unverified results (clearly labelled) |
 | Verification | **COA activity** | What COA has approved, corrected or rejected |
-| Events | **Events** | Read only |
+| Events | **Events** | Read only, with a **Rounds** tab and a **Bracket** button |
 | Judging | **Judging progress** | Which judges have locked, read only |
 | | **Dashboard** (`/publication/dashboard`) | Release status, upcoming releases, a standings preview and recent results |
 
@@ -43,6 +43,11 @@ SSG chooses how each edition's standings are totalled.
 
 In a percentage edition, report the overall score as a percentage and gaps as percentage points, for example "Black Manta Rays lead Red Lions by 6.25 percentage points". The public page and TV mode use the same words.
 
+## Reading a bracket
+
+Events with a round robin or a bracket have a **Bracket** button on the **Events** list and the event page. It shows who won each match, who dropped to the losers bracket, who is out and who plays next, and refreshes every 10 seconds. You only read it. A match marked **Result awaiting approval** is not verified yet; **Decided** means COA approved it. Match results never reach the public page. The event's places count only once COA approves its final ranking, and that follows the posting rules above. The event page also has a read-only **Rounds** tab.
+
+
 ## Telegram group
 
 If TVP wants alerts on Telegram, TVP makes one Telegram group and adds the SEMS bot. Send `/link` in the group and give the number it shows to JPG, who pastes it in the system settings and turns Telegram on. The group then gets the same short alerts as your bell, for example a result submitted or approved and a public release done, with an **Open** button to the panel. Alerts never show scores or ranks. Nothing is sent until COA and the SSG liaison approve the deploy.
@@ -62,4 +67,4 @@ The commands show only what the public page shows. An alert that a result is app
 
 A 15-minute walkthrough on the rehearsal edition, which uses fake data and is never public.
 
-Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md) (D51), [14-public-ranking.md](../14-public-ranking.md), [16-ux-and-ui.md](../16-ux-and-ui.md), [24-training-and-handover.md](../24-training-and-handover.md), [13-notifications.md](../13-notifications.md) (Telegram), D8, OI-16, D117, D118.
+Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md) (D51), [14-public-ranking.md](../14-public-ranking.md), [16-ux-and-ui.md](../16-ux-and-ui.md), [24-training-and-handover.md](../24-training-and-handover.md), [13-notifications.md](../13-notifications.md) (Telegram), D8, OI-16, D117, D118, D155.

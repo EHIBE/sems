@@ -20,7 +20,7 @@ Sign in at `/organizer` with the email and password JPG gave you. Leave **Rememb
 | Results | **Awards** | The awards of each event, such as Best Debater for Debate, with the points the winner's team gets (0 for recognition only) and whether COA has set a winner |
 | Results | **Result monitor** | Every result and where it is on the path Sent, Verified, Released |
 | Results | **TV slideshow** | The slides the venue TV plays in TV mode: drag to reorder, the **On** toggle, **New image slide** for an advertisement or sponsor graphic (PNG, JPEG or WebP, at most 1.5 MB, 1920 by 1080, with alt text), and a duration of 5 to 120 seconds. The five built-in slides can be reordered, turned off (not Standings) and timed, but not deleted |
-| Events | **Events** | Each event with its **Entries**, **Points table** and **Sessions** tabs, and an optional release delay override |
+| Events | **Events** | Each event with its **Entries**, **Points table** and **Sessions** tabs, its **Competition format**, and an optional release delay override. The event's View page has a **Rounds** tab and a **Bracket** button |
 | Events | **Rounds** | The rounds of an event, each with its own time, venue and day. A round is a **Match** (one game between Side 1 and Side 2) or **Ranked** (heats, Swiss, quiz, judged shows) |
 | Events | **Sessions calendar** | The schedule |
 | Judging | **Judging setup** | Method, criteria, weights and scale per judged event, and the **Judges** tab. Its **Status** shows Active, Failed attempts N of 5, Locked out until a time, or Removed, and refreshes every 5 seconds |
@@ -76,6 +76,39 @@ When you save a change to a team's code, name, squad name (for example "Red Lion
 - A closed edition keeps its old look. Its record never changes.
 - If you see "The public ranking was released while saving. Nothing was saved, try again.", a release happened at the same moment. Save again.
 
+## Building a bracket
+
+An event can let the system build its rounds. On the event form, under **Competition format**, pick one:
+
+| Competition format | What happens |
+|---|---|
+| **Final ranking only** (the default) | Nothing new. You make rounds by hand if you want them, and the volunteer enters the final ranking, or the judges' scores make it |
+| **Round robin** | Every team plays every other team once. A league table decides the places: 3 points for a win, 1 for a draw, 0 for a loss |
+| **Single elimination** | A team is out after one loss. The bracket decides the places |
+| **Double elimination** | A team is out after two losses. Winners and losers brackets meet in a grand final |
+
+A judged event always stays **Final ranking only**. The competition format is separate from the **Scoring format**: the competition format says how a team reaches its place, the scoring format how that place becomes points. Once the event has any result, the competition format is locked.
+
+Then open the event and press **Bracket** (on the event row or its View page).
+
+1. **Preview, not saved** shows the bracket the seeding would build. Nothing is saved. Press **Stop preview** to leave it.
+2. **Build bracket** asks you to seed the teams: Seed 1 is your strongest team. Seed 1 meets the lowest seed, and the top seeds get the byes when the number of teams is not 2, 4, 8 or 16. For single elimination, **Battle for Third** adds a match between the semifinal losers (on unless you turn it off). The system then makes every match, with its name, such as "Quarterfinal 2", "Losers Round 2, Match 1" or "Grand Final". You never count rounds by hand.
+3. Give each match its time, venue and day: press **Edit match** on its card. You can also rename it. The teams stay as the bracket set them.
+4. Until the first result comes in you can still **Swap team** on an opening match, or **Rebuild bracket** with a new seeding. A rebuild replaces all built matches. Your hand-made rounds stay.
+5. Once any result is in, the bracket can no longer be rebuilt or swapped. Only the name, time, venue and day of a match still change.
+6. To drop the bracket before any result, set the event back to **Final ranking only** and press **Remove bracket**.
+
+**What if** lets you pick the winner of each match that is next to play and watch the rest of the bracket fill in. Only you see it, and nothing is saved. **Reset what if** clears the picks, and so does reloading the page.
+
+The page refreshes every 10 seconds and shows **Updated** with the time. It shows each match as Waiting for teams, Next to play, Result awaiting approval, Decided or Not needed, and each team as Unbeaten, In the losers bracket, Out or Champion. On a phone, scroll the bracket sideways.
+
+Results are never typed in the bracket. The volunteer enters each match and COA approves it. An elimination match needs a winner: a draw is refused, a walkover is fine. When the last match is approved, the system builds the final ranking from the bracket and COA approves it once. Nobody types that final ranking.
+
+In double elimination, if the winners bracket champion wins the grand final, the **Grand Final Reset** is **Not needed** and nobody plays it.
+
+The **Rounds** tab on the event's View page lists every round of the event, built or hand-made, and lets you create, edit and delete hand-made rounds.
+
+
 ## During the event
 
 - Watch **Awaiting results** and the **Result monitor**.
@@ -128,4 +161,4 @@ The bot only reads, and only released results. Anyone in a group can use the rea
 
 A 30-minute walkthrough on the rehearsal edition. To work the event you must set up one event there from scratch.
 
-Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md), [10-judging-rules.md](../10-judging-rules.md), [16-ux-and-ui.md](../16-ux-and-ui.md) (Overall scoring page), [23-runbook.md](../23-runbook.md) (closing the edition, INC-03), [24-training-and-handover.md](../24-training-and-handover.md), D44, D46, D51, D52, FR-PUB-014, FR-SET-010, OI-90, OI-99 to OI-102, D64, FR-PUB-015, D117, D118, D133, D137, [13-notifications.md](../13-notifications.md) (Telegram).
+Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md), [10-judging-rules.md](../10-judging-rules.md), [16-ux-and-ui.md](../16-ux-and-ui.md) (Overall scoring page), [23-runbook.md](../23-runbook.md) (closing the edition, INC-03), [24-training-and-handover.md](../24-training-and-handover.md), D44, D46, D51, D52, FR-PUB-014, FR-SET-010, OI-90, OI-99 to OI-102, D64, FR-PUB-015, D117, D118, D133, D137, D148 to D155, FR-SCR-027 to FR-SCR-035, [13-notifications.md](../13-notifications.md) (Telegram).
