@@ -81,7 +81,7 @@ Before the event the level is set at the 20 November checkpoint. On the day, the
 - [ ] Export the final official standings as PDF and Excel (**Export** on the Standings page).
 - [ ] COA locks the day's finished events.
 - [ ] COA records the day's War on Waste ranking from SSG (**Record ranking** on the Additions page) and any special award of the day.
-- [ ] Final day: if COA wants a big reveal, COA hides the public standings on the **Public standings** page before the deliberation, TVP stops posting standings, and COA reveals them at the closing programme with **Reveal now** or a reveal time.
+- [ ] Final day: if SSG wants a big reveal, SSG hides the public standings on the **Public standings** page of the organizer panel before the deliberation, TVP stops posting standings, and SSG reveals them at the closing programme with **Reveal now** or a reveal time.
 - [ ] After the last event day: COA locks every scored event, then runs the final deliberation, records any deductions and finalizes it with a note.
 - [ ] Next day: check every approved result is published and the final deliberation is finalized, then SSG closes the edition. The close is refused while the deliberation is in progress. The final snapshot carries the totals after deductions. Write the after-action notes, rotate the secrets (the Telegram bot token too), and hold the retrospective within a week.
 
