@@ -6,7 +6,7 @@
 | Answers | What was decided and by whom. Which ID a decision has. Which decisions were added after the PRD draft |
 | Owns IDs | `D1` to `D146` |
 | Related | [25-adrs.md](25-adrs.md) (architecture decisions), [27-open-items.md](27-open-items.md) (what is not decided) |
-| Status | D1 to D146, updated 2026-11-29 in SEMS-69 (D142 to D146), 2026-11-29 in SEMS-68 (D141), 2026-11-29 (D140), 2026-11-28 in SEMS-67 (D133 to D139), 2026-11-27 in SEMS-66 (D126 to D132) and in SEMS-65 (D121 to D125), 2026-11-25 in SEMS-60 (D117 to D120) and in SEMS-59 (D116), 2026-11-24 in SEMS-58 (D114, D115), 2026-11-22 in SEMS-57 (D108 to D113), 2026-11-22 in SEMS-56 (D101 to D107), 2026-11-19 in SEMS-55 (D97 to D100), 2026-11-18 in SEMS-52 (D87 to D96) and 2026-11-15 in SEMS-51 (D79 to D86). Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections M, N, O, Q, R, V, W, Y, AI, AJ, AK and AM |
+| Status | D1 to D146, updated 2026-11-29 in SEMS-69 (D142 to D146), 2026-11-29 in SEMS-68 (D141), 2026-11-29 (D140), 2026-11-28 in SEMS-67 (D133 to D139), 2026-11-27 in SEMS-66 (D126 to D132) and in SEMS-65 (D121 to D125), 2026-11-25 in SEMS-60 (D117 to D120) and in SEMS-59 (D116), 2026-11-24 in SEMS-58 (D114, D115), 2026-11-22 in SEMS-57 (D108 to D113), 2026-11-22 in SEMS-56 (D101 to D107), 2026-11-19 in SEMS-55 (D97 to D100), 2026-11-18 in SEMS-52 (D87 to D96) and 2026-11-15 in SEMS-51 (D79 to D86). Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections M, N, O, Q, R, V, W, Y, AI, AJ, AK, AM and AO |
 
 A decision is changed only by a new decision that names the one it replaces. Unknowns are open items, not decisions.
 
