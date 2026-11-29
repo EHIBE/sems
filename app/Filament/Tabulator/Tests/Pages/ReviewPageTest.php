@@ -62,9 +62,7 @@ it('shows the submitted result with its facts, ranking and history', function ()
         ->assertOk()
         ->assertSee('Final ranking')
         ->assertSee('Vic Volunteer')
-        ->assertSee('Rank 1: BC BC team')
-        ->assertSee('Rank 2: CEAT CEAT team')
-        ->assertSee('Rank 3: CEAS CEAS team')
+        ->assertSeeInOrder(['Rank 1', 'BC BC team', 'Rank 2', 'CEAT CEAT team', 'Rank 3', 'CEAS CEAS team'])
         ->assertSee('Waiting in the queue')
         ->assertSee('Version 1: Submitted (this page)')
         ->assertSee('Nobody has decided anything about this result yet.');
@@ -341,8 +339,7 @@ it('shows what changed on the corrected version', function (): void {
     $correctedId = VerificationWorld::newestVersionId($event->eventId);
 
     Livewire::test(ReviewPage::class, ['version' => $correctedId])
-        ->assertSee('Rank 1: CEAT CEAT team (Was rank 2)')
-        ->assertSee('Rank 2: BC BC team (Was rank 1)')
+        ->assertSeeInOrder(['Rank 1', 'CEAT CEAT team', 'Was rank 2', 'Rank 2', 'BC BC team', 'Was rank 1'])
         ->assertSee('Version 2: Approved, corrected (this page)')
         ->assertSee('Version 1: Superseded')
         ->assertSee('Corrected and approved by');
@@ -452,11 +449,11 @@ it('reopens an approved result and then approves or discards the revision', func
     expect(VerificationWorld::stateOf($revisionId))->toBe('reopened');
     expect(VerificationWorld::stateOf($official))->toBe('approved');
 
-    Livewire::test(ReviewPage::class, ['version' => $revisionId])
+    $page = Livewire::test(ReviewPage::class, ['version' => $revisionId])
         ->assertSee('Reopened revision')
-        ->assertSee('Approve revision')
-        ->assertSee('Rank 1: CEAT CEAT team (Was rank 2)')
-        ->callAction('approve')
+        ->assertSee('Approve revision');
+    $page->assertSeeInOrder(['Rank 1', 'CEAT CEAT team', 'Was rank 2']);
+    $page->callAction('approve')
         ->assertNotified('Result approved');
 
     expect(VerificationWorld::stateOf($revisionId))->toBe('approved');
