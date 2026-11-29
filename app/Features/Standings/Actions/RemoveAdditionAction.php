@@ -7,7 +7,9 @@ namespace App\Features\Standings\Actions;
 use App\Features\Standings\Enums\StandingView;
 use App\Features\Standings\Exceptions\ForbiddenException;
 use App\Features\Standings\Exceptions\InvalidAdditionException;
+use App\Features\Standings\Exceptions\InvalidAwardException;
 use App\Features\Standings\Models\Addition;
+use App\Features\Standings\Models\AwardWinner;
 use App\Features\Standings\Policies\StandingsAccess;
 use App\Features\Standings\Support\AdditionRules;
 use App\Features\Standings\Support\StandingsAuthorizer;
@@ -57,6 +59,10 @@ final readonly class RemoveAdditionAction
 
         if (! $addition instanceof Addition) {
             throw InvalidAdditionException::notFound($additionId);
+        }
+
+        if (AwardWinner::query()->where('addition_id', $addition->id)->whereNull('removed_at')->exists()) {
+            throw InvalidAwardException::linkedToWinner();
         }
 
         $addition->update([
