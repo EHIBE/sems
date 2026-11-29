@@ -874,7 +874,7 @@ Rules for additions:
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | `edition_id` | bigint | no | FK `editions` |
-| `event_id` | bigint | no | FK `events`, cascade on delete. An event of the edition, checked in the Action. An event is deleted only while it has no result, so an award that loses its event never had a winner |
+| `event_id` | bigint | no | FK `events`, cascade on a hard delete. An event of the edition, checked in the Action. Events are soft deleted and only while they have no result, so an award of a deleted event never had a winner; it stays in the list with its event id until SSG deletes it, and no winner can be assigned |
 | `title` | string(100) | no | Trimmed, 3 to 100 characters on one line with no control character, validated in the Action |
 | `points_tenths` | unsigned int | no | Integer tenths, 0 to 100000. MySQL check `awards_points_range` |
 | `active_key` | string(140) | yes | UK. Event and trimmed, case folded title while the award is not archived. Cleared on archive |
