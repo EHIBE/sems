@@ -67,11 +67,12 @@ final class DeliberationActions
             ->color('danger')
             ->visible(fn (DeliberationPanel $panel): bool => self::statusIs($panel, $editionId(), DeliberationStatus::InDeliberation))
             ->modalHeading('Finalize the final deliberation')
-            ->modalDescription('Finalizing locks every deduction and addition below for good and applies them to the official and released standings. Nothing can be added, removed or reopened afterwards.')
+            ->modalDescription('Finalizing locks every deduction, addition and award winner below for good and applies them to the official and released standings. Nothing can be added, removed or reopened afterwards.')
             ->modalSubmitActionLabel('Finalize and lock')
             ->schema(fn (DeliberationPanel $panel): array => [
                 self::deductionList($panel, $editionId()),
                 self::additionList($panel, $editionId()),
+                self::awardList($panel, $editionId()),
                 Textarea::make('note')
                     ->label('Finalize note')
                     ->helperText('Who agreed and how, kept on the audit row.')
@@ -109,6 +110,13 @@ final class DeliberationActions
         $lines = $editionId === null ? [] : $panel->additionLines($editionId);
 
         return $lines === [] ? Text::make('No addition was recorded.') : UnorderedList::make($lines)->columns(1);
+    }
+
+    private static function awardList(DeliberationPanel $panel, ?int $editionId): Text|UnorderedList
+    {
+        $lines = $editionId === null ? [] : $panel->awardLines($editionId);
+
+        return $lines === [] ? Text::make('No award is set up for this edition.') : UnorderedList::make($lines)->columns(1);
     }
 
     private static function statusIs(DeliberationPanel $panel, ?int $editionId, DeliberationStatus $status): bool
