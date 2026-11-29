@@ -10,8 +10,12 @@ use App\Features\Judging\DTOs\RoundProgressRow;
 use App\Features\Judging\Models\JudgeScore;
 use App\Features\Judging\Support\ProgressBoard;
 use App\Features\Reporting\Enums\ReportKind;
+use App\Features\Standings\Actions\AssignAwardWinnerAction;
 use App\Features\Standings\Actions\RecordDeductionAction;
+use App\Features\Standings\Actions\RemoveAwardWinnerAction;
 use App\Features\Standings\Actions\RemoveDeductionAction;
+use App\Features\Standings\DTOs\AdditionData;
+use App\Features\Standings\DTOs\AwardWinnerData;
 use App\Features\Standings\DTOs\DeductionData;
 use App\Features\Standings\DTOs\DeliberationData;
 use App\Features\Standings\Enums\DeliberationStatus;
@@ -43,6 +47,7 @@ use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\UnorderedList;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
@@ -169,6 +174,9 @@ final class ConsolidationPage extends Page implements HasTable
             $this->recordDeductionAction(),
             $this->removeDeductionAction(),
             $this->viewDeductionsAction(),
+            $this->assignAwardWinnerAction(),
+            $this->removeAwardWinnerAction(),
+            $this->viewAwardsAction(),
             DeliberationActions::finalize(fn (): ?int => $this->editionId, $this->forgetDeliberation(...)),
             ExportTableAction::make()
                 ->report(ReportKind::ConsolidationBoard)
@@ -281,6 +289,121 @@ final class ConsolidationPage extends Page implements HasTable
                     ? UnorderedList::make($this->deliberationPanel->lines($this->deliberation()))->columns(1)
                     : Text::make('No deduction is recorded.'),
             ]);
+    }
+
+    private function assignAwardWinnerAction(): Action
+    {
+        return Action::make('assignAwardWinner')
+            ->label('Assign award winner')
+            ->icon(Heroicon::OutlinedTrophy)
+            ->color('success')
+            ->visible(fn (): bool => $this->canChangeAwardWinners() && $this->deliberationPanel->awardChoices($this->editionId ?? 0, withoutWinnerOnly: true) !== [])
+            ->modalHeading('Assign an award winner')
+            ->modalDescription('The award points go to the team total and the overall order only. Event points, places, medals and tie decisions stay as they are.')
+            ->modalSubmitActionLabel('Assign winner')
+            ->schema(fn (): array => [
+                Select::make('award_id')
+                    ->label('Award')
+                    ->options(fn (): array => $this->deliberationPanel->awardChoices($this->editionId ?? 0, withoutWinnerOnly: true))
+                    ->required()
+                    ->live()
+                    ->native(false),
+                Select::make('team_id')
+                    ->label('Team')
+                    ->helperText('Teams with a place in the official result of the award event.')
+                    ->options(fn (Get $get): array => $this->deliberationPanel->eligibleTeams($this->editionId ?? 0, $get('award_id')))
+                    ->required()
+                    ->native(false),
+                TextInput::make('winner_name')
+                    ->label('Winner name')
+                    ->helperText('Shown on the public page after release.')
+                    ->required()
+                    ->minLength(AwardWinnerData::MINIMUM_NAME_LENGTH)
+                    ->maxLength(AwardWinnerData::MAXIMUM_NAME_LENGTH),
+            ])
+            ->action(function (array $data, AssignAwardWinnerAction $assign): void {
+                abort_if($this->editionId === null, 404);
+
+                try {
+                    $assign->execute(PanelActor::current(), new AwardWinnerData(
+                        $this->editionId,
+                        FormValues::integer($data['award_id'] ?? null),
+                        FormValues::integer($data['team_id'] ?? null),
+                        FormValues::text($data['winner_name'] ?? null),
+                    ));
+                } catch (ProblemException $problemException) {
+                    ActionFeedback::halt($problemException);
+                }
+
+                $this->forgetDeliberation();
+
+                Notification::make()->success()->title('Award winner assigned')->send();
+            });
+    }
+
+    private function removeAwardWinnerAction(): Action
+    {
+        return Action::make('removeAwardWinner')
+            ->label('Remove award winner')
+            ->icon(Heroicon::OutlinedArrowUturnLeft)
+            ->color('gray')
+            ->visible(fn (): bool => $this->canChangeAwardWinners() && $this->deliberationPanel->winnerChoices($this->editionId ?? 0) !== [])
+            ->modalHeading('Remove an award winner')
+            ->modalDescription('The winner and its points stop counting. Both stay on record with who removed them, when and why. Assign the award again afterwards.')
+            ->modalSubmitActionLabel('Remove winner')
+            ->schema(fn (): array => [
+                Select::make('winner_id')
+                    ->label('Award winner')
+                    ->options(fn (): array => $this->deliberationPanel->winnerChoices($this->editionId ?? 0))
+                    ->required()
+                    ->native(false),
+                Textarea::make('reason')
+                    ->label('Why it is removed')
+                    ->required()
+                    ->minLength(AdditionData::MINIMUM_REASON_LENGTH)
+                    ->maxLength(AdditionData::MAXIMUM_REASON_LENGTH)
+                    ->rows(3),
+            ])
+            ->action(function (array $data, RemoveAwardWinnerAction $remove): void {
+                abort_if($this->editionId === null, 404);
+
+                try {
+                    $remove->execute(PanelActor::current(), $this->editionId, FormValues::integer($data['winner_id'] ?? null), FormValues::text($data['reason'] ?? null));
+                } catch (ProblemException $problemException) {
+                    ActionFeedback::halt($problemException);
+                }
+
+                $this->forgetDeliberation();
+
+                Notification::make()->success()->title('Award winner removed')->send();
+            });
+    }
+
+    private function viewAwardsAction(): Action
+    {
+        return Action::make('viewAwards')
+            ->label('Award winners')
+            ->icon(Heroicon::OutlinedTrophy)
+            ->color('gray')
+            ->badge(fn (): int => count($this->deliberationPanel->winnerChoices($this->editionId ?? 0)))
+            ->visible(fn (): bool => $this->editionId !== null && DeliberationPanel::allowsAwardWinners() && $this->deliberation()->status !== DeliberationStatus::NotStarted)
+            ->modalHeading('Award winners')
+            ->modalDescription('Every award SSG set up for this edition, with its event, points and winner. Removed winners stay in the audit log.')
+            ->modalSubmitAction(false)
+            ->modalCancelActionLabel('Close')
+            ->schema(fn (): array => [$this->awardList()]);
+    }
+
+    private function awardList(): Text|UnorderedList
+    {
+        $lines = $this->deliberationPanel->awardLines($this->editionId ?? 0);
+
+        return $lines === [] ? Text::make('No award is set up for this edition.') : UnorderedList::make($lines)->columns(1);
+    }
+
+    private function canChangeAwardWinners(): bool
+    {
+        return $this->editionId !== null && DeliberationPanel::allowsAwardWinners() && $this->deliberation()->isDeliberating();
     }
 
     private function canChangeDeductions(): bool
