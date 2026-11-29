@@ -47,6 +47,11 @@ final class InvalidBracketException extends ProblemException
         return new self("The bracket of {$eventName} was just built by someone else. Reload the page to see it.", ['field' => 'event_id'], $previous);
     }
 
+    public static function tooManyRounds(string $eventName): self
+    {
+        return new self("{$eventName} has no room for this many rounds. Renumber its hand-made rounds to lower sequences first.", ['field' => 'sequence']);
+    }
+
     public static function structureLocked(int $roundId): self
     {
         return new self('This match belongs to a generated bracket. Its format, sides and place in the bracket change only when the bracket is rebuilt.', ['field' => 'sides', 'round_id' => $roundId]);

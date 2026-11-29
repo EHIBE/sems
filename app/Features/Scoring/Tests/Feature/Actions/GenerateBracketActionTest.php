@@ -127,6 +127,15 @@ it('numbers generated rounds after the hand-made rounds and leaves those alone',
     ]);
 });
 
+it('refuses a bracket whose rounds would run past the last sequence', function (): void {
+    bracketEvent(CompetitionFormat::RoundRobin, [11, 12, 13, 14]);
+    Round::factory()->forEvent(7)->inSequence(InvalidRoundException::SEQUENCE_MAX - 2)->createOne(['name' => 'Closing show']);
+
+    expect(Thrown::by(fn (): array => generateBracket(bracketOrganizer(), [11, 12, 13, 14]), InvalidBracketException::class)->problemDetail())
+        ->toBe('Event 7 has no room for this many rounds. Renumber its hand-made rounds to lower sequences first.')
+        ->and(Round::query()->count())->toBe(1);
+});
+
 it('rebuilds the bracket in one step and audits the rounds it replaced', function (): void {
     bracketEvent(CompetitionFormat::RoundRobin, [11, 12, 13, 14]);
     $actor = bracketOrganizer();

@@ -17,6 +17,7 @@ use App\Features\Scoring\DTOs\RoundData;
 use App\Features\Scoring\Enums\RoundFormat;
 use App\Features\Scoring\Enums\RoundKind;
 use App\Features\Scoring\Exceptions\InvalidBracketException;
+use App\Features\Scoring\Exceptions\InvalidRoundException;
 use App\Features\Scoring\Models\Round;
 use App\Features\Scoring\Models\RoundSide;
 use App\Features\Scoring\Policies\RoundAccess;
@@ -117,7 +118,13 @@ final readonly class GenerateBracketAction
         RoundSide::query()->whereIn('round_id', $generated->modelKeys())->delete();
         Round::query()->whereKey($generated->modelKeys())->delete();
 
-        $rounds = $this->write($event, $plan, $this->lastHandMadeSequence($existing->all()));
+        $offset = $this->lastHandMadeSequence($existing->all());
+
+        if ($offset + count($plan->matches) > InvalidRoundException::SEQUENCE_MAX) {
+            throw InvalidBracketException::tooManyRounds($event->name);
+        }
+
+        $rounds = $this->write($event, $plan, $offset);
 
         $this->audit->execute(new AuditEntryData(
             action: AuditAction::BracketGenerated,
