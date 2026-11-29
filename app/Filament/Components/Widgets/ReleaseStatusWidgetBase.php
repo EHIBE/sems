@@ -86,7 +86,7 @@ abstract class ReleaseStatusWidgetBase extends Widget
     {
         $reveal = $curtain->revealAt instanceof CarbonImmutable
             ? 'Reveal at '.$curtain->revealAt->setTimezone($this->settings->timezone)->format('j M Y, H:i').' Manila time.'
-            : BrandingLabel::tabulator().' reveals them from the tabulator panel.';
+            : BrandingLabel::organizer().' reveals them from the organizer panel.';
 
         return $this->row(
             'Public standings',
