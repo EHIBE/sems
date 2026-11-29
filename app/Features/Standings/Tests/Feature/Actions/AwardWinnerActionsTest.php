@@ -56,9 +56,12 @@ function chessAward(StandingsWorld $world, int $tenths = 750, string $title = 'B
     return AwardFactory::new()->tenths($tenths)->titled($title)->createOne(['edition_id' => $world->editionId, 'event_id' => StandingsWorld::CHESS]);
 }
 
-function assignWinner(StandingsWorld $world, Award $award, int $teamId = Scene::SHS, string $name = 'Juan Dela Cruz', ?ActorData $actor = null): AwardWinner
+/**
+ * @param  string|list<string>  $name
+ */
+function assignWinner(StandingsWorld $world, Award $award, int $teamId = Scene::SHS, string|array $name = 'Juan Dela Cruz', ?ActorData $actor = null): AwardWinner
 {
-    return resolve(AssignAwardWinnerAction::class)->execute($actor ?? Users::actor(Role::Tabulator), new AwardWinnerData($world->editionId, $award->id, $teamId, $name));
+    return resolve(AssignAwardWinnerAction::class)->execute($actor ?? Users::actor(Role::Tabulator), new AwardWinnerData($world->editionId, $award->id, $teamId, is_string($name) ? [$name] : $name));
 }
 
 function removeWinner(StandingsWorld $world, AwardWinner $winner, ?ActorData $actor = null): AwardWinner
@@ -85,7 +88,7 @@ it('assigns a winner with points as one linked addition and grows only the team 
     $after = officialRow($world, 'SHS');
     $addition = Addition::query()->findOrFail($winner->addition_id);
 
-    expect($winner->winner_name)->toBe('Juan Dela Cruz')
+    expect($winner->winner_names)->toBe(['Juan Dela Cruz'])
         ->and($winner->awarded_on->toDateString())->toBe('2026-12-14')
         ->and($winner->active_key)->toBe($award->id)
         ->and($addition->title)->toBe('Best Debater')
@@ -101,7 +104,7 @@ it('assigns a winner with points as one linked addition and grows only the team 
             'award_id' => $award->id,
             'event_id' => StandingsWorld::CHESS,
             'team_id' => Scene::SHS,
-            'winner_name' => 'Juan Dela Cruz',
+            'winner_names' => ['Juan Dela Cruz'],
             'points_tenths' => 750,
             'awarded_on' => '2026-12-14',
         ]));
@@ -179,7 +182,7 @@ it('gives one answer for an unknown, foreign or archived award', function (): vo
     $archived->update(['archived_at' => now(), 'active_key' => null]);
 
     foreach ([999, $foreign->id, $archived->id] as $awardId) {
-        expect(fn (): AwardWinner => resolve(AssignAwardWinnerAction::class)->execute(Users::actor(Role::Tabulator), new AwardWinnerData($world->editionId, $awardId, Scene::SHS, 'Juan Dela Cruz')))
+        expect(fn (): AwardWinner => resolve(AssignAwardWinnerAction::class)->execute(Users::actor(Role::Tabulator), new AwardWinnerData($world->editionId, $awardId, Scene::SHS, ['Juan Dela Cruz'])))
             ->toThrow(InvalidAwardException::class, 'That award is not an open award of this edition.');
     }
 });
@@ -193,6 +196,15 @@ it('refuses an invalid winner name', function (string $name, string $message): v
     'too long' => [str_repeat('a', 101), '3 to 100 characters'],
     'two lines' => ["Juan\nDela Cruz", 'one line'],
 ]);
+
+it('names the team itself, one person or several people as the winner', function (): void {
+    $world = deliberatingWorld();
+
+    expect(assignWinner($world, chessAward($world), name: [])->winner_names)->toBe([])
+        ->and(assignWinner($world, chessAward($world, 0, 'Best Speaker'), name: [' Juan Dela Cruz ', 'Maria Santos'])->winner_names)->toBe(['Juan Dela Cruz', 'Maria Santos'])
+        ->and(fn (): AwardWinner => assignWinner($world, chessAward($world, 0, 'Best Anchor'), name: ['Juan Dela Cruz', 'Jo']))->toThrow(InvalidAwardException::class, '3 to 100 characters')
+        ->and(fn (): AwardWinner => assignWinner($world, chessAward($world, 0, 'Best Float'), name: array_map(static fn (int $index): string => 'Member '.$index, range(1, 11))))->toThrow(InvalidAwardException::class, 'at most 10 people');
+});
 
 it('assigns and removes winners only while the deliberation is in progress', function (): void {
     $tabulator = Users::actor(Role::Tabulator);

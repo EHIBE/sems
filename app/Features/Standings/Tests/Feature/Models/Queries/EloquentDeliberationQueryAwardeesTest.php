@@ -26,8 +26,8 @@ function awardeesEdition(): array
     $speaker = AwardFactory::new()->forEvent($debate)->titled('Best Speaker')->tenths(0)->createOne();
     $archived = AwardFactory::new()->forEvent($debate)->titled('Best Anchor')->createOne();
     $removed = AwardFactory::new()->forEvent($debate)->titled('Best Thumbnail')->createOne();
-    AwardWinnerFactory::new()->forAward($debater, $deliberation, $team)->createOne(['winner_name' => 'Juan Dela Cruz', 'awarded_on' => '2026-12-17']);
-    AwardWinnerFactory::new()->forAward($speaker, $deliberation, $team)->createOne(['winner_name' => 'Maria Santos', 'awarded_on' => '2026-12-18']);
+    AwardWinnerFactory::new()->forAward($debater, $deliberation, $team)->createOne(['winner_names' => ['Juan Dela Cruz'], 'awarded_on' => '2026-12-17']);
+    AwardWinnerFactory::new()->forAward($speaker, $deliberation, $team)->createOne(['winner_names' => ['Maria Santos', 'Ana Reyes'], 'awarded_on' => '2026-12-18']);
     AwardWinnerFactory::new()->forAward($archived, $deliberation, $team)->createOne();
     $archived->update(['archived_at' => '2026-12-18 02:00:00', 'active_key' => null]);
     AwardWinnerFactory::new()->forAward($removed, $deliberation, $team)->createOne(['removed_at' => '2026-12-18 02:00:00', 'removed_by' => $deliberation->started_by, 'removal_reason' => 'Assigned to the wrong team.']);
@@ -48,8 +48,8 @@ it('lists the active winners of open awards newest first once finalized', functi
 
     $awardees = resolve(DeliberationQuery::class)->finalizedAwardees($editionId);
 
-    expect(array_map(static fn (AwardeeData $awardee): array => [$awardee->awardTitle, $awardee->eventName, $awardee->winnerName, $awardee->pointsTenths, $awardee->awardedOn], $awardees))->toBe([
-        ['Best Speaker', 'Debate', 'Maria Santos', 0, '2026-12-18'],
-        ['Best Debater', 'Debate', 'Juan Dela Cruz', 750, '2026-12-17'],
+    expect(array_map(static fn (AwardeeData $awardee): array => [$awardee->awardTitle, $awardee->eventName, $awardee->winnerNames, $awardee->pointsTenths, $awardee->awardedOn], $awardees))->toBe([
+        ['Best Speaker', 'Debate', ['Maria Santos', 'Ana Reyes'], 0, '2026-12-18'],
+        ['Best Debater', 'Debate', ['Juan Dela Cruz'], 750, '2026-12-17'],
     ]);
 });

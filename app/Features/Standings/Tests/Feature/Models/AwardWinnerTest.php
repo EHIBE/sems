@@ -14,7 +14,7 @@ it('never deletes an award winner one by one', function (): void {
 it('changes an award winner only by removing it once', function (): void {
     $winner = AwardWinnerFactory::new()->createOne();
 
-    expect(fn (): bool => $winner->update(['winner_name' => 'Someone Else']))->toThrow(ImmutableRecordException::class);
+    expect(fn (): bool => $winner->update(['winner_names' => ['Someone Else']]))->toThrow(ImmutableRecordException::class);
 
     $winner->refresh()->update(['removed_at' => '2026-12-14 02:00:00', 'removed_by' => $winner->recorded_by, 'removal_reason' => 'Assigned to the wrong debater.', 'active_key' => null]);
 
