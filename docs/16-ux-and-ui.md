@@ -612,14 +612,14 @@ The figure is a plain number in tenths with its label, never a colour alone, and
 
 ### Standings curtain (SEMS-56)
 
-COA hides the public standings for the final reveal and reveals them (D101 to D107). Only a user with `publicranking.curtain` (the tabulator role) sees the page.
+SSG hides the public standings for the final reveal and reveals them (D101 to D107, D141). Only a user with `publicranking.curtain` (the organizer role) sees the page. The tabulator panel has no such page since SEMS-68.
 
 | Screen | Layout |
 |---|---|
-| Public standings page (`/tabulator/public-standings`, Results group, after the Additions) | Subheading "Hide the public standings for the final reveal, then reveal them. Releases keep running behind the curtain." One callout with the state below |
+| Public standings page (`/organizer/public-standings`, Results group, after the Standings and before the Result monitor) | Subheading "Hide the public standings for the final reveal, then reveal them. Releases keep running behind the curtain." One callout with the state below |
 | Hide standings or Edit curtain (header action) | A modal "Hide the public standings" or "Edit the curtain": What the public sees (Curtain or Anonymous, each with a one-line description), Headline (3 to 80 characters, filled with "Standings are hidden for the final reveal" the first time), Message (optional, up to 500 characters, line breaks kept), Reveal automatically at (optional, Manila time, minutes only). Submit "Hide standings" or "Save curtain" |
 | Reveal now (header action, while hidden) | A confirmation modal "Reveal the standings of {edition}" naming the mode: "Now hidden in Curtain mode. Everyone sees the full current standings within a minute." Submit "Reveal now" |
-| Release status widget (publication and admin dashboards) | While hidden, a warning row first: "Public standings", "Hidden (Curtain)" or "Hidden (Anonymous)", and "Reveal at 14 Dec 2026, 16:00 Manila time." or "COA reveals them from the tabulator panel." followed by "Do not post the standings until they are revealed." |
+| Release status widget (publication and admin dashboards) | While hidden, a warning row first: "Public standings", "Hidden (Curtain)" or "Hidden (Anonymous)", and "Reveal at 14 Dec 2026, 16:00 Manila time." or "SSG reveals them from the organizer panel." (the organizer panel label) followed by "Do not post the standings until they are revealed." |
 
 | State | Look |
 |---|---|
