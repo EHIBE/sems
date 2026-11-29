@@ -12,6 +12,7 @@ use App\Features\PublicRanking\DTOs\SnapshotInput;
 use App\Features\PublicRanking\Models\PublishedSnapshot;
 use App\Features\PublicRanking\Models\Queries\StandingsCurtainQuery;
 use App\Features\PublicRanking\Models\StandingsCurtain;
+use App\Features\Standings\Contracts\DeliberationQuery;
 use App\Features\Standings\DTOs\StandingsData;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditEntryData;
@@ -30,6 +31,7 @@ final readonly class SnapshotPublisher
         private Branding $branding,
         private StandingsCurtainQuery $curtains,
         private TeamList $teams,
+        private DeliberationQuery $deliberations,
     ) {}
 
     public function store(
@@ -57,6 +59,7 @@ final readonly class SnapshotPublisher
             tabulatorLabel: $this->branding->panelLabel('tabulator'),
             curtain: $curtain instanceof StandingsCurtain ? $this->curtains->data($curtain) : null,
             logos: $this->logos(),
+            awards: $this->deliberations->finalizedAwardees($edition->id),
         ));
 
         $snapshot = PublishedSnapshot::query()->create([

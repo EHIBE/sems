@@ -7,6 +7,7 @@ namespace App\Features\PublicRanking\Actions\Engines;
 use App\Features\PublicRanking\DTOs\CurtainData;
 use App\Features\PublicRanking\DTOs\SnapshotInput;
 use App\Features\PublicRanking\Enums\CurtainMode;
+use App\Features\Standings\DTOs\AwardeeData;
 use App\Features\Standings\DTOs\EventRankData;
 use App\Features\Standings\DTOs\StandingEventData;
 use App\Features\Standings\DTOs\StandingRowData;
@@ -18,7 +19,8 @@ use App\Features\Standings\DTOs\StandingRowData;
  * @phpstan-type RecentLine array{event: string, category: string, ranks: list<RankLine>, released_at: string, corrected: bool, previous_ranks: list<RankLine>}
  * @phpstan-type HistoryLine array{day: string, points: list<array{code: string, points: float}>}
  * @phpstan-type CurtainLine array{mode: string, headline: string, message: string|null, reveal_at: string|null}
- * @phpstan-type SnapshotPayload array{schema_version: int, edition: array{id: int, name: string, year: int}, generated_at: string, version: int, final: bool, scoring_method?: string, standings: list<StandingLine>, recent: list<RecentLine>, history: list<HistoryLine>, notes: list<string>, curtain?: CurtainLine}
+ * @phpstan-type AwardLine array{award: string, event: string, code: string|null, name: string, points: float, awarded_on: string}
+ * @phpstan-type SnapshotPayload array{schema_version: int, edition: array{id: int, name: string, year: int}, generated_at: string, version: int, final: bool, scoring_method?: string, standings: list<StandingLine>, recent: list<RecentLine>, awards?: list<AwardLine>, history: list<HistoryLine>, notes: list<string>, curtain?: CurtainLine}
  */
 final readonly class SnapshotBuilder
 {
@@ -52,6 +54,7 @@ final readonly class SnapshotBuilder
             return $head + [
                 'standings' => array_values(array_map(fn (StandingRowData $row): array => $this->standing($row, $input->logos), $input->standings->rows)),
                 'recent' => $this->recent($input),
+            ] + $this->awards($input, withTeams: true) + [
                 'history' => $percentage ? [] : $this->history($input),
                 'notes' => $this->notes($input->standings->rows, $percentage ? self::PERCENTAGE_TIE_NOTE : self::TIE_NOTE, $input->tabulatorLabel),
             ];
@@ -60,6 +63,7 @@ final readonly class SnapshotBuilder
         return $head + [
             'standings' => $curtain->mode === CurtainMode::Anonymous ? $this->anonymous($input->standings->rows) : [],
             'recent' => $this->recent($input),
+        ] + ($curtain->mode === CurtainMode::Anonymous ? $this->awards($input, withTeams: false) : []) + [
             'history' => [],
             'notes' => [],
             'curtain' => [
@@ -148,6 +152,29 @@ final readonly class SnapshotBuilder
             fn (StandingEventData $event): array => $this->recentLine($event, $input),
             array_slice($released, 0, max(0, $input->recentLimit)),
         );
+    }
+
+    /**
+     * The key stays out of the document while there is no awardee, so a document without awards is as before.
+     *
+     * @return array{awards?: list<AwardLine>}
+     */
+    private function awards(SnapshotInput $input, bool $withTeams): array
+    {
+        if ($input->awards === []) {
+            return [];
+        }
+
+        $codes = array_column(array_map(static fn (StandingRowData $row): array => [$row->teamId, $row->teamCode], $input->standings->rows), 1, 0);
+
+        return ['awards' => array_map(static fn (AwardeeData $awardee): array => [
+            'award' => $awardee->awardTitle,
+            'event' => $awardee->eventName,
+            'code' => $withTeams ? ($codes[$awardee->teamId] ?? null) : null,
+            'name' => $awardee->winnerName,
+            'points' => $awardee->pointsTenths / 10.0,
+            'awarded_on' => $awardee->awardedOn,
+        ], $input->awards)];
     }
 
     /**

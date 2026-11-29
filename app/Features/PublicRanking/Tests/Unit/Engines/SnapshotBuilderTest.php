@@ -11,6 +11,7 @@ use App\Features\PublicRanking\Tests\Support\FixtureStandings;
 use App\Features\PublicRanking\Tests\Support\PayloadKeys;
 use App\Features\Scoring\Enums\EntryStatus;
 use App\Features\Scoring\Enums\Medal;
+use App\Features\Standings\DTOs\AwardeeData;
 use App\Features\Standings\DTOs\EventPointsLineData;
 use App\Features\Standings\DTOs\StandingEventData;
 use App\Features\Standings\DTOs\StandingRowData;
@@ -544,4 +545,43 @@ it('keeps the overall score in anonymous standings of a percentage-based edition
     expect($payload['scoring_method'] ?? null)->toBe('percentage')
         ->and(array_column($payload['standings'], 'score_percent'))->toBe([50.0, 43.75])
         ->and(array_map(fn (array $line): mixed => $line['team'], $payload['standings']))->toBe([null, null]);
+});
+
+/**
+ * @return list<AwardeeData>
+ */
+function snapshotAwardees(): array
+{
+    return [
+        new AwardeeData('Best Speaker', 'Debate', 2, '<b>Maria</b> Santos', 0, '2026-12-14'),
+        new AwardeeData('Best Debater', 'Debate', 1, 'Juan Dela Cruz', 750, '2026-12-13'),
+    ];
+}
+
+it('lists the finalized awardees after the recent results with the team code and the points', function (): void {
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input(curtainStandings(), awards: snapshotAwardees()));
+
+    expect(array_keys($payload))->toBe(['schema_version', 'edition', 'generated_at', 'version', 'final', 'standings', 'recent', 'awards', 'history', 'notes'])
+        ->and($payload['awards'] ?? null)->toBe([
+            ['award' => 'Best Speaker', 'event' => 'Debate', 'code' => 'CEAT', 'name' => '<b>Maria</b> Santos', 'points' => 0.0, 'awarded_on' => '2026-12-14'],
+            ['award' => 'Best Debater', 'event' => 'Debate', 'code' => 'BC', 'name' => 'Juan Dela Cruz', 'points' => 75.0, 'awarded_on' => '2026-12-13'],
+        ])
+        ->and(PayloadKeys::violations($payload))->toBe([]);
+});
+
+it('leaves the awards key out while there is no awardee, so the document is as before', function (): void {
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input(curtainStandings()));
+
+    expect($payload)->not->toHaveKey('awards');
+});
+
+it('hides every awardee behind the curtain and every team behind the anonymous mode', function (): void {
+    $curtained = new SnapshotBuilder()->execute(FixtureStandings::input(curtainStandings(), curtain: new CurtainData(CurtainMode::Curtain, 'Results at the closing programme'), awards: snapshotAwardees()));
+    $anonymous = new SnapshotBuilder()->execute(FixtureStandings::input(curtainStandings(), curtain: new CurtainData(CurtainMode::Anonymous, 'Who leads?'), awards: snapshotAwardees()));
+
+    expect($curtained)->not->toHaveKey('awards')
+        ->and(new SnapshotJson()->encode($curtained))->not->toContain('Juan Dela Cruz')
+        ->and(array_column($anonymous['awards'] ?? [], 'code'))->toBe([null, null])
+        ->and(array_column($anonymous['awards'] ?? [], 'name'))->toBe(['<b>Maria</b> Santos', 'Juan Dela Cruz'])
+        ->and(PayloadKeys::violations($anonymous))->toBe([]);
 });

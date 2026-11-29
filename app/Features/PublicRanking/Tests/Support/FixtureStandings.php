@@ -10,6 +10,7 @@ use App\Features\Editions\Enums\EditionStatus;
 use App\Features\Editions\Enums\OverallScoringMethod;
 use App\Features\PublicRanking\DTOs\CurtainData;
 use App\Features\PublicRanking\DTOs\SnapshotInput;
+use App\Features\Standings\DTOs\AwardeeData;
 use App\Features\Standings\DTOs\EventRankData;
 use App\Features\Standings\DTOs\StandingEventData;
 use App\Features\Standings\DTOs\StandingRowData;
@@ -123,6 +124,9 @@ final class FixtureStandings
         );
     }
 
+    /**
+     * @param  list<AwardeeData>  $awards
+     */
     public static function input(
         StandingsData $standings,
         string $generatedAt = '2026-12-14 08:05:00',
@@ -131,6 +135,7 @@ final class FixtureStandings
         int $recentLimit = 20,
         int $noteHours = 24,
         ?CurtainData $curtain = null,
+        array $awards = [],
     ): SnapshotInput {
         return new SnapshotInput(
             standings: $standings,
@@ -143,6 +148,7 @@ final class FixtureStandings
             timezone: 'Asia/Manila',
             tabulatorLabel: 'COA',
             curtain: $curtain,
+            awards: $awards,
         );
     }
 
