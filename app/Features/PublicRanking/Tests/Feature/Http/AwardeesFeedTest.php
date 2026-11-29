@@ -27,7 +27,7 @@ function feedWithAwardee(DeliberationStatus $status): void
     $world = PublicRankingWorld::activeReal();
     $deliberation = DeliberationFactory::new()->createOne(['edition_id' => $world->editionId, 'status' => $status]);
     $award = AwardFactory::new()->forEvent(EventFactory::new()->forEdition($world->editionId)->createOne(['name' => 'Debate']))->titled('Best Debater')->tenths(750)->createOne();
-    AwardWinnerFactory::new()->forAward($award, $deliberation, $world->teamId('SHS'))->createOne(['winner_name' => 'Juan Dela Cruz', 'awarded_on' => '2026-12-14']);
+    AwardWinnerFactory::new()->forAward($award, $deliberation, $world->teamId('SHS'))->createOne(['winner_names' => ['Juan Dela Cruz'], 'awarded_on' => '2026-12-14']);
 
     Releases::afterReleasing($world);
 }

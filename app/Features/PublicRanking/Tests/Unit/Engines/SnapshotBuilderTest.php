@@ -553,8 +553,9 @@ it('keeps the overall score in anonymous standings of a percentage-based edition
 function snapshotAwardees(): array
 {
     return [
-        new AwardeeData('Best Speaker', 'Debate', 2, '<b>Maria</b> Santos', 0, '2026-12-14'),
-        new AwardeeData('Best Debater', 'Debate', 1, 'Juan Dela Cruz', 750, '2026-12-13'),
+        new AwardeeData('Best Speaker', 'Debate', 2, ['<b>Maria</b> Santos', 'Ana Reyes'], 0, '2026-12-14'),
+        new AwardeeData('Best Debater', 'Debate', 1, ['Juan Dela Cruz'], 750, '2026-12-13'),
+        new AwardeeData('Best Float', 'Parade', 1, [], 0, '2026-12-12'),
     ];
 }
 
@@ -563,8 +564,9 @@ it('lists the finalized awardees after the recent results with the team code and
 
     expect(array_keys($payload))->toBe(['schema_version', 'edition', 'generated_at', 'version', 'final', 'standings', 'recent', 'awards', 'history', 'notes'])
         ->and($payload['awards'] ?? null)->toBe([
-            ['award' => 'Best Speaker', 'event' => 'Debate', 'code' => 'CEAT', 'name' => '<b>Maria</b> Santos', 'points' => 0.0, 'awarded_on' => '2026-12-14'],
+            ['award' => 'Best Speaker', 'event' => 'Debate', 'code' => 'CEAT', 'name' => '<b>Maria</b> Santos, Ana Reyes', 'points' => 0.0, 'awarded_on' => '2026-12-14'],
             ['award' => 'Best Debater', 'event' => 'Debate', 'code' => 'BC', 'name' => 'Juan Dela Cruz', 'points' => 75.0, 'awarded_on' => '2026-12-13'],
+            ['award' => 'Best Float', 'event' => 'Parade', 'code' => 'BC', 'name' => null, 'points' => 0.0, 'awarded_on' => '2026-12-12'],
         ])
         ->and(PayloadKeys::violations($payload))->toBe([]);
 });
@@ -581,7 +583,7 @@ it('hides every awardee behind the curtain and every team behind the anonymous m
 
     expect($curtained)->not->toHaveKey('awards')
         ->and(new SnapshotJson()->encode($curtained))->not->toContain('Juan Dela Cruz')
-        ->and(array_column($anonymous['awards'] ?? [], 'code'))->toBe([null, null])
-        ->and(array_column($anonymous['awards'] ?? [], 'name'))->toBe(['<b>Maria</b> Santos', 'Juan Dela Cruz'])
+        ->and(array_column($anonymous['awards'] ?? [], 'code'))->toBe([null, null, null])
+        ->and(array_column($anonymous['awards'] ?? [], 'name'))->toBe(['<b>Maria</b> Santos, Ana Reyes', 'Juan Dela Cruz', null])
         ->and(PayloadKeys::violations($anonymous))->toBe([]);
 });
