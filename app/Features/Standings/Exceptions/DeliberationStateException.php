@@ -44,6 +44,21 @@ final class DeliberationStateException extends ProblemException
         return new self('The final deliberation is finalized. Its additions can no longer change.', ['rule' => 'finalized', 'edition_id' => $editionId]);
     }
 
+    public static function awardLocked(string $title): self
+    {
+        return new self("{$title} has a winner, or its final deliberation is finalized or its edition closed, so it can no longer change.", ['rule' => 'award_locked']);
+    }
+
+    public static function awardsFinalized(int $editionId): self
+    {
+        return new self('The final deliberation is finalized. Its awards can no longer change.', ['rule' => 'finalized', 'edition_id' => $editionId]);
+    }
+
+    public static function awardWinnersClosed(int $editionId): self
+    {
+        return new self('Award winners are assigned or removed only while the final deliberation is in progress.', ['rule' => 'award_winners_closed', 'edition_id' => $editionId]);
+    }
+
     /**
      * @param  list<string>  $breaches
      */
