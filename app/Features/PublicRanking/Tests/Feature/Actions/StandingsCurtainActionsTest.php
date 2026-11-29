@@ -55,7 +55,7 @@ it('hides the public standings behind a curtain as a new snapshot version withou
     Releases::afterReleasing($world);
     Event::fake([ReleaseCompleted::class]);
 
-    $changed = hide(Releases::staff('tabulator'), curtainOf(revealAt: FixtureStandings::at('2026-12-14 09:00:00')));
+    $changed = hide(Releases::staff('organizer'), curtainOf(revealAt: FixtureStandings::at('2026-12-14 09:00:00')));
     $payload = Releases::latestPayload();
 
     expect($changed)->toBeTrue()
@@ -99,7 +99,7 @@ it('keeps ranks and points but hides every team in anonymous mode', function ():
     $world = PublicRankingWorld::activeReal();
     Releases::afterReleasing($world);
 
-    hide(Releases::staff('tabulator'), curtainOf(CurtainMode::Anonymous));
+    hide(Releases::staff('organizer'), curtainOf(CurtainMode::Anonymous));
     $payload = Releases::latestPayload();
     $standings = is_array($payload['standings']) ? $payload['standings'] : [];
 
@@ -113,10 +113,10 @@ it('stores nothing new when the curtain is saved again with the same values', fu
     SnapshotPath::fresh();
     FrozenClock::at('2026-12-14 08:00:00');
     Releases::afterReleasing(PublicRankingWorld::activeReal());
-    $tabulator = Releases::staff('tabulator');
-    hide($tabulator, curtainOf());
+    $organizer = Releases::staff('organizer');
+    hide($organizer, curtainOf());
 
-    expect(hide($tabulator, curtainOf()))->toBeFalse()
+    expect(hide($organizer, curtainOf()))->toBeFalse()
         ->and(Releases::snapshotCount())->toBe(2)
         ->and(AuditRows::all('standings.hidden'))->toHaveCount(1)
         ->and(AuditRows::all('standings.curtain_updated'))->toBe([]);
@@ -126,10 +126,10 @@ it('stores a new version and records the old and new values when the curtain is 
     SnapshotPath::fresh();
     FrozenClock::at('2026-12-14 08:00:00');
     Releases::afterReleasing(PublicRankingWorld::activeReal());
-    $tabulator = Releases::staff('tabulator');
-    hide($tabulator, curtainOf());
+    $organizer = Releases::staff('organizer');
+    hide($organizer, curtainOf());
 
-    hide($tabulator, curtainOf(CurtainMode::Anonymous, 'Who leads?', null));
+    hide($organizer, curtainOf(CurtainMode::Anonymous, 'Who leads?', null));
     $updated = AuditRows::all('standings.curtain_updated');
 
     expect(Releases::latestPayload()['version'])->toBe(3)
@@ -145,7 +145,7 @@ it('keeps a release masked while the standings are hidden', function (): void {
     FrozenClock::at('2026-12-14 08:00:00');
     $world = PublicRankingWorld::activeReal();
     Releases::afterReleasing($world);
-    hide(Releases::staff('tabulator'), curtainOf());
+    hide(Releases::staff('organizer'), curtainOf());
     $world->approve($world->event('Chess'), ['CEAT', 'BC', 'CEAS', 'SHS', 'CHS'], FixtureStandings::at('2026-12-14 07:30:00'));
 
     Releases::run();
@@ -166,9 +166,9 @@ it('keeps the final snapshot of a closed edition behind the curtain until the re
     Releases::run();
     $clock->advanceSeconds(60);
 
-    hide(Releases::staff('tabulator'), curtainOf());
+    hide(Releases::staff('organizer'), curtainOf());
     $hidden = Releases::latestPayload();
-    reveal(Releases::staff('tabulator'));
+    reveal(Releases::staff('organizer'));
     $revealed = Releases::latestPayload();
 
     expect($hidden['final'])->toBeTrue()
@@ -183,7 +183,7 @@ it('applies a curtain saved before the first release to that release', function 
     FrozenClock::at('2026-12-14 08:00:00');
     $world = PublicRankingWorld::activeReal();
 
-    expect(hide(Releases::staff('tabulator'), curtainOf()))->toBeTrue()
+    expect(hide(Releases::staff('organizer'), curtainOf()))->toBeTrue()
         ->and(Releases::snapshotCount())->toBe(0);
 
     Releases::afterReleasing($world);
@@ -192,16 +192,16 @@ it('applies a curtain saved before the first release to that release', function 
         ->and(data_get(Releases::latestPayload(), 'curtain.headline'))->toBe('Results at the closing programme');
 });
 
-it('reveals the full standings at once when the tabulator reveals now', function (): void {
+it('reveals the full standings at once when the organizer reveals now', function (): void {
     $path = SnapshotPath::fresh();
     FrozenClock::at('2026-12-14 08:00:00');
     $world = PublicRankingWorld::activeReal();
     Releases::afterReleasing($world);
     $shown = Releases::latestPayload();
-    $tabulator = Releases::staff('tabulator');
-    hide($tabulator, curtainOf());
+    $organizer = Releases::staff('organizer');
+    hide($organizer, curtainOf());
 
-    expect(reveal($tabulator))->toBeTrue();
+    expect(reveal($organizer))->toBeTrue();
 
     $payload = Releases::latestPayload();
     $revealed = AuditRows::all('standings.revealed');
@@ -223,7 +223,7 @@ it('refuses to reveal standings that are already shown', function (): void {
     FrozenClock::at('2026-12-14 08:00:00');
     Releases::afterReleasing(PublicRankingWorld::activeReal());
 
-    Thrown::by(static fn (): bool => reveal(Releases::staff('tabulator')), CurtainNotAllowedException::class);
+    Thrown::by(static fn (): bool => reveal(Releases::staff('organizer')), CurtainNotAllowedException::class);
 
     expect(Releases::snapshotCount())->toBe(1);
 });
@@ -232,7 +232,7 @@ it('lets the system reveal only once the scheduled reveal time has passed', func
     SnapshotPath::fresh();
     $clock = FrozenClock::at('2026-12-14 08:00:00');
     Releases::afterReleasing(PublicRankingWorld::activeReal());
-    hide(Releases::staff('tabulator'), curtainOf(revealAt: FixtureStandings::at('2026-12-14 09:00:00')));
+    hide(Releases::staff('organizer'), curtainOf(revealAt: FixtureStandings::at('2026-12-14 09:00:00')));
 
     expect(reveal(ActorData::system()))->toBeFalse()
         ->and(StandingsCurtain::query()->count())->toBe(1);
@@ -248,13 +248,13 @@ it('never lets the system reveal a curtain without a reveal time', function (): 
     SnapshotPath::fresh();
     FrozenClock::at('2026-12-14 08:00:00');
     Releases::afterReleasing(PublicRankingWorld::activeReal());
-    hide(Releases::staff('tabulator'), curtainOf());
+    hide(Releases::staff('organizer'), curtainOf());
 
     expect(reveal(ActorData::system()))->toBeFalse()
         ->and(Releases::latestPayload()['standings'])->toBe([]);
 });
 
-it('refuses everyone but the tabulator on a hide and audits the refusal', function (string $who): void {
+it('refuses everyone but the organizer on a hide and audits the refusal', function (string $who): void {
     FrozenClock::at('2026-12-14 08:00:00');
     Releases::afterReleasing(PublicRankingWorld::activeReal());
     $actor = $who === 'system' ? ActorData::system() : Releases::staff($who);
@@ -264,24 +264,24 @@ it('refuses everyone but the tabulator on a hide and audits the refusal', functi
     expect(StandingsCurtain::query()->count())->toBe(0)
         ->and(Releases::snapshotCount())->toBe(1)
         ->and(AuditRows::all('auth.denied')[0] ?? null)->toMatchArray(['subject_type' => 'standings_curtain', 'reason' => 'publicranking.curtain']);
-})->with(['organizer', 'publication', 'admin', 'volunteer', 'system']);
+})->with(['tabulator', 'publication', 'admin', 'volunteer', 'system']);
 
-it('refuses everyone but the tabulator and the system on a reveal and audits the refusal', function (string $who): void {
+it('refuses everyone but the organizer and the system on a reveal and audits the refusal', function (string $who): void {
     FrozenClock::at('2026-12-14 08:00:00');
     Releases::afterReleasing(PublicRankingWorld::activeReal());
-    hide(Releases::staff('tabulator'), curtainOf());
+    hide(Releases::staff('organizer'), curtainOf());
 
     Thrown::by(static fn (): bool => reveal(Releases::staff($who)), ForbiddenException::class);
 
     expect(StandingsCurtain::query()->count())->toBe(1)
         ->and(AuditRows::all('auth.denied')[0] ?? null)->toMatchArray(['subject_type' => 'standings_curtain', 'reason' => 'publicranking.reveal']);
-})->with(['organizer', 'publication', 'admin', 'volunteer']);
+})->with(['tabulator', 'publication', 'admin', 'volunteer']);
 
 it('refuses a curtain with an invalid headline, message or reveal time and stores nothing', function (CurtainData $curtain, string $field): void {
     FrozenClock::at('2026-12-14 08:00:00');
     Releases::afterReleasing(PublicRankingWorld::activeReal());
 
-    $refusal = Thrown::by(static fn (): bool => hide(Releases::staff('tabulator'), $curtain), InvalidCurtainException::class);
+    $refusal = Thrown::by(static fn (): bool => hide(Releases::staff('organizer'), $curtain), InvalidCurtainException::class);
 
     expect($refusal->problemExtensions())->toBe(['field' => $field])
         ->and(StandingsCurtain::query()->count())->toBe(0)
@@ -301,14 +301,14 @@ it('accepts a 500 character message with line breaks and an 80 character headlin
     FrozenClock::at('2026-12-14 08:00:00');
     Releases::afterReleasing(PublicRankingWorld::activeReal());
 
-    expect(hide(Releases::staff('tabulator'), curtainOf(headline: str_repeat('a', 80), message: str_repeat("ab\n", 166).'ab')))->toBeTrue();
+    expect(hide(Releases::staff('organizer'), curtainOf(headline: str_repeat('a', 80), message: str_repeat("ab\n", 166).'ab')))->toBeTrue();
 });
 
 it('refuses a curtain when only a rehearsal edition exists', function (): void {
     FrozenClock::at('2026-12-14 08:00:00');
     PublicRankingWorld::activeRehearsal();
 
-    Thrown::by(static fn (): bool => hide(Releases::staff('tabulator'), curtainOf()), CurtainNotAllowedException::class);
+    Thrown::by(static fn (): bool => hide(Releases::staff('organizer'), curtainOf()), CurtainNotAllowedException::class);
 
     expect(StandingsCurtain::query()->count())->toBe(0);
 });
@@ -318,10 +318,10 @@ it('rolls back the curtain and its snapshot version when the audit row cannot be
     FrozenClock::at('2026-12-14 08:00:00');
     Releases::afterReleasing(PublicRankingWorld::activeReal());
     $before = file_get_contents($path);
-    $tabulator = Releases::staff('tabulator');
+    $organizer = Releases::staff('organizer');
     app()->instance(AuditRecorder::class, new FailingAuditRecorder);
 
-    Thrown::by(static fn (): bool => hide($tabulator, curtainOf()), RuntimeException::class);
+    Thrown::by(static fn (): bool => hide($organizer, curtainOf()), RuntimeException::class);
 
     expect(StandingsCurtain::query()->count())->toBe(0)
         ->and(Releases::snapshotCount())->toBe(1)
@@ -332,11 +332,11 @@ it('withdraws the old file when the masked file cannot be written, so the board 
     $path = SnapshotPath::fresh();
     FrozenClock::at('2026-12-14 08:00:00');
     Releases::afterReleasing(PublicRankingWorld::activeReal());
-    $tabulator = Releases::staff('tabulator');
+    $organizer = Releases::staff('organizer');
     Releases::failingFile();
     Exceptions::fake();
 
-    hide($tabulator, curtainOf());
+    hide($organizer, curtainOf());
 
     Exceptions::assertReported(SnapshotWriteException::class);
     expect(file_exists($path))->toBeFalse()

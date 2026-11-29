@@ -535,12 +535,12 @@ final class AccessMatrix
             ),
             MatrixRow::ability(
                 'publicranking.curtain',
-                ['tabulator'],
+                ['organizer'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('curtain', PublishedSnapshot::class),
             ),
             MatrixRow::ability(
                 'publicranking.reveal',
-                ['tabulator'],
+                ['organizer'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('reveal', PublishedSnapshot::class),
             ),
             MatrixRow::ability(
