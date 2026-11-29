@@ -6,6 +6,7 @@ namespace App\Features\Scoring\Exceptions;
 
 use App\Shared\Core\Problems\ProblemException;
 use App\Shared\Core\Problems\ProblemType;
+use Illuminate\Database\UniqueConstraintViolationException;
 
 final class InvalidBracketException extends ProblemException
 {
@@ -39,6 +40,11 @@ final class InvalidBracketException extends ProblemException
     public static function hasResults(string $eventName): self
     {
         return new self("{$eventName} already has results. Its bracket can no longer be rebuilt.", ['field' => 'event_id']);
+    }
+
+    public static function rebuiltMeanwhile(string $eventName, UniqueConstraintViolationException $previous): self
+    {
+        return new self("The bracket of {$eventName} was just built by someone else. Reload the page to see it.", ['field' => 'event_id'], $previous);
     }
 
     public static function structureLocked(int $roundId): self
