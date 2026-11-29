@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Scoring\Actions;
 
+use App\Features\Scoring\Exceptions\InvalidBracketException;
 use App\Features\Scoring\Models\Round;
 use App\Features\Scoring\Policies\RoundAccess;
 use App\Features\Scoring\Support\CurrentEditionGuard;
@@ -47,6 +48,11 @@ final readonly class DeleteRoundAction
     private function delete(ActorData $actor, int $roundId): void
     {
         $round = Round::query()->lockForUpdate()->findOrFail($roundId);
+
+        if ($round->bracket !== null) {
+            throw InvalidBracketException::structureLocked($round->id);
+        }
+
         $event = $this->currentEdition->currentEvent($round->event_id);
         $before = $round->auditValues();
 
