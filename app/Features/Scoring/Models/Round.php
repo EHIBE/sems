@@ -6,6 +6,7 @@ namespace App\Features\Scoring\Models;
 
 use App\Features\Scoring\DTOs\RoundData;
 use App\Features\Scoring\DTOs\RoundSideData;
+use App\Features\Scoring\Enums\BracketSide;
 use App\Features\Scoring\Enums\RoundFormat;
 use App\Features\Scoring\Enums\RoundKind;
 use App\Features\Scoring\Models\Traits\Forms\RoundFormTrait;
@@ -25,6 +26,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $sequence
  * @property RoundKind $kind
  * @property RoundFormat $format
+ * @property BracketSide|null $bracket
+ * @property int|null $bracket_round
+ * @property int|null $bracket_position
+ * @property bool $is_conditional
  * @property int|null $venue_id
  * @property CarbonImmutable|null $starts_at
  * @property CarbonImmutable|null $ends_at
@@ -40,7 +45,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @mixin \Eloquent
  */
-#[Fillable(['event_id', 'name', 'sequence', 'kind', 'entry_order', 'format', 'venue_id', 'starts_at', 'ends_at', 'day_number'])]
+#[Fillable(['event_id', 'name', 'sequence', 'kind', 'entry_order', 'format', 'bracket', 'bracket_round', 'bracket_position', 'is_conditional', 'venue_id', 'starts_at', 'ends_at', 'day_number'])]
 final class Round extends Model
 {
     /** @use HasFactory<RoundFactory> */
@@ -48,6 +53,16 @@ final class Round extends Model
 
     use RoundFormTrait;
     use RoundTableTrait;
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'bracket' => null,
+        'bracket_round' => null,
+        'bracket_position' => null,
+        'is_conditional' => false,
+    ];
 
     protected static function newFactory(): RoundFactory
     {
@@ -78,6 +93,10 @@ final class Round extends Model
             endsAt: $this->ends_at,
             dayNumber: $this->day_number === null ? null : (string) $this->day_number,
             sides: $this->relationLoaded('sides') ? array_values($this->sides->map(fn (RoundSide $side): RoundSideData => $side->toData())->all()) : [],
+            bracket: $this->bracket,
+            bracketRound: $this->bracket_round,
+            bracketPosition: $this->bracket_position,
+            isConditional: $this->is_conditional,
         );
     }
 
@@ -142,6 +161,10 @@ final class Round extends Model
             'official_version_id' => 'integer',
             'entry_order' => 'array',
             'format' => RoundFormat::class,
+            'bracket' => BracketSide::class,
+            'bracket_round' => 'integer',
+            'bracket_position' => 'integer',
+            'is_conditional' => 'boolean',
             'venue_id' => 'integer',
             'starts_at' => 'immutable_datetime',
             'ends_at' => 'immutable_datetime',

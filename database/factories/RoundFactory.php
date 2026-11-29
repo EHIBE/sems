@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
+use App\Features\Scoring\Enums\BracketSide;
 use App\Features\Scoring\Enums\RoundFormat;
 use App\Features\Scoring\Enums\RoundKind;
 use App\Features\Scoring\Models\Round;
@@ -63,6 +64,17 @@ final class RoundFactory extends Factory
     public function match(): static
     {
         return $this->state(fn (array $attributes): array => ['format' => RoundFormat::Match]);
+    }
+
+    public function inBracket(BracketSide $bracket, int $bracketRound, int $bracketPosition, bool $isConditional = false): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'format' => RoundFormat::Match,
+            'bracket' => $bracket,
+            'bracket_round' => $bracketRound,
+            'bracket_position' => $bracketPosition,
+            'is_conditional' => $isConditional,
+        ]);
     }
 
     public function scheduled(CarbonImmutable $startsAt, ?CarbonImmutable $endsAt = null, ?string $dayNumber = null, ?int $venueId = null): static
