@@ -30,7 +30,7 @@ afterEach(function (): void {
 
 function hideOverHttp(CurtainMode $mode): void
 {
-    resolve(HideStandingsAction::class)->execute(Releases::staff('tabulator'), new CurtainData($mode, 'Results at the closing programme', '<b>Covered Court 1</b>'));
+    resolve(HideStandingsAction::class)->execute(Releases::staff('organizer'), new CurtainData($mode, 'Results at the closing programme', '<b>Covered Court 1</b>'));
 }
 
 /**
@@ -78,7 +78,7 @@ it('changes the entity tag on every hide and reveal so open pages pick the chang
     hideOverHttp(CurtainMode::Curtain);
     $hidden = get(route('board.standings'))->headers->get('ETag');
 
-    resolve(RevealStandingsAction::class)->execute(Releases::staff('tabulator'));
+    resolve(RevealStandingsAction::class)->execute(Releases::staff('organizer'));
     $revealed = get(route('board.standings'));
 
     expect($hidden)->toMatch('/^"v2-/')
