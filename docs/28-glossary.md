@@ -97,7 +97,9 @@ The system names its roles generically (D55). The NDDU deployment labels them wi
 | Raw points | The points a team earned for its place in an event, from the points table. Deductions never change them |
 | Adjusted points | Raw points less the active deductions. They feed the team total, category points and the overall score: in Projected while in deliberation, in every view once finalized (D81, D82). They can go below zero after a reopen |
 | Addition | Points COA adds to one team's total for a special award or a daily ranking that SSG decided, in tenths greater than 0, with a title and the day it counts in (D87, D91). It adds to the total and the `accumulated` order only, never to event points, category points, places, medals or tie decisions (D90). It is removed softly with a reason, never edited. Not a correction |
-| Special award | An addition for a recognition such as Best Debater or Best Speaker, often linked to the event it was won in. Several stack for one team |
+| Special award | An addition for a recognition such as Best Debater or Best Speaker, often linked to the event it was won in. Several stack for one team. Since SEMS-69 a one-winner special award of an event is set up as an award |
+| Award | An award SSG sets up for one event, such as Best Debater for Debate, with the points its winner's team gets, from 0 to 10,000 (D142). It has one winner at most |
+| Award winner | The team and the individual's name COA assigns to an award in the final deliberation (D144). With points it is recorded as an addition linked to the award, so the points go to the team total only. The name is public after Finalize (D143) |
 | Daily ranking | Additions recorded together for one title and day, one per team with a place and points, for example War on Waste (D92). Teams may tie |
 | War on Waste (WOW) | The end-of-day SSG ranking of the teams by how clean their quarters are, recorded as a daily ranking |
 | Additions figure | A team's active additions shown apart from its adjusted points: the Additions row on the consolidation board and the Additions column on the standings page |
