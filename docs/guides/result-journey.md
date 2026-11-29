@@ -62,7 +62,7 @@ Nothing is ever overwritten. Every version and every decision is kept with who d
 - Results on the schedule page. `/schedule` shows when and where events are played and the teams entered, never an unreleased result.
 - Deduction reasons, or who recorded a deduction.
 - Addition titles, notes and places, or who recorded an addition.
-- While COA hides the standings for the final reveal: the team lanes (or, in Anonymous mode, which team holds each place), the race chart and the tie notes. Results still pass every step above and are released behind the curtain, so the reveal shows the full current standings at once.
+- While SSG hides the standings for the final reveal: the team lanes (or, in Anonymous mode, which team holds each place), the race chart and the tie notes. Results still pass every step above and are released behind the curtain, so the reveal shows the full current standings at once.
 - Names of volunteers or judges, judge scores, photos, or any personal data. The public page shows departments, points and, in a percentage edition, the overall score only. The per-category breakdown stays on the staff screens.
 
 ## The states, for the curious

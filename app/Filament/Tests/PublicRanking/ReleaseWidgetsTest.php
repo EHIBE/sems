@@ -18,6 +18,7 @@ use App\Filament\Publication\Widgets\ReleaseStatusWidget as PublicationReleaseSt
 use App\Filament\Publication\Widgets\UpcomingReleasesWidget as PublicationUpcomingReleasesWidget;
 use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\Role;
+use App\Shared\Settings\BrandingLabel;
 use Database\Factories\UserFactory;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\DB;
@@ -328,7 +329,7 @@ it('warns the publication staff not to post the standings while they are hidden'
     $world = PublicRankingWorld::activeReal();
     Releases::afterReleasing($world);
     resolve(HideStandingsAction::class)->execute(
-        Releases::staff('tabulator'),
+        Releases::staff('organizer'),
         new CurtainData(CurtainMode::Anonymous, 'Who leads?', null, FixtureStandings::at('2026-12-14 08:30:00')),
     );
 
@@ -336,6 +337,15 @@ it('warns the publication staff not to post the standings while they are hidden'
         ->assertSee('Public standings')
         ->assertSee('Hidden (Anonymous)')
         ->assertSee('Reveal at 14 Dec 2026, 16:30 Manila time. Do not post the standings until they are revealed.');
+});
+
+it('names the organizer as the one who reveals a curtain without a reveal time', function (): void {
+    releaseWidgetSignIn(Role::Publication, 'publication');
+    Releases::afterReleasing(PublicRankingWorld::activeReal());
+    resolve(HideStandingsAction::class)->execute(Releases::staff('organizer'), new CurtainData(CurtainMode::Curtain, 'Results soon'));
+
+    releaseWidget(PublicationReleaseStatusWidget::class)
+        ->assertSee(BrandingLabel::organizer().' reveals them from the organizer panel. Do not post the standings until they are revealed.');
 });
 
 it('says nothing about a curtain while the standings are shown', function (): void {

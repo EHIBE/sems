@@ -32,7 +32,7 @@ Most tables have an **Export** button at the top right. Choose CSV, Excel or PDF
 - The public page shows a result only after the release delay. Your post may come first. That is intended.
 - A result marked **Not published** in the **Publication** column was verified but held back by the tabulator. Do not post it. Its copied summary ends with "Not for publication."
 - When COA reopens and corrects a result, the public page shows a **Corrected** tag. Post the correction the same way.
-- When the **Release status** shows **Public standings: Hidden**, COA is keeping the standings for the final reveal. Do not post the standings or who leads until they are revealed. The status shows the reveal time when COA set one.
+- When the **Release status** shows **Public standings: Hidden**, SSG is keeping the standings for the final reveal. Do not post the standings or who leads until they are revealed. The status shows the reveal time when SSG set one.
 
 ## Reading the standings
 

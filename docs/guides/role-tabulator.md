@@ -20,7 +20,6 @@ Sign in at `/tabulator` with the email and password JPG gave you. Leave **Rememb
 | Results | **Consolidation board** | Every scored event in one table, like the COA summary sheet: its status (judging progress, submitted, approved, locked), each team's place and points, a total per category and the overall standing. Official and Projected tabs. **Judge totals** shows each judge's scores and total for a judged event, with missing scores marked. It refreshes every 10 seconds. The final deliberation controls are here too |
 | Results | **Standings** | Official and projected standings, with an **Additions** column and the additions by day in **Breakdown**. Record a tie decision, or recompute |
 | Results | **Additions** | Special awards and daily rankings. Record, remove and export them |
-| Results | **Public standings** | Hide the public standings for the final reveal (Curtain or Anonymous), edit the curtain, and reveal them |
 | Events | **Events** | Read only, with a **Days** column, except the **Volunteers** tab. There **Assign volunteers** picks a volunteer, any number of rounds, and **Primary**. Leave the rounds empty to assign the whole event: that covers the final ranking only, not the rounds. Each round and the whole event has at most one primary. The **Covers** column shows what each row covers |
 | Judging | **Judging progress** | Which judges have locked. Unlock a judge's round, or enter a missing judge's scores from the paper tally |
 | Judging | **Unlock requests** | Requests from SSG to unlock a judge. Approve or decline |
@@ -79,17 +78,6 @@ SSG decides special awards (for example Best Debater) and the end-of-day War on 
 4. A wrong addition cannot be edited. Choose **Remove** on its row, say why (10 to 500 characters), and record it again.
 
 You can record additions while the edition is active, before and during the final deliberation. Finalize freezes them, and the page then shows "Additions are frozen". They count in the official standings at once, and on the public page from the next release, as totals only. The Finalize list shows the active additions too.
-
-## Hiding the standings for the final reveal
-
-During the final deliberation you can hide the public standings and reveal them at the closing programme, on the **Public standings** page. Releases keep running behind the curtain, and your own screens, exports and TVP's panel keep the real standings.
-
-1. Choose **Hide standings**. Pick **Curtain** (the public sees only your headline and message) or **Anonymous** (ranks and points stay, every team is a mystery bib). In both, the race chart and the tie notes hide. The latest results stay visible.
-2. Write a headline (3 to 80 characters, one line), an optional message up to 500 characters, for example "Covered Court 1, after the parade", and, if you want, a reveal time in Manila time.
-3. Change it any time with **Edit curtain**.
-4. Reveal with **Reveal now** and confirm, or let the reveal time pass: the release run opens it within a minute. Open pages show the full standings within about 45 seconds.
-
-Every hide, edit and reveal is in the audit log. Hide after the update with this page is deployed and the venue TV was reloaded, so no old page keeps the full standings.
 
 ## Reading the standings
 

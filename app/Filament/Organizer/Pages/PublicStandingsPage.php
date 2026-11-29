@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Filament\Tabulator\Pages;
+namespace App\Filament\Organizer\Pages;
 
 use App\Features\Editions\DTOs\EditionData;
 use App\Features\PublicRanking\Actions\HideStandingsAction;

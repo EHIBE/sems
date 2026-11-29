@@ -144,7 +144,7 @@ it('reveals the hidden standings once their reveal time has passed, before relea
     $world = PublicRankingWorld::activeReal();
     Releases::afterReleasing($world);
     resolve(HideStandingsAction::class)->execute(
-        Releases::staff('tabulator'),
+        Releases::staff('organizer'),
         new CurtainData(CurtainMode::Curtain, 'Results at the closing programme', null, FixtureStandings::at('2026-12-14 08:30:00')),
     );
 
@@ -170,7 +170,7 @@ it('reports a failed scheduled reveal and still runs the release', function (): 
     $world = PublicRankingWorld::activeReal();
     Releases::afterReleasing($world);
     resolve(HideStandingsAction::class)->execute(
-        Releases::staff('tabulator'),
+        Releases::staff('organizer'),
         new CurtainData(CurtainMode::Curtain, 'Results at the closing programme', null, FixtureStandings::at('2026-12-14 08:30:00')),
     );
     $clock->advanceSeconds(3600);

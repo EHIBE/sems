@@ -61,7 +61,7 @@ The system names its roles generically (D55). The NDDU deployment labels them wi
 | Event span | The days an event runs, derived on read and never stored: "Day 1 to Day 5", "Day 1", or dates such as "Mar 23 to Mar 27" when day numbers are missing (D137) |
 | Session | A scheduled slot of an event (date, time, venue) that is not a round: a slot of an event without rounds, or a production session such as an opening. Before SEMS-67 a round was played in sessions (D133) |
 | Schedule | The public, read-only list of sessions and scheduled rounds at `/schedule`: date, time, duration, event, category, venue and teams or match sides (SEMS-45, D64, D133) |
-| Curtain, standings curtain | COA hiding the public standings for the final reveal, set on the Public standings page of the tabulator panel. Also the name of the mode that shows only a headline and a message instead of the lanes (SEMS-56, D101) |
+| Curtain, standings curtain | SSG hiding the public standings for the final reveal, set on the Public standings page of the organizer panel (D141). Also the name of the mode that shows only a headline and a message instead of the lanes (SEMS-56, D101) |
 | Anonymous standings | The curtain mode that keeps ranks and points on the public page but hides which team holds them (D101) |
 | Mystery bib | The neutral ink bib with a "?" that stands for a team in anonymous standings (D101) |
 | Reveal | Opening the curtain, by Reveal now or at the reveal time, so the public sees the full current standings again (D102) |
