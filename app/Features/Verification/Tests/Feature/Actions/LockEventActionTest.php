@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Features\Events\Enums\RoundRule;
+use App\Features\Scoring\Enums\BracketSide;
+use App\Features\Scoring\Enums\SideOutcome;
 use App\Features\Submissions\DTOs\ResultVersionData;
 use App\Features\Submissions\Enums\VersionState;
 use App\Features\Verification\Actions\LockEventAction;
@@ -19,6 +21,7 @@ use App\Features\Verification\Tests\Support\VerificationWorld;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditRecorder;
 use Database\Factories\RoundFactory;
+use Database\Factories\RoundSideFactory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Thrown;
@@ -112,6 +115,33 @@ it('locks a judged event whose last judged round feeds the final ranking and sti
 
     expect(verificationLockAction()->execute(Users::tabulator(), $event->eventId))->toHaveCount(2);
 });
+
+it('locks a double elimination event without its grand final reset once the winners champion wins the grand final', function (bool $winnersChampionWins): void {
+    $event = VerificationWorld::event(entries: 2);
+    [$first, $second] = $event->entryIds;
+    $opening = RoundFactory::new()->forEvent($event->eventId)->inSequence(1)->inBracket(BracketSide::Winners, 1, 1)->createOne(['name' => 'Winners Final']);
+    RoundSideFactory::new()->forRound($opening->id, 1)->entry($first)->create();
+    RoundSideFactory::new()->forRound($opening->id, 2)->entry($second)->create();
+    $grandFinal = RoundFactory::new()->forEvent($event->eventId)->inSequence(2)->inBracket(BracketSide::GrandFinal, 1, 1)->createOne(['name' => 'Grand Final']);
+    RoundSideFactory::new()->forRound($grandFinal->id, 1)->source($opening->id, SideOutcome::Winner)->create();
+    RoundSideFactory::new()->forRound($grandFinal->id, 2)->source($opening->id, SideOutcome::Loser)->create();
+    $reset = RoundFactory::new()->forEvent($event->eventId)->inSequence(3)->inBracket(BracketSide::GrandFinal, 2, 1, isConditional: true)->createOne(['name' => 'Grand Final Reset']);
+    RoundSideFactory::new()->forRound($reset->id, 1)->source($grandFinal->id, SideOutcome::Winner)->create();
+    RoundSideFactory::new()->forRound($reset->id, 2)->source($grandFinal->id, SideOutcome::Loser)->create();
+    VerificationWorld::pointRound($opening->id, VerificationWorld::version($event, VersionState::Approved, roundId: $opening->id, order: [$first, $second]));
+    VerificationWorld::pointRound($grandFinal->id, VerificationWorld::version($event, VersionState::Approved, roundId: $grandFinal->id, order: $winnersChampionWins ? [$first, $second] : [$second, $first]));
+    VerificationWorld::point($event->eventId, VerificationWorld::version($event, VersionState::Approved));
+
+    $attempt = fn (): array => verificationLockAction()->execute(Users::tabulator(), $event->eventId);
+
+    if ($winnersChampionWins) {
+        expect($attempt())->toHaveCount(3);
+
+        return;
+    }
+
+    expect(Thrown::by($attempt, LockBlockedException::class)->problemExtensions()['blocking'] ?? null)->toBe(['Round Grand Final Reset has no approved result']);
+})->with(['the winners champion wins' => [true], 'the losers champion wins' => [false]]);
 
 it('refuses to lock while a defined round has no result at all and locks nothing', function (): void {
     $event = VerificationWorld::event();
