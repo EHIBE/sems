@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Features\Standings\Models;
 
+use App\Features\Standings\Models\Traits\Forms\AwardFormTrait;
+use App\Features\Standings\Models\Traits\Tables\AwardTableTrait;
 use Carbon\CarbonImmutable;
 use Database\Factories\AwardFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -34,6 +36,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 #[Fillable(['edition_id', 'event_id', 'title', 'points_tenths', 'active_key', 'archived_at'])]
 final class Award extends Model
 {
+    use AwardFormTrait;
+    use AwardTableTrait;
+
     /** @use HasFactory<AwardFactory> */
     use HasFactory;
 
