@@ -30,8 +30,8 @@ function bracketSeeding(int $count): array
 function bracketOutcomes(): array
 {
     return [
-        'favourites' => min(...),
-        'underdogs' => max(...),
+        'favourites' => static fn (int $first, int $second): int => $first < $second ? $first : $second,
+        'second side' => static fn (int $first, int $second): int => $second,
         'mixed' => static fn (int $first, int $second): int => ($first + $second) % 3 === 0 ? min($first, $second) : max($first, $second),
     ];
 }
