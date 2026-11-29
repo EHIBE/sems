@@ -1,4 +1,5 @@
 import type {
+    AwardWinner,
     ColorTokens,
     Curtain,
     HistoryDay,
@@ -288,6 +289,33 @@ function parseHistoryDay(value: unknown): HistoryDay | null {
         : { day, points };
 }
 
+function parseAward(value: unknown): AwardWinner | null {
+    if (!isRecord(value)) {
+        return null;
+    }
+
+    const award = text(value, 'award');
+    const event = text(value, 'event');
+    const code = nullableText(value, 'code');
+    const name = text(value, 'name');
+    const points = finite(value, 'points');
+    const awardedOn = text(value, 'awarded_on');
+
+    if (
+        award === null ||
+        event === null ||
+        code === undefined ||
+        name === null ||
+        points === null ||
+        awardedOn === null ||
+        !DAY.test(awardedOn)
+    ) {
+        return null;
+    }
+
+    return { award, event, code, name, points, awarded_on: awardedOn };
+}
+
 function parseNotes(value: unknown): string[] | null {
     return parseList(value, (item) => (typeof item === 'string' ? item : null));
 }
@@ -373,6 +401,10 @@ export function parseSnapshot(value: unknown): Snapshot | null {
         scoring_method: method,
         standings: curtain?.mode === 'curtain' ? [] : standings,
         recent,
+        awards:
+            curtain?.mode === 'curtain'
+                ? []
+                : (parseList(value.awards ?? [], parseAward) ?? []),
         history:
             curtain === null
                 ? (parseList(value.history, parseHistoryDay) ?? [])
@@ -402,6 +434,10 @@ export function isNewer(
 
 export function formatPoints(points: number): string {
     return points.toFixed(1);
+}
+
+export function awardPointsText(points: number): string | null {
+    return points > 0 ? `+${formatPoints(points)} points` : null;
 }
 
 export function scoreDecimals(method: ScoringMethod): number {
