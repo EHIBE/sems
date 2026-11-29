@@ -66,6 +66,12 @@ After every scored event is locked, COA records the guideline deductions, once p
 5. Check the **Projected** tab. A cell reads "1st, 10.0, less 2.5 = 7.5": the place, the points, the deduction and what is left. The place never changes, only the totals. Official and the public page do not change yet.
 6. Choose **Finalize deliberation**, read the list, write a note of at least 20 characters (who agreed and how) and choose **Finalize and lock**. This cannot be undone. The deductions now count in the official standings, and the public page shows the new totals from the next release or when SSG closes the edition.
 
+While the deliberation is in progress, set the winner of each award SSG set up:
+
+- Choose **Assign award winner** on the consolidation board, pick the award, the team (only the teams with a place in that event are offered) and type the winner's name. The award's points go to the team's total as an addition. A 0-point award adds nothing.
+- A wrong winner is fixed with **Remove award winner** (say why) and assigned again. **Award winners** lists every award and its winner, and Finalize lists them too, with "no winner yet" for any left open.
+- The winner's name is shown on the public page after release. You cannot assign or remove a winner before you start or after you finalize.
+
 Finalize is refused while an event is unlocked (after a reopen, lock it again) or while a team's deductions exceed its points. The board marks such a cell "deductions exceed points"; remove a deduction to fix it. SSG cannot close the edition while the deliberation is in progress.
 
 ## Additions
@@ -76,6 +82,7 @@ SSG decides special awards (for example Best Debater) and the end-of-day War on 
 2. For War on Waste, choose **Record ranking** at the end of the day: the title, the day, then a place and points for each team. Teams may tie. Remove the row of a team that gets no points. One refused row saves nothing.
 3. The same title on the same day for the same team is refused, whatever the case or spaces.
 4. A wrong addition cannot be edited. Choose **Remove** on its row, say why (10 to 500 characters), and record it again.
+5. An addition that belongs to an award winner shows the winner and has no Remove: remove the winner on the consolidation board instead.
 
 You can record additions while the edition is active, before and during the final deliberation. Finalize freezes them, and the page then shows "Additions are frozen". They count in the official standings at once, and on the public page from the next release, as totals only. The Finalize list shows the active additions too.
 
