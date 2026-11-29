@@ -7,7 +7,7 @@
 | Prepared for | Junior Programmers Group (JPG), NDDU. Project lead: EHIBE |
 | Stakeholders to approve | Supreme Student Government (SSG), Commission on Audit (COA), The Voice Publication (TVP) |
 | Event served | NDDU Intramurals 2026, December 12 to 19, 2026 (dates not final, OI-43) |
-| Status | Draft v0.10, not approved by SSG, COA or TVP. MVP-1 to MVP-13 are built and not verified on devices or the host ([21-delivery-plan.md](21-delivery-plan.md)). Checked 2026-11-01. Volunteer accounts moved to COA in the RACI on 2026-11-12 (SEMS-44, D63). MVP-15, the public schedule page, is built on 2026-11-12 (SEMS-45, D64) and not checked in a browser (OI-156). R2-3, Telegram, is built on 2026-11-25 as staff group alerts and a read-only bot (SEMS-60, D117 to D119), not checked with a real bot (OI-210) and deployed only with the approval of COA and the SSG liaison (INF-10). History in [30-change-log.md](30-change-log.md) sections L, W and AJ |
+| Status | Draft v0.10, not approved by SSG, COA or TVP. MVP-1 to MVP-13 are built and not verified on devices or the host ([21-delivery-plan.md](21-delivery-plan.md)). Checked 2026-11-01. Volunteer accounts moved to COA in the RACI on 2026-11-12 (SEMS-44, D63). MVP-15, the public schedule page, is built on 2026-11-12 (SEMS-45, D64) and not checked in a browser (OI-156). R2-3, Telegram, is built on 2026-11-25 as staff group alerts and a read-only bot (SEMS-60, D117 to D119), not checked with a real bot (OI-210) and deployed only with the approval of COA and the SSG liaison (INF-10). NG4 amended and R2-1 built on 2026-11-30 (SEMS-70, D148 to D156): generated brackets and a round robin league table, not checked in a browser (OI-249). History in [30-change-log.md](30-change-log.md) sections L, W, AJ and AP |
 | Owns IDs | Goals `G1` to `G7`, non-goals `NG1` to `NG7`, metrics `M1` to `M10`, scope items `MVP-1` to `MVP-15`, `R2-1` to `R2-8`, `S-1` to `S-6` |
 | Topic | What the product is for, who it serves, what it must achieve, and what is in and out of scope. Everything else is in the numbered files linked from [README.md](README.md) |
 
@@ -135,7 +135,7 @@ JPG gets a production reference project with real users. SSG, COA and TVP get a 
 | NG1 | Replacing referees or the paper score sheet. Referees stay on paper |
 | NG2 | Live in-game scoring (points per play). Only results per event and per round |
 | NG3 | Ticketing, attendance, or schedule publishing for the audience. Superseded by D64 only for a read-only public schedule page (MVP-15, FR-PUB-015). Ticketing and attendance stay out |
-| NG4 | Elimination bracket engines (decision D9) |
+| NG4 | Elimination bracket engines (decision D9). Amended by D148 (SEMS-70): SEMS now builds round robin, single elimination and double elimination brackets from the event's competition format. Off-the-shelf bracket tools stay out, and Final ranking only stays the default |
 | NG5 | Student accounts. Only volunteers, judges and org staff log in |
 | NG6 | Native mobile apps |
 | NG7 | Automatic pubmat image generation in MVP (Stretch) |
@@ -232,7 +232,7 @@ R = does the work, A = accountable, C = consulted, I = informed.
 
 | ID | Item |
 |---|---|
-| R2-1 | Round-robin standings with in-event tie-breakers |
+| R2-1 | Round-robin standings with in-event tie-breakers. Built in SEMS-70 as a league table on the bracket page: 3, 1 and 0 points, then points between the tied teams, score difference and scores for (D151). The final ranking is built from it for COA to approve (D152) |
 | R2-2 | Rank-sum and trimmed-mean judging methods (average ships in MVP) |
 | R2-3 | Telegram bot posting into groups. Built in SEMS-60: one group per staff role gets the staff alerts, and a bot answers read-only commands (D117, D118). Deploy waits for COA and the SSG liaison (D119) |
 | R2-4 | Web push for PWAs, COA and TVP |
