@@ -20,6 +20,11 @@ final class InvalidAwardException extends ProblemException
         return new self("The {$field} must be one line of plain text.", ['rule' => 'not_one_line', 'field' => $field]);
     }
 
+    public static function tooManyNames(int $maximum): self
+    {
+        return new self("An award winner names at most {$maximum} people.", ['rule' => 'too_many_names', 'maximum' => $maximum]);
+    }
+
     public static function pointsOutOfRange(int $maximumTenths): self
     {
         return new self('An award adds 0 to '.PointsText::fromTenths($maximumTenths).' points.', ['rule' => 'points_out_of_range', 'maximum_tenths' => $maximumTenths]);

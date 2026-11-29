@@ -34,9 +34,17 @@ final readonly class AwardRules
         return $this->oneLine($title, 'title', AwardData::MINIMUM_TITLE_LENGTH, AwardData::MAXIMUM_TITLE_LENGTH);
     }
 
-    public function winnerName(string $name): string
+    /**
+     * @param  list<string>  $names
+     * @return list<string>
+     */
+    public function winnerNames(array $names): array
     {
-        return $this->oneLine($name, 'winner name', AwardWinnerData::MINIMUM_NAME_LENGTH, AwardWinnerData::MAXIMUM_NAME_LENGTH);
+        if (count($names) > AwardWinnerData::MAXIMUM_NAMES) {
+            throw InvalidAwardException::tooManyNames(AwardWinnerData::MAXIMUM_NAMES);
+        }
+
+        return array_map(fn (string $name): string => $this->oneLine($name, 'winner name', AwardWinnerData::MINIMUM_NAME_LENGTH, AwardWinnerData::MAXIMUM_NAME_LENGTH), $names);
     }
 
     public function assertPoints(int $pointsTenths): void
