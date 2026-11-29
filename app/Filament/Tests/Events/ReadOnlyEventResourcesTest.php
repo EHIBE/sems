@@ -130,7 +130,7 @@ it('offers no way to create, edit or delete an event', function (string $panel, 
         ->and($resourceClass::canCreate())->toBeFalse()
         ->and($resourceClass::canEdit($event))->toBeFalse()
         ->and($resourceClass::canDelete($event))->toBeFalse();
-    expect($pages)->toBe(['index', 'view']);
+    expect($pages)->toBe(['index', 'view', 'bracket']);
 
     Livewire::test($list)
         ->assertTableActionVisible('view', $event)
