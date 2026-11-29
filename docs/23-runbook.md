@@ -220,7 +220,7 @@ A wrong addition cannot be edited. Choose **Remove** on its row, say why (10 to 
 
 ## Hiding the standings for the final reveal
 
-COA hides the public standings during the final deliberation and reveals them at the closing programme, on the **Public standings** page of the tabulator panel (D101 to D107). Releases keep running behind the curtain, so the reveal shows the full current standings at once and Health stays quiet.
+SSG hides the public standings during the final deliberation and reveals them at the closing programme, on the **Public standings** page of the organizer panel, under **Results** (D101 to D107, D141). Releases keep running behind the curtain, so the reveal shows the full current standings at once and Health stays quiet.
 
 | Step | Action |
 |---|---|

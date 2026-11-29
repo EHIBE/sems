@@ -16,6 +16,7 @@ Sign in at `/organizer` with the email and password JPG gave you. Leave **Rememb
 |---|---|---|
 | Verification | **COA activity** | What COA has approved, corrected or rejected |
 | Results | **Standings** | Official and projected (unverified, labelled) standings. In a percentage edition each department also has an **Overall score** |
+| Results | **Public standings** | Hide the public standings for the final reveal (Curtain or Anonymous), edit the curtain, and reveal them |
 | Results | **Result monitor** | Every result and where it is on the path Sent, Verified, Released |
 | Results | **TV slideshow** | The slides the venue TV plays in TV mode: drag to reorder, the **On** toggle, **New image slide** for an advertisement or sponsor graphic (PNG, JPEG or WebP, at most 1.5 MB, 1920 by 1080, with alt text), and a duration of 5 to 120 seconds. The five built-in slides can be reordered, turned off (not Standings) and timed, but not deleted |
 | Events | **Events** | Each event with its **Entries**, **Points table** and **Sessions** tabs, and an optional release delay override |
@@ -80,6 +81,17 @@ When you save a change to a team's code, name, squad name (for example "Red Lion
 - Announce corrections when COA reopens a result.
 - Reset a judge's PIN from **Judging setup** when a judge is locked out. The reset also lifts the block, so the new PIN works at once. The PIN card says until when the judge can sign in. If it says sign-in has ended, the event is over and the new PIN cannot sign in.
 - Nobody changes standings by hand. If something looks wrong, tell COA.
+
+## Hiding the standings for the final reveal
+
+During the final deliberation you can hide the public standings and reveal them at the closing programme, on the **Public standings** page. Releases keep running behind the curtain, and your own screens, exports and TVP's panel keep the real standings.
+
+1. Choose **Hide standings**. Pick **Curtain** (the public sees only your headline and message) or **Anonymous** (ranks and points stay, every team is a mystery bib). In both, the race chart and the tie notes hide. The latest results stay visible.
+2. Write a headline (3 to 80 characters, one line), an optional message up to 500 characters, for example "Covered Court 1, after the parade", and, if you want, a reveal time in Manila time.
+3. Change it any time with **Edit curtain**.
+4. Reveal with **Reveal now** and confirm, or let the reveal time pass: the release run opens it within a minute. Open pages show the full standings within about 45 seconds.
+
+Every hide, edit and reveal is in the audit log. Hide after the update with this page is deployed and the venue TV was reloaded, so no old page keeps the full standings.
 
 ## Closing the edition
 
