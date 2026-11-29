@@ -11,6 +11,7 @@ use App\Features\Scoring\Contracts\RoundCatalog;
 use App\Features\Scoring\DTOs\RoundData;
 use App\Features\Scoring\Enums\RoundKind;
 use App\Features\Scoring\Support\RoundSides;
+use App\Features\Scoring\Support\SkippedRounds;
 use App\Features\Submissions\DTOs\VolunteerEventDetailData;
 use App\Features\Submissions\DTOs\VolunteerLatestData;
 use App\Features\Submissions\Exceptions\NotFoundException;
@@ -30,6 +31,7 @@ final readonly class ShowVolunteerEventAction
         private SubmissionAuthorizer $authorizer,
         private EventsForVolunteer $volunteers,
         private RoundCatalog $rounds,
+        private SkippedRounds $skipped,
         private RoundSides $sides,
         private SessionRules $schedule,
         private VolunteerResultQueries $queries,
@@ -46,9 +48,11 @@ final readonly class ShowVolunteerEventAction
         }
 
         $scopes = $this->volunteers->assignedScopes((int) $actor->id, $event->event->id);
+        $eventRounds = $this->rounds->forEvent($event->event->id);
+        $notNeeded = $this->skipped->notNeeded($eventRounds);
         $rounds = array_values(array_filter(
-            $this->rounds->forEvent($event->event->id),
-            static fn (RoundData $round): bool => $scopes->covers($round->id) || ($scopes->wholeEvent && $round->kind === RoundKind::Judged),
+            $eventRounds,
+            static fn (RoundData $round): bool => ! in_array($round->id, $notNeeded, true) && ($scopes->covers($round->id) || ($scopes->wholeEvent && $round->kind === RoundKind::Judged)),
         ));
         $visible = array_map(static fn (RoundData $round): int => $round->id, $rounds);
         $latest = array_values(array_filter(
