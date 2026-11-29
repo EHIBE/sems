@@ -207,7 +207,8 @@ it('assigns and removes winners only while the deliberation is in progress', fun
 
     expect(fn (): AwardWinner => removeWinner($world, $winner))->toThrow(DeliberationStateException::class, 'only while the final deliberation is in progress')
         ->and(fn (): AwardWinner => assignWinner($world, chessAward($world, 0, 'Best Speaker')))->toThrow(DeliberationStateException::class)
-        ->and($winner->fresh()?->isActive())->toBeTrue();
+        ->and($winner->fresh()?->isActive())->toBeTrue()
+        ->and(AuditLogReader::all('deliberation.finalized')[0]['after']['award_winners'] ?? null)->toBe(1);
 });
 
 it('lets only the tabulator assign or remove a winner and writes auth denied for everyone else', function (Role $role): void {

@@ -11,6 +11,7 @@ use App\Features\Standings\Exceptions\DeliberationStateException;
 use App\Features\Standings\Exceptions\ForbiddenException;
 use App\Features\Standings\Exceptions\InvalidDeductionException;
 use App\Features\Standings\Models\Addition;
+use App\Features\Standings\Models\AwardWinner;
 use App\Features\Standings\Models\Deduction;
 use App\Features\Standings\Models\Deliberation;
 use App\Features\Standings\Policies\StandingsAccess;
@@ -91,6 +92,7 @@ final readonly class FinalizeDeliberationAction
                 'deductions' => $count,
                 'deducted_tenths' => $tenths,
                 'additions' => Addition::query()->where('edition_id', $editionId)->whereNull('removed_at')->count(),
+                'award_winners' => AwardWinner::query()->where('deliberation_id', $deliberation->id)->whereNull('removed_at')->count(),
             ],
             reason: $note,
         ));
