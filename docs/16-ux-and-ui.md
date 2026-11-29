@@ -4,10 +4,10 @@
 |---|---|
 | Topic | Screens, navigation, design tokens, wireframes and accessibility for the three surfaces that people touch: panels, PWAs and the public page |
 | Answers | Which screens exist and for whom. Which colours, fonts and spacing apply. How team colours stay readable. What the key screens look like. What accessibility is required |
-| Owns IDs | Screens `SC-*` (to SC-PUB-04 and SC-SSG-14), rules `UX-01` to `UX-06` |
-| Decisions | D16, D18, D48, D51, D63 in [26-decisions.md](26-decisions.md). Open: OI-23 (official colours), OI-51 (logo permission), OI-89 (logo clear space, minimum size and misuse), OI-90 (empty privacy notice) |
+| Owns IDs | Screens `SC-*` (to SC-PUB-04, SC-SSG-16, SC-COA-10 and SC-TVP-04), rules `UX-01` to `UX-06` |
+| Decisions | D16, D18, D48, D51, D63, D155, D156 in [26-decisions.md](26-decisions.md). Open: OI-23 (official colours), OI-51 (logo permission), OI-89 (logo clear space, minimum size and misuse), OI-90 (empty privacy notice) |
 | Related | [14-public-ranking.md](14-public-ranking.md), [02-functional-requirements.md](02-functional-requirements.md), [03-non-functional-requirements.md](03-non-functional-requirements.md), [../DESIGN.md](../DESIGN.md) (design system record), [../PRODUCT.md](../PRODUCT.md) (product record for design work) |
-| Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01, and the overall scoring screens added on 2026-11-02 (SEMS-18). Panel paths, panel code paths, the Branding page and branded labels, logos and accents as of 2026-11-09 (SEMS-33, D55, D58). The PWA laptop layout as of 2026-11-10 (SEMS-35, D60). Volunteer screens in the tabulator panel and the navy volunteer accent as of 2026-11-12 (SEMS-44, D63). The public schedule page (SC-PUB-03) as of 2026-11-12 (SEMS-45, D64). The final deliberation widget and the deduction controls of the consolidation board as of 2026-11-15 (SEMS-51, D79 to D86). The Additions page, the board Additions row and the standings Additions column as of 2026-11-18 (SEMS-52, D87 to D96). The View as action and banner, the wrong panel page and the styled error pages updated 2026-11-22 in SEMS-57 (D111 to D113). The empty responsive pass table added 2026-11-25 in SEMS-58 (OI-209). The round form, the volunteer round cards and match form, and the volunteer View page added 2026-11-28 in SEMS-67 (D133 to D137). History in [30-change-log.md](30-change-log.md) sections L, N, W and AM |
+| Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01, and the overall scoring screens added on 2026-11-02 (SEMS-18). Panel paths, panel code paths, the Branding page and branded labels, logos and accents as of 2026-11-09 (SEMS-33, D55, D58). The PWA laptop layout as of 2026-11-10 (SEMS-35, D60). Volunteer screens in the tabulator panel and the navy volunteer accent as of 2026-11-12 (SEMS-44, D63). The public schedule page (SC-PUB-03) as of 2026-11-12 (SEMS-45, D64). The final deliberation widget and the deduction controls of the consolidation board as of 2026-11-15 (SEMS-51, D79 to D86). The Additions page, the board Additions row and the standings Additions column as of 2026-11-18 (SEMS-52, D87 to D96). The View as action and banner, the wrong panel page and the styled error pages updated 2026-11-22 in SEMS-57 (D111 to D113). The empty responsive pass table added 2026-11-25 in SEMS-58 (OI-209). The round form, the volunteer round cards and match form, and the volunteer View page added 2026-11-28 in SEMS-67 (D133 to D137). The competition format on the event form, the organizer event View page, the Rounds tabs, the bracket pages and the infolist pass added 2026-11-30 in SEMS-70 (D148 to D156). History in [30-change-log.md](30-change-log.md) sections L, N, W, AM and AP |
 
 ## Rules
 
@@ -62,18 +62,22 @@ One domain removes CORS problems and lets cookie sessions and tokens coexist.
 | SC-SSG-12 | SSG | Overall scoring (method and category weights, D51) | SSG | M |
 | SC-SSG-13 | SSG | TV slideshow (SEMS-66): the slide list with preview, kind, alt text, duration and an On toggle, drag to reorder, an image slide form (upload, alt text, duration), built-in slides edited for duration only | SSG | M |
 | SC-SSG-14 | SSG | Awards (SEMS-69): the awards of the current edition with event, title, points and winner status (No winner yet, Assigned with the winner's name, Archived), create and edit (event, title, points), and delete or archive | SSG | M |
+| SC-SSG-15 | SSG | Event View page (SEMS-70): the event detail and a Rounds relation manager that creates, edits and deletes rounds through the round Actions (D155) | SSG | M |
+| SC-SSG-16 | SSG | Event bracket page (SEMS-70, `/organizer/events/{record}/bracket`): the diagram of the event's format with build, rebuild and remove, preview, what if, edit match and swap team (D155) | SSG | M |
 | SC-COA-01 | COA | Verification queue | COA | M |
 | SC-COA-02 | COA | Result review (photo side by side, actions) | COA | M |
 | SC-COA-03 | COA | Standings (official and projected, tie flags) | COA | M |
 | SC-COA-04 | COA | Judging progress and tabulation | COA | M |
 | SC-COA-08 | COA | Consolidation board (SEMS-50): every scored event, its status, each team's place and points, category totals and the overall standing. Since SEMS-51 also the final deliberation and its deductions, and since SEMS-69 the award winners | COA | M |
 | SC-COA-09 | COA | Additions (SEMS-52): special awards and daily rankings that add to the team total only, with record, record ranking, remove and export. Since SEMS-69 an Award winner column, and award-linked additions are read-only | COA | M |
+| SC-COA-10 | COA | Event bracket page (SEMS-70, `/tabulator/events/{record}/bracket`), read only, with "Review result" from a match card, and the read-only Rounds tab of the event View page (D155) | COA | M |
 | SC-COA-05 | COA | Audit log | COA | M |
 | SC-COA-06 | COA | Champion certification | COA | R2 |
 | SC-COA-07 | COA | Reports: an **Export** action on each exportable table, no separate screen (SEMS-53) | COA, SSG, TVP | Built |
 | SC-TVP-01 | TVP | Live feed | TVP | M |
 | SC-TVP-02 | TVP | Result detail with copy summary | TVP | M |
 | SC-TVP-03 | TVP | Projected standings | TVP | M |
+| SC-TVP-04 | TVP | Event bracket page (SEMS-70, `/publication/events/{record}/bracket`), read only, and the read-only Rounds tab of the event View page (D155) | TVP | M |
 | SC-VOL-01 | Volunteer | Login | Volunteer | M |
 | SC-VOL-02 | Volunteer | Home (Today, Upcoming, Finished), with one card per assigned round since SEMS-67 | Volunteer | M |
 | SC-VOL-03 | Volunteer | Event detail (only the assigned scopes since SEMS-67) | Volunteer | M |
@@ -220,6 +224,26 @@ Rules:
 
 Component library for the Vue apps: the kit in `frontend/packages/ui` (`@sems/ui`), built in TB-11 on Reka UI with `class-variance-authority`, `clsx`, `tailwind-merge`, Tailwind CSS 4.3.3 and lucide-vue-next. The shadcn-vue CLI was not used. Reason and rejected options are in ADR-07 ([25-adrs.md](25-adrs.md)).
 
+## Brackets and infolists (SEMS-70)
+
+As built on branch `feature/SEMS-70-revamp-competition`, 2026-11-30. The rules are D148 to D156 and FR-EVT-024, FR-EVT-025 and FR-SCR-027 to FR-SCR-035 in [02-functional-requirements.md](02-functional-requirements.md), the formats in [09-scoring-rules.md](09-scoring-rules.md#brackets). No new design token. The bracket styles live in the panel theme (`resources/css/filament/panel/theme.css`) and the views in `resources/views/filament/bracket`.
+
+| Screen | As built |
+|---|---|
+| Organizer event form (SC-SSG-04) | A "Competition format" section before the scoring policy: radio options Final ranking only (default), Round robin, Single elimination, Double elimination, each with its description. Helper: "A judged event always uses Final ranking only. For the other formats, build the rounds on the Bracket page.", or "Locked: this event already has results.". The "Scoring format" select explains rank points and rubric, and lists Round robin only for an event that already has it |
+| Organizer event View page (SC-SSG-15) | `/organizer/events/{record}`: the shared event detail infolist with a Competition format badge, header actions Edit and Bracket, and a Rounds relation manager (columns as the Rounds resource, 25 per page, empty state "No rounds yet"). Create, edit and delete call `SaveRoundAction` and `DeleteRoundAction` |
+| Tabulator and publication event View pages (SC-COA-10, SC-TVP-04) | A read-only Rounds relation manager with no create, edit or delete, and a Bracket header action |
+| Event lists | A toggleable "Competition" badge column beside "Scoring" (was "Format"). A "Bracket" row action when the event has a generated format or generated rounds |
+| Bracket page (SC-SSG-16, SC-COA-10, SC-TVP-04) | `/{panel}/events/{record}/bracket`, title "{event} bracket". A format badge and "Updated hh:mm, Manila time", or "Live updates paused" during a preview or what if. Single elimination: one tree, "Bracket", and a Battle for Third section. Double elimination: Winners bracket, Losers bracket and Grand final sections. Round robin: League table (P, W, D, L, scores, Pts), Head to head matrix, and Rounds grid. Each match card shows its name, state badge with icon and label, time, venue and day, both sides with team swatch, code and squad name or the placeholder, score, a winner mark and "Bye" in muted text. Below: "Placings from the bracket" once settled, and "Teams" with standing badge, wins and losses and the next match. Empty state "No bracket yet" |
+| Bracket page, organizer actions | Header: Build bracket, Rebuild bracket or Remove bracket (a "Seed the teams" step with one select per seed and the Battle for Third toggle for single elimination), "Preview, not saved" or "Stop preview", What if, Reset what if. On a card: Edit match (name, starts, ends, venue, day) and Swap team (opening slots, until the first result). In what if mode a "Next to play" card offers its two teams to advance, with a "What if, not saved" callout. A refusal shows the problem sentence as a notification |
+| Bracket page, tabulator | "Review result" on a card opens the review page of the newest version, or the review queue filtered to the event |
+| Bracket layout | Columns per round in a box that scrolls sideways (`sems-bracket-scroll`, keyboard focusable, labelled "scroll sideways for later rounds"), with CSS connector lines. States are text and icons, never colour alone. The head to head matrix and league table scroll inside their own box on a phone |
+| Standings Breakdown (SC-COA-03, SC-TVP-03, the SSG Standings page) | An infolist (`StandingsBreakdown`) with the same facts as before, in sections: Summary (team, rank, overall score, total), By category (weight, points, category score, adds), By event (result, medal, points, and Deducted and Counted when a deduction applies) and Additions by day. Team and event names are escaped |
+| Rebuilt as infolists, same facts | The consolidation board modals (`ConsolidationPage`), the deliberation actions (`DeliberationActions`), the judging progress pages (`JudgingProgressPageBase`, through `FactList`), the COA review page summary, ranking and history (`ReviewPage`), the admin Health readings and the Backup queue (`HealthPage`, `BackupPage`) |
+| Left alone | `OverallScoringPage` and `TieBreakRulesPage` (hints only), `ResultsByStateChart` (already escaped), `PinCard` (not changed, OI-252) |
+
+Not checked by hand: the pages in a browser and at phone widths (OI-249).
+
 ## Wireframes
 
 **SSG event form (SC-SSG-04)**
@@ -227,7 +251,9 @@ Component library for the Vue apps: the kit in `frontend/packages/ui` (`@sems/ui
 ```
 +--------------------------------------------------------------+
 | Event: [ Basketball          ]  Category: [ Sports v ]       |
-| Format: ( ) Rank points  ( ) Round robin  ( ) Rubric         |
+| Competition format: (o) Final ranking only  ( ) Round robin  |
+| ( ) Single elimination  ( ) Double elimination  (SEMS-70)    |
+| Scoring format: [ Rank points v ]  (Rank points or Rubric)   |
 | Scored: [x]   Judged: [ ]    Tie policy: [ average v ]       |
 |--------------------------------------------------------------|
 | Points table (rank -> points)                                |
