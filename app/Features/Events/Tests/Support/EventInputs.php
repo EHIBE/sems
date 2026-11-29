@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Events\Tests\Support;
 
 use App\Features\Events\DTOs\SaveEventData;
+use App\Features\Events\Enums\CompetitionFormat;
 use App\Features\Events\Enums\ForfeitPolicy;
 use App\Features\Events\Enums\RoundRule;
 use App\Features\Events\Enums\ScoringFormat;
@@ -24,6 +25,7 @@ final class EventInputs
         TiePolicy $tiePolicy = TiePolicy::Average,
         ForfeitPolicy $forfeitPolicy = ForfeitPolicy::CloseGap,
         RoundRule $roundRule = RoundRule::None,
+        CompetitionFormat $competition = CompetitionFormat::FinalRankingOnly,
     ): SaveEventData {
         return new SaveEventData(
             id: $id,
@@ -37,6 +39,7 @@ final class EventInputs
             forfeitPolicy: $forfeitPolicy,
             roundRule: $roundRule,
             releaseDelayOverride: $releaseDelay,
+            competitionFormat: $competition,
         );
     }
 }

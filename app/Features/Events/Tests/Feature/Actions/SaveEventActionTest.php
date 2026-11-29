@@ -7,6 +7,7 @@ use App\Features\Editions\Enums\EditionStatus;
 use App\Features\Events\Actions\SaveEventAction;
 use App\Features\Events\Contracts\EventResultGuard;
 use App\Features\Events\DTOs\SaveEventData;
+use App\Features\Events\Enums\CompetitionFormat;
 use App\Features\Events\Enums\ForfeitPolicy;
 use App\Features\Events\Enums\RoundRule;
 use App\Features\Events\Enums\ScoringFormat;
@@ -409,6 +410,50 @@ it('refuses to switch an event between judged and not judged once it has a resul
     expect(Event::query()->findOrFail($event->id)->is_judged)->toBe($storedJudged);
     expect(Support::audit())->toBe([]);
 })->with([true, false]);
+
+it('saves the competition format apart from the scoring format and audits it', function (): void {
+    $edition = Support::edition();
+    Support::useEdition($edition);
+    $category = CategoryFactory::new()->createOne();
+
+    $saved = app(SaveEventAction::class)->execute(Support::actor(Role::Organizer), EventInputs::event($edition->id, $category->id, competition: CompetitionFormat::DoubleElimination));
+
+    expect($saved->competitionFormat)->toBe(CompetitionFormat::DoubleElimination)
+        ->and($saved->scoringFormat)->toBe(ScoringFormat::RankPoints)
+        ->and(Event::query()->findOrFail($saved->id)->competition_format)->toBe(CompetitionFormat::DoubleElimination);
+    expect(json_encode(Support::audit()))->toContain('"competition_format":"double_elimination"');
+});
+
+it('refuses a generated competition format on a judged event', function (CompetitionFormat $format): void {
+    $edition = Support::edition();
+    Support::useEdition($edition);
+    $category = CategoryFactory::new()->createOne();
+
+    $exception = Thrown::by(
+        fn (): mixed => app(SaveEventAction::class)->execute(Support::actor(Role::Organizer), EventInputs::event($edition->id, $category->id, judged: true, competition: $format)),
+        EventValidationException::class,
+    );
+
+    expect($exception->problemDetail())->toBe('A judged event ranks its whole field, so its competition format is Final ranking only.');
+    assertDatabaseCount('events', 0);
+})->with([CompetitionFormat::RoundRobin, CompetitionFormat::SingleElimination, CompetitionFormat::DoubleElimination]);
+
+it('refuses to change the competition format once the event has a result version', function (): void {
+    $edition = Support::edition();
+    Support::useEdition($edition);
+    $category = CategoryFactory::new()->createOne();
+    $event = Event::factory()->forEdition($edition->id)->inCategory($category->id)->create(['name' => 'Chess']);
+    Support::resultVersion($event->id);
+
+    $exception = Thrown::by(
+        fn (): mixed => app(SaveEventAction::class)->execute(Support::actor(Role::Organizer), EventInputs::event($edition->id, $category->id, 'Chess', $event->id, competition: CompetitionFormat::RoundRobin)),
+        EventHasResultsException::class,
+    );
+
+    expect($exception->problemDetail())->toBe('This event has results, so its competition format can no longer change.');
+    expect(Event::query()->findOrFail($event->id)->competition_format)->toBe(CompetitionFormat::FinalRankingOnly);
+    expect(Support::audit())->toBe([]);
+});
 
 it('refuses the judged switch when the result guard reports a result and saves it when none exists', function (): void {
     $edition = Support::edition();

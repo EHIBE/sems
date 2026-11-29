@@ -29,6 +29,11 @@ final class EventHasResultsException extends ProblemException
         return new self('This event has results, so it can no longer be switched between judged and not judged.', ['event_id' => $eventId]);
     }
 
+    public static function forCompetitionFormat(int $eventId): self
+    {
+        return new self('This event has results, so its competition format can no longer change.', ['event_id' => $eventId]);
+    }
+
     public static function forSession(int $eventId): self
     {
         return new self('This event has results, so its sessions cannot be deleted.', ['event_id' => $eventId]);

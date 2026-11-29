@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Events\Models;
 
 use App\Features\Events\DTOs\EventData;
+use App\Features\Events\Enums\CompetitionFormat;
 use App\Features\Events\Enums\ForfeitPolicy;
 use App\Features\Events\Enums\RoundRule;
 use App\Features\Events\Enums\ScoringFormat;
@@ -27,6 +28,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int $category_id
  * @property string $name
  * @property ScoringFormat $scoring_format
+ * @property CompetitionFormat $competition_format
  * @property bool $is_scored
  * @property bool $is_judged
  * @property TiePolicy $tie_policy
@@ -59,6 +61,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'category_id',
     'name',
     'scoring_format',
+    'competition_format',
     'is_scored',
     'is_judged',
     'tie_policy',
@@ -142,6 +145,7 @@ final class Event extends Model
             officialVersionId: $this->official_version_id,
             lockedAt: $this->locked_at,
             editionIsRehearsal: $editionIsRehearsal,
+            competitionFormat: $this->competition_format,
         );
     }
 
@@ -154,6 +158,7 @@ final class Event extends Model
             'edition_id' => 'integer',
             'category_id' => 'integer',
             'scoring_format' => ScoringFormat::class,
+            'competition_format' => CompetitionFormat::class,
             'is_scored' => 'boolean',
             'is_judged' => 'boolean',
             'tie_policy' => TiePolicy::class,

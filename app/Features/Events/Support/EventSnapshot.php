@@ -18,6 +18,7 @@ final class EventSnapshot
             'category_id' => $event->category_id,
             'name' => $event->name,
             'scoring_format' => $event->scoring_format->value,
+            'competition_format' => $event->competition_format->value,
             'is_scored' => $event->is_scored,
             'is_judged' => $event->is_judged,
             'tie_policy' => $event->tie_policy->value,
