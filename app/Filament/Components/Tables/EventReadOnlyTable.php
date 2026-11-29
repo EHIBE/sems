@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Filament\Components\Tables;
 
 use App\Features\Events\Models\Event;
+use App\Filament\Components\Actions\BracketLinkAction;
 use App\Shared\Settings\BrandingLabel;
 use Filament\Actions\ViewAction;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 final class EventReadOnlyTable
 {
@@ -17,6 +19,7 @@ final class EventReadOnlyTable
         return $table
             ->columns(Event::getReadOnlyTableSchema())
             ->filters(Event::getReadOnlyFilters())
+            ->modifyQueryUsing(fn (Builder $query): Builder => BracketLinkAction::scope($query))
             ->defaultSort('name')
             ->defaultPaginationPageOption(25)
             ->paginationPageOptions([25, 50, 100])
@@ -25,6 +28,7 @@ final class EventReadOnlyTable
             ->emptyStateIcon(Heroicon::OutlinedTrophy)
             ->recordActions([
                 ViewAction::make(),
+                BracketLinkAction::make(),
             ]);
     }
 }
