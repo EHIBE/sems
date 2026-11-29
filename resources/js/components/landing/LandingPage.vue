@@ -90,7 +90,7 @@ const {
     hasResults: () =>
         snapshot.value !== null &&
         snapshot.value.curtain === null &&
-        snapshot.value.recent.length > 0,
+        (snapshot.value.recent.length > 0 || snapshot.value.awards.length > 0),
     onExit: () => setTv(false),
 });
 const online = polling.online;
@@ -490,6 +490,7 @@ onBeforeUnmount(() => {
                     :branding="branding"
                     :title="title"
                     :results="snapshot?.recent ?? []"
+                    :awards="snapshot?.awards ?? []"
                     :teams="teams"
                     :now-ms="nowMs"
                     @failed="slideshow.imageFailed"
