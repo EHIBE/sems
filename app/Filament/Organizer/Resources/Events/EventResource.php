@@ -7,14 +7,18 @@ namespace App\Filament\Organizer\Resources\Events;
 use App\Features\Events\Actions\DeleteEventAction;
 use App\Features\Events\Models\Event;
 use App\Filament\Components\Concerns\PanelActor;
+use App\Filament\Components\Infolists\EventDetailInfolist;
 use App\Filament\Components\Notification\EventActionFeedback;
 use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Filament\Components\Queries\EditionScope;
 use App\Filament\Organizer\Resources\Events\Pages\CreateEvent;
 use App\Filament\Organizer\Resources\Events\Pages\EditEvent;
 use App\Filament\Organizer\Resources\Events\Pages\ListEvents;
+use App\Filament\Organizer\Resources\Events\Pages\ViewEvent;
+use App\Filament\Organizer\Resources\Events\Pages\ViewEventBracket;
 use App\Filament\Organizer\Resources\Events\RelationManagers\EntriesRelationManager;
 use App\Filament\Organizer\Resources\Events\RelationManagers\PointsTableRelationManager;
+use App\Filament\Organizer\Resources\Events\RelationManagers\RoundsRelationManager;
 use App\Filament\Organizer\Resources\Events\RelationManagers\SessionsRelationManager;
 use App\Filament\Organizer\Resources\Events\Schemas\EventForm;
 use App\Filament\Organizer\Resources\Events\Tables\EventTable;
@@ -62,6 +66,11 @@ final class EventResource extends Resource
         return EventForm::configure($schema);
     }
 
+    public static function infolist(Schema $schema): Schema
+    {
+        return EventDetailInfolist::configure($schema);
+    }
+
     public static function table(Table $table): Table
     {
         return EventTable::configure($table);
@@ -76,6 +85,7 @@ final class EventResource extends Resource
             SessionsRelationManager::class,
             EntriesRelationManager::class,
             PointsTableRelationManager::class,
+            RoundsRelationManager::class,
         ];
     }
 
@@ -87,7 +97,9 @@ final class EventResource extends Resource
         return [
             'index' => ListEvents::route('/'),
             'create' => CreateEvent::route('/create'),
+            'view' => ViewEvent::route('/{record}'),
             'edit' => EditEvent::route('/{record}/edit'),
+            'bracket' => ViewEventBracket::route('/{record}/bracket'),
         ];
     }
 
