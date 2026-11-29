@@ -62,16 +62,17 @@ function isFresh(result: RecentResult): boolean {
                                 :code="winner.code"
                                 :colors="teams[winner.code]?.colors ?? null"
                             />
-                            <span class="pub-place-team"
-                                >{{ winner.name
-                                }}<template v-if="winner.code !== null"
-                                    >,
-                                    {{
-                                        teams[winner.code]?.squad_name ??
-                                        winner.code
-                                    }}</template
-                                ></span
-                            >
+                            <span class="pub-place-team">{{
+                                [
+                                    winner.name,
+                                    winner.code === null
+                                        ? null
+                                        : (teams[winner.code]?.squad_name ??
+                                          winner.code),
+                                ]
+                                    .filter((part) => part !== null)
+                                    .join(', ')
+                            }}</span>
                         </li>
                     </ol>
                 </li>

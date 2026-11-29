@@ -297,7 +297,7 @@ function parseAward(value: unknown): AwardWinner | null {
     const award = text(value, 'award');
     const event = text(value, 'event');
     const code = nullableText(value, 'code');
-    const name = text(value, 'name');
+    const name = nullableText(value, 'name');
     const points = finite(value, 'points');
     const awardedOn = text(value, 'awarded_on');
 
@@ -305,7 +305,7 @@ function parseAward(value: unknown): AwardWinner | null {
         award === null ||
         event === null ||
         code === undefined ||
-        name === null ||
+        name === undefined ||
         points === null ||
         awardedOn === null ||
         !DAY.test(awardedOn)

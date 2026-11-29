@@ -167,7 +167,9 @@ function failed(): void {
                                         :code="row.winner.code"
                                         :colors="row.team?.colors ?? null"
                                     />
-                                    <span>{{ row.winner.name }}</span>
+                                    <span v-if="row.winner.name !== null">{{
+                                        row.winner.name
+                                    }}</span>
                                 </span>
                             </li>
                         </ol>

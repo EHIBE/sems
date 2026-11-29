@@ -53,7 +53,7 @@ export interface AwardWinner {
     award: string;
     event: string;
     code: string | null;
-    name: string;
+    name: string | null;
     points: number;
     awarded_on: string;
 }
