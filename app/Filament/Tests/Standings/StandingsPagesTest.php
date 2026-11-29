@@ -122,7 +122,90 @@ it('opens the breakdown of a team with its result in every counted event', funct
 
     $component = Livewire::test(PublicationStandingsPage::class)->mountAction(TestAction::make('breakdown')->table((string) Scene::BC));
 
-    $component->assertMountedActionModalSee(['BC Red Lions: 17.0 points', 'Basketball: rank 1, 10.0 points, gold', 'Volleyball: rank 2, 7.0 points, silver']);
+    $component->assertMountedActionModalSee(['BC Red Lions: 17.0 points', 'By event', 'Total points', 'Basketball', 'Rank 1', '10.0', 'Gold', 'Volleyball', 'Rank 2', '7.0', 'Silver']);
+});
+
+it('encodes team and event names that contain markup in the breakdown', function (): void {
+    Filament::setCurrentPanel('publication');
+    $world = StandingsWorld::build();
+    StandingSnapshotFactory::new()->forEdition($world->editionId)->withPayload([
+        'schema_version' => 1,
+        'rows' => [[
+            'department_id' => 1,
+            'department_code' => '<b>BC</b>',
+            'department_name' => 'Business',
+            'team_name' => '<script>alert(1)</script>',
+            'color_fill' => null,
+            'color_text' => null,
+            'color_outline' => null,
+            'rank' => 1,
+            'total_points_tenths' => 100,
+            'gold' => 1,
+            'silver' => 0,
+            'bronze' => 0,
+            'events_counted' => 1,
+            'forfeit_count' => 0,
+            'tied' => false,
+            'lines' => [[
+                'event_id' => 1,
+                'category_id' => 1,
+                'event_name' => '<img src=x onerror=alert(2)>',
+                'status' => 'competing',
+                'displayed_rank' => 1,
+                'points_tenths' => 100,
+                'medal' => 'gold',
+                'deducted_tenths' => 0,
+            ]],
+        ]],
+        'events' => [],
+    ])->createOne();
+    actingAs(Users::with(Role::Publication));
+
+    $page = Livewire::test(PublicationStandingsPage::class)
+        ->mountAction(TestAction::make('breakdown')->table('1'));
+    $page->assertMountedActionModalSee(['<script>alert(1)</script>', '<img src=x onerror=alert(2)>']);
+    $page->assertMountedActionModalDontSeeHtml(['<script>alert(1)</script>', '<img src=x onerror=alert(2)>', '<b>BC</b>']);
+});
+
+it('shows a deduction in the breakdown with the points that count', function (): void {
+    Filament::setCurrentPanel('publication');
+    $world = StandingsWorld::build();
+    StandingSnapshotFactory::new()->forEdition($world->editionId)->withPayload([
+        'schema_version' => 1,
+        'rows' => [[
+            'department_id' => 1,
+            'department_code' => 'BC',
+            'department_name' => 'Business',
+            'team_name' => 'Lions',
+            'color_fill' => null,
+            'color_text' => null,
+            'color_outline' => null,
+            'rank' => 1,
+            'total_points_tenths' => 80,
+            'gold' => 1,
+            'silver' => 0,
+            'bronze' => 0,
+            'events_counted' => 1,
+            'forfeit_count' => 0,
+            'tied' => false,
+            'lines' => [[
+                'event_id' => 1,
+                'category_id' => 1,
+                'event_name' => 'Dance',
+                'status' => 'competing',
+                'displayed_rank' => 1,
+                'points_tenths' => 100,
+                'medal' => 'gold',
+                'deducted_tenths' => 20,
+            ]],
+        ]],
+        'events' => [],
+    ])->createOne();
+    actingAs(Users::with(Role::Publication));
+
+    Livewire::test(PublicationStandingsPage::class)
+        ->mountAction(TestAction::make('breakdown')->table('1'))
+        ->assertMountedActionModalSee(['Dance', 'Deducted', 'Counted', '-2.0', '8.0']);
 });
 
 it('shows a forfeit in the breakdown without a rank', function (): void {
@@ -133,7 +216,7 @@ it('shows a forfeit in the breakdown without a rank', function (): void {
     $component = Livewire::test(PublicationStandingsPage::class)->set('activeTab', 'projected');
 
     $component->mountAction(TestAction::make('breakdown')->table((string) Scene::CHS));
-    $component->assertMountedActionModalSee(['CHS Green Wolves: 4.0 points', 'Chess: Forfeit, 0.0 points']);
+    $component->assertMountedActionModalSee(['CHS Green Wolves: 4.0 points', 'Chess', 'Forfeit', '0.0']);
 });
 
 it('opens no breakdown for a team the standings do not hold', function (): void {
@@ -312,9 +395,19 @@ it('breaks a team down by category in a percentage-based edition', function (): 
         ->mountAction(TestAction::make('breakdown')->table((string) Scene::BC))
         ->assertMountedActionModalSee([
             'BC Red Lions: 92.00 %',
-            'Sports (weight 60.00 %): 10.0 points, category score 100.00 %, adds 60.00 %',
-            'Academics (weight 40.00 %): 8.0 points, category score 80.00 %, adds 32.00 %',
-            'Basketball: rank 1, 10.0 points, gold',
+            'By category',
+            'Overall score',
+            'Sports',
+            '60.00 %',
+            '100.00 %',
+            '+60.00 %',
+            'Academics',
+            '40.00 %',
+            '80.00 %',
+            '+32.00 %',
+            'Basketball',
+            'Rank 1',
+            'Gold',
         ]);
 });
 
