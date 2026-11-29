@@ -36,8 +36,10 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\ToggleButtons;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Callout;
@@ -314,12 +316,27 @@ final class ConsolidationPage extends Page implements HasTable
                     ->options(fn (Get $get): array => $this->deliberationPanel->eligibleTeams($this->editionId ?? 0, $get('award_id')))
                     ->required()
                     ->native(false),
+                ToggleButtons::make('winner_kind')
+                    ->label('Winner')
+                    ->options(['team' => 'The team', 'individual' => 'One person', 'individuals' => 'Several people'])
+                    ->default('individual')
+                    ->inline()
+                    ->live()
+                    ->required(),
                 TextInput::make('winner_name')
                     ->label('Winner name')
                     ->helperText('Shown on the public page after release.')
+                    ->visible(fn (Get $get): bool => $get('winner_kind') === 'individual')
                     ->required()
                     ->minLength(AwardWinnerData::MINIMUM_NAME_LENGTH)
                     ->maxLength(AwardWinnerData::MAXIMUM_NAME_LENGTH),
+                TagsInput::make('winner_names')
+                    ->label('Winner names')
+                    ->helperText('Press Enter after each name. Shown on the public page after release.')
+                    ->visible(fn (Get $get): bool => $get('winner_kind') === 'individuals')
+                    ->required()
+                    ->rules(['array', 'min:2', 'max:'.AwardWinnerData::MAXIMUM_NAMES])
+                    ->nestedRecursiveRules(['min:'.AwardWinnerData::MINIMUM_NAME_LENGTH, 'max:'.AwardWinnerData::MAXIMUM_NAME_LENGTH]),
             ])
             ->action(function (array $data, AssignAwardWinnerAction $assign): void {
                 abort_if($this->editionId === null, 404);
@@ -329,7 +346,7 @@ final class ConsolidationPage extends Page implements HasTable
                         $this->editionId,
                         FormValues::integer($data['award_id'] ?? null),
                         FormValues::integer($data['team_id'] ?? null),
-                        FormValues::text($data['winner_name'] ?? null),
+                        $this->winnerNames($data),
                     ));
                 } catch (ProblemException $problemException) {
                     ActionFeedback::halt($problemException);
@@ -339,6 +356,19 @@ final class ConsolidationPage extends Page implements HasTable
 
                 Notification::make()->success()->title('Award winner assigned')->send();
             });
+    }
+
+    /**
+     * @param  array<mixed, mixed>  $data
+     * @return list<string>
+     */
+    private function winnerNames(array $data): array
+    {
+        return match ($data['winner_kind'] ?? null) {
+            'team' => [],
+            'individuals' => array_values(array_map(FormValues::text(...), is_array($data['winner_names'] ?? null) ? $data['winner_names'] : [])),
+            default => [FormValues::text($data['winner_name'] ?? null)],
+        };
     }
 
     private function removeAwardWinnerAction(): Action
