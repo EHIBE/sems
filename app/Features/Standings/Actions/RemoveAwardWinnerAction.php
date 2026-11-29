@@ -80,7 +80,7 @@ final readonly class RemoveAwardWinnerAction
             before: [
                 'award_id' => $winner->award_id,
                 'team_id' => $winner->team_id,
-                'winner_name' => $winner->winner_name,
+                'winner_names' => $winner->winner_names,
                 'awarded_on' => $winner->awarded_on->toDateString(),
                 'addition_id' => $winner->addition_id,
                 'active' => true,

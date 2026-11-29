@@ -69,12 +69,12 @@ final readonly class EloquentDeliberationQuery implements DeliberationQuery
             ->with('award:id,title,event_id,points_tenths')
             ->orderByDesc('awarded_on')
             ->orderByDesc('id')
-            ->get(['id', 'award_id', 'team_id', 'winner_name', 'awarded_on'])
+            ->get(['id', 'award_id', 'team_id', 'winner_names', 'awarded_on'])
             ->map(static fn (AwardWinner $winner): AwardeeData => new AwardeeData(
                 awardTitle: $winner->award->title,
                 eventName: $eventNames[$winner->award->event_id] ?? '',
                 teamId: $winner->team_id,
-                winnerName: $winner->winner_name,
+                winnerNames: $winner->winner_names,
                 pointsTenths: $winner->award->points_tenths,
                 awardedOn: $winner->awarded_on->toDateString(),
             ))

@@ -41,15 +41,18 @@ final readonly class AssignAwardWinnerAction
         $this->authorizer->authorizeAwardWinner($actor, $data->editionId);
 
         $recordedBy = $actor->id ?? throw ForbiddenException::forAwardWinner();
-        $winnerName = $this->rules->winnerName($data->winnerName);
+        $winnerNames = $this->rules->winnerNames($data->winnerNames);
 
         /** @var AwardWinner $winner */
-        $winner = $this->database->transaction(fn (): AwardWinner => $this->assign($actor, $recordedBy, $data, $winnerName));
+        $winner = $this->database->transaction(fn (): AwardWinner => $this->assign($actor, $recordedBy, $data, $winnerNames));
 
         return $winner;
     }
 
-    private function assign(ActorData $actor, int $recordedBy, AwardWinnerData $data, string $winnerName): AwardWinner
+    /**
+     * @param  list<string>  $winnerNames
+     */
+    private function assign(ActorData $actor, int $recordedBy, AwardWinnerData $data, array $winnerNames): AwardWinner
     {
         $this->deliberations->assertActiveEdition($data->editionId);
 
@@ -69,7 +72,7 @@ final readonly class AssignAwardWinnerAction
             'team_id' => $data->teamId,
             'deliberation_id' => $deliberation->id,
             'addition_id' => $this->addition($actor, $data, $award, $awardedOn),
-            'winner_name' => $winnerName,
+            'winner_names' => $winnerNames,
             'awarded_on' => $awardedOn,
             'recorded_by' => $recordedBy,
             'active_key' => $award->id,
@@ -85,7 +88,7 @@ final readonly class AssignAwardWinnerAction
                 'award_id' => $award->id,
                 'event_id' => $award->event_id,
                 'team_id' => $data->teamId,
-                'winner_name' => $winnerName,
+                'winner_names' => $winnerNames,
                 'points_tenths' => $award->points_tenths,
                 'awarded_on' => $awardedOn,
             ],
