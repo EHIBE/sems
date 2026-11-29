@@ -23,11 +23,11 @@ use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Shared\Core\Problems\ProblemException;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Text;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Enums\TextSize;
@@ -122,8 +122,14 @@ final class HealthPage extends Page
             ->iconColor($card->status->getColor())
             ->description($card->detail)
             ->schema([
-                Text::make($card->value)->size(TextSize::Large)->weight(FontWeight::Bold),
-                Text::make($card->status->label())
+                TextEntry::make('reading')
+                    ->hiddenLabel()
+                    ->state($card->value)
+                    ->size(TextSize::Large)
+                    ->weight(FontWeight::Bold),
+                TextEntry::make('status')
+                    ->label('Status')
+                    ->state($card->status->label())
                     ->badge()
                     ->color($card->status->getColor())
                     ->icon($card->status->getIcon()),
