@@ -464,7 +464,7 @@ erDiagram
         bigint team_id FK
         bigint deliberation_id FK
         bigint addition_id FK "UK, nullable"
-        string winner_name
+        json winner_names
         bigint active_key "UK, nullable"
     }
     PUBLISHED_SNAPSHOTS {
@@ -888,7 +888,7 @@ Rules for additions:
 | `team_id` | bigint | no | FK `teams`. A team with a place in the official result of the award's event, checked in the Action |
 | `deliberation_id` | bigint | no | FK `deliberations`. The deliberation that was In deliberation at assignment |
 | `addition_id` | bigint | yes | FK `additions`, UK. The addition that carries the points, null for a 0-point award. The link lives here, not on `additions`, so the additions table is unchanged |
-| `winner_name` | string(100) | no | The individual's name, trimmed, 3 to 100 characters on one line. Public after Finalize (D143) |
+| `winner_names` | json | no | The named winners, a list of 0 to 10 names, each trimmed, 3 to 100 characters on one line. Empty when the team itself wins, one name for one person, several for a group (D147). Public after Finalize (D143) |
 | `awarded_on` | date | no | The Manila day of assignment held inside the edition dates, the same day as the addition |
 | `recorded_by` | bigint | no | FK `users` |
 | `active_key` | unsigned bigint | yes | UK. The award id while the winner is active, so an award has one active winner. Cleared on removal |
