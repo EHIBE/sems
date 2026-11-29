@@ -157,6 +157,7 @@ COA records additions on the Additions page (FR-SCR-023, FR-SCR-024, D87 to D92)
 | `category_points` rule | Ignores additions |
 | Views | Projected and Official apply every active addition at once. Released applies them from the next release run (OI-190). Removed additions are never applied |
 | Public history | Each released addition counts on its awarded Manila day ([14-public-ranking.md](14-public-ranking.md)) |
+| Award winners (SEMS-69) | The winner of an award with points is one addition linked to it, with the award's title, event and preset points and the Manila day of assignment held inside the edition dates. It follows every rule above. A 0-point award adds nothing. The engine knows no award (D142, D144) |
 
 ### Percentage method
 
