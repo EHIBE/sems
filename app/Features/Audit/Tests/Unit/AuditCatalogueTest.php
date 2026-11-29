@@ -51,6 +51,12 @@ it('defines the audit action named in the specification catalogue', function (st
     'deduction.removed',
     'addition.recorded',
     'addition.removed',
+    'award.created',
+    'award.updated',
+    'award.archived',
+    'award.deleted',
+    'award.winner_assigned',
+    'award.winner_removed',
     'release.run',
     'standings.hidden',
     'standings.curtain_updated',
@@ -60,7 +66,7 @@ it('defines the audit action named in the specification catalogue', function (st
 
 it('defines the audit subjects the specification names', function (string $name): void {
     expect(AuditSubject::tryFrom($name))->toBeInstanceOf(AuditSubject::class);
-})->with(['result_version', 'event', 'judge', 'setting', 'deliberation', 'deduction', 'addition', 'standings_curtain', 'slide']);
+})->with(['result_version', 'event', 'judge', 'setting', 'deliberation', 'deduction', 'addition', 'award', 'award_winner', 'standings_curtain', 'slide']);
 
 it('names every audit action as a unique group and verb in snake case', function (): void {
     $values = array_map(fn (AuditAction $action): string => $action->value, AuditAction::cases());

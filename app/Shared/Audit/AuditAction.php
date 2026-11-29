@@ -66,6 +66,12 @@ enum AuditAction: string
     case DeductionRemoved = 'deduction.removed';
     case AdditionRecorded = 'addition.recorded';
     case AdditionRemoved = 'addition.removed';
+    case AwardCreated = 'award.created';
+    case AwardUpdated = 'award.updated';
+    case AwardArchived = 'award.archived';
+    case AwardDeleted = 'award.deleted';
+    case AwardWinnerAssigned = 'award.winner_assigned';
+    case AwardWinnerRemoved = 'award.winner_removed';
     case ReleaseRun = 'release.run';
     case RehearsalReset = 'rehearsal.reset';
     case DemoPurged = 'demo.purged';

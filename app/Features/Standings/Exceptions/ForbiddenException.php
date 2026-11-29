@@ -29,6 +29,16 @@ final class ForbiddenException extends ProblemException
         return new self('You are not allowed to record or remove an addition.');
     }
 
+    public static function forAwardCatalogue(): self
+    {
+        return new self('You are not allowed to manage awards.');
+    }
+
+    public static function forAwardWinner(): self
+    {
+        return new self('You are not allowed to assign or remove an award winner.');
+    }
+
     public function problemType(): ProblemType
     {
         return ProblemType::Forbidden;

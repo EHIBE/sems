@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Features\Standings\Policies\AwardPolicy;
 use App\Features\Standings\Policies\StandingsAccess;
 use App\Features\Standings\Policies\StandingsPolicy;
 use App\Features\Standings\Tests\Support\FakeActor;
@@ -49,7 +50,25 @@ it('answers the policy the same way for the actor data and for the user behind i
     }
 })->with('standings actors');
 
+it('lets SSG alone manage awards and COA alone assign award winners', function (ActorData $actor): void {
+    $access = new StandingsAccess;
+    $policy = new StandingsPolicy($access);
+    $awards = new AwardPolicy($access);
+    $isOrganizer = $actor->role === Role::Organizer;
+    $isTabulator = $actor->role === Role::Tabulator;
+
+    expect($access->canManageAwards($actor))->toBe($isOrganizer)
+        ->and($policy->manageAwards(new FakeActor($actor)))->toBe($isOrganizer)
+        ->and($awards->viewAny($actor))->toBe($isOrganizer)
+        ->and($awards->update($actor))->toBe($isOrganizer)
+        ->and($awards->deleteAny())->toBeFalse()
+        ->and($access->canAssignAwardWinners($actor))->toBe($isTabulator)
+        ->and($policy->assignAwardWinner(new FakeActor($actor)))->toBe($isTabulator);
+})->with('standings actors');
+
 it('names the abilities the access matrix lists', function (): void {
     expect(StandingsAccess::RECOMPUTE_ABILITY)->toBe('standings.recompute');
     expect(StandingsAccess::DECIDE_TIE_ABILITY)->toBe('standings.decide_tie');
+    expect(StandingsAccess::MANAGE_AWARDS_ABILITY)->toBe('standings.manage_awards');
+    expect(StandingsAccess::ASSIGN_AWARD_WINNER_ABILITY)->toBe('standings.assign_award_winner');
 });
