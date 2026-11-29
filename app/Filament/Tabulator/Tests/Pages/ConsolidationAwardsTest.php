@@ -62,8 +62,26 @@ it('assigns an award winner from the board and offers only the teams placed in t
         ->assertHasNoActionErrors()
         ->assertNotified('Award winner assigned');
 
-    expect(AwardWinner::query()->sole()->winner_name)->toBe('Juan Dela Cruz')
+    expect(AwardWinner::query()->sole()->winner_names)->toBe(['Juan Dela Cruz'])
         ->and(AwardWinner::query()->sole()->addition_id)->toBeInt();
+});
+
+it('assigns the team itself or several people as the winner from the board', function (): void {
+    [, $debater, $speaker] = boardWithAwards();
+
+    Livewire::test(ConsolidationPage::class)
+        ->callAction('assignAwardWinner', ['award_id' => $debater->id, 'team_id' => Scene::SHS, 'winner_kind' => 'team'])
+        ->assertHasNoActionErrors();
+
+    Livewire::test(ConsolidationPage::class)
+        ->callAction('assignAwardWinner', ['award_id' => $speaker->id, 'team_id' => Scene::BC, 'winner_kind' => 'individuals', 'winner_names' => ['Juan Dela Cruz']])
+        ->assertHasActionErrors(['winner_names']);
+
+    Livewire::test(ConsolidationPage::class)
+        ->callAction('assignAwardWinner', ['award_id' => $speaker->id, 'team_id' => Scene::BC, 'winner_kind' => 'individuals', 'winner_names' => ['Juan Dela Cruz', 'Maria Santos']])
+        ->assertHasNoActionErrors();
+
+    expect(AwardWinner::query()->orderBy('id')->pluck('winner_names')->all())->toBe([[], ['Juan Dela Cruz', 'Maria Santos']]);
 });
 
 it('refuses a team without a place in the award event on submit', function (): void {
@@ -78,7 +96,7 @@ it('refuses a team without a place in the award event on submit', function (): v
 
 it('removes an award winner with a reason and lists the awards escaped', function (): void {
     [$world, , $speaker] = boardWithAwards();
-    $winner = resolve(AssignAwardWinnerAction::class)->execute(Users::actor(Role::Tabulator), new AwardWinnerData($world->editionId, $speaker->id, Scene::BC, '<script>x</script> Maria'));
+    $winner = resolve(AssignAwardWinnerAction::class)->execute(Users::actor(Role::Tabulator), new AwardWinnerData($world->editionId, $speaker->id, Scene::BC, ['<script>x</script> Maria']));
 
     $list = Livewire::test(ConsolidationPage::class)->mountAction('viewAwards');
     $list->assertMountedActionModalSee('Chess: <b>Best Speaker</b>, BC, <script>x</script> Maria');
@@ -102,7 +120,7 @@ it('hides the award winner controls before the deliberation starts, lists the aw
 
     $tabulator = Users::actor(Role::Tabulator);
     resolve(StartDeliberationAction::class)->execute($tabulator, $world->editionId);
-    resolve(AssignAwardWinnerAction::class)->execute($tabulator, new AwardWinnerData($world->editionId, $debater->id, Scene::SHS, 'Juan Dela Cruz'));
+    resolve(AssignAwardWinnerAction::class)->execute($tabulator, new AwardWinnerData($world->editionId, $debater->id, Scene::SHS, ['Juan Dela Cruz']));
 
     $finalize = Livewire::test(ConsolidationPage::class)->mountAction('finalizeDeliberation');
     $finalize->assertMountedActionModalSee('Chess: Best Debater (+75.0), SHS, Juan Dela Cruz');

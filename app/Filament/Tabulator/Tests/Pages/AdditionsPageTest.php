@@ -164,7 +164,7 @@ it('shows an award linked addition with its winner, escaped, and without a remov
     $tabulator = Users::with(Role::Tabulator)->toActorData();
     resolve(StartDeliberationAction::class)->execute($tabulator, $world->editionId);
     $award = AwardFactory::new()->titled('Best Debater')->createOne(['edition_id' => $world->editionId, 'event_id' => StandingsWorld::CHESS]);
-    $winner = resolve(AssignAwardWinnerAction::class)->execute($tabulator, new AwardWinnerData($world->editionId, $award->id, Scene::SHS, '<i>Juan</i> Dela Cruz'));
+    $winner = resolve(AssignAwardWinnerAction::class)->execute($tabulator, new AwardWinnerData($world->editionId, $award->id, Scene::SHS, ['<i>Juan</i> Dela Cruz']));
     $manual = AdditionFactory::new()->forTeam($world->editionId, Scene::BC)->on('2026-12-13')->createOne(['title' => 'War on Waste']);
 
     Livewire::test(AdditionsPage::class)

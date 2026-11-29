@@ -56,7 +56,7 @@ it('lists the awards of the current edition with event, points and winner status
     $won = AwardFactory::new()->forEvent($debate)->titled('Best Debater')->tenths(750)->createOne();
     $open = AwardFactory::new()->forEvent($debate)->titled('Best Speaker')->tenths(0)->createOne();
     $elsewhere = AwardFactory::new()->forEvent(Event::factory()->forEdition($other->id)->createOne())->createOne();
-    AwardWinnerFactory::new()->forAward($won, DeliberationFactory::new()->createOne(['edition_id' => $editionId]), TeamFactory::new()->createOne()->id)->createOne(['winner_name' => 'Juan Dela Cruz']);
+    AwardWinnerFactory::new()->forAward($won, DeliberationFactory::new()->createOne(['edition_id' => $editionId]), TeamFactory::new()->createOne()->id)->createOne(['winner_names' => ['Juan Dela Cruz']]);
 
     Livewire::test(ListAwards::class)
         ->assertCanSeeTableRecords([$won, $open], inOrder: true)
