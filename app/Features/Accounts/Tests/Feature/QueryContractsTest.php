@@ -10,7 +10,6 @@ use App\Features\Accounts\Models\Queries\EloquentActorLookup;
 use App\Features\Accounts\Models\Queries\EloquentRecipientsForRole;
 use App\Features\Accounts\Models\Queries\EloquentVolunteerList;
 use App\Features\Accounts\Models\User;
-use App\Features\Accounts\Tests\Support\AccountsTestSupport as Support;
 use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\ActorKind;
 use App\Shared\Authorization\Role;
@@ -37,8 +36,7 @@ it('lists the active users of a role by id and leaves out inactive, deleted and 
 });
 
 it('lists the active volunteers by name without staff, inactive or deleted accounts', function (): void {
-    $teamId = Support::team();
-    $zed = User::factory()->volunteer()->inTeam($teamId)->create(['name' => 'Zed', 'username' => 'zed']);
+    $zed = User::factory()->volunteer()->create(['name' => 'Zed', 'username' => 'zed']);
     $amy = User::factory()->volunteer()->create(['name' => 'Amy', 'username' => 'amy']);
     User::factory()->volunteer()->inactive()->create();
     User::factory()->volunteer()->create()->delete();
@@ -47,8 +45,8 @@ it('lists the active volunteers by name without staff, inactive or deleted accou
     $volunteers = app(VolunteerList::class)->active();
 
     expect($volunteers)->toEqual([
-        new VolunteerData($amy->id, 'Amy', 'amy', null, true),
-        new VolunteerData($zed->id, 'Zed', 'zed', $teamId, true),
+        new VolunteerData($amy->id, 'Amy', 'amy', true),
+        new VolunteerData($zed->id, 'Zed', 'zed', true),
     ]);
 });
 
@@ -60,7 +58,7 @@ it('finds one volunteer, including an inactive one, and nobody else', function (
 
     $list = app(VolunteerList::class);
 
-    expect($list->find($inactive->id))->toEqual(new VolunteerData($inactive->id, 'Ina', 'ina', null, false))
+    expect($list->find($inactive->id))->toEqual(new VolunteerData($inactive->id, 'Ina', 'ina', false))
         ->and($list->find($staff->id))->toBeNull()
         ->and($list->find($gone->id))->toBeNull()
         ->and($list->find($gone->id + 1))->toBeNull();

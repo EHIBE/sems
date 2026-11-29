@@ -28,6 +28,7 @@ export interface ResultDraft {
     photos: PhotoDraft[];
     checked: boolean;
     rankMode: RankMode;
+    outcomePicked?: boolean;
 }
 
 export const ENTRY_STATUSES: readonly EntryStatus[] = [

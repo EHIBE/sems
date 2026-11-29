@@ -4,9 +4,9 @@
 |---|---|
 | Topic | What each module must do, as numbered requirements with acceptance criteria |
 | Answers | What a feature must do and at which priority. Which scenario proves it. Which decision or open item shapes it |
-| Owns IDs | `FR-ACC-001` to `FR-AUD-005` (194 requirements across 13 modules) |
+| Owns IDs | `FR-ACC-001` to `FR-AUD-005` (203 requirements across 13 modules) |
 | Related | [01-prd.md](01-prd.md) (scope), [03-non-functional-requirements.md](03-non-functional-requirements.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [20-testing.md](20-testing.md) |
-| Status | Checked against the code 2026-11-01. FR-SCR-019, FR-SCR-020 and FR-SET-010 added on 2026-11-02 (SEMS-18). FR-PUB-014 added on 2026-11-03 (SEMS-19). FR-PUB-018 to FR-PUB-021 added on 2026-11-27 (SEMS-66). As built notes on FR-VOL-020, FR-VER-018 and FR-TVP-003 added on 2026-11-06 (SEMS-20). FR-ACC-004 and the panel paths renamed on 2026-11-09 (SEMS-33, D55, D57). FR-VER-005 and FR-PUB-002 as built on 2026-11-10 (SEMS-34, D59). FR-ACC-002, FR-ACC-009 and FR-EVT-011 moved to COA on 2026-11-12 (SEMS-44, D63). FR-PUB-015 added on 2026-11-12 (SEMS-45, D64). FR-SCR-021, FR-SCR-022 and FR-VER-019 to FR-VER-022 added, FR-SCR-003 and FR-SCR-010 reworded, on 2026-11-15 (SEMS-51, D79 to D86). FR-SCR-023, FR-SCR-024 and FR-VER-023 to FR-VER-025 added, FR-SCR-003 and FR-SCR-010 reworded, on 2026-11-18 (SEMS-52, D87 to D96). FR-JPG-008 reversed, FR-ACC-014 and FR-ACC-015 added, on 2026-11-22 (SEMS-57, D108 to D113). A row says "As built" where the code differs. History in [30-change-log.md](30-change-log.md) sections L, N, O, R and W |
+| Status | Checked against the code 2026-11-01. FR-SCR-019, FR-SCR-020 and FR-SET-010 added on 2026-11-02 (SEMS-18). FR-PUB-014 added on 2026-11-03 (SEMS-19). FR-PUB-018 to FR-PUB-021 added on 2026-11-27 (SEMS-66). As built notes on FR-VOL-020, FR-VER-018 and FR-TVP-003 added on 2026-11-06 (SEMS-20). FR-ACC-004 and the panel paths renamed on 2026-11-09 (SEMS-33, D55, D57). FR-VER-005 and FR-PUB-002 as built on 2026-11-10 (SEMS-34, D59). FR-ACC-002, FR-ACC-009 and FR-EVT-011 moved to COA on 2026-11-12 (SEMS-44, D63). FR-PUB-015 added on 2026-11-12 (SEMS-45, D64). FR-SCR-021, FR-SCR-022 and FR-VER-019 to FR-VER-022 added, FR-SCR-003 and FR-SCR-010 reworded, on 2026-11-15 (SEMS-51, D79 to D86). FR-SCR-023, FR-SCR-024 and FR-VER-023 to FR-VER-025 added, FR-SCR-003 and FR-SCR-010 reworded, on 2026-11-18 (SEMS-52, D87 to D96). FR-JPG-008 reversed, FR-ACC-014 and FR-ACC-015 added, on 2026-11-22 (SEMS-57, D108 to D113). FR-EVT-020 to FR-EVT-022, FR-SCR-025, FR-SCR-026, FR-VOL-021 and FR-VOL-022 added, FR-EVT-007, FR-EVT-011 and FR-VOL-002 noted, on 2026-11-28 (SEMS-67, D133 to D139). A row says "As built" where the code differs. History in [30-change-log.md](30-change-log.md) sections L, N, O, R, W and AM |
 
 Priority labels: **M** = MVP, **R2** = Release 2, **S** = Stretch. Detail for data fields lives in [07-data-model.md](07-data-model.md). IDs follow `FR-<MODULE>-<number>` and are stable. Each Gherkin scenario has one named Pest test ([20-testing.md](20-testing.md)).
 
@@ -18,7 +18,7 @@ Priority labels: **M** = MVP, **R2** = Release 2, **S** = Stretch. Detail for da
 | ID | Requirement | Pri |
 |---|---|---|
 | FR-ACC-001 | JPG creates staff accounts for SSG, COA, TVP and JPG users and assigns exactly one role each | M |
-| FR-ACC-002 | COA creates, edits, deactivates and reactivates volunteer accounts (name, username, initial password or invite, optional department), in the tabulator panel. JPG may by policy. SSG may not (D63) | M |
+| FR-ACC-002 | COA creates, edits, deactivates and reactivates volunteer accounts (name, username, initial password or invite), in the tabulator panel. A volunteer has no department: every volunteer is a COA member (D140). JPG may by policy. SSG may not (D63) | M |
 | FR-ACC-003 | Judges are identity records, not user accounts. Each judge has a handle (for example `HYS-J03`) and a PIN per event | M |
 | FR-ACC-004 | Panel access is decided by role in `canAccessPanel`. Roles: `super_admin` and `admin` (admin panel), `organizer`, `tabulator`, `publication` (D55, D57) | M |
 | FR-ACC-005 | Volunteers authenticate to the volunteer PWA and receive a Sanctum token with ability `volunteer` and expiry of 14 days | M |
@@ -63,11 +63,11 @@ Scenario: Judge PIN lockout
 | FR-EVT-004 | Venues as data. Seeded from both schedules: Covered Area 1, Covered Area 2, Open Field, Takraw Court, Tennis Court, Fitness Center, Library, Auditorium, Conference Room C, NDDU Grounds, HRM Building, LS 409, LS 411, AVR 1, RB | M |
 | FR-EVT-005 | Departments as data: code, name, team name, color tokens, logo. Seeded with the 5 departments. A saved change to the code, name, team name or colours refreshes the standings and the public page at once (D52, FR-PUB-014) | M |
 | FR-EVT-006 | Event record: name, category, scoring format (`rank_points`, `round_robin`, `rubric`), is_scored, is_judged, points table, tie policy, forfeit policy, status | M |
-| FR-EVT-007 | Event sessions: one event has many scheduled sessions (date, start, venue, label such as "Round 1"). End time and venue are optional because the source schedules lack them (D33, OI-52). A tournament across days is one event with many sessions | M |
+| FR-EVT-007 | Event sessions: one event has many scheduled sessions (date, start, venue, label such as "Round 1"). End time and venue are optional because the source schedules lack them (D33, OI-52). A tournament across days is one event with many sessions. As built in SEMS-67 a round carries its own time, venue and day (FR-EVT-020), and sessions stay for events without rounds and for production sessions (D133) | M |
 | FR-EVT-008 | Event entries: by default one entry per department. SSG can exclude a department (no participant) or add several entries for one department. Once the event has any result version or forfeit report, entries cannot be added, restored, relabelled or removed (422), and once its final ranking is approved they cannot change at all (403, FR-EVT-019) | M |
 | FR-EVT-009 | Points table per event: rank number to points. Validation: ranks contiguous from 1, points non-negative, non-increasing | M |
 | FR-EVT-010 | Copy points table from another event | M |
-| FR-EVT-011 | COA assigns one or more volunteers per event, one marked primary, on the Volunteers tab of the tabulator event page (D63) | M |
+| FR-EVT-011 | COA assigns one or more volunteers per event, one marked primary, on the Volunteers tab of the tabulator event page (D63). As built in SEMS-67 the assignment is per round or for the whole event (FR-EVT-021, D134) | M |
 | FR-EVT-012 | Assign judges and set criteria for judged events ([judging rules](10-judging-rules.md)) | M |
 | FR-EVT-013 | Marking an event `is_scored = false` keeps it on the schedule without result entry (ceremonies, masses) | M |
 | FR-EVT-014 | Reschedule a session. Writes a change-log row and notifies the SSG officers, the assigned volunteers and judges, COA and TVP | M |
@@ -76,6 +76,9 @@ Scenario: Judge PIN lockout
 | FR-EVT-017 | A judged event automatically creates its judging setup record (decision from the information file) | M |
 | FR-EVT-018 | Warn on duplicate event names within an edition. The data model has a unique constraint on (`edition_id`, `name`), so the warning is the validation message (OI-54) | M |
 | FR-EVT-019 | Once the final ranking of an event is Approved, SSG cannot change its points table, scoring format, scored or judged flag, tie policy, forfeit policy or round combination rule, or its entries (D44). Once the event has any result version, the judged flag and the kind of a round cannot change either. The release delay override stays editable. Only COA reopen ([verification and audit](11-verification-and-audit.md)) can unlock, and a recalculation follows. As built nothing lifts the lock (OI-86, [09-scoring-rules.md](09-scoring-rules.md)) | M |
+| FR-EVT-020 | Round schedule and format. A round has an optional name (blank reads "Round {sequence}"), a start, an end, a venue and a day number (Asia/Manila on the form), and a format: `match` (one head-to-head game between side 1 and side 2) or `ranked` (ranks a field: heats, Swiss, quiz, judged shows). A match side is one of the event's teams, or "Winner of" or "Loser of" an earlier round of the same event. Refused (422): a match without both sides, a judged match, sides on a ranked round, the same team or source on both sides, a team of another event, a source that is not an earlier round, moving a source round to or past the round that takes its team, an end without a start, and two rounds of one event overlapping at one venue. Format and sides lock once the event or the round has a result. An event may have no rounds and only a final ranking (D133) | M |
+| FR-EVT-021 | COA assigns volunteers per scope: one or more rounds, or the whole event, one primary per scope, on the Volunteers tab of the tabulator event page. A round assignment covers only that round. A whole-event assignment covers the final ranking and an event without rounds, and no longer covers rounds. Each volunteer record in the tabulator panel has a View page with a read-only list of the volunteer's assigned rounds (D134) | M |
+| FR-EVT-022 | An event's span is derived on read from its rounds and sessions and never stored. It shows as "Day 1 to Day 5", "Day 1" for one day, or dates such as "Mar 23 to Mar 27" when day numbers are missing, in the organizer and tabulator event lists, the volunteer app, the public schedule and the Telegram schedule (D137) | M |
 
 **Acceptance criteria**
 
@@ -125,6 +128,8 @@ Full rules are in [scoring rules](09-scoring-rules.md).
 | FR-SCR-022 | Deductions per view: Projected applies every active deduction while the deliberation is In deliberation. Official and Released apply them only once it is Finalized. A deduction for an event a view does not count is left out of that view (D82) | M |
 | FR-SCR-023 | Additions: an addition is a positive bonus to one team's total that is not a place in an event, such as a special award (Best Debater) or a daily ranking (War on Waste). Additions count toward the team total and the `accumulated` order only, shown as a separate Additions figure. Event points, adjusted event points, category points, category ranks, places, medals and tie decisions never change. The `total_points` tie-break compares the total with additions, the `category_points` rule ignores them. In a `percentage` edition additions show beside the overall score and do not change it (D90, OI-189) | M |
 | FR-SCR-024 | Additions per view: Projected and Official apply every active addition at once. Released applies them from the next release run. Removed additions are never applied (D89, OI-190) | M |
+| FR-SCR-025 | A match side that names an earlier round resolves on read to the winner or loser of that round's official result. A draw leaves both placeholders, and a walkover counts the absent side as loser. An unresolved side reads "Winner of Round 1" or "Loser of Round 1". A match result is a win, a draw or a walkover between its two sides, and is refused while a side is unresolved. Match results never change standings (D12, D133, D135) | M |
+| FR-SCR-026 | COA cannot approve a correction that changes the winner or loser of a match round while a later round that takes that winner or loser has a submitted, under review, approved or locked result (409). A correction that keeps the winner passes (D136) | M |
 
 ## Volunteer PWA (FR-VOL)
 
@@ -134,7 +139,7 @@ Full rules are in [scoring rules](09-scoring-rules.md).
 | ID | Requirement | Pri |
 |---|---|---|
 | FR-VOL-001 | Login with username and password, with a show and hide button on the password field (SEMS-65). Stays signed in for the token lifetime | M |
-| FR-VOL-002 | Home shows Today, Upcoming and Finished lists of the volunteer's assigned events | M |
+| FR-VOL-002 | Home shows Today, Upcoming and Finished lists of the volunteer's assigned events. As built in SEMS-67 an assigned round shows as its own card in the bucket of its own start (FR-VOL-021) | M |
 | FR-VOL-003 | Event detail shows venue, time, entries, points table (read-only) and status | M |
 | FR-VOL-004 | Result form adapts to the scoring format (rank entry with drag order or pick-per-rank, optional raw score, remarks) | M |
 | FR-VOL-005 | Each round has its own form. Final ranking is a separate form step. A round result carries `round_id`, the final ranking carries none (D28) | M |
@@ -153,6 +158,8 @@ Full rules are in [scoring rules](09-scoring-rules.md).
 | FR-VOL-018 | If the same event is open by two volunteers, the second sees a "someone else submitted" notice | M |
 | FR-VOL-019 | Schedule change badge on affected events | M |
 | FR-VOL-020 | Install prompt and a one-page install guide for Android and iOS. As built both apps already have an install prompt (`frontend/apps/volunteer/src/shared/installPrompt.ts`, `frontend/apps/judge/src/shared/install.ts`). The one-page install guide does not exist, and whether it is still needed is OI-117 | R2 |
+| FR-VOL-021 | Home shows a card per assigned round with the event, the round, the matchup across "vs", the day, time, venue, a primary badge and the event's day span, ordered by start time, and an event card for a whole-event assignment. The event page lists only the assigned scopes, and "Final ranking" only for a whole-event volunteer (D134) | M |
+| FR-VOL-022 | A match round opens a match form: both sides, "Did both sides play?" for a walkover, one optional score per side, "Who won?" pre-filled from the higher score until picked by hand, Draw only when chosen, remarks, photos and the review tick. It submits offline through the same outbox. A side not yet known shows "This match waits for {placeholder}" and the form cannot be sent (D135) | M |
 
 **Acceptance criteria**
 

@@ -11,7 +11,6 @@ use App\Filament\Tabulator\Resources\Volunteers\VolunteerResource;
 use App\Shared\Authorization\Role;
 use Filament\Actions\Exceptions\ActionNotResolvableException;
 use Filament\Facades\Filament;
-use Filament\Forms\Components\Select;
 use Livewire\Livewire;
 
 use function Pest\Laravel\actingAs;
@@ -22,7 +21,6 @@ use function Pest\Laravel\get;
 beforeEach(function (): void {
     Filament::setCurrentPanel('tabulator');
     Support::recordNotifications();
-    Support::bindTeams();
 });
 
 it('shows the volunteer resource to the roles that may read volunteer accounts', function (Role $role, bool $canAccess, bool $canCreate): void {
@@ -65,25 +63,23 @@ it('serves the volunteer accounts screen in the tabulator panel only', function 
     get('/tabulator/volunteers')->assertForbidden();
 });
 
-it('lists volunteers with their team and leaves staff out', function (): void {
-    $teamId = Support::team('CEAT');
+it('lists volunteers without a team column and leaves staff out', function (): void {
     actingAs(Support::userWithRole(Role::Tabulator));
-    $volunteer = User::factory()->volunteer()->inTeam($teamId)->create();
+    $volunteer = User::factory()->volunteer()->create();
     $staff = User::factory()->tabulator()->create();
 
     Livewire::test(ListVolunteers::class)
         ->assertCanSeeTableRecords([$volunteer])
         ->assertCanNotSeeTableRecords([$staff])
-        ->assertTableColumnFormattedStateSet('team_id', 'CEAT - CEAT College', $volunteer);
+        ->assertTableColumnDoesNotExist('team_id');
 });
 
 it('creates a volunteer through the action and shows the password once', function (): void {
-    $teamId = Support::team('BC');
     $officer = Support::userWithRole(Role::Tabulator);
     actingAs($officer);
 
     Livewire::test(CreateVolunteer::class)
-        ->fillForm(['name' => 'Vic Reyes', 'username' => 'vic.reyes', 'team_id' => $teamId])
+        ->fillForm(['name' => 'Vic Reyes', 'username' => 'vic.reyes'])
         ->call('create')
         ->assertHasNoFormErrors();
 
@@ -91,24 +87,12 @@ it('creates a volunteer through the action and shows the password once', functio
     $notification = Support::lastNotification();
 
     expect($volunteer->role)->toBe(Role::Volunteer)
-        ->and($volunteer->team_id)->toBe($teamId)
         ->and($volunteer->email)->toBeNull()
         ->and($volunteer->must_change_password)->toBeTrue()
         ->and($notification['title'] ?? null)->toBe('Volunteer account created')
         ->and($notification['duration'] ?? null)->toBe('persistent')
         ->and(Support::passwordMatches($volunteer, Support::notifiedPassword()))->toBeTrue()
         ->and(Support::audit('account.created')[0]['actor_id'])->toBe($officer->id);
-});
-
-it('creates a volunteer without a team', function (): void {
-    actingAs(Support::userWithRole(Role::Tabulator));
-
-    Livewire::test(CreateVolunteer::class)
-        ->fillForm(['name' => 'Vic Reyes', 'username' => 'vic'])
-        ->call('create')
-        ->assertHasNoFormErrors();
-
-    assertDatabaseHas('users', ['username' => 'vic', 'team_id' => null, 'role' => 'volunteer']);
 });
 
 it('validates the create form and maps action errors to the fields', function (): void {
@@ -128,31 +112,30 @@ it('validates the create form and maps action errors to the fields', function ()
     assertDatabaseCount('users', 2);
 });
 
-it('offers the teams of the directory and refuses an unknown one', function (): void {
-    $teamId = Support::team('SHS');
+it('asks for no team and ignores one sent with the form', function (): void {
     actingAs(Support::userWithRole(Role::Tabulator));
 
     Livewire::test(CreateVolunteer::class)
-        ->assertFormFieldExists('team_id', fn (Select $select): bool => $select->getOptions() === [$teamId => 'SHS - SHS College']);
-
-    Livewire::test(CreateVolunteer::class)
-        ->fillForm(['name' => 'Vic', 'username' => 'vic', 'team_id' => 999])
+        ->assertFormFieldDoesNotExist('team_id')
+        ->set('data.team_id', 999)
+        ->fillForm(['name' => 'Vic', 'username' => 'vic'])
         ->call('create')
-        ->assertHasFormErrors(['team_id']);
+        ->assertHasNoFormErrors();
+
+    assertDatabaseHas('users', ['username' => 'vic', 'role' => 'volunteer']);
 });
 
-it('edits the name, username and team of a volunteer', function (): void {
-    $teamId = Support::team('CHS');
+it('edits the name and username of a volunteer', function (): void {
     actingAs(Support::userWithRole(Role::Tabulator));
     $volunteer = User::factory()->volunteer()->create(['name' => 'Old', 'username' => 'old.one']);
 
     Livewire::test(EditVolunteer::class, ['record' => $volunteer->id])
-        ->assertSchemaStateSet(['name' => 'Old', 'username' => 'old.one', 'team_id' => null])
-        ->fillForm(['name' => 'New', 'username' => 'New.One', 'team_id' => $teamId])
+        ->assertSchemaStateSet(['name' => 'Old', 'username' => 'old.one'])
+        ->fillForm(['name' => 'New', 'username' => 'New.One'])
         ->call('save')
         ->assertHasNoFormErrors();
 
-    assertDatabaseHas('users', ['id' => $volunteer->id, 'name' => 'New', 'username' => 'new.one', 'team_id' => $teamId]);
+    assertDatabaseHas('users', ['id' => $volunteer->id, 'name' => 'New', 'username' => 'new.one']);
 });
 
 it('never puts the password hash or tokens into the edit form state', function (): void {
@@ -164,7 +147,7 @@ it('never puts the password hash or tokens into the edit form state', function (
     /** @var array<string, mixed> $state */
     $state = $component->get('data');
 
-    expect(array_keys($state))->toBe(['name', 'username', 'team_id']);
+    expect(array_keys($state))->toBe(['name', 'username']);
 });
 
 it('does not open a staff account in the volunteer resource', function (): void {

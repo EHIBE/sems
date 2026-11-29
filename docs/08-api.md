@@ -5,9 +5,9 @@
 | Topic | The `/api/v1` REST API used by the two PWAs, its conventions, errors, endpoints and payloads |
 | Answers | Which endpoints exist and who may call them. How errors look. How idempotency, concurrency, rate limits and pagination work. What a judge response may contain |
 | Owns IDs | Rules `API-01` to `API-12`, problem types `PT-01` to `PT-11` |
-| Decisions | D18, D28, D32, D35 in [26-decisions.md](26-decisions.md) |
+| Decisions | D18, D28, D32, D35, D134, D135 in [26-decisions.md](26-decisions.md) |
 | Related | [07-data-model.md](07-data-model.md), [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md) |
-| Status | Matches the 23 `/api/v1` routes and the routes outside it as of 2026-11-09 (SEMS-33 added `GET /branding` and `GET /branding/{file}`, and renamed department fields to team fields, D56, D58). SEMS-45 added `GET /schedule` on 2026-11-12 (D64). SEMS-60 added `POST /telegram/webhook` on 2026-11-25 (D119). History in [30-change-log.md](30-change-log.md) sections L, R and AJ |
+| Status | Matches the 23 `/api/v1` routes and the routes outside it as of 2026-11-09 (SEMS-33 added `GET /branding` and `GET /branding/{file}`, and renamed department fields to team fields, D56, D58). SEMS-45 added `GET /schedule` on 2026-11-12 (D64). SEMS-60 added `POST /telegram/webhook` on 2026-11-25 (D119). SEMS-67 added fields only on 2026-11-28: the assigned rounds and day span in the volunteer assignments and event, and the match result rules (D134, D135). History in [30-change-log.md](30-change-log.md) sections L, R, AJ and AM |
 
 ## Scope
 
@@ -23,7 +23,7 @@ Besides the public pages, two routes sit outside `/api/v1` by design: `/broadcas
 
 | ID | Topic | Rule |
 |---|---|---|
-| API-01 | Auth | `Authorization: Bearer <Sanctum token>`. Tokens carry abilities and an expiry (volunteer 14 days, judge the end of the event's last session plus 6 hours, D42). The expiry is worked out in Asia/Manila and persisted in UTC, so the server ends a judge token at the instant D42 names. The token text starts with `sems_` |
+| API-01 | Auth | `Authorization: Bearer <Sanctum token>`. Tokens carry abilities and an expiry (volunteer 14 days, judge the latest end over the event's sessions and rounds plus 6 hours, D42, D138). The expiry is worked out in Asia/Manila and persisted in UTC, so the server ends a judge token at the instant D42 names. The token text starts with `sems_` |
 | API-02 | Content type | `application/json`. Photos use `multipart/form-data` with the file in the field `photo` |
 | API-03 | Time | ISO 8601 with offset `+08:00` in responses (Asia/Manila). Requests accept any offset (`client_created_at`, `since`). Storage is UTC |
 | API-04 | Ids | Numeric ids in URLs (the route patterns accept digits only). Client-generated UUID v4 for `client_uuid` and `Idempotency-Key` |
@@ -83,8 +83,8 @@ All need the `volunteer` ability and a changed password.
 
 | Method and path | Route name | Success | Purpose | Idempotency |
 |---|---|---|---|---|
-| `GET /volunteer/assignments` | `api.volunteer.assignments` | `200` | Assigned events. Optional `bucket=today\|upcoming\|finished`. Body `{ "data": [...] }` | n/a |
-| `GET /volunteer/events/{event}` | `api.volunteer.events.show` | `200` | Event, entries, sessions, rounds, points table (read-only), latest version state per scope. `404` when not assigned | n/a |
+| `GET /volunteer/assignments` | `api.volunteer.assignments` | `200` | Assigned events, each with its assigned rounds. Optional `bucket=today\|upcoming\|finished`. Since SEMS-67 the server buckets each assigned round by its own start, and an event is in a bucket when its whole-event scope or any assigned round falls there. Body `{ "data": [...] }` | n/a |
+| `GET /volunteer/events/{event}` | `api.volunteer.events.show` | `200` | Event, entries, sessions, rounds, points table (read-only), latest version state per scope. Since SEMS-67 `rounds` and `latest` hold only the rounds assigned to the volunteer, plus the judged rounds when the volunteer covers the whole event (D134). `404` when not assigned | n/a |
 | `POST /volunteer/events/{event}/results` | `api.volunteer.results.store` | `201` | Create a result version directly in state Submitted. `round_id` set means a round result, null means the final ranking (D28) | `Idempotency-Key`, plus the unique `client_uuid` |
 | `PUT /volunteer/results/{version}` | `api.volunteer.results.update` | `200` | Edit inside the edit window. Needs `expected_version_number`. It creates a **new** version that supersedes the old Submitted one and returns it (D26) | `expected_version_number`, and `client_uuid` when sent |
 | `POST /volunteer/results/{version}/attachments` | `api.volunteer.results.attachments.store` | `201` | Upload one photo (`photo`). Owner only | `Idempotency-Key` |
@@ -93,7 +93,9 @@ All need the `volunteer` ability and a changed password.
 | `GET /volunteer/results` | `api.volunteer.results.index` | `200` | History, cursor paginated, own results only, newest change first. With `since` (a date) it lists the versions changed at or after that moment, oldest first, which the app uses to catch up after a Reverb reconnect. `limit` defaults to 25 and is at most 100. Versions in staff-only states (draft, reopened, discarded) are never listed. Body `{ "data": [...], "meta": { "next_cursor", "latest" } }` | n/a |
 | `GET /attachments/{attachment}` | `api.attachments.show` | `200` | Stream the photo (`Cache-Control: private, no-store`, `nosniff`). The owner only, `404` otherwise | n/a |
 
-Rules the create call enforces, in this order: the event exists and the volunteer is assigned (`404`), the event is scored (`422` on `event_id`), the event is not locked and the edition is not closed (`409`, `retryable: false`), a round belongs to the event (`422` on `round_id`), judged events and judged rounds are refused (`403`, they are produced by the tabulation), the content validates (`422`), and no other version holds the scope (`409` with `current`). A repeat of the same `client_uuid` and content returns the existing version. The forfeit report call runs the first three checks of that list (`SubmissionPreconditions::event`), so a closed edition refuses it with `409` like a result. A photo upload for a result or for a forfeit report (`SubmissionPreconditions::attachable`) checks the assignment again (`404`) and then that the edition is open (`409`, `retryable: false`). It does not check the event lock, so late evidence for a locked event still arrives.
+Rules the create call enforces, in this order: the event exists and the volunteer is assigned to the exact scope, that is the round for a round result or the whole event for the final ranking (`404`, with an `auth.denied` audit row, reason `submissions.not_assigned`, D134; the edit call checks the same), the event is scored (`422` on `event_id`), the event is not locked and the edition is not closed (`409`, `retryable: false`), a round belongs to the event (`422` on `round_id`), judged events and judged rounds are refused (`403`, they are produced by the tabulation), the content validates (`422`, which for a match round adds the match rules below), and no other version holds the scope (`409` with `current`). A repeat of the same `client_uuid` and content returns the existing version. The forfeit report call runs the first three checks of that list (`SubmissionPreconditions::event`), so a closed edition refuses it with `409` like a result. A photo upload for a result or for a forfeit report (`SubmissionPreconditions::attachable`) checks the assignment again (`404`) and then that the edition is open (`409`, `retryable: false`). It does not check the event lock, so late evidence for a locked event still arrives.
+
+A match round (SEMS-67, D135) takes the same payload with exactly two entries, one per side. A win: the competing ranks 1 and 2. A draw: both rank 1. A walkover: the winner competing with rank 1, and the absent side `forfeit`, `no_show` or `disqualified` with no rank and no score. `raw_score` is the optional score per side (0.5 for chess, set counts for volleyball), and set detail goes in `remarks`. `ResultContentValidator` refuses with `422` any entry that is not one of the two sides, an outcome that is none of the three, and any submission while a side is unresolved ("This match waits for winner of Round 1 before it takes a result."). Round results never change standings (D12).
 
 ### Judge
 
@@ -145,9 +147,9 @@ The `type` URI is `{base}/{slug}`. The base is `config('sems.problem_base_url')`
 |---|---|---|---|---|
 | PT-01 | `unauthenticated` | 401 | Missing, invalid or expired token, or wrong credentials at login. The PWA pauses its queue and asks the owner to sign in again. Idempotency keys stay valid | none |
 | PT-02 | `forbidden` | 403 | Missing ability, wrong role, or a rule refusal. The `detail` is a stable code in these cases: `edit-window-closed`, `password-change-required`, `sign-in-window-closed` (judge login with a right PIN after the sign-in window, D122). Judged results are refused with a sentence | none |
-| PT-03 | `version-conflict` | 409 | `expected_version_number` mismatch, a version already holds the scope, the result is not in a state that allows the change, the event is locked, the edition is closed, a forfeit report is already resolved, or a duplicate request is still in progress | `current` (`version_number`, `state`) when a version is involved, and `retryable` (`false` when retrying cannot help, `true` for an in-progress duplicate) |
+| PT-03 | `version-conflict` | 409 | `expected_version_number` mismatch, a version already holds the scope, the result is not in a state that allows the change, the event is locked, the edition is closed, a forfeit report is already resolved, a duplicate request is still in progress, or (panel only) a correction would change the winner of a match round whose winner or loser already plays in a later round with a result (`DependentRoundPlayedException`, D136) | `current` (`version_number`, `state`) when a version is involved, and `retryable` (`false` when retrying cannot help, `true` for an in-progress duplicate) |
 | PT-04 | `idempotency-key-reused` | 422 | Same key with a different payload, actor or route, or the same `client_uuid` with different content | none |
-| PT-05 | `validation-failed` | 422 | Field errors. Also invalid rank order, score out of range, weights not 100, a missing or malformed `Idempotency-Key`, a round that is not ready to lock. The framework's own HTTP exceptions with another 4xx status are rendered here with that status | `errors`, a map of field to messages |
+| PT-05 | `validation-failed` | 422 | Field errors. Also invalid rank order, score out of range, weights not 100, a missing or malformed `Idempotency-Key`, a round that is not ready to lock, a match result that breaks the match rules, and a round save refused by `InvalidRoundException` (D133). The framework's own HTTP exceptions with another 4xx status are rendered here with that status | `errors`, a map of field to messages |
 | PT-06 | `round-locked` | 409 | Judge scores sent to a locked round, or with a revision older than the server's | `revision` |
 | PT-07 | `not-found` | 404 | Unknown id, or an id outside the actor's scope (API-10) | none |
 | PT-08 | `rate-limited` | 429 | Limiter hit. `Retry-After` is set. Lockout of a judge handle uses the same type | `retry_after` (seconds) |
@@ -169,9 +171,9 @@ API Resources are explicit allow lists. They never serialise a model or a relati
 |---|---|
 | Token (volunteer) | `token`, `expires_at`, `abilities[]`, `user` (profile without abilities) |
 | Token (judge) | `token`, `expires_at`, `abilities[]`, `judge` (`handle`, `name`, `assignment_id`) |
-| Profile | `kind` (`user` or `judge`), `id`, `name`, `username`, `role`, `team` (`id`, `code`, `name`, `squad_name`) or null (named `department` with `team_name` until SEMS-33, D56), `must_change_password`, and on `GET /me` the `abilities[]` |
-| Volunteer assignment | `id` (the event id), `name`, `category`, `is_primary`, `next_starts_at`, `venue`, `locked`, `rehearsal` |
-| Volunteer event | `id`, `name`, `category`, `rehearsal`, `sessions[]` (`id`, `starts_at`, `ends_at`, `venue`), `entries[]` (`id`, `team_code`, `team_name`, `squad_name`, `label`), `points_table[]` (`rank`, `points`), `rounds[]` (`id`, `name`, `sequence`, `kind`), `latest[]` (`round_id`, `version_number`, `state`, `rejection_reason`) |
+| Profile | `kind` (`user` or `judge`), `id`, `name`, `username`, `role`, `must_change_password` (the `team` field was dropped in SEMS-67, D140; it was named `department` until SEMS-33, D56), and on `GET /me` the `abilities[]` |
+| Volunteer assignment | `id` (the event id), `name`, `category`, `is_primary`, `next_starts_at`, `venue`, `locked`, `rehearsal`, and since SEMS-67 `whole_event` (boolean), `days` (the event span, such as "Day 1 to Day 5", or null) and `rounds[]` (`id`, `name`, `sequence`, `format`, `is_primary`, `starts_at`, `ends_at`, `day`, `venue`, `sides[]` (`side`, `entry_id`, `team_code`, `label`)) |
+| Volunteer event | `id`, `name`, `category`, `rehearsal`, `sessions[]` (`id`, `starts_at`, `ends_at`, `venue`), `entries[]` (`id`, `team_code`, `team_name`, `squad_name`, `label`), `points_table[]` (`rank`, `points`), `rounds[]` (`id`, `name`, `sequence`, `kind`, and since SEMS-67 `format`, `starts_at`, `ends_at`, `day`, `venue`, `sides[]` (`side`, `entry_id`, `label`)), `latest[]` (`round_id`, `version_number`, `state`, `rejection_reason`), and since SEMS-67 `whole_event` (boolean). A side's `label` is the team code, or a placeholder such as "Winner of Round 1" while the side is unresolved |
 | Result version (volunteer) | `id`, `event_id`, `version_number`, `round_id`, `state`, `corrected`, `entries[]` (`event_entry_id`, `status`, `rank`, `raw_score`), `remarks`, `photos_expected`, `photos_pending` (boolean), `submitted_at`, `rejection_reason` |
 | Attachment | `id`, `result_version_id`, `forfeit_report_id`, `kind`, `mime`, `size`, `created_at` |
 | Forfeit report | `id`, `event_id`, `event_entry_id`, `reason`, `status`, `created_at` |
@@ -326,7 +328,7 @@ The public snapshot payload is specified in [14-public-ranking.md](14-public-ran
 
 ## Authorization notes
 
-- Volunteer endpoints check the assignment (`volunteer_assignments`) for every event id and the ownership of every version, attachment and forfeit report.
+- Volunteer endpoints check the assignment (`volunteer_assignments`) for every event id and the ownership of every version, attachment and forfeit report. Since SEMS-67 a result submit or edit also checks the exact scope: a round assignment covers that round only, and a whole-event assignment covers the final ranking and no round (D134).
 - Judge endpoints check the judge assignment and the event of the token, and return only allow-listed fields.
 - Judge serialisers never include the `judge_id` of other judges, other scores or partial totals.
 - Every authenticated route and every privileged ability is a row of the access matrix test (`tests/AccessMatrix`, [20-testing.md](20-testing.md)), and a guest gets `401` on each.

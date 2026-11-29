@@ -59,7 +59,6 @@ final readonly class CreateStaffUserAction
             $user = new User;
             $user->fill(['name' => $name, 'username' => $username, 'email' => $email, 'password' => $password]);
             $user->role = $data->role;
-            $user->team_id = null;
             $user->active = true;
             $user->must_change_password = true;
             $user->save();

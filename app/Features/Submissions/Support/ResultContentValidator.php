@@ -8,10 +8,14 @@ use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\DTOs\EntryData;
 use App\Features\Events\DTOs\EventData;
 use App\Features\Scoring\Actions\Engines\ValidateRanking;
+use App\Features\Scoring\Contracts\RoundCatalog;
 use App\Features\Scoring\DTOs\EntryResultData;
 use App\Features\Scoring\DTOs\RankingViolationData;
+use App\Features\Scoring\DTOs\RoundData;
 use App\Features\Scoring\DTOs\ValidateRankingInput;
+use App\Features\Scoring\Enums\EntryStatus;
 use App\Features\Scoring\Enums\RankingViolation;
+use App\Features\Scoring\Support\RoundSides;
 use App\Features\Submissions\DTOs\ResultEntryData;
 use App\Features\Submissions\Exceptions\InvalidResultException;
 
@@ -24,12 +28,14 @@ final readonly class ResultContentValidator
     public function __construct(
         private EventCatalog $events,
         private ValidateRanking $ranking,
+        private RoundCatalog $rounds,
+        private RoundSides $sides,
     ) {}
 
     /**
      * @param  array<int, ResultEntryData>  $entries
      */
-    public function validate(EventData $event, array $entries, ?string $remarks, int $photosExpected): void
+    public function validate(EventData $event, ?int $roundId, array $entries, ?string $remarks, int $photosExpected): void
     {
         $errors = [];
 
@@ -41,11 +47,88 @@ final readonly class ResultContentValidator
             $errors['photos_expected'] = ['The number of expected photos must be from 0 to '.self::PHOTOS_MAX.'.'];
         }
 
-        $errors = [...$errors, ...$this->entryErrors($event, $entries)];
+        $matchEntryIds = $this->matchEntryIds($roundId);
+
+        $errors = [...$errors, ...($matchEntryIds === null ? $this->entryErrors($event, $entries) : $this->matchErrors(array_values($entries), $matchEntryIds))];
 
         if ($errors !== []) {
             throw InvalidResultException::withErrors($errors);
         }
+    }
+
+    /**
+     * @return list<int>|null The two entries a match round is played between; null when the scope is not a match
+     */
+    private function matchEntryIds(?int $roundId): ?array
+    {
+        $round = $roundId === null ? null : $this->rounds->find($roundId);
+
+        if (! $round instanceof RoundData || ! $round->isMatch()) {
+            return null;
+        }
+
+        $entryIds = [];
+
+        foreach ($this->sides->resolve([$round])[$round->id] ?? [] as $side) {
+            if ($side->eventEntryId === null) {
+                throw InvalidResultException::forField('round_id', 'This match waits for '.lcfirst($side->placeholder ?? 'its teams').' before it takes a result.');
+            }
+
+            $entryIds[] = $side->eventEntryId;
+        }
+
+        if (count($entryIds) !== 2) {
+            throw InvalidResultException::forField('round_id', 'This match has no two sides yet.');
+        }
+
+        return $entryIds;
+    }
+
+    /**
+     * @param  list<ResultEntryData>  $entries
+     * @param  list<int>  $matchEntryIds
+     * @return array<string, list<string>>
+     */
+    private function matchErrors(array $entries, array $matchEntryIds): array
+    {
+        $given = array_map(static fn (ResultEntryData $entry): int => $entry->eventEntryId, $entries);
+        sort($given);
+        $expected = $matchEntryIds;
+        sort($expected);
+
+        if ($given !== $expected) {
+            return ['entries' => ['A match result names exactly the two sides of the match.']];
+        }
+
+        foreach ($entries as $index => $entry) {
+            if ($entry->rawScoreThousandths !== null && ($entry->rawScoreThousandths < 0 || $entry->rawScoreThousandths > RawScore::MAX_THOUSANDTHS)) {
+                return ["entries.{$index}.raw_score" => ['The raw score must be from 0 to 99999.999.']];
+            }
+        }
+
+        return $this->isValidOutcome($entries[0], $entries[1]) ? [] : ['entries' => ['A match result is a win, a draw or a walkover: rank 1 and 2, both rank 1, or rank 1 against a side that did not play.']];
+    }
+
+    private function isValidOutcome(ResultEntryData $first, ResultEntryData $second): bool
+    {
+        $firstPlayed = $first->status === EntryStatus::Competing;
+        $secondPlayed = $second->status === EntryStatus::Competing;
+
+        if ($firstPlayed && $secondPlayed) {
+            $ranks = [$first->rank, $second->rank];
+            sort($ranks);
+
+            return $ranks === [1, 2] || $ranks === [1, 1];
+        }
+
+        if ($firstPlayed === $secondPlayed) {
+            return false;
+        }
+
+        $winner = $firstPlayed ? $first : $second;
+        $absent = $firstPlayed ? $second : $first;
+
+        return $winner->rank === 1 && $absent->rank === null;
     }
 
     /**

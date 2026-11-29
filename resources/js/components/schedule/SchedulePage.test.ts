@@ -186,4 +186,31 @@ describe('SchedulePage', () => {
         expect(markup).toContain('sch-teams');
         expect(markup).toContain('src="/images/teams/bc.webp"');
     });
+
+    it('shows a match round with a side still to be decided as its placeholder across vs, and the days a long event spans', async () => {
+        const markup = await render(
+            schedule([
+                session({
+                    label: 'Round 3',
+                    teams: ['BC'],
+                    matchup: true,
+                    sides: [
+                        { team: null, label: 'Winner of Round 1' },
+                        { team: 'BC', label: 'BC' },
+                    ],
+                    days: 'Day 1 to Day 5',
+                }),
+            ]),
+        );
+        const match = markup.slice(markup.indexOf('sch-match'));
+
+        expect(match).toContain('data-pending');
+        expect(match.indexOf('Winner of Round 1')).toBeLessThan(
+            match.indexOf(' against '),
+        );
+        expect(match.indexOf(' against ')).toBeLessThan(
+            match.indexOf('Red Lions'),
+        );
+        expect(markup).toContain('Day 1 to Day 5');
+    });
 });

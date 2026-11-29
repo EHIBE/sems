@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 use App\Features\Events\Api\Controllers\SchedulePageController;
 use App\Features\Events\Models\EventSession;
+use Carbon\CarbonImmutable;
 use Database\Factories\CategoryFactory;
 use Database\Factories\EditionFactory;
 use Database\Factories\EventEntryFactory;
 use Database\Factories\EventFactory;
 use Database\Factories\EventSessionFactory;
+use Database\Factories\RoundFactory;
+use Database\Factories\RoundSideFactory;
 use Database\Factories\ScheduleChangeFactory;
 use Database\Factories\TeamFactory;
 use Database\Factories\VenueFactory;
@@ -99,7 +102,7 @@ it('hands the page only the allow listed fields of each session and team', funct
 
     expect(array_keys($schedule))->toBe(['edition', 'teams', 'sessions']);
     expect($schedule['edition'])->toBe(['name' => 'Intramurals 2026', 'year' => $edition->year, 'final' => false]);
-    expect(array_keys($session))->toBe(['starts_at', 'ends_at', 'label', 'day', 'venue', 'event', 'category', 'scored', 'teams', 'matchup', 'rescheduled_at']);
+    expect(array_keys($session))->toBe(['starts_at', 'ends_at', 'label', 'day', 'venue', 'event', 'category', 'scored', 'teams', 'matchup', 'rescheduled_at', 'sides', 'days']);
     expect(array_keys($teamProp))->toBe(['code', 'name', 'squad_name', 'colors', 'logo']);
     expect($session['teams'])->toBe(['BC']);
     expect(json_encode($schedule))->not->toContain('Juan Dela Cruz');
@@ -230,5 +233,30 @@ it('reads the schedule in the same number of queries for one session or many', f
     DB::flushQueryLog();
     get(route('schedule'))->assertOk();
 
-    expect(count(DB::getQueryLog()))->toBe($one)->toBeLessThanOrEqual(10);
+    expect(count(DB::getQueryLog()))->toBe($one)->toBeLessThanOrEqual(11);
+});
+
+it('lists a scheduled match round as a matchup and a side still to be decided by its placeholder, without scores', function (): void {
+    $edition = EditionFactory::new()->real()->active()->createOne();
+    $category = CategoryFactory::new()->createOne(['name' => 'Sports']);
+    $event = EventFactory::new()->forEdition($edition->id)->inCategory($category->id)->createOne(['name' => 'Basketball (Men)']);
+    $ceat = EventEntryFactory::new()->forEvent($event->id)->forTeam(TeamFactory::new()->createOne(['code' => 'CEAT'])->id)->createOne();
+    $shs = EventEntryFactory::new()->forEvent($event->id)->forTeam(TeamFactory::new()->createOne(['code' => 'SHS'])->id)->createOne();
+    $court = VenueFactory::new()->createOne(['name' => 'Vivomarista']);
+    $round1 = RoundFactory::new()->forEvent($event->id)->inSequence(1)->match()
+        ->scheduled(new CarbonImmutable('2026-12-14 00:00:00'), null, '1', $court->id)->createOne(['name' => 'Round 1']);
+    RoundSideFactory::new()->forRound($round1->id, 1)->entry($ceat->id)->create();
+    RoundSideFactory::new()->forRound($round1->id, 2)->entry($shs->id)->create();
+    $final = RoundFactory::new()->forEvent($event->id)->inSequence(2)->match()
+        ->scheduled(new CarbonImmutable('2026-12-18 08:00:00'), null, '5')->createOne(['name' => 'Round 2']);
+    RoundSideFactory::new()->forRound($final->id, 1)->create(['source_round_id' => $round1->id, 'source_outcome' => 'winner']);
+    RoundSideFactory::new()->forRound($final->id, 2)->entry($shs->id)->create();
+    RoundFactory::new()->forEvent($event->id)->inSequence(3)->createOne(['name' => 'Unscheduled']);
+
+    $sessions = scheduleProp()['sessions'] ?? [];
+
+    expect(is_array($sessions) ? array_map(static fn (mixed $session): mixed => is_array($session) ? [$session['label'], $session['venue'], $session['teams'], $session['matchup'], $session['sides'], $session['days']] : null, $sessions) : null)->toBe([
+        ['Round 1', 'Vivomarista', ['CEAT', 'SHS'], true, [['team' => 'CEAT', 'label' => 'CEAT'], ['team' => 'SHS', 'label' => 'SHS']], 'Day 1 to Day 5'],
+        ['Round 2', null, ['SHS'], true, [['team' => null, 'label' => 'Winner of Round 1'], ['team' => 'SHS', 'label' => 'SHS']], 'Day 1 to Day 5'],
+    ]);
 });

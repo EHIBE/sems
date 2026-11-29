@@ -7,20 +7,12 @@ import {
 } from './common';
 import { blind } from './judge';
 
-export const teamSchema = z.object({
-    id: idSchema,
-    code: z.string(),
-    name: z.string(),
-    squad_name: z.string(),
-});
-
 const profileCoreShape = {
     kind: actorKindSchema,
     id: idSchema.nullable(),
     name: z.string(),
     username: z.string().nullable(),
     role: roleSchema.nullable(),
-    team: teamSchema.nullable(),
     must_change_password: z.boolean(),
 };
 
@@ -72,7 +64,6 @@ export const healthSchema = z.object({
     status: healthStatusSchema,
 });
 
-export type Team = z.output<typeof teamSchema>;
 export type Profile = z.output<typeof profileSchema>;
 export type ProfileCore = z.output<typeof profileCoreSchema>;
 export type VolunteerLoginResponse = z.output<

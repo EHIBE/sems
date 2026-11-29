@@ -163,10 +163,11 @@ it('serialises the volunteer event with the documented fields only', function ()
         'entries' => [['id' => 11, 'team_code' => 'BC', 'team_name' => 'Business College', 'squad_name' => 'Red Lions', 'label' => null]],
         'points_table' => [['rank' => 1, 'points' => 10], ['rank' => 2, 'points' => 7.5]],
         'rounds' => [
-            ['id' => 7, 'name' => 'Elimination', 'sequence' => 1, 'kind' => 'informational'],
-            ['id' => 8, 'name' => 'Final', 'sequence' => 2, 'kind' => 'judged'],
+            ['id' => 7, 'name' => 'Elimination', 'sequence' => 1, 'kind' => 'informational', 'format' => 'ranked', 'starts_at' => null, 'ends_at' => null, 'day' => null, 'venue' => null, 'sides' => []],
+            ['id' => 8, 'name' => 'Final', 'sequence' => 2, 'kind' => 'judged', 'format' => 'ranked', 'starts_at' => null, 'ends_at' => null, 'day' => null, 'venue' => null, 'sides' => []],
         ],
         'latest' => [['round_id' => null, 'version_number' => 2, 'state' => 'approved', 'rejection_reason' => null]],
+        'whole_event' => true,
     ]);
     expect(array_intersect(shapeKeys($array), FORBIDDEN_KEYS))->toBe([]);
 });
@@ -197,7 +198,7 @@ it('keeps the official version and the performance order of a round out of the v
     $array = new VolunteerEventResource($detail)->resolve(new Request);
     $rounds = $array['rounds'];
 
-    expect(is_array($rounds) ? ($rounds[0] ?? null) : null)->toBe(['id' => 8, 'name' => 'Final', 'sequence' => 2, 'kind' => 'judged']);
+    expect(is_array($rounds) ? ($rounds[0] ?? null) : null)->toBe(['id' => 8, 'name' => 'Final', 'sequence' => 2, 'kind' => 'judged', 'format' => 'ranked', 'starts_at' => null, 'ends_at' => null, 'day' => null, 'venue' => null, 'sides' => []]);
     expect(array_intersect(shapeKeys($array), ['official_version_id', 'entry_order', 'event_id']))->toBe([]);
 });
 

@@ -19,6 +19,7 @@ use App\Shared\Support\Clock;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Database\Factories\EventSessionFactory;
+use Database\Factories\RoundFactory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\PersonalAccessToken;
@@ -93,7 +94,7 @@ it('expires the token at the end of the day of a last session without an end, pl
     expect($issued->expiresAt->setTimezone('Asia/Manila')->toIso8601String())->toBe('2026-12-15T05:59:59+08:00');
 });
 
-it('uses the last session by start time and not the one with the latest end', function (): void {
+it('uses the latest end over every session, not the session that starts last', function (): void {
     $scene = JudgingWorld::scene(withSession: false);
     EventSessionFactory::new()->forEvent($scene->eventId)->startingAt('2026-12-14 02:00:00', '2026-12-14 12:00:00')->createOne();
     EventSessionFactory::new()->forEvent($scene->eventId)->startingAt('2026-12-14 03:00:00', '2026-12-14 04:00:00')->createOne();
@@ -101,7 +102,19 @@ it('uses the last session by start time and not the one with the latest end', fu
 
     $issued = resolve(LoginJudgeAction::class)->execute(judgingLogin($seat->handle, $seat->pin));
 
-    expect($issued->expiresAt->utc()->toIso8601String())->toBe('2026-12-14T10:00:00+00:00');
+    expect($issued->expiresAt->utc()->toIso8601String())->toBe('2026-12-14T18:00:00+00:00');
+});
+
+it('counts the rounds of the event, so a round on a later day keeps the token alive until it ends', function (): void {
+    $scene = JudgingWorld::scene(withSession: false);
+    EventSessionFactory::new()->forEvent($scene->eventId)->startingAt('2026-12-14 02:00:00', '2026-12-14 04:00:00')->createOne();
+    RoundFactory::new()->forEvent($scene->eventId)->inSequence(9)
+        ->scheduled(new CarbonImmutable('2026-12-16 02:00:00'), new CarbonImmutable('2026-12-16 05:00:00'))->createOne();
+    $seat = $scene->seat();
+
+    $issued = resolve(LoginJudgeAction::class)->execute(judgingLogin($seat->handle, $seat->pin));
+
+    expect($issued->expiresAt->utc()->toIso8601String())->toBe('2026-12-16T11:00:00+00:00');
 });
 
 it('expires the token at the end of the login day plus six hours when the event has no session', function (): void {

@@ -40,6 +40,7 @@ final readonly class DemoWorldLoader
                 $this->volunteer($event->id) ?? $cast->volunteerFor($spec->index),
                 $this->roundIds($event->id),
                 $this->judges($event->id),
+                $this->roundVolunteers($event->id),
             );
         }
 
@@ -67,10 +68,34 @@ final readonly class DemoWorldLoader
 
     private function volunteer(int $eventId): ?ActorData
     {
-        $userId = VolunteerAssignment::query()->where('event_id', $eventId)->where('is_primary', true)->value('user_id');
+        $userId = VolunteerAssignment::query()->where('event_id', $eventId)->whereNull('round_id')->where('is_primary', true)->value('user_id');
         $user = is_int($userId) ? User::query()->find($userId) : null;
 
         return $user instanceof User ? $user->toActorData() : null;
+    }
+
+    /**
+     * @return array<int, ActorData> The primary volunteer of each round, keyed by round id
+     */
+    private function roundVolunteers(int $eventId): array
+    {
+        $assignments = VolunteerAssignment::query()
+            ->where('event_id', $eventId)
+            ->whereNotNull('round_id')
+            ->where('is_primary', true)
+            ->get(['id', 'event_id', 'round_id', 'user_id']);
+        $users = User::query()->whereKey($assignments->pluck('user_id')->all())->get()->keyBy('id');
+        $volunteers = [];
+
+        foreach ($assignments as $assignment) {
+            $user = $users->get($assignment->user_id);
+
+            if ($assignment->round_id !== null && $user instanceof User) {
+                $volunteers[$assignment->round_id] = $user->toActorData();
+            }
+        }
+
+        return $volunteers;
     }
 
     /**

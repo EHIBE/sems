@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace App\Features\Scoring\Providers;
 
+use App\Features\Events\Contracts\RoundSchedule;
 use App\Features\Scoring\Actions\PurgeRoundPointersAction;
 use App\Features\Scoring\Contracts\RoundCatalog;
+use App\Features\Scoring\Contracts\RoundResults;
 use App\Features\Scoring\Models\Queries\EloquentRoundCatalog;
+use App\Features\Scoring\Models\Queries\EloquentRoundSchedule;
+use App\Features\Scoring\Models\Queries\NoRoundResults;
 use App\Features\Scoring\Models\Round;
 use App\Features\Scoring\Policies\RoundPolicy;
 use App\Shared\Rehearsal\RehearsalPurger;
@@ -18,11 +22,13 @@ final class ScoringFeatureProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(RoundCatalog::class, EloquentRoundCatalog::class);
+        $this->app->bind(RoundResults::class, NoRoundResults::class);
         $this->app->tag([PurgeRoundPointersAction::class], RehearsalPurger::class);
     }
 
     public function boot(Gate $gate): void
     {
+        $this->app->bind(RoundSchedule::class, EloquentRoundSchedule::class);
         $gate->policy(Round::class, RoundPolicy::class);
     }
 }

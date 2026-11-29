@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Features\Accounts\Models\Traits\Forms;
 
-use App\Features\Directory\Contracts\TeamList;
 use App\Filament\Components\Concerns\PanelActor;
 use App\Shared\Authorization\Role;
 use App\Shared\Settings\BrandingLabel;
@@ -100,20 +99,6 @@ trait UserFormTrait
                         ->maxLength(64)
                         ->columnSpan(['default' => 2, 'md' => 1]),
                 ]),
-            Section::make('Assignment')
-                ->description('The team this volunteer belongs to. Leave it empty for a volunteer who serves every team.')
-                ->icon(Heroicon::OutlinedBuildingOffice2)
-                ->columns(2)
-                ->schema([
-                    Select::make('team_id')
-                        ->label('Team')
-                        ->options(fn (TeamList $teams): array => self::teamOptions($teams))
-                        ->placeholder('No team')
-                        ->prefixIcon(Heroicon::OutlinedBuildingOffice2)
-                        ->searchable()
-                        ->native(false)
-                        ->columnSpanFull(),
-                ]),
         ];
     }
 
@@ -128,20 +113,6 @@ trait UserFormTrait
             if ($role->isStaff() && ($withSuperAdmin || $role !== Role::SuperAdmin)) {
                 $options[$role->value] = BrandingLabel::role($role);
             }
-        }
-
-        return $options;
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    private static function teamOptions(TeamList $teams): array
-    {
-        $options = [];
-
-        foreach ($teams->all() as $team) {
-            $options[$team->id] = $team->code.' - '.$team->name;
         }
 
         return $options;

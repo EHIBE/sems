@@ -408,8 +408,30 @@ describe('the Submissions additions', () => {
 
         expect(parsed.rehearsal).toBe(true);
         expect(parsed.rounds).toEqual([
-            { id: 5, name: 'Group stage', sequence: 1, kind: 'informational' },
-            { id: 6, name: 'Final', sequence: 2, kind: 'judged' },
+            {
+                id: 5,
+                name: 'Group stage',
+                sequence: 1,
+                kind: 'informational',
+                format: 'ranked',
+                starts_at: null,
+                ends_at: null,
+                day: null,
+                venue: null,
+                sides: [],
+            },
+            {
+                id: 6,
+                name: 'Final',
+                sequence: 2,
+                kind: 'judged',
+                format: 'ranked',
+                starts_at: null,
+                ends_at: null,
+                day: null,
+                venue: null,
+                sides: [],
+            },
         ]);
     });
 
@@ -464,5 +486,135 @@ describe('the public snapshot', () => {
         expect(parsed.standings[0]?.team.colors.outline).toBeNull();
         expect(parsed.standings[0]?.points).toBe(27);
         expect(parsed.recent[0]?.released_at).toBeInstanceOf(Date);
+    });
+});
+
+describe('per-round assignments (SEMS-67)', () => {
+    const matchRoundJson = {
+        id: 9,
+        name: 'Round 1',
+        sequence: 1,
+        format: 'match',
+        is_primary: true,
+        starts_at: '2026-12-14T15:00:00+08:00',
+        ends_at: '2026-12-14T16:00:00+08:00',
+        day: '1.0',
+        venue: 'Gym',
+        sides: [
+            { side: 1, entry_id: 11, team_code: 'BC', label: 'BC' },
+            {
+                side: 2,
+                entry_id: null,
+                team_code: null,
+                label: 'Winner of Round 1',
+            },
+        ],
+    };
+
+    it('reads the whole-event flag, the day span and the assigned rounds', () => {
+        const [parsed] = assignmentListSchema.parse({
+            data: [
+                assignmentJson({
+                    whole_event: false,
+                    days: 'Day 1 to Day 5',
+                    rounds: [matchRoundJson],
+                }),
+            ],
+        });
+
+        expect(parsed?.whole_event).toBe(false);
+        expect(parsed?.days).toBe('Day 1 to Day 5');
+        expect(parsed?.rounds[0]?.format).toBe('match');
+        expect(parsed?.rounds[0]?.starts_at).toBeInstanceOf(Date);
+        expect(parsed?.rounds[0]?.sides[1]?.label).toBe('Winner of Round 1');
+    });
+
+    it('fills safe defaults for an assignment from before the change', () => {
+        const [parsed] = assignmentListSchema.parse({
+            data: [assignmentJson()],
+        });
+
+        expect(parsed).toMatchObject({
+            whole_event: true,
+            days: null,
+            rounds: [],
+        });
+        expect(
+            assignmentListSchema.parse({
+                data: [
+                    assignmentJson({
+                        rounds: [{ id: 9, name: 'Round 1', sequence: 1 }],
+                    }),
+                ],
+            })[0]?.rounds[0],
+        ).toMatchObject({ format: 'ranked', is_primary: false, sides: [] });
+    });
+
+    it('reads match rounds of an event and the whole-event flag', () => {
+        const parsed = volunteerEventSchema.parse(
+            volunteerEventJson({
+                whole_event: false,
+                rounds: [
+                    {
+                        id: 9,
+                        name: 'Round 1',
+                        sequence: 1,
+                        kind: 'informational',
+                        format: 'match',
+                        starts_at: null,
+                        ends_at: null,
+                        day: null,
+                        venue: 'Gym',
+                        sides: [
+                            { side: 1, entry_id: 11, label: 'BC' },
+                            { side: 2, entry_id: 12, label: 'CEAT' },
+                        ],
+                    },
+                ],
+            }),
+        );
+
+        expect(parsed.whole_event).toBe(false);
+        expect(parsed.rounds[0]?.sides[0]).toEqual({
+            side: 1,
+            entry_id: 11,
+            team_code: null,
+            label: 'BC',
+        });
+        expect(
+            volunteerEventSchema.parse(volunteerEventJson()).whole_event,
+        ).toBe(true);
+    });
+
+    it('rejects an unknown round format', () => {
+        expect(
+            assignmentListSchema.safeParse({
+                data: [
+                    assignmentJson({
+                        rounds: [{ ...matchRoundJson, format: 'knockout' }],
+                    }),
+                ],
+            }).success,
+        ).toBe(false);
+    });
+});
+
+describe('a profile without a team (SEMS-67)', () => {
+    it('reads a profile with no team and drops the team an older server still sends', () => {
+        const current = profileSchema.parse(profileJson());
+        const older = profileSchema.parse(
+            profileJson({
+                team: {
+                    id: 3,
+                    code: 'BC',
+                    name: 'Business College',
+                    squad_name: 'Red Lions',
+                },
+            }),
+        );
+
+        expect(current).not.toHaveProperty('team');
+        expect(older).not.toHaveProperty('team');
+        expect(older.username).toBe('vic');
     });
 });

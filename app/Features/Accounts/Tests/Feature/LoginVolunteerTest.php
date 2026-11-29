@@ -12,13 +12,11 @@ use function Pest\Laravel\assertDatabaseHas;
 use function Pest\Laravel\withServerVariables;
 
 beforeEach(function (): void {
-    Support::bindTeams();
     Support::freezeClock();
 });
 
 it('issues a volunteer token that expires after 14 days and returns the profile', function (): void {
-    $teamId = Support::team('BC');
-    $volunteer = User::factory()->volunteer()->inTeam($teamId)->create(['username' => 'vic', 'name' => 'Vic Reyes']);
+    $volunteer = User::factory()->volunteer()->create(['username' => 'vic', 'name' => 'Vic Reyes']);
 
     $response = Support::post('/api/v1/auth/volunteer/login', ['username' => 'Vic', 'password' => 'password']);
 
@@ -28,7 +26,7 @@ it('issues a volunteer token that expires after 14 days and returns the profile'
         ->assertJsonPath('user.id', $volunteer->id)
         ->assertJsonPath('user.username', 'vic')
         ->assertJsonPath('user.role', 'volunteer')
-        ->assertJsonPath('user.team.code', 'BC')
+        ->assertJsonMissingPath('user.team')
         ->assertJsonPath('user.must_change_password', false);
 
     assertDatabaseHas('personal_access_tokens', [
@@ -59,7 +57,7 @@ it('never exposes the password hash or any other user field in the login respons
     $user = $response->json('user');
 
     expect(array_keys($body))->toBe(['token', 'expires_at', 'abilities', 'user']);
-    expect(array_keys($user))->toBe(['kind', 'id', 'name', 'username', 'role', 'team', 'must_change_password']);
+    expect(array_keys($user))->toBe(['kind', 'id', 'name', 'username', 'role', 'must_change_password']);
 });
 
 it('lets a volunteer who must change the password sign in', function (): void {

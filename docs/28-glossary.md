@@ -6,7 +6,7 @@
 | Answers | What a word means here. Which word to use for a domain concept. What an ID prefix stands for |
 | Owns IDs | none |
 | Related | [README.md](README.md), [05-feature-map.md](05-feature-map.md) |
-| Status | Checked 2026-11-01, overall scoring terms added 2026-11-02 (SEMS-18), "Republish" added 2026-11-03 (SEMS-19). Generic role and panel names, team, squad name, super admin and branding added 2026-11-09 (SEMS-33). Organizer, tabulator and volunteer updated 2026-11-12 (SEMS-44, D63). Schedule, Venue and Rescheduled added 2026-11-12 (SEMS-45, D64). Final deliberation, Deduction, Raw points and Adjusted points added 2026-11-15 (SEMS-51). Addition, Special award, Daily ranking, War on Waste, Additions figure and Total added 2026-11-18 (SEMS-52). Impersonate, Impersonator, Target and Wrong panel page added 2026-11-22 (SEMS-57). Code names, variables and UI copy use these domain terms. History in [30-change-log.md](30-change-log.md) sections L, N, O, R and W |
+| Status | Checked 2026-11-01, overall scoring terms added 2026-11-02 (SEMS-18), "Republish" added 2026-11-03 (SEMS-19). Generic role and panel names, team, squad name, super admin and branding added 2026-11-09 (SEMS-33). Organizer, tabulator and volunteer updated 2026-11-12 (SEMS-44, D63). Schedule, Venue and Rescheduled added 2026-11-12 (SEMS-45, D64). Final deliberation, Deduction, Raw points and Adjusted points added 2026-11-15 (SEMS-51). Addition, Special award, Daily ranking, War on Waste, Additions figure and Total added 2026-11-18 (SEMS-52). Impersonate, Impersonator, Target and Wrong panel page added 2026-11-22 (SEMS-57). Event span, Match, Ranked round, Side and Walkover added, and Event, Session, Schedule, Round and Scope updated 2026-11-28 (SEMS-67). Code names, variables and UI copy use these domain terms. History in [30-change-log.md](30-change-log.md) sections L, N, O, R, W and AM |
 
 ## Organisations and people
 
@@ -40,7 +40,7 @@ The system names its roles generically (D55). The NDDU deployment labels them wi
 | TVP | The Voice Publication, the official student publication. Read access, posts first |
 | DPO | Data protection officer |
 | NPC | National Privacy Commission of the Philippines |
-| Volunteer | A student who enters results at a venue. Has an account, which COA creates and manages, and is assigned to events by COA (D63) |
+| Volunteer | A student who enters results at a venue. Has an account, which COA creates and manages, and is assigned by COA (D63) to rounds or to a whole event (D134) |
 | Judge | A person who scores a judged event. A record with a handle and a per-event PIN, not a user account |
 | Referee, scoring-man | Hired per event to fill in the paper score sheet. Does not use the system |
 | Team | A competing unit of an edition, stored in `teams` (D56). In the NDDU deployment the teams are the five departments, the competing colleges or schools: BC, CEAS, CEAT, CHS, SHS. `departments` until SEMS-33 |
@@ -57,9 +57,10 @@ The system names its roles generically (D55). The NDDU deployment labels them wi
 | Hiyas ng NDDU | A pageant with several categories and a question and answer portion. Rules are not known (OI-02) |
 | Edition | One run of an event such as NDDU Intramurals 2026, with its own data |
 | Rehearsal edition | A fake edition for training and testing. Never public |
-| Event | A competition that earns points (for example Basketball) |
-| Session, match | A scheduled occurrence of an event (date, time, venue) |
-| Schedule | The public, read-only list of sessions at `/schedule`: date, time, duration, event, category, venue and entered teams (SEMS-45, D64) |
+| Event | A competition that earns points (for example Basketball). A range of days, such as Day 1 to Day 5, read from its rounds and sessions (D137). An event may have no rounds, only a final ranking |
+| Event span | The days an event runs, derived on read and never stored: "Day 1 to Day 5", "Day 1", or dates such as "Mar 23 to Mar 27" when day numbers are missing (D137) |
+| Session | A scheduled slot of an event (date, time, venue) that is not a round: a slot of an event without rounds, or a production session such as an opening. Before SEMS-67 a round was played in sessions (D133) |
+| Schedule | The public, read-only list of sessions and scheduled rounds at `/schedule`: date, time, duration, event, category, venue and teams or match sides (SEMS-45, D64, D133) |
 | Curtain, standings curtain | COA hiding the public standings for the final reveal, set on the Public standings page of the tabulator panel. Also the name of the mode that shows only a headline and a message instead of the lanes (SEMS-56, D101) |
 | Anonymous standings | The curtain mode that keeps ranks and points on the public page but hides which team holds them (D101) |
 | Mystery bib | The neutral ink bib with a "?" that stands for a team in anonymous standings (D101) |
@@ -67,8 +68,12 @@ The system names its roles generically (D55). The NDDU deployment labels them wi
 | Venue | Where a session is played. The public schedule shows "Venue to be announced" when it is not set |
 | Rescheduled | A tag on the public schedule showing the time of a session's latest change to its time or venue, counting only changes made from the first day of the edition |
 | Entry | A competing unit in an event, by default one per team |
-| Round | A stage inside an event. Verified and shown to staff, never worth points |
-| Scope | The round, or the final ranking, that a result version belongs to |
+| Round | One scheduled competitive unit of an event, with its own time and venue, named "Round 1", "Round 2" and so on unless SSG names it. Format `match` or `ranked` (D133). Verified and shown to staff, never worth points |
+| Match | A round that is one head-to-head game between two sides, for example Round 1 CEAT vs SHS. Its result is a win, a draw or a walkover. Not a ranking (D133, D135) |
+| Ranked round | A round that ranks a field: heats, Swiss, quiz or a judged show |
+| Side | One of the two places of a match: a team of the event, or the winner or loser of an earlier round, read from that round's official result. Unknown until then, shown as "Winner of Round 1" (D133) |
+| Walkover | A match one side did not play: the other side wins, and the absent side is forfeit, no show or disqualified (D135) |
+| Scope | The round, or the final ranking, that a result version belongs to. A volunteer is also assigned per scope: a round, or the whole event, which covers the final ranking and no round (D134) |
 | Final ranking | The ranks in the official version with no round. The only input to standings |
 | Points table | Per event, rank to points. Set by SSG |
 | Standings | Team points, and in Percentage mode the overall score, derived only from official final rankings |

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Features\Events\Models\Traits\Tables;
 
 use App\Features\Directory\Contracts\CategoryList;
+use App\Features\Events\Contracts\EventSpans;
 use App\Features\Events\Models\Event;
+use App\Filament\Components\Support\DisplayTimezone;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\Column;
 use Filament\Tables\Columns\IconColumn;
@@ -93,7 +95,29 @@ trait EventTableTrait
                 ->boolean()
                 ->tooltip(fn (Event $record): string => $record->is_judged ? 'Scored by judges' : 'Result entered by a volunteer')
                 ->toggleable(),
+            self::daysColumn(),
         ];
+    }
+
+    private static function daysColumn(): TextColumn
+    {
+        $eventIds = [];
+
+        foreach (Event::query()->pluck('id') as $eventId) {
+            if (is_int($eventId)) {
+                $eventIds[] = $eventId;
+            }
+        }
+
+        $spans = resolve(EventSpans::class)->forEvents($eventIds);
+        $timezone = DisplayTimezone::name();
+
+        return TextColumn::make('days')
+            ->label('Days')
+            ->icon(Heroicon::OutlinedCalendarDays)
+            ->state(fn (Event $record): ?string => ($spans[$record->id] ?? null)?->label($timezone))
+            ->placeholder('Not scheduled')
+            ->toggleable();
     }
 
     private static function lockedColumn(string $label): IconColumn

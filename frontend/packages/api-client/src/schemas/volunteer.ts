@@ -8,9 +8,34 @@ import {
     forfeitReportStatusSchema,
     idSchema,
     nullableTimestampSchema,
+    roundFormatSchema,
     roundKindSchema,
     versionStateSchema,
 } from './common';
+
+export const roundSideSchema = z.object({
+    side: z.number().int(),
+    entry_id: idSchema.nullable(),
+    team_code: z.string().nullable().default(null),
+    label: z.string(),
+});
+
+const roundScheduleShape = {
+    format: roundFormatSchema.default('ranked'),
+    starts_at: nullableTimestampSchema.default(null),
+    ends_at: nullableTimestampSchema.default(null),
+    day: z.string().nullable().default(null),
+    venue: z.string().nullable().default(null),
+    sides: z.array(roundSideSchema).default([]),
+};
+
+export const assignmentRoundSchema = z.object({
+    id: idSchema,
+    name: z.string(),
+    sequence: countSchema,
+    is_primary: z.boolean().default(false),
+    ...roundScheduleShape,
+});
 
 export const assignmentSchema = z.object({
     id: idSchema,
@@ -21,6 +46,9 @@ export const assignmentSchema = z.object({
     venue: z.string().nullable(),
     locked: z.boolean(),
     rehearsal: z.boolean(),
+    whole_event: z.boolean().default(true),
+    days: z.string().nullable().default(null),
+    rounds: z.array(assignmentRoundSchema).default([]),
 });
 
 export const assignmentListSchema = z
@@ -52,6 +80,7 @@ export const eventRoundSchema = z.object({
     name: z.string(),
     sequence: countSchema,
     kind: roundKindSchema,
+    ...roundScheduleShape,
 });
 
 export const latestVersionSchema = z.object({
@@ -66,6 +95,7 @@ export const volunteerEventSchema = z.object({
     name: z.string(),
     category: z.string(),
     rehearsal: z.boolean(),
+    whole_event: z.boolean().default(true),
     sessions: z.array(eventSessionSchema),
     entries: z.array(eventEntrySchema),
     points_table: z.array(pointsTableRowSchema),
@@ -128,6 +158,8 @@ export const forfeitReportSchema = z.object({
     created_at: apiTimestampSchema,
 });
 
+export type RoundSide = z.output<typeof roundSideSchema>;
+export type AssignmentRound = z.output<typeof assignmentRoundSchema>;
 export type Assignment = z.output<typeof assignmentSchema>;
 export type AssignmentList = z.output<typeof assignmentListSchema>;
 export type EventSession = z.output<typeof eventSessionSchema>;

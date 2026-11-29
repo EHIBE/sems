@@ -17,6 +17,7 @@ use Database\Factories\EventSessionFactory;
 use Database\Factories\PointsTableRowFactory;
 use Database\Factories\ResultVersionFactory;
 use Database\Factories\RoundFactory;
+use Database\Factories\RoundSideFactory;
 use Database\Factories\UserFactory;
 use Database\Factories\VenueFactory;
 
@@ -183,7 +184,7 @@ it('shows the event with sessions, entries, the points table and the latest vers
 
     $response = Api::get(eventDetailUrl($event->eventId), $volunteer->token)->assertOk();
 
-    expect(Json::keys($response))->toBe(['id', 'name', 'category', 'rehearsal', 'sessions', 'entries', 'points_table', 'rounds', 'latest']);
+    expect(Json::keys($response))->toBe(['id', 'name', 'category', 'rehearsal', 'sessions', 'entries', 'points_table', 'rounds', 'latest', 'whole_event']);
     expect($response->json('id'))->toBe($event->eventId)
         ->and($response->json('name'))->toBe('Basketball')
         ->and($response->json('category'))->toBe('Sports')
@@ -201,21 +202,55 @@ it('shows an empty latest list for an event without results', function (): void 
     Api::get(eventDetailUrl($event->eventId), $volunteer->token)->assertOk()->assertJsonPath('latest', []);
 });
 
-it('lists the rounds of the event in sequence order with the fields the app needs to enter a round result', function (): void {
+it('lists the assigned rounds and the judged rounds of the event in sequence order with the fields the app needs to enter a round result', function (): void {
     $event = SubmissionsWorld::event(entries: 2);
     $volunteer = Api::volunteer($event->eventId);
     $final = RoundFactory::new()->forEvent($event->eventId)->inSequence(3)->judged()->createOne(['name' => 'Final']);
     $first = RoundFactory::new()->forEvent($event->eventId)->inSequence(1)->informational()->createOne(['name' => 'Elimination']);
     $second = RoundFactory::new()->forEvent($event->eventId)->inSequence(2)->informational()->createOne(['name' => 'Semifinal']);
+    SubmissionsWorld::assign($event->eventId, $volunteer->userId, roundId: $first->id);
+    SubmissionsWorld::assign($event->eventId, $volunteer->userId, roundId: $second->id);
 
     $response = Api::get(eventDetailUrl($event->eventId), $volunteer->token)->assertOk();
 
     expect($response->json('rounds'))->toBe([
-        ['id' => $first->id, 'name' => 'Elimination', 'sequence' => 1, 'kind' => 'informational'],
-        ['id' => $second->id, 'name' => 'Semifinal', 'sequence' => 2, 'kind' => 'informational'],
-        ['id' => $final->id, 'name' => 'Final', 'sequence' => 3, 'kind' => 'judged'],
+        ['id' => $first->id, 'name' => 'Elimination', 'sequence' => 1, 'kind' => 'informational', 'format' => 'ranked', 'starts_at' => null, 'ends_at' => null, 'day' => null, 'venue' => null, 'sides' => []],
+        ['id' => $second->id, 'name' => 'Semifinal', 'sequence' => 2, 'kind' => 'informational', 'format' => 'ranked', 'starts_at' => null, 'ends_at' => null, 'day' => null, 'venue' => null, 'sides' => []],
+        ['id' => $final->id, 'name' => 'Final', 'sequence' => 3, 'kind' => 'judged', 'format' => 'ranked', 'starts_at' => null, 'ends_at' => null, 'day' => null, 'venue' => null, 'sides' => []],
     ]);
-    expect(Json::keys($response, 'rounds.0'))->toBe(['id', 'name', 'sequence', 'kind']);
+    expect(Json::keys($response, 'rounds.0'))->toBe(['id', 'name', 'sequence', 'kind', 'format', 'starts_at', 'ends_at', 'day', 'venue', 'sides']);
+});
+
+it('hides a round of the event that is not assigned to the volunteer', function (): void {
+    $event = SubmissionsWorld::event(entries: 2);
+    $volunteer = Api::volunteer($event->eventId);
+    RoundFactory::new()->forEvent($event->eventId)->inSequence(1)->informational()->createOne(['name' => 'Elimination']);
+
+    $response = Api::get(eventDetailUrl($event->eventId), $volunteer->token)->assertOk();
+
+    expect($response->json('rounds'))->toBe([])
+        ->and($response->json('whole_event'))->toBeTrue();
+});
+
+it('shows a match round with its schedule and resolved sides to the volunteer assigned only to it', function (): void {
+    $event = SubmissionsWorld::event(entries: 2);
+    [$home, $away] = $event->entryIds;
+    $volunteer = Api::volunteer();
+    $venue = VenueFactory::new()->createOne(['name' => 'Covered Area 1']);
+    $round = RoundFactory::new()->forEvent($event->eventId)->inSequence(1)->match()
+        ->scheduled(new CarbonImmutable('2026-12-14 00:00:00'), new CarbonImmutable('2026-12-14 01:00:00'), '1', $venue->id)->createOne(['name' => 'Round 1']);
+    RoundSideFactory::new()->forRound($round->id, 1)->entry($home)->create();
+    RoundSideFactory::new()->forRound($round->id, 2)->entry($away)->create();
+    SubmissionsWorld::assign($event->eventId, $volunteer->userId, roundId: $round->id);
+
+    $response = Api::get(eventDetailUrl($event->eventId), $volunteer->token)->assertOk();
+
+    expect($response->json('whole_event'))->toBeFalse()
+        ->and($response->json('rounds.0.format'))->toBe('match')
+        ->and($response->json('rounds.0.starts_at'))->toBe('2026-12-14T08:00:00+08:00')
+        ->and($response->json('rounds.0.day'))->toBe('1.0')
+        ->and($response->json('rounds.0.venue'))->toBe('Covered Area 1')
+        ->and($response->json('rounds.0.sides.*.entry_id'))->toBe([$home, $away]);
 });
 
 it('shows no rounds for an event that has none', function (): void {
@@ -232,6 +267,8 @@ it('never shows a round of another event, not even one the volunteer is assigned
     SubmissionsWorld::assign($other->eventId, $volunteer->userId);
     $mine = RoundFactory::new()->forEvent($event->eventId)->inSequence(1)->createOne(['name' => 'Elimination']);
     $theirs = RoundFactory::new()->forEvent($other->eventId)->inSequence(1)->createOne(['name' => 'Secret round']);
+    SubmissionsWorld::assign($event->eventId, $volunteer->userId, roundId: $mine->id);
+    SubmissionsWorld::assign($other->eventId, $volunteer->userId, roundId: $theirs->id);
 
     $first = Api::get(eventDetailUrl($event->eventId), $volunteer->token)->assertOk();
     $second = Api::get(eventDetailUrl($other->eventId), $volunteer->token)->assertOk();

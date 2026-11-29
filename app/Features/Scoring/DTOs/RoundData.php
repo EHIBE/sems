@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Features\Scoring\DTOs;
 
+use App\Features\Scoring\Enums\RoundFormat;
 use App\Features\Scoring\Enums\RoundKind;
+use Carbon\CarbonImmutable;
 
 final readonly class RoundData
 {
     /**
      * @param  array<int, int>  $entryOrder  Event entry ids in performance order
+     * @param  list<RoundSideData>  $sides  The two sides of a match, side 1 first
      */
     public function __construct(
         public int $id,
@@ -19,5 +22,16 @@ final readonly class RoundData
         public RoundKind $kind,
         public ?int $officialVersionId,
         public array $entryOrder,
+        public RoundFormat $format = RoundFormat::Ranked,
+        public ?int $venueId = null,
+        public ?CarbonImmutable $startsAt = null,
+        public ?CarbonImmutable $endsAt = null,
+        public ?string $dayNumber = null,
+        public array $sides = [],
     ) {}
+
+    public function isMatch(): bool
+    {
+        return $this->format === RoundFormat::Match;
+    }
 }

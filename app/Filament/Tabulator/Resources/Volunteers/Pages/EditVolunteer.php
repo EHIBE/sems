@@ -33,7 +33,6 @@ final class EditVolunteer extends EditRecord
         return [
             'name' => $user->name,
             'username' => $user->username,
-            'team_id' => $user->team_id,
         ];
     }
 
@@ -46,14 +45,11 @@ final class EditVolunteer extends EditRecord
             throw new LogicException('The volunteer resource edits user records only.');
         }
 
-        $teamId = $data['team_id'] ?? null;
-
         try {
             app(UpdateVolunteerAction::class)->execute(CurrentActor::data(), new UpdateVolunteerData(
                 $record->id,
                 is_string($data['name'] ?? null) ? $data['name'] : '',
                 is_string($data['username'] ?? null) ? $data['username'] : '',
-                is_numeric($teamId) ? (int) $teamId : null,
             ));
         } catch (ValidationException $validationException) {
             throw AccountFeedback::formErrors($validationException);

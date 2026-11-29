@@ -7,7 +7,7 @@
 | Owns IDs | Rules `TST-01` to `TST-13` |
 | Decisions | D21, D24, D37, D51, ADR-16, ADR-19, ADR-32 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [05-feature-map.md](05-feature-map.md), [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md) |
-| Status | Matches the hooks, the gate and CI as of 2026-11-01. Every count carries its date. The SEMS-18 tests were added on 2026-11-02, the SEMS-19 tests on 2026-11-03. The SEMS-33 panel test layout, migration tests, TestCase seeding and matrix actors on 2026-11-09. The SEMS-42 query budgets and stress tests on 2026-11-10. The SEMS-45 schedule page tests on 2026-11-12. The SEMS-51 final deliberation tests on 2026-11-15. The SEMS-52 additions tests on 2026-11-18. The SEMS-57 impersonation, wrong-panel and error page tests updated 2026-11-22. The SEMS-60 Telegram tests added 2026-11-25. The SEMS-65 QA fix tests added 2026-11-27. History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18) and O (SEMS-19) |
+| Status | Matches the hooks, the gate and CI as of 2026-11-01. Every count carries its date. The SEMS-18 tests were added on 2026-11-02, the SEMS-19 tests on 2026-11-03. The SEMS-33 panel test layout, migration tests, TestCase seeding and matrix actors on 2026-11-09. The SEMS-42 query budgets and stress tests on 2026-11-10. The SEMS-45 schedule page tests on 2026-11-12. The SEMS-51 final deliberation tests on 2026-11-15. The SEMS-52 additions tests on 2026-11-18. The SEMS-57 impersonation, wrong-panel and error page tests updated 2026-11-22. The SEMS-60 Telegram tests added 2026-11-25. The SEMS-65 QA fix tests added 2026-11-27. The SEMS-67 round, match and assignment tests added 2026-11-28 (the access matrix is unchanged: no new ability). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18) and O (SEMS-19) |
 
 ## Rules
 
@@ -327,6 +327,25 @@ QA fixes (SEMS-65, D121 to D125):
 | `frontend/apps/judge/src/features/auth/session.test.ts`, `frontend/packages/api-client/src/errors.test.ts` | The window-closed message, any other `403` still generic, and `isSignInWindowClosed` |
 
 Not tested by Vitest (no DOM, OI-74): the click on the eye button and the sticky public nav, the anchor offset and the scale labels. They were checked in headless Chromium on 2026-11-27 at 320, 360, 375, 390, 414, 767, 768, 910, 1024, 1093, 1280 and 1366 px (SEMS-65).
+Rounds, matches and per-round assignment (SEMS-67, D133 to D139):
+
+| File | Covers |
+|---|---|
+| `app/Features/Scoring/Tests/Feature/Actions/SaveMatchRoundActionTest.php` | A four-round bracket from teams and the winners and losers of earlier rounds; replacing sides with one audit row; refused sides (own round, later round, other event, a cycle, a bad pair, an unreadable choice); overlapping rounds at one venue; an end without a start; sides and format locked once the round has a result; a blank name read as "Round {sequence}"; a Manila start stored as the same moment in UTC |
+| `app/Features/Scoring/Tests/Unit/Support/SideResolverTest.php`, `app/Features/Scoring/Tests/Feature/Support/RoundSidesTest.php` | Winner and loser from an official win and walkover, both placeholders after a draw, unresolved sides as "Winner of Round 1" |
+| `app/Features/Submissions/Tests/Feature/Actions/SubmitMatchResultActionTest.php` | Only the assigned round, with an `auth.denied` row for another; a whole-event assignment for the final ranking only; a win, a draw and a walkover stored as two entries; another entry or no winner refused; a side still waiting refused |
+| `app/Features/Verification/Tests/Feature/Actions/DependentRoundGuardTest.php` | A new winner refused while the next round has a result, allowed once that round is reopened, and a correction that keeps the winner passes |
+| `app/Features/Verification/Tests/Feature/Actions/LockEventActionTest.php` | The blocker names a round called "Round 1" once |
+| `app/Features/Events/Tests/Feature/Actions/AssignVolunteersActionTest.php`, `app/Filament/Tabulator/Tests/Resources/Events/VolunteerAssignmentsRelationManagerTest.php` | One primary per round, a whole-event row beside round rows, a round of another event refused, one form row with several rounds or none |
+| `app/Filament/Tabulator/Tests/Resources/Volunteers/AssignedRoundsRelationManagerTest.php` | The assigned rounds with day, date, time, venue, event and matchup by start time, the day filter, the empty state, a constant query count, and the View page for the tabulator only |
+| `app/Features/Events/Tests/Feature/Queries/EloquentEventSpansTest.php`, `EloquentEventsForVolunteerTest.php`, `app/Features/Events/Tests/Feature/Api/ListVolunteerAssignmentsApiTest.php`, `app/Features/Submissions/Tests/Feature/Api/VolunteerReadApiTest.php` | The derived span, the round buckets by their own start, `whole_event`, `days`, and only the assigned rounds in the event read |
+| `app/Features/Events/Tests/Feature/Api/SchedulePageTest.php`, `app/Features/Telegram/Tests/Feature/ScheduleCommandsTest.php`, `resources/js/components/schedule/SchedulePage.test.ts` | Scheduled rounds beside sessions with sides, placeholders and spans, no result fields, and the budget of 11 |
+| `app/Features/Judging/Tests/Feature/Actions/LoginJudgeActionTest.php` | The token expiry from the latest end of the rounds or sessions (D138) |
+| `tests/Feature/Migrations/MoveRoundSessionsIntoRoundsTest.php` | Up, down and up keep every session, round, team and assignment |
+| `frontend/packages/api-client/src/schemas/schemas.test.ts`, `frontend/apps/volunteer/src/shared/repository.test.ts`, `src/features/events/{rounds,events.view}.test.ts`, `src/features/results/{match,form.view}.test.ts`, `src/features/outbox/transport.test.ts` | Old and new shapes, fresh and cached; round cards, card order and scopes without the final ranking; the match logic and the match form payload; old queued results still sync |
+
+Not tested: the PWA by hand at 360 px and offline in a browser (OI-235), and editing or resending a match result sent before the update (OI-238).
+
 ## Architecture tests
 
 | Test | Rule |
@@ -393,7 +412,8 @@ SEMS-42 (2026-11-10, D61). Speed is proven in the suite by query counts, never b
 | Additions page, consolidation board and standings page (1 addition against 200 additions) | Constant | `app/Filament/Tabulator/Tests/Pages/AdditionsPageTest.php` |
 | Telegram `/pending` (`PendingReviews::rows` and today's events, 3 waiting results against 7) | Constant (SEMS-60) | `app/Features/Telegram/Tests/Feature/StaffCommandsTest.php` |
 | Organizer Judges table (2 judges against 12, one refresh of the 5 s poll) | Constant (SEMS-65) | `app/Filament/Organizer/Tests/Resources/JudgingSetups/JudgesRelationManagerTest.php` |
-| Public schedule (`PublicScheduleQuery::forPublicEdition`, `/schedule`) | 10 (constant, 10 warm since SEMS-59: one more read for the session teams) | `app/Features/Events/Tests/Feature/Api/SchedulePageTest.php` |
+| Tabulator Assigned rounds list of a volunteer (few rounds against many) | Constant (SEMS-67) | `app/Filament/Tabulator/Tests/Resources/Volunteers/AssignedRoundsRelationManagerTest.php` |
+| Public schedule (`PublicScheduleQuery::forPublicEdition`, `/schedule`) | 11 (constant, 10 warm since SEMS-59: one more read for the session teams; 11 since SEMS-67: one read for the scheduled rounds) | `app/Features/Events/Tests/Feature/Api/SchedulePageTest.php` |
 | Batch contract reads (`forEvents`, `entriesForEvents`, `sessionsForEvents`, `pointsTablesForEvents`, `latestPerScopeForEvents`, `findMany`) | 1 or 2 each, 0 for an empty list | The catalog query tests of Scoring, Events and Submissions |
 
 Page loads measured before and after on the demo data (`DemoIntramuralsSeeder`, 52 scored events, 31 result versions): the queries of the first GET of each page, counted with `DB::listen` in a temporary test that was not kept (2026-11-10).
@@ -444,12 +464,12 @@ Each signed-in test signs in once and signs out in `finally`. The whole run uses
 How to run, with Herd serving the site:
 
 1. `php artisan optimize:clear`, then `php artisan migrate:fresh --seed` and `php artisan db:seed --class=DemoIntramuralsSeeder`. The seeder prints the demo passwords and judge PINs once. Keep them out of the repo.
-2. Sign in once in the volunteer PWA as a demo volunteer (for example `demo.bc1`) and change the password. A demo volunteer must change it before any read (`403 password-change-required`).
+2. Sign in once in the volunteer PWA as a demo volunteer (for example `demo.vol1`) and change the password. A demo volunteer must change it before any read (`403 password-change-required`).
 3. Pick a judge of an event that is still open (for example `DMO-TLM-J1`, Talumpati). A judge of a past event is refused at sign-in.
 4. Set the variables, run, then clear them:
 
    ```powershell
-   $env:SEMS_STRESS_VOLUNTEER = 'demo.bc1'
+   $env:SEMS_STRESS_VOLUNTEER = 'demo.vol1'
    $env:SEMS_STRESS_VOLUNTEER_PASSWORD = '<new password>'
    $env:SEMS_STRESS_JUDGE = 'DMO-TLM-J1'
    $env:SEMS_STRESS_JUDGE_PIN = '<pin>'

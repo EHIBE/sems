@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use App\Features\Accounts\Models\User;
 use App\Features\Directory\Models\Team;
+use Database\Factories\EventEntryFactory;
 use Illuminate\Database\Eloquent\MassAssignmentException;
 use Illuminate\Database\UniqueConstraintViolationException;
 
@@ -31,16 +31,16 @@ it('allows two teams to share a name and a squad name', function (): void {
     expect($second->exists)->toBeTrue();
 });
 
-it('soft deletes a team and keeps the users that belong to it linked', function (): void {
-    $team = Team::factory()->create();
-    $volunteer = User::factory()->volunteer()->inTeam($team->id)->create();
+it('soft deletes a team and keeps the entries that name it linked', function (): void {
+    $team = Team::factory()->createOne();
+    $entry = EventEntryFactory::new()->forTeam($team->id)->createOne();
 
     $team->delete();
 
     assertSoftDeleted($team);
     expect(Team::query()->find($team->id))->toBeNull()
         ->and(Team::withTrashed()->find($team->id))->not->toBeNull()
-        ->and($volunteer->fresh()?->team_id)->toBe($team->id);
+        ->and($entry->fresh()?->team_id)->toBe($team->id);
 });
 
 it('mass assigns only the documented columns', function (): void {

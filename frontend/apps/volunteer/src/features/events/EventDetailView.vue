@@ -148,6 +148,7 @@ watch(
                             :event-id="event.id"
                             :state="scope"
                             :now="now"
+                            :entries="event.entries"
                         />
                     </LaneList>
                     <RouterLink

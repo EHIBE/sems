@@ -11,6 +11,6 @@ final class VenueForm
 {
     public static function configure(Schema $schema): Schema
     {
-        return $schema->components(Venue::getForm());
+        return $schema->columns(1)->components(Venue::getForm());
     }
 }

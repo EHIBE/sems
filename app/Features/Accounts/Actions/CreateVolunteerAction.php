@@ -10,7 +10,6 @@ use App\Features\Accounts\Models\User;
 use App\Features\Accounts\Support\AccountAuthorizer;
 use App\Features\Accounts\Support\AccountRules;
 use App\Features\Accounts\Support\PasswordGenerator;
-use App\Features\Directory\Contracts\TeamList;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditEntryData;
 use App\Shared\Audit\AuditRecorder;
@@ -20,7 +19,6 @@ use App\Shared\Authorization\RequiresAbility;
 use App\Shared\Authorization\Role;
 use Illuminate\Contracts\Validation\Factory as ValidationFactory;
 use Illuminate\Database\ConnectionInterface;
-use Illuminate\Validation\ValidationException;
 
 #[RequiresAbility('accounts.manage_volunteer')]
 final readonly class CreateVolunteerAction
@@ -28,7 +26,6 @@ final readonly class CreateVolunteerAction
     public function __construct(
         private AccountAuthorizer $authorizer,
         private ValidationFactory $validator,
-        private TeamList $teams,
         private PasswordGenerator $passwords,
         private ConnectionInterface $db,
         private AuditRecorder $audit,
@@ -37,10 +34,6 @@ final readonly class CreateVolunteerAction
     public function execute(ActorData $actor, NewVolunteerData $data): CreatedAccountData
     {
         $this->authorizer->authorize($actor, 'createVolunteer', User::class);
-
-        if ($data->teamId !== null && ! $this->teams->exists($data->teamId)) {
-            throw ValidationException::withMessages(['team_id' => ['The selected team does not exist.']]);
-        }
 
         $name = trim($data->name);
         $username = AccountRules::normalizeUsername($data->username);
@@ -53,11 +46,10 @@ final readonly class CreateVolunteerAction
 
         $password = $this->passwords->generate();
 
-        $user = $this->db->transaction(function () use ($actor, $data, $name, $username, $email, $password): User {
+        $user = $this->db->transaction(function () use ($actor, $name, $username, $email, $password): User {
             $user = new User;
             $user->fill(['name' => $name, 'username' => $username, 'email' => $email, 'password' => $password]);
             $user->role = Role::Volunteer;
-            $user->team_id = $data->teamId;
             $user->active = true;
             $user->must_change_password = true;
             $user->save();
@@ -70,7 +62,6 @@ final readonly class CreateVolunteerAction
                 after: [
                     'username' => $username,
                     'role' => Role::Volunteer->value,
-                    'team_id' => $data->teamId,
                     'active' => true,
                 ],
             ));

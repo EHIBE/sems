@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { assignment, at, eventDetail, version } from '../../testing/fixtures';
+import {
+    assignment,
+    at,
+    eventDetail,
+    round,
+    version,
+} from '../../testing/fixtures';
 import { createChangeLookup } from '../events/changes';
 import { buildHistoryRows } from './rows';
 
@@ -7,12 +13,12 @@ const lookup = createChangeLookup(
     [
         eventDetail({
             rounds: [
-                {
+                round({
                     id: 8,
                     name: 'Group stage',
                     sequence: 1,
                     kind: 'informational',
-                },
+                }),
             ],
         }),
     ],

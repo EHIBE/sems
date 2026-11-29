@@ -88,5 +88,10 @@ it('lists the audited values of a round with the kind as text and the entry orde
         'sequence' => 3,
         'kind' => 'judged',
         'entry_order' => [2, 1],
+        'format' => 'ranked',
+        'venue_id' => null,
+        'starts_at' => null,
+        'ends_at' => null,
+        'day_number' => null,
     ]);
 });

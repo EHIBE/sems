@@ -6,6 +6,7 @@ namespace App\Features\Submissions\Api\Resources;
 
 use App\Features\Events\DTOs\EntryData;
 use App\Features\Events\DTOs\SessionData;
+use App\Features\Scoring\DTOs\ResolvedSideData;
 use App\Features\Scoring\DTOs\RoundData;
 use App\Features\Submissions\DTOs\VolunteerEventDetailData;
 use App\Features\Submissions\DTOs\VolunteerLatestData;
@@ -39,11 +40,12 @@ final class VolunteerEventResource extends JsonResource
             'points_table' => $this->pointsTable($event->pointsTable->tenthsByRank),
             'rounds' => array_map($this->round(...), $this->detail->rounds),
             'latest' => array_map($this->latest(...), $this->detail->latest),
+            'whole_event' => $this->detail->isWholeEvent,
         ];
     }
 
     /**
-     * @return array{id: int, name: string, sequence: int, kind: string}
+     * @return array{id: int, name: string, sequence: int, kind: string, format: string, starts_at: string|null, ends_at: string|null, day: string|null, venue: string|null, sides: list<array{side: int, entry_id: int|null, label: string}>}
      */
     private function round(RoundData $round): array
     {
@@ -52,6 +54,32 @@ final class VolunteerEventResource extends JsonResource
             'name' => $round->name,
             'sequence' => $round->sequence,
             'kind' => $round->kind->value,
+            'format' => $round->format->value,
+            'starts_at' => DisplayTime::iso($round->startsAt),
+            'ends_at' => DisplayTime::iso($round->endsAt),
+            'day' => $round->dayNumber,
+            'venue' => $round->venueId === null ? null : ($this->detail->venueNames[$round->venueId] ?? null),
+            'sides' => array_map($this->side(...), $this->detail->sides[$round->id] ?? []),
+        ];
+    }
+
+    /**
+     * @return array{side: int, entry_id: int|null, label: string}
+     */
+    private function side(ResolvedSideData $side): array
+    {
+        $teamCode = null;
+
+        foreach ($this->detail->event->entries as $entry) {
+            if ($entry->id === $side->eventEntryId) {
+                $teamCode = $entry->teamCode;
+            }
+        }
+
+        return [
+            'side' => $side->side,
+            'entry_id' => $side->eventEntryId,
+            'label' => $teamCode ?? $side->placeholder ?? 'To be decided',
         ];
     }
 

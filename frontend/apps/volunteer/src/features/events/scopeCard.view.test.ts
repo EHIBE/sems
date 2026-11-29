@@ -13,6 +13,7 @@ function state(overrides: Partial<ScopeState> = {}): ScopeState {
         key: 'final',
         roundId: null,
         label: 'Final ranking',
+        round: null,
         status: 'sent',
         reason: null,
         source: 'device',

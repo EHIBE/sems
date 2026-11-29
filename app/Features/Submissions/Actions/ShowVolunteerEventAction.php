@@ -6,8 +6,13 @@ namespace App\Features\Submissions\Actions;
 
 use App\Features\Events\Contracts\EventsForVolunteer;
 use App\Features\Events\DTOs\VolunteerEventData;
+use App\Features\Events\Support\SessionRules;
 use App\Features\Scoring\Contracts\RoundCatalog;
+use App\Features\Scoring\DTOs\RoundData;
+use App\Features\Scoring\Enums\RoundKind;
+use App\Features\Scoring\Support\RoundSides;
 use App\Features\Submissions\DTOs\VolunteerEventDetailData;
+use App\Features\Submissions\DTOs\VolunteerLatestData;
 use App\Features\Submissions\Exceptions\NotFoundException;
 use App\Features\Submissions\Models\Queries\VolunteerResultQueries;
 use App\Features\Submissions\Models\ResultVersion;
@@ -25,6 +30,8 @@ final readonly class ShowVolunteerEventAction
         private SubmissionAuthorizer $authorizer,
         private EventsForVolunteer $volunteers,
         private RoundCatalog $rounds,
+        private RoundSides $sides,
+        private SessionRules $schedule,
         private VolunteerResultQueries $queries,
     ) {}
 
@@ -38,6 +45,24 @@ final readonly class ShowVolunteerEventAction
             $this->authorizer->refuse($actor, AuditSubject::Event, $eventId, null, SubmissionPreconditions::NOT_ASSIGNED, NotFoundException::for('event'));
         }
 
-        return new VolunteerEventDetailData($event, $this->queries->latestForEvent($eventId), $this->rounds->forEvent($event->event->id));
+        $scopes = $this->volunteers->assignedScopes((int) $actor->id, $event->event->id);
+        $rounds = array_values(array_filter(
+            $this->rounds->forEvent($event->event->id),
+            static fn (RoundData $round): bool => $scopes->covers($round->id) || ($scopes->wholeEvent && $round->kind === RoundKind::Judged),
+        ));
+        $visible = array_map(static fn (RoundData $round): int => $round->id, $rounds);
+        $latest = array_values(array_filter(
+            $this->queries->latestForEvent($eventId),
+            static fn (VolunteerLatestData $version): bool => $version->roundId === null ? $scopes->wholeEvent : in_array($version->roundId, $visible, true),
+        ));
+
+        return new VolunteerEventDetailData(
+            event: $event,
+            latest: $latest,
+            rounds: $rounds,
+            isWholeEvent: $scopes->wholeEvent,
+            sides: $this->sides->resolve($rounds),
+            venueNames: $this->schedule->venueOptions(),
+        );
     }
 }

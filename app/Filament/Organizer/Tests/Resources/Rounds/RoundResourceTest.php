@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 use App\Features\Accounts\Models\User;
 use App\Features\Scoring\Models\Round;
+use App\Features\Scoring\Models\RoundSide;
 use App\Features\Scoring\Tests\Support\AuditLogReader;
 use App\Features\Scoring\Tests\Support\ScoringWorld;
 use App\Filament\Organizer\Resources\Rounds\Pages\CreateRound;
 use App\Filament\Organizer\Resources\Rounds\Pages\EditRound;
 use App\Filament\Organizer\Resources\Rounds\Pages\ListRounds;
 use App\Filament\Organizer\Resources\Rounds\RoundResource;
+use Database\Factories\EventEntryFactory;
+use Database\Factories\VenueFactory;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
@@ -192,7 +195,8 @@ it('shows a required error for the fields an officer leaves empty', function ():
     Livewire::test(CreateRound::class)
         ->fillForm(['event_id' => null, 'name' => '', 'sequence' => null, 'kind' => null])
         ->call('create')
-        ->assertHasFormErrors(['event_id' => 'required', 'name' => 'required', 'sequence' => 'required', 'kind' => 'required']);
+        ->assertHasFormErrors(['event_id' => 'required', 'sequence' => 'required', 'kind' => 'required'])
+        ->assertHasNoFormErrors(['name']);
 
     assertDatabaseCount('rounds', 0);
 });
@@ -517,4 +521,68 @@ it('forbids volunteers and guests from the list', function (): void {
     actingAs(User::factory()->volunteer()->create());
 
     Livewire::test(ListRounds::class)->assertForbidden();
+});
+
+it('creates a scheduled match whose second side is the winner of an earlier round', function (): void {
+    actingAs(User::factory()->organizer()->create());
+    ScoringWorld::event(ScoringWorld::catalog(), 7, [11, 12, 13]);
+    EventEntryFactory::new()->forEvent(7)->createOne(['id' => 11]);
+    $venue = VenueFactory::new()->createOne(['name' => 'Covered Area 1']);
+    $round1 = Round::factory()->forEvent(7)->inSequence(1)->createOne(['name' => 'Round 1']);
+
+    Livewire::test(CreateRound::class)
+        ->fillForm(['event_id' => 7, 'sequence' => 2, 'kind' => 'informational', 'format' => 'match'])
+        ->assertFormFieldExists('side_2', fn (Select $field): bool => $field->getOptions() === [
+            'Teams' => ['entry:11' => 'D11 - Team 11', 'entry:12' => 'D12 - Team 12', 'entry:13' => 'D13 - Team 13'],
+            'Earlier rounds' => ['winner:'.$round1->id => 'Winner of Round 1', 'loser:'.$round1->id => 'Loser of Round 1'],
+        ])
+        ->fillForm([
+            'side_1' => 'entry:11',
+            'side_2' => 'winner:'.$round1->id,
+            'starts_at' => '2027-03-23 08:00:00',
+            'venue_id' => $venue->id,
+            'day_number' => '1',
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $match = Round::query()->where('sequence', 2)->firstOrFail();
+
+    expect($match->name)->toBe('Round 2')
+        ->and($match->format->value)->toBe('match')
+        ->and($match->starts_at?->utc()->toDateTimeString())->toBe('2027-03-23 00:00:00')
+        ->and($match->venue_id)->toBe($venue->id)
+        ->and($match->day_number)->toBe('1.0')
+        ->and(RoundSide::query()->where('round_id', $match->id)->orderBy('side')->get()->map(fn (RoundSide $side): string => $side->toData()->choice())->all())
+        ->toBe(['entry:11', 'winner:'.$round1->id]);
+});
+
+it('shows the stored sides of a match on its edit form and hides them for a ranked round', function (): void {
+    actingAs(User::factory()->organizer()->create());
+    ScoringWorld::event(ScoringWorld::catalog(), 7, [11, 12]);
+    EventEntryFactory::new()->forEvent(7)->createOne(['id' => 11]);
+    EventEntryFactory::new()->forEvent(7)->createOne(['id' => 12]);
+    $match = Round::factory()->forEvent(7)->inSequence(1)->match()->createOne(['name' => 'Round 1']);
+    RoundSide::factory()->forRound($match->id, 1)->entry(11)->create();
+    RoundSide::factory()->forRound($match->id, 2)->entry(12)->create();
+    $heat = Round::factory()->forEvent(7)->inSequence(2)->createOne(['name' => 'Heat 1']);
+
+    Livewire::test(EditRound::class, ['record' => $match->getRouteKey()])
+        ->assertFormSet(['format' => 'match', 'side_1' => 'entry:11', 'side_2' => 'entry:12']);
+
+    Livewire::test(EditRound::class, ['record' => $heat->getRouteKey()])
+        ->assertFormFieldHidden('side_1');
+});
+
+it('shows a refused match as a notification and saves nothing', function (): void {
+    actingAs(User::factory()->organizer()->create());
+    ScoringWorld::event(ScoringWorld::catalog(), 7, [11, 12]);
+    EventEntryFactory::new()->forEvent(7)->createOne(['id' => 11]);
+
+    Livewire::test(CreateRound::class)
+        ->fillForm(['event_id' => 7, 'sequence' => 1, 'kind' => 'informational', 'format' => 'match', 'side_1' => 'entry:11', 'side_2' => 'entry:11'])
+        ->call('create')
+        ->assertNotified('Validation failed');
+
+    assertDatabaseCount('rounds', 0);
 });

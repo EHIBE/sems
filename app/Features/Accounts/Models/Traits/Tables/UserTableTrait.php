@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Features\Accounts\Models\Traits\Tables;
 
 use App\Features\Accounts\Models\User;
-use App\Features\Directory\Contracts\TeamList;
 use App\Shared\Authorization\Role;
 use App\Shared\Settings\BrandingLabel;
 use Filament\Support\Icons\Heroicon;
@@ -79,8 +78,6 @@ trait UserTableTrait
      */
     public static function getVolunteerTableSchema(): array
     {
-        $teams = self::teamOptions(app(TeamList::class));
-
         return [
             TextColumn::make('name')
                 ->label('Name')
@@ -95,12 +92,6 @@ trait UserTableTrait
                 ->searchable()
                 ->sortable()
                 ->toggleable(isToggledHiddenByDefault: true),
-            TextColumn::make('team_id')
-                ->label('Team')
-                ->badge()
-                ->icon(Heroicon::OutlinedBuildingOffice2)
-                ->placeholder('No team')
-                ->formatStateUsing(fn (?int $state): string => $state === null ? '' : ($teams[$state] ?? '')),
             IconColumn::make('active')
                 ->label('Active')
                 ->boolean()

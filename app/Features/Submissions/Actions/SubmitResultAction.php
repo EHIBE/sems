@@ -63,7 +63,7 @@ final readonly class SubmitResultAction
 
         $event = $this->preconditions->check($actor, $input->eventId, $input->roundId);
 
-        $this->validator->validate($event, $input->entries, $input->remarks, $input->photosExpected);
+        $this->validator->validate($event, $input->roundId, $input->entries, $input->remarks, $input->photosExpected);
 
         try {
             return $this->database->transaction(fn (): ResultVersionData => $this->submit($actor, $input, $event));

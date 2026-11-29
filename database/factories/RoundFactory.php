@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
+use App\Features\Scoring\Enums\RoundFormat;
 use App\Features\Scoring\Enums\RoundKind;
 use App\Features\Scoring\Models\Round;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -29,6 +31,7 @@ final class RoundFactory extends Factory
             'kind' => RoundKind::Informational,
             'official_version_id' => null,
             'entry_order' => null,
+            'format' => RoundFormat::Ranked,
         ];
     }
 
@@ -55,6 +58,21 @@ final class RoundFactory extends Factory
     public function withEntryOrder(int ...$entryIds): static
     {
         return $this->state(fn (array $attributes): array => ['entry_order' => array_values($entryIds)]);
+    }
+
+    public function match(): static
+    {
+        return $this->state(fn (array $attributes): array => ['format' => RoundFormat::Match]);
+    }
+
+    public function scheduled(CarbonImmutable $startsAt, ?CarbonImmutable $endsAt = null, ?string $dayNumber = null, ?int $venueId = null): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'starts_at' => $startsAt,
+            'ends_at' => $endsAt,
+            'day_number' => $dayNumber,
+            'venue_id' => $venueId,
+        ]);
     }
 
     public function withOfficialVersion(int $versionId): static

@@ -5,9 +5,9 @@
 | Topic | Every table, column, key, constraint, enum, and the immutability and deletion policy |
 | Answers | Which feature owns a table. What a column holds. Which rows may never change. How edition scoping works. What differs between MySQL 8.4 and SQLite |
 | Owns IDs | Rules `DM-01` to `DM-13` |
-| Decisions | D19, D21, D26, D28, D32, D33, D51, D79 to D81 in [26-decisions.md](26-decisions.md) |
+| Decisions | D19, D21, D26, D28, D32, D33, D51, D79 to D81, D133, D134, D139 in [26-decisions.md](26-decisions.md) |
 | Related | [05-feature-map.md](05-feature-map.md) (table ownership), [11-verification-and-audit.md](11-verification-and-audit.md), [08-api.md](08-api.md) |
-| Status | Matches the 47 migrations and the models as of 2026-11-09. SEMS-19 (2026-11-03) changed no schema. SEMS-45 (2026-11-12) changed no schema and added the public schedule read described under edition scoping. SEMS-33 renamed the stored staff roles and `departments` to `teams` (D55, D56) and added the branding settings (D58). SEMS-51 (2026-11-15) added `deliberations` and `deductions` (migrations `2026_11_15_040557` and `2026_11_15_040559`, D79, D80). SEMS-52 (2026-11-18) added `additions` (migration `2026_11_16_010412`, D87, D91 to D93). SEMS-57 (2026-11-22) added `audit_log.impersonator_id` (D109). SEMS-60 (2026-11-25) added no table: five Telegram setting keys and the `telegram` channel in use (D117). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19) and R (SEMS-33) |
+| Status | Matches the 47 migrations and the models as of 2026-11-09. SEMS-67 (2026-11-29) dropped `users.team_id` with its foreign key (`2026_11_28_160518_drop_team_id_from_users_table`, D140): a volunteer has no department and a team is now referenced by `event_entries`, additions, deductions and tie decisions only. SEMS-19 (2026-11-03) changed no schema. SEMS-45 (2026-11-12) changed no schema and added the public schedule read described under edition scoping. SEMS-33 renamed the stored staff roles and `departments` to `teams` (D55, D56) and added the branding settings (D58). SEMS-51 (2026-11-15) added `deliberations` and `deductions` (migrations `2026_11_15_040557` and `2026_11_15_040559`, D79, D80). SEMS-52 (2026-11-18) added `additions` (migration `2026_11_16_010412`, D87, D91 to D93). SEMS-57 (2026-11-22) added `audit_log.impersonator_id` (D109). SEMS-60 (2026-11-25) added no table: five Telegram setting keys and the `telegram` channel in use (D117). SEMS-67 (2026-11-28) added the round format and schedule columns, `round_sides`, the round scope of `volunteer_assignments` and the move of round sessions into rounds (migrations `2026_11_28_080931` to `080935`, D133, D134, D139). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19), R (SEMS-33) and AM (SEMS-67) |
 
 ## Rules
 
@@ -20,7 +20,7 @@
 | DM-05 | Every validation rule is backed by a storage constraint where the engine allows it: unique, foreign key, not null, check |
 | DM-06 | Index every column used in lookups, joins and sorting. Edition-scoped lists index `edition_id` first |
 | DM-07 | A unique key over a nullable column does not stop duplicates (NULLs are distinct in MySQL and SQLite). Where uniqueness must hold for NULL, a stored generated key column carries it. See the generated columns section |
-| DM-08 | Check constraints are created on MySQL 8.4 only, through `DB::statement` behind a `DB::getDriverName() === 'mysql'` guard, because SQLite cannot add them after table creation. The same rule is also validated in the Action and covered by a test. Eleven tables carry them, listed under [Check constraints](#check-constraints) |
+| DM-08 | Check constraints are created on MySQL 8.4 only, through `DB::statement` behind a `DB::getDriverName() === 'mysql'` guard, because SQLite cannot add them after table creation. The same rule is also validated in the Action and covered by a test. The tables that carry them are listed under [Check constraints](#check-constraints) |
 | DM-09 | Content of result versions, result entries, verification decisions, locked judge scores, tie decisions and audit rows is append-only. Lifecycle columns on `result_versions` are the only mutable columns on those tables. New rows supersede (D26) |
 | DM-10 | Edition-specific tables carry `edition_id` directly or through a parent. Every edition-specific query is scoped to an edition |
 | DM-11 | Foreign keys across features are allowed. Eloquent relations across features are not ([05-feature-map.md](05-feature-map.md)) |
@@ -213,8 +213,10 @@ erDiagram
     VOLUNTEER_ASSIGNMENTS {
         bigint id PK
         bigint event_id FK
+        bigint round_id FK "nullable, null is the whole event"
         bigint user_id FK
         boolean is_primary
+        bigint scope_key "generated, 0 for whole event"
     }
     SCHEDULE_CHANGES {
         bigint id PK
@@ -226,7 +228,18 @@ erDiagram
         bigint event_id FK
         smallint sequence
         string kind "informational or judged"
+        string format "match or ranked"
+        bigint venue_id FK "nullable"
+        datetime starts_at "nullable"
         bigint official_version_id FK "nullable"
+    }
+    ROUND_SIDES {
+        bigint id PK
+        bigint round_id FK
+        tinyint side "1 or 2, UK with round_id"
+        bigint event_entry_id FK "nullable"
+        bigint source_round_id FK "nullable"
+        string source_outcome "nullable, winner or loser"
     }
     EDITIONS ||--o{ EVENTS : has
     CATEGORIES ||--o{ EVENTS : classifies
@@ -239,6 +252,11 @@ erDiagram
     USERS ||--o{ VOLUNTEER_ASSIGNMENTS : works
     EVENT_SESSIONS ||--o{ SCHEDULE_CHANGES : logs
     EVENTS ||--o{ ROUNDS : has
+    VENUES |o--o{ ROUNDS : hosts
+    ROUNDS ||--o{ ROUND_SIDES : "match sides"
+    EVENT_ENTRIES |o--o{ ROUND_SIDES : plays
+    ROUNDS |o--o{ ROUND_SIDES : "feeds winner or loser"
+    ROUNDS |o--o{ VOLUNTEER_ASSIGNMENTS : scopes
 ```
 
 ### Results and verification
@@ -481,7 +499,6 @@ erDiagram
 | `password` | string | no | `hashed` cast. Initial passwords are generated and shown once |
 | `remember_token` | string | yes | Starter column |
 | `role` | string | no | `Role` enum, exactly one per user (FR-ACC-001). Default `volunteer`. Index. Migration `2026_11_08_181246` moved the stored `jpg_admin`, `ssg_officer`, `coa_member` and `tvp_staff` to `admin`, `organizer`, `tabulator` and `publication` (reversible, D55). A `users.role` column was built, not `spatie/laravel-permission` (OI-56 stays open) |
-| `team_id` | bigint | yes | FK `teams`. Optional team for volunteers (FR-ACC-002). Named `department_id` until SEMS-33. On MySQL the constraint keeps the name `users_department_id_foreign` (OI-145) |
 | `active` | boolean | no | Default true. Deactivation revokes all tokens and ends sessions (FR-ACC-010) |
 | `must_change_password` | boolean | no | Default true for generated passwords (FR-ACC-008) |
 | `deleted_at` | timestamp | yes | Soft delete, blocked when results exist |
@@ -495,7 +512,7 @@ erDiagram
 | `token` | string(64) | no | UK, hashed by Sanctum. The plain text carries the prefix `sems_` and is shown once |
 | `abilities` | text | yes | `volunteer`, or `judge:event:{id}` |
 | `last_used_at` | timestamp | yes | |
-| `expires_at` | timestamp | yes | Index. Volunteer tokens: login time plus 14 days. Judge tokens: the end of the event's latest session plus 6 hours (FR-ACC-005, FR-ACC-006). When that session has no end time the base is 23:59:59 on its start day in Asia/Manila, and an event with no session uses the current day. The base is worked out in Asia/Manila and the stored value is UTC like every timestamp (D42). A judge login whose computed expiry is already past is answered like a wrong PIN |
+| `expires_at` | timestamp | yes | Index. Volunteer tokens: login time plus 14 days. Judge tokens: the latest end over the event's sessions and rounds plus 6 hours (FR-ACC-005, FR-ACC-006; rounds since SEMS-67, D138). A slot with no end time counts as 23:59:59 of its start day in Asia/Manila, and an event with no session or scheduled round uses the current day. The base is worked out in Asia/Manila and the stored value is UTC like every timestamp (D42). A judge login whose computed expiry is already past is answered like a wrong PIN |
 
 Other starter tables owned by no feature: `password_reset_tokens`, `sessions`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`.
 
@@ -582,7 +599,7 @@ Rules for the overall scoring column and the weights:
 | `venue_id` | bigint | yes | FK `venues`. Nullable because a source schedule row can lack a venue (SIDHI Likas Teatro) |
 | `starts_at` | timestamp | no | Index (`event_id`, `starts_at`) and (`starts_at`) |
 | `ends_at` | timestamp | yes | Nullable because FLORA lists only a start time (D33). See OI-52 |
-| `label` | string | yes | For example "Round 1" |
+| `label` | string | yes | For example "Day 1 opening". Since SEMS-67 a round carries its own time, so a session is for an event without rounds or a production session (D133). The move migration soft-deleted each session whose label was the name of a round of its event |
 | `day_number` | decimal(3,1) | yes | Decimal because SIDHI has Day 0.5 |
 | `deleted_at` | timestamp | yes | Soft delete |
 
@@ -599,7 +616,7 @@ Rules for the overall scoring column and the weights:
 
 **`points_table_rows`**: `event_id` FK, `rank` unsigned smallint, `points` decimal(6,1). UK (`event_id`, `rank`). MySQL check `points_table_rows_points_non_negative` (`points >= 0`). Contiguity from 1 and non-increasing order are validated in the Action (they span rows).
 
-**`volunteer_assignments`**: `event_id` FK, `user_id` FK, `is_primary` boolean, `primary_slot` tinyint stored generated (1 when `is_primary`, else NULL). UK (`event_id`, `user_id`) and UK (`event_id`, `primary_slot`), so an event has at most one primary volunteer.
+**`volunteer_assignments`**: `event_id` FK, `round_id` FK `rounds` nullable (SEMS-67, D134: a round assignment covers that round only; NULL is the whole event, which covers the final ranking and an event without rounds), `user_id` FK, `is_primary` boolean, `primary_slot` tinyint stored generated (1 when `is_primary`, else NULL), `scope_key` generated `COALESCE(round_id, 0)` (stored on MySQL, virtual on SQLite, D139). UK (`event_id`, `scope_key`, `user_id`) and UK (`event_id`, `scope_key`, `primary_slot`), so each scope has at most one primary volunteer. Index (`user_id`, `round_id`). The `round_id` key has no cascade, because MySQL forbids a cascading foreign key on the base column of a stored generated column, so deleting a round that has assignments is refused as in use (D139). Before SEMS-67 the keys were UK (`event_id`, `user_id`) and UK (`event_id`, `primary_slot`). A rollback folds the round rows of a volunteer into one whole-event row per event and drops the primary flag of a round row, so no assignment is lost.
 
 **`schedule_changes`** (insert-only): `event_session_id` FK, `changed_by` FK `users`, `before` json, `after` json (both not null). Index (`event_session_id`).
 
@@ -610,13 +627,29 @@ Rules for the overall scoring column and the weights:
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | `event_id` | bigint | no | FK `events` |
-| `name` | string | no | |
+| `name` | string | no | A blank name on the form saves "Round {sequence}" (SEMS-67) |
 | `sequence` | unsigned smallint | no | UK (`event_id`, `sequence`) |
 | `kind` | string | no | `RoundKind` |
+| `format` | string | no | `RoundFormat`, default `ranked`. A `match` round is one head-to-head game with two rows in `round_sides`. A judged round is never a match. Locked once the event has results (D133) |
+| `venue_id` | bigint | yes | FK `venues` (SEMS-67) |
+| `starts_at`, `ends_at` | timestamp | yes | UTC (DM-02). An end needs a start. Two rounds of one event may not overlap at one venue (Action rule). Index (`event_id`, `starts_at`) and (`starts_at`) (SEMS-67) |
+| `day_number` | decimal(3,1) | yes | As on `event_sessions` (SEMS-67) |
 | `official_version_id` | bigint | yes | FK `result_versions`. The official version of this round. Mutable pointer |
 | `entry_order` | json | yes | Ordered list of `event_entries` ids that sets the performance order (FR-JDG-007). Validated in the Action. If per-entry round state is needed later, a `round_entries` table replaces it |
 
-There is no `round_results` table. Round results are `result_entries` under a `result_versions` row that has a `round_id` (D28). The earlier PRD draft had a separate `round_results` table, which duplicated this. A judged round gets its `result_versions` row from the tabulation (`tabulations.result_version_id`), with `created_by` null.
+There is no `round_results` table. Round results are `result_entries` under a `result_versions` row that has a `round_id` (D28). The earlier PRD draft had a separate `round_results` table, which duplicated this. A judged round gets its `result_versions` row from the tabulation (`tabulations.result_version_id`), with `created_by` null. A match result is the same: two `result_entries` under the round's version (D135).
+
+**`round_sides`** (SEMS-67, D133): the two sides of a `match` round.
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| `round_id` | bigint | no | FK `rounds`, cascade on delete. UK (`round_id`, `side`) |
+| `side` | unsigned tinyint | no | 1 or 2 |
+| `event_entry_id` | bigint | yes | FK `event_entries`, indexed. A team of the round's own event (Action rule) |
+| `source_round_id` | bigint | yes | FK `rounds`, indexed. An earlier round (lower `sequence`) of the same event, so no self-reference, later round, other event or cycle (Action rule) |
+| `source_outcome` | string | yes | `SideOutcome`: `winner` or `loser`. Set only with `source_round_id` |
+
+A source side is never resolved in storage. It is read as the winner or loser of the source round's official result (`Scoring\Support\SideResolver`), so a COA correction moves it at once.
 
 ### Submissions
 
@@ -915,17 +948,21 @@ Created on MySQL 8.4 only (DM-08). On SQLite the Action enforces the same rule a
 | `deductions` | `deductions_points_positive` | `points_tenths > 0` |
 | `additions` | `additions_points_range` | `points_tenths > 0` and `points_tenths <= 100000` |
 | `additions` | `additions_place_positive` | `place is null` or `place >= 1` |
+| `round_sides` | `round_sides_side_valid` | `side in (1, 2)` |
+| `round_sides` | `round_sides_one_source` | Exactly one of `event_entry_id` and `source_round_id` is set |
+| `round_sides` | `round_sides_outcome_valid` | `source_outcome` is null without `source_round_id`, and `winner` or `loser` with it |
 
 ## Generated columns
 
-Five tables use a stored generated column to give NULL-aware uniqueness or a one-per-group guarantee. In the live schema the `edition_scope`, `label_key` and `scope_key` columns are nullable, because `storedAs()` adds no NOT NULL, and their `COALESCE` means they never hold NULL in practice.
+Five tables use a stored generated column (on SQLite `volunteer_assignments.scope_key` is virtual) to give NULL-aware uniqueness or a one-per-group guarantee. In the live schema the `edition_scope`, `label_key` and `scope_key` columns are nullable, because `storedAs()` adds no NOT NULL, and their `COALESCE` means they never hold NULL in practice.
 
 | Table | Generated column | Expression | Constraint it carries |
 |---|---|---|---|
 | `editions` | `active_real_slot` | `case when kind = 'real' and status = 'active' then 1 else null end` | UK, at most one active real edition |
 | `settings` | `edition_scope` | `coalesce(edition_id, 0)` | UK (`edition_scope`, `key`), global keys stay unique |
 | `event_entries` | `label_key` | `coalesce(label, '')` | UK (`event_id`, `team_id`, `label_key`) |
-| `volunteer_assignments` | `primary_slot` | `case when is_primary then 1 else null end` | UK (`event_id`, `primary_slot`), one primary per event |
+| `volunteer_assignments` | `primary_slot` | `case when is_primary then 1 else null end` | UK (`event_id`, `scope_key`, `primary_slot`), one primary per scope (SEMS-67) |
+| `volunteer_assignments` | `scope_key` | `coalesce(round_id, 0)` | UK (`event_id`, `scope_key`, `user_id`), one row per volunteer and scope. Stored on MySQL, virtual on SQLite, because SQLite cannot add a stored generated column with `ALTER TABLE` (D139) |
 | `result_versions` | `scope_key` | `coalesce(round_id, 0)` | UK (`event_id`, `scope_key`, `version_number`), version numbers per event and scope |
 
 Both MySQL 8.4 and SQLite support stored generated columns. Laravel's `storedAs()` is the schema method, and the migrations use it with expressions both engines share. Spike S8 ([21-delivery-plan.md](21-delivery-plan.md)) is covered by `tests/Spikes/SchemaPortabilityTest.php`, which runs on SQLite in the suite. The fallback that was designed for a generated column that SQLite cannot create (an Action-level uniqueness check plus a MySQL-only unique index) was not needed. The CI job `mysql` runs every migration on a MySQL 8.4 server (`migrate:fresh --seed`, then the whole suite). It was green on `main` on 2026-10-11 with the first 43 ([20-testing.md](20-testing.md)). The two SEMS-18 migrations have not run in that job yet. A real host has not run them (OI-70).
@@ -945,6 +982,8 @@ Backed string enums, cases in TitleCase, values in snake_case ([04-architecture.
 | `ForfeitPolicy` | `close_gap` (default), `keep_rank` |
 | `RoundRule` | `none`, `last_round_only`, `sum_of_round_scores`, `weighted_rounds` |
 | `RoundKind`* | `informational`, `judged` |
+| `RoundFormat` | `match` (label "Match"), `ranked` (label "Ranked", the default). Stored in `rounds.format` (D133) |
+| `SideOutcome` | `winner`, `loser`. Stored in `round_sides.source_outcome` (D133) |
 | `EntryStatus` | `competing`, `forfeit`, `disqualified`, `no_show` |
 | `VersionState` | `draft`, `submitted`, `under_review`, `rejected`, `approved`, `locked`, `reopened`, `superseded`, `discarded` |
 | `VerificationDecision`* | `opened`, `claim_expired`, `approved`, `corrected_approved`, `rejected`, `locked`, `reopened`, `reopen_approved`, `reopen_discarded`, `superseded`, `forfeit_confirmed`, `disqualified`, `photo_waived`, `note` |
@@ -996,7 +1035,7 @@ How it is enforced:
 - A scope applies the current edition to every edition-specific query. Rehearsal editions use the same code path with `kind = rehearsal`. Rehearsal data never reaches the public snapshot or external channels.
 - The current edition is `CurrentEdition::resolve()`: the edition an admin or organizer user selected in the switcher, else the active real edition, else the only rehearsal edition that is not closed while `flags.rehearsal_visible` is on (D45, ASSUMED). `activeReal()` is real-only and is what the release run and Health use. The public pages use `CurrentEdition::publicCandidates()`: the active real edition alone, else the closed real editions newest first, never a rehearsal edition (D64).
 - The public page serves the single active real edition. A closed real edition keeps its last snapshot and shows a Final badge, and no new release runs ([14-public-ranking.md](14-public-ranking.md)).
-- The public schedule (`/schedule`) reads `event_sessions`, the teams in `event_entries` and the latest `schedule_changes.created_at` per session made on or after the first day of the edition (Manila time). It never reads `schedule_changes.before`, `after` or `changed_by`, or `participant_names`.
+- The public schedule (`/schedule`) reads `event_sessions`, the scheduled `rounds` with their resolved sides (SEMS-67, through `RoundSchedule`), the teams in `event_entries` and the latest `schedule_changes.created_at` per session made on or after the first day of the edition (Manila time). It never reads `schedule_changes.before`, `after` or `changed_by`, or `participant_names`.
 - Next year: clone events (R2) and start a new edition. Old editions stay readable and archived.
 
 ## Migration notes
@@ -1004,7 +1043,7 @@ How it is enforced:
 | Topic | Note |
 |---|---|
 | Starter migrations | `0001_01_01_000000_create_users_table` (also `password_reset_tokens` and `sessions`), `..._create_cache_table` and `..._create_jobs_table` are applied. They are never edited. Migration `000200` changes `users` |
-| Order as built | `2026_10_10_0001xx` directory tables, `000200` and `000210` accounts and tokens, `000300` and `000310` settings and audit log, `000400` editions, `000410` the edition foreign keys of settings and audit log, `0005xx` events, sessions, entries, points table, volunteer assignments, schedule changes and tie-break rules, `000600` rounds, `0007xx` result versions, entries, forfeit reports, attachments and idempotency keys, `000750` the circular pointers, `0008xx` verification, `0009xx` judging, `0010xx` standing snapshots and tie decisions, `0011xx` published snapshots, `0012xx` the notification log and the notifications table, then in SEMS-18 `2026_11_02_092123` (the overall scoring column of `editions`) and `2026_11_02_092125` (`edition_category_weights`), and in SEMS-33 `2026_11_08_181246` (stored staff role values), `2026_11_08_183750` (`departments` to `teams`) and `2026_11_09_141827` (no change on the way up; on rollback it turns `super_admin` into `admin` first, so the older code, which has no super administrator, can read every account). All three are reversible and tested in `tests/Feature/Migrations`. SEMS-51 added `2026_11_15_040557` (`deliberations`) and `2026_11_15_040559` (`deductions`). SEMS-52 added `2026_11_16_010412` (`additions`) |
+| Order as built | `2026_10_10_0001xx` directory tables, `000200` and `000210` accounts and tokens, `000300` and `000310` settings and audit log, `000400` editions, `000410` the edition foreign keys of settings and audit log, `0005xx` events, sessions, entries, points table, volunteer assignments, schedule changes and tie-break rules, `000600` rounds, `0007xx` result versions, entries, forfeit reports, attachments and idempotency keys, `000750` the circular pointers, `0008xx` verification, `0009xx` judging, `0010xx` standing snapshots and tie decisions, `0011xx` published snapshots, `0012xx` the notification log and the notifications table, then in SEMS-18 `2026_11_02_092123` (the overall scoring column of `editions`) and `2026_11_02_092125` (`edition_category_weights`), and in SEMS-33 `2026_11_08_181246` (stored staff role values), `2026_11_08_183750` (`departments` to `teams`) and `2026_11_09_141827` (no change on the way up; on rollback it turns `super_admin` into `admin` first, so the older code, which has no super administrator, can read every account). All three are reversible and tested in `tests/Feature/Migrations`. SEMS-51 added `2026_11_15_040557` (`deliberations`) and `2026_11_15_040559` (`deductions`). SEMS-52 added `2026_11_16_010412` (`additions`). SEMS-67 added `2026_11_28_080931` (round format and schedule), `080933` (`round_sides`), `080934` (the round scope of `volunteer_assignments`) and `080935` (the data move of round sessions into rounds), each reversible. The data move gives a round the time, venue and day of the one session of its event labelled with its name, makes it a match with those two sides when the session lists exactly two teams and the round is not judged, and soft-deletes the session. Sessions labelled "<Round> · Game N" are not touched. Rollback restores the session, or creates one for a round scheduled after the move, so up, down and up keeps every session, round, team and assignment (`tests/Feature/Migrations/MoveRoundSessionsIntoRoundsTest.php`) |
 | Circular foreign key | `events` and `rounds` point at `result_versions` and `result_versions` points back at them. Migration `000750` adds both pointer foreign keys with `Schema::table` after the three tables exist. It runs on both engines and the S8 test proves the pointer is enforced |
 | Check constraints | `DB::statement` behind a MySQL driver guard, see [Check constraints](#check-constraints). Applied migrations are not edited, so a new rule is a new migration |
 | JSON | `json` columns work on both engines. SQLite stores them as text |

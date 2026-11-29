@@ -118,7 +118,7 @@ final readonly class DemoAdvancer
         if ($round instanceof DemoRoundSpec) {
             $this->steps->submitRound($record, $round);
 
-            return $record->volunteer->name.' submitted the '.$round->name.' result of '.$record->spec->name.'.';
+            return $record->volunteerFor($record->roundId($round->name))->name.' submitted the '.$round->name.' result of '.$record->spec->name.'.';
         }
 
         $this->steps->submit($record, null, $record->spec->ranks);

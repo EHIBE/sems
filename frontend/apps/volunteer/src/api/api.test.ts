@@ -95,8 +95,20 @@ describe('event and assignment reads (rehearsal flag and rounds)', () => {
             authorization: 'Bearer tok',
         });
         expect(event.rehearsal).toBe(true);
+        expect(event.whole_event).toBe(true);
         expect(event.rounds).toEqual([
-            { id: 8, name: 'Group stage', sequence: 1, kind: 'informational' },
+            {
+                id: 8,
+                name: 'Group stage',
+                sequence: 1,
+                kind: 'informational',
+                format: 'ranked',
+                starts_at: null,
+                ends_at: null,
+                day: null,
+                venue: null,
+                sides: [],
+            },
         ]);
         expect(event.sessions[0]?.starts_at).toBeInstanceOf(Date);
         expect(event.points_table[1]?.points).toBe(7.5);

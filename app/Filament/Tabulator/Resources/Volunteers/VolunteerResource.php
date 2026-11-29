@@ -9,11 +9,14 @@ use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Filament\Tabulator\Resources\Volunteers\Pages\CreateVolunteer;
 use App\Filament\Tabulator\Resources\Volunteers\Pages\EditVolunteer;
 use App\Filament\Tabulator\Resources\Volunteers\Pages\ListVolunteers;
+use App\Filament\Tabulator\Resources\Volunteers\Pages\ViewVolunteer;
+use App\Filament\Tabulator\Resources\Volunteers\RelationManagers\AssignedRoundsRelationManager;
 use App\Filament\Tabulator\Resources\Volunteers\Schemas\VolunteerForm;
 use App\Filament\Tabulator\Resources\Volunteers\Tables\VolunteerTable;
 use App\Shared\Authorization\Role;
 use BackedEnum;
 use Filament\Resources\Pages\PageRegistration;
+use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -81,7 +84,18 @@ final class VolunteerResource extends Resource
         return [
             'index' => ListVolunteers::route('/'),
             'create' => CreateVolunteer::route('/create'),
+            'view' => ViewVolunteer::route('/{record}'),
             'edit' => EditVolunteer::route('/{record}/edit'),
+        ];
+    }
+
+    /**
+     * @return array<class-string<RelationManager>>
+     */
+    public static function getRelations(): array
+    {
+        return [
+            AssignedRoundsRelationManager::class,
         ];
     }
 }

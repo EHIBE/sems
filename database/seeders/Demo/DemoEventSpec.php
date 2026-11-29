@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Database\Seeders\Demo;
 
 use App\Features\Judging\Enums\JudgeMethod;
+use RuntimeException;
 
 final readonly class DemoEventSpec
 {
@@ -45,13 +46,15 @@ final readonly class DemoEventSpec
 
         $ranks = $row['ranks'] ?? [];
         $rounds = [];
-        $wins = [];
+        $lastPlayoff = [];
 
-        foreach ($row['rounds'] ?? [] as $offset => $roundRow) {
-            $round = DemoRoundSpec::fromRow($row['name'], $offset + 1, $roundRow, $ranks, $wins);
-            $wins = ($roundRow['cumulative'] ?? false) ? $round->winsAfter($wins) : $wins;
-            $rounds[] = $round;
-            array_push($sessions, ...($round->games === [] ? [$round->session] : $round->games));
+        foreach ($row['rounds'] ?? [] as $roundRow) {
+            $played = DemoRoundSpec::fromRow($row['name'], count($rounds) + 1, $roundRow, $ranks, $lastPlayoff);
+
+            foreach ($played as $round) {
+                $lastPlayoff = ($roundRow['cumulative'] ?? false) ? $lastPlayoff : $round->afterPlayoff($lastPlayoff);
+                $rounds[] = $round;
+            }
         }
 
         $judging = $row['judging'] ?? null;
@@ -97,8 +100,8 @@ final readonly class DemoEventSpec
     {
         $day = 0;
 
-        foreach ($this->sessions as $session) {
-            $day = max($day, $session->day);
+        foreach ($this->slots() as $slot) {
+            $day = max($day, $slot->day);
         }
 
         return $day;
@@ -106,14 +109,23 @@ final readonly class DemoEventSpec
 
     public function lastSession(): DemoSessionSpec
     {
-        $last = $this->sessions[0];
+        $slots = $this->slots();
+        $last = $slots[0] ?? throw new RuntimeException('The demo event '.$this->name.' has no session or round.');
 
-        foreach ($this->sessions as $session) {
-            if ([$session->day, $session->startsAt] > [$last->day, $last->startsAt]) {
-                $last = $session;
+        foreach ($slots as $slot) {
+            if ([$slot->day, $slot->startsAt] > [$last->day, $last->startsAt]) {
+                $last = $slot;
             }
         }
 
         return $last;
+    }
+
+    /**
+     * @return list<DemoSessionSpec> The sessions of the event and the slot of each of its rounds
+     */
+    public function slots(): array
+    {
+        return [...$this->sessions, ...array_map(static fn (DemoRoundSpec $round): DemoSessionSpec => $round->session, $this->rounds)];
     }
 }

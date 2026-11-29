@@ -7,7 +7,7 @@
 | Owns IDs | Rules `ACL-01` to `ACL-12` |
 | Decisions | D1, D6, D8, D22, D34, D51, D55, D57, D58, D63, D79, D87, D108 to D113, D117, D118, ADR-09, ADR-10 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [11-verification-and-audit.md](11-verification-and-audit.md), [17-security.md](17-security.md), [08-api.md](08-api.md), [20-testing.md](20-testing.md) |
-| Status | Checked against the policies 2026-11-02 (SEMS-18 added the overall scoring row), and on 2026-11-09 for the SEMS-33 role names, the `super_admin` role and branding (D55, D57, D58), and on 2026-11-12 for volunteers under the tabulator (D63) and the public schedule (SEMS-45, D64), and on 2026-11-15 for the final deliberation (SEMS-51, D79), and on 2026-11-18 for COA additions (SEMS-52, D87), and updated 2026-11-22 in SEMS-57 for the super admin View as and the wrong-panel page (D108 to D113), and on 2026-11-25 in SEMS-60 for the Telegram groups and `/pending` (D117, D118). Cells say where a right is policy only or not built. History in [30-change-log.md](30-change-log.md) sections L, N, R and W |
+| Status | Checked against the policies 2026-11-02 (SEMS-18 added the overall scoring row), and on 2026-11-09 for the SEMS-33 role names, the `super_admin` role and branding (D55, D57, D58), and on 2026-11-12 for volunteers under the tabulator (D63) and the public schedule (SEMS-45, D64), and on 2026-11-15 for the final deliberation (SEMS-51, D79), and on 2026-11-18 for COA additions (SEMS-52, D87), and updated 2026-11-22 in SEMS-57 for the super admin View as and the wrong-panel page (D108 to D113), and on 2026-11-25 in SEMS-60 for the Telegram groups and `/pending` (D117, D118), and on 2026-11-28 in SEMS-67 for assignment per round (D134), with no new ability. Cells say where a right is policy only or not built. History in [30-change-log.md](30-change-log.md) sections L, N, R, W and AM |
 
 ## Roles (D22, D55, D57)
 
@@ -84,9 +84,9 @@ Legend: C create, R read, U update, D delete (soft), X execute a named action, `
 | Teams, categories, venues | CRUD | CRUD | R | R | R | R | R (teams only) |
 | Events, sessions, entries, rounds | CRU (support, audited) | CRUD (the points table and scoring format lock once a result is Approved, FR-EVT-019) | R | R | own R | own R | R (the schedule page, allow-listed fields only: PUB-09, FR-PUB-015) |
 | Points tables | R | CRU (until Approved) | R | R | own R | - | - |
-| Volunteer assignments (D63) | R (policy only) | R (policy only, no screen) | CRUD (the Volunteers tab of the event page) | R (policy only) | own R | - | - |
+| Volunteer assignments (D63), per round or whole event (D134) | R (policy only) | R (policy only, no screen) | CRUD (the Volunteers tab of the event page), R (the Assigned rounds list on the volunteer View page) | R (policy only) | own R | - | - |
 | Judging setup, criteria | R | CRUD (until a round is locked) | R | R | - | own R | - |
-| Result draft or version, round or final (create, edit) | - | - | correct only | - | C, U own assigned (inside edit window, edit creates a new version) | - | - |
+| Result draft or version, round or final (create, edit) | - | - | correct only | - | C, U own assigned, for the exact scope: a round assignment covers that round, a whole-event assignment the final ranking (D134) (inside edit window, edit creates a new version) | - | - |
 | Result versions (read) | R | R | R | R | own R | - | - |
 | Verify actions: approve, reject, correct, lock, reopen | - | - | X | - | - | - | - |
 | Photo waiver (approve without photos) | - | - | X | - | - | - | - |
@@ -123,7 +123,7 @@ An admin is read-only on scoring data and has write access only to support data.
 | ACL-03 | **Model policies** exist for every model. Filament resources call policies. API controllers call the same policies through `authorize` |
 | ACL-04 | **Action classes re-check the actor.** Each privileged Action (`ApproveResultAction`, `RejectResultAction`, `CorrectResultAction`, `ReopenResultAction`, `LockEventAction`, and on the setup side for example `SaveOverallScoringAction`) calls `Gate::forUser($actor)->authorize(...)` inside `execute()`. A publication user who forges a Livewire call or an API call is refused even if the UI hid the button. The same applies to queue jobs and console commands that take an actor |
 | ACL-05 | **API abilities.** PWA tokens carry abilities (`volunteer`, `judge:event:{id}`). Verification endpoints are not routed for these tokens at all. If a staff REST route is ever added it lives under a tabulator-only group that requires a session-authenticated tabulator user |
-| ACL-06 | **Ownership on every record.** Volunteer endpoints check the assignment for every event id. Judge endpoints check the judge assignment for every round id. A client-supplied id or role is never trusted. Route-model binding is scoped to the actor and the parent, so a nested id cannot reach another actor's record |
+| ACL-06 | **Ownership on every record.** Volunteer endpoints check the assignment for every event id, and a result submit or edit the assignment for its exact round or for the whole event (D134). Judge endpoints check the judge assignment for every round id. A client-supplied id or role is never trusted. Route-model binding is scoped to the actor and the parent, so a nested id cannot reach another actor's record |
 | ACL-07 | **Judge isolation.** Judge API resources are built by explicit allow-list serialisers. They never serialise relations that can reach other judges ([08-api.md](08-api.md)) |
 | ACL-08 | **Denied attempts are logged** to the audit table with actor, route and result, for every denied privileged attempt |
 | ACL-09 | **Channel authorisation.** Every private and presence channel in `routes/channels.php` is authorised by role and edition ([12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md)) |
@@ -150,7 +150,7 @@ Only `tabulator` can approve, reject, correct, lock, reopen or unlock. Verificat
 | Edit branding | `super_admin` (D58) |
 | View as another staff account (impersonate) | `super_admin` (ability `accounts.impersonate`, D108). Every other role is refused with 403 and an `auth.denied` row |
 | Create, edit, deactivate or reactivate volunteer accounts, reset volunteer passwords | `tabulator`, `admin` (admin by policy only, the screen is in the tabulator panel). Never a staff or `super_admin` account through the volunteer screens (D63) |
-| Assign volunteers to events, mark the primary | `tabulator` (D63) |
+| Assign volunteers to events, mark the primary | `tabulator` (D63). Since SEMS-67 per round or for the whole event, one primary per scope, with the existing assign ability (D134) |
 | Generate or reset a judge PIN, unlock a judge handle after lockout | `organizer`, `admin` |
 | Request a judge unlock | `organizer` (a request record, a tabulator acts) |
 | Change the points table, scoring format or the rest of the scoring policy before any approval | `organizer` |

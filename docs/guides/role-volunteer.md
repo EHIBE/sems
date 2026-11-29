@@ -1,10 +1,10 @@
 # Volunteer guide
 
-For volunteers who enter results at a venue. COA (the Commission on Audit) manages your account and assigns you to your events.
+For volunteers who enter results at a venue. COA (the Commission on Audit) manages your account and assigns you to rounds of an event, or to a whole event.
 
 ## What you do
 
-You send the final ranking of each event you are assigned to, with a photo of the paper score sheet. You do not decide results. COA checks everything you send.
+You send the result of each round you are assigned to, and the final ranking of each whole event you are assigned to, with a photo of the paper score sheet. A round assignment covers only that round, and a whole-event assignment covers only the final ranking. You do not decide results. COA checks everything you send.
 
 ## Getting in
 
@@ -17,9 +17,10 @@ You send the final ranking of each event you are assigned to, with a photo of th
 
 | Screen | What it is for |
 |---|---|
-| **My events** (home) | Your assigned events, grouped as Today, Upcoming and Finished |
-| Event | The event's details, its entries, and the button to enter the result |
+| **My events** (home) | Your assigned events and rounds, grouped as Today, Upcoming and Finished. Each assigned round has its own card with the event, the round, who plays ("CEAT vs SHS"), the day, time and venue, and a badge when you are the primary volunteer. Cards are in start time order |
+| Event | The event's details, its entries, and only the rounds you are assigned to. **Final ranking** shows only when you cover the whole event |
 | Result form | Enter the ranks, attach the score-sheet photo, then check the summary and confirm **Send this result?** |
+| Match form | For a round that is one game between two sides. Say whether both sides played (if not, it is a walkover), enter each side's score if there is one, and pick **Who won?**. The winner is filled in from the higher score until you pick one. Choose **Draw** only for a draw. If a side is not known yet, the form says "This match waits for Winner of Round 1" and cannot be sent |
 | **Report a forfeit** | Tell COA that an entry did not compete, with the time and a reason |
 | **Queue** | Results that are waiting to be sent. Use **Sync now** when you are back online |
 | **History** | What you sent, and what COA did with it |
@@ -54,4 +55,4 @@ If the app cannot send at all, use the paper sheet. COA enters it later.
 
 You practise on the rehearsal edition, which uses fake data and is never public. To work the event you must send one test result there.
 
-Sources: [24-training-and-handover.md](../24-training-and-handover.md), [12-realtime-and-offline-sync.md](../12-realtime-and-offline-sync.md), [23-runbook.md](../23-runbook.md) (INC-02, INC-10), [16-ux-and-ui.md](../16-ux-and-ui.md), OI-14 (edit window, ASSUMED), OI-90.
+Sources: D134, D135, [24-training-and-handover.md](../24-training-and-handover.md), [12-realtime-and-offline-sync.md](../12-realtime-and-offline-sync.md), [23-runbook.md](../23-runbook.md) (INC-02, INC-10), [16-ux-and-ui.md](../16-ux-and-ui.md), OI-14 (edit window, ASSUMED), OI-90.

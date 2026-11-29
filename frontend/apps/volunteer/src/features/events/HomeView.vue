@@ -25,6 +25,7 @@ import ConnectionBadge from '../../shared/chrome/ConnectionBadge.vue';
 import { formatWhen } from '../../shared/format';
 import { useSyncStore } from '../outbox/useSyncStore';
 import EventCard from './EventCard.vue';
+import RoundCard from './RoundCard.vue';
 import { useStatusStore } from './useStatusStore';
 import { BUCKETS, useHomeStore } from './useHomeStore';
 
@@ -164,18 +165,27 @@ onMounted(() => {
                         />
 
                         <LaneList
-                            v-else-if="home.buckets[bucket].items.length > 0"
+                            v-else-if="home.cards[bucket].length > 0"
                             :label="`${LABELS[bucket]} events`"
                             :class="laneGridClasses"
                         >
-                            <EventCard
-                                v-for="item in home.buckets[bucket].items"
-                                :key="item.id"
-                                :item="item"
-                                :schedule-changed="
-                                    home.changed.includes(item.id)
-                                "
-                            />
+                            <template
+                                v-for="card in home.cards[bucket]"
+                                :key="card.key"
+                            >
+                                <EventCard
+                                    v-if="card.kind === 'event'"
+                                    :item="card.item"
+                                    :schedule-changed="
+                                        home.changed.includes(card.item.id)
+                                    "
+                                />
+                                <RoundCard
+                                    v-else
+                                    :item="card.item"
+                                    :round="card.round"
+                                />
+                            </template>
                         </LaneList>
 
                         <EmptyState

@@ -34,12 +34,6 @@ function profile(overrides: Partial<Profile> = {}): Profile {
         name: 'Vic Volunteer',
         username: 'vic',
         role: 'volunteer',
-        team: {
-            id: 1,
-            code: 'BC',
-            name: 'Business College',
-            squad_name: 'Red Lions',
-        },
         must_change_password: false,
         abilities: ['volunteer'],
         ...overrides,
@@ -358,8 +352,6 @@ describe('isSessionExpired', () => {
                 id: 7,
                 name: 'V',
                 username: null,
-                teamCode: null,
-                teamName: null,
                 mustChangePassword: false,
             },
         };

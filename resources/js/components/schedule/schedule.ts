@@ -13,6 +13,13 @@ export interface ScheduleSession {
     teams: string[];
     matchup?: boolean;
     rescheduled_at: string | null;
+    sides?: ScheduleSide[];
+    days?: string | null;
+}
+
+export interface ScheduleSide {
+    team: string | null;
+    label: string;
 }
 
 export interface Schedule {

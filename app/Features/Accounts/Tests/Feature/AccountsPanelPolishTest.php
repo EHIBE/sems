@@ -87,26 +87,24 @@ it('colours and marks each staff role in one place', function (): void {
         ->and(UserResource::roleIcon(Role::Publication)->name)->toBe('OutlinedTv');
 });
 
-it('shows the volunteer form as an identity section and an assignment section', function (): void {
+it('shows the volunteer form as an identity section with no team to pick', function (): void {
     Filament::setCurrentPanel('tabulator');
-    Support::bindTeams();
     actingAs(Support::userWithRole(Role::Tabulator));
     $volunteer = User::factory()->volunteer()->create();
 
     Livewire::test(CreateVolunteer::class)
         ->assertOk()
         ->assertSee('Identity')
-        ->assertSee('Assignment')
-        ->assertSee('Team');
+        ->assertFormFieldDoesNotExist('team_id')
+        ->assertDontSee('Assignment');
 
     Livewire::test(EditVolunteer::class, ['record' => $volunteer->id])
         ->assertOk()
-        ->assertSee('Assignment');
+        ->assertFormFieldDoesNotExist('team_id');
 });
 
 it('shows the empty state of the volunteer list with a create action for the officer', function (): void {
     Filament::setCurrentPanel('tabulator');
-    Support::bindTeams();
     actingAs(Support::userWithRole(Role::Tabulator));
 
     Livewire::test(ListVolunteers::class)
@@ -114,15 +112,14 @@ it('shows the empty state of the volunteer list with a create action for the off
         ->assertSee('New volunteer');
 });
 
-it('shows a team placeholder for a volunteer without one', function (): void {
+it('lists a volunteer with no team column', function (): void {
     Filament::setCurrentPanel('tabulator');
-    Support::bindTeams();
     actingAs(Support::userWithRole(Role::Tabulator));
     $volunteer = User::factory()->volunteer()->create();
 
     Livewire::test(ListVolunteers::class)
         ->assertCanSeeTableRecords([$volunteer])
-        ->assertSee('No team');
+        ->assertTableColumnDoesNotExist('team_id');
 });
 
 it('shows the change password form as two sections on every panel', function (string $panel, Role $role, string $page): void {

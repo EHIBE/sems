@@ -15,6 +15,7 @@ final readonly class DemoEventRecord
      * @param  array<string, int>  $entryIds
      * @param  array<string, int>  $roundIds
      * @param  list<DemoJudge>  $judges
+     * @param  array<int, ActorData>  $roundVolunteers  The primary volunteer of each round, keyed by round id
      */
     public function __construct(
         public DemoEventSpec $spec,
@@ -23,7 +24,13 @@ final readonly class DemoEventRecord
         public ActorData $volunteer,
         public array $roundIds,
         public array $judges,
+        public array $roundVolunteers = [],
     ) {}
+
+    public function volunteerFor(?int $roundId): ActorData
+    {
+        return $roundId === null ? $this->volunteer : ($this->roundVolunteers[$roundId] ?? $this->volunteer);
+    }
 
     /**
      * @param  array<string, int>  $ranks

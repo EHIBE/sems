@@ -9,6 +9,7 @@ use App\Filament\Organizer\Resources\Teams\Pages\CreateTeam;
 use App\Filament\Organizer\Resources\Teams\Pages\EditTeam;
 use App\Filament\Organizer\Resources\Teams\Pages\ListTeams;
 use App\Filament\Organizer\Resources\Teams\TeamResource;
+use Database\Factories\EventEntryFactory;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\DB;
@@ -264,10 +265,10 @@ it('deletes a team from its edit page', function (): void {
     assertModelMissing($team);
 });
 
-it('tells the officer a team with users cannot be deleted and keeps it', function (): void {
+it('tells the officer a team that an event enters cannot be deleted and keeps it', function (): void {
     actingAs(User::factory()->organizer()->create());
-    $team = Team::factory()->create();
-    User::factory()->volunteer()->inTeam($team->id)->create();
+    $team = Team::factory()->createOne();
+    EventEntryFactory::new()->forTeam($team->id)->createOne();
 
     Livewire::test(ListTeams::class)
         ->callTableAction('delete', $team)

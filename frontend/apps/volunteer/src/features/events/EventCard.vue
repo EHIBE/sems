@@ -59,6 +59,13 @@ const day = computed(() =>
                 }}
             </span>
             <span
+                v-if="item.days !== null"
+                class="text-fg-muted block text-base"
+                data-testid="event-days"
+            >
+                {{ item.days }}
+            </span>
+            <span
                 v-if="item.venue !== null"
                 class="text-fg-muted flex items-center gap-1 text-base"
             >

@@ -3,7 +3,7 @@ import { CacheMissError, InMemoryCacheStore } from '@sems/offline-queue';
 import { ManualClock } from '@sems/offline-queue/testing';
 import { describe, expect, it } from 'vite-plus/test';
 import { fakeGateway } from '../testing/fakes';
-import { assignment, eventDetail, version } from '../testing/fixtures';
+import { assignment, eventDetail, round, version } from '../testing/fixtures';
 import { createRepository } from './repository';
 
 const OWNER = 'volunteer:7';
@@ -33,12 +33,12 @@ function setup(options: { online?: boolean; fail?: unknown } = {}) {
 
                 return eventDetail({
                     rounds: [
-                        {
+                        round({
                             id: 8,
                             name: 'Group stage',
                             sequence: 1,
                             kind: 'informational',
-                        },
+                        }),
                     ],
                 });
             },
@@ -70,6 +70,56 @@ describe('repository reads', () => {
         expect(offline.value.name).toBe('Basketball');
         expect(offline.value.sessions[0]?.starts_at).toBeInstanceOf(Date);
         expect(offline.value.rounds[0]?.name).toBe('Group stage');
+    });
+
+    it('still reads copies saved before rounds had a format, a schedule and sides (SEMS-67)', async () => {
+        const { repo, cache } = setup({ online: false });
+        const oldAssignment = Object.fromEntries(
+            Object.entries(assignment()).filter(
+                ([key]) => !['whole_event', 'days', 'rounds'].includes(key),
+            ),
+        );
+        const oldEvent = Object.fromEntries(
+            Object.entries(eventDetail()).filter(
+                ([key]) => key !== 'whole_event',
+            ),
+        );
+        const oldRound = {
+            id: 8,
+            name: 'Group stage',
+            sequence: 1,
+            kind: 'informational',
+        };
+
+        await cache.put(
+            'events',
+            OWNER,
+            'assignments:today',
+            [oldAssignment],
+            1,
+        );
+        await cache.put(
+            'events',
+            OWNER,
+            'event:42',
+            { ...oldEvent, rounds: [oldRound] },
+            1,
+        );
+
+        const listed = await repo.assignments('today');
+        const event = await repo.event(42);
+
+        expect(listed.value[0]).toMatchObject({
+            whole_event: true,
+            days: null,
+            rounds: [],
+        });
+        expect(event.value.whole_event).toBe(true);
+        expect(event.value.rounds[0]).toMatchObject({
+            format: 'ranked',
+            starts_at: null,
+            sides: [],
+        });
     });
 
     it('does not call the server while offline', async () => {

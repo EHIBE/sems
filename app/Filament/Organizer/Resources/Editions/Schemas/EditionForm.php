@@ -11,6 +11,6 @@ final class EditionForm
 {
     public static function configure(Schema $schema): Schema
     {
-        return $schema->components(Edition::getForm());
+        return $schema->columns(1)->components(Edition::getForm());
     }
 }

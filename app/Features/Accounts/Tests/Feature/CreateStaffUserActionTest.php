@@ -34,7 +34,6 @@ it('lets a admin create a staff account for every staff role', function (Role $r
         ->and($user->email)->toBe($role->value.'@example.test')
         ->and($user->active)->toBeTrue()
         ->and($user->must_change_password)->toBeTrue()
-        ->and($user->team_id)->toBeNull()
         ->and($created->username)->toBe($user->username)
         ->and(Support::passwordMatches($user, $created->initialPassword))->toBeTrue();
 })->with([

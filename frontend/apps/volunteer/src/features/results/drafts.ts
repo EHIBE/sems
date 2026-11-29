@@ -25,6 +25,7 @@ const resultDraftSchema = z.object({
     photos: z.array(photoDraftSchema),
     checked: z.boolean(),
     rankMode: z.enum(['pick', 'reorder']),
+    outcomePicked: z.boolean().optional(),
 });
 
 export interface ForfeitDraft {
