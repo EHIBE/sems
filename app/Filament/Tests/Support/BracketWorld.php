@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Tests\Support;
 
+use App\Features\Audit\Models\AuditLogEntry;
 use App\Features\Editions\DTOs\EditionData;
 use App\Features\Events\Enums\CompetitionFormat;
 use App\Features\Events\Models\Event;
@@ -16,7 +17,6 @@ use App\Features\Scoring\Models\RoundSide;
 use App\Shared\Authorization\Role;
 use Database\Factories\EventEntryFactory;
 use Database\Factories\TeamFactory;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 final class BracketWorld
@@ -63,7 +63,7 @@ final class BracketWorld
         return [
             'rounds' => Round::query()->count(),
             'sides' => RoundSide::query()->count(),
-            'audit' => DB::table('audit_log')->count(),
+            'audit' => AuditLogEntry::query()->count(),
         ];
     }
 }
