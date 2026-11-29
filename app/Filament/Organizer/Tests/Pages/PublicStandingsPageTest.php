@@ -11,7 +11,9 @@ use App\Features\PublicRanking\Tests\Support\FrozenClock;
 use App\Features\PublicRanking\Tests\Support\PublicRankingWorld;
 use App\Features\PublicRanking\Tests\Support\Releases;
 use App\Features\PublicRanking\Tests\Support\SnapshotPath;
-use App\Filament\Tabulator\Pages\PublicStandingsPage;
+use App\Filament\Components\Panel\PanelNavigationGroup;
+use App\Filament\Organizer\Pages\PublicStandingsPage;
+use App\Filament\Tabulator\Pages\AdditionsPage;
 use App\Shared\Authorization\Role;
 use Database\Factories\UserFactory;
 use Filament\Actions\Action;
@@ -24,26 +26,26 @@ use function Pest\Laravel\get;
 beforeEach(function (): void {
     SnapshotPath::fresh();
     FrozenClock::at('2026-12-14 08:00:00');
-    Filament::setCurrentPanel('tabulator');
+    Filament::setCurrentPanel('organizer');
 });
 
 afterEach(function (): void {
     SnapshotPath::cleanUp();
 });
 
-function signInAsTabulator(): void
+function signInAsOrganizer(): void
 {
-    actingAs(UserFactory::new()->tabulator()->createOne());
+    actingAs(UserFactory::new()->organizer()->createOne());
 }
 
 function hideFromThePage(CurtainMode $mode, string $headline, ?string $message = null): void
 {
-    resolve(HideStandingsAction::class)->execute(Releases::staff('tabulator'), new CurtainData($mode, $headline, $message));
+    resolve(HideStandingsAction::class)->execute(Releases::staff('organizer'), new CurtainData($mode, $headline, $message));
 }
 
 it('hides the public standings from the page with the default headline', function (): void {
     Releases::afterReleasing(PublicRankingWorld::activeReal());
-    signInAsTabulator();
+    signInAsOrganizer();
 
     Livewire::test(PublicStandingsPage::class)
         ->assertSee('are shown')
@@ -68,7 +70,7 @@ it('hides the public standings from the page with the default headline', functio
 it('shows the hidden state and reveals the standings after a confirmation', function (): void {
     Releases::afterReleasing(PublicRankingWorld::activeReal());
     hideFromThePage(CurtainMode::Curtain, 'Results at the closing programme');
-    signInAsTabulator();
+    signInAsOrganizer();
 
     Livewire::test(PublicStandingsPage::class)
         ->assertSee('Hidden: Curtain')
@@ -84,7 +86,7 @@ it('shows the hidden state and reveals the standings after a confirmation', func
 
 it('shows a refused curtain as a notification and stores nothing', function (): void {
     Releases::afterReleasing(PublicRankingWorld::activeReal());
-    signInAsTabulator();
+    signInAsOrganizer();
 
     Livewire::test(PublicStandingsPage::class)
         ->callAction('hide', ['mode' => 'curtain', 'headline' => 'Results soon', 'reveal_at' => '2026-12-14 15:00:00'])
@@ -96,7 +98,7 @@ it('shows a refused curtain as a notification and stores nothing', function (): 
 it('escapes a headline and message that look like HTML', function (): void {
     Releases::afterReleasing(PublicRankingWorld::activeReal());
     hideFromThePage(CurtainMode::Curtain, '<b>Results</b> soon', '<script>alert(1)</script>');
-    signInAsTabulator();
+    signInAsOrganizer();
 
     Livewire::test(PublicStandingsPage::class)
         ->assertSeeHtml('&lt;b&gt;Results&lt;/b&gt; soon')
@@ -105,7 +107,7 @@ it('escapes a headline and message that look like HTML', function (): void {
 
 it('says so and offers no action when there is no public edition', function (): void {
     PublicRankingWorld::activeRehearsal();
-    signInAsTabulator();
+    signInAsOrganizer();
 
     Livewire::test(PublicStandingsPage::class)
         ->assertSee('There is no public edition')
@@ -113,10 +115,10 @@ it('says so and offers no action when there is no public edition', function (): 
         ->assertActionHidden('reveal');
 });
 
-it('refuses the page to every role but the tabulator', function (Role $role): void {
+it('refuses the page to every role but the organizer', function (Role $role): void {
     $user = match ($role) {
         Role::Admin => UserFactory::new()->admin()->createOne(),
-        Role::Organizer => UserFactory::new()->organizer()->createOne(),
+        Role::Tabulator => UserFactory::new()->tabulator()->createOne(),
         Role::Publication => UserFactory::new()->publication()->createOne(),
         default => UserFactory::new()->volunteer()->createOne(),
     };
@@ -124,17 +126,17 @@ it('refuses the page to every role but the tabulator', function (Role $role): vo
     actingAs($user);
 
     expect(PublicStandingsPage::canAccess())->toBeFalse();
-})->with([Role::Admin, Role::Organizer, Role::Publication, Role::Volunteer]);
+})->with([Role::Admin, Role::Tabulator, Role::Publication, Role::Volunteer]);
 
-it('opens for the tabulator in the tabulator panel', function (): void {
-    signInAsTabulator();
+it('opens for the organizer in the organizer panel', function (): void {
+    signInAsOrganizer();
 
-    get(PublicStandingsPage::getUrl(panel: 'tabulator'))->assertOk();
+    get(PublicStandingsPage::getUrl(panel: 'organizer'))->assertOk();
 });
 
-it('limits how often one tabulator can change the curtain', function (): void {
+it('limits how often one organizer can change the curtain', function (): void {
     Releases::afterReleasing(PublicRankingWorld::activeReal());
-    signInAsTabulator();
+    signInAsOrganizer();
     $page = Livewire::test(PublicStandingsPage::class);
 
     foreach (range(1, 6) as $attempt) {
@@ -146,4 +148,20 @@ it('limits how often one tabulator can change the curtain', function (): void {
 
     expect(StandingsCurtain::query()->sole()->headline)->toBe('Results soon 6')
         ->and(AuditRows::all('standings.curtain_updated'))->toHaveCount(5);
+});
+
+it('is gone from the tabulator panel', function (): void {
+    actingAs(UserFactory::new()->tabulator()->createOne());
+
+    get('/tabulator/public-standings')->assertNotFound();
+    get(AdditionsPage::getUrl(panel: 'tabulator'))->assertOk()->assertDontSee('public-standings');
+});
+
+it('sits in the organizer Results group after the Standings page', function (): void {
+    signInAsOrganizer();
+
+    get('/organizer')->assertOk()->assertSee('/organizer/public-standings');
+
+    expect(PublicStandingsPage::getNavigationGroup())->toBe(PanelNavigationGroup::Results)
+        ->and(PublicStandingsPage::getNavigationSort())->toBe(5);
 });
