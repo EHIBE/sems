@@ -185,6 +185,33 @@ it('refuses a draw in an elimination match and accepts it in a round robin match
     'round robin' => [BracketSide::Group, false],
 ]);
 
+it('refuses a result for a grand final reset that is not needed', function (): void {
+    $event = SubmissionsWorld::event(entries: 2);
+    [$a, $b] = $event->entryIds;
+    $grandFinal = RoundFactory::new()->forEvent($event->eventId)->inSequence(1)->inBracket(BracketSide::GrandFinal, 1, 1)->createOne(['name' => 'Grand Final']);
+    RoundSideFactory::new()->forRound($grandFinal->id, 1)->entry($a)->create();
+    RoundSideFactory::new()->forRound($grandFinal->id, 2)->entry($b)->create();
+    $reset = RoundFactory::new()->forEvent($event->eventId)->inSequence(2)->inBracket(BracketSide::GrandFinal, 2, 1, isConditional: true)->createOne(['name' => 'Grand Final Reset']);
+    RoundSideFactory::new()->forRound($reset->id, 1)->source($grandFinal->id, SideOutcome::Winner)->create();
+    RoundSideFactory::new()->forRound($reset->id, 2)->source($grandFinal->id, SideOutcome::Loser)->create();
+    $versionId = DB::table('result_versions')->insertGetId(['event_id' => $event->eventId, 'round_id' => $grandFinal->id, 'version_number' => 1, 'state' => 'approved', 'created_at' => now(), 'updated_at' => now()]);
+    DB::table('result_entries')->insert([
+        ['result_version_id' => $versionId, 'event_entry_id' => $a, 'status' => 'competing', 'rank' => 1, 'created_at' => now()],
+        ['result_version_id' => $versionId, 'event_entry_id' => $b, 'status' => 'competing', 'rank' => 2, 'created_at' => now()],
+    ]);
+    DB::table('rounds')->where('id', $grandFinal->id)->update(['official_version_id' => $versionId]);
+    $volunteer = SubmissionsWorld::volunteer();
+    SubmissionsWorld::assign($event->eventId, (int) $volunteer->id, roundId: $reset->id);
+
+    $thrown = Thrown::by(fn (): mixed => app(SubmitResultAction::class)->execute($volunteer, ResultInputs::newResult($event->eventId, [
+        new ResultEntryData($a, EntryStatus::Competing, 1, null),
+        new ResultEntryData($b, EntryStatus::Competing, 2, null),
+    ], roundId: $reset->id)), InvalidResultException::class);
+
+    expect(Problems::errors($thrown)['round_id'] ?? [])->toBe(['This match is not needed: the winners bracket champion already won the grand final.'])
+        ->and(ResultVersion::query()->where('round_id', $reset->id)->count())->toBe(0);
+});
+
 it('refuses a result for a match whose side still waits for an earlier round', function (): void {
     $event = SubmissionsWorld::event(entries: 3);
     [$a, $b, $c] = $event->entryIds;

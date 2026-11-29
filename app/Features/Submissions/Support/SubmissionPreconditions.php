@@ -11,6 +11,7 @@ use App\Features\Events\DTOs\EventData;
 use App\Features\Scoring\Contracts\RoundCatalog;
 use App\Features\Scoring\DTOs\RoundData;
 use App\Features\Scoring\Enums\RoundKind;
+use App\Features\Scoring\Support\SkippedRounds;
 use App\Features\Submissions\Exceptions\ForbiddenException;
 use App\Features\Submissions\Exceptions\InvalidResultException;
 use App\Features\Submissions\Exceptions\NotFoundException;
@@ -35,6 +36,7 @@ final readonly class SubmissionPreconditions
         private RoundCatalog $rounds,
         private SubmissionAuthorizer $authorizer,
         private SubmissionsAccess $access,
+        private SkippedRounds $skipped,
     ) {}
 
     public function check(ActorData $actor, int $eventId, ?int $roundId): EventData
@@ -127,6 +129,10 @@ final readonly class SubmissionPreconditions
             }
 
             $isJudgedScope = $round->kind === RoundKind::Judged;
+
+            if ($round->isConditional && $this->skipped->notNeeded([$round]) !== []) {
+                throw InvalidResultException::forField('round_id', 'This match is not needed: the winners bracket champion already won the grand final.');
+            }
         }
 
         if ($roundId === null && $event->competitionFormat->isGenerated() && ! $this->access->isSystem($actor)) {
