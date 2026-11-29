@@ -6,9 +6,11 @@ namespace App\Features\Events\Models\Traits\Forms;
 
 use App\Features\Directory\Contracts\CategoryList;
 use App\Features\Events\Contracts\EventResultGuard;
+use App\Features\Events\Enums\CompetitionFormat;
 use App\Features\Events\Models\Event;
 use App\Filament\Components\Labels\EventLabels;
 use App\Shared\Settings\BrandingLabel;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -47,6 +49,20 @@ trait EventFormTrait
                         ->placeholder('For example, Basketball Men')
                         ->columnSpan(['default' => 2, 'md' => 1]),
                 ]),
+            Section::make('Competition format')
+                ->columnSpanFull()
+                ->description('How teams reach their final place: one final ranking, or a round robin or bracket that the system builds. The scoring format below then turns that place into points.')
+                ->icon(Heroicon::OutlinedRectangleGroup)
+                ->schema([
+                    Radio::make('competition_format')
+                        ->label('Competition format')
+                        ->options(CompetitionFormat::class)
+                        ->default(CompetitionFormat::FinalRankingOnly->value)
+                        ->required()
+                        ->disabled(fn (?Event $record, EventResultGuard $results): bool => self::isPolicyLocked($record) || self::hasResults($record, $results))
+                        ->dehydrated()
+                        ->helperText(fn (?Event $record, EventResultGuard $results): string => self::lockedHint($record) ?? (self::hasResults($record, $results) ? 'Locked: this event already has results.' : 'A judged event always uses Final ranking only. For the other formats, build the rounds on the Bracket page.')),
+                ]),
             Section::make('Scoring policy')
                 ->columnSpanFull()
                 ->description('How the result of this event turns into points. These lock once a result is approved.')
@@ -69,14 +85,14 @@ trait EventFormTrait
                         ->columnSpan(['default' => 2, 'md' => 1]),
                     Select::make('scoring_format')
                         ->label('Scoring format')
-                        ->options(EventLabels::scoringFormatOptions())
+                        ->options(fn (?Event $record): array => EventLabels::scoringFormatOptions($record?->scoring_format))
                         ->default('rank_points')
                         ->required()
                         ->native(false)
                         ->disabled(fn (?Event $record): bool => self::isPolicyLocked($record))
                         ->dehydrated()
                         ->prefixIcon(Heroicon::OutlinedTrophy)
-                        ->helperText(fn (?Event $record): ?string => self::lockedHint($record))
+                        ->helperText(fn (?Event $record): string => self::lockedHint($record) ?? 'How the final place becomes points. Rank points: each place earns its row of the points table. Rubric: judges score criteria, and the totals rank the teams.')
                         ->columnSpan(['default' => 2, 'md' => 1]),
                     Select::make('round_rule')
                         ->label('Round combination rule')

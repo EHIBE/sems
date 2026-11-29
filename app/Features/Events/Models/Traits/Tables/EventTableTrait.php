@@ -83,8 +83,12 @@ trait EventTableTrait
                 ->formatStateUsing(fn (int $state): string => $categories[$state] ?? '')
                 ->toggleable(isToggledHiddenByDefault: true),
             TextColumn::make('scoring_format')
-                ->label('Format')
+                ->label('Scoring')
                 ->badge(),
+            TextColumn::make('competition_format')
+                ->label('Competition')
+                ->badge()
+                ->toggleable(),
             IconColumn::make('is_scored')
                 ->label('Scored')
                 ->boolean()

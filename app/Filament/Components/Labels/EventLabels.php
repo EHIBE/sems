@@ -36,9 +36,12 @@ final class EventLabels
     /**
      * @return array<string, string>
      */
-    public static function scoringFormatOptions(): array
+    public static function scoringFormatOptions(?ScoringFormat $current = null): array
     {
-        return self::options(ScoringFormat::cases());
+        return self::options(array_values(array_filter(
+            ScoringFormat::cases(),
+            static fn (ScoringFormat $format): bool => $format !== ScoringFormat::RoundRobin || $current === ScoringFormat::RoundRobin,
+        )));
     }
 
     /**
