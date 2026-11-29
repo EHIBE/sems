@@ -147,7 +147,7 @@ SSG sets up the awards of each event in the organizer panel (Awards, D142). COA 
 
 | Step | Allowed when | Guard | Side effects |
 |---|---|---|---|
-| Assign award winner | Edition active, deliberation In deliberation | An open award of this edition with no active winner, a team with a place in the official result of its event, a winner name of 3 to 100 characters on one line. Else one answer for an unknown, foreign or archived award | Winner row. With points, one addition through Record addition (its guards, audit and recompute). Audit `award.winner_assigned` |
+| Assign award winner | Edition active, deliberation In deliberation | An open award of this edition with no active winner, a team with a place in the official result of its event, the team itself or 1 to 10 winner names of 3 to 100 characters on one line (D147). Else one answer for an unknown, foreign or archived award | Winner row. With points, one addition through Record addition (its guards, audit and recompute). Audit `award.winner_assigned` |
 | Remove award winner | The same | Reason of 10 to 500 characters. An active winner of this edition, else one answer | Soft removal, active key cleared. The linked addition removed through Remove addition. Audit `award.winner_removed` |
 
 - Both steps take the deliberation row lock and re-check the status under it. Not started and Finalized refuse with 409 ("Award winners are assigned or removed only while the final deliberation is in progress."). The unique `active_key` refuses a second winner, a replay or a double click.
