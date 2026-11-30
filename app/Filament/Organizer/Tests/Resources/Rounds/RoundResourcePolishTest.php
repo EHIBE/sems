@@ -10,7 +10,9 @@ use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Filament\Organizer\Resources\Rounds\Pages\CreateRound;
 use App\Filament\Organizer\Resources\Rounds\Pages\ListRounds;
 use App\Filament\Organizer\Resources\Rounds\RoundResource;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
+use Filament\Schemas\Contracts\HasSchemas;
 use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasIcon;
 use Filament\Support\Contracts\HasLabel;
@@ -42,18 +44,24 @@ it('puts rounds in the Events navigation group after the events', function (): v
         ->and(RoundResource::getNavigationSort())->toBe(20);
 });
 
-it('shows the event under the round name and the kind as a badge', function (): void {
+it('shows the event under the round name and the matchup instead of the kind', function (): void {
     actingAs(User::factory()->organizer()->create());
     ScoringWorld::event(ScoringWorld::catalog(), 7, name: 'Basketball');
-    $round = Round::factory()->forEvent(7)->inSequence(1)->judged()->createOne(['name' => 'Semi final']);
+    $round = Round::factory()->forEvent(7)->inSequence(1)->judged()->withEntryOrder(1, 2, 3)->createOne(['name' => 'Semi final']);
 
     $component = Livewire::test(ListRounds::class)
         ->assertCanSeeTableRecords([$round])
         ->assertSee('Semi final')
         ->assertSee('Basketball')
-        ->assertSee('Judged');
+        ->assertTableColumnStateSet('matchup', '3 entries', $round)
+        ->assertTableColumnDoesNotExist('kind')
+        ->assertTableColumnDoesNotExist('format')
+        ->assertActionVisible(TestAction::make('view')->table($round))
+        ->mountAction(TestAction::make('view')->table($round));
 
-    $component->assertTableColumnFormattedStateSet('kind', 'Judged', $round);
+    $instance = $component->instance();
+
+    expect($instance instanceof HasSchemas ? $instance->getSchema('mountedActionSchema0')?->toHtml() : '')->toContain('Judged');
 });
 
 it('shows an empty state with a create link when there are no rounds', function (): void {
