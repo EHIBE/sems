@@ -10,6 +10,7 @@ use App\Features\Scoring\Enums\BracketSide;
 use App\Features\Scoring\Enums\RoundFormat;
 use App\Features\Scoring\Enums\RoundKind;
 use App\Features\Scoring\Models\Traits\Forms\RoundFormTrait;
+use App\Features\Scoring\Models\Traits\Infolists\RoundInfolistTrait;
 use App\Features\Scoring\Models\Traits\Tables\RoundTableTrait;
 use Carbon\CarbonImmutable;
 use Database\Factories\RoundFactory;
@@ -52,6 +53,7 @@ final class Round extends Model
     use HasFactory;
 
     use RoundFormTrait;
+    use RoundInfolistTrait;
     use RoundTableTrait;
 
     /**

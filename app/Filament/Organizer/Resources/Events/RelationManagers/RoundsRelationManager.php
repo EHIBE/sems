@@ -52,6 +52,7 @@ final class RoundsRelationManager extends RoundsRelationManagerBase
                     }),
             ])
             ->recordActions([
+                Round::getViewAction(),
                 EditAction::make()
                     ->using(function (Round $record, array $data, SaveRoundAction $saveRound): Model {
                         /** @var array<string, mixed> $data */
