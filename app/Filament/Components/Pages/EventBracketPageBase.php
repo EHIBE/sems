@@ -154,7 +154,7 @@ abstract class EventBracketPageBase extends Page
     }
 
     /**
-     * @return list<array{title: string, pairs: bool, slots: list<?BracketMatchViewData>}>
+     * @return list<array{title: string, pairs: bool, slots: list<array{match: ?BracketMatchViewData, joinsIn: bool, joinsOut: bool}>}>
      */
     public function columns(BracketSide $side): array
     {
@@ -188,7 +188,25 @@ abstract class EventBracketPageBase extends Page
             $columns[$index]['pairs'] = $next !== null && count($next['slots']) * 2 === count($column['slots']);
         }
 
-        return $columns;
+        $linked = [];
+
+        foreach ($columns as $index => $column) {
+            $next = $columns[$index + 1] ?? null;
+            $slots = [];
+
+            foreach ($column['slots'] as $position => $match) {
+                $target = $next === null ? null : ($next['slots'][$column['pairs'] ? intdiv($position, 2) : $position] ?? null);
+                $slots[] = [
+                    'match' => $match,
+                    'joinsIn' => $match instanceof BracketMatchViewData && $this->feedsInto($columns[$index - 1] ?? null, $position),
+                    'joinsOut' => $match instanceof BracketMatchViewData && $target instanceof BracketMatchViewData,
+                ];
+            }
+
+            $linked[] = ['title' => $column['title'], 'pairs' => $column['pairs'], 'slots' => $slots];
+        }
+
+        return $linked;
     }
 
     public function entryOf(?int $entryId): ?EntryData
@@ -802,6 +820,20 @@ abstract class EventBracketPageBase extends Page
         }
 
         return $this->reviewUrl($round->officialVersionId, $round->eventId);
+    }
+
+    /**
+     * @param  array{title: string, pairs: bool, slots: list<?BracketMatchViewData>}|null  $previous
+     */
+    private function feedsInto(?array $previous, int $position): bool
+    {
+        if ($previous === null) {
+            return false;
+        }
+
+        $feeders = $previous['pairs'] ? [2 * $position, 2 * $position + 1] : [$position];
+
+        return array_any($feeders, static fn (int $feeder): bool => ($previous['slots'][$feeder] ?? null) !== null);
     }
 
     private function slotCount(BracketSide $side, int $round): int

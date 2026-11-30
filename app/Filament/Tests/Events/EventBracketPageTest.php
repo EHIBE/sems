@@ -6,7 +6,10 @@ use App\Features\Events\Enums\CompetitionFormat;
 use App\Features\Events\Models\Event;
 use App\Features\Events\Models\EventEntry;
 use App\Features\Events\Tests\Support\EventsTestSupport as Support;
+use App\Features\Scoring\Enums\BracketSide;
+use App\Features\Scoring\Enums\SideOutcome;
 use App\Features\Scoring\Models\Round;
+use App\Features\Scoring\Models\RoundSide;
 use App\Filament\Organizer\Resources\Events\Pages\ViewEventBracket as OrganizerBracket;
 use App\Filament\Publication\Resources\Events\Pages\ViewEventBracket as PublicationBracket;
 use App\Filament\Tabulator\Resources\Events\Pages\ViewEventBracket as TabulatorBracket;
@@ -148,3 +151,63 @@ it('refuses build, edit, swap and pick from a read-only panel and writes nothing
     expect(BracketWorld::counts())->toBe($before)
         ->and(Round::query()->whereKey($round->id)->value('name'))->toBe($round->name);
 })->with('read-only bracket panels');
+
+it('draws a line only where a winner moves on to the next column', function (CompetitionFormat $format, int $teams): void {
+    $world = bracketSetup('organizer', Role::Organizer, $format, $teams);
+    $page = Livewire::test(OrganizerBracket::class, ['record' => $world['event']->getRouteKey()])->instance();
+    expect($page)->toBeInstanceOf(OrganizerBracket::class);
+    assert($page instanceof OrganizerBracket);
+
+    foreach ([BracketSide::Winners, BracketSide::Losers] as $side) {
+        $columns = $page->columns($side);
+        $columnOf = [];
+
+        foreach ($columns as $index => $column) {
+            foreach ($column['slots'] as $slot) {
+                if ($slot['match'] !== null) {
+                    $columnOf[$slot['match']->roundId] = $index;
+                }
+            }
+        }
+
+        $expected = RoundSide::query()
+            ->whereIn('round_id', array_keys($columnOf))
+            ->whereIn('source_round_id', array_keys($columnOf))
+            ->where('source_outcome', SideOutcome::Winner)
+            ->get()
+            ->map(static fn (RoundSide $feed): string => $feed->source_round_id.'>'.$feed->round_id)
+            ->sort()->values()->all();
+        $drawn = [];
+        $joinedIn = [];
+
+        foreach ($columns as $index => $column) {
+            foreach ($column['slots'] as $position => $slot) {
+                if ($slot['joinsIn']) {
+                    $joinedIn[] = $slot['match']?->roundId;
+                }
+
+                if ($slot['joinsOut']) {
+                    $drawn[] = $slot['match']?->roundId.'>'.$columns[$index + 1]['slots'][$column['pairs'] ? intdiv($position, 2) : $position]['match']?->roundId;
+                }
+            }
+        }
+
+        sort($drawn);
+        $targets = array_values(array_unique(array_map(static fn (string $line): int => (int) explode('>', $line)[1], $drawn)));
+        sort($targets);
+        sort($joinedIn);
+
+        expect($drawn)->toBe($expected)->and($joinedIn)->toBe($targets);
+    }
+})->with([CompetitionFormat::SingleElimination, CompetitionFormat::DoubleElimination])->with([2, 3, 4, 5, 6, 7, 8, 9, 12, 16]);
+
+it('renders a card action only where it is allowed', function (string $panel, Role $role, string $page): void {
+    $world = bracketSetup($panel, $role, CompetitionFormat::SingleElimination);
+    $html = Livewire::test($page, ['record' => $world['event']->getRouteKey()])->html();
+    $isOrganizer = $role === Role::Organizer;
+
+    expect(substr_count($html, "wire:click=\"mountAction('swapTeam'"))->toBe($isOrganizer ? 4 : 0)
+        ->and(substr_count($html, "wire:click=\"mountAction('editMatch'"))->toBe($isOrganizer ? 3 : 0)
+        ->and($html)->not->toContain('Review result')
+        ->and($html)->not->toContain('disabled="disabled"');
+})->with('bracket panels');
