@@ -100,22 +100,22 @@ flowchart LR
 
 An unlock after a version of the round was tabulated: if that version is still Submitted, the new tabulation after re-lock creates a newer version and the old one becomes Superseded (transition T13). If it is Under review, the claim is dropped and the old version becomes Superseded (T14). If it is already Approved or Locked, COA reopens the round first (T9, all in [11-verification-and-audit.md](11-verification-and-audit.md)). T14 and this reading are TB-2 additions and COA should confirm them. As built the last case differs: `OfficialResultGuard` refuses the unlock (`UnlockJudgeRoundAction`) and a COA paper-tally entry (`EnterJudgeScoresForAbsentJudgeAction`) whenever any version of that result scope is Approved, Locked or Reopened, so reopening first does not make an unlock possible. Once the result is official, COA changes it through a correction or the reopen revision, not through judge scores.
 
-## Hiyas and multi-stage contests (R2, OI-02)
+## Hiyas and multi-stage contests (SEMS-71, D157 to D162)
 
-Hiyas ng NDDU is a pageant with several segments. The FLORA 2026 schedule shows Hiyas Closed-Door Interview (Day 1), Hiyas Talent Show (Day 2) and Hiyas Coronation Night (Day 4). Rules are unknown. The generic model:
+Hiyas ng NDDU is two Socio-Cultural pageant events, Binibini and Ginoo, ranked apart as the COA 2026 workbooks do. Each pageant has ten segments, and each segment is an ordinary judged event: its own criteria, judges and PINs (3 judges in the pre-pageant, 5 on pageant night), its own round, session, venue and volunteers, and its own result approved by COA. A segment uses the `average` method; `rank_sum` is refused, because the segment's average total on 0 to 100 is what counts toward the pageant.
 
 | Element | Rule |
 |---|---|
-| Contest | One event with category Hiyas |
-| Stage | Ordered stages (interview, talent, production, Q and A, and so on) |
-| Stage weight | Percent of the final score. Weights total 100 |
-| Criteria per stage | Own criteria and weights |
-| Cut | Optional: top N advance to the next stage |
-| Final score | Weighted sum of stage scores for finalists |
-| Titles | Rank to title mapping (for example 1st = Hiyas ng NDDU) |
-| Points to departments | A contestant belongs to a department. Points per title come from the event points table |
+| Contest | One pageant event per title, in Socio-Cultural, with "Pageant (has segments)" on |
+| Segment | A child event with a weight in percent (two decimals). The weights total exactly 100. One level only |
+| Default weights | The flattened 2026 COA weights: Hiyas on the Go 1.20, Closed-Door Interview 4.20, Advocacy Campaign Video 2.40, Talent 4.20, Advocacy Campaign Speech 6.00, Production Number 4.00, Sports Attire 4.00, Festival Attire 6.00, Evening Gown and Formal Wear 8.00, Final Q and A 60.00 |
+| Segment score | The segment's approved final ranking `raw_score`, the mean of the judges' weighted totals |
+| Crown | The weighted total of the segment scores, built by the system once every segment is approved and approved by COA (D160) |
+| Points | Only the pageant's points table (2500, 2350, 2175, 1975); segment awards stay manual additions (OI-244) |
+| Entries | Kept on the pageant and synced to every segment (D162) |
+| Workflow | Edit segments (prefilled), Copy judges (one PIN card for every new PIN), Copy volunteers (COA), the Pageant breakdown for SSG and TVP, and the live Pageant monitor for COA (D164) |
 
-Open: whether contestants are tracked per person, how many per department, and whether special awards carry points. These need SSG answers. Until then Hiyas is configured as one rubric event with one stage. The demo (D75, D78) shows the closest form SEMS supports today: two events, `Hiyas ng NDDU: Binibini` and `Hiyas ng NDDU: Ginoo`, each with seven judged rounds (Closed-Door Interview, Talent Show, Festival Attire, Sports Attire, Production Number, Evening and Formal Wear, Final Q and A) under `last_round_only`, five judges, `average`, one criteria set for every round. Each earlier round is tabulated into a round result that COA approves, and the Final Q and A tabulation is the final ranking. The COA workbook's weighted crown (minor awards 40 percent, Final Q and A 60 percent) is not modelled (OI-181).
+The workbook nests the pre-pageant (Hiyas on the Go 10, Closed-Door Interview 35, Advocacy Campaign Video 20, Talent 35) inside the minor awards (pre-pageant 30, Advocacy Campaign Speech 15, Production Number 10, Sports Attire 10, Festival Attire 15, Evening Gown and Formal Wear 20), and the minor awards at 40 percent with Final Q and A at 60 percent make the crown. Every term is linear, so the flat weights above give the same crown. The Best in Festival and Best Advocacy mixes decide segment awards only. Hiyas on the Go converts raw points in the workbook; SEMS scores it as a judged segment where one SSG judge enters the converted values (OI-257). Top-N cuts stay R2.
 
 ## Edge cases
 
