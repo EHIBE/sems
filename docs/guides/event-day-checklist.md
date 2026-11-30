@@ -91,7 +91,8 @@ Before the event the level is set at the 20 November checkpoint. On the day, the
 - [ ] COA locks the day's finished events.
 - [ ] COA records the day's War on Waste ranking from SSG (**Record ranking** on the Additions page) and any special award of the day.
 - [ ] Final day: if SSG wants a big reveal, SSG hides the public standings on the **Public standings** page of the organizer panel before the deliberation, TVP stops posting standings, and SSG reveals them at the closing programme with **Reveal now** or a reveal time.
-- [ ] After the last event day: COA locks every scored event, then runs the final deliberation, records any deductions, assigns every award winner (**Assign award winner** on the consolidation board) and finalizes it with a note.
+- [ ] Every event day: SSG files a deduction report with photos for each guideline infraction it catches, and COA reviews the pending reports (**Deduction reports**) so few are left for the deliberation.
+- [ ] After the last event day: COA locks every scored event, then runs the final deliberation, approves or rejects every pending deduction report, assigns every award winner (**Assign award winner** on the consolidation board) and finalizes it with a note.
 - [ ] Next day: check every approved result is published and the final deliberation is finalized, then SSG closes the edition. The close is refused while the deliberation is in progress. The final snapshot carries the totals after deductions. Write the after-action notes, rotate the secrets (the Telegram bot token too), and hold the retrospective within a week.
 
 Sources: [23-runbook.md](../23-runbook.md) (CHK-01 to CHK-07, INC-01 to INC-12), [22-risks-and-contingencies.md](../22-risks-and-contingencies.md) (FB-0 to FB-3), [24-training-and-handover.md](../24-training-and-handover.md), [13-notifications.md](../13-notifications.md) (Telegram), OI-42, D64, D79 to D96, D117 to D119, D134, D152, D154, OI-250, FR-PUB-015.
