@@ -100,6 +100,9 @@ Legend: C create, R read, U update, D delete (soft), X execute a named action, `
 | Judge scores | R | R | R, plus U via FR-JDG-016 | R (D8) | - | own CRU until lock | - |
 | Judge unlock | - | request | X | - | - | - | - |
 | Final deliberation: start, record and remove deductions, finalize (D79) | - | - | X (`standings.deliberate`), R (deductions and reasons on the dashboard widget and the consolidation board) | - | - | - | - (adjusted totals only, after Finalize, in released standings, D85) |
+| Deduction reports: file, edit and withdraw own pending reports (D167) | R (ability only, no panel screen, OI-265) | CRU own pending (`standings.report_deduction`, the Deduction reports resource) | R | - | - | - | - |
+| Deduction reports: approve, reject, return to pending (D168) | - | R (outcome, reviewer and reason) | X (`standings.deliberate`, the Deduction reports resource) | - | - | - | - |
+| Evidence photos (`staff.evidence-photos.show`, D171) | R | R | R | - | - | - | - |
 | Additions: record, record a daily ranking, remove (D87) | - | - | X (`standings.award`), R (the Additions page, the board Additions row, the standings Additions column) | - | - | - | - (totals only, in released standings, D89) |
 | Awards: create, edit, archive, delete (D142) | - (no access to the Organizer panel) | CRUD (`standings.manage_awards`, the Awards resource) | - | - | - | - | - |
 | Award winners: assign, remove, in the final deliberation (D144) | - | - | X (`standings.assign_award_winner`), R (the Award winners list on the board and in the Finalize modal) | - | - | - | R (award, event, team and winner name after Finalize, D145) |
@@ -149,6 +152,9 @@ Only `tabulator` can approve, reject, correct, lock, reopen or unlock. Verificat
 | Withhold a verified final ranking from publication, and publish it later with **Publish now** (D59) | `tabulator` (ability `verification.approve`, and `submissions.transition` for the write) |
 | Confirm a forfeit or no show as official | `tabulator` |
 | Start the final deliberation, record or remove a deduction, finalize the deliberation (D79) | `tabulator` (ability `standings.deliberate`). Every other role, the system actor and a guest are refused, and the refusal is audited as `auth.denied` with the subject `deliberation`. Finalized is permanent: nobody reopens it |
+| File, edit or withdraw a deduction report (D167) | `organizer` (ability `standings.report_deduction`), and edit or withdraw only its own Pending report. Every other role, the system actor and a guest are refused, and the refusal is audited as `auth.denied` with the subject `deduction_report` |
+| Approve, reject or return a deduction report to pending (D168) | `tabulator` (ability `standings.deliberate`). Every other role is refused and audited as `auth.denied` with the subject `deduction_report` |
+| Read deduction reports and open an evidence photo (D171) | `admin`, `organizer`, `tabulator` (ability `standings.view_deduction_reports`). Others get 403 with an `auth.denied` row; an unknown photo is 404 |
 | Record an addition, record a daily ranking, remove an addition (D87) | `tabulator` (ability `standings.award`). Every other role, the system actor and a guest are refused, and the refusal is audited as `auth.denied` with the subject `addition`. After Finalize nobody changes an addition (D88) |
 | Create, edit, archive or delete an award (D142) | `organizer` (ability `standings.manage_awards`). Every other role, the system actor and a guest are refused, and the refusal is audited as `auth.denied` with the subject `award` |
 | Assign or remove an award winner (D144) | `tabulator` (ability `standings.assign_award_winner`), only while In deliberation. Every other role, the system actor and a guest are refused, and the refusal is audited as `auth.denied` with the subject `award_winner` |
