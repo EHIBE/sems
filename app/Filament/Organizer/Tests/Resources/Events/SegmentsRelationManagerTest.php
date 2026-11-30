@@ -37,7 +37,7 @@ beforeEach(function (): void {
 /**
  * @return array{0: Event, 1: Event, 2: Event}
  */
-function pageantWithTwoSegments(string $firstLabel = 'Talent'): array
+function managedPageantWithTwoSegments(string $firstLabel = 'Talent'): array
 {
     $pageant = Event::factory()->pageant()->create(['name' => 'Hiyas']);
 
@@ -74,7 +74,7 @@ it('shows the Segments tab only on a pageant and hides sessions and rounds there
 
 it('lists the segments with weight, schedule, judges, volunteers and result state', function (): void {
     actingAs(Support::user(Role::Organizer));
-    [$pageant, $talent, $final] = pageantWithTwoSegments();
+    [$pageant, $talent, $final] = managedPageantWithTwoSegments();
     $final->forceFill(['locked_at' => now()])->save();
     EventSessionFactory::new()->forEvent($talent->id)->startingAt('2026-12-14 02:00:00', '2026-12-14 04:00:00')->createOne();
     VolunteerAssignment::query()->create(['event_id' => $talent->id, 'user_id' => UserFactory::new()->volunteer()->createOne()->id, 'is_primary' => true]);
@@ -93,7 +93,7 @@ it('lists the segments with weight, schedule, judges, volunteers and result stat
 
 it('encodes a segment name that contains markup', function (): void {
     actingAs(Support::user(Role::Organizer));
-    [$pageant, $talent] = pageantWithTwoSegments();
+    [$pageant, $talent] = managedPageantWithTwoSegments();
     $talent->forceFill(['name' => 'Hiyas, <script>alert(1)</script>'])->save();
 
     segmentsManager($pageant)
@@ -103,7 +103,7 @@ it('encodes a segment name that contains markup', function (): void {
 
 it('keeps the query count flat as segments are added', function (): void {
     actingAs(Support::user(Role::Organizer));
-    [$few] = pageantWithTwoSegments();
+    [$few] = managedPageantWithTwoSegments();
     $many = Event::factory()->pageant()->create(['name' => 'Big']);
 
     for ($index = 1; $index <= 8; $index++) {
@@ -136,7 +136,7 @@ it('opens the segments form with the 2026 Hiyas segments when the pageant has no
 
 it('opens the segments form filled with the current segments', function (): void {
     actingAs(Support::user(Role::Organizer));
-    [$pageant, $talent] = pageantWithTwoSegments();
+    [$pageant, $talent] = managedPageantWithTwoSegments();
 
     segmentsManager($pageant)
         ->mountAction(TestAction::make('editSegments')->table())
@@ -180,7 +180,7 @@ it('refuses weights that do not total 100 and shows the reason', function (): vo
 
 it('disables Edit segments with a hint once a segment result is approved', function (): void {
     actingAs(Support::user(Role::Organizer));
-    [$pageant, $talent] = pageantWithTwoSegments();
+    [$pageant, $talent] = managedPageantWithTwoSegments();
     $talent->forceFill(['official_version_id' => Support::resultVersion($talent->id)])->save();
 
     segmentsManager($pageant)
@@ -190,7 +190,7 @@ it('disables Edit segments with a hint once a segment result is approved', funct
 
 it('makes the entries of a segment read-only with a hint', function (): void {
     actingAs(Support::user(Role::Organizer));
-    [, $talent] = pageantWithTwoSegments();
+    [, $talent] = managedPageantWithTwoSegments();
 
     Livewire::test(EntriesRelationManager::class, ['ownerRecord' => $talent, 'pageClass' => EditEvent::class])
         ->assertActionHidden(TestAction::make('editEntries')->table())

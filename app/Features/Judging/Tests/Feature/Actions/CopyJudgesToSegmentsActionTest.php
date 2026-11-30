@@ -26,6 +26,14 @@ beforeEach(function (): void {
 });
 
 /**
+ * @return list<int>
+ */
+function seatedJudgeIds(): array
+{
+    return array_values(Judge::query()->orderBy('handle')->get()->map(static fn (Judge $judge): int => $judge->id)->all());
+}
+
+/**
  * @return array{0: int, 1: int, 2: int}
  */
 function pageantWithJudgedSegments(): array
@@ -41,7 +49,7 @@ function pageantWithJudgedSegments(): array
 
 it('assigns the chosen judges to every chosen segment and skips seats that are taken', function (): void {
     [$pageantId, $talent, $final] = pageantWithJudgedSegments();
-    $judgeIds = Judge::query()->orderBy('handle')->pluck('id')->all();
+    $judgeIds = seatedJudgeIds();
 
     $issued = resolve(CopyJudgesToSegmentsAction::class)->execute(JudgingWorld::organizer(), new CopyJudgesData($pageantId, $judgeIds, [$talent, $final]));
 
@@ -53,7 +61,7 @@ it('assigns the chosen judges to every chosen segment and skips seats that are t
 
 it('issues nothing new when the same copy is sent again', function (): void {
     [$pageantId, $talent, $final] = pageantWithJudgedSegments();
-    $input = new CopyJudgesData($pageantId, Judge::query()->pluck('id')->all(), [$talent, $final]);
+    $input = new CopyJudgesData($pageantId, seatedJudgeIds(), [$talent, $final]);
     $action = resolve(CopyJudgesToSegmentsAction::class);
 
     $action->execute(JudgingWorld::organizer(), $input);
@@ -85,7 +93,7 @@ it('refuses an event that is not a segment of the pageant, an unknown judge and 
 it('refuses roles that do not manage judging and audits the attempt', function (Role $role): void {
     [$pageantId, , $final] = pageantWithJudgedSegments();
 
-    expect(fn (): array => resolve(CopyJudgesToSegmentsAction::class)->execute(JudgingWorld::user($role), new CopyJudgesData($pageantId, Judge::query()->pluck('id')->all(), [$final])))
+    expect(fn (): array => resolve(CopyJudgesToSegmentsAction::class)->execute(JudgingWorld::user($role), new CopyJudgesData($pageantId, seatedJudgeIds(), [$final])))
         ->toThrow(ForbiddenException::class);
 
     expect(DB::table('audit_log')->where('action', 'auth.denied')->count())->toBe(1);
