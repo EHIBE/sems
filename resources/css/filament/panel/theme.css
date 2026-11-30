@@ -624,6 +624,7 @@ a:focus-visible,
 @media (min-width: 40rem) {
     .sems-bracket {
         grid-auto-columns: minmax(16rem, 1fr);
+        width: auto;
     }
 }
 
@@ -636,14 +637,13 @@ a:focus-visible,
 }
 
 .sems-bracket-slots {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-auto-rows: 1fr;
 }
 
 .sems-bracket-slot {
     position: relative;
     display: flex;
-    flex: 1 1 0;
     align-items: center;
     padding-block: 0.5rem;
 }
@@ -652,12 +652,8 @@ a:focus-visible,
     width: 100%;
 }
 
-.sems-bracket[data-connectors]
-    .sems-bracket-column:not(:last-child)
-    .sems-bracket-slot:has(> .sems-match)::after,
-.sems-bracket[data-connectors]
-    .sems-bracket-column:not(:first-child)
-    .sems-bracket-slot:has(> .sems-match)::before {
+.sems-bracket[data-connectors] .sems-bracket-slot[data-joins-out]::after,
+.sems-bracket[data-connectors] .sems-bracket-slot[data-joins-in]::before {
     content: '';
     position: absolute;
     top: 50%;
@@ -666,33 +662,41 @@ a:focus-visible,
     pointer-events: none;
 }
 
-.sems-bracket[data-connectors] .sems-bracket-slot::after {
+.sems-bracket[data-connectors] .sems-bracket-slot[data-joins-out]::after {
     left: 100%;
 }
 
-.sems-bracket[data-connectors] .sems-bracket-slot::before {
+.sems-bracket[data-connectors] .sems-bracket-slot[data-joins-in]::before {
     right: 100%;
 }
 
 .sems-bracket[data-connectors]
-    .sems-bracket-column[data-pairs]:not(:last-child)
-    .sems-bracket-slot:has(> .sems-match):nth-child(odd)::after {
+    .sems-bracket-column[data-pairs]
+    .sems-bracket-slot[data-joins-out]:nth-child(odd)::after {
     height: 50%;
     border-right: 1px solid var(--sems-bracket-line);
 }
 
 .sems-bracket[data-connectors]
-    .sems-bracket-column[data-pairs]:not(:last-child)
-    .sems-bracket-slot:has(> .sems-match):nth-child(even)::after {
+    .sems-bracket-column[data-pairs]
+    .sems-bracket-slot[data-joins-out]:nth-child(even)::after {
     top: 0;
-    height: 50%;
+    height: calc(50% + 1px);
     border-top: 0;
     border-right: 1px solid var(--sems-bracket-line);
     border-bottom: 1px solid var(--sems-bracket-line);
 }
 
+.sems-bracket:not([data-connectors]) {
+    grid-auto-columns: min(24rem, 85vw);
+}
+
+.sems-bracket:not([data-connectors]) .sems-bracket-slots {
+    grid-auto-rows: auto;
+}
+
 .sems-bracket:not([data-connectors]) .sems-bracket-slot {
-    flex: 0 0 auto;
+    align-items: start;
 }
 
 @media (prefers-reduced-motion: reduce) {
