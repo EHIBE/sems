@@ -12,8 +12,6 @@ final readonly class ComputePageantRanking
 {
     public const int WEIGHT_TOTAL_HUNDREDTHS = 10000;
 
-    private const int HALF = 5000;
-
     /**
      * @param  list<int>  $entryIds
      * @param  list<PageantSegmentScoresData>  $segments
@@ -38,12 +36,11 @@ final readonly class ComputePageantRanking
             $numerator = 0;
 
             foreach ($segments as $segment) {
-                $points = $segment->weightHundredths * max(0, $segment->scoresThousandths[$entryId] ?? 0);
-                $numerator += $points;
-                $contributions[$entryId][$segment->segmentEventId] = self::rounded($points);
+                $numerator += $segment->pointsHundredthsTimesThousandths($entryId);
+                $contributions[$entryId][$segment->segmentEventId] = $segment->contributionThousandths($entryId);
             }
 
-            $totals[$entryId] = self::rounded($numerator);
+            $totals[$entryId] = PageantSegmentScoresData::rounded($numerator);
         }
 
         return $this->ranked($totals, $contributions);
@@ -73,10 +70,5 @@ final readonly class ComputePageantRanking
         }
 
         return $placements;
-    }
-
-    public static function rounded(int $hundredthsTimesThousandths): int
-    {
-        return intdiv($hundredthsTimesThousandths + self::HALF, self::WEIGHT_TOTAL_HUNDREDTHS);
     }
 }

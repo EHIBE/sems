@@ -364,7 +364,7 @@ final class PageantMonitorPage extends Page
         $thousandths = $placement?->contributionsThousandths[$state->segment->id] ?? null;
 
         if ($thousandths === null && $state->scores instanceof PageantSegmentScoresData) {
-            $thousandths = ComputePageantRanking::rounded($state->scores->weightHundredths * max(0, $state->scores->scoresThousandths[$entryId] ?? 0));
+            $thousandths = $state->scores->contributionThousandths($entryId);
         }
 
         return $thousandths === null ? null : FixedPoint::toStored($thousandths, FixedPoint::THOUSANDTHS);
