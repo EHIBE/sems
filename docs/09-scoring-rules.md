@@ -243,6 +243,8 @@ COA records deductions in the final deliberation (FR-SCR-021, FR-SCR-022, D79 to
 | What never changes | Places, medals, events counted, forfeits and tie decisions |
 | Views | Projected applies every active deduction while In deliberation. Official and Released apply them only once Finalized. A deduction for an event the view does not count is left out of that view |
 | Removed deductions | Never applied |
+| Source (SEMS-72) | Every deduction since SEMS-72 comes from an SSG deduction report that COA approved (D167, D168). A report never counts by itself: Pending, Rejected and Withdrawn reports are never read by `StandingsInputLoader`, and an approved report counts only once its deduction is recorded in the deliberation |
+| Tally toggles (SEMS-72) | The consolidation board may leave out the deductions, the additions or both of the selected view, recomputed in memory by `TallyPreview` with the same engine. The preview is never stored (D170) |
 
 ### Additions
 

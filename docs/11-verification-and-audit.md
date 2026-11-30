@@ -116,7 +116,7 @@ stateDiagram-v2
 | Step | From | To | Guard | Side effects |
 |---|---|---|---|---|
 | Start | Not started (no row) | In deliberation | The edition is active. It has at least one scored event and every scored event is locked, else the first one by name is named ("Chess is not locked. Lock every scored event first."). No deliberation exists yet, and the unique `edition_id` catches a race | Deliberation row. Audit `deliberation.started` |
-| Record deduction | In deliberation | In deliberation | Reason of 10 to 500 characters, points greater than 0. The team has a place in the official final ranking of the event. The active sum after it is at most the team's official raw points in that event | Deduction row. Recompute projected. Audit `deduction.recorded` |
+| Record deduction (since SEMS-72 only as the step of an approval, D167) | In deliberation | In deliberation | Reason of 10 to 500 characters, points greater than 0. The team has a place in the official final ranking of the event. The active sum after it is at most the team's official raw points in that event | Deduction row. Recompute projected. Audit `deduction.recorded` |
 | Remove deduction | In deliberation | In deliberation | Reason of 10 to 500 characters. An active deduction of this deliberation | Soft removal. Recompute projected. Audit `deduction.removed` |
 | Finalize | In deliberation | Finalized | Note of at least 20 characters. Every scored event is locked again. No team's active deductions in an event exceed its current official points, else each team and event is listed | Set `finalized_at`, `finalized_by`, `finalize_note`. Recompute official, projected and released. Audit `deliberation.finalized` with the active deduction count, deducted tenths and active addition count (`additions`). The finalize modal lists every active deduction and addition (D84, D88) |
 
@@ -127,6 +127,33 @@ Notes:
 - A COA reopen (T9) stays allowed during deliberation. Finalize then refuses until the event is locked again, and lists every team and event whose deductions exceed its new official points (D83).
 - Closing an edition, real or rehearsal, is refused while it is In deliberation (409, "The final deliberation is in progress, close the edition after COA finalizes it."). Not started and Finalized do not block (D83).
 - A start that commits in the same instant the edition closes leaves an inert deliberation, because every step refuses a closed edition (OI-188).
+
+### Deduction reports beside the deliberation
+
+Since SEMS-72 SSG files a deduction report and COA approves or rejects it; COA no longer records a deduction from a form (FR-VER-028 to FR-VER-031, D167 to D169).
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pending: SSG files
+    Pending --> Pending: SSG edits
+    Pending --> Withdrawn: SSG withdraws
+    Pending --> Rejected: COA rejects with a reason
+    Pending --> Approved: COA approves
+    Approved --> Pending: COA returns it, the linked deduction is removed, or it no longer fits at Start
+```
+
+| Step | Deliberation | Guard | Side effects |
+|---|---|---|---|
+| File | Not started or In deliberation, active edition | `organizer`; a scored event of the edition, an entered team, an optional round of the event, points above 0, article, note, time not in the future, 1 to 3 photos | Photos stored first, then the report and photo rows; audit `deduction_report.filed`; notice `deduction.reported` to COA |
+| Edit, withdraw | Same | The filer, while Pending | Audit `.updated` or `.withdrawn`; replaced photo files deleted after the commit |
+| Approve | Not started | `tabulator`, Pending | Status Approved, reviewer and time; audit `.approved` |
+| Approve | In deliberation | `tabulator`, Pending, within the cap | Deduction recorded and linked; projected recomputed; audit `deduction.recorded` and `.approved` |
+| Reject | Not started or In deliberation | `tabulator`, Pending, reason 10 to 500 | Status Rejected with the reason; audit `.rejected` |
+| Return to pending | Not started or In deliberation | `tabulator`, Approved, reason 10 to 500 | The linked deduction removed if any; audit `.reopened` |
+| Start | Not started to In deliberation | As above | Each approved report recorded through the cap; one that does not fit returns to Pending with "Not counted when the final deliberation started." and the cap message |
+| Finalize | In deliberation to Finalized | No Pending report, else each is named | As above |
+
+Every step locks the deliberation row, then the report row, and re-checks the status under the lock. Nothing changes once Finalized.
 
 ### Additions and the deliberation window
 
