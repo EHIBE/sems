@@ -26,6 +26,7 @@ abstract class RoundsRelationManagerBase extends RelationManager
         $user = Filament::auth()->user();
 
         return $ownerRecord instanceof Event
+            && ! $ownerRecord->is_pageant
             && $user instanceof Actor
             && resolve(RoundAccess::class)->canRead($user->toActorData());
     }
