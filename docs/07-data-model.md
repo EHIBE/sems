@@ -7,7 +7,7 @@
 | Owns IDs | Rules `DM-01` to `DM-13` |
 | Decisions | D19, D21, D26, D28, D32, D33, D51, D79 to D81, D133, D134, D139, D148, D152, D154 in [26-decisions.md](26-decisions.md) |
 | Related | [05-feature-map.md](05-feature-map.md) (table ownership), [11-verification-and-audit.md](11-verification-and-audit.md), [08-api.md](08-api.md) |
-| Status | Matches the 47 migrations and the models as of 2026-11-09. SEMS-70 (2026-11-30) added `events.competition_format` (`2026_11_29_181424`) and the bracket placement of `rounds` (`bracket`, `bracket_round`, `bracket_position`, `is_conditional`, `2026_11_29_181426`) with four MySQL checks, and the enums `CompetitionFormat`, `BracketSide`, `MatchState` and `TeamStanding` (D148 to D154). SEMS-69 (2026-11-29) added `awards` and `award_winners` (`2026_11_29_091727`, `2026_11_29_091729`, D142, D144). SEMS-67 (2026-11-29) dropped `users.team_id` with its foreign key (`2026_11_28_160518_drop_team_id_from_users_table`, D140): a volunteer has no department and a team is now referenced by `event_entries`, additions, deductions and tie decisions only. SEMS-19 (2026-11-03) changed no schema. SEMS-45 (2026-11-12) changed no schema and added the public schedule read described under edition scoping. SEMS-33 renamed the stored staff roles and `departments` to `teams` (D55, D56) and added the branding settings (D58). SEMS-51 (2026-11-15) added `deliberations` and `deductions` (migrations `2026_11_15_040557` and `2026_11_15_040559`, D79, D80). SEMS-52 (2026-11-18) added `additions` (migration `2026_11_16_010412`, D87, D91 to D93). SEMS-57 (2026-11-22) added `audit_log.impersonator_id` (D109). SEMS-60 (2026-11-25) added no table: five Telegram setting keys and the `telegram` channel in use (D117). SEMS-67 (2026-11-28) added the round format and schedule columns, `round_sides`, the round scope of `volunteer_assignments` and the move of round sessions into rounds (migrations `2026_11_28_080931` to `080935`, D133, D134, D139). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19), R (SEMS-33) and AM (SEMS-67) |
+| Status | Matches the 47 migrations and the models as of 2026-11-09. SEMS-72 (2026-12-01) added `deduction_reports`, `deduction_report_photos` and `deductions.deduction_report_id` (`2026_11_30_182309` to `182311`) with two MySQL checks and the enum `DeductionReportStatus` (D167 to D171). SEMS-70 (2026-11-30) added `events.competition_format` (`2026_11_29_181424`) and the bracket placement of `rounds` (`bracket`, `bracket_round`, `bracket_position`, `is_conditional`, `2026_11_29_181426`) with four MySQL checks, and the enums `CompetitionFormat`, `BracketSide`, `MatchState` and `TeamStanding` (D148 to D154). SEMS-69 (2026-11-29) added `awards` and `award_winners` (`2026_11_29_091727`, `2026_11_29_091729`, D142, D144). SEMS-67 (2026-11-29) dropped `users.team_id` with its foreign key (`2026_11_28_160518_drop_team_id_from_users_table`, D140): a volunteer has no department and a team is now referenced by `event_entries`, additions, deductions and tie decisions only. SEMS-19 (2026-11-03) changed no schema. SEMS-45 (2026-11-12) changed no schema and added the public schedule read described under edition scoping. SEMS-33 renamed the stored staff roles and `departments` to `teams` (D55, D56) and added the branding settings (D58). SEMS-51 (2026-11-15) added `deliberations` and `deductions` (migrations `2026_11_15_040557` and `2026_11_15_040559`, D79, D80). SEMS-52 (2026-11-18) added `additions` (migration `2026_11_16_010412`, D87, D91 to D93). SEMS-57 (2026-11-22) added `audit_log.impersonator_id` (D109). SEMS-60 (2026-11-25) added no table: five Telegram setting keys and the `telegram` channel in use (D117). SEMS-67 (2026-11-28) added the round format and schedule columns, `round_sides`, the round scope of `volunteer_assignments` and the move of round sessions into rounds (migrations `2026_11_28_080931` to `080935`, D133, D134, D139). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19), R (SEMS-33) and AM (SEMS-67) |
 
 ## Rules
 
@@ -837,6 +837,7 @@ Each entry of `category_scores` holds `category_id`, `category_name`, `weight_hu
 |---|---|---|---|
 | `edition_id` | bigint | no | FK `editions` |
 | `deliberation_id` | bigint | no | FK `deliberations` |
+| `deduction_report_id` | bigint | yes | FK `deduction_reports`, set when the deduction comes from an approved SSG report (migration `2026_11_30_182311`, D168). Null on rows recorded before SEMS-72 |
 | `event_id` | bigint | no | FK `events` |
 | `team_id` | bigint | no | FK `teams` |
 | `points_tenths` | unsigned int | no | Integer tenths. MySQL check `deductions_points_positive` (`points_tenths > 0`) |
@@ -854,6 +855,41 @@ Rules for the deliberation and its deductions:
 - A deduction is recorded only while In deliberation, for a team with a place in the official final ranking of the event. The active sum of a team in an event never exceeds its official raw points there. Both rules span rows and live in the Action.
 - Adjusted points are not stored on any result row: the engine derives them (FR-SCR-021). Each snapshot line stores `deducted_tenths`, and a line without it reads as 0, so `SCHEMA_VERSION` stays 3.
 - Each write is audited in the same transaction: `deliberation.started`, `deduction.recorded`, `deduction.removed`, `deliberation.finalized`.
+
+**`deduction_reports`** (migration `2026_11_30_182309`). A guideline infraction an SSG officer reports against one team in one event, with evidence (D167). Owned by Standings. A report never counts by itself; an approved report becomes a `deductions` row in the deliberation (D168).
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| `edition_id` | bigint | no | FK `editions` |
+| `event_id` | bigint | no | FK `events`. A scored event of the edition, never a segment |
+| `team_id` | bigint | no | FK `teams`. The team has an entry in the event |
+| `round_id` | bigint | yes | FK `rounds`, a round of the event, context only (D173) |
+| `points_tenths` | unsigned int | no | Integer tenths. MySQL check `deduction_reports_points_positive` (`points_tenths > 0`), at most 100000 in the Action |
+| `guideline_article` | string(100) | no | Trimmed, one line |
+| `note` | string(1000) | no | Trimmed, 20 to 1000 characters |
+| `occurred_at` | timestamp | no | UTC, entered in Manila time, never in the future |
+| `status` | string(20) | no | `DeductionReportStatus`: `pending`, `approved`, `rejected`, `withdrawn`. MySQL check `deduction_reports_status_known` |
+| `filed_by` | bigint | no | FK `users`, the SSG officer |
+| `reviewed_by`, `reviewed_at` | bigint, timestamp | yes | FK `users`, the COA officer and time of the last approval or rejection |
+| `review_reason` | string(500) | yes | The rejection reason, or the reason it returned to pending |
+
+Indexes: (`edition_id`, `status`) and (`event_id`, `team_id`).
+
+**`deduction_report_photos`** (migration `2026_11_30_182310`). One to three evidence photos per report, stored by `PhotoStore` on the private `local` disk under `deductions/evidence/{edition}` (D171).
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| `deduction_report_id` | bigint | no | FK `deduction_reports` |
+| `disk`, `path` | string | no | `path` unique, a random name from `PhotoStore` |
+| `mime` | string | no | `image/jpeg` or `image/webp`, from the decoded content |
+| `size` | unsigned int | no | Bytes after re-encoding |
+| `sha256` | char(64) | no | Integrity of the stored file |
+
+Rules for deduction reports:
+
+- A report is never deleted one by one. While Pending its filer may edit it (an edit with photos replaces every photo row and deletes the old files after the commit). It then moves once to Approved, Rejected or Withdrawn; an Approved report may only return to Pending (status and review columns). The model refuses every other update, and a photo row is never updated.
+- At most one active deduction per report: approval and return to pending lock the report row and re-check its status in the transaction.
+- Each write is audited in the same transaction: `deduction_report.filed`, `.updated`, `.withdrawn`, `.approved`, `.rejected`, `.reopened`.
 
 **`additions`** (migration `2026_11_16_010412`). A positive bonus to one team's total that is not a place in an event: a special award or one row of a daily ranking (D87, D91). Owned by Standings. One table serves both shapes: an event-linked award sets `event_id`, a daily ranking sets `place`.
 
@@ -1013,6 +1049,8 @@ Created on MySQL 8.4 only (DM-08). On SQLite the Action enforces the same rule a
 | `judge_tally_photos` | `judge_tally_photos_size_limit` | `size <= 1572864` |
 | `deliberations` | `deliberations_status_valid` | `status in ('in_deliberation', 'finalized')` |
 | `deductions` | `deductions_points_positive` | `points_tenths > 0` |
+| `deduction_reports` | `deduction_reports_points_positive` | `points_tenths > 0` |
+| `deduction_reports` | `deduction_reports_status_known` | `status in ('pending', 'approved', 'rejected', 'withdrawn')` |
 | `additions` | `additions_points_range` | `points_tenths > 0` and `points_tenths <= 100000` |
 | `additions` | `additions_place_positive` | `place is null` or `place >= 1` |
 | `awards` | `awards_points_range` | `points_tenths >= 0` and `points_tenths <= 100000` |
@@ -1089,6 +1127,7 @@ D26: **content is append-only, lifecycle is a projection.** The rule that was wr
 | `verification_decisions`, `tie_decisions`, `audit_log`, `schedule_changes`, `tabulations`, `standing_snapshots`, `published_snapshots`, `notification_log`, `judge_tally_photos` | Insert-only. No update or delete path, and the model refuses both |
 | `deliberations` | Status moves forward once, from `in_deliberation` to `finalized`, with `finalized_at`, `finalized_by` and `finalize_note`. The model refuses any update once `finalized` and every delete (D79) |
 | `deductions` | One update only, while In deliberation: the soft removal (`removed_at`, `removed_by`, `removal_reason`). The model refuses every delete (D80) |
+| `deduction_reports` | Free while Pending for its filer, then one move to Approved, Rejected or Withdrawn; Approved may return to Pending only. Never deleted one by one (D167, D168) |
 | `additions` | One update only, before Finalize: the soft removal (`removed_at`, `removed_by`, `removal_reason`, `active_key` cleared). The model refuses every other update and every delete (D93) |
 | `award_winners` | One update only, while In deliberation: the soft removal (`removed_at`, `removed_by`, `removal_reason`, `active_key` cleared). The model refuses every other update and every delete (D144) |
 | `awards` | Updated or deleted by the organizer only while no winner is active, before Finalize and in an edition that is not closed. Archived instead of deleted once it had a winner (D142) |
@@ -1098,7 +1137,7 @@ D26: **content is append-only, lifecycle is a projection.** The rule that was wr
 | `judge_scores`, `judge_round_locks` | Draft scores of an unlocked revision are mutable. A locked revision never changes (the model refuses an update or delete of a score whose revision has a lock row, also after that lock was unlocked). Unlock sets `unlocked_at`, `unlocked_by` and `unlock_reason` once, and later edits create a new revision |
 | `verification_claims`, `idempotency_keys` | Ephemeral. Claims are deleted on release or expiry (`sems:verification:expire-claims`). Keys expire after 7 days (`sems:idempotency:prune`) |
 | `events`, `event_sessions`, `event_entries`, `teams`, `users` | Soft delete. Blocked when results exist |
-| Rehearsal edition data | Deleted by `sems:rehearsal:reset`: the results, verification claims and decisions, judge scores, locks, tally photos, unlock requests, tabulations, standing snapshots, tie decisions, the deliberation and its deductions, the additions, the award winners (the awards stay), the notification log of the edition, the photo files (deleted after the transaction commits) and the official pointers. The scenario (events, entries, points tables, assignments, rounds, judges) stays, and so does the audit log, which gets one `rehearsal.reset` row |
+| Rehearsal edition data | Deleted by `sems:rehearsal:reset`: the results, verification claims and decisions, judge scores, locks, tally photos, unlock requests, tabulations, standing snapshots, tie decisions, the deliberation and its deductions, the deduction reports with their photos and files (`PurgeDeductionReportsAction`, purge order 31), the additions, the award winners (the awards stay), the notification log of the edition, the photo files (deleted after the transaction commits) and the official pointers. The scenario (events, entries, points tables, assignments, rounds, judges) stays, and so does the audit log, which gets one `rehearsal.reset` row |
 | Photos | Kept for the retention period (OI-25), then deleted by a scheduled command for archived editions. That command is not built. The rehearsal reset is the only job that deletes photo files |
 
 How it is enforced:
@@ -1109,7 +1148,7 @@ How it is enforced:
 
 ## Edition scoping and multi-edition design
 
-- `edition_id` is carried directly by `events`, `tie_break_rules`, `edition_category_weights`, `settings` (optional), `standing_snapshots`, `published_snapshots`, `tie_decisions`, `deliberations`, `deductions`, `additions`, `awards`, `audit_log` (optional) and `notification_log` (optional). Everything else reaches an edition through its event.
+- `edition_id` is carried directly by `events`, `tie_break_rules`, `edition_category_weights`, `settings` (optional), `standing_snapshots`, `published_snapshots`, `tie_decisions`, `deliberations`, `deductions`, `deduction_reports`, `additions`, `awards`, `audit_log` (optional) and `notification_log` (optional). Everything else reaches an edition through its event.
 - Global tables are `teams`, `categories` and `venues`. Per-edition overrides, such as a changed team colour, would go in an `edition_teams` table. They are not needed in MVP because teams are fixed (D2).
 - A scope applies the current edition to every edition-specific query. Rehearsal editions use the same code path with `kind = rehearsal`. Rehearsal data never reaches the public snapshot or external channels.
 - The current edition is `CurrentEdition::resolve()`: the edition an admin or organizer user selected in the switcher, else the active real edition, else the only rehearsal edition that is not closed while `flags.rehearsal_visible` is on (D45, ASSUMED). `activeReal()` is real-only and is what the release run and Health use. The public pages use `CurrentEdition::publicCandidates()`: the active real edition alone, else the closed real editions newest first, never a rehearsal edition (D64).
