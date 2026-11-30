@@ -157,6 +157,7 @@ final readonly class PublicScheduleQuery implements PublicSchedule
             rescheduledAt: null,
             sides: $sides,
             days: $days[$event->id] ?? null,
+            isOpenToPublic: $event->isOpenToPublic,
         );
     }
 
@@ -240,6 +241,7 @@ final readonly class PublicScheduleQuery implements PublicSchedule
             isMatchup: $row[3],
             rescheduledAt: $rescheduledAt[$row[0]->id] ?? null,
             days: $days[$row[1]->id] ?? null,
+            isOpenToPublic: $row[1]->isOpenToPublic,
         ), $rows);
     }
 

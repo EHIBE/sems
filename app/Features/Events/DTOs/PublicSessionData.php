@@ -27,10 +27,11 @@ final readonly class PublicSessionData
         public ?CarbonImmutable $rescheduledAt,
         public array $sides = [],
         public ?string $days = null,
+        public bool $isOpenToPublic = true,
     ) {}
 
     /**
-     * @return array{starts_at: string, ends_at: string|null, label: string|null, day: float|null, venue: string|null, event: string, category: string, scored: bool, teams: list<string>, matchup: bool, rescheduled_at: string|null, sides: list<array{team: string|null, label: string}>, days: string|null}
+     * @return array{starts_at: string, ends_at: string|null, label: string|null, day: float|null, venue: string|null, event: string, category: string, scored: bool, teams: list<string>, matchup: bool, rescheduled_at: string|null, sides: list<array{team: string|null, label: string}>, days: string|null, open_to_public: bool}
      */
     public function toArray(): array
     {
@@ -48,6 +49,7 @@ final readonly class PublicSessionData
             'rescheduled_at' => $this->rescheduledAt?->utc()->toIso8601String(),
             'sides' => $this->sides,
             'days' => $this->days,
+            'open_to_public' => $this->isOpenToPublic,
         ];
     }
 }

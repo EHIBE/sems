@@ -102,7 +102,7 @@ it('hands the page only the allow listed fields of each session and team', funct
 
     expect(array_keys($schedule))->toBe(['edition', 'teams', 'sessions']);
     expect($schedule['edition'])->toBe(['name' => 'Intramurals 2026', 'year' => $edition->year, 'final' => false]);
-    expect(array_keys($session))->toBe(['starts_at', 'ends_at', 'label', 'day', 'venue', 'event', 'category', 'scored', 'teams', 'matchup', 'rescheduled_at', 'sides', 'days']);
+    expect(array_keys($session))->toBe(['starts_at', 'ends_at', 'label', 'day', 'venue', 'event', 'category', 'scored', 'teams', 'matchup', 'rescheduled_at', 'sides', 'days', 'open_to_public']);
     expect(array_keys($teamProp))->toBe(['code', 'name', 'squad_name', 'colors', 'logo']);
     expect($session['teams'])->toBe(['BC']);
     expect(json_encode($schedule))->not->toContain('Juan Dela Cruz');
@@ -212,6 +212,23 @@ it('tags a session moved during the edition with the time of its last change, an
     }
 
     expect($tags)->toEqual(['Debate' => '2026-12-14T05:00:00+00:00', 'Chess' => null]);
+});
+
+it('keeps an event closed to the public on the schedule and marks its sessions and rounds closed', function (): void {
+    $edition = EditionFactory::new()->real()->active()->createOne();
+    scheduledEvent($edition->id, 'Basketball');
+    $interview = EventFactory::new()->forEdition($edition->id)->closedToPublic()->createOne(['name' => 'Closed Door Interview']);
+    EventSessionFactory::new()->forEvent($interview->id)->startingAt('2026-12-14 03:00:00')->createOne();
+    RoundFactory::new()->forEvent($interview->id)->inSequence(1)
+        ->scheduled(new CarbonImmutable('2026-12-14 05:00:00'), null, '1')->createOne(['name' => 'Final Q and A']);
+
+    $sessions = scheduleProp()['sessions'] ?? [];
+
+    expect(is_array($sessions) ? array_map(static fn (mixed $session): mixed => is_array($session) ? [$session['event'], $session['open_to_public']] : null, $sessions) : null)->toBe([
+        ['Basketball', true],
+        ['Closed Door Interview', false],
+        ['Closed Door Interview', false],
+    ]);
 });
 
 it('reads the schedule in the same number of queries for one session or many', function (): void {

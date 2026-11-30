@@ -308,7 +308,7 @@ A read-only page at `GET /schedule` shows when and where each event is played (F
 |---|---|
 | `schedule.edition` | `name`, `year`, `final` |
 | `schedule.teams` | `code`, `name`, `squad_name`, `colors` (`fill`, `text`, `outline`), `logo` (a `/images/teams/<code>.webp` path or null, SEMS-59). Only the teams entered in an event that has a session |
-| `schedule.sessions` | `starts_at`, `ends_at`, `label`, `day`, `venue`, `event`, `category`, `scored`, `teams` (codes: the session's own teams when it lists them, else the event's), `matchup` (true when the session lists its teams), `rescheduled_at` (null for a round), and since SEMS-67 `sides` (for a match round, two items of `team`, a code or null, and `label`, the code or a placeholder such as "Winner of Round 1"; empty otherwise) and `days` (the event span, such as "Day 1 to Day 5", or null). Sessions and scheduled rounds share this list |
+| `schedule.sessions` | `starts_at`, `ends_at`, `label`, `day`, `venue`, `event`, `category`, `scored`, `teams` (codes: the session's own teams when it lists them, else the event's), `matchup` (true when the session lists its teams), `rescheduled_at` (null for a round), and since SEMS-67 `sides` (for a match round, two items of `team`, a code or null, and `label`, the code or a placeholder such as "Winner of Round 1"; empty otherwise) and `days` (the event span, such as "Day 1 to Day 5", or null), and since SEMS-71 `open_to_public` (the event's `is_open_to_public`; false shows a "Closed to the public" tag, a missing key counts as open). Sessions and scheduled rounds share this list |
 | `branding` | The same as `/` |
 
 ### States
