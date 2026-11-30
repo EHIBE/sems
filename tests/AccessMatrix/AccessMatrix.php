@@ -384,6 +384,11 @@ final class AccessMatrix
                 ['admin', 'organizer', 'tabulator', 'publication', 'volunteer'],
                 fn (User $actor): bool => self::staffAllows($actor, 'staff.attachments.show'),
             ),
+            MatrixRow::route(
+                'staff.evidence-photos.show',
+                ['admin', 'organizer', 'tabulator'],
+                fn (User $actor): bool => self::staffAllows($actor, 'staff.evidence-photos.show'),
+            ),
             MatrixRow::ability(
                 'verification.open',
                 ['tabulator'],

@@ -19,8 +19,10 @@ use App\Features\Standings\Policies\AwardPolicy;
 use App\Features\Standings\Policies\DeductionReportPolicy;
 use App\Features\Standings\Policies\StandingsPolicy;
 use App\Features\Standings\Support\RecomputeAfterScoringChange;
+use App\Shared\Http\Middleware\EnsureUsableStaffAccount;
 use App\Shared\Rehearsal\RehearsalPurger;
 use Illuminate\Contracts\Auth\Access\Gate;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
 final class StandingsFeatureProvider extends ServiceProvider
@@ -39,5 +41,7 @@ final class StandingsFeatureProvider extends ServiceProvider
         $gate->policy(StandingSnapshot::class, StandingsPolicy::class);
         $gate->policy(Award::class, AwardPolicy::class);
         $gate->policy(DeductionReport::class, DeductionReportPolicy::class);
+
+        Route::middleware(['web', 'auth', EnsureUsableStaffAccount::class])->group(__DIR__.'/../Api/staff-routes.php');
     }
 }
