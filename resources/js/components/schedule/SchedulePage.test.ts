@@ -138,6 +138,27 @@ describe('SchedulePage', () => {
         expect(markup).toContain('datetime="2026-12-15T00:30:00+00:00"');
     });
 
+    it('keeps a session closed to the public listed with a badge in words, and no badge on an open one', async () => {
+        const closed = await render(
+            schedule([
+                session({
+                    event: 'Closed Door Interview',
+                    venue: 'AVR 2',
+                    open_to_public: false,
+                }),
+            ]),
+        );
+        const open = await render(
+            schedule([session({ open_to_public: true }), session()]),
+        );
+
+        expect(closed).toContain('Closed Door Interview');
+        expect(closed).toContain('AVR 2');
+        expect(closed).toContain('data-state="closed"');
+        expect(closed).toContain('Closed to the public');
+        expect(open).not.toContain('Closed to the public');
+    });
+
     it('links back to the standings, marks itself as the current page and offers no TV mode', async () => {
         const markup = await render(schedule([session()]));
 

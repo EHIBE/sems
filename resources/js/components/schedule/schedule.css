@@ -288,6 +288,10 @@
     color: var(--sems-neutral-ink);
 }
 
+.sch-tag[data-state='closed'] {
+    white-space: normal;
+}
+
 .sch-tag[data-state='rescheduled'] {
     border-color: var(--sems-warning-ink);
     background: var(--sems-warning-bg);
