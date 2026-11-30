@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Organizer\Resources\JudgingSetups\RelationManagers;
 
+use App\Features\Accounts\DTOs\CredentialKey;
 use App\Features\Judging\Actions\AssignJudgeAction;
 use App\Features\Judging\Actions\RemoveJudgeAssignmentAction;
 use App\Features\Judging\Actions\ResetJudgePinAction;
@@ -14,7 +15,7 @@ use App\Features\Judging\Models\JudgeAssignment;
 use App\Features\Judging\Models\JudgingSetup;
 use App\Features\Judging\Support\DisplayTime;
 use App\Filament\Components\Concerns\PanelActor;
-use App\Filament\Components\Infolists\PinCard;
+use App\Filament\Components\Infolists\CredentialModal;
 use App\Filament\Components\Labels\JudgeSeatStatus;
 use App\Filament\Components\Notification\DetailedActionFeedback;
 use App\Shared\Authorization\Actor;
@@ -75,12 +76,21 @@ final class JudgesRelationManager extends RelationManager
             ->emptyStateHeading('No judges assigned')
             ->emptyStateDescription('Assign a judge to give this event a PIN-protected seat.')
             ->headerActions([$this->assignAction()])
-            ->recordActions([$this->resetPinTableAction(), $this->unlockAccountTableAction(), $this->removeTableAction()]);
+            ->recordActions([$this->showCredentialTableAction(), $this->resetPinTableAction(), $this->unlockAccountTableAction(), $this->removeTableAction()]);
     }
 
-    public function pinCardAction(): Action
+    public function credentialModalAction(): Action
     {
-        return PinCard::action();
+        return CredentialModal::action();
+    }
+
+    private function showCredentialTableAction(): Action
+    {
+        return CredentialModal::showAction(
+            CredentialKey::PIN,
+            static fn (mixed $record): int => $record instanceof JudgeAssignment ? $record->id : 0,
+            fn (mixed $record): bool => $record instanceof JudgeAssignment && $record->isActive() && $this->canManage() && PanelActor::current()->impersonatorId === null,
+        );
     }
 
     private function assignAction(): Action
@@ -90,7 +100,7 @@ final class JudgesRelationManager extends RelationManager
             ->icon(Heroicon::OutlinedUserPlus)
             ->visible(fn (): bool => $this->canManage())
             ->modalHeading('Assign a judge')
-            ->modalDescription('A random 6-digit PIN is created and shown once. A handle that already exists keeps the name on record.')
+            ->modalDescription('A random 6-digit PIN is created and can be reopened for 30 minutes. A handle that already exists keeps the name on record.')
             ->modalSubmitActionLabel('Assign')
             ->schema([
                 TextInput::make('handle')
@@ -186,7 +196,9 @@ final class JudgesRelationManager extends RelationManager
 
     private function showPin(IssuedPinData $issued): void
     {
-        $this->replaceMountedAction(PinCard::NAME, PinCard::arguments($issued));
+        Notification::make()->success()->title("PIN issued for {$issued->handle}.")->send();
+
+        $this->replaceMountedAction(CredentialModal::NAME, CredentialModal::arguments(CredentialKey::PIN, [$issued->assignmentId]));
     }
 
     private function ownerEventId(): int

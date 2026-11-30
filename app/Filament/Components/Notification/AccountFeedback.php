@@ -16,9 +16,7 @@ final class AccountFeedback
     {
         Notification::make()
             ->success()
-            ->persistent()
-            ->title($title)
-            ->body("Username: {$created->username}. Password: {$created->initialPassword}. It is shown once and must be changed at first sign-in.")
+            ->title("{$title} for {$created->username}.")
             ->send();
     }
 

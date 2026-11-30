@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Features\Accounts\Tests\Support;
 
+use App\Features\Accounts\Contracts\CredentialVault;
+use App\Features\Accounts\DTOs\CredentialKey;
 use App\Features\Accounts\DTOs\NewStaffUserData;
 use App\Features\Accounts\Models\User;
 use App\Shared\Authorization\Role;
@@ -95,11 +97,9 @@ final class AccountsTestSupport
         return RecordingNotification::$sent === [] ? [] : RecordingNotification::$sent[array_key_last(RecordingNotification::$sent)];
     }
 
-    public static function notifiedPassword(): string
+    public static function vaultedPassword(User $user): string
     {
-        $body = self::lastNotification()['body'] ?? '';
-
-        return is_string($body) && preg_match('/Password: (\S+)\. It is shown/', $body, $matches) === 1 ? $matches[1] : '';
+        return resolve(CredentialVault::class)->read(CredentialKey::password($user->id))->value ?? '';
     }
 
     public static function startSession(User $user): void

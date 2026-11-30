@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Features\Accounts\Contracts\CredentialVault;
+use App\Features\Accounts\DTOs\CredentialKey;
 use App\Features\Judging\Actions\LoginJudgeAction;
+use App\Features\Judging\Actions\ResetJudgePinAction;
 use App\Features\Judging\DTOs\LoginJudgeData;
 use App\Features\Judging\Exceptions\InvalidCredentialsException;
 use App\Features\Judging\Models\Judge;
@@ -13,8 +16,11 @@ use App\Features\Judging\Tests\Support\JudgingPageUsers;
 use App\Features\Judging\Tests\Support\JudgingWorld;
 use App\Features\Judging\Tests\Support\Scene;
 use App\Features\Submissions\Tests\Support\QueryCounter;
+use App\Filament\Components\Livewire\CredentialCard;
 use App\Filament\Organizer\Resources\JudgingSetups\Pages\EditJudgingSetup;
 use App\Filament\Organizer\Resources\JudgingSetups\RelationManagers\JudgesRelationManager;
+use App\Shared\Authorization\ImpersonationContext;
+use App\Shared\Authorization\Role;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
@@ -43,16 +49,9 @@ function judgingJudgesManager(Scene $scene): Testable
     ]);
 }
 
-/**
- * @param  Testable<JudgesRelationManager>  $component
- */
-function judgingShownPin(Testable $component): string
+function judgingShownPin(int $assignmentId): string
 {
-    $mounted = $component->get('mountedActions');
-    $arguments = is_array($mounted) && is_array($mounted[0] ?? null) ? ($mounted[0]['arguments'] ?? []) : [];
-    $pin = is_array($arguments) ? ($arguments['pin'] ?? null) : null;
-
-    return is_string($pin) ? $pin : '';
+    return resolve(CredentialVault::class)->read(CredentialKey::pin($assignmentId))->value ?? '';
 }
 
 it('lists the judges of the event with their handle, name, affiliation and state', function (): void {
@@ -125,10 +124,13 @@ it('assigns a judge, shows the pin card once and stores only the hash', function
         ->callAction(TestAction::make('assignJudge')->table(), ['handle' => 'hys-j09', 'name' => 'Judge Reyes', 'affiliation' => 'Cultural office'])
         ->assertHasNoFormErrors();
 
-    $pin = judgingShownPin($component);
+    $pin = judgingShownPin(JudgeAssignment::query()->sole()->id);
 
     expect($pin)->toMatch('/^\d{6}$/');
     $component->assertMountedActionModalSee([$pin, 'HYS-J09', 'Judge Reyes', 'Cultural office', 'Judge PIN card']);
+    $component->assertNotified('PIN issued for HYS-J09.');
+
+    expect(json_encode($component->get('mountedActions')))->not->toContain($pin);
     expect(Judge::query()->sole()->handle)->toBe('HYS-J09');
     expect(Hash::check($pin, JudgeAssignment::query()->sole()->pin_hash))->toBeTrue();
     expect(AuditRows::count('judge.assigned'))->toBe(1);
@@ -149,7 +151,8 @@ it('refuses a duplicate or invalid judge with a notification and shows no pin ca
 
     $component->assertNotified('Validation failed');
 
-    expect(judgingShownPin($component))->toBe('');
+    expect(judgingShownPin($scene->seat()->assignmentId))->toBe('');
+    $component->assertActionNotMounted('credentialModal');
     expect(JudgeAssignment::query()->count())->toBe(1);
 
     judgingJudgesManager($scene)->callAction(TestAction::make('assignJudge')->table(), ['handle' => null, 'name' => null, 'affiliation' => null])->assertHasFormErrors(['handle' => 'required']);
@@ -165,7 +168,7 @@ it('resets a pin, shows the new one once and revokes the open session of the jud
 
     $component = judgingJudgesManager($scene)->callAction(TestAction::make('resetPin')->table($assignment));
 
-    $pin = judgingShownPin($component);
+    $pin = judgingShownPin($seat->assignmentId);
 
     expect($pin)->toMatch('/^\d{6}$/');
     $component->assertMountedActionModalSee([$pin, $seat->handle, 'Sign-in works until 15 Dec 2026, 12:00 AM.']);
@@ -265,4 +268,69 @@ it('keeps the pin out of the page when it is not shown', function (): void {
     actingAs(JudgingPageUsers::with('organizer'));
 
     judgingJudgesManager($scene)->assertDontSee($scene->seat()->pin);
+});
+
+it('lets the organizer reopen the pin card for 30 minutes and then reads expired', function (): void {
+    $scene = JudgingWorld::scene(judges: 1);
+    $assignment = JudgeAssignment::query()->findOrFail($scene->seat()->assignmentId);
+    actingAs(JudgingPageUsers::with('organizer'));
+
+    $component = judgingJudgesManager($scene)->callAction(TestAction::make('resetPin')->table($assignment));
+    $pin = judgingShownPin($assignment->id);
+    $component->unmountAction();
+
+    judgingJudgesManager($scene)
+        ->mountAction(TestAction::make('showCredential')->table($assignment))
+        ->assertMountedActionModalSee([$pin, $scene->seat()->handle, 'Expires at 14 Dec 2026, 02:30 PM']);
+
+    expect(AuditRows::count('credential.viewed'))->toBe(2);
+
+    JudgingWorld::freezeClock('2026-12-14 06:30:00');
+
+    $expired = judgingJudgesManager($scene)->mountAction(TestAction::make('showCredential')->table($assignment));
+    $expired->assertMountedActionModalSee(CredentialCard::EXPIRED);
+    $expired->assertMountedActionModalDontSee($pin);
+});
+
+it('refuses the pin to another organizer through a forged call and records the refusal', function (): void {
+    $scene = JudgingWorld::scene(judges: 1);
+    $assignmentId = $scene->seat()->assignmentId;
+    $issued = resolve(ResetJudgePinAction::class)->execute(JudgingPageUsers::with('organizer')->toActorData(), $assignmentId);
+    actingAs(JudgingPageUsers::with('organizer'));
+
+    $component = judgingJudgesManager($scene);
+    $component->call('mountAction', 'showCredential', [], ['table' => true, 'recordKey' => (string) $assignmentId]);
+
+    $component->assertMountedActionModalSee(CredentialCard::EXPIRED);
+    $component->assertMountedActionModalDontSee($issued->pin);
+
+    expect(AuditRows::count('auth.denied'))->toBe(1);
+    expect(AuditRows::count('credential.viewed'))->toBe(0);
+});
+
+it('hides the pin during a View as session and refuses a forged card', function (): void {
+    $scene = JudgingWorld::scene(judges: 1);
+    $assignment = JudgeAssignment::query()->findOrFail($scene->seat()->assignmentId);
+    $organizer = JudgingPageUsers::with('organizer');
+    $issued = resolve(ResetJudgePinAction::class)->execute($organizer->toActorData(), $assignment->id);
+    $superAdmin = JudgingWorld::user(Role::SuperAdmin);
+    app()->instance(ImpersonationContext::class, new readonly class((int) $superAdmin->id) implements ImpersonationContext
+    {
+        public function __construct(private int $id) {}
+
+        public function impersonatorId(): int
+        {
+            return $this->id;
+        }
+    });
+    actingAs($organizer);
+
+    judgingJudgesManager($scene)->assertActionHidden(TestAction::make('showCredential')->table($assignment));
+
+    Livewire::test(CredentialCard::class, ['kind' => CredentialKey::PIN, 'ids' => [$assignment->id]])
+        ->assertSee(CredentialCard::EXPIRED)
+        ->assertDontSee($issued->pin);
+
+    expect(DB::table('audit_log')->where('action', 'auth.denied')->pluck('impersonator_id')->all())->toBe([$superAdmin->id]);
+    expect(AuditRows::count('credential.viewed'))->toBe(0);
 });

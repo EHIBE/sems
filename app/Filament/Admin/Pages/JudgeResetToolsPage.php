@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Admin\Pages;
 
+use App\Features\Accounts\DTOs\CredentialKey;
 use App\Features\Judging\Actions\ResetJudgePinAction;
 use App\Features\Judging\Actions\UnlockJudgeAccountAction;
 use App\Features\Judging\DTOs\JudgeDirectoryRow;
@@ -11,7 +12,7 @@ use App\Features\Judging\Models\JudgingSetup;
 use App\Features\Judging\Support\DisplayTime;
 use App\Features\Judging\Support\JudgeDirectory;
 use App\Filament\Components\Concerns\PanelActor;
-use App\Filament\Components\Infolists\PinCard;
+use App\Filament\Components\Infolists\CredentialModal;
 use App\Filament\Components\Labels\JudgeSeatStatus;
 use App\Filament\Components\Notification\DetailedActionFeedback;
 use App\Filament\Components\Panel\PanelNavigationGroup;
@@ -112,7 +113,7 @@ final class JudgeResetToolsPage extends Page implements HasTable
                     ->tooltip('Wrong PINs from any device count. Five in a row lock the judge out for 15 minutes. Unlock it here or reset the PIN.'),
             ])
             ->poll('5s')
-            ->recordActions([$this->resetPinAction(), $this->unlockAccountAction()])
+            ->recordActions([$this->showCredentialAction(), $this->resetPinAction(), $this->unlockAccountAction()])
             ->paginated([25, 50, 100])
             ->defaultPaginationPageOption(25)
             ->emptyStateIcon(Heroicon::OutlinedKey)
@@ -120,9 +121,18 @@ final class JudgeResetToolsPage extends Page implements HasTable
             ->emptyStateDescription('A judge appears here once '.BrandingLabel::organizer().' assigns the judge to a judged event of the current edition.');
     }
 
-    public function pinCardAction(): Action
+    public function credentialModalAction(): Action
     {
-        return PinCard::action();
+        return CredentialModal::action();
+    }
+
+    private function showCredentialAction(): Action
+    {
+        return CredentialModal::showAction(
+            CredentialKey::PIN,
+            fn (mixed $record): int => $this->idOf($record, 'assignment_id'),
+            fn (mixed $record): bool => self::canAccess() && $this->flag($record, 'is_active') && PanelActor::current()->impersonatorId === null,
+        );
     }
 
     private function resetPinAction(): Action
@@ -134,7 +144,7 @@ final class JudgeResetToolsPage extends Page implements HasTable
             ->visible(fn (mixed $record): bool => self::canAccess() && $this->flag($record, 'is_active'))
             ->requiresConfirmation()
             ->modalHeading(fn (mixed $record): string => 'Reset the PIN of '.$this->labelOf($record))
-            ->modalDescription('A new PIN is created and shown once. The old PIN stops working at once and the open session of this judge for this event ends.')
+            ->modalDescription('A new PIN is created and can be reopened for 30 minutes. The old PIN stops working at once and the open session of this judge for this event ends.')
             ->action(function (mixed $record, ResetJudgePinAction $reset): void {
                 try {
                     $issued = $reset->execute(PanelActor::current(), $this->idOf($record, 'assignment_id'));
@@ -142,7 +152,9 @@ final class JudgeResetToolsPage extends Page implements HasTable
                     DetailedActionFeedback::halt($problemException);
                 }
 
-                $this->replaceMountedAction(PinCard::NAME, PinCard::arguments($issued));
+                Notification::make()->success()->title("PIN issued for {$issued->handle}.")->send();
+
+                $this->replaceMountedAction(CredentialModal::NAME, CredentialModal::arguments(CredentialKey::PIN, [$issued->assignmentId]));
             });
     }
 

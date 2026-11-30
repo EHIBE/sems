@@ -42,6 +42,7 @@ final class UserTable
                 DeactivateAccountTableAction::make(),
                 ReactivateAccountTableAction::make(),
                 ResetPasswordTableAction::make(),
+                ResetPasswordTableAction::showCredential(),
             ]);
     }
 }

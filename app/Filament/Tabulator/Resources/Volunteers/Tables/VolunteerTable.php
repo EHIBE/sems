@@ -41,6 +41,7 @@ final class VolunteerTable
                 DeactivateAccountTableAction::make(),
                 ReactivateAccountTableAction::make(),
                 ResetPasswordTableAction::make(),
+                ResetPasswordTableAction::showCredential(),
             ]);
     }
 }

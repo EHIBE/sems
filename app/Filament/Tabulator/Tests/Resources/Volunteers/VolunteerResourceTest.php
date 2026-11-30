@@ -10,6 +10,7 @@ use App\Filament\Tabulator\Resources\Volunteers\Pages\ListVolunteers;
 use App\Filament\Tabulator\Resources\Volunteers\VolunteerResource;
 use App\Shared\Authorization\Role;
 use Filament\Actions\Exceptions\ActionNotResolvableException;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
 
@@ -78,20 +79,26 @@ it('creates a volunteer through the action and shows the password once', functio
     $officer = Support::userWithRole(Role::Tabulator);
     actingAs($officer);
 
-    Livewire::test(CreateVolunteer::class)
+    $create = Livewire::test(CreateVolunteer::class)
         ->fillForm(['name' => 'Vic Reyes', 'username' => 'vic.reyes'])
         ->call('create')
         ->assertHasNoFormErrors();
 
     $volunteer = User::query()->where('username', 'vic.reyes')->firstOrFail();
     $notification = Support::lastNotification();
+    $password = Support::vaultedPassword($volunteer);
+
+    $create->assertRedirect(VolunteerResource::getUrl('index', ['tableAction' => 'showCredential', 'tableActionRecord' => $volunteer->id]));
+    Livewire::test(ListVolunteers::class)
+        ->mountAction(TestAction::make('showCredential')->table($volunteer))
+        ->assertMountedActionModalSee([$password, 'Username: vic.reyes']);
 
     expect($volunteer->role)->toBe(Role::Volunteer)
         ->and($volunteer->email)->toBeNull()
         ->and($volunteer->must_change_password)->toBeTrue()
-        ->and($notification['title'] ?? null)->toBe('Volunteer account created')
-        ->and($notification['duration'] ?? null)->toBe('persistent')
-        ->and(Support::passwordMatches($volunteer, Support::notifiedPassword()))->toBeTrue()
+        ->and($notification['title'] ?? null)->toBe('Volunteer account created for vic.reyes.')
+        ->and(json_encode($notification))->not->toContain($password)
+        ->and(Support::passwordMatches($volunteer, $password))->toBeTrue()
         ->and(Support::audit('account.created')[0]['actor_id'])->toBe($officer->id);
 });
 
@@ -183,13 +190,17 @@ it('resets a volunteer password from the table and shows the new password once',
     $volunteer = User::factory()->volunteer()->create();
     Support::token($volunteer);
 
-    Livewire::test(ListVolunteers::class)->callTableAction('resetPassword', $volunteer);
+    $component = Livewire::test(ListVolunteers::class)->callTableAction('resetPassword', $volunteer);
 
     $notification = Support::lastNotification();
+    $password = Support::vaultedPassword($volunteer);
 
-    expect($notification['title'] ?? null)->toBe('Password reset')
-        ->and($notification['duration'] ?? null)->toBe('persistent')
-        ->and(Support::passwordMatches($volunteer, Support::notifiedPassword()))->toBeTrue()
+    $component->assertMountedActionModalSee([$password, 'Username: '.$volunteer->username]);
+
+    expect($notification['title'] ?? null)->toBe('Password reset for '.$volunteer->username.'.')
+        ->and(json_encode($notification))->not->toContain($password)
+        ->and(json_encode($component->get('mountedActions')))->not->toContain($password)
+        ->and(Support::passwordMatches($volunteer, $password))->toBeTrue()
         ->and($volunteer->refresh()->tokens()->count())->toBe(0)
         ->and($volunteer->must_change_password)->toBeTrue();
 });
