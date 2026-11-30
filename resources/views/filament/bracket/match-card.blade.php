@@ -2,6 +2,10 @@
     $sides = [1 => $match->first, 2 => $match->second];
     $schedule = $this->scheduleOf($match->roundId);
     $canPick = $this->canPick($match);
+    $cardActions = array_filter(
+        [($this->editMatchAction)(['round' => $match->roundId]), ($this->reviewResultAction)(['round' => $match->roundId])],
+        static fn (\Filament\Actions\Action $action): bool => $action->isVisible(),
+    );
 @endphp
 
 <article
@@ -26,6 +30,7 @@
                 $entry = $this->entryOf($side->entryId);
                 $swatch = $this->swatchOf($side->entryId);
                 $isPickable = $canPick && $entry !== null;
+                $swapAction = ($this->swapTeamAction)(['round' => $match->roundId, 'side' => $number]);
             @endphp
 
             <li class="flex items-center gap-2" data-side="{{ $number }}" @if ($side->isWinner) data-winner @endif>
@@ -45,8 +50,8 @@
                     </div>
                 @endif
 
-                @if ($entry !== null)
-                    {{ ($this->swapTeamAction)(['round' => $match->roundId, 'side' => $number]) }}
+                @if ($swapAction->isVisible())
+                    {{ $swapAction }}
                 @endif
             </li>
         @endforeach
@@ -63,8 +68,11 @@
         </p>
     @endif
 
-    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-        {{ ($this->editMatchAction)(['round' => $match->roundId]) }}
-        {{ ($this->reviewResultAction)(['round' => $match->roundId]) }}
-    </div>
+    @if ($cardActions !== [])
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            @foreach ($cardActions as $cardAction)
+                {{ $cardAction }}
+            @endforeach
+        </div>
+    @endif
 </article>
