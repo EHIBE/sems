@@ -26,6 +26,7 @@ use App\Features\Scoring\Models\Round;
 use App\Features\Scoring\Policies\RoundAccess;
 use App\Features\Settings\Enums\SettingGroup;
 use App\Features\Settings\Models\Setting;
+use App\Features\Standings\Models\DeductionReport;
 use App\Features\Standings\Models\StandingSnapshot;
 use App\Features\Submissions\Models\Attachment;
 use App\Features\Submissions\Models\ForfeitReport;
@@ -322,6 +323,16 @@ final class AccessMatrix
                 'standings.assign_award_winner',
                 ['tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('assignAwardWinner', StandingSnapshot::class),
+            ),
+            MatrixRow::ability(
+                'standings.report_deduction',
+                ['organizer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('create', DeductionReport::class),
+            ),
+            MatrixRow::ability(
+                'standings.view_deduction_reports',
+                ['admin', 'organizer', 'tabulator'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('viewAny', DeductionReport::class),
             ),
             MatrixRow::ability(
                 'standings.view',

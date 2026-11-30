@@ -23,6 +23,10 @@ final readonly class StandingsAccess
 
     public const string ASSIGN_AWARD_WINNER_ABILITY = 'standings.assign_award_winner';
 
+    public const string REPORT_DEDUCTION_ABILITY = 'standings.report_deduction';
+
+    public const string VIEW_DEDUCTION_REPORTS_ABILITY = 'standings.view_deduction_reports';
+
     public function data(Actor|ActorData $actor): ActorData
     {
         return $actor instanceof Actor ? $actor->toActorData() : $actor;
@@ -61,5 +65,15 @@ final readonly class StandingsAccess
     public function canAssignAwardWinners(ActorData $actor): bool
     {
         return $actor->hasRole(Role::Tabulator);
+    }
+
+    public function canReportDeductions(ActorData $actor): bool
+    {
+        return $actor->hasRole(Role::Organizer);
+    }
+
+    public function canViewDeductionReports(ActorData $actor): bool
+    {
+        return $actor->hasRole(Role::Admin, Role::Organizer, Role::Tabulator);
     }
 }

@@ -7,6 +7,7 @@ namespace App\Features\Standings\Support;
 use App\Features\Editions\Contracts\CurrentEdition;
 use App\Features\Editions\DTOs\EditionData;
 use App\Features\Standings\Exceptions\ForbiddenException;
+use App\Features\Standings\Models\DeductionReport;
 use App\Features\Standings\Models\StandingSnapshot;
 use App\Features\Standings\Policies\StandingsAccess;
 use App\Shared\Audit\AuditAction;
@@ -88,6 +89,44 @@ final readonly class StandingsAuthorizer
         $this->deny($actor, StandingsAccess::ASSIGN_AWARD_WINNER_ABILITY, $editionId, AuditSubject::AwardWinner);
 
         throw ForbiddenException::forAwardWinner();
+    }
+
+    public function authorizeDeductionReport(ActorData $actor, int $editionId): void
+    {
+        if ($this->gate->forUser($actor)->allows('create', DeductionReport::class)) {
+            return;
+        }
+
+        $this->deny($actor, StandingsAccess::REPORT_DEDUCTION_ABILITY, $editionId, AuditSubject::DeductionReport);
+
+        throw ForbiddenException::forDeductionReport();
+    }
+
+    public function authorizeDeductionReview(ActorData $actor, int $editionId): void
+    {
+        if ($this->gate->forUser($actor)->allows('review', DeductionReport::class)) {
+            return;
+        }
+
+        $this->deny($actor, StandingsAccess::DELIBERATE_ABILITY, $editionId, AuditSubject::DeductionReport);
+
+        throw ForbiddenException::forDeliberation();
+    }
+
+    public function authorizeDeductionReportView(ActorData $actor): void
+    {
+        if ($this->gate->forUser($actor)->allows('viewAny', DeductionReport::class)) {
+            return;
+        }
+
+        $this->audit->execute(new AuditEntryData(
+            action: AuditAction::AuthDenied,
+            actor: $actor,
+            subject: AuditSubject::DeductionReport,
+            reason: StandingsAccess::VIEW_DEDUCTION_REPORTS_ABILITY,
+        ));
+
+        throw ForbiddenException::forDeductionReportView();
     }
 
     private function deny(ActorData $actor, string $ability, int $editionId, AuditSubject $subject = AuditSubject::Standing): void
