@@ -4,7 +4,7 @@
 |---|---|
 | Topic | Screens, navigation, design tokens, wireframes and accessibility for the three surfaces that people touch: panels, PWAs and the public page |
 | Answers | Which screens exist and for whom. Which colours, fonts and spacing apply. How team colours stay readable. What the key screens look like. What accessibility is required |
-| Owns IDs | Screens `SC-*` (to SC-PUB-04, SC-SSG-16, SC-COA-10 and SC-TVP-04), rules `UX-01` to `UX-06` |
+| Owns IDs | Screens `SC-*` (to SC-PUB-04, SC-SSG-18, SC-COA-12, SC-TVP-05 and SC-ALL-01), rules `UX-01` to `UX-06` |
 | Decisions | D16, D18, D48, D51, D63, D155, D156 in [26-decisions.md](26-decisions.md). Open: OI-23 (official colours), OI-51 (logo permission), OI-89 (logo clear space, minimum size and misuse), OI-90 (empty privacy notice) |
 | Related | [14-public-ranking.md](14-public-ranking.md), [02-functional-requirements.md](02-functional-requirements.md), [03-non-functional-requirements.md](03-non-functional-requirements.md), [../DESIGN.md](../DESIGN.md) (design system record), [../PRODUCT.md](../PRODUCT.md) (product record for design work) |
 | Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01, and the overall scoring screens added on 2026-11-02 (SEMS-18). Panel paths, panel code paths, the Branding page and branded labels, logos and accents as of 2026-11-09 (SEMS-33, D55, D58). The PWA laptop layout as of 2026-11-10 (SEMS-35, D60). Volunteer screens in the tabulator panel and the navy volunteer accent as of 2026-11-12 (SEMS-44, D63). The public schedule page (SC-PUB-03) as of 2026-11-12 (SEMS-45, D64). The final deliberation widget and the deduction controls of the consolidation board as of 2026-11-15 (SEMS-51, D79 to D86). The Additions page, the board Additions row and the standings Additions column as of 2026-11-18 (SEMS-52, D87 to D96). The View as action and banner, the wrong panel page and the styled error pages updated 2026-11-22 in SEMS-57 (D111 to D113). The empty responsive pass table added 2026-11-25 in SEMS-58 (OI-209). The round form, the volunteer round cards and match form, and the volunteer View page added 2026-11-28 in SEMS-67 (D133 to D137). The competition format on the event form, the organizer event View page, the Rounds tabs, the bracket pages and the infolist pass added 2026-11-30 in SEMS-70 (D148 to D156). History in [30-change-log.md](30-change-log.md) sections L, N, W, AM and AP |
@@ -64,6 +64,8 @@ One domain removes CORS problems and lets cookie sessions and tokens coexist.
 | SC-SSG-14 | SSG | Awards (SEMS-69): the awards of the current edition with event, title, points and winner status (No winner yet, Assigned with the winner's name, Archived), create and edit (event, title, points), and delete or archive | SSG | M |
 | SC-SSG-15 | SSG | Event View page (SEMS-70): the event detail and a Rounds relation manager that creates, edits and deletes rounds through the round Actions (D155) | SSG | M |
 | SC-SSG-16 | SSG | Event bracket page (SEMS-70, `/organizer/events/{record}/bracket`): the diagram of the event's format with build, rebuild and remove, preview, what if, edit match and swap team (D155) | SSG | M |
+| SC-SSG-17 | SSG | Pageant event (SEMS-71): the event form's "Pageant (has segments)" toggle and Visibility section ("Open to the public", "Release results on the public page", the release delay shown only when releasing), and on the pageant View page a full-width Segments relation manager (segment, weight with total, schedule, judges, volunteers, result state) with Edit segments (a repeater prefilled with the 2026 COA weights and a running total) and Copy judges (one credential card with every new PIN), plus the Pageant breakdown of approved results (D158, D162, D164) | SSG | M |
+| SC-SSG-18 | SSG | View round (SEMS-71): every Rounds table shows a Matchup column instead of Kind and Format, and a read-only View round slide-over on the event View page and the Rounds resource (D165) | SSG | M |
 | SC-COA-01 | COA | Verification queue | COA | M |
 | SC-COA-02 | COA | Result review (photo side by side, actions) | COA | M |
 | SC-COA-03 | COA | Standings (official and projected, tie flags) | COA | M |
@@ -71,6 +73,8 @@ One domain removes CORS problems and lets cookie sessions and tokens coexist.
 | SC-COA-08 | COA | Consolidation board (SEMS-50): every scored event, its status, each team's place and points, category totals and the overall standing. Since SEMS-51 also the final deliberation and its deductions, and since SEMS-69 the award winners | COA | M |
 | SC-COA-09 | COA | Additions (SEMS-52): special awards and daily rankings that add to the team total only, with record, record ranking, remove and export. Since SEMS-69 an Award winner column, and award-linked additions are read-only | COA | M |
 | SC-COA-10 | COA | Event bracket page (SEMS-70, `/tabulator/events/{record}/bracket`), read only, with "Review result" from a match card, and the read-only Rounds tab of the event View page (D155) | COA | M |
+| SC-COA-11 | COA | Pageant monitor (SEMS-71, `/tabulator/pageant-monitor`, Results group): a tab per pageant, refreshed every 5 seconds, with the weights total, segments approved, the crown status (Provisional, Ready for COA review, Approved), each segment's newest result state, version and time, judges locked and an Open review link, and the provisional crown with each segment's weighted points and the total at three decimals (D164) | COA | M |
+| SC-COA-12 | COA | Pageant on the read-only event View page (SEMS-71): the Segments tab with Copy volunteers, the Pageant breakdown of approved results, and View round on the Rounds tab (D162, D164, D165) | COA | M |
 | SC-COA-05 | COA | Audit log | COA | M |
 | SC-COA-06 | COA | Champion certification | COA | R2 |
 | SC-COA-07 | COA | Reports: an **Export** action on each exportable table, no separate screen (SEMS-53) | COA, SSG, TVP | Built |
@@ -78,6 +82,8 @@ One domain removes CORS problems and lets cookie sessions and tokens coexist.
 | SC-TVP-02 | TVP | Result detail with copy summary | TVP | M |
 | SC-TVP-03 | TVP | Projected standings | TVP | M |
 | SC-TVP-04 | TVP | Event bracket page (SEMS-70, `/publication/events/{record}/bracket`), read only, and the read-only Rounds tab of the event View page (D155) | TVP | M |
+| SC-TVP-05 | TVP | Pageant on the read-only event View page (SEMS-71): the Segments tab and the Pageant breakdown of approved results only, and View round without unreleased scores (D164, D165) | TVP | M |
+| SC-ALL-01 | Admin, SSG, COA | Credential modal (SEMS-71): opens on every password or PIN issue with the username or handle, the value and a copy button, the expiry in Manila time and a countdown, Print for PINs; "Show credential" on the Users, Volunteers and Judges tables and the Judge reset tools page reopens it for 30 minutes, then it reads "Expired. Reset again to issue a new one." A short toast confirms the issue without the value (D166) | Admin, SSG, COA | M |
 | SC-VOL-01 | Volunteer | Login | Volunteer | M |
 | SC-VOL-02 | Volunteer | Home (Today, Upcoming, Finished), with one card per assigned round since SEMS-67 | Volunteer | M |
 | SC-VOL-03 | Volunteer | Event detail (only the assigned scopes since SEMS-67) | Volunteer | M |
@@ -240,7 +246,7 @@ As built on branch `feature/SEMS-70-revamp-competition`, 2026-11-30. The rules a
 | Bracket layout | Columns per round in a box that scrolls sideways (`sems-bracket-scroll`, keyboard focusable, labelled "scroll sideways for later rounds"), with CSS connector lines. States are text and icons, never colour alone. The head to head matrix and league table scroll inside their own box on a phone |
 | Standings Breakdown (SC-COA-03, SC-TVP-03, the SSG Standings page) | An infolist (`StandingsBreakdown`) with the same facts as before, in sections: Summary (team, rank, overall score, total), By category (weight, points, category score, adds), By event (result, medal, points, and Deducted and Counted when a deduction applies) and Additions by day. Team and event names are escaped |
 | Rebuilt as infolists, same facts | The consolidation board modals (`ConsolidationPage`), the deliberation actions (`DeliberationActions`), the judging progress pages (`JudgingProgressPageBase`, through `FactList`), the COA review page summary, ranking and history (`ReviewPage`), the admin Health readings and the Backup queue (`HealthPage`, `BackupPage`) |
-| Left alone | `OverallScoringPage` and `TieBreakRulesPage` (hints only), `ResultsByStateChart` (already escaped), `PinCard` (not changed, OI-252) |
+| Left alone | `OverallScoringPage` and `TieBreakRulesPage` (hints only), `ResultsByStateChart` (already escaped), `PinCard` (not changed, OI-252; replaced by the credential modal in SEMS-71) |
 
 Not checked by hand: the pages in a browser and at phone widths (OI-249).
 
