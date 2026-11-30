@@ -13,7 +13,6 @@ final class CategorySeeder extends Seeder
         ['slug' => 'sports', 'name' => 'Sports', 'color_token' => 'green', 'sort' => 1],
         ['slug' => 'academic', 'name' => 'Academic', 'color_token' => 'blue', 'sort' => 2],
         ['slug' => 'socio-cultural', 'name' => 'Socio-Cultural', 'color_token' => 'pink', 'sort' => 3],
-        ['slug' => 'hiyas', 'name' => 'Hiyas', 'color_token' => 'red', 'sort' => 4],
         ['slug' => 'partner-clubs', 'name' => 'Partner Clubs', 'color_token' => 'orange', 'sort' => 5],
     ];
 
