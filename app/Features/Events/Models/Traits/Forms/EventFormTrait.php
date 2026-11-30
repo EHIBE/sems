@@ -15,6 +15,9 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Text;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Support\Icons\Heroicon;
 
 trait EventFormTrait
@@ -48,6 +51,21 @@ trait EventFormTrait
                         ->prefixIcon(Heroicon::OutlinedTrophy)
                         ->placeholder('For example, Basketball Men')
                         ->columnSpan(['default' => 2, 'md' => 1]),
+                    Toggle::make('is_pageant')
+                        ->label('Pageant (has segments)')
+                        ->default(false)
+                        ->live()
+                        ->afterStateUpdated(function (bool $state, Set $set): void {
+                            if ($state) {
+                                $set('is_judged', false);
+                                $set('competition_format', CompetitionFormat::FinalRankingOnly->value);
+                            }
+                        })
+                        ->hidden(fn (?Event $record): bool => self::isSegmentRecord($record))
+                        ->disabled(fn (?Event $record, EventResultGuard $results): bool => self::isPolicyLocked($record) || self::hasResults($record, $results) || self::hasSegments($record))
+                        ->dehydrated()
+                        ->helperText(fn (?Event $record): string => self::lockedHint($record) ?? (self::hasSegments($record) ? 'Remove the segments first to turn this off.' : "A pageant is one event made of weighted segments, such as Hiyas ng NDDU. Each segment is judged and approved on its own, and only the pageant's final ranking counts toward the standings."))
+                        ->columnSpanFull(),
                 ]),
             Section::make('Competition format')
                 ->columnSpanFull()
@@ -59,9 +77,9 @@ trait EventFormTrait
                         ->options(CompetitionFormat::class)
                         ->default(CompetitionFormat::FinalRankingOnly->value)
                         ->required()
-                        ->disabled(fn (?Event $record, EventResultGuard $results): bool => self::isPolicyLocked($record) || self::hasResults($record, $results))
+                        ->disabled(fn (?Event $record, EventResultGuard $results, Get $get): bool => self::isPolicyLocked($record) || self::hasResults($record, $results) || self::isSegmentRecord($record) || $get('is_pageant') === true)
                         ->dehydrated()
-                        ->helperText(fn (?Event $record, EventResultGuard $results): string => self::lockedHint($record) ?? (self::hasResults($record, $results) ? 'Locked: this event already has results.' : 'A judged event always uses Final ranking only. For the other formats, build the rounds on the Bracket page.')),
+                        ->helperText(fn (?Event $record, EventResultGuard $results, Get $get): string => self::lockedHint($record) ?? (self::hasResults($record, $results) ? 'Locked: this event already has results.' : ($get('is_pageant') === true ? 'A pageant is not judged itself. Its segments are judged and always use Final ranking only.' : 'A judged event always uses Final ranking only. For the other formats, build the rounds on the Bracket page.'))),
                 ]),
             Section::make('Scoring policy')
                 ->columnSpanFull()
@@ -72,16 +90,16 @@ trait EventFormTrait
                     Toggle::make('is_scored')
                         ->label('Scored')
                         ->default(true)
-                        ->disabled(fn (?Event $record): bool => self::isPolicyLocked($record))
+                        ->disabled(fn (?Event $record): bool => self::isPolicyLocked($record) || self::isSegmentRecord($record))
                         ->dehydrated()
-                        ->helperText('Scored events add points to the standings.')
+                        ->helperText(fn (?Event $record): string => self::isSegmentRecord($record) ? 'A segment is always scored. Only its pageant adds points to the standings.' : 'Scored events add points to the standings.')
                         ->columnSpan(['default' => 2, 'md' => 1]),
                     Toggle::make('is_judged')
                         ->label('Judged')
                         ->default(false)
-                        ->disabled(fn (?Event $record, EventResultGuard $results): bool => self::isPolicyLocked($record) || self::hasResults($record, $results))
+                        ->disabled(fn (?Event $record, EventResultGuard $results, Get $get): bool => self::isPolicyLocked($record) || self::hasResults($record, $results) || self::isSegmentRecord($record) || $get('is_pageant') === true)
                         ->dehydrated()
-                        ->helperText(fn (?Event $record, EventResultGuard $results): string => self::lockedHint($record) ?? (self::hasResults($record, $results) ? 'Locked: this event already has results.' : 'Judged events collect scores from judges.'))
+                        ->helperText(fn (?Event $record, EventResultGuard $results, Get $get): string => self::lockedHint($record) ?? (self::hasResults($record, $results) ? 'Locked: this event already has results.' : ($get('is_pageant') === true ? 'A pageant is not judged itself. Its segments are.' : (self::isSegmentRecord($record) ? 'A segment is always judged.' : 'Judged events collect scores from judges.'))))
                         ->columnSpan(['default' => 2, 'md' => 1]),
                     Select::make('scoring_format')
                         ->label('Scoring format')
@@ -128,12 +146,36 @@ trait EventFormTrait
                         ->helperText(fn (?Event $record): ?string => self::lockedHint($record))
                         ->columnSpan(['default' => 2, 'md' => 1]),
                 ]),
+            Section::make('Visibility')
+                ->columnSpanFull()
+                ->description('Whether the public schedule shows this event as open, and whether its results ever reach the public page.')
+                ->icon(Heroicon::OutlinedEye)
+                ->columns(2)
+                ->schema([
+                    Toggle::make('is_open_to_public')
+                        ->label('Open to the public')
+                        ->default(true)
+                        ->dehydrated()
+                        ->helperText('When off, the public schedule shows this event as Closed to the public.')
+                        ->columnSpan(['default' => 2, 'md' => 1]),
+                    Toggle::make('releases_results')
+                        ->label('Release results on the public page')
+                        ->default(true)
+                        ->live()
+                        ->hidden(fn (?Event $record): bool => self::isSegmentRecord($record))
+                        ->dehydrated()
+                        ->helperText('When off, the results are never shown on the public site. The points still count toward the standings.')
+                        ->columnSpan(['default' => 2, 'md' => 1]),
+                ]),
             Section::make('Release')
                 ->columnSpanFull()
                 ->description('When approved results of this event reach the public page.')
                 ->icon(Heroicon::OutlinedClock)
                 ->columns(2)
                 ->schema([
+                    Text::make(fn (?Event $record): string => self::isSegmentRecord($record) ? 'A segment is never released on its own. Only the final ranking of its pageant is released.' : 'The results of this event are never released on the public page.')
+                        ->visible(fn (?Event $record, Get $get): bool => self::isSegmentRecord($record) || $get('releases_results') === false)
+                        ->columnSpanFull(),
                     TextInput::make('release_delay_override')
                         ->label('Release delay override')
                         ->numeric()
@@ -142,10 +184,21 @@ trait EventFormTrait
                         ->maxValue(65535)
                         ->suffix('minutes')
                         ->placeholder('Edition default')
+                        ->visible(fn (?Event $record, Get $get): bool => ! self::isSegmentRecord($record) && $get('releases_results') !== false)
                         ->helperText('Leave empty to use the delay of the edition.')
                         ->columnSpanFull(),
                 ]),
         ];
+    }
+
+    private static function isSegmentRecord(?Event $record): bool
+    {
+        return $record instanceof Event && $record->isSegment();
+    }
+
+    private static function hasSegments(?Event $record): bool
+    {
+        return $record instanceof Event && $record->is_pageant && $record->segments()->exists();
     }
 
     private static function isPolicyLocked(?Event $record): bool
