@@ -6,6 +6,7 @@ namespace App\Features\Standings\Models;
 
 use App\Features\Standings\Enums\DeductionReportStatus;
 use App\Shared\Core\Exceptions\ImmutableRecordException;
+use Carbon\CarbonImmutable;
 use Database\Factories\DeductionReportFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -15,7 +16,22 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
+ * @property int $id
+ * @property int $edition_id
+ * @property int $event_id
+ * @property int $team_id
+ * @property int|null $round_id
+ * @property int $points_tenths
+ * @property string $guideline_article
+ * @property string $note
+ * @property CarbonImmutable $occurred_at
  * @property DeductionReportStatus $status
+ * @property int $filed_by
+ * @property int|null $reviewed_by
+ * @property CarbonImmutable|null $reviewed_at
+ * @property string|null $review_reason
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
  * @property-read Deduction|null $activeDeduction
  * @property-read Collection<int, DeductionReportPhoto> $photos
  * @property-read int|null $photos_count

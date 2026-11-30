@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $id
  * @property int $edition_id
  * @property int $deliberation_id
+ * @property int|null $deduction_report_id
  * @property int $event_id
  * @property int $team_id
  * @property int $points_tenths

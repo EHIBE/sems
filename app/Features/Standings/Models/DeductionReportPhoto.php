@@ -5,12 +5,22 @@ declare(strict_types=1);
 namespace App\Features\Standings\Models;
 
 use App\Shared\Core\Exceptions\ImmutableRecordException;
+use Carbon\CarbonImmutable;
 use Database\Factories\DeductionReportPhotoFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
+ * @property int $id
+ * @property int $deduction_report_id
+ * @property string $disk
+ * @property string $path
+ * @property string $mime
+ * @property int $size
+ * @property string $sha256
+ * @property CarbonImmutable $created_at
+ *
  * @method static \Database\Factories\DeductionReportPhotoFactory factory($count = null, $state = [])
  *
  * @mixin \Eloquent
