@@ -67,6 +67,14 @@ final class DeliberationStateException extends ProblemException
         return new self('Deductions exceed the official points of: '.implode('; ', $breaches).'.', ['rule' => 'deductions_exceed_points', 'breaches' => $breaches]);
     }
 
+    /**
+     * @param  list<string>  $reports
+     */
+    public static function pendingDeductionReports(array $reports): self
+    {
+        return new self('Approve or reject every deduction report first. Still pending: '.implode('; ', $reports).'.', ['rule' => 'pending_deduction_reports', 'reports' => $reports]);
+    }
+
     public function problemType(): ProblemType
     {
         return ProblemType::VersionConflict;

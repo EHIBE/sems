@@ -15,6 +15,7 @@ use App\Features\Standings\Models\AwardWinner;
 use App\Features\Standings\Models\Deduction;
 use App\Features\Standings\Models\Deliberation;
 use App\Features\Standings\Policies\StandingsAccess;
+use App\Features\Standings\Support\DeductionReportRules;
 use App\Features\Standings\Support\DeliberationRules;
 use App\Features\Standings\Support\StandingsAuthorizer;
 use App\Shared\Audit\AuditAction;
@@ -32,6 +33,7 @@ final readonly class FinalizeDeliberationAction
     public function __construct(
         private StandingsAuthorizer $authorizer,
         private DeliberationRules $rules,
+        private DeductionReportRules $reports,
         private RecomputeStandingsAction $recompute,
         private AuditRecorder $audit,
         private ConnectionInterface $database,
@@ -62,6 +64,12 @@ final readonly class FinalizeDeliberationAction
         $deliberation = $this->rules->openDeliberation($editionId);
 
         $this->rules->assertEveryEventLocked($editionId);
+
+        $pending = $this->reports->pendingLabels($editionId);
+
+        if ($pending !== []) {
+            throw DeliberationStateException::pendingDeductionReports($pending);
+        }
 
         $breaches = $this->rules->breaches($actor, $deliberation);
 
