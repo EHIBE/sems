@@ -49,6 +49,9 @@ function ssgReportsPanel(): array
     return [$organizer, $event, $team->id];
 }
 
+/**
+ * @param  array<string, mixed>  $attributes
+ */
 function ssgReport(Actor $filer, Event $event, int $teamId, array $attributes = []): DeductionReport
 {
     return DeductionReportFactory::new()->forTeam($event->edition_id, $event->id, $teamId)->createOne(['filed_by' => $filer->toActorData()->id, ...$attributes]);
