@@ -516,7 +516,7 @@ erDiagram
 | `username` | string | no | UK. Login name. Stored lowercase, 3 to 64 characters of `a-z 0-9 . _ -`, enforced by the Accounts Actions. The migration adds the column nullable, fills existing rows with `user{id}`, then makes it `not null` |
 | `email` | string | yes | UK. Relaxed from `not null` by the migration. Required for staff roles by validation. Volunteers have none by default |
 | `email_verified_at` | timestamp | yes | Starter column, unused |
-| `password` | string | no | `hashed` cast. Initial passwords are generated and shown once |
+| `password` | string | no | `hashed` cast. Initial passwords are generated and shown in the credential modal, reopenable for 30 minutes from an encrypted cache entry (D166) |
 | `remember_token` | string | yes | Starter column |
 | `role` | string | no | `Role` enum, exactly one per user (FR-ACC-001). Default `volunteer`. Index. Migration `2026_11_08_181246` moved the stored `jpg_admin`, `ssg_officer`, `coa_member` and `tvp_staff` to `admin`, `organizer`, `tabulator` and `publication` (reversible, D55). A `users.role` column was built, not `spatie/laravel-permission` (OI-56 stays open) |
 | `active` | boolean | no | Default true. Deactivation revokes all tokens and ends sessions (FR-ACC-010) |
@@ -597,6 +597,11 @@ Rules for the overall scoring column and the weights:
 | `scoring_format` | string | no | `ScoringFormat`. How a place becomes points. `round_robin` stays for old rows and is hidden from the form (D148) |
 | `competition_format` | string | no | `CompetitionFormat`, default `final_ranking` for every event (SEMS-70, `2026_11_29_181424`). How teams reach their place: one final ranking, or a round robin or bracket the system builds. A judged event must stay `final_ranking`. Cannot change once the event has a result version or a forfeit report (Action rule, D148). MySQL check `events_competition_format_valid` |
 | `is_scored`, `is_judged` | boolean | no | `is_scored = false` keeps ceremonies and masses on the schedule without result entry (FR-EVT-013) |
+| `is_open_to_public` | boolean | no | Default true. False tags the event "Closed to the public" on the public schedule (SEMS-71, `2026_11_30_100525`, D163) |
+| `releases_results` | boolean | no | Default true. False withholds the approved result for good; it still counts toward the standings (D163) |
+| `is_pageant` | boolean | no | Default false. A pageant has segments and no rounds, sessions or judges of its own (SEMS-71, `2026_11_30_100523`, D158) |
+| `parent_event_id` | bigint | yes | FK `events` (restrict). Set only on a segment; one level, so the parent is a pageant and a segment is never a pageant (MySQL check `events_segment_shape`) |
+| `segment_weight` | decimal(5,2) | yes | Percent, above 0 and at most 100, set only on a segment. The segments of a pageant total exactly 100, checked under a row lock in `SaveSegmentsAction` (D160) |
 | `tie_policy` | string | no | `TiePolicy`, default `average` |
 | `forfeit_policy` | string | no | `ForfeitPolicy`, default `close_gap` |
 | `round_rule` | string | no | `RoundRule`, default `none` |
@@ -760,7 +765,7 @@ The earlier PRD draft stored a `response_hash`. A hash cannot be replayed, so `r
 |---|---|---|---|
 | `judging_setup_id` | bigint | no | FK. UK (`judging_setup_id`, `judge_id`) |
 | `judge_id` | bigint | no | FK `judges` |
-| `pin_hash` | string | no | Hashed with the framework hasher. The PIN is generated, shown once at assignment or reset, and never stored in clear text |
+| `pin_hash` | string | no | Hashed with the framework hasher. The PIN is generated, shown in the credential modal, reopenable for 30 minutes from an encrypted cache entry (D166) at assignment or reset, and never stored in clear text |
 | `pin_issued_at` | timestamp | no | |
 | `removed_at` | timestamp | yes | Organizer removal of a judge who does not show. Audited ([10-judging-rules.md](10-judging-rules.md)) |
 
