@@ -7,10 +7,12 @@ use App\Features\Events\Actions\MarkEventLockedAction;
 use App\Features\Events\Actions\SaveEntriesAction;
 use App\Features\Events\Actions\SaveEventAction;
 use App\Features\Events\Actions\SavePointsTableAction;
+use App\Features\Events\Actions\SaveSessionAction;
 use App\Features\Events\DTOs\EntryInputData;
 use App\Features\Events\DTOs\PointsRowData;
 use App\Features\Events\DTOs\SaveEntriesData;
 use App\Features\Events\DTOs\SavePointsTableData;
+use App\Features\Events\DTOs\SaveSessionData;
 use App\Features\Events\Enums\CompetitionFormat;
 use App\Features\Events\Enums\ScoringFormat;
 use App\Features\Events\Exceptions\InvalidSegmentException;
@@ -19,6 +21,7 @@ use App\Features\Events\Models\EventEntry;
 use App\Features\Events\Tests\Support\EventInputs;
 use App\Features\Events\Tests\Support\EventsTestSupport as Support;
 use App\Shared\Authorization\Role;
+use Carbon\CarbonImmutable;
 use Database\Factories\CategoryFactory;
 use Database\Factories\TeamFactory;
 
@@ -116,4 +119,11 @@ it('refuses a judged or bracket pageant, a pageant segment, and turning off Page
         ->toThrow(InvalidSegmentException::class, 'This event still has segments. Remove them before turning off Pageant.')
         ->and(fn () => $action->execute($organizer, EventInputs::event($edition->id, $category->id, 'Hiyas, Talent', id: $segment->id, format: ScoringFormat::Rubric, judged: true, pageant: true)))
         ->toThrow(InvalidSegmentException::class, 'A segment cannot be a pageant. Segments go one level deep.');
+});
+
+it('refuses a session on a pageant, whose segments carry the schedule', function (): void {
+    $pageant = Event::factory()->pageant()->create();
+
+    expect(fn () => app(SaveSessionAction::class)->execute(Support::actor(Role::Organizer), new SaveSessionData(null, $pageant->id, null, CarbonImmutable::parse('2026-12-14 02:00:00'), null, null, null)))
+        ->toThrow(InvalidSegmentException::class, 'A pageant has no sessions of its own. Schedule its segments instead.');
 });

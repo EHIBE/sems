@@ -25,6 +25,11 @@ final class InvalidRoundException extends ProblemException
         return new self('The event of this round is not part of the current edition.', ['field' => 'event_id', 'event_id' => $eventId]);
     }
 
+    public static function pageantHasNoRounds(): self
+    {
+        return new self('A pageant has no rounds of its own. Add the rounds to its segments.', ['field' => 'event_id']);
+    }
+
     public static function eventCannotChange(): self
     {
         return new self('A round cannot be moved to another event.', ['field' => 'event_id']);

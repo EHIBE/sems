@@ -445,3 +445,13 @@ it('creates a round with any kind even when the event already has results', func
 
     expect($saved->kind)->toBe(RoundKind::Judged);
 });
+
+it('refuses a round on a pageant, whose rounds belong to its segments', function (): void {
+    $user = User::factory()->organizer()->create();
+    ScoringWorld::event(ScoringWorld::catalog(3), 7, [11, 12], editionId: 3, isPageant: true);
+
+    expect(fn () => app(SaveRoundAction::class)->execute($user->toActorData(), RoundInputs::make(name: 'Talent', sequence: 1)))
+        ->toThrow(InvalidRoundException::class, 'A pageant has no rounds of its own. Add the rounds to its segments.');
+
+    expect(AuditLogReader::all())->toBe([]);
+});

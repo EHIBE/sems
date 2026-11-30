@@ -53,6 +53,10 @@ final readonly class SaveRoundAction
 
         $event = $this->currentEdition->currentEvent($input->eventId);
 
+        if ($event->isPageant) {
+            throw InvalidRoundException::pageantHasNoRounds();
+        }
+
         $this->guardFields($input);
         $this->guardEntryOrder($input);
         $this->guardSchedule($input);
