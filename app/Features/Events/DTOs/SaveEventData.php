@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Events\DTOs;
 
+use App\Features\Events\Enums\CompetitionFormat;
 use App\Features\Events\Enums\ForfeitPolicy;
 use App\Features\Events\Enums\RoundRule;
 use App\Features\Events\Enums\ScoringFormat;
@@ -25,6 +26,7 @@ final readonly class SaveEventData
         public ForfeitPolicy $forfeitPolicy,
         public RoundRule $roundRule,
         public ?int $releaseDelayOverride,
+        public CompetitionFormat $competitionFormat = CompetitionFormat::FinalRankingOnly,
     ) {}
 
     /**
@@ -48,7 +50,18 @@ final readonly class SaveEventData
             roundRule: RoundRule::tryFrom(Arr::string($data, 'round_rule'))
                 ?? throw EventValidationException::field('round_rule', 'The round rule is not valid.'),
             releaseDelayOverride: self::wholeNumber($data, 'release_delay_override'),
+            competitionFormat: self::competitionFormat(Arr::get($data, 'competition_format', CompetitionFormat::FinalRankingOnly)),
         );
+    }
+
+    private static function competitionFormat(mixed $value): CompetitionFormat
+    {
+        if ($value instanceof CompetitionFormat) {
+            return $value;
+        }
+
+        return (is_string($value) ? CompetitionFormat::tryFrom($value) : null)
+            ?? throw EventValidationException::field('competition_format', 'The competition format is not valid.');
     }
 
     /**

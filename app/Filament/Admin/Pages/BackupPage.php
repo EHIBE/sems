@@ -20,11 +20,11 @@ use App\Shared\Settings\SettingsReader;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\EmbeddedTable;
 use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Text;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
@@ -87,9 +87,11 @@ final class BackupPage extends Page implements HasTable
                 ->icon(Heroicon::OutlinedCalendarDays)
                 ->description(fn (): string => $this->scheduleText())
                 ->schema([
-                    Text::make(fn (): string => $this->pendingText())
+                    TextEntry::make('pending')
+                        ->label('Backup queue')
+                        ->state(fn (): string => $this->pendingText())
                         ->icon(Heroicon::OutlinedClock)
-                        ->color('gray'),
+                        ->weight(FontWeight::SemiBold),
                 ]),
             EmbeddedTable::make(),
         ]);

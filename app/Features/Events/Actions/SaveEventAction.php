@@ -95,6 +95,10 @@ final readonly class SaveEventAction
             throw EventValidationException::field('release_delay_override', 'The release delay must be between 0 and 65535 minutes.');
         }
 
+        if ($input->isJudged && $input->competitionFormat->isGenerated()) {
+            throw EventValidationException::field('competition_format', 'A judged event ranks its whole field, so its competition format is Final ranking only.');
+        }
+
         if ($input->id === null && ($input->editionId === null || ! $this->editions->find($input->editionId) instanceof EditionData)) {
             throw EventValidationException::field('edition_id', 'The edition does not exist.');
         }
@@ -202,6 +206,10 @@ final readonly class SaveEventAction
             throw EventHasResultsException::forJudgedFlag($event->id);
         }
 
+        if ($event->isDirty('competition_format') && $this->results->hasResults($event->id)) {
+            throw EventHasResultsException::forCompetitionFormat($event->id);
+        }
+
         if (! $event->is_scored && $event->pointsTableRows()->exists()) {
             throw EventValidationException::field('is_scored', 'Clear the points table before marking this event as not scored.');
         }
@@ -231,6 +239,7 @@ final readonly class SaveEventAction
             'category_id' => $input->categoryId,
             'name' => $name,
             'scoring_format' => $input->scoringFormat,
+            'competition_format' => $input->competitionFormat,
             'is_scored' => $input->isScored,
             'is_judged' => $input->isJudged,
             'tie_policy' => $input->tiePolicy,

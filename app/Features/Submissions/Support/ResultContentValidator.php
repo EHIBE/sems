@@ -47,9 +47,10 @@ final readonly class ResultContentValidator
             $errors['photos_expected'] = ['The number of expected photos must be from 0 to '.self::PHOTOS_MAX.'.'];
         }
 
-        $matchEntryIds = $this->matchEntryIds($roundId);
+        $round = $roundId === null ? null : $this->rounds->find($roundId);
+        $matchEntryIds = $this->matchEntryIds($round);
 
-        $errors = [...$errors, ...($matchEntryIds === null ? $this->entryErrors($event, $entries) : $this->matchErrors(array_values($entries), $matchEntryIds))];
+        $errors = [...$errors, ...($matchEntryIds === null || ! $round instanceof RoundData ? $this->entryErrors($event, $entries) : $this->matchErrors(array_values($entries), $matchEntryIds, $round->isElimination()))];
 
         if ($errors !== []) {
             throw InvalidResultException::withErrors($errors);
@@ -59,10 +60,8 @@ final readonly class ResultContentValidator
     /**
      * @return list<int>|null The two entries a match round is played between; null when the scope is not a match
      */
-    private function matchEntryIds(?int $roundId): ?array
+    private function matchEntryIds(?RoundData $round): ?array
     {
-        $round = $roundId === null ? null : $this->rounds->find($roundId);
-
         if (! $round instanceof RoundData || ! $round->isMatch()) {
             return null;
         }
@@ -89,7 +88,7 @@ final readonly class ResultContentValidator
      * @param  list<int>  $matchEntryIds
      * @return array<string, list<string>>
      */
-    private function matchErrors(array $entries, array $matchEntryIds): array
+    private function matchErrors(array $entries, array $matchEntryIds, bool $isElimination): array
     {
         $given = array_map(static fn (ResultEntryData $entry): int => $entry->eventEntryId, $entries);
         sort($given);
@@ -106,7 +105,11 @@ final readonly class ResultContentValidator
             }
         }
 
-        return $this->isValidOutcome($entries[0], $entries[1]) ? [] : ['entries' => ['A match result is a win, a draw or a walkover: rank 1 and 2, both rank 1, or rank 1 against a side that did not play.']];
+        if (! $this->isValidOutcome($entries[0], $entries[1])) {
+            return ['entries' => ['A match result is a win, a draw or a walkover: rank 1 and 2, both rank 1, or rank 1 against a side that did not play.']];
+        }
+
+        return $isElimination && $entries[0]->rank === 1 && $entries[1]->rank === 1 ? ['entries' => ['An elimination match needs a winner. Enter who won, or a walkover.']] : [];
     }
 
     private function isValidOutcome(ResultEntryData $first, ResultEntryData $second): bool

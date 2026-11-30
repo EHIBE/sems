@@ -11,7 +11,9 @@ use App\Features\Verification\Actions\PurgeVerificationAction;
 use App\Features\Verification\Console\CheckQueueAgeCommand;
 use App\Features\Verification\Console\ExpireClaimsCommand;
 use App\Features\Verification\Contracts\PendingReviews;
+use App\Features\Verification\Events\ResultApproved;
 use App\Features\Verification\Listeners\ReleaseClaimOnSupersede;
+use App\Features\Verification\Listeners\SubmitBracketRanking;
 use App\Features\Verification\Models\Decision;
 use App\Features\Verification\Models\Queries\EloquentRejectionReasons;
 use App\Features\Verification\Models\Queries\ReviewQueue;
@@ -38,6 +40,7 @@ final class VerificationFeatureProvider extends ServiceProvider
         $gate->policy(Decision::class, VerificationPolicy::class);
 
         Event::listen(ResultSubmitted::class, ReleaseClaimOnSupersede::class);
+        Event::listen(ResultApproved::class, SubmitBracketRanking::class);
 
         $this->commands([ExpireClaimsCommand::class, CheckQueueAgeCommand::class]);
     }

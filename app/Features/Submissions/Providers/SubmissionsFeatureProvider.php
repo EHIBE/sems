@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Submissions\Providers;
 
 use App\Features\Events\Contracts\EventResultGuard;
+use App\Features\Scoring\Contracts\MatchResults;
 use App\Features\Scoring\Contracts\RoundResults;
 use App\Features\Submissions\Actions\PurgeResultsAction;
 use App\Features\Submissions\Console\PruneIdempotencyKeysCommand;
@@ -18,6 +19,7 @@ use App\Features\Submissions\Models\Attachment;
 use App\Features\Submissions\Models\ForfeitReport;
 use App\Features\Submissions\Models\IdempotencyKey;
 use App\Features\Submissions\Models\Queries\EloquentEventResultGuard;
+use App\Features\Submissions\Models\Queries\EloquentMatchResults;
 use App\Features\Submissions\Models\Queries\EloquentOfficialResults;
 use App\Features\Submissions\Models\Queries\EloquentPendingForfeitReports;
 use App\Features\Submissions\Models\Queries\EloquentReleasableResults;
@@ -55,6 +57,7 @@ final class SubmissionsFeatureProvider extends ServiceProvider
     {
         $this->app->bind(EventResultGuard::class, EloquentEventResultGuard::class);
         $this->app->bind(RoundResults::class, EloquentRoundResults::class);
+        $this->app->bind(MatchResults::class, EloquentMatchResults::class);
 
         $gate->policy(ResultVersion::class, ResultVersionPolicy::class);
         $gate->policy(Attachment::class, AttachmentPolicy::class);

@@ -6,7 +6,7 @@
 | Answers | What a word means here. Which word to use for a domain concept. What an ID prefix stands for |
 | Owns IDs | none |
 | Related | [README.md](README.md), [05-feature-map.md](05-feature-map.md) |
-| Status | Checked 2026-11-01, overall scoring terms added 2026-11-02 (SEMS-18), "Republish" added 2026-11-03 (SEMS-19). Generic role and panel names, team, squad name, super admin and branding added 2026-11-09 (SEMS-33). Organizer, tabulator and volunteer updated 2026-11-12 (SEMS-44, D63). Schedule, Venue and Rescheduled added 2026-11-12 (SEMS-45, D64). Final deliberation, Deduction, Raw points and Adjusted points added 2026-11-15 (SEMS-51). Addition, Special award, Daily ranking, War on Waste, Additions figure and Total added 2026-11-18 (SEMS-52). Impersonate, Impersonator, Target and Wrong panel page added 2026-11-22 (SEMS-57). Event span, Match, Ranked round, Side and Walkover added, and Event, Session, Schedule, Round and Scope updated 2026-11-28 (SEMS-67). Code names, variables and UI copy use these domain terms. History in [30-change-log.md](30-change-log.md) sections L, N, O, R, W and AM |
+| Status | Checked 2026-11-01, overall scoring terms added 2026-11-02 (SEMS-18), "Republish" added 2026-11-03 (SEMS-19). Generic role and panel names, team, squad name, super admin and branding added 2026-11-09 (SEMS-33). Organizer, tabulator and volunteer updated 2026-11-12 (SEMS-44, D63). Schedule, Venue and Rescheduled added 2026-11-12 (SEMS-45, D64). Final deliberation, Deduction, Raw points and Adjusted points added 2026-11-15 (SEMS-51). Addition, Special award, Daily ranking, War on Waste, Additions figure and Total added 2026-11-18 (SEMS-52). Impersonate, Impersonator, Target and Wrong panel page added 2026-11-22 (SEMS-57). Event span, Match, Ranked round, Side and Walkover added, and Event, Session, Schedule, Round and Scope updated 2026-11-28 (SEMS-67). Competition format, Scoring format, Bracket, Seed, Bye, Winners bracket, Losers bracket, Grand final, Reset, Battle for Third, League table, Placings from the bracket and What if added 2026-11-30 (SEMS-70). Code names, variables and UI copy use these domain terms. History in [30-change-log.md](30-change-log.md) sections L, N, O, R, W, AM and AP |
 
 ## Organisations and people
 
@@ -73,6 +73,19 @@ The system names its roles generically (D55). The NDDU deployment labels them wi
 | Ranked round | A round that ranks a field: heats, Swiss, quiz or a judged show |
 | Side | One of the two places of a match: a team of the event, or the winner or loser of an earlier round, read from that round's official result. Unknown until then, shown as "Winner of Round 1" (D133) |
 | Walkover | A match one side did not play: the other side wins, and the absent side is forfeit, no show or disqualified (D135) |
+| Competition format | How teams of an event reach their place: Final ranking only (the default: one final ranking, entered or tabulated), Round robin, Single elimination or Double elimination, which the system builds (D148). Apart from the scoring format |
+| Scoring format | How a place becomes points: rank points (the points table) or rubric (judges score criteria and the totals rank the teams). `round_robin` stays for old rows and is hidden since SEMS-70 (D148) |
+| Bracket | The rounds the system builds from a competition format, drawn on the Bracket page of each staff panel (D148, D155) |
+| Seed | A team's starting place in a bracket, set by SSG on the build step. Seed 1 meets the lowest seed, and seeds 1 and 2 meet only in the final (D149) |
+| Bye | A free pass to the next round for a top seed when the field is not a power of two, or a round without a match in a round robin of an odd number of teams. A bye has no round row (D149) |
+| Winners bracket | In double elimination, the single elimination tree of the teams with no loss yet. A team that loses there drops to the losers bracket |
+| Losers bracket | In double elimination, the bracket of the teams with one loss. A second loss puts a team out. Its champion meets the winners champion in the grand final |
+| Grand final | The double elimination match of the winners champion against the losers champion (D150) |
+| Reset, Grand Final Reset | The second grand final, played only when the losers champion wins the first, because both teams then have one loss. Not needed, and skipped, when the winners champion wins (D150) |
+| Battle for Third | The optional single elimination match between the two semifinal losers for 3rd and 4th place (D150) |
+| League table | The round robin table from approved matches: played, won, drawn, lost, scores, and 3, 1 or 0 points, ordered by points, then the points between the tied teams, score difference and scores for (D151) |
+| Placings from the bracket | The places the bracket or the league table gives once every match is settled, never counted by wins. For a generated format they become the final ranking that COA approves (D151, D152) |
+| What if | Winner picks an organizer plays on the Bracket page to see how the bracket unfolds. Never saved and seen by no one else (D155) |
 | Scope | The round, or the final ranking, that a result version belongs to. A volunteer is also assigned per scope: a round, or the whole event, which covers the final ranking and no round (D134) |
 | Final ranking | The ranks in the official version with no round. The only input to standings |
 | Points table | Per event, rank to points. Set by SSG |

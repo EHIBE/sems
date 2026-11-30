@@ -6,6 +6,7 @@ namespace App\Features\Scoring\Tests\Support;
 
 use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\DTOs\EventData;
+use App\Features\Events\Enums\CompetitionFormat;
 use App\Features\Events\Enums\ForfeitPolicy;
 use App\Features\Events\Enums\RoundRule;
 use App\Features\Events\Enums\ScoringFormat;
@@ -34,10 +35,12 @@ final class ScoringWorld
         int $editionId = 1,
         ?string $name = null,
         bool $isTrashed = false,
+        CompetitionFormat $format = CompetitionFormat::FinalRankingOnly,
+        bool $isJudged = false,
     ): EventData {
         $name ??= 'Event '.$eventId;
 
-        self::insertRows($eventId, $editionId, $name, $isTrashed);
+        self::insertRows($eventId, $editionId, $name, $isTrashed, $format);
 
         $event = new EventData(
             id: $eventId,
@@ -47,13 +50,14 @@ final class ScoringWorld
             name: $name,
             scoringFormat: ScoringFormat::RankPoints,
             isScored: true,
-            isJudged: false,
+            isJudged: $isJudged,
             tiePolicy: TiePolicy::Average,
             forfeitPolicy: ForfeitPolicy::CloseGap,
             roundRule: RoundRule::None,
             releaseDelayOverride: null,
             officialVersionId: null,
             lockedAt: null,
+            competitionFormat: $format,
         );
 
         $catalog->add($event, $entryIds, $isTrashed);
@@ -73,7 +77,7 @@ final class ScoringWorld
         ]);
     }
 
-    private static function insertRows(int $eventId, int $editionId, string $name, bool $isTrashed): void
+    private static function insertRows(int $eventId, int $editionId, string $name, bool $isTrashed, CompetitionFormat $format): void
     {
         DB::table('editions')->insertOrIgnore([
             'id' => $editionId,
@@ -104,6 +108,7 @@ final class ScoringWorld
             'category_id' => 1,
             'name' => $name,
             'scoring_format' => 'rank_points',
+            'competition_format' => $format->value,
             'created_at' => now(),
             'updated_at' => now(),
             'deleted_at' => $isTrashed ? now() : null,

@@ -20,7 +20,7 @@ Sign in at `/tabulator` with the email and password JPG gave you. Leave **Rememb
 | Results | **Consolidation board** | Every scored event in one table, like the COA summary sheet: its status (judging progress, submitted, approved, locked), each team's place and points, a total per category and the overall standing. Official and Projected tabs. **Judge totals** shows each judge's scores and total for a judged event, with missing scores marked. It refreshes every 10 seconds. The final deliberation controls are here too |
 | Results | **Standings** | Official and projected standings, with an **Additions** column and the additions by day in **Breakdown**. Record a tie decision, or recompute |
 | Results | **Additions** | Special awards and daily rankings. Record, remove and export them |
-| Events | **Events** | Read only, with a **Days** column, except the **Volunteers** tab. There **Assign volunteers** picks a volunteer, any number of rounds, and **Primary**. Leave the rounds empty to assign the whole event: that covers the final ranking only, not the rounds. Each round and the whole event has at most one primary. The **Covers** column shows what each row covers |
+| Events | **Events** | Read only, with a **Days** column, a read-only **Rounds** tab and a **Bracket** button, except the **Volunteers** tab. There **Assign volunteers** picks a volunteer, any number of rounds, and **Primary**. Leave the rounds empty to assign the whole event: that covers the final ranking only, not the rounds. Each round and the whole event has at most one primary. The **Covers** column shows what each row covers |
 | Judging | **Judging progress** | Which judges have locked. Unlock a judge's round, or enter a missing judge's scores from the paper tally |
 | Judging | **Unlock requests** | Requests from SSG to unlock a judge. Approve or decline |
 | Accounts | **Volunteer accounts** | Create, edit, deactivate, reactivate and reset volunteers. Each new or reset password is shown **once**. **Rounds** opens a volunteer's page with **Assigned rounds**: day, date, time, venue, event, round, who plays, primary and the result state, in start order, with day and event filters |
@@ -54,6 +54,17 @@ Most tables have an **Export** button at the top right. Choose CSV, Excel or PDF
 | A result arrived on paper | Enter it with the audit reason "late entry from paper" |
 
 Two members may click at the same moment. The second one sees "already handled" and the current state. Nothing is done twice.
+
+## Reading a bracket
+
+Events with a round robin or a bracket have a **Bracket** button on the **Events** list and the event page. It shows the same diagram SSG sees, and refreshes every 10 seconds: who won, who dropped to the losers bracket, who is out and who plays next. You cannot change it.
+
+- Press **Review result** on a match card to open that match's result for review, or the queue of the event when the newest result is not there yet.
+- A draw in an elimination match is refused before it reaches you.
+- When you approve the last match, the system builds the final ranking from the bracket, with the note "Built from the approved matches of the bracket.". It arrives in your queue like any result. Check the places against the bracket page (**Placings from the bracket**) and approve it once. A volunteer cannot type that final ranking.
+- In double elimination a **Grand Final Reset** that is **Not needed** never blocks the lock of the event.
+- The event page also has a read-only **Rounds** tab.
+
 
 ## Final deliberation
 
@@ -126,4 +137,4 @@ The bot only reads. It never shows unreleased results, and while the standings a
 
 A 45-minute walkthrough on the rehearsal edition. To work the event each member must complete the three actions there: approve, reject, and correct with a reason.
 
-Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T2 to T11), [15-roles-and-permissions.md](../15-roles-and-permissions.md), [26-decisions.md](../26-decisions.md) (D63, D79 to D96, D117, D118, D134, D136), [13-notifications.md](../13-notifications.md) (Telegram), [09-scoring-rules.md](../09-scoring-rules.md) (D51, EX-H), [16-ux-and-ui.md](../16-ux-and-ui.md), [10-judging-rules.md](../10-judging-rules.md), [24-training-and-handover.md](../24-training-and-handover.md), [23-runbook.md](../23-runbook.md), OI-88 (age colours), OI-21 (one member approves).
+Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T2 to T11), [15-roles-and-permissions.md](../15-roles-and-permissions.md), [26-decisions.md](../26-decisions.md) (D63, D79 to D96, D117, D118, D134, D136, D151 to D155), [13-notifications.md](../13-notifications.md) (Telegram), [09-scoring-rules.md](../09-scoring-rules.md) (D51, EX-H), [16-ux-and-ui.md](../16-ux-and-ui.md), [10-judging-rules.md](../10-judging-rules.md), [24-training-and-handover.md](../24-training-and-handover.md), [23-runbook.md](../23-runbook.md), OI-88 (age colours), OI-21 (one member approves).

@@ -7,6 +7,7 @@ namespace App\Features\Verification\Support;
 use App\Features\Events\DTOs\EventData;
 use App\Features\Scoring\Contracts\RoundCatalog;
 use App\Features\Scoring\Support\RoundScope;
+use App\Features\Scoring\Support\SkippedRounds;
 use App\Features\Submissions\Contracts\ResultVersions;
 use App\Features\Submissions\DTOs\ResultVersionData;
 use App\Features\Submissions\Enums\VersionState;
@@ -20,6 +21,7 @@ final readonly class LockReadiness
         private ResultVersions $versions,
         private RoundCatalog $rounds,
         private RoundScope $scopes,
+        private SkippedRounds $skipped,
     ) {}
 
     public function plan(EventData $event): LockPlanData
@@ -28,8 +30,11 @@ final readonly class LockReadiness
         $final = $this->check(self::FINAL_RANKING, $event->officialVersionId, $latest[0] ?? null);
         $outcomes = [$final];
 
-        foreach ($this->rounds->forEvent($event->id) as $round) {
-            if ($this->scopes->feedsFinalRanking($event, $round)) {
+        $rounds = $this->rounds->forEvent($event->id);
+        $notNeeded = $this->skipped->notNeeded($rounds);
+
+        foreach ($rounds as $round) {
+            if ($this->scopes->feedsFinalRanking($event, $round) || in_array($round->id, $notNeeded, true)) {
                 continue;
             }
 

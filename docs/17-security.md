@@ -4,10 +4,10 @@
 |---|---|
 | Topic | What is protected, who attacks it, and the controls that stop them, organised by OWASP Top 10:2025 |
 | Answers | Which control covers which risk. What each abuse case does and how it is stopped. What the repo already does and what is still to build. How security is tested |
-| Owns IDs | Abuse cases `AB1` to `AB86`, controls `SEC-01` to `SEC-18` |
-| Decisions | D6, D15, D26, D34, D42, D44, D51, D57, D58, D79 to D96, D108 to D113, D117 to D119, ADR-09, ADR-11, ADR-27, ADR-29, ADR-41 to ADR-43 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
+| Owns IDs | Abuse cases `AB1` to `AB96`, controls `SEC-01` to `SEC-19` |
+| Decisions | D6, D15, D26, D34, D42, D44, D51, D57, D58, D79 to D96, D108 to D113, D117 to D119, D148 to D155, ADR-09, ADR-11, ADR-27, ADR-29, ADR-41 to ADR-43 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [15-roles-and-permissions.md](15-roles-and-permissions.md), [11-verification-and-audit.md](11-verification-and-audit.md), [08-api.md](08-api.md), [18-privacy.md](18-privacy.md), [20-testing.md](20-testing.md) |
-| Status | SEC-18 and AB77 to AB86 added on 2026-11-29 (SEMS-69). Checked against the code 2026-11-01, and the overall scoring setting on 2026-11-02 (SEC-12), and the identity-only republish on 2026-11-03 (AB13, SEMS-19), and the `super_admin` role and branding on 2026-11-09 (SEC-13, SEC-14, AB14 to AB16, SEMS-33), and volunteers under the tabulator on 2026-11-12 (AB18, AB19, SEMS-44, D63), and the public schedule page on 2026-11-12 (AB20, SEMS-45, D64), and the final deliberation on 2026-11-15 (SEC-15, AB25 to AB32, SEMS-51), and COA additions on 2026-11-18 (SEC-16, AB33 to AB42, SEMS-52), and updated 2026-11-22 in SEMS-57 for the super admin View as and the wrong-panel and error pages (AB6, AB51, D108 to D113), and updated 2026-11-25 in SEMS-58 for the local stress tests and the dependency audits (AB11, D114, OI-208), and in SEMS-60 for Telegram (SEC-17, AB54 to AB59, D117 to D119), and on 2026-11-28 in SEMS-67 for round scopes and match results (AB70 to AB76, D133 to D136). No control was exercised on a host, device or browser (OI-70, OI-71). History in [30-change-log.md](30-change-log.md) sections L, N, O and AM |
+| Status | SEC-19 and AB87 to AB96 added on 2026-11-30 (SEMS-70). SEC-18 and AB77 to AB86 added on 2026-11-29 (SEMS-69). Checked against the code 2026-11-01, and the overall scoring setting on 2026-11-02 (SEC-12), and the identity-only republish on 2026-11-03 (AB13, SEMS-19), and the `super_admin` role and branding on 2026-11-09 (SEC-13, SEC-14, AB14 to AB16, SEMS-33), and volunteers under the tabulator on 2026-11-12 (AB18, AB19, SEMS-44, D63), and the public schedule page on 2026-11-12 (AB20, SEMS-45, D64), and the final deliberation on 2026-11-15 (SEC-15, AB25 to AB32, SEMS-51), and COA additions on 2026-11-18 (SEC-16, AB33 to AB42, SEMS-52), and updated 2026-11-22 in SEMS-57 for the super admin View as and the wrong-panel and error pages (AB6, AB51, D108 to D113), and updated 2026-11-25 in SEMS-58 for the local stress tests and the dependency audits (AB11, D114, OI-208), and in SEMS-60 for Telegram (SEC-17, AB54 to AB59, D117 to D119), and on 2026-11-28 in SEMS-67 for round scopes and match results (AB70 to AB76, D133 to D136). No control was exercised on a host, device or browser (OI-70, OI-71). History in [30-change-log.md](30-change-log.md) sections L, N, O, AM and AP |
 
 ## Assets and trust boundaries
 
@@ -70,6 +70,7 @@ Always:
 | SEC-16 | **Additions (D87 to D96).** Controls for COA special awards and daily rankings. Each is listed under "Additions" below |
 | SEC-17 | **Telegram (D117 to D119).** Controls for the webhook, the bot commands and the staff group alerts. Each is listed under "Telegram (SEMS-60)" below |
 | SEC-18 | **Awards (D142 to D146).** Controls for the organizer award catalogue, the COA award winners and the public winner names. Each is listed under "Awards (SEC-18)" below |
+| SEC-19 | **Brackets (D148 to D155).** Controls for building, rebuilding and swapping generated brackets, the match rules, the system-built final ranking and the bracket pages. Each is listed under "Brackets (SEC-19)" below |
 
 **Overall scoring setting (SEC-12).**
 
@@ -116,6 +117,16 @@ Always:
 - A09: `award.created`, `award.updated`, `award.archived`, `award.deleted`, `award.winner_assigned` and `award.winner_removed` rows are written in the transaction with the before and after keys and the reason. The linked addition keeps its own audit rows. The winner name appears only in staff-only audit rows beside the public snapshot.
 - A10: a failed audit row rolls back the winner, its addition and the recompute together.
 - Privacy: the public document carries only the award title, event, team code, winner name, points and day, after Finalize, and never under the curtain; anonymous mode drops the team (D145).
+
+**Brackets (SEC-19).**
+
+- A01: only `organizer` and `admin` build, rebuild, remove, swap and edit (`scoring.manage_rounds`, reused, `RoundAccess::canManage`). `GenerateBracketAction` and `SwapBracketTeamsAction` carry `#[RequiresAbility]` and call `RoundAccess::authorizeManagement`, which writes `auth.denied`. The bracket page opens for round readers only (`RoundAccess::canRead`), and every header and card action checks `canManage` in `visible()`, `authorize()` and again in its closure, so a forged Livewire call from the tabulator or publication panel writes nothing (`EventBracketPageTest`). Events and rounds are read through the current edition guard, so an event of another edition gets one answer.
+- A04: no randomness in the planners. The same seeding gives the same plan.
+- A05: the seeding is a list of entry ids that must be every active entry of the event exactly once, 2 to 64 of them. The format comes from the stored event, never the form. Round names, team codes, squad names and venues render through Blade `{{ }}` and Filament escaping, with no `{!! !!}` or `HtmlString` (escape tests with a hostile round and squad name on the bracket page and with markup in team and event names in the standings Breakdown).
+- A06: build, rebuild, remove and swap run under a row lock on the event's rounds and are refused once the event has a result version or a forfeit report. The unique key (`event_id`, `bracket`, `bracket_round`, `bracket_position`) refuses a replayed build. A generated round keeps its format, sides and bracket place (`structureLocked`) and cannot be deleted on its own. A draw in an elimination match and a result for a reset that is not needed are refused at submit. A typed final ranking for a generated event is refused. The D136 guard covers generated rounds.
+- A08: what if picks and the preview seeding are `#[Locked]` Livewire state of one component. They are never written, never read by another user, and are cleared on reload. `pick()` re-reads the bracket and accepts only a known match that is next to play with both teams known.
+- A09: `bracket.generated` and `bracket.teams_swapped` are written in the transaction with the rounds and sides before and after, the seeding and the third-place choice. The system-built final ranking goes through T1 as the system actor with its own `result.submitted` row.
+- A10: a failed audit row rolls back every round and side of the build (`FailingAuditRecorder`). A planner refuses an impossible input with a typed `InvalidBracketException` before any write. The page shows one plain sentence.
 
 ## STRIDE
 
@@ -281,6 +292,21 @@ Every staff export goes through `ExportReportAction` (`app/Features/Reporting`):
 | AB74 | A COA correction quietly changes who played a later round after that round was played | `OfficialPointer` refuses, with `409` `version-conflict` (`DependentRoundPlayedException`), a new official version that changes the winner or loser while a later round that takes it has a submitted, under review, approved or locked result. A correction that keeps the winner passes, and COA reopens the later round first (D136, `DependentRoundGuardTest`) |
 | AB75 | A volunteer is unassigned from a round while their result is queued or inside the edit window | The scope is checked again inside each submit and edit, so the queued item gets `404` and goes to `needs_fix`, and the edit is refused. A result already sent stays and goes through COA as usual. Deleting a round that still has assignments is refused as in use, because `volunteer_assignments.round_id` has no cascade (D139) |
 | AB76 | Replaying a match result, or probing round ids of other events | A match result uses the same `Idempotency-Key` and `client_uuid` rules as every result, so a replay returns the first version ([12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md)). A round of another event is `422` on `round_id`, and an unassigned round is `404` like an unassigned event, so ids cannot be probed (API-10). The volunteer event read lists only the volunteer's own rounds (D134) |
+
+### Brackets (SEMS-70)
+
+| ID | Abuse | Response |
+|---|---|---|
+| AB87 | A forged seeding: a team of another event, a team twice, a missing team, or more than 64 | `GenerateBracketAction` compares the sorted seeding with the event's entries and refuses with `422` (`seedingNotEntries`, `entryCount`) before any write (`GenerateBracketActionTest`) |
+| AB88 | Rebuilding the bracket after a result to erase a loss | Refused with `422` once the event has any result version or forfeit report, checked under the row lock, and the bracket stays (`hasResults`) |
+| AB89 | Swapping a team into an easier path after a result | `SwapBracketTeamsAction` refuses with `422` once the event has results, and refuses a team that is not in the bracket. The structure of a generated round stays locked in `SaveRoundAction` and `DeleteRoundAction`. A narrow race with a result submitted at the same moment is OI-247 |
+| AB90 | A double click or a replay of Build | The row lock serialises builds, and the unique bracket key turns a duplicate into `422` "The bracket of {event} was just built by someone else." with no second structure |
+| AB91 | A volunteer enters a draw in an elimination match to stall the bracket | `ResultContentValidator` refuses a draw for a winners, losers, grand final or Battle for Third match with `422` on submit, edit and revision (D153, `SubmitMatchResultActionTest`) |
+| AB92 | A volunteer types a final ranking for a generated event to override the bracket | `SubmissionPreconditions` refuses it with `403` and an `auth.denied` row, reason `submissions.bracket_ranking_is_automatic`. Only the system actor submits it (D152) |
+| AB93 | A result for a Grand Final Reset that is not needed, to change the champion | Refused with `422` "This match is not needed: the winners bracket champion already won the grand final." (`SkippedRounds`, D150) |
+| AB94 | What if picks are shown or taken as real results | Picks are `#[Locked]` per component, never persisted, labelled "What if, not saved", pause the poll and clear on reload. `EventBracketPageTest` proves preview, picks and reset write no row |
+| AB95 | A huge event slows every 10 s poll for every panel | At most 64 entries per bracket, and `EloquentBracketView` reads a bracket in a fixed number of queries (at most 4 for 4 or 16 teams, `EloquentBracketViewTest`) |
+| AB96 | A hostile round, team or squad name injects markup into the diagram | Every text renders escaped through Blade and Filament. `EventBracketPageTest` and `StandingsPagesTest` render hostile names and assert they come out encoded |
 
 ## Release and snapshot integrity
 

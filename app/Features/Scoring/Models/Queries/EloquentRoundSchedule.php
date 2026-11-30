@@ -14,12 +14,14 @@ use App\Features\Scoring\DTOs\RoundData;
 use App\Features\Scoring\Enums\RoundKind;
 use App\Features\Scoring\Models\Round;
 use App\Features\Scoring\Support\RoundSides;
+use App\Features\Scoring\Support\SkippedRounds;
 
 final readonly class EloquentRoundSchedule implements RoundSchedule
 {
     public function __construct(
         private RoundCatalog $rounds,
         private RoundSides $sides,
+        private SkippedRounds $skipped,
     ) {}
 
     public function forEvents(array $eventIds): array
@@ -34,10 +36,15 @@ final readonly class EloquentRoundSchedule implements RoundSchedule
         }
 
         $resolved = $this->sides->resolve($all);
+        $notNeeded = $this->skipped->notNeeded($all);
         $scheduled = [];
 
         foreach ($byEvent as $eventId => $rounds) {
             foreach ($rounds as $round) {
+                if (in_array($round->id, $notNeeded, true)) {
+                    continue;
+                }
+
                 $scheduled[$eventId][] = $this->scheduled($round, $resolved[$round->id] ?? []);
             }
         }

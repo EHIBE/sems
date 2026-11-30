@@ -5,9 +5,9 @@
 | Topic | Every table, column, key, constraint, enum, and the immutability and deletion policy |
 | Answers | Which feature owns a table. What a column holds. Which rows may never change. How edition scoping works. What differs between MySQL 8.4 and SQLite |
 | Owns IDs | Rules `DM-01` to `DM-13` |
-| Decisions | D19, D21, D26, D28, D32, D33, D51, D79 to D81, D133, D134, D139 in [26-decisions.md](26-decisions.md) |
+| Decisions | D19, D21, D26, D28, D32, D33, D51, D79 to D81, D133, D134, D139, D148, D152, D154 in [26-decisions.md](26-decisions.md) |
 | Related | [05-feature-map.md](05-feature-map.md) (table ownership), [11-verification-and-audit.md](11-verification-and-audit.md), [08-api.md](08-api.md) |
-| Status | Matches the 47 migrations and the models as of 2026-11-09. SEMS-69 (2026-11-29) added `awards` and `award_winners` (`2026_11_29_091727`, `2026_11_29_091729`, D142, D144). SEMS-67 (2026-11-29) dropped `users.team_id` with its foreign key (`2026_11_28_160518_drop_team_id_from_users_table`, D140): a volunteer has no department and a team is now referenced by `event_entries`, additions, deductions and tie decisions only. SEMS-19 (2026-11-03) changed no schema. SEMS-45 (2026-11-12) changed no schema and added the public schedule read described under edition scoping. SEMS-33 renamed the stored staff roles and `departments` to `teams` (D55, D56) and added the branding settings (D58). SEMS-51 (2026-11-15) added `deliberations` and `deductions` (migrations `2026_11_15_040557` and `2026_11_15_040559`, D79, D80). SEMS-52 (2026-11-18) added `additions` (migration `2026_11_16_010412`, D87, D91 to D93). SEMS-57 (2026-11-22) added `audit_log.impersonator_id` (D109). SEMS-60 (2026-11-25) added no table: five Telegram setting keys and the `telegram` channel in use (D117). SEMS-67 (2026-11-28) added the round format and schedule columns, `round_sides`, the round scope of `volunteer_assignments` and the move of round sessions into rounds (migrations `2026_11_28_080931` to `080935`, D133, D134, D139). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19), R (SEMS-33) and AM (SEMS-67) |
+| Status | Matches the 47 migrations and the models as of 2026-11-09. SEMS-70 (2026-11-30) added `events.competition_format` (`2026_11_29_181424`) and the bracket placement of `rounds` (`bracket`, `bracket_round`, `bracket_position`, `is_conditional`, `2026_11_29_181426`) with four MySQL checks, and the enums `CompetitionFormat`, `BracketSide`, `MatchState` and `TeamStanding` (D148 to D154). SEMS-69 (2026-11-29) added `awards` and `award_winners` (`2026_11_29_091727`, `2026_11_29_091729`, D142, D144). SEMS-67 (2026-11-29) dropped `users.team_id` with its foreign key (`2026_11_28_160518_drop_team_id_from_users_table`, D140): a volunteer has no department and a team is now referenced by `event_entries`, additions, deductions and tie decisions only. SEMS-19 (2026-11-03) changed no schema. SEMS-45 (2026-11-12) changed no schema and added the public schedule read described under edition scoping. SEMS-33 renamed the stored staff roles and `departments` to `teams` (D55, D56) and added the branding settings (D58). SEMS-51 (2026-11-15) added `deliberations` and `deductions` (migrations `2026_11_15_040557` and `2026_11_15_040559`, D79, D80). SEMS-52 (2026-11-18) added `additions` (migration `2026_11_16_010412`, D87, D91 to D93). SEMS-57 (2026-11-22) added `audit_log.impersonator_id` (D109). SEMS-60 (2026-11-25) added no table: five Telegram setting keys and the `telegram` channel in use (D117). SEMS-67 (2026-11-28) added the round format and schedule columns, `round_sides`, the round scope of `volunteer_assignments` and the move of round sessions into rounds (migrations `2026_11_28_080931` to `080935`, D133, D134, D139). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19), R (SEMS-33) and AM (SEMS-67) |
 
 ## Rules
 
@@ -594,7 +594,8 @@ Rules for the overall scoring column and the weights:
 | `edition_id` | bigint | no | FK `editions`. UK (`edition_id`, `name`). Index (`edition_id`, `category_id`). See OI-54 for the duplicate-name rule |
 | `category_id` | bigint | no | FK `categories` |
 | `name` | string | no | |
-| `scoring_format` | string | no | `ScoringFormat` |
+| `scoring_format` | string | no | `ScoringFormat`. How a place becomes points. `round_robin` stays for old rows and is hidden from the form (D148) |
+| `competition_format` | string | no | `CompetitionFormat`, default `final_ranking` for every event (SEMS-70, `2026_11_29_181424`). How teams reach their place: one final ranking, or a round robin or bracket the system builds. A judged event must stay `final_ranking`. Cannot change once the event has a result version or a forfeit report (Action rule, D148). MySQL check `events_competition_format_valid` |
 | `is_scored`, `is_judged` | boolean | no | `is_scored = false` keeps ceremonies and masses on the schedule without result entry (FR-EVT-013) |
 | `tie_policy` | string | no | `TiePolicy`, default `average` |
 | `forfeit_policy` | string | no | `ForfeitPolicy`, default `close_gap` |
@@ -656,6 +657,10 @@ Rules for the overall scoring column and the weights:
 | `day_number` | decimal(3,1) | yes | As on `event_sessions` (SEMS-67) |
 | `official_version_id` | bigint | yes | FK `result_versions`. The official version of this round. Mutable pointer |
 | `entry_order` | json | yes | Ordered list of `event_entries` ids that sets the performance order (FR-JDG-007). Validated in the Action. If per-entry round state is needed later, a `round_entries` table replaces it |
+| `bracket` | string | yes | `BracketSide` of a generated round (SEMS-70, `2026_11_29_181426`, D148). Null for a hand-made round. UK (`event_id`, `bracket`, `bracket_round`, `bracket_position`), so a replayed build cannot write a match twice |
+| `bracket_round` | unsigned tinyint | yes | The round within its bracket, 1 to 127 (MySQL check). Set only with `bracket` |
+| `bracket_position` | unsigned smallint | yes | The match within its bracket round, 1 to 64 (MySQL check). Set only with `bracket` |
+| `is_conditional` | boolean | no | Default false. True only for the Grand Final Reset, which is played only when the losers champion wins the Grand Final (D150). Needs a `bracket` (MySQL check) |
 
 There is no `round_results` table. Round results are `result_entries` under a `result_versions` row that has a `round_id` (D28). The earlier PRD draft had a separate `round_results` table, which duplicated this. A judged round gets its `result_versions` row from the tabulation (`tabulations.result_version_id`), with `created_by` null. A match result is the same: two `result_entries` under the round's version (D135).
 
@@ -671,6 +676,8 @@ There is no `round_results` table. Round results are `result_entries` under a `r
 
 A source side is never resolved in storage. It is read as the winner or loser of the source round's official result (`Scoring\Support\SideResolver`), so a COA correction moves it at once.
 
+Generated rounds (SEMS-70, D148 to D154) are ordinary `match` rounds of kind `informational` with two `round_sides` each, written by `GenerateBracketAction` and numbered after the event's hand-made rounds. A bye has no round row: the team is written as a team side of its next match. A generated round keeps its format, sides and bracket place until the bracket is rebuilt, and cannot be deleted on its own (`InvalidBracketException::structureLocked`). The bracket is read on demand by `EloquentBracketView` and never stored resolved.
+
 ### Submissions
 
 **`result_versions`**
@@ -684,7 +691,7 @@ A source side is never resolved in storage. It is read as the winner or loser of
 | `state` | string | no | **yes** | `VersionState`. Lifecycle ([11-verification-and-audit.md](11-verification-and-audit.md)). Index (`state`, `submitted_at`). Also indexed: (`created_by`, `submitted_at`) for the volunteer history |
 | `corrected` | boolean | no | no | True on a version created by a tabulator correction |
 | `client_uuid` | uuid | yes | no | UK. Null for system-made versions (judging tabulation, tabulator correction). The same value sent with different content is refused with `idempotency-key-reused` ([08-api.md](08-api.md)) |
-| `created_by` | bigint | yes | no | FK `users`. Null for the system (tabulation) |
+| `created_by` | bigint | yes | no | FK `users`. Null for the system (tabulation, and since SEMS-70 the final ranking built from a bracket, with the remarks "Built from the approved matches of the bracket.", D152) |
 | `remarks` | text | yes | no | |
 | `client_created_at` | timestamp | yes | no | Device clock time of the submission. Display only, never used for ordering or rules ([08-api.md](08-api.md)) |
 | `photos_expected` | unsigned tinyint | no | no | Default 0. The tabulator waits for the photos or records a photo waiver (FR-VER-004, [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md)) |
@@ -1007,6 +1014,10 @@ Created on MySQL 8.4 only (DM-08). On SQLite the Action enforces the same rule a
 | `round_sides` | `round_sides_side_valid` | `side in (1, 2)` |
 | `round_sides` | `round_sides_one_source` | Exactly one of `event_entry_id` and `source_round_id` is set |
 | `round_sides` | `round_sides_outcome_valid` | `source_outcome` is null without `source_round_id`, and `winner` or `loser` with it |
+| `events` | `events_competition_format_valid` | `competition_format in ('final_ranking', 'round_robin', 'single_elimination', 'double_elimination')` (SEMS-70) |
+| `rounds` | `rounds_bracket_valid` | `bracket` is null or one of `winners`, `losers`, `grand_final`, `third_place`, `group` (SEMS-70) |
+| `rounds` | `rounds_bracket_placement_complete` | `bracket`, `bracket_round` and `bracket_position` are all null, or `bracket` is set with `bracket_round` from 1 to 127 and `bracket_position` from 1 to 64 (SEMS-70) |
+| `rounds` | `rounds_conditional_in_bracket` | `is_conditional` is false or `bracket` is set (SEMS-70) |
 
 ## Generated columns
 
@@ -1033,13 +1044,17 @@ Backed string enums, cases in TitleCase, values in snake_case ([04-architecture.
 | `EditionKind` | `real`, `rehearsal` |
 | `EditionStatus` | `draft`, `active`, `closed` |
 | `OverallScoringMethod` | `accumulated` (default, label "Accumulated points"), `percentage` (label "Percentage-based"). Stored in `editions.overall_scoring_method` (D51) |
-| `ScoringFormat` | `rank_points`, `round_robin`, `rubric` |
+| `ScoringFormat` | `rank_points`, `round_robin`, `rubric`. Since SEMS-70 the form offers `round_robin` only on an event that already has it (D148) |
+| `CompetitionFormat` | `final_ranking` (label "Final ranking only", the default), `round_robin` ("Round robin"), `single_elimination` ("Single elimination"), `double_elimination` ("Double elimination"), each with a description on the form. Stored in `events.competition_format` (D148) |
 | `TiePolicy` | `average`, `share_higher`, `share_lower` |
 | `ForfeitPolicy` | `close_gap` (default), `keep_rank` |
 | `RoundRule` | `none`, `last_round_only`, `sum_of_round_scores`, `weighted_rounds` |
 | `RoundKind`* | `informational`, `judged` |
 | `RoundFormat` | `match` (label "Match"), `ranked` (label "Ranked", the default). Stored in `rounds.format` (D133) |
 | `SideOutcome` | `winner`, `loser`. Stored in `round_sides.source_outcome` (D133) |
+| `BracketSide` | `winners` ("Winners bracket"), `losers` ("Losers bracket"), `grand_final` ("Grand final"), `third_place` ("Battle for Third"), `group` ("Round robin"). Stored in `rounds.bracket` (D148). Every case but `group` is an elimination bracket, which refuses a draw (D153) |
+| `MatchState` | `waiting` ("Waiting for teams"), `ready` ("Next to play"), `awaiting_approval` ("Result awaiting approval"), `decided` ("Decided"), `drawn` ("Draw"), `what_if` ("What if, not saved"), `not_needed` ("Not needed"). Never stored: read by `ResolveBracket` (D151) |
+| `TeamStanding` | `alive` ("Unbeaten"), `in_losers_bracket` ("In the losers bracket"), `eliminated` ("Out"), `champion` ("Champion"), `playing` ("In the league"). Never stored: read by `ResolveBracket` (D151) |
 | `EntryStatus` | `competing`, `forfeit`, `disqualified`, `no_show` |
 | `VersionState` | `draft`, `submitted`, `under_review`, `rejected`, `approved`, `locked`, `reopened`, `superseded`, `discarded` |
 | `VerificationDecision`* | `opened`, `claim_expired`, `approved`, `corrected_approved`, `rejected`, `locked`, `reopened`, `reopen_approved`, `reopen_discarded`, `superseded`, `forfeit_confirmed`, `disqualified`, `photo_waived`, `note` |
@@ -1051,7 +1066,7 @@ Backed string enums, cases in TitleCase, values in snake_case ([04-architecture.
 | `TieRuleType` | `total_points`, `gold_count`, `silver_count`, `bronze_count`, `event_rank`, `category_points`, `fewer_forfeits`, `manual`. The parameter of `event_rank` and `category_points` is stored in `param_event_id` and `param_category_id`, not in the value |
 | `UnlockRequestStatus` | `pending`, `approved`, `declined` |
 | `ActorKind` | `user`, `judge`, `system`. Stored in `audit_log.actor_type` |
-| `AuditAction` | Dotted names that group by subject: `result.submitted`, `result.opened`, `result.claim_expired`, `result.approved`, `result.corrected`, `result.rejected`, `result.locked`, `result.reopened`, `result.reopen_approved`, `result.reopen_discarded`, `result.superseded`, `result.note_added`, `result.photo_waived`, `result.photo_attached`, `result.published`, `forfeit.reported`, `forfeit.confirmed`, `forfeit.dismissed`, `forfeit.photo_attached`, `entry.disqualified`, `judge.locked`, `judge.unlocked`, `judge.assigned`, `judge.assignment_removed`, `judge.scores_entered_by_coa`, `judge.pin_reset`, `judge.lockout`, `judge.unlock_requested`, `judge.unlock_request_answered`, `judging.setup_updated`, `auth.login_failed`, `auth.lockout`, `auth.denied`, `account.created`, `account.updated`, `account.deactivated`, `account.password_reset`, `account.impersonation_started`, `account.impersonation_ended`, `event.created`, `event.updated`, `event.rescheduled`, `points_table.updated`, `round.updated`, `settings.updated`, `edition.updated`, `directory.updated`, `standings.recomputed`, `tie.decided`, `deliberation.started`, `deliberation.finalized`, `deduction.recorded`, `deduction.removed`, `addition.recorded`, `addition.removed`, `award.created`, `award.updated`, `award.archived`, `award.deleted`, `award.winner_assigned`, `award.winner_removed`, `release.run`, `rehearsal.reset`, `demo.purged`, `backup.triggered`, `job.retried` |
+| `AuditAction` | Dotted names that group by subject: `result.submitted`, `result.opened`, `result.claim_expired`, `result.approved`, `result.corrected`, `result.rejected`, `result.locked`, `result.reopened`, `result.reopen_approved`, `result.reopen_discarded`, `result.superseded`, `result.note_added`, `result.photo_waived`, `result.photo_attached`, `result.published`, `forfeit.reported`, `forfeit.confirmed`, `forfeit.dismissed`, `forfeit.photo_attached`, `entry.disqualified`, `judge.locked`, `judge.unlocked`, `judge.assigned`, `judge.assignment_removed`, `judge.scores_entered_by_coa`, `judge.pin_reset`, `judge.lockout`, `judge.unlock_requested`, `judge.unlock_request_answered`, `judging.setup_updated`, `auth.login_failed`, `auth.lockout`, `auth.denied`, `account.created`, `account.updated`, `account.deactivated`, `account.password_reset`, `account.impersonation_started`, `account.impersonation_ended`, `event.created`, `event.updated`, `event.rescheduled`, `points_table.updated`, `round.updated`, `bracket.generated`, `bracket.teams_swapped` (SEMS-70, subject `event`), `settings.updated`, `edition.updated`, `directory.updated`, `standings.recomputed`, `tie.decided`, `deliberation.started`, `deliberation.finalized`, `deduction.recorded`, `deduction.removed`, `addition.recorded`, `addition.removed`, `award.created`, `award.updated`, `award.archived`, `award.deleted`, `award.winner_assigned`, `award.winner_removed`, `release.run`, `rehearsal.reset`, `demo.purged`, `backup.triggered`, `job.retried` |
 | `AuditSubject` | `user`, `judge`, `judge_assignment`, `judging_setup`, `edition`, `event`, `event_session`, `points_table`, `round`, `result_version`, `result_entry`, `forfeit_report`, `setting`, `team`, `department` (`LegacyDepartment`, kept for audit rows written before SEMS-33; new rows use `team`), `category`, `venue`, `standing`, `deliberation`, `deduction`, `addition`, `award`, `award_winner`, `release`, `backup`, `failed_job` |
 | `NotificationType` | `result.submitted`, `result.under_review`, `result.approved`, `result.corrected`, `result.rejected`, `result.reopened`, `result.locked`, `result.late_evidence`, `forfeit.reported`, `judging.round_locked`, `judging.round_tabulated`, `judging.tabulation_blocked`, `judging.unlocked`, `schedule.changed`, `release.completed`, `verification.queue_age_exceeded`, `health.alert` |
 | `NotificationChannel` | `database`, `reverb`, `web_push`, `telegram`, `messenger`, `email`. `database`, `reverb` and, since SEMS-60, `telegram` are used. The rest are the planned channels. `isExternal()` is true for every case but the first two (NTF-04) |
@@ -1072,6 +1087,7 @@ D26: **content is append-only, lifecycle is a projection.** The rule that was wr
 | `additions` | One update only, before Finalize: the soft removal (`removed_at`, `removed_by`, `removal_reason`, `active_key` cleared). The model refuses every other update and every delete (D93) |
 | `award_winners` | One update only, while In deliberation: the soft removal (`removed_at`, `removed_by`, `removal_reason`, `active_key` cleared). The model refuses every other update and every delete (D144) |
 | `awards` | Updated or deleted by the organizer only while no winner is active, before Finalize and in an edition that is not closed. Archived instead of deleted once it had a winner (D142) |
+| Generated `rounds` and their `round_sides` | Replaced or removed as a whole by `GenerateBracketAction`, and two team sides swapped by `SwapBracketTeamsAction`, only while the event has no result version or forfeit report. Afterwards only the name, schedule, venue and day of a generated round change (D154) |
 | `forfeit_reports` | Only `status` (and `updated_at`) may change. The model refuses any other update and every delete |
 | `unlock_requests` | One update only, while `pending`: the answer columns (`status`, `answered_by`, `answered_at`, `answer_reason`). The model refuses anything after that and every delete |
 | `judge_scores`, `judge_round_locks` | Draft scores of an unlocked revision are mutable. A locked revision never changes (the model refuses an update or delete of a score whose revision has a lock row, also after that lock was unlocked). Unlock sets `unlocked_at`, `unlocked_by` and `unlock_reason` once, and later edits create a new revision |

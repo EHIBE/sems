@@ -26,6 +26,11 @@ final class ForbiddenException extends ProblemException
         return new self('Results of judged events are produced by the judging tabulation.');
     }
 
+    public static function bracketRankingIsAutomatic(): self
+    {
+        return new self('The final ranking of a bracket or round robin event is built from its approved matches.');
+    }
+
     public function problemType(): ProblemType
     {
         return ProblemType::Forbidden;

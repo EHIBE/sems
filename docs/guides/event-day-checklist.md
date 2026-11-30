@@ -24,6 +24,8 @@ The full runbook, with every command, is [23 Event-day runbook](../23-runbook.md
 - [ ] Every round of the day has its time, venue and a primary volunteer, and each scored event has a whole-event volunteer for its final ranking (the volunteer's **Assigned rounds** page in the tabulator panel). A whole-event assignment does not cover rounds.
 - [ ] If Telegram is approved for use: the bot is in the COA, SSG, TVP and JPG groups, each group's `/link` number is saved in **Telegram groups**, the **Telegram notifications** flag is on, and `/standings` answers in each group.
 - [ ] SSG has set up the awards of each event (organizer **Awards**) and has each likely winner's consent to publish their name.
+- [ ] Every event with a round robin or bracket has its bracket built on its **Bracket** page before its first match, with the seeding SSG agreed and every match timed. Once a result is in, the bracket can no longer be rebuilt.
+- [ ] The queue worker runs (the **System health** queue card is green). Without it, the final ranking of a bracket event is not built when its last match is approved.
 - [ ] The paper kit is packed: score sheets, pens, event lists, the department list, an offline copy of the standings, phone numbers.
 
 ## Two hours before start
@@ -86,4 +88,4 @@ Before the event the level is set at the 20 November checkpoint. On the day, the
 - [ ] After the last event day: COA locks every scored event, then runs the final deliberation, records any deductions, assigns every award winner (**Assign award winner** on the consolidation board) and finalizes it with a note.
 - [ ] Next day: check every approved result is published and the final deliberation is finalized, then SSG closes the edition. The close is refused while the deliberation is in progress. The final snapshot carries the totals after deductions. Write the after-action notes, rotate the secrets (the Telegram bot token too), and hold the retrospective within a week.
 
-Sources: [23-runbook.md](../23-runbook.md) (CHK-01 to CHK-07, INC-01 to INC-12), [22-risks-and-contingencies.md](../22-risks-and-contingencies.md) (FB-0 to FB-3), [24-training-and-handover.md](../24-training-and-handover.md), [13-notifications.md](../13-notifications.md) (Telegram), OI-42, D64, D79 to D96, D117 to D119, D134, FR-PUB-015.
+Sources: [23-runbook.md](../23-runbook.md) (CHK-01 to CHK-07, INC-01 to INC-12), [22-risks-and-contingencies.md](../22-risks-and-contingencies.md) (FB-0 to FB-3), [24-training-and-handover.md](../24-training-and-handover.md), [13-notifications.md](../13-notifications.md) (Telegram), OI-42, D64, D79 to D96, D117 to D119, D134, D152, D154, OI-250, FR-PUB-015.

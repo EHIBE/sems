@@ -46,6 +46,7 @@ use App\Filament\Components\Actions\ExportTableAction;
 use App\Filament\Components\Concerns\PanelAccess;
 use App\Filament\Components\Concerns\PanelActor;
 use App\Filament\Components\Forms\EntryFormData;
+use App\Filament\Components\Infolists\FactList;
 use App\Filament\Components\Labels\StateColors;
 use App\Filament\Components\Notification\VerificationActionFeedback;
 use App\Filament\Components\Panel\PanelNavigationGroup;
@@ -59,19 +60,22 @@ use Filament\Actions\Action;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
+use Filament\Infolists\Components\RepeatableEntry;
+use Filament\Infolists\Components\RepeatableEntry\TableColumn;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Panel;
 use Filament\Schemas\Components\Callout;
+use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Grid;
-use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Image;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Text;
-use Filament\Schemas\Components\UnorderedList;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
 use UnitEnum;
 
@@ -297,13 +301,12 @@ final class ReviewPage extends Page
                     $this->fact('Category', $detail->event->categoryName, Heroicon::OutlinedTag),
                     $this->fact('Result', $detail->scopeLabel, Heroicon::OutlinedTrophy),
                     $this->fact('Version', $version->versionNumber.($version->corrected ? ' (corrected)' : ''), Heroicon::OutlinedRectangleStack),
-                    Group::make([
-                        Text::make('State')->size('sm')->color('gray'),
-                        Text::make($version->state->label())
-                            ->badge()
-                            ->icon($version->state->getIcon())
-                            ->color(StateColors::version($version->state)),
-                    ]),
+                    TextEntry::make('state')
+                        ->label('State')
+                        ->state($version->state->label())
+                        ->badge()
+                        ->icon($version->state->getIcon())
+                        ->color(StateColors::version($version->state)),
                     $this->fact('Entered by', $detail->volunteerName, Heroicon::OutlinedUserCircle),
                     $this->fact('Submitted', DisplayTimezone::format($version->submittedAt).' ('.DisplayTimezone::name().')', Heroicon::OutlinedPaperAirplane),
                     $this->fact('Release', $this->releaseText($version), Heroicon::OutlinedMegaphone),
@@ -321,34 +324,48 @@ final class ReviewPage extends Page
         return DisplayTimezone::format($version->releaseAt).' ('.DisplayTimezone::name().')';
     }
 
-    private function fact(string $label, string $value, Heroicon $icon): Group
+    private function fact(string $label, string $value, Heroicon $icon): TextEntry
     {
-        return Group::make([
-            Text::make($label)->size('sm')->color('gray'),
-            Text::make($value)->weight(FontWeight::SemiBold)->icon($icon),
-        ]);
+        return TextEntry::make(Str::slug($label))
+            ->label($label)
+            ->state($value)
+            ->weight(FontWeight::SemiBold)
+            ->icon($icon);
     }
 
     private function rankingSection(ReviewDetailData $detail): Section
     {
+        $items = array_map(static fn (ReviewEntryLineData $line): array => [
+            'position' => $line->status->isCompeting() ? 'Rank '.($line->rank ?? '-') : Labels::entryStatus($line->status),
+            'competing' => $line->status->isCompeting(),
+            'entry' => $line->label,
+            'score' => $line->rawScoreThousandths === null ? null : ScoreText::fromThousandths($line->rawScoreThousandths),
+            'change' => $line->change,
+        ], $detail->entries);
+
         return Section::make('Submitted ranking')
             ->description('The order the volunteer entered, with any change '.BrandingLabel::tabulator().' made.')
             ->icon(Heroicon::OutlinedTrophy)
             ->schema([
-                UnorderedList::make(array_map($this->entryLine(...), $detail->entries))->columns(1),
+                RepeatableEntry::make('entries')
+                    ->hiddenLabel()
+                    ->state($items)
+                    ->table([
+                        TableColumn::make('Position'),
+                        TableColumn::make('Entry'),
+                        TableColumn::make('Score'),
+                        TableColumn::make('Change'),
+                    ])
+                    ->schema([
+                        TextEntry::make('position')
+                            ->hiddenLabel()
+                            ->badge()
+                            ->color(static fn (?string $state): string => $state === 'Rank 1' ? 'success' : 'gray'),
+                        TextEntry::make('entry')->hiddenLabel()->weight(FontWeight::SemiBold),
+                        TextEntry::make('score')->hiddenLabel()->placeholder('-'),
+                        TextEntry::make('change')->hiddenLabel()->placeholder('-')->badge()->color('warning'),
+                    ]),
             ]);
-    }
-
-    private function entryLine(ReviewEntryLineData $line): string
-    {
-        $position = $line->status->isCompeting() ? 'Rank '.($line->rank ?? '-') : Labels::entryStatus($line->status);
-        $text = $position.': '.$line->label;
-
-        if ($line->rawScoreThousandths !== null) {
-            $text .= ', score '.ScoreText::fromThousandths($line->rawScoreThousandths);
-        }
-
-        return $line->change === null ? $text : $text.' ('.$line->change.')';
     }
 
     private function photoSection(ReviewDetailData $detail): Section
@@ -380,12 +397,12 @@ final class ReviewPage extends Page
             ->description('Every version of this result and every decision about it.')
             ->icon(Heroicon::OutlinedClock)
             ->schema([
-                Text::make('Versions')->weight(FontWeight::SemiBold),
-                UnorderedList::make(array_map($this->versionLine(...), $detail->versions))->columns(1),
-                Text::make('Decisions and notes')->weight(FontWeight::SemiBold),
-                $detail->decisions === []
-                    ? Text::make('Nobody has decided anything about this result yet.')
-                    : UnorderedList::make(array_map(fn (DecisionData $decision): string => $this->decisionLine($decision, $detail), $detail->decisions))->columns(1),
+                Fieldset::make('Versions')->schema([
+                    FactList::entry(array_map($this->versionLine(...), $detail->versions), '-'),
+                ]),
+                Fieldset::make('Decisions and notes')->schema([
+                    FactList::entry(array_map(fn (DecisionData $decision): string => $this->decisionLine($decision, $detail), $detail->decisions), 'Nobody has decided anything about this result yet.'),
+                ]),
             ])
             ->collapsible();
     }

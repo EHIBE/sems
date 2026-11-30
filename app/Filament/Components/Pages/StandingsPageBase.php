@@ -16,6 +16,7 @@ use App\Features\Standings\Support\PercentText;
 use App\Features\Standings\Support\PointsText;
 use App\Features\Standings\Support\TiedGroups;
 use App\Filament\Components\Actions\ExportTableAction;
+use App\Filament\Components\Infolists\StandingsBreakdown;
 use App\Filament\Components\Labels\StandingsLabels;
 use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Filament\Components\Support\DisplayTimezone;
@@ -29,8 +30,6 @@ use Filament\Schemas\Components\Callout;
 use Filament\Schemas\Components\EmbeddedTable;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
-use Filament\Schemas\Components\Text;
-use Filament\Schemas\Components\UnorderedList;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
@@ -320,7 +319,7 @@ abstract class StandingsPageBase extends Page implements HasTable
             ->modalHeading(fn (mixed $record): string => $this->breakdownHeading($this->rowOf($record)))
             ->modalSubmitAction(false)
             ->modalCancelActionLabel('Close')
-            ->schema(fn (mixed $record): array => $this->breakdownComponents($this->rowOf($record)));
+            ->schema(fn (mixed $record): array => StandingsBreakdown::components($this->rowOf($record)));
     }
 
     private function rankOf(mixed $record): ?int
@@ -347,33 +346,5 @@ abstract class StandingsPageBase extends Page implements HasTable
         return $row instanceof StandingRowData
             ? $row->teamCode.' '.$row->squadName.': '.StandingsLabels::score($row)
             : 'Breakdown';
-    }
-
-    /**
-     * @return array<int, Text|UnorderedList>
-     */
-    private function breakdownComponents(?StandingRowData $row): array
-    {
-        if (! $row instanceof StandingRowData || ($row->lines === [] && $row->additionsByDay === [])) {
-            return [Text::make('No counted results for this team yet.')];
-        }
-
-        $additions = $row->additionsByDay === [] ? [] : [
-            Text::make('Additions, added to the total only'),
-            UnorderedList::make(StandingsLabels::additions($row))->columns(1),
-            Text::make('Total: '.PointsText::fromTenths($row->totalPointsTenths).' points'),
-        ];
-
-        if ($row->categoryScores === []) {
-            return [UnorderedList::make(array_map(StandingsLabels::line(...), $row->lines))->columns(1), ...$additions];
-        }
-
-        return [
-            Text::make('By category'),
-            UnorderedList::make(array_map(StandingsLabels::category(...), $row->categoryScores))->columns(1),
-            Text::make('By event'),
-            UnorderedList::make(array_map(StandingsLabels::line(...), $row->lines))->columns(1),
-            ...$additions,
-        ];
     }
 }

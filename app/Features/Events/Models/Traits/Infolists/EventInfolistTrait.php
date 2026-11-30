@@ -45,6 +45,9 @@ trait EventInfolistTrait
                     TextEntry::make('scoring_format')
                         ->label('Scoring format')
                         ->badge(),
+                    TextEntry::make('competition_format')
+                        ->label('Competition format')
+                        ->badge(),
                 ]),
             Section::make('Scoring policy')
                 ->description('How ties, forfeits and several rounds are turned into points.')

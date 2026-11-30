@@ -5,9 +5,9 @@
 | Topic | Who may do what, and how that is enforced on the server |
 | Answers | Which role can reach which panel or token surface. Which role may act on which resource. How a forged request is stopped. How the matrix is tested |
 | Owns IDs | Rules `ACL-01` to `ACL-12` |
-| Decisions | D1, D6, D8, D22, D34, D51, D55, D57, D58, D63, D79, D87, D108 to D113, D117, D118, ADR-09, ADR-10 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
+| Decisions | D1, D6, D8, D22, D34, D51, D55, D57, D58, D63, D79, D87, D108 to D113, D117, D118, D152, D154, D155, ADR-09, ADR-10 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [11-verification-and-audit.md](11-verification-and-audit.md), [17-security.md](17-security.md), [08-api.md](08-api.md), [20-testing.md](20-testing.md) |
-| Status | Checked against the policies 2026-11-02 (SEMS-18 added the overall scoring row), and on 2026-11-09 for the SEMS-33 role names, the `super_admin` role and branding (D55, D57, D58), and on 2026-11-12 for volunteers under the tabulator (D63) and the public schedule (SEMS-45, D64), and on 2026-11-15 for the final deliberation (SEMS-51, D79), and on 2026-11-18 for COA additions (SEMS-52, D87), and updated 2026-11-22 in SEMS-57 for the super admin View as and the wrong-panel page (D108 to D113), and on 2026-11-25 in SEMS-60 for the Telegram groups and `/pending` (D117, D118), and on 2026-11-28 in SEMS-67 for assignment per round (D134), with no new ability. Cells say where a right is policy only or not built. History in [30-change-log.md](30-change-log.md) sections L, N, R, W and AM |
+| Status | Checked against the policies 2026-11-02 (SEMS-18 added the overall scoring row), and on 2026-11-09 for the SEMS-33 role names, the `super_admin` role and branding (D55, D57, D58), and on 2026-11-12 for volunteers under the tabulator (D63) and the public schedule (SEMS-45, D64), and on 2026-11-15 for the final deliberation (SEMS-51, D79), and on 2026-11-18 for COA additions (SEMS-52, D87), and updated 2026-11-22 in SEMS-57 for the super admin View as and the wrong-panel page (D108 to D113), and on 2026-11-25 in SEMS-60 for the Telegram groups and `/pending` (D117, D118), and on 2026-11-28 in SEMS-67 for assignment per round (D134), with no new ability, and on 2026-11-30 in SEMS-70 for brackets and the Rounds tab (D154, D155), with no new ability. Cells say where a right is policy only or not built. History in [30-change-log.md](30-change-log.md) sections L, N, R, W, AM and AP |
 
 ## Roles (D22, D55, D57)
 
@@ -83,10 +83,11 @@ Legend: C create, R read, U update, D delete (soft), X execute a named action, `
 | Overall scoring method and category weights (D51) | R (policy only, the page is in the organizer panel) | U (`editions.overall_scoring.manage`, locked after the first approved final ranking) | R (policy only) | R (policy only) | - | - | the method and overall score only, in released standings |
 | Teams, categories, venues | CRUD | CRUD | R | R | R | R | R (teams only) |
 | Events, sessions, entries, rounds | CRU (support, audited) | CRUD (the points table and scoring format lock once a result is Approved, FR-EVT-019) | R | R | own R | own R | R (the schedule page, allow-listed fields only: PUB-09, FR-PUB-015) |
+| Brackets: build, rebuild, remove, swap opening teams, edit a match, preview and what if (D154, D155) | X by policy only (`scoring.manage_rounds`; the page is in the Organizer panel, which admin cannot open) | X (`scoring.manage_rounds`, the Bracket page and the Rounds tab of the event View page) | R (the Bracket page and the read-only Rounds tab, "Review result" from a match card) | R (the Bracket page and the read-only Rounds tab) | - | - | - (OI-230) |
 | Points tables | R | CRU (until Approved) | R | R | own R | - | - |
 | Volunteer assignments (D63), per round or whole event (D134) | R (policy only) | R (policy only, no screen) | CRUD (the Volunteers tab of the event page), R (the Assigned rounds list on the volunteer View page) | R (policy only) | own R | - | - |
 | Judging setup, criteria | R | CRUD (until a round is locked) | R | R | - | own R | - |
-| Result draft or version, round or final (create, edit) | - | - | correct only | - | C, U own assigned, for the exact scope: a round assignment covers that round, a whole-event assignment the final ranking (D134) (inside edit window, edit creates a new version) | - | - |
+| Result draft or version, round or final (create, edit) | - | - | correct only | - | C, U own assigned, for the exact scope: a round assignment covers that round, a whole-event assignment the final ranking (D134) (inside edit window, edit creates a new version). Since SEMS-70 the final ranking of a generated event is built by the system and a typed one is refused (D152) | - | - |
 | Result versions (read) | R | R | R | R | own R | - | - |
 | Verify actions: approve, reject, correct, lock, reopen | - | - | X | - | - | - | - |
 | Photo waiver (approve without photos) | - | - | X | - | - | - | - |
@@ -155,6 +156,8 @@ Only `tabulator` can approve, reject, correct, lock, reopen or unlock. Verificat
 | View as another staff account (impersonate) | `super_admin` (ability `accounts.impersonate`, D108). Every other role is refused with 403 and an `auth.denied` row |
 | Create, edit, deactivate or reactivate volunteer accounts, reset volunteer passwords | `tabulator`, `admin` (admin by policy only, the screen is in the tabulator panel). Never a staff or `super_admin` account through the volunteer screens (D63) |
 | Assign volunteers to events, mark the primary | `tabulator` (D63). Since SEMS-67 per round or for the whole event, one primary per scope, with the existing assign ability (D134) |
+| Build, rebuild or remove a bracket, swap two opening teams, edit a match from the diagram | `organizer`, and `admin` by policy only, with the reused ability `scoring.manage_rounds` (`RoundAccess::canManage`). No new ability. Each Action authorizes through `RoundAccess` and a refusal writes `auth.denied`. Preview and what if are organizer page state only and write nothing (D154, D155) |
+| Open the bracket page and the Rounds tab | `organizer`, `tabulator`, `publication`, and `admin` by policy (`RoundAccess::canRead`, the read access of rounds). A tabulator with the review ability also gets "Review result" on a match card. Volunteers and judges have no panel, so no bracket page (D155) |
 | Generate or reset a judge PIN, unlock a judge handle after lockout | `organizer`, `admin` |
 | Request a judge unlock | `organizer` (a request record, a tabulator acts) |
 | Change the points table, scoring format or the rest of the scoring policy before any approval | `organizer` |

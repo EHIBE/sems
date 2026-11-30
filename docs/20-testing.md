@@ -7,7 +7,7 @@
 | Owns IDs | Rules `TST-01` to `TST-13` |
 | Decisions | D21, D24, D37, D51, ADR-16, ADR-19, ADR-32 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [05-feature-map.md](05-feature-map.md), [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md) |
-| Status | Matches the hooks, the gate and CI as of 2026-11-01. Every count carries its date. The SEMS-18 tests were added on 2026-11-02, the SEMS-19 tests on 2026-11-03. The SEMS-33 panel test layout, migration tests, TestCase seeding and matrix actors on 2026-11-09. The SEMS-42 query budgets and stress tests on 2026-11-10. The SEMS-45 schedule page tests on 2026-11-12. The SEMS-51 final deliberation tests on 2026-11-15. The SEMS-52 additions tests on 2026-11-18. The SEMS-57 impersonation, wrong-panel and error page tests updated 2026-11-22. The SEMS-60 Telegram tests added 2026-11-25. The SEMS-65 QA fix tests added 2026-11-27. The SEMS-67 round, match and assignment tests added 2026-11-28 (the access matrix is unchanged: no new ability). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18) and O (SEMS-19) |
+| Status | Matches the hooks, the gate and CI as of 2026-11-01. Every count carries its date. The SEMS-18 tests were added on 2026-11-02, the SEMS-19 tests on 2026-11-03. The SEMS-33 panel test layout, migration tests, TestCase seeding and matrix actors on 2026-11-09. The SEMS-42 query budgets and stress tests on 2026-11-10. The SEMS-45 schedule page tests on 2026-11-12. The SEMS-51 final deliberation tests on 2026-11-15. The SEMS-52 additions tests on 2026-11-18. The SEMS-57 impersonation, wrong-panel and error page tests updated 2026-11-22. The SEMS-60 Telegram tests added 2026-11-25. The SEMS-65 QA fix tests added 2026-11-27. The SEMS-67 round, match and assignment tests added 2026-11-28 (the access matrix is unchanged: no new ability). The SEMS-70 bracket, listener, page and infolist tests added 2026-11-30 (the access matrix is unchanged: no new ability). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18) and O (SEMS-19) |
 
 ## Rules
 
@@ -370,6 +370,27 @@ Rounds, matches and per-round assignment (SEMS-67, D133 to D139):
 
 Not tested: the PWA by hand at 360 px and offline in a browser (OI-235), and editing or resending a match result sent before the update (OI-238).
 
+Brackets and infolists (SEMS-70, D148 to D156):
+
+| File | Covers |
+|---|---|
+| `app/Features/Scoring/Tests/Unit/Engines/PlanBracketsTest.php` | For n from 2 to 16: single elimination with n minus 1 matches and the byes on the top seeds, the Battle for Third only with two semifinals, double elimination with 2n minus 1 matches where every team but the champion loses twice, round robin where every pair meets once and nobody plays twice in a round; seeds 1 and 2 apart until the final; the 8-team single elimination, 5-team and 8-team double elimination reference structures (5 teams: P 8, 3 byes, seed 4 v seed 5, 8 matches and the reset); round robin names; refused seedings; the same plan for the same seeding; the 64-entry double elimination |
+| `app/Features/Scoring/Tests/Unit/Engines/ResolveBracketTest.php` | Winners advance and losers drop on the next read; awaiting approval; the reset skipped when the winners champion wins the Grand Final and played when the losers champion wins it, with the champion on 4 wins and the runner-up on 5; single elimination places with and without the Battle for Third; what if picks and a pick for a match whose teams are not known; the league table with draws, the head-to-head tie-break and shared ranks |
+| `app/Features/Scoring/Tests/Feature/Actions/GenerateBracketActionTest.php` | The ability; a 5-team double elimination audited once; numbering after hand-made rounds; the last sequence; rebuild and remove; refused Final ranking only, judged, after results, a bad seeding, another edition and other roles with `auth.denied`; no round when the audit row fails; swaps and their refusals; a renamed generated match that keeps its sides, format and existence |
+| `app/Features/Scoring/Tests/Feature/Models/EloquentBracketViewTest.php` | Advancing from an approved match, awaiting approval for a submitted one, an empty bracket without generated rounds, and the query budget |
+| `app/Features/Scoring/Tests/Feature/Support/SkippedRoundsTest.php` | The Grand Final Reset is skipped only after the winners champion wins the Grand Final, and left out of the round schedule then |
+| `app/Features/Verification/Tests/Feature/Listeners/SubmitBracketRankingTest.php` | The final ranking submitted for COA once the last match is approved, the wait for the Grand Final, and a Final ranking only event left to its volunteer |
+| `app/Features/Submissions/Tests/Feature/Actions/SubmitMatchResultActionTest.php` (added) | A typed final ranking refused for each generated format with `auth.denied`; a draw refused in each elimination bracket and accepted in a round robin; a result for a reset that is not needed refused |
+| `app/Features/Verification/Tests/Feature/Actions/LockEventActionTest.php` (added) | A double elimination event locks without its reset once the winners champion wins the Grand Final, and is refused while the reset waits when the losers champion won |
+| `app/Features/Events/Tests/Feature/Actions/SaveEventActionTest.php` (added) | The competition format saved apart from the scoring format and audited, refused on a judged event, and locked once the event has a result version |
+| `app/Filament/Tests/Events/EventBracketPageTest.php` | Every format in the organizer, tabulator and publication panels with state labels and the poll; the empty state; a hostile round and squad name encoded; an event of another edition; a volunteer refused; preview, what if and reset write nothing; build, edit, swap and pick refused from a read-only panel |
+| `app/Filament/Organizer/Tests/Resources/Events/EventBracketTest.php` | Edit match keeps the teams and refuses a round of another event; swap and its hidden action on a winner-of side; build, rebuild and a duplicate seed; remove and the hidden link; the View page with the Rounds relation and the Bracket action; the Rounds relation manager through the Actions; a flat event list query count |
+| `app/Filament/Tests/Events/ReadOnlyRoundsRelationManagerTest.php` | The tabulator and publication Rounds tab lists rounds with no create, edit or delete |
+| `app/Filament/Tests/Standings/StandingsPagesTest.php` (added) | Team and event names with markup encoded in the Breakdown, and a deduction shown with the points that count |
+| `tests/Feature/DemoIntramuralsSeederTest.php` (added) | The three demo brackets built through the generator with their match states, the walkover and the two round robin draws, and the demo bracket refusals |
+
+Not tested by hand: the pages in a browser and at phone widths (OI-249). The access matrix is unchanged: `scoring.manage_rounds` is reused.
+
 ## Architecture tests
 
 | Test | Rule |
@@ -437,6 +458,8 @@ SEMS-42 (2026-11-10, D61). Speed is proven in the suite by query counts, never b
 | Telegram `/pending` (`PendingReviews::rows` and today's events, 3 waiting results against 7) | Constant (SEMS-60) | `app/Features/Telegram/Tests/Feature/StaffCommandsTest.php` |
 | Organizer Judges table (2 judges against 12, one refresh of the 5 s poll) | Constant (SEMS-65) | `app/Filament/Organizer/Tests/Resources/JudgingSetups/JudgesRelationManagerTest.php` |
 | Tabulator Assigned rounds list of a volunteer (few rounds against many) | Constant (SEMS-67) | `app/Filament/Tabulator/Tests/Resources/Volunteers/AssignedRoundsRelationManagerTest.php` |
+| Bracket read (`EloquentBracketView::forEvent`, 4 teams against 16) | At most 4, constant (SEMS-70) | `app/Features/Scoring/Tests/Feature/Models/EloquentBracketViewTest.php` |
+| Organizer event list with the Bracket action (few events against many) | Constant (SEMS-70) | `app/Filament/Organizer/Tests/Resources/Events/EventBracketTest.php` |
 | Public schedule (`PublicScheduleQuery::forPublicEdition`, `/schedule`) | 11 (constant, 10 warm since SEMS-59: one more read for the session teams; 11 since SEMS-67: one read for the scheduled rounds) | `app/Features/Events/Tests/Feature/Api/SchedulePageTest.php` |
 | Batch contract reads (`forEvents`, `entriesForEvents`, `sessionsForEvents`, `pointsTablesForEvents`, `latestPerScopeForEvents`, `findMany`) | 1 or 2 each, 0 for an empty list | The catalog query tests of Scoring, Events and Submissions |
 

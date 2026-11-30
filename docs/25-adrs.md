@@ -4,9 +4,9 @@
 |---|---|
 | Topic | The record of architecture decisions with their status, reasons and rejected options |
 | Answers | Why a technology or structure was chosen. Which decision replaced which. What was rejected |
-| Owns IDs | `ADR-01` to `ADR-44` |
+| Owns IDs | `ADR-01` to `ADR-45` |
 | Related | [26-decisions.md](26-decisions.md) (product and process decisions D1 to D65), [06-tech-stack.md](06-tech-stack.md), [04-architecture.md](04-architecture.md) |
-| Status | ADR-01 to ADR-44, checked 2026-11-01. ADR-34 lists the SEMS-18 contracts (2026-11-02). ADR-39 notes the SEMS-19 republish (2026-11-03, D52). ADR-44 moves the panel code to `app/Filament` (2026-11-09, SEMS-33, D54). ADR-39 covers `/schedule` too (2026-11-12, SEMS-45, D64). ADR-17 status updated for Telegram (2026-11-25, SEMS-60, D117 to D119). Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections L, N, O and R |
+| Status | ADR-01 to ADR-45, checked 2026-11-01. ADR-45 records the generated bracket design (2026-11-30, SEMS-70, D148 to D155). ADR-34 lists the SEMS-18 contracts (2026-11-02). ADR-39 notes the SEMS-19 republish (2026-11-03, D52). ADR-44 moves the panel code to `app/Filament` (2026-11-09, SEMS-33, D54). ADR-39 covers `/schedule` too (2026-11-12, SEMS-45, D64). ADR-17 status updated for Telegram (2026-11-25, SEMS-60, D117 to D119). Long entries have a detail section. History in [30-change-log.md](30-change-log.md) sections L, N, O, R and AP |
 
 A superseded ADR keeps its number and its text. The status column says what replaced it. IDs are never reused.
 
@@ -85,6 +85,12 @@ The off-server destination is not chosen (OI-79), so by default the archives sta
 | ADR | Status | Decision | Reason | Rejected options |
 |---|---|---|---|---|
 | ADR-44 | Accepted. Amends ADR-01 and ADR-34 for panel code, replaces the TB-11 rule FEA-10 | Panel code lives in `app/Filament/{Admin,Organizer,Tabulator,Publication}` and `app/Filament/Components/<Kind>`, and the Filament forms, tables and infolists are built by traits on the feature's models. [Detail](#adr-44) | The owner asked for the layout of the team's payment-gateway project (decisions 3 and 4, 2026-11-09, D54). One folder per panel makes each panel readable on its own, and shared helpers that had been copied across features are merged once | Keeping `app/Features/*/Filament/<Panel>` with `FeaturePanelDiscovery` (the TB-11 layout). Putting the form and table definitions in the resource classes instead of the model traits |
+
+## Decisions added in SEMS-70
+
+| ADR | Status | Decision | Reason | Rejected options |
+|---|---|---|---|---|
+| ADR-45 | Accepted | A generated bracket is ordinary match rounds and sides with four placement columns on `rounds` (`bracket`, `bracket_round`, `bracket_position`, `is_conditional`), written once by `GenerateBracketAction` from a pure planner per competition format (`BracketPlanner`, picked by `BracketPlanners`). The bracket is never stored resolved: one read model (`BracketView`, `EloquentBracketView`) loads the rounds, sides and official match results in a fixed number of queries, and the pure engines `ResolveBracket`, `DeriveBracketPlacings` and `ComputeLeagueTable` advance winners, drop losers and place teams on each read. One Filament page base (`EventBracketPageBase`) and Blade views serve the three staff panels. D148 to D155 | Rounds and sides already model a bracket (D133), so the volunteer API, the COA state machine, the D136 guard, the public schedule and the lock work on generated rounds unchanged. Reading on demand means a COA approval or correction moves the bracket at once with no second write to keep in step, and what if picks use the same engine without touching storage | A separate `brackets` table. Storing resolved sides or a `skipped_at` on the reset. A client-side bracket library in the panels |
 
 ## Details
 

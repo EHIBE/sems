@@ -76,38 +76,7 @@ trait RoundFormTrait
                 ->description('When and where the round is played, in '.DisplayTimezone::name().' time. Rounds of one event may spread over several days.')
                 ->icon(Heroicon::OutlinedClock)
                 ->columns(2)
-                ->schema([
-                    DateTimePicker::make('starts_at')
-                        ->label('Starts')
-                        ->seconds(false)
-                        ->timezone(DisplayTimezone::name())
-                        ->prefixIcon(Heroicon::OutlinedCalendarDays)
-                        ->columnSpan(['default' => 2, 'md' => 1]),
-                    DateTimePicker::make('ends_at')
-                        ->label('Ends')
-                        ->seconds(false)
-                        ->timezone(DisplayTimezone::name())
-                        ->after('starts_at')
-                        ->prefixIcon(Heroicon::OutlinedCalendarDays)
-                        ->helperText('Optional. Must be after the start.')
-                        ->columnSpan(['default' => 2, 'md' => 1]),
-                    Select::make('venue_id')
-                        ->label('Venue')
-                        ->options(fn (SessionRules $schedule): array => $schedule->venueOptions())
-                        ->searchable()
-                        ->native(false)
-                        ->prefixIcon(Heroicon::OutlinedMapPin)
-                        ->placeholder('Not set')
-                        ->columnSpan(['default' => 2, 'md' => 1]),
-                    TextInput::make('day_number')
-                        ->label('Day number')
-                        ->numeric()
-                        ->minValue(0)
-                        ->maxValue(99.9)
-                        ->step(0.1)
-                        ->prefix('Day')
-                        ->columnSpan(['default' => 2, 'md' => 1]),
-                ]),
+                ->schema(self::getScheduleFields()),
             Section::make('Matchup')
                 ->description('A match is one game between two sides. A ranked round, such as a heat or a quiz round, ranks every entry.')
                 ->icon(Heroicon::OutlinedArrowsRightLeft)
@@ -151,6 +120,45 @@ trait RoundFormTrait
                         ->options(fn (Get $get, EventCatalog $events): array => self::entryOptions($get('event_id'), $events))
                         ->columnSpanFull(),
                 ]),
+        ];
+    }
+
+    /**
+     * @return array<int, DateTimePicker|Select|TextInput>
+     */
+    public static function getScheduleFields(): array
+    {
+        return [
+            DateTimePicker::make('starts_at')
+                ->label('Starts')
+                ->seconds(false)
+                ->timezone(DisplayTimezone::name())
+                ->prefixIcon(Heroicon::OutlinedCalendarDays)
+                ->columnSpan(['default' => 2, 'md' => 1]),
+            DateTimePicker::make('ends_at')
+                ->label('Ends')
+                ->seconds(false)
+                ->timezone(DisplayTimezone::name())
+                ->after('starts_at')
+                ->prefixIcon(Heroicon::OutlinedCalendarDays)
+                ->helperText('Optional. Must be after the start.')
+                ->columnSpan(['default' => 2, 'md' => 1]),
+            Select::make('venue_id')
+                ->label('Venue')
+                ->options(fn (SessionRules $schedule): array => $schedule->venueOptions())
+                ->searchable()
+                ->native(false)
+                ->prefixIcon(Heroicon::OutlinedMapPin)
+                ->placeholder('Not set')
+                ->columnSpan(['default' => 2, 'md' => 1]),
+            TextInput::make('day_number')
+                ->label('Day number')
+                ->numeric()
+                ->minValue(0)
+                ->maxValue(99.9)
+                ->step(0.1)
+                ->prefix('Day')
+                ->columnSpan(['default' => 2, 'md' => 1]),
         ];
     }
 

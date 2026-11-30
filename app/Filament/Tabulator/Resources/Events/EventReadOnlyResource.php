@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Filament\Tabulator\Resources\Events;
 
+use App\Filament\Components\RelationManagers\ReadOnlyRoundsRelationManager;
 use App\Filament\Components\Resources\EventReadOnlyResourceBase;
 use App\Filament\Tabulator\Resources\Events\Pages\ListEvents;
 use App\Filament\Tabulator\Resources\Events\Pages\ViewEvent;
+use App\Filament\Tabulator\Resources\Events\Pages\ViewEventBracket;
 use App\Filament\Tabulator\Resources\Events\RelationManagers\VolunteerAssignmentsRelationManager;
 use Filament\Resources\Pages\PageRegistration;
 use Filament\Resources\RelationManagers\RelationGroup;
@@ -21,6 +23,7 @@ final class EventReadOnlyResource extends EventReadOnlyResourceBase
     public static function getRelations(): array
     {
         return [
+            ReadOnlyRoundsRelationManager::class,
             VolunteerAssignmentsRelationManager::class,
         ];
     }
@@ -33,6 +36,7 @@ final class EventReadOnlyResource extends EventReadOnlyResourceBase
         return [
             'index' => ListEvents::route('/'),
             'view' => ViewEvent::route('/{record}'),
+            'bracket' => ViewEventBracket::route('/{record}/bracket'),
         ];
     }
 }

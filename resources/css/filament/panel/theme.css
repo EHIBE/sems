@@ -590,6 +590,115 @@ a:focus-visible,
     }
 }
 
+.sems-bracket-scroll {
+    --sems-bracket-gap: 2.5rem;
+    --sems-bracket-line: var(--color-gray-400);
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 0.25rem;
+    padding-block-end: 0.75rem;
+    border-radius: var(--sems-radius-control);
+}
+
+.dark .sems-bracket-scroll {
+    --sems-bracket-line: var(--color-gray-600);
+}
+
+.sems-bracket-scroll:focus-visible {
+    outline: 2px solid var(--sems-focus);
+    outline-offset: 2px;
+}
+
+.sems-bracket {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: auto 1fr;
+    grid-auto-columns: minmax(15rem, 85%);
+    column-gap: var(--sems-bracket-gap);
+    width: max-content;
+    min-width: 100%;
+}
+
+@media (min-width: 40rem) {
+    .sems-bracket {
+        grid-auto-columns: minmax(16rem, 1fr);
+        width: auto;
+    }
+}
+
+.sems-bracket-column {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 0.5rem;
+    scroll-snap-align: start;
+}
+
+.sems-bracket-slots {
+    display: grid;
+    grid-auto-rows: 1fr;
+}
+
+.sems-bracket-slot {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding-block: 0.5rem;
+}
+
+.sems-bracket-slot > .sems-match {
+    width: 100%;
+}
+
+.sems-bracket[data-connectors] .sems-bracket-slot[data-joins-out]::after,
+.sems-bracket[data-connectors] .sems-bracket-slot[data-joins-in]::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: calc(var(--sems-bracket-gap) / 2);
+    border-top: 1px solid var(--sems-bracket-line);
+    pointer-events: none;
+}
+
+.sems-bracket[data-connectors] .sems-bracket-slot[data-joins-out]::after {
+    left: 100%;
+}
+
+.sems-bracket[data-connectors] .sems-bracket-slot[data-joins-in]::before {
+    right: 100%;
+}
+
+.sems-bracket[data-connectors]
+    .sems-bracket-column[data-pairs]
+    .sems-bracket-slot[data-joins-out]:nth-child(odd)::after {
+    height: 50%;
+    border-right: 1px solid var(--sems-bracket-line);
+}
+
+.sems-bracket[data-connectors]
+    .sems-bracket-column[data-pairs]
+    .sems-bracket-slot[data-joins-out]:nth-child(even)::after {
+    top: 0;
+    height: calc(50% + 1px);
+    border-top: 0;
+    border-right: 1px solid var(--sems-bracket-line);
+    border-bottom: 1px solid var(--sems-bracket-line);
+}
+
+.sems-bracket:not([data-connectors]) {
+    grid-auto-columns: min(24rem, 85vw);
+}
+
+.sems-bracket:not([data-connectors]) .sems-bracket-slots {
+    grid-auto-rows: auto;
+}
+
+.sems-bracket:not([data-connectors]) .sems-bracket-slot {
+    align-items: start;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .fi-sidebar-item-btn {
         transition: none;

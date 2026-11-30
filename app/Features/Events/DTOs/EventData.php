@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Events\DTOs;
 
+use App\Features\Events\Enums\CompetitionFormat;
 use App\Features\Events\Enums\ForfeitPolicy;
 use App\Features\Events\Enums\RoundRule;
 use App\Features\Events\Enums\ScoringFormat;
@@ -28,6 +29,7 @@ final readonly class EventData
         public ?int $officialVersionId,
         public ?CarbonImmutable $lockedAt,
         public bool $editionIsRehearsal = false,
+        public CompetitionFormat $competitionFormat = CompetitionFormat::FinalRankingOnly,
     ) {}
 
     public function isLocked(): bool

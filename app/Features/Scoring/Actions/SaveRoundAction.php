@@ -15,6 +15,7 @@ use App\Features\Scoring\DTOs\RoundSideData;
 use App\Features\Scoring\DTOs\SaveRoundData;
 use App\Features\Scoring\Enums\RoundFormat;
 use App\Features\Scoring\Enums\RoundKind;
+use App\Features\Scoring\Exceptions\InvalidBracketException;
 use App\Features\Scoring\Exceptions\InvalidRoundException;
 use App\Features\Scoring\Models\Round;
 use App\Features\Scoring\Models\RoundSide;
@@ -244,6 +245,11 @@ final readonly class SaveRoundAction
         }
 
         $sidesChanged = $isNew || $before['sides'] !== $sides;
+
+        if (! $isNew && $round->bracket !== null && ($sidesChanged || $round->isDirty('format'))) {
+            throw InvalidBracketException::structureLocked($round->id);
+        }
+
         $this->guardResultLocks($round, $isNew, $sidesChanged);
 
         $round->save();

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Scoring\DTOs;
 
+use App\Features\Scoring\Enums\BracketSide;
 use App\Features\Scoring\Enums\RoundFormat;
 use App\Features\Scoring\Enums\RoundKind;
 use Carbon\CarbonImmutable;
@@ -28,7 +29,21 @@ final readonly class RoundData
         public ?CarbonImmutable $endsAt = null,
         public ?string $dayNumber = null,
         public array $sides = [],
+        public ?BracketSide $bracket = null,
+        public ?int $bracketRound = null,
+        public ?int $bracketPosition = null,
+        public bool $isConditional = false,
     ) {}
+
+    public function isGenerated(): bool
+    {
+        return $this->bracket instanceof BracketSide;
+    }
+
+    public function isElimination(): bool
+    {
+        return $this->bracket?->isElimination() ?? false;
+    }
 
     public function isMatch(): bool
     {
