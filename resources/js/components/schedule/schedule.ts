@@ -15,6 +15,7 @@ export interface ScheduleSession {
     rescheduled_at: string | null;
     sides?: ScheduleSide[];
     days?: string | null;
+    open_to_public?: boolean;
 }
 
 export interface ScheduleSide {

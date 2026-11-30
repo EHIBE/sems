@@ -7,6 +7,7 @@ use App\Features\Submissions\Enums\VersionState;
 use App\Features\Submissions\Tests\Support\SubmissionsWorld;
 use Carbon\CarbonImmutable;
 use Database\Factories\ResultVersionFactory;
+use Illuminate\Support\Facades\DB;
 
 function releaseNow(): CarbonImmutable
 {
@@ -83,4 +84,20 @@ it('finds no due version for an edition without events', function (): void {
 
     expect(resolve(ReleasableResults::class)->dueVersionIds($edition, releaseNow()))->toBe([]);
     expect(resolve(ReleasableResults::class)->oldestDueSince($edition, releaseNow()))->toBeNull();
+});
+
+it('leaves out the results of a segment and of an event that never releases publicly', function (): void {
+    $edition = SubmissionsWorld::activeEdition();
+    $pageant = SubmissionsWorld::event($edition, entries: 2);
+    $segment = SubmissionsWorld::event($edition, entries: 2);
+    $hidden = SubmissionsWorld::event($edition, entries: 2);
+    DB::table('events')->where('id', $pageant->eventId)->update(['is_pageant' => true]);
+    DB::table('events')->where('id', $segment->eventId)->update(['parent_event_id' => $pageant->eventId, 'segment_weight' => '100.00']);
+    DB::table('events')->where('id', $hidden->eventId)->update(['releases_results' => false]);
+    $due = CarbonImmutable::parse('2026-12-14 09:00:00', 'UTC');
+    $crown = ResultVersionFactory::new()->forEvent($pageant->eventId)->approved(releaseAt: $due)->createOne();
+    ResultVersionFactory::new()->forEvent($segment->eventId)->approved(releaseAt: $due)->createOne();
+    ResultVersionFactory::new()->forEvent($hidden->eventId)->approved(releaseAt: $due)->createOne();
+
+    expect(resolve(ReleasableResults::class)->dueVersionIds($edition, releaseNow()))->toBe([$crown->id]);
 });

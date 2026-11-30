@@ -76,7 +76,7 @@ function judgedWorld(): array
     $event = resolve(SaveEventAction::class)->execute($organizer, new SaveEventData(
         null,
         $edition->id,
-        Category::query()->where('slug', 'hiyas')->firstOrFail()->id,
+        Category::query()->where('slug', 'socio-cultural')->firstOrFail()->id,
         'Hiyas ng NDDU',
         ScoringFormat::Rubric,
         true,

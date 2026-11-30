@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Events\Actions;
 
+use App\Features\Events\Exceptions\InvalidSegmentException;
 use App\Features\Events\Models\Event;
 use App\Features\Events\Support\EventAuthorizer;
 use App\Shared\Audit\AuditAction;
@@ -47,6 +48,10 @@ final readonly class MarkEventLockedAction
 
         if ($event->isLocked() === $locked) {
             return;
+        }
+
+        if ($locked && $event->is_pageant && $event->segments()->whereNull('locked_at')->exists()) {
+            throw InvalidSegmentException::field('locked_at', 'Lock every segment before you lock the pageant.');
         }
 
         $before = $event->locked_at?->utc()->toIso8601String();

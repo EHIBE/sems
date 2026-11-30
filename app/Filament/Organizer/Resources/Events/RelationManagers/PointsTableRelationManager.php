@@ -23,6 +23,7 @@ use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Number;
 
 final class PointsTableRelationManager extends RelationManager
@@ -30,6 +31,11 @@ final class PointsTableRelationManager extends RelationManager
     protected static string $relationship = 'pointsTableRows';
 
     protected static ?string $title = 'Points table';
+
+    public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool
+    {
+        return (! $ownerRecord instanceof Event || ! $ownerRecord->isSegment()) && parent::canViewForRecord($ownerRecord, $pageClass);
+    }
 
     public function table(Table $table): Table
     {

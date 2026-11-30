@@ -6,6 +6,7 @@ namespace App\Features\Events\Actions;
 
 use App\Features\Events\Contracts\EventResultGuard;
 use App\Features\Events\Exceptions\EventHasResultsException;
+use App\Features\Events\Exceptions\InvalidSegmentException;
 use App\Features\Events\Models\Event;
 use App\Features\Events\Support\EventAuthorizer;
 use App\Features\Events\Support\EventSnapshot;
@@ -42,6 +43,10 @@ final readonly class DeleteEventAction
 
         if ($event->hasApprovedResult() || $this->results->hasResults($event->id)) {
             throw EventHasResultsException::forEvent($event->id);
+        }
+
+        if ($event->segments()->exists()) {
+            throw InvalidSegmentException::field('event_id', 'This pageant still has segments. Remove its segments first.');
         }
 
         $before = EventSnapshot::event($event);

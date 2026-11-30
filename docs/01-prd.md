@@ -82,7 +82,7 @@ NDDU Intramurals 2026 combines what used to be two events. Last academic year ha
 | Schedule | Days | Scoreable events | Notes |
 |---|---|---|---|
 | SIDHI 2025 | 6 (Day 0, 0.5, 1 to 4) | 24 | Sports 14 (4 of them esports), Academic 8, Socio-Cultural 1 (Socio Night), no colour 1 (Likas Teatro Play) |
-| FLORA 2026 | 6 (Day 0 to 5) | 40, or 42 counting the 3 Hiyas segments separately | Sports 21, Academic 8, Socio-Cultural 9, Hiyas 1 contest with 3 segments, Partner Clubs 1 |
+| FLORA 2026 | 6 (Day 0 to 5) | 40, or 42 counting the 3 Hiyas segments separately | Sports 21, Academic 8, Socio-Cultural 9, Hiyas 1 contest with 3 segments, Partner Clubs 1. Since SEMS-71 Hiyas is two Socio-Cultural pageants (Binibini, Ginoo) with weighted segments (D157) |
 | Intramurals 2026 (planning figure) | 8 (Dec 12 to 19) | 60 planned, 100 stress case | The union of both, plus possible gender or category splits |
 
 The counts exclude masses, services, ceremonies and the awarding because they are probably unscored (OI-46). They are computed from the transcription in [29-reference-data.md](29-reference-data.md). Sizing uses 60 and 100 ([19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md)).
@@ -239,7 +239,7 @@ R = does the work, A = accountable, C = consulted, I = informed.
 | R2-5 | CSV schedule import |
 | R2-6 | Exports: official results PDF, standings Excel, audit export |
 | R2-7 | Per-category champions |
-| R2-8 | Multi-stage Hiyas model with cuts |
+| R2-8 | Multi-stage Hiyas model with cuts. The weighted segments were built in SEMS-71 as pageants (D157 to D160); cuts stay R2 |
 
 ### Stretch
 

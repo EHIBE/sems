@@ -8,6 +8,7 @@ use App\Features\Events\DTOs\RescheduleSessionData;
 use App\Features\Events\DTOs\SaveSessionData;
 use App\Features\Events\DTOs\SessionData;
 use App\Features\Events\Exceptions\EventValidationException;
+use App\Features\Events\Exceptions\InvalidSegmentException;
 use App\Features\Events\Models\Event;
 use App\Features\Events\Models\EventEntry;
 use App\Features\Events\Models\EventSession;
@@ -69,6 +70,10 @@ final readonly class SaveSessionAction
         ?string $dayNumber,
     ): SessionData {
         $event = Event::query()->findOrFail($input->eventId);
+
+        if ($event->is_pageant) {
+            throw InvalidSegmentException::field('event_id', 'A pageant has no sessions of its own. Schedule its segments instead.');
+        }
 
         $session = new EventSession;
         $session->fill([

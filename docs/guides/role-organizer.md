@@ -109,6 +109,20 @@ In double elimination, if the winners bracket champion wins the grand final, the
 The **Rounds** tab on the event's View page lists every round of the event, built or hand-made, and lets you create, edit and delete hand-made rounds.
 
 
+## Setting up a pageant (Hiyas)
+
+Hiyas ng NDDU is two events in Socio-Cultural, Binibini and Ginoo. Each is a pageant: one event made of segments.
+
+1. Create the event in Socio-Cultural and turn on **Pageant (has segments)**. Give it the Hiyas points table (2500, 2350, 2175, 1975).
+2. On its View page open the **Segments** tab and choose **Edit segments**. The list starts with the ten 2026 COA segments and weights; change names or weights so the total reads 100, then save. Weights lock once COA approves the first segment result.
+3. Open each segment (it is an ordinary judged event) and set its criteria with the **average** method, its round, session, day and venue. Turn off **Open to the public** for a private segment such as the Closed-Door Interview: the public schedule then marks it "Closed to the public".
+4. Assign the judges of one segment, then use **Copy judges** on the pageant to seat them on the other segments. One card shows every new PIN; you can reopen it for 30 minutes with **Show credential** on the judges table.
+5. Entries are set on the pageant only; every segment follows them.
+
+When every segment result is approved, the system builds the crown from the weighted segment scores and sends it to COA. Only the crown counts toward Socio-Cultural and the overall standings. The **Pageant breakdown** on the pageant's View page shows approved scores only.
+
+An event can also keep its result off the public page: turn off **Release results on the public page**. Its points still count; the result is never released.
+
 ## During the event
 
 - Watch **Awaiting results** and the **Result monitor**.
@@ -124,7 +138,7 @@ Set up the awards of each event before the final deliberation, on the **Awards**
 2. Edit or delete an award while it has no winner. Once COA set a winner it is locked, and Delete then archives it so its history stays. After COA finalizes, or once the edition is closed, nothing changes.
 3. COA picks each winner in the final deliberation and types the winner's name. The name is shown on the public page after release, so get each winner's consent first and make sure your privacy notice says award winner names are published.
 
-Awards for the whole edition (Best Float, Pabibo) and ranked special awards (Hiyas) are not set up here: COA records them as additions.
+Awards for the whole edition (Best Float, Pabibo) and ranked special awards (the Hiyas segment awards) are not set up here: COA records them as additions.
 
 ## Hiding the standings for the final reveal
 

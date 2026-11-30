@@ -90,7 +90,7 @@ it('finishes the judged round in progress before it starts a new event', functio
     demoCommand('sems:demo:advance')->expectsOutputToContain('Judge DMO-SBP-J3 scored and locked the Academic and Literary Night of Sabayang Pagbigkas')->run();
 
     expect(demoFinalState('Sabayang Pagbigkas'))->toBe('submitted');
-    expect(DB::table('tabulations')->count())->toBe(7);
+    expect(DB::table('tabulations')->count())->toBe(11);
 });
 
 it('plays the rest of Vivo Marista, rounds, final rankings and locks, to the end through the real Actions', function (): void {
@@ -110,9 +110,9 @@ it('plays the rest of Vivo Marista, rounds, final rankings and locks, to the end
     expect(str_contains($output, DemoAdvancer::NOTHING_LEFT))->toBeTrue();
     expect(DB::table('events')->where('is_scored', true)->whereNull('official_version_id')->count())->toBe(0);
     expect(DB::table('result_versions')->whereIn('state', ['submitted', 'under_review'])->count())->toBe(0);
-    expect(DB::table('result_versions')->whereNull('round_id')->where('state', 'locked')->count())->toBe(59);
+    expect(DB::table('result_versions')->whereNull('round_id')->where('state', 'locked')->count())->toBe(79);
     expect(DB::table('result_versions')->join('events', 'events.id', '=', 'result_versions.event_id')->where('events.competition_format', '!=', 'final_ranking')->whereNull('result_versions.round_id')->where('result_versions.state', 'locked')->count())->toBe(3);
-    expect(DB::table('rounds')->whereNotIn('id', DB::table('result_versions')->whereNotNull('round_id')->select('round_id'))->count())->toBe(9);
+    expect(DB::table('rounds')->whereNotIn('id', DB::table('result_versions')->whereNotNull('round_id')->select('round_id'))->count())->toBe(27);
 });
 
 it('plays the demo to the end so COA can start the final deliberation', function (): void {
@@ -120,7 +120,7 @@ it('plays the demo to the end so COA can start the final deliberation', function
     $edition = Edition::query()->sole();
     $tabulator = User::query()->where('role', Role::Tabulator)->firstOrFail()->toActorData();
 
-    expect(DB::table('result_versions')->whereNull('round_id')->where('state', 'locked')->count())->toBe(59);
+    expect(DB::table('result_versions')->whereNull('round_id')->where('state', 'locked')->count())->toBe(79);
     expect(resolve(StartDeliberationAction::class)->execute($tabulator, $edition->id)->edition_id)->toBe($edition->id);
 });
 
@@ -146,7 +146,7 @@ it('purges the demo results, closes the edition, clears the demo notice and deac
     expect(DB::table('published_snapshots')->count())->toBe(0);
     expect(DB::table('tie_decisions')->count())->toBe(0);
     expect(DB::table('editions')->where('kind', 'real')->value('status'))->toBe('closed');
-    expect(DB::table('events')->count())->toBe(66 + $rehearsalEvents);
+    expect(DB::table('events')->count())->toBe(86 + $rehearsalEvents);
     expect(DB::table('users')->where('username', 'like', 'demo.%')->where('active', true)->pluck('username')->all())->toBe(['demo.jpg']);
     expect(DB::table('users')->where('username', 'like', 'rehearsal.%')->where('active', true)->count())->toBe(9);
     expect(resolve(SettingsReader::class)->string(SettingKey::PrivacyNotice))->toBe('');
@@ -162,6 +162,6 @@ it('refuses to purge outside local and testing and changes nothing', function ()
     Config::set('app.env', 'production');
 
     expect(demoCommand('sems:demo:purge', ['--force' => true])->run())->toBe(1);
-    expect(DB::table('result_versions')->count())->toBe(226);
+    expect(DB::table('result_versions')->count())->toBe(230);
     expect(DB::table('editions')->where('kind', 'real')->value('status'))->toBe('active');
 });

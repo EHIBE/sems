@@ -22,7 +22,7 @@ Teams (fixed, D2), seeded by `TeamSeeder` into `teams`. In the NDDU deployment t
 
 The information file lists CHS without a team name. The squad name White Wolves comes from the original project brief (removed in SEMS-43, in the git history).
 
-Categories are data, not an enum. FLORA 2026 used Academic (blue), Sports (green), Socio-Cultural (pink), Hiyas (red) and Partner Clubs (orange). SIDHI 2025 used Academic, Sports and Socio-Cultural. Seeded: Sports, Academic, Socio-Cultural, Hiyas, Partner Clubs.
+Categories are data, not an enum. FLORA 2026 used Academic (blue), Sports (green), Socio-Cultural (pink), Hiyas (red) and Partner Clubs (orange). SIDHI 2025 used Academic, Sports and Socio-Cultural. Seeded: Sports, Academic, Socio-Cultural, Hiyas, Partner Clubs. Since SEMS-71 Hiyas is not seeded as a category: each Hiyas title is a Socio-Cultural pageant (D157).
 
 Venues (15, FR-EVT-004): Covered Area 1, Covered Area 2, Open Field, Takraw Court, Tennis Court, Fitness Center, Library, Auditorium, Conference Room C, NDDU Grounds, HRM Building, LS 409, LS 411, AVR 1, RB. AVR 1 appears only in SIDHI. "LS 409 & 411" in SIDHI is two venues, and "Field" in one SIDHI row is Open Field.
 
@@ -66,7 +66,7 @@ FLORA 2026 distinct candidates:
 - Sports (21): Alotanay, Badminton, Bagoongay, Basketball, Chess, Chinese Garter, Dampa, Darts, Futsal, Labay Tunga, Lato-Lato, Luksong Tinik, Patintero, Pickleball, Sepak Takraw, Soccer, Softball, Table Tennis, Takyan, Tug of War, Volleyball.
 - Academic (8): Campus Patrol, Debate, Lathalain, Sabayang Pagbigkas, Short Film Making, Tagisan ng Talino, Talumpati, Tanghal Tula.
 - Socio-Cultural (9): Barrio Fiesta, Battle of the Bands, Dance Battle Rumble, Departmental Parade, Larong Pinoy Competition, Marista Superstar, Narrative Duet, Pas de Deux, Vocal Solo.
-- Hiyas: Closed-Door Interview, Talent Show and Coronation Night as one multi-stage contest.
+- Hiyas: Closed-Door Interview, Talent Show and Coronation Night as one multi-stage contest. Since SEMS-71 each title is a pageant with weighted segments (D157, D160).
 - Partner Clubs: Likas Teatro Play.
 
 SIDHI 2025 distinct candidates:
@@ -128,7 +128,7 @@ Read from the COA University Week 2026 consolidation workbook in `docs/coa-excel
 | Academic | 1000, 875, 750, 625 | 500, 425, 350, 275 | Best Debater, Best Speaker, Best Anchor, Best Field Reporter, Best Thumbnail: 75 each |
 | Socio-cultural | 1000, 875, 750, 625, 500 | none | Best Float 150, Pabibo 150 |
 | Sports | 1000, 900, 800, 750 | 500, 400, 300, 250 | Pickleball faculty: 1000 to every college |
-| Hiyas | Ginoo and Binibini 2500, 2350, 2175, 1975 | Best in Talent and Close-door Interview 325, 275, 225, 175 | Special awards 250, 225, 200, 175 |
+| Hiyas | Ginoo and Binibini 2500, 2350, 2175, 1975 | Best in Talent and Close-door Interview 325, 275, 225, 175 | Special awards 250, 225, 200, 175 Since SEMS-71 only the crown points count; the segment award points stay manual additions (D159, OI-244) |
 
 Still added by hand in the workbook and not in SEMS: attendance per major event (OI-166, NG3). Bonus points and WOW cleanliness are no longer by hand: since SEMS-52 COA records each as an addition, typing the points SSG decided, and SEMS never presets them (D87 to D92, OI-164 closed). SEMS seeds no addition. Deductions are no longer by hand only: since SEMS-51 COA records each one in SEMS per team and event during the final deliberation, and a category total is the sum of its events (D79, D80, OI-165 closed). The workbook also lists deductions with no event; COA records such a deduction against the event it relates to (OI-186). SEMS seeds no deduction. The workbook carries four teams (BC, CEAT, CEAS, CHS), while SEMS seeds five.
 
@@ -185,7 +185,7 @@ Every competitive event plays rounds, **ASSUMED for the demo only**, built from 
 | Pool and final | Pickleball; Tug of War | Pool Play, Gold Medal Match; Elimination Pulls, Semifinal Pulls, Final Pull | As the team tournament |
 | Elimination and final | Alotanay (Elimination Heats), Darts (Qualifying Legs), Dampa, Takyan, Labay Tunga, Luksong Tinik, Lato-Lato, Patintero, Chinese Garter, Bagoongay | Elimination, Final | Points as raw score |
 | Debate | Debate | Rounds 1 and 2, Rounds 3 and 4, Semi-Finals, Championship | Government against Opposition, the ballots of three judges as score |
-| Judged | Hiyas ng NDDU: Binibini and Ginoo | Closed-Door Interview (Day 1), Talent Show (Day 2), Festival Attire, Sports Attire, Production Number, Evening and Formal Wear, Final Q and A (Day 4) | Judge scores, `average`, five judges; the Final Q and A tabulation is the final ranking (`last_round_only`) |
+| Judged | Hiyas ng NDDU: Binibini and Ginoo | Closed-Door Interview (Day 1), Talent Show (Day 2), Festival Attire, Sports Attire, Production Number, Evening and Formal Wear, Final Q and A (Day 4) | Judge scores, `average`, five judges; the Final Q and A tabulation is the final ranking (`last_round_only`) Since SEMS-71 each title is a Socio-Cultural pageant with ten segments (Hiyas on the Go, Closed-Door Interview, Advocacy Campaign Video, Talent, Advocacy Campaign Speech, Production Number, Sports Attire, Festival Attire, Evening Gown and Formal Wear, Final Q and A) at the 2026 COA weights, each a judged `average` event; the system builds the crown (D157 to D160) |
 | Judged | Vocal Solo, Dance Battle Rumble, Sabayang Pagbigkas, Ballroom Dancing, Extemporaneous Speaking, Talumpati, Battle of the Bands | One judged round each, named after its show (Night of Songs and Dances, Academic and Literary Night, Final Dance, Performance) | Its tabulation is the final ranking |
 
 Writing, film and parade events keep their production sessions (Shooting, Editing, Writing, Drawing, Premiere, Judging) and have no rounds: a session is not a round. Which events play no rounds is the scenario's choice and not confirmed by the owner, and the demo has no Hip hop event (OI-236).

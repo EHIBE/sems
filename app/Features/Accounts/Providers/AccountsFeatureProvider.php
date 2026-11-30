@@ -6,6 +6,7 @@ namespace App\Features\Accounts\Providers;
 
 use App\Features\Accounts\Console\CreateStaffUserCommand;
 use App\Features\Accounts\Contracts\ActorLookup;
+use App\Features\Accounts\Contracts\CredentialVault;
 use App\Features\Accounts\Contracts\RecipientsForRole;
 use App\Features\Accounts\Contracts\VolunteerList;
 use App\Features\Accounts\Models\Queries\EloquentActorLookup;
@@ -13,6 +14,7 @@ use App\Features\Accounts\Models\Queries\EloquentRecipientsForRole;
 use App\Features\Accounts\Models\Queries\EloquentVolunteerList;
 use App\Features\Accounts\Models\User;
 use App\Features\Accounts\Policies\UserPolicy;
+use App\Features\Accounts\Support\EncryptedCredentialVault;
 use App\Features\Accounts\Support\ImpersonationSession;
 use App\Features\Accounts\Support\PluginImpersonationContext;
 use App\Shared\Authorization\ImpersonationContext;
@@ -32,6 +34,7 @@ final class AccountsFeatureProvider extends ServiceProvider
         $this->app->bind(VolunteerList::class, EloquentVolunteerList::class);
         $this->app->bind(ActorLookup::class, EloquentActorLookup::class);
         $this->app->bind(ImpersonationContext::class, PluginImpersonationContext::class);
+        $this->app->bind(CredentialVault::class, EncryptedCredentialVault::class);
     }
 
     public function boot(Gate $gate, Dispatcher $events): void

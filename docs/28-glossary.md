@@ -6,7 +6,7 @@
 | Answers | What a word means here. Which word to use for a domain concept. What an ID prefix stands for |
 | Owns IDs | none |
 | Related | [README.md](README.md), [05-feature-map.md](05-feature-map.md) |
-| Status | Checked 2026-11-01, overall scoring terms added 2026-11-02 (SEMS-18), "Republish" added 2026-11-03 (SEMS-19). Generic role and panel names, team, squad name, super admin and branding added 2026-11-09 (SEMS-33). Organizer, tabulator and volunteer updated 2026-11-12 (SEMS-44, D63). Schedule, Venue and Rescheduled added 2026-11-12 (SEMS-45, D64). Final deliberation, Deduction, Raw points and Adjusted points added 2026-11-15 (SEMS-51). Addition, Special award, Daily ranking, War on Waste, Additions figure and Total added 2026-11-18 (SEMS-52). Impersonate, Impersonator, Target and Wrong panel page added 2026-11-22 (SEMS-57). Event span, Match, Ranked round, Side and Walkover added, and Event, Session, Schedule, Round and Scope updated 2026-11-28 (SEMS-67). Competition format, Scoring format, Bracket, Seed, Bye, Winners bracket, Losers bracket, Grand final, Reset, Battle for Third, League table, Placings from the bracket and What if added 2026-11-30 (SEMS-70). Code names, variables and UI copy use these domain terms. History in [30-change-log.md](30-change-log.md) sections L, N, O, R, W, AM and AP |
+| Status | Checked 2026-11-01, pageant, segment, weighted total, matchup, closed to the public and credential modal added 2026-11-30 (SEMS-71), overall scoring terms added 2026-11-02 (SEMS-18), "Republish" added 2026-11-03 (SEMS-19). Generic role and panel names, team, squad name, super admin and branding added 2026-11-09 (SEMS-33). Organizer, tabulator and volunteer updated 2026-11-12 (SEMS-44, D63). Schedule, Venue and Rescheduled added 2026-11-12 (SEMS-45, D64). Final deliberation, Deduction, Raw points and Adjusted points added 2026-11-15 (SEMS-51). Addition, Special award, Daily ranking, War on Waste, Additions figure and Total added 2026-11-18 (SEMS-52). Impersonate, Impersonator, Target and Wrong panel page added 2026-11-22 (SEMS-57). Event span, Match, Ranked round, Side and Walkover added, and Event, Session, Schedule, Round and Scope updated 2026-11-28 (SEMS-67). Competition format, Scoring format, Bracket, Seed, Bye, Winners bracket, Losers bracket, Grand final, Reset, Battle for Third, League table, Placings from the bracket and What if added 2026-11-30 (SEMS-70). Code names, variables and UI copy use these domain terms. History in [30-change-log.md](30-change-log.md) sections L, N, O, R, W, AM and AP |
 
 ## Organisations and people
 
@@ -54,7 +54,12 @@ The system names its roles generically (D55). The NDDU deployment labels them wi
 | Intramurals | The university sports and activities festival where the five departments compete. NDDU Intramurals 2026 combines the two events of last year |
 | SIDHI | University Intramurals 2025, schedule file `sidhi-2026.pdf` (the file name carries the academic year end) |
 | FLORA | University Week 2026, schedule file `flora-2026.pdf` |
-| Hiyas ng NDDU | A pageant with several categories and a question and answer portion. Rules are not known (OI-02) |
+| Hiyas ng NDDU | The NDDU pageant. Since SEMS-71 each title (Binibini, Ginoo) is one Socio-Cultural pageant event with ten weighted segments, and only its final ranking (the crown) counts toward the standings (D157) |
+| Pageant | An event made of weighted segments, such as Hiyas ng NDDU: Binibini (D158). It is not judged itself and has no rounds or sessions; the system builds its final ranking from the approved segment scores, and COA approves it (D160) |
+| Segment | One part of a pageant, such as Talent or Final Q and A: an ordinary judged event with a parent pageant and a weight, named "{pageant}, {segment}". Its result counts toward its pageant only, never toward the standings or the public side (D159) |
+| Weighted total | A pageant entry's score: each segment's approved score on 0 to 100 times the segment weight, summed and rounded half up at three decimals (D160) |
+| Closed to the public | The public schedule tag of an event that is not open to the public, such as the Closed-Door Interview. The event stays listed (D163) |
+| Credential modal | The modal that shows an issued password or PIN, with a copy button and a 30-minute countdown, reopenable by the issuer and by admins (D166) |
 | Edition | One run of an event such as NDDU Intramurals 2026, with its own data |
 | Rehearsal edition | A fake edition for training and testing. Never public |
 | Event | A competition that earns points (for example Basketball). A range of days, such as Day 1 to Day 5, read from its rounds and sessions (D137). An event may have no rounds, only a final ranking |
@@ -69,6 +74,7 @@ The system names its roles generically (D55). The NDDU deployment labels them wi
 | Rescheduled | A tag on the public schedule showing the time of a session's latest change to its time or venue, counting only changes made from the first day of the edition |
 | Entry | A competing unit in an event, by default one per team |
 | Round | One scheduled competitive unit of an event, with its own time and venue, named "Round 1", "Round 2" and so on unless SSG names it. Format `match` or `ranked` (D133). Verified and shown to staff, never worth points |
+| Matchup | The Rounds table column that names who plays: "CEAT vs BC", "Winner of Round 1 vs Loser of Round 2" while a side is unknown, or "6 entries" for a ranked round (D165) |
 | Match | A round that is one head-to-head game between two sides, for example Round 1 CEAT vs SHS. Its result is a win, a draw or a walkover. Not a ranking (D133, D135) |
 | Ranked round | A round that ranks a field: heats, Swiss, quiz or a judged show |
 | Side | One of the two places of a match: a team of the event, or the winner or loser of an earlier round, read from that round's official result. Unknown until then, shown as "Winner of Round 1" (D133) |

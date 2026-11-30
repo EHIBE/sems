@@ -26,9 +26,9 @@ final readonly class ReleaseAt
         return $this->clock->now()->utc()->addMinutes($delay);
     }
 
-    public function isWithheld(ResultVersionData $version, bool $publish): bool
+    public function isWithheld(ResultVersionData $version, bool $publish, EventData $event): bool
     {
-        return ! $publish && $version->roundId === null;
+        return $version->roundId === null && (! $publish || ! $event->releasesPublicly());
     }
 
     private function editionDelay(int $editionId): int

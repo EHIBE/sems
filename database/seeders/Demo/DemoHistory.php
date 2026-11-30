@@ -200,7 +200,7 @@ final readonly class DemoHistory
                 $at(20);
                 $this->steps->approve($tabulator, $version);
             },
-            DemoOutcome::JudgedReleased => fn (Closure $at) => $this->judged($at, $tabulator, $record),
+            DemoOutcome::JudgedReleased, DemoOutcome::SegmentApproved => fn (Closure $at) => $this->judged($at, $tabulator, $record),
             DemoOutcome::JudgedLocked => function (Closure $at) use ($tabulator, $record): void {
                 $this->judged($at, $tabulator, $record);
                 $at(30);

@@ -22,6 +22,7 @@ use App\Features\Events\Models\Event;
 use App\Features\Events\Models\EventEntry;
 use App\Features\Events\Support\EventAuthorizer;
 use App\Features\Events\Support\EventSnapshot;
+use App\Features\Events\Support\SegmentRules;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditEntryData;
 use App\Shared\Audit\AuditRecorder;
@@ -40,7 +41,7 @@ final readonly class SaveEventAction
 
     private const int MAX_RELEASE_DELAY = 65535;
 
-    private const array LOCKED_AFTER_APPROVAL = ['scoring_format', 'is_scored', 'is_judged', 'tie_policy', 'forfeit_policy', 'round_rule'];
+    private const array LOCKED_AFTER_APPROVAL = ['scoring_format', 'is_scored', 'is_judged', 'tie_policy', 'forfeit_policy', 'round_rule', 'is_pageant'];
 
     public function __construct(
         private EventAuthorizer $authorizer,
@@ -53,6 +54,7 @@ final readonly class SaveEventAction
         private Clock $clock,
         private EventResultGuard $results,
         private OverallScoring $overallScoring,
+        private SegmentRules $segmentRules,
     ) {}
 
     public function execute(ActorData $actor, SaveEventData $input): EventData
@@ -120,6 +122,8 @@ final readonly class SaveEventAction
 
         $event = new Event;
         $event->fill($this->attributes($input, $name) + ['edition_id' => $editionId]);
+
+        $this->segmentRules->assertShape($event, false);
         $this->assertCategoryWeighted($event);
         $event->save();
 
@@ -143,6 +147,8 @@ final readonly class SaveEventAction
     {
         $event->restore();
         $event->fill($this->attributes($input, $name));
+
+        $this->segmentRules->assertShape($event, $event->segments()->exists());
         $this->assertCategoryWeighted($event);
         $event->save();
 
@@ -168,6 +174,11 @@ final readonly class SaveEventAction
         $event->fill($this->attributes($input, $name));
 
         $this->assertScoringAllowed($event);
+        $this->segmentRules->assertShape($event, $event->segments()->exists());
+
+        if ($event->isDirty('is_pageant') && $this->results->hasResults($event->id)) {
+            throw EventHasResultsException::forPageantFlag($event->id);
+        }
 
         if ($event->isDirty(['category_id', 'is_scored'])) {
             $this->assertCategoryWeighted($event);
@@ -179,7 +190,9 @@ final readonly class SaveEventAction
             return $this->present($event);
         }
 
+        $previousName = $event->getOriginal('name');
         $event->save();
+        $this->renameSegments($event, is_string($previousName) ? $previousName : $event->name);
 
         $this->audit->execute(new AuditEntryData(
             action: AuditAction::EventUpdated,
@@ -215,9 +228,24 @@ final readonly class SaveEventAction
         }
     }
 
+    private function renameSegments(Event $pageant, string $previousName): void
+    {
+        if (! $pageant->is_pageant || $previousName === $pageant->name) {
+            return;
+        }
+
+        $prefix = $previousName.SegmentRules::NAME_SEPARATOR;
+
+        foreach ($pageant->segments()->lockForUpdate()->get() as $segment) {
+            if (str_starts_with($segment->name, $prefix)) {
+                $segment->forceFill(['name' => $this->segmentRules->name($pageant, mb_substr($segment->name, mb_strlen($prefix)))])->save();
+            }
+        }
+    }
+
     private function assertCategoryWeighted(Event $event): void
     {
-        if (! $event->is_scored) {
+        if (! $event->is_scored || $event->isSegment()) {
             return;
         }
 
@@ -245,7 +273,10 @@ final readonly class SaveEventAction
             'tie_policy' => $input->tiePolicy,
             'forfeit_policy' => $input->forfeitPolicy,
             'round_rule' => $input->roundRule,
-            'release_delay_override' => $input->releaseDelayOverride,
+            'release_delay_override' => $input->releasesResults ? $input->releaseDelayOverride : null,
+            'is_pageant' => $input->isPageant,
+            'is_open_to_public' => $input->isOpenToPublic,
+            'releases_results' => $input->releasesResults,
         ];
     }
 

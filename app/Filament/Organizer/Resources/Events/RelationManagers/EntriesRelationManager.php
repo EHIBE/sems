@@ -50,9 +50,11 @@ final class EntriesRelationManager extends RelationManager
             ->emptyStateIcon(Heroicon::OutlinedUserGroup)
             ->defaultPaginationPageOption(25)
             ->paginationPageOptions([25, 50, 100])
+            ->description(fn (): ?string => $this->isSegmentOwner() ? 'Entries follow the pageant. Change them on the pageant.' : null)
             ->headerActions([
                 Action::make('editEntries')
                     ->label('Edit entries')
+                    ->hidden(fn (): bool => $this->isSegmentOwner())
                     ->icon(Heroicon::OutlinedPencilSquare)
                     ->modalHeading('Entries')
                     ->modalDescription('One entry per team by default. Remove a team that does not take part, or add several labelled entries for one team.')
@@ -114,6 +116,13 @@ final class EntriesRelationManager extends RelationManager
         }
 
         return $rows;
+    }
+
+    private function isSegmentOwner(): bool
+    {
+        $owner = $this->getOwnerRecord();
+
+        return $owner instanceof Event && $owner->isSegment();
     }
 
     private function ownerEventId(): int

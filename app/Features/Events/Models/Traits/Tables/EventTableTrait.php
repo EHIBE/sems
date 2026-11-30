@@ -69,12 +69,28 @@ trait EventTableTrait
      */
     private static function identityColumns(array $categories): array
     {
+        $pageants = self::pageantNames();
+
         return [
             TextColumn::make('name')
                 ->label('Name')
-                ->description(fn (Event $record): string => $categories[$record->category_id] ?? '')
+                ->description(fn (Event $record): string => $record->parent_event_id === null
+                    ? ($categories[$record->category_id] ?? '')
+                    : 'Segment of '.($pageants[$record->parent_event_id] ?? 'a pageant'))
                 ->searchable()
                 ->sortable(),
+            TextColumn::make('kind')
+                ->label('Type')
+                ->badge()
+                ->icon(fn (?string $state): Heroicon => $state === 'Pageant' ? Heroicon::OutlinedRectangleStack : Heroicon::OutlinedPuzzlePiece)
+                ->color(fn (?string $state): string => $state === 'Pageant' ? 'primary' : 'info')
+                ->state(fn (Event $record): ?string => $record->is_pageant ? 'Pageant' : ($record->isSegment() ? 'Segment' : null))
+                ->toggleable(),
+            TextColumn::make('segment_weight')
+                ->label('Weight')
+                ->suffix(' %')
+                ->placeholder('-')
+                ->toggleable(),
             TextColumn::make('category_id')
                 ->label('Category')
                 ->badge()
@@ -101,6 +117,20 @@ trait EventTableTrait
                 ->toggleable(),
             self::daysColumn(),
         ];
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private static function pageantNames(): array
+    {
+        $names = [];
+
+        foreach (Event::query()->where('is_pageant', true)->get(['id', 'name']) as $pageant) {
+            $names[$pageant->id] = $pageant->name;
+        }
+
+        return $names;
     }
 
     private static function daysColumn(): TextColumn

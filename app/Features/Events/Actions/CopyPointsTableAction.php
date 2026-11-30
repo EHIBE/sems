@@ -8,6 +8,7 @@ use App\Features\Events\DTOs\CopyPointsTableData;
 use App\Features\Events\DTOs\PointsTableData;
 use App\Features\Events\Exceptions\EventValidationException;
 use App\Features\Events\Exceptions\InvalidPointsTableException;
+use App\Features\Events\Exceptions\InvalidSegmentException;
 use App\Features\Events\Exceptions\PointsTableLockedException;
 use App\Features\Events\Models\Event;
 use App\Features\Events\Models\PointsTableRow;
@@ -60,6 +61,10 @@ final readonly class CopyPointsTableAction
 
         if ($target->hasApprovedResult()) {
             throw PointsTableLockedException::forEvent($target->id);
+        }
+
+        if ($target->isSegment()) {
+            throw InvalidSegmentException::field('points', 'A segment earns no points. Its score counts toward its pageant only.');
         }
 
         if (! $target->is_scored) {

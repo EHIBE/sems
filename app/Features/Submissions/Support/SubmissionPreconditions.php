@@ -29,6 +29,8 @@ final readonly class SubmissionPreconditions
 
     public const string BRACKET_RANKING_IS_AUTOMATIC = 'submissions.bracket_ranking_is_automatic';
 
+    public const string PAGEANT_RANKING_IS_AUTOMATIC = 'submissions.pageant_ranking_is_automatic';
+
     public function __construct(
         private EventCatalog $events,
         private EventAvailability $availability,
@@ -143,6 +145,17 @@ final readonly class SubmissionPreconditions
                 $event->editionId,
                 self::BRACKET_RANKING_IS_AUTOMATIC,
                 ForbiddenException::bracketRankingIsAutomatic(),
+            );
+        }
+
+        if ($event->isPageant && ! $this->access->isSystem($actor)) {
+            $this->authorizer->refuse(
+                $actor,
+                AuditSubject::Event,
+                $event->id,
+                $event->editionId,
+                self::PAGEANT_RANKING_IS_AUTOMATIC,
+                ForbiddenException::pageantRankingIsAutomatic(),
             );
         }
 

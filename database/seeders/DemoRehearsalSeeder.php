@@ -225,7 +225,7 @@ final class DemoRehearsalSeeder extends Seeder
         $event = resolve(SaveEventAction::class)->execute($organizer, new SaveEventData(
             null,
             $editionId,
-            $this->categoryId('hiyas'),
+            $this->categoryId('socio-cultural'),
             'Rehearsal Hiyas',
             ScoringFormat::Rubric,
             true,

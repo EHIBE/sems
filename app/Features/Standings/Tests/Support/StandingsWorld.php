@@ -144,6 +144,7 @@ final readonly class StandingsWorld
         bool $scored = true,
         ?array $teamIds = null,
         ?int $editionId = null,
+        ?int $parentEventId = null,
     ): void {
         $this->events->add(
             new EventData(
@@ -161,6 +162,8 @@ final readonly class StandingsWorld
                 releaseDelayOverride: null,
                 officialVersionId: null,
                 lockedAt: null,
+                parentEventId: $parentEventId,
+                segmentWeightHundredths: $parentEventId === null ? null : 10000,
             ),
             $this->entries($eventId, $teamIds ?? array_keys(Scene::teams())),
             $table ?? Scene::points(10, 8, 6, 4, 2),

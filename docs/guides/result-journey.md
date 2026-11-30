@@ -70,6 +70,10 @@ Nothing is ever overwritten. Every version and every decision is kept with who d
 - Award winners before COA finalizes the deliberation, or while the standings are hidden.
 - Names of volunteers or judges, judge scores, photos, or any personal data other than the names of award winners. The public page shows departments, points and, in a percentage edition, the overall score only. The per-category breakdown stays on the staff screens.
 
+## Pageants
+
+A pageant segment follows the same path as any judged event, but its approved result stops there: it never reaches the standings or the public page. When every segment is approved, the system builds the pageant's final ranking from the weighted segment scores and sends it to COA, who approves it like any other. An event set to never release its result is approved and counted but never released.
+
 ## The states, for the curious
 
 ```mermaid

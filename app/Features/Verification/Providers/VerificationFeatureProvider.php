@@ -14,6 +14,7 @@ use App\Features\Verification\Contracts\PendingReviews;
 use App\Features\Verification\Events\ResultApproved;
 use App\Features\Verification\Listeners\ReleaseClaimOnSupersede;
 use App\Features\Verification\Listeners\SubmitBracketRanking;
+use App\Features\Verification\Listeners\SubmitPageantRanking;
 use App\Features\Verification\Models\Decision;
 use App\Features\Verification\Models\Queries\EloquentRejectionReasons;
 use App\Features\Verification\Models\Queries\ReviewQueue;
@@ -41,6 +42,7 @@ final class VerificationFeatureProvider extends ServiceProvider
 
         Event::listen(ResultSubmitted::class, ReleaseClaimOnSupersede::class);
         Event::listen(ResultApproved::class, SubmitBracketRanking::class);
+        Event::listen(ResultApproved::class, SubmitPageantRanking::class);
 
         $this->commands([ExpireClaimsCommand::class, CheckQueueAgeCommand::class]);
     }

@@ -26,6 +26,7 @@ abstract class RoundsRelationManagerBase extends RelationManager
         $user = Filament::auth()->user();
 
         return $ownerRecord instanceof Event
+            && ! $ownerRecord->is_pageant
             && $user instanceof Actor
             && resolve(RoundAccess::class)->canRead($user->toActorData());
     }
@@ -42,6 +43,7 @@ abstract class RoundsRelationManagerBase extends RelationManager
         return $table
             ->recordTitleAttribute('name')
             ->columns(Round::getTableSchema())
+            ->recordActions([Round::getViewAction()])
             ->defaultSort('sequence')
             ->defaultPaginationPageOption(25)
             ->paginationPageOptions([25, 50, 100])

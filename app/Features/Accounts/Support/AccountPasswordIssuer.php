@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Features\Accounts\Support;
 
+use App\Features\Accounts\Contracts\CredentialVault;
 use App\Features\Accounts\DTOs\CreatedAccountData;
+use App\Features\Accounts\DTOs\CredentialKey;
 use App\Features\Accounts\Models\User;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditEntryData;
@@ -20,6 +22,7 @@ final readonly class AccountPasswordIssuer
         private AccountAccessRevoker $revoker,
         private ConnectionInterface $db,
         private AuditRecorder $audit,
+        private CredentialVault $vault,
     ) {}
 
     public function issue(ActorData $actor, User $user, ?string $reason): CreatedAccountData
@@ -42,6 +45,8 @@ final readonly class AccountPasswordIssuer
                 reason: $reason,
             ));
         });
+
+        $this->vault->put(CredentialKey::password($user->id), $actor, $user->username, $password);
 
         return new CreatedAccountData($user->id, $user->username, $password);
     }

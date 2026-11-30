@@ -30,10 +30,30 @@ final readonly class EventData
         public ?CarbonImmutable $lockedAt,
         public bool $editionIsRehearsal = false,
         public CompetitionFormat $competitionFormat = CompetitionFormat::FinalRankingOnly,
+        public bool $isPageant = false,
+        public ?int $parentEventId = null,
+        public ?int $segmentWeightHundredths = null,
+        public bool $isOpenToPublic = true,
+        public bool $releasesResults = true,
     ) {}
 
     public function isLocked(): bool
     {
         return $this->lockedAt instanceof CarbonImmutable;
+    }
+
+    public function isSegment(): bool
+    {
+        return $this->parentEventId !== null;
+    }
+
+    public function countsTowardStandings(): bool
+    {
+        return $this->isScored && ! $this->isSegment();
+    }
+
+    public function releasesPublicly(): bool
+    {
+        return $this->countsTowardStandings() && $this->releasesResults;
     }
 }

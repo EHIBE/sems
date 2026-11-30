@@ -213,6 +213,24 @@ it('leaves out events that are not scored and events of another edition', functi
     expect(array_map(static fn (StandingEventData $event): string => $event->eventName, $official->events))->toBe(['Basketball']);
 });
 
+it('leaves out a segment, whose score counts toward its pageant only', function (): void {
+    $world = StandingsWorld::standard();
+    $world->scoredEvent(401, 'Hiyas ng NDDU: Binibini', categoryId: 3, categoryName: 'Socio-Cultural');
+    $world->scoredEvent(402, 'Hiyas ng NDDU: Binibini, Talent', categoryId: 3, categoryName: 'Socio-Cultural', parentEventId: 401);
+    $world->approve(402, [Scene::SHS => 1]);
+    $world->approve(StandingsWorld::BASKETBALL, [Scene::BC => 1, Scene::CEAT => 2, Scene::CEAS => 3, Scene::SHS => 4, Scene::CHS => 5]);
+
+    $official = app(RecomputeStandingsAction::class)->execute(ActorData::system(), $world->editionId, StandingView::Official)[0];
+
+    expect(Scene::summaryOf($official->rows)['SHS']['points'])->toBe(40)
+        ->and(array_map(static fn (StandingEventData $event): string => $event->eventName, $official->events))->not->toContain('Hiyas ng NDDU: Binibini, Talent');
+
+    $world->approve(401, [Scene::SHS => 1]);
+    $official = app(RecomputeStandingsAction::class)->execute(ActorData::system(), $world->editionId, StandingView::Official)[0];
+
+    expect(Scene::summaryOf($official->rows)['SHS']['points'])->toBe(140);
+});
+
 it('orders by the tie-break rules of the edition as the contract returns them', function (): void {
     $world = StandingsWorld::standard();
     $world->approveExampleE();

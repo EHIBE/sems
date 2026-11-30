@@ -8,6 +8,7 @@ use App\Features\Accounts\Actions\CreateVolunteerAction;
 use App\Features\Accounts\DTOs\NewVolunteerData;
 use App\Features\Accounts\Models\User;
 use App\Filament\Components\Concerns\CurrentActor;
+use App\Filament\Components\Infolists\CredentialModal;
 use App\Filament\Components\Notification\AccountFeedback;
 use App\Filament\Tabulator\Resources\Volunteers\VolunteerResource;
 use Filament\Resources\Pages\CreateRecord;
@@ -25,6 +26,11 @@ final class CreateVolunteer extends CreateRecord
     protected function getCreatedNotificationTitle(): ?string
     {
         return null;
+    }
+
+    protected function getRedirectUrl(): string
+    {
+        return VolunteerResource::getUrl('index', ['tableAction' => CredentialModal::SHOW, 'tableActionRecord' => $this->record?->getKey()]);
     }
 
     /**

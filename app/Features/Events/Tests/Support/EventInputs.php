@@ -26,6 +26,9 @@ final class EventInputs
         ForfeitPolicy $forfeitPolicy = ForfeitPolicy::CloseGap,
         RoundRule $roundRule = RoundRule::None,
         CompetitionFormat $competition = CompetitionFormat::FinalRankingOnly,
+        bool $pageant = false,
+        bool $openToPublic = true,
+        bool $releasesResults = true,
     ): SaveEventData {
         return new SaveEventData(
             id: $id,
@@ -40,6 +43,9 @@ final class EventInputs
             roundRule: $roundRule,
             releaseDelayOverride: $releaseDelay,
             competitionFormat: $competition,
+            isPageant: $pageant,
+            isOpenToPublic: $openToPublic,
+            releasesResults: $releasesResults,
         );
     }
 }

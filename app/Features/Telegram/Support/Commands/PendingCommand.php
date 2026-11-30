@@ -76,7 +76,7 @@ final readonly class PendingCommand implements StaffCommand
         $events = [];
 
         foreach ($this->events->forCurrentEdition() as $event) {
-            if ($event->isScored && ! $event->isJudged) {
+            if ($event->countsTowardStandings() && ! $event->isJudged && ! $event->isPageant) {
                 $events[$event->id] = $event;
             }
         }

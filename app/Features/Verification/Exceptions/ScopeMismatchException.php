@@ -25,6 +25,14 @@ final class ScopeMismatchException extends ProblemException
         );
     }
 
+    public static function neverReleased(int $versionId): self
+    {
+        return new self(
+            'This event never releases its result to the public page.',
+            ['errors' => ['result' => ['This event never releases its result to the public page.']], 'version_id' => $versionId],
+        );
+    }
+
     public static function pointerOutsideScope(int $versionId): self
     {
         return new self(

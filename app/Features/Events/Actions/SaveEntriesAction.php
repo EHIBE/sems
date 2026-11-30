@@ -12,6 +12,7 @@ use App\Features\Events\DTOs\EntryInputData;
 use App\Features\Events\DTOs\SaveEntriesData;
 use App\Features\Events\Exceptions\EventHasResultsException;
 use App\Features\Events\Exceptions\EventValidationException;
+use App\Features\Events\Exceptions\InvalidSegmentException;
 use App\Features\Events\Exceptions\PointsTableLockedException;
 use App\Features\Events\Models\Event;
 use App\Features\Events\Models\EventEntry;
@@ -54,6 +55,10 @@ final readonly class SaveEntriesAction
             $input->eventId,
         );
 
+        if (Event::query()->whereKey($input->eventId)->whereNotNull('parent_event_id')->exists()) {
+            throw InvalidSegmentException::entriesFollowPageant();
+        }
+
         $teams = $this->teamsById();
         $desired = $this->desiredEntries($input->entries, $teams);
 
@@ -68,7 +73,15 @@ final readonly class SaveEntriesAction
             );
         }
 
-        return $this->database->transaction(fn (): array => $this->sync($actor, $input->eventId, $desired, $teams));
+        return $this->database->transaction(function () use ($actor, $input, $desired, $teams): array {
+            $entries = $this->sync($actor, $input->eventId, $desired, $teams);
+
+            foreach (Event::query()->where('parent_event_id', $input->eventId)->orderBy('id')->get(['id']) as $segment) {
+                $this->sync($actor, $segment->id, $desired, $teams);
+            }
+
+            return $entries;
+        });
     }
 
     /**

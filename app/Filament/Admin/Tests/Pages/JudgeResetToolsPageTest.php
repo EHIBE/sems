@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Features\Accounts\Contracts\CredentialVault;
+use App\Features\Accounts\DTOs\CredentialKey;
+use App\Features\Judging\Actions\ResetJudgePinAction;
 use App\Features\Judging\Models\Judge;
 use App\Features\Judging\Models\JudgeAssignment;
 use App\Features\Judging\Tests\Support\AuditRows;
@@ -49,16 +52,9 @@ function judgeToolsRemove(Seat $seat): void
     DB::table('judge_assignments')->where('id', $seat->assignmentId)->update(['removed_at' => '2026-12-13 00:00:00']);
 }
 
-/**
- * @param  Testable<JudgeResetToolsPage>  $component
- */
-function judgeToolsShownPin(Testable $component): string
+function judgeToolsShownPin(Seat $seat): string
 {
-    $mounted = $component->get('mountedActions');
-    $arguments = is_array($mounted) && is_array($mounted[0] ?? null) ? ($mounted[0]['arguments'] ?? []) : [];
-    $pin = is_array($arguments) ? ($arguments['pin'] ?? null) : null;
-
-    return is_string($pin) ? $pin : '';
+    return resolve(CredentialVault::class)->read(CredentialKey::pin($seat->assignmentId))->value ?? '';
 }
 
 /**
@@ -214,11 +210,14 @@ it('resets a pin, shows it once in a modal and keeps it out of storage', functio
 
     $component = judgeToolsPage()->callAction(TestAction::make('resetPin')->table((string) $seat->assignmentId));
 
-    $pin = judgeToolsShownPin($component);
+    $pin = judgeToolsShownPin($seat);
     $newHash = JudgeAssignment::query()->findOrFail($seat->assignmentId)->pin_hash;
 
     expect($pin)->toMatch('/^\d{6}$/');
-    $component->assertMountedActionModalSee([$pin, $seat->handle, 'Judge 1', 'Judge PIN card', 'Hip-hop showdown']);
+    $component->assertMountedActionModalSee([$pin, $seat->handle, 'Judge 1', 'Judge PIN card', 'Hip-hop showdown', 'Expires at 14 Dec 2026, 02:30 PM']);
+    $component->assertNotified("PIN issued for {$seat->handle}.");
+
+    expect(json_encode($component->get('mountedActions')))->not->toContain($pin);
     expect(Hash::check($pin, $newHash))->toBeTrue();
     expect($newHash)->not->toBe($oldHash);
     expect(JudgeAssignment::query()->findOrFail($other->assignmentId)->pin_hash)->toBe($otherHash);
@@ -253,7 +252,7 @@ it('warns on the pin card that a reset pin cannot sign in once the event has end
 
     $component = judgeToolsPage()->callAction(TestAction::make('resetPin')->table((string) $seat->assignmentId));
 
-    $component->assertMountedActionModalSee([judgeToolsShownPin($component), 'Sign-in for this event ended on 15 Dec 2026, 12:00 AM. This PIN cannot sign in.']);
+    $component->assertMountedActionModalSee([judgeToolsShownPin($seat), 'Sign-in for this event ended on 15 Dec 2026, 12:00 AM. This PIN cannot sign in.']);
 });
 
 it('resets only the pin of the assignment it was called for when the judge sits on two events', function (): void {
@@ -332,7 +331,7 @@ it('refuses a forged reset of a removed assignment', function (): void {
     $component = judgeToolsPage();
     judgeToolsForge($component, 'resetPin', $seat);
 
-    expect(judgeToolsShownPin($component))->toBe('');
+    expect(judgeToolsShownPin($seat))->toBe('');
     expect(JudgeAssignment::query()->findOrFail($seat->assignmentId)->pin_hash)->toBe($hash);
     expect(PersonalAccessToken::query()->count())->toBe(1);
     expect(AuditRows::count('judge.pin_reset'))->toBe(0);
@@ -403,4 +402,23 @@ it('ignores a forged call of an action that does not exist', function (): void {
     expect(AuditRows::count('judge.pin_reset'))->toBe(0);
     expect(AuditRows::count('account.updated'))->toBe(0);
     expect(Judge::query()->count())->toBe(1);
+});
+
+it('lets the admin reopen a pin an organizer issued, for support, and records the view', function (): void {
+    $scene = JudgingWorld::scene(judges: 1, eventName: 'Hip-hop showdown');
+    $seat = $scene->seat();
+    $issued = resolve(ResetJudgePinAction::class)->execute(JudgingPageUsers::with('organizer')->toActorData(), $seat->assignmentId);
+    $admin = JudgingPageUsers::with('admin');
+    actingAs($admin);
+
+    judgeToolsPage()
+        ->assertActionVisible(TestAction::make('showCredential')->table((string) $seat->assignmentId))
+        ->mountAction(TestAction::make('showCredential')->table((string) $seat->assignmentId))
+        ->assertMountedActionModalSee([$issued->pin, $seat->handle, 'Hip-hop showdown', 'Judge PIN card']);
+
+    $rows = AuditRows::all('credential.viewed');
+
+    expect($rows)->toHaveCount(1);
+    expect($rows[0]['actor_id'])->toBe($admin->toActorData()->id);
+    expect(AuditRows::dump())->not->toContain($issued->pin);
 });

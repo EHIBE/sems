@@ -35,6 +35,11 @@ final class SessionsRelationManager extends RelationManager
 
     protected static ?string $title = 'Sessions';
 
+    public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool
+    {
+        return (! $ownerRecord instanceof Event || ! $ownerRecord->is_pageant) && parent::canViewForRecord($ownerRecord, $pageClass);
+    }
+
     public function form(Schema $schema): Schema
     {
         return $schema->columns(1)->components([

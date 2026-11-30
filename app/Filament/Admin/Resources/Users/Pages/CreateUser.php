@@ -9,6 +9,7 @@ use App\Features\Accounts\DTOs\NewStaffUserData;
 use App\Features\Accounts\Models\User;
 use App\Filament\Admin\Resources\Users\UserResource;
 use App\Filament\Components\Concerns\CurrentActor;
+use App\Filament\Components\Infolists\CredentialModal;
 use App\Filament\Components\Notification\AccountFeedback;
 use App\Shared\Authorization\Role;
 use Filament\Resources\Pages\CreateRecord;
@@ -26,6 +27,11 @@ final class CreateUser extends CreateRecord
     protected function getCreatedNotificationTitle(): ?string
     {
         return null;
+    }
+
+    protected function getRedirectUrl(): string
+    {
+        return UserResource::getUrl('index', ['tableAction' => CredentialModal::SHOW, 'tableActionRecord' => $this->record?->getKey()]);
     }
 
     /**

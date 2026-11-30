@@ -68,7 +68,7 @@ final readonly class ApproveResultAction
         $this->claims->ensureAvailableTo($version, $userId);
         $this->photos->ensureReady($version);
 
-        $withheld = $this->releaseAt->isWithheld($version, $input->publish);
+        $withheld = $this->releaseAt->isWithheld($version, $input->publish, $event);
         $releaseAt = $withheld ? null : $this->releaseAt->for($event);
         $approved = $this->transition->execute($actor, new TransitionData($version->id, $input->expectedVersionNumber, VersionTransition::Approve, $releaseAt, withheld: $withheld));
 
@@ -86,7 +86,7 @@ final readonly class ApproveResultAction
         $this->photos->ensureReady($version);
 
         $previous = $this->previous->of($version);
-        $withheld = $this->releaseAt->isWithheld($version, $input->publish);
+        $withheld = $this->releaseAt->isWithheld($version, $input->publish, $event);
         $releaseAt = $withheld ? null : $this->releaseAt->for($event);
         $approved = $this->transition->execute($actor, new TransitionData($version->id, $input->expectedVersionNumber, VersionTransition::ApproveRevision, $releaseAt, withheld: $withheld));
 

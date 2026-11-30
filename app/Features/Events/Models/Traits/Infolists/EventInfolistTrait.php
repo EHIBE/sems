@@ -6,6 +6,7 @@ namespace App\Features\Events\Models\Traits\Infolists;
 
 use App\Features\Accounts\Contracts\VolunteerList;
 use App\Features\Directory\Contracts\CategoryList;
+use App\Features\Editions\Support\WeightFormat;
 use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\DTOs\EntryData;
 use App\Features\Events\DTOs\SessionData;
@@ -48,6 +49,25 @@ trait EventInfolistTrait
                     TextEntry::make('competition_format')
                         ->label('Competition format')
                         ->badge(),
+                    TextEntry::make('kind')
+                        ->label('Type')
+                        ->badge()
+                        ->icon(Heroicon::OutlinedRectangleStack)
+                        ->color(fn (?string $state): string => $state === 'Pageant' ? 'primary' : 'info')
+                        ->state(fn (Event $record): ?string => $record->is_pageant ? 'Pageant' : ($record->isSegment() ? 'Segment' : null))
+                        ->placeholder('Plain event')
+                        ->visible(fn (Event $record): bool => $record->is_pageant || $record->isSegment()),
+                    TextEntry::make('segment_of')
+                        ->label('Segment of')
+                        ->icon(Heroicon::OutlinedArrowUturnLeft)
+                        ->state(fn (Event $record): ?string => $record->isSegment() ? $record->pageant?->name : null)
+                        ->visible(fn (Event $record): bool => $record->isSegment()),
+                    TextEntry::make('segment_weight')
+                        ->label('Weight in the pageant')
+                        ->badge()
+                        ->color('gray')
+                        ->state(fn (Event $record): ?string => $record->segmentWeightHundredths() === null ? null : WeightFormat::toDecimal($record->segmentWeightHundredths()).' %')
+                        ->visible(fn (Event $record): bool => $record->isSegment()),
                 ]),
             Section::make('Scoring policy')
                 ->description('How ties, forfeits and several rounds are turned into points.')
@@ -77,9 +97,18 @@ trait EventInfolistTrait
                         ->trueIcon(Heroicon::OutlinedLockClosed)
                         ->falseIcon(Heroicon::OutlinedLockOpen)
                         ->state(fn (Event $record): bool => $record->hasApprovedResult()),
+                    IconEntry::make('is_open_to_public')
+                        ->label('Open to the public')
+                        ->boolean(),
+                    IconEntry::make('releases_results')
+                        ->label('Results released publicly')
+                        ->boolean()
+                        ->state(fn (Event $record): bool => $record->releases_results && ! $record->isSegment())
+                        ->tooltip(fn (Event $record): string => $record->isSegment() ? 'A segment is never released on its own' : ($record->releases_results ? 'Approved results reach the public page' : 'Results are never shown on the public page')),
                     TextEntry::make('release_delay_override')
                         ->label('Release delay (minutes)')
-                        ->placeholder('Edition default'),
+                        ->placeholder('Edition default')
+                        ->visible(fn (Event $record): bool => $record->releases_results && ! $record->isSegment()),
                 ]),
             Section::make('Schedule')
                 ->description('Sessions of this event in Asia/Manila time.')

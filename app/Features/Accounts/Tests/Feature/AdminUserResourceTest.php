@@ -9,6 +9,7 @@ use App\Filament\Admin\Resources\Users\Pages\EditUser;
 use App\Filament\Admin\Resources\Users\Pages\ListUsers;
 use App\Filament\Admin\Resources\Users\UserResource;
 use App\Shared\Authorization\Role;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
 
@@ -62,19 +63,25 @@ it('creates a staff account through the action and shows the password once', fun
     $admin = Support::userWithRole(Role::Admin);
     actingAs($admin);
 
-    Livewire::test(CreateUser::class)
+    $create = Livewire::test(CreateUser::class)
         ->fillForm(['name' => 'Cora Audit', 'username' => 'cora', 'email' => 'cora@example.test', 'role' => 'tabulator'])
         ->call('create')
         ->assertHasNoFormErrors();
 
     $user = User::query()->where('username', 'cora')->firstOrFail();
     $notification = Support::lastNotification();
+    $password = Support::vaultedPassword($user);
+
+    $create->assertRedirect(UserResource::getUrl('index', ['tableAction' => 'showCredential', 'tableActionRecord' => $user->id]));
+    Livewire::test(ListUsers::class)
+        ->mountAction(TestAction::make('showCredential')->table($user))
+        ->assertMountedActionModalSee([$password, 'Username: cora']);
 
     expect($user->role)->toBe(Role::Tabulator)
         ->and($user->must_change_password)->toBeTrue()
-        ->and($notification['title'] ?? null)->toBe('Staff account created')
-        ->and($notification['duration'] ?? null)->toBe('persistent')
-        ->and(Support::passwordMatches($user, Support::notifiedPassword()))->toBeTrue()
+        ->and($notification['title'] ?? null)->toBe('Staff account created for cora.')
+        ->and(json_encode($notification))->not->toContain($password)
+        ->and(Support::passwordMatches($user, $password))->toBeTrue()
         ->and(Support::audit('account.created'))->toHaveCount(1)
         ->and(Support::audit('account.created')[0]['actor_id'])->toBe($admin->id);
 });
@@ -198,15 +205,19 @@ it('resets a staff password from the table and shows the new password once', fun
     $staff = User::factory()->publication()->create();
     Support::startSession($staff);
 
-    Livewire::test(ListUsers::class)
+    $component = Livewire::test(ListUsers::class)
         ->callTableAction('resetPassword', $staff)
         ->assertHasNoTableActionErrors();
 
     $notification = Support::lastNotification();
+    $password = Support::vaultedPassword($staff);
 
-    expect($notification['title'] ?? null)->toBe('Password reset')
-        ->and($notification['duration'] ?? null)->toBe('persistent')
-        ->and(Support::passwordMatches($staff, Support::notifiedPassword()))->toBeTrue()
+    $component->assertMountedActionModalSee([$password, 'Username: '.$staff->username]);
+
+    expect($notification['title'] ?? null)->toBe('Password reset for '.$staff->username.'.')
+        ->and(json_encode($notification))->not->toContain($password)
+        ->and(json_encode($component->get('mountedActions')))->not->toContain($password)
+        ->and(Support::passwordMatches($staff, $password))->toBeTrue()
         ->and(Support::passwordMatches($staff, 'password'))->toBeFalse()
         ->and($staff->refresh()->must_change_password)->toBeTrue()
         ->and(Support::sessionCount($staff))->toBe(0)

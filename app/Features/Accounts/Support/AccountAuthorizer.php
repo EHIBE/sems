@@ -25,15 +25,20 @@ final readonly class AccountAuthorizer
         try {
             $this->gate->forUser($actor)->authorize($ability, $target);
         } catch (AuthorizationException $authorizationException) {
-            $this->audit->execute(new AuditEntryData(
-                action: AuditAction::AuthDenied,
-                actor: $actor,
-                subject: AuditSubject::User,
-                subjectId: $target instanceof User ? $target->id : null,
-                reason: 'Denied accounts ability: '.$ability,
-            ));
+            $this->deny($actor, $ability, $target);
 
             throw $authorizationException;
         }
+    }
+
+    public function deny(ActorData $actor, string $ability, User|string $target): void
+    {
+        $this->audit->execute(new AuditEntryData(
+            action: AuditAction::AuthDenied,
+            actor: $actor,
+            subject: AuditSubject::User,
+            subjectId: $target instanceof User ? $target->id : null,
+            reason: 'Denied accounts ability: '.$ability,
+        ));
     }
 }

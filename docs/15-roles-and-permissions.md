@@ -76,7 +76,12 @@ Legend: C create, R read, U update, D delete (soft), X execute a named action, `
 | Volunteer accounts (D63) | CRUD (policy only, no admin screen, OI-60) | - (names only, on the result monitor) | CRUD (no delete: deactivate and reactivate) | - | own R | - | - |
 | Judge records | R | CRUD | R | - | - | own R | - |
 | Judge PIN (generate, reset) | X | X | - | - | - | - | - |
-| Judge PIN (view) | - (shown once) | - (shown once) | - | - | - | - | - |
+| Judge PIN (view) | R (credential modal, 30 minutes, any issued credential, D166) | R (own issue, 30 minutes) | - | - | - | - | - |
+| Password (view after issue) | R (credential modal, 30 minutes, any issued credential except a super admin's, never while impersonating, D166) | - | R (own issue of a volunteer password, 30 minutes) | - | - | - | - |
+| Pageant segments and weights (D158) | - | CRUD (locks after the first approved segment result) | R | R | - | - | - |
+| Copy judges to segments (D162) | - | X | - | - | - | - | - |
+| Copy volunteers to segments (D162) | - | - | X | - | - | - | - |
+| Pageant monitor (live, D164) | - | - | R | - | - | - | - |
 | Edition and settings | CRU (admin has the edition switcher and the system settings, no edition screen, OI-60) | CRU | R | R | - | - | active name only |
 | Release delay setting | U | U | R | R | - | - | - |
 | Tie-break rule list | R | U (the list is edited in place, create and delete are refused) | R | R | - | - | - |

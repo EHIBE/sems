@@ -9,6 +9,7 @@ use App\Filament\Components\Resources\EventReadOnlyResourceBase;
 use App\Filament\Tabulator\Resources\Events\Pages\ListEvents;
 use App\Filament\Tabulator\Resources\Events\Pages\ViewEvent;
 use App\Filament\Tabulator\Resources\Events\Pages\ViewEventBracket;
+use App\Filament\Tabulator\Resources\Events\RelationManagers\SegmentsRelationManager;
 use App\Filament\Tabulator\Resources\Events\RelationManagers\VolunteerAssignmentsRelationManager;
 use Filament\Resources\Pages\PageRegistration;
 use Filament\Resources\RelationManagers\RelationGroup;
@@ -23,6 +24,7 @@ final class EventReadOnlyResource extends EventReadOnlyResourceBase
     public static function getRelations(): array
     {
         return [
+            SegmentsRelationManager::class,
             ReadOnlyRoundsRelationManager::class,
             VolunteerAssignmentsRelationManager::class,
         ];

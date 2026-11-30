@@ -34,6 +34,10 @@ Most tables have an **Export** button at the top right. Choose CSV, Excel or PDF
 - When COA reopens and corrects a result, the public page shows a **Corrected** tag. Post the correction the same way.
 - When the **Release status** shows **Public standings: Hidden**, SSG is keeping the standings for the final reveal. Do not post the standings or who leads until they are revealed. The status shows the reveal time when SSG set one.
 
+## Pageants and private events
+
+A Hiyas segment's result is never public. Post only the crown of each pageant once it is released. An event marked "Closed to the public" still shows on the public schedule so students know not to go. An event that does not release its result never shows one on the public page.
+
 ## Reading the standings
 
 SSG chooses how each edition's standings are totalled.

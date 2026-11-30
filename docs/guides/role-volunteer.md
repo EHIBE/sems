@@ -42,6 +42,10 @@ Keep working. The app stores the result in the **Queue** and sends it when the p
 
 If the app cannot send at all, use the paper sheet. COA enters it later.
 
+## Pageant segments
+
+A Hiyas segment is listed as its own event, such as "Hiyas ng NDDU: Binibini, Talent". Its result comes from the judges' scores, so you do not type a ranking for it or for the pageant.
+
 ## If something goes wrong
 
 | Problem | What to do |

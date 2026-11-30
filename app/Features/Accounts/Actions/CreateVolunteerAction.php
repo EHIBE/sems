@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Features\Accounts\Actions;
 
+use App\Features\Accounts\Contracts\CredentialVault;
 use App\Features\Accounts\DTOs\CreatedAccountData;
+use App\Features\Accounts\DTOs\CredentialKey;
 use App\Features\Accounts\DTOs\NewVolunteerData;
 use App\Features\Accounts\Models\User;
 use App\Features\Accounts\Support\AccountAuthorizer;
@@ -29,6 +31,7 @@ final readonly class CreateVolunteerAction
         private PasswordGenerator $passwords,
         private ConnectionInterface $db,
         private AuditRecorder $audit,
+        private CredentialVault $vault,
     ) {}
 
     public function execute(ActorData $actor, NewVolunteerData $data): CreatedAccountData
@@ -68,6 +71,8 @@ final readonly class CreateVolunteerAction
 
             return $user;
         });
+
+        $this->vault->put(CredentialKey::password($user->id), $actor, $user->username, $password);
 
         return new CreatedAccountData($user->id, $user->username, $password);
     }

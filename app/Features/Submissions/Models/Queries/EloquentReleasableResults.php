@@ -39,7 +39,10 @@ final readonly class EloquentReleasableResults implements ReleasableResults
      */
     private function due(int $editionId, CarbonImmutable $now): Builder
     {
-        $eventIds = array_map(static fn (EventData $event): int => $event->id, $this->events->forEdition($editionId));
+        $eventIds = array_values(array_map(
+            static fn (EventData $event): int => $event->id,
+            array_filter($this->events->forEdition($editionId), static fn (EventData $event): bool => $event->releasesPublicly()),
+        ));
 
         return ResultVersion::query()
             ->whereIn('event_id', $eventIds)

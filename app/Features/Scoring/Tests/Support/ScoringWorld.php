@@ -37,6 +37,7 @@ final class ScoringWorld
         bool $isTrashed = false,
         CompetitionFormat $format = CompetitionFormat::FinalRankingOnly,
         bool $isJudged = false,
+        bool $isPageant = false,
     ): EventData {
         $name ??= 'Event '.$eventId;
 
@@ -58,6 +59,7 @@ final class ScoringWorld
             officialVersionId: null,
             lockedAt: null,
             competitionFormat: $format,
+            isPageant: $isPageant,
         );
 
         $catalog->add($event, $entryIds, $isTrashed);

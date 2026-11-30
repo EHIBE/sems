@@ -11,6 +11,7 @@ use App\Features\Judging\DTOs\CriterionInputData;
 use App\Features\Judging\DTOs\JudgingSetupData;
 use App\Features\Judging\DTOs\SaveJudgingSetupData;
 use App\Features\Judging\DTOs\ScaleData;
+use App\Features\Judging\Enums\JudgeMethod;
 use App\Features\Judging\Exceptions\InvalidJudgingSetupException;
 use App\Features\Judging\Models\Criterion;
 use App\Features\Judging\Models\JudgingSetup;
@@ -56,6 +57,10 @@ final readonly class SaveJudgingSetupAction
         $this->authorizer->authorize($actor, 'manageSetup', JudgingAccess::MANAGE_SETUP_ABILITY, AuditSubject::Event, $input->eventId);
 
         $event = $this->judgedEvents->require($input->eventId);
+
+        if ($event->isSegment() && $input->method === JudgeMethod::RankSum) {
+            throw InvalidJudgingSetupException::forField('method', 'A segment uses the average method, because its average score counts toward the pageant.');
+        }
 
         $this->validate($input);
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Publication\Resources\Events;
 
 use App\Filament\Components\RelationManagers\ReadOnlyRoundsRelationManager;
+use App\Filament\Components\RelationManagers\ReadOnlySegmentsRelationManager;
 use App\Filament\Components\Resources\EventReadOnlyResourceBase;
 use App\Filament\Publication\Resources\Events\Pages\ListEvents;
 use App\Filament\Publication\Resources\Events\Pages\ViewEvent;
@@ -21,7 +22,7 @@ final class EventReadOnlyResource extends EventReadOnlyResourceBase
      */
     public static function getRelations(): array
     {
-        return [ReadOnlyRoundsRelationManager::class];
+        return [ReadOnlySegmentsRelationManager::class, ReadOnlyRoundsRelationManager::class];
     }
 
     /**

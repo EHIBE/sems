@@ -8,6 +8,7 @@ use App\Filament\Components\Auth\SemsLogoutController;
 use App\Filament\Components\Queries\CurrentEditionEvents;
 use App\Filament\Components\Queries\JudgedEventNames;
 use App\Filament\Components\Queries\ResultListingContext;
+use App\Filament\Components\Queries\RoundMatchups;
 use App\Shared\Http\RateLimiters;
 use App\Shared\Media\PhotoStore;
 use App\Shared\Support\Clock;
@@ -30,6 +31,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(Clock::class, SystemClock::class);
         $this->app->scoped(CurrentEditionEvents::class);
         $this->app->scoped(JudgedEventNames::class);
+        $this->app->scoped(RoundMatchups::class);
         $this->app->scoped(ResultListingContext::class);
         $this->app->bind(LogoutController::class, SemsLogoutController::class);
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Events\Models;
 
+use App\Features\Editions\Support\WeightFormat;
 use App\Features\Events\DTOs\EventData;
 use App\Features\Events\Enums\CompetitionFormat;
 use App\Features\Events\Enums\ForfeitPolicy;
@@ -19,6 +20,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -31,6 +33,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property CompetitionFormat $competition_format
  * @property bool $is_scored
  * @property bool $is_judged
+ * @property bool $is_open_to_public
+ * @property bool $releases_results
+ * @property bool $is_pageant
+ * @property int|null $parent_event_id
+ * @property numeric|null $segment_weight
  * @property TiePolicy $tie_policy
  * @property ForfeitPolicy $forfeit_policy
  * @property RoundRule $round_rule
@@ -42,8 +49,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property CarbonImmutable|null $deleted_at
  * @property-read Collection<int, EventEntry> $entries
  * @property-read int|null $entries_count
+ * @property-read Event|null $pageant
  * @property-read Collection<int, PointsTableRow> $pointsTableRows
  * @property-read int|null $points_table_rows_count
+ * @property-read Collection<int, Event> $segments
+ * @property-read int|null $segments_count
  * @property-read Collection<int, EventSession> $sessions
  * @property-read int|null $sessions_count
  * @property-read Collection<int, VolunteerAssignment> $volunteerAssignments
@@ -64,6 +74,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'competition_format',
     'is_scored',
     'is_judged',
+    'is_open_to_public',
+    'releases_results',
+    'is_pageant',
+    'parent_event_id',
+    'segment_weight',
     'tie_policy',
     'forfeit_policy',
     'round_rule',
@@ -117,6 +132,32 @@ final class Event extends Model
         return $this->hasMany(VolunteerAssignment::class);
     }
 
+    /**
+     * @return HasMany<self, $this>
+     */
+    public function segments(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_event_id');
+    }
+
+    /**
+     * @return BelongsTo<self, $this>
+     */
+    public function pageant(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_event_id');
+    }
+
+    public function isSegment(): bool
+    {
+        return $this->parent_event_id !== null;
+    }
+
+    public function segmentWeightHundredths(): ?int
+    {
+        return $this->segment_weight === null ? null : WeightFormat::fromDecimal((string) $this->segment_weight);
+    }
+
     public function isLocked(): bool
     {
         return $this->locked_at !== null;
@@ -146,6 +187,11 @@ final class Event extends Model
             lockedAt: $this->locked_at,
             editionIsRehearsal: $editionIsRehearsal,
             competitionFormat: $this->competition_format,
+            isPageant: $this->is_pageant,
+            parentEventId: $this->parent_event_id,
+            segmentWeightHundredths: $this->segmentWeightHundredths(),
+            isOpenToPublic: $this->is_open_to_public,
+            releasesResults: $this->releases_results,
         );
     }
 
@@ -161,6 +207,11 @@ final class Event extends Model
             'competition_format' => CompetitionFormat::class,
             'is_scored' => 'boolean',
             'is_judged' => 'boolean',
+            'is_open_to_public' => 'boolean',
+            'releases_results' => 'boolean',
+            'is_pageant' => 'boolean',
+            'parent_event_id' => 'integer',
+            'segment_weight' => 'decimal:2',
             'tie_policy' => TiePolicy::class,
             'forfeit_policy' => ForfeitPolicy::class,
             'round_rule' => RoundRule::class,

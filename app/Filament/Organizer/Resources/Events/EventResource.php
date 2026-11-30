@@ -19,6 +19,7 @@ use App\Filament\Organizer\Resources\Events\Pages\ViewEventBracket;
 use App\Filament\Organizer\Resources\Events\RelationManagers\EntriesRelationManager;
 use App\Filament\Organizer\Resources\Events\RelationManagers\PointsTableRelationManager;
 use App\Filament\Organizer\Resources\Events\RelationManagers\RoundsRelationManager;
+use App\Filament\Organizer\Resources\Events\RelationManagers\SegmentsRelationManager;
 use App\Filament\Organizer\Resources\Events\RelationManagers\SessionsRelationManager;
 use App\Filament\Organizer\Resources\Events\Schemas\EventForm;
 use App\Filament\Organizer\Resources\Events\Tables\EventTable;
@@ -82,6 +83,7 @@ final class EventResource extends Resource
     public static function getRelations(): array
     {
         return [
+            SegmentsRelationManager::class,
             SessionsRelationManager::class,
             EntriesRelationManager::class,
             PointsTableRelationManager::class,

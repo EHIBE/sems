@@ -33,6 +33,7 @@ final class RoundTable
                     ->visible(fn (): bool => RoundResource::canCreate()),
             ])
             ->recordActions([
+                Round::getViewAction(),
                 EditAction::make(),
                 RoundResource::makeDeleteAction(),
             ]);
