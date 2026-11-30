@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Verification\Actions;
 
+use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Submissions\Actions\ScheduleReleaseAction;
 use App\Features\Submissions\DTOs\ResultVersionData;
 use App\Features\Verification\DTOs\PublishResultData;
@@ -25,6 +26,7 @@ final readonly class PublishResultAction
         private Subjects $subjects,
         private ScheduleReleaseAction $schedule,
         private Clock $clock,
+        private EventCatalog $events,
         private ConnectionInterface $database,
     ) {}
 
@@ -41,6 +43,10 @@ final readonly class PublishResultAction
 
         if ($version->roundId !== null) {
             throw ScopeMismatchException::versionNotInFinalRanking($version->id);
+        }
+
+        if ($this->events->find($version->eventId)?->releasesPublicly() !== true) {
+            throw ScopeMismatchException::neverReleased($version->id);
         }
 
         return $this->schedule->execute($actor, $version->id, $input->expectedVersionNumber, $this->clock->now());

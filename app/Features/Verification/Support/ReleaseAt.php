@@ -19,8 +19,12 @@ final readonly class ReleaseAt
         private Clock $clock,
     ) {}
 
-    public function for(EventData $event): CarbonImmutable
+    public function for(EventData $event): ?CarbonImmutable
     {
+        if (! $event->releasesPublicly()) {
+            return null;
+        }
+
         $delay = $event->releaseDelayOverride ?? $this->editionDelay($event->editionId);
 
         return $this->clock->now()->utc()->addMinutes($delay);

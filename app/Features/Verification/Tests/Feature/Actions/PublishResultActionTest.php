@@ -131,3 +131,16 @@ it('refuses every actor but a tabulator and writes a denied attempt', function (
     expect($denied[0]['reason'])->toBe('verification.approve');
     expect(VerificationWorld::versionData($versionId)->releaseAt)->toBeNull();
 })->with(['admin', 'organizer', 'publication', 'volunteer', 'system', 'judge']);
+
+it('refuses to publish the result of an event that never releases publicly', function (): void {
+    [$versionId, $event] = verificationWithheldFinal();
+    DB::table('events')->where('id', $event->eventId)->update(['releases_results' => false]);
+
+    $exception = Thrown::by(
+        fn (): ResultVersionData => verificationPublishAction()->execute(Users::tabulator(), new PublishResultData($versionId, 1)),
+        ScopeMismatchException::class,
+    );
+
+    expect($exception->problemDetail())->toBe('This event never releases its result to the public page.')
+        ->and(DB::table('result_versions')->where('id', $versionId)->value('release_at'))->toBeNull();
+});
