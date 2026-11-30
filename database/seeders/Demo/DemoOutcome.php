@@ -21,6 +21,7 @@ enum DemoOutcome: string
     case Noted = 'noted';
     case JudgedReleased = 'judged_released';
     case JudgedLocked = 'judged_locked';
+    case SegmentApproved = 'segment_approved';
     case RoundsApproved = 'rounds_approved';
     case ReleasedToday = 'released_today';
     case AwaitingRelease = 'awaiting_release';
@@ -44,6 +45,7 @@ enum DemoOutcome: string
             self::Noted,
             self::JudgedReleased,
             self::JudgedLocked,
+            self::SegmentApproved,
             self::RoundsApproved,
         ], true);
     }

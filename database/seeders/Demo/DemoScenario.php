@@ -64,6 +64,22 @@ final class DemoScenario
         ],
     ];
 
+    /**
+     * The ten segments of a pageant with the flattened 2026 COA weights in hundredths. Sessions are ASSUMED for the demo.
+     */
+    public const array SEGMENTS = [
+        ['label' => 'Hiyas on the Go', 'weight' => 120, 'judges' => 3, 'criteria' => 'hiyas', 'open' => true, 'session' => [1, '10:00', '12:00', 'Open Field']],
+        ['label' => 'Closed-Door Interview', 'weight' => 420, 'judges' => 3, 'criteria' => 'hiyas', 'open' => false, 'session' => [1, '13:00', '16:00', 'Conference Room C']],
+        ['label' => 'Advocacy Campaign Video', 'weight' => 240, 'judges' => 3, 'criteria' => 'speech', 'open' => true, 'session' => [2, '09:00', '11:00', 'AVR 1']],
+        ['label' => 'Talent', 'weight' => 420, 'judges' => 3, 'criteria' => 'talent', 'open' => true, 'session' => [2, '13:00', '16:00', 'Auditorium']],
+        ['label' => 'Advocacy Campaign Speech', 'weight' => 600, 'judges' => 5, 'criteria' => 'speech', 'open' => true, 'session' => [4, '15:30', '16:30', 'Covered Area 1']],
+        ['label' => 'Production Number', 'weight' => 400, 'judges' => 5, 'criteria' => 'production', 'open' => true, 'session' => [4, '18:00', '18:45', 'Covered Area 1']],
+        ['label' => 'Sports Attire', 'weight' => 400, 'judges' => 5, 'criteria' => 'production', 'open' => true, 'session' => [4, '17:15', '18:00', 'Covered Area 1']],
+        ['label' => 'Festival Attire', 'weight' => 600, 'judges' => 5, 'criteria' => 'production', 'open' => true, 'session' => [4, '16:30', '17:15', 'Covered Area 1']],
+        ['label' => 'Evening Gown and Formal Wear', 'weight' => 800, 'judges' => 5, 'criteria' => 'hiyas', 'open' => true, 'session' => [4, '18:45', '19:30', 'Covered Area 1']],
+        ['label' => 'Final Q and A', 'weight' => 6000, 'judges' => 5, 'criteria' => 'hiyas', 'open' => true, 'session' => [4, '19:30', '20:30', 'Covered Area 1']],
+    ];
+
     public const array STAFF = [
         ['role' => Role::Admin, 'username' => 'demo.jpg', 'name' => 'Demo JPG Admin'],
         ['role' => Role::Organizer, 'username' => 'demo.ssg1', 'name' => 'Demo SSG Officer One'],
@@ -345,30 +361,22 @@ final class DemoScenario
         ['name' => 'Trailer Making: Drama Parody', 'category' => 'academic', 'scored' => true, 'tier' => 'academic_major', 'outcome' => DemoOutcome::Scheduled,
             'sessions' => [[2, '07:30', '13:30', 'NDDU Grounds', 'Shooting'], [2, '14:30', '19:30', 'LS 409', 'Editing'], [3, '16:30', '21:30', 'Covered Area 1', 'Premiere'], [4, '13:30', '15:30', 'LS 409', 'Judging']],
             'ranks' => ['CEAT' => 1, 'CHS' => 2, 'SHS' => 3, 'BC' => 4, 'CEAS' => 5]],
-        ['name' => 'Hiyas ng NDDU: Binibini', 'category' => 'hiyas', 'scored' => true, 'tier' => 'hiyas', 'outcome' => DemoOutcome::Scheduled,
+        ['name' => 'Hiyas ng NDDU: Binibini', 'category' => 'socio-cultural', 'scored' => true, 'tier' => 'hiyas', 'outcome' => DemoOutcome::Scheduled,
             'ranks' => ['BC' => 1, 'CHS' => 2, 'CEAT' => 3, 'SHS' => 4, 'CEAS' => 5],
-            'judging' => ['panel' => 'DMO-HYB', 'method' => JudgeMethod::Average, 'judges' => 5, 'criteria' => 'hiyas'],
-            'rounds' => [
-                ['name' => 'Closed-Door Interview', 'session' => [1, '13:00', '16:00', 'Conference Room C'], 'judged' => true, 'ranks' => ['CHS' => 1, 'BC' => 2, 'CEAT' => 3, 'CEAS' => 4, 'SHS' => 5]],
-                ['name' => 'Talent Show', 'session' => [2, '13:00', '16:00', 'Auditorium'], 'judged' => true, 'ranks' => ['BC' => 1, 'CEAT' => 2, 'CHS' => 3, 'SHS' => 4, 'CEAS' => 5]],
-                ['name' => 'Festival Attire', 'session' => [4, '16:30', '17:15', 'Covered Area 1'], 'judged' => true],
-                ['name' => 'Sports Attire', 'session' => [4, '17:15', '18:00', 'Covered Area 1'], 'judged' => true],
-                ['name' => 'Production Number', 'session' => [4, '18:00', '18:45', 'Covered Area 1'], 'judged' => true],
-                ['name' => 'Evening and Formal Wear', 'session' => [4, '18:45', '19:30', 'Covered Area 1'], 'judged' => true],
-                ['name' => 'Final Q and A', 'session' => [4, '19:30', '20:30', 'Covered Area 1'], 'judged' => true],
-            ]],
-        ['name' => 'Hiyas ng NDDU: Ginoo', 'category' => 'hiyas', 'scored' => true, 'tier' => 'hiyas', 'outcome' => DemoOutcome::Scheduled,
+            'pageant' => ['panel' => 'DMO-HYB', 'played' => [
+                'Hiyas on the Go' => ['CEAT' => 1, 'BC' => 2, 'CHS' => 3, 'CEAS' => 4, 'SHS' => 5],
+                'Closed-Door Interview' => ['CHS' => 1, 'BC' => 2, 'CEAT' => 3, 'CEAS' => 4, 'SHS' => 5],
+                'Advocacy Campaign Video' => ['BC' => 1, 'SHS' => 2, 'CHS' => 3, 'CEAT' => 4, 'CEAS' => 5],
+                'Talent' => ['BC' => 1, 'CEAT' => 2, 'CHS' => 3, 'SHS' => 4, 'CEAS' => 5],
+            ]]],
+        ['name' => 'Hiyas ng NDDU: Ginoo', 'category' => 'socio-cultural', 'scored' => true, 'tier' => 'hiyas', 'outcome' => DemoOutcome::Scheduled,
             'ranks' => ['CEAT' => 1, 'SHS' => 2, 'BC' => 3, 'CEAS' => 4, 'CHS' => 5],
-            'judging' => ['panel' => 'DMO-HYG', 'method' => JudgeMethod::Average, 'judges' => 5, 'criteria' => 'hiyas'],
-            'rounds' => [
-                ['name' => 'Closed-Door Interview', 'session' => [1, '13:00', '16:00', 'Conference Room C'], 'judged' => true, 'ranks' => ['SHS' => 1, 'CEAT' => 2, 'CEAS' => 3, 'BC' => 4, 'CHS' => 5]],
-                ['name' => 'Talent Show', 'session' => [2, '13:00', '16:00', 'Auditorium'], 'judged' => true, 'ranks' => ['CEAT' => 1, 'BC' => 2, 'SHS' => 3, 'CHS' => 4, 'CEAS' => 5]],
-                ['name' => 'Festival Attire', 'session' => [4, '16:30', '17:15', 'Covered Area 1'], 'judged' => true],
-                ['name' => 'Sports Attire', 'session' => [4, '17:15', '18:00', 'Covered Area 1'], 'judged' => true],
-                ['name' => 'Production Number', 'session' => [4, '18:00', '18:45', 'Covered Area 1'], 'judged' => true],
-                ['name' => 'Evening and Formal Wear', 'session' => [4, '18:45', '19:30', 'Covered Area 1'], 'judged' => true],
-                ['name' => 'Final Q and A', 'session' => [4, '19:30', '20:30', 'Covered Area 1'], 'judged' => true],
-            ]],
+            'pageant' => ['panel' => 'DMO-HYG', 'played' => [
+                'Hiyas on the Go' => ['SHS' => 1, 'CEAS' => 2, 'CEAT' => 3, 'BC' => 4, 'CHS' => 5],
+                'Closed-Door Interview' => ['SHS' => 1, 'CEAT' => 2, 'CEAS' => 3, 'BC' => 4, 'CHS' => 5],
+                'Advocacy Campaign Video' => ['CEAT' => 1, 'CHS' => 2, 'SHS' => 3, 'CEAS' => 4, 'BC' => 5],
+                'Talent' => ['CEAT' => 1, 'BC' => 2, 'SHS' => 3, 'CHS' => 4, 'CEAS' => 5],
+            ]]],
         ['name' => 'Likas Teatro Play', 'category' => 'partner-clubs', 'scored' => false, 'outcome' => DemoOutcome::NotScored,
             'sessions' => [[4, '08:00', '17:00', 'Auditorium', null]]],
         ['name' => 'Chess (Men)', 'category' => 'sports', 'scored' => true, 'tier' => 'sports_minor', 'outcome' => DemoOutcome::Scheduled,
@@ -504,8 +512,16 @@ final class DemoScenario
     {
         $events = [];
 
+        $segmentIndex = count(self::EVENTS);
+
         foreach (self::EVENTS as $index => $row) {
-            $events[] = DemoEventSpec::fromRow($index, $row);
+            $event = DemoEventSpec::fromRow($index, $row);
+            $events[] = $event;
+
+            if (isset($row['pageant'])) {
+                array_push($events, ...DemoEventSpec::segments($event, $row['pageant']['panel'], $row['pageant']['played'], $segmentIndex));
+                $segmentIndex += count(self::SEGMENTS);
+            }
         }
 
         return $events;

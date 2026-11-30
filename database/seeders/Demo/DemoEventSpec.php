@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders\Demo;
 
+use App\Features\Events\Support\SegmentRules;
 use App\Features\Judging\Enums\JudgeMethod;
 use RuntimeException;
 
@@ -35,10 +36,53 @@ final readonly class DemoEventSpec
         public int $judgeCount,
         public array $criteria,
         public ?DemoBracketSpec $bracket = null,
+        public bool $isPageant = false,
+        public ?string $pageantName = null,
+        public int $weightHundredths = 0,
+        public bool $isOpenToPublic = true,
     ) {}
 
     /**
-     * @param  array{name: string, category: string, scored: bool, outcome: DemoOutcome, sessions?: list<array{int, string, string|null, string|null, string|null}>, tier?: string, ranks?: array<string, int>, forfeit?: string, bracket?: BracketRow, judging?: array{panel: string, method: JudgeMethod, judges: int, criteria: string}, rounds?:list<array{name: string, session: array{int, string, string|null, string}, judged?: bool, ranks?: array<string, int>, cumulative?: bool, matches?: list<array{string, int|float, string, int|float}>, scores?: array<string, int|float>, note?: string}>}  $row
+     * @param  array<string, array<string, int>>  $played  The final ranking of each segment already judged, keyed by segment label
+     * @return list<self> The ten segments of the pageant, in order
+     */
+    public static function segments(self $pageant, string $panel, array $played, int $firstIndex): array
+    {
+        $segments = [];
+
+        foreach (DemoScenario::SEGMENTS as $offset => $row) {
+            [$day, $startsAt, $endsAt, $venue] = $row['session'];
+            $ranks = $played[$row['label']] ?? $pageant->ranks;
+            $round = new DemoRoundSpec($row['label'], 1, new DemoSessionSpec($day, $startsAt, $endsAt, $venue, $row['label']), true, $ranks, [], null);
+
+            $segments[] = new self(
+                $firstIndex + $offset,
+                $pageant->name.SegmentRules::NAME_SEPARATOR.$row['label'],
+                $pageant->category,
+                true,
+                isset($played[$row['label']]) ? DemoOutcome::SegmentApproved : DemoOutcome::Scheduled,
+                [],
+                $ranks,
+                null,
+                [$round],
+                [],
+                $panel,
+                JudgeMethod::Average,
+                $row['judges'],
+                DemoScenario::CRITERIA[$row['criteria']],
+                null,
+                false,
+                $pageant->name,
+                $row['weight'],
+                $row['open'],
+            );
+        }
+
+        return $segments;
+    }
+
+    /**
+     * @param  array{name: string, category: string, scored: bool, outcome: DemoOutcome, sessions?: list<array{int, string, string|null, string|null, string|null}>, tier?: string, ranks?: array<string, int>, forfeit?: string, bracket?: BracketRow, pageant?: array{panel: string, played: array<string, array<string, int>>}, judging?: array{panel: string, method: JudgeMethod, judges: int, criteria: string}, rounds?:list<array{name: string, session: array{int, string, string|null, string}, judged?: bool, ranks?: array<string, int>, cumulative?: bool, matches?: list<array{string, int|float, string, int|float}>, scores?: array<string, int|float>, note?: string}>}  $row
      */
     public static function fromRow(int $index, array $row): self
     {
@@ -80,7 +124,13 @@ final readonly class DemoEventSpec
             $judging['judges'] ?? 0,
             $judging === null ? [] : DemoScenario::CRITERIA[$judging['criteria']],
             $bracket,
+            isset($row['pageant']),
         );
+    }
+
+    public function isSegment(): bool
+    {
+        return $this->pageantName !== null;
     }
 
     public function isGenerated(): bool
