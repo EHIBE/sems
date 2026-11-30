@@ -46,6 +46,8 @@ final class DeductionReportActions
                     ActionFeedback::halt($problemException);
                 }
 
+                $record->refresh();
+
                 Notification::make()->success()->title('Deduction report approved')->send();
             });
     }
@@ -68,6 +70,8 @@ final class DeductionReportActions
                 } catch (ProblemException $problemException) {
                     ActionFeedback::halt($problemException);
                 }
+
+                $record->refresh();
 
                 Notification::make()->success()->title('Deduction report rejected')->send();
             });
@@ -92,6 +96,8 @@ final class DeductionReportActions
                     ActionFeedback::halt($problemException);
                 }
 
+                $record->refresh();
+
                 Notification::make()->success()->title('Deduction report returned to pending')->send();
             });
     }
@@ -113,6 +119,8 @@ final class DeductionReportActions
                 } catch (ProblemException $problemException) {
                     ActionFeedback::halt($problemException);
                 }
+
+                $record->refresh();
 
                 Notification::make()->success()->title('Deduction report withdrawn')->send();
             });

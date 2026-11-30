@@ -68,7 +68,10 @@ it('rejects a report with a reason from the review page', function (): void {
 
     Livewire::test(ViewDeductionReport::class, ['record' => $report->id])
         ->callAction('reject', ['reason' => 'The photo shows another team.'])
-        ->assertNotified('Deduction report rejected');
+        ->assertNotified('Deduction report rejected')
+        ->assertActionHidden('approve')
+        ->assertActionHidden('reject')
+        ->assertSeeText('Why it was rejected');
 
     expect($report->refresh()->status)->toBe(DeductionReportStatus::Rejected)
         ->and($report->review_reason)->toBe('The photo shows another team.');
