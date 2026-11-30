@@ -47,7 +47,7 @@ beforeEach(function (): void {
 /**
  * @param  list<string>|null  $photos
  */
-function reportData(
+function deductionReportInput(
     StandingsWorld $world,
     int $teamId = Scene::BC,
     int $tenths = 50,
@@ -73,7 +73,7 @@ function reportData(
 
 function fileReport(ActorData $organizer, StandingsWorld $world, ?DeductionReportData $data = null): DeductionReport
 {
-    return resolve(FileDeductionReportAction::class)->execute($organizer, $data ?? reportData($world));
+    return resolve(FileDeductionReportAction::class)->execute($organizer, $data ?? deductionReportInput($world));
 }
 
 it('files a pending report with its photos, audits it and announces it without touching the standings', function (): void {
@@ -82,7 +82,7 @@ it('files a pending report with its photos, audits it and announces it without t
     $organizer = Users::actor(Role::Organizer);
     $snapshots = DB::table('standing_snapshots')->count();
 
-    $report = fileReport($organizer, $world, reportData($world, photos: [PhotoFiles::jpeg(), PhotoFiles::webp()], article: '  Art. IV, Sec. 2  '));
+    $report = fileReport($organizer, $world, deductionReportInput($world, photos: [PhotoFiles::jpeg(), PhotoFiles::webp()], article: '  Art. IV, Sec. 2  '));
     $audit = AuditLogReader::all('deduction_report.filed');
 
     expect($report->status)->toBe(DeductionReportStatus::Pending)
@@ -114,7 +114,7 @@ it('files a report for a round of the event', function (): void {
     $world = StandingsWorld::forDeliberation();
     $roundId = RoundFactory::new()->forEvent(StandingsWorld::BASKETBALL)->createOne()->id;
 
-    $report = fileReport(Users::actor(Role::Organizer), $world, reportData($world, roundId: $roundId));
+    $report = fileReport(Users::actor(Role::Organizer), $world, deductionReportInput($world, roundId: $roundId));
 
     expect($report->round_id)->toBe($roundId);
 });
@@ -128,29 +128,29 @@ it('refuses an invalid report and stores nothing', function (Closure $file, stri
     assertDatabaseCount('deduction_report_photos', 0);
     expect(Storage::disk('local')->allFiles())->toBe([]);
 })->with([
-    'zero points' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, reportData($world, tenths: 0)), InvalidDeductionReportException::class, 'more than 0'],
-    'negative points' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, reportData($world, tenths: -5)), InvalidDeductionReportException::class, 'more than 0'],
-    'too many points' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, reportData($world, tenths: 100001)), InvalidDeductionReportException::class, 'at most'],
-    'no photo' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, reportData($world, photos: [])), InvalidDeductionReportException::class, 'from 1 to 3'],
-    'four photos' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, reportData($world, photos: array_fill(0, 4, PhotoFiles::jpeg()))), InvalidDeductionReportException::class, 'from 1 to 3'],
-    'an empty article' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, reportData($world, article: '   ')), InvalidDeductionReportException::class, 'guideline article must have from 1 to 100'],
-    'a long article' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, reportData($world, article: str_repeat('a', 101))), InvalidDeductionReportException::class, 'from 1 to 100'],
-    'an article on two lines' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, reportData($world, article: "Art. IV\nSec. 2")), InvalidDeductionReportException::class, 'control characters'],
-    'a short note' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, reportData($world, note: 'Too short.')), InvalidDeductionReportException::class, 'note must have from 20 to 1000'],
-    'a long note' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, reportData($world, note: str_repeat('a', 1001))), InvalidDeductionReportException::class, 'from 20 to 1000'],
-    'a future infraction' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, reportData($world, occurredAt: '2026-12-14 04:00:01')), InvalidDeductionReportException::class, 'future'],
-    'a team without an entry' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, reportData($world, teamId: 99)), InvalidDeductionReportException::class, 'no entry'],
-    'an unknown event' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, reportData($world, eventId: 999)), InvalidDeductionReportException::class, 'scored event of the current edition'],
-    'a round of another event' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, reportData($world, roundId: RoundFactory::new()->forEvent(StandingsWorld::CHESS)->createOne()->id)), InvalidDeductionReportException::class, 'not a round of that event'],
-    'a text file renamed as a photo' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, reportData($world, photos: [PhotoFiles::phpScript()])), UnsupportedPhotoException::class, 'not a JPEG or WebP'],
-    'an oversized photo' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, reportData($world, photos: [PhotoFiles::oversized()])), PhotoTooLargeException::class, ''],
+    'zero points' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, deductionReportInput($world, tenths: 0)), InvalidDeductionReportException::class, 'more than 0'],
+    'negative points' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, deductionReportInput($world, tenths: -5)), InvalidDeductionReportException::class, 'more than 0'],
+    'too many points' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, deductionReportInput($world, tenths: 100001)), InvalidDeductionReportException::class, 'at most'],
+    'no photo' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, deductionReportInput($world, photos: [])), InvalidDeductionReportException::class, 'from 1 to 3'],
+    'four photos' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, deductionReportInput($world, photos: array_fill(0, 4, PhotoFiles::jpeg()))), InvalidDeductionReportException::class, 'from 1 to 3'],
+    'an empty article' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, deductionReportInput($world, article: '   ')), InvalidDeductionReportException::class, 'guideline article must have from 1 to 100'],
+    'a long article' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, deductionReportInput($world, article: str_repeat('a', 101))), InvalidDeductionReportException::class, 'from 1 to 100'],
+    'an article on two lines' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, deductionReportInput($world, article: "Art. IV\nSec. 2")), InvalidDeductionReportException::class, 'control characters'],
+    'a short note' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, deductionReportInput($world, note: 'Too short.')), InvalidDeductionReportException::class, 'note must have from 20 to 1000'],
+    'a long note' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, deductionReportInput($world, note: str_repeat('a', 1001))), InvalidDeductionReportException::class, 'from 20 to 1000'],
+    'a future infraction' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, deductionReportInput($world, occurredAt: '2026-12-14 04:00:01')), InvalidDeductionReportException::class, 'future'],
+    'a team without an entry' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, deductionReportInput($world, teamId: 99)), InvalidDeductionReportException::class, 'no entry'],
+    'an unknown event' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, deductionReportInput($world, eventId: 999)), InvalidDeductionReportException::class, 'scored event of the current edition'],
+    'a round of another event' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, deductionReportInput($world, roundId: RoundFactory::new()->forEvent(StandingsWorld::CHESS)->createOne()->id)), InvalidDeductionReportException::class, 'not a round of that event'],
+    'a text file renamed as a photo' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, deductionReportInput($world, photos: [PhotoFiles::phpScript()])), UnsupportedPhotoException::class, 'not a JPEG or WebP'],
+    'an oversized photo' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, deductionReportInput($world, photos: [PhotoFiles::oversized()])), PhotoTooLargeException::class, ''],
 ]);
 
 it('refuses an event of another edition, an unscored event and a segment', function (?int $editionId, bool $scored, ?int $parentEventId): void {
     $world = StandingsWorld::forDeliberation();
     $world->scoredEvent(201, 'Mystery event', scored: $scored, editionId: $editionId, parentEventId: $parentEventId);
 
-    expect(fn (): DeductionReport => fileReport(Users::actor(Role::Organizer), $world, reportData($world, eventId: 201)))
+    expect(fn (): DeductionReport => fileReport(Users::actor(Role::Organizer), $world, deductionReportInput($world, eventId: 201)))
         ->toThrow(InvalidDeductionReportException::class, 'scored event of the current edition');
 })->with([
     'another edition' => [999999, true, null],
@@ -162,7 +162,7 @@ it('deletes the stored photos when the write rolls back', function (): void {
     $world = StandingsWorld::forDeliberation();
     app()->instance(AuditRecorder::class, new FailingAuditRecorder);
 
-    expect(fn (): DeductionReport => fileReport(Users::actor(Role::Organizer), $world, reportData($world, photos: [PhotoFiles::jpeg(), PhotoFiles::jpeg()])))->toThrow(RuntimeException::class);
+    expect(fn (): DeductionReport => fileReport(Users::actor(Role::Organizer), $world, deductionReportInput($world, photos: [PhotoFiles::jpeg(), PhotoFiles::jpeg()])))->toThrow(RuntimeException::class);
 
     assertDatabaseCount('deduction_reports', 0);
     expect(Storage::disk('local')->allFiles())->toBe([]);
@@ -210,7 +210,7 @@ it('lets SSG edit its own pending report and replace the photos', function (): v
     $report = fileReport($organizer, $world);
     $oldPath = $report->photos->sole()->path;
 
-    $updated = resolve(UpdateDeductionReportAction::class)->execute($organizer, $report->id, reportData($world, teamId: Scene::CEAT, tenths: 25, photos: [PhotoFiles::webp()]));
+    $updated = resolve(UpdateDeductionReportAction::class)->execute($organizer, $report->id, deductionReportInput($world, teamId: Scene::CEAT, tenths: 25, photos: [PhotoFiles::webp()]));
     $audit = AuditLogReader::all('deduction_report.updated');
 
     expect($updated->team_id)->toBe(Scene::CEAT)
@@ -228,7 +228,7 @@ it('keeps the photos when an edit attaches none', function (): void {
     $organizer = Users::actor(Role::Organizer);
     $report = fileReport($organizer, $world);
 
-    resolve(UpdateDeductionReportAction::class)->execute($organizer, $report->id, reportData($world, tenths: 30, photos: []));
+    resolve(UpdateDeductionReportAction::class)->execute($organizer, $report->id, deductionReportInput($world, tenths: 30, photos: []));
 
     expect($report->photos()->count())->toBe(1);
     Storage::disk('local')->assertExists($report->photos->sole()->path);
@@ -243,7 +243,7 @@ it('lets SSG withdraw its own pending report once', function (): void {
     expect($withdraw->execute($organizer, $world->editionId, $report->id)->status)->toBe(DeductionReportStatus::Withdrawn)
         ->and(AuditLogReader::all('deduction_report.withdrawn'))->toHaveCount(1)
         ->and(fn (): DeductionReport => $withdraw->execute($organizer, $world->editionId, $report->id))->toThrow(DeductionReportStateException::class, 'already withdrawn')
-        ->and(fn (): DeductionReport => resolve(UpdateDeductionReportAction::class)->execute($organizer, $report->id, reportData($world)))->toThrow(DeductionReportStateException::class, 'already withdrawn');
+        ->and(fn (): DeductionReport => resolve(UpdateDeductionReportAction::class)->execute($organizer, $report->id, deductionReportInput($world)))->toThrow(DeductionReportStateException::class, 'already withdrawn');
 });
 
 it('hides another officer report and a report of another edition behind one answer', function (): void {
@@ -252,7 +252,7 @@ it('hides another officer report and a report of another edition behind one answ
     $other = Users::actor(Role::Organizer);
 
     expect(fn (): DeductionReport => resolve(WithdrawDeductionReportAction::class)->execute($other, $world->editionId, $report->id))->toThrow(InvalidDeductionReportException::class, 'was not found')
-        ->and(fn (): DeductionReport => resolve(UpdateDeductionReportAction::class)->execute($other, $report->id, reportData($world)))->toThrow(InvalidDeductionReportException::class, 'was not found')
+        ->and(fn (): DeductionReport => resolve(UpdateDeductionReportAction::class)->execute($other, $report->id, deductionReportInput($world)))->toThrow(InvalidDeductionReportException::class, 'was not found')
         ->and(fn (): DeductionReport => resolve(WithdrawDeductionReportAction::class)->execute($other, $world->editionId, 999999))->toThrow(InvalidDeductionReportException::class, 'was not found');
 
     expect($report->refresh()->status)->toBe(DeductionReportStatus::Pending);
@@ -264,7 +264,7 @@ it('never lets a pending report change any view of the standings', function (): 
     resolve(StartDeliberationAction::class)->execute($tabulator, $world->editionId);
     $before = DB::table('standing_snapshots')->where('view', StandingView::Projected->value)->count();
 
-    fileReport(Users::actor(Role::Organizer), $world, reportData($world, tenths: 100));
+    fileReport(Users::actor(Role::Organizer), $world, deductionReportInput($world, tenths: 100));
 
     expect(DB::table('standing_snapshots')->where('view', StandingView::Projected->value)->count())->toBe($before);
 });
@@ -272,7 +272,7 @@ it('never lets a pending report change any view of the standings', function (): 
 it('keeps a hostile article and note as plain text', function (): void {
     $world = StandingsWorld::forDeliberation();
 
-    $report = fileReport(Users::actor(Role::Organizer), $world, reportData($world, article: '<img src=x onerror=alert(1)>', note: '<script>alert(1)</script> practised after curfew.'));
+    $report = fileReport(Users::actor(Role::Organizer), $world, deductionReportInput($world, article: '<img src=x onerror=alert(1)>', note: '<script>alert(1)</script> practised after curfew.'));
 
     expect($report->refresh()->guideline_article)->toBe('<img src=x onerror=alert(1)>')
         ->and($report->note)->toBe('<script>alert(1)</script> practised after curfew.');
