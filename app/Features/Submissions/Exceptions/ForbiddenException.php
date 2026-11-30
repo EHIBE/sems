@@ -31,6 +31,11 @@ final class ForbiddenException extends ProblemException
         return new self('The final ranking of a bracket or round robin event is built from its approved matches.');
     }
 
+    public static function pageantRankingIsAutomatic(): self
+    {
+        return new self('The final ranking of a pageant is built from its approved segment scores.');
+    }
+
     public function problemType(): ProblemType
     {
         return ProblemType::Forbidden;

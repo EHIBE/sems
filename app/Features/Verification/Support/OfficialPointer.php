@@ -13,6 +13,7 @@ use App\Features\Submissions\Contracts\ResultVersions;
 use App\Features\Submissions\DTOs\ResultVersionData;
 use App\Features\Submissions\Enums\VersionState;
 use App\Features\Verification\Exceptions\DependentRoundPlayedException;
+use App\Features\Verification\Exceptions\PageantCrownApprovedException;
 use App\Features\Verification\Exceptions\ScopeMismatchException;
 use App\Shared\Authorization\ActorData;
 
@@ -31,6 +32,7 @@ final readonly class OfficialPointer
     {
         if ($roundId === null) {
             $this->ensureFinalRanking($version);
+            $this->guardPageantCrown($version);
             $this->eventPointer->execute($actor, $version->eventId, $version->id);
 
             return;
@@ -79,6 +81,21 @@ final readonly class OfficialPointer
                     throw DependentRoundPlayedException::for($round->name, $dependent->name, $dependent->id);
                 }
             }
+        }
+    }
+
+    private function guardPageantCrown(ResultVersionData $version): void
+    {
+        $segment = $this->subjects->event($version->eventId);
+
+        if ($segment->parentEventId === null || $segment->officialVersionId === null || $segment->officialVersionId === $version->id) {
+            return;
+        }
+
+        $pageant = $this->subjects->event($segment->parentEventId);
+
+        if ($pageant->officialVersionId !== null || $pageant->isLocked()) {
+            throw PageantCrownApprovedException::for($segment->name, $pageant->name);
         }
     }
 
