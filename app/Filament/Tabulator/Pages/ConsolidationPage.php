@@ -11,26 +11,28 @@ use App\Features\Judging\Models\JudgeScore;
 use App\Features\Judging\Support\ProgressBoard;
 use App\Features\Reporting\Enums\ReportKind;
 use App\Features\Standings\Actions\AssignAwardWinnerAction;
-use App\Features\Standings\Actions\RecordDeductionAction;
 use App\Features\Standings\Actions\RemoveAwardWinnerAction;
 use App\Features\Standings\Actions\RemoveDeductionAction;
 use App\Features\Standings\DTOs\AdditionData;
 use App\Features\Standings\DTOs\AwardWinnerData;
 use App\Features\Standings\DTOs\DeductionData;
 use App\Features\Standings\DTOs\DeliberationData;
+use App\Features\Standings\Enums\DeductionReportStatus;
 use App\Features\Standings\Enums\DeliberationStatus;
 use App\Features\Standings\Enums\StandingView;
+use App\Features\Standings\Models\DeductionReport;
 use App\Features\Standings\Models\StandingSnapshot;
+use App\Features\Standings\Support\TallyPreview;
 use App\Filament\Components\Actions\DeliberationActions;
 use App\Filament\Components\Actions\ExportTableAction;
 use App\Filament\Components\Concerns\PanelActor;
-use App\Filament\Components\Forms\DeductionFormData;
 use App\Filament\Components\Forms\FormValues;
 use App\Filament\Components\Infolists\FactList;
 use App\Filament\Components\Notification\ActionFeedback;
 use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Filament\Components\Queries\ConsolidationBoard;
 use App\Filament\Components\Queries\DeliberationPanel;
+use App\Filament\Tabulator\Resources\DeductionReports\DeductionReportResource;
 use App\Shared\Authorization\Actor;
 use App\Shared\Core\Problems\ProblemException;
 use BackedEnum;
@@ -40,6 +42,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\ToggleButtons;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -85,7 +88,15 @@ final class ConsolidationPage extends Page implements HasTable
     #[Locked]
     public string $editionName = '';
 
+    public bool $appliesDeductions = true;
+
+    public bool $appliesAdditions = true;
+
     private ConsolidationBoard $board;
+
+    private TallyPreview $preview;
+
+    private ?int $pendingReportsLoaded = null;
 
     private ProgressBoard $judging;
 
@@ -105,9 +116,10 @@ final class ConsolidationPage extends Page implements HasTable
         return $user instanceof Actor && Gate::forUser($user)->allows('viewAny', StandingSnapshot::class);
     }
 
-    public function boot(ConsolidationBoard $board, ProgressBoard $judging, DeliberationPanel $deliberationPanel): void
+    public function boot(ConsolidationBoard $board, ProgressBoard $judging, DeliberationPanel $deliberationPanel, TallyPreview $preview): void
     {
         $this->board = $board;
+        $this->preview = $preview;
         $this->judging = $judging;
         $this->deliberationPanel = $deliberationPanel;
         $this->loaded = null;
@@ -125,6 +137,16 @@ final class ConsolidationPage extends Page implements HasTable
     }
 
     public function updatedActiveTab(): void
+    {
+        $this->loaded = null;
+    }
+
+    public function updatedAppliesDeductions(): void
+    {
+        $this->loaded = null;
+    }
+
+    public function updatedAppliesAdditions(): void
     {
         $this->loaded = null;
     }
@@ -162,6 +184,28 @@ final class ConsolidationPage extends Page implements HasTable
                     : 'A place shows once its final ranking is approved. Missing judge scores are never counted as zero: the round stays open until every judge locks.')
                 ->icon(fn (): Heroicon => $this->selectedView() === StandingView::Projected ? Heroicon::OutlinedExclamationTriangle : Heroicon::OutlinedCheckBadge)
                 ->status(fn (): string => $this->selectedView() === StandingView::Projected ? 'warning' : 'info'),
+            Section::make('Tally view')
+                ->icon(Heroicon::OutlinedAdjustmentsHorizontal)
+                ->compact()
+                ->columns(['default' => 1, 'sm' => 2])
+                ->schema([
+                    Toggle::make('appliesDeductions')
+                        ->label('Apply deductions')
+                        ->helperText('Approved deductions, as this view counts them.')
+                        ->onIcon(Heroicon::OutlinedMinusCircle)
+                        ->live(),
+                    Toggle::make('appliesAdditions')
+                        ->label('Apply additions')
+                        ->helperText('Bonus points, cleanliness and award points.')
+                        ->onIcon(Heroicon::OutlinedPlusCircle)
+                        ->live(),
+                    Callout::make(fn (): string => $this->tallyTitle())
+                        ->key('tally')
+                        ->description(fn (): string => $this->tallyText())
+                        ->icon(fn (): Heroicon => $this->isPreview() ? Heroicon::OutlinedEye : Heroicon::OutlinedCheckBadge)
+                        ->status(fn (): string => $this->isPreview() ? 'warning' : 'info')
+                        ->columnSpanFull(),
+                ]),
             EmbeddedTable::make(),
         ]);
     }
@@ -173,7 +217,7 @@ final class ConsolidationPage extends Page implements HasTable
     {
         return [
             DeliberationActions::start(fn (): ?int => $this->editionId, $this->forgetDeliberation(...)),
-            $this->recordDeductionAction(),
+            $this->deductionReportsAction(),
             $this->removeDeductionAction(),
             $this->viewDeductionsAction(),
             $this->assignAwardWinnerAction(),
@@ -188,52 +232,25 @@ final class ConsolidationPage extends Page implements HasTable
         ];
     }
 
-    private function recordDeductionAction(): Action
+    private function deductionReportsAction(): Action
     {
-        return Action::make('recordDeduction')
-            ->label('Record deduction')
-            ->icon(Heroicon::OutlinedMinusCircle)
-            ->color('warning')
-            ->visible(fn (): bool => $this->canChangeDeductions())
-            ->modalHeading('Record a deduction')
-            ->modalDescription('The deduction comes off the team points in that event. Places, medals and tie decisions stay as they are. It counts in the projected standings at once and in the official standings after COA finalizes.')
-            ->modalSubmitActionLabel('Record deduction')
-            ->schema(fn (): array => [
-                Select::make('event_id')
-                    ->label('Event')
-                    ->options(fn (): array => $this->deliberationNames()['events'])
-                    ->required()
-                    ->native(false),
-                Select::make('team_id')
-                    ->label('Team')
-                    ->options(fn (): array => $this->deliberationNames()['teams'])
-                    ->required()
-                    ->native(false),
-                TextInput::make('points')
-                    ->label('Points to deduct')
-                    ->helperText('One decimal place at most, for example 30 or 2.5.')
-                    ->required()
-                    ->regex('/^\d{1,6}(\.\d)?$/'),
-                Textarea::make('reason')
-                    ->label('Guideline or reason')
-                    ->required()
-                    ->minLength(DeductionData::MINIMUM_REASON_LENGTH)
-                    ->maxLength(DeductionData::MAXIMUM_REASON_LENGTH)
-                    ->rows(3),
-            ])
-            ->action(function (array $data, RecordDeductionAction $recordDeduction): void {
-                abort_if($this->editionId === null, 404);
+        return Action::make('deductionReports')
+            ->label('Deduction reports')
+            ->icon(Heroicon::OutlinedDocumentMagnifyingGlass)
+            ->color(fn (): string => $this->pendingReports() > 0 ? 'warning' : 'gray')
+            ->badge(fn (): ?int => $this->pendingReports() > 0 ? $this->pendingReports() : null)
+            ->badgeColor('warning')
+            ->tooltip('SSG files deductions as reports. Approve or reject each one; only approved reports are deducted.')
+            ->url(fn (): string => DeductionReportResource::getUrl('index'))
+            ->visible(fn (): bool => $this->editionId !== null && DeductionReportResource::canAccess());
+    }
 
-                try {
-                    $recordDeduction->execute(PanelActor::current(), DeductionFormData::from($this->editionId, $data));
-                } catch (ProblemException $problemException) {
-                    ActionFeedback::halt($problemException);
-                }
-
-                $this->forgetDeliberation();
-
-                Notification::make()->success()->title('Deduction recorded')->send();
-            });
+    private function pendingReports(): int
+    {
+        return $this->pendingReportsLoaded ??= DeductionReport::query()
+            ->where('edition_id', $this->editionId ?? 0)
+            ->where('status', DeductionReportStatus::Pending)
+            ->count();
     }
 
     private function removeDeductionAction(): Action
@@ -447,14 +464,6 @@ final class ConsolidationPage extends Page implements HasTable
         return $this->deliberationLoaded ??= $this->deliberationPanel->of($this->editionId ?? 0);
     }
 
-    /**
-     * @return array{teams: array<int, string>, events: array<int, string>}
-     */
-    private function deliberationNames(): array
-    {
-        return $this->deliberationPanel->names($this->editionId ?? 0);
-    }
-
     private function deliberationText(): string
     {
         $deliberation = $this->deliberation();
@@ -604,6 +613,37 @@ final class ConsolidationPage extends Page implements HasTable
             return ['teams' => [], 'rows' => []];
         }
 
-        return $this->loaded ??= $this->board->of($this->editionId, $this->selectedView());
+        if ($this->loaded !== null) {
+            return $this->loaded;
+        }
+
+        $preview = $this->isPreview() ? $this->preview->of($this->editionId, $this->selectedView(), $this->appliesDeductions, $this->appliesAdditions) : null;
+
+        return $this->loaded = $this->board->of($this->editionId, $this->selectedView(), $preview);
+    }
+
+    private function isPreview(): bool
+    {
+        return ! $this->appliesDeductions || ! $this->appliesAdditions;
+    }
+
+    private function tallyTitle(): string
+    {
+        $left = array_keys(array_filter(['deductions' => ! $this->appliesDeductions, 'additions' => ! $this->appliesAdditions]));
+
+        return $left === [] ? 'Tally with deductions and additions' : 'Preview: tally without '.implode(' and ', $left);
+    }
+
+    private function tallyText(): string
+    {
+        if ($this->isPreview()) {
+            return 'Computed on this screen only to compare. Nothing is saved, published or sent, and the export keeps the stored standings.';
+        }
+
+        if ($this->selectedView() === StandingView::Official && $this->deliberation()->isDeliberating()) {
+            return 'The stored standings of this view. Official points apply deductions only after COA finalizes; the Projected tab shows them now.';
+        }
+
+        return 'The stored standings of this view. Switch a toggle off to see the tally without deductions, without additions, or without both.';
     }
 }
