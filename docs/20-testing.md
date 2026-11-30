@@ -7,7 +7,7 @@
 | Owns IDs | Rules `TST-01` to `TST-13` |
 | Decisions | D21, D24, D37, D51, ADR-16, ADR-19, ADR-32 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [05-feature-map.md](05-feature-map.md), [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md) |
-| Status | Matches the hooks, the gate and CI as of 2026-11-01. Every count carries its date. The SEMS-18 tests were added on 2026-11-02, the SEMS-19 tests on 2026-11-03. The SEMS-33 panel test layout, migration tests, TestCase seeding and matrix actors on 2026-11-09. The SEMS-42 query budgets and stress tests on 2026-11-10. The SEMS-45 schedule page tests on 2026-11-12. The SEMS-51 final deliberation tests on 2026-11-15. The SEMS-52 additions tests on 2026-11-18. The SEMS-57 impersonation, wrong-panel and error page tests updated 2026-11-22. The SEMS-60 Telegram tests added 2026-11-25. The SEMS-65 QA fix tests added 2026-11-27. The SEMS-67 round, match and assignment tests added 2026-11-28 (the access matrix is unchanged: no new ability). The SEMS-70 bracket, listener, page and infolist tests added 2026-11-30 (the access matrix is unchanged: no new ability). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18) and O (SEMS-19) |
+| Status | Matches the hooks, the gate and CI as of 2026-11-01. The SEMS-71 tests were added on 2026-11-30. Every count carries its date. The SEMS-18 tests were added on 2026-11-02, the SEMS-19 tests on 2026-11-03. The SEMS-33 panel test layout, migration tests, TestCase seeding and matrix actors on 2026-11-09. The SEMS-42 query budgets and stress tests on 2026-11-10. The SEMS-45 schedule page tests on 2026-11-12. The SEMS-51 final deliberation tests on 2026-11-15. The SEMS-52 additions tests on 2026-11-18. The SEMS-57 impersonation, wrong-panel and error page tests updated 2026-11-22. The SEMS-60 Telegram tests added 2026-11-25. The SEMS-65 QA fix tests added 2026-11-27. The SEMS-67 round, match and assignment tests added 2026-11-28 (the access matrix is unchanged: no new ability). The SEMS-70 bracket, listener, page and infolist tests added 2026-11-30 (the access matrix is unchanged: no new ability). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18) and O (SEMS-19) |
 
 ## Rules
 
@@ -369,6 +369,26 @@ Rounds, matches and per-round assignment (SEMS-67, D133 to D139):
 | `frontend/packages/api-client/src/schemas/schemas.test.ts`, `frontend/apps/volunteer/src/shared/repository.test.ts`, `src/features/events/{rounds,events.view}.test.ts`, `src/features/results/{match,form.view}.test.ts`, `src/features/outbox/transport.test.ts` | Old and new shapes, fresh and cached; round cards, card order and scopes without the final ranking; the match logic and the match form payload; old queued results still sync |
 
 Not tested: the PWA by hand at 360 px and offline in a browser (OI-235), and editing or resending a match result sent before the update (OI-238).
+
+Pageants, round view and credentials (SEMS-71, D157 to D166):
+
+| File | Covers |
+|---|---|
+| `app/Features/Verification/Tests/Unit/Engines/ComputePageantRankingTest.php` | The 2026 COA CONSOLIDATED crowns for Binibini and Ginoo from the flattened weights, each segment's contribution, a non-competing entry at zero, shared places, rounding half up at three decimals, weights not at 100 and no entries |
+| `app/Features/Verification/Tests/Feature/Listeners/SubmitPageantRankingTest.php` | The pageant ranking submitted once by the system when the last segment is approved, a no-show at zero, a replayed approval, a typed pageant ranking refused with `auth.denied`, a segment change refused after the crown is approved |
+| `app/Features/Events/Tests/Unit/EventTallyRuleTest.php` | `countsTowardStandings()` and `releasesPublicly()` for an event, a pageant, a segment, an unscored event and a never-released event |
+| `app/Features/Events/Tests/Feature/Actions/SaveSegmentsActionTest.php` | Segments created with names, weights, entries and an audit row; totals not at 100; duplicate and blank names; a plain event and a segment refused; update and remove; removal with results refused; the lock after an approved segment result; a foreign segment; roles refused; rollback |
+| `app/Features/Events/Tests/Feature/Actions/PageantGuardsTest.php` | Entries synced to segments and refused on a segment; delete, points table, lock, session and pageant flag rules; segment rename with the pageant |
+| `app/Features/Judging/Tests/Feature/Actions/CopyJudgesToSegmentsActionTest.php` | Judges copied to chosen segments with new PINs, seats skipped, a replay, foreign and unknown ids, roles refused, rank sum refused on a segment |
+| `app/Features/Events/Tests/Feature/Actions/CopyVolunteersToSegmentsActionTest.php` | Volunteers added to chosen segments, kept assignments, a replay, foreign segments and deactivated volunteers, roles refused, rollback |
+| `app/Features/Standings/Tests/Feature/Actions/RecomputeStandingsActionTest.php` (added) | A segment's approved result never changes the standings; the pageant's does |
+| `app/Features/Submissions/Tests/Feature/Queries/EloquentReleasableResultsTest.php` and `app/Features/Verification/Tests/Feature/Actions/PublishResultActionTest.php` (added) | Segment and never-released results are not due; a manual publish of a never-released result is refused |
+| `app/Features/Scoring/Tests/Feature/Actions/SaveRoundActionTest.php` (added) | A round on a pageant is refused |
+| `app/Features/Accounts/Tests/Feature/{CredentialVaultTest,ShowPasswordActionTest}.php`, `app/Features/Judging/Tests/Feature/Actions/ShowJudgePinActionTest.php` | The encrypted vault, 30-minute expiry with `FrozenClock`, replacement and clearing; reopen by the issuer and by admins in the Admin panel; refusal for other users, panels and impersonation with `auth.denied`; `credential.viewed` without the value |
+| `app/Filament/Tests/Events/RoundMatchupTest.php` | The Matchup column texts and query budget, View round on every Rounds relation manager and the Rounds resource, escaping |
+| `app/Filament/Organizer/Tests/Resources/Events/{PageantEventFormTest,SegmentsRelationManagerTest}.php`, `app/Filament/Tests/Events/PageantReadOnlyScreensTest.php` | The pageant and visibility form, Edit segments with the 2026 prefill and the total refusal, Copy judges with the credential modal, Copy volunteers, the Pageant breakdown, escaping and query budgets |
+| `app/Filament/Tabulator/Tests/Pages/PageantMonitorPageTest.php` | The live monitor states, the review link, the picker re-check, empty states, escaping, a constant query count and COA-only access |
+| `app/Features/Events/Tests/Feature/Api/SchedulePageTest.php` (added), `resources/js/components/schedule/SchedulePage.test.ts` (added) | `open_to_public` in the schedule payload and the "Closed to the public" tag |
 
 Brackets and infolists (SEMS-70, D148 to D156):
 
