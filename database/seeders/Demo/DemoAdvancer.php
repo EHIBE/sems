@@ -135,8 +135,18 @@ final readonly class DemoAdvancer
         }
 
         $officialIds = Event::query()->whereIn('id', array_keys($byEvent))->whereNotNull('official_version_id')->pluck('official_version_id');
-        $eventId = ResultVersion::query()->whereIn('id', $officialIds)->where('state', VersionState::Approved)->orderBy('event_id')->value('event_id');
-        $record = is_int($eventId) ? $byEvent[$eventId] ?? null : null;
+        $eventIds = ResultVersion::query()->whereIn('id', $officialIds)->where('state', VersionState::Approved)->orderBy('event_id')->pluck('event_id');
+        $record = null;
+
+        foreach ($eventIds as $eventId) {
+            $candidate = is_int($eventId) ? $byEvent[$eventId] ?? null : null;
+
+            if ($candidate instanceof DemoEventRecord && ! $this->hasUnlockedSegment($candidate)) {
+                $record = $candidate;
+
+                break;
+            }
+        }
 
         if (! $record instanceof DemoEventRecord) {
             return null;
@@ -146,6 +156,11 @@ final readonly class DemoAdvancer
         $this->steps->lockEvent($tabulator, $record);
 
         return $tabulator->name.' locked '.$record->spec->name.'.';
+    }
+
+    private function hasUnlockedSegment(DemoEventRecord $record): bool
+    {
+        return $record->spec->isPageant && Event::query()->where('parent_event_id', $record->eventId)->whereNull('locked_at')->exists();
     }
 
     /**
@@ -189,7 +204,7 @@ final readonly class DemoAdvancer
     {
         return array_values(array_filter(
             $world->events,
-            fn (DemoEventRecord $record): bool => $record->spec->isScored && ! $this->hasFinalRanking($record),
+            fn (DemoEventRecord $record): bool => $record->spec->isScored && ! $record->spec->isPageant && ! $this->hasFinalRanking($record),
         ));
     }
 
