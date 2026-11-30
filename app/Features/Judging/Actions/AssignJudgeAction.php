@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Features\Judging\Actions;
 
+use App\Features\Accounts\Contracts\CredentialVault;
+use App\Features\Accounts\DTOs\CredentialKey;
 use App\Features\Events\DTOs\EventData;
 use App\Features\Judging\DTOs\AssignJudgeData;
 use App\Features\Judging\DTOs\IssuedPinData;
@@ -42,6 +44,7 @@ final readonly class AssignJudgeAction
         private AuditRecorder $audit,
         private Clock $clock,
         private ConnectionInterface $database,
+        private CredentialVault $vault,
     ) {}
 
     public function execute(ActorData $actor, AssignJudgeData $input): IssuedPinData
@@ -53,7 +56,11 @@ final readonly class AssignJudgeAction
 
         $this->validate($handle, $input);
 
-        return $this->database->transaction(fn (): IssuedPinData => $this->assign($actor, $event, $handle, $input));
+        $issued = $this->database->transaction(fn (): IssuedPinData => $this->assign($actor, $event, $handle, $input));
+
+        $this->vault->put(CredentialKey::pin($issued->assignmentId), $actor, $issued->handle.' ('.$issued->eventName.')', $issued->pin);
+
+        return $issued;
     }
 
     private function validate(string $handle, AssignJudgeData $input): void

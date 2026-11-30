@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Features\Accounts\Actions;
 
+use App\Features\Accounts\Contracts\CredentialVault;
 use App\Features\Accounts\DTOs\ChangePasswordData;
+use App\Features\Accounts\DTOs\CredentialKey;
 use App\Features\Accounts\Models\User;
 use App\Features\Accounts\Support\AccountAccessRevoker;
 use App\Features\Accounts\Support\AccountAuthorizer;
@@ -32,6 +34,7 @@ final readonly class ChangePasswordAction
         private AccountAccessRevoker $revoker,
         private ConnectionInterface $db,
         private AuditRecorder $audit,
+        private CredentialVault $vault,
     ) {}
 
     public function execute(ActorData $actor, ChangePasswordData $data): void
@@ -78,5 +81,7 @@ final readonly class ChangePasswordAction
                 after: ['password_changed' => true, 'must_change_password' => false],
             ));
         });
+
+        $this->vault->forget(CredentialKey::password($user->id));
     }
 }

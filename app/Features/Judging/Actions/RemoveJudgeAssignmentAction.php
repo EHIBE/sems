@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Features\Judging\Actions;
 
+use App\Features\Accounts\Contracts\CredentialVault;
+use App\Features\Accounts\DTOs\CredentialKey;
 use App\Features\Events\DTOs\EventData;
 use App\Features\Judging\Exceptions\InvalidJudgingActionException;
 use App\Features\Judging\Models\Judge;
@@ -41,6 +43,7 @@ final readonly class RemoveJudgeAssignmentAction
         private AuditRecorder $audit,
         private Clock $clock,
         private ConnectionInterface $database,
+        private CredentialVault $vault,
     ) {}
 
     /**
@@ -54,6 +57,8 @@ final readonly class RemoveJudgeAssignmentAction
 
         /** @var CarbonImmutable $removedAt */
         $removedAt = $this->database->transaction(fn (): CarbonImmutable => $this->remove($actor, $event, $assignmentId));
+
+        $this->vault->forget(CredentialKey::pin($assignmentId));
 
         return $removedAt;
     }

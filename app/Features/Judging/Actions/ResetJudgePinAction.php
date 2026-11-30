@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Features\Judging\Actions;
 
+use App\Features\Accounts\Contracts\CredentialVault;
+use App\Features\Accounts\DTOs\CredentialKey;
 use App\Features\Events\DTOs\EventData;
 use App\Features\Judging\DTOs\IssuedPinData;
 use App\Features\Judging\Exceptions\InvalidJudgingActionException;
@@ -42,6 +44,7 @@ final readonly class ResetJudgePinAction
         private AuditRecorder $audit,
         private Clock $clock,
         private ConnectionInterface $database,
+        private CredentialVault $vault,
     ) {}
 
     public function execute(ActorData $actor, int $assignmentId): IssuedPinData
@@ -50,7 +53,11 @@ final readonly class ResetJudgePinAction
 
         $event = $this->judgedEvents->require($this->seats->eventIdOf($this->seats->find($assignmentId)));
 
-        return $this->database->transaction(fn (): IssuedPinData => $this->reset($actor, $event, $assignmentId));
+        $issued = $this->database->transaction(fn (): IssuedPinData => $this->reset($actor, $event, $assignmentId));
+
+        $this->vault->put(CredentialKey::pin($issued->assignmentId), $actor, $issued->handle.' ('.$issued->eventName.')', $issued->pin);
+
+        return $issued;
     }
 
     private function reset(ActorData $actor, EventData $event, int $assignmentId): IssuedPinData
