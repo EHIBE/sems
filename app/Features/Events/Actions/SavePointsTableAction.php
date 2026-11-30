@@ -7,6 +7,7 @@ namespace App\Features\Events\Actions;
 use App\Features\Events\DTOs\PointsTableData;
 use App\Features\Events\DTOs\SavePointsTableData;
 use App\Features\Events\Exceptions\InvalidPointsTableException;
+use App\Features\Events\Exceptions\InvalidSegmentException;
 use App\Features\Events\Exceptions\PointsTableLockedException;
 use App\Features\Events\Models\Event;
 use App\Features\Events\Models\PointsTableRow;
@@ -55,6 +56,10 @@ final readonly class SavePointsTableAction
 
         if ($event->hasApprovedResult()) {
             throw PointsTableLockedException::forEvent($event->id);
+        }
+
+        if ($event->isSegment() && $tenthsByRank !== []) {
+            throw InvalidSegmentException::field('points', 'A segment earns no points. Its score counts toward its pageant only.');
         }
 
         if (! $event->is_scored && $tenthsByRank !== []) {

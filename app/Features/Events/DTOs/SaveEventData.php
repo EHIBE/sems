@@ -27,6 +27,9 @@ final readonly class SaveEventData
         public RoundRule $roundRule,
         public ?int $releaseDelayOverride,
         public CompetitionFormat $competitionFormat = CompetitionFormat::FinalRankingOnly,
+        public bool $isPageant = false,
+        public bool $isOpenToPublic = true,
+        public bool $releasesResults = true,
     ) {}
 
     /**
@@ -51,6 +54,9 @@ final readonly class SaveEventData
                 ?? throw EventValidationException::field('round_rule', 'The round rule is not valid.'),
             releaseDelayOverride: self::wholeNumber($data, 'release_delay_override'),
             competitionFormat: self::competitionFormat(Arr::get($data, 'competition_format', CompetitionFormat::FinalRankingOnly)),
+            isPageant: (bool) Arr::get($data, 'is_pageant', false),
+            isOpenToPublic: (bool) Arr::get($data, 'is_open_to_public', true),
+            releasesResults: (bool) Arr::get($data, 'releases_results', true),
         );
     }
 
