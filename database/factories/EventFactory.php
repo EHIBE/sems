@@ -73,6 +73,36 @@ final class EventFactory extends Factory
         ]);
     }
 
+    public function pageant(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'is_pageant' => true,
+            'scoring_format' => ScoringFormat::Rubric,
+        ]);
+    }
+
+    public function segmentOf(Event $pageant, string $weight): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'edition_id' => $pageant->edition_id,
+            'category_id' => $pageant->category_id,
+            'parent_event_id' => $pageant->id,
+            'segment_weight' => $weight,
+            'is_judged' => true,
+            'scoring_format' => ScoringFormat::Rubric,
+        ]);
+    }
+
+    public function closedToPublic(): static
+    {
+        return $this->state(fn (array $attributes): array => ['is_open_to_public' => false]);
+    }
+
+    public function withoutPublicRelease(): static
+    {
+        return $this->state(fn (array $attributes): array => ['releases_results' => false]);
+    }
+
     public function withScoringFormat(ScoringFormat $format): static
     {
         return $this->state(fn (array $attributes): array => ['scoring_format' => $format]);
