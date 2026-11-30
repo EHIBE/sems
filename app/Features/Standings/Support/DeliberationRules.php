@@ -37,7 +37,7 @@ final readonly class DeliberationRules
 
     public function assertEveryEventLocked(int $editionId): void
     {
-        $scored = array_values(array_filter($this->catalog->forEdition($editionId), static fn (EventData $event): bool => $event->isScored));
+        $scored = array_values(array_filter($this->catalog->forEdition($editionId), static fn (EventData $event): bool => $event->countsTowardStandings()));
 
         if ($scored === []) {
             throw DeliberationStateException::noScoredEvents($editionId);

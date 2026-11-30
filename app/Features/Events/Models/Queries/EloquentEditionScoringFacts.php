@@ -34,6 +34,7 @@ final readonly class EloquentEditionScoringFacts implements EditionScoringFacts
         return array_values(Event::query()
             ->where('edition_id', $editionId)
             ->where('is_scored', true)
+            ->whereNull('parent_event_id')
             ->distinct()
             ->orderBy('category_id')
             ->pluck('category_id')

@@ -85,7 +85,7 @@ final readonly class ConsolidationBoard
      */
     private function scoredEvents(int $editionId): array
     {
-        $events = array_values(array_filter($this->events->forEdition($editionId), static fn (EventData $event): bool => $event->isScored));
+        $events = array_values(array_filter($this->events->forEdition($editionId), static fn (EventData $event): bool => $event->countsTowardStandings()));
 
         usort($events, static fn (EventData $left, EventData $right): int => [$left->categoryName, $left->name, $left->id] <=> [$right->categoryName, $right->name, $right->id]);
 

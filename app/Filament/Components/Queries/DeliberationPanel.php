@@ -214,7 +214,7 @@ final readonly class DeliberationPanel
      */
     public function names(int $editionId): array
     {
-        $events = array_values(array_filter($this->events->forEdition($editionId), static fn (EventData $event): bool => $event->isScored));
+        $events = array_values(array_filter($this->events->forEdition($editionId), static fn (EventData $event): bool => $event->countsTowardStandings()));
         $names = ['teams' => [], 'events' => []];
 
         foreach ($events as $event) {
