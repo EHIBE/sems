@@ -66,6 +66,10 @@ Events with a round robin or a bracket have a **Bracket** button on the **Events
 - The event page also has a read-only **Rounds** tab.
 
 
+## Watching a pageant live
+
+**Pageant monitor** (Results) shows each Hiyas pageant as it happens, refreshed every 5 seconds: each segment's newest result and state, the judges who have locked, and a provisional crown from the scores so far. Only you see it live; SSG and TVP see approved scores only. Review each segment result as usual. When the last segment is approved, the system sends the crown to your review queue ("Ready for COA review"); approve it like any final ranking. A segment cannot change after the crown is approved. On a pageant's View page, **Copy volunteers** adds volunteers to chosen segments in one step.
+
 ## Final deliberation
 
 After every scored event is locked, COA records the guideline deductions, once per edition.
@@ -112,7 +116,7 @@ Once you approve the first final result of a percentage edition, SSG can no long
 
 1. On **Volunteer accounts**, choose **New volunteer** and give the name and a username. There is no team to pick: every volunteer is a COA member. The password is shown **once**: give it to the volunteer, who changes it at the first sign-in.
 2. On **Events**, open an event, go to the **Volunteers** tab and choose **Assign volunteers**. Mark at most one volunteer as primary. A deactivated volunteer is not offered.
-3. A volunteer who forgot the password: **Reset password** on their row. The new password is shown once and their app is signed out.
+3. A volunteer who forgot the password: **Reset password** on their row. The new password opens in a credential modal that you can reopen for 30 minutes with **Show credential**, and their app is signed out.
 4. A lost phone: **Deactivate** the account at once. Anything unsent on that phone is entered from the paper sheet. **Reactivate** when they are back.
 
 You can manage volunteer accounts only. Staff accounts stay with JPG.
