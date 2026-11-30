@@ -24,6 +24,7 @@ use App\Features\Notifications\Tests\Support\MatrixWorld;
 use App\Features\Notifications\Tests\Support\Plans;
 use App\Features\Notifications\Tests\Support\QueuedJobs;
 use App\Features\PublicRanking\Events\ReleaseCompleted;
+use App\Features\Standings\Events\DeductionReported;
 use App\Features\Submissions\Events\ForfeitReported;
 use App\Features\Submissions\Events\LateEvidenceAttached;
 use App\Features\Submissions\Events\ResultSubmitted;
@@ -51,7 +52,7 @@ it('is listed in the bootstrap providers', function (): void {
     expect($registered)->toContain(NotificationsFeatureProvider::class);
 });
 
-it('listens to the seventeen domain events of the other features', function (): void {
+it('listens to the eighteen domain events of the other features', function (): void {
     $expected = [
         ScheduleChanged::class,
         AdminAlertRaised::class,
@@ -60,6 +61,7 @@ it('listens to the seventeen domain events of the other features', function (): 
         RoundTabulated::class,
         TabulationBlocked::class,
         ReleaseCompleted::class,
+        DeductionReported::class,
         ForfeitReported::class,
         LateEvidenceAttached::class,
         ResultSubmitted::class,

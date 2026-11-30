@@ -15,6 +15,7 @@ enum NotificationType: string
     case ResultLocked = 'result.locked';
     case ResultLateEvidence = 'result.late_evidence';
     case ForfeitReported = 'forfeit.reported';
+    case DeductionReported = 'deduction.reported';
     case JudgeRoundLocked = 'judging.round_locked';
     case RoundTabulated = 'judging.round_tabulated';
     case TabulationBlocked = 'judging.tabulation_blocked';
@@ -36,6 +37,7 @@ enum NotificationType: string
             self::ResultLocked => 'Result locked',
             self::ResultLateEvidence => 'Late evidence attached',
             self::ForfeitReported => 'Forfeit reported',
+            self::DeductionReported => 'Deduction reported',
             self::JudgeRoundLocked => 'Judge locked a round',
             self::RoundTabulated => 'Round tabulated',
             self::TabulationBlocked => 'Tabulation blocked',
@@ -58,6 +60,7 @@ enum NotificationType: string
             self::ResultReopened => 'Reopened',
             self::ResultLateEvidence => 'Late evidence',
             self::ForfeitReported => 'Forfeit reported',
+            self::DeductionReported => 'Awaiting review',
             self::JudgeRoundLocked => 'Locked',
             self::RoundTabulated => 'Tabulated',
             self::TabulationBlocked => 'Blocked',
@@ -73,7 +76,7 @@ enum NotificationType: string
     {
         return match ($this) {
             self::ResultApproved, self::ResultLocked, self::RoundTabulated, self::ReleaseCompleted => 'success',
-            self::ResultCorrected, self::ResultReopened, self::ForfeitReported, self::JudgeUnlocked, self::ScheduleChanged, self::QueueAgeExceeded, self::HealthAlert => 'warning',
+            self::ResultCorrected, self::ResultReopened, self::ForfeitReported, self::DeductionReported, self::JudgeUnlocked, self::ScheduleChanged, self::QueueAgeExceeded, self::HealthAlert => 'warning',
             self::ResultRejected, self::TabulationBlocked => 'danger',
             self::ResultSubmitted, self::ResultUnderReview, self::ResultLateEvidence, self::JudgeRoundLocked => 'info',
         };
