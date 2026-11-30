@@ -31,7 +31,7 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @mixin \Eloquent
  */
-#[Fillable(['edition_id', 'deliberation_id', 'event_id', 'team_id', 'points_tenths', 'reason', 'recorded_by', 'removed_at', 'removed_by', 'removal_reason'])]
+#[Fillable(['edition_id', 'deliberation_id', 'deduction_report_id', 'event_id', 'team_id', 'points_tenths', 'reason', 'recorded_by', 'removed_at', 'removed_by', 'removal_reason'])]
 final class Deduction extends Model
 {
     /** @use HasFactory<DeductionFactory> */
@@ -75,6 +75,7 @@ final class Deduction extends Model
         return [
             'edition_id' => 'integer',
             'deliberation_id' => 'integer',
+            'deduction_report_id' => 'integer',
             'event_id' => 'integer',
             'team_id' => 'integer',
             'points_tenths' => 'integer',
