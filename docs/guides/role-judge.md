@@ -33,6 +33,10 @@ On a laptop, a tablet or any window 768 px wide or more, the menu moves from the
 2. Open the review, check every entry, then lock. **Locking is final.** After that, only COA can unlock your round, with a written reason.
 3. If COA unlocks it, change what is needed and lock again.
 
+## Pageant segments
+
+Each Hiyas segment is its own event with its own PIN. If you judge several segments, you get one PIN per segment, all on one card from SSG. Sign in with the PIN of the segment you are judging.
+
 ## If something goes wrong
 
 | Problem | What to do |
