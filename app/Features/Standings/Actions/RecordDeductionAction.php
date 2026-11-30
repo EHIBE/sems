@@ -59,6 +59,7 @@ final readonly class RecordDeductionAction
         $deduction = Deduction::query()->create([
             'edition_id' => $data->editionId,
             'deliberation_id' => $deliberation->id,
+            'deduction_report_id' => $data->deductionReportId,
             'event_id' => $data->eventId,
             'team_id' => $data->teamId,
             'points_tenths' => $data->pointsTenths,
@@ -76,6 +77,7 @@ final readonly class RecordDeductionAction
                 'event_id' => $data->eventId,
                 'team_id' => $data->teamId,
                 'points_tenths' => $data->pointsTenths,
+                ...($data->deductionReportId === null ? [] : ['deduction_report_id' => $data->deductionReportId]),
             ],
             reason: $reason,
         ));

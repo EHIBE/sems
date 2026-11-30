@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Standings\Models;
 
+use App\Features\Standings\DTOs\DeductionData;
 use App\Features\Standings\Enums\DeductionReportStatus;
 use App\Shared\Core\Exceptions\ImmutableRecordException;
 use Carbon\CarbonImmutable;
@@ -66,7 +67,7 @@ final class DeductionReport extends Model
 
     public function reason(): string
     {
-        return $this->guideline_article.': '.$this->note;
+        return mb_strimwidth($this->guideline_article.': '.$this->note, 0, DeductionData::MAXIMUM_REASON_LENGTH, '...');
     }
 
     protected static function newFactory(): DeductionReportFactory
