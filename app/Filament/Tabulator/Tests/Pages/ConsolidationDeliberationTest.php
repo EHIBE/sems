@@ -220,3 +220,12 @@ it('reads the deliberation of many events and deductions with the same number of
         ->and($many)->toBe($one)
         ->and($many)->toBeLessThanOrEqual(17);
 });
+
+it('disables finalize while an SSG report is pending', function (): void {
+    [$world] = boardInDeliberation();
+    DeductionReportFactory::new()->forTeam($world->editionId, StandingsWorld::BASKETBALL, Scene::BC)->createOne();
+
+    Livewire::test(ConsolidationPage::class)
+        ->assertActionVisible('finalizeDeliberation')
+        ->assertActionDisabled('finalizeDeliberation');
+});

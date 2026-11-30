@@ -7,7 +7,9 @@ namespace App\Filament\Components\Actions;
 use App\Features\Standings\Actions\FinalizeDeliberationAction;
 use App\Features\Standings\Actions\StartDeliberationAction;
 use App\Features\Standings\DTOs\DeductionData;
+use App\Features\Standings\Enums\DeductionReportStatus;
 use App\Features\Standings\Enums\DeliberationStatus;
+use App\Features\Standings\Models\DeductionReport;
 use App\Filament\Components\Concerns\PanelActor;
 use App\Filament\Components\Infolists\FactList;
 use App\Filament\Components\Notification\ActionFeedback;
@@ -37,7 +39,7 @@ final class DeliberationActions
             ->tooltip(fn (DeliberationPanel $panel): ?string => self::blocker($panel, $editionId()))
             ->requiresConfirmation()
             ->modalHeading('Start the final deliberation')
-            ->modalDescription('COA can then record guideline deductions per team and event. They count in the projected standings at once and in the official and released standings only after COA finalizes.')
+            ->modalDescription('Every SSG deduction report COA already approved is deducted now, within the team points in its event; one that no longer fits returns to pending. Deductions count in the projected standings at once and in the official and released standings only after COA finalizes.')
             ->modalSubmitActionLabel('Start deliberation')
             ->action(function (StartDeliberationAction $start) use ($editionId, $after): void {
                 $id = $editionId();
@@ -66,6 +68,8 @@ final class DeliberationActions
             ->icon(Heroicon::OutlinedLockClosed)
             ->color('danger')
             ->visible(fn (DeliberationPanel $panel): bool => self::statusIs($panel, $editionId(), DeliberationStatus::InDeliberation))
+            ->disabled(fn (): bool => self::pendingReports($editionId()) > 0)
+            ->tooltip(fn (): ?string => self::pendingReports($editionId()) > 0 ? 'Approve or reject every pending deduction report first.' : null)
             ->modalHeading('Finalize the final deliberation')
             ->modalDescription('Finalizing locks every deduction, addition and award winner below for good and applies them to the official and released standings. Nothing can be added, removed or reopened afterwards.')
             ->modalSubmitActionLabel('Finalize and lock')
@@ -96,6 +100,11 @@ final class DeliberationActions
 
                 Notification::make()->success()->title('Final deliberation finalized')->send();
             });
+    }
+
+    private static function pendingReports(?int $editionId): int
+    {
+        return $editionId === null ? 0 : DeductionReport::query()->where('edition_id', $editionId)->where('status', DeductionReportStatus::Pending)->count();
     }
 
     private static function deductionList(DeliberationPanel $panel, ?int $editionId): Section
