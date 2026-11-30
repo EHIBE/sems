@@ -6,6 +6,7 @@ namespace App\Features\Standings\Providers;
 
 use App\Features\Editions\Contracts\DeliberationCloseGuard;
 use App\Features\Editions\Contracts\StandingsRefresh;
+use App\Features\Standings\Actions\PurgeDeductionReportsAction;
 use App\Features\Standings\Actions\PurgeStandingsAction;
 use App\Features\Standings\Contracts\DeliberationQuery;
 use App\Features\Standings\Contracts\StandingsQuery;
@@ -33,7 +34,7 @@ final class StandingsFeatureProvider extends ServiceProvider
         $this->app->bind(StandingsRefresh::class, RecomputeAfterScoringChange::class);
         $this->app->bind(DeliberationCloseGuard::class, EloquentDeliberationCloseGuard::class);
         $this->app->bind(DeliberationQuery::class, EloquentDeliberationQuery::class);
-        $this->app->tag([PurgeStandingsAction::class], RehearsalPurger::class);
+        $this->app->tag([PurgeStandingsAction::class, PurgeDeductionReportsAction::class], RehearsalPurger::class);
     }
 
     public function boot(Gate $gate): void
