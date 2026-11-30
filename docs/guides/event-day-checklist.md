@@ -47,6 +47,12 @@ The full runbook, with every command, is [23 Event-day runbook](../23-runbook.md
 - Paper results go to the COA desk and are entered with the reason "late entry from paper".
 - The Telegram groups get the same short alerts as the bell, and `/pending` in the COA or SSG group lists what waits. The panel stays the place to act. If Telegram stops, nothing else stops.
 
+## Pageant day
+
+- COA keeps **Pageant monitor** open during Hiyas and checks that each segment's judges have locked.
+- The queue worker must run, or the crown waits after the last segment is approved (OI-258).
+- Reprint a judge's PIN card within 30 minutes with **Show credential**; after that, reset the PIN.
+
 ## When something breaks
 
 ```mermaid
