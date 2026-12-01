@@ -42,6 +42,7 @@ final readonly class DeepLinks
             NotificationType::ResultLocked,
             NotificationType::ResultLateEvidence => $target->versionId === null ? '/tabulator/queue' : '/tabulator/review/'.$target->versionId,
             NotificationType::ForfeitReported, NotificationType::QueueAgeExceeded => '/tabulator/queue',
+            NotificationType::DeductionReported => '/tabulator/deduction-reports',
             NotificationType::JudgeRoundLocked,
             NotificationType::RoundTabulated,
             NotificationType::TabulationBlocked,
@@ -65,6 +66,7 @@ final readonly class DeepLinks
             NotificationType::ResultLateEvidence,
             NotificationType::ForfeitReported,
             NotificationType::QueueAgeExceeded => '/organizer/result-monitor',
+            NotificationType::DeductionReported => '/organizer/deduction-reports',
             NotificationType::JudgeRoundLocked,
             NotificationType::RoundTabulated,
             NotificationType::TabulationBlocked,
@@ -94,7 +96,7 @@ final readonly class DeepLinks
             NotificationType::JudgeUnlocked => '/publication/judging-progress',
             NotificationType::ScheduleChanged => '/publication/events',
             NotificationType::ReleaseCompleted => '/publication/standings',
-            NotificationType::HealthAlert => '/publication',
+            NotificationType::DeductionReported, NotificationType::HealthAlert => '/publication',
         };
     }
 }

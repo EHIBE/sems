@@ -10,6 +10,7 @@ use App\Features\Standings\Exceptions\ForbiddenException;
 use App\Features\Standings\Exceptions\InvalidDeductionException;
 use App\Features\Standings\Models\Deduction;
 use App\Features\Standings\Policies\StandingsAccess;
+use App\Features\Standings\Support\DeductionReportRules;
 use App\Features\Standings\Support\DeliberationRules;
 use App\Features\Standings\Support\StandingsAuthorizer;
 use App\Shared\Audit\AuditAction;
@@ -27,6 +28,7 @@ final readonly class RemoveDeductionAction
     public function __construct(
         private StandingsAuthorizer $authorizer,
         private DeliberationRules $rules,
+        private DeductionReportRules $reports,
         private RecomputeStandingsAction $recompute,
         private AuditRecorder $audit,
         private ConnectionInterface $database,
@@ -82,6 +84,10 @@ final readonly class RemoveDeductionAction
             after: ['active' => false],
             reason: $reason,
         ));
+
+        if ($deduction->deduction_report_id !== null) {
+            $this->reports->reopen($actor, $this->reports->lockedReport($editionId, $deduction->deduction_report_id), $reason);
+        }
 
         $this->recompute->execute($actor, $editionId, StandingView::Projected);
 

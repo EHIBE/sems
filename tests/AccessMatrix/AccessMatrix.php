@@ -26,6 +26,7 @@ use App\Features\Scoring\Models\Round;
 use App\Features\Scoring\Policies\RoundAccess;
 use App\Features\Settings\Enums\SettingGroup;
 use App\Features\Settings\Models\Setting;
+use App\Features\Standings\Models\DeductionReport;
 use App\Features\Standings\Models\StandingSnapshot;
 use App\Features\Submissions\Models\Attachment;
 use App\Features\Submissions\Models\ForfeitReport;
@@ -324,6 +325,16 @@ final class AccessMatrix
                 fn (User $actor): bool => Gate::forUser($actor)->allows('assignAwardWinner', StandingSnapshot::class),
             ),
             MatrixRow::ability(
+                'standings.report_deduction',
+                ['organizer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('create', DeductionReport::class),
+            ),
+            MatrixRow::ability(
+                'standings.view_deduction_reports',
+                ['admin', 'organizer', 'tabulator'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('viewAny', DeductionReport::class),
+            ),
+            MatrixRow::ability(
                 'standings.view',
                 ['admin', 'organizer', 'tabulator', 'publication'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('viewAny', StandingSnapshot::class),
@@ -372,6 +383,11 @@ final class AccessMatrix
                 'staff.attachments.show',
                 ['admin', 'organizer', 'tabulator', 'publication', 'volunteer'],
                 fn (User $actor): bool => self::staffAllows($actor, 'staff.attachments.show'),
+            ),
+            MatrixRow::route(
+                'staff.evidence-photos.show',
+                ['admin', 'organizer', 'tabulator'],
+                fn (User $actor): bool => self::staffAllows($actor, 'staff.evidence-photos.show'),
             ),
             MatrixRow::ability(
                 'verification.open',

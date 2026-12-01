@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Features\Notifications\Support\Composers;
 
+use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\Events\ScheduleChanged;
+use App\Features\Events\Support\PointsFormat;
 use App\Features\Health\Events\AdminAlertRaised;
 use App\Features\Notifications\DTOs\LinkTarget;
 use App\Features\Notifications\DTOs\PlannedNotification;
@@ -17,6 +19,7 @@ use App\Features\Notifications\Support\PlanFactory;
 use App\Features\Notifications\Support\RecipientResolver;
 use App\Features\Notifications\Support\SummaryText;
 use App\Features\PublicRanking\Events\ReleaseCompleted;
+use App\Features\Standings\Events\DeductionReported;
 use App\Features\Verification\Events\QueueAgeExceeded;
 use Carbon\CarbonImmutable;
 use Carbon\Exceptions\InvalidFormatException;
@@ -34,7 +37,32 @@ final readonly class OperationsComposer
         private PlanFactory $plans,
         private RecipientResolver $recipients,
         private DisplayTime $time,
+        private EventCatalog $catalog,
     ) {}
+
+    /**
+     * @return list<PlannedNotification>
+     */
+    public function deductionReported(DeductionReported $event): array
+    {
+        $context = $this->contexts->forEvent($event->editionId, $event->eventId);
+
+        if (! $context instanceof ComposerContext) {
+            return [];
+        }
+
+        $team = 'Team '.$event->teamId;
+
+        foreach ($this->catalog->entries($event->eventId) as $entry) {
+            if ($entry->teamId === $event->teamId) {
+                $team = $entry->teamCode;
+            }
+        }
+
+        $summary = "Deduction report for {$team} in {$context->eventLabel()}: ".PointsFormat::toDecimal($event->pointsTenths)." points, {$event->guidelineArticle}.";
+
+        return $this->plans->staff($context, NotificationType::DeductionReported, [RecipientGroup::Tabulator], $summary, new LinkTarget(null, $event->eventId, null, $event->deductionReportId));
+    }
 
     /**
      * @return list<PlannedNotification>

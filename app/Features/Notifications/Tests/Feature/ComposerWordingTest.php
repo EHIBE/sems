@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Features\Events\Events\ScheduleChanged;
+use App\Features\Events\Models\EventEntry;
 use App\Features\Health\Events\AdminAlertRaised;
 use App\Features\Judging\Events\TabulationBlocked;
 use App\Features\Notifications\DTOs\PlannedNotification;
@@ -10,6 +11,7 @@ use App\Features\Notifications\Enums\NotificationType;
 use App\Features\Notifications\Tests\Support\MatrixWorld;
 use App\Features\Notifications\Tests\Support\Plans;
 use App\Features\PublicRanking\Events\ReleaseCompleted;
+use App\Features\Standings\Events\DeductionReported;
 use App\Features\Submissions\Events\ResultSubmitted;
 use App\Features\Verification\Events\ResultApproved;
 use App\Features\Verification\Events\ResultCorrected;
@@ -199,6 +201,18 @@ it('names the team of a reported forfeit', function (): void {
 
     expect(Plans::message($plans, 'organizer')->summary)->toBe('Forfeit reported for BC in Basketball.');
     expect(Plans::message($plans, 'volunteer')->summary)->toBe('Your forfeit report for BC in Basketball was received.');
+});
+
+it('tells COA alone which team an SSG deduction report names, for how many points and under which article', function (): void {
+    $world = MatrixWorld::create();
+    $teamId = EventEntry::query()->findOrFail($world->entryId)->team_id;
+
+    $plans = Plans::compose(new DeductionReported($world->editionId, $world->eventId, $teamId, 21, 25, 'Art. IV, Sec. 2'));
+
+    expect(Plans::message($plans, 'tabulator')->summary)->toBe('Deduction report for BC in Basketball: 2.5 points, Art. IV, Sec. 2.')
+        ->and(Plans::message($plans, 'tabulator')->type)->toBe(NotificationType::DeductionReported)
+        ->and(Plans::message($plans, 'tabulator')->url)->toEndWith('/tabulator/deduction-reports')
+        ->and(array_map(static fn (PlannedNotification $plan): string => $plan->audience->group->value, $plans))->toBe(['tabulator']);
 });
 
 it('shows the lock progress to staff and only the own lock to the judge', function (): void {

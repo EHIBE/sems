@@ -18,6 +18,7 @@ Sign in at `/organizer` with the email and password JPG gave you. Leave **Rememb
 | Results | **Standings** | Official and projected (unverified, labelled) standings. In a percentage edition each department also has an **Overall score** |
 | Results | **Public standings** | Hide the public standings for the final reveal (Curtain or Anonymous), edit the curtain, and reveal them |
 | Results | **Awards** | The awards of each event, such as Best Debater for Debate, with the points the winner's team gets (0 for recognition only) and whether COA has set a winner |
+| Results | **Deduction reports** | Guideline infractions you report with the team, points, article, note and photos, and COA's decision on each. Filing deducts nothing until COA approves |
 | Results | **Result monitor** | Every result and where it is on the path Sent, Verified, Released |
 | Results | **TV slideshow** | The slides the venue TV plays in TV mode: drag to reorder, the **On** toggle, **New image slide** for an advertisement or sponsor graphic (PNG, JPEG or WebP, at most 1.5 MB, 1920 by 1080, with alt text), and a duration of 5 to 120 seconds. The five built-in slides can be reordered, turned off (not Standings) and timed, but not deleted |
 | Events | **Events** | Each event with its **Entries**, **Points table** and **Sessions** tabs, its **Competition format**, and an optional release delay override. The event's View page has a **Rounds** tab and a **Bracket** button |
@@ -129,6 +130,16 @@ An event can also keep its result off the public page: turn off **Release result
 - Announce corrections when COA reopens a result.
 - Reset a judge's PIN from **Judging setup** when a judge is locked out. The reset also lifts the block, so the new PIN works at once. The PIN card says until when the judge can sign in. If it says sign-in has ended, the event is over and the new PIN cannot sign in.
 - Nobody changes standings by hand. If something looks wrong, tell COA.
+
+## Reporting a deduction
+
+When an SSG officer catches a team breaking an event guideline (for example practising after the 9:00 PM curfew in the Hip-Hop rules), file a **deduction report** on the **Deduction reports** page.
+
+1. Take a photo that shows the time, then choose **File a deduction report**.
+2. Pick the event, the offending team and, if it happened during one, the round. Enter the time of the infraction (Philippine time), the points to deduct, the guideline article (for example Art. IV, Sec. 2) and what happened (at least 20 characters).
+3. Attach 1 to 3 photos from the phone gallery (JPEG or WebP, at most 1.5 MB each; on an iPhone set the camera to "Most Compatible"). They stay private to SSG and COA.
+4. Filing deducts nothing. COA gets an alert, reviews the report and approves or rejects it. Only an approved report is deducted, in the final deliberation.
+5. While a report is **Pending review** you can edit it or withdraw it. Once COA decides you see the outcome, who reviewed it and, for a rejection, why. Filing closes when COA finalizes the deliberation.
 
 ## Setting up awards
 

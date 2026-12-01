@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace App\Features\Standings\Actions;
 
+use App\Features\Standings\DTOs\DeductionData;
+use App\Features\Standings\Enums\DeductionReportStatus;
 use App\Features\Standings\Enums\DeliberationStatus;
 use App\Features\Standings\Exceptions\DeliberationStateException;
 use App\Features\Standings\Exceptions\ForbiddenException;
+use App\Features\Standings\Exceptions\InvalidDeductionException;
+use App\Features\Standings\Models\DeductionReport;
 use App\Features\Standings\Models\Deliberation;
 use App\Features\Standings\Policies\StandingsAccess;
+use App\Features\Standings\Support\DeductionReportRules;
 use App\Features\Standings\Support\DeliberationRules;
 use App\Features\Standings\Support\StandingsAuthorizer;
 use App\Shared\Audit\AuditAction;
@@ -24,11 +29,15 @@ use Illuminate\Database\UniqueConstraintViolationException;
 #[RequiresAbility(StandingsAccess::DELIBERATE_ABILITY)]
 final readonly class StartDeliberationAction
 {
+    public const string NOT_COUNTED = 'Not counted when the final deliberation started.';
+
     private const int ATTEMPTS = 2;
 
     public function __construct(
         private StandingsAuthorizer $authorizer,
         private DeliberationRules $rules,
+        private DeductionReportRules $reports,
+        private RecordDeductionAction $record,
         private AuditRecorder $audit,
         private ConnectionInterface $database,
         private Clock $clock,
@@ -77,6 +86,26 @@ final readonly class StartDeliberationAction
             after: ['status' => DeliberationStatus::InDeliberation->value],
         ));
 
+        $this->applyApprovedReports($actor, $editionId);
+
         return $deliberation;
+    }
+
+    private function applyApprovedReports(ActorData $actor, int $editionId): void
+    {
+        $reports = DeductionReport::query()
+            ->where('edition_id', $editionId)
+            ->where('status', DeductionReportStatus::Approved)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get();
+
+        foreach ($reports as $report) {
+            try {
+                $this->record->execute($actor, new DeductionData($editionId, $report->event_id, $report->team_id, $report->points_tenths, $report->reason(), $report->id));
+            } catch (InvalidDeductionException $invalidDeductionException) {
+                $this->reports->reopen($actor, $report, self::NOT_COUNTED.' '.$invalidDeductionException->getMessage());
+            }
+        }
     }
 }

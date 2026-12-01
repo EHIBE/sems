@@ -67,6 +67,12 @@ enum AuditAction: string
     case DeliberationFinalized = 'deliberation.finalized';
     case DeductionRecorded = 'deduction.recorded';
     case DeductionRemoved = 'deduction.removed';
+    case DeductionReportFiled = 'deduction_report.filed';
+    case DeductionReportUpdated = 'deduction_report.updated';
+    case DeductionReportWithdrawn = 'deduction_report.withdrawn';
+    case DeductionReportApproved = 'deduction_report.approved';
+    case DeductionReportRejected = 'deduction_report.rejected';
+    case DeductionReportReopened = 'deduction_report.reopened';
     case AdditionRecorded = 'addition.recorded';
     case AdditionRemoved = 'addition.removed';
     case AwardCreated = 'award.created';

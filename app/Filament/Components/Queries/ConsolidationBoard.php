@@ -42,14 +42,15 @@ final readonly class ConsolidationBoard
     /**
      * Team codes keyed by team id, best rank first, and one row per scored event, one total row per category, one additions row when any team has one and one overall row.
      * A row holds kind, category, event, event_id, status, tone, is_judged and one cell per team keyed "team_{id}".
+     * A preview replaces the stored standings of the view, for the tally toggles.
      *
      * @return array{teams: array<int, string>, rows: array<string, array<string, mixed>>}
      */
-    public function of(int $editionId, StandingView $view): array
+    public function of(int $editionId, StandingView $view, ?StandingsData $preview = null): array
     {
         $events = $this->scoredEvents($editionId);
         $eventIds = array_map(static fn (EventData $event): int => $event->id, $events);
-        $standings = $this->standings->latest($editionId, $view);
+        $standings = $preview ?? $this->standings->latest($editionId, $view);
         $teams = $this->teams($eventIds, $standings);
         $lines = $this->linesByEvent($standings);
         $versions = $this->versions->latestPerScopeForEvents($eventIds);

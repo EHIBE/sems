@@ -15,6 +15,7 @@ use App\Features\Notifications\Support\Composers\JudgingComposer;
 use App\Features\Notifications\Support\Composers\OperationsComposer;
 use App\Features\Notifications\Support\Composers\ResultComposer;
 use App\Features\PublicRanking\Events\ReleaseCompleted;
+use App\Features\Standings\Events\DeductionReported;
 use App\Features\Submissions\Events\ForfeitReported;
 use App\Features\Submissions\Events\LateEvidenceAttached;
 use App\Features\Submissions\Events\ResultSubmitted;
@@ -49,6 +50,7 @@ final readonly class NotificationComposer
             $event instanceof ResultLocked => $this->results->locked($event),
             $event instanceof LateEvidenceAttached => $this->results->lateEvidence($event),
             $event instanceof ForfeitReported => $this->results->forfeitReported($event),
+            $event instanceof DeductionReported => $this->operations->deductionReported($event),
             $event instanceof JudgeRoundLocked => $this->judging->roundLocked($event),
             $event instanceof RoundTabulated => $this->judging->tabulated($event),
             $event instanceof TabulationBlocked => $this->judging->blocked($event),

@@ -39,6 +39,16 @@ final class ForbiddenException extends ProblemException
         return new self('You are not allowed to assign or remove an award winner.');
     }
 
+    public static function forDeductionReport(): self
+    {
+        return new self('You are not allowed to file, change or withdraw a deduction report.');
+    }
+
+    public static function forDeductionReportView(): self
+    {
+        return new self('You are not allowed to view deduction reports.');
+    }
+
     public function problemType(): ProblemType
     {
         return ProblemType::Forbidden;

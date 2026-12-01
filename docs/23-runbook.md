@@ -182,15 +182,15 @@ Set the method and weights before COA approves the first result, ideally before 
 
 ## Final deliberation
 
-COA records guideline deductions per team and event once every scored event is locked (D79 to D86). Only a `tabulator` account can run it. Places never change, only totals.
+COA counts guideline deductions per team and event once every scored event is locked (D79 to D86). Since SEMS-72 every deduction starts as an SSG deduction report with photos, and COA approves or rejects it under **Deduction reports**, before or during the deliberation (D167 to D169). Only a `tabulator` account can run it. Places never change, only totals.
 
 | Step | Action |
 |---|---|
 | 1 | Lock every scored event. The Final deliberation widget on the COA dashboard names the first event that is not locked ("Chess is not locked. Lock every scored event first.") |
 | 2 | Choose **Start final deliberation** on the widget or the consolidation board. It can run only once per edition |
-| 3 | On the consolidation board, choose **Record deduction** for each deduction: event, team, points (at most one decimal) and the guideline or reason (10 to 500 characters). The deductions of one team in one event cannot exceed its points there. A wrong one is fixed with **Remove deduction** (say why) and recorded again. There is no edit |
+| 3 | Open **Deduction reports** (the board header shows the pending count). For each Pending report read the note and photos, then **Approve** (it is deducted now; the deductions of one team in one event cannot exceed its points there) or **Reject** with a reason SSG will see. Reports approved before the start were deducted at Start; one that no longer fitted is back in Pending with the reason. A wrong approval is undone with **Return to pending** (say why) |
 | 4 | Check the Projected tab, which shows each cell as "1st, 10.0, less 2.5 = 7.5". Official and the public page do not change yet |
-| 5 | Choose **Finalize deliberation**, read the list of deductions, type a note of at least 20 characters (who agreed and how) and choose **Finalize and lock**. Finalize is refused while an event is unlocked or a team's deductions exceed its points, and it cannot be undone |
+| 5 | Choose **Finalize deliberation**, read the list of deductions, type a note of at least 20 characters (who agreed and how) and choose **Finalize and lock**. Finalize is refused while an event is unlocked, a team's deductions exceed its points or a deduction report is still pending, and it cannot be undone. Use the **Apply deductions** and **Apply additions** toggles on the board to compare the tally without them; the preview is never saved |
 | 6 | SSG closes the edition ([Closing the edition](#closing-the-edition)). The final snapshot carries the adjusted totals. Until then the public page shows them only from the next release run that publishes a result (D85, OI-187) |
 
 With no deduction recorded, Finalize keeps every total as it is. A deliberation that was never started does not block the close.

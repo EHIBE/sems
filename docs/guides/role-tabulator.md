@@ -19,6 +19,7 @@ Sign in at `/tabulator` with the email and password JPG gave you. Leave **Rememb
 | Verification | Review (opens from the queue) | The result, the score-sheet photo and the actions |
 | Results | **Consolidation board** | Every scored event in one table, like the COA summary sheet: its status (judging progress, submitted, approved, locked), each team's place and points, a total per category and the overall standing. Official and Projected tabs. **Judge totals** shows each judge's scores and total for a judged event, with missing scores marked. It refreshes every 10 seconds. The final deliberation controls are here too |
 | Results | **Standings** | Official and projected standings, with an **Additions** column and the additions by day in **Breakdown**. Record a tie decision, or recompute |
+| Results | **Deduction reports** | Guideline infractions SSG reported, with the note and photos. Approve or reject each one, before or during the final deliberation. The badge counts the pending ones |
 | Results | **Additions** | Special awards and daily rankings. Record, remove and export them |
 | Events | **Events** | Read only, with a **Days** column, a read-only **Rounds** tab and a **Bracket** button, except the **Volunteers** tab. There **Assign volunteers** picks a volunteer, any number of rounds, and **Primary**. Leave the rounds empty to assign the whole event: that covers the final ranking only, not the rounds. Each round and the whole event has at most one primary. The **Covers** column shows what each row covers |
 | Judging | **Judging progress** | Which judges have locked. Unlock a judge's round, or enter a missing judge's scores from the paper tally |
@@ -72,14 +73,15 @@ Events with a round robin or a bracket have a **Bracket** button on the **Events
 
 ## Final deliberation
 
-After every scored event is locked, COA records the guideline deductions, once per edition.
+After every scored event is locked, COA counts the guideline deductions, once per edition. Every deduction starts as an SSG **deduction report**; you never type a deduction yourself.
 
 1. Lock every scored event. Until then the **Final deliberation** box on the dashboard names the first event that is not locked.
 2. Choose **Start final deliberation** on the dashboard or the consolidation board.
-3. On the consolidation board choose **Record deduction**: the event, the team, the points (at most one decimal) and the guideline or reason (10 to 500 characters). A team's deductions in one event cannot add up to more than its points there.
-4. A wrong deduction cannot be edited. Choose **Remove deduction**, say why, and record it again. **Deductions** lists the active ones.
+3. Open **Deduction reports** (the board header shows how many are pending). Review each report: the team, event, points, guideline article, what happened and the photos. Choose **Approve** or **Reject** (say why; SSG sees it). You can review reports before the deliberation too: an approved report is then deducted when you start it, and one that no longer fits the team's points returns to Pending with the reason. A team's deductions in one event cannot add up to more than its points there.
+4. A deduction cannot be edited. Choose **Return to pending** on the report (or **Remove deduction** on the board), say why, and decide again. **Deductions** lists the active ones.
 5. Check the **Projected** tab. A cell reads "1st, 10.0, less 2.5 = 7.5": the place, the points, the deduction and what is left. The place never changes, only the totals. Official and the public page do not change yet.
-6. Choose **Finalize deliberation**, read the list, write a note of at least 20 characters (who agreed and how) and choose **Finalize and lock**. This cannot be undone. The deductions now count in the official standings, and the public page shows the new totals from the next release or when SSG closes the edition.
+6. To compare, switch **Apply deductions** or **Apply additions** off in the Tally view of the board. The board shows a preview and says so; nothing is saved.
+7. Choose **Finalize deliberation** (it stays disabled while any report is pending), read the list, write a note of at least 20 characters (who agreed and how) and choose **Finalize and lock**. This cannot be undone. The deductions now count in the official standings, and the public page shows the new totals from the next release or when SSG closes the edition.
 
 While the deliberation is in progress, set the winner of each award SSG set up:
 

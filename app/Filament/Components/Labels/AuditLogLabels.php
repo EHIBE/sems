@@ -85,6 +85,7 @@ final class AuditLogLabels
             'settings', 'edition', 'directory' => Heroicon::OutlinedCog6Tooth,
             'standings', 'tie' => Heroicon::OutlinedTrophy,
             'deliberation', 'deduction' => Heroicon::OutlinedScale,
+            'deduction_report' => Heroicon::OutlinedDocumentMagnifyingGlass,
             'addition' => Heroicon::OutlinedPlusCircle,
             'release' => Heroicon::OutlinedMegaphone,
             'rehearsal', 'demo' => Heroicon::OutlinedArrowPath,
@@ -158,7 +159,7 @@ final class AuditLogLabels
             'auth' => 'danger',
             'account', 'rehearsal', 'demo' => 'warning',
             'standings', 'tie', 'release', 'addition' => 'success',
-            'deliberation', 'deduction' => 'warning',
+            'deliberation', 'deduction', 'deduction_report' => 'warning',
             default => 'gray',
         };
     }

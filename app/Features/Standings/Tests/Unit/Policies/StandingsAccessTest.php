@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Features\Standings\Policies\AwardPolicy;
+use App\Features\Standings\Policies\DeductionReportPolicy;
 use App\Features\Standings\Policies\StandingsAccess;
 use App\Features\Standings\Policies\StandingsPolicy;
 use App\Features\Standings\Tests\Support\FakeActor;
@@ -72,3 +73,21 @@ it('names the abilities the access matrix lists', function (): void {
     expect(StandingsAccess::MANAGE_AWARDS_ABILITY)->toBe('standings.manage_awards');
     expect(StandingsAccess::ASSIGN_AWARD_WINNER_ABILITY)->toBe('standings.assign_award_winner');
 });
+
+it('lets SSG alone file deduction reports, COA alone review them and admin, SSG and COA read them', function (ActorData $actor): void {
+    $policy = new DeductionReportPolicy(new StandingsAccess);
+    $user = new FakeActor($actor);
+    $reads = in_array($actor->role, [Role::Admin, Role::Organizer, Role::Tabulator], true);
+
+    foreach ([$actor, $user] as $subject) {
+        expect($policy->create($subject))->toBe($actor->role === Role::Organizer)
+            ->and($policy->update($subject))->toBe($actor->role === Role::Organizer)
+            ->and($policy->review($subject))->toBe($actor->role === Role::Tabulator)
+            ->and($policy->viewAny($subject))->toBe($reads)
+            ->and($policy->view($subject))->toBe($reads)
+            ->and($policy->delete())->toBeFalse();
+    }
+
+    expect(StandingsAccess::REPORT_DEDUCTION_ABILITY)->toBe('standings.report_deduction')
+        ->and(StandingsAccess::VIEW_DEDUCTION_REPORTS_ABILITY)->toBe('standings.view_deduction_reports');
+})->with('standings actors');

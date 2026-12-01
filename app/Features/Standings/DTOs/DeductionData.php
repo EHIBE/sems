@@ -18,5 +18,6 @@ final readonly class DeductionData
         public int $teamId,
         public int $pointsTenths,
         public string $reason,
+        public ?int $deductionReportId = null,
     ) {}
 }

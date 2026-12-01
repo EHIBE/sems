@@ -1,0 +1,215 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Features\Standings\Support;
+
+use App\Features\Editions\Contracts\CurrentEdition;
+use App\Features\Editions\DTOs\EditionData;
+use App\Features\Editions\Enums\EditionStatus;
+use App\Features\Events\Contracts\EventCatalog;
+use App\Features\Events\Contracts\RoundSchedule;
+use App\Features\Events\DTOs\EntryData;
+use App\Features\Events\DTOs\EventData;
+use App\Features\Events\DTOs\ScheduledRoundData;
+use App\Features\Standings\DTOs\DeductionReportData;
+use App\Features\Standings\Enums\DeductionReportStatus;
+use App\Features\Standings\Enums\DeliberationStatus;
+use App\Features\Standings\Exceptions\DeductionReportStateException;
+use App\Features\Standings\Exceptions\InvalidDeductionReportException;
+use App\Features\Standings\Models\DeductionReport;
+use App\Features\Standings\Models\Deliberation;
+use App\Shared\Audit\AuditAction;
+use App\Shared\Audit\AuditEntryData;
+use App\Shared\Audit\AuditRecorder;
+use App\Shared\Audit\AuditSubject;
+use App\Shared\Authorization\ActorData;
+use App\Shared\Support\Clock;
+
+final readonly class DeductionReportRules
+{
+    private const string ONE_LINE = '/\p{C}/u';
+
+    private const string MULTI_LINE = '/[^\P{C}\n\r\t]/u';
+
+    public function __construct(
+        private CurrentEdition $editions,
+        private EventCatalog $catalog,
+        private RoundSchedule $rounds,
+        private AuditRecorder $audit,
+        private Clock $clock,
+    ) {}
+
+    /**
+     * @return array{guideline_article: string, note: string}
+     */
+    public function assertInput(DeductionReportData $data, bool $photosRequired): array
+    {
+        if ($data->pointsTenths <= 0) {
+            throw InvalidDeductionReportException::amountNotPositive();
+        }
+
+        if ($data->pointsTenths > DeductionReportData::MAXIMUM_POINTS_TENTHS) {
+            throw InvalidDeductionReportException::amountTooLarge(DeductionReportData::MAXIMUM_POINTS_TENTHS);
+        }
+
+        if ($data->occurredAt->greaterThan($this->clock->now())) {
+            throw InvalidDeductionReportException::inTheFuture();
+        }
+
+        $count = count($data->photos);
+
+        if (($photosRequired || $count > 0) && ($count < DeductionReportData::MINIMUM_PHOTOS || $count > DeductionReportData::MAXIMUM_PHOTOS)) {
+            throw InvalidDeductionReportException::photoCount(DeductionReportData::MINIMUM_PHOTOS, DeductionReportData::MAXIMUM_PHOTOS);
+        }
+
+        return [
+            'guideline_article' => $this->text($data->guidelineArticle, 'guideline article', 1, DeductionReportData::MAXIMUM_ARTICLE_LENGTH, self::ONE_LINE),
+            'note' => $this->text($data->note, 'note', DeductionReportData::MINIMUM_NOTE_LENGTH, DeductionReportData::MAXIMUM_NOTE_LENGTH, self::MULTI_LINE),
+        ];
+    }
+
+    public function assertOpen(int $editionId): ?Deliberation
+    {
+        $edition = $this->editions->find($editionId);
+
+        if (! $edition instanceof EditionData || $edition->status !== EditionStatus::Active) {
+            throw DeductionReportStateException::closed($editionId);
+        }
+
+        $deliberation = Deliberation::lockedFor($editionId);
+
+        if ($deliberation instanceof Deliberation && $deliberation->status === DeliberationStatus::Finalized) {
+            throw DeductionReportStateException::closed($editionId);
+        }
+
+        return $deliberation;
+    }
+
+    public function assertScope(DeductionReportData $data): void
+    {
+        $event = $this->catalog->find($data->eventId);
+
+        if (! $event instanceof EventData || $event->editionId !== $data->editionId || ! $event->countsTowardStandings()) {
+            throw InvalidDeductionReportException::eventNotReportable($data->eventId);
+        }
+
+        $teamIds = array_map(static fn (EntryData $entry): int => $entry->teamId, $this->catalog->entries($event->id));
+
+        if (! in_array($data->teamId, $teamIds, true)) {
+            throw InvalidDeductionReportException::teamNotEntered($event->id, $data->teamId);
+        }
+
+        if ($data->roundId === null) {
+            return;
+        }
+
+        $round = $this->rounds->findMany([$data->roundId])[$data->roundId] ?? null;
+
+        if (! $round instanceof ScheduledRoundData || $round->eventId !== $event->id) {
+            throw InvalidDeductionReportException::roundNotInEvent($data->roundId);
+        }
+    }
+
+    public function lockedReport(int $editionId, int $reportId): DeductionReport
+    {
+        $report = DeductionReport::query()->where('edition_id', $editionId)->lockForUpdate()->find($reportId);
+
+        if (! $report instanceof DeductionReport) {
+            throw InvalidDeductionReportException::notFound($reportId);
+        }
+
+        return $report;
+    }
+
+    public function lockedOwnPendingReport(ActorData $actor, int $editionId, int $reportId): DeductionReport
+    {
+        $report = $this->lockedReport($editionId, $reportId);
+
+        if ($report->filed_by !== $actor->id) {
+            throw InvalidDeductionReportException::notFound($reportId);
+        }
+
+        $this->assertPending($report);
+
+        return $report;
+    }
+
+    public function assertPending(DeductionReport $report): void
+    {
+        if (! $report->status->isPending()) {
+            throw DeductionReportStateException::notPending($report->status);
+        }
+    }
+
+    public function reopen(ActorData $actor, DeductionReport $report, string $reason): void
+    {
+        $report->update([
+            'status' => DeductionReportStatus::Pending,
+            'reviewed_by' => null,
+            'reviewed_at' => null,
+            'review_reason' => $reason,
+        ]);
+
+        $this->audit->execute(new AuditEntryData(
+            action: AuditAction::DeductionReportReopened,
+            actor: $actor,
+            subject: AuditSubject::DeductionReport,
+            subjectId: $report->id,
+            editionId: $report->edition_id,
+            before: ['status' => DeductionReportStatus::Approved->value],
+            after: ['status' => DeductionReportStatus::Pending->value],
+            reason: $reason,
+        ));
+    }
+
+    /**
+     * @return list<string> Each pending report as "team in event", by event then team
+     */
+    public function pendingLabels(int $editionId): array
+    {
+        $reports = DeductionReport::query()
+            ->where('edition_id', $editionId)
+            ->where('status', DeductionReportStatus::Pending)
+            ->orderBy('event_id')
+            ->orderBy('team_id')
+            ->get(['id', 'event_id', 'team_id']);
+
+        if ($reports->isEmpty()) {
+            return [];
+        }
+
+        $events = [];
+        $teams = [];
+
+        foreach ($this->catalog->forEdition($editionId) as $event) {
+            $events[$event->id] = $event->name;
+        }
+
+        $eventIds = array_values(array_unique(array_map(static fn (DeductionReport $report): int => $report->event_id, $reports->all())));
+
+        foreach ($this->catalog->entriesForEvents($eventIds) as $entries) {
+            foreach ($entries as $entry) {
+                $teams[$entry->teamId] = $entry->teamCode;
+            }
+        }
+
+        return array_values($reports->map(static fn (DeductionReport $report): string => ($teams[$report->team_id] ?? 'Team '.$report->team_id).' in '.($events[$report->event_id] ?? 'event '.$report->event_id))->all());
+    }
+
+    private function text(string $value, string $field, int $minimum, int $maximum, string $forbidden): string
+    {
+        $trimmed = trim($value);
+        $length = mb_strlen($trimmed);
+
+        if (preg_match($forbidden, $trimmed) !== 0) {
+            throw InvalidDeductionReportException::notPlainText($field);
+        }
+
+        if ($length < $minimum || $length > $maximum) {
+            throw InvalidDeductionReportException::textLength($field, $minimum, $maximum);
+        }
+
+        return $trimmed;
+    }
+}

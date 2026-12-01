@@ -11,6 +11,7 @@ use App\Features\Judging\Events\JudgeUnlocked;
 use App\Features\Judging\Events\RoundTabulated;
 use App\Features\Judging\Events\TabulationBlocked;
 use App\Features\PublicRanking\Events\ReleaseCompleted;
+use App\Features\Standings\Events\DeductionReported;
 use App\Features\Submissions\Events\ForfeitReported;
 use App\Features\Submissions\Events\LateEvidenceAttached;
 use App\Features\Submissions\Events\ResultSubmitted;
@@ -32,6 +33,7 @@ final class NotifiedEvents
         return [
             ResultSubmitted::class,
             ForfeitReported::class,
+            DeductionReported::class,
             LateEvidenceAttached::class,
             ResultOpenedForReview::class,
             ResultApproved::class,

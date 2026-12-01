@@ -50,7 +50,7 @@ Judged events take a different first step. Each judge scores every entry in the 
 | An event is finished | COA **locks** it. It can only change again through a reopen |
 | SSG changes a team's (department's) colours or names, or a category name | Staff screens and the public page update at once. Nothing is released, and points and ranks stay the same. A closed edition keeps its old look |
 
-**Deductions.** After every event is locked, COA holds one final deliberation and may take points from a team in an event, each with a reason (for example a dress-code guideline). The places never change, only the totals: the team keeps its place and medal in that event, and its category points and overall total go down. Deductions show first in the projected standings, and in the official standings and on the public page only after COA finalizes. The public page shows the new totals, never a reason.
+**Deductions.** SSG reports a guideline infraction with a note and photos (for example practising after curfew). Nothing is deducted until COA approves the report. After every event is locked, COA holds one final deliberation, and the approved reports take points from a team in an event. The places never change, only the totals: the team keeps its place and medal in that event, and its category points and overall total go down. Deductions show first in the projected standings, and in the official standings and on the public page only after COA finalizes. The public page shows the new totals, never a reason.
 
 **Additions.** SSG decides special awards (for example Best Debater) and ranks the teams' quarters at the end of each day (War on Waste). COA records each as an addition. It adds to the team's overall total only: event points, category points, places and medals stay the same. Additions count in the staff standings at once, and on the public page from the next release, on the day they were awarded. The public page shows the new totals, never a title, a note or who recorded it.
 
@@ -64,7 +64,7 @@ Nothing is ever overwritten. Every version and every decision is kept with who d
 - Approved results before their release time.
 - Anything from the rehearsal edition used for training.
 - Results on the schedule page. `/schedule` shows when and where events are played and the teams entered, never an unreleased result.
-- Deduction reasons, or who recorded a deduction.
+- Deduction reasons, deduction reports, their notes and photos, or who filed or recorded them.
 - Addition titles, notes and places, or who recorded an addition.
 - While SSG hides the standings for the final reveal: the team lanes (or, in Anonymous mode, which team holds each place), the race chart and the tie notes. Results still pass every step above and are released behind the curtain, so the reveal shows the full current standings at once.
 - Award winners before COA finalizes the deliberation, or while the standings are hidden.

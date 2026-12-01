@@ -12,6 +12,7 @@ use App\Features\Judging\Events\RoundTabulated;
 use App\Features\Judging\Events\TabulationBlocked;
 use App\Features\Notifications\DTOs\PlannedNotification;
 use App\Features\PublicRanking\Events\ReleaseCompleted;
+use App\Features\Standings\Events\DeductionReported;
 use App\Features\Submissions\Events\ForfeitReported;
 use App\Features\Submissions\Events\LateEvidenceAttached;
 use App\Features\Submissions\Events\ResultSubmitted;
@@ -97,6 +98,7 @@ final readonly class MatrixWorld
             'result_locked' => new ResultLocked($this->editionId, $this->eventId, self::VERSION_ID, $this->tabulator),
             'late_evidence' => new LateEvidenceAttached($this->editionId, $this->eventId, self::VERSION_ID, 77),
             'forfeit_reported' => new ForfeitReported($this->editionId, $this->eventId, 12, $this->entryId, $this->owner),
+            'deduction_reported' => new DeductionReported($this->editionId, $this->eventId, 999, 21, 25, 'Art. IV, Sec. 2'),
             'judge_round_locked' => new JudgeRoundLocked($this->editionId, $this->eventId, 9, $this->judgeAssignment, 1, 2, 5),
             'round_tabulated' => new RoundTabulated($this->editionId, $this->eventId, 9, 31, self::VERSION_ID, false),
             'tabulation_blocked' => new TabulationBlocked($this->editionId, $this->eventId, 9, 'method_unset'),

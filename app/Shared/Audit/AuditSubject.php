@@ -26,6 +26,7 @@ enum AuditSubject: string
     case Standing = 'standing';
     case Deliberation = 'deliberation';
     case Deduction = 'deduction';
+    case DeductionReport = 'deduction_report';
     case Addition = 'addition';
     case Award = 'award';
     case AwardWinner = 'award_winner';

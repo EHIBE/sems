@@ -53,6 +53,24 @@ final class FormValues
         return is_string($bytes) ? $bytes : '';
     }
 
+    /**
+     * @return list<string>
+     */
+    public static function photoList(mixed $value): array
+    {
+        $photos = [];
+
+        foreach (is_array($value) ? $value : [] as $file) {
+            $bytes = self::photoBytes($file);
+
+            if ($bytes !== '') {
+                $photos[] = $bytes;
+            }
+        }
+
+        return $photos;
+    }
+
     private static function thousandths(mixed $value): int
     {
         if (! is_string($value) && ! is_int($value) && ! is_float($value)) {

@@ -2,26 +2,28 @@
 
 declare(strict_types=1);
 
+use App\Features\Standings\Actions\ApproveDeductionReportAction;
 use App\Features\Standings\Actions\FinalizeDeliberationAction;
 use App\Features\Standings\Actions\RecomputeStandingsAction;
 use App\Features\Standings\Actions\RecordDeductionAction;
 use App\Features\Standings\Actions\StartDeliberationAction;
 use App\Features\Standings\DTOs\DeductionData;
 use App\Features\Standings\Enums\StandingView;
-use App\Features\Standings\Exceptions\InvalidDeductionException;
 use App\Features\Standings\Models\Deduction;
+use App\Features\Standings\Models\StandingSnapshot;
 use App\Features\Standings\Tests\Support\Scene;
 use App\Features\Standings\Tests\Support\StandingsWorld;
 use App\Features\Standings\Tests\Support\Users;
 use App\Features\Submissions\Tests\Support\QueryCounter;
-use App\Filament\Components\Notification\ProblemNotification;
 use App\Filament\Components\Queries\ConsolidationBoard;
 use App\Filament\Components\Queries\DeliberationPanel;
 use App\Filament\Tabulator\Pages\ConsolidationPage;
+use App\Filament\Tabulator\Resources\DeductionReports\DeductionReportResource;
 use App\Shared\Authorization\Actor;
 use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\Role;
 use Database\Factories\DeductionFactory;
+use Database\Factories\DeductionReportFactory;
 use Database\Factories\DeliberationFactory;
 use Database\Factories\EditionFactory;
 use Database\Factories\EventEntryFactory;
@@ -58,17 +60,17 @@ it('shows the deliberation status on the board with start offered when it has no
         ->assertSee('Final deliberation: Not started')
         ->assertActionVisible('startDeliberation')
         ->assertActionEnabled('startDeliberation')
-        ->assertActionHidden('recordDeduction')
+        ->assertActionDoesNotExist('recordDeduction')
         ->assertActionHidden('finalizeDeliberation');
 });
 
-it('records a deduction from the board and shows raw, deduction and adjusted points in the projected view only', function (): void {
+it('shows an approved report as raw, deduction and adjusted points in the projected view only', function (): void {
     [$world] = boardInDeliberation();
+    $report = DeductionReportFactory::new()->forTeam($world->editionId, StandingsWorld::BASKETBALL, Scene::BC)->tenths(25)->createOne();
+
+    resolve(ApproveDeductionReportAction::class)->execute(Users::actor(Role::Tabulator), $world->editionId, $report->id);
 
     Livewire::test(ConsolidationPage::class)
-        ->callAction('recordDeduction', ['event_id' => StandingsWorld::BASKETBALL, 'team_id' => Scene::BC, 'points' => '2.5', 'reason' => 'Late submission of the music file.'])
-        ->assertHasNoActionErrors()
-        ->assertNotified('Deduction recorded')
         ->assertSee('1 deduction is pending, not yet official.')
         ->set('activeTab', StandingView::Projected->value)
         ->assertSee(DeliberationPanel::PROJECTED_BAND);
@@ -85,24 +87,46 @@ it('records a deduction from the board and shows raw, deduction and adjusted poi
         ->and($official['category_'.StandingsWorld::SPORTS][$cell])->toBe('2nd, 17.0');
 });
 
-it('refuses a points value with more than one decimal place in the form', function (): void {
-    boardInDeliberation();
+it('offers no direct deduction and links to the deduction reports with the pending count', function (): void {
+    [$world] = boardInDeliberation();
+    DeductionReportFactory::new()->forTeam($world->editionId, StandingsWorld::BASKETBALL, Scene::BC)->count(2)->create();
 
     Livewire::test(ConsolidationPage::class)
-        ->callAction('recordDeduction', ['event_id' => StandingsWorld::BASKETBALL, 'team_id' => Scene::BC, 'points' => '2.55', 'reason' => 'Late submission of the music file.'])
-        ->assertHasActionErrors(['points' => 'regex']);
-
-    expect(Deduction::query()->count())->toBe(0);
+        ->assertActionDoesNotExist('recordDeduction')
+        ->assertActionVisible('deductionReports')
+        ->assertActionHasUrl('deductionReports', DeductionReportResource::getUrl('index'))
+        ->assertSeeText('Deduction reports');
 });
 
-it('shows the refusal of a deduction above the team points as a notification', function (): void {
-    boardInDeliberation();
+it('previews every toggle combination without storing a snapshot', function (bool $deductions, bool $additions, string $title, string $cell): void {
+    [$world, $tabulator] = boardInDeliberation();
+    resolve(RecordDeductionAction::class)->execute($tabulator->toActorData(), new DeductionData($world->editionId, StandingsWorld::BASKETBALL, Scene::BC, 25, 'No formal shoes at the opening.'));
+    $snapshots = StandingSnapshot::query()->count();
 
     Livewire::test(ConsolidationPage::class)
-        ->callAction('recordDeduction', ['event_id' => StandingsWorld::BASKETBALL, 'team_id' => Scene::CHS, 'points' => '3', 'reason' => 'Late submission of the music file.'])
-        ->assertNotified(ProblemNotification::make(InvalidDeductionException::exceedsPoints(20)));
+        ->set('activeTab', StandingView::Projected->value)
+        ->set('appliesDeductions', $deductions)
+        ->set('appliesAdditions', $additions)
+        ->assertSee($title)
+        ->assertSee($cell);
 
-    expect(Deduction::query()->count())->toBe(0);
+    expect(StandingSnapshot::query()->count())->toBe($snapshots);
+})->with([
+    'both' => [true, true, 'Tally with deductions and additions', '1st, 10.0, less 2.5 = 7.5'],
+    'no deductions' => [false, true, 'Preview: tally without deductions', 'Computed on this screen only'],
+    'no additions' => [true, false, 'Preview: tally without additions', '1st, 10.0, less 2.5 = 7.5'],
+    'neither' => [false, false, 'Preview: tally without deductions and additions', 'Computed on this screen only'],
+]);
+
+it('drops the deduction from the board cells when the deductions toggle is off', function (): void {
+    [$world, $tabulator] = boardInDeliberation();
+    resolve(RecordDeductionAction::class)->execute($tabulator->toActorData(), new DeductionData($world->editionId, StandingsWorld::BASKETBALL, Scene::BC, 25, 'No formal shoes at the opening.'));
+
+    Livewire::test(ConsolidationPage::class)
+        ->set('activeTab', StandingView::Projected->value)
+        ->assertSee('1st, 10.0, less 2.5 = 7.5')
+        ->set('appliesDeductions', false)
+        ->assertDontSee('1st, 10.0, less 2.5 = 7.5');
 });
 
 it('removes a deduction from the board and lists the active ones with their reason as text', function (): void {
@@ -129,7 +153,6 @@ it('hides every deduction control once finalized and shows the adjusted official
     Livewire::test(ConsolidationPage::class)
         ->assertSee('Final deliberation: Finalized')
         ->assertActionHidden('startDeliberation')
-        ->assertActionHidden('recordDeduction')
         ->assertActionHidden('removeDeduction')
         ->assertActionHidden('finalizeDeliberation')
         ->assertActionVisible('viewDeductions');
@@ -196,4 +219,13 @@ it('reads the deliberation of many events and deductions with the same number of
     expect(resolve(DeliberationPanel::class)->of($editionId)->deductions)->toHaveCount(50)
         ->and($many)->toBe($one)
         ->and($many)->toBeLessThanOrEqual(17);
+});
+
+it('disables finalize while an SSG report is pending', function (): void {
+    [$world] = boardInDeliberation();
+    DeductionReportFactory::new()->forTeam($world->editionId, StandingsWorld::BASKETBALL, Scene::BC)->createOne();
+
+    Livewire::test(ConsolidationPage::class)
+        ->assertActionVisible('finalizeDeliberation')
+        ->assertActionDisabled('finalizeDeliberation');
 });

@@ -1,0 +1,126 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Filament\Components\Queries;
+
+use App\Features\Accounts\Contracts\ActorLookup;
+use App\Features\Events\Contracts\EventCatalog;
+use App\Features\Events\Contracts\RoundSchedule;
+use App\Features\Events\DTOs\EventData;
+use App\Features\Events\DTOs\ScheduledRoundData;
+use App\Features\Standings\Models\DeductionReport;
+
+final class DeductionReportNames
+{
+    /**
+     * @var array{events: array<int, string>, teams: array<int, string>, rounds: array<int, string>, people: array<int, string>}|null
+     */
+    private ?array $loaded = null;
+
+    public function __construct(
+        private readonly EventCatalog $catalog,
+        private readonly RoundSchedule $rounds,
+        private readonly ActorLookup $actors,
+    ) {}
+
+    /**
+     * @return array<int, string> The scored events of the edition that take deduction reports, keyed by id, by name
+     */
+    public function reportableEvents(int $editionId): array
+    {
+        $events = array_filter($this->catalog->forEdition($editionId), static fn (EventData $event): bool => $event->countsTowardStandings());
+        $names = array_column(array_map(static fn (EventData $event): array => [$event->id, $event->name], $events), 1, 0);
+
+        asort($names);
+
+        return $names;
+    }
+
+    /**
+     * @return array<int, string> The teams entered in the event, keyed by team id, as "CODE - Name"
+     */
+    public function teamsOf(int $eventId): array
+    {
+        $teams = [];
+
+        foreach ($this->catalog->entries($eventId) as $entry) {
+            $teams[$entry->teamId] = $entry->teamCode.' - '.$entry->teamName;
+        }
+
+        asort($teams);
+
+        return $teams;
+    }
+
+    /**
+     * @return array<int, string> The rounds of the event in sequence order, keyed by round id
+     */
+    public function roundsOf(int $eventId): array
+    {
+        return array_column(array_map(static fn (ScheduledRoundData $round): array => [$round->id, $round->name], $this->rounds->forEvents([$eventId])[$eventId] ?? []), 1, 0);
+    }
+
+    public function event(DeductionReport $report): string
+    {
+        return $this->names($report->edition_id)['events'][$report->event_id] ?? 'Event '.$report->event_id;
+    }
+
+    public function team(DeductionReport $report): string
+    {
+        return $this->names($report->edition_id)['teams'][$report->team_id] ?? 'Team '.$report->team_id;
+    }
+
+    public function round(DeductionReport $report): ?string
+    {
+        return $report->round_id === null ? null : ($this->names($report->edition_id)['rounds'][$report->round_id] ?? 'Round '.$report->round_id);
+    }
+
+    public function person(DeductionReport $report, ?int $userId): ?string
+    {
+        return $userId === null ? null : ($this->names($report->edition_id)['people'][$userId] ?? 'User '.$userId);
+    }
+
+    /**
+     * @return array{events: array<int, string>, teams: array<int, string>, rounds: array<int, string>, people: array<int, string>}
+     */
+    private function names(int $editionId): array
+    {
+        if ($this->loaded !== null) {
+            return $this->loaded;
+        }
+
+        $events = [];
+        $teams = [];
+        $rounds = [];
+        $people = [];
+
+        foreach ($this->catalog->forEdition($editionId) as $event) {
+            $events[$event->id] = $event->name;
+        }
+
+        foreach ($this->catalog->entriesForEvents(array_keys($events)) as $entries) {
+            foreach ($entries as $entry) {
+                $teams[$entry->teamId] = $entry->teamCode;
+            }
+        }
+
+        foreach ($this->rounds->forEvents(array_keys($events)) as $eventRounds) {
+            foreach ($eventRounds as $round) {
+                $rounds[$round->id] = $round->name;
+            }
+        }
+
+        $userIds = DeductionReport::query()->where('edition_id', $editionId)->get(['filed_by', 'reviewed_by'])
+            ->flatMap(static fn (DeductionReport $report): array => array_filter([$report->filed_by, $report->reviewed_by], static fn (?int $id): bool => $id !== null))
+            ->unique()
+            ->values()
+            ->all();
+
+        foreach ($this->actors->byIds(array_values(array_map(intval(...), $userIds))) as $id => $actor) {
+            $people[$id] = $actor->name;
+        }
+
+        return $this->loaded = ['events' => $events, 'teams' => $teams, 'rounds' => $rounds, 'people' => $people];
+    }
+}
