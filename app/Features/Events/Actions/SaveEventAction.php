@@ -11,6 +11,7 @@ use App\Features\Editions\Contracts\OverallScoring;
 use App\Features\Editions\DTOs\CategoryWeightData;
 use App\Features\Editions\DTOs\EditionData;
 use App\Features\Events\Contracts\EventResultGuard;
+use App\Features\Events\Contracts\JudgeScoreGuard;
 use App\Features\Events\DTOs\EventData;
 use App\Features\Events\DTOs\SaveEventData;
 use App\Features\Events\Events\JudgedEventSaved;
@@ -53,6 +54,7 @@ final readonly class SaveEventAction
         private Dispatcher $dispatcher,
         private Clock $clock,
         private EventResultGuard $results,
+        private JudgeScoreGuard $judgeScores,
         private OverallScoring $overallScoring,
         private SegmentRules $segmentRules,
     ) {}
@@ -215,7 +217,7 @@ final readonly class SaveEventAction
             throw PointsTableLockedException::forEvent($event->id);
         }
 
-        if ($event->isDirty('is_judged') && $this->results->hasResults($event->id)) {
+        if ($event->isDirty('is_judged') && ($this->results->hasResults($event->id) || $this->judgeScores->hasJudgeScores($event->id))) {
             throw EventHasResultsException::forJudgedFlag($event->id);
         }
 

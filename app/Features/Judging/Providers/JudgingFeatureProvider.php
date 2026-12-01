@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Judging\Providers;
 
+use App\Features\Events\Contracts\JudgeScoreGuard;
 use App\Features\Events\Events\JudgedEventSaved;
 use App\Features\Judging\Actions\PurgeJudgingAction;
 use App\Features\Judging\Contracts\JudgeSeats;
@@ -12,6 +13,7 @@ use App\Features\Judging\Models\Judge;
 use App\Features\Judging\Models\JudgeAssignment;
 use App\Features\Judging\Models\JudgeScore;
 use App\Features\Judging\Models\JudgingSetup;
+use App\Features\Judging\Models\Queries\EloquentJudgeScoreGuard;
 use App\Features\Judging\Models\Queries\EloquentJudgeSeats;
 use App\Features\Judging\Models\UnlockRequest;
 use App\Features\Judging\Policies\JudgeAssignmentPolicy;
@@ -30,6 +32,7 @@ final class JudgingFeatureProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(JudgeSeats::class, EloquentJudgeSeats::class);
+        $this->app->bind(JudgeScoreGuard::class, EloquentJudgeScoreGuard::class);
         $this->app->tag([PurgeJudgingAction::class], RehearsalPurger::class);
     }
 
