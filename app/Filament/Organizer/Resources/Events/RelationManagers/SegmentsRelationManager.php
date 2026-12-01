@@ -30,6 +30,7 @@ use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
@@ -68,7 +69,7 @@ final class SegmentsRelationManager extends SegmentsRelationManagerBase
             ->disabled(fn (): bool => $this->isLocked())
             ->tooltip(fn (): ?string => $this->isLocked() ? 'Locked: a segment result is approved. Request a reopen to change the segments.' : null)
             ->modalHeading('Segments and weights')
-            ->modalDescription('Each segment is judged and approved on its own. The weights must total exactly 100. Drag a row to change the order.')
+            ->modalDescription('Each segment is scored and approved on its own. A judged segment is scored by judges. A segment that is not judged takes a score COA enters from the tally sheet. The weights must total exactly 100. Drag a row to change the order.')
             ->modalWidth('3xl')
             ->modalSubmitActionLabel('Save segments')
             ->fillForm(fn (SegmentRules $rules): array => ['segments' => $this->currentRows($rules)])
@@ -78,7 +79,7 @@ final class SegmentsRelationManager extends SegmentsRelationManagerBase
                     ->live()
                     ->reorderable()
                     ->addActionLabel('Add segment')
-                    ->columns(['default' => 1, 'md' => 3])
+                    ->columns(['default' => 1, 'md' => 4])
                     ->schema([
                         Hidden::make('id'),
                         TextInput::make('label')
@@ -97,6 +98,10 @@ final class SegmentsRelationManager extends SegmentsRelationManagerBase
                             ->step(0.01)
                             ->suffix('%')
                             ->live(onBlur: true),
+                        Toggle::make('is_judged')
+                            ->label('Judged')
+                            ->default(true)
+                            ->inline(false),
                     ]),
                 Text::make(fn (Get $get): string => 'Total '.WeightFormat::toDecimal($this->totalHundredths($get('segments'))).' of 100 %')
                     ->weight(FontWeight::Bold)
@@ -128,7 +133,7 @@ final class SegmentsRelationManager extends SegmentsRelationManagerBase
             ->modalDescription('Each chosen judge gets a seat and a new PIN on every chosen segment. A judge who already has a seat on a segment is skipped.')
             ->modalWidth('3xl')
             ->modalSubmitActionLabel('Copy judges')
-            ->fillForm(fn (): array => ['judge_ids' => $this->seatedJudgeIds(), 'segment_ids' => $this->segmentIds()])
+            ->fillForm(fn (): array => ['judge_ids' => $this->seatedJudgeIds(), 'segment_ids' => array_keys($this->judgedSegmentOptions())])
             ->schema([
                 Select::make('judge_ids')
                     ->label('Judges')
@@ -144,7 +149,8 @@ final class SegmentsRelationManager extends SegmentsRelationManagerBase
                     ->required()
                     ->bulkToggleable()
                     ->columns(['default' => 1, 'md' => 2])
-                    ->options(fn (): array => $this->segmentOptions()),
+                    ->options(fn (): array => $this->judgedSegmentOptions())
+                    ->helperText('Segments that are not judged are left out. COA enters their scores.'),
             ])
             ->action(function (array $data, CopyJudgesToSegmentsAction $copyJudges): void {
                 $judgeIds = $data['judge_ids'] ?? [];
@@ -175,7 +181,7 @@ final class SegmentsRelationManager extends SegmentsRelationManagerBase
     }
 
     /**
-     * @return list<array{id: int|null, label: string, weight: string}>
+     * @return list<array{id: int|null, label: string, weight: string, is_judged: bool}>
      */
     private function currentRows(SegmentRules $rules): array
     {
@@ -183,7 +189,7 @@ final class SegmentsRelationManager extends SegmentsRelationManagerBase
         $rows = [];
 
         foreach ($owner->segments()->orderBy('id')->get() as $segment) {
-            $rows[] = ['id' => $segment->id, 'label' => $rules->label($owner, $segment), 'weight' => (string) $segment->segment_weight];
+            $rows[] = ['id' => $segment->id, 'label' => $rules->label($owner, $segment), 'weight' => (string) $segment->segment_weight, 'is_judged' => $segment->is_judged];
         }
 
         if ($rows !== []) {
@@ -236,6 +242,21 @@ final class SegmentsRelationManager extends SegmentsRelationManagerBase
         }
 
         return $options;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function judgedSegmentOptions(): array
+    {
+        $options = $this->segmentOptions();
+        $judged = [];
+
+        foreach ($this->ownerPageant()->segments()->where('is_judged', true)->get(['id', 'parent_event_id']) as $segment) {
+            $judged[$segment->id] = $options[$segment->id] ?? '';
+        }
+
+        return $judged;
     }
 
     private function canManageJudges(): bool
