@@ -6,9 +6,11 @@ namespace App\Filament\Tabulator\Resources\DeductionReports\Pages;
 
 use App\Features\Standings\Enums\DeductionReportStatus;
 use App\Filament\Tabulator\Resources\DeductionReports\DeductionReportResource;
+use App\Filament\Tabulator\Resources\DeductionReports\Widgets\DeductionReportStatusWidget;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Support\Icons\Heroicon;
+use Filament\Widgets\Widget;
 use Illuminate\Database\Eloquent\Builder;
 
 final class ListDeductionReports extends ListRecords
@@ -36,5 +38,13 @@ final class ListDeductionReports extends ListRecords
                 ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', DeductionReportStatus::Approved)),
             'all' => Tab::make('All'),
         ];
+    }
+
+    /**
+     * @return array<class-string<Widget>>
+     */
+    protected function getHeaderWidgets(): array
+    {
+        return [DeductionReportStatusWidget::class];
     }
 }
