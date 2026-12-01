@@ -6,7 +6,7 @@
 | Answers | Who decides what. What to check at T minus 1 day and T minus 2 hours. What to do for each incident. When to declare a fallback. What the paper kit holds |
 | Owns IDs | Incidents `INC-01` to `INC-12`, checks `CHK-01` to `CHK-07` |
 | Related | [22-risks-and-contingencies.md](22-risks-and-contingencies.md) (fallback ladder), [20-testing.md](20-testing.md) (the seven hand-checked flows), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [24-training-and-handover.md](24-training-and-handover.md) |
-| Status | Commands checked against the code 2026-11-01, the demo data section and commands added in SEMS-17, the overall scoring section and the paper kit tally added in SEMS-18 (2026-11-02), the department save row added in SEMS-19 (2026-11-03), the role values, the branding seed and the super administrator added in SEMS-33 (2026-11-09), volunteers under COA in INC-10 and the demo data in SEMS-44 (2026-11-12), the final deliberation in SEMS-51 (2026-11-15), additions in SEMS-52 (2026-11-18), View as another staff account and the wrong panel page updated 2026-11-22 in SEMS-57, the local stress run added 2026-11-25 in SEMS-58, the Telegram bot setup and its commands added 2026-11-25 in SEMS-60 (D117 to D119), the demo brackets, totals and the bracket check before the event updated 2026-11-30 in SEMS-70 (D148 to D152). **No step has been rehearsed on a host.** Names and phone numbers are filled in before the event. History in [30-change-log.md](30-change-log.md) sections L, M, N, O and AP |
+| Status | Commands checked against the code 2026-11-01, the demo data section and commands added in SEMS-17, the overall scoring section and the paper kit tally added in SEMS-18 (2026-11-02), the department save row added in SEMS-19 (2026-11-03), the role values, the branding seed and the super administrator added in SEMS-33 (2026-11-09), volunteers under COA in INC-10 and the demo data in SEMS-44 (2026-11-12), the final deliberation in SEMS-51 (2026-11-15), additions in SEMS-52 (2026-11-18), View as another staff account and the wrong panel page updated 2026-11-22 in SEMS-57, the local stress run added 2026-11-25 in SEMS-58, the Telegram bot setup and its commands added 2026-11-25 in SEMS-60 (D117 to D119), the demo brackets, totals and the bracket check before the event updated 2026-11-30 in SEMS-70 (D148 to D152). The event-day close with Day points and the end-of-day curtain added 2026-12-01 in SEMS-73 (D174 to D179). **No step has been rehearsed on a host.** Names and phone numbers are filled in before the event. History in [30-change-log.md](30-change-log.md) sections L, M, N, O, AP and AS |
 
 ## Roles
 
@@ -28,7 +28,7 @@ Decision rights: the incident lead alone declares a fallback level. COA alone ru
 | T minus 2 hours | Smoke test of the flows CHK-01 to CHK-05, Wi-Fi check at each venue |
 | Event start | The health page is open on the incident lead's phone |
 | During events | COA verifies in order, SSG watches the board, JPG watches health |
-| Event end | Final backup, a PDF and an Excel export of the official standings and the consolidation board (**Export** on each page), lock the day's events. COA records the day's War on Waste ranking ([Additions](#additions)) |
+| Event end | Final backup, a PDF and an Excel export of the official standings and the consolidation board (**Export** on each page), lock the day's events. COA records the day's War on Waste ranking ([Additions](#additions)). TVP posts the day's points once the day is Final ([Day points and the end-of-day curtain](#day-points-and-the-end-of-day-curtain)) |
 | T plus 1 day | COA runs and finalizes the final deliberation ([Final deliberation](#final-deliberation)). Check that every approved final ranking is published, then close the edition ([Closing the edition](#closing-the-edition)). After-action notes, rotate secrets, archive the edition ([24-training-and-handover.md](24-training-and-handover.md)) |
 
 ## Commands as built
@@ -255,6 +255,21 @@ SSG hides the public standings during the final deliberation and reveals them at
 | 6 | At the reveal, choose **Reveal now** and confirm, or let the reveal time pass: the next `sems:release-due` run (at most one minute) opens the curtain. Open pages show the full standings within about 45 seconds and play the race-in once |
 
 If the page says "The public ranking was released while saving. Nothing was saved, try again.", save again. Who hid, edited and revealed, and when, is in the audit log (`standings.hidden`, `standings.curtain_updated`, `standings.revealed`). A closed edition can stay hidden until the closing ceremony.
+
+## Day points and the end-of-day curtain
+
+At the end of each event day TVP posts the points each team earned that day (D174 to D176), and the public standings can hide by themselves (D177).
+
+| Step | Action |
+|---|---|
+| 1 | Once, before the first day: SSG opens **Public standings**, chooses **Schedule the curtain**, turns on "Hide after the last scored event of the day is final", optionally sets "Or hide every day at" (Manila time), the mode, headline, message and the TVP Facebook link (OI-271). The callout reads "End-of-day curtain scheduled" |
+| 2 | TVP opens **Day points** under **Results**. The day defaults to today. Wait for the status **Final** ("Final as of ..."). While it says **Provisional**, the open events are listed; ask COA about them |
+| 3 | Check "Events without a schedule": such an event counts on no day. SSG adds the round or session time |
+| 4 | Choose **Copy for posting**, then **Copy text**, and post. **Export** gives CSV, XLSX or PDF |
+| 5 | If scheduled, the curtain drops within a minute of the day turning Final or of the set time. It hides once a day and never covers a curtain SSG raised |
+| 6 | Reveal by hand with **Reveal now**, or **Edit curtain** and add a reveal time. The scheduled curtain has no reveal time of its own |
+
+If an event is reopened after posting, its day returns to Provisional; post a correction once it is Final again. The day report and the public race chart can place a result released after midnight on different days (OI-269).
 
 ## TV slideshow
 
