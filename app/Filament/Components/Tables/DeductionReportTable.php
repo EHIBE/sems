@@ -48,15 +48,18 @@ final class DeductionReportTable
                     ->label('Guideline article')
                     ->limit(40)
                     ->tooltip(fn (DeductionReport $record): string => $record->guideline_article)
-                    ->searchable(['guideline_article', 'note']),
+                    ->searchable(['guideline_article', 'note'])
+                    ->visibleFrom('md'),
                 TextColumn::make('occurred_at')
                     ->label('Infraction time')
                     ->formatStateUsing(fn (DeductionReport $record): string => DisplayTimezone::format($record->occurred_at, self::TIME_FORMAT))
-                    ->sortable(),
+                    ->sortable()
+                    ->visibleFrom('md'),
                 TextColumn::make('photos_count')
                     ->label('Photos')
                     ->icon(Heroicon::OutlinedPhoto)
-                    ->alignCenter(),
+                    ->alignCenter()
+                    ->visibleFrom('md'),
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
@@ -65,7 +68,7 @@ final class DeductionReportTable
                     ->label('Filed by')
                     ->state(fn (DeductionReport $record): string => $names->person($record, $record->filed_by) ?? '-')
                     ->description(fn (DeductionReport $record): string => DisplayTimezone::format($record->created_at, self::TIME_FORMAT))
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('status')
@@ -82,6 +85,7 @@ final class DeductionReportTable
             ->emptyStateIcon(Heroicon::OutlinedDocumentMagnifyingGlass)
             ->emptyStateHeading('No deduction reports')
             ->emptyStateDescription($emptyDescription)
+            ->recordAction(null)
             ->recordActions($recordActions);
     }
 }

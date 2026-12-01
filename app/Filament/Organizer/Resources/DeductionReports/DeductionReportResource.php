@@ -6,6 +6,7 @@ namespace App\Filament\Organizer\Resources\DeductionReports;
 
 use App\Features\Standings\Models\DeductionReport;
 use App\Filament\Components\Actions\DeductionReportActions;
+use App\Filament\Components\Actions\RowActionGroup;
 use App\Filament\Components\Resources\DeductionReportResourceBase;
 use App\Filament\Components\Tables\DeductionReportTable;
 use App\Filament\Organizer\Resources\DeductionReports\Pages\CreateDeductionReport;
@@ -30,9 +31,11 @@ final class DeductionReportResource extends DeductionReportResourceBase
     public static function table(Table $table): Table
     {
         return DeductionReportTable::configure($table, [
-            ViewAction::make(),
-            EditAction::make()->visible(fn (DeductionReport $record): bool => DeductionReportActions::isOwnPending($record)),
-            DeductionReportActions::withdraw(),
+            RowActionGroup::make([
+                ViewAction::make(),
+                EditAction::make()->visible(fn (DeductionReport $record): bool => DeductionReportActions::isOwnPending($record)),
+                DeductionReportActions::withdraw(),
+            ]),
         ], 'When an officer catches a team breaking an event guideline, file a report here with the article, a note and photos. COA reviews it.');
     }
 
