@@ -7,7 +7,9 @@ namespace App\Filament\Organizer\Pages;
 use App\Features\Editions\DTOs\EditionData;
 use App\Features\PublicRanking\Actions\HideStandingsAction;
 use App\Features\PublicRanking\Actions\RevealStandingsAction;
+use App\Features\PublicRanking\Actions\SaveCurtainScheduleAction;
 use App\Features\PublicRanking\DTOs\CurtainData;
+use App\Features\PublicRanking\DTOs\CurtainScheduleData;
 use App\Features\PublicRanking\Enums\CurtainMode;
 use App\Features\PublicRanking\Exceptions\InvalidCurtainException;
 use App\Features\PublicRanking\Models\Queries\StandingsCurtainQuery;
@@ -26,6 +28,8 @@ use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\TimePicker;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Callout;
@@ -86,6 +90,7 @@ final class PublicStandingsPage extends Page
                     ->description('Everyone sees the team lanes, the race chart and the tie notes. Hide them before the final deliberation.')
                     ->icon(Heroicon::OutlinedEye)
                     ->info(),
+                $this->scheduleCallout($edition),
             ]);
         }
 
@@ -94,6 +99,7 @@ final class PublicStandingsPage extends Page
                 ->description($this->describe($curtain))
                 ->icon(Heroicon::OutlinedEyeSlash)
                 ->warning(),
+            $this->scheduleCallout($edition),
         ]);
     }
 
@@ -102,7 +108,7 @@ final class PublicStandingsPage extends Page
      */
     protected function getHeaderActions(): array
     {
-        return [$this->hideAction(), $this->revealAction()];
+        return [$this->hideAction(), $this->revealAction(), $this->scheduleAction()];
     }
 
     private function hideAction(): Action
@@ -137,6 +143,7 @@ final class PublicStandingsPage extends Page
                     ->helperText('Optional. Manila time. Leave empty to reveal by hand.')
                     ->timezone(fn (PublicSnapshotSettings $settings): string => $settings->timezone)
                     ->seconds(false),
+                $this->followUrlField(),
             ])
             ->action(function (array $data, HideStandingsAction $hide): void {
                 $actor = PanelActor::current();
@@ -148,10 +155,121 @@ final class PublicStandingsPage extends Page
                     $this->haltWith($problemException);
                 }
 
+                unset($this->cachedSchemas['content']);
+
                 Notification::make()->success()
                     ->title($changed ? 'Public standings hidden' : 'No changes to save')
                     ->send();
             });
+    }
+
+    private function scheduleAction(): Action
+    {
+        return Action::make('schedule')
+            ->label('Schedule the curtain')
+            ->icon(Heroicon::OutlinedClock)
+            ->color('gray')
+            ->visible(fn (): bool => self::canAccess() && $this->edition() instanceof EditionData)
+            ->modalHeading('Hide the standings at the end of each day')
+            ->modalDescription('The system hides the public standings once a day with this curtain, after the last scored event of the day is final or at the time you set, whichever comes first. It never hides twice in a day or over a curtain that is already up, and only you reveal.')
+            ->modalSubmitActionLabel('Save schedule')
+            ->fillForm(fn (): array => $this->scheduleValues())
+            ->schema([
+                Toggle::make('hide_after_last_event')
+                    ->label('Hide after the last scored event of the day is final'),
+                TimePicker::make('hide_at')
+                    ->label('Or hide every day at')
+                    ->helperText('Optional. Manila time.')
+                    ->seconds(false)
+                    ->format('H:i'),
+                Radio::make('mode')
+                    ->label('What the public sees')
+                    ->options(CurtainMode::class)
+                    ->required(),
+                TextInput::make('headline')
+                    ->label('Headline')
+                    ->required()
+                    ->trim()
+                    ->minLength(CurtainData::HEADLINE_MIN_LENGTH)
+                    ->maxLength(CurtainData::HEADLINE_MAX_LENGTH),
+                Textarea::make('message')
+                    ->label('Message')
+                    ->helperText('Optional. Plain text, line breaks are kept.')
+                    ->maxLength(CurtainData::MESSAGE_MAX_LENGTH)
+                    ->rows(3),
+                $this->followUrlField(),
+            ])
+            ->action(function (array $data, SaveCurtainScheduleAction $save): void {
+                $actor = PanelActor::current();
+                $this->throttle($actor->id);
+                $hideAt = FormValues::text($data['hide_at'] ?? null);
+
+                try {
+                    $changed = $save->execute($actor, new CurtainScheduleData(
+                        ($data['hide_after_last_event'] ?? false) === true,
+                        $hideAt === '' ? null : substr($hideAt, 0, 5),
+                        $this->curtainFrom([...$data, 'reveal_at' => null]),
+                    ));
+                } catch (ProblemException $problemException) {
+                    $this->haltWith($problemException);
+                }
+
+                unset($this->cachedSchemas['content']);
+
+                Notification::make()->success()
+                    ->title($changed ? 'Curtain schedule saved' : 'No changes to save')
+                    ->send();
+            });
+    }
+
+    private function followUrlField(): TextInput
+    {
+        return TextInput::make('follow_url')
+            ->label('Link to the official results')
+            ->helperText('Optional. The Voice Publication page on Facebook: an https link to facebook.com or fb.me. The curtain shows it as "See the official results".')
+            ->url()
+            ->maxLength(CurtainData::FOLLOW_URL_MAX_LENGTH)
+            ->placeholder('https://www.facebook.com/');
+    }
+
+    private function scheduleCallout(EditionData $edition): Callout
+    {
+        $schedule = resolve(StandingsCurtainQuery::class)->scheduleFor($edition->id);
+
+        if (! $schedule instanceof CurtainScheduleData || ! $schedule->isOn()) {
+            return Callout::make('No end-of-day curtain is scheduled')
+                ->description('Use Schedule the curtain to hide the standings automatically at the end of each event day.')
+                ->icon(Heroicon::OutlinedClock)
+                ->color('gray');
+        }
+
+        $triggers = array_filter([
+            $schedule->hideAfterLastEvent ? 'after the last scored event of the day is final' : null,
+            $schedule->hideAt === null ? null : 'at '.$schedule->hideAt.' Manila time',
+        ]);
+
+        return Callout::make('End-of-day curtain scheduled')
+            ->description('Hides once a day '.implode(' or ', $triggers).', with the headline "'.$schedule->curtain->headline.'".')
+            ->icon(Heroicon::OutlinedClock)
+            ->info();
+    }
+
+    /**
+     * @return array{hide_after_last_event: bool, hide_at: string|null, mode: string, headline: string, message: string|null, follow_url: string|null}
+     */
+    private function scheduleValues(): array
+    {
+        $edition = $this->edition();
+        $schedule = $edition instanceof EditionData ? resolve(StandingsCurtainQuery::class)->scheduleFor($edition->id) : null;
+
+        return [
+            'hide_after_last_event' => $schedule->hideAfterLastEvent ?? false,
+            'hide_at' => $schedule?->hideAt,
+            'mode' => $schedule->curtain->mode->value ?? CurtainMode::Curtain->value,
+            'headline' => $schedule->curtain->headline ?? CurtainData::DEFAULT_HEADLINE,
+            'message' => $schedule?->curtain->message,
+            'follow_url' => $schedule?->curtain->followUrl,
+        ];
     }
 
     private function revealAction(): Action
@@ -174,6 +292,8 @@ final class PublicStandingsPage extends Page
                 } catch (ProblemException $problemException) {
                     $this->haltWith($problemException);
                 }
+
+                unset($this->cachedSchemas['content']);
 
                 Notification::make()->success()->title('Public standings revealed')->send();
             });
@@ -211,11 +331,12 @@ final class PublicStandingsPage extends Page
             FormValues::text($data['headline'] ?? null),
             FormValues::text($data['message'] ?? null),
             $revealAt === '' ? null : CarbonImmutable::parse($revealAt),
+            FormValues::text($data['follow_url'] ?? null),
         );
     }
 
     /**
-     * @return array{mode: string, headline: string, message: string|null, reveal_at: string|null}
+     * @return array{mode: string, headline: string, message: string|null, reveal_at: string|null, follow_url: string|null}
      */
     private function formValues(): array
     {
@@ -226,6 +347,7 @@ final class PublicStandingsPage extends Page
             'headline' => $curtain->headline ?? CurtainData::DEFAULT_HEADLINE,
             'message' => $curtain?->message,
             'reveal_at' => $curtain?->revealAt?->toDateTimeString(),
+            'follow_url' => $curtain instanceof CurtainData ? $curtain->followUrl : $this->scheduleValues()['follow_url'],
         ];
     }
 

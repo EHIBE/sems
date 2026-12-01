@@ -35,7 +35,8 @@ trait RoundTableTrait
             TextColumn::make('sequence')
                 ->label('Sequence')
                 ->prefix('#')
-                ->sortable(),
+                ->sortable()
+                ->visibleFrom('md'),
             TextColumn::make('matchup')
                 ->label('Matchup')
                 ->icon(Heroicon::OutlinedArrowsRightLeft)
@@ -51,13 +52,15 @@ trait RoundTableTrait
                 ->label('Day')
                 ->formatStateUsing(fn (mixed $state): string => is_numeric($state) ? 'Day '.rtrim(rtrim((string) $state, '0'), '.') : '')
                 ->placeholder('Not set')
-                ->toggleable(),
+                ->toggleable()
+                ->visibleFrom('md'),
             TextColumn::make('entries')
                 ->label('Entries')
                 ->icon(Heroicon::OutlinedUserGroup)
                 ->tooltip('Entries in the performance order')
                 ->state(fn (Round $record): int => count($record->entryOrder()))
-                ->toggleable(),
+                ->toggleable()
+                ->visibleFrom('md'),
         ];
     }
 

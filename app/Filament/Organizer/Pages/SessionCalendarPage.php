@@ -113,7 +113,8 @@ final class SessionCalendarPage extends Page implements HasTable
                     ->label('Venue')
                     ->icon(Heroicon::OutlinedMapPin)
                     ->formatStateUsing(fn (?int $state): string => $state === null ? '' : ($venues[$state] ?? ''))
-                    ->placeholder('Not set'),
+                    ->placeholder('Not set')
+                    ->visibleFrom('md'),
             ])
             ->filters([
                 SelectFilter::make('venue_id')

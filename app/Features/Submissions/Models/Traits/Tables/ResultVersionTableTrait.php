@@ -57,12 +57,13 @@ trait ResultVersionTableTrait
                 ->state(fn (ResultVersion $record, ResultListingContext $context): string => $context->eventName($record->event_id)),
             TextColumn::make('scope')
                 ->label('Scope')
-                ->state(fn (ResultVersion $record, ResultListingContext $context): string => $context->scopeLabel($record->event_id, $record->round_id)),
+                ->state(fn (ResultVersion $record, ResultListingContext $context): string => $context->scopeLabel($record->event_id, $record->round_id))
+                ->visibleFrom('md'),
             TextColumn::make('version_number')
                 ->label('Version')
                 ->prefix('v')
                 ->sortable()
-                ->toggleable(),
+                ->toggleable(isToggledHiddenByDefault: true),
             TextColumn::make('state')
                 ->label('State')
                 ->badge()
@@ -72,19 +73,22 @@ trait ResultVersionTableTrait
             TextColumn::make('submitted_at')
                 ->label('Age')
                 ->state(fn (ResultVersion $record, Clock $clock): string => self::age($record, $clock))
-                ->sortable(),
+                ->sortable()
+                ->visibleFrom('md'),
             TextColumn::make('created_by')
                 ->label('Entered by')
-                ->state(fn (ResultVersion $record, ResultListingContext $context): string => $context->actorName($record->created_by)),
+                ->state(fn (ResultVersion $record, ResultListingContext $context): string => $context->actorName($record->created_by))
+                ->visibleFrom('md'),
             TextColumn::make('photos')
                 ->label('Photos')
                 ->icon(Heroicon::OutlinedPhoto)
                 ->state(fn (ResultVersion $record): string => $record->attachments_count.' of '.$record->photos_expected)
-                ->toggleable(),
+                ->toggleable(isToggledHiddenByDefault: true),
             TextColumn::make('updated_at')
                 ->label('Last change ('.DisplayTime::timezone().')')
                 ->dateTime('Y-m-d H:i', DisplayTime::timezone())
-                ->sortable(),
+                ->sortable()
+                ->toggleable(isToggledHiddenByDefault: true),
         ];
     }
 
@@ -128,23 +132,27 @@ trait ResultVersionTableTrait
                 ->toggleable(isToggledHiddenByDefault: true),
             TextColumn::make('scope')
                 ->label('Scope')
-                ->state(fn (ResultVersion $record, ResultListingContext $context): string => $context->scopeLabel($record->event_id, $record->round_id)),
+                ->state(fn (ResultVersion $record, ResultListingContext $context): string => $context->scopeLabel($record->event_id, $record->round_id))
+                ->visibleFrom('md'),
             TextColumn::make('ranks')
                 ->label('Result')
                 ->state(fn (ResultVersion $record, ResultListingContext $context): string => self::ranks($record, $context)),
             TextColumn::make('note')
                 ->label('Note')
-                ->state(fn (ResultVersion $record): string => self::tag($record)?->isUnverified() === true ? self::UNVERIFIED_NOTE : ''),
+                ->state(fn (ResultVersion $record): string => self::tag($record)?->isUnverified() === true ? self::UNVERIFIED_NOTE : '')
+                ->toggleable(isToggledHiddenByDefault: true),
             TextColumn::make('updated_at')
                 ->label('Updated ('.DisplayTime::timezone().')')
-                ->dateTime('Y-m-d H:i', DisplayTime::timezone()),
+                ->dateTime('Y-m-d H:i', DisplayTime::timezone())
+                ->toggleable(isToggledHiddenByDefault: true),
             TextColumn::make('summary')
                 ->label('Summary')
                 ->state('Copy summary')
                 ->icon(Heroicon::OutlinedClipboardDocument)
                 ->copyable()
                 ->copyableState(fn (ResultVersion $record, ResultListingContext $context): string => self::summary($record, $context))
-                ->copyMessage('Summary copied'),
+                ->copyMessage('Summary copied')
+                ->visibleFrom('md'),
         ];
     }
 
@@ -174,7 +182,8 @@ trait ResultVersionTableTrait
             ->label('Publication')
             ->badge()
             ->state(fn (ResultVersion $record): string => self::publication($record)?->label($record->release_at) ?? '')
-            ->color(fn (ResultVersion $record): string => self::publication($record)?->color() ?? 'gray');
+            ->color(fn (ResultVersion $record): string => self::publication($record)?->color() ?? 'gray')
+            ->visibleFrom('md');
     }
 
     private static function publication(ResultVersion $record): ?PublicationStatus

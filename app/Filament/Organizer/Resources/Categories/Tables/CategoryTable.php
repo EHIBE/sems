@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Organizer\Resources\Categories\Tables;
 
 use App\Features\Directory\Models\Category;
+use App\Filament\Components\Actions\RowActionGroup;
 use App\Filament\Organizer\Resources\Categories\CategoryResource;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
@@ -32,8 +33,10 @@ final class CategoryTable
                     ->visible(fn (): bool => CategoryResource::canCreate()),
             ])
             ->recordActions([
-                EditAction::make(),
-                CategoryResource::makeDeleteAction(),
+                RowActionGroup::make([
+                    EditAction::make(),
+                    CategoryResource::makeDeleteAction(),
+                ]),
             ]);
     }
 }

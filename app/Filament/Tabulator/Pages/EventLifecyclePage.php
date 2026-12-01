@@ -15,6 +15,7 @@ use App\Features\Verification\DTOs\ReopenResultData;
 use App\Features\Verification\Enums\LifecycleStage;
 use App\Features\Verification\Models\Queries\EventLifecycle;
 use App\Features\Verification\Support\ReasonRule;
+use App\Filament\Components\Actions\RowActionGroup;
 use App\Filament\Components\Concerns\PanelAccess;
 use App\Filament\Components\Concerns\PanelActor;
 use App\Filament\Components\Filters\QueueFilters;
@@ -107,12 +108,14 @@ final class EventLifecyclePage extends Page implements HasTable
                     ->icon(Heroicon::OutlinedMegaphone)
                     ->iconColor('gray')
                     ->tooltip('When the approved result becomes visible on the public page (Asia/Manila)')
-                    ->toggleable(),
+                    ->toggleable()
+                    ->visibleFrom('md'),
                 TextColumn::make('published')
                     ->label('Published')
                     ->icon(Heroicon::OutlinedGlobeAlt)
                     ->iconColor('gray')
-                    ->toggleable(),
+                    ->toggleable()
+                    ->visibleFrom('md'),
                 TextColumn::make('locked')
                     ->label('Locked')
                     ->icon(Heroicon::OutlinedLockClosed)
@@ -125,9 +128,11 @@ final class EventLifecyclePage extends Page implements HasTable
                     ->options(fn (): array => resolve(EventLifecycle::class)->categoryOptions()),
             ])
             ->recordActions([
-                $this->reviewAction(),
-                $this->lockAction(),
-                $this->reopenAction(),
+                RowActionGroup::make([
+                    $this->reviewAction(),
+                    $this->lockAction(),
+                    $this->reopenAction(),
+                ]),
             ])
             ->defaultPaginationPageOption(EventLifecycle::DEFAULT_PER_PAGE)
             ->paginationPageOptions([EventLifecycle::DEFAULT_PER_PAGE, 50, EventLifecycle::MAX_PER_PAGE])

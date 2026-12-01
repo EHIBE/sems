@@ -4,10 +4,10 @@
 |---|---|
 | Topic | Screens, navigation, design tokens, wireframes and accessibility for the three surfaces that people touch: panels, PWAs and the public page |
 | Answers | Which screens exist and for whom. Which colours, fonts and spacing apply. How team colours stay readable. What the key screens look like. What accessibility is required |
-| Owns IDs | Screens `SC-*` (to SC-PUB-04, SC-SSG-19, SC-COA-13, SC-TVP-05 and SC-ALL-01), rules `UX-01` to `UX-06` |
+| Owns IDs | Screens `SC-*` (to SC-PUB-05, SC-SSG-23, SC-COA-16, SC-TVP-07 and SC-ALL-01), rules `UX-01` to `UX-06` |
 | Decisions | D16, D18, D48, D51, D63, D155, D156 in [26-decisions.md](26-decisions.md). Open: OI-23 (official colours), OI-51 (logo permission), OI-89 (logo clear space, minimum size and misuse), OI-90 (empty privacy notice) |
 | Related | [14-public-ranking.md](14-public-ranking.md), [02-functional-requirements.md](02-functional-requirements.md), [03-non-functional-requirements.md](03-non-functional-requirements.md), [../DESIGN.md](../DESIGN.md) (design system record), [../PRODUCT.md](../PRODUCT.md) (product record for design work) |
-| Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01, and the overall scoring screens added on 2026-11-02 (SEMS-18). Panel paths, panel code paths, the Branding page and branded labels, logos and accents as of 2026-11-09 (SEMS-33, D55, D58). The PWA laptop layout as of 2026-11-10 (SEMS-35, D60). Volunteer screens in the tabulator panel and the navy volunteer accent as of 2026-11-12 (SEMS-44, D63). The public schedule page (SC-PUB-03) as of 2026-11-12 (SEMS-45, D64). The final deliberation widget and the deduction controls of the consolidation board as of 2026-11-15 (SEMS-51, D79 to D86). The Additions page, the board Additions row and the standings Additions column as of 2026-11-18 (SEMS-52, D87 to D96). The View as action and banner, the wrong panel page and the styled error pages updated 2026-11-22 in SEMS-57 (D111 to D113). The empty responsive pass table added 2026-11-25 in SEMS-58 (OI-209). The round form, the volunteer round cards and match form, and the volunteer View page added 2026-11-28 in SEMS-67 (D133 to D137). The competition format on the event form, the organizer event View page, the Rounds tabs, the bracket pages and the infolist pass added 2026-11-30 in SEMS-70 (D148 to D156). History in [30-change-log.md](30-change-log.md) sections L, N, W, AM and AP |
+| Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01, and the overall scoring screens added on 2026-11-02 (SEMS-18). Panel paths, panel code paths, the Branding page and branded labels, logos and accents as of 2026-11-09 (SEMS-33, D55, D58). The PWA laptop layout as of 2026-11-10 (SEMS-35, D60). Volunteer screens in the tabulator panel and the navy volunteer accent as of 2026-11-12 (SEMS-44, D63). The public schedule page (SC-PUB-03) as of 2026-11-12 (SEMS-45, D64). The final deliberation widget and the deduction controls of the consolidation board as of 2026-11-15 (SEMS-51, D79 to D86). The Additions page, the board Additions row and the standings Additions column as of 2026-11-18 (SEMS-52, D87 to D96). The View as action and banner, the wrong panel page and the styled error pages updated 2026-11-22 in SEMS-57 (D111 to D113). The empty responsive pass table added 2026-11-25 in SEMS-58 (OI-209). The round form, the volunteer round cards and match form, and the volunteer View page added 2026-11-28 in SEMS-67 (D133 to D137). The competition format on the event form, the organizer event View page, the Rounds tabs, the bracket pages and the infolist pass added 2026-11-30 in SEMS-70 (D148 to D156). The Day points pages, Today's points, the curtain schedule, the curtain drop and follow link, the resource widgets and the table column and action rule added 2026-12-01 in SEMS-73 (D176 to D182). History in [30-change-log.md](30-change-log.md) sections L, N, W, AM, AP and AS |
 
 ## Rules
 
@@ -67,6 +67,10 @@ One domain removes CORS problems and lets cookie sessions and tokens coexist.
 | SC-SSG-17 | SSG | Pageant event (SEMS-71): the event form's "Pageant (has segments)" toggle and Visibility section ("Open to the public", "Release results on the public page", the release delay shown only when releasing), and on the pageant View page a full-width Segments relation manager (segment, weight with total, schedule, judges, volunteers, result state) with Edit segments (a repeater prefilled with the 2026 COA weights and a running total) and Copy judges (one credential card with every new PIN), plus the Pageant breakdown of approved results (D158, D162, D164) | SSG | M |
 | SC-SSG-18 | SSG | View round (SEMS-71): every Rounds table shows a Matchup column instead of Kind and Format, and a read-only View round slide-over on the event View page and the Rounds resource (D165) | SSG | M |
 | SC-SSG-19 | SSG | Deduction reports (SEMS-72, `/organizer/deduction-reports`): a Filament resource in Results with a pending badge. The table shows team (event and round under it), points in red, guideline article, infraction time (Manila), photo count, a status badge with icon (Pending review amber, Approved green, Rejected red, Withdrawn gray) with the reviewer under it, and the filer; filters by status and event, search on article and note, newest first. "File a deduction report" opens a two-section form: Infraction (event, offending team filtered by the event, optional round, time of the infraction, points with a minus prefix, guideline article, what happened) and Evidence photos (1 to 3, grid upload). The View page is an infolist with the Infraction, Evidence photos (a photo grid through the private stream) and Review sections. Edit and Withdraw show only on the officer's own Pending report (D167, D171) |
+| SC-SSG-20 | SSG | Day points (SEMS-73, `/organizer/day-points`, Results group, sort 2, "Day points", calendar days icon): Day select, status callout, table Rank, Team (squad under it), Day points, Running total, Change, Projected day points; header actions Copy for posting and Export; polls 30 s (D176). See [Day points](#day-points-curtain-schedule-widgets-and-tables-sems-73) | SSG | M |
+| SC-SSG-21 | SSG | Today's points dashboard widget (SEMS-73, D176) | SSG | S |
+| SC-SSG-22 | SSG | Public standings: Schedule the curtain action, the schedule callout and the follow link on Hide (SEMS-73, D177, D179) | SSG | M |
+| SC-SSG-23 | SSG | Resource widgets on the Rounds, Deduction reports, Judging setups and Awards lists (SEMS-73, D182) | SSG | S |
 | SC-COA-01 | COA | Verification queue | COA | M |
 | SC-COA-02 | COA | Result review (photo side by side, actions) | COA | M |
 | SC-COA-03 | COA | Standings (official and projected, tie flags) | COA | M |
@@ -77,6 +81,9 @@ One domain removes CORS problems and lets cookie sessions and tokens coexist.
 | SC-COA-11 | COA | Pageant monitor (SEMS-71, `/tabulator/pageant-monitor`, Results group): a tab per pageant, refreshed every 5 seconds, with the weights total, segments approved, the crown status (Provisional, Ready for COA review, Approved), each segment's newest result state, version and time, judges locked and an Open review link, and the provisional crown with each segment's weighted points and the total at three decimals (D164) | COA | M |
 | SC-COA-12 | COA | Pageant on the read-only event View page (SEMS-71): the Segments tab with Copy volunteers, the Pageant breakdown of approved results, and View round on the Rounds tab (D162, D164, D165) | COA | M |
 | SC-COA-13 | COA | Deduction reports review (SEMS-72, `/tabulator/deduction-reports`): the same table with tabs Pending review (badge), Approved and All, and record actions Review (the View page), Approve (confirmation that says whether it is deducted now or at Start), Reject (reason) and, in a menu, Return to pending (reason). The board header gains **Deduction reports** with the pending count, and the Tally view section with the two toggles and a callout (D168 to D170) |
+| SC-COA-14 | COA | Day points (SEMS-73, `/tabulator/day-points`, Results group, sort 2, "Day points", calendar days icon): Day select, status callout, table Rank, Team (squad under it), Day points, Running total, Change, Projected day points; header actions Copy for posting and Export; polls 30 s (D176). See [Day points](#day-points-curtain-schedule-widgets-and-tables-sems-73) | COA | M |
+| SC-COA-15 | COA | Today's points dashboard widget (SEMS-73, D176) | COA | S |
+| SC-COA-16 | COA | Resource widgets on the Deduction reports and Volunteers lists (SEMS-73, D182) | COA | S |
 | SC-COA-05 | COA | Audit log | COA | M |
 | SC-COA-06 | COA | Champion certification | COA | R2 |
 | SC-COA-07 | COA | Reports: an **Export** action on each exportable table, no separate screen (SEMS-53) | COA, SSG, TVP | Built |
@@ -85,6 +92,8 @@ One domain removes CORS problems and lets cookie sessions and tokens coexist.
 | SC-TVP-03 | TVP | Projected standings | TVP | M |
 | SC-TVP-04 | TVP | Event bracket page (SEMS-70, `/publication/events/{record}/bracket`), read only, and the read-only Rounds tab of the event View page (D155) | TVP | M |
 | SC-TVP-05 | TVP | Pageant on the read-only event View page (SEMS-71): the Segments tab and the Pageant breakdown of approved results only, and View round without unreleased scores (D164, D165) | TVP | M |
+| SC-TVP-06 | TVP | Day points (SEMS-73, `/publication/day-points`, Results group, sort 2, "Day points", calendar days icon): Day select, status callout, table Rank, Team (squad under it), Day points, Running total, Change, Projected day points; header actions Copy for posting and Export; polls 30 s (D176). See [Day points](#day-points-curtain-schedule-widgets-and-tables-sems-73). Copy for posting is the TVP posting text (FR-TVP-009) | TVP | M |
+| SC-TVP-07 | TVP | Today's points dashboard widget (SEMS-73, D176, FR-TVP-010) | TVP | S |
 | SC-ALL-01 | Admin, SSG, COA | Credential modal (SEMS-71): opens on every password or PIN issue with the username or handle, the value and a copy button, the expiry in Manila time and a countdown, Print for PINs; "Show credential" on the Users, Volunteers and Judges tables and the Judge reset tools page reopens it for 30 minutes, then it reads "Expired. Reset again to issue a new one." A short toast confirms the issue without the value (D166) | Admin, SSG, COA | M |
 | SC-VOL-01 | Volunteer | Login | Volunteer | M |
 | SC-VOL-02 | Volunteer | Home (Today, Upcoming, Finished), with one card per assigned round since SEMS-67 | Volunteer | M |
@@ -105,6 +114,7 @@ One domain removes CORS problems and lets cookie sessions and tokens coexist.
 | SC-PUB-02 | Public | Category tabs | Anyone | R2 |
 | SC-PUB-03 | Public | Schedule by day, venue and teams | Anyone | M |
 | SC-PUB-04 | Public | TV slideshow (`?tv=1`): the slides full screen with a progress bar and kiosk controls (SEMS-66) | Anyone | M |
+| SC-PUB-05 | Public | Curtain drop and follow link (SEMS-73, D179, D180): the curtain drops in once, and "See the official results on The Voice Publication" shows when a follow link is set, also in TV mode | Anyone | S |
 
 Built screens that have no SC id yet (read from `app/Filament/<Panel>` and the PWA routers on 2026-11-01, paths and the Branding page re-read 2026-11-09). The SC ids keep their organisation prefixes (SC-SSG, SC-COA, SC-TVP, SC-JPG), which name the organizer, tabulator, publication and admin panels. The on-screen labels are in quotes.
 
@@ -671,6 +681,7 @@ SSG hides the public standings for the final reveal and reveals them (D101 to D1
 |---|---|
 | Public standings page (`/organizer/public-standings`, Results group, after the Standings and before the Result monitor) | Subheading "Hide the public standings for the final reveal, then reveal them. Releases keep running behind the curtain." One callout with the state below |
 | Hide standings or Edit curtain (header action) | A modal "Hide the public standings" or "Edit the curtain": What the public sees (Curtain or Anonymous, each with a one-line description), Headline (3 to 80 characters, filled with "Standings are hidden for the final reveal" the first time), Message (optional, up to 500 characters, line breaks kept), Reveal automatically at (optional, Manila time, minutes only). Submit "Hide standings" or "Save curtain" |
+| Schedule the curtain (header action, SEMS-73, D177) | A modal: switch "Hide after the last scored event of the day is final", optional "Or hide every day at" (Manila time), What the public sees, Headline, Message and "Link to the official results". The Hide form gains the same link field, prefilled from the schedule. A second callout reads "End-of-day curtain scheduled" with the triggers, or "No end-of-day curtain is scheduled". The callouts refresh at once after Hide, Reveal or a schedule save |
 | Reveal now (header action, while hidden) | A confirmation modal "Reveal the standings of {edition}" naming the mode: "Now hidden in Curtain mode. Everyone sees the full current standings within a minute." Submit "Reveal now" |
 | Release status widget (publication and admin dashboards) | While hidden, a warning row first: "Public standings", "Hidden (Curtain)" or "Hidden (Anonymous)", and "Reveal at 14 Dec 2026, 16:00 Manila time." or "SSG reveals them from the organizer panel." (the organizer panel label) followed by "Do not post the standings until they are revealed." |
 
@@ -780,3 +791,26 @@ As built on branch `feature/SEMS-67-change-to-per-round`, 2026-11-28. The rules 
 
 Not checked by hand: the PWA at 360 px and offline in a browser (OI-235). The Vitest suites cover the round cards, the card order, the scopes without the final ranking, the match logic and the match form payload.
 
+## Day points, curtain schedule, widgets and tables (SEMS-73)
+
+As built on branch `feature/SEMS-73-per-day-points`, 2026-12-01. The rules are D174 to D182 and FR-RPT-007, FR-RPT-008, FR-TVP-009, FR-TVP-010 and FR-PUB-023 to FR-PUB-025 in [02-functional-requirements.md](02-functional-requirements.md).
+
+| Screen | As built |
+|---|---|
+| Day points page (SC-SSG-20, SC-COA-14, SC-TVP-06) | `DayPointsPageBase` with a thin page per panel. The Day select (labels "Day N · Mon 14 Dec") is a `#[Url]` property; the edition id is `#[Locked]`. A callout: Final (success, "Final as of" time), Provisional (warning, the open events listed) or No scored events (info), and a warning listing "Events without a schedule". Table: Rank, Team (squad name as description), Day points, Running total, Change (badge Up n, Down n or Same), Projected day points; the last three hide below `md`. Percentage editions read "This edition ranks teams by percentage". Polls every 30 s |
+| Copy for posting | A modal with the read-only text from `DayPointsText` and a "Copy text" button that uses the browser clipboard |
+| Export | CSV, XLSX or PDF through `ExportTableAction` (`ReportKind::DayPoints`), the day as a filter and the status line as a note ([Exports](#exports-sems-53)) |
+| Today's points widget (SC-SSG-21, SC-COA-15, SC-TVP-07) | Reading rows, one per team: value "+day points", detail the running total, linking to the Day points page. Description "<day label>. <status line>." Polls every 30 s |
+| Public curtain (SC-PUB-05) | The curtain drops in from the top (560 ms, reduced motion off only) once when it first renders. The follow link is a 44 px outlined control with "(opens in a new tab)" for screen readers; 3vh in TV mode ([14-public-ranking.md](14-public-ranking.md#end-of-day-curtain-sems-73)) |
+| Resource widgets (SC-SSG-23, SC-COA-16, Admin Audit log) | Header widgets on list pages in reading rows (`ReadingRowsWidget`): Rounds today; Deduction reports by status; Judging readiness; Award winners; Volunteers today; Audit log today (denied attempts, entries). Each shows only to a role that can list the resource (D182) |
+
+Tables in the four panels (D181):
+
+| Rule | As built |
+|---|---|
+| Columns on desktop | At most 6 shown by default; the rest `toggleable(isToggledHiddenByDefault: true)` in the column manager |
+| Columns below `md` | At most 3 (`visibleFrom('md')` on the others) |
+| Always visible | The identity and status columns |
+| Row actions | One action stays inline. Two or more go in one `ActionGroup` labelled "Actions" (ellipsis icon), destructive actions last with their confirmation |
+
+The table rule was being applied to each table at the time of writing; the per-table results are in the change log. Not checked in a browser (OI-268).

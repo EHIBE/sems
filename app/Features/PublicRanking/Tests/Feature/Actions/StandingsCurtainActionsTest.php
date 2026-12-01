@@ -254,17 +254,16 @@ it('never lets the system reveal a curtain without a reveal time', function (): 
         ->and(Releases::latestPayload()['standings'])->toBe([]);
 });
 
-it('refuses everyone but the organizer on a hide and audits the refusal', function (string $who): void {
+it('refuses everyone but the organizer and the system on a hide and audits the refusal', function (string $who): void {
     FrozenClock::at('2026-12-14 08:00:00');
     Releases::afterReleasing(PublicRankingWorld::activeReal());
-    $actor = $who === 'system' ? ActorData::system() : Releases::staff($who);
 
-    Thrown::by(static fn (): bool => hide($actor, curtainOf()), ForbiddenException::class);
+    Thrown::by(static fn (): bool => hide(Releases::staff($who), curtainOf()), ForbiddenException::class);
 
     expect(StandingsCurtain::query()->count())->toBe(0)
         ->and(Releases::snapshotCount())->toBe(1)
         ->and(AuditRows::all('auth.denied')[0] ?? null)->toMatchArray(['subject_type' => 'standings_curtain', 'reason' => 'publicranking.curtain']);
-})->with(['tabulator', 'publication', 'admin', 'volunteer', 'system']);
+})->with(['tabulator', 'publication', 'admin', 'volunteer']);
 
 it('refuses everyone but the organizer and the system on a reveal and audits the refusal', function (string $who): void {
     FrozenClock::at('2026-12-14 08:00:00');

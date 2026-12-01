@@ -65,7 +65,8 @@ final class RecentActivityWidget extends TableWidget
                     ->badge()
                     ->formatStateUsing(static fn (ActorKind $state): string => AuditLogLabels::actorKind($state))
                     ->color(static fn (ActorKind $state): string => AuditLogLabels::actorKindColor($state))
-                    ->icon(static fn (ActorKind $state): Heroicon => AuditLogLabels::actorKindIcon($state)),
+                    ->icon(static fn (ActorKind $state): Heroicon => AuditLogLabels::actorKindIcon($state))
+                    ->visibleFrom('md'),
                 TextColumn::make('occurred_at')
                     ->label('When')
                     ->dateTime('j M, H:i', $timezone)

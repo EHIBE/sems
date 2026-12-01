@@ -59,11 +59,13 @@ final class AssignedRoundsRelationManager extends RelationManager
             ->columns([
                 TextColumn::make('day')
                     ->label('Day')
-                    ->placeholder('Not set'),
+                    ->placeholder('Not set')
+                    ->visibleFrom('md'),
                 TextColumn::make('date')
                     ->label('Date')
                     ->icon(Heroicon::OutlinedCalendarDays)
-                    ->placeholder('Not scheduled'),
+                    ->placeholder('Not scheduled')
+                    ->visibleFrom('md'),
                 TextColumn::make('time')
                     ->label('Time')
                     ->icon(Heroicon::OutlinedClock)
@@ -71,24 +73,28 @@ final class AssignedRoundsRelationManager extends RelationManager
                 TextColumn::make('venue')
                     ->label('Venue')
                     ->icon(Heroicon::OutlinedMapPin)
-                    ->placeholder('Not set'),
+                    ->placeholder('Not set')
+                    ->visibleFrom('md'),
                 TextColumn::make('event')
                     ->label('Event')
                     ->weight('bold')
                     ->url(fn (array $record): ?string => is_int($record['event_id'] ?? null) ? EventReadOnlyResource::getUrl('view', ['record' => $record['event_id']]) : null),
                 TextColumn::make('round')
-                    ->label('Round'),
+                    ->label('Round')
+                    ->visibleFrom('md'),
                 TextColumn::make('matchup')
                     ->label('Matchup')
                     ->placeholder('Every entry')
-                    ->wrap(),
+                    ->wrap()
+                    ->visibleFrom('md'),
                 IconColumn::make('primary')
                     ->label('Primary')
                     ->boolean()
                     ->trueIcon(Heroicon::OutlinedStar)
                     ->falseIcon(Heroicon::OutlinedMinus)
                     ->trueColor('warning')
-                    ->falseColor('gray'),
+                    ->falseColor('gray')
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('status')
                     ->label('Result')
                     ->badge()

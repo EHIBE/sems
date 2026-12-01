@@ -146,28 +146,31 @@ abstract class StandingsPageBase extends Page implements HasTable
                     ->label('Overall score')
                     ->weight(FontWeight::Bold)
                     ->tooltip('Sum of the weighted category scores, out of 100 percent')
-                    ->visible(fn (): bool => $this->selectedStandings()?->isPercentage() === true),
+                    ->visible(fn (): bool => $this->selectedStandings()?->isPercentage() === true)
+                    ->visibleFrom('md'),
                 TextColumn::make('additions')
                     ->label('Additions')
                     ->placeholder('-')
                     ->tooltip('Special awards and daily rankings, already in the points')
-                    ->visible(fn (): bool => array_any($this->selectedStandings()->rows ?? [], static fn (StandingRowData $row): bool => $row->additionsTenths !== 0)),
+                    ->visible(fn (): bool => array_any($this->selectedStandings()->rows ?? [], static fn (StandingRowData $row): bool => $row->additionsTenths !== 0))
+                    ->visibleFrom('md'),
                 TextColumn::make('points')
                     ->label('Points')
                     ->weight(FontWeight::Bold)
                     ->tooltip('Total points of the counted events and additions'),
-                TextColumn::make('gold')->label('Gold')->tooltip('First places'),
-                TextColumn::make('silver')->label('Silver')->tooltip('Second places'),
-                TextColumn::make('bronze')->label('Bronze')->tooltip('Third places'),
-                TextColumn::make('events')->label('Events counted')->toggleable(),
-                TextColumn::make('forfeits')->label('Forfeits')->toggleable(),
+                TextColumn::make('gold')->label('Gold')->tooltip('First places')->visibleFrom('md'),
+                TextColumn::make('silver')->label('Silver')->tooltip('Second places')->visibleFrom('md'),
+                TextColumn::make('bronze')->label('Bronze')->tooltip('Third places')->visibleFrom('md'),
+                TextColumn::make('events')->label('Events counted')->toggleable()->visibleFrom('md'),
+                TextColumn::make('forfeits')->label('Forfeits')->toggleable()->visibleFrom('md'),
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
                     ->placeholder('-')
                     ->icon(fn (mixed $record): ?Heroicon => is_array($record) && ($record['status'] ?? null) !== null ? Heroicon::OutlinedScale : null)
                     ->color('warning')
-                    ->tooltip('Tied teams wait for a '.BrandingLabel::tabulator().' tie decision'),
+                    ->tooltip('Tied teams wait for a '.BrandingLabel::tabulator().' tie decision')
+                    ->visibleFrom('md'),
             ])
             ->recordActions([$this->breakdownAction()])
             ->paginated(false)

@@ -30,7 +30,8 @@ trait SlideTableTrait
             TextColumn::make('duration_seconds')
                 ->label('Duration')
                 ->state(fn (Slide $record): string => $record->durationSeconds().' s')
-                ->description(fn (Slide $record): ?string => $record->duration_seconds === null ? 'Default' : null),
+                ->description(fn (Slide $record): ?string => $record->duration_seconds === null ? 'Default' : null)
+                ->visibleFrom('md'),
         ];
     }
 }

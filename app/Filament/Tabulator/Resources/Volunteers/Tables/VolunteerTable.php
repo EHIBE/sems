@@ -8,6 +8,7 @@ use App\Features\Accounts\Models\User;
 use App\Filament\Components\Actions\DeactivateAccountTableAction;
 use App\Filament\Components\Actions\ReactivateAccountTableAction;
 use App\Filament\Components\Actions\ResetPasswordTableAction;
+use App\Filament\Components\Actions\RowActionGroup;
 use App\Filament\Tabulator\Resources\Volunteers\VolunteerResource;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
@@ -36,12 +37,14 @@ final class VolunteerTable
                     ->visible(fn (): bool => VolunteerResource::canCreate()),
             ])
             ->recordActions([
-                ViewAction::make()->label('Rounds'),
-                EditAction::make(),
-                DeactivateAccountTableAction::make(),
-                ReactivateAccountTableAction::make(),
-                ResetPasswordTableAction::make(),
-                ResetPasswordTableAction::showCredential(),
+                RowActionGroup::make([
+                    ViewAction::make()->label('Rounds'),
+                    EditAction::make(),
+                    ReactivateAccountTableAction::make(),
+                    ResetPasswordTableAction::make(),
+                    ResetPasswordTableAction::showCredential(),
+                    DeactivateAccountTableAction::make(),
+                ]),
             ]);
     }
 }

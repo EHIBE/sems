@@ -40,7 +40,7 @@ final readonly class PublicRankingAccess
 
     public function canCurtain(ActorData $actor): bool
     {
-        return $actor->hasRole(Role::Organizer);
+        return $actor->kind === ActorKind::System || $actor->hasRole(Role::Organizer);
     }
 
     public function canReveal(ActorData $actor): bool

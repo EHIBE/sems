@@ -26,7 +26,8 @@ trait EditionTableTrait
             TextColumn::make('year')
                 ->label('Year')
                 ->sortable()
-                ->toggleable(),
+                ->toggleable()
+                ->visibleFrom('md'),
             TextColumn::make('kind')
                 ->label('Type')
                 ->badge()
@@ -40,7 +41,8 @@ trait EditionTableTrait
                 ->label('Overall scoring')
                 ->badge()
                 ->tooltip('Set on the Overall scoring page')
-                ->toggleable(),
+                ->toggleable()
+                ->visibleFrom('md'),
             TextColumn::make('starts_on')
                 ->label('Starts on')
                 ->date('d M Y', 'Asia/Manila')
@@ -56,7 +58,8 @@ trait EditionTableTrait
                 ->numeric()
                 ->suffix(' min')
                 ->tooltip('Minutes a verified result waits before it is published')
-                ->toggleable(),
+                ->toggleable()
+                ->visibleFrom('md'),
         ];
     }
 

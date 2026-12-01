@@ -30,6 +30,16 @@ final class InvalidCurtainException extends ProblemException
         return new self('The reveal time must be in the future.', ['field' => 'reveal_at']);
     }
 
+    public static function followUrl(): self
+    {
+        return new self(sprintf('The follow link must be an https link of at most %d characters to %s.', CurtainData::FOLLOW_URL_MAX_LENGTH, implode(', ', CurtainData::FOLLOW_URL_HOSTS)), ['field' => 'follow_url']);
+    }
+
+    public static function hideTime(): self
+    {
+        return new self('The daily hide time must be a Manila time of day such as 18:30.', ['field' => 'hide_at']);
+    }
+
     public function problemType(): ProblemType
     {
         return ProblemType::ValidationFailed;

@@ -58,6 +58,10 @@ Judged events take a different first step. Each judge scores every entry in the 
 
 Nothing is ever overwritten. Every version and every decision is kept with who did it, when, and why. COA and JPG can read that history in the audit log.
 
+## Points by day
+
+Staff and TVP can see how many points each department earned on each event day on the **Day points** page. An event counts on the day of its last scheduled round; an addition on the day it was awarded. The day is **Final** once every event on it has an approved final ranking and its last round has ended. The public race chart groups by the day a result was released, so a result released after midnight sits on the next day there.
+
 ## What the public never sees
 
 - Results that COA has not approved.
@@ -66,7 +70,7 @@ Nothing is ever overwritten. Every version and every decision is kept with who d
 - Results on the schedule page. `/schedule` shows when and where events are played and the teams entered, never an unreleased result.
 - Deduction reasons, deduction reports, their notes and photos, or who filed or recorded them.
 - Addition titles, notes and places, or who recorded an addition.
-- While SSG hides the standings for the final reveal: the team lanes (or, in Anonymous mode, which team holds each place), the race chart and the tie notes. Results still pass every step above and are released behind the curtain, so the reveal shows the full current standings at once.
+- While SSG hides the standings for the final reveal: the team lanes (or, in Anonymous mode, which team holds each place), the race chart and the tie notes. Results still pass every step above and are released behind the curtain, so the reveal shows the full current standings at once. SSG can also schedule the curtain to drop by itself at the end of each day; it may carry a link to TVP's official results.
 - Award winners before COA finalizes the deliberation, or while the standings are hidden.
 - Names of volunteers or judges, judge scores, photos, or any personal data other than the names of award winners. The public page shows departments, points and, in a percentage edition, the overall score only. The per-category breakdown stays on the staff screens.
 
@@ -93,4 +97,4 @@ stateDiagram-v2
 
 The full state machine, with every rule and every transition, is in [11 Verification and audit](../11-verification-and-audit.md).
 
-Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T1 to T14), [09-scoring-rules.md](../09-scoring-rules.md) (D51, A17 to A19), [14-public-ranking.md](../14-public-ranking.md) (D29, D52, PUB rules), [10-judging-rules.md](../10-judging-rules.md), [12-realtime-and-offline-sync.md](../12-realtime-and-offline-sync.md), OI-14 (edit window, ASSUMED), D64, D79 to D96, D133 to D136, D151 to D153, PUB-09.
+Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T1 to T14), [09-scoring-rules.md](../09-scoring-rules.md) (D51, A17 to A19), [14-public-ranking.md](../14-public-ranking.md) (D29, D52, PUB rules), [10-judging-rules.md](../10-judging-rules.md), [12-realtime-and-offline-sync.md](../12-realtime-and-offline-sync.md), OI-14 (edit window, ASSUMED), D64, D79 to D96, D133 to D136, D151 to D153, PUB-09, D174, D175, D177, D179.

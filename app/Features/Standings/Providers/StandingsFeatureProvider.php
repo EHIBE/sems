@@ -8,10 +8,12 @@ use App\Features\Editions\Contracts\DeliberationCloseGuard;
 use App\Features\Editions\Contracts\StandingsRefresh;
 use App\Features\Standings\Actions\PurgeDeductionReportsAction;
 use App\Features\Standings\Actions\PurgeStandingsAction;
+use App\Features\Standings\Contracts\DayPointsQuery;
 use App\Features\Standings\Contracts\DeliberationQuery;
 use App\Features\Standings\Contracts\StandingsQuery;
 use App\Features\Standings\Models\Award;
 use App\Features\Standings\Models\DeductionReport;
+use App\Features\Standings\Models\Queries\EloquentDayPointsQuery;
 use App\Features\Standings\Models\Queries\EloquentDeliberationCloseGuard;
 use App\Features\Standings\Models\Queries\EloquentDeliberationQuery;
 use App\Features\Standings\Models\Queries\EloquentStandingsQuery;
@@ -31,6 +33,7 @@ final class StandingsFeatureProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(StandingsQuery::class, EloquentStandingsQuery::class);
+        $this->app->bind(DayPointsQuery::class, EloquentDayPointsQuery::class);
         $this->app->bind(StandingsRefresh::class, RecomputeAfterScoringChange::class);
         $this->app->bind(DeliberationCloseGuard::class, EloquentDeliberationCloseGuard::class);
         $this->app->bind(DeliberationQuery::class, EloquentDeliberationQuery::class);

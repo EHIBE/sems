@@ -21,12 +21,17 @@ Sign in at `/tabulator` with the email and password JPG gave you. Leave **Rememb
 | Results | **Standings** | Official and projected standings, with an **Additions** column and the additions by day in **Breakdown**. Record a tie decision, or recompute |
 | Results | **Deduction reports** | Guideline infractions SSG reported, with the note and photos. Approve or reject each one, before or during the final deliberation. The badge counts the pending ones |
 | Results | **Additions** | Special awards and daily rankings. Record, remove and export them |
+| Results | **Day points** | The points each department earned on one event day, the running total, the rank and its change since the day before, with the projected day points beside them. A status says **Final**, **Provisional** (with the events still open) or **No scored events**. **Copy for posting** and **Export** |
 | Events | **Events** | Read only, with a **Days** column, a read-only **Rounds** tab and a **Bracket** button, except the **Volunteers** tab. There **Assign volunteers** picks a volunteer, any number of rounds, and **Primary**. Leave the rounds empty to assign the whole event: that covers the final ranking only, not the rounds. Each round and the whole event has at most one primary. The **Covers** column shows what each row covers |
 | Judging | **Judging progress** | Which judges have locked. Unlock a judge's round, or enter a missing judge's scores from the paper tally |
 | Judging | **Unlock requests** | Requests from SSG to unlock a judge. Approve or decline |
 | Accounts | **Volunteer accounts** | Create, edit, deactivate, reactivate and reset volunteers. Each new or reset password is shown **once**. **Rounds** opens a volunteer's page with **Assigned rounds**: day, date, time, venue, event, round, who plays, primary and the result state, in start order, with day and event filters |
 | System | **Audit log** | Every change and who made it |
-| | **Dashboard** (`/tabulator/dashboard`) | Queue overview, the **Final deliberation** status, judged events waiting to be locked, recent decisions |
+| | **Dashboard** (`/tabulator/dashboard`) | Queue overview, the **Final deliberation** status, judged events waiting to be locked, recent decisions, **Today's points** |
+
+**Deduction reports** and **Volunteer accounts** show counts at the top: reports by status, and volunteers on duty today and not assigned today.
+
+Tables show the main columns only. More columns are under the column button at the top right of a table, and on a phone fewer columns show. When a row has two or more actions they sit in one **Actions** menu (the three dots), with delete or other destructive actions last.
 
 ## Exporting a table
 
@@ -114,6 +119,8 @@ Open a department's breakdown to check a score. In a percentage edition it start
 
 Once you approve the first final result of a percentage edition, SSG can no longer change the method or the weights.
 
+**Day points** turns a day **Final** once every scored event of that day has an approved final ranking and its last round has ended. TVP waits for it before posting, and SSG's end-of-day curtain can hide the public standings at that moment. Reopening an event turns its day Provisional again.
+
 ## Managing volunteers
 
 1. On **Volunteer accounts**, choose **New volunteer** and give the name and a username. There is no team to pick: every volunteer is a COA member. The password is shown **once**: give it to the volunteer, who changes it at the first sign-in.
@@ -143,4 +150,4 @@ The bot only reads. It never shows unreleased results, and while the standings a
 
 A 45-minute walkthrough on the rehearsal edition. To work the event each member must complete the three actions there: approve, reject, and correct with a reason.
 
-Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T2 to T11), [15-roles-and-permissions.md](../15-roles-and-permissions.md), [26-decisions.md](../26-decisions.md) (D63, D79 to D96, D117, D118, D134, D136, D151 to D155), [13-notifications.md](../13-notifications.md) (Telegram), [09-scoring-rules.md](../09-scoring-rules.md) (D51, EX-H), [16-ux-and-ui.md](../16-ux-and-ui.md), [10-judging-rules.md](../10-judging-rules.md), [24-training-and-handover.md](../24-training-and-handover.md), [23-runbook.md](../23-runbook.md), OI-88 (age colours), OI-21 (one member approves).
+Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T2 to T11), [15-roles-and-permissions.md](../15-roles-and-permissions.md), [26-decisions.md](../26-decisions.md) (D63, D79 to D96, D117, D118, D134, D136, D151 to D155, D174 to D176, D182), [13-notifications.md](../13-notifications.md) (Telegram), [09-scoring-rules.md](../09-scoring-rules.md) (D51, EX-H), [16-ux-and-ui.md](../16-ux-and-ui.md), [10-judging-rules.md](../10-judging-rules.md), [24-training-and-handover.md](../24-training-and-handover.md), [23-runbook.md](../23-runbook.md), OI-88 (age colours), OI-21 (one member approves).

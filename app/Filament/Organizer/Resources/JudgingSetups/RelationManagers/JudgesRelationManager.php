@@ -14,6 +14,7 @@ use App\Features\Judging\DTOs\IssuedPinData;
 use App\Features\Judging\Models\JudgeAssignment;
 use App\Features\Judging\Models\JudgingSetup;
 use App\Features\Judging\Support\DisplayTime;
+use App\Filament\Components\Actions\RowActionGroup;
 use App\Filament\Components\Concerns\PanelActor;
 use App\Filament\Components\Infolists\CredentialModal;
 use App\Filament\Components\Labels\JudgeSeatStatus;
@@ -53,7 +54,8 @@ final class JudgesRelationManager extends RelationManager
                 TextColumn::make('judge.affiliation')
                     ->label('Affiliation')
                     ->placeholder('None')
-                    ->toggleable(),
+                    ->toggleable()
+                    ->visibleFrom('md'),
                 TextColumn::make('pin_issued_at')
                     ->label('PIN issued')
                     ->icon(Heroicon::OutlinedKey)
@@ -76,7 +78,7 @@ final class JudgesRelationManager extends RelationManager
             ->emptyStateHeading('No judges assigned')
             ->emptyStateDescription('Assign a judge to give this event a PIN-protected seat.')
             ->headerActions([$this->assignAction()])
-            ->recordActions([$this->showCredentialTableAction(), $this->resetPinTableAction(), $this->unlockAccountTableAction(), $this->removeTableAction()]);
+            ->recordActions([RowActionGroup::make([$this->showCredentialTableAction(), $this->resetPinTableAction(), $this->unlockAccountTableAction(), $this->removeTableAction()])]);
     }
 
     public function credentialModalAction(): Action

@@ -6,6 +6,7 @@ namespace App\Filament\Components\Tables;
 
 use App\Features\Events\Models\Event;
 use App\Filament\Components\Actions\BracketLinkAction;
+use App\Filament\Components\Actions\RowActionGroup;
 use App\Shared\Settings\BrandingLabel;
 use Filament\Actions\ViewAction;
 use Filament\Support\Icons\Heroicon;
@@ -27,8 +28,10 @@ final class EventReadOnlyTable
             ->emptyStateDescription('Events of the current edition appear here once the '.BrandingLabel::organizer().' has created them.')
             ->emptyStateIcon(Heroicon::OutlinedTrophy)
             ->recordActions([
-                ViewAction::make(),
-                BracketLinkAction::make(),
+                RowActionGroup::make([
+                    ViewAction::make(),
+                    BracketLinkAction::make(),
+                ]),
             ]);
     }
 }

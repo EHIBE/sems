@@ -40,7 +40,8 @@ trait UserTableTrait
                 ->label('Email')
                 ->icon(Heroicon::OutlinedEnvelope)
                 ->searchable()
-                ->toggleable(),
+                ->toggleable()
+                ->visibleFrom('md'),
             TextColumn::make('role')
                 ->label('Role')
                 ->badge()

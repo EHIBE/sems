@@ -16,7 +16,8 @@ Sign in at `/organizer` with the email and password JPG gave you. Leave **Rememb
 |---|---|---|
 | Verification | **COA activity** | What COA has approved, corrected or rejected |
 | Results | **Standings** | Official and projected (unverified, labelled) standings. In a percentage edition each department also has an **Overall score** |
-| Results | **Public standings** | Hide the public standings for the final reveal (Curtain or Anonymous), edit the curtain, and reveal them |
+| Results | **Public standings** | Hide the public standings for the final reveal (Curtain or Anonymous), edit the curtain, reveal them, and **Schedule the curtain** to hide them at the end of each day |
+| Results | **Day points** | The points each department earned on one event day, the running total, the rank and its change since the day before, with the projected day points beside them. A status says **Final**, **Provisional** (with the events still open) or **No scored events**. **Copy for posting** and **Export** |
 | Results | **Awards** | The awards of each event, such as Best Debater for Debate, with the points the winner's team gets (0 for recognition only) and whether COA has set a winner |
 | Results | **Deduction reports** | Guideline infractions you report with the team, points, article, note and photos, and COA's decision on each. Filing deducts nothing until COA approves |
 | Results | **Result monitor** | Every result and where it is on the path Sent, Verified, Released |
@@ -32,6 +33,10 @@ Sign in at `/organizer` with the email and password JPG gave you. Leave **Rememb
 | Edition | **Overall scoring** | How the overall standings are totalled: **Accumulated points** or **Percentage-based**, and the category weights |
 | Edition | **Tie-break rules** | The order of rules that separates departments with equal points |
 | System | **Privacy notice** | The notice staff, volunteers and judges see. **The apps cannot be used while it is empty** |
+
+Some lists show counts at the top: **Rounds** (rounds today, running now, missing an end time), **Deduction reports** (by status), **Judging setup** (setup incomplete, method not set, no judges assigned, ready) and **Awards** (no winner yet, assigned, archived). The dashboard shows **Today's points**.
+
+Tables show the main columns only. More columns are under the column button at the top right of a table, and on a phone fewer columns show. When a row has two or more actions they sit in one **Actions** menu (the three dots), with delete or other destructive actions last.
 
 ## Exporting a table
 
@@ -162,6 +167,15 @@ During the final deliberation you can hide the public standings and reveal them 
 
 Every hide, edit and reveal is in the audit log. Hide after the update with this page is deployed and the venue TV was reloaded, so no old page keeps the full standings.
 
+### Hiding at the end of each day
+
+1. On **Public standings**, choose **Schedule the curtain**.
+2. Turn on **Hide after the last scored event of the day is final**, and if you want, set **Or hide every day at** a Manila time. Whichever comes first hides.
+3. Pick the mode, headline and message, and paste TVP's Facebook page into **Link to the official results** if you want the curtain to send people there. Only `https` Facebook links are accepted.
+4. Save. The page says **End-of-day curtain scheduled**.
+
+The system hides once a day, only the real edition, and never over a curtain you raised. After you reveal, it does not hide again that day. The scheduled curtain has no reveal time: reveal with **Reveal now**, or **Edit curtain** and add a time. A round without an end time closes its day at its start, so fill end times (the **Rounds** list counts the missing ones).
+
 ## Closing the edition
 
 Close it from **Editions** only when every approved result has been published. The system refuses to close while results wait for release, and says how many. A result the tabulator verified without publishing (**Not published** in the result monitor) also blocks the close until the tabulator publishes it.
@@ -186,4 +200,4 @@ The bot only reads, and only released results. Anyone in a group can use the rea
 
 A 30-minute walkthrough on the rehearsal edition. To work the event you must set up one event there from scratch.
 
-Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md), [10-judging-rules.md](../10-judging-rules.md), [16-ux-and-ui.md](../16-ux-and-ui.md) (Overall scoring page), [23-runbook.md](../23-runbook.md) (closing the edition, INC-03), [24-training-and-handover.md](../24-training-and-handover.md), D44, D46, D51, D52, FR-PUB-014, FR-SET-010, OI-90, OI-99 to OI-102, D64, FR-PUB-015, D117, D118, D133, D137, D148 to D155, FR-SCR-027 to FR-SCR-035, [13-notifications.md](../13-notifications.md) (Telegram).
+Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md), [10-judging-rules.md](../10-judging-rules.md), [16-ux-and-ui.md](../16-ux-and-ui.md) (Overall scoring page), [23-runbook.md](../23-runbook.md) (closing the edition, INC-03), [24-training-and-handover.md](../24-training-and-handover.md), D44, D46, D51, D52, FR-PUB-014, FR-SET-010, OI-90, OI-99 to OI-102, D64, FR-PUB-015, D117, D118, D133, D137, D148 to D155, FR-SCR-027 to FR-SCR-035, D174 to D182, OI-270, OI-271, [13-notifications.md](../13-notifications.md) (Telegram).

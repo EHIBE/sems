@@ -13,6 +13,7 @@ use App\Features\Judging\Models\JudgingSetup;
 use App\Features\Judging\Support\ProgressBoard;
 use App\Features\Reporting\Enums\ReportKind;
 use App\Filament\Components\Actions\ExportTableAction;
+use App\Filament\Components\Actions\RowActionGroup;
 use App\Filament\Components\Infolists\FactList;
 use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Shared\Authorization\Actor;
@@ -95,7 +96,8 @@ abstract class JudgingProgressPageBase extends Page implements HasTable
                     ->badge()
                     ->icon(fn (mixed $record): Heroicon => is_array($record) && ($record['method_is_set'] ?? false) === true ? Heroicon::OutlinedCalculator : Heroicon::OutlinedExclamationTriangle)
                     ->color(fn (mixed $record): string => is_array($record) && ($record['method_is_set'] ?? false) === true ? JudgeMethod::Average->getColor() : JudgeMethod::Unset->getColor())
-                    ->tooltip("How the judges' scores are combined. Tabulation does not run until a method is set."),
+                    ->tooltip("How the judges' scores are combined. Tabulation does not run until a method is set.")
+                    ->visibleFrom('md'),
                 TextColumn::make('progress')
                     ->label('Progress')
                     ->icon(Heroicon::OutlinedUserGroup)
@@ -107,7 +109,7 @@ abstract class JudgingProgressPageBase extends Page implements HasTable
                     ->icon(fn (mixed $record): ?Heroicon => $this->statusOf($record)?->getIcon())
                     ->color(fn (mixed $record): string => $this->statusOf($record)?->getColor() ?? 'gray'),
             ])
-            ->recordActions([$this->scoresAction(), ...$this->extraRecordActions()])
+            ->recordActions(RowActionGroup::wrap([$this->scoresAction(), ...$this->extraRecordActions()]))
             ->paginated(false)
             ->poll('30s')
             ->emptyStateIcon(Heroicon::OutlinedClipboardDocumentCheck)

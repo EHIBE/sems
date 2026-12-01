@@ -29,7 +29,8 @@ trait EventTableTrait
                 ->label('Sessions')
                 ->icon(Heroicon::OutlinedCalendarDays)
                 ->sortable()
-                ->toggleable(),
+                ->toggleable()
+                ->visibleFrom('md'),
             self::lockedColumn('Locked'),
         ];
     }
@@ -85,12 +86,13 @@ trait EventTableTrait
                 ->icon(fn (?string $state): Heroicon => $state === 'Pageant' ? Heroicon::OutlinedRectangleStack : Heroicon::OutlinedPuzzlePiece)
                 ->color(fn (?string $state): string => $state === 'Pageant' ? 'primary' : 'info')
                 ->state(fn (Event $record): ?string => $record->is_pageant ? 'Pageant' : ($record->isSegment() ? 'Segment' : null))
-                ->toggleable(),
+                ->toggleable()
+                ->visibleFrom('md'),
             TextColumn::make('segment_weight')
                 ->label('Weight')
                 ->suffix(' %')
                 ->placeholder('-')
-                ->toggleable(),
+                ->toggleable(isToggledHiddenByDefault: true),
             TextColumn::make('category_id')
                 ->label('Category')
                 ->badge()
@@ -104,17 +106,17 @@ trait EventTableTrait
             TextColumn::make('competition_format')
                 ->label('Competition')
                 ->badge()
-                ->toggleable(),
+                ->toggleable(isToggledHiddenByDefault: true),
             IconColumn::make('is_scored')
                 ->label('Scored')
                 ->boolean()
                 ->tooltip(fn (Event $record): string => $record->is_scored ? 'Adds points to the standings' : 'Does not add points')
-                ->toggleable(),
+                ->toggleable(isToggledHiddenByDefault: true),
             IconColumn::make('is_judged')
                 ->label('Judged')
                 ->boolean()
                 ->tooltip(fn (Event $record): string => $record->is_judged ? 'Scored by judges' : 'Result entered by a volunteer')
-                ->toggleable(),
+                ->toggleable(isToggledHiddenByDefault: true),
             self::daysColumn(),
         ];
     }
@@ -151,7 +153,8 @@ trait EventTableTrait
             ->icon(Heroicon::OutlinedCalendarDays)
             ->state(fn (Event $record): ?string => ($spans[$record->id] ?? null)?->label($timezone))
             ->placeholder('Not scheduled')
-            ->toggleable();
+            ->toggleable()
+            ->visibleFrom('md');
     }
 
     private static function lockedColumn(string $label): IconColumn

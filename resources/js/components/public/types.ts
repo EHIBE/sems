@@ -21,6 +21,7 @@ export interface Curtain {
     headline: string;
     message: string | null;
     reveal_at: string | null;
+    follow_url?: string;
 }
 
 export interface StandingRow {

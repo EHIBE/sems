@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Organizer\Resources\Venues\Tables;
 
 use App\Features\Directory\Models\Venue;
+use App\Filament\Components\Actions\RowActionGroup;
 use App\Filament\Organizer\Resources\Venues\VenueResource;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
@@ -31,8 +32,10 @@ final class VenueTable
                     ->visible(fn (): bool => VenueResource::canCreate()),
             ])
             ->recordActions([
-                EditAction::make(),
-                VenueResource::makeDeleteAction(),
+                RowActionGroup::make([
+                    EditAction::make(),
+                    VenueResource::makeDeleteAction(),
+                ]),
             ]);
     }
 }

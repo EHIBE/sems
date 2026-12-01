@@ -9,6 +9,7 @@ use App\Features\Accounts\DTOs\AccountTargetData;
 use App\Features\Accounts\Models\User;
 use App\Features\Editions\Actions\CloseEditionAction;
 use App\Features\Editions\Models\Edition;
+use App\Features\PublicRanking\Models\CurtainSchedule;
 use App\Features\PublicRanking\Models\PublishedSnapshot;
 use App\Features\PublicRanking\Models\StandingsCurtain;
 use App\Features\Settings\Actions\UpdateSettingAction;
@@ -52,6 +53,7 @@ final readonly class DemoPurger
             }
 
             StandingsCurtain::query()->where('edition_id', $edition->id)->delete();
+            CurtainSchedule::query()->where('edition_id', $edition->id)->delete();
             $snapshots = PublishedSnapshot::query()->where('edition_id', $edition->id)->delete();
             $this->closeEdition->execute($cast->organizer, $edition->id);
             $this->clearPrivacyNotice($cast->organizer);

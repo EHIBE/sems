@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $headline
  * @property string|null $message
  * @property CarbonImmutable|null $reveal_at
+ * @property string|null $follow_url
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  *
@@ -25,7 +26,7 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @mixin \Eloquent
  */
-#[Fillable(['edition_id', 'mode', 'headline', 'message', 'reveal_at'])]
+#[Fillable(['edition_id', 'mode', 'headline', 'message', 'reveal_at', 'follow_url'])]
 final class StandingsCurtain extends Model
 {
     /** @use HasFactory<StandingsCurtainFactory> */

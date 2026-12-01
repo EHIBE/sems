@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Filament\Organizer\Resources\DeductionReports\Pages;
 
 use App\Filament\Organizer\Resources\DeductionReports\DeductionReportResource;
+use App\Filament\Organizer\Resources\DeductionReports\Widgets\DeductionReportStatusWidget;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Support\Icons\Heroicon;
+use Filament\Widgets\Widget;
 
 final class ListDeductionReports extends ListRecords
 {
@@ -27,5 +29,13 @@ final class ListDeductionReports extends ListRecords
         return [
             CreateAction::make()->label('File a deduction report')->icon(Heroicon::OutlinedPlus),
         ];
+    }
+
+    /**
+     * @return array<class-string<Widget>>
+     */
+    protected function getHeaderWidgets(): array
+    {
+        return [DeductionReportStatusWidget::class];
     }
 }

@@ -6,6 +6,7 @@ namespace App\Filament\Organizer\Resources\Slides\Tables;
 
 use App\Features\PublicRanking\Actions\SetSlideActiveAction;
 use App\Features\PublicRanking\Models\Slide;
+use App\Filament\Components\Actions\RowActionGroup;
 use App\Filament\Components\Concerns\PanelActor;
 use App\Filament\Components\Notification\ProblemNotification;
 use App\Filament\Organizer\Resources\Slides\SlideResource;
@@ -29,8 +30,10 @@ final class SlideTable
             ->emptyStateHeading('No slides')
             ->emptyStateDescription('The venue TV shows the standings until a slide is added.')
             ->recordActions([
-                EditAction::make(),
-                SlideResource::makeDeleteAction(),
+                RowActionGroup::make([
+                    EditAction::make(),
+                    SlideResource::makeDeleteAction(),
+                ]),
             ]);
     }
 

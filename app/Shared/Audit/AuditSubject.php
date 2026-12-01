@@ -32,6 +32,7 @@ enum AuditSubject: string
     case AwardWinner = 'award_winner';
     case Release = 'release';
     case StandingsCurtain = 'standings_curtain';
+    case CurtainSchedule = 'curtain_schedule';
     case Slide = 'slide';
     case Backup = 'backup';
     case FailedJob = 'failed_job';

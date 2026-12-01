@@ -18,7 +18,7 @@ use App\Features\Standings\DTOs\StandingRowData;
  * @phpstan-type StandingLine array{rank: int, team: TeamLine|null, points: float, score_percent?: float, gold: int, silver: int, bronze: int, events_counted: int, tied: bool}
  * @phpstan-type RecentLine array{event: string, category: string, ranks: list<RankLine>, released_at: string, corrected: bool, previous_ranks: list<RankLine>}
  * @phpstan-type HistoryLine array{day: string, points: list<array{code: string, points: float}>}
- * @phpstan-type CurtainLine array{mode: string, headline: string, message: string|null, reveal_at: string|null}
+ * @phpstan-type CurtainLine array{mode: string, headline: string, message: string|null, reveal_at: string|null, follow_url?: string}
  * @phpstan-type AwardLine array{award: string, event: string, code: string|null, name: string|null, points: float, awarded_on: string}
  * @phpstan-type SnapshotPayload array{schema_version: int, edition: array{id: int, name: string, year: int}, generated_at: string, version: int, final: bool, scoring_method?: string, standings: list<StandingLine>, recent: list<RecentLine>, awards?: list<AwardLine>, history: list<HistoryLine>, notes: list<string>, curtain?: CurtainLine}
  */
@@ -71,7 +71,7 @@ final readonly class SnapshotBuilder
                 'headline' => $curtain->headline,
                 'message' => $curtain->message,
                 'reveal_at' => $curtain->revealAt?->setTimezone($input->timezone)->toIso8601String(),
-            ],
+            ] + ($curtain->followUrl === null ? [] : ['follow_url' => $curtain->followUrl]),
         ];
     }
 

@@ -673,6 +673,56 @@ html[data-theme='dark']:has(.pub-root),
     font-weight: 700;
 }
 
+.pub-curtain-follow {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    max-width: 100%;
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--sems-infield-line);
+    border-radius: 0.5rem;
+    color: var(--sems-infield-ink);
+    font-weight: 700;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: background-color var(--pub-fast) var(--pub-ease);
+}
+
+.pub-curtain-follow svg {
+    flex: none;
+}
+
+.pub-curtain-follow:hover {
+    background-color: rgb(255 255 255 / 0.14);
+}
+
+.pub-curtain-follow:focus-visible {
+    outline: 2px solid var(--sems-infield-line);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .pub-curtain {
+        animation: pub-curtain-drop 560ms var(--pub-ease) both;
+    }
+}
+
+@keyframes pub-curtain-drop {
+    from {
+        clip-path: inset(0 0 100% 0);
+        opacity: 0.4;
+        transform: translateY(-0.75rem);
+    }
+
+    to {
+        clip-path: inset(0);
+        opacity: 1;
+        transform: none;
+    }
+}
+
 .pub-bib-mystery {
     background: var(--sems-infield-ink);
     color: var(--sems-infield);
@@ -1996,7 +2046,8 @@ html[data-theme='dark']:has(.pub-root),
 }
 
 .pub-tv .pub-curtain-message,
-.pub-tv .pub-curtain-reveal {
+.pub-tv .pub-curtain-reveal,
+.pub-tv .pub-curtain-follow {
     font-size: 3vh;
 }
 

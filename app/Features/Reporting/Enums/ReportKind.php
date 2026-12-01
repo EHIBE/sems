@@ -7,6 +7,7 @@ namespace App\Features\Reporting\Enums;
 enum ReportKind: string
 {
     case Standings = 'standings';
+    case DayPoints = 'day-points';
     case ConsolidationBoard = 'consolidation-board';
     case Additions = 'additions';
     case JudgingProgress = 'judging-progress';
@@ -30,6 +31,7 @@ enum ReportKind: string
     {
         return match ($this) {
             self::Standings => 'Standings',
+            self::DayPoints => 'Day points',
             self::ConsolidationBoard => 'Consolidation board',
             self::Additions => 'Additions',
             self::JudgingProgress => 'Judging progress',

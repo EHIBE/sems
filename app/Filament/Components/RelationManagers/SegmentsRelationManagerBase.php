@@ -78,19 +78,22 @@ abstract class SegmentsRelationManagerBase extends RelationManager
                     ->label('First session')
                     ->icon(Heroicon::OutlinedCalendarDays)
                     ->state(fn (Event $record): ?string => $this->spanText($spans[$record->id] ?? null, $timezone))
-                    ->placeholder('Not scheduled'),
+                    ->placeholder('Not scheduled')
+                    ->visibleFrom('md'),
                 TextColumn::make('judges')
                     ->label('Judges')
                     ->icon(Heroicon::OutlinedScale)
                     ->state(fn (Event $record): int => $judges[$record->id] ?? 0)
                     ->badge()
-                    ->color(fn (int $state): string => $state > 0 ? 'success' : 'gray'),
+                    ->color(fn (int $state): string => $state > 0 ? 'success' : 'gray')
+                    ->visibleFrom('md'),
                 TextColumn::make('volunteers')
                     ->label('Volunteers')
                     ->icon(Heroicon::OutlinedUserGroup)
                     ->state(fn (Event $record): int => $volunteers[$record->id] ?? 0)
                     ->badge()
-                    ->color(fn (int $state): string => $state > 0 ? 'success' : 'gray'),
+                    ->color(fn (int $state): string => $state > 0 ? 'success' : 'gray')
+                    ->visibleFrom('md'),
                 TextColumn::make('result')
                     ->label('Result')
                     ->badge()

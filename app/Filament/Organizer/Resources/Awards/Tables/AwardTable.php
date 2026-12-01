@@ -7,6 +7,7 @@ namespace App\Filament\Organizer\Resources\Awards\Tables;
 use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\DTOs\EventData;
 use App\Features\Standings\Models\Award;
+use App\Filament\Components\Actions\RowActionGroup;
 use App\Filament\Organizer\Resources\Awards\AwardResource;
 use Filament\Actions\EditAction;
 use Filament\Support\Icons\Heroicon;
@@ -28,9 +29,12 @@ final class AwardTable
             ->emptyStateIcon(Heroicon::OutlinedTrophy)
             ->emptyStateHeading('No awards yet')
             ->emptyStateDescription('Create an award for an event, such as Best Debater, with the bonus points it adds. COA assigns its winner in the final deliberation.')
+            ->recordAction(null)
             ->recordActions([
-                EditAction::make()->hidden(fn (Award $record): bool => AwardResource::isLocked($record)),
-                AwardResource::makeDeleteAction(),
+                RowActionGroup::make([
+                    EditAction::make()->hidden(fn (Award $record): bool => AwardResource::isLocked($record)),
+                    AwardResource::makeDeleteAction(),
+                ]),
             ]);
     }
 }
