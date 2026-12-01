@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Features\PublicRanking\Actions\HideStandingsAction;
 use App\Features\PublicRanking\DTOs\CurtainData;
 use App\Features\PublicRanking\Enums\CurtainMode;
+use App\Features\PublicRanking\Models\CurtainSchedule;
 use App\Features\PublicRanking\Models\StandingsCurtain;
 use App\Features\PublicRanking\Tests\Support\AuditRows;
 use App\Features\PublicRanking\Tests\Support\FrozenClock;
@@ -56,7 +57,9 @@ it('hides the public standings from the page with the default headline', functio
         ->setActionData(['mode' => 'anonymous', 'headline' => '  Who leads?  ', 'message' => "Covered Court 1\r\nat 16:00", 'reveal_at' => '2026-12-14 17:30:00'])
         ->callMountedAction()
         ->assertHasNoActionErrors()
-        ->assertNotified('Public standings hidden');
+        ->assertNotified('Public standings hidden')
+        ->assertSee('Hidden: Anonymous')
+        ->assertDontSee('are shown');
 
     $curtain = StandingsCurtain::query()->sole();
 
@@ -164,4 +167,51 @@ it('sits in the organizer Results group after the Standings page', function (): 
 
     expect(PublicStandingsPage::getNavigationGroup())->toBe(PanelNavigationGroup::Results)
         ->and(PublicStandingsPage::getNavigationSort())->toBe(5);
+});
+
+it('schedules the end-of-day curtain with the follow link and describes it on the page', function (): void {
+    Releases::afterReleasing(PublicRankingWorld::activeReal());
+    signInAsOrganizer();
+
+    Livewire::test(PublicStandingsPage::class)
+        ->assertSee('No end-of-day curtain is scheduled')
+        ->mountAction('schedule')
+        ->assertActionDataSet(['hide_after_last_event' => false, 'hide_at' => null, 'headline' => CurtainData::DEFAULT_HEADLINE])
+        ->setActionData(['hide_after_last_event' => true, 'hide_at' => '18:30', 'mode' => 'curtain', 'headline' => 'Results tonight', 'message' => '', 'follow_url' => 'https://www.facebook.com/thevoicepublication'])
+        ->callMountedAction()
+        ->assertHasNoActionErrors()
+        ->assertNotified('Curtain schedule saved')
+        ->assertSee('End-of-day curtain scheduled')
+        ->assertSee('Hides once a day after the last scored event of the day is final or at 18:30 Manila time');
+
+    $schedule = CurtainSchedule::query()->sole();
+
+    expect($schedule->hide_after_last_event)->toBeTrue()
+        ->and($schedule->hide_at)->toBe('18:30')
+        ->and($schedule->follow_url)->toBe('https://www.facebook.com/thevoicepublication')
+        ->and(AuditRows::all('standings.curtain_schedule_updated'))->toHaveCount(1);
+});
+
+it('refuses a follow link outside the allowed Facebook hosts in one plain sentence', function (): void {
+    Releases::afterReleasing(PublicRankingWorld::activeReal());
+    signInAsOrganizer();
+
+    Livewire::test(PublicStandingsPage::class)
+        ->mountAction('hide')
+        ->setActionData(['mode' => 'curtain', 'headline' => 'Results tonight', 'follow_url' => 'https://evil.example/phish'])
+        ->callMountedAction()
+        ->assertNotified();
+
+    expect(StandingsCurtain::query()->count())->toBe(0);
+});
+
+it('carries the saved follow link into the hide form', function (): void {
+    $world = PublicRankingWorld::activeReal();
+    Releases::afterReleasing($world);
+    CurtainSchedule::factory()->forEdition($world->editionId)->createOne(['follow_url' => 'https://fb.me/tvp']);
+    signInAsOrganizer();
+
+    Livewire::test(PublicStandingsPage::class)
+        ->mountAction('hide')
+        ->assertActionDataSet(['follow_url' => 'https://fb.me/tvp']);
 });
