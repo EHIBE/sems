@@ -97,9 +97,9 @@ trait EventFormTrait
                     Toggle::make('is_judged')
                         ->label('Judged')
                         ->default(false)
-                        ->disabled(fn (?Event $record, EventResultGuard $results, Get $get): bool => self::isPolicyLocked($record) || self::hasResults($record, $results) || self::isSegmentRecord($record) || $get('is_pageant') === true)
+                        ->disabled(fn (?Event $record, EventResultGuard $results, Get $get): bool => self::isPolicyLocked($record) || self::hasResults($record, $results) || $get('is_pageant') === true)
                         ->dehydrated()
-                        ->helperText(fn (?Event $record, EventResultGuard $results, Get $get): string => self::lockedHint($record) ?? (self::hasResults($record, $results) ? 'Locked: this event already has results.' : ($get('is_pageant') === true ? 'A pageant is not judged itself. Its segments are.' : (self::isSegmentRecord($record) ? 'A segment is always judged.' : 'Judged events collect scores from judges.'))))
+                        ->helperText(fn (?Event $record, EventResultGuard $results, Get $get): string => self::lockedHint($record) ?? (self::hasResults($record, $results) ? 'Locked: this event already has results.' : ($get('is_pageant') === true ? 'A pageant is not judged itself. Its segments are.' : (self::isSegmentRecord($record) ? 'Judged: judges score this segment. Not judged: COA enters a score from 0 to 100 per candidate from the tally sheet.' : 'Judged events collect scores from judges.'))))
                         ->columnSpan(['default' => 2, 'md' => 1]),
                     Select::make('scoring_format')
                         ->label('Scoring format')
