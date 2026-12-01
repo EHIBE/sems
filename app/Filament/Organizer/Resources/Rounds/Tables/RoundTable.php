@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Organizer\Resources\Rounds\Tables;
 
 use App\Features\Scoring\Models\Round;
+use App\Filament\Components\Actions\RowActionGroup;
 use App\Filament\Organizer\Resources\Rounds\RoundResource;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
@@ -33,9 +34,11 @@ final class RoundTable
                     ->visible(fn (): bool => RoundResource::canCreate()),
             ])
             ->recordActions([
-                Round::getViewAction(),
-                EditAction::make(),
-                RoundResource::makeDeleteAction(),
+                RowActionGroup::make([
+                    Round::getViewAction(),
+                    EditAction::make(),
+                    RoundResource::makeDeleteAction(),
+                ]),
             ]);
     }
 }

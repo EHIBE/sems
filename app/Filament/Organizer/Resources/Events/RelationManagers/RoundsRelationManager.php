@@ -8,6 +8,7 @@ use App\Features\Scoring\Actions\DeleteRoundAction;
 use App\Features\Scoring\Actions\SaveRoundAction;
 use App\Features\Scoring\DTOs\SaveRoundData;
 use App\Features\Scoring\Models\Round;
+use App\Filament\Components\Actions\RowActionGroup;
 use App\Filament\Components\Concerns\HaltsOnProblem;
 use App\Filament\Components\Concerns\PanelActor;
 use App\Filament\Components\Notification\ProblemNotification;
@@ -52,30 +53,32 @@ final class RoundsRelationManager extends RoundsRelationManagerBase
                     }),
             ])
             ->recordActions([
-                Round::getViewAction(),
-                EditAction::make()
-                    ->using(function (Round $record, array $data, SaveRoundAction $saveRound): Model {
-                        /** @var array<string, mixed> $data */
-                        try {
-                            $saveRound->execute(PanelActor::current(), SaveRoundData::fromForm([...$data, 'event_id' => $record->event_id], $record->id));
-                        } catch (ProblemException $problemException) {
-                            $this->haltWith($problemException);
-                        }
+                RowActionGroup::make([
+                    Round::getViewAction(),
+                    EditAction::make()
+                        ->using(function (Round $record, array $data, SaveRoundAction $saveRound): Model {
+                            /** @var array<string, mixed> $data */
+                            try {
+                                $saveRound->execute(PanelActor::current(), SaveRoundData::fromForm([...$data, 'event_id' => $record->event_id], $record->id));
+                            } catch (ProblemException $problemException) {
+                                $this->haltWith($problemException);
+                            }
 
-                        return $record->refresh();
-                    }),
-                DeleteAction::make()
-                    ->using(function (Round $record, DeleteRoundAction $deleteRound): bool {
-                        try {
-                            $deleteRound->execute(PanelActor::current(), $record->id);
-                        } catch (ProblemException $problemException) {
-                            ProblemNotification::make($problemException)->send();
+                            return $record->refresh();
+                        }),
+                    DeleteAction::make()
+                        ->using(function (Round $record, DeleteRoundAction $deleteRound): bool {
+                            try {
+                                $deleteRound->execute(PanelActor::current(), $record->id);
+                            } catch (ProblemException $problemException) {
+                                ProblemNotification::make($problemException)->send();
 
-                            return false;
-                        }
+                                return false;
+                            }
 
-                        return true;
-                    }),
+                            return true;
+                        }),
+                ]),
             ]);
     }
 }
