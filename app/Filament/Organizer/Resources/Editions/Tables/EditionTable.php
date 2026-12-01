@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Organizer\Resources\Editions\Tables;
 
 use App\Features\Editions\Models\Edition;
+use App\Filament\Components\Actions\RowActionGroup;
 use App\Filament\Organizer\Resources\Editions\EditionResource;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
@@ -32,9 +33,11 @@ final class EditionTable
                     ->visible(fn (): bool => EditionResource::canCreate()),
             ])
             ->recordActions([
-                EditAction::make(),
-                EditionResource::makeActivateAction(),
-                EditionResource::makeCloseAction(),
+                RowActionGroup::make([
+                    EditAction::make(),
+                    EditionResource::makeActivateAction(),
+                    EditionResource::makeCloseAction(),
+                ]),
             ]);
     }
 }
