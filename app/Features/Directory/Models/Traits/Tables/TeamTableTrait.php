@@ -39,12 +39,14 @@ trait TeamTableTrait
             ColorColumn::make('color_text')
                 ->label('Text colour')
                 ->tooltip(fn (Team $record): string => $record->color_text)
-                ->toggleable(),
+                ->toggleable()
+                ->visibleFrom('md'),
             ColorColumn::make('color_outline')
                 ->label('Outline')
                 ->placeholder('None')
                 ->tooltip(fn (Team $record): ?string => $record->color_outline)
-                ->toggleable(),
+                ->toggleable()
+                ->visibleFrom('md'),
             TextColumn::make('updated_at')
                 ->label('Updated')
                 ->dateTime('d M Y, h:i A', 'Asia/Manila')

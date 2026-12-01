@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Organizer\Resources\Teams\Tables;
 
 use App\Features\Directory\Models\Team;
+use App\Filament\Components\Actions\RowActionGroup;
 use App\Filament\Organizer\Resources\Teams\TeamResource;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
@@ -31,8 +32,10 @@ final class TeamTable
                     ->visible(fn (): bool => TeamResource::canCreate()),
             ])
             ->recordActions([
-                EditAction::make(),
-                TeamResource::makeDeleteAction(),
+                RowActionGroup::make([
+                    EditAction::make(),
+                    TeamResource::makeDeleteAction(),
+                ]),
             ]);
     }
 }
