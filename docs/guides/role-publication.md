@@ -16,10 +16,13 @@ Sign in at `/publication` with the email and password JPG gave you. Leave **Reme
 |---|---|---|
 | Results | **Live feed** | Every result with its place on the path Sent, Verified, Released. **Copy summary** gives you text ready to paste |
 | Results | **Standings** | Official standings, and projected standings that include unverified results (clearly labelled) |
+| Results | **Day points** | The points each department earned on one event day, the running total, the rank and its change since the day before, with the projected day points beside them. A status says **Final**, **Provisional** (with the events still open) or **No scored events**. **Copy for posting** and **Export** |
 | Verification | **COA activity** | What COA has approved, corrected or rejected |
 | Events | **Events** | Read only, with a **Rounds** tab and a **Bracket** button |
 | Judging | **Judging progress** | Which judges have locked, read only |
-| | **Dashboard** (`/publication/dashboard`) | Release status, upcoming releases, a standings preview and recent results |
+| | **Dashboard** (`/publication/dashboard`) | Release status, upcoming releases, a standings preview, recent results and **Today's points** |
+
+Tables show the main columns only. More columns are under the column button at the top right of a table, and on a phone fewer columns show. When a row has two or more actions they sit in one **Actions** menu (the three dots), with delete or other destructive actions last.
 
 ## Exporting a table
 
@@ -33,6 +36,17 @@ Most tables have an **Export** button at the top right. Choose CSV, Excel or PDF
 - A result marked **Not published** in the **Publication** column was verified but held back by the tabulator. Do not post it. Its copied summary ends with "Not for publication."
 - When COA reopens and corrects a result, the public page shows a **Corrected** tag. Post the correction the same way.
 - When the **Release status** shows **Public standings: Hidden**, SSG is keeping the standings for the final reveal. Do not post the standings or who leads until they are revealed. The status shows the reveal time when SSG set one.
+
+## Posting the day's points
+
+1. Open **Day points** under **Results**. It opens on today.
+2. Wait until the status says **Final**. While it says **Provisional**, it lists the events still open; do not post yet.
+3. Choose **Copy for posting**, then **Copy text**, and paste it into your post. It reads, for example, "1. CEAT Orange Foxes: +18.0 today, 18.0 total".
+4. Need a file? **Export** gives CSV, Excel or PDF.
+
+An event counts on the day of its last scheduled round, not the day its result was released, so the public race chart can put a late result on the next day. A rank on this page ignores the tie-break rules; for the order of tied departments, use **Standings**. If COA reopens an event after you posted, its day turns Provisional again; post a correction once it is Final.
+
+If SSG scheduled the end-of-day curtain, the public standings hide by themselves once the day is Final or at the set time. The curtain can show a link to your official results page. Do not post the standings while the release status says **Hidden**.
 
 ## Pageants and private events
 
@@ -71,4 +85,4 @@ The commands show only what the public page shows. An alert that a result is app
 
 A 15-minute walkthrough on the rehearsal edition, which uses fake data and is never public.
 
-Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md) (D51), [14-public-ranking.md](../14-public-ranking.md), [16-ux-and-ui.md](../16-ux-and-ui.md), [24-training-and-handover.md](../24-training-and-handover.md), [13-notifications.md](../13-notifications.md) (Telegram), D8, OI-16, D117, D118, D155.
+Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md) (D51), [14-public-ranking.md](../14-public-ranking.md), [16-ux-and-ui.md](../16-ux-and-ui.md), [24-training-and-handover.md](../24-training-and-handover.md), [13-notifications.md](../13-notifications.md) (Telegram), D8, OI-16, D117, D118, D155, D174 to D181, OI-269, OI-271, OI-272.
