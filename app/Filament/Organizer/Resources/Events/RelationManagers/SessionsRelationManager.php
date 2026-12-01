@@ -11,6 +11,7 @@ use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\DTOs\SaveSessionData;
 use App\Features\Events\Models\Event;
 use App\Features\Events\Models\EventSession;
+use App\Filament\Components\Actions\RowActionGroup;
 use App\Filament\Components\Concerns\PanelActor;
 use App\Filament\Components\Notification\EventActionFeedback;
 use App\Filament\Components\Support\DisplayTimezone;
@@ -121,7 +122,8 @@ final class SessionsRelationManager extends RelationManager
                 TextColumn::make('ends_at')
                     ->label('Ends')
                     ->dateTime('H:i', DisplayTimezone::name())
-                    ->placeholder('Not set'),
+                    ->placeholder('Not set')
+                    ->visibleFrom('md'),
                 TextColumn::make('venue_id')
                     ->label('Venue')
                     ->icon(Heroicon::OutlinedMapPin)
@@ -133,7 +135,8 @@ final class SessionsRelationManager extends RelationManager
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('day_number')
                     ->label('Day')
-                    ->toggleable(),
+                    ->toggleable()
+                    ->visibleFrom('md'),
             ])
             ->defaultSort('starts_at')
             ->emptyStateHeading('No sessions scheduled')
@@ -156,35 +159,37 @@ final class SessionsRelationManager extends RelationManager
                     }),
             ])
             ->recordActions([
-                EditAction::make()
-                    ->mutateRecordDataUsing(function (array $data, EventSession $record): array {
-                        $data['entry_ids'] = $record->entries()->pluck('event_entries.id')->all();
+                RowActionGroup::make([
+                    EditAction::make()
+                        ->mutateRecordDataUsing(function (array $data, EventSession $record): array {
+                            $data['entry_ids'] = $record->entries()->pluck('event_entries.id')->all();
 
-                        return $data;
-                    })
-                    ->using(function (EventSession $record, array $data, SaveSessionAction $saveSession): Model {
-                        /** @var array<string, mixed> $data */
-                        try {
-                            $saveSession->execute(
-                                PanelActor::current(),
-                                SaveSessionData::fromForm($data, $record->event_id, $record->id),
-                            );
-                        } catch (ProblemException $problemException) {
-                            EventActionFeedback::halt($problemException);
-                        }
+                            return $data;
+                        })
+                        ->using(function (EventSession $record, array $data, SaveSessionAction $saveSession): Model {
+                            /** @var array<string, mixed> $data */
+                            try {
+                                $saveSession->execute(
+                                    PanelActor::current(),
+                                    SaveSessionData::fromForm($data, $record->event_id, $record->id),
+                                );
+                            } catch (ProblemException $problemException) {
+                                EventActionFeedback::halt($problemException);
+                            }
 
-                        return $record->refresh();
-                    }),
-                DeleteAction::make()
-                    ->using(function (EventSession $record, DeleteSessionAction $deleteSession): bool {
-                        try {
-                            $deleteSession->execute(PanelActor::current(), $record->id);
-                        } catch (ProblemException $problemException) {
-                            EventActionFeedback::halt($problemException);
-                        }
+                            return $record->refresh();
+                        }),
+                    DeleteAction::make()
+                        ->using(function (EventSession $record, DeleteSessionAction $deleteSession): bool {
+                            try {
+                                $deleteSession->execute(PanelActor::current(), $record->id);
+                            } catch (ProblemException $problemException) {
+                                EventActionFeedback::halt($problemException);
+                            }
 
-                        return true;
-                    }),
+                            return true;
+                        }),
+                ]),
             ]);
     }
 
