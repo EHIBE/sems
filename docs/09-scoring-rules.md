@@ -5,9 +5,9 @@
 | Topic | How results become points and standings, deterministically |
 | Answers | How a rank becomes points. What ties, forfeits and rounds do. How standings and tie-breaks work. How corrections propagate. What the pure engines take and return |
 | Owns IDs | Worked examples `EX-A` to `EX-I`. Requirements are `FR-SCR-*` in [02-functional-requirements.md](02-functional-requirements.md) |
-| Decisions | D9 to D14, D28, D29, D51, D79 to D83, D89 to D91, D133, D135, D136, D148 to D154 in [26-decisions.md](26-decisions.md) |
+| Decisions | D9 to D14, D28, D29, D51, D79 to D83, D89 to D91, D133, D135, D136, D148 to D154, D174 to D176 in [26-decisions.md](26-decisions.md) |
 | Related | [10-judging-rules.md](10-judging-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [07-data-model.md](07-data-model.md), [14-public-ranking.md](14-public-ranking.md) |
-| Status | **No point values are defined** (D13, OI-07). Numbers below are illustrative. Checked against the engines 2026-11-02, recalculation triggers 2026-11-03 (SEMS-19), the `squad_name` trigger field 2026-11-09 (SEMS-33), deductions and adjusted points 2026-11-15 (SEMS-51, D79 to D83), additions 2026-11-18 (SEMS-52, D89 to D91), match rounds and sides 2026-11-28 (SEMS-67, D133, D135, D136), competition formats, generated brackets, placings and the league table 2026-11-30 (SEMS-70, D148 to D154). The percentage method and its formula are ASSUMED (A17 to A20, OI-99). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19), R (SEMS-33) and AP (SEMS-70) |
+| Status | **No point values are defined** (D13, OI-07). Numbers below are illustrative. Day points added 2026-12-01 (SEMS-73, D174 to D176). Checked against the engines 2026-11-02, recalculation triggers 2026-11-03 (SEMS-19), the `squad_name` trigger field 2026-11-09 (SEMS-33), deductions and adjusted points 2026-11-15 (SEMS-51, D79 to D83), additions 2026-11-18 (SEMS-52, D89 to D91), match rounds and sides 2026-11-28 (SEMS-67, D133, D135, D136), competition formats, generated brackets, placings and the league table 2026-11-30 (SEMS-70, D148 to D154). The percentage method and its formula are ASSUMED (A17 to A20, OI-99). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19), R (SEMS-33) and AP (SEMS-70) |
 
 ## Concepts
 
@@ -261,6 +261,25 @@ COA records additions on the Additions page (FR-SCR-023, FR-SCR-024, D87 to D92)
 | Views | Projected and Official apply every active addition at once. Released applies them from the next release run (OI-190). Removed additions are never applied |
 | Public history | Each released addition counts on its awarded Manila day ([14-public-ranking.md](14-public-ranking.md)) |
 | Award winners (SEMS-69) | The winner of an award with points is one addition linked to it, with the award's title, event and preset points and the Manila day of assignment held inside the edition dates. It follows every rule above. A 0-point award adds nothing. The engine knows no award (D142, D144) |
+
+### Day points (SEMS-73)
+
+Staff see how many points each team earned on each event day (FR-RPT-007, D174 to D176). Nothing is stored: `EloquentDayPointsQuery` reads the stored Official and Projected snapshots, the scored events and their spans, and the pure engine `ComputeDayPoints` splits them by day.
+
+| Rule | Behaviour |
+|---|---|
+| Day of an event | The Manila day of its last scheduled round or session end, the latest `coalesce(ends_at, starts_at)` over its rounds and sessions (`EventSpanData::lastEndsAt`). A round without an end closes its day on its start (OI-270) |
+| Day of an addition | Its awarded Manila day, as in the public history |
+| Deductions | On their event's lines, so they count on the event's day |
+| Unscheduled event | No round or session time: it counts on no day and is listed under "Events without a schedule" |
+| Days listed | Every date with a scheduled scored event or an addition, labelled "Day N · Mon 14 Dec" (N is the largest `day_number` of that date's events, else the date only). Default: today if listed, else the latest past day, else the first day; a day outside the edition falls back to the default |
+| Running total | The sum of the day points of every day up to and including the day. The sum of all days equals the current total when every scored event is scheduled |
+| Rank | By running total, standard competition ranking (ties share a rank). Tie-break rules are not applied; the Standings page is the authority (OI-272) |
+| Change | Rank against the end of the previous day; none on the first day |
+| Projected | Day points from the Projected snapshot beside the official ones, labelled |
+| Final | Every scored event of the day has an official final ranking and its last round has ended. "Final as of" is the later of the official snapshot time and the last round end. A reopened event returns its day to Provisional. A day with only additions is "No scored events" (D175) |
+| `percentage` | No day points: "This edition ranks teams by percentage" |
+| Public history | Unchanged: `history[]` groups by release day (D95), so a late release can sit on another day than in the day report (OI-269) |
 
 ### Percentage method
 
