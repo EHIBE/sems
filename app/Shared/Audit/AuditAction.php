@@ -61,6 +61,7 @@ enum AuditAction: string
     case StandingsHidden = 'standings.hidden';
     case StandingsCurtainUpdated = 'standings.curtain_updated';
     case StandingsRevealed = 'standings.revealed';
+    case CurtainScheduleUpdated = 'standings.curtain_schedule_updated';
     case SlideshowUpdated = 'slideshow.updated';
     case TieDecided = 'tie.decided';
     case DeliberationStarted = 'deliberation.started';
