@@ -6,6 +6,7 @@ namespace App\Features\Events\Actions;
 
 use App\Features\Editions\Support\WeightFormat;
 use App\Features\Events\Contracts\EventResultGuard;
+use App\Features\Events\Contracts\JudgeScoreGuard;
 use App\Features\Events\DTOs\SaveSegmentsData;
 use App\Features\Events\DTOs\SegmentInputData;
 use App\Features\Events\Enums\CompetitionFormat;
@@ -39,6 +40,7 @@ final readonly class SaveSegmentsAction
         private ConnectionInterface $database,
         private AuditRecorder $audit,
         private EventResultGuard $results,
+        private JudgeScoreGuard $judgeScores,
         private SegmentRules $rules,
         private Dispatcher $dispatcher,
         private Clock $clock,
@@ -92,7 +94,7 @@ final readonly class SaveSegmentsAction
             $model = $segment->id === null ? $this->create($pageant, $segment) : $this->update($pageant, $existing->get($segment->id), $segment);
             $kept[$model->id] = $sequence;
 
-            if ($segment->id === null) {
+            if ($model->is_judged && ($segment->id === null || $model->wasChanged('is_judged'))) {
                 $created[] = new JudgedEventSaved($model->edition_id, $model->id, $model->name);
             }
         }
@@ -146,7 +148,8 @@ final readonly class SaveSegmentsAction
             $wanted,
             fn (SegmentInputData $segment): bool => $segment->id !== null
                 && $this->rules->label($pageant, $existing->get($segment->id) ?? new Event) === $segment->label
-                && $existing->get($segment->id)?->segmentWeightHundredths() === $segment->weightHundredths,
+                && $existing->get($segment->id)?->segmentWeightHundredths() === $segment->weightHundredths
+                && $existing->get($segment->id)->is_judged === $segment->isJudged,
         );
 
         if (! $unchanged) {
@@ -178,7 +181,7 @@ final readonly class SaveSegmentsAction
             'scoring_format' => ScoringFormat::Rubric,
             'competition_format' => CompetitionFormat::FinalRankingOnly,
             'is_scored' => true,
-            'is_judged' => true,
+            'is_judged' => $segment->isJudged,
             'is_pageant' => false,
             'parent_event_id' => $pageant->id,
             'segment_weight' => WeightFormat::toDecimal($segment->weightHundredths),
@@ -205,7 +208,12 @@ final readonly class SaveSegmentsAction
         $model->fill([
             'name' => $this->rules->name($pageant, $segment->label),
             'segment_weight' => WeightFormat::toDecimal($segment->weightHundredths),
+            'is_judged' => $segment->isJudged,
         ]);
+
+        if ($model->isDirty('is_judged') && ($this->results->hasResults($model->id) || $this->judgeScores->hasJudgeScores($model->id))) {
+            throw EventHasResultsException::forJudgedFlag($model->id);
+        }
 
         if ($model->isDirty()) {
             $model->save();
@@ -247,14 +255,15 @@ final readonly class SaveSegmentsAction
 
     /**
      * @param  iterable<Event>  $segments
-     * @return list<array{label: string, weight: string}>
+     * @return list<array{label: string, weight: string, judged?: false}>
      */
     private function describe(Event $pageant, iterable $segments): array
     {
         $described = [];
 
         foreach ($segments as $segment) {
-            $described[] = ['label' => $this->rules->label($pageant, $segment), 'weight' => WeightFormat::toDecimal($segment->segmentWeightHundredths() ?? 0)];
+            $row = ['label' => $this->rules->label($pageant, $segment), 'weight' => WeightFormat::toDecimal($segment->segmentWeightHundredths() ?? 0)];
+            $described[] = $segment->is_judged ? $row : [...$row, 'judged' => false];
         }
 
         return $described;

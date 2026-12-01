@@ -10,5 +10,6 @@ final readonly class SegmentInputData
         public ?int $id,
         public string $label,
         public int $weightHundredths,
+        public bool $isJudged = true,
     ) {}
 }

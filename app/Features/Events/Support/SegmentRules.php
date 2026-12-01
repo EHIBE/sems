@@ -35,7 +35,7 @@ final readonly class SegmentRules
             $this->assertWeight($segment->weightHundredths);
             $labels[mb_strtolower($label)] = true;
             $total += $segment->weightHundredths;
-            $normalized[] = new SegmentInputData($segment->id, $label, $segment->weightHundredths);
+            $normalized[] = new SegmentInputData($segment->id, $label, $segment->weightHundredths, $segment->isJudged);
         }
 
         if ($total !== WeightFormat::TOTAL_HUNDREDTHS) {
@@ -63,8 +63,8 @@ final readonly class SegmentRules
             throw InvalidSegmentException::field('is_pageant', 'A segment cannot be a pageant. Segments go one level deep.');
         }
 
-        if ($event->isSegment() && (! $event->is_judged || ! $event->is_scored)) {
-            throw InvalidSegmentException::field('is_judged', 'A segment is judged and scored, so its score can count toward its pageant.');
+        if ($event->isSegment() && ! $event->is_scored) {
+            throw InvalidSegmentException::field('is_scored', 'A segment is scored, so its score can count toward its pageant.');
         }
 
         if (! $event->is_pageant) {

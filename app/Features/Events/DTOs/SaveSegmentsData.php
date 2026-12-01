@@ -39,6 +39,7 @@ final readonly class SaveSegmentsData
                 label: is_string($label) ? $label : '',
                 weightHundredths: WeightFormat::parse(Arr::get($row, 'weight'))
                     ?? throw InvalidSegmentException::field('segments', 'Each segment weight must be a number from 0.01 to 100 with at most two decimals.'),
+                isJudged: Arr::get($row, 'is_judged', true) !== false,
             );
         }
 
