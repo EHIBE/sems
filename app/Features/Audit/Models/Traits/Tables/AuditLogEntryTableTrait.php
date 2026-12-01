@@ -56,7 +56,8 @@ trait AuditLogEntryTableTrait
                 ->formatStateUsing(static fn (ActorKind $state): string => AuditLogLabels::actorKind($state))
                 ->color(static fn (ActorKind $state): string => AuditLogLabels::actorKindColor($state))
                 ->icon(static fn (ActorKind $state): Heroicon => AuditLogLabels::actorKindIcon($state))
-                ->sortable(),
+                ->sortable()
+                ->toggleable(isToggledHiddenByDefault: true),
             TextColumn::make('actor')
                 ->label('Actor')
                 ->weight(FontWeight::Bold)
@@ -67,25 +68,29 @@ trait AuditLogEntryTableTrait
                 ->formatStateUsing(static fn (AuditLogEntry $record): ?string => AuditLogLabels::subject($record))
                 ->description(static fn (AuditLogEntry $record): ?string => $record->subject_type instanceof AuditSubject ? AuditLogLabels::subjectType($record->subject_type) : null)
                 ->placeholder('-')
-                ->sortable(),
+                ->sortable()
+                ->visibleFrom('md'),
             TextColumn::make('edition_id')
                 ->label('Edition')
                 ->icon(Heroicon::OutlinedFlag)
                 ->formatStateUsing(static fn (AuditLogEntry $record): ?string => AuditLogLabels::edition($record))
                 ->placeholder('-')
                 ->toggleable()
-                ->sortable(),
+                ->sortable()
+                ->visibleFrom('md'),
             TextColumn::make('reason')
                 ->limit(self::REASON_PREVIEW_LENGTH)
                 ->tooltip(static fn (AuditLogEntry $record): ?string => self::reasonTooltip($record))
                 ->placeholder('-')
                 ->wrap()
-                ->toggleable(),
+                ->toggleable()
+                ->visibleFrom('md'),
             TextColumn::make('ip')
                 ->label('IP address')
                 ->icon(Heroicon::OutlinedGlobeAlt)
                 ->placeholder('-')
-                ->toggleable(),
+                ->toggleable()
+                ->visibleFrom('md'),
         ];
     }
 
