@@ -101,12 +101,14 @@ abstract class VerificationActivityPageBase extends Page implements HasTable
                     ->label('By')
                     ->icon(Heroicon::OutlinedUserCircle)
                     ->iconColor('gray')
-                    ->toggleable(),
+                    ->toggleable()
+                    ->visibleFrom('md'),
                 TextColumn::make('detail')
                     ->label('Reason or note')
                     ->placeholder('No reason or note')
                     ->wrap()
-                    ->toggleable(),
+                    ->toggleable()
+                    ->visibleFrom('md'),
             ])
             ->filters([
                 SelectFilter::make('kind')

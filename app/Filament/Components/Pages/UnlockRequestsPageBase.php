@@ -9,6 +9,7 @@ use App\Features\Judging\Enums\UnlockRequestStatus;
 use App\Features\Judging\Models\UnlockRequest;
 use App\Features\Judging\Support\DisplayTime;
 use App\Features\Judging\Support\UnlockRequestBoard;
+use App\Filament\Components\Actions\RowActionGroup;
 use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Shared\Authorization\Actor;
 use App\Shared\Settings\BrandingLabel;
@@ -100,7 +101,8 @@ abstract class UnlockRequestsPageBase extends Page implements HasTable
                 TextColumn::make('requested_at')
                     ->label('Requested')
                     ->icon(Heroicon::OutlinedClock)
-                    ->iconColor('gray'),
+                    ->iconColor('gray')
+                    ->visibleFrom('md'),
                 TextColumn::make('event')
                     ->label('Event')
                     ->weight(FontWeight::Bold)
@@ -113,8 +115,10 @@ abstract class UnlockRequestsPageBase extends Page implements HasTable
                     ->label('Requested by')
                     ->icon(Heroicon::OutlinedUserCircle)
                     ->iconColor('gray')
-                    ->toggleable(),
-                TextColumn::make('reason')->label('Reason')->wrap(),
+                    ->toggleable()
+                    ->visibleFrom('md'),
+                TextColumn::make('reason')->label('Reason')->wrap()
+                    ->visibleFrom('md'),
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
@@ -124,9 +128,9 @@ abstract class UnlockRequestsPageBase extends Page implements HasTable
                     ->label('Answer')
                     ->wrap()
                     ->placeholder('Not answered')
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
-            ->recordActions($this->answerActions())
+            ->recordActions(RowActionGroup::wrap($this->answerActions()))
             ->paginated([25, 50, 100])
             ->defaultPaginationPageOption(25)
             ->poll('30s')

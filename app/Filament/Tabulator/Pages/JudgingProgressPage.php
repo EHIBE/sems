@@ -34,7 +34,7 @@ final class JudgingProgressPage extends JudgingProgressPageBase
      */
     protected function extraRecordActions(): array
     {
-        return [$this->unlockRoundAction(), $this->enterTallyAction()];
+        return [$this->enterTallyAction(), $this->unlockRoundAction()];
     }
 
     private function unlockRoundAction(): Action
