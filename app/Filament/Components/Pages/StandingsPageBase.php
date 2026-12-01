@@ -137,8 +137,7 @@ abstract class StandingsPageBase extends Page implements HasTable
                     ->label('Rank')
                     ->badge()
                     ->icon(fn (mixed $record): ?Heroicon => $this->rankOf($record) === 1 ? Heroicon::OutlinedTrophy : null)
-                    ->color(fn (mixed $record): string => $this->rankOf($record) === 1 ? 'success' : 'gray')
-                    ->visibleFrom('md'),
+                    ->color(fn (mixed $record): string => $this->rankOf($record) === 1 ? 'success' : 'gray'),
                 TextColumn::make('team')
                     ->label('Team')
                     ->weight(FontWeight::Bold)
@@ -170,7 +169,8 @@ abstract class StandingsPageBase extends Page implements HasTable
                     ->placeholder('-')
                     ->icon(fn (mixed $record): ?Heroicon => is_array($record) && ($record['status'] ?? null) !== null ? Heroicon::OutlinedScale : null)
                     ->color('warning')
-                    ->tooltip('Tied teams wait for a '.BrandingLabel::tabulator().' tie decision'),
+                    ->tooltip('Tied teams wait for a '.BrandingLabel::tabulator().' tie decision')
+                    ->visibleFrom('md'),
             ])
             ->recordActions([$this->breakdownAction()])
             ->paginated(false)
