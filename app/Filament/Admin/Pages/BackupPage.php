@@ -124,7 +124,8 @@ final class BackupPage extends Page implements HasTable
                 TextColumn::make('count')
                     ->label('Backups kept')
                     ->suffix(' archives')
-                    ->toggleable(),
+                    ->toggleable()
+                    ->visibleFrom('md'),
             ])
             ->heading('Backup disks')
             ->description('Every disk the backups are written to, with its newest archive and how many are kept.')

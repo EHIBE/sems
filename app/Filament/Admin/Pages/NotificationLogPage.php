@@ -100,7 +100,8 @@ final class NotificationLogPage extends Page implements HasTable
                 TextColumn::make('channel')
                     ->label('Channel')
                     ->badge()
-                    ->sortable(),
+                    ->sortable()
+                    ->visibleFrom('md'),
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
@@ -111,19 +112,20 @@ final class NotificationLogPage extends Page implements HasTable
                     ->formatStateUsing(static fn (mixed $state): string => is_int($state) ? ($editionNames[$state] ?? '#'.$state) : '-')
                     ->description(static fn (NotificationLogEntry $record): ?string => $record->edition_id !== null && ($rehearsals[$record->edition_id] ?? false) ? 'Rehearsal edition' : null)
                     ->toggleable()
-                    ->sortable(),
+                    ->sortable()
+                    ->visibleFrom('md'),
                 TextColumn::make('recipient_type')
                     ->label('Recipient')
                     ->icon(Heroicon::OutlinedUser)
                     ->formatStateUsing(static fn (NotificationLogEntry $record): string => $record->recipient_id === null
                         ? $record->recipient_type
                         : $record->recipient_type.' #'.$record->recipient_id)
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('attempts')
                     ->label('Attempts')
                     ->numeric()
                     ->tooltip('How many times the delivery was tried')
-                    ->toggleable()
+                    ->toggleable(isToggledHiddenByDefault: true)
                     ->sortable(),
                 TextColumn::make('subject_id')
                     ->label('Subject id')
@@ -138,7 +140,8 @@ final class NotificationLogPage extends Page implements HasTable
                     ->tooltip(static fn (NotificationLogEntry $record): ?string => $record->error !== null && mb_strlen($record->error) > self::ERROR_PREVIEW_LENGTH ? $record->error : null)
                     ->placeholder('-')
                     ->wrap()
-                    ->toggleable(),
+                    ->toggleable()
+                    ->visibleFrom('md'),
             ])
             ->filters(NotificationLogFilters::all($editionNames), layout: FiltersLayout::AboveContentCollapsible)
             ->filtersFormColumns(3)
