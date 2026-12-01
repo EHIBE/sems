@@ -9,6 +9,7 @@ use App\Filament\Admin\Resources\Users\UserResource;
 use App\Filament\Components\Actions\DeactivateAccountTableAction;
 use App\Filament\Components\Actions\ReactivateAccountTableAction;
 use App\Filament\Components\Actions\ResetPasswordTableAction;
+use App\Filament\Components\Actions\RowActionGroup;
 use App\Filament\Components\Actions\ViewAsTableAction;
 use App\Shared\Settings\BrandingLabel;
 use Filament\Actions\Action;
@@ -37,12 +38,14 @@ final class UserTable
                     ->visible(fn (): bool => UserResource::canCreate()),
             ])
             ->recordActions([
-                EditAction::make(),
-                ViewAsTableAction::make(),
-                DeactivateAccountTableAction::make(),
-                ReactivateAccountTableAction::make(),
-                ResetPasswordTableAction::make(),
-                ResetPasswordTableAction::showCredential(),
+                RowActionGroup::make([
+                    EditAction::make(),
+                    ViewAsTableAction::make(),
+                    ReactivateAccountTableAction::make(),
+                    ResetPasswordTableAction::make(),
+                    ResetPasswordTableAction::showCredential(),
+                    DeactivateAccountTableAction::make(),
+                ]),
             ]);
     }
 }
