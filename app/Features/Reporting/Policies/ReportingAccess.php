@@ -30,7 +30,7 @@ final readonly class ReportingAccess
     {
         return match ($kind) {
             ReportKind::AuditLog, ReportKind::Additions => [Role::Tabulator],
-            ReportKind::Standings, ReportKind::ResultFeed => [Role::Organizer, Role::Tabulator, Role::Publication],
+            ReportKind::Standings, ReportKind::DayPoints, ReportKind::ResultFeed => [Role::Organizer, Role::Tabulator, Role::Publication],
             ReportKind::ConsolidationBoard,
             ReportKind::JudgingProgress,
             ReportKind::ResultSheet,
