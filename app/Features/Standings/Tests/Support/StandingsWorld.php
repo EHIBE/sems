@@ -26,6 +26,7 @@ use App\Shared\Authorization\ActorData;
 use Carbon\CarbonImmutable;
 use Database\Factories\EditionFactory;
 use Database\Factories\EventFactory;
+use Database\Factories\RoundFactory;
 use Database\Factories\TeamFactory;
 
 final readonly class StandingsWorld
@@ -85,6 +86,20 @@ final readonly class StandingsWorld
         $world->submit(self::CHESS, [Scene::BC => 1, Scene::CEAT => 2, Scene::CEAS => 3, Scene::SHS => 4, Scene::CHS => EntryStatus::Forfeit]);
 
         resolve(RecomputeStandingsAction::class)->execute(ActorData::system(), $world->editionId);
+
+        return $world;
+    }
+
+    public static function forDayPoints(): self
+    {
+        FrozenClock::at('2026-12-14 12:00:00');
+        $world = self::forPages();
+
+        foreach ([self::BASKETBALL => '2026-12-14 02:00:00', self::VOLLEYBALL => '2026-12-14 04:00:00', self::CHESS => '2026-12-15 02:00:00'] as $eventId => $endsAt) {
+            EventFactory::new()->forEdition($world->editionId)->createOne(['id' => $eventId]);
+            $end = CarbonImmutable::parse($endsAt, 'UTC');
+            RoundFactory::new()->forEvent($eventId)->scheduled($end->subHour(), $end, $eventId === self::CHESS ? '2' : '1')->createOne();
+        }
 
         return $world;
     }
