@@ -615,6 +615,7 @@ final class AccessMatrix
     {
         $allowed = [
             'standings' => ['organizer', 'tabulator', 'publication'],
+            'day-points' => ['organizer', 'tabulator', 'publication'],
             'result-feed' => ['organizer', 'tabulator', 'publication'],
             'consolidation-board' => ['organizer', 'tabulator'],
             'judging-progress' => ['organizer', 'tabulator'],
