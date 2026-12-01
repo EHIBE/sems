@@ -59,5 +59,29 @@ const countdown = computed(() =>
             >, Manila time.
             <span class="pub-curtain-count">{{ countdown }}</span>
         </p>
+        <a
+            v-if="curtain.follow_url !== undefined"
+            class="pub-curtain-follow"
+            :href="curtain.follow_url"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-follow
+        >
+            See the official results on The Voice Publication
+            <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+            >
+                <path d="M7 17 17 7M8 7h9v9" />
+            </svg>
+            <span class="sr-only">(opens in a new tab)</span>
+        </a>
     </div>
 </template>

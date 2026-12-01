@@ -105,6 +105,22 @@ describe('parseSnapshot with a curtain', () => {
         expect(parseSnapshot(document({ curtain: value }))).toBeNull();
     });
 
+    it('keeps a follow link only when it is https to an allowed Facebook host', () => {
+        const linkOf = (url: string): string | undefined =>
+            parseSnapshot(
+                document({ curtain: { ...CURTAIN, follow_url: url } }),
+            )?.curtain?.follow_url;
+
+        expect(linkOf('https://fb.me/tvp')).toBe('https://fb.me/tvp');
+        expect(linkOf('javascript:alert(1)')).toBeUndefined();
+        expect(linkOf('http://www.facebook.com/tvp')).toBeUndefined();
+        expect(linkOf('https://facebook.com.evil.test/')).toBeUndefined();
+        expect(linkOf('https://user@www.facebook.com/')).toBeUndefined();
+        expect(parseSnapshot(document({ curtain: CURTAIN }))?.curtain).toEqual(
+            CURTAIN,
+        );
+    });
+
     it('takes a hiding and a reveal as newer versions', () => {
         const shown = snapshotFixture();
         const hidden = snapshotFixture({
@@ -174,6 +190,35 @@ describe('the curtain on the page', () => {
         );
 
         expect(markup).toContain('Revealing shortly');
+    });
+
+    it('links to the official results in a new tab without an opener', async () => {
+        const markup = await page(
+            snapshotFixture({
+                standings: [],
+                curtain: {
+                    ...CURTAIN,
+                    follow_url: 'https://www.facebook.com/thevoicepublication',
+                },
+            }),
+        );
+
+        expect(markup).toContain(
+            'See the official results on The Voice Publication',
+        );
+        expect(markup).toContain(
+            'href="https://www.facebook.com/thevoicepublication"',
+        );
+        expect(markup).toContain('target="_blank"');
+        expect(markup).toContain('rel="noopener noreferrer"');
+    });
+
+    it('shows no link when the curtain has none', async () => {
+        const markup = await page(
+            snapshotFixture({ standings: [], curtain: CURTAIN }),
+        );
+
+        expect(markup).not.toContain('data-follow');
     });
 
     it('escapes a headline and a message that look like HTML', async () => {
