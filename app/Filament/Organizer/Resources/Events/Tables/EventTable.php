@@ -6,6 +6,7 @@ namespace App\Filament\Organizer\Resources\Events\Tables;
 
 use App\Features\Events\Models\Event;
 use App\Filament\Components\Actions\BracketLinkAction;
+use App\Filament\Components\Actions\RowActionGroup;
 use App\Filament\Organizer\Resources\Events\EventResource;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
@@ -36,10 +37,12 @@ final class EventTable
                     ->visible(fn (): bool => EventResource::canCreate()),
             ])
             ->recordActions([
-                ViewAction::make(),
-                EditAction::make(),
-                BracketLinkAction::make(),
-                EventResource::makeDeleteAction(),
+                RowActionGroup::make([
+                    ViewAction::make(),
+                    EditAction::make(),
+                    BracketLinkAction::make(),
+                    EventResource::makeDeleteAction(),
+                ]),
             ]);
     }
 }
