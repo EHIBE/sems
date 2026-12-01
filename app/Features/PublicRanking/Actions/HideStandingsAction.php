@@ -7,12 +7,12 @@ namespace App\Features\PublicRanking\Actions;
 use App\Features\Editions\DTOs\EditionData;
 use App\Features\PublicRanking\DTOs\CurtainData;
 use App\Features\PublicRanking\Exceptions\CurtainNotAllowedException;
-use App\Features\PublicRanking\Exceptions\InvalidCurtainException;
 use App\Features\PublicRanking\Exceptions\SnapshotConflictException;
 use App\Features\PublicRanking\Models\Queries\PublicSnapshotLocator;
 use App\Features\PublicRanking\Models\Queries\StandingsCurtainQuery;
 use App\Features\PublicRanking\Models\StandingsCurtain;
 use App\Features\PublicRanking\Policies\PublicRankingAccess;
+use App\Features\PublicRanking\Support\CurtainRules;
 use App\Features\PublicRanking\Support\PublicRankingAuthorizer;
 use App\Features\PublicRanking\Support\SnapshotRepublisher;
 use App\Shared\Audit\AuditAction;
@@ -41,6 +41,7 @@ final readonly class HideStandingsAction
         private AuditRecorder $audit,
         private ConnectionInterface $database,
         private Clock $clock,
+        private CurtainRules $rules,
     ) {}
 
     public function execute(ActorData $actor, CurtainData $curtain): bool
@@ -48,7 +49,7 @@ final readonly class HideStandingsAction
         $this->authorizer->authorizeCurtain($actor);
 
         $now = $this->clock->now();
-        $this->validate($curtain, $now);
+        $this->rules->validate($curtain, $now);
 
         $edition = $this->curtains->publicEdition();
 
@@ -78,6 +79,7 @@ final readonly class HideStandingsAction
             'headline' => $curtain->headline,
             'message' => $curtain->message,
             'reveal_at' => $curtain->revealAt,
+            'follow_url' => $curtain->followUrl,
         ]);
 
         $snapshot = $this->republisher->republish($actor, $edition, $before instanceof CurtainData ? self::UPDATED_REASON : self::HIDDEN_REASON, $now, true);
@@ -93,26 +95,5 @@ final readonly class HideStandingsAction
         ));
 
         return true;
-    }
-
-    private function validate(CurtainData $curtain, CarbonImmutable $now): void
-    {
-        $headlineLength = mb_strlen($curtain->headline);
-
-        if ($curtain->headline !== trim($curtain->headline)
-            || $headlineLength < CurtainData::HEADLINE_MIN_LENGTH
-            || $headlineLength > CurtainData::HEADLINE_MAX_LENGTH
-            || preg_match('/\p{Cc}/u', $curtain->headline) !== 0) {
-            throw InvalidCurtainException::headline();
-        }
-
-        if ($curtain->message !== null
-            && (mb_strlen($curtain->message) > CurtainData::MESSAGE_MAX_LENGTH || preg_match('/[^\P{Cc}\n]/u', $curtain->message) !== 0)) {
-            throw InvalidCurtainException::message();
-        }
-
-        if ($curtain->revealAt instanceof CarbonImmutable && ! $curtain->revealAt->greaterThan($now)) {
-            throw InvalidCurtainException::revealTime();
-        }
     }
 }
