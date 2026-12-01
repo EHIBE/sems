@@ -63,13 +63,19 @@ abstract class SegmentsRelationManagerBase extends RelationManager
         return $table
             ->description(fn (): string => $this->isLocked()
                 ? 'The segments and their weights are locked because a segment result is approved. Request a reopen to change them.'
-                : 'Each segment is judged and approved on its own. Open one to set up its rounds, sessions, judges and entries.')
+                : 'Each segment is scored and approved on its own. Open one to set up its rounds, sessions, judges and entries.')
             ->recordTitleAttribute('name')
             ->columns([
                 TextColumn::make('name')
                     ->label('Segment')
                     ->weight(FontWeight::SemiBold)
                     ->formatStateUsing(fn (string $state, Event $record): string => $rules->label($owner, $record)),
+                TextColumn::make('is_judged')
+                    ->label('Scored by')
+                    ->badge()
+                    ->formatStateUsing(fn (bool $state): string => $state ? 'Judges' : 'COA entry')
+                    ->icon(fn (bool $state): Heroicon => $state ? Heroicon::OutlinedScale : Heroicon::OutlinedPencilSquare)
+                    ->color(fn (bool $state): string => $state ? 'info' : 'gray'),
                 TextColumn::make('segment_weight')
                     ->label('Weight')
                     ->suffix(' %')
