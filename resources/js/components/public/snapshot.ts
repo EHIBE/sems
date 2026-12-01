@@ -344,7 +344,39 @@ function parseCurtain(value: unknown): Curtain | null | undefined {
         return undefined;
     }
 
-    return { mode, headline, message, reveal_at: revealAt };
+    const followUrl = followLink(value.follow_url);
+
+    return followUrl === null
+        ? { mode, headline, message, reveal_at: revealAt }
+        : {
+              mode,
+              headline,
+              message,
+              reveal_at: revealAt,
+              follow_url: followUrl,
+          };
+}
+
+const FOLLOW_HOSTS = ['facebook.com', 'www.facebook.com', 'fb.me'];
+
+function followLink(value: unknown): string | null {
+    if (typeof value !== 'string' || value.length > 255) {
+        return null;
+    }
+
+    try {
+        const url = new URL(value);
+
+        return url.protocol === 'https:' &&
+            FOLLOW_HOSTS.includes(url.hostname) &&
+            url.username === '' &&
+            url.password === '' &&
+            url.port === ''
+            ? url.href
+            : null;
+    } catch {
+        return null;
+    }
 }
 
 export function parseSnapshot(value: unknown): Snapshot | null {
