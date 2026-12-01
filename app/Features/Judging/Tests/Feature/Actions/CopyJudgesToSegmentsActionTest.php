@@ -115,3 +115,17 @@ it('refuses the rank sum method on a segment', function (): void {
 
     expect($exception->problemExtensions())->toBe(['errors' => ['method' => ['A segment uses the average method, because its average score counts toward the pageant.']]]);
 });
+
+it('refuses a segment that is not judged and seats no one', function (): void {
+    [$pageantId, $talent, $final] = pageantWithJudgedSegments();
+    DB::table('events')->where('id', $final)->update(['is_judged' => false]);
+
+    $exception = Thrown::by(
+        fn (): array => resolve(CopyJudgesToSegmentsAction::class)->execute(JudgingWorld::organizer(), new CopyJudgesData($pageantId, seatedJudgeIds(), [$talent, $final])),
+        InvalidJudgingActionException::class,
+    );
+
+    expect($exception->problemExtensions())->toBe(['errors' => ['segment_ids' => ['Choose judged segments only. COA enters the score of a segment that is not judged.']]]);
+
+    expect(JudgeAssignment::query()->whereNull('removed_at')->count())->toBe(2);
+});

@@ -68,6 +68,10 @@ final readonly class CopyJudgesToSegmentsAction
             throw InvalidJudgingActionException::forField('segment_ids', 'Choose one or more segments of this pageant.', self::DETAIL);
         }
 
+        if (array_any($segments, static fn (EventData $segment): bool => ! $segment->isJudged)) {
+            throw InvalidJudgingActionException::forField('segment_ids', 'Choose judged segments only. COA enters the score of a segment that is not judged.', self::DETAIL);
+        }
+
         return $segments;
     }
 
