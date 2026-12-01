@@ -7,7 +7,7 @@
 | Owns IDs | Rules `TST-01` to `TST-13` |
 | Decisions | D21, D24, D37, D51, ADR-16, ADR-19, ADR-32 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [05-feature-map.md](05-feature-map.md), [09-scoring-rules.md](09-scoring-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md) |
-| Status | Matches the hooks, the gate and CI as of 2026-11-01. The SEMS-72 tests were added on 2026-12-01. The SEMS-71 tests were added on 2026-11-30. Every count carries its date. The SEMS-18 tests were added on 2026-11-02, the SEMS-19 tests on 2026-11-03. The SEMS-33 panel test layout, migration tests, TestCase seeding and matrix actors on 2026-11-09. The SEMS-42 query budgets and stress tests on 2026-11-10. The SEMS-45 schedule page tests on 2026-11-12. The SEMS-51 final deliberation tests on 2026-11-15. The SEMS-52 additions tests on 2026-11-18. The SEMS-57 impersonation, wrong-panel and error page tests updated 2026-11-22. The SEMS-60 Telegram tests added 2026-11-25. The SEMS-65 QA fix tests added 2026-11-27. The SEMS-67 round, match and assignment tests added 2026-11-28 (the access matrix is unchanged: no new ability). The SEMS-70 bracket, listener, page and infolist tests added 2026-11-30 (the access matrix is unchanged: no new ability). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18) and O (SEMS-19) |
+| Status | Matches the hooks, the gate and CI as of 2026-11-01. The SEMS-73 tests were added on 2026-12-01 (the access matrix gained `reports.export.day-points`). The SEMS-72 tests were added on 2026-12-01. The SEMS-71 tests were added on 2026-11-30. Every count carries its date. The SEMS-18 tests were added on 2026-11-02, the SEMS-19 tests on 2026-11-03. The SEMS-33 panel test layout, migration tests, TestCase seeding and matrix actors on 2026-11-09. The SEMS-42 query budgets and stress tests on 2026-11-10. The SEMS-45 schedule page tests on 2026-11-12. The SEMS-51 final deliberation tests on 2026-11-15. The SEMS-52 additions tests on 2026-11-18. The SEMS-57 impersonation, wrong-panel and error page tests updated 2026-11-22. The SEMS-60 Telegram tests added 2026-11-25. The SEMS-65 QA fix tests added 2026-11-27. The SEMS-67 round, match and assignment tests added 2026-11-28 (the access matrix is unchanged: no new ability). The SEMS-70 bracket, listener, page and infolist tests added 2026-11-30 (the access matrix is unchanged: no new ability). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18) and O (SEMS-19) |
 
 ## Rules
 
@@ -369,6 +369,22 @@ Rounds, matches and per-round assignment (SEMS-67, D133 to D139):
 | `frontend/packages/api-client/src/schemas/schemas.test.ts`, `frontend/apps/volunteer/src/shared/repository.test.ts`, `src/features/events/{rounds,events.view}.test.ts`, `src/features/results/{match,form.view}.test.ts`, `src/features/outbox/transport.test.ts` | Old and new shapes, fresh and cached; round cards, card order and scopes without the final ranking; the match logic and the match form payload; old queued results still sync |
 
 Not tested: the PWA by hand at 360 px and offline in a browser (OI-235), and editing or resending a match result sent before the update (OI-238).
+
+Day points, end-of-day curtain, resource widgets and tables (SEMS-73, D174 to D182):
+
+| File | Covers |
+|---|---|
+| `app/Features/Standings/Tests/Unit/Engines/ComputeDayPointsTest.php` | The day rule (last round end, additions on their day, deductions on the event day, unscheduled events listed), running total, rank and change, Final, Provisional and No scored events, "Final as of", the default and fallback day, percentage editions |
+| `app/Features/Standings/Tests/Feature/Models/Queries/EloquentDayPointsQueryTest.php` | The read from the stored Official and Projected snapshots and the event spans, and the query budget (at most 4 with a fake catalog) |
+| `app/Filament/Tests/Standings/DayPointsPagesTest.php` | The page in the organizer, tabulator and publication panels and none for others, the day select, the status callout, the columns, Copy for posting and the export |
+| `app/Filament/Components/Widgets/Tests/TodaysPointsWidgetTest.php` | The Today's points widget per panel, its rows, description and link |
+| `app/Features/PublicRanking/Tests/Feature/Actions/CurtainScheduleActionsTest.php` | Saving the schedule (organizer only, the system refused, no write when unchanged, audit), the scheduled hide (system only, at the time and when the day is Final, once a day, no hide over a curtain, none after a reveal, never a rehearsal or closed edition), the follow link rules |
+| `app/Filament/Organizer/Tests/Pages/PublicStandingsPageTest.php` (added) | Schedule the curtain and its callout, the follow link on Hide, and the callout refreshed after each action |
+| `resources/js/components/public/StandingsCurtain.test.ts` (added) | The follow link shown only when valid, new tab with `rel="noopener noreferrer"` and the screen reader text |
+| `app/Filament/Tests/ResourceWidgetsTest.php` | Each resource widget's counts and its visibility per role |
+| `app/Filament/Tests/TableLayoutTest.php` (D181) | Every table: default visible columns within its cap (6, or the OI-274 exceptions), at most one inline row action, groups holding two or more, a grouped destructive action still hidden from a refused role |
+
+Not tested by hand: every SEMS-73 screen in a browser (OI-268).
 
 Deduction reports and tally toggles (SEMS-72, D167 to D173):
 
