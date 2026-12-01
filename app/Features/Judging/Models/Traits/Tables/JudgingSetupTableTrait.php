@@ -38,12 +38,14 @@ trait JudgingSetupTableTrait
                 ->icon(Heroicon::OutlinedAdjustmentsHorizontal)
                 ->iconColor('gray')
                 ->tooltip('Minimum to maximum and the step, in points')
-                ->state(static fn (JudgingSetup $record): string => self::scaleText($record)),
+                ->state(static fn (JudgingSetup $record): string => self::scaleText($record))
+                ->visibleFrom('md'),
             TextColumn::make('criteria_count')
                 ->label('Criteria')
                 ->badge()
                 ->color('gray')
-                ->tooltip('Number of judging criteria'),
+                ->tooltip('Number of judging criteria')
+                ->visibleFrom('md'),
             TextColumn::make('active_judges_count')
                 ->label('Judges')
                 ->badge()

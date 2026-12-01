@@ -11,6 +11,7 @@ use App\Features\Judging\DTOs\JudgeDirectoryRow;
 use App\Features\Judging\Models\JudgingSetup;
 use App\Features\Judging\Support\DisplayTime;
 use App\Features\Judging\Support\JudgeDirectory;
+use App\Filament\Components\Actions\RowActionGroup;
 use App\Filament\Components\Concerns\PanelActor;
 use App\Filament\Components\Infolists\CredentialModal;
 use App\Filament\Components\Labels\JudgeSeatStatus;
@@ -95,7 +96,8 @@ final class JudgeResetToolsPage extends Page implements HasTable
                 TextColumn::make('affiliation')
                     ->label('Affiliation')
                     ->placeholder('None')
-                    ->toggleable(),
+                    ->toggleable()
+                    ->visibleFrom('md'),
                 TextColumn::make('event')
                     ->label('Event')
                     ->icon(Heroicon::OutlinedCalendarDays)
@@ -104,7 +106,8 @@ final class JudgeResetToolsPage extends Page implements HasTable
                     ->label('PIN issued')
                     ->icon(Heroicon::OutlinedKey)
                     ->iconColor('gray')
-                    ->toggleable(),
+                    ->toggleable()
+                    ->visibleFrom('md'),
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
@@ -113,7 +116,7 @@ final class JudgeResetToolsPage extends Page implements HasTable
                     ->tooltip('Wrong PINs from any device count. Five in a row lock the judge out for 15 minutes. Unlock it here or reset the PIN.'),
             ])
             ->poll('5s')
-            ->recordActions([$this->showCredentialAction(), $this->resetPinAction(), $this->unlockAccountAction()])
+            ->recordActions([RowActionGroup::make([$this->showCredentialAction(), $this->resetPinAction(), $this->unlockAccountAction()])])
             ->paginated([25, 50, 100])
             ->defaultPaginationPageOption(25)
             ->emptyStateIcon(Heroicon::OutlinedKey)
