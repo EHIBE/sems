@@ -13,6 +13,7 @@ use App\Features\Verification\DTOs\ReviewQueueFilter;
 use App\Features\Verification\DTOs\ReviewQueueRowData;
 use App\Features\Verification\Models\Queries\ReviewQueue;
 use App\Features\Verification\Support\QueueAge;
+use App\Filament\Components\Actions\RowActionGroup;
 use App\Filament\Components\Concerns\PanelAccess;
 use App\Filament\Components\Concerns\PanelActor;
 use App\Filament\Components\Filters\QueueFilters;
@@ -124,8 +125,8 @@ final class ReviewQueuePage extends Page implements HasTable
                     ->label('Event')
                     ->weight(FontWeight::Bold)
                     ->description(fn (mixed $record): string => $this->text($record, 'category', '')),
-                TextColumn::make('scope')->label('Result')->icon(Heroicon::OutlinedTrophy)->iconColor('gray'),
-                TextColumn::make('version')->label('Version')->badge()->color('gray'),
+                TextColumn::make('scope')->label('Result')->icon(Heroicon::OutlinedTrophy)->iconColor('gray')->visibleFrom('md'),
+                TextColumn::make('version')->label('Version')->badge()->color('gray')->visibleFrom('md'),
                 TextColumn::make('state')
                     ->label('State')
                     ->badge()
@@ -136,19 +137,20 @@ final class ReviewQueuePage extends Page implements HasTable
                     ->label('Entered by')
                     ->icon(Heroicon::OutlinedUserCircle)
                     ->iconColor('gray')
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('claimed_by')
                     ->label('Reviewing')
                     ->icon(Heroicon::OutlinedEye)
                     ->iconColor('gray')
                     ->tooltip('The '.BrandingLabel::role(Role::Tabulator).' who holds the claim and when it runs out')
-                    ->toggleable(),
+                    ->toggleable()
+                    ->visibleFrom('md'),
                 TextColumn::make('photos')
                     ->label('Photos')
                     ->icon(Heroicon::OutlinedPhoto)
                     ->color(fn (mixed $record): string => $this->flag($record, 'photos_complete') ? 'success' : 'warning')
                     ->tooltip('Score-sheet photos received of expected')
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('category_id')
@@ -169,7 +171,7 @@ final class ReviewQueuePage extends Page implements HasTable
                     ->options(fn (): array => resolve(ReviewQueue::class)->volunteerOptions())
                     ->searchable(),
             ])
-            ->recordActions([$this->openAction(), $this->reviewAction()])
+            ->recordActions([RowActionGroup::make([$this->openAction(), $this->reviewAction()])])
             ->defaultPaginationPageOption(self::DEFAULT_PER_PAGE)
             ->paginationPageOptions([self::DEFAULT_PER_PAGE, 50, self::MAX_PER_PAGE])
             ->poll('15s')

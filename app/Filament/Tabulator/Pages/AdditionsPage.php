@@ -158,7 +158,8 @@ final class AdditionsPage extends Page implements HasTable
                 TextColumn::make('awarded_on')
                     ->label('Day')
                     ->date('j M Y')
-                    ->sortable(),
+                    ->sortable()
+                    ->visibleFrom('md'),
                 TextColumn::make('title')
                     ->label('Title')
                     ->weight(FontWeight::Bold)
@@ -167,12 +168,14 @@ final class AdditionsPage extends Page implements HasTable
                     ->sortable(),
                 TextColumn::make('team_id')
                     ->label('Team')
-                    ->formatStateUsing(fn (int $state): string => $this->names()['teams'][$state] ?? 'Team '.$state),
+                    ->formatStateUsing(fn (int $state): string => $this->names()['teams'][$state] ?? 'Team '.$state)
+                    ->visibleFrom('md'),
                 TextColumn::make('event_id')
                     ->label('Event')
                     ->formatStateUsing(fn (int $state): string => $this->names()['events'][$state] ?? 'Event '.$state)
                     ->placeholder('Standalone')
-                    ->wrap(),
+                    ->wrap()
+                    ->visibleFrom('md'),
                 TextColumn::make('place')
                     ->label('Place')
                     ->placeholder('-'),
