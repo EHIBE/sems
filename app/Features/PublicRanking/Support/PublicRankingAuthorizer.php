@@ -13,6 +13,7 @@ use App\Shared\Audit\AuditEntryData;
 use App\Shared\Audit\AuditRecorder;
 use App\Shared\Audit\AuditSubject;
 use App\Shared\Authorization\ActorData;
+use App\Shared\Authorization\ActorKind;
 use Illuminate\Contracts\Auth\Access\Gate;
 
 final readonly class PublicRankingAuthorizer
@@ -36,6 +37,28 @@ final readonly class PublicRankingAuthorizer
     public function authorizeCurtain(ActorData $actor): void
     {
         if ($this->gate->forUser($actor)->allows('curtain', PublishedSnapshot::class)) {
+            return;
+        }
+
+        $this->deny($actor, AuditSubject::StandingsCurtain, PublicRankingAccess::CURTAIN_ABILITY);
+
+        throw ForbiddenException::forCurtain();
+    }
+
+    public function authorizeCurtainSchedule(ActorData $actor): void
+    {
+        if ($actor->kind !== ActorKind::System && $this->gate->forUser($actor)->allows('curtain', PublishedSnapshot::class)) {
+            return;
+        }
+
+        $this->deny($actor, AuditSubject::CurtainSchedule, PublicRankingAccess::CURTAIN_ABILITY);
+
+        throw ForbiddenException::forCurtain();
+    }
+
+    public function authorizeScheduledHide(ActorData $actor): void
+    {
+        if ($actor->kind === ActorKind::System && $this->gate->forUser($actor)->allows('curtain', PublishedSnapshot::class)) {
             return;
         }
 
