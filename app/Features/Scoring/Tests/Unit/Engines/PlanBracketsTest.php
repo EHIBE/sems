@@ -184,6 +184,51 @@ it('plans a double elimination bracket of 2n minus 1 matches where every team bu
     }
 })->with(range(2, 16));
 
+it('plans no Grand Final Reset when the event turns it off, so the Grand Final alone decides first and second', function (int $count): void {
+    $withReset = new PlanDoubleElimination()->execute(new BracketPlanInput(bracketSeeding($count)));
+    $plan = new PlanDoubleElimination()->execute(new BracketPlanInput(bracketSeeding($count), hasGrandFinalReset: false));
+    $last = $plan->matches[array_key_last($plan->matches)];
+
+    assertWellFormed($plan);
+    expect($plan->matches)->toHaveCount(2 * $count - 2)
+        ->and(array_filter($plan->matches, static fn (PlannedMatchData $match): bool => $match->isConditional))->toBe([])
+        ->and(array_filter($plan->matches, static fn (PlannedMatchData $match): bool => $match->name === 'Grand Final Reset'))->toBe([])
+        ->and($last->name)->toBe('Grand Final')
+        ->and(bracketShape($plan))->toBe(array_slice(bracketShape($withReset), 0, -1));
+
+    foreach (bracketOutcomes() as $outcome) {
+        $playout = BracketPlayout::play($plan, $outcome);
+        $grandFinal = $playout->decided[$last->key];
+
+        expect($playout->skipped)->toBe([])
+            ->and($playout->played())->toBe(2 * $count - 2)
+            ->and($playout->losses[$grandFinal['winner']] ?? 0)->toBeLessThan(2);
+    }
+})->with([2, 3, 4, 5, 8, 16]);
+
+it('keeps the reset bracket unchanged when the event leaves the reset on', function (int $count): void {
+    $default = new PlanDoubleElimination()->execute(new BracketPlanInput(bracketSeeding($count)));
+    $explicit = new PlanDoubleElimination()->execute(new BracketPlanInput(bracketSeeding($count), hasGrandFinalReset: true));
+
+    expect($explicit)->toEqual($default)
+        ->and($explicit->matches[array_key_last($explicit->matches)]->name)->toBe('Grand Final Reset');
+})->with([2, 3, 4, 5, 8, 16]);
+
+it('plans the 5-team double elimination reference bracket without a reset', function (): void {
+    $plan = new PlanDoubleElimination()->execute(new BracketPlanInput(bracketSeeding(5), hasGrandFinalReset: false));
+
+    expect(bracketShape($plan))->toBe([
+        '1 Winners Quarterfinal: seed 4 v seed 5',
+        '2 Winners Semifinal 1: seed 1 v Winner of 1',
+        '3 Winners Semifinal 2: seed 2 v seed 3',
+        '4 Losers Round 2: Loser of 1 v Loser of 3',
+        '5 Winners Final: Winner of 2 v Winner of 3',
+        '6 Losers Semifinal: Winner of 4 v Loser of 2',
+        '7 Losers Final: Winner of 6 v Loser of 5',
+        '8 Grand Final: Winner of 5 v Winner of 7',
+    ]);
+});
+
 it('skips the reset when the winners bracket champion wins the grand final', function (): void {
     $plan = new PlanDoubleElimination()->execute(new BracketPlanInput(bracketSeeding(8)));
 
