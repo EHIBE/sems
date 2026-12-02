@@ -49,7 +49,7 @@ final class ResultSheetReport
         return [
             $line->status->isCompeting() ? $line->rank : Labels::entryStatus($line->status),
             $line->label,
-            $line->rawScoreThousandths === null ? null : ScoreText::fromThousandths($line->rawScoreThousandths),
+            ScoreText::withPeriods($line->rawScoreThousandths, $line->periodScores),
             $line->change,
         ];
     }

@@ -203,6 +203,7 @@ final readonly class ReviewDetail
                 rank: $entry->rank,
                 rawScoreThousandths: $entry->rawScoreThousandths,
                 change: $previous instanceof ResultVersionData ? $this->change($before[$entry->eventEntryId] ?? null, $entry) : null,
+                periodScores: $entry->periodScores,
             );
         }
 
@@ -217,7 +218,7 @@ final readonly class ReviewDetail
             return 'New entry';
         }
 
-        if ($before->status === $after->status && $before->rank === $after->rank && $before->rawScoreThousandths === $after->rawScoreThousandths) {
+        if ($before->status === $after->status && $before->rank === $after->rank && $before->rawScoreThousandths === $after->rawScoreThousandths && $before->periodScores === $after->periodScores) {
             return null;
         }
 

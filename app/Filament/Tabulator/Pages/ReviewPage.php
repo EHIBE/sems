@@ -11,6 +11,7 @@ use App\Features\Scoring\Enums\EntryStatus;
 use App\Features\Submissions\DTOs\AttachmentData;
 use App\Features\Submissions\DTOs\ResultVersionData;
 use App\Features\Submissions\Enums\VersionState;
+use App\Features\Submissions\Support\PeriodScoreLine;
 use App\Features\Submissions\Support\PublicationStatus;
 use App\Features\Verification\Actions\AddNoteAction;
 use App\Features\Verification\Actions\ApproveResultAction;
@@ -74,6 +75,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Text;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontWeight;
+use Filament\Support\Enums\TextSize;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
@@ -339,14 +341,21 @@ final class ReviewPage extends Page
             'position' => $line->status->isCompeting() ? 'Rank '.($line->rank ?? '-') : Labels::entryStatus($line->status),
             'competing' => $line->status->isCompeting(),
             'entry' => $line->label,
-            'score' => $line->rawScoreThousandths === null ? null : ScoreText::fromThousandths($line->rawScoreThousandths),
+            'score' => ScoreText::withPeriods($line->rawScoreThousandths, $line->periodScores),
             'change' => $line->change,
         ], $detail->entries);
+        $scoreLine = count($detail->entries) === 2 ? PeriodScoreLine::of($this->sideOf($detail->entries[0]), $this->sideOf($detail->entries[1])) : null;
 
         return Section::make('Submitted ranking')
             ->description('The order the volunteer entered, with any change '.BrandingLabel::tabulator().' made.')
             ->icon(Heroicon::OutlinedTrophy)
             ->schema([
+                TextEntry::make('score_line')
+                    ->label('Match score')
+                    ->state($scoreLine)
+                    ->visible($scoreLine !== null)
+                    ->size(TextSize::Large)
+                    ->weight(FontWeight::Bold),
                 RepeatableEntry::make('entries')
                     ->hiddenLabel()
                     ->state($items)
@@ -366,6 +375,14 @@ final class ReviewPage extends Page
                         TextEntry::make('change')->hiddenLabel()->placeholder('-')->badge()->color('warning'),
                     ]),
             ]);
+    }
+
+    /**
+     * @return array{code: string, total: int|null, periods: list<int>|null}
+     */
+    private function sideOf(ReviewEntryLineData $line): array
+    {
+        return ['code' => $line->label, 'total' => $line->rawScoreThousandths === null ? null : intdiv($line->rawScoreThousandths, 1000), 'periods' => $line->periodScores];
     }
 
     private function photoSection(ReviewDetailData $detail): Section

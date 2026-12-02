@@ -175,7 +175,7 @@ final class ResultVersionFactory extends Factory
     }
 
     /**
-     * @param  array<int, array{event_entry_id: int, status?: EntryStatus, rank?: int|null, raw_score?: string|null}>  $entries
+     * @param  array<int, array{event_entry_id: int, status?: EntryStatus, rank?: int|null, raw_score?: string|null, period_scores?: list<int>}>  $entries
      */
     public function withEntries(array $entries): static
     {
@@ -191,6 +191,7 @@ final class ResultVersionFactory extends Factory
                     'status' => $status->value,
                     'rank' => array_key_exists('rank', $entry) ? $entry['rank'] : ($status->isCompeting() ? 1 : null),
                     'raw_score' => $entry['raw_score'] ?? null,
+                    'period_scores' => isset($entry['period_scores']) ? json_encode($entry['period_scores'], JSON_THROW_ON_ERROR) : null,
                     'created_at' => CarbonImmutable::now(),
                 ];
             }
