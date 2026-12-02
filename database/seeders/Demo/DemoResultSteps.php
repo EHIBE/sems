@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Database\Seeders\Demo;
 
+use App\Features\Events\DTOs\MatchSettingsData;
+use App\Features\Events\Enums\PeriodWinnerRule;
 use App\Features\Judging\Actions\LockRoundAction;
 use App\Features\Judging\Actions\SaveJudgeScoresAction;
 use App\Features\Judging\DTOs\JudgeContext;
@@ -12,6 +14,7 @@ use App\Features\Judging\DTOs\SaveScoresData;
 use App\Features\Judging\DTOs\ScoreInputData;
 use App\Features\Judging\Models\Criterion;
 use App\Features\Judging\Models\JudgingSetup;
+use App\Features\Scoring\Enums\EntryStatus;
 use App\Features\Submissions\Actions\EditResultAction;
 use App\Features\Submissions\Actions\ReportForfeitAction;
 use App\Features\Submissions\Actions\ResolveForfeitReportAction;
@@ -81,7 +84,55 @@ final readonly class DemoResultSteps
 
     public function submitRound(DemoEventRecord $record, DemoRoundSpec $round): ResultVersionData
     {
-        return $this->submitEntries($record, $record->roundId($round->name), $record->entries($round->ranks, $round->absent ?? ($round->isMatch() ? null : $record->spec->forfeit), $round->rawScores), $round->remarks, 0);
+        $entries = $record->entries($round->ranks, $round->absent ?? ($round->isMatch() ? null : $record->spec->forfeit), $round->rawScores);
+
+        return $this->submitEntries($record, $record->roundId($round->name), $round->isMatch() ? $this->withPeriods($record->spec->match, $entries) : $entries, $round->remarks, 0);
+    }
+
+    /**
+     * @param  list<ResultEntryData>  $entries
+     * @return list<ResultEntryData> The entries with period scores that add up to the match score of each side
+     */
+    private function withPeriods(MatchSettingsData $match, array $entries): array
+    {
+        if (! $match->hasPeriods() || count($entries) !== 2 || array_any($entries, static fn (ResultEntryData $entry): bool => $entry->status !== EntryStatus::Competing || $entry->rawScoreThousandths === null)) {
+            return $entries;
+        }
+
+        $totals = array_map(static fn (ResultEntryData $entry): int => intdiv($entry->rawScoreThousandths ?? 0, 1000), $entries);
+        $periods = $match->periodWinnerRule === PeriodWinnerRule::MostPeriodsWon
+            ? $this->sets($totals[0], $totals[1])
+            : [$this->split($totals[0], $match->periodCount), $this->split($totals[1], $match->periodCount)];
+
+        return array_map(
+            static fn (ResultEntryData $entry, array $scores): ResultEntryData => new ResultEntryData($entry->eventEntryId, $entry->status, $entry->rank, $entry->rawScoreThousandths, $scores),
+            $entries,
+            $periods,
+        );
+    }
+
+    /**
+     * @return array{0: list<int>, 1: list<int>} The sets of each side: the loser's sets first, then the winner's
+     */
+    private function sets(int $first, int $second): array
+    {
+        $firstWinsLast = $first >= $second;
+        $order = [...array_fill(0, min($first, $second), ! $firstWinsLast), ...array_fill(0, max($first, $second), $firstWinsLast)];
+
+        return [
+            array_map(static fn (bool $firstWins): int => $firstWins ? 25 : 20, $order),
+            array_map(static fn (bool $firstWins): int => $firstWins ? 20 : 25, $order),
+        ];
+    }
+
+    /**
+     * @return list<int> The total spread over the periods, the remainder in the last one
+     */
+    private function split(int $total, int $count): array
+    {
+        $base = intdiv($total, $count);
+
+        return [...array_fill(0, $count - 1, $base), $base + $total % $count];
     }
 
     /**

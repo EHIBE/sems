@@ -231,6 +231,8 @@ final readonly class DemoSchedule
             null,
             $spec->bracket->format ?? CompetitionFormat::FinalRankingOnly,
             isPageant: $spec->isPageant,
+            match: $spec->match,
+            isOnePlacePerCollege: $spec->isOnePlacePerCollege,
         ));
 
         $entryIds = $this->entryIds($event->id);

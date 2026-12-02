@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Database\Seeders\Demo;
 
 use App\Features\Events\Enums\CompetitionFormat;
+use App\Features\Events\Enums\PeriodWinnerRule;
 use App\Features\Judging\Enums\JudgeMethod;
 use App\Shared\Authorization\Role;
 
@@ -288,6 +289,7 @@ final class DemoScenario
                 ],
             ]],
         ['name' => 'Basketball (Women)', 'category' => 'sports', 'scored' => true, 'tier' => 'sports_major', 'outcome' => DemoOutcome::Scheduled,
+            'match' => ['periodCount' => 4, 'finalPeriodCount' => 4, 'periodLabel' => 'Quarter', 'extraPeriodLabel' => 'Overtime', 'periodWinnerRule' => PeriodWinnerRule::HighestTotal],
             'ranks' => ['CHS' => 1, 'CEAS' => 2, 'SHS' => 3, 'BC' => 4, 'CEAT' => 5],
             'rounds' => [
                 ['name' => 'Elimination Day 1', 'session' => [1, '13:00', '17:00', 'Covered Area 1'], 'cumulative' => true, 'matches' => [['CHS', 68, 'CEAT', 61], ['BC', 70, 'CEAS', 72], ['CEAT', 64, 'BC', 81], ['SHS', 55, 'CHS', 59], ['BC', 69, 'SHS', 77], ['CEAS', 88, 'CEAT', 80]]],
@@ -313,6 +315,7 @@ final class DemoScenario
                 ],
             ]],
         ['name' => 'Volleyball (Women)', 'category' => 'sports', 'scored' => true, 'tier' => 'sports_major', 'outcome' => DemoOutcome::Scheduled,
+            'match' => ['periodCount' => 3, 'finalPeriodCount' => 5, 'periodLabel' => 'Set'],
             'ranks' => ['CEAS' => 1, 'CEAT' => 2, 'BC' => 3, 'SHS' => 4, 'CHS' => 5],
             'rounds' => [
                 ['name' => 'Elimination Day 1', 'session' => [2, '13:00', '16:00', 'Covered Area 2'], 'cumulative' => true, 'matches' => [['CEAS', 2, 'CHS', 0], ['SHS', 1, 'CEAT', 2], ['CHS', 1, 'SHS', 2], ['BC', 0, 'CEAS', 2], ['SHS', 1, 'BC', 2], ['CEAT', 2, 'CHS', 0]]],
@@ -382,7 +385,7 @@ final class DemoScenario
             ]]],
         ['name' => 'Likas Teatro Play', 'category' => 'partner-clubs', 'scored' => false, 'outcome' => DemoOutcome::NotScored,
             'sessions' => [[4, '08:00', '17:00', 'Auditorium', null]]],
-        ['name' => 'Chess (Men)', 'category' => 'sports', 'scored' => true, 'tier' => 'sports_minor', 'outcome' => DemoOutcome::Scheduled,
+        ['name' => 'Chess (Men)', 'category' => 'sports', 'scored' => true, 'tier' => 'sports_minor', 'outcome' => DemoOutcome::Scheduled, 'one_place_per_college' => true,
             'bracket' => [
                 'format' => CompetitionFormat::RoundRobin,
                 'seeding' => ['CEAS', 'SHS', 'CEAT', 'BC', 'CHS'],
