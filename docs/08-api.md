@@ -7,7 +7,7 @@
 | Owns IDs | Rules `API-01` to `API-12`, problem types `PT-01` to `PT-11` |
 | Decisions | D18, D28, D32, D35, D134, D135, D150, D152, D153 in [26-decisions.md](26-decisions.md) |
 | Related | [07-data-model.md](07-data-model.md), [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md) |
-| Status | Matches the 23 `/api/v1` routes and the routes outside it as of 2026-11-09 (SEMS-33 added `GET /branding` and `GET /branding/{file}`, and renamed department fields to team fields, D56, D58). SEMS-45 added `GET /schedule` on 2026-11-12 (D64). SEMS-60 added `POST /telegram/webhook` on 2026-11-25 (D119). SEMS-67 added fields only on 2026-11-28: the assigned rounds and day span in the volunteer assignments and event, and the match result rules (D134, D135). SEMS-70 added refusals only on 2026-11-30: a typed final ranking of a generated event (`403`), a draw in an elimination match and a result for a Grand Final Reset that is not needed (`422`), with no new route or field (D150, D152, D153). History in [30-change-log.md](30-change-log.md) sections L, R, AJ, AM and AP |
+| Status | Matches the 23 `/api/v1` routes and the routes outside it as of 2026-11-09 (SEMS-33 added `GET /branding` and `GET /branding/{file}`, and renamed department fields to team fields, D56, D58). SEMS-45 added `GET /schedule` on 2026-11-12 (D64). SEMS-60 added `POST /telegram/webhook` on 2026-11-25 (D119). SEMS-67 added fields only on 2026-11-28: the assigned rounds and day span in the volunteer assignments and event, and the match result rules (D134, D135). SEMS-70 added refusals only on 2026-11-30: a typed final ranking of a generated event (`403`), a draw in an elimination match and a result for a Grand Final Reset that is not needed (`422`), with no new route or field (D150, D152, D153). SEMS-77 on 2026-12-02 added no route or field: a tiebreaker round lists only its tied entries (D187). History in [30-change-log.md](30-change-log.md) sections L, R, AJ, AM and AP |
 
 ## Scope
 
@@ -104,7 +104,7 @@ All need `Authenticate:sanctum` and a token whose ability matches `judge:event:{
 | Method and path | Route name | Success | Purpose | Idempotent |
 |---|---|---|---|---|
 | `GET /judge/assignments` | `api.judge.assignments` | `200` | The seat, the event bound to the token and its rounds (`id`, `name`, `sequence`, `locked`) (D32) | n/a |
-| `GET /judge/rounds/{round}` | `api.judge.rounds.show` | `200` | Entries, criteria, scale, lock state | n/a |
+| `GET /judge/rounds/{round}` | `api.judge.rounds.show` | `200` | Entries, criteria, scale, lock state. A pageant crown tiebreaker round has the same shape and lists only the tied entries; scores and the lock cover only them (D187) | n/a |
 | `PUT /judge/rounds/{round}/scores` | `api.judge.rounds.scores.update` | `200` | Upsert draft scores of the current revision. Body `revision` and `scores[]`, at most 500. Idempotent by (round, entry, criterion, revision) | yes |
 | `POST /judge/rounds/{round}/lock` | `api.judge.rounds.lock` | `200` | Lock the round for this judge. `422` while a score is missing. A repeat on a locked round returns the same lock. When the last active judge locks, the round is tabulated | yes |
 | `GET /judge/rounds/{round}/my-scores` | `api.judge.rounds.my-scores` | `200` | Own scores only | n/a |
