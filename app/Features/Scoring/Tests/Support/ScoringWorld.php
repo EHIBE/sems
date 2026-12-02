@@ -6,6 +6,7 @@ namespace App\Features\Scoring\Tests\Support;
 
 use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\DTOs\EventData;
+use App\Features\Events\DTOs\MatchSettingsData;
 use App\Features\Events\Enums\CompetitionFormat;
 use App\Features\Events\Enums\ForfeitPolicy;
 use App\Features\Events\Enums\RoundRule;
@@ -38,6 +39,7 @@ final class ScoringWorld
         CompetitionFormat $format = CompetitionFormat::FinalRankingOnly,
         bool $isJudged = false,
         bool $isPageant = false,
+        MatchSettingsData $match = new MatchSettingsData,
     ): EventData {
         $name ??= 'Event '.$eventId;
 
@@ -60,6 +62,7 @@ final class ScoringWorld
             lockedAt: null,
             competitionFormat: $format,
             isPageant: $isPageant,
+            match: $match,
         );
 
         $catalog->add($event, $entryIds, $isTrashed);

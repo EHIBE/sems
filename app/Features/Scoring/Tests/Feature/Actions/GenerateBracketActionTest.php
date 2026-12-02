@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Features\Accounts\Models\User;
 use App\Features\Events\Contracts\EventResultGuard;
+use App\Features\Events\DTOs\MatchSettingsData;
 use App\Features\Events\Enums\CompetitionFormat;
 use App\Features\Scoring\Actions\DeleteRoundAction;
 use App\Features\Scoring\Actions\GenerateBracketAction;
@@ -34,9 +35,9 @@ use Tests\Support\Thrown;
 /**
  * @param  list<int>  $entryIds
  */
-function bracketEvent(CompetitionFormat $format, array $entryIds = [11, 12, 13, 14, 15], int $editionId = 1, bool $isJudged = false): void
+function bracketEvent(CompetitionFormat $format, array $entryIds = [11, 12, 13, 14, 15], int $editionId = 1, bool $isJudged = false, MatchSettingsData $match = new MatchSettingsData): void
 {
-    ScoringWorld::event(ScoringWorld::catalog($editionId), 7, $entryIds, editionId: $editionId, format: $format, isJudged: $isJudged);
+    ScoringWorld::event(ScoringWorld::catalog($editionId), 7, $entryIds, editionId: $editionId, format: $format, isJudged: $isJudged, match: $match);
 
     foreach ($entryIds as $entryId) {
         EventEntryFactory::new()->forEvent(7)->createOne(['id' => $entryId]);
@@ -109,7 +110,19 @@ it('builds every round and side of a 5-team double elimination and audits it onc
         ->and($audit[0]['edition_id'])->toBe(1)
         ->and($audit[0]['before'])->toBeNull()
         ->and($audit[0]['after']['competition_format'] ?? null)->toBe('double_elimination')
-        ->and($audit[0]['after']['seeding'] ?? null)->toBe([11, 12, 13, 14, 15]);
+        ->and($audit[0]['after']['seeding'] ?? null)->toBe([11, 12, 13, 14, 15])
+        ->and($audit[0]['after']['grand_final_reset'] ?? null)->toBeTrue();
+});
+
+it('builds a 5-team double elimination without the reset when the event turns it off', function (): void {
+    bracketEvent(CompetitionFormat::DoubleElimination, match: new MatchSettingsData(hasGrandFinalReset: false));
+
+    $rounds = generateBracket(bracketOrganizer());
+
+    expect($rounds)->toHaveCount(8)
+        ->and(array_filter($rounds, static fn (RoundData $round): bool => $round->isConditional))->toBe([])
+        ->and($rounds[7]->name)->toBe('Grand Final')
+        ->and(AuditLogReader::all()[0]['after']['grand_final_reset'] ?? null)->toBeFalse();
 });
 
 it('numbers generated rounds after the hand-made rounds and leaves those alone', function (): void {
