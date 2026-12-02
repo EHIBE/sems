@@ -8,8 +8,11 @@ use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\DTOs\EntryData;
 use App\Features\Events\DTOs\EventData;
 use App\Features\Scoring\Enums\EntryStatus;
+use App\Features\Standings\Contracts\SegmentDeductions;
+use App\Features\Standings\DTOs\SegmentDeductionData;
 use App\Features\Submissions\Contracts\ResultVersions;
 use App\Features\Submissions\DTOs\ResultVersionData;
+use App\Features\Verification\Actions\Engines\ApplySegmentDeductions;
 use App\Features\Verification\Actions\Engines\ComputePageantRanking;
 use App\Features\Verification\DTOs\PageantPlacementData;
 use App\Features\Verification\DTOs\PageantScoresData;
@@ -22,6 +25,8 @@ final readonly class PageantScores
         private EventCatalog $events,
         private ResultVersions $versions,
         private ComputePageantRanking $ranking,
+        private SegmentDeductions $deductions,
+        private ApplySegmentDeductions $applyDeductions,
     ) {}
 
     public function official(EventData $pageant): PageantScoresData
@@ -43,11 +48,13 @@ final readonly class PageantScores
         $entries = $this->events->entriesForEvents([$pageant->id, ...array_map(static fn (EventData $segment): int => $segment->id, $segments)]);
         $versions = $isLive ? $this->newest($segments) : $this->officialVersions($segments);
         $pageantEntries = array_values($entries[$pageant->id] ?? []);
+        $deductions = $this->deductions->approvedFor(array_map(static fn (EventData $segment): int => $segment->id, $segments));
         $states = [];
 
         foreach ($segments as $segment) {
             $version = $versions[$segment->id] ?? null;
-            $states[] = new PageantSegmentStateData($segment, $version, $this->scores($segment, $version, array_values($entries[$segment->id] ?? []), $pageantEntries));
+            $scores = $this->scores($segment, $version, array_values($entries[$segment->id] ?? []), $pageantEntries);
+            $states[] = new PageantSegmentStateData($segment, $version, $scores instanceof PageantSegmentScoresData ? $this->deducted($scores, $deductions[$segment->id] ?? [], $pageantEntries) : null);
         }
 
         return new PageantScoresData($pageant, $states, $pageantEntries, $this->placements($states, $pageantEntries));
@@ -128,6 +135,33 @@ final readonly class PageantScores
         }
 
         return new PageantSegmentScoresData($segment->id, $segment->segmentWeightHundredths, $scores);
+    }
+
+    /**
+     * @param  array<int, list<SegmentDeductionData>>  $deductions  Team id to its approved deductions on this segment
+     * @param  list<EntryData>  $pageantEntries
+     */
+    private function deducted(PageantSegmentScoresData $scores, array $deductions, array $pageantEntries): PageantSegmentScoresData
+    {
+        if ($deductions === []) {
+            return $scores;
+        }
+
+        $final = $scores->scoresThousandths;
+        $raw = [];
+
+        foreach ($pageantEntries as $entry) {
+            $teamDeductions = $deductions[$entry->teamId] ?? [];
+
+            if ($teamDeductions === [] || ! isset($final[$entry->id])) {
+                continue;
+            }
+
+            $raw[$entry->id] = $final[$entry->id];
+            $final[$entry->id] = $this->applyDeductions->execute($final[$entry->id], $teamDeductions);
+        }
+
+        return new PageantSegmentScoresData($scores->segmentEventId, $scores->weightHundredths, $final, $raw);
     }
 
     /**
