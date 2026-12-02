@@ -229,3 +229,32 @@ it('refuses every role but COA even when the page is mounted directly', function
     'publication' => Role::Publication,
     'volunteer' => Role::Volunteer,
 ]);
+
+it('opens a tiebreaker on the Final Q and A for a tie in the crown and lists it', function (): void {
+    [$pageant, $talent, $final] = monitoredPageant();
+    approvedSegment($talent, ['90.000', '80.000']);
+    approvedSegment($final, ['70.000', '76.667']);
+    actingAs(Users::with(Role::Tabulator));
+    [$ceat, $bc] = $pageant->entryIds;
+
+    Livewire::test(PageantMonitorPage::class)
+        ->assertActionVisible('openTiebreaker')
+        ->callAction('openTiebreaker', ['tie' => $ceat.','.$bc, 'segment_id' => $final->eventId])
+        ->assertHasNoActionErrors()
+        ->assertNotified('Tiebreaker 1 opened')
+        ->assertSee('Tiebreakers')
+        ->assertSee('Waiting for the judges and COA');
+
+    expect(DB::table('rounds')->where('event_id', $final->eventId)->where('is_tiebreaker', true)->count())->toBe(1);
+});
+
+it('hides the tiebreaker action when the crown has no tie', function (): void {
+    [$pageant, $talent, $final] = monitoredPageant();
+    approvedSegment($talent, ['90.000', '80.000']);
+    approvedSegment($final, ['70.000', '85.500']);
+    actingAs(Users::with(Role::Tabulator));
+
+    Livewire::test(PageantMonitorPage::class)->assertActionHidden('openTiebreaker');
+
+    expect(DB::table('rounds')->where('is_tiebreaker', true)->count())->toBe(0);
+});
