@@ -6,7 +6,7 @@
 | Answers | Who decides what. What to check at T minus 1 day and T minus 2 hours. What to do for each incident. When to declare a fallback. What the paper kit holds |
 | Owns IDs | Incidents `INC-01` to `INC-12`, checks `CHK-01` to `CHK-07` |
 | Related | [22-risks-and-contingencies.md](22-risks-and-contingencies.md) (fallback ladder), [20-testing.md](20-testing.md) (the seven hand-checked flows), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [24-training-and-handover.md](24-training-and-handover.md) |
-| Status | Commands checked against the code 2026-11-01, the demo data section and commands added in SEMS-17, the overall scoring section and the paper kit tally added in SEMS-18 (2026-11-02), the department save row added in SEMS-19 (2026-11-03), the role values, the branding seed and the super administrator added in SEMS-33 (2026-11-09), volunteers under COA in INC-10 and the demo data in SEMS-44 (2026-11-12), the final deliberation in SEMS-51 (2026-11-15), additions in SEMS-52 (2026-11-18), View as another staff account and the wrong panel page updated 2026-11-22 in SEMS-57, the local stress run added 2026-11-25 in SEMS-58, the Telegram bot setup and its commands added 2026-11-25 in SEMS-60 (D117 to D119), the demo brackets, totals and the bracket check before the event updated 2026-11-30 in SEMS-70 (D148 to D152). The event-day close with Day points and the end-of-day curtain added 2026-12-01 in SEMS-73 (D174 to D179). **No step has been rehearsed on a host.** Names and phone numbers are filled in before the event. History in [30-change-log.md](30-change-log.md) sections L, M, N, O, AP and AS |
+| Status | Commands checked against the code 2026-11-01, the demo data section and commands added in SEMS-17, the overall scoring section and the paper kit tally added in SEMS-18 (2026-11-02), the department save row added in SEMS-19 (2026-11-03), the role values, the branding seed and the super administrator added in SEMS-33 (2026-11-09), volunteers under COA in INC-10 and the demo data in SEMS-44 (2026-11-12), the final deliberation in SEMS-51 (2026-11-15), additions in SEMS-52 (2026-11-18), View as another staff account and the wrong panel page updated 2026-11-22 in SEMS-57, the local stress run added 2026-11-25 in SEMS-58, the Telegram bot setup and its commands added 2026-11-25 in SEMS-60 (D117 to D119), the demo brackets, totals and the bracket check before the event updated 2026-11-30 in SEMS-70 (D148 to D152). The event-day close with Day points and the end-of-day curtain added 2026-12-01 in SEMS-73 (D174 to D179). The Hiyas pageant procedures, award places and the Quiz Bowl clincher added 2026-12-02 in SEMS-77 (D183 to D191). **No step has been rehearsed on a host.** Names and phone numbers are filled in before the event. History in [30-change-log.md](30-change-log.md) sections L, M, N, O, AP and AS |
 
 ## Roles
 
@@ -221,14 +221,15 @@ A wrong addition cannot be edited. Choose **Remove** on its row, say why (10 to 
 
 ## Awards
 
-Since SEMS-69 SSG sets up the one-winner awards of each event, and COA assigns each winner in the final deliberation (D142 to D146). The winner's points go to the team. Edition-wide awards (Best Float, Pabibo) and the four-place Hiyas special awards stay manual additions above (OI-244).
+Since SEMS-69 SSG sets up the one-winner awards of each event, and COA assigns each winner in the final deliberation (D142 to D146). The winner's points go to the team. Since SEMS-77 an award may have up to five places, may belong to the whole edition (Best Float), and a pageant award may be a Best in award built from segments (D189, D190). Pabibo and the Pickleball faculty points stay manual additions above (OI-244).
 
 Create the awards (organizer, before or during the event days):
 
 | Step | Action |
 |---|---|
 | 1 | In the organizer panel open **Results**, **Awards** and choose **New award** |
-| 2 | Choose the event (for example Debate), type the title (Best Debater, 3 to 100 characters) and the points (75, at most one decimal; 0 for a recognition only award such as Best Speaker) and save |
+| 2 | Choose the event (for example Debate), type the title (Best Debater, 3 to 100 characters) and the points (75, at most one decimal; 0 for a recognition only award such as Best Speaker) and save. Leave the event empty for an award of the whole edition. Each title is used once in the edition: add Ginoo or Binibini to the pageant awards |
+| 2a | For a ranked award add **More places** (place 2 to 5 with its points; a lower place never gets more points). For a Best in award of a pageant add **Best in segments** with weights that total 100. Ginoo and Binibini are two pageants, so each gets its own award |
 | 3 | An award can be edited or deleted while it has no winner. Once it had a winner, Delete archives it. After Finalize or once the edition is closed nothing changes |
 
 Assign the winners (COA, in the final deliberation):
@@ -236,10 +237,64 @@ Assign the winners (COA, in the final deliberation):
 | Step | Action |
 |---|---|
 | 1 | Start the final deliberation ([Final deliberation](#final-deliberation)) |
-| 2 | On the consolidation board choose **Assign award winner**, choose the award, the team (only the teams placed in that event are offered) and type the winner's name. SSG has the winner's consent to publish it: it is shown on the public page after release (D143) |
+| 2 | On the consolidation board choose **Assign award winner**, choose the award, the place when it has more than one, the team (only the teams placed in that event are offered; every team for a whole-edition award) and type the winner's name. Each place becomes its own addition. SSG has the winner's consent to publish it: it is shown on the public page after release (D143) |
 | 3 | A wrong winner is fixed with **Remove award winner** (say why, 10 to 500 characters) and assigned again. Its points are removed with it |
 | 4 | **Award winners** lists every award and its winner. Finalize lists them too, with "no winner yet" for any left open, and freezes them |
 | 5 | The public page and TV mode show the awardees from the next run that publishes after Finalize, usually the final snapshot when SSG closes the edition (OI-243). The curtain hides them |
+
+## Hiyas pageant and clinchers
+
+Since SEMS-77 a pageant segment may be judged or not judged (D183), SSG may file deductions on a segment (D184, D185), COA may reopen an approved crown to take a late change (D186) and break a crown tie with a tiebreaker round (D187). Only a `tabulator` account enters scores, approves deductions, reopens the crown and opens a tiebreaker. The same COA member may enter a score and approve it (D191).
+
+Enter Hiyas on the Go (a segment that is not judged):
+
+| Step | Action |
+|---|---|
+| 1 | SSG checks the segment is not judged: **Edit segments** on the pageant shows the **Judged** toggle off (the 2026 template sets Hiyas on the Go so) and the segments table says "Scored by: COA entry". The choice locks once the segment has results or judge scores |
+| 2 | COA opens the pageant event page in the tabulator panel, the **Segments** table, and chooses **Enter scores** on the segment |
+| 3 | Type every candidate's score from 0 to 100 as the tally sheet shows it (0 for NO SCORE), attach one photo of the tally sheet (JPEG or WebP, up to 1.5 MB) and choose **Submit scores** |
+| 4 | The scores go to the review queue like any result. Review and approve them. Sending the same scores again returns the same version |
+
+File and approve a segment deduction:
+
+| Step | Action |
+|---|---|
+| 1 | SSG files a deduction report and chooses the segment as the event. Choose the **Kind of deduction**: Fixed points (for example talent overtime, OI-275), Points per judge (5 per judge for extra back-up performers, judged segments only) or Percent of the segment score (5 for an absence, 2 for tardy; add up per-day sanctions, 2 days at 2 percent is 4) |
+| 2 | Attach the evidence photos and save. Filing never deducts |
+| 3 | COA opens **Deduction reports** and approves it. It applies at once and lowers that segment score before the crown; the deliberation does not use it. **Return to pending** removes its effect |
+| 4 | If the crown is already approved, approval is refused. Reopen the crown first (below) |
+
+Reopen an approved crown to apply a late change:
+
+| Step | Action |
+|---|---|
+| 1 | Open the review page of the crown (the pageant's final ranking) and choose **Reopen** with the reason. The reopen is audited |
+| 2 | Approve the late segment result or segment deduction. The Pageant monitor shows "Reopened, waiting for COA" and the system rebuilds the reopened crown from the segment scores |
+| 3 | Review the rebuilt revision and approve it. A crown typed in the reopen modal is replaced by the rebuilt one |
+
+Run a crown tiebreaker:
+
+| Step | Action |
+|---|---|
+| 1 | When the crown shows a tie that the guideline breaks, open the Pageant monitor and choose **Open tiebreaker**. The crown must not be approved, or must be reopened |
+| 2 | Choose the tie and the segment (the Final Q and A, guideline VII.7). Only one tiebreaker waits at a time; a repeat for the same tie returns the same round |
+| 3 | The judges of that segment score only the tied candidates on the same criteria in a new round, "Tiebreaker N". The absent-judge paper tally works the same way |
+| 4 | Approve the tiebreaker result. It orders only the tied candidates; every total and every other place stays. If they tie again, open another tiebreaker |
+
+Confirm Best in award places:
+
+| Step | Action |
+|---|---|
+| 1 | On the Pageant monitor read the award's section: place, points, suggested team and weighted score after deductions. It waits until every linked segment has an approved score. "tied, COA picks" means COA decides that place |
+| 2 | In the final deliberation choose **Assign award winner** on the consolidation board, choose the award, the place and the team, one place at a time |
+
+Record a Quiz Bowl clincher (D188, no special screen):
+
+| Step | Action |
+|---|---|
+| 1 | The volunteer enters each team's total of the 40 questions and the ranks after the sudden-death clincher. Teams level on points may be ranked 2 and 3 |
+| 2 | The remarks name the clincher, for example "2nd and 3rd decided by clincher" |
+| 3 | COA reviews and approves as usual |
 
 ## Hiding the standings for the final reveal
 
