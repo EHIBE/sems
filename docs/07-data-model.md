@@ -5,9 +5,9 @@
 | Topic | Every table, column, key, constraint, enum, and the immutability and deletion policy |
 | Answers | Which feature owns a table. What a column holds. Which rows may never change. How edition scoping works. What differs between MySQL 8.4 and SQLite |
 | Owns IDs | Rules `DM-01` to `DM-13` |
-| Decisions | D19, D21, D26, D28, D32, D33, D51, D79 to D81, D133, D134, D139, D148, D152, D154 in [26-decisions.md](26-decisions.md) |
+| Decisions | D19, D21, D26, D28, D32, D33, D51, D79 to D81, D133, D134, D139, D148, D152, D154, D183 to D190 in [26-decisions.md](26-decisions.md) |
 | Related | [05-feature-map.md](05-feature-map.md) (table ownership), [11-verification-and-audit.md](11-verification-and-audit.md), [08-api.md](08-api.md) |
-| Status | Matches the 47 migrations and the models as of 2026-11-09. SEMS-73 (2026-12-01) added `curtain_schedules` (`2026_12_01_025607`) and `standings_curtains.follow_url` (`2026_12_01_025608`) (D177, D179); per-day points have no table (D174). SEMS-72 (2026-12-01) added `deduction_reports`, `deduction_report_photos` and `deductions.deduction_report_id` (`2026_11_30_182309` to `182311`) with two MySQL checks and the enum `DeductionReportStatus` (D167 to D171). SEMS-70 (2026-11-30) added `events.competition_format` (`2026_11_29_181424`) and the bracket placement of `rounds` (`bracket`, `bracket_round`, `bracket_position`, `is_conditional`, `2026_11_29_181426`) with four MySQL checks, and the enums `CompetitionFormat`, `BracketSide`, `MatchState` and `TeamStanding` (D148 to D154). SEMS-69 (2026-11-29) added `awards` and `award_winners` (`2026_11_29_091727`, `2026_11_29_091729`, D142, D144). SEMS-67 (2026-11-29) dropped `users.team_id` with its foreign key (`2026_11_28_160518_drop_team_id_from_users_table`, D140): a volunteer has no department and a team is now referenced by `event_entries`, additions, deductions and tie decisions only. SEMS-19 (2026-11-03) changed no schema. SEMS-45 (2026-11-12) changed no schema and added the public schedule read described under edition scoping. SEMS-33 renamed the stored staff roles and `departments` to `teams` (D55, D56) and added the branding settings (D58). SEMS-51 (2026-11-15) added `deliberations` and `deductions` (migrations `2026_11_15_040557` and `2026_11_15_040559`, D79, D80). SEMS-52 (2026-11-18) added `additions` (migration `2026_11_16_010412`, D87, D91 to D93). SEMS-57 (2026-11-22) added `audit_log.impersonator_id` (D109). SEMS-60 (2026-11-25) added no table: five Telegram setting keys and the `telegram` channel in use (D117). SEMS-67 (2026-11-28) added the round format and schedule columns, `round_sides`, the round scope of `volunteer_assignments` and the move of round sessions into rounds (migrations `2026_11_28_080931` to `080935`, D133, D134, D139). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19), R (SEMS-33) and AM (SEMS-67) |
+| Status | Matches the 47 migrations and the models as of 2026-11-09. SEMS-77 (2026-12-02) added `deduction_reports.kind` and `percent_hundredths` and made `points_tenths` nullable (`2026_12_01_234358`, two MySQL checks, enum `DeductionKind`, D184, D185), `rounds.is_tiebreaker` (`2026_12_02_002334`, D187), made `awards.event_id` nullable (`2026_12_02_005707`), and added `award_places`, `award_segments` and `award_winners.place` (`2026_12_02_005709` to `005712`, D189, D190). A not-judged segment needs no column: it uses `events.is_judged` (D183). SEMS-73 (2026-12-01) added `curtain_schedules` (`2026_12_01_025607`) and `standings_curtains.follow_url` (`2026_12_01_025608`) (D177, D179); per-day points have no table (D174). SEMS-72 (2026-12-01) added `deduction_reports`, `deduction_report_photos` and `deductions.deduction_report_id` (`2026_11_30_182309` to `182311`) with two MySQL checks and the enum `DeductionReportStatus` (D167 to D171). SEMS-70 (2026-11-30) added `events.competition_format` (`2026_11_29_181424`) and the bracket placement of `rounds` (`bracket`, `bracket_round`, `bracket_position`, `is_conditional`, `2026_11_29_181426`) with four MySQL checks, and the enums `CompetitionFormat`, `BracketSide`, `MatchState` and `TeamStanding` (D148 to D154). SEMS-69 (2026-11-29) added `awards` and `award_winners` (`2026_11_29_091727`, `2026_11_29_091729`, D142, D144). SEMS-67 (2026-11-29) dropped `users.team_id` with its foreign key (`2026_11_28_160518_drop_team_id_from_users_table`, D140): a volunteer has no department and a team is now referenced by `event_entries`, additions, deductions and tie decisions only. SEMS-19 (2026-11-03) changed no schema. SEMS-45 (2026-11-12) changed no schema and added the public schedule read described under edition scoping. SEMS-33 renamed the stored staff roles and `departments` to `teams` (D55, D56) and added the branding settings (D58). SEMS-51 (2026-11-15) added `deliberations` and `deductions` (migrations `2026_11_15_040557` and `2026_11_15_040559`, D79, D80). SEMS-52 (2026-11-18) added `additions` (migration `2026_11_16_010412`, D87, D91 to D93). SEMS-57 (2026-11-22) added `audit_log.impersonator_id` (D109). SEMS-60 (2026-11-25) added no table: five Telegram setting keys and the `telegram` channel in use (D117). SEMS-67 (2026-11-28) added the round format and schedule columns, `round_sides`, the round scope of `volunteer_assignments` and the move of round sessions into rounds (migrations `2026_11_28_080931` to `080935`, D133, D134, D139). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19), R (SEMS-33), AM (SEMS-67) and AT (SEMS-77) |
 
 ## Rules
 
@@ -454,18 +454,31 @@ erDiagram
     AWARDS {
         bigint id PK
         bigint edition_id FK
-        bigint event_id FK
+        bigint event_id FK "nullable"
         int points_tenths
         string active_key "UK, nullable"
+    }
+    AWARD_PLACES {
+        bigint id PK
+        bigint award_id FK "UK with place"
+        tinyint place
+        int points_tenths
+    }
+    AWARD_SEGMENTS {
+        bigint id PK
+        bigint award_id FK "UK with event_id"
+        bigint event_id FK
+        smallint weight_hundredths
     }
     AWARD_WINNERS {
         bigint id PK
         bigint award_id FK
         bigint team_id FK
+        tinyint place
         bigint deliberation_id FK
         bigint addition_id FK "UK, nullable"
         json winner_names
-        bigint active_key "UK, nullable"
+        string active_key "UK with place, nullable"
     }
     PUBLISHED_SNAPSHOTS {
         bigint id PK
@@ -494,6 +507,8 @@ erDiagram
     DELIBERATIONS ||--o{ DEDUCTIONS : holds
     EDITIONS ||--o{ AWARDS : catalogues
     AWARDS ||--o{ AWARD_WINNERS : "won by"
+    AWARDS ||--o{ AWARD_PLACES : "ranks by"
+    AWARDS ||--o{ AWARD_SEGMENTS : "weighs"
     DELIBERATIONS ||--o{ AWARD_WINNERS : assigns
     AWARD_WINNERS |o--o| ADDITIONS : "points as"
     EDITIONS ||--o{ PUBLISHED_SNAPSHOTS : publishes
@@ -666,6 +681,7 @@ Rules for the overall scoring column and the weights:
 | `bracket_round` | unsigned tinyint | yes | The round within its bracket, 1 to 127 (MySQL check). Set only with `bracket` |
 | `bracket_position` | unsigned smallint | yes | The match within its bracket round, 1 to 64 (MySQL check). Set only with `bracket` |
 | `is_conditional` | boolean | no | Default false. True only for the Grand Final Reset, which is played only when the losers champion wins the Grand Final (D150). Needs a `bracket` (MySQL check) |
+| `is_tiebreaker` | boolean | no | Default false (SEMS-77, `2026_12_02_002334`, D187). True for a pageant crown tiebreaker round made by `AddTiebreakerRoundAction`: named "Tiebreaker N", kind `judged`, format `ranked`. Its `entry_order` holds only the tied entries, and only those are shown, scored, locked and tabulated. Index (`event_id`, `is_tiebreaker`). The round cannot be edited (`SaveRoundAction`) and never counts as the final ranking round |
 
 There is no `round_results` table. Round results are `result_entries` under a `result_versions` row that has a `round_id` (D28). The earlier PRD draft had a separate `round_results` table, which duplicated this. A judged round gets its `result_versions` row from the tabulation (`tabulations.result_version_id`), with `created_by` null. A match result is the same: two `result_entries` under the round's version (D135).
 
@@ -856,15 +872,17 @@ Rules for the deliberation and its deductions:
 - Adjusted points are not stored on any result row: the engine derives them (FR-SCR-021). Each snapshot line stores `deducted_tenths`, and a line without it reads as 0, so `SCHEMA_VERSION` stays 3.
 - Each write is audited in the same transaction: `deliberation.started`, `deduction.recorded`, `deduction.removed`, `deliberation.finalized`.
 
-**`deduction_reports`** (migration `2026_11_30_182309`). A guideline infraction an SSG officer reports against one team in one event, with evidence (D167). Owned by Standings. A report never counts by itself; an approved report becomes a `deductions` row in the deliberation (D168).
+**`deduction_reports`** (migration `2026_11_30_182309`). A guideline infraction an SSG officer reports against one team in one event, with evidence (D167). Owned by Standings. A report never counts by itself; an approved report becomes a `deductions` row in the deliberation (D168). Since SEMS-77 a report may target a pageant segment: an approved segment report makes no `deductions` row and lowers the segment score at once (D184, D185, [09-scoring-rules.md](09-scoring-rules.md) "Deductions").
 
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | `edition_id` | bigint | no | FK `editions` |
-| `event_id` | bigint | no | FK `events`. A scored event of the edition, never a segment |
+| `event_id` | bigint | no | FK `events`. A scored event of the edition, or since SEMS-77 a pageant segment (D184) |
 | `team_id` | bigint | no | FK `teams`. The team has an entry in the event |
 | `round_id` | bigint | yes | FK `rounds`, a round of the event, context only (D173) |
-| `points_tenths` | unsigned int | no | Integer tenths. MySQL check `deduction_reports_points_positive` (`points_tenths > 0`), at most 100000 in the Action |
+| `kind` | string(20) | no | `DeductionKind`: `fixed` (default), `per_judge`, `percent` (SEMS-77, `2026_12_01_234358`, D184). `per_judge` and `percent` only on a segment, `per_judge` only on a judged segment, in the Action. MySQL check `deduction_reports_kind_known` |
+| `points_tenths` | unsigned int | yes | Integer tenths. MySQL check `deduction_reports_points_positive` (`points_tenths > 0`), at most 100000 in the Action. Null for a `percent` report since SEMS-77 (MySQL check `deduction_reports_amount_matches_kind`) |
+| `percent_hundredths` | unsigned smallint | yes | Percent of the segment score in hundredths, 1 to 10000 (0.01 to 100 percent). Set only for a `percent` report (SEMS-77, MySQL check `deduction_reports_amount_matches_kind`) |
 | `guideline_article` | string(100) | no | Trimmed, one line |
 | `note` | string(1000) | no | Trimmed, 20 to 1000 characters |
 | `occurred_at` | timestamp | no | UTC, entered in Manila time, never in the future |
@@ -917,15 +935,15 @@ Rules for additions:
 - Additions are not stored on any result row: the engine adds them to the team total (FR-SCR-023). Each snapshot row stores `additions_tenths` and `additions_by_day` (a list of `day` and `points_tenths`), and a row without them reads as 0 and none, so `SCHEMA_VERSION` stays 3. `StandingsInputHasher` adds an `additions` block (id, team, event, day, points, by id) only when an addition is active, so earlier hashes stay valid.
 - Each write is audited in the same transaction: `addition.recorded` (one row per team of a ranking) and `addition.removed`.
 
-**`awards`** (SEMS-69, D142, migration `2026_11_29_091727_create_awards_table`). The organizer award catalogue: one award of one event, with the points its winner adds. Owned by Standings.
+**`awards`** (SEMS-69, D142, migration `2026_11_29_091727_create_awards_table`). The organizer award catalogue: one award of one event, with the points its winner adds. Owned by Standings. Since SEMS-77 an award may have no event (an award of the whole edition, such as Best Float), more places (`award_places`) and Best in segments (`award_segments`) (D189, D190).
 
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | `edition_id` | bigint | no | FK `editions` |
-| `event_id` | bigint | no | FK `events`, cascade on a hard delete. An event of the edition, checked in the Action. Events are soft deleted and only while they have no result, so an award of a deleted event never had a winner; it stays in the list with its event id until SSG deletes it, and no winner can be assigned |
+| `event_id` | bigint | yes | FK `events`, cascade on a hard delete. Null for an award of the whole edition (SEMS-77, `2026_12_02_005707`, D189). An event of the edition, checked in the Action. Events are soft deleted and only while they have no result, so an award of a deleted event never had a winner; it stays in the list with its event id until SSG deletes it, and no winner can be assigned |
 | `title` | string(100) | no | Trimmed, 3 to 100 characters on one line with no control character, validated in the Action |
-| `points_tenths` | unsigned int | no | Integer tenths, 0 to 100000. MySQL check `awards_points_range` |
-| `active_key` | string(140) | yes | UK. Event and trimmed, case folded title while the award is not archived. Cleared on archive |
+| `points_tenths` | unsigned int | no | Integer tenths, 0 to 100000. MySQL check `awards_points_range`. Since SEMS-77 the points of place 1 |
+| `active_key` | string(140) | yes | UK. Event and trimmed, case folded title while the award is not archived. Cleared on archive. Since SEMS-77 `edition {id}\|title` for an award without an event; the Action also refuses a title already open on another award of the edition (D189) |
 | `archived_at` | timestamp | yes | Set when an award that had a winner is removed by the organizer |
 
 **`award_winners`** (SEMS-69, D144, migration `2026_11_29_091729_create_award_winners_table`). The winner COA assigns in the final deliberation. Owned by Standings.
@@ -933,21 +951,39 @@ Rules for additions:
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | `award_id` | bigint | no | FK `awards` |
-| `team_id` | bigint | no | FK `teams`. A team with a place in the official result of the award's event, checked in the Action |
+| `team_id` | bigint | no | FK `teams`. A team with a place in the official result of the award's event, checked in the Action. For an award without an event, any team of the edition (SEMS-77) |
+| `place` | unsigned tinyint | no | Default 1, 1 to 5 (SEMS-77, `2026_12_02_005712`, D189). A place the award offers. MySQL check `award_winners_place_range`. One team holds at most one place of an award, in the Action |
 | `deliberation_id` | bigint | no | FK `deliberations`. The deliberation that was In deliberation at assignment |
 | `addition_id` | bigint | yes | FK `additions`, UK. The addition that carries the points, null for a 0-point award. The link lives here, not on `additions`, so the additions table is unchanged |
 | `winner_names` | json | no | The named winners, a list of 0 to 10 names, each trimmed, 3 to 100 characters on one line. Empty when the team itself wins, one name for one person, several for a group (D147). Public after Finalize (D143) |
 | `awarded_on` | date | no | The Manila day of assignment held inside the edition dates, the same day as the addition |
 | `recorded_by` | bigint | no | FK `users` |
-| `active_key` | unsigned bigint | yes | UK. The award id while the winner is active, so an award has one active winner. Cleared on removal |
+| `active_key` | unsigned bigint | yes | The award id while the winner is active. Cleared on removal. Since SEMS-77 UK (`active_key`, `place`), so a place has one active winner (D189) |
 | `removed_at` | timestamp | yes | Set once by a soft removal |
 | `removed_by` | bigint | yes | FK `users` |
 | `removal_reason` | string(500) | yes | 10 to 500 characters, validated in the Action |
+
+**`award_places`** (SEMS-77, D189, migration `2026_12_02_005709_create_award_places_table`). Places 2 to 5 of a ranked award; place 1 stays on `awards.points_tenths`. Owned by Standings.
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| `award_id` | bigint | no | FK `awards`, cascade on delete. UK (`award_id`, `place`) |
+| `place` | unsigned tinyint | no | 2 to 5. MySQL check `award_places_place_range` |
+| `points_tenths` | unsigned int | no | Integer tenths, at most 100000 (MySQL check `award_places_points_range`). Never higher than the place above, in the Action |
+
+**`award_segments`** (SEMS-77, D190, migration `2026_12_02_005710_create_award_segments_table`). The segments and weights of a Best in award. Owned by Standings.
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| `award_id` | bigint | no | FK `awards`, cascade on delete. UK (`award_id`, `event_id`) |
+| `event_id` | bigint | no | FK `events`, cascade on delete. Indexed. A segment of the award's pageant, in the Action |
+| `weight_hundredths` | unsigned smallint | no | 1 to 10000. MySQL check `award_segments_weight_range`. The weights of an award total exactly 10000, in the Action |
 
 Rules for awards and award winners:
 
 - Only the foreign key indexes and the unique keys exist (D61).
 - An award changes (title, event, points) only while it has no active winner, its deliberation is not finalized and its edition is not closed. It is deleted when it never had a winner, else archived (`archived_at`, `active_key` cleared) (D142).
+- Since SEMS-77 a save of an award replaces its `award_places` and `award_segments` rows in the same transaction, under the same change rule, and the audit row carries the place points and segment weights when the award has them (D189, D190).
 - An award winner is never deleted one by one. Its only update is the one-time soft removal (`removed_at`, `removed_by`, `removal_reason`, `active_key` cleared). It is assigned or removed only while the deliberation is In deliberation, and its removal removes the linked addition in the same transaction (D144).
 - Each write is audited in the same transaction: `award.created`, `award.updated`, `award.archived`, `award.deleted` (subject `award`), `award.winner_assigned` and `award.winner_removed` (subject `award_winner`), and the linked addition keeps its `addition.recorded` and `addition.removed` rows.
 - The rehearsal reset and the demo purge delete the award winners with their additions and keep the awards.
@@ -1053,9 +1089,15 @@ Created on MySQL 8.4 only (DM-08). On SQLite the Action enforces the same rule a
 | `deductions` | `deductions_points_positive` | `points_tenths > 0` |
 | `deduction_reports` | `deduction_reports_points_positive` | `points_tenths > 0` |
 | `deduction_reports` | `deduction_reports_status_known` | `status in ('pending', 'approved', 'rejected', 'withdrawn')` |
+| `deduction_reports` | `deduction_reports_kind_known` | `kind in ('fixed', 'per_judge', 'percent')` (SEMS-77) |
+| `deduction_reports` | `deduction_reports_amount_matches_kind` | `percent` has a null `points_tenths` and `percent_hundredths` from 1 to 10000; any other kind has `points_tenths` and a null `percent_hundredths` (SEMS-77) |
 | `additions` | `additions_points_range` | `points_tenths > 0` and `points_tenths <= 100000` |
 | `additions` | `additions_place_positive` | `place is null` or `place >= 1` |
 | `awards` | `awards_points_range` | `points_tenths >= 0` and `points_tenths <= 100000` |
+| `award_places` | `award_places_place_range` | `place between 2 and 5` (SEMS-77) |
+| `award_places` | `award_places_points_range` | `points_tenths <= 100000` (SEMS-77) |
+| `award_segments` | `award_segments_weight_range` | `weight_hundredths between 1 and 10000` (SEMS-77) |
+| `award_winners` | `award_winners_place_range` | `place between 1 and 5` (SEMS-77) |
 | `round_sides` | `round_sides_side_valid` | `side in (1, 2)` |
 | `round_sides` | `round_sides_one_source` | Exactly one of `event_entry_id` and `source_round_id` is set |
 | `round_sides` | `round_sides_outcome_valid` | `source_outcome` is null without `source_round_id`, and `winner` or `loser` with it |
@@ -1107,11 +1149,12 @@ Backed string enums, cases in TitleCase, values in snake_case ([04-architecture.
 | `AttachmentKind`* | `score_sheet`, `late_evidence`, `forfeit_photo` |
 | `JudgeMethod` | `average`, `trimmed_mean`, `rank_sum`, `unset` |
 | `StandingView`* | `official`, `projected`, `released` |
+| `DeductionKind` | `fixed` ("Fixed points"), `per_judge` ("Points per judge"), `percent` ("Percent of the segment score"). Stored in `deduction_reports.kind` (D184) |
 | `DeliberationStatus` | `not_started` (never stored: no row), `in_deliberation`, `finalized`. Stored in `deliberations.status` (D79) |
 | `TieRuleType` | `total_points`, `gold_count`, `silver_count`, `bronze_count`, `event_rank`, `category_points`, `fewer_forfeits`, `manual`. The parameter of `event_rank` and `category_points` is stored in `param_event_id` and `param_category_id`, not in the value |
 | `UnlockRequestStatus` | `pending`, `approved`, `declined` |
 | `ActorKind` | `user`, `judge`, `system`. Stored in `audit_log.actor_type` |
-| `AuditAction` | Dotted names that group by subject: `result.submitted`, `result.opened`, `result.claim_expired`, `result.approved`, `result.corrected`, `result.rejected`, `result.locked`, `result.reopened`, `result.reopen_approved`, `result.reopen_discarded`, `result.superseded`, `result.note_added`, `result.photo_waived`, `result.photo_attached`, `result.published`, `forfeit.reported`, `forfeit.confirmed`, `forfeit.dismissed`, `forfeit.photo_attached`, `entry.disqualified`, `judge.locked`, `judge.unlocked`, `judge.assigned`, `judge.assignment_removed`, `judge.scores_entered_by_coa`, `judge.pin_reset`, `judge.lockout`, `judge.unlock_requested`, `judge.unlock_request_answered`, `judging.setup_updated`, `auth.login_failed`, `auth.lockout`, `auth.denied`, `account.created`, `account.updated`, `account.deactivated`, `account.password_reset`, `account.impersonation_started`, `account.impersonation_ended`, `event.created`, `event.updated`, `event.rescheduled`, `points_table.updated`, `round.updated`, `bracket.generated`, `bracket.teams_swapped` (SEMS-70, subject `event`), `settings.updated`, `edition.updated`, `directory.updated`, `standings.recomputed`, `tie.decided`, `deliberation.started`, `deliberation.finalized`, `deduction.recorded`, `deduction.removed`, `addition.recorded`, `addition.removed`, `award.created`, `award.updated`, `award.archived`, `award.deleted`, `award.winner_assigned`, `award.winner_removed`, `release.run`, `rehearsal.reset`, `demo.purged`, `backup.triggered`, `job.retried` |
+| `AuditAction` | Dotted names that group by subject: `result.submitted`, `result.opened`, `result.claim_expired`, `result.approved`, `result.corrected`, `result.rejected`, `result.locked`, `result.reopened`, `result.reopen_approved`, `result.reopen_discarded`, `result.superseded`, `result.note_added`, `result.photo_waived`, `result.photo_attached`, `result.published`, `forfeit.reported`, `forfeit.confirmed`, `forfeit.dismissed`, `forfeit.photo_attached`, `entry.disqualified`, `judge.locked`, `judge.unlocked`, `judge.assigned`, `judge.assignment_removed`, `judge.scores_entered_by_coa`, `segment.scores_entered_by_coa` (SEMS-77, subject `result_version`), `judge.pin_reset`, `judge.lockout`, `judge.unlock_requested`, `judge.unlock_request_answered`, `judging.setup_updated`, `auth.login_failed`, `auth.lockout`, `auth.denied`, `account.created`, `account.updated`, `account.deactivated`, `account.password_reset`, `account.impersonation_started`, `account.impersonation_ended`, `event.created`, `event.updated`, `event.rescheduled`, `points_table.updated`, `round.updated`, `tiebreaker.opened` (SEMS-77, subject `round`), `bracket.generated`, `bracket.teams_swapped` (SEMS-70, subject `event`), `settings.updated`, `edition.updated`, `directory.updated`, `standings.recomputed`, `tie.decided`, `deliberation.started`, `deliberation.finalized`, `deduction.recorded`, `deduction.removed`, `addition.recorded`, `addition.removed`, `award.created`, `award.updated`, `award.archived`, `award.deleted`, `award.winner_assigned`, `award.winner_removed`, `release.run`, `rehearsal.reset`, `demo.purged`, `backup.triggered`, `job.retried` |
 | `AuditSubject` | `user`, `judge`, `judge_assignment`, `judging_setup`, `edition`, `event`, `event_session`, `points_table`, `round`, `result_version`, `result_entry`, `forfeit_report`, `setting`, `team`, `department` (`LegacyDepartment`, kept for audit rows written before SEMS-33; new rows use `team`), `category`, `venue`, `standing`, `deliberation`, `deduction`, `addition`, `award`, `award_winner`, `release`, `backup`, `failed_job` |
 | `NotificationType` | `result.submitted`, `result.under_review`, `result.approved`, `result.corrected`, `result.rejected`, `result.reopened`, `result.locked`, `result.late_evidence`, `forfeit.reported`, `judging.round_locked`, `judging.round_tabulated`, `judging.tabulation_blocked`, `judging.unlocked`, `schedule.changed`, `release.completed`, `verification.queue_age_exceeded`, `health.alert` |
 | `NotificationChannel` | `database`, `reverb`, `web_push`, `telegram`, `messenger`, `email`. `database`, `reverb` and, since SEMS-60, `telegram` are used. The rest are the planned channels. `isExternal()` is true for every case but the first two (NTF-04) |
