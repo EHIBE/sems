@@ -11,6 +11,8 @@ use App\Features\Judging\DTOs\RoundProgressRow;
 use App\Features\Judging\Support\FixedPoint;
 use App\Features\Judging\Support\ProgressBoard;
 use App\Features\Scoring\DTOs\RoundData;
+use App\Features\Standings\Support\AwardPlaces;
+use App\Features\Standings\Support\PointsText;
 use App\Features\Submissions\Contracts\ResultVersions;
 use App\Features\Submissions\DTOs\ResultVersionData;
 use App\Features\Submissions\Enums\VersionState;
@@ -21,7 +23,9 @@ use App\Features\Verification\DTOs\PageantPlacementData;
 use App\Features\Verification\DTOs\PageantScoresData;
 use App\Features\Verification\DTOs\PageantSegmentScoresData;
 use App\Features\Verification\DTOs\PageantSegmentStateData;
+use App\Features\Verification\Support\AwardSuggestions;
 use App\Features\Verification\Support\PageantScores;
+use App\Features\Verification\Support\ScoreText;
 use App\Filament\Components\Concerns\PanelAccess;
 use App\Filament\Components\Concerns\PanelActor;
 use App\Filament\Components\Forms\FormValues;
@@ -77,6 +81,8 @@ final class PageantMonitorPage extends Page
 
     private ProgressBoard $judging;
 
+    private AwardSuggestions $suggestions;
+
     /**
      * @var array<int, EventData>|null
      */
@@ -91,8 +97,9 @@ final class PageantMonitorPage extends Page
         return PanelAccess::allows('review');
     }
 
-    public function boot(EventCatalog $events, PageantScores $scores, ResultVersions $versions, ProgressBoard $judging): void
+    public function boot(EventCatalog $events, PageantScores $scores, ResultVersions $versions, ProgressBoard $judging, AwardSuggestions $suggestions): void
     {
+        $this->suggestions = $suggestions;
         $this->events = $events;
         $this->scores = $scores;
         $this->versions = $versions;
@@ -216,7 +223,7 @@ final class PageantMonitorPage extends Page
             ];
         }
 
-        return [...$this->facts($scores), $this->segmentBoard($scores), $this->crownTable($scores), ...$this->tiebreakerSection($scores)];
+        return [...$this->facts($scores), $this->segmentBoard($scores), $this->crownTable($scores), ...$this->tiebreakerSection($scores), ...$this->awardSection($scores)];
     }
 
     /**
@@ -494,6 +501,65 @@ final class PageantMonitorPage extends Page
                         ]),
                 ]),
         ];
+    }
+
+    /**
+     * @return list<Component>
+     */
+    private function awardSection(PageantScoresData $scores): array
+    {
+        $sets = $this->suggestions->forPageant($scores->pageant);
+
+        if ($sets === []) {
+            return [];
+        }
+
+        $codes = [];
+
+        foreach ($scores->entries as $entry) {
+            $codes[$entry->id] = $entry->teamCode.($entry->label === null ? '' : ' '.$entry->label);
+        }
+
+        $sections = [];
+
+        foreach ($sets as $set) {
+            $rows = [];
+            $scoreOf = [];
+
+            foreach ($set->suggestions as $suggestion) {
+                $scoreOf[$suggestion->entryId] = $suggestion->scoreThousandths;
+            }
+
+            foreach ($set->award->pointsByPlace as $index => $points) {
+                $place = $index + 1;
+                $entries = $set->entriesAt($place);
+                $rows[] = [
+                    'place' => AwardPlaces::ordinal($place).' place, '.PointsText::fromTenths($points).' points',
+                    'suggested' => $entries === [] ? null : implode(', ', array_map(static fn (int $id): string => $codes[$id] ?? (string) $id, $entries)).(count($entries) > 1 ? ' (tied, COA picks)' : ''),
+                    'score' => $entries === [] ? null : ScoreText::fromThousandths($scoreOf[$entries[0]] ?? 0),
+                    'confirmed' => isset($set->award->placedTeams[$place]) ? 'Confirmed' : null,
+                ];
+            }
+
+            $sections[] = Section::make($set->award->title)
+                ->description($set->isReady() ? 'Suggested from the approved segment scores after deductions. COA confirms each place in the final deliberation.' : 'Waiting for every linked segment to have an approved score.')
+                ->icon(Heroicon::OutlinedTrophy)
+                ->collapsible()
+                ->schema([
+                    RepeatableEntry::make('award_'.$set->award->id)
+                        ->hiddenLabel()
+                        ->state($rows)
+                        ->table([TableColumn::make('Place'), TableColumn::make('Suggested'), TableColumn::make('Weighted score'), TableColumn::make('Status')])
+                        ->schema([
+                            TextEntry::make('place')->hiddenLabel()->weight(FontWeight::SemiBold),
+                            TextEntry::make('suggested')->hiddenLabel()->placeholder('-'),
+                            TextEntry::make('score')->hiddenLabel()->placeholder('-'),
+                            TextEntry::make('confirmed')->hiddenLabel()->badge()->color('success')->placeholder('Not confirmed'),
+                        ]),
+                ]);
+        }
+
+        return $sections;
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Features\Verification\Tests\Support\VerificationWorld;
 use App\Filament\Tabulator\Pages\PageantMonitorPage;
 use App\Filament\Tabulator\Pages\ReviewPage;
 use App\Shared\Authorization\Role;
+use Database\Factories\AwardFactory;
 use Database\Factories\EditionFactory;
 use Database\Factories\EventEntryFactory;
 use Database\Factories\JudgeAssignmentFactory;
@@ -257,4 +258,23 @@ it('hides the tiebreaker action when the crown has no tie', function (): void {
     Livewire::test(PageantMonitorPage::class)->assertActionHidden('openTiebreaker');
 
     expect(DB::table('rounds')->where('is_tiebreaker', true)->count())->toBe(0);
+});
+
+it('suggests the places of a Best in award from the approved segment scores', function (): void {
+    [$pageant, $talent, $final] = monitoredPageant();
+    approvedSegment($talent, ['90.000', '80.000']);
+    $award = AwardFactory::new()->tenths(2500)->titled('Best in Talent')->createOne(['edition_id' => $pageant->editionId, 'event_id' => $pageant->eventId]);
+    $award->segments()->create(['event_id' => $talent->eventId, 'weight_hundredths' => 10000]);
+    $award->places()->create(['place' => 2, 'points_tenths' => 2250]);
+    actingAs(Users::with(Role::Tabulator));
+    [$first, $second] = array_values($pageant->codes);
+
+    Livewire::test(PageantMonitorPage::class)
+        ->assertSee('Best in Talent')
+        ->assertSeeInOrder(['1st place, 250.0 points', $first, '90.000', '2nd place, 225.0 points', $second, '80.000'])
+        ->assertSee('Not confirmed');
+
+    $award->segments()->create(['event_id' => $final->eventId, 'weight_hundredths' => 1]);
+
+    Livewire::test(PageantMonitorPage::class)->assertSee('Waiting for every linked segment to have an approved score.');
 });
