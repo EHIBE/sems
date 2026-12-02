@@ -35,6 +35,8 @@ final readonly class EventData
         public ?int $segmentWeightHundredths = null,
         public bool $isOpenToPublic = true,
         public bool $releasesResults = true,
+        public MatchSettingsData $match = new MatchSettingsData,
+        public bool $isOnePlacePerCollege = false,
     ) {}
 
     public function isLocked(): bool
