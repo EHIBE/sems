@@ -16,6 +16,13 @@ final class PageantCrownApprovedException extends ProblemException
         return new self($message, ['errors' => ['result' => [$message]]]);
     }
 
+    public static function forTiebreaker(string $pageantName): self
+    {
+        $message = "The final ranking of {$pageantName} is approved, so its tie cannot be broken now. Reopen the final ranking first.";
+
+        return new self($message, ['errors' => ['result' => [$message]]]);
+    }
+
     public function problemType(): ProblemType
     {
         return ProblemType::VersionConflict;

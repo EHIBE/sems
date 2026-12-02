@@ -20,6 +20,8 @@ final class VerificationAbilities
 
     public const string REOPEN = 'verification.reopen';
 
+    public const string OPEN_TIEBREAKER = 'verification.open_tiebreaker';
+
     public const string DISCARD = 'verification.discard';
 
     public const string WAIVE_PHOTOS = 'verification.waive_photos';

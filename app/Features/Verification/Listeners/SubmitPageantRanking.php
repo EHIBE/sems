@@ -6,6 +6,7 @@ namespace App\Features\Verification\Listeners;
 
 use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\DTOs\EventData;
+use App\Features\Scoring\Contracts\RoundCatalog;
 use App\Features\Scoring\Enums\EntryStatus;
 use App\Features\Standings\Events\SegmentDeductionsChanged;
 use App\Features\Submissions\Actions\CreateRevisionAction;
@@ -44,6 +45,7 @@ final class SubmitPageantRanking implements ShouldQueue
         private readonly CreateRevisionAction $revise,
         private readonly TransitionResultVersionAction $transition,
         private readonly ConnectionInterface $database,
+        private readonly RoundCatalog $rounds,
     ) {}
 
     public function handle(ResultApproved|ResultReopened|SegmentDeductionsChanged $changed): void
@@ -79,7 +81,7 @@ final class SubmitPageantRanking implements ShouldQueue
         $eventId = match (true) {
             $changed instanceof SegmentDeductionsChanged => $this->events->find($changed->segmentEventId)?->parentEventId,
             $changed instanceof ResultReopened => $changed->roundId === null ? $changed->eventId : null,
-            default => $changed->roundId === null ? $this->events->find($changed->eventId)?->parentEventId : null,
+            default => $changed->roundId === null || $this->rounds->find($changed->roundId)?->isTiebreaker === true ? $this->events->find($changed->eventId)?->parentEventId : null,
         };
 
         $pageant = $eventId === null ? null : $this->events->find($eventId);

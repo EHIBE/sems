@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Features\Events\Models\EventEntry;
+use App\Features\Scoring\DTOs\RoundData;
 use App\Features\Scoring\Enums\EntryStatus;
 use App\Features\Standings\Enums\DeductionReportStatus;
 use App\Features\Standings\Events\SegmentDeductionsChanged;
@@ -11,10 +12,14 @@ use App\Features\Submissions\DTOs\NewResultData;
 use App\Features\Submissions\Enums\VersionState;
 use App\Features\Submissions\Exceptions\ForbiddenException;
 use App\Features\Verification\Actions\ApproveResultAction;
+use App\Features\Verification\Actions\OpenTiebreakerAction;
 use App\Features\Verification\Actions\ReopenResultAction;
 use App\Features\Verification\DTOs\ApproveResultData;
+use App\Features\Verification\DTOs\OpenTiebreakerData;
 use App\Features\Verification\DTOs\ReopenResultData;
 use App\Features\Verification\Events\ResultApproved;
+use App\Features\Verification\Exceptions\ForbiddenException as VerificationForbiddenException;
+use App\Features\Verification\Exceptions\InvalidPageantRankingException;
 use App\Features\Verification\Exceptions\PageantCrownApprovedException;
 use App\Features\Verification\Listeners\SubmitPageantRanking;
 use App\Features\Verification\Support\OfficialPointer;
@@ -22,6 +27,7 @@ use App\Features\Verification\Tests\Support\EventFixture;
 use App\Features\Verification\Tests\Support\Users;
 use App\Features\Verification\Tests\Support\VerificationWorld;
 use App\Shared\Authorization\ActorData;
+use App\Shared\Authorization\Role;
 use Database\Factories\DeductionReportFactory;
 use Database\Factories\UserFactory;
 use Database\Factories\VolunteerAssignmentFactory;
@@ -228,4 +234,58 @@ it('lets a segment score change while the crown is reopened', function (): void 
     resolve(OfficialPointer::class)->point(ActorData::system(), null, VerificationWorld::versionData($revision));
 
     expect(DB::table('events')->where('id', $talent->eventId)->value('official_version_id'))->toBe($revision);
+});
+
+it('breaks a crown tie through a tiebreaker round on the Final Q and A without touching any total', function (): void {
+    [$pageant, $talent, $final] = pageantWithTwoSegments();
+    [$ceat, $bc] = $pageant->entryIds;
+    [$finalCeat, $finalBc] = $final->entryIds;
+    $tabulator = Users::tabulator();
+    approveSegment($talent, ['90.000', '80.000']);
+    approveSegment($final, ['70.000', '76.667']);
+
+    expect(crownLines(VerificationWorld::newestVersionId($pageant->eventId)))->toEqualCanonicalizing([$ceat => [1, 78000], $bc => [1, 78000]]);
+
+    $round = resolve(OpenTiebreakerAction::class)->execute($tabulator, new OpenTiebreakerData($pageant->eventId, $final->eventId, [$bc, $ceat]));
+    $again = resolve(OpenTiebreakerAction::class)->execute($tabulator, new OpenTiebreakerData($pageant->eventId, $final->eventId, [$ceat, $bc]));
+
+    expect($again->id)->toBe($round->id)
+        ->and($round->entryOrder)->toEqualCanonicalizing([$finalCeat, $finalBc]);
+
+    $tiebreak = VerificationWorld::version($final, roundId: $round->id, entries: [
+        ['event_entry_id' => $finalBc, 'rank' => 1, 'raw_score' => '88.000'],
+        ['event_entry_id' => $finalCeat, 'rank' => 2, 'raw_score' => '81.000'],
+    ], bySystem: true);
+    VerificationWorld::open($tabulator, $tiebreak);
+    resolve(ApproveResultAction::class)->execute($tabulator, new ApproveResultData($tiebreak, 1));
+
+    expect(crownLines(VerificationWorld::newestVersionId($pageant->eventId)))->toEqualCanonicalizing([$bc => [1, 78000], $ceat => [2, 78000]]);
+});
+
+it('refuses a tiebreaker without a tie, on an untied group, on a segment that is not judged and after the crown is approved', function (): void {
+    [$pageant, $talent, $final] = pageantWithTwoSegments();
+    [$ceat, $bc] = $pageant->entryIds;
+    $tabulator = Users::tabulator();
+    approveSegment($talent, ['90.000', '80.000']);
+    approveSegment($final, ['70.000', '85.500']);
+    $open = fn (int $segmentId, int ...$entryIds): RoundData => resolve(OpenTiebreakerAction::class)->execute($tabulator, new OpenTiebreakerData($pageant->eventId, $segmentId, array_values($entryIds)));
+
+    expect(fn (): RoundData => $open($final->eventId, $ceat, $bc))->toThrow(InvalidPageantRankingException::class, 'shares one place');
+
+    DB::table('events')->where('id', $talent->eventId)->update(['is_judged' => false]);
+
+    expect(fn (): RoundData => $open($talent->eventId, $ceat, $bc))->toThrow(InvalidPageantRankingException::class, 'judged segment');
+
+    DB::table('events')->where('id', $pageant->eventId)->update(['official_version_id' => VerificationWorld::newestVersionId($pageant->eventId)]);
+
+    expect(fn (): RoundData => $open($final->eventId, $ceat, $bc))->toThrow(PageantCrownApprovedException::class);
+});
+
+it('refuses SSG and volunteers and audits the attempt', function (): void {
+    [$pageant, , $final] = pageantWithTwoSegments();
+
+    expect(fn () => resolve(OpenTiebreakerAction::class)->execute(Users::actor(Role::Organizer), new OpenTiebreakerData($pageant->eventId, $final->eventId, $pageant->entryIds)))
+        ->toThrow(VerificationForbiddenException::class);
+
+    expect(DB::table('audit_log')->where('action', 'auth.denied')->where('reason', 'verification.open_tiebreaker')->count())->toBe(1);
 });

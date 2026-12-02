@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Verification\Support;
 
 use App\Features\Events\Actions\SetOfficialVersionAction;
+use App\Features\Events\DTOs\EventData;
 use App\Features\Scoring\Actions\SetOfficialRoundVersionAction;
 use App\Features\Scoring\Contracts\RoundCatalog;
 use App\Features\Scoring\Contracts\RoundResults;
@@ -41,6 +42,7 @@ final readonly class OfficialPointer
         $round = $this->roundOf($roundId, $version);
 
         $this->guardDependentRounds($round, $version);
+        $this->guardTiebreaker($round);
 
         $this->roundPointer->execute($actor, $round->id, $version->id);
     }
@@ -82,6 +84,18 @@ final readonly class OfficialPointer
                 }
             }
         }
+    }
+
+    private function guardTiebreaker(RoundData $round): void
+    {
+        $segment = $round->isTiebreaker ? $this->subjects->event($round->eventId) : null;
+        $pageant = $segment?->parentEventId === null ? null : $this->subjects->event($segment->parentEventId);
+
+        if (! $pageant instanceof EventData || ($pageant->officialVersionId === null && ! $pageant->isLocked()) || $this->versions->latestInScope($pageant->id, null)?->state === VersionState::Reopened) {
+            return;
+        }
+
+        throw PageantCrownApprovedException::forTiebreaker($pageant->name);
     }
 
     private function guardPageantCrown(ResultVersionData $version): void
