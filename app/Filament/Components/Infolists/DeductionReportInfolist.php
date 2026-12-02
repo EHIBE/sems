@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Components\Infolists;
 
+use App\Features\Standings\Enums\DeductionKind;
 use App\Features\Standings\Enums\DeductionReportStatus;
 use App\Features\Standings\Models\DeductionReport;
 use App\Features\Standings\Models\DeductionReportPhoto;
@@ -34,7 +35,7 @@ final class DeductionReportInfolist
                     TextEntry::make('status')->label('Status')->badge(),
                     TextEntry::make('points_tenths')
                         ->label('Points to deduct')
-                        ->formatStateUsing(fn (int $state): string => PointsText::fromTenths($state))
+                        ->state(fn (DeductionReport $record): string => $record->kind === DeductionKind::Fixed ? PointsText::fromTenths($record->points_tenths ?? 0) : $record->amountText())
                         ->color('danger')
                         ->size(TextSize::Large),
                     TextEntry::make('guideline_article')->label('Guideline article'),
