@@ -2,6 +2,7 @@ import {
     countSchema,
     entryStatusSchema,
     idSchema,
+    periodSettingsSchema,
     roundFormatSchema,
     roundKindSchema,
     roundSideSchema,
@@ -79,6 +80,7 @@ export const cachedEventSchema = z.object({
             sequence: countSchema,
             kind: roundKindSchema,
             ...cachedRoundScheduleShape,
+            is_deciding_match: z.boolean().default(false),
         }),
     ),
     latest: z.array(
@@ -89,6 +91,7 @@ export const cachedEventSchema = z.object({
             rejection_reason: z.string().nullable(),
         }),
     ),
+    periods: periodSettingsSchema.nullable().default(null),
 }) satisfies z.ZodType<VolunteerEvent>;
 
 export const cachedVersionSchema = z.object({
@@ -104,6 +107,7 @@ export const cachedVersionSchema = z.object({
             status: entryStatusSchema,
             rank: idSchema.nullable(),
             raw_score: z.number().nullable(),
+            period_scores: z.array(z.number().int()).nullable().default(null),
         }),
     ),
     remarks: z.string().nullable(),

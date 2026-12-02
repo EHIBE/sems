@@ -16,6 +16,7 @@ import {
 import type { JsonObject, JsonValue } from '@sems/offline-queue';
 import { z } from 'zod';
 import type { ResultDraft } from './draft';
+import { scoreLine } from './match';
 import { sortedByRank } from './ranking';
 
 const queuedEntrySchema = z.object({
@@ -23,6 +24,11 @@ const queuedEntrySchema = z.object({
     status: entryStatusSchema,
     rank: z.number().int().nullable(),
     raw_score: z.number().nullable(),
+    period_scores: z.array(z.number().int()).optional(),
+});
+
+const sentEntrySchema = queuedEntrySchema.extend({
+    period_scores: z.array(z.number().int()).nullable().default(null),
 });
 
 const resultDisplaySchema = z.object({
@@ -105,12 +111,27 @@ export function parseQueuedPhoto(payload: JsonObject): QueuedPhoto | null {
     return parsed.success ? parsed.data : null;
 }
 
+export function sentPeriods(
+    entries: readonly ResultDraft['entries'][number][],
+): number[][] | null {
+    const lists = entries.map((entry) => entry.periodScores ?? []);
+
+    return entries.length === 2 &&
+        entries.every((entry) => entry.status === 'competing') &&
+        lists.every((list) => list.length > 0)
+        ? lists.map((list) => list.map((text) => Number(text.trim())))
+        : null;
+}
+
 function entryDrafts(draft: ResultDraft): ResultEntryDraft[] {
-    return draft.entries.map((entry) => ({
+    const periods = sentPeriods(draft.entries);
+
+    return draft.entries.map((entry, index) => ({
         eventEntryId: entry.entryId,
         status: entry.status,
         rank: entry.status === 'competing' ? entry.rank : null,
         rawScore: entry.status === 'competing' ? entry.rawScore : '',
+        periodScores: periods?.[index] ?? null,
     }));
 }
 
@@ -120,6 +141,9 @@ function entryJson(entries: NewResultPayload['entries']): JsonValue[] {
         status: entry.status,
         rank: entry.rank,
         raw_score: entry.raw_score,
+        ...(entry.period_scores === undefined
+            ? {}
+            : { period_scores: entry.period_scores }),
     }));
 }
 
@@ -246,7 +270,7 @@ const sentVersionSchema = z.object({
     version_number: idSchema,
     state: versionStateSchema,
     submitted_at: z.string().nullable(),
-    entries: z.array(queuedEntrySchema),
+    entries: z.array(sentEntrySchema),
     remarks: z.string().nullable(),
     photos_expected: z.number().int().min(0),
 });
@@ -258,7 +282,7 @@ export interface SentVersion {
     versionNumber: number;
     state: VersionState;
     submittedAt: Date | null;
-    entries: z.output<typeof queuedEntrySchema>[];
+    entries: z.output<typeof sentEntrySchema>[];
     remarks: string | null;
     photosExpected: number;
 }
@@ -290,10 +314,64 @@ export function parseSentVersion(
     };
 }
 
+export interface ScoredEntry {
+    entryId: number;
+    total: number | string | null;
+    periods: readonly number[] | null;
+}
+
+export function matchScoreLine(
+    entries: readonly ScoredEntry[],
+    codeOf: ReadonlyMap<number, string>,
+): string | null {
+    const [first, second] = entries;
+
+    if (
+        entries.length !== 2 ||
+        first === undefined ||
+        second === undefined ||
+        first.periods === null ||
+        second.periods === null ||
+        first.periods.length === 0
+    ) {
+        return null;
+    }
+
+    const code = (entryId: number): string =>
+        codeOf.get(entryId) ?? `Entry ${entryId}`;
+
+    return scoreLine([
+        {
+            code: code(first.entryId),
+            total: first.total ?? '-',
+            periods: first.periods,
+        },
+        {
+            code: code(second.entryId),
+            total: second.total ?? '-',
+            periods: second.periods,
+        },
+    ]);
+}
+
 export function summarizeDraft(
     draft: ResultDraft,
     codeOf: ReadonlyMap<number, string>,
 ): string {
+    const periods = sentPeriods(draft.entries);
+    const line = matchScoreLine(
+        draft.entries.map((entry, index) => ({
+            entryId: entry.entryId,
+            total: entry.rawScore.trim(),
+            periods: periods?.[index] ?? null,
+        })),
+        codeOf,
+    );
+
+    if (line !== null) {
+        return line;
+    }
+
     return summarizeEntries(
         draft.entries.map((entry) => ({
             entryId: entry.entryId,

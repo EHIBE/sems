@@ -14,10 +14,11 @@ import {
 import { TriangleAlert } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { EDIT_WINDOW_MINUTES } from '../../shared/config';
-import type { ReviewRow } from './review';
+import type { MatchReview, ReviewRow } from './review';
 
 const props = defineProps<{
     rows: readonly ReviewRow[];
+    match?: MatchReview | null;
     remarks: string;
     photoCount: number;
     warnings: readonly string[];
@@ -104,6 +105,60 @@ function confirm(): void {
                     </template>
                 </LaneRow>
             </LaneList>
+            <div
+                v-if="match !== undefined && match !== null"
+                class="grid gap-2"
+                data-testid="review-periods"
+            >
+                <p class="text-2xl font-extrabold tracking-tight tabular-nums">
+                    {{ match.line }}
+                </p>
+                <table class="w-full border-collapse text-base tabular-nums">
+                    <caption class="sr-only">
+                        {{
+                            `${match.label} scores`
+                        }}
+                    </caption>
+                    <thead>
+                        <tr class="border-lane border-b">
+                            <th
+                                scope="col"
+                                class="text-fg-muted py-2 pr-2 text-left font-semibold"
+                            >
+                                {{ match.label }}
+                            </th>
+                            <th
+                                v-for="(code, index) in match.codes"
+                                :key="index"
+                                scope="col"
+                                class="px-2 py-2 text-right font-bold break-words"
+                            >
+                                {{ code }}
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr
+                            v-for="period in match.periods"
+                            :key="period.name"
+                            class="border-lane border-b"
+                        >
+                            <th
+                                scope="row"
+                                class="py-2 pr-2 text-left font-semibold"
+                            >
+                                {{ period.name }}
+                            </th>
+                            <td class="px-2 py-2 text-right font-bold">
+                                {{ period.first }}
+                            </td>
+                            <td class="px-2 py-2 text-right font-bold">
+                                {{ period.second }}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
             <p v-if="remarks !== ''" class="text-base">
                 <span class="font-bold">Remarks:</span> {{ remarks }}
             </p>

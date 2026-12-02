@@ -25,17 +25,22 @@ import {
 } from './draft';
 import { codesOf, reconcileDraft, serverFieldMessages } from './draftTools';
 import {
+    addPeriod,
     isMatchRound,
     matchReadiness,
+    removePeriod,
     setMatchOutcome,
     setMatchScore,
+    setPeriodScore,
     setWalkover,
     sideEntries,
     validateMatch,
+    withPeriodRows,
     withPickedFlag,
     type MatchOutcome,
     type MatchReadiness,
     type MatchSideNumber,
+    type PeriodRule,
 } from './match';
 import {
     parseQueuedResult,
@@ -98,6 +103,13 @@ export const useResultFormStore = defineStore('result-form', () => {
             ) ?? null,
     );
     const isMatch = computed(() => isMatchRound(round.value));
+    const periodRule = computed<PeriodRule | null>(() => {
+        const settings = event.value?.periods ?? null;
+
+        return isMatch.value && round.value !== null && settings !== null
+            ? { settings, deciding: round.value.is_deciding_match }
+            : null;
+    });
     const matchSides = computed(() =>
         round.value === null || event.value === null
             ? []
@@ -111,7 +123,10 @@ export const useResultFormStore = defineStore('result-form', () => {
         const options = { existingPhotos: existingPhotos.value };
 
         return isMatch.value
-            ? validateMatch(draft.value, options)
+            ? validateMatch(draft.value, {
+                  ...options,
+                  periods: periodRule.value,
+              })
             : validateDraft(draft.value, options);
     });
     const scope = computed(() =>
@@ -502,7 +517,10 @@ export const useResultFormStore = defineStore('result-form', () => {
             }
 
             if (readiness !== null && draft.value !== null) {
-                draft.value = withPickedFlag(draft.value);
+                draft.value = withPeriodRows(
+                    withPickedFlag(draft.value, periodRule.value),
+                    periodRule.value,
+                );
             }
 
             if (!hasFailed()) {
@@ -619,7 +637,42 @@ export const useResultFormStore = defineStore('result-form', () => {
 
     function updateWalkover(absent: MatchSideNumber | null): void {
         if (draft.value !== null) {
-            change(setWalkover(draft.value, absent));
+            change(
+                withPeriodRows(
+                    setWalkover(draft.value, absent),
+                    periodRule.value,
+                ),
+            );
+        }
+    }
+
+    function updatePeriodScore(
+        side: MatchSideNumber,
+        index: number,
+        text: string,
+    ): void {
+        if (draft.value !== null && periodRule.value !== null) {
+            change(
+                setPeriodScore(
+                    draft.value,
+                    periodRule.value,
+                    side,
+                    index,
+                    text,
+                ),
+            );
+        }
+    }
+
+    function addMatchPeriod(): void {
+        if (draft.value !== null && periodRule.value !== null) {
+            change(addPeriod(draft.value, periodRule.value));
+        }
+    }
+
+    function removeMatchPeriod(): void {
+        if (draft.value !== null && periodRule.value !== null) {
+            change(removePeriod(draft.value, periodRule.value));
         }
     }
 
@@ -814,6 +867,7 @@ export const useResultFormStore = defineStore('result-form', () => {
         rejectionReason,
         waitingFor,
         isMatch,
+        periodRule,
         matchSides,
         validation,
         scope,
@@ -833,6 +887,9 @@ export const useResultFormStore = defineStore('result-form', () => {
         updateMatchScore,
         updateMatchOutcome,
         updateWalkover,
+        updatePeriodScore,
+        addMatchPeriod,
+        removeMatchPeriod,
         updateChecked,
         addPhotos,
         removePhoto,

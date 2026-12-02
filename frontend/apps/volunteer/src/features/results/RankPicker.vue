@@ -3,7 +3,7 @@ import type { EventEntry } from '@sems/api-client';
 import { TeamChip, LaneList, LaneRow, RankPlate } from '@sems/ui';
 import { computed } from 'vue';
 import { ordinal } from '../../shared/format';
-import type { EntryDraft } from './draft';
+import { entryCode, type EntryDraft } from './draft';
 import { buildPlaceBoard } from './places';
 import { competingEntries } from './ranking';
 import { describeRanking } from './rankSummary';
@@ -40,7 +40,7 @@ const teams = computed<Team[]>(() => {
                   {
                       entry,
                       rank: draft.rank,
-                      name: `${entry.team_code} ${entry.squad_name}`,
+                      name: `${entryCode(entry)} ${entry.squad_name}`,
                   },
               ];
     });
@@ -180,7 +180,7 @@ function messageOf(entryId: number): string | null {
                             @click="pick(team, place.rank)"
                         >
                             <span class="block">{{
-                                team.entry.team_code
+                                entryCode(team.entry)
                             }}</span>
                             <span
                                 v-if="
@@ -208,7 +208,7 @@ function messageOf(entryId: number): string | null {
                 class="border-danger/50 bg-danger-bg rounded-control flex flex-wrap items-center gap-x-3 gap-y-1 border p-3"
             >
                 <TeamChip
-                    :code="problem.team.entry.team_code"
+                    :code="entryCode(problem.team.entry)"
                     :name="problem.team.entry.squad_name"
                 />
                 <span class="text-danger-ink text-base font-semibold">{{

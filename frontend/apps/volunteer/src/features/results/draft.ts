@@ -10,6 +10,7 @@ export interface EntryDraft {
     status: EntryStatus;
     rank: number | null;
     rawScore: string;
+    periodScores?: string[];
 }
 
 export interface PhotoDraft {
@@ -74,10 +75,10 @@ export function draftFromResultEntries(
     eventId: number,
     roundId: number | null,
     eventEntries: readonly EventEntry[],
-    resultEntries: readonly Pick<
+    resultEntries: readonly (Pick<
         ResultEntry,
         'event_entry_id' | 'status' | 'rank' | 'raw_score'
-    >[],
+    > & { period_scores?: readonly number[] | null })[],
     remarks: string | null,
 ): ResultDraft {
     const byEntry = new Map(
@@ -100,6 +101,10 @@ export function draftFromResultEntries(
                 status: existing.status,
                 rank: existing.status === 'competing' ? existing.rank : null,
                 rawScore: formatRawScore(existing.raw_score),
+                ...(existing.period_scores === undefined ||
+                existing.period_scores === null
+                    ? {}
+                    : { periodScores: existing.period_scores.map(String) }),
             };
         }),
     };
@@ -158,6 +163,14 @@ export function setRawScore(
     return updateEntry(entries, entryId, (entry) =>
         entry.status === 'competing' ? { ...entry, rawScore } : entry,
     );
+}
+
+export function entryCode(
+    entry: Pick<EventEntry, 'team_code' | 'label'>,
+): string {
+    return entry.label === null || entry.label === ''
+        ? entry.team_code
+        : `${entry.team_code} (${entry.label})`;
 }
 
 export function entryLabel(

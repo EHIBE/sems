@@ -22,6 +22,7 @@ import {
 import { useServices } from '../../shared/services';
 import { useNow } from '../../shared/useNow';
 import { useSyncStore } from '../outbox/useSyncStore';
+import { entryCode } from '../results/draft';
 import { scopesForEvent } from './scopes';
 import ScopeCard from './ScopeCard.vue';
 import { useEventStore } from './useEventStore';
@@ -211,7 +212,7 @@ watch(
                         <LaneRow v-for="entry in event.entries" :key="entry.id">
                             <span class="flex flex-wrap items-center gap-2">
                                 <TeamChip
-                                    :code="entry.team_code"
+                                    :code="entryCode(entry)"
                                     :name="entry.squad_name"
                                 />
                                 <span

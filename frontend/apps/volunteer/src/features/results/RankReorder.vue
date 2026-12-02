@@ -2,7 +2,7 @@
 import type { EventEntry } from '@sems/api-client';
 import { Button, Checkbox, TeamChip, RankPlate, SortableList } from '@sems/ui';
 import { computed } from 'vue';
-import type { EntryDraft } from './draft';
+import { entryCode, type EntryDraft } from './draft';
 import { hasUnranked, sortedByRank, tiedWithAbove } from './ranking';
 import type { EntryErrors } from './validation';
 
@@ -85,7 +85,7 @@ function messageOf(entryId: number): string | null {
             :model-value="rows"
             :item-key="(row: Row) => row.entry.id"
             :item-label="
-                (row: Row) => `${row.entry.team_code} ${row.entry.squad_name}`
+                (row: Row) => `${entryCode(row.entry)} ${row.entry.squad_name}`
             "
             :show-rank="false"
             @update:model-value="onOrder"
@@ -112,7 +112,7 @@ function messageOf(entryId: number): string | null {
                             >No rank yet</span
                         >
                         <TeamChip
-                            :code="item.entry.team_code"
+                            :code="entryCode(item.entry)"
                             :name="item.entry.squad_name"
                         />
                     </div>

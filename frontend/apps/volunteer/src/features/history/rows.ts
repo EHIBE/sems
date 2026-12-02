@@ -3,7 +3,7 @@ import type { ResultStatus } from '@sems/ui';
 import { safeServerText } from '../../shared/problems';
 import type { ChangeLookup } from '../events/changes';
 import { statusForVersion } from '../events/scope';
-import { summarizeEntries } from '../results/payload';
+import { matchScoreLine, summarizeEntries } from '../results/payload';
 
 export interface HistoryRow {
     id: number;
@@ -43,14 +43,23 @@ export function buildHistoryRows(
                 version.rejection_reason === null
                     ? null
                     : safeServerText(version.rejection_reason),
-            summary: summarizeEntries(
-                version.entries.map((entry) => ({
-                    entryId: entry.event_entry_id,
-                    status: entry.status,
-                    rank: entry.rank,
-                })),
-                lookup.codes(version.event_id),
-            ),
+            summary:
+                matchScoreLine(
+                    version.entries.map((entry) => ({
+                        entryId: entry.event_entry_id,
+                        total: entry.raw_score,
+                        periods: entry.period_scores,
+                    })),
+                    lookup.codes(version.event_id),
+                ) ??
+                summarizeEntries(
+                    version.entries.map((entry) => ({
+                        entryId: entry.event_entry_id,
+                        status: entry.status,
+                        rank: entry.rank,
+                    })),
+                    lookup.codes(version.event_id),
+                ),
             photosPending: version.photos_pending,
         });
     }

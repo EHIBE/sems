@@ -57,6 +57,7 @@ export function versionToJson(version: ResultVersion): JsonObject {
             status: entry.status,
             rank: entry.rank,
             raw_score: entry.raw_score,
+            period_scores: entry.period_scores,
         })),
         remarks: version.remarks,
         photos_expected: version.photos_expected,

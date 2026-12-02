@@ -11,7 +11,7 @@ import type { OwnerRuntime } from '../../shared/runtime';
 import { useServices } from '../../shared/services';
 import { useEventStore } from '../events/useEventStore';
 import { useSyncStore } from '../outbox/useSyncStore';
-import { entryLabel } from './draft';
+import { entryCode, entryLabel } from './draft';
 import type { ForfeitDraft } from './drafts';
 import {
     loadDraftPhoto,
@@ -300,7 +300,7 @@ export const useForfeitStore = defineStore('forfeit', () => {
                 photo: current.photo,
                 display: {
                     event: loaded.name,
-                    team: `${entry.team_code} ${entry.squad_name}`,
+                    team: `${entryCode(entry)} ${entry.squad_name}`,
                 },
             });
 

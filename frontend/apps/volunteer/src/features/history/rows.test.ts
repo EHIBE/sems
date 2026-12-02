@@ -37,7 +37,41 @@ describe('buildHistoryRows', () => {
             scope: 'Final ranking',
             versionNumber: 1,
             status: 'approved',
-            summary: '1 BC, 2 CEAT, CEAS forfeit',
+            summary: '1 BC, 2 CEAT, CEAS (Team A) forfeit',
+        });
+    });
+
+    it('shows the score line of a match with period scores', () => {
+        const [row] = buildHistoryRows(
+            [
+                version({
+                    state: 'approved',
+                    round_id: 8,
+                    entries: [
+                        {
+                            event_entry_id: 13,
+                            status: 'competing',
+                            rank: 1,
+                            raw_score: 2,
+                            period_scores: [25, 22, 15],
+                        },
+                        {
+                            event_entry_id: 11,
+                            status: 'competing',
+                            rank: 2,
+                            raw_score: 1,
+                            period_scores: [20, 25, 13],
+                        },
+                    ],
+                }),
+            ],
+            lookup,
+        );
+
+        expect(row).toMatchObject({
+            title: 'Basketball',
+            scope: 'Group stage',
+            summary: 'CEAS (Team A) 2 – 1 BC · 25-20, 22-25, 15-13',
         });
     });
 

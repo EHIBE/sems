@@ -31,8 +31,8 @@ import PhotoPicker from './PhotoPicker.vue';
 import RankPicker from './RankPicker.vue';
 import RankReorder from './RankReorder.vue';
 import { describeDelivery, latestDelivery } from './delivery';
-import { ENTRY_STATUS_LABELS, type RankMode } from './draft';
-import { buildReviewRows } from './review';
+import { ENTRY_STATUS_LABELS, entryCode, type RankMode } from './draft';
+import { buildMatchReview, buildReviewRows } from './review';
 import ReviewPanel from './ReviewPanel.vue';
 import ScoreFields from './ScoreFields.vue';
 import { useResultFormStore } from './useResultFormStore';
@@ -58,6 +58,11 @@ const errors = computed(() =>
 const reviewRows = computed(() =>
     draft.value === null ? [] : buildReviewRows(draft.value, entries.value),
 );
+const matchReview = computed(() =>
+    draft.value === null
+        ? null
+        : buildMatchReview(draft.value, entries.value, form.periodRule),
+);
 const verb = computed(() => {
     switch (form.mode.kind) {
         case 'edit':
@@ -81,7 +86,7 @@ const competedSummary = computed(() => {
         );
 
         return [
-            `${entry?.team_code ?? 'Entry'} ${ENTRY_STATUS_LABELS[item.status].toLowerCase()}`,
+            `${entry === undefined ? 'Entry' : entryCode(entry)} ${ENTRY_STATUS_LABELS[item.status].toLowerCase()}`,
         ];
     });
 
@@ -303,6 +308,7 @@ onBeforeUnmount(() => {
                     <ReviewPanel
                         v-if="form.step === 'review'"
                         :rows="reviewRows"
+                        :match="matchReview"
                         :remarks="draft.remarks"
                         :photo-count="photoCount"
                         :warnings="form.validation?.warnings ?? []"
@@ -377,9 +383,13 @@ onBeforeUnmount(() => {
                                 :drafts="draft.entries"
                                 :errors="errors"
                                 :picked="draft.outcomePicked === true"
+                                :periods="form.periodRule"
                                 @score="form.updateMatchScore"
                                 @outcome="form.updateMatchOutcome"
                                 @walkover="form.updateWalkover"
+                                @period="form.updatePeriodScore"
+                                @add-period="form.addMatchPeriod"
+                                @remove-period="form.removeMatchPeriod"
                             />
 
                             <template v-else>

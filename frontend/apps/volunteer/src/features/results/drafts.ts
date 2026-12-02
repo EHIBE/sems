@@ -9,6 +9,7 @@ const entryDraftSchema = z.object({
     status: entryStatusSchema,
     rank: z.number().int().min(1).nullable(),
     rawScore: z.string(),
+    periodScores: z.array(z.string()).optional(),
 });
 
 const photoDraftSchema = z.object({

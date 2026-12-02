@@ -2,6 +2,7 @@ import { tabulator } from '../../shared/branding';
 import type { Assignment, VolunteerEvent } from '@sems/api-client';
 import type { ToastInput } from '@sems/ui';
 import { safeServerText } from '../../shared/problems';
+import { entryCode } from '../results/draft';
 import { scopeLabel } from './scope';
 import type { StatusChange } from './statusSync';
 
@@ -26,7 +27,7 @@ export function createChangeLookup(
         names.set(event.id, event.name);
         codes.set(
             event.id,
-            new Map(event.entries.map((entry) => [entry.id, entry.team_code])),
+            new Map(event.entries.map((entry) => [entry.id, entryCode(entry)])),
         );
     }
 

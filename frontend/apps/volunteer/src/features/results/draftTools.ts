@@ -1,5 +1,5 @@
 import type { EventEntry } from '@sems/api-client';
-import { emptyDraft, type ResultDraft } from './draft';
+import { emptyDraft, entryCode, type ResultDraft } from './draft';
 
 export function reconcileDraft(
     saved: ResultDraft,
@@ -15,9 +15,9 @@ export function reconcileDraft(
 }
 
 export function codesOf(
-    entries: readonly Pick<EventEntry, 'id' | 'team_code'>[],
+    entries: readonly Pick<EventEntry, 'id' | 'team_code' | 'label'>[],
 ): Map<number, string> {
-    return new Map(entries.map((entry) => [entry.id, entry.team_code]));
+    return new Map(entries.map((entry) => [entry.id, entryCode(entry)]));
 }
 
 export function serverFieldMessages(

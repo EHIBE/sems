@@ -96,6 +96,44 @@ describe('draft store', () => {
         expect(await drafts.loadResult(42, null)).toBeNull();
     });
 
+    it('keeps period scores and still loads a draft saved before them', async () => {
+        const cache = new InMemoryCacheStore();
+        const drafts = createDraftStore(
+            cache,
+            'volunteer:7',
+            new ManualClock(),
+        );
+        const base = emptyDraft(42, 9, eventDetail().entries.slice(0, 2));
+        const [first, second] = base.entries;
+
+        if (first === undefined || second === undefined) {
+            throw new Error('fixture');
+        }
+
+        await drafts.saveResult({
+            ...base,
+            entries: [
+                { ...first, periodScores: ['25', '20'] },
+                { ...second, periodScores: ['20', '25'] },
+            ],
+        });
+
+        expect(
+            (await drafts.loadResult(42, 9))?.draft.entries.map(
+                (entry) => entry.periodScores,
+            ),
+        ).toEqual([
+            ['25', '20'],
+            ['20', '25'],
+        ]);
+
+        await cache.put('meta', 'volunteer:7', 'draft:42:round-9', base, 1);
+
+        expect(
+            (await drafts.loadResult(42, 9))?.draft.entries[0]?.periodScores,
+        ).toBeUndefined();
+    });
+
     it('removes a draft', async () => {
         const drafts = store();
 

@@ -5,6 +5,7 @@ import type {
     RoundSide,
 } from '@sems/api-client';
 import { formatSessionRange } from '../../shared/format';
+import { entryCode } from '../results/draft';
 
 export type HomeCard =
     | { kind: 'event'; key: string; startsAt: Date | null; item: Assignment }
@@ -96,7 +97,7 @@ export function matchupOf(
             return {
                 side: side.side,
                 entryId: side.entry_id,
-                code: entry?.team_code ?? side.team_code,
+                code: entry === undefined ? side.team_code : entryCode(entry),
                 name: entry?.squad_name ?? null,
                 label: side.label,
             };

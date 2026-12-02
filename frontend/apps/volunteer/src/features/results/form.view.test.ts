@@ -241,7 +241,7 @@ describe('result form (SC-VOL-04)', () => {
         expect(html).toContain('BC Red Lions, 1st place');
         expect(html).not.toContain('CEAS Black Manta Rays, 1st place');
         expect(html).toContain(
-            '2 of 3 competing. Not competing: CEAS forfeit.',
+            '2 of 3 competing. Not competing: CEAS (Team A) forfeit.',
         );
     });
 
@@ -787,6 +787,70 @@ describe('match result form (SEMS-67)', () => {
                 status: 'competing',
                 rank: 1,
                 raw_score: 0.5,
+            },
+        ]);
+    });
+
+    it('takes the set scores, derives the match score and queues both', async () => {
+        const event = eventDetail({
+            whole_event: false,
+            rounds: [matchRound({ is_deciding_match: true })],
+            periods: {
+                label: 'Set',
+                count: 3,
+                final_count: 5,
+                extra_label: null,
+                winner_rule: 'most_periods_won',
+            },
+        });
+        const { html, text, pinia } = await openForm(
+            worldWith({ event }),
+            params({ scope: 'round-9' }),
+            async (form) => {
+                ['25', '25', '25'].forEach((score, index) => {
+                    form.updatePeriodScore(1, index, score);
+                    form.updatePeriodScore(2, index, '20');
+                });
+                expect(form.review()).toBe(true);
+                form.backToForm();
+            },
+        );
+
+        expect(html).toContain('data-testid="period-scores"');
+        expect(html).toContain('inputmode="numeric"');
+        expect(text).toContain('Set 3');
+        expect(text).toContain('Add Set 4');
+        expect(text).toContain('BC 3 – 0 CEAT');
+        expect(text).not.toContain('Score for BC Red Lions (optional)');
+
+        const form = useResultFormStore(pinia);
+
+        form.updateMatchOutcome('side_2');
+        expect(form.review()).toBe(false);
+        expect(form.validation?.errors.remarks).toBe(
+            'The result differs from the set scores. Give the reason in the remarks.',
+        );
+        form.updateMatchOutcome('side_1');
+        expect(form.review()).toBe(true);
+        form.updateChecked(true);
+        expect(await form.send()).toBe(true);
+
+        const [item] = await runtimeOf(pinia).outbox.list();
+
+        expect(item?.payload['entries']).toEqual([
+            {
+                event_entry_id: 11,
+                status: 'competing',
+                rank: 1,
+                raw_score: 3,
+                period_scores: [25, 25, 25],
+            },
+            {
+                event_entry_id: 12,
+                status: 'competing',
+                rank: 2,
+                raw_score: 0,
+                period_scores: [20, 20, 20],
             },
         ]);
     });
