@@ -7,6 +7,7 @@ namespace Database\Seeders\Demo;
 use App\Features\Events\Enums\CompetitionFormat;
 use App\Features\Scoring\Actions\Engines\PlanDoubleElimination;
 use App\Features\Scoring\Actions\Engines\PlanRoundRobin;
+use App\Features\Scoring\Actions\Engines\PlanRoundRobinFinal;
 use App\Features\Scoring\Actions\Engines\PlanSingleElimination;
 use App\Features\Scoring\DTOs\BracketPlanInput;
 use App\Features\Scoring\DTOs\PlannedSideData;
@@ -38,7 +39,7 @@ final readonly class DemoBracketSpec
     {
         $seeding = $row['seeding'];
         $withThirdPlace = $row['third'] ?? false;
-        $planner = new BracketPlanners(new PlanRoundRobin, new PlanSingleElimination, new PlanDoubleElimination)->for($row['format']) ?? throw new RuntimeException('The demo event '.$event.' has no bracket format.');
+        $planner = new BracketPlanners(new PlanRoundRobin, new PlanSingleElimination, new PlanDoubleElimination, new PlanRoundRobinFinal(new PlanRoundRobin))->for($row['format']) ?? throw new RuntimeException('The demo event '.$event.' has no bracket format.');
         $plan = $planner->execute(new BracketPlanInput(array_map(static fn (int $index): int => $index + 1, array_keys($seeding)), $withThirdPlace));
 
         if (count($plan->matches) !== count($row['matches'])) {
