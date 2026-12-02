@@ -53,3 +53,20 @@ it('lists the active winners of open awards newest first once finalized', functi
         ['Best Debater', 'Debate', ['Juan Dela Cruz'], 750, '2026-12-17'],
     ]);
 });
+
+it('lists a ranked award winner with the place points and an edition award without an event', function (): void {
+    $edition = EditionFactory::new()->createOne();
+    $deliberation = DeliberationFactory::new()->createOne(['edition_id' => $edition->id, 'status' => DeliberationStatus::Finalized]);
+    $advocacy = AwardFactory::new()->forEvent(EventFactory::new()->forEdition($edition->id)->createOne(['name' => 'Hiyas: Binibini']))->titled('Best Advocacy')->tenths(2500)->createOne();
+    $advocacy->places()->create(['place' => 2, 'points_tenths' => 2250]);
+    $float = AwardFactory::new()->titled('Best Float')->tenths(1000)->createOne(['edition_id' => $edition->id, 'event_id' => null]);
+    AwardWinnerFactory::new()->forAward($advocacy, $deliberation, TeamFactory::new()->createOne()->id)->createOne(['place' => 2, 'active_key' => $advocacy->id, 'awarded_on' => '2026-12-18']);
+    AwardWinnerFactory::new()->forAward($float, $deliberation, TeamFactory::new()->createOne()->id)->createOne(['awarded_on' => '2026-12-17']);
+
+    $awardees = resolve(DeliberationQuery::class)->finalizedAwardees($edition->id);
+
+    expect(array_map(static fn (AwardeeData $awardee): array => [$awardee->awardTitle, $awardee->eventName, $awardee->pointsTenths], $awardees))->toBe([
+        ['Best Advocacy - 2nd place', 'Hiyas: Binibini', 2250],
+        ['Best Float', '', 1000],
+    ]);
+});
