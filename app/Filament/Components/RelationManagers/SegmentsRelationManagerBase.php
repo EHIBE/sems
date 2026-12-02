@@ -123,6 +123,7 @@ abstract class SegmentsRelationManagerBase extends RelationManager
             ->emptyStateIcon(Heroicon::OutlinedRectangleStack)
             ->recordUrl(fn (Event $record): ?string => $this->segmentUrl($record))
             ->recordActions([
+                ...$this->segmentRecordActions(),
                 Action::make('openSegment')
                     ->label('Open')
                     ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
@@ -136,6 +137,14 @@ abstract class SegmentsRelationManagerBase extends RelationManager
      * @return array<int, Action>
      */
     protected function segmentActions(): array
+    {
+        return [];
+    }
+
+    /**
+     * @return array<int, Action>
+     */
+    protected function segmentRecordActions(): array
     {
         return [];
     }
