@@ -6,7 +6,9 @@ namespace App\Features\Events\Models\Traits\Forms;
 
 use App\Features\Directory\Contracts\CategoryList;
 use App\Features\Events\Contracts\EventResultGuard;
+use App\Features\Events\DTOs\MatchSettingsData;
 use App\Features\Events\Enums\CompetitionFormat;
+use App\Features\Events\Enums\PeriodWinnerRule;
 use App\Features\Events\Models\Event;
 use App\Filament\Components\Labels\EventLabels;
 use App\Shared\Settings\BrandingLabel;
@@ -79,7 +81,80 @@ trait EventFormTrait
                         ->required()
                         ->disabled(fn (?Event $record, EventResultGuard $results, Get $get): bool => self::isPolicyLocked($record) || self::hasResults($record, $results) || self::isSegmentRecord($record) || $get('is_pageant') === true)
                         ->dehydrated()
+                        ->live()
                         ->helperText(fn (?Event $record, EventResultGuard $results, Get $get): string => self::lockedHint($record) ?? (self::hasResults($record, $results) ? 'Locked: this event already has results.' : ($get('is_pageant') === true ? 'A pageant is not judged itself. Its segments are judged and always use Final ranking only.' : 'A judged event always uses Final ranking only. For the other formats, build the rounds on the Bracket page.'))),
+                    Toggle::make('has_grand_final_reset')
+                        ->label('Grand Final Reset')
+                        ->default(true)
+                        ->visible(fn (Get $get): bool => self::formatOf($get) === CompetitionFormat::DoubleElimination)
+                        ->disabled(fn (?Event $record, EventResultGuard $results): bool => self::hasResults($record, $results))
+                        ->dehydrated()
+                        ->helperText(fn (?Event $record, EventResultGuard $results): string => self::hasResults($record, $results) ? 'Locked: this event already has results.' : 'On: when the losers champion wins the Grand Final, a second Grand Final decides first place. Off: the Grand Final alone decides first and second, as in Debate. Rebuild the bracket after a change.'),
+                ]),
+            Section::make('Match scores')
+                ->columnSpanFull()
+                ->description('The score of each period of a match, such as sets, games, quarters or innings. Volunteers enter them, and the winner is filled in from them. Staff and The Voice see them; the public site never does.')
+                ->icon(Heroicon::OutlinedSquares2x2)
+                ->columns(2)
+                ->hidden(fn (?Event $record, Get $get): bool => self::isSegmentRecord($record) || $get('is_pageant') === true || $get('is_judged') === true)
+                ->schema([
+                    TextInput::make('period_count')
+                        ->label('Periods per match')
+                        ->numeric()
+                        ->integer()
+                        ->minValue(0)
+                        ->maxValue(MatchSettingsData::MAX_PERIODS)
+                        ->default(0)
+                        ->required()
+                        ->live(onBlur: true)
+                        ->afterStateUpdated(function (Get $get, Set $set): void {
+                            if (self::periodCountOf($get) > 0 && ! is_numeric($get('final_period_count'))) {
+                                $set('final_period_count', self::periodCountOf($get));
+                            }
+                        })
+                        ->disabled(fn (?Event $record, EventResultGuard $results): bool => self::hasResults($record, $results))
+                        ->dehydrated()
+                        ->helperText('0 keeps the single score per side. Volleyball 3, basketball 4, pickleball 4.')
+                        ->columnSpan(['default' => 2, 'md' => 1]),
+                    TextInput::make('final_period_count')
+                        ->label('Periods in the final')
+                        ->numeric()
+                        ->integer()
+                        ->minValue(1)
+                        ->maxValue(MatchSettingsData::MAX_PERIODS)
+                        ->visible(fn (Get $get): bool => self::periodCountOf($get) > 0)
+                        ->required(fn (Get $get): bool => self::periodCountOf($get) > 0)
+                        ->disabled(fn (?Event $record, EventResultGuard $results): bool => self::hasResults($record, $results))
+                        ->dehydrated()
+                        ->helperText('For the match that decides first place: the Final, the Grand Final and its reset. Volleyball 5.')
+                        ->columnSpan(['default' => 2, 'md' => 1]),
+                    TextInput::make('period_label')
+                        ->label('Period name')
+                        ->maxLength(MatchSettingsData::MAX_LABEL_LENGTH)
+                        ->datalist(['Set', 'Game', 'Quarter', 'Inning', 'Half'])
+                        ->visible(fn (Get $get): bool => self::periodCountOf($get) > 0)
+                        ->required(fn (Get $get): bool => self::periodCountOf($get) > 0)
+                        ->disabled(fn (?Event $record, EventResultGuard $results): bool => self::hasResults($record, $results))
+                        ->dehydrated()
+                        ->placeholder('Set')
+                        ->columnSpan(['default' => 2, 'md' => 1]),
+                    TextInput::make('extra_period_label')
+                        ->label('Extra period name')
+                        ->maxLength(MatchSettingsData::MAX_LABEL_LENGTH)
+                        ->datalist(['DreamBreaker', 'Overtime', 'Extra inning'])
+                        ->visible(fn (Get $get): bool => self::periodCountOf($get) > 0)
+                        ->disabled(fn (?Event $record, EventResultGuard $results): bool => self::hasResults($record, $results))
+                        ->dehydrated()
+                        ->helperText('Optional. One extra period to break a tie, such as the pickleball DreamBreaker. Leave empty for none.')
+                        ->columnSpan(['default' => 2, 'md' => 1]),
+                    Radio::make('period_winner_rule')
+                        ->label('Who wins the match')
+                        ->options(PeriodWinnerRule::class)
+                        ->default(PeriodWinnerRule::MostPeriodsWon->value)
+                        ->visible(fn (Get $get): bool => self::periodCountOf($get) > 0)
+                        ->disabled(fn (?Event $record, EventResultGuard $results): bool => self::hasResults($record, $results))
+                        ->dehydrated()
+                        ->columnSpanFull(),
                 ]),
             Section::make('Scoring policy')
                 ->columnSpanFull()
@@ -145,6 +220,14 @@ trait EventFormTrait
                         ->prefixIcon(Heroicon::OutlinedArrowsUpDown)
                         ->helperText(fn (?Event $record): ?string => self::lockedHint($record))
                         ->columnSpan(['default' => 2, 'md' => 1]),
+                    Toggle::make('one_place_per_college')
+                        ->label('One place per college')
+                        ->default(false)
+                        ->hidden(fn (?Event $record): bool => self::isSegmentRecord($record))
+                        ->disabled(fn (?Event $record): bool => self::isPolicyLocked($record))
+                        ->dehydrated()
+                        ->helperText(fn (?Event $record): string => self::lockedHint($record) ?? 'For events with several entries per college, such as chess. Only the best entry of each college keeps its place and points, and the colleges below move up. Changes nothing when every college has one entry.')
+                        ->columnSpanFull(),
                 ]),
             Section::make('Visibility')
                 ->columnSpanFull()
@@ -189,6 +272,20 @@ trait EventFormTrait
                         ->columnSpanFull(),
                 ]),
         ];
+    }
+
+    private static function formatOf(Get $get): ?CompetitionFormat
+    {
+        $format = $get('competition_format');
+
+        return $format instanceof CompetitionFormat ? $format : (is_string($format) ? CompetitionFormat::tryFrom($format) : null);
+    }
+
+    private static function periodCountOf(Get $get): int
+    {
+        $count = $get('period_count');
+
+        return is_numeric($count) ? (int) $count : 0;
     }
 
     private static function isSegmentRecord(?Event $record): bool
