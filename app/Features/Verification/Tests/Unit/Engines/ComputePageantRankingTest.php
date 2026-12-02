@@ -128,3 +128,50 @@ it('refuses weights that do not total 100 and a pageant without entries', functi
         ->and(fn (): array => (new ComputePageantRanking)->execute([], [new PageantSegmentScoresData(31, 10000, [])]))
         ->toThrow(InvalidPageantRankingException::class, 'The pageant has no entries to rank.');
 });
+
+/**
+ * @param  list<array<int, int>>  $tiebreakers
+ * @return array<int, array{int, int}>
+ */
+function tiedCrown(array $tiebreakers): array
+{
+    return pageantOrder((new ComputePageantRanking)->execute([PAGEANT_CEAT, PAGEANT_BC, PAGEANT_CHS, PAGEANT_CEAS], [
+        new PageantSegmentScoresData(31, 10000, [PAGEANT_CEAT => 90000, PAGEANT_BC => 85000, PAGEANT_CHS => 85000, PAGEANT_CEAS => 80000]),
+    ], $tiebreakers));
+}
+
+it('orders only the tied entries by an approved tiebreaker and keeps every total and other place', function (): void {
+    expect(tiedCrown([[PAGEANT_CHS => 1, PAGEANT_BC => 2]]))->toBe([
+        PAGEANT_CEAT => [1, 90000],
+        PAGEANT_CHS => [2, 85000],
+        PAGEANT_BC => [3, 85000],
+        PAGEANT_CEAS => [4, 80000],
+    ]);
+});
+
+it('keeps the place shared when the tiebreaker ties again and lets a later tiebreaker break it', function (): void {
+    expect(tiedCrown([[PAGEANT_CHS => 1, PAGEANT_BC => 1]]))->toBe([
+        PAGEANT_CEAT => [1, 90000],
+        PAGEANT_BC => [2, 85000],
+        PAGEANT_CHS => [2, 85000],
+        PAGEANT_CEAS => [4, 80000],
+    ])->and(tiedCrown([[PAGEANT_CHS => 1, PAGEANT_BC => 1], [PAGEANT_BC => 1, PAGEANT_CHS => 2]]))->toBe([
+        PAGEANT_CEAT => [1, 90000],
+        PAGEANT_BC => [2, 85000],
+        PAGEANT_CHS => [3, 85000],
+        PAGEANT_CEAS => [4, 80000],
+    ]);
+});
+
+it('ignores a tiebreaker whose entries are no longer exactly one tie', function (): void {
+    $unbroken = [
+        PAGEANT_CEAT => [1, 90000],
+        PAGEANT_BC => [2, 85000],
+        PAGEANT_CHS => [2, 85000],
+        PAGEANT_CEAS => [4, 80000],
+    ];
+
+    expect(tiedCrown([[PAGEANT_CHS => 1]]))->toBe($unbroken)
+        ->and(tiedCrown([[PAGEANT_CEAS => 1, PAGEANT_BC => 2]]))->toBe($unbroken)
+        ->and(tiedCrown([[PAGEANT_CEAT => 1, PAGEANT_BC => 2, PAGEANT_CHS => 3]]))->toBe($unbroken);
+});
