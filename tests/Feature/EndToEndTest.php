@@ -197,7 +197,8 @@ it('takes a result from the volunteer phone to the public page only after COA ap
 
     $public = getJson('/api/v1/public/standings')->assertOk()->assertJsonPath('standings.0.team.code', 'BC');
 
-    expect($public->getContent())->not->toContain('raw_score')->not->toContain('period');
+    expect($public->getContent())->not->toContain('raw_score');
+    expect($public->getContent())->not->toContain('period');
 
     get('/')->assertOk()
         ->assertHeaderMissing('Set-Cookie')
