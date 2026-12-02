@@ -12,6 +12,7 @@ final readonly class PlannedSideData
         public ?int $entryId,
         public ?int $sourceKey,
         public ?SideOutcome $sourceOutcome,
+        public ?int $leagueRank = null,
     ) {}
 
     public static function entry(int $entryId): self
@@ -22,6 +23,11 @@ final readonly class PlannedSideData
     public static function source(int $matchKey, SideOutcome $outcome): self
     {
         return new self(null, $matchKey, $outcome);
+    }
+
+    public static function leagueRank(int $rank): self
+    {
+        return new self(null, null, null, $rank);
     }
 
     public function isSourced(): bool

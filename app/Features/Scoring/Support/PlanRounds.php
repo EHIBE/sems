@@ -28,7 +28,7 @@ final class PlanRounds
             officialVersionId: null,
             entryOrder: [],
             format: RoundFormat::Match,
-            sides: [self::side(RoundSideData::FIRST, $match->first), self::side(RoundSideData::SECOND, $match->second)],
+            sides: $match->first->leagueRank === null ? [self::side(RoundSideData::FIRST, $match->first), self::side(RoundSideData::SECOND, $match->second)] : [],
             bracket: $match->bracket,
             bracketRound: $match->bracketRound,
             bracketPosition: $match->bracketPosition,

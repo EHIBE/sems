@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Features\Scoring\Actions\Engines\PlanDoubleElimination;
 use App\Features\Scoring\Actions\Engines\PlanRoundRobin;
+use App\Features\Scoring\Actions\Engines\PlanRoundRobinFinal;
 use App\Features\Scoring\Actions\Engines\PlanSingleElimination;
 use App\Features\Scoring\Contracts\BracketPlanner;
 use App\Features\Scoring\DTOs\BracketPlanData;
@@ -40,6 +41,10 @@ function sideText(PlannedSideData $side): string
 {
     if ($side->entryId !== null) {
         return 'seed '.($side->entryId - 100);
+    }
+
+    if ($side->leagueRank !== null) {
+        return 'League rank '.$side->leagueRank;
     }
 
     return ucfirst((string) $side->sourceOutcome?->value).' of '.$side->sourceKey;
@@ -187,7 +192,7 @@ it('plans a double elimination bracket of 2n minus 1 matches where every team bu
 it('plans no Grand Final Reset when the event turns it off, so the Grand Final alone decides first and second', function (int $count): void {
     $withReset = new PlanDoubleElimination()->execute(new BracketPlanInput(bracketSeeding($count)));
     $plan = new PlanDoubleElimination()->execute(new BracketPlanInput(bracketSeeding($count), hasGrandFinalReset: false));
-    $last = $plan->matches[array_key_last($plan->matches)];
+    $last = array_last($plan->matches) ?? throw new RuntimeException('No match.');
 
     assertWellFormed($plan);
     expect($plan->matches)->toHaveCount(2 * $count - 2)
@@ -211,7 +216,7 @@ it('keeps the reset bracket unchanged when the event leaves the reset on', funct
     $explicit = new PlanDoubleElimination()->execute(new BracketPlanInput(bracketSeeding($count), hasGrandFinalReset: true));
 
     expect($explicit)->toEqual($default)
-        ->and($explicit->matches[array_key_last($explicit->matches)]->name)->toBe('Grand Final Reset');
+        ->and((array_last($explicit->matches) ?? throw new RuntimeException('No match.'))->name)->toBe('Grand Final Reset');
 })->with([2, 3, 4, 5, 8, 16]);
 
 it('plans the 5-team double elimination reference bracket without a reset', function (): void {
@@ -330,6 +335,7 @@ it('refuses a seeding every planner cannot build', function (BracketPlanner $pla
     'single elimination' => [new PlanSingleElimination],
     'double elimination' => [new PlanDoubleElimination],
     'round robin' => [new PlanRoundRobin],
+    'round robin and final' => [new PlanRoundRobinFinal(new PlanRoundRobin)],
 ])->with([
     'no team',
     'one team',
@@ -345,6 +351,7 @@ it('plans the same bracket for the same seeding', function (BracketPlanner $plan
     'single elimination' => [new PlanSingleElimination],
     'double elimination' => [new PlanDoubleElimination],
     'round robin' => [new PlanRoundRobin],
+    'round robin and final' => [new PlanRoundRobinFinal(new PlanRoundRobin)],
 ]);
 
 it('plans the largest double elimination bracket within the limit', function (): void {
@@ -352,4 +359,32 @@ it('plans the largest double elimination bracket within the limit', function ():
 
     assertWellFormed($plan);
     expect($plan->matches)->toHaveCount(127);
+});
+
+it('plans a round robin and final as the full league plus one final between league ranks 1 and 2', function (int $count): void {
+    $league = new PlanRoundRobin()->execute(new BracketPlanInput(bracketSeeding($count)));
+    $plan = new PlanRoundRobinFinal(new PlanRoundRobin)->execute(new BracketPlanInput(bracketSeeding($count)));
+    $final = array_last($plan->matches) ?? throw new RuntimeException('No match.');
+
+    expect($plan->matches)->toHaveCount(intdiv($count * ($count - 1), 2) + 1)
+        ->and(array_slice($plan->matches, 0, -1))->toEqual($league->matches)
+        ->and($final->key)->toBe(count($plan->matches))
+        ->and($final->name)->toBe('Final')
+        ->and($final->bracket)->toBe(BracketSide::Final)
+        ->and($final->bracketRound)->toBe(max([0, ...array_map(static fn (PlannedMatchData $match): int => $match->bracketRound, $league->matches)]) + 1)
+        ->and($final->isConditional)->toBeFalse()
+        ->and([$final->first->leagueRank, $final->second->leagueRank])->toBe([1, 2])
+        ->and([$final->first->entryId, $final->second->entryId, $final->first->sourceKey])->toBe([null, null, null]);
+})->with([2, 3, 4, 5, 6]);
+
+it('plans the 5-team round robin and final with ten league matches in five rounds and one final', function (): void {
+    $plan = new PlanRoundRobinFinal(new PlanRoundRobin)->execute(new BracketPlanInput(bracketSeeding(5)));
+    $rounds = [];
+
+    foreach ($plan->matches as $match) {
+        $rounds[$match->bracket->value.':'.$match->bracketRound] = ($rounds[$match->bracket->value.':'.$match->bracketRound] ?? 0) + 1;
+    }
+
+    expect($rounds)->toBe(['group:1' => 2, 'group:2' => 2, 'group:3' => 2, 'group:4' => 2, 'group:5' => 2, 'final:6' => 1])
+        ->and($plan->matches[10]->name)->toBe('Final');
 });
