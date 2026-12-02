@@ -4,10 +4,10 @@
 |---|---|
 | Topic | How results become points and standings, deterministically |
 | Answers | How a rank becomes points. What ties, forfeits and rounds do. How standings and tie-breaks work. How corrections propagate. What the pure engines take and return |
-| Owns IDs | Worked examples `EX-A` to `EX-I`. Requirements are `FR-SCR-*` in [02-functional-requirements.md](02-functional-requirements.md) |
-| Decisions | D9 to D14, D28, D29, D51, D79 to D83, D89 to D91, D133, D135, D136, D148 to D154, D174 to D176 in [26-decisions.md](26-decisions.md) |
+| Owns IDs | Worked examples `EX-A` to `EX-J`. Requirements are `FR-SCR-*` in [02-functional-requirements.md](02-functional-requirements.md) |
+| Decisions | D9 to D14, D28, D29, D51, D79 to D83, D89 to D91, D133, D135, D136, D148 to D154, D174 to D176, D183 to D190 in [26-decisions.md](26-decisions.md) |
 | Related | [10-judging-rules.md](10-judging-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [07-data-model.md](07-data-model.md), [14-public-ranking.md](14-public-ranking.md) |
-| Status | **No point values are defined** (D13, OI-07). Numbers below are illustrative. Day points added 2026-12-01 (SEMS-73, D174 to D176). Checked against the engines 2026-11-02, recalculation triggers 2026-11-03 (SEMS-19), the `squad_name` trigger field 2026-11-09 (SEMS-33), deductions and adjusted points 2026-11-15 (SEMS-51, D79 to D83), additions 2026-11-18 (SEMS-52, D89 to D91), match rounds and sides 2026-11-28 (SEMS-67, D133, D135, D136), competition formats, generated brackets, placings and the league table 2026-11-30 (SEMS-70, D148 to D154). The percentage method and its formula are ASSUMED (A17 to A20, OI-99). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19), R (SEMS-33) and AP (SEMS-70) |
+| Status | **No point values are defined** (D13, OI-07). Numbers below are illustrative. Segment deductions, the crown tiebreaker, the Quiz Bowl clincher, award places, awards of the whole edition, Best in awards and EX-J added 2026-12-02 (SEMS-77, D183 to D190). Day points added 2026-12-01 (SEMS-73, D174 to D176). Checked against the engines 2026-11-02, recalculation triggers 2026-11-03 (SEMS-19), the `squad_name` trigger field 2026-11-09 (SEMS-33), deductions and adjusted points 2026-11-15 (SEMS-51, D79 to D83), additions 2026-11-18 (SEMS-52, D89 to D91), match rounds and sides 2026-11-28 (SEMS-67, D133, D135, D136), competition formats, generated brackets, placings and the league table 2026-11-30 (SEMS-70, D148 to D154). The percentage method and its formula are ASSUMED (A17 to A20, OI-99). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19), R (SEMS-33), AP (SEMS-70) and AT (SEMS-77) |
 
 ## Concepts
 
@@ -77,6 +77,11 @@ Policy per event, default `average` (ASSUMED, OI-05).
 
 Fractions are stored as `decimal(6,1)`. A mean that is not a multiple of 0.1 needs a rounding rule that is not decided (OI-57). See Example G.
 
+Two contests break a tie on the floor instead (SEMS-77):
+
+- **Pageant crown tiebreaker** (D187). Hiyas guideline VII.7 breaks a tie for a crown place with a judged round. COA opens a tiebreaker round on a judged segment of the pageant (Final Q and A recommended) for one exact tie group of the crown built from approved segment scores, while the crown is open (not approved, or reopened). The round holds only the tied entries, with the same judges and criteria. Its approved result orders only that tie group: totals never change and no other place moves. Equal tiebreaker ranks stay tied, and COA may open another tiebreaker. A tiebreaker for a tie that no longer exists is ignored. A candidate who did not compete in the tiebreaker comes last in it. Only the pageant crown has this round; any other judged event keeps its tie policy (OI-281). See EX-J.
+- **Quiz Bowl clincher** (D188). No code. The volunteer enters each team's total of the 40 questions and the ranks after the sudden-death clincher. The ranks of a ranked event are not tied to raw scores, so two teams level on points can be submitted as 2 and 3. The remarks name the clincher ([29-reference-data.md](29-reference-data.md)).
+
 ## Locks
 
 Published numbers never change silently, so the inputs of a points calculation lock as results arrive (D44). The checks run inside the Actions that save an event, its entries, its points table and its rounds, and the SSG forms disable the same fields.
@@ -99,7 +104,7 @@ The lock does not lift by itself. A reopen of a locked result clears the event l
 - For a Final ranking only event no engine derives placings from its rounds, and the final ranking is entered as its own result. Since SEMS-70, for a generated format, the system builds the final ranking from the bracket placings ([Brackets](#brackets), D152).
 - Round results appear in the volunteer app, the COA queue and the staff panels for context. The public page and the public snapshot show final rankings only.
 - Round results never change standings (D12).
-- Pageants (SEMS-71, D157 to D161): a pageant is one event made of segments, each an ordinary judged event with a weight. A segment's approved result never changes standings, category points, the public snapshot or the Telegram board (`EventData::countsTowardStandings()`), and a segment has no points table. When every segment has an approved result, the system submits the pageant's final ranking: each entry's weighted total is the sum of the segment scores (the approved `raw_score`, 0 to 100) times the segment weights, rounded half up at three decimals; `forfeit`, `no_show` and `disqualified` score 0 in that segment; equal totals share the place and the tie policy applies. COA approves it like any final ranking, and only then the pageant scores through its own points table. The 2026 COA weights flatten exactly: Hiyas on the Go 1.2, Closed-Door Interview 4.2, Advocacy Campaign Video 2.4, Talent 4.2, Advocacy Campaign Speech 6, Production Number 4, Sports Attire 4, Festival Attire 6, Evening Gown and Formal Wear 8, Final Q and A 60; on the CONSOLIDATED sheet they give Binibini CEAS 92.670, CHS 86.998, BC 83.267, CEAT 83.048 and Ginoo CEAS 92.957, BC 87.098, CEAT 85.182, CHS 85.145 (`ComputePageantRankingTest`).
+- Pageants (SEMS-71, D157 to D161): a pageant is one event made of segments, each an ordinary judged event with a weight. Since SEMS-77 a segment is judged or not judged like any event (D183): COA enters a not-judged segment's 0 to 100 scores from the tally sheet ([10-judging-rules.md](10-judging-rules.md)). A segment's approved result never changes standings, category points, the public snapshot or the Telegram board (`EventData::countsTowardStandings()`), and a segment has no points table. When every segment has an approved result, the system submits the pageant's final ranking: each entry's weighted total is the sum of the segment scores (the approved `raw_score`, 0 to 100) times the segment weights, rounded half up at three decimals; `forfeit`, `no_show` and `disqualified` score 0 in that segment; equal totals share the place and the tie policy applies. Since SEMS-77 the segment score used is the one after the segment's approved deductions (D186, [Deductions and adjusted points](#deductions-and-adjusted-points)), and an approved crown tiebreaker orders an exact tie ([Ties inside an event](#ties-inside-an-event), D187). A change after the crown is approved waits for COA to reopen the crown; the system then rebuilds the reopened revision ([11-verification-and-audit.md](11-verification-and-audit.md)). COA approves it like any final ranking, and only then the pageant scores through its own points table. The 2026 COA weights flatten exactly: Hiyas on the Go 1.2, Closed-Door Interview 4.2, Advocacy Campaign Video 2.4, Talent 4.2, Advocacy Campaign Speech 6, Production Number 4, Sports Attire 4, Festival Attire 6, Evening Gown and Formal Wear 8, Final Q and A 60; on the CONSOLIDATED sheet they give Binibini CEAS 92.670, CHS 86.998, BC 83.267, CEAT 83.048 and Ginoo CEAS 92.957, BC 87.098, CEAT 85.182, CHS 85.145 (`ComputePageantRankingTest`).
 - Never released (D163): an event whose "Release results on the public page" is off is withheld at approval and never released; its points still count toward the standings and the final deliberation.
 - A round the event defines still needs an approved result before the event can be locked: the lock (T8) is refused with "Round X has no approved result" ([11-verification-and-audit.md](11-verification-and-audit.md)). A Grand Final Reset that is not needed is skipped (D150).
 - The exception is a judged round whose tabulation is the event's final ranking: the only judged round, or the last judged round under `last_round_only` (`RoundScope::feedsFinalRanking`). It has no result of its own, and the approved final ranking covers it. Fixed in SEMS-17, when the lock refused every judged event.
@@ -245,6 +250,19 @@ COA records deductions in the final deliberation (FR-SCR-021, FR-SCR-022, D79 to
 | Removed deductions | Never applied |
 | Source (SEMS-72) | Every deduction since SEMS-72 comes from an SSG deduction report that COA approved (D167, D168). A report never counts by itself: Pending, Rejected and Withdrawn reports are never read by `StandingsInputLoader`, and an approved report counts only once its deduction is recorded in the deliberation |
 | Tally toggles (SEMS-72) | The consolidation board may leave out the deductions, the additions or both of the selected view, recomputed in memory by `TallyPreview` with the same engine. The preview is never stored (D170) |
+| Segments (SEMS-77) | A deduction report may target a pageant segment (D184). It makes no `deductions` row and never touches the standings directly: it lowers the segment score, and so the crown. See below |
+
+**Segment deductions** (SEMS-77, D184, D185). An approved deduction report on a pageant segment applies at once, outside the deliberation. Returning it to pending removes its effect. After the crown is approved it is refused until COA reopens the crown (D186). The team must have exactly one candidate in the segment.
+
+| Kind | Amount | Where |
+|---|---|---|
+| Fixed points | Points in tenths, off the segment score | Any segment, and the only kind outside a segment |
+| Points per judge | Points in tenths, off each judge's total | A judged segment only |
+| Percent of the segment score | 0.01 to 100 percent | Any segment |
+
+Final segment score = max(0, raw - fixed points - per judge points - raw x sum of percents / 100), in thousandths, rounded half up once (`ApplySegmentDeductions`). Percents add up and do not compound, and are taken of the raw score before any deduction. Under the average method each judge's total is out of 100, so points per judge lower the segment score by the same points. The raw score stays for display. This follows Hiyas guideline IV.6 and M: 5 points per judge for extra back-up performers, 5 percent of the Hiyas on the Go score for an absence, 2 percent for being tardy, 2 percent per day for fittings and 5 percent per day for late advocacy entries. SSG enters the total percent of one report, for example 2 days x 2 = 4 percent. Overtime is a fixed-points deduction (OI-275). Values in [29-reference-data.md](29-reference-data.md).
+
+Example (EX-J): a raw Hiyas on the Go score of 90.000 with an absence (5 percent) and a tardy (2 percent) becomes 90.000 - 90.000 x 7 / 100 = 83.700. A raw Talent score of 85.000 with 5 points per judge and 3 fixed points becomes 85.000 - 5 - 3 = 77.000.
 
 ### Additions
 
@@ -261,6 +279,9 @@ COA records additions on the Additions page (FR-SCR-023, FR-SCR-024, D87 to D92)
 | Views | Projected and Official apply every active addition at once. Released applies them from the next release run (OI-190). Removed additions are never applied |
 | Public history | Each released addition counts on its awarded Manila day ([14-public-ranking.md](14-public-ranking.md)) |
 | Award winners (SEMS-69) | The winner of an award with points is one addition linked to it, with the award's title, event and preset points and the Manila day of assignment held inside the edition dates. It follows every rule above. A 0-point award adds nothing. The engine knows no award (D142, D144) |
+| Award places (SEMS-77) | An award has up to 5 places. Place 1 keeps the award's points, places 2 to 5 have their own points, never higher than the place above. Each confirmed place is one addition, titled "{title} - {Nth} place" with its place when the award has more than one place. A one-place award records as before (D189) |
+| Awards of the whole edition (SEMS-77) | An award may have no event, such as Best Float. Any team of the edition may win it, and its addition has no event. Award titles are unique across the edition among open awards (D189) |
+| Best in awards (SEMS-77) | An award of a pageant may link some of its segments with weights totalling exactly 100. `SuggestAwardPlaces` suggests the places from the weighted segment scores after deductions, rounded half up at three decimals; equal scores share a rank and COA picks. The suggestion stays empty until every linked segment has an approved score. COA confirms each place; the suggestion adds nothing by itself (D190) |
 
 ### Day points (SEMS-73)
 
@@ -346,7 +367,7 @@ Saving the tie-break list recomputes the official and projected standings in the
 
 ## Engines
 
-The engines below are pure functions in the Scoring and Standings features ([05-feature-map.md](05-feature-map.md)). Three more pure engines exist: `ValidateRanking` (Scoring), `TabulateAverage` (Judging) and `SnapshotBuilder` (PublicRanking). The bracket engines are listed under [Bracket engines](#bracket-engines). They use no database, no clock and no randomness.
+The engines below are pure functions in the Scoring and Standings features ([05-feature-map.md](05-feature-map.md)). Three more pure engines exist: `ValidateRanking` (Scoring), `TabulateAverage` (Judging) and `SnapshotBuilder` (PublicRanking). Since SEMS-77 Verification also has `ApplySegmentDeductions` (a segment score after its deductions, D185) and `SuggestAwardPlaces` (the places of a Best in award, D190), beside `ComputePageantRanking`. The bracket engines are listed under [Bracket engines](#bracket-engines). They use no database, no clock and no randomness.
 
 | Engine | Input (plain data) | Output (plain data) |
 |---|---|---|
@@ -389,7 +410,7 @@ Algorithm of `ComputeEventPoints`:
 
 ## Worked examples
 
-All numbers are illustrative and are not official points. Assume the table: rank 1 = 10, 2 = 8, 3 = 6, 4 = 4, 5 = 2, except in EX-G, EX-H and EX-I, which state their own tables. The weights in EX-H and EX-I are illustrative too (OI-99, OI-101).
+All numbers are illustrative and are not official points. Assume the table: rank 1 = 10, 2 = 8, 3 = 6, 4 = 4, 5 = 2, except in EX-G, EX-H and EX-I, which state their own tables. EX-J is a pageant crown and uses no points table. The weights in EX-H and EX-I are illustrative too (OI-99, OI-101).
 
 **EX-A. Clean basketball final ranking**
 
@@ -480,3 +501,39 @@ Weights Sports 40, Academic 30, Socio-Cultural 20, Hiyas 10.
 | CHS | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 
 With only `total_points` in the list, CEAS and CEAT share 2nd and show "Tied". Adding `category_points` (Sports) puts CEAT 2nd (30000 Sports points) and CEAS 3rd (20000).
+
+**EX-J. A Hiyas crown with segment deductions and a tiebreaker** (SEMS-77, D185 to D187, `WorkedExampleJTest`)
+
+The ten 2026 template weights: Hiyas on the Go 1.2, Closed-Door Interview 4.2, Advocacy Campaign Video 2.4, Talent 4.2, Advocacy Campaign Speech 6, Production Number 4, Sports Attire 4, Festival Attire 6, Evening Gown and Formal Wear 8, Final Q and A 60. Candidates CEAT, BC and CHS score 80.000, 80.000 and 70.000 in every segment, except these raw scores:
+
+| Segment | CEAT | BC | CHS |
+|---|---|---|---|
+| Hiyas on the Go | 90.000 | 83.700 | 70.000 |
+| Talent | 85.000 | 77.000 | 70.000 |
+| Final Q and A | 88.500 | 88.500 | 70.000 |
+
+CEAT has two approved percent deductions on Hiyas on the Go, 5 percent (absence) and 2 percent (tardy): 90.000 x (1 - 0.07) = 83.700. CEAT has 5 points per judge (back-up performers) and 3 fixed points (overtime) on Talent: 85.000 - 5 - 3 = 77.000. After the deductions CEAT and BC have the same score in every segment.
+
+| Segment | Weight | CEAT score | CEAT contribution |
+|---|---|---|---|
+| Hiyas on the Go | 1.2 | 83.700 | 1.004 |
+| Closed-Door Interview | 4.2 | 80.000 | 3.360 |
+| Advocacy Campaign Video | 2.4 | 80.000 | 1.920 |
+| Talent | 4.2 | 77.000 | 3.234 |
+| Advocacy Campaign Speech | 6 | 80.000 | 4.800 |
+| Production Number | 4 | 80.000 | 3.200 |
+| Sports Attire | 4 | 80.000 | 3.200 |
+| Festival Attire | 6 | 80.000 | 4.800 |
+| Evening Gown and Formal Wear | 8 | 80.000 | 6.400 |
+| Final Q and A | 60 | 88.500 | 53.100 |
+| Total | 100 | | 85.018 |
+
+The total is 850,184,000 / 10,000 = 85,018.4 thousandths, rounded half up to 85.018.
+
+| Candidate | Crown before the tiebreaker | After the Final Q and A tiebreaker (BC 1, CEAT 2) |
+|---|---|---|
+| CEAT | 1st, 85.018 (tied) | 2nd, 85.018 |
+| BC | 1st, 85.018 (tied) | 1st, 85.018 |
+| CHS | 3rd, 70.000 | 3rd, 70.000 |
+
+The tiebreaker orders only CEAT and BC. Every total stays the same and CHS keeps 3rd.
