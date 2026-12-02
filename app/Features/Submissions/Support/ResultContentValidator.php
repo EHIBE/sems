@@ -50,7 +50,7 @@ final readonly class ResultContentValidator
         $round = $roundId === null ? null : $this->rounds->find($roundId);
         $matchEntryIds = $this->matchEntryIds($round);
 
-        $errors = [...$errors, ...($matchEntryIds === null || ! $round instanceof RoundData ? $this->entryErrors($event, $entries) : $this->matchErrors(array_values($entries), $matchEntryIds, $round->isElimination()))];
+        $errors = [...$errors, ...($matchEntryIds === null || ! $round instanceof RoundData ? $this->entryErrors($event, $entries, $round) : $this->matchErrors(array_values($entries), $matchEntryIds, $round->isElimination()))];
 
         if ($errors !== []) {
             throw InvalidResultException::withErrors($errors);
@@ -138,9 +138,11 @@ final readonly class ResultContentValidator
      * @param  array<int, ResultEntryData>  $entries
      * @return array<string, list<string>>
      */
-    private function entryErrors(EventData $event, array $entries): array
+    private function entryErrors(EventData $event, array $entries, ?RoundData $round): array
     {
-        $eventEntryIds = array_map(static fn (EntryData $entry): int => $entry->id, $this->events->entries($event->id));
+        $eventEntryIds = $round instanceof RoundData && $round->isTiebreaker
+            ? array_values($round->entryOrder)
+            : array_map(static fn (EntryData $entry): int => $entry->id, $this->events->entries($event->id));
 
         if ($eventEntryIds === []) {
             return ['entries' => ['The event has no entries to rank.']];

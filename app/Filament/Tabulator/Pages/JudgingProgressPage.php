@@ -85,7 +85,7 @@ final class JudgingProgressPage extends JudgingProgressPageBase
             ->modalDescription('For a judge who cannot use the app. The scores and the lock are written for that judge, with your reason and a photo of the paper tally.')
             ->modalSubmitActionLabel('Enter scores')
             ->modalWidth('4xl')
-            ->schema(fn (mixed $record): array => $this->tallyFields($this->eventIdOf($record)))
+            ->schema(fn (mixed $record): array => $this->tallyFields($this->eventIdOf($record), $this->roundIdOf($record)))
             ->action(function (array $data, mixed $record, EnterJudgeScoresForAbsentJudgeAction $enter): void {
                 try {
                     $enter->execute(
@@ -109,7 +109,7 @@ final class JudgingProgressPage extends JudgingProgressPageBase
     /**
      * @return array<int, Select|Textarea|FileUpload|Section>
      */
-    private function tallyFields(int $eventId): array
+    private function tallyFields(int $eventId, int $roundId): array
     {
         $setup = resolve(SetupReader::class)->find($eventId);
         $criteria = $setup->criteria ?? [];
@@ -136,7 +136,7 @@ final class JudgingProgressPage extends JudgingProgressPageBase
                 ->required(),
         ];
 
-        foreach ($this->board()->entriesOf($eventId) as $entry) {
+        foreach ($this->board()->entriesOf($eventId, $roundId) as $entry) {
             $fields[] = Section::make($entry->teamCode.' - '.$entry->squadName)
                 ->schema(array_map(fn (CriterionData $criterion): TextInput => $this->scoreInput($entry->id, $criterion, $scale), $criteria))
                 ->columns(max(1, min(3, count($criteria))))
