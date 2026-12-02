@@ -650,7 +650,8 @@ it('seeds each Hiyas ng NDDU as a Socio-Cultural pageant of ten weighted segment
 
         foreach ($segments as $segment) {
             $judges = DB::table('judge_assignments')->join('judging_setups', 'judging_setups.id', '=', 'judge_assignments.judging_setup_id')->where('judging_setups.event_id', $segment->id)->count();
-            $isNight = in_array(DB::table('rounds')->where('event_id', $segment->id)->value('day_number'), [4, '4'], true);
+            $day = DB::table('rounds')->where('event_id', $segment->id)->value('day_number');
+            $isNight = is_numeric($day) && (float) $day === 4.0;
 
             expect($judges)->toBe($isNight ? 5 : 3)
                 ->and(DB::table('judging_setups')->where('event_id', $segment->id)->value('method'))->toBe('average')
