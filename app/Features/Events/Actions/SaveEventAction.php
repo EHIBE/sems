@@ -13,6 +13,7 @@ use App\Features\Editions\DTOs\EditionData;
 use App\Features\Events\Contracts\EventResultGuard;
 use App\Features\Events\Contracts\JudgeScoreGuard;
 use App\Features\Events\DTOs\EventData;
+use App\Features\Events\DTOs\MatchSettingsData;
 use App\Features\Events\DTOs\SaveEventData;
 use App\Features\Events\Events\JudgedEventSaved;
 use App\Features\Events\Exceptions\DuplicateEventNameException;
@@ -42,7 +43,11 @@ final readonly class SaveEventAction
 
     private const int MAX_RELEASE_DELAY = 65535;
 
-    private const array LOCKED_AFTER_APPROVAL = ['scoring_format', 'is_scored', 'is_judged', 'tie_policy', 'forfeit_policy', 'round_rule', 'is_pageant'];
+    private const array LOCKED_AFTER_APPROVAL = ['scoring_format', 'is_scored', 'is_judged', 'tie_policy', 'forfeit_policy', 'round_rule', 'is_pageant', 'one_place_per_college'];
+
+    private const array LOCKED_AFTER_RESULTS = ['has_grand_final_reset', 'period_count', 'final_period_count', 'period_label', 'extra_period_label', 'period_winner_rule'];
+
+    private const string PERIOD_LABEL_PATTERN = "/^[\p{L}\p{N}][\p{L}\p{N} '.-]*$/u";
 
     public function __construct(
         private EventAuthorizer $authorizer,
@@ -103,8 +108,35 @@ final readonly class SaveEventAction
             throw EventValidationException::field('competition_format', 'A judged event ranks its whole field, so its competition format is Final ranking only.');
         }
 
+        $this->assertMatchSettings($input->match);
+
         if ($input->id === null && ($input->editionId === null || ! $this->editions->find($input->editionId) instanceof EditionData)) {
             throw EventValidationException::field('edition_id', 'The edition does not exist.');
+        }
+    }
+
+    private function assertMatchSettings(MatchSettingsData $match): void
+    {
+        if ($match->periodCount < 0 || $match->periodCount > MatchSettingsData::MAX_PERIODS) {
+            throw EventValidationException::field('period_count', 'The number of periods must be between 0 and 9.');
+        }
+
+        if (! $match->hasPeriods()) {
+            return;
+        }
+
+        if ($match->finalPeriodCount < 1 || $match->finalPeriodCount > MatchSettingsData::MAX_PERIODS) {
+            throw EventValidationException::field('final_period_count', 'The number of periods in the final must be between 1 and 9.');
+        }
+
+        foreach (['period_label' => $match->periodLabel, 'extra_period_label' => $match->extraPeriodLabel] as $field => $label) {
+            if ($label === null && $field === 'extra_period_label') {
+                continue;
+            }
+
+            if ($label === null || mb_strlen($label) > MatchSettingsData::MAX_LABEL_LENGTH || preg_match(self::PERIOD_LABEL_PATTERN, $label) !== 1) {
+                throw EventValidationException::field($field, 'A period label needs 1 to 20 letters, numbers, spaces, hyphens, dots or apostrophes.');
+            }
         }
     }
 
@@ -225,6 +257,10 @@ final readonly class SaveEventAction
             throw EventHasResultsException::forCompetitionFormat($event->id);
         }
 
+        if ($event->isDirty(self::LOCKED_AFTER_RESULTS) && $this->results->hasResults($event->id)) {
+            throw EventHasResultsException::forMatchSettings($event->id);
+        }
+
         if (! $event->is_scored && $event->pointsTableRows()->exists()) {
             throw EventValidationException::field('is_scored', 'Clear the points table before marking this event as not scored.');
         }
@@ -279,6 +315,13 @@ final readonly class SaveEventAction
             'is_pageant' => $input->isPageant,
             'is_open_to_public' => $input->isOpenToPublic,
             'releases_results' => $input->releasesResults,
+            'has_grand_final_reset' => $input->match->hasGrandFinalReset,
+            'period_count' => $input->match->periodCount,
+            'final_period_count' => $input->match->hasPeriods() ? $input->match->finalPeriodCount : 0,
+            'period_label' => $input->match->hasPeriods() ? $input->match->periodLabel : null,
+            'extra_period_label' => $input->match->hasPeriods() ? $input->match->extraPeriodLabel : null,
+            'period_winner_rule' => $input->match->periodWinnerRule,
+            'one_place_per_college' => $input->isOnePlacePerCollege,
         ];
     }
 

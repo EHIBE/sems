@@ -6,9 +6,11 @@ use App\Features\Editions\Enums\EditionKind;
 use App\Features\Editions\Enums\EditionStatus;
 use App\Features\Events\Actions\SaveEventAction;
 use App\Features\Events\Contracts\EventResultGuard;
+use App\Features\Events\DTOs\MatchSettingsData;
 use App\Features\Events\DTOs\SaveEventData;
 use App\Features\Events\Enums\CompetitionFormat;
 use App\Features\Events\Enums\ForfeitPolicy;
+use App\Features\Events\Enums\PeriodWinnerRule;
 use App\Features\Events\Enums\RoundRule;
 use App\Features\Events\Enums\ScoringFormat;
 use App\Features\Events\Enums\TiePolicy;
@@ -347,6 +349,7 @@ it('refuses to change a scoring policy field once a result is approved', functio
         'tie_policy' => EventInputs::event($edition->id, $category->id, 'Basketball', $event->id, tiePolicy: TiePolicy::ShareHigher),
         'forfeit_policy' => EventInputs::event($edition->id, $category->id, 'Basketball', $event->id, forfeitPolicy: ForfeitPolicy::KeepRank),
         'round_rule' => EventInputs::event($edition->id, $category->id, 'Basketball', $event->id, roundRule: RoundRule::LastRoundOnly),
+        'one_place_per_college' => EventInputs::event($edition->id, $category->id, 'Basketball', $event->id, onePlacePerCollege: true),
         default => EventInputs::event($edition->id, $category->id, 'Basketball', $event->id, judged: true),
     };
 
@@ -362,9 +365,11 @@ it('refuses to change a scoring policy field once a result is approved', functio
     expect($stored->tie_policy)->toBe(TiePolicy::Average)
         ->and($stored->forfeit_policy)->toBe(ForfeitPolicy::CloseGap)
         ->and($stored->round_rule)->toBe(RoundRule::None)
-        ->and($stored->is_judged)->toBeFalse();
+        ->and($stored->is_judged)->toBeFalse()
+        ->and($stored->one_place_per_college)->toBeFalse();
     expect(Support::audit())->toBe([]);
 })->with([
+    'college rule of an event with an official version' => ['one_place_per_college', 'official'],
     'tie policy of a locked event' => ['tie_policy', 'locked'],
     'forfeit policy of a locked event' => ['forfeit_policy', 'locked'],
     'round rule of a locked event' => ['round_rule', 'locked'],
@@ -453,6 +458,113 @@ it('refuses to change the competition format once the event has a result version
     expect($exception->problemDetail())->toBe('This event has results, so its competition format can no longer change.');
     expect(Event::query()->findOrFail($event->id)->competition_format)->toBe(CompetitionFormat::FinalRankingOnly);
     expect(Support::audit())->toBe([]);
+});
+
+it('saves the match settings and the college rule and audits them', function (): void {
+    $edition = Support::edition();
+    Support::useEdition($edition);
+    $category = CategoryFactory::new()->createOne();
+    $match = new MatchSettingsData(hasGrandFinalReset: false, periodCount: 3, finalPeriodCount: 5, periodLabel: 'Set', extraPeriodLabel: 'Golden set', periodWinnerRule: PeriodWinnerRule::MostPeriodsWon);
+
+    $saved = app(SaveEventAction::class)->execute(Support::actor(Role::Organizer), EventInputs::event($edition->id, $category->id, competition: CompetitionFormat::DoubleElimination, match: $match, onePlacePerCollege: true));
+
+    expect($saved->match)->toEqual($match)
+        ->and($saved->isOnePlacePerCollege)->toBeTrue()
+        ->and(Event::query()->findOrFail($saved->id)->toData('', false)->match)->toEqual($match);
+    expect(json_encode(Support::audit()))->toContain('"has_grand_final_reset":false')
+        ->toContain('"period_count":3')
+        ->toContain('"final_period_count":5')
+        ->toContain('"period_label":"Set"')
+        ->toContain('"one_place_per_college":true');
+});
+
+it('defaults to a Grand Final Reset, no periods and no college rule', function (): void {
+    $edition = Support::edition();
+    Support::useEdition($edition);
+    $category = CategoryFactory::new()->createOne();
+
+    $saved = app(SaveEventAction::class)->execute(Support::actor(Role::Organizer), EventInputs::event($edition->id, $category->id));
+
+    expect($saved->match)->toEqual(new MatchSettingsData)
+        ->and($saved->match->hasPeriods())->toBeFalse()
+        ->and($saved->isOnePlacePerCollege)->toBeFalse();
+});
+
+it('drops the final count and the labels when an event has no periods', function (): void {
+    $edition = Support::edition();
+    Support::useEdition($edition);
+    $category = CategoryFactory::new()->createOne();
+
+    $saved = app(SaveEventAction::class)->execute(Support::actor(Role::Organizer), EventInputs::event($edition->id, $category->id, match: new MatchSettingsData(periodCount: 0, finalPeriodCount: 4, periodLabel: 'Set', extraPeriodLabel: 'Overtime')));
+
+    expect($saved->match)->toEqual(new MatchSettingsData);
+});
+
+it('refuses period settings out of range or with a bad label', function (MatchSettingsData $match, string $field): void {
+    $edition = Support::edition();
+    Support::useEdition($edition);
+    $category = CategoryFactory::new()->createOne();
+
+    $exception = Thrown::by(
+        fn (): mixed => app(SaveEventAction::class)->execute(Support::actor(Role::Organizer), EventInputs::event($edition->id, $category->id, match: $match)),
+        EventValidationException::class,
+    );
+
+    expect($exception->problemExtensions()['errors'] ?? [])->toHaveKey($field);
+    assertDatabaseCount('events', 0);
+})->with([
+    'ten periods' => [new MatchSettingsData(periodCount: 10, finalPeriodCount: 3, periodLabel: 'Set'), 'period_count'],
+    'negative periods' => [new MatchSettingsData(periodCount: -1), 'period_count'],
+    'no final count' => [new MatchSettingsData(periodCount: 3, finalPeriodCount: 0, periodLabel: 'Set'), 'final_period_count'],
+    'ten final periods' => [new MatchSettingsData(periodCount: 3, finalPeriodCount: 10, periodLabel: 'Set'), 'final_period_count'],
+    'no label' => [new MatchSettingsData(periodCount: 3, finalPeriodCount: 3), 'period_label'],
+    'long label' => [new MatchSettingsData(periodCount: 3, finalPeriodCount: 3, periodLabel: str_repeat('a', 21)), 'period_label'],
+    'markup in the label' => [new MatchSettingsData(periodCount: 3, finalPeriodCount: 3, periodLabel: '<b>Set</b>'), 'period_label'],
+    'markup in the extra label' => [new MatchSettingsData(periodCount: 3, finalPeriodCount: 3, periodLabel: 'Set', extraPeriodLabel: '<script>'), 'extra_period_label'],
+]);
+
+it('refuses to change the reset or the periods once the event has a result version', function (MatchSettingsData $match): void {
+    $edition = Support::edition();
+    Support::useEdition($edition);
+    $category = CategoryFactory::new()->createOne();
+    $event = Event::factory()->forEdition($edition->id)->inCategory($category->id)->create(['name' => 'Volleyball']);
+    Support::resultVersion($event->id);
+
+    $exception = Thrown::by(
+        fn (): mixed => app(SaveEventAction::class)->execute(Support::actor(Role::Organizer), EventInputs::event($edition->id, $category->id, 'Volleyball', $event->id, match: $match)),
+        EventHasResultsException::class,
+    );
+
+    expect($exception->problemDetail())->toBe('This event has results, so its Grand Final Reset and period settings can no longer change.');
+    expect(Event::query()->findOrFail($event->id)->toData('', false)->match)->toEqual(new MatchSettingsData);
+    expect(Support::audit())->toBe([]);
+})->with([
+    'reset off' => [new MatchSettingsData(hasGrandFinalReset: false)],
+    'periods' => [new MatchSettingsData(periodCount: 3, finalPeriodCount: 5, periodLabel: 'Set')],
+    'winner rule' => [new MatchSettingsData(periodWinnerRule: PeriodWinnerRule::HighestTotal)],
+]);
+
+it('reads the match settings and the college rule from the form', function (): void {
+    $data = SaveEventData::fromForm([
+        'category_id' => '1',
+        'name' => 'Pickleball',
+        'scoring_format' => 'rank_points',
+        'tie_policy' => 'average',
+        'forfeit_policy' => 'close_gap',
+        'round_rule' => 'none',
+        'has_grand_final_reset' => false,
+        'period_count' => '4',
+        'final_period_count' => '4',
+        'period_label' => ' Game ',
+        'extra_period_label' => '',
+        'period_winner_rule' => 'highest_total',
+        'one_place_per_college' => true,
+    ]);
+
+    expect($data->match)->toEqual(new MatchSettingsData(hasGrandFinalReset: false, periodCount: 4, finalPeriodCount: 4, periodLabel: 'Game', periodWinnerRule: PeriodWinnerRule::HighestTotal))
+        ->and($data->isOnePlacePerCollege)->toBeTrue();
+    expect(fn (): SaveEventData => SaveEventData::fromForm(['name' => 'Chess', 'scoring_format' => 'rank_points', 'tie_policy' => 'average', 'forfeit_policy' => 'close_gap', 'round_rule' => 'none', 'period_winner_rule' => 'coin_toss']))
+        ->toThrow(EventValidationException::class, 'The period winner rule is not valid.');
 });
 
 it('refuses the judged switch when the result guard reports a result and saves it when none exists', function (): void {
