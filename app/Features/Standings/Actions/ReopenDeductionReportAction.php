@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Features\Standings\Actions;
 
+use App\Features\Events\DTOs\EventData;
 use App\Features\Standings\DTOs\DeductionReportData;
 use App\Features\Standings\Enums\DeductionReportStatus;
+use App\Features\Standings\Events\SegmentDeductionsChanged;
 use App\Features\Standings\Exceptions\DeductionReportStateException;
 use App\Features\Standings\Models\Deduction;
 use App\Features\Standings\Models\DeductionReport;
@@ -15,6 +17,7 @@ use App\Features\Standings\Support\DeliberationRules;
 use App\Features\Standings\Support\StandingsAuthorizer;
 use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\RequiresAbility;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\ConnectionInterface;
 
 #[RequiresAbility(StandingsAccess::DELIBERATE_ABILITY)]
@@ -26,6 +29,7 @@ final readonly class ReopenDeductionReportAction
         private DeliberationRules $deliberation,
         private RemoveDeductionAction $remove,
         private ConnectionInterface $database,
+        private Dispatcher $dispatcher,
     ) {}
 
     public function execute(ActorData $actor, int $editionId, int $reportId, string $reason): DeductionReport
@@ -48,6 +52,16 @@ final readonly class ReopenDeductionReportAction
 
         if ($report->status !== DeductionReportStatus::Approved) {
             throw DeductionReportStateException::notApproved($report->status);
+        }
+
+        $segment = $this->rules->segmentOf($report);
+
+        if ($segment instanceof EventData) {
+            $this->rules->assertCrownOpen($segment);
+            $this->rules->reopen($actor, $report, $reason);
+            $this->dispatcher->dispatch(new SegmentDeductionsChanged($editionId, $segment->id));
+
+            return $report;
         }
 
         $deduction = $report->activeDeduction()->first();

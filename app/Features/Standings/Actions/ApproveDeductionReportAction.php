@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Features\Standings\Actions;
 
+use App\Features\Events\DTOs\EventData;
 use App\Features\Standings\DTOs\DeductionData;
 use App\Features\Standings\Enums\DeductionReportStatus;
 use App\Features\Standings\Enums\DeliberationStatus;
+use App\Features\Standings\Events\SegmentDeductionsChanged;
 use App\Features\Standings\Exceptions\ForbiddenException;
 use App\Features\Standings\Models\DeductionReport;
 use App\Features\Standings\Policies\StandingsAccess;
@@ -19,6 +21,7 @@ use App\Shared\Audit\AuditSubject;
 use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\RequiresAbility;
 use App\Shared\Support\Clock;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\ConnectionInterface;
 
 #[RequiresAbility(StandingsAccess::DELIBERATE_ABILITY)]
@@ -31,6 +34,7 @@ final readonly class ApproveDeductionReportAction
         private AuditRecorder $audit,
         private ConnectionInterface $database,
         private Clock $clock,
+        private Dispatcher $dispatcher,
     ) {}
 
     public function execute(ActorData $actor, int $editionId, int $reportId): DeductionReport
@@ -52,8 +56,14 @@ final readonly class ApproveDeductionReportAction
 
         $this->rules->assertPending($report);
 
-        $deductionId = $deliberation?->status === DeliberationStatus::InDeliberation
-            ? $this->record->execute($actor, new DeductionData($editionId, $report->event_id, $report->team_id, $report->points_tenths, $report->reason(), $report->id))->id
+        $segment = $this->rules->segmentOf($report);
+
+        if ($segment instanceof EventData) {
+            $this->rules->assertCrownOpen($segment);
+        }
+
+        $deductionId = ! $segment instanceof EventData && $deliberation?->status === DeliberationStatus::InDeliberation
+            ? $this->record->execute($actor, new DeductionData($editionId, $report->event_id, $report->team_id, $report->points_tenths ?? 0, $report->reason(), $report->id))->id
             : null;
 
         $report->update([
@@ -74,10 +84,14 @@ final readonly class ApproveDeductionReportAction
                 'status' => DeductionReportStatus::Approved->value,
                 'event_id' => $report->event_id,
                 'team_id' => $report->team_id,
-                'points_tenths' => $report->points_tenths,
+                ...$report->amountAudit(),
                 'deduction_id' => $deductionId,
             ],
         ));
+
+        if ($segment instanceof EventData) {
+            $this->dispatcher->dispatch(new SegmentDeductionsChanged($editionId, $segment->id));
+        }
 
         return $report;
     }
