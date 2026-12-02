@@ -14,6 +14,11 @@ final class ForbiddenException extends ProblemException
         return new self('You are not allowed to change rounds.');
     }
 
+    public static function forTiebreaker(): self
+    {
+        return new self('Only COA can open a tiebreaker round.');
+    }
+
     public static function forDeletion(): self
     {
         return new self('You are not allowed to delete rounds.');

@@ -28,6 +28,7 @@ it('defines the audit action named in the specification catalogue', function (st
     'judge.assignment_removed',
     'judge.scores_entered_by_coa',
     'segment.scores_entered_by_coa',
+    'tiebreaker.opened',
     'judge.pin_reset',
     'judge.lockout',
     'auth.login_failed',

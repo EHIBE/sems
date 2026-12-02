@@ -222,6 +222,11 @@ final readonly class SaveRoundAction
     {
         $round = $this->load($input);
         $isNew = ! $round->exists;
+
+        if ($round->is_tiebreaker) {
+            throw InvalidRoundException::tiebreakerLocked($round->id);
+        }
+
         $before = $isNew ? [] : [...$round->auditValues(), 'sides' => $round->sideChoices()];
 
         $round->fill([

@@ -53,6 +53,7 @@ enum AuditAction: string
     case EventRescheduled = 'event.rescheduled';
     case PointsTableUpdated = 'points_table.updated';
     case RoundUpdated = 'round.updated';
+    case TiebreakerOpened = 'tiebreaker.opened';
     case BracketGenerated = 'bracket.generated';
     case BracketTeamsSwapped = 'bracket.teams_swapped';
     case SettingsUpdated = 'settings.updated';
