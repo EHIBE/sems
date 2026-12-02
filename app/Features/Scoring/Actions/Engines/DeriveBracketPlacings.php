@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Scoring\Actions\Engines;
 
 use App\Features\Scoring\DTOs\BracketMatchViewData;
+use App\Features\Scoring\DTOs\LeagueRowData;
 use App\Features\Scoring\Enums\BracketSide;
 
 final readonly class DeriveBracketPlacings
@@ -12,10 +13,15 @@ final readonly class DeriveBracketPlacings
     /**
      * @param  list<BracketMatchViewData>  $matches  Every match of a settled knockout bracket, in play order
      * @param  list<int>  $entryIds
+     * @param  list<LeagueRowData>  $league  The league table of a round robin and final, empty for a knockout bracket
      * @return array<int, int> The place of each entry, keyed by entry id
      */
-    public function execute(array $matches, array $entryIds): array
+    public function execute(array $matches, array $entryIds, array $league = []): array
     {
+        if ($league !== []) {
+            return $this->finalThenLeague($matches, $league);
+        }
+
         $decider = $this->decider($matches);
 
         if (! $decider instanceof BracketMatchViewData || $decider->winnerEntryId === null || $decider->loserEntryId === null) {
@@ -35,6 +41,29 @@ final readonly class DeriveBracketPlacings
 
         foreach ($outIn as $entryId => $round) {
             $places[$entryId] = $placed + 1 + count(array_filter($outIn, static fn (int $other): bool => $other > $round));
+        }
+
+        return $places;
+    }
+
+    /**
+     * @param  list<BracketMatchViewData>  $matches
+     * @param  list<LeagueRowData>  $league
+     * @return array<int, int> 1 and 2 from the final, then the other teams in league order from 3, sharing the ranks the table shares
+     */
+    private function finalThenLeague(array $matches, array $league): array
+    {
+        $final = array_find($matches, static fn (BracketMatchViewData $match): bool => $match->bracket === BracketSide::Final);
+
+        if (! $final instanceof BracketMatchViewData || $final->winnerEntryId === null || $final->loserEntryId === null) {
+            return [];
+        }
+
+        $places = [$final->winnerEntryId => 1, $final->loserEntryId => 2];
+        $others = array_values(array_filter($league, static fn (LeagueRowData $row): bool => ! isset($places[$row->entryId])));
+
+        foreach ($others as $row) {
+            $places[$row->entryId] = 3 + count(array_filter($others, static fn (LeagueRowData $other): bool => $other->rank < $row->rank));
         }
 
         return $places;

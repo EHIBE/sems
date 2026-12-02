@@ -6,6 +6,7 @@ use App\Features\Scoring\Actions\Engines\ComputeLeagueTable;
 use App\Features\Scoring\Actions\Engines\DeriveBracketPlacings;
 use App\Features\Scoring\Actions\Engines\PlanDoubleElimination;
 use App\Features\Scoring\Actions\Engines\PlanRoundRobin;
+use App\Features\Scoring\Actions\Engines\PlanRoundRobinFinal;
 use App\Features\Scoring\Actions\Engines\PlanSingleElimination;
 use App\Features\Scoring\Actions\Engines\ResolveBracket;
 use App\Features\Scoring\DTOs\BracketMatchViewData;
@@ -15,6 +16,7 @@ use App\Features\Scoring\DTOs\BracketViewData;
 use App\Features\Scoring\DTOs\LeagueRowData;
 use App\Features\Scoring\DTOs\MatchResultData;
 use App\Features\Scoring\DTOs\ResolveBracketInput;
+use App\Features\Scoring\Enums\BracketSide;
 use App\Features\Scoring\Enums\MatchState;
 use App\Features\Scoring\Enums\TeamStanding;
 use App\Features\Scoring\Support\PlanRounds;
@@ -185,4 +187,111 @@ it('shares a league rank when teams are level on every tie-break', function (): 
 
     expect(array_map(static fn (LeagueRowData $row): int => $row->rank, $view->league))->toBe([1, 1])
         ->and($view->places)->toBe([1 => 1, 2 => 1]);
+});
+
+/**
+ * @param  Closure(int, int): ?int  $winner  The winning entry, or null for a draw
+ * @param  list<int>  $skip  Plan keys left without a result
+ * @return array<int, MatchResultData>
+ */
+function leagueResults(BracketPlanData $plan, Closure $winner, array $skip = []): array
+{
+    $results = [];
+
+    foreach ($plan->matches as $match) {
+        if ($match->bracket !== BracketSide::Group || in_array($match->key, $skip, true)) {
+            continue;
+        }
+
+        $first = $match->first->entryId ?? 0;
+        $second = $match->second->entryId ?? 0;
+        $won = $winner($first, $second);
+        $results[$match->key] = new MatchResultData($won === null ? [$first => 1, $second => 1] : [$won => 1, ($won === $first ? $second : $first) => 2]);
+    }
+
+    return $results;
+}
+
+it('places a double elimination bracket without a reset from the Grand Final alone', function (): void {
+    $plan = new PlanDoubleElimination()->execute(new BracketPlanInput([1, 2, 3, 4, 5], hasGrandFinalReset: false));
+    $losersChampion = static fn (int $first, int $second): int => $first === 2 || $second === 2 ? 2 : min($first, $second);
+
+    $view = resolvedPlan($plan, [1, 2, 3, 4, 5], playedResults($plan, $losersChampion));
+
+    expect(matchNamed($view, 'Grand Final')->winnerEntryId)->toBe(2)
+        ->and($view->places[2])->toBe(1)
+        ->and($view->places[1])->toBe(2)
+        ->and($view->isComplete())->toBeTrue();
+});
+
+it('waits for the whole league before the final of a round robin and final has its teams', function (): void {
+    $plan = new PlanRoundRobinFinal(new PlanRoundRobin)->execute(new BracketPlanInput([1, 2, 3, 4, 5]));
+    $favourites = static fn (int $first, int $second): int => min($first, $second);
+
+    $partial = resolvedPlan($plan, [1, 2, 3, 4, 5], leagueResults($plan, $favourites, skip: [10]), awaiting: [10]);
+
+    expect(matchNamed($partial, 'Final')->state)->toBe(MatchState::Waiting)
+        ->and(matchNamed($partial, 'Final')->first->entryId)->toBeNull()
+        ->and(matchNamed($partial, 'Final')->first->placeholder)->toBe('League rank 1')
+        ->and(matchNamed($partial, 'Final')->second->placeholder)->toBe('League rank 2')
+        ->and($partial->places)->toBe([]);
+
+    $complete = resolvedPlan($plan, [1, 2, 3, 4, 5], leagueResults($plan, $favourites));
+
+    expect(matchNamed($complete, 'Final')->state)->toBe(MatchState::Ready)
+        ->and(matchNamed($complete, 'Final')->first->entryId)->toBe(1)
+        ->and(matchNamed($complete, 'Final')->second->entryId)->toBe(2)
+        ->and($complete->places)->toBe([]);
+});
+
+it('places the final winner first, the final loser second and the rest by the league table', function (): void {
+    $plan = new PlanRoundRobinFinal(new PlanRoundRobin)->execute(new BracketPlanInput([1, 2, 3, 4, 5]));
+    $results = leagueResults($plan, static fn (int $first, int $second): int => min($first, $second));
+    $results[11] = new MatchResultData([2 => 1, 1 => 2]);
+
+    $view = resolvedPlan($plan, [1, 2, 3, 4, 5], $results);
+
+    expect($view->places)->toBe([2 => 1, 1 => 2, 3 => 3, 4 => 4, 5 => 5])
+        ->and(array_map(static fn (LeagueRowData $row): int => $row->entryId, $view->league))->toBe([1, 2, 3, 4, 5])
+        ->and($view->teams[2]->standing)->toBe(TeamStanding::Champion)
+        ->and($view->isComplete())->toBeTrue();
+});
+
+it('keeps the shared league ranks below the final', function (): void {
+    $plan = new PlanRoundRobinFinal(new PlanRoundRobin)->execute(new BracketPlanInput([1, 2, 3, 4, 5]));
+    $results = leagueResults($plan, static fn (int $first, int $second): ?int => [$first, $second] === [3, 4] || [$first, $second] === [4, 3] ? null : min($first, $second));
+    $results[11] = new MatchResultData([1 => 1, 2 => 2]);
+
+    $view = resolvedPlan($plan, [1, 2, 3, 4, 5], $results);
+
+    expect($view->places[1])->toBe(1)
+        ->and($view->places[2])->toBe(2)
+        ->and($view->places[3])->toBe(3)
+        ->and($view->places[4])->toBe(3)
+        ->and($view->places[5])->toBe(5);
+});
+
+it('waits for the league tie when more than two teams share the places in the final', function (): void {
+    $plan = new PlanRoundRobinFinal(new PlanRoundRobin)->execute(new BracketPlanInput([1, 2, 3]));
+    $cycle = static fn (int $first, int $second): int => match ([min($first, $second), max($first, $second)]) {
+        [1, 2] => 1,
+        [2, 3] => 2,
+        default => 3,
+    };
+
+    $view = resolvedPlan($plan, [1, 2, 3], leagueResults($plan, $cycle));
+
+    expect(matchNamed($view, 'Final')->state)->toBe(MatchState::Waiting)
+        ->and(matchNamed($view, 'Final')->first->placeholder)->toBe('Waiting for the league tie')
+        ->and(matchNamed($view, 'Final')->first->entryId)->toBeNull()
+        ->and($view->places)->toBe([]);
+});
+
+it('plays the final of a two-team league even after a drawn league match', function (): void {
+    $plan = new PlanRoundRobinFinal(new PlanRoundRobin)->execute(new BracketPlanInput([1, 2]));
+
+    $view = resolvedPlan($plan, [1, 2], leagueResults($plan, static fn (int $first, int $second): ?int => null));
+
+    expect(matchNamed($view, 'Final')->state)->toBe(MatchState::Ready)
+        ->and([matchNamed($view, 'Final')->first->entryId, matchNamed($view, 'Final')->second->entryId])->toBe([1, 2]);
 });

@@ -17,6 +17,7 @@ use App\Features\Scoring\Enums\BracketSide;
 use App\Features\Scoring\Enums\MatchState;
 use App\Features\Scoring\Enums\SideOutcome;
 use App\Features\Scoring\Enums\TeamStanding;
+use App\Features\Scoring\Support\LeagueFinal;
 
 final readonly class ResolveBracket
 {
@@ -55,8 +56,9 @@ final readonly class ResolveBracket
     private function match(RoundData $round, ResolveBracketInput $input, array $names, array $resolved): BracketMatchViewData
     {
         [$firstSide, $secondSide] = [$round->sides[0] ?? new RoundSideData(1, null), $round->sides[1] ?? new RoundSideData(2, null)];
-        $first = $this->side($round, $firstSide, $names, $resolved);
-        $second = $this->side($round, $secondSide, $names, $resolved);
+        [$first, $second] = $round->bracket === BracketSide::Final && $round->sides === []
+            ? $this->leagueSides(array_values($resolved), $input->entryIds)
+            : [$this->side($round, $firstSide, $names, $resolved), $this->side($round, $secondSide, $names, $resolved)];
         $result = $input->results[$round->id] ?? null;
 
         if ($round->isConditional && $this->isResetNotNeeded($firstSide, $resolved)) {
@@ -80,6 +82,26 @@ final readonly class ResolveBracket
         }
 
         return $this->build($round, $first->entryId !== null && $second->entryId !== null ? MatchState::Ready : MatchState::Waiting, $first, $second);
+    }
+
+    /**
+     * @param  list<BracketMatchViewData>  $played  The matches before the final
+     * @param  list<int>  $entryIds
+     * @return array{0: BracketSideViewData, 1: BracketSideViewData} League ranks 1 and 2 once every league match is settled and no tie leaves them open
+     */
+    private function leagueSides(array $played, array $entryIds): array
+    {
+        $league = array_filter($played, static fn (BracketMatchViewData $match): bool => $match->bracket === BracketSide::Group);
+        $isComplete = $league !== [] && array_all($league, static fn (BracketMatchViewData $match): bool => in_array($match->state, [MatchState::Decided, MatchState::Drawn, MatchState::WhatIf], true));
+        $finalists = $isComplete ? LeagueFinal::finalists($this->league->execute($played, $entryIds)) : [];
+
+        if ($finalists === []) {
+            $placeholder = $isComplete ? LeagueFinal::TIE_PLACEHOLDER : null;
+
+            return [new BracketSideViewData(null, $placeholder ?? LeagueFinal::placeholder(1)), new BracketSideViewData(null, $placeholder ?? LeagueFinal::placeholder(2))];
+        }
+
+        return [new BracketSideViewData($finalists[0], LeagueFinal::placeholder(1)), new BracketSideViewData($finalists[1], LeagueFinal::placeholder(2))];
     }
 
     /**
@@ -151,8 +173,8 @@ final readonly class ResolveBracket
      */
     private function places(array $matches, array $entryIds, array $league): array
     {
-        if ($league === []) {
-            return $this->placings->execute($matches, $entryIds);
+        if ($league === [] || array_any($matches, static fn (BracketMatchViewData $match): bool => $match->bracket === BracketSide::Final)) {
+            return $this->placings->execute($matches, $entryIds, $league);
         }
 
         $places = [];
