@@ -78,3 +78,15 @@ it('refuses to edit a tiebreaker round through the round form', function (): voi
     expect(fn () => resolve(SaveRoundAction::class)->execute(User::factory()->organizer()->create()->toActorData(), RoundInputs::make(sequence: $round->sequence, kind: RoundKind::Judged, entryOrder: [11, 12, 13], id: $round->id)))
         ->toThrow(InvalidRoundException::class, 'A tiebreaker round keeps its tied entries.');
 });
+
+it('refuses a second tiebreaker while one of the event still waits for its result', function (): void {
+    ScoringWorld::event(ScoringWorld::catalog(), 7, [11, 12, 13], isJudged: true);
+    $add = fn () => resolve(AddTiebreakerRoundAction::class)->execute(tiebreakerTabulator()->toActorData(), 7, [11, 12]);
+    $first = $add();
+
+    expect($add)->toThrow(InvalidRoundException::class, 'still waiting for its approved result');
+
+    Round::query()->whereKey($first->id)->update(['official_version_id' => ScoringWorld::resultVersion(7, $first->id)]);
+
+    expect($add()->name)->toBe('Tiebreaker 2');
+});

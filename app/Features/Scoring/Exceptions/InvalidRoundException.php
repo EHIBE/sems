@@ -50,6 +50,11 @@ final class InvalidRoundException extends ProblemException
         return new self('A tiebreaker round needs two or more different entries of its event.', ['field' => 'entry_order']);
     }
 
+    public static function tiebreakerPending(): self
+    {
+        return new self('A tiebreaker round of this event is still waiting for its approved result. Finish it first.', ['field' => 'round']);
+    }
+
     public static function tiebreakerLocked(int $roundId): self
     {
         return new self('A tiebreaker round keeps its tied entries. COA opens a new one when needed.', ['field' => 'round', 'round_id' => $roundId]);

@@ -68,7 +68,12 @@ final readonly class AddTiebreakerRoundAction
      */
     private function add(ActorData $actor, EventData $event, array $entryIds): RoundData
     {
-        $rounds = Round::query()->where('event_id', $event->id)->lockForUpdate()->get(['id', 'sequence', 'is_tiebreaker']);
+        $rounds = Round::query()->where('event_id', $event->id)->lockForUpdate()->get(['id', 'sequence', 'is_tiebreaker', 'official_version_id']);
+
+        if ($rounds->contains(static fn (Round $round): bool => $round->is_tiebreaker && $round->official_version_id === null)) {
+            throw InvalidRoundException::tiebreakerPending();
+        }
+
         $number = $rounds->where('is_tiebreaker', true)->count() + 1;
         $sequence = $rounds->reduce(static fn (int $highest, Round $round): int => max($highest, $round->sequence), 0) + 1;
 
