@@ -54,12 +54,74 @@ final readonly class AwardRules
         }
     }
 
-    public function assertEventInEdition(int $editionId, int $eventId): void
+    public function assertEventInEdition(int $editionId, ?int $eventId): void
     {
+        if ($eventId === null) {
+            return;
+        }
+
         $event = $this->catalog->find($eventId);
 
         if (! $event instanceof EventData || $event->editionId !== $editionId) {
             throw InvalidAwardException::eventNotInEdition($eventId);
+        }
+    }
+
+    public function assertTitleFreeInEdition(int $editionId, string $title, ?int $awardId): void
+    {
+        $folded = mb_strtolower($title);
+        $titles = Award::query()->where('edition_id', $editionId)->whereNull('archived_at')->get(['id', 'title']);
+        $taken = $titles->contains(static fn (Award $award): bool => $award->id !== $awardId && mb_strtolower($award->title) === $folded);
+
+        if ($taken) {
+            throw InvalidAwardException::duplicateTitle($title);
+        }
+    }
+
+    /**
+     * @param  list<int>  $placePoints
+     */
+    public function assertPlaces(int $firstPoints, array $placePoints): void
+    {
+        if (count($placePoints) > AwardData::MAXIMUM_PLACES - 1) {
+            throw InvalidAwardException::placesOutOfOrder(AwardData::MAXIMUM_PLACES);
+        }
+
+        $previous = $firstPoints;
+
+        foreach ($placePoints as $points) {
+            $this->assertPoints($points);
+
+            if ($points > $previous) {
+                throw InvalidAwardException::placesOutOfOrder(AwardData::MAXIMUM_PLACES);
+            }
+
+            $previous = $points;
+        }
+    }
+
+    /**
+     * @param  array<int, int>  $segmentWeights
+     */
+    public function assertSegments(?int $eventId, array $segmentWeights): void
+    {
+        if ($segmentWeights === []) {
+            return;
+        }
+
+        $pageant = $eventId === null ? null : $this->catalog->find($eventId);
+        $segments = [];
+
+        foreach ($pageant instanceof EventData && $pageant->isPageant ? $this->catalog->forEdition($pageant->editionId) : [] as $event) {
+            if ($event->parentEventId === $pageant?->id) {
+                $segments[$event->id] = true;
+            }
+        }
+
+        $isValid = array_all($segmentWeights, static fn (int $weight, int $segmentId): bool => isset($segments[$segmentId]) && $weight >= 1 && $weight <= AwardData::WEIGHT_TOTAL_HUNDREDTHS);
+
+        if (! $isValid || array_sum($segmentWeights) !== AwardData::WEIGHT_TOTAL_HUNDREDTHS) {
+            throw InvalidAwardException::segmentsInvalid();
         }
     }
 

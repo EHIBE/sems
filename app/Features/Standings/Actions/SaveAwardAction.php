@@ -6,6 +6,8 @@ namespace App\Features\Standings\Actions;
 
 use App\Features\Standings\DTOs\AwardData;
 use App\Features\Standings\Models\Award;
+use App\Features\Standings\Models\AwardPlace;
+use App\Features\Standings\Models\AwardSegment;
 use App\Features\Standings\Policies\StandingsAccess;
 use App\Features\Standings\Support\AwardRules;
 use App\Features\Standings\Support\StandingsAuthorizer;
@@ -34,6 +36,7 @@ final readonly class SaveAwardAction
         $title = $this->rules->title($data->title);
 
         $this->rules->assertPoints($data->pointsTenths);
+        $this->rules->assertPlaces($data->pointsTenths, $data->placePoints);
 
         /** @var Award $award */
         $award = $this->database->transaction(fn (): Award => $this->save($actor, $data, $title, $awardId));
@@ -45,6 +48,8 @@ final readonly class SaveAwardAction
     {
         $this->rules->assertCatalogueOpen($data->editionId);
         $this->rules->assertEventInEdition($data->editionId, $data->eventId);
+        $this->rules->assertSegments($data->eventId, $data->segmentWeights);
+        $this->rules->assertTitleFreeInEdition($data->editionId, $title, $awardId);
 
         $award = $awardId === null ? new Award : $this->rules->lockedOpenAward($data->editionId, $awardId);
         $before = $awardId === null ? null : $this->state($award);
@@ -58,8 +63,10 @@ final readonly class SaveAwardAction
             'event_id' => $data->eventId,
             'title' => $title,
             'points_tenths' => $data->pointsTenths,
-            'active_key' => Award::activeKey($data->eventId, $title),
+            'active_key' => Award::activeKey($data->eventId, $title, $data->editionId),
         ], $title);
+
+        $this->saveShape($award, $data);
 
         $this->audit->execute(new AuditEntryData(
             action: $awardId === null ? AuditAction::AwardCreated : AuditAction::AwardUpdated,
@@ -74,11 +81,36 @@ final readonly class SaveAwardAction
         return $award;
     }
 
+    private function saveShape(Award $award, AwardData $data): void
+    {
+        $award->places()->delete();
+        $award->segments()->delete();
+
+        foreach ($data->placePoints as $index => $points) {
+            $award->places()->create(['place' => $index + 2, 'points_tenths' => $points]);
+        }
+
+        foreach ($data->segmentWeights as $segmentId => $weight) {
+            $award->segments()->create(['event_id' => $segmentId, 'weight_hundredths' => $weight]);
+        }
+
+        $award->unsetRelation('places');
+        $award->unsetRelation('segments');
+    }
+
     /**
-     * @return array{event_id: int, title: string, points_tenths: int}
+     * @return array<string, mixed>
      */
     private function state(Award $award): array
     {
-        return ['event_id' => $award->event_id, 'title' => $award->title, 'points_tenths' => $award->points_tenths];
+        $state = ['event_id' => $award->event_id, 'title' => $award->title, 'points_tenths' => $award->points_tenths];
+        $places = array_values($award->places->map(static fn (AwardPlace $place): int => $place->points_tenths)->all());
+        $segments = $award->segments->mapWithKeys(static fn (AwardSegment $segment): array => [$segment->event_id => $segment->weight_hundredths])->all();
+
+        return [
+            ...$state,
+            ...($places === [] ? [] : ['place_points_tenths' => $places]),
+            ...($segments === [] ? [] : ['segment_weights' => $segments]),
+        ];
     }
 }
