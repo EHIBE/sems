@@ -871,6 +871,7 @@ abstract class EventBracketPageBase extends Page
             BracketSide::GrandFinal => $round === 1 ? 'Grand final' : 'Grand final reset',
             BracketSide::ThirdPlace => 'Battle for Third',
             BracketSide::Group => 'Round '.$round,
+            BracketSide::Final => 'Final',
         };
     }
 
@@ -883,7 +884,7 @@ abstract class EventBracketPageBase extends Page
             return ['entryId' => $otherId, 'text' => '-', 'isSelf' => true, 'outcome' => null];
         }
 
-        $match = array_find($view->matches, static fn (BracketMatchViewData $candidate): bool => $candidate->hasEntry($entryId) && $candidate->hasEntry($otherId));
+        $match = array_find($view->matches, static fn (BracketMatchViewData $candidate): bool => $candidate->bracket === BracketSide::Group && $candidate->hasEntry($entryId) && $candidate->hasEntry($otherId));
 
         if (! $match instanceof BracketMatchViewData) {
             return ['entryId' => $otherId, 'text' => '-', 'isSelf' => false, 'outcome' => null];
