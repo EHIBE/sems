@@ -121,7 +121,7 @@ final readonly class ConsolidationBoard
     }
 
     /**
-     * @return array<int, array<int, EventPointsLineData>> Lines keyed by event id, then team id
+     * @return array<int, array<int, list<EventPointsLineData>>> Lines keyed by event id, then team id, one for each entry of the team
      */
     private function linesByEvent(?StandingsData $standings): array
     {
@@ -129,7 +129,7 @@ final readonly class ConsolidationBoard
 
         foreach ($standings->rows ?? [] as $row) {
             foreach ($row->lines as $line) {
-                $lines[$line->eventId][$row->teamId] = $line;
+                $lines[$line->eventId][$row->teamId][] = $line;
             }
         }
 
@@ -152,7 +152,7 @@ final readonly class ConsolidationBoard
 
     /**
      * @param  array<int, string>  $teams
-     * @param  array<int, EventPointsLineData>  $lines
+     * @param  array<int, list<EventPointsLineData>>  $lines
      * @param  list<RoundProgressRow>  $rounds
      * @return array<string, mixed>
      */
@@ -169,8 +169,8 @@ final readonly class ConsolidationBoard
         ];
 
         foreach (array_keys($teams) as $teamId) {
-            $line = $lines[$teamId] ?? null;
-            $row['team_'.$teamId] = $line instanceof EventPointsLineData ? $this->placeText($line) : '-';
+            $teamLines = $lines[$teamId] ?? [];
+            $row['team_'.$teamId] = $teamLines === [] ? '-' : implode('; ', array_map($this->placeText(...), $teamLines));
         }
 
         return $row;
@@ -229,7 +229,7 @@ final readonly class ConsolidationBoard
     /**
      * @param  list<EventData>  $inCategory
      * @param  array<int, string>  $teams
-     * @param  array<int, array<int, EventPointsLineData>>  $lines
+     * @param  array<int, array<int, list<EventPointsLineData>>>  $lines
      * @return array<string, mixed>
      */
     private function categoryRow(array $inCategory, array $teams, array $lines): array
@@ -238,8 +238,10 @@ final readonly class ConsolidationBoard
         $totals = array_fill_keys(array_keys($teams), 0);
 
         foreach ($inCategory as $event) {
-            foreach ($lines[$event->id] ?? [] as $teamId => $line) {
-                $totals[$teamId] = ($totals[$teamId] ?? 0) + $line->adjustedTenths();
+            foreach ($lines[$event->id] ?? [] as $teamId => $teamLines) {
+                foreach ($teamLines as $line) {
+                    $totals[$teamId] = ($totals[$teamId] ?? 0) + $line->adjustedTenths();
+                }
             }
         }
 

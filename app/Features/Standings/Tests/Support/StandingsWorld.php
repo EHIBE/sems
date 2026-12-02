@@ -37,6 +37,8 @@ final readonly class StandingsWorld
 
     public const int CHESS = 103;
 
+    public const int SECOND_ENTRY = 500;
+
     public const int FUTSAL = 104;
 
     public const int SPORTS = 1;
@@ -147,6 +149,7 @@ final readonly class StandingsWorld
     /**
      * @param  array<int, int>|null  $table  Points in tenths keyed by rank, the 10, 8, 6, 4, 2 table when null
      * @param  array<int, int>|null  $teamIds
+     * @param  list<int>  $secondEntryTeamIds  Teams that enter a second, labelled entry, numbered SECOND_ENTRY above the first
      */
     public function scoredEvent(
         int $eventId,
@@ -160,6 +163,7 @@ final readonly class StandingsWorld
         ?array $teamIds = null,
         ?int $editionId = null,
         ?int $parentEventId = null,
+        array $secondEntryTeamIds = [],
     ): void {
         $this->events->add(
             new EventData(
@@ -180,7 +184,10 @@ final readonly class StandingsWorld
                 parentEventId: $parentEventId,
                 segmentWeightHundredths: $parentEventId === null ? null : 10000,
             ),
-            $this->entries($eventId, $teamIds ?? array_keys(Scene::teams())),
+            [
+                ...$this->entries($eventId, $teamIds ?? array_keys(Scene::teams())),
+                ...array_map(fn (int $teamId): EntryData => $this->entry($eventId, Scene::teams()[$teamId], self::SECOND_ENTRY), $secondEntryTeamIds),
+            ],
             $table ?? Scene::points(10, 8, 6, 4, 2),
         );
     }
@@ -208,6 +215,18 @@ final readonly class StandingsWorld
     public function approve(int $eventId, array $placements, int $versionNumber = 1, bool $corrected = false): void
     {
         $result = $this->result($eventId, $placements, VersionState::Approved, $versionNumber, $corrected, null, []);
+
+        $this->results->put(ResultView::Official, $result);
+        $this->results->put(ResultView::Projected, $result);
+    }
+
+    /**
+     * @param  list<ResultEntryData>  $entries
+     */
+    public function approveEntries(int $eventId, array $entries): void
+    {
+        $result = $this->result($eventId, [], VersionState::Approved, 1, false, null, []);
+        $result = new OfficialResultData($result->eventId, $result->versionId, $result->versionNumber, $result->state, $result->corrected, $result->approvedAt, $result->releaseAt, $result->publishedAt, $entries, []);
 
         $this->results->put(ResultView::Official, $result);
         $this->results->put(ResultView::Projected, $result);
@@ -260,16 +279,16 @@ final readonly class StandingsWorld
         return $entries;
     }
 
-    private function entry(int $eventId, StandingTeamInput $team): EntryData
+    private function entry(int $eventId, StandingTeamInput $team, int $offset = 0): EntryData
     {
         return new EntryData(
-            id: Scene::entryId($eventId, $team->id),
+            id: Scene::entryId($eventId, $team->id) + $offset,
             eventId: $eventId,
             teamId: $team->id,
             teamCode: $team->code,
             teamName: $team->name,
             squadName: $team->squadName,
-            label: null,
+            label: $offset === 0 ? null : 'B',
             colorFill: $team->colorFill,
             colorText: $team->colorText,
             colorOutline: $team->colorOutline,
