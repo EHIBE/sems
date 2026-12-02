@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Features\Standings\DTOs;
 
+use App\Features\Standings\Enums\DeductionKind;
 use Carbon\CarbonImmutable;
 
 final readonly class DeductionReportData
 {
     public const int MAXIMUM_POINTS_TENTHS = 100000;
+
+    public const int MAXIMUM_PERCENT_HUNDREDTHS = 10000;
 
     public const int MAXIMUM_ARTICLE_LENGTH = 100;
 
@@ -28,6 +31,7 @@ final readonly class DeductionReportData
 
     /**
      * @param  list<string>  $photos  The raw bytes of each evidence photo. Empty on an edit keeps the stored photos
+     * @param  int|null  $percentHundredths  The percent of the segment score for a percent deduction, in hundredths
      */
     public function __construct(
         public int $editionId,
@@ -39,5 +43,19 @@ final readonly class DeductionReportData
         public string $note,
         public CarbonImmutable $occurredAt,
         public array $photos = [],
+        public DeductionKind $kind = DeductionKind::Fixed,
+        public ?int $percentHundredths = null,
     ) {}
+
+    /**
+     * @return array{kind: DeductionKind, points_tenths: int|null, percent_hundredths: int|null}
+     */
+    public function amountColumns(): array
+    {
+        return [
+            'kind' => $this->kind,
+            'points_tenths' => $this->kind->isPercent() ? null : $this->pointsTenths,
+            'percent_hundredths' => $this->kind->isPercent() ? $this->percentHundredths : null,
+        ];
+    }
 }

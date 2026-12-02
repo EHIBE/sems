@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Features\Standings\Models;
 
+use App\Features\Editions\Support\WeightFormat;
 use App\Features\Standings\DTOs\DeductionData;
+use App\Features\Standings\Enums\DeductionKind;
 use App\Features\Standings\Enums\DeductionReportStatus;
+use App\Features\Standings\Support\PointsText;
 use App\Shared\Core\Exceptions\ImmutableRecordException;
 use Carbon\CarbonImmutable;
 use Database\Factories\DeductionReportFactory;
@@ -22,7 +25,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int $event_id
  * @property int $team_id
  * @property int|null $round_id
- * @property int $points_tenths
+ * @property DeductionKind $kind
+ * @property int|null $points_tenths
+ * @property int|null $percent_hundredths
  * @property string $guideline_article
  * @property string $note
  * @property CarbonImmutable $occurred_at
@@ -41,13 +46,18 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  *
  * @mixin \Eloquent
  */
-#[Fillable(['edition_id', 'event_id', 'team_id', 'round_id', 'points_tenths', 'guideline_article', 'note', 'occurred_at', 'status', 'filed_by', 'reviewed_by', 'reviewed_at', 'review_reason'])]
+#[Fillable(['edition_id', 'event_id', 'team_id', 'round_id', 'kind', 'points_tenths', 'percent_hundredths', 'guideline_article', 'note', 'occurred_at', 'status', 'filed_by', 'reviewed_by', 'reviewed_at', 'review_reason'])]
 final class DeductionReport extends Model
 {
     /** @use HasFactory<DeductionReportFactory> */
     use HasFactory;
 
     protected $table = 'deduction_reports';
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = ['kind' => 'fixed'];
 
     /**
      * @return HasMany<DeductionReportPhoto, $this>
@@ -63,6 +73,25 @@ final class DeductionReport extends Model
     public function activeDeduction(): HasOne
     {
         return $this->hasOne(Deduction::class)->whereNull('removed_at');
+    }
+
+    public function amountText(): string
+    {
+        return match ($this->kind) {
+            DeductionKind::Fixed => PointsText::fromTenths($this->points_tenths ?? 0).' points',
+            DeductionKind::PerJudge => PointsText::fromTenths($this->points_tenths ?? 0).' points per judge',
+            DeductionKind::Percent => WeightFormat::toDecimal($this->percent_hundredths ?? 0).' % of the segment score',
+        };
+    }
+
+    /**
+     * @return array{points_tenths: int|null, kind?: string, percent_hundredths?: int|null}
+     */
+    public function amountAudit(): array
+    {
+        $amount = ['points_tenths' => $this->points_tenths];
+
+        return $this->kind === DeductionKind::Fixed ? $amount : [...$amount, 'kind' => $this->kind->value, 'percent_hundredths' => $this->percent_hundredths];
     }
 
     public function reason(): string
@@ -107,7 +136,9 @@ final class DeductionReport extends Model
             'event_id' => 'integer',
             'team_id' => 'integer',
             'round_id' => 'integer',
+            'kind' => DeductionKind::class,
             'points_tenths' => 'integer',
+            'percent_hundredths' => 'integer',
             'occurred_at' => 'immutable_datetime',
             'status' => DeductionReportStatus::class,
             'filed_by' => 'integer',
