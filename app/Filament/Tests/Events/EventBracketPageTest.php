@@ -36,6 +36,7 @@ dataset('formats', [
     'single' => [CompetitionFormat::SingleElimination, 4, 'Semifinals'],
     'double' => [CompetitionFormat::DoubleElimination, 4, 'Losers Final'],
     'round robin' => [CompetitionFormat::RoundRobin, 4, 'League table'],
+    'round robin and final' => [CompetitionFormat::RoundRobinFinal, 5, 'League ranks 1 and 2 play the final'],
 ]);
 
 /**
