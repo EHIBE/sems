@@ -9,8 +9,10 @@ use App\Features\Events\Models\Event;
 use App\Features\Events\Tests\Support\EventsTestSupport as Support;
 use App\Filament\Organizer\Resources\Events\Pages\CreateEvent;
 use App\Filament\Organizer\Resources\Events\Pages\EditEvent;
+use App\Filament\Organizer\Resources\Events\Pages\ViewEvent;
 use App\Shared\Authorization\Role;
 use Database\Factories\CategoryFactory;
+use Database\Factories\EventFactory;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
 
@@ -108,4 +110,21 @@ it('locks the reset and the period fields once the event has a result', function
     Livewire::test(EditEvent::class, ['record' => $event->getRouteKey()])
         ->assertFormFieldIsDisabled('has_grand_final_reset')
         ->assertFormFieldIsDisabled('period_count');
+});
+
+it('shows the match settings and the college rule on the event page', function (): void {
+    $event = EventFactory::new()->forEdition(resolve(CurrentEdition::class)->resolve()->id ?? 0)->createOne([
+        'competition_format' => CompetitionFormat::DoubleElimination,
+        'has_grand_final_reset' => false,
+        'period_count' => 3,
+        'final_period_count' => 5,
+        'period_label' => 'Set',
+        'extra_period_label' => 'Golden set',
+        'one_place_per_college' => true,
+    ]);
+
+    Livewire::test(ViewEvent::class, ['record' => $event->getRouteKey()])
+        ->assertSee('Not played')
+        ->assertSee('3 Sets (5 in the final), most periods won, then Golden set if level')
+        ->assertSee('Yes, only the best entry of a college places');
 });

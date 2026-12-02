@@ -9,7 +9,9 @@ use App\Features\Directory\Contracts\CategoryList;
 use App\Features\Editions\Support\WeightFormat;
 use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\DTOs\EntryData;
+use App\Features\Events\DTOs\MatchSettingsData;
 use App\Features\Events\DTOs\SessionData;
+use App\Features\Events\Enums\CompetitionFormat;
 use App\Features\Events\Models\Event;
 use App\Features\Events\Support\PointsFormat;
 use App\Filament\Components\Support\DisplayTimezone;
@@ -49,6 +51,13 @@ trait EventInfolistTrait
                     TextEntry::make('competition_format')
                         ->label('Competition format')
                         ->badge(),
+                    TextEntry::make('grand_final_reset')
+                        ->label('Grand Final Reset')
+                        ->state(fn (Event $record): string => $record->has_grand_final_reset ? 'Played when needed' : 'Not played')
+                        ->visible(fn (Event $record): bool => $record->competition_format === CompetitionFormat::DoubleElimination),
+                    TextEntry::make('match_scores')
+                        ->label('Match scores')
+                        ->state(fn (Event $record): string => self::periodSummary($record->matchSettings())),
                     TextEntry::make('kind')
                         ->label('Type')
                         ->badge()
@@ -83,6 +92,9 @@ trait EventInfolistTrait
                     TextEntry::make('round_rule')
                         ->label('Round combination rule')
                         ->badge(),
+                    TextEntry::make('one_place_per_college')
+                        ->label('One place per college')
+                        ->state(fn (Event $record): string => $record->one_place_per_college ? 'Yes, only the best entry of a college places' : 'No'),
                 ]),
             Section::make('Status')
                 ->description('Whether the event counts, who scores it and when its result is released.')
@@ -231,5 +243,16 @@ trait EventInfolistTrait
         }
 
         return $lines;
+    }
+
+    private static function periodSummary(MatchSettingsData $match): string
+    {
+        if (! $match->hasPeriods()) {
+            return 'Total score only';
+        }
+
+        $extra = $match->hasExtraPeriod() ? ', then '.$match->extraPeriodLabel.' if level' : '';
+
+        return $match->periodCount.' '.$match->periodLabel.'s ('.$match->finalPeriodCount.' in the final), '.mb_strtolower($match->periodWinnerRule->getLabel()).$extra;
     }
 }
