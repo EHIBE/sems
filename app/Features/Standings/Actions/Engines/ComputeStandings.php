@@ -26,6 +26,7 @@ final readonly class ComputeStandings
         private ComputeEventPoints $eventPoints,
         private TieBreakOrdering $ordering,
         private ComputeOverallScores $overallScores,
+        private ApplyOnePlacePerCollege $onePlacePerCollege = new ApplyOnePlacePerCollege,
     ) {}
 
     public function execute(ComputeStandingsInput $input): ComputeStandingsResult
@@ -160,7 +161,7 @@ final readonly class ComputeStandings
     private function rank(StandingEventInput $event, array $entries): EventPointsResult
     {
         return $this->eventPoints->execute(new EventPointsInput(
-            array_values($entries),
+            array_values($event->isOnePlacePerCollege ? $this->onePlacePerCollege->execute($entries, $event->teamByEntry) : $entries),
             $event->tenthsByRank,
             $event->tiePolicy,
             $event->forfeitPolicy,
