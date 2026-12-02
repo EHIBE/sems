@@ -95,3 +95,28 @@ it('leaves a Final ranking only event to its volunteer', function (): void {
 
     expect(finalRankingCount($event->eventId))->toBe(0);
 });
+
+it('places a round robin and final by the final and then the league table', function (): void {
+    $event = VerificationWorld::event(entries: 3);
+    DB::table('events')->where('id', $event->eventId)->update(['competition_format' => 'round_robin_final']);
+    [$first, $second, $third] = $event->entryIds;
+    $league = [
+        [bracketMatch($event, 1, BracketSide::Group, 'Round 1', $first, $second), [$first, $second]],
+        [bracketMatch($event, 2, BracketSide::Group, 'Round 2', $first, $third), [$first, $third]],
+        [bracketMatch($event, 3, BracketSide::Group, 'Round 3', $second, $third), [$second, $third]],
+    ];
+    $final = RoundFactory::new()->forEvent($event->eventId)->inSequence(4)->inBracket(BracketSide::Final, 4, 1)->createOne(['name' => 'Final']);
+
+    foreach ($league as [$roundId, $order]) {
+        approveBracketMatch($event, $roundId, $order);
+    }
+
+    expect(finalRankingCount($event->eventId))->toBe(0);
+
+    approveBracketMatch($event, $final->id, [$second, $first]);
+
+    $ranking = VerificationWorld::versionData(VerificationWorld::newestVersionId($event->eventId));
+
+    expect(array_map(static fn (ResultEntryData $entry): array => [$entry->eventEntryId, $entry->rank], array_values($ranking->entries)))
+        ->toEqualCanonicalizing([[$second, 1], [$first, 2], [$third, 3]]);
+});
