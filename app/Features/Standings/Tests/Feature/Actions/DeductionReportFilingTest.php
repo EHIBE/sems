@@ -146,7 +146,7 @@ it('refuses an invalid report and stores nothing', function (Closure $file, stri
     'an oversized photo' => [fn (ActorData $organizer, StandingsWorld $world): DeductionReport => fileReport($organizer, $world, deductionReportInput($world, photos: [PhotoFiles::oversized()])), PhotoTooLargeException::class, ''],
 ]);
 
-it('refuses an event of another edition, an unscored event and a segment', function (?int $editionId, bool $scored, ?int $parentEventId): void {
+it('refuses an event of another edition and an unscored event', function (?int $editionId, bool $scored, ?int $parentEventId): void {
     $world = StandingsWorld::forDeliberation();
     $world->scoredEvent(201, 'Mystery event', scored: $scored, editionId: $editionId, parentEventId: $parentEventId);
 
@@ -155,7 +155,6 @@ it('refuses an event of another edition, an unscored event and a segment', funct
 })->with([
     'another edition' => [999999, true, null],
     'an unscored event' => [null, false, null],
-    'a pageant segment' => [null, true, StandingsWorld::BASKETBALL],
 ]);
 
 it('deletes the stored photos when the write rolls back', function (): void {

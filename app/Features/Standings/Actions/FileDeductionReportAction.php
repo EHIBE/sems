@@ -64,7 +64,7 @@ final readonly class FileDeductionReportAction
             'event_id' => $data->eventId,
             'team_id' => $data->teamId,
             'round_id' => $data->roundId,
-            'points_tenths' => $data->pointsTenths,
+            ...$data->amountColumns(),
             'guideline_article' => $text['guideline_article'],
             'note' => $text['note'],
             'occurred_at' => $data->occurredAt,
@@ -84,14 +84,14 @@ final readonly class FileDeductionReportAction
                 'event_id' => $data->eventId,
                 'team_id' => $data->teamId,
                 'round_id' => $data->roundId,
-                'points_tenths' => $data->pointsTenths,
+                ...$report->amountAudit(),
                 'guideline_article' => $text['guideline_article'],
                 'photos' => count($stored),
                 'status' => DeductionReportStatus::Pending->value,
             ],
         ));
 
-        $this->dispatcher->dispatch(new DeductionReported($data->editionId, $data->eventId, $data->teamId, $report->id, $data->pointsTenths, $text['guideline_article']));
+        $this->dispatcher->dispatch(new DeductionReported($data->editionId, $data->eventId, $data->teamId, $report->id, $report->points_tenths ?? 0, $text['guideline_article'], $report->percent_hundredths));
 
         return $report;
     }

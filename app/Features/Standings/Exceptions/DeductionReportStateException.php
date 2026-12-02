@@ -20,6 +20,11 @@ final class DeductionReportStateException extends ProblemException
         return new self('Only an approved report can return to pending. This one is '.mb_strtolower($status->getLabel()).'.', ['rule' => 'not_approved', 'status' => $status->value]);
     }
 
+    public static function crownApproved(string $segmentName, string $pageantName): self
+    {
+        return new self("The final ranking of {$pageantName} is approved, so a deduction on {$segmentName} cannot change. Reopen the final ranking first.", ['rule' => 'crown_approved']);
+    }
+
     public static function closed(int $editionId): self
     {
         return new self('Deduction reports change only while the edition is active and before the final deliberation is finalized.', ['rule' => 'closed', 'edition_id' => $editionId]);

@@ -42,12 +42,32 @@ final class InvalidDeductionReportException extends ProblemException
 
     public static function eventNotReportable(int $eventId): self
     {
-        return new self('Deductions can be reported only for a scored event of the current edition, not for a segment.', ['rule' => 'event_not_reportable', 'event_id' => $eventId]);
+        return new self('Deductions can be reported only for a scored event of the current edition or one of its pageant segments.', ['rule' => 'event_not_reportable', 'event_id' => $eventId]);
     }
 
     public static function teamNotEntered(int $eventId, int $teamId): self
     {
         return new self('That team has no entry in that event.', ['rule' => 'team_not_entered', 'event_id' => $eventId, 'team_id' => $teamId]);
+    }
+
+    public static function teamHasSeveralCandidates(int $eventId, int $teamId): self
+    {
+        return new self('That team has more than one candidate in that segment, so a segment deduction cannot tell them apart.', ['rule' => 'team_has_several_candidates', 'event_id' => $eventId, 'team_id' => $teamId]);
+    }
+
+    public static function percentOutOfRange(): self
+    {
+        return new self('A percent deduction must be from 0.01 to 100 percent of the segment score.', ['rule' => 'percent_out_of_range']);
+    }
+
+    public static function kindNeedsSegment(): self
+    {
+        return new self('Points per judge and percent deductions apply only to a pageant segment. Use fixed points for an event.', ['rule' => 'kind_needs_segment']);
+    }
+
+    public static function perJudgeNeedsJudges(): self
+    {
+        return new self('Points per judge apply only to a judged segment. Use fixed points for a segment COA scores.', ['rule' => 'per_judge_needs_judges']);
     }
 
     public static function roundNotInEvent(int $roundId): self
