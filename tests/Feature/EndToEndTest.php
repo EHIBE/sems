@@ -192,8 +192,12 @@ it('takes a result from the volunteer phone to the public page only after COA ap
     expect($encoded)->not->toContain('Victor');
     expect($encoded)->not->toContain('vic');
     expect($encoded)->not->toContain('Match ended on time');
+    expect($encoded)->not->toContain('raw_score');
+    expect($encoded)->not->toContain('period');
 
-    getJson('/api/v1/public/standings')->assertOk()->assertJsonPath('standings.0.team.code', 'BC');
+    $public = getJson('/api/v1/public/standings')->assertOk()->assertJsonPath('standings.0.team.code', 'BC');
+
+    expect($public->getContent())->not->toContain('raw_score')->not->toContain('period');
 
     get('/')->assertOk()
         ->assertHeaderMissing('Set-Cookie')
