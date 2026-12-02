@@ -101,6 +101,7 @@ export function volunteerEventJson(overrides: Wire = {}): Wire {
                 rejection_reason: null,
             },
         ],
+        periods: null,
         ...overrides,
     };
 }
@@ -114,18 +115,26 @@ export function resultVersionJson(overrides: Wire = {}): Wire {
         state: 'submitted',
         corrected: false,
         entries: [
-            { event_entry_id: 11, status: 'competing', rank: 1, raw_score: 78 },
+            {
+                event_entry_id: 11,
+                status: 'competing',
+                rank: 1,
+                raw_score: 78,
+                period_scores: null,
+            },
             {
                 event_entry_id: 12,
                 status: 'competing',
                 rank: 2,
                 raw_score: 71.5,
+                period_scores: null,
             },
             {
                 event_entry_id: 13,
                 status: 'forfeit',
                 rank: null,
                 raw_score: null,
+                period_scores: null,
             },
         ],
         remarks: 'Match ended on time',

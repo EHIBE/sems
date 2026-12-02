@@ -8,6 +8,8 @@ export const MAX_RANK = 65535;
 export const MAX_PHOTOS = 3;
 export const MAX_REMARKS_LENGTH = 2000;
 export const MAX_RAW_SCORE = 99999.999;
+export const MAX_PERIOD_SCORE = 999;
+export const MAX_PERIODS = 10;
 export const FORFEIT_REASON_MIN_LENGTH = 3;
 export const FORFEIT_REASON_MAX_LENGTH = 1000;
 export const MAX_SCORES_PER_REQUEST = 500;
@@ -59,6 +61,10 @@ export const resultEntryPayloadSchema = z.object({
     status: entryStatusSchema,
     rank: z.number().int().min(1).max(MAX_RANK).nullable(),
     raw_score: scoreValueSchema.nullable(),
+    period_scores: z
+        .array(z.number().int().min(0).max(MAX_PERIOD_SCORE))
+        .max(MAX_PERIODS)
+        .optional(),
 });
 
 const remarksSchema = z

@@ -418,6 +418,7 @@ describe('the Submissions additions', () => {
                 ends_at: null,
                 day: null,
                 venue: null,
+                is_deciding_match: false,
                 sides: [],
             },
             {
@@ -430,6 +431,7 @@ describe('the Submissions additions', () => {
                 ends_at: null,
                 day: null,
                 venue: null,
+                is_deciding_match: false,
                 sides: [],
             },
         ]);
@@ -595,6 +597,85 @@ describe('per-round assignments (SEMS-67)', () => {
                     }),
                 ],
             }).success,
+        ).toBe(false);
+    });
+});
+
+describe('period scores (SEMS-78)', () => {
+    const sets = {
+        label: 'Set',
+        count: 3,
+        final_count: 5,
+        extra_label: 'Golden set',
+        winner_rule: 'most_periods_won',
+    };
+
+    it('reads the period settings, the deciding match and the period scores', () => {
+        const event = volunteerEventSchema.parse(
+            volunteerEventJson({
+                periods: sets,
+                rounds: [
+                    {
+                        id: 9,
+                        name: 'Final',
+                        sequence: 1,
+                        kind: 'informational',
+                        format: 'match',
+                        is_deciding_match: true,
+                    },
+                ],
+            }),
+        );
+        const version = resultVersionSchema.parse(
+            resultVersionJson({
+                entries: [
+                    {
+                        event_entry_id: 11,
+                        status: 'competing',
+                        rank: 1,
+                        raw_score: 2,
+                        period_scores: [25, 22, 15],
+                    },
+                ],
+            }),
+        );
+
+        expect(event.periods).toEqual(sets);
+        expect(event.rounds[0]?.is_deciding_match).toBe(true);
+        expect(version.entries[0]?.period_scores).toEqual([25, 22, 15]);
+    });
+
+    it('fills safe defaults for a cached copy from before the change', () => {
+        const { periods: _periods, ...event } = volunteerEventJson({
+            rounds: [{ id: 5, name: 'X', sequence: 1, kind: 'judged' }],
+        });
+        const parsed = volunteerEventSchema.parse(event);
+        const version = resultVersionSchema.parse(
+            resultVersionJson({
+                entries: [
+                    {
+                        event_entry_id: 11,
+                        status: 'competing',
+                        rank: 1,
+                        raw_score: 2,
+                    },
+                ],
+            }),
+        );
+
+        expect(parsed.periods).toBeNull();
+        expect(parsed.rounds[0]?.is_deciding_match).toBe(false);
+        expect(version.entries[0]?.period_scores).toBeNull();
+    });
+
+    it.each([
+        ['an unknown winner rule', { ...sets, winner_rule: 'fastest' }],
+        ['a count of zero', { ...sets, count: 0 }],
+        ['a long label', { ...sets, label: 'x'.repeat(21) }],
+    ])('rejects period settings with %s', (_label, periods) => {
+        expect(
+            volunteerEventSchema.safeParse(volunteerEventJson({ periods }))
+                .success,
         ).toBe(false);
     });
 });

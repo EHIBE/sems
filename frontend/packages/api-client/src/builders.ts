@@ -32,6 +32,7 @@ export type ResultEntryDraft = {
     status: EntryStatus;
     rank: number | null;
     rawScore: RawScoreInput;
+    periodScores?: readonly number[] | null;
 };
 
 export type NewResultDraft = {
@@ -174,6 +175,7 @@ function entryPayloads(entries: readonly ResultEntryDraft[]): Array<{
     status: EntryStatus;
     rank: number | null;
     raw_score: number | null;
+    period_scores?: number[];
 }> {
     return entries.map((entry, index) => ({
         event_entry_id: entry.eventEntryId,
@@ -183,6 +185,9 @@ function entryPayloads(entries: readonly ResultEntryDraft[]): Array<{
             entry.rawScore,
             `entries.${String(index)}.raw_score`,
         ),
+        ...(entry.periodScores === undefined || entry.periodScores === null
+            ? {}
+            : { period_scores: [...entry.periodScores] }),
     }));
 }
 

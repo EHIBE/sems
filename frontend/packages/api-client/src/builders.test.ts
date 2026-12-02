@@ -152,6 +152,35 @@ describe('buildNewResultPayload', () => {
         expect(json).toContain('"raw_score":71.5');
     });
 
+    it('sends period scores only for the entries that carry them', () => {
+        const payload = buildNewResultPayload(
+            draft({
+                entries: [
+                    {
+                        eventEntryId: 11,
+                        status: 'competing',
+                        rank: 1,
+                        rawScore: 2,
+                        periodScores: [25, 25],
+                    },
+                    {
+                        eventEntryId: 12,
+                        status: 'competing',
+                        rank: 2,
+                        rawScore: null,
+                        periodScores: null,
+                    },
+                ],
+            }),
+        );
+
+        expect(payload.entries[0]?.period_scores).toEqual([25, 25]);
+        expect(
+            payload.entries[1] !== undefined &&
+                'period_scores' in payload.entries[1],
+        ).toBe(false);
+    });
+
     it('sends a round result with its round id and no client time', () => {
         const payload = buildNewResultPayload(
             draft({ roundId: 7, clientCreatedAt: null }),
@@ -243,6 +272,36 @@ describe('buildNewResultPayload', () => {
                 ],
             },
             'entries.0.raw_score',
+        ],
+        [
+            'a period score over 999',
+            {
+                entries: [
+                    {
+                        eventEntryId: 11,
+                        status: 'competing',
+                        rank: 1,
+                        rawScore: 1,
+                        periodScores: [1000],
+                    },
+                ],
+            },
+            'entries.0.period_scores.0',
+        ],
+        [
+            'eleven periods',
+            {
+                entries: [
+                    {
+                        eventEntryId: 11,
+                        status: 'competing',
+                        rank: 1,
+                        rawScore: 1,
+                        periodScores: Array.from({ length: 11 }, () => 1),
+                    },
+                ],
+            },
+            'entries.0.period_scores',
         ],
     ] satisfies Array<[string, Partial<NewResultDraft>, string]>)(
         'rejects %s',
