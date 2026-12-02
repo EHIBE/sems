@@ -7,20 +7,32 @@ namespace App\Features\Verification\Listeners;
 use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\DTOs\EventData;
 use App\Features\Scoring\Enums\EntryStatus;
+use App\Features\Standings\Events\SegmentDeductionsChanged;
+use App\Features\Submissions\Actions\CreateRevisionAction;
 use App\Features\Submissions\Actions\SubmitResultAction;
+use App\Features\Submissions\Actions\TransitionResultVersionAction;
 use App\Features\Submissions\Contracts\ResultVersions;
 use App\Features\Submissions\DTOs\NewResultData;
 use App\Features\Submissions\DTOs\ResultEntryData;
 use App\Features\Submissions\DTOs\ResultVersionData;
+use App\Features\Submissions\DTOs\RevisionData;
+use App\Features\Submissions\DTOs\TransitionData;
+use App\Features\Submissions\Enums\RevisionKind;
+use App\Features\Submissions\Enums\VersionState;
+use App\Features\Submissions\Enums\VersionTransition;
 use App\Features\Verification\DTOs\PageantPlacementData;
 use App\Features\Verification\Events\ResultApproved;
+use App\Features\Verification\Events\ResultReopened;
 use App\Features\Verification\Support\PageantScores;
 use App\Shared\Authorization\ActorData;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\ConnectionInterface;
 
 final class SubmitPageantRanking implements ShouldQueue
 {
     public const string REMARKS = 'Built from the approved segment scores and their weights.';
+
+    public const string REBUILT_REASON = 'Rebuilt from the segment scores after a change while the final ranking was reopened.';
 
     public int $tries = 3;
 
@@ -29,14 +41,16 @@ final class SubmitPageantRanking implements ShouldQueue
         private readonly PageantScores $scores,
         private readonly ResultVersions $versions,
         private readonly SubmitResultAction $submit,
+        private readonly CreateRevisionAction $revise,
+        private readonly TransitionResultVersionAction $transition,
+        private readonly ConnectionInterface $database,
     ) {}
 
-    public function handle(ResultApproved $approved): void
+    public function handle(ResultApproved|ResultReopened|SegmentDeductionsChanged $changed): void
     {
-        $segment = $approved->roundId === null ? $this->events->find($approved->eventId) : null;
-        $pageant = $segment?->parentEventId === null ? null : $this->events->find($segment->parentEventId);
+        $pageant = $this->pageantOf($changed);
 
-        if (! $pageant instanceof EventData || ! $pageant->isPageant || $pageant->officialVersionId !== null || $pageant->isLocked()) {
+        if (! $pageant instanceof EventData) {
             return;
         }
 
@@ -51,7 +65,36 @@ final class SubmitPageantRanking implements ShouldQueue
             $scores->placements,
         );
 
-        if ($this->isAlreadySubmitted($pageant->id, $entries)) {
+        if ($pageant->officialVersionId === null && ! $pageant->isLocked()) {
+            $this->submitFirst($pageant, $entries);
+
+            return;
+        }
+
+        $this->rebuildReopened($pageant, $entries);
+    }
+
+    private function pageantOf(ResultApproved|ResultReopened|SegmentDeductionsChanged $changed): ?EventData
+    {
+        $eventId = match (true) {
+            $changed instanceof SegmentDeductionsChanged => $this->events->find($changed->segmentEventId)?->parentEventId,
+            $changed instanceof ResultReopened => $changed->roundId === null ? $changed->eventId : null,
+            default => $changed->roundId === null ? $this->events->find($changed->eventId)?->parentEventId : null,
+        };
+
+        $pageant = $eventId === null ? null : $this->events->find($eventId);
+
+        return $pageant instanceof EventData && $pageant->isPageant ? $pageant : null;
+    }
+
+    /**
+     * @param  list<ResultEntryData>  $entries
+     */
+    private function submitFirst(EventData $pageant, array $entries): void
+    {
+        $newest = $this->versions->latestInScope($pageant->id, null);
+
+        if ($newest instanceof ResultVersionData && $newest->state->isAwaitingReview() && $this->lines($newest->entries) === $this->lines($entries)) {
             return;
         }
 
@@ -61,15 +104,23 @@ final class SubmitPageantRanking implements ShouldQueue
     /**
      * @param  list<ResultEntryData>  $entries
      */
-    private function isAlreadySubmitted(int $pageantId, array $entries): bool
+    private function rebuildReopened(EventData $pageant, array $entries): void
     {
-        $newest = $this->versions->latestPerScope($pageantId)[0] ?? null;
+        $revision = $this->versions->latestInScope($pageant->id, null);
+        $official = $pageant->officialVersionId === null ? null : $this->versions->find($pageant->officialVersionId);
 
-        if (! $newest instanceof ResultVersionData || ! $newest->state->isAwaitingReview()) {
-            return false;
+        if (! $revision instanceof ResultVersionData || $revision->state !== VersionState::Reopened || ! $official instanceof ResultVersionData) {
+            return;
         }
 
-        return $this->lines($newest->entries) === $this->lines($entries);
+        if ($this->lines($revision->entries) === $this->lines($entries)) {
+            return;
+        }
+
+        $this->database->transaction(function () use ($revision, $official, $entries): void {
+            $this->transition->execute(ActorData::system(), new TransitionData($revision->id, $revision->versionNumber, VersionTransition::Discard, reason: self::REBUILT_REASON));
+            $this->revise->execute(ActorData::system(), new RevisionData($official->id, $official->versionNumber, RevisionKind::Reopened, $entries, self::REMARKS, reason: self::REBUILT_REASON));
+        });
     }
 
     /**

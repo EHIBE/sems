@@ -94,7 +94,7 @@ final readonly class OfficialPointer
 
         $pageant = $this->subjects->event($segment->parentEventId);
 
-        if ($pageant->officialVersionId !== null || $pageant->isLocked()) {
+        if (($pageant->officialVersionId !== null || $pageant->isLocked()) && $this->versions->latestInScope($pageant->id, null)?->state !== VersionState::Reopened) {
             throw PageantCrownApprovedException::for($segment->name, $pageant->name);
         }
     }

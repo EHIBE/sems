@@ -11,7 +11,7 @@ final class PageantCrownApprovedException extends ProblemException
 {
     public static function for(string $segmentName, string $pageantName): self
     {
-        $message = "The score of {$segmentName} cannot change after the final ranking of {$pageantName} is approved.";
+        $message = "The score of {$segmentName} cannot change after the final ranking of {$pageantName} is approved. Reopen the final ranking first.";
 
         return new self($message, ['errors' => ['result' => [$message]]]);
     }

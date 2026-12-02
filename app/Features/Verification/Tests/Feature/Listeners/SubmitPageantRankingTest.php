@@ -2,13 +2,18 @@
 
 declare(strict_types=1);
 
+use App\Features\Events\Models\EventEntry;
 use App\Features\Scoring\Enums\EntryStatus;
+use App\Features\Standings\Enums\DeductionReportStatus;
+use App\Features\Standings\Events\SegmentDeductionsChanged;
 use App\Features\Submissions\Actions\SubmitResultAction;
 use App\Features\Submissions\DTOs\NewResultData;
 use App\Features\Submissions\Enums\VersionState;
 use App\Features\Submissions\Exceptions\ForbiddenException;
 use App\Features\Verification\Actions\ApproveResultAction;
+use App\Features\Verification\Actions\ReopenResultAction;
 use App\Features\Verification\DTOs\ApproveResultData;
+use App\Features\Verification\DTOs\ReopenResultData;
 use App\Features\Verification\Events\ResultApproved;
 use App\Features\Verification\Exceptions\PageantCrownApprovedException;
 use App\Features\Verification\Listeners\SubmitPageantRanking;
@@ -17,6 +22,7 @@ use App\Features\Verification\Tests\Support\EventFixture;
 use App\Features\Verification\Tests\Support\Users;
 use App\Features\Verification\Tests\Support\VerificationWorld;
 use App\Shared\Authorization\ActorData;
+use Database\Factories\DeductionReportFactory;
 use Database\Factories\UserFactory;
 use Database\Factories\VolunteerAssignmentFactory;
 use Illuminate\Support\Facades\DB;
@@ -145,4 +151,81 @@ it('leaves a pageant without segments, and a segment of an unweighted pageant, a
     approveSegment($talent, ['90.000', '80.000']);
 
     expect(pageantRankingCount($pageant->eventId))->toBe(0);
+});
+
+/**
+ * @return array<int, array{int|null, int|null}>
+ */
+function crownLines(int $versionId): array
+{
+    $lines = [];
+
+    foreach (VerificationWorld::versionData($versionId)->entries as $entry) {
+        $lines[$entry->eventEntryId] = [$entry->rank, $entry->rawScoreThousandths];
+    }
+
+    return $lines;
+}
+
+function approveSegmentDeduction(EventFixture $segment, int $entryId, int $tenths): void
+{
+    $teamId = EventEntry::query()->findOrFail($entryId)->team_id;
+    DeductionReportFactory::new()->forTeam($segment->editionId, $segment->eventId, $teamId)->tenths($tenths)->status(DeductionReportStatus::Approved)->createOne();
+
+    resolve(SubmitPageantRanking::class)->handle(new SegmentDeductionsChanged($segment->editionId, $segment->eventId));
+}
+
+it('rebuilds the submitted crown from the deducted segment score when a segment deduction is approved', function (): void {
+    [$pageant, $talent, $final] = pageantWithTwoSegments();
+    [$ceat, $bc] = $pageant->entryIds;
+    approveSegment($talent, ['90.000', '80.000']);
+    approveSegment($final, ['70.000', '85.500']);
+
+    approveSegmentDeduction($talent, $talent->entryIds[1], 150);
+
+    expect(crownLines(VerificationWorld::newestVersionId($pageant->eventId)))->toEqualCanonicalizing([$ceat => [1, 78000], $bc => [2, 77300]])
+        ->and(VerificationWorld::versionData(VerificationWorld::newestVersionId($pageant->eventId))->state)->toBe(VersionState::Submitted);
+});
+
+it('rebuilds a reopened crown revision after a segment deduction and leaves an approved crown alone', function (): void {
+    [$pageant, $talent, $final] = pageantWithTwoSegments();
+    [$ceat, $bc] = $pageant->entryIds;
+    $tabulator = Users::tabulator();
+    approveSegment($talent, ['90.000', '80.000']);
+    approveSegment($final, ['70.000', '85.500']);
+    $crownId = VerificationWorld::newestVersionId($pageant->eventId);
+    VerificationWorld::open($tabulator, $crownId);
+    resolve(ApproveResultAction::class)->execute($tabulator, new ApproveResultData($crownId, 1));
+
+    approveSegmentDeduction($talent, $talent->entryIds[1], 150);
+
+    expect(VerificationWorld::newestVersionId($pageant->eventId))->toBe($crownId);
+
+    $reopened = resolve(ReopenResultAction::class)->execute($tabulator, new ReopenResultData($crownId, 1, 'Talent deduction approved after the crown.'));
+
+    $rebuiltId = VerificationWorld::newestVersionId($pageant->eventId);
+
+    expect(VerificationWorld::versionData($reopened->id)->state)->toBe(VersionState::Discarded)
+        ->and(VerificationWorld::versionData($rebuiltId)->state)->toBe(VersionState::Reopened)
+        ->and(crownLines($rebuiltId))->toEqualCanonicalizing([$ceat => [1, 78000], $bc => [2, 77300]]);
+});
+
+it('lets a segment score change while the crown is reopened', function (): void {
+    [$pageant, $talent, $final] = pageantWithTwoSegments();
+    $tabulator = Users::tabulator();
+    approveSegment($talent, ['90.000', '80.000']);
+    approveSegment($final, ['70.000', '85.500']);
+    $crownId = VerificationWorld::newestVersionId($pageant->eventId);
+    VerificationWorld::open($tabulator, $crownId);
+    resolve(ApproveResultAction::class)->execute($tabulator, new ApproveResultData($crownId, 1));
+    resolve(ReopenResultAction::class)->execute($tabulator, new ReopenResultData($crownId, 1, 'The talent tally was entered for the wrong candidate.'));
+    [$first, $second] = $talent->entryIds;
+    $revision = VerificationWorld::version($talent, number: 2, entries: [
+        ['event_entry_id' => $first, 'rank' => 2, 'raw_score' => '10.000'],
+        ['event_entry_id' => $second, 'rank' => 1, 'raw_score' => '99.000'],
+    ]);
+
+    resolve(OfficialPointer::class)->point(ActorData::system(), null, VerificationWorld::versionData($revision));
+
+    expect(DB::table('events')->where('id', $talent->eventId)->value('official_version_id'))->toBe($revision);
 });
