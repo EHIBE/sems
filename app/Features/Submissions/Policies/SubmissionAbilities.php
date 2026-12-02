@@ -18,6 +18,8 @@ final class SubmissionAbilities
 
     public const string ATTACH_PHOTO = 'submissions.attach_photo';
 
+    public const string ENTER_SEGMENT_SCORES = 'submissions.enter_segment_scores';
+
     public const string REPORT_FORFEIT = 'submissions.report_forfeit';
 
     public const string ATTACH_FORFEIT_PHOTO = 'submissions.attach_forfeit_photo';

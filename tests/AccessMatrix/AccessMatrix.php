@@ -260,6 +260,11 @@ final class AccessMatrix
                 fn (User $actor): bool => Gate::forUser($actor)->allows('attach', Attachment::class),
             ),
             MatrixRow::ability(
+                'submissions.enter_segment_scores',
+                ['tabulator'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('enterSegmentScores', ResultVersion::class),
+            ),
+            MatrixRow::ability(
                 'submissions.report_forfeit',
                 ['volunteer'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('report', ForfeitReport::class),

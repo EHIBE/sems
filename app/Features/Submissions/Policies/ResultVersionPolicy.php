@@ -7,6 +7,7 @@ namespace App\Features\Submissions\Policies;
 use App\Features\Submissions\Models\ResultVersion;
 use App\Shared\Authorization\Actor;
 use App\Shared\Authorization\ActorData;
+use App\Shared\Authorization\Role;
 
 final readonly class ResultVersionPolicy
 {
@@ -55,6 +56,11 @@ final readonly class ResultVersionPolicy
     public function transition(Actor|ActorData $actor): bool
     {
         return $this->access->isTabulatorOrSystem($this->access->data($actor));
+    }
+
+    public function enterSegmentScores(Actor|ActorData $actor): bool
+    {
+        return $this->access->data($actor)->hasRole(Role::Tabulator);
     }
 
     public function revise(Actor|ActorData $actor): bool
