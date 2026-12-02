@@ -17,6 +17,7 @@ use App\Features\Standings\Models\Addition;
 use App\Features\Standings\Models\Award;
 use App\Features\Standings\Models\AwardWinner;
 use App\Features\Standings\Models\StandingSnapshot;
+use App\Features\Standings\Support\AwardPlaces;
 use App\Features\Standings\Support\DeliberationRules;
 use App\Features\Standings\Support\PointsText;
 use App\Filament\Components\Support\DisplayTimezone;
@@ -24,6 +25,7 @@ use App\Shared\Authorization\Actor;
 use App\Shared\Authorization\ActorData;
 use Carbon\CarbonImmutable;
 use Filament\Facades\Filament;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
 
 final readonly class DeliberationPanel
@@ -136,7 +138,8 @@ final readonly class DeliberationPanel
         $awards = Award::query()
             ->where('edition_id', $editionId)
             ->whereNull('archived_at')
-            ->with('activeWinner:id,award_id,team_id,winner_names')
+            ->with(['activeWinner:id,award_id,team_id,winner_names', 'places:id,award_id,place,points_tenths'])
+            ->withCount(['winners as placed_count' => static fn (Builder $query): Builder => $query->whereNull('removed_at')])
             ->orderBy('event_id')
             ->orderBy('title')
             ->get(['id', 'event_id', 'title', 'points_tenths']);
@@ -145,11 +148,11 @@ final readonly class DeliberationPanel
         foreach ($awards as $award) {
             $winner = $award->activeWinner;
 
-            if ($withoutWinnerOnly && $winner instanceof AwardWinner) {
+            if ($withoutWinnerOnly && $this->intCount($award->getAttribute('placed_count')) >= $award->placeCount()) {
                 continue;
             }
 
-            $choices[$award->id] = ($events[$award->event_id] ?? 'Event '.$award->event_id).': '.$award->title
+            $choices[$award->id] = ($award->event_id === null ? 'Whole edition' : ($events[$award->event_id] ?? 'Event '.$award->event_id)).': '.$award->title
                 .($award->points_tenths > 0 ? ' (+'.PointsText::fromTenths($award->points_tenths).')' : '').', '
                 .($winner instanceof AwardWinner ? implode(', ', [$names['teams'][$winner->team_id] ?? 'Team '.$winner->team_id, ...$winner->names()]) : 'no winner yet');
         }
@@ -162,13 +165,24 @@ final readonly class DeliberationPanel
      */
     public function eligibleTeams(int $editionId, mixed $awardId): array
     {
-        $eventId = is_numeric($awardId) ? Award::query()->where('edition_id', $editionId)->whereKey((int) $awardId)->value('event_id') : null;
-        $official = $this->standings->latest($editionId, StandingView::Official);
+        $award = is_numeric($awardId) ? Award::query()->where('edition_id', $editionId)->whereKey((int) $awardId)->first(['id', 'event_id']) : null;
         $teams = [];
 
+        if (! $award instanceof Award) {
+            return $teams;
+        }
+
+        $official = $this->standings->latest($editionId, StandingView::Official);
+
         foreach ($official->rows ?? [] as $row) {
+            if ($award->event_id === null) {
+                $teams[$row->teamId] = $row->teamCode;
+
+                continue;
+            }
+
             foreach ($row->lines as $line) {
-                if ($line->eventId === $eventId && $line->displayedRank !== null) {
+                if ($line->eventId === $award->event_id && $line->displayedRank !== null) {
                     $teams[$row->teamId] = $row->teamCode;
                 }
             }
@@ -177,6 +191,34 @@ final readonly class DeliberationPanel
         asort($teams);
 
         return $teams;
+    }
+
+    /**
+     * @return array<int, string> The places of the award still open, keyed by place, with their points
+     */
+    public function placeChoices(int $editionId, mixed $awardId): array
+    {
+        $award = is_numeric($awardId) ? Award::query()->where('edition_id', $editionId)->whereKey((int) $awardId)->with('places:id,award_id,place,points_tenths')->first(['id', 'points_tenths']) : null;
+
+        if (! $award instanceof Award) {
+            return [];
+        }
+
+        $taken = AwardWinner::query()->where('award_id', $award->id)->whereNull('removed_at')->pluck('place')->all();
+        $choices = [];
+
+        for ($place = 1; $place <= $award->placeCount(); $place++) {
+            if (! in_array($place, $taken, true)) {
+                $choices[$place] = AwardPlaces::ordinal($place).' place, '.PointsText::fromTenths($award->pointsForPlace($place) ?? 0).' points';
+            }
+        }
+
+        return $choices;
+    }
+
+    private function intCount(mixed $value): int
+    {
+        return is_numeric($value) ? (int) $value : 0;
     }
 
     /**

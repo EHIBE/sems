@@ -330,6 +330,14 @@ final class ConsolidationPage extends Page implements HasTable
                     ->required()
                     ->live()
                     ->native(false),
+                Select::make('place')
+                    ->label('Place')
+                    ->options(fn (Get $get): array => $this->deliberationPanel->placeChoices($this->editionId ?? 0, $get('award_id')))
+                    ->default(1)
+                    ->helperText('A Best in award suggests its places on the Pageant monitor. Confirm each place here.')
+                    ->visible(fn (Get $get): bool => count($this->deliberationPanel->placeChoices($this->editionId ?? 0, $get('award_id'))) > 1 || ! array_key_exists(1, $this->deliberationPanel->placeChoices($this->editionId ?? 0, $get('award_id'))))
+                    ->required()
+                    ->native(false),
                 Select::make('team_id')
                     ->label('Team')
                     ->helperText('Teams with a place in the official result of the award event.')
@@ -367,6 +375,7 @@ final class ConsolidationPage extends Page implements HasTable
                         FormValues::integer($data['award_id'] ?? null),
                         FormValues::integer($data['team_id'] ?? null),
                         $this->winnerNames($data),
+                        max(1, FormValues::integer($data['place'] ?? 1)),
                     ));
                 } catch (ProblemException $problemException) {
                     ActionFeedback::halt($problemException);
