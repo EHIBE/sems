@@ -14,11 +14,13 @@ final readonly class AwardWinnerData
 
     /**
      * @param  list<string>  $winnerNames  The named individuals, none when the team itself wins
+     * @param  int  $place  The place of the award the team takes, 1 for a one-winner award
      */
     public function __construct(
         public int $editionId,
         public int $awardId,
         public int $teamId,
         public array $winnerNames,
+        public int $place = 1,
     ) {}
 }
