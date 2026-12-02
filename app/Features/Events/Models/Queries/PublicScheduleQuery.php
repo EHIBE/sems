@@ -101,7 +101,7 @@ final readonly class PublicScheduleQuery implements PublicSchedule
      * @param  array<int, EventData>  $events
      * @param  array<int, array<int, EntryData>>  $entries
      * @param  array<string, EntryData>  $teams
-     * @return list<array{ScheduledRoundData, EventData, array<int, string>, CarbonImmutable}>
+     * @return list<array{ScheduledRoundData, EventData, array<int, string>, CarbonImmutable, array<int, string>}>
      */
     private function roundRows(array $events, array $entries, array &$teams): array
     {
@@ -109,15 +109,17 @@ final readonly class PublicScheduleQuery implements PublicSchedule
 
         foreach ($this->rounds->forEvents(array_keys($events)) as $eventId => $eventRounds) {
             $codes = [];
+            $names = [];
 
             foreach ($entries[$eventId] ?? [] as $entry) {
                 $teams[$entry->teamCode] ??= $entry;
                 $codes[$entry->id] = $entry->teamCode;
+                $names[$entry->id] = $entry->code();
             }
 
             foreach ($eventRounds as $round) {
                 if ($round->startsAt instanceof CarbonImmutable && isset($events[$eventId])) {
-                    $rows[] = [$round, $events[$eventId], $codes, $round->startsAt];
+                    $rows[] = [$round, $events[$eventId], $codes, $round->startsAt, $names];
                 }
             }
         }
@@ -126,18 +128,18 @@ final readonly class PublicScheduleQuery implements PublicSchedule
     }
 
     /**
-     * @param  array{ScheduledRoundData, EventData, array<int, string>, CarbonImmutable}  $row  The round, its event, the team codes of the event keyed by entry id, and its start
+     * @param  array{ScheduledRoundData, EventData, array<int, string>, CarbonImmutable, array<int, string>}  $row  The round, its event, the team codes of the event keyed by entry id, its start, and the entry names (code and label) keyed by entry id
      * @param  array<int, string>  $days
      * @param  array<int, string>  $venueNames
      */
     private static function publicRound(array $row, array $days, array $venueNames): PublicSessionData
     {
-        [$round, $event, $codes, $startsAt] = $row;
+        [$round, $event, $codes, $startsAt, $names] = $row;
 
         $sides = array_map(
             static fn (MatchupSideData $side): array => [
                 'team' => $side->eventEntryId === null ? null : ($codes[$side->eventEntryId] ?? null),
-                'label' => ($side->eventEntryId === null ? null : ($codes[$side->eventEntryId] ?? null)) ?? $side->placeholder ?? 'To be decided',
+                'label' => ($side->eventEntryId === null ? null : ($names[$side->eventEntryId] ?? null)) ?? $side->placeholder ?? 'To be decided',
             ],
             $round->sides,
         );
@@ -163,7 +165,7 @@ final readonly class PublicScheduleQuery implements PublicSchedule
 
     /**
      * @param  array<int, array<int, SessionData>>  $sessionsByEvent
-     * @param  list<array{ScheduledRoundData, EventData, array<int, string>, CarbonImmutable}>  $roundRows
+     * @param  list<array{ScheduledRoundData, EventData, array<int, string>, CarbonImmutable, array<int, string>}>  $roundRows
      * @return array<int, string> The day span label of each event, keyed by event id
      */
     private function days(array $sessionsByEvent, array $roundRows): array
