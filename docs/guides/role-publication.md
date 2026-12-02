@@ -14,7 +14,7 @@ Sign in at `/publication` with the email and password JPG gave you. Leave **Reme
 
 | Menu | Screen | What it is for |
 |---|---|---|
-| Results | **Live feed** | Every result with its place on the path Sent, Verified, Released. **Copy summary** gives you text ready to paste |
+| Results | **Live feed** | Every result with its place on the path Sent, Verified, Released. A match with periods shows its score line under the result, such as "CEAS 2 – 1 BC · 25-20, 22-25, 15-13". **Copy summary** gives you text ready to paste |
 | Results | **Standings** | Official standings, and projected standings that include unverified results (clearly labelled) |
 | Results | **Day points** | The points each department earned on one event day, the running total, the rank and its change since the day before, with the projected day points beside them. A status says **Final**, **Provisional** (with the events still open) or **No scored events**. **Copy for posting** and **Export** |
 | Verification | **COA activity** | What COA has approved, corrected or rejected |
@@ -65,6 +65,8 @@ In a percentage edition, report the overall score as a percentage and gaps as pe
 
 Events with a round robin or a bracket have a **Bracket** button on the **Events** list and the event page. It shows who won each match, who dropped to the losers bracket, who is out and who plays next, and refreshes every 10 seconds. You only read it. A match marked **Result awaiting approval** is not verified yet; **Decided** means COA approved it. Match results never reach the public page. The event's places count only once COA approves its final ranking, and that follows the posting rules above. The event page also has a read-only **Rounds** tab.
 
+**Match scores for posts.** The live feed shows each match's score with every set, game, quarter or inning, and the result sheet export has the same line. Check that the result is **Verified** before you post a score. Scores are never on the public page, so your posts are where the public reads them. In a **Round robin and final** the Final decides 1st and 2nd, and the league table places the rest. In an event with **One place per college** (chess) a college's second entry gets no place in the standings.
+
 
 ## Telegram group
 
@@ -85,4 +87,4 @@ The commands show only what the public page shows. An alert that a result is app
 
 A 15-minute walkthrough on the rehearsal edition, which uses fake data and is never public.
 
-Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md) (D51), [14-public-ranking.md](../14-public-ranking.md), [16-ux-and-ui.md](../16-ux-and-ui.md), [24-training-and-handover.md](../24-training-and-handover.md), [13-notifications.md](../13-notifications.md) (Telegram), D8, OI-16, D117, D118, D155, D174 to D181, OI-269, OI-271, OI-272.
+Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md) (D51), [14-public-ranking.md](../14-public-ranking.md), [16-ux-and-ui.md](../16-ux-and-ui.md), [24-training-and-handover.md](../24-training-and-handover.md), [13-notifications.md](../13-notifications.md) (Telegram), D8, OI-16, D117, D118, D155, D193, D197, D198, D174 to D181, OI-269, OI-271, OI-272.

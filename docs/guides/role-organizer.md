@@ -92,6 +92,7 @@ An event can let the system build its rounds. On the event form, under **Competi
 | **Round robin** | Every team plays every other team once. A league table decides the places: 3 points for a win, 1 for a draw, 0 for a loss |
 | **Single elimination** | A team is out after one loss. The bracket decides the places |
 | **Double elimination** | A team is out after two losses. Winners and losers brackets meet in a grand final |
+| **Round robin and final** | A round robin league, then a Final between league ranks 1 and 2. The Final decides 1st and 2nd, and the league table places the rest. For pickleball |
 
 A judged event always stays **Final ranking only**. The competition format is separate from the **Scoring format**: the competition format says how a team reaches its place, the scoring format how that place becomes points. Once the event has any result, the competition format is locked.
 
@@ -110,7 +111,13 @@ The page refreshes every 10 seconds and shows **Updated** with the time. It show
 
 Results are never typed in the bracket. The volunteer enters each match and COA approves it. An elimination match needs a winner: a draw is refused, a walkover is fine. When the last match is approved, the system builds the final ranking from the bracket and COA approves it once. Nobody types that final ranking.
 
-In double elimination, if the winners bracket champion wins the grand final, the **Grand Final Reset** is **Not needed** and nobody plays it.
+In double elimination, if the winners bracket champion wins the grand final, the **Grand Final Reset** is **Not needed** and nobody plays it. The **Grand Final Reset** toggle on the event form (double elimination only) is on by default. Turn it off when the guideline gives no twice-to-beat advantage, as in debate: then there is no reset and the grand final decides 1st and 2nd. Set it before you build the bracket; once the event has a result it is locked.
+
+In a **Round robin and final** the Final shows "League rank 1" and "League rank 2" until every league match is approved. If the league has a tie for those places, COA settles it on the bracket page.
+
+**Match scores.** In the **Match scores** section of the event form set **Periods per match** (volleyball 3, basketball 4, pickleball 4; 0 keeps one score per side), **Periods in the final** (volleyball 5), the **Period name** (Set, Game, Quarter, Inning or Half), an optional **Extra period name** (DreamBreaker, Overtime) and **Who wins the match**: **Most periods won** for sets and games, **Highest total** for quarters, halves and innings. Volunteers then type the score of every period, and COA and The Voice see them. The public page never shows a score. These settings lock once the event has a result.
+
+**One place per college.** For an event where a college has several entries, such as chess, add each entry with a label (CEAT (A), CEAT (B)) and turn on **One place per college** under the scoring policy. Only each college's best entry keeps its place and points; the colleges below move up. It locks once the final ranking is approved.
 
 The **Rounds** tab on the event's View page lists every round of the event, built or hand-made, and lets you create, edit and delete hand-made rounds.
 
@@ -210,4 +217,4 @@ The bot only reads, and only released results. Anyone in a group can use the rea
 
 A 30-minute walkthrough on the rehearsal edition. To work the event you must set up one event there from scratch.
 
-Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md), [10-judging-rules.md](../10-judging-rules.md), [16-ux-and-ui.md](../16-ux-and-ui.md) (Overall scoring page), [23-runbook.md](../23-runbook.md) (closing the edition, INC-03), [24-training-and-handover.md](../24-training-and-handover.md), D44, D46, D51, D52, FR-PUB-014, FR-SET-010, OI-90, OI-99 to OI-102, D64, FR-PUB-015, D117, D118, D133, D137, D148 to D155, FR-SCR-027 to FR-SCR-035, D174 to D182, D183 to D190, OI-270, OI-271, [13-notifications.md](../13-notifications.md) (Telegram).
+Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md), [10-judging-rules.md](../10-judging-rules.md), [16-ux-and-ui.md](../16-ux-and-ui.md) (Overall scoring page), [23-runbook.md](../23-runbook.md) (closing the edition, INC-03), [24-training-and-handover.md](../24-training-and-handover.md), D44, D46, D51, D52, FR-PUB-014, FR-SET-010, OI-90, OI-99 to OI-102, D64, FR-PUB-015, D117, D118, D133, D137, D148 to D155, FR-SCR-027 to FR-SCR-035, D192 to D199, FR-EVT-030, FR-SCR-042 to FR-SCR-046, D174 to D182, D183 to D190, OI-270, OI-271, [13-notifications.md](../13-notifications.md) (Telegram).

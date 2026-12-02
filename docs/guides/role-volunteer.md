@@ -36,6 +36,10 @@ On a laptop, a tablet or any window 768 px wide or more, the menu moves from the
 4. You can still change it for 10 minutes after it is sent. After that, ask COA.
 5. If COA sends it back, **History** shows the reason. Fix it and send a new version.
 
+**Matches with sets, games or quarters.** When SSG has set periods for an event, the match form asks for each side's score in every period, such as Set 1, Set 2 and Set 3. Type them from the score sheet and press **Add** for each period played. In the final there may be more periods, such as five sets in volleyball. The app fills in the match score and **Who won?** from the periods. If the sheet says another team won, change it and write why in the remarks; COA sees it. A walkover has no periods. A team with two entries shows as "CEAT (A)" and "CEAT (B)".
+
+**History** shows each result with the event, the round, both teams and the score, such as "CEAS 2 – 1 BC · 25-20, 22-25, 15-13". Only staff and The Voice see scores; the public page never does.
+
 ## No signal?
 
 Keep working. The app stores the result in the **Queue** and sends it when the phone is online again. Before you leave the venue, open **Queue** and press **Sync now**. Do not clear the app's data or uninstall it while something is still in the queue, because unsent results live only on your phone.
@@ -59,4 +63,4 @@ A Hiyas segment is listed as its own event, such as "Hiyas ng NDDU: Binibini, Ta
 
 You practise on the rehearsal edition, which uses fake data and is never public. To work the event you must send one test result there.
 
-Sources: D134, D135, [24-training-and-handover.md](../24-training-and-handover.md), [12-realtime-and-offline-sync.md](../12-realtime-and-offline-sync.md), [23-runbook.md](../23-runbook.md) (INC-02, INC-10), [16-ux-and-ui.md](../16-ux-and-ui.md), OI-14 (edit window, ASSUMED), OI-90.
+Sources: D134, D135, D195 to D197, D199, [24-training-and-handover.md](../24-training-and-handover.md), [12-realtime-and-offline-sync.md](../12-realtime-and-offline-sync.md), [23-runbook.md](../23-runbook.md) (INC-02, INC-10), [16-ux-and-ui.md](../16-ux-and-ui.md), OI-14 (edit window, ASSUMED), OI-90.
