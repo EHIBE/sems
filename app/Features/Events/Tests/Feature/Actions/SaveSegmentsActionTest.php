@@ -20,6 +20,7 @@ use App\Features\Events\Tests\Support\FakeEventResultGuard;
 use App\Shared\Audit\AuditRecorder;
 use App\Shared\Authorization\Role;
 use Illuminate\Support\Facades\Event as EventBus;
+use Tests\Support\CanonicalJson;
 use Tests\Support\Thrown;
 
 /**
@@ -178,10 +179,10 @@ it('creates a segment that is not judged without starting its judging setup and 
     ]));
 
     expect(Event::query()->whereIn('id', $ids)->orderBy('id')->pluck('is_judged')->all())->toBe([false, true])
-        ->and(Support::audit('event.updated')[0]['after'])->toBe(['segments' => [
+        ->and(CanonicalJson::of(Support::audit('event.updated')[0]['after']))->toBe(CanonicalJson::of(['segments' => [
             ['label' => 'Hiyas on the Go', 'weight' => '40.00', 'judged' => false],
             ['label' => 'Final Q and A', 'weight' => '60.00'],
-        ]]);
+        ]]));
 
     EventBus::assertDispatchedTimes(JudgedEventSaved::class, 1);
 });
