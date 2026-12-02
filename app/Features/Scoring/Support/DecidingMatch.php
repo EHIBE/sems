@@ -10,7 +10,7 @@ use App\Features\Scoring\Enums\BracketSide;
 final readonly class DecidingMatch
 {
     /**
-     * @param  list<RoundData>  $eventRounds  Every round of the event the match belongs to
+     * @param  array<int, RoundData>  $eventRounds  Every round of the event the match belongs to
      */
     public static function is(RoundData $round, array $eventRounds): bool
     {

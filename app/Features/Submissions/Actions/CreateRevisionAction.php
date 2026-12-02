@@ -6,6 +6,8 @@ namespace App\Features\Submissions\Actions;
 
 use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\DTOs\EventData;
+use App\Features\Scoring\Enums\EntryStatus;
+use App\Features\Submissions\DTOs\ResultEntryData;
 use App\Features\Submissions\DTOs\ResultVersionData;
 use App\Features\Submissions\DTOs\RevisionData;
 use App\Features\Submissions\Enums\RevisionKind;
@@ -88,7 +90,7 @@ final readonly class CreateRevisionAction
         $this->guard($source, $input);
 
         $sourceEntries = $this->reader->entries($source);
-        $entries = $input->entries === [] ? $sourceEntries : $input->entries;
+        $entries = $input->entries === [] ? $sourceEntries : $this->withSourcePeriods($input->entries, $sourceEntries);
         $remarks = $input->remarks ?? $source->remarks;
 
         if ($input->entries !== []) {
@@ -113,6 +115,22 @@ final readonly class CreateRevisionAction
         );
 
         return $this->reader->get($version->id);
+    }
+
+    /**
+     * @param  array<int, ResultEntryData>  $entries
+     * @param  array<int, ResultEntryData>  $sourceEntries
+     * @return array<int, ResultEntryData> The corrected entries, keeping the period scores of the source when the correction gives none and both sides played
+     */
+    private function withSourcePeriods(array $entries, array $sourceEntries): array
+    {
+        if (array_any($entries, static fn (ResultEntryData $entry): bool => $entry->periodScores !== null || $entry->status !== EntryStatus::Competing)) {
+            return $entries;
+        }
+
+        $periods = array_column(array_map(static fn (ResultEntryData $entry): array => [$entry->eventEntryId, $entry->periodScores], $sourceEntries), 1, 0);
+
+        return array_map(static fn (ResultEntryData $entry): ResultEntryData => new ResultEntryData($entry->eventEntryId, $entry->status, $entry->rank, $entry->rawScoreThousandths, $periods[$entry->eventEntryId] ?? null), $entries);
     }
 
     private function guard(ResultVersion $source, RevisionData $input): void
