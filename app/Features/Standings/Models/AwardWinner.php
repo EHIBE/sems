@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $id
  * @property int $award_id
  * @property int $team_id
+ * @property int $place
  * @property int $deliberation_id
  * @property int|null $addition_id
  * @property array<array-key, mixed> $winner_names
@@ -33,13 +34,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
-#[Fillable(['award_id', 'team_id', 'deliberation_id', 'addition_id', 'winner_names', 'awarded_on', 'recorded_by', 'active_key', 'removed_at', 'removed_by', 'removal_reason'])]
+#[Fillable(['award_id', 'team_id', 'place', 'deliberation_id', 'addition_id', 'winner_names', 'awarded_on', 'recorded_by', 'active_key', 'removed_at', 'removed_by', 'removal_reason'])]
 final class AwardWinner extends Model
 {
     /** @use HasFactory<AwardWinnerFactory> */
     use HasFactory;
 
     protected $table = 'award_winners';
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = ['place' => 1];
 
     public function isActive(): bool
     {
@@ -93,6 +99,7 @@ final class AwardWinner extends Model
         return [
             'award_id' => 'integer',
             'team_id' => 'integer',
+            'place' => 'integer',
             'deliberation_id' => 'integer',
             'addition_id' => 'integer',
             'winner_names' => 'array',
