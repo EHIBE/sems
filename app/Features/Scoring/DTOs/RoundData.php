@@ -12,7 +12,7 @@ use Carbon\CarbonImmutable;
 final readonly class RoundData
 {
     /**
-     * @param  array<int, int>  $entryOrder  Event entry ids in performance order
+     * @param  array<int, int>  $entryOrder  Event entry ids in performance order, and the only entries of a tiebreaker round
      * @param  list<RoundSideData>  $sides  The two sides of a match, side 1 first
      */
     public function __construct(
@@ -33,6 +33,7 @@ final readonly class RoundData
         public ?int $bracketRound = null,
         public ?int $bracketPosition = null,
         public bool $isConditional = false,
+        public bool $isTiebreaker = false,
     ) {}
 
     public function isGenerated(): bool

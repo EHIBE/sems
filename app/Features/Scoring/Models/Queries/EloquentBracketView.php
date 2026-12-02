@@ -19,7 +19,7 @@ use App\Features\Scoring\Support\PlanRounds;
 
 final readonly class EloquentBracketView implements BracketView
 {
-    private const array COLUMNS = ['id', 'event_id', 'name', 'sequence', 'kind', 'official_version_id', 'entry_order', 'format', 'bracket', 'bracket_round', 'bracket_position', 'is_conditional', 'venue_id', 'starts_at', 'ends_at', 'day_number'];
+    private const array COLUMNS = ['id', 'event_id', 'name', 'sequence', 'kind', 'official_version_id', 'entry_order', 'format', 'bracket', 'bracket_round', 'bracket_position', 'is_conditional', 'is_tiebreaker', 'venue_id', 'starts_at', 'ends_at', 'day_number'];
 
     public function __construct(
         private EventCatalog $events,
