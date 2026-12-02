@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Features\Events\Actions\SaveSegmentsAction;
 use App\Features\Events\Contracts\EventResultGuard;
+use App\Features\Events\Contracts\JudgeScoreGuard;
 use App\Features\Events\DTOs\SaveSegmentsData;
 use App\Features\Events\DTOs\SegmentInputData;
 use App\Features\Events\Events\JudgedEventSaved;
@@ -12,12 +13,14 @@ use App\Features\Events\Exceptions\ForbiddenException;
 use App\Features\Events\Exceptions\InvalidSegmentException;
 use App\Features\Events\Models\Event;
 use App\Features\Events\Models\EventEntry;
+use App\Features\Events\Models\Queries\NoJudgeScores;
 use App\Features\Events\Tests\Support\EventsTestSupport as Support;
 use App\Features\Events\Tests\Support\FailingAuditRecorder;
 use App\Features\Events\Tests\Support\FakeEventResultGuard;
 use App\Shared\Audit\AuditRecorder;
 use App\Shared\Authorization\Role;
 use Illuminate\Support\Facades\Event as EventBus;
+use Tests\Support\CanonicalJson;
 use Tests\Support\Thrown;
 
 /**
@@ -165,3 +168,54 @@ it('rolls back every segment when the audit row fails', function (): void {
     expect(Event::query()->where('parent_event_id', $pageant->id)->count())->toBe(0)
         ->and(EventEntry::query()->where('event_id', '!=', $pageant->id)->count())->toBe(0);
 });
+
+it('creates a segment that is not judged without starting its judging setup and audits the choice', function (): void {
+    EventBus::fake([JudgedEventSaved::class]);
+    $pageant = hiyasPageant();
+
+    $ids = app(SaveSegmentsAction::class)->execute(Support::actor(Role::Organizer), new SaveSegmentsData($pageant->id, [
+        new SegmentInputData(null, 'Hiyas on the Go', 4000, false),
+        new SegmentInputData(null, 'Final Q and A', 6000),
+    ]));
+
+    expect(Event::query()->whereIn('id', $ids)->orderBy('id')->pluck('is_judged')->all())->toBe([false, true])
+        ->and(CanonicalJson::of(Support::audit('event.updated')[0]['after']))->toBe(CanonicalJson::of(['segments' => [
+            ['label' => 'Hiyas on the Go', 'weight' => '40.00', 'judged' => false],
+            ['label' => 'Final Q and A', 'weight' => '60.00'],
+        ]]));
+
+    EventBus::assertDispatchedTimes(JudgedEventSaved::class, 1);
+});
+
+it('switches a segment to judged and starts its judging setup', function (): void {
+    EventBus::fake([JudgedEventSaved::class]);
+    $pageant = hiyasPageant();
+    $segment = Event::factory()->segmentOf($pageant, '100.00')->create(['name' => 'Hiyas ng NDDU: Binibini, Hiyas on the Go', 'is_judged' => false]);
+
+    app(SaveSegmentsAction::class)->execute(Support::actor(Role::Organizer), new SaveSegmentsData($pageant->id, [new SegmentInputData($segment->id, 'Hiyas on the Go', 10000, true)]));
+
+    expect($segment->refresh()->is_judged)->toBeTrue();
+    EventBus::assertDispatched(JudgedEventSaved::class, fn (JudgedEventSaved $saved): bool => $saved->eventId === $segment->id);
+});
+
+it('locks the judged choice of a segment once it has results or judge scores', function (EventResultGuard $results, JudgeScoreGuard $judgeScores): void {
+    app()->instance(EventResultGuard::class, $results);
+    app()->instance(JudgeScoreGuard::class, $judgeScores);
+
+    $pageant = hiyasPageant();
+    $segment = Event::factory()->segmentOf($pageant, '100.00')->create(['name' => 'Hiyas ng NDDU: Binibini, Talent']);
+
+    expect(fn (): array => app(SaveSegmentsAction::class)->execute(Support::actor(Role::Organizer), new SaveSegmentsData($pageant->id, [new SegmentInputData($segment->id, 'Talent', 10000, false)])))
+        ->toThrow(EventHasResultsException::class, 'This event has results, so it can no longer be switched between judged and not judged.');
+
+    expect($segment->refresh()->is_judged)->toBeTrue();
+})->with([
+    'a result version or forfeit report' => fn (): array => [new FakeEventResultGuard(true), new NoJudgeScores],
+    'judge scores' => fn (): array => [new FakeEventResultGuard(false), new class implements JudgeScoreGuard
+    {
+        public function hasJudgeScores(int $eventId): bool
+        {
+            return true;
+        }
+    }],
+]);

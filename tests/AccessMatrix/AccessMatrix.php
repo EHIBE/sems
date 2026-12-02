@@ -225,6 +225,11 @@ final class AccessMatrix
                 fn (User $actor): bool => Gate::forUser($actor)->allows('deleteAny', Round::class),
             ),
             MatrixRow::ability(
+                'scoring.add_tiebreaker_round',
+                ['tabulator'],
+                fn (User $actor): bool => resolve(RoundAccess::class)->canAddTiebreaker($actor->toActorData()),
+            ),
+            MatrixRow::ability(
                 'scoring.set_official_round_version',
                 ['tabulator'],
                 fn (User $actor): bool => resolve(RoundAccess::class)->canSetOfficialVersion($actor->toActorData()),
@@ -258,6 +263,11 @@ final class AccessMatrix
                 'submissions.attach_photo',
                 ['volunteer'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('attach', Attachment::class),
+            ),
+            MatrixRow::ability(
+                'submissions.enter_segment_scores',
+                ['tabulator'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('enterSegmentScores', ResultVersion::class),
             ),
             MatrixRow::ability(
                 'submissions.report_forfeit',
@@ -423,6 +433,11 @@ final class AccessMatrix
                 'verification.reopen',
                 ['tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('reopen', Decision::class),
+            ),
+            MatrixRow::ability(
+                'verification.open_tiebreaker',
+                ['tabulator'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('openTiebreaker', Decision::class),
             ),
             MatrixRow::ability(
                 'verification.discard',

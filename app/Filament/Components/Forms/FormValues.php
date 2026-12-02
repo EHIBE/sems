@@ -38,6 +38,20 @@ final class FormValues
         return $scores;
     }
 
+    /**
+     * @return array<int, int> Entry id to its score in thousandths, -1 when it is not a number
+     */
+    public static function segmentScores(mixed $value): array
+    {
+        $scores = [];
+
+        foreach (is_array($value) ? $value : [] as $entryId => $cell) {
+            $scores[(int) $entryId] = self::thousandths($cell);
+        }
+
+        return $scores;
+    }
+
     public static function photoBytes(mixed $value): string
     {
         if (is_array($value)) {

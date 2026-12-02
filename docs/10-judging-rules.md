@@ -5,9 +5,9 @@
 | Topic | Judged events: judges, PINs, criteria, blind scoring, lock and unlock, tabulation |
 | Answers | How a judge logs in and scores. What a judge may and may not see. How scores combine into a ranking. What lock and unlock do to stored rows. What is still undecided (formulas, Hiyas) |
 | Owns IDs | Rules `JR-01` to `JR-05`. Requirements are `FR-JDG-*` in [02-functional-requirements.md](02-functional-requirements.md) |
-| Decisions | D8, D15, D26, D28, D32 in [26-decisions.md](26-decisions.md) |
+| Decisions | D8, D15, D26, D28, D32, D183, D185, D187, D191 in [26-decisions.md](26-decisions.md) |
 | Related | [09-scoring-rules.md](09-scoring-rules.md), [08-api.md](08-api.md), [07-data-model.md](07-data-model.md), [11-verification-and-audit.md](11-verification-and-audit.md) |
-| Status | **The combining formula is chosen per event by SSG** (OI-01, OI-02). `average` and `rank_sum` are built (D67). Checked 2026-11-13. History in [30-change-log.md](30-change-log.md) sections L and Z |
+| Status | **The combining formula is chosen per event by SSG** (OI-01, OI-02). `average` and `rank_sum` are built (D67). Checked 2026-11-13. Not-judged segments, segment deductions per judge and the tiebreaker round added 2026-12-02 (SEMS-77, D183 to D187). History in [30-change-log.md](30-change-log.md) sections L, Z and AT |
 
 ## Model
 
@@ -100,22 +100,30 @@ flowchart LR
 
 An unlock after a version of the round was tabulated: if that version is still Submitted, the new tabulation after re-lock creates a newer version and the old one becomes Superseded (transition T13). If it is Under review, the claim is dropped and the old version becomes Superseded (T14). If it is already Approved or Locked, COA reopens the round first (T9, all in [11-verification-and-audit.md](11-verification-and-audit.md)). T14 and this reading are TB-2 additions and COA should confirm them. As built the last case differs: `OfficialResultGuard` refuses the unlock (`UnlockJudgeRoundAction`) and a COA paper-tally entry (`EnterJudgeScoresForAbsentJudgeAction`) whenever any version of that result scope is Approved, Locked or Reopened, so reopening first does not make an unlock possible. Once the result is official, COA changes it through a correction or the reopen revision, not through judge scores.
 
-## Hiyas and multi-stage contests (SEMS-71, D157 to D162)
+## Hiyas and multi-stage contests (SEMS-71, D157 to D162, SEMS-77, D183 to D187)
 
-Hiyas ng NDDU is two Socio-Cultural pageant events, Binibini and Ginoo, ranked apart as the COA 2026 workbooks do. Each pageant has ten segments, and each segment is an ordinary judged event: its own criteria, judges and PINs (3 judges in the pre-pageant, 5 on pageant night), its own round, session, venue and volunteers, and its own result approved by COA. A segment uses the `average` method; `rank_sum` is refused, because the segment's average total on 0 to 100 is what counts toward the pageant.
+Hiyas ng NDDU is two Socio-Cultural pageant events, Binibini and Ginoo, ranked apart as the COA 2026 workbooks do. Each pageant has ten segments, and each segment is an ordinary event: its own round, session, venue and volunteers, and its own result approved by COA. A segment is judged unless SSG turns Judged off (SEMS-77, D183); a judged segment has its own criteria, judges and PINs (3 judges in the pre-pageant, 5 on pageant night). A segment uses the `average` method; `rank_sum` is refused, because the segment's average total on 0 to 100 is what counts toward the pageant.
 
 | Element | Rule |
 |---|---|
 | Contest | One pageant event per title, in Socio-Cultural, with "Pageant (has segments)" on |
 | Segment | A child event with a weight in percent (two decimals). The weights total exactly 100. One level only |
 | Default weights | The flattened 2026 COA weights: Hiyas on the Go 1.20, Closed-Door Interview 4.20, Advocacy Campaign Video 2.40, Talent 4.20, Advocacy Campaign Speech 6.00, Production Number 4.00, Sports Attire 4.00, Festival Attire 6.00, Evening Gown and Formal Wear 8.00, Final Q and A 60.00 |
-| Segment score | The segment's approved final ranking `raw_score`, the mean of the judges' weighted totals |
-| Crown | The weighted total of the segment scores, built by the system once every segment is approved and approved by COA (D160) |
-| Points | Only the pageant's points table (2500, 2350, 2175, 1975); segment awards stay manual additions (OI-244) |
+| Segment score | The segment's approved final ranking `raw_score`, the mean of the judges' weighted totals, or for a not-judged segment the score COA entered. Since SEMS-77 it counts after the segment's approved deductions (D185) |
+| Judged or not | Every segment has a Judged toggle in Edit segments and on the event form. The 2026 template prefills Hiyas on the Go as not judged, every other segment as judged. The choice locks once the segment has a result version, a forfeit report or judge scores. Copy judges skips a not-judged segment (D183) |
+| Crown | The weighted total of the segment scores, built by the system once every segment is approved and approved by COA (D160). An exact tie can go to a tiebreaker round (D187) |
+| Points | Only the pageant's points table (2500, 2350, 2175, 1975); segment awards stay manual additions (OI-244). Since SEMS-77 a Best in award with places can suggest its winners from the segments (D189, D190) |
 | Entries | Kept on the pageant and synced to every segment (D162) |
 | Workflow | Edit segments (prefilled), Copy judges (one PIN card for every new PIN), Copy volunteers (COA), the Pageant breakdown for SSG and TVP, and the live Pageant monitor for COA (D164) |
 
 The workbook nests the pre-pageant (Hiyas on the Go 10, Closed-Door Interview 35, Advocacy Campaign Video 20, Talent 35) inside the minor awards (pre-pageant 30, Advocacy Campaign Speech 15, Production Number 10, Sports Attire 10, Festival Attire 15, Evening Gown and Formal Wear 20), and the minor awards at 40 percent with Final Q and A at 60 percent make the crown. Every term is linear, so the flat weights above give the same crown. The Best in Festival and Best Advocacy mixes decide segment awards only. Hiyas on the Go converts raw points in the workbook; SEMS scores it as a judged segment where one SSG judge enters the converted values (OI-257). Top-N cuts stay R2.
+
+Since SEMS-77 this workaround is gone and OI-257 is resolved (D183). The rules below are added.
+
+- **Not-judged segment.** A segment with Judged off has no judges, PINs or criteria to score. COA enters its scores in the tabulator panel (pageant event page, Segments, Enter scores): a score from 0 to 100 for every candidate (0 for NO SCORE) and one photo of the tally sheet. The ranks follow the scores. It is submitted as a result version by the system with the remarks "Entered by COA from the tally sheet." and goes through normal review. The audit row `segment.scores_entered_by_coa` names the COA member, the scores and the photo hash. The same COA member may approve it (D191). The Segments table shows "Scored by: Judges" or "COA entry".
+- **Segment deductions per judge.** A deduction report of kind points per judge on a judged segment takes its points off each judge's total. Under `average` each total is out of 100, so the segment score drops by the same points (Hiyas guideline IV.6: 5 points per judge for extra back-up performers). A per-judge deduction on a not-judged segment is refused ([09-scoring-rules.md](09-scoring-rules.md) "Deductions", D185).
+- **Tiebreaker round.** When the crown has an exact tie, COA opens a tiebreaker on a judged segment of the pageant, Final Q and A recommended (guideline VII.7, D187). The system adds a round "Tiebreaker N" to that segment, judged and ranked, that holds only the tied candidates. The same judges and criteria apply, because both belong to the segment's judging setup. The judge app shows, saves and locks only the tied candidates, the absent-judge paper tally form takes only them, and the tabulation ranks only them. A tiebreaker round is its own round and never the segment's final ranking round. Its approved result orders only the tie on the crown. Only the pageant crown has tiebreaker rounds (OI-281).
+
 
 ## Edge cases
 
@@ -128,6 +136,12 @@ The workbook nests the pre-pageant (Hiyas on the Go 10, Closed-Door Interview 35
 | Score outside the scale or off the step | Rejected at entry and at the server |
 | Entry added late | SSG adds the entry before the round opens (OI-58). After that COA must reopen |
 | Conflict of interest | A judge flagged as conflicted for a department does not see that department's entry (FR-JDG-021, Stretch) |
+| A not-judged segment already has judge scores | The Judged toggle is locked; it cannot be turned off (D183) |
+| COA enters the same not-judged scores twice | The same version is returned and no second photo is stored |
+| The tiebreaker ends in another tie | Equal tiebreaker ranks stay tied on the crown; COA may open another tiebreaker (D187) |
+| A tiebreaker is asked for untied candidates, or while another is pending | Refused. The tie is computed on the server from the approved segment scores, and one tiebreaker may be pending at a time |
+| The tie changes after the tiebreaker was approved | The stale tiebreaker is ignored, because it orders only a group that is still exactly tied |
+| A candidate is missing from the tiebreaker | That candidate comes last in it |
 
 ## Wireframe numbers
 

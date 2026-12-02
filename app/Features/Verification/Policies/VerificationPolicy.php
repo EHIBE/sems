@@ -61,6 +61,11 @@ final readonly class VerificationPolicy
         return $this->access->isTabulator($this->access->data($actor));
     }
 
+    public function openTiebreaker(Actor|ActorData $actor): bool
+    {
+        return $this->access->isTabulator($this->access->data($actor));
+    }
+
     public function discard(Actor|ActorData $actor): bool
     {
         return $this->access->isTabulator($this->access->data($actor));

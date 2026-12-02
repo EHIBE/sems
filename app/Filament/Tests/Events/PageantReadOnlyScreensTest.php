@@ -7,9 +7,12 @@ use App\Features\Events\Models\Event;
 use App\Features\Events\Models\EventEntry;
 use App\Features\Events\Models\VolunteerAssignment;
 use App\Features\Events\Tests\Support\EventsTestSupport as Support;
+use App\Features\Submissions\Enums\VersionState;
+use App\Features\Submissions\Models\ResultVersion;
 use App\Features\Submissions\Tests\Support\QueryCounter;
 use App\Filament\Components\RelationManagers\ReadOnlySegmentsRelationManager;
 use App\Filament\Organizer\Resources\Events\Pages\ViewEvent as OrganizerView;
+use App\Filament\Organizer\Resources\Events\RelationManagers\SegmentsRelationManager as OrganizerSegments;
 use App\Filament\Publication\Resources\Events\Pages\ViewEvent as PublicationView;
 use App\Filament\Tabulator\Resources\Events\Pages\ViewEvent as TabulatorView;
 use App\Filament\Tabulator\Resources\Events\RelationManagers\SegmentsRelationManager as TabulatorSegments;
@@ -19,6 +22,8 @@ use Database\Factories\TeamFactory;
 use Database\Factories\UserFactory;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 use function Pest\Laravel\actingAs;
@@ -156,4 +161,38 @@ it('gives the publication panel the segments table without any write action', fu
         ->assertSee('Part 1')
         ->assertActionDoesNotExist(TestAction::make('copyVolunteers')->table())
         ->assertActionDoesNotExist(TestAction::make('editSegments')->table());
+});
+
+it('lets COA enter the scores of a segment that is not judged with a tally photo', function (): void {
+    Filament::setCurrentPanel('tabulator');
+    Storage::fake('local');
+    actingAs(Support::user(Role::Tabulator));
+    [$pageant, $segments] = pageantWithScores(approveLast: false);
+    $onTheGo = $segments[1];
+    $onTheGo->forceFill(['is_judged' => false])->save();
+    [$first, $second] = EventEntry::query()->where('event_id', $onTheGo->id)->orderBy('id')->get()->map(static fn (EventEntry $entry): int => $entry->id)->all();
+
+    Livewire::test(TabulatorSegments::class, ['ownerRecord' => $pageant, 'pageClass' => TabulatorView::class])
+        ->assertActionHidden(TestAction::make('enterScores')->table($segments[0]))
+        ->callAction(TestAction::make('enterScores')->table($onTheGo), [
+            'scores' => [$first => '81.5', $second => '90'],
+            'photo' => [UploadedFile::fake()->image('tally.jpg', 40, 30)],
+        ])
+        ->assertHasNoFormErrors()
+        ->assertNotified('Segment scores submitted for review');
+
+    $version = ResultVersion::query()->where('event_id', $onTheGo->id)->sole();
+
+    expect($version->state)->toBe(VersionState::Submitted)
+        ->and($version->entries()->orderBy('rank')->pluck('raw_score')->all())->toBe(['90.000', '81.500']);
+});
+
+it('hides score entry from SSG on the organizer event page', function (): void {
+    Filament::setCurrentPanel('organizer');
+    actingAs(Support::user(Role::Organizer));
+    [$pageant, $segments] = pageantWithScores(approveLast: false);
+    $segments[1]->forceFill(['is_judged' => false])->save();
+
+    Livewire::test(OrganizerSegments::class, ['ownerRecord' => $pageant, 'pageClass' => OrganizerView::class])
+        ->assertActionDoesNotExist(TestAction::make('enterScores')->table($segments[1]));
 });

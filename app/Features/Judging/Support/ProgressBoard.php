@@ -109,7 +109,7 @@ final readonly class ProgressBoard
         $handles = $this->handles(array_values($assignments->map(static fn (JudgeAssignment $assignment): int => $assignment->judge_id)->all()));
         $locks = $this->ledger->latestPerAssignment($roundId, $assignmentIds);
         $values = $this->valuesByAssignment($roundId, $assignmentIds);
-        $entries = $this->events->entries($eventId);
+        $entries = $this->entriesOf($eventId, $roundId);
         $sheets = [];
 
         foreach ($assignments as $assignment) {
@@ -130,11 +130,18 @@ final readonly class ProgressBoard
     }
 
     /**
-     * @return array<int, EntryData>
+     * @return array<int, EntryData> The entries of the event, only the tied entries for a tiebreaker round
      */
-    public function entriesOf(int $eventId): array
+    public function entriesOf(int $eventId, ?int $roundId = null): array
     {
-        return $this->events->entries($eventId);
+        $entries = $this->events->entries($eventId);
+        $round = $roundId === null ? null : $this->rounds->find($roundId);
+
+        if (! $round instanceof RoundData || ! $round->isTiebreaker) {
+            return $entries;
+        }
+
+        return array_filter($entries, static fn (EntryData $entry): bool => in_array($entry->id, $round->entryOrder, true));
     }
 
     /**

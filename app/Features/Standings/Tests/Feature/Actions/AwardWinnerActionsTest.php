@@ -263,3 +263,54 @@ it('rolls back the winner, its addition and the recompute when an audit row fail
         ->and($winner->fresh()?->isActive())->toBeTrue()
         ->and(Addition::query()->count())->toBe(1);
 });
+
+function rankedAward(StandingsWorld $world): Award
+{
+    $award = chessAward($world, 2500, 'Best Advocacy');
+    $award->places()->createMany([['place' => 2, 'points_tenths' => 2250], ['place' => 3, 'points_tenths' => 2000]]);
+
+    return $award;
+}
+
+function assignPlace(StandingsWorld $world, Award $award, int $teamId, int $place): AwardWinner
+{
+    return resolve(AssignAwardWinnerAction::class)->execute(Users::actor(Role::Tabulator), new AwardWinnerData($world->editionId, $award->id, $teamId, [], $place));
+}
+
+it('confirms each place of a ranked award as its own addition with the place points and title', function (): void {
+    $world = deliberatingWorld();
+    $award = rankedAward($world);
+
+    $first = assignPlace($world, $award, Scene::BC, 1);
+    $second = assignPlace($world, $award, Scene::SHS, 2);
+    $additions = Addition::query()->whereIn('id', [$first->addition_id, $second->addition_id])->orderBy('points_tenths', 'desc')->get();
+
+    expect([$first->place, $second->place])->toBe([1, 2])
+        ->and($additions->map(fn (Addition $addition): array => [$addition->team_id, $addition->title, $addition->points_tenths, $addition->place])->all())->toBe([
+            [Scene::BC, 'Best Advocacy - 1st place', 2500, 1],
+            [Scene::SHS, 'Best Advocacy - 2nd place', 2250, 2],
+        ])
+        ->and(AuditLogReader::all('award.winner_assigned')[1]['after'])->toMatchArray(['place' => 2, 'points_tenths' => 2250]);
+});
+
+it('refuses a taken place, a second place for the same team and a place the award does not offer', function (): void {
+    $world = deliberatingWorld();
+    $award = rankedAward($world);
+    assignPlace($world, $award, Scene::BC, 1);
+
+    expect(fn (): AwardWinner => assignPlace($world, $award, Scene::SHS, 1))->toThrow(InvalidAwardException::class)
+        ->and(fn (): AwardWinner => assignPlace($world, $award, Scene::BC, 2))->toThrow(InvalidAwardException::class, 'already holds a place')
+        ->and(fn (): AwardWinner => assignPlace($world, $award, Scene::SHS, 4))->toThrow(InvalidAwardException::class, 'has no place 4');
+
+    expect(AwardWinner::query()->count())->toBe(1);
+});
+
+it('gives an award of the whole edition to any team of the edition without an event', function (): void {
+    $world = deliberatingWorld();
+    $award = AwardFactory::new()->tenths(1500)->titled('Best Float')->createOne(['edition_id' => $world->editionId, 'event_id' => null]);
+
+    $winner = assignPlace($world, $award, Scene::CHS, 1);
+
+    expect(Addition::query()->findOrFail($winner->addition_id)->event_id)->toBeNull()
+        ->and(Addition::query()->findOrFail($winner->addition_id)->title)->toBe('Best Float');
+});

@@ -18,7 +18,7 @@ Sign in at `/organizer` with the email and password JPG gave you. Leave **Rememb
 | Results | **Standings** | Official and projected (unverified, labelled) standings. In a percentage edition each department also has an **Overall score** |
 | Results | **Public standings** | Hide the public standings for the final reveal (Curtain or Anonymous), edit the curtain, reveal them, and **Schedule the curtain** to hide them at the end of each day |
 | Results | **Day points** | The points each department earned on one event day, the running total, the rank and its change since the day before, with the projected day points beside them. A status says **Final**, **Provisional** (with the events still open) or **No scored events**. **Copy for posting** and **Export** |
-| Results | **Awards** | The awards of each event, such as Best Debater for Debate, with the points the winner's team gets (0 for recognition only) and whether COA has set a winner |
+| Results | **Awards** | The awards of each event or of the whole edition, such as Best Debater for Debate or Best Float, with the points of each place (0 for recognition only) and whether COA has set a winner |
 | Results | **Deduction reports** | Guideline infractions you report with the team, points, article, note and photos, and COA's decision on each. Filing deducts nothing until COA approves |
 | Results | **Result monitor** | Every result and where it is on the path Sent, Verified, Released |
 | Results | **TV slideshow** | The slides the venue TV plays in TV mode: drag to reorder, the **On** toggle, **New image slide** for an advertisement or sponsor graphic (PNG, JPEG or WebP, at most 1.5 MB, 1920 by 1080, with alt text), and a duration of 5 to 120 seconds. The five built-in slides can be reordered, turned off (not Standings) and timed, but not deleted |
@@ -120,9 +120,9 @@ The **Rounds** tab on the event's View page lists every round of the event, buil
 Hiyas ng NDDU is two events in Socio-Cultural, Binibini and Ginoo. Each is a pageant: one event made of segments.
 
 1. Create the event in Socio-Cultural and turn on **Pageant (has segments)**. Give it the Hiyas points table (2500, 2350, 2175, 1975).
-2. On its View page open the **Segments** tab and choose **Edit segments**. The list starts with the ten 2026 COA segments and weights; change names or weights so the total reads 100, then save. Weights lock once COA approves the first segment result.
-3. Open each segment (it is an ordinary judged event) and set its criteria with the **average** method, its round, session, day and venue. Turn off **Open to the public** for a private segment such as the Closed-Door Interview: the public schedule then marks it "Closed to the public".
-4. Assign the judges of one segment, then use **Copy judges** on the pageant to seat them on the other segments. One card shows every new PIN; you can reopen it for 30 minutes with **Show credential** on the judges table.
+2. On its View page open the **Segments** tab and choose **Edit segments**. The list starts with the ten 2026 COA segments and weights; change names or weights so the total reads 100, then save. Each row has a **Judged** toggle: Hiyas on the Go starts not judged, every other segment judged. Weights lock once COA approves the first segment result.
+3. A segment that is not judged needs no judges or criteria: COA types its scores from the tally sheet, and the Segments table says "Scored by: COA entry". You can switch a segment between judged and not judged on its form until it has results, a forfeit report or judge scores. Open each judged segment (it is an ordinary judged event) and set its criteria with the **average** method, its round, session, day and venue. Turn off **Open to the public** for a private segment such as the Closed-Door Interview: the public schedule then marks it "Closed to the public".
+4. Assign the judges of one segment, then use **Copy judges** on the pageant to seat them on the other judged segments (segments that are not judged are left out). One card shows every new PIN; you can reopen it for 30 minutes with **Show credential** on the judges table.
 5. Entries are set on the pageant only; every segment follows them.
 
 When every segment result is approved, the system builds the crown from the weighted segment scores and sends it to COA. Only the crown counts toward Socio-Cultural and the overall standings. The **Pageant breakdown** on the pageant's View page shows approved scores only.
@@ -146,15 +146,25 @@ When an SSG officer catches a team breaking an event guideline (for example prac
 4. Filing deducts nothing. COA gets an alert, reviews the report and approves or rejects it. Only an approved report is deducted, in the final deliberation.
 5. While a report is **Pending review** you can edit it or withdraw it. Once COA decides you see the outcome, who reviewed it and, for a rejection, why. Filing closes when COA finalizes the deliberation.
 
+On a pageant, pick the segment as the event (the team's candidate). Choose the **Kind of deduction**:
+
+- **Fixed points**, for example talent overtime.
+- **Points per judge**, on a judged segment only, for example 5 points per judge for extra back-up performers. It lowers the segment score by the same points.
+- **Percent of the segment score**, from 0.01 to 100, for example 5 for an absence or 2 for being tardy. For a per-day sanction enter the total: 2 days at 2 percent is 4.
+
+A segment deduction counts as soon as COA approves it, before the crown, not in the final deliberation. Once the crown is approved COA must reopen it first.
+
 ## Setting up awards
 
 Set up the awards of each event before the final deliberation, on the **Awards** page.
 
-1. Choose **New award**, pick the event, type the title (for example Best Debater) and the points the winner's team gets (75, or 0 for an award that only recognises the winner). A title is used once per event.
-2. Edit or delete an award while it has no winner. Once COA set a winner it is locked, and Delete then archives it so its history stays. After COA finalizes, or once the edition is closed, nothing changes.
-3. COA picks each winner in the final deliberation and types the winner's name. The name is shown on the public page after release, so get each winner's consent first and make sure your privacy notice says award winner names are published.
+1. Choose **New award**, pick the event, type the title (for example Best Debater) and the points the winner's team gets (75, or 0 for an award that only recognises the winner). Leave the event empty for an award of the whole edition, such as Best Float. A title is used once in the whole edition, so add Ginoo or Binibini to the pageant awards.
+2. For an award with several places, add them under **More places** (up to 5; a lower place never gets more points), for example the Hiyas special awards of 250, 225, 200 and 175.
+3. For a Best in award, pick the pageant and add its segments under **Best in segments** with weights that total 100. The Pageant monitor then suggests the places to COA. Binibini and Ginoo each need their own award.
+4. Edit or delete an award while it has no winner. Once COA set a winner it is locked, and Delete then archives it so its history stays. After COA finalizes, or once the edition is closed, nothing changes.
+5. COA picks each winner in the final deliberation and types the winner's name. The name is shown on the public page after release, so get each winner's consent first and make sure your privacy notice says award winner names are published.
 
-Awards for the whole edition (Best Float, Pabibo) and ranked special awards (the Hiyas segment awards) are not set up here: COA records them as additions.
+Pabibo and other awards outside this catalogue are recorded by COA as additions.
 
 ## Hiding the standings for the final reveal
 
@@ -200,4 +210,4 @@ The bot only reads, and only released results. Anyone in a group can use the rea
 
 A 30-minute walkthrough on the rehearsal edition. To work the event you must set up one event there from scratch.
 
-Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md), [10-judging-rules.md](../10-judging-rules.md), [16-ux-and-ui.md](../16-ux-and-ui.md) (Overall scoring page), [23-runbook.md](../23-runbook.md) (closing the edition, INC-03), [24-training-and-handover.md](../24-training-and-handover.md), D44, D46, D51, D52, FR-PUB-014, FR-SET-010, OI-90, OI-99 to OI-102, D64, FR-PUB-015, D117, D118, D133, D137, D148 to D155, FR-SCR-027 to FR-SCR-035, D174 to D182, OI-270, OI-271, [13-notifications.md](../13-notifications.md) (Telegram).
+Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md), [10-judging-rules.md](../10-judging-rules.md), [16-ux-and-ui.md](../16-ux-and-ui.md) (Overall scoring page), [23-runbook.md](../23-runbook.md) (closing the edition, INC-03), [24-training-and-handover.md](../24-training-and-handover.md), D44, D46, D51, D52, FR-PUB-014, FR-SET-010, OI-90, OI-99 to OI-102, D64, FR-PUB-015, D117, D118, D133, D137, D148 to D155, FR-SCR-027 to FR-SCR-035, D174 to D182, D183 to D190, OI-270, OI-271, [13-notifications.md](../13-notifications.md) (Telegram).

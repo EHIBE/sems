@@ -62,7 +62,7 @@ final readonly class UpdateDeductionReportAction
             'event_id' => $data->eventId,
             'team_id' => $data->teamId,
             'round_id' => $data->roundId,
-            'points_tenths' => $data->pointsTenths,
+            ...$data->amountColumns(),
             'guideline_article' => $text['guideline_article'],
             'note' => $text['note'],
             'occurred_at' => $data->occurredAt,
@@ -87,7 +87,7 @@ final readonly class UpdateDeductionReportAction
     }
 
     /**
-     * @return array{event_id: int, team_id: int, round_id: int|null, points_tenths: int, guideline_article: string, occurred_at: string}
+     * @return array<string, int|string|null>
      */
     private function state(DeductionReport $report): array
     {
@@ -95,7 +95,7 @@ final readonly class UpdateDeductionReportAction
             'event_id' => $report->event_id,
             'team_id' => $report->team_id,
             'round_id' => $report->round_id,
-            'points_tenths' => $report->points_tenths,
+            ...$report->amountAudit(),
             'guideline_article' => $report->guideline_article,
             'occurred_at' => $report->occurred_at->toIso8601String(),
         ];

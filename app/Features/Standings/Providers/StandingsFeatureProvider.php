@@ -10,12 +10,16 @@ use App\Features\Standings\Actions\PurgeDeductionReportsAction;
 use App\Features\Standings\Actions\PurgeStandingsAction;
 use App\Features\Standings\Contracts\DayPointsQuery;
 use App\Features\Standings\Contracts\DeliberationQuery;
+use App\Features\Standings\Contracts\PageantAwards;
+use App\Features\Standings\Contracts\SegmentDeductions;
 use App\Features\Standings\Contracts\StandingsQuery;
 use App\Features\Standings\Models\Award;
 use App\Features\Standings\Models\DeductionReport;
 use App\Features\Standings\Models\Queries\EloquentDayPointsQuery;
 use App\Features\Standings\Models\Queries\EloquentDeliberationCloseGuard;
 use App\Features\Standings\Models\Queries\EloquentDeliberationQuery;
+use App\Features\Standings\Models\Queries\EloquentPageantAwards;
+use App\Features\Standings\Models\Queries\EloquentSegmentDeductions;
 use App\Features\Standings\Models\Queries\EloquentStandingsQuery;
 use App\Features\Standings\Models\StandingSnapshot;
 use App\Features\Standings\Policies\AwardPolicy;
@@ -37,6 +41,8 @@ final class StandingsFeatureProvider extends ServiceProvider
         $this->app->bind(StandingsRefresh::class, RecomputeAfterScoringChange::class);
         $this->app->bind(DeliberationCloseGuard::class, EloquentDeliberationCloseGuard::class);
         $this->app->bind(DeliberationQuery::class, EloquentDeliberationQuery::class);
+        $this->app->bind(SegmentDeductions::class, EloquentSegmentDeductions::class);
+        $this->app->bind(PageantAwards::class, EloquentPageantAwards::class);
         $this->app->tag([PurgeStandingsAction::class, PurgeDeductionReportsAction::class], RehearsalPurger::class);
     }
 

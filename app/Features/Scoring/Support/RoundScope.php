@@ -24,9 +24,13 @@ final readonly class RoundScope
      */
     public function resultRoundId(EventData $event, RoundData $round): ?int
     {
+        if ($round->isTiebreaker) {
+            return $round->id;
+        }
+
         $judged = array_values(array_filter(
             $this->rounds->forEvent($event->id),
-            static fn (RoundData $candidate): bool => $candidate->kind === RoundKind::Judged,
+            static fn (RoundData $candidate): bool => $candidate->kind === RoundKind::Judged && ! $candidate->isTiebreaker,
         ));
 
         if (count($judged) <= 1) {

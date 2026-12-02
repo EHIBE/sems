@@ -37,7 +37,27 @@ final class InvalidAwardException extends ProblemException
 
     public static function duplicateTitle(string $title): self
     {
-        return new self("That event already has an award named {$title}.", ['rule' => 'duplicate_title']);
+        return new self("This edition already has an award named {$title}. Give each award its own title, for example with Ginoo or Binibini.", ['rule' => 'duplicate_title']);
+    }
+
+    public static function placesOutOfOrder(int $maximumPlaces): self
+    {
+        return new self("An award has from 1 to {$maximumPlaces} places, and a lower place never gets more points than the place above it.", ['rule' => 'places_out_of_order']);
+    }
+
+    public static function segmentsInvalid(): self
+    {
+        return new self('A Best in award links only segments of its own pageant, each once, with weights from 0.01 that total exactly 100.', ['rule' => 'segments_invalid']);
+    }
+
+    public static function placeNotOffered(string $title, int $place): self
+    {
+        return new self("{$title} has no place {$place}.", ['rule' => 'place_not_offered']);
+    }
+
+    public static function teamAlreadyPlaced(string $title): self
+    {
+        return new self("That team already holds a place in {$title}.", ['rule' => 'team_already_placed']);
     }
 
     public static function notFound(int $awardId): self

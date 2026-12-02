@@ -96,13 +96,14 @@ final readonly class StartDeliberationAction
         $reports = DeductionReport::query()
             ->where('edition_id', $editionId)
             ->where('status', DeductionReportStatus::Approved)
+            ->whereNotIn('event_id', $this->reports->segmentIds($editionId))
             ->orderBy('id')
             ->lockForUpdate()
             ->get();
 
         foreach ($reports as $report) {
             try {
-                $this->record->execute($actor, new DeductionData($editionId, $report->event_id, $report->team_id, $report->points_tenths, $report->reason(), $report->id));
+                $this->record->execute($actor, new DeductionData($editionId, $report->event_id, $report->team_id, $report->points_tenths ?? 0, $report->reason(), $report->id));
             } catch (InvalidDeductionException $invalidDeductionException) {
                 $this->reports->reopen($actor, $report, self::NOT_COUNTED.' '.$invalidDeductionException->getMessage());
             }

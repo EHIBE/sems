@@ -82,8 +82,9 @@ it('hides the pageant and release controls on a segment and explains why', funct
         ->assertFormFieldHidden('is_pageant')
         ->assertFormFieldHidden('releases_results')
         ->assertFormFieldHidden('release_delay_override')
-        ->assertFormFieldIsDisabled('is_judged')
-        ->assertSee('never released on its own');
+        ->assertFormFieldIsEnabled('is_judged')
+        ->assertSee('never released on its own')
+        ->assertSee('COA enters a score from 0 to 100 per candidate');
 });
 
 it('locks the pageant switch once the pageant has segments', function (): void {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Verification\Providers;
 
 use App\Features\Editions\Contracts\EditionCloseGuard;
+use App\Features\Standings\Events\SegmentDeductionsChanged;
 use App\Features\Submissions\Contracts\RejectionReasons;
 use App\Features\Submissions\Events\ResultSubmitted;
 use App\Features\Verification\Actions\PurgeVerificationAction;
@@ -12,6 +13,7 @@ use App\Features\Verification\Console\CheckQueueAgeCommand;
 use App\Features\Verification\Console\ExpireClaimsCommand;
 use App\Features\Verification\Contracts\PendingReviews;
 use App\Features\Verification\Events\ResultApproved;
+use App\Features\Verification\Events\ResultReopened;
 use App\Features\Verification\Listeners\ReleaseClaimOnSupersede;
 use App\Features\Verification\Listeners\SubmitBracketRanking;
 use App\Features\Verification\Listeners\SubmitPageantRanking;
@@ -43,6 +45,8 @@ final class VerificationFeatureProvider extends ServiceProvider
         Event::listen(ResultSubmitted::class, ReleaseClaimOnSupersede::class);
         Event::listen(ResultApproved::class, SubmitBracketRanking::class);
         Event::listen(ResultApproved::class, SubmitPageantRanking::class);
+        Event::listen(ResultReopened::class, SubmitPageantRanking::class);
+        Event::listen(SegmentDeductionsChanged::class, SubmitPageantRanking::class);
 
         $this->commands([ExpireClaimsCommand::class, CheckQueueAgeCommand::class]);
     }

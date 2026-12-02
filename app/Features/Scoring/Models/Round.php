@@ -31,6 +31,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int|null $bracket_round
  * @property int|null $bracket_position
  * @property bool $is_conditional
+ * @property bool $is_tiebreaker
  * @property int|null $venue_id
  * @property CarbonImmutable|null $starts_at
  * @property CarbonImmutable|null $ends_at
@@ -46,7 +47,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @mixin \Eloquent
  */
-#[Fillable(['event_id', 'name', 'sequence', 'kind', 'entry_order', 'format', 'bracket', 'bracket_round', 'bracket_position', 'is_conditional', 'venue_id', 'starts_at', 'ends_at', 'day_number'])]
+#[Fillable(['event_id', 'name', 'sequence', 'kind', 'entry_order', 'format', 'bracket', 'bracket_round', 'bracket_position', 'is_conditional', 'is_tiebreaker', 'venue_id', 'starts_at', 'ends_at', 'day_number'])]
 final class Round extends Model
 {
     /** @use HasFactory<RoundFactory> */
@@ -64,6 +65,7 @@ final class Round extends Model
         'bracket_round' => null,
         'bracket_position' => null,
         'is_conditional' => false,
+        'is_tiebreaker' => false,
     ];
 
     protected static function newFactory(): RoundFactory
@@ -99,6 +101,7 @@ final class Round extends Model
             bracketRound: $this->bracket_round,
             bracketPosition: $this->bracket_position,
             isConditional: $this->is_conditional,
+            isTiebreaker: $this->is_tiebreaker,
         );
     }
 
@@ -167,6 +170,7 @@ final class Round extends Model
             'bracket_round' => 'integer',
             'bracket_position' => 'integer',
             'is_conditional' => 'boolean',
+            'is_tiebreaker' => 'boolean',
             'venue_id' => 'integer',
             'starts_at' => 'immutable_datetime',
             'ends_at' => 'immutable_datetime',

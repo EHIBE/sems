@@ -74,7 +74,13 @@ Events with a round robin or a bracket have a **Bracket** button on the **Events
 
 ## Watching a pageant live
 
-**Pageant monitor** (Results) shows each Hiyas pageant as it happens, refreshed every 5 seconds: each segment's newest result and state, the judges who have locked, and a provisional crown from the scores so far. Only you see it live; SSG and TVP see approved scores only. Review each segment result as usual. When the last segment is approved, the system sends the crown to your review queue ("Ready for COA review"); approve it like any final ranking. A segment cannot change after the crown is approved. On a pageant's View page, **Copy volunteers** adds volunteers to chosen segments in one step.
+**Pageant monitor** (Results) shows each Hiyas pageant as it happens, refreshed every 5 seconds: each segment's newest result and state, the judges who have locked, and a provisional crown from the scores so far. Only you see it live; SSG and TVP see approved scores only. Review each segment result as usual. When the last segment is approved, the system sends the crown to your review queue ("Ready for COA review"); approve it like any final ranking. A segment cannot change after the crown is approved unless you reopen the crown. On a pageant's View page, **Copy volunteers** adds volunteers to chosen segments in one step.
+
+- **Enter scores.** A segment that is not judged (Hiyas on the Go) shows "Scored by: COA entry" on the pageant's **Segments** table. Choose **Enter scores**, type each candidate's score from 0 to 100 from the tally sheet (0 for NO SCORE), attach one photo of the sheet and submit. It goes to the queue like any result, and you may approve it yourself.
+- **Segment deductions.** SSG may file a deduction report on a segment: fixed points, points per judge or a percent of the segment score. When you approve it, it lowers that segment score at once and the crown follows. **Return to pending** takes it back. It is not part of the final deliberation.
+- **Reopen the crown.** Once the crown is approved, a late segment result or segment deduction is refused. Open the crown's review page and choose **Reopen** with a reason. The monitor shows "Reopened, waiting for COA"; after the change the system rebuilds the crown, and you approve it again.
+- **Open a tiebreaker.** When the crown has a tie, choose **Open tiebreaker** on the monitor, pick the tie and the segment (the Final Q and A). Its judges score only the tied candidates on the same criteria. When you approve that result it orders only those candidates; totals and other places never change. If they tie again, open another one.
+- **Best in awards.** The monitor shows each Best in award with the suggested team per place from the approved segment scores after deductions. "tied, COA picks" means you decide. Confirm each place in the final deliberation.
 
 ## Final deliberation
 
@@ -90,7 +96,7 @@ After every scored event is locked, COA counts the guideline deductions, once pe
 
 While the deliberation is in progress, set the winner of each award SSG set up:
 
-- Choose **Assign award winner** on the consolidation board, pick the award and the team (only the teams with a place in that event are offered), then choose who won: **The team**, **One person** (type the name) or **Several people** (type each name and press Enter, up to 10). The award's points go to the team's total as an addition. A 0-point award adds nothing.
+- Choose **Assign award winner** on the consolidation board, pick the award, the **Place** when the award has more than one, and the team (only the teams with a place in that event are offered; every team for a whole-edition award such as Best Float), then choose who won: **The team**, **One person** (type the name) or **Several people** (type each name and press Enter, up to 10). The award's points go to the team's total as an addition. A 0-point award adds nothing.
 - A wrong winner is fixed with **Remove award winner** (say why) and assigned again. **Award winners** lists every award and its winner, and Finalize lists them too, with "no winner yet" for any left open.
 - The winner names are shown on the public page after release; a team winner shows only the team. You cannot assign or remove a winner before you start or after you finalize.
 
@@ -150,4 +156,4 @@ The bot only reads. It never shows unreleased results, and while the standings a
 
 A 45-minute walkthrough on the rehearsal edition. To work the event each member must complete the three actions there: approve, reject, and correct with a reason.
 
-Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T2 to T11), [15-roles-and-permissions.md](../15-roles-and-permissions.md), [26-decisions.md](../26-decisions.md) (D63, D79 to D96, D117, D118, D134, D136, D151 to D155, D174 to D176, D182), [13-notifications.md](../13-notifications.md) (Telegram), [09-scoring-rules.md](../09-scoring-rules.md) (D51, EX-H), [16-ux-and-ui.md](../16-ux-and-ui.md), [10-judging-rules.md](../10-judging-rules.md), [24-training-and-handover.md](../24-training-and-handover.md), [23-runbook.md](../23-runbook.md), OI-88 (age colours), OI-21 (one member approves).
+Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T2 to T11), [15-roles-and-permissions.md](../15-roles-and-permissions.md), [26-decisions.md](../26-decisions.md) (D63, D79 to D96, D117, D118, D134, D136, D151 to D155, D174 to D176, D182, D183 to D191), [13-notifications.md](../13-notifications.md) (Telegram), [09-scoring-rules.md](../09-scoring-rules.md) (D51, EX-H), [16-ux-and-ui.md](../16-ux-and-ui.md), [10-judging-rules.md](../10-judging-rules.md), [24-training-and-handover.md](../24-training-and-handover.md), [23-runbook.md](../23-runbook.md), OI-88 (age colours), OI-21 (one member approves).

@@ -13,12 +13,15 @@ use App\Features\Events\DTOs\EntryData;
 use App\Features\Events\DTOs\EventData;
 use App\Features\Events\DTOs\ScheduledRoundData;
 use App\Features\Standings\DTOs\DeductionReportData;
+use App\Features\Standings\Enums\DeductionKind;
 use App\Features\Standings\Enums\DeductionReportStatus;
 use App\Features\Standings\Enums\DeliberationStatus;
 use App\Features\Standings\Exceptions\DeductionReportStateException;
 use App\Features\Standings\Exceptions\InvalidDeductionReportException;
 use App\Features\Standings\Models\DeductionReport;
 use App\Features\Standings\Models\Deliberation;
+use App\Features\Submissions\Contracts\ResultVersions;
+use App\Features\Submissions\Enums\VersionState;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditEntryData;
 use App\Shared\Audit\AuditRecorder;
@@ -36,6 +39,7 @@ final readonly class DeductionReportRules
         private CurrentEdition $editions,
         private EventCatalog $catalog,
         private RoundSchedule $rounds,
+        private ResultVersions $versions,
         private AuditRecorder $audit,
         private Clock $clock,
     ) {}
@@ -45,13 +49,7 @@ final readonly class DeductionReportRules
      */
     public function assertInput(DeductionReportData $data, bool $photosRequired): array
     {
-        if ($data->pointsTenths <= 0) {
-            throw InvalidDeductionReportException::amountNotPositive();
-        }
-
-        if ($data->pointsTenths > DeductionReportData::MAXIMUM_POINTS_TENTHS) {
-            throw InvalidDeductionReportException::amountTooLarge(DeductionReportData::MAXIMUM_POINTS_TENTHS);
-        }
+        $this->assertAmount($data);
 
         if ($data->occurredAt->greaterThan($this->clock->now())) {
             throw InvalidDeductionReportException::inTheFuture();
@@ -67,6 +65,44 @@ final readonly class DeductionReportRules
             'guideline_article' => $this->text($data->guidelineArticle, 'guideline article', 1, DeductionReportData::MAXIMUM_ARTICLE_LENGTH, self::ONE_LINE),
             'note' => $this->text($data->note, 'note', DeductionReportData::MINIMUM_NOTE_LENGTH, DeductionReportData::MAXIMUM_NOTE_LENGTH, self::MULTI_LINE),
         ];
+    }
+
+    public function segmentOf(DeductionReport $report): ?EventData
+    {
+        $event = $this->catalog->find($report->event_id);
+
+        return $event instanceof EventData && $event->isSegment() ? $event : null;
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function segmentIds(int $editionId): array
+    {
+        $ids = [];
+
+        foreach ($this->catalog->forEdition($editionId) as $event) {
+            if ($event->isSegment()) {
+                $ids[] = $event->id;
+            }
+        }
+
+        return $ids;
+    }
+
+    public function assertCrownOpen(EventData $segment): void
+    {
+        $pageant = $this->catalog->find($segment->parentEventId ?? 0);
+
+        if (! $pageant instanceof EventData || ($pageant->officialVersionId === null && ! $pageant->isLocked())) {
+            return;
+        }
+
+        if ($this->versions->latestInScope($pageant->id, null)?->state === VersionState::Reopened) {
+            return;
+        }
+
+        throw DeductionReportStateException::crownApproved($segment->name, $pageant->name);
     }
 
     public function assertOpen(int $editionId): ?Deliberation
@@ -90,14 +126,21 @@ final readonly class DeductionReportRules
     {
         $event = $this->catalog->find($data->eventId);
 
-        if (! $event instanceof EventData || $event->editionId !== $data->editionId || ! $event->countsTowardStandings()) {
+        if (! $event instanceof EventData || $event->editionId !== $data->editionId || ! $event->countsTowardStandings() && ! $event->isSegment()) {
             throw InvalidDeductionReportException::eventNotReportable($data->eventId);
         }
 
-        $teamIds = array_map(static fn (EntryData $entry): int => $entry->teamId, $this->catalog->entries($event->id));
+        $this->assertKind($event, $data->kind);
 
-        if (! in_array($data->teamId, $teamIds, true)) {
+        $teamIds = array_map(static fn (EntryData $entry): int => $entry->teamId, $this->catalog->entries($event->id));
+        $entries = count(array_keys($teamIds, $data->teamId, true));
+
+        if ($entries === 0) {
             throw InvalidDeductionReportException::teamNotEntered($event->id, $data->teamId);
+        }
+
+        if ($event->isSegment() && $entries > 1) {
+            throw InvalidDeductionReportException::teamHasSeveralCandidates($event->id, $data->teamId);
         }
 
         if ($data->roundId === null) {
@@ -195,6 +238,36 @@ final readonly class DeductionReportRules
         }
 
         return array_values($reports->map(static fn (DeductionReport $report): string => ($teams[$report->team_id] ?? 'Team '.$report->team_id).' in '.($events[$report->event_id] ?? 'event '.$report->event_id))->all());
+    }
+
+    private function assertAmount(DeductionReportData $data): void
+    {
+        if ($data->kind->isPercent()) {
+            if ($data->percentHundredths === null || $data->percentHundredths < 1 || $data->percentHundredths > DeductionReportData::MAXIMUM_PERCENT_HUNDREDTHS) {
+                throw InvalidDeductionReportException::percentOutOfRange();
+            }
+
+            return;
+        }
+
+        if ($data->pointsTenths <= 0) {
+            throw InvalidDeductionReportException::amountNotPositive();
+        }
+
+        if ($data->pointsTenths > DeductionReportData::MAXIMUM_POINTS_TENTHS) {
+            throw InvalidDeductionReportException::amountTooLarge(DeductionReportData::MAXIMUM_POINTS_TENTHS);
+        }
+    }
+
+    private function assertKind(EventData $event, DeductionKind $kind): void
+    {
+        if (! $event->isSegment() && $kind !== DeductionKind::Fixed) {
+            throw InvalidDeductionReportException::kindNeedsSegment();
+        }
+
+        if ($kind === DeductionKind::PerJudge && ! $event->isJudged) {
+            throw InvalidDeductionReportException::perJudgeNeedsJudges();
+        }
     }
 
     private function text(string $value, string $field, int $minimum, int $maximum, string $forbidden): string

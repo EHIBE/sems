@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders\Demo;
 
+use App\Features\Events\Support\SegmentRules;
 use App\Features\Settings\Actions\UpdateSettingAction;
 use App\Features\Settings\DTOs\UpdateSettingData;
 use App\Features\Standings\Actions\SaveAwardAction;
@@ -37,8 +38,15 @@ final readonly class DemoRunner
 
     private function seedAwards(DemoWorld $world, DemoCast $cast): void
     {
-        foreach (DemoScenario::AWARDS as [$event, $title, $pointsTenths]) {
-            $this->saveAward->execute($cast->organizer, new AwardData($world->editionId, $world->event($event)->eventId, $title, $pointsTenths));
+        foreach (DemoScenario::AWARDS as [$event, $title, $pointsTenths, $placePoints, $segments]) {
+            $weights = [];
+
+            foreach ($segments as $label => $weight) {
+                $weights[$world->event($event.SegmentRules::NAME_SEPARATOR.$label)->eventId] = $weight;
+            }
+
+            $eventId = $event === null ? null : $world->event($event)->eventId;
+            $this->saveAward->execute($cast->organizer, new AwardData($world->editionId, $eventId, $title, $pointsTenths, $placePoints, $weights));
         }
     }
 

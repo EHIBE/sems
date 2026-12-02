@@ -32,6 +32,7 @@ enum AuditAction: string
     case JudgeAssigned = 'judge.assigned';
     case JudgeAssignmentRemoved = 'judge.assignment_removed';
     case JudgeScoresEnteredByTabulator = 'judge.scores_entered_by_coa';
+    case SegmentScoresEntered = 'segment.scores_entered_by_coa';
     case JudgePinReset = 'judge.pin_reset';
     case JudgeLockout = 'judge.lockout';
     case JudgeUnlockRequested = 'judge.unlock_requested';
@@ -52,6 +53,7 @@ enum AuditAction: string
     case EventRescheduled = 'event.rescheduled';
     case PointsTableUpdated = 'points_table.updated';
     case RoundUpdated = 'round.updated';
+    case TiebreakerOpened = 'tiebreaker.opened';
     case BracketGenerated = 'bracket.generated';
     case BracketTeamsSwapped = 'bracket.teams_swapped';
     case SettingsUpdated = 'settings.updated';

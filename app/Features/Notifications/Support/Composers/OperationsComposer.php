@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Notifications\Support\Composers;
 
+use App\Features\Editions\Support\WeightFormat;
 use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\Events\ScheduleChanged;
 use App\Features\Events\Support\PointsFormat;
@@ -59,7 +60,8 @@ final readonly class OperationsComposer
             }
         }
 
-        $summary = "Deduction report for {$team} in {$context->eventLabel()}: ".PointsFormat::toDecimal($event->pointsTenths)." points, {$event->guidelineArticle}.";
+        $amount = $event->percentHundredths === null ? PointsFormat::toDecimal($event->pointsTenths).' points' : WeightFormat::toDecimal($event->percentHundredths).' % of the segment score';
+        $summary = "Deduction report for {$team} in {$context->eventLabel()}: {$amount}, {$event->guidelineArticle}.";
 
         return $this->plans->staff($context, NotificationType::DeductionReported, [RecipientGroup::Tabulator], $summary, new LinkTarget(null, $event->eventId, null, $event->deductionReportId));
     }

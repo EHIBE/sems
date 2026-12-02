@@ -23,6 +23,7 @@ trait AwardTableTrait
             TextColumn::make('event_id')
                 ->label('Event')
                 ->formatStateUsing(fn (int $state): string => $eventNames[$state] ?? 'Event '.$state)
+                ->placeholder('Whole edition')
                 ->sortable(),
             TextColumn::make('title')
                 ->label('Title')

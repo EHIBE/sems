@@ -15,6 +15,7 @@ use App\Features\Standings\Models\Award;
 use App\Features\Standings\Models\AwardWinner;
 use App\Features\Standings\Models\Deduction;
 use App\Features\Standings\Models\Deliberation;
+use App\Features\Standings\Support\AwardPlaces;
 
 final readonly class EloquentDeliberationQuery implements DeliberationQuery
 {
@@ -66,16 +67,16 @@ final readonly class EloquentDeliberationQuery implements DeliberationQuery
         return array_values(AwardWinner::query()
             ->whereIn('award_id', Award::query()->select('id')->where('edition_id', $editionId)->whereNull('archived_at'))
             ->whereNull('removed_at')
-            ->with('award:id,title,event_id,points_tenths')
+            ->with(['award:id,title,event_id,points_tenths', 'award.places:id,award_id,place,points_tenths'])
             ->orderByDesc('awarded_on')
             ->orderByDesc('id')
-            ->get(['id', 'award_id', 'team_id', 'winner_names', 'awarded_on'])
+            ->get(['id', 'award_id', 'team_id', 'place', 'winner_names', 'awarded_on'])
             ->map(static fn (AwardWinner $winner): AwardeeData => new AwardeeData(
-                awardTitle: $winner->award->title,
-                eventName: $eventNames[$winner->award->event_id] ?? '',
+                awardTitle: $winner->award->placeCount() > 1 ? $winner->award->title.' - '.AwardPlaces::ordinal($winner->place).' place' : $winner->award->title,
+                eventName: $winner->award->event_id === null ? '' : ($eventNames[$winner->award->event_id] ?? ''),
                 teamId: $winner->team_id,
                 winnerNames: $winner->names(),
-                pointsTenths: $winner->award->points_tenths,
+                pointsTenths: $winner->award->pointsForPlace($winner->place) ?? 0,
                 awardedOn: $winner->awarded_on->toDateString(),
             ))
             ->all());

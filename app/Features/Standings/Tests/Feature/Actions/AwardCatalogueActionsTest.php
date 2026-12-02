@@ -86,13 +86,14 @@ it('refuses an invalid award input', function (string $title, int $tenths, int $
     'event of no edition' => ['Best Debater', 750, 999, 'not an event of this edition'],
 ]);
 
-it('refuses a second open award with the same folded title in one event', function (): void {
+it('refuses a second open award with the same folded title anywhere in the edition', function (): void {
     $world = StandingsWorld::forDeliberation();
-    saveAward($world);
+    $first = saveAward($world);
 
-    expect(fn (): Award => saveAward($world, ' best DEBATER '))->toThrow(InvalidAwardException::class, 'already has an award named best DEBATER');
+    expect(fn (): Award => saveAward($world, ' best DEBATER '))->toThrow(InvalidAwardException::class, 'already has an award named best DEBATER')
+        ->and(fn (): Award => saveAward($world, 'Best Debater', 750, StandingsWorld::BASKETBALL))->toThrow(InvalidAwardException::class, 'already has an award named Best Debater');
 
-    expect(saveAward($world, 'Best Debater', 750, StandingsWorld::BASKETBALL)->id)->toBeInt();
+    expect(saveAward($world, 'Best Debater', 900, StandingsWorld::CHESS, $first->id)->points_tenths)->toBe(900);
 });
 
 it('lets only the organizer manage awards and writes auth denied for everyone else', function (Role $role): void {
@@ -160,3 +161,26 @@ it('rolls the award back when its audit row fails', function (): void {
 
     assertDatabaseCount('awards', 0);
 });
+
+it('saves an award of the whole edition and the extra places with their points', function (): void {
+    $world = StandingsWorld::forDeliberation();
+
+    $award = resolve(SaveAwardAction::class)->execute(Users::actor(Role::Organizer), new AwardData($world->editionId, null, 'Hiyas Special Award', 2500, [2250, 2000, 1750]));
+
+    expect($award->event_id)->toBeNull()
+        ->and($award->active_key)->toBe('edition '.$world->editionId.'|hiyas special award')
+        ->and($award->places->pluck('points_tenths', 'place')->all())->toBe([2 => 2250, 3 => 2000, 4 => 1750])
+        ->and(AuditLogReader::all('award.created')[0]['after'])->toMatchArray(['event_id' => null, 'place_points_tenths' => [2250, 2000, 1750]]);
+});
+
+it('refuses places whose points rise or that go past five places', function (int ...$places): void {
+    $world = StandingsWorld::forDeliberation();
+
+    expect(fn (): Award => resolve(SaveAwardAction::class)->execute(Users::actor(Role::Organizer), new AwardData($world->editionId, StandingsWorld::CHESS, 'Best Advocacy', 2500, array_values($places))))
+        ->toThrow(InvalidAwardException::class, 'from 1 to 5 places');
+
+    assertDatabaseCount('awards', 0);
+})->with([
+    'a lower place with more points' => [2250, 2300],
+    'more than five places' => [2400, 2300, 2200, 2100, 2000],
+]);

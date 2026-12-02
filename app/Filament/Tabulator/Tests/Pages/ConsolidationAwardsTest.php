@@ -145,3 +145,27 @@ it('ignores a forged assign call from a staff role that can only view the board'
 
     expect(AwardWinner::query()->count())->toBe(0);
 })->with([Role::Admin, Role::Organizer, Role::Publication]);
+
+it('confirms the places of a ranked award one at a time and offers only the open places', function (): void {
+    [$world, $debater] = boardWithAwards();
+    $debater->places()->create(['place' => 2, 'points_tenths' => 500]);
+    $panel = resolve(DeliberationPanel::class);
+
+    expect($panel->placeChoices($world->editionId, $debater->id))->toBe([1 => '1st place, 75.0 points', 2 => '2nd place, 50.0 points']);
+
+    Livewire::test(ConsolidationPage::class)
+        ->callAction('assignAwardWinner', ['award_id' => $debater->id, 'place' => 2, 'team_id' => Scene::SHS, 'winner_kind' => 'team'])
+        ->assertHasNoActionErrors();
+
+    expect(AwardWinner::query()->sole()->place)->toBe(2)
+        ->and($panel->placeChoices($world->editionId, $debater->id))->toBe([1 => '1st place, 75.0 points'])
+        ->and($panel->awardChoices($world->editionId, withoutWinnerOnly: true))->toHaveKey($debater->id);
+});
+
+it('offers every team of the edition for an award of the whole edition', function (): void {
+    [$world] = boardWithAwards();
+    $float = AwardFactory::new()->titled('Best Float')->tenths(1500)->createOne(['edition_id' => $world->editionId, 'event_id' => null]);
+
+    expect(array_keys(resolve(DeliberationPanel::class)->eligibleTeams($world->editionId, $float->id)))->toEqualCanonicalizing(array_keys(Scene::teams()))
+        ->and(resolve(DeliberationPanel::class)->awardChoices($world->editionId)[$float->id])->toStartWith('Whole edition: Best Float');
+});

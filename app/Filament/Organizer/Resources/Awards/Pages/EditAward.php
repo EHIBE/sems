@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Filament\Organizer\Resources\Awards\Pages;
 
+use App\Features\Editions\Support\WeightFormat;
 use App\Features\Events\Support\PointsFormat;
 use App\Features\Standings\Actions\SaveAwardAction;
 use App\Features\Standings\Models\Award;
+use App\Features\Standings\Models\AwardPlace;
+use App\Features\Standings\Models\AwardSegment;
 use App\Filament\Components\Concerns\HaltsOnProblem;
 use App\Filament\Components\Concerns\PanelActor;
 use App\Filament\Components\Forms\AwardFormData;
@@ -48,7 +51,10 @@ final class EditAward extends EditRecord
      */
     protected function mutateFormDataBeforeFill(array $data): array
     {
-        $data['points'] = PointsFormat::toDecimal($this->getRecord()->points_tenths);
+        $record = $this->getRecord();
+        $data['points'] = PointsFormat::toDecimal($record->points_tenths);
+        $data['places'] = array_values($record->places->map(static fn (AwardPlace $place): array => ['points' => PointsFormat::toDecimal($place->points_tenths)])->all());
+        $data['segments'] = array_values($record->segments->map(static fn (AwardSegment $segment): array => ['event_id' => $segment->event_id, 'weight' => WeightFormat::toDecimal($segment->weight_hundredths)])->all());
 
         return $data;
     }

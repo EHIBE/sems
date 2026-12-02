@@ -14,7 +14,7 @@ final readonly class RoundEntries
     public function __construct(private EventCatalog $events) {}
 
     /**
-     * @return list<RoundEntryData> Every entry of the event in the performance order of the round, the entries the order does not name last by id
+     * @return list<RoundEntryData> Every entry of the event in the performance order of the round, the entries the order does not name last by id. A tiebreaker round has only the entries it names
      */
     public function of(RoundData $round): array
     {
@@ -34,7 +34,9 @@ final readonly class RoundEntries
             }
         }
 
-        $ordered += $entries;
+        if (! $round->isTiebreaker) {
+            $ordered += $entries;
+        }
 
         return $this->numbered($ordered);
     }

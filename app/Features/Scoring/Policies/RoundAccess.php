@@ -21,6 +21,8 @@ final readonly class RoundAccess
 
     public const string OFFICIAL_VERSION_ABILITY = 'scoring.set_official_round_version';
 
+    public const string TIEBREAKER_ABILITY = 'scoring.add_tiebreaker_round';
+
     public function __construct(private AuditRecorder $audit) {}
 
     public function canRead(ActorData $actor): bool
@@ -41,6 +43,28 @@ final readonly class RoundAccess
     public function canSetOfficialVersion(ActorData $actor): bool
     {
         return $actor->kind === ActorKind::System || $actor->hasRole(Role::Tabulator);
+    }
+
+    public function canAddTiebreaker(ActorData $actor): bool
+    {
+        return $actor->hasRole(Role::Tabulator);
+    }
+
+    public function authorizeTiebreaker(ActorData $actor, int $eventId): void
+    {
+        if ($this->canAddTiebreaker($actor)) {
+            return;
+        }
+
+        $this->audit->execute(new AuditEntryData(
+            action: AuditAction::AuthDenied,
+            actor: $actor,
+            subject: AuditSubject::Event,
+            subjectId: $eventId,
+            reason: self::TIEBREAKER_ABILITY,
+        ));
+
+        throw ForbiddenException::forTiebreaker();
     }
 
     public function authorizeManagement(ActorData $actor, ?int $roundId): void

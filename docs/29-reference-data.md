@@ -6,7 +6,7 @@
 | Answers | Which teams (the NDDU departments), categories, venues and branding are seeded. What the two reference schedules contain. How many scoreable events there are and on what basis. Which problems the source schedules have |
 | Owns IDs | Data quality issues `DQ-F1` to `DQ-F10`, `DQ-S1` to `DQ-S10` |
 | Related | [07-data-model.md](07-data-model.md), [21-delivery-plan.md](21-delivery-plan.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [27-open-items.md](27-open-items.md) |
-| Status | Rebuilt in TB-2 from the two PDFs in `docs/reference/`, which are the source. The 2026 event list is not known (OI-49). Updated 2026-11-01 in SEMS-17 with the demo schedule, and 2026-11-09 in SEMS-33 with the role values, teams and the branding seed, and 2026-11-12 in SEMS-44 with the organizer and tabulator descriptions, and 2026-11-12 in SEMS-45 with the schedule page note, and 2026-11-15 in SEMS-51 with the deductions note, and 2026-11-18 in SEMS-52 with the additions note, and 2026-11-28 in SEMS-67 with the demo match rounds (D133), and 2026-11-30 in SEMS-70 with the three demo brackets and the new totals (D148). History in [30-change-log.md](30-change-log.md) sections M, R, W, AM and AP |
+| Status | Rebuilt in TB-2 from the two PDFs in `docs/reference/`, which are the source. The 2026 event list is not known (OI-49). Updated 2026-11-01 in SEMS-17 with the demo schedule, and 2026-11-09 in SEMS-33 with the role values, teams and the branding seed, and 2026-11-12 in SEMS-44 with the organizer and tabulator descriptions, and 2026-11-12 in SEMS-45 with the schedule page note, and 2026-11-15 in SEMS-51 with the deductions note, and 2026-11-18 in SEMS-52 with the additions note, and 2026-11-28 in SEMS-67 with the demo match rounds (D133), and 2026-11-30 in SEMS-70 with the three demo brackets and the new totals (D148), and 2026-12-02 in SEMS-77 with the Hiyas 2026 guideline values and the Quiz Bowl clincher (D183 to D190). History in [30-change-log.md](30-change-log.md) sections M, R, W, AM, AP and AT |
 
 ## Seed data
 
@@ -128,9 +128,38 @@ Read from the COA University Week 2026 consolidation workbook in `docs/coa-excel
 | Academic | 1000, 875, 750, 625 | 500, 425, 350, 275 | Best Debater, Best Speaker, Best Anchor, Best Field Reporter, Best Thumbnail: 75 each |
 | Socio-cultural | 1000, 875, 750, 625, 500 | none | Best Float 150, Pabibo 150 |
 | Sports | 1000, 900, 800, 750 | 500, 400, 300, 250 | Pickleball faculty: 1000 to every college |
-| Hiyas | Ginoo and Binibini 2500, 2350, 2175, 1975 | Best in Talent and Close-door Interview 325, 275, 225, 175 | Special awards 250, 225, 200, 175 Since SEMS-71 only the crown points count; the segment award points stay manual additions (D159, OI-244) |
+| Hiyas | Ginoo and Binibini 2500, 2350, 2175, 1975 | Best in Talent and Close-door Interview 325, 275, 225, 175 | Special awards 250, 225, 200, 175 Since SEMS-71 only the crown points count; the segment award points stay manual additions (D159, OI-244). Since SEMS-77 these are award places (D189), and a Best in award can suggest them from its segments (D190) |
 
 Still added by hand in the workbook and not in SEMS: attendance per major event (OI-166, NG3). Bonus points and WOW cleanliness are no longer by hand: since SEMS-52 COA records each as an addition, typing the points SSG decided, and SEMS never presets them (D87 to D92, OI-164 closed). SEMS seeds no addition. Deductions are no longer by hand only: since SEMS-51 COA records each one in SEMS per team and event during the final deliberation, and a category total is the sum of its events (D79, D80, OI-165 closed). The workbook also lists deductions with no event; COA records such a deduction against the event it relates to (OI-186). SEMS seeds no deduction. The workbook carries four teams (BC, CEAT, CEAS, CHS), while SEMS seeds five.
+
+## Hiyas 2026 guideline values (reference only)
+
+Read from the Hiyas 2026 guideline in SEMS-77. **Not seeded and not an SEMS default:** SSG files each deduction as a deduction report and types each award's points. Where the guideline contradicts itself the open item is named.
+
+Segment deductions (guideline IV.6 and M), filed on a segment (D184, D185, [09-scoring-rules.md](09-scoring-rules.md) "Deductions"):
+
+| Violation | Sanction | Kind in SEMS |
+|---|---|---|
+| Absent from a practice, the pictorial, the parade or Hiyas on the Go | 5 percent of the Hiyas on the Go score | Percent, on Hiyas on the Go |
+| Tardy at any of the activities in M | 2 percent of the Hiyas on the Go score | Percent, on Hiyas on the Go |
+| Missed fitting of attires | 2 percent per day | Percent, the days times 2 in one report (2 days = 4) |
+| Late advocacy entries and outputs | 5 percent per day | Percent, the days times 5 in one report |
+| More than two back-up performers (Talent) | 5 points per judge | Points per judge, on Talent |
+| Talent overtime | IV.7: 3 points per 15 seconds; M: 5 points per minute | Fixed points, as SSG enters. **The guideline conflicts (OI-275)** |
+| Absent from the lectures or the closed-door interview, late arrival on pageant night, outside-made creative pants, advocacy entries past the one-day extension | NO SCORE or NO POINTS for the competition | No deduction: the score is entered as 0 |
+
+Awards and points (guideline N and the COA workbook):
+
+| Item | Value |
+|---|---|
+| Crown ranking points, Ginoo and Binibini | Winner 2500, first 2350, second 2175, third 1975, fourth 1750 (the guideline's five places; the COA workbook lists the first four) |
+| Hiyas special awards | Places 1 to 4: 250, 225, 200, 175 (award places, D189) |
+| Best Advocacy mix | Advocacy Campaign Video 20, advocacy campaign interview 20, Advocacy Campaign Speech 60 (a Best in award, D190). The 2026 template has no advocacy campaign interview segment, so SSG links the Closed-Door Interview or adds a segment (**OI-278**) |
+| Crown tie (VII.7) | Another set of questions from the judges for the tied candidates; the higher score wins. SEMS opens a tiebreaker round on the Final Q and A with the same judges and criteria (D187) |
+
+Other guideline points SEMS follows as written: the 2026 template prefills Hiyas on the Go as not judged, and COA enters its scores from the tally sheet (D183). The pre-pageant percentages of IX do not match VI.A (**OI-276**), and VII.3 averages only the top five while VII.1 lets every candidate answer (**OI-277**).
+
+Quiz Bowl clincher (Academic guideline, rules 12 to 14): 40 questions and 16 reserve questions for a tie. A tie in any of the top three ranks goes to a sudden-death clincher; the tied teams' points reset to 0 and the first team to gain the lead wins. No code (D188): the volunteer enters the 40-question totals and the ranks after the clincher, and the remarks name the clincher.
 
 ## Sample event import (CSV)
 

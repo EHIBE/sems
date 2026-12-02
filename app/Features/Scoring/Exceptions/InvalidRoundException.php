@@ -40,6 +40,26 @@ final class InvalidRoundException extends ProblemException
         return new self('The kind of a round cannot change once its event has results.', ['field' => 'kind', 'round_id' => $roundId]);
     }
 
+    public static function tiebreakerNeedsJudges(): self
+    {
+        return new self('A tiebreaker round needs a judged event, so its judges can score it.', ['field' => 'event_id']);
+    }
+
+    public static function tiebreakerEntries(): self
+    {
+        return new self('A tiebreaker round needs two or more different entries of its event.', ['field' => 'entry_order']);
+    }
+
+    public static function tiebreakerPending(): self
+    {
+        return new self('A tiebreaker round of this event is still waiting for its approved result. Finish it first.', ['field' => 'round']);
+    }
+
+    public static function tiebreakerLocked(int $roundId): self
+    {
+        return new self('A tiebreaker round keeps its tied entries. COA opens a new one when needed.', ['field' => 'round', 'round_id' => $roundId]);
+    }
+
     public static function nameRequired(): self
     {
         return new self('The round needs a name.', ['field' => 'name']);

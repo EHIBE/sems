@@ -22,6 +22,7 @@ use App\Shared\Media\PhotoStore;
 use App\Shared\Media\PhotoTooLargeException;
 use App\Shared\Media\UnsupportedPhotoException;
 use Illuminate\Support\Facades\Storage;
+use Tests\Support\CanonicalJson;
 
 /**
  * @param  int<1, max>  $width
@@ -100,7 +101,7 @@ it('creates an image slide at the end of the order with a random name on the pri
 
     expect($rows)->toHaveCount(1)
         ->and($rows[0])->toMatchArray(['subject_type' => 'slide', 'subject_id' => $slide->id, 'before' => null])
-        ->and($rows[0]['after'])->toBe(['kind' => 'image', 'image_alt' => 'Campus bookstore advertisement', 'duration_seconds' => 12, 'position' => 6, 'is_active' => true, 'image_replaced' => false]);
+        ->and(CanonicalJson::of($rows[0]['after']))->toBe(CanonicalJson::of(['kind' => 'image', 'image_alt' => 'Campus bookstore advertisement', 'duration_seconds' => 12, 'position' => 6, 'is_active' => true, 'image_replaced' => false]));
 });
 
 it('replaces the image and removes the old file only after the update commits', function (): void {

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Features\Judging\Actions;
 
 use App\Features\Events\Contracts\EventCatalog;
-use App\Features\Events\DTOs\EntryData;
 use App\Features\Events\DTOs\EventData;
 use App\Features\Judging\Actions\Engines\TabulateAverage;
 use App\Features\Judging\Actions\Engines\TabulateRankSum;
@@ -22,6 +21,7 @@ use App\Features\Judging\Models\Tabulation;
 use App\Features\Judging\Policies\JudgingAccess;
 use App\Features\Judging\Support\JudgingAuthorizer;
 use App\Features\Judging\Support\LoadedTabulation;
+use App\Features\Judging\Support\RoundEntries;
 use App\Features\Judging\Support\RoundProgress;
 use App\Features\Judging\Support\SetupReader;
 use App\Features\Judging\Support\TabulationInputs;
@@ -44,6 +44,7 @@ use Illuminate\Database\ConnectionInterface;
 final readonly class TabulateRoundAction
 {
     public function __construct(
+        private RoundEntries $roundEntries,
         private JudgingAuthorizer $authorizer,
         private RoundCatalog $rounds,
         private EventCatalog $events,
@@ -91,7 +92,7 @@ final readonly class TabulateRoundAction
             return $this->blocked($event, $round, $refusal);
         }
 
-        $entryIds = array_values(array_map(static fn (EntryData $entry): int => $entry->id, $this->events->entries($event->id)));
+        $entryIds = $this->roundEntries->idsOf($round);
         $loaded = $this->inputs->load($setup, $setup->method, $round->id, $entryIds, $snapshot);
         $isFinalRanking = $this->scopes->resultRoundId($event, $round) === null;
         $existing = Tabulation::query()->where('round_id', $round->id)->where('inputs_hash', $loaded->inputsHash)->first();

@@ -10,21 +10,36 @@ use App\Features\Events\DTOs\EventData;
 use App\Features\Judging\DTOs\RoundProgressRow;
 use App\Features\Judging\Support\FixedPoint;
 use App\Features\Judging\Support\ProgressBoard;
+use App\Features\Scoring\DTOs\RoundData;
+use App\Features\Standings\Support\AwardPlaces;
+use App\Features\Standings\Support\PointsText;
 use App\Features\Submissions\Contracts\ResultVersions;
 use App\Features\Submissions\DTOs\ResultVersionData;
+use App\Features\Submissions\Enums\VersionState;
 use App\Features\Verification\Actions\Engines\ComputePageantRanking;
+use App\Features\Verification\Actions\OpenTiebreakerAction;
+use App\Features\Verification\DTOs\OpenTiebreakerData;
 use App\Features\Verification\DTOs\PageantPlacementData;
 use App\Features\Verification\DTOs\PageantScoresData;
 use App\Features\Verification\DTOs\PageantSegmentScoresData;
 use App\Features\Verification\DTOs\PageantSegmentStateData;
+use App\Features\Verification\Support\AwardSuggestions;
 use App\Features\Verification\Support\PageantScores;
+use App\Features\Verification\Support\ScoreText;
 use App\Filament\Components\Concerns\PanelAccess;
+use App\Filament\Components\Concerns\PanelActor;
+use App\Filament\Components\Forms\FormValues;
+use App\Filament\Components\Notification\ActionFeedback;
 use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Filament\Components\Support\DisplayTimezone;
+use App\Shared\Core\Problems\ProblemException;
 use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Forms\Components\Select;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Callout;
 use Filament\Schemas\Components\Component;
@@ -66,6 +81,8 @@ final class PageantMonitorPage extends Page
 
     private ProgressBoard $judging;
 
+    private AwardSuggestions $suggestions;
+
     /**
      * @var array<int, EventData>|null
      */
@@ -73,19 +90,23 @@ final class PageantMonitorPage extends Page
 
     private ?PageantScoresData $scoresLoaded = null;
 
+    private ?PageantScoresData $officialLoaded = null;
+
     public static function canAccess(): bool
     {
         return PanelAccess::allows('review');
     }
 
-    public function boot(EventCatalog $events, PageantScores $scores, ResultVersions $versions, ProgressBoard $judging): void
+    public function boot(EventCatalog $events, PageantScores $scores, ResultVersions $versions, ProgressBoard $judging, AwardSuggestions $suggestions): void
     {
+        $this->suggestions = $suggestions;
         $this->events = $events;
         $this->scores = $scores;
         $this->versions = $versions;
         $this->judging = $judging;
         $this->pageantsLoaded = null;
         $this->scoresLoaded = null;
+        $this->officialLoaded = null;
     }
 
     public function mount(): void
@@ -98,12 +119,63 @@ final class PageantMonitorPage extends Page
     public function updatedPageant(): void
     {
         $this->scoresLoaded = null;
+        $this->officialLoaded = null;
         $this->pageant = (string) $this->selected()?->id;
     }
 
     public function getSubheading(): string
     {
         return 'The newest result of every segment, approved or not, with the judges and a provisional crown order. It refreshes every 5 seconds. SSG and TVP see approved results only.';
+    }
+
+    /**
+     * @return array<int, Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('openTiebreaker')
+                ->label('Open tiebreaker')
+                ->icon(Heroicon::OutlinedScale)
+                ->color('warning')
+                ->visible(fn (): bool => PanelAccess::allows('openTiebreaker') && $this->tieOptions() !== [])
+                ->modalHeading('Open a tiebreaker round')
+                ->modalDescription('The judges of the chosen segment score only the tied candidates on the same criteria. Its approved result orders them among themselves. Every total and every other place stays the same.')
+                ->modalSubmitActionLabel('Open tiebreaker')
+                ->schema(fn (): array => [
+                    Select::make('tie')
+                        ->label('Tie in the crown')
+                        ->options($this->tieOptions())
+                        ->default(array_key_first($this->tieOptions()))
+                        ->required()
+                        ->native(false),
+                    Select::make('segment_id')
+                        ->label('Scored in')
+                        ->options($this->judgedSegmentOptions())
+                        ->default(array_key_first($this->judgedSegmentOptions()))
+                        ->helperText('The guideline breaks a crown tie with another set of questions, so choose the Final Q and A.')
+                        ->required()
+                        ->native(false),
+                ])
+                ->action(function (array $data, OpenTiebreakerAction $open): void {
+                    $pageant = $this->selected() ?? abort(404);
+
+                    try {
+                        $round = $open->execute(PanelActor::current(), new OpenTiebreakerData(
+                            $pageant->id,
+                            FormValues::integer($data['segment_id'] ?? null),
+                            array_map(intval(...), explode(',', FormValues::text($data['tie'] ?? null))),
+                        ));
+                    } catch (ProblemException $problemException) {
+                        ActionFeedback::halt($problemException);
+                    }
+
+                    $this->scoresLoaded = null;
+                    $this->officialLoaded = null;
+
+                    Notification::make()->success()->title($round->name.' opened')->body('The judges of the segment can score it now.')->send();
+                }),
+        ];
     }
 
     public function content(Schema $schema): Schema
@@ -151,7 +223,7 @@ final class PageantMonitorPage extends Page
             ];
         }
 
-        return [...$this->facts($scores), $this->segmentBoard($scores), $this->crownTable($scores)];
+        return [...$this->facts($scores), $this->segmentBoard($scores), $this->crownTable($scores), ...$this->tiebreakerSection($scores), ...$this->awardSection($scores)];
     }
 
     /**
@@ -202,11 +274,15 @@ final class PageantMonitorPage extends Page
      */
     private function crownStatus(EventData $pageant): array
     {
+        $newest = $this->versions->latestPerScope($pageant->id)[0] ?? null;
+
+        if ($newest instanceof ResultVersionData && $newest->state === VersionState::Reopened) {
+            return ['Reopened, waiting for COA', 'warning', Heroicon::OutlinedLockOpen, ReviewPage::getUrl(['version' => $newest->id])];
+        }
+
         if ($pageant->officialVersionId !== null) {
             return ['Approved', 'success', Heroicon::OutlinedCheckBadge, null];
         }
-
-        $newest = $this->versions->latestPerScope($pageant->id)[0] ?? null;
 
         if ($newest instanceof ResultVersionData && $newest->state->isAwaitingReview()) {
             return ['Ready for COA review', 'warning', Heroicon::OutlinedMagnifyingGlass, ReviewPage::getUrl(['version' => $newest->id])];
@@ -384,6 +460,159 @@ final class PageantMonitorPage extends Page
         }
 
         return $rounds;
+    }
+
+    /**
+     * @return list<Component>
+     */
+    private function tiebreakerSection(PageantScoresData $scores): array
+    {
+        if ($scores->tiebreakers === []) {
+            return [];
+        }
+
+        $segments = [];
+
+        foreach ($scores->segments as $state) {
+            $segments[$state->segment->id] = $this->shortName($scores->pageant, $state->segment);
+        }
+
+        $rows = array_map(static fn (RoundData $round): array => [
+            'round' => $round->name,
+            'segment' => $segments[$round->eventId] ?? '-',
+            'entries' => count($round->entryOrder).' candidates',
+            'status' => $round->officialVersionId === null ? 'Waiting for the judges and COA' : 'Approved, applied to the crown',
+        ], $scores->tiebreakers);
+
+        return [
+            Section::make('Tiebreakers')
+                ->description('An approved tiebreaker orders only its tied candidates. Totals never change.')
+                ->icon(Heroicon::OutlinedScale)
+                ->schema([
+                    RepeatableEntry::make('tiebreakers')
+                        ->hiddenLabel()
+                        ->state($rows)
+                        ->table([TableColumn::make('Round'), TableColumn::make('Segment'), TableColumn::make('Tied'), TableColumn::make('Status')])
+                        ->schema([
+                            TextEntry::make('round')->hiddenLabel()->weight(FontWeight::SemiBold),
+                            TextEntry::make('segment')->hiddenLabel(),
+                            TextEntry::make('entries')->hiddenLabel(),
+                            TextEntry::make('status')->hiddenLabel()->badge(),
+                        ]),
+                ]),
+        ];
+    }
+
+    /**
+     * @return list<Component>
+     */
+    private function awardSection(PageantScoresData $scores): array
+    {
+        $sets = $this->suggestions->forPageant($scores->pageant);
+
+        if ($sets === []) {
+            return [];
+        }
+
+        $codes = [];
+
+        foreach ($scores->entries as $entry) {
+            $codes[$entry->id] = $entry->teamCode.($entry->label === null ? '' : ' '.$entry->label);
+        }
+
+        $sections = [];
+
+        foreach ($sets as $set) {
+            $rows = [];
+            $scoreOf = [];
+
+            foreach ($set->suggestions as $suggestion) {
+                $scoreOf[$suggestion->entryId] = $suggestion->scoreThousandths;
+            }
+
+            foreach ($set->award->pointsByPlace as $index => $points) {
+                $place = $index + 1;
+                $entries = $set->entriesAt($place);
+                $rows[] = [
+                    'place' => AwardPlaces::ordinal($place).' place, '.PointsText::fromTenths($points).' points',
+                    'suggested' => $entries === [] ? null : implode(', ', array_map(static fn (int $id): string => $codes[$id] ?? (string) $id, $entries)).(count($entries) > 1 ? ' (tied, COA picks)' : ''),
+                    'score' => $entries === [] ? null : ScoreText::fromThousandths($scoreOf[$entries[0]] ?? 0),
+                    'confirmed' => isset($set->award->placedTeams[$place]) ? 'Confirmed' : null,
+                ];
+            }
+
+            $sections[] = Section::make($set->award->title)
+                ->description($set->isReady() ? 'Suggested from the approved segment scores after deductions. COA confirms each place in the final deliberation.' : 'Waiting for every linked segment to have an approved score.')
+                ->icon(Heroicon::OutlinedTrophy)
+                ->collapsible()
+                ->schema([
+                    RepeatableEntry::make('award_'.$set->award->id)
+                        ->hiddenLabel()
+                        ->state($rows)
+                        ->table([TableColumn::make('Place'), TableColumn::make('Suggested'), TableColumn::make('Weighted score'), TableColumn::make('Status')])
+                        ->schema([
+                            TextEntry::make('place')->hiddenLabel()->weight(FontWeight::SemiBold),
+                            TextEntry::make('suggested')->hiddenLabel()->placeholder('-'),
+                            TextEntry::make('score')->hiddenLabel()->placeholder('-'),
+                            TextEntry::make('confirmed')->hiddenLabel()->badge()->color('success')->placeholder('Not confirmed'),
+                        ]),
+                ]);
+        }
+
+        return $sections;
+    }
+
+    /**
+     * @return array<string, string> Each tie of the crown built from approved segment scores, keyed by its entry ids
+     */
+    private function tieOptions(): array
+    {
+        $pageant = $this->selected();
+
+        if (! $pageant instanceof EventData) {
+            return [];
+        }
+
+        $official = $this->officialLoaded ??= $this->scores->official($pageant);
+        $places = [];
+        $labels = [];
+
+        foreach ($official->entries as $entry) {
+            $labels[$entry->id] = $entry->teamCode.($entry->label === null ? '' : ' '.$entry->label);
+        }
+
+        foreach ($official->placements as $placement) {
+            $places[$placement->entryId] = $placement->rank;
+        }
+
+        $options = [];
+
+        foreach ($official->ties() as $entryIds) {
+            $options[implode(',', $entryIds)] = 'Place '.($places[$entryIds[0]] ?? 0).': '.implode(', ', array_map(static fn (int $id): string => $labels[$id] ?? (string) $id, $entryIds));
+        }
+
+        return $options;
+    }
+
+    /**
+     * @return array<int, string> The judged segments, heaviest weight first
+     */
+    private function judgedSegmentOptions(): array
+    {
+        $scores = $this->pageantScores();
+        $options = [];
+
+        if (! $scores instanceof PageantScoresData) {
+            return $options;
+        }
+
+        foreach ($this->ordered($scores->segments) as $state) {
+            if ($state->segment->isJudged) {
+                $options[$state->segment->id] = $this->shortName($scores->pageant, $state->segment);
+            }
+        }
+
+        return $options;
     }
 
     /**

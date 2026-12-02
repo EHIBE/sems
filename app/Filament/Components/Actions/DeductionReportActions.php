@@ -12,9 +12,9 @@ use App\Features\Standings\DTOs\DeductionReportData;
 use App\Features\Standings\Enums\DeductionReportStatus;
 use App\Features\Standings\Enums\DeliberationStatus;
 use App\Features\Standings\Models\DeductionReport;
-use App\Features\Standings\Support\PointsText;
 use App\Filament\Components\Concerns\PanelActor;
 use App\Filament\Components\Notification\ActionFeedback;
+use App\Filament\Components\Queries\DeductionReportNames;
 use App\Filament\Components\Queries\DeliberationPanel;
 use App\Shared\Authorization\Actor;
 use App\Shared\Core\Problems\ProblemException;
@@ -36,8 +36,10 @@ final class DeductionReportActions
             ->visible(fn (DeductionReport $record): bool => self::canReview() && $record->status->isPending())
             ->requiresConfirmation()
             ->modalIcon(Heroicon::OutlinedCheckCircle)
-            ->modalHeading(fn (DeductionReport $record): string => 'Approve a deduction of '.PointsText::fromTenths($record->points_tenths).' points')
-            ->modalDescription(fn (DeductionReport $record, DeliberationPanel $panel): string => self::approveEffect($panel->of($record->edition_id)->status))
+            ->modalHeading(fn (DeductionReport $record): string => 'Approve a deduction of '.$record->amountText())
+            ->modalDescription(fn (DeductionReport $record, DeliberationPanel $panel, DeductionReportNames $names): string => $names->isSegment($record->event_id)
+                ? 'The segment score drops at once and the crown is rebuilt. If the final ranking of the pageant is approved, reopen it first.'
+                : self::approveEffect($panel->of($record->edition_id)->status))
             ->modalSubmitActionLabel('Approve')
             ->action(function (DeductionReport $record, ApproveDeductionReportAction $approve): void {
                 try {

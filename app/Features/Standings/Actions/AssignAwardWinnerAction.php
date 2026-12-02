@@ -12,6 +12,7 @@ use App\Features\Standings\Models\Award;
 use App\Features\Standings\Models\AwardWinner;
 use App\Features\Standings\Policies\StandingsAccess;
 use App\Features\Standings\Support\AdditionRules;
+use App\Features\Standings\Support\AwardPlaces;
 use App\Features\Standings\Support\AwardRules;
 use App\Features\Standings\Support\DeliberationRules;
 use App\Features\Standings\Support\StandingsAuthorizer;
@@ -59,8 +60,20 @@ final readonly class AssignAwardWinnerAction
         $deliberation = $this->rules->lockedDeliberation($data->editionId);
         $award = $this->rules->lockedOpenAward($data->editionId, $data->awardId);
 
-        if (AwardWinner::query()->where('award_id', $award->id)->whereNull('removed_at')->exists()) {
+        $points = $award->pointsForPlace($data->place);
+
+        if ($points === null) {
+            throw InvalidAwardException::placeNotOffered($award->title, $data->place);
+        }
+
+        $active = AwardWinner::query()->where('award_id', $award->id)->whereNull('removed_at')->get(['id', 'team_id', 'place']);
+
+        if ($active->contains('place', $data->place)) {
             throw InvalidAwardException::alreadyHasWinner($award->title);
+        }
+
+        if ($active->contains('team_id', $data->teamId)) {
+            throw InvalidAwardException::teamAlreadyPlaced($award->title);
         }
 
         $this->additions->assertTeams($actor, $data->editionId, [$data->teamId], $award->event_id);
@@ -70,8 +83,9 @@ final readonly class AssignAwardWinnerAction
         $winner = $this->rules->createWinner([
             'award_id' => $award->id,
             'team_id' => $data->teamId,
+            'place' => $data->place,
             'deliberation_id' => $deliberation->id,
-            'addition_id' => $this->addition($actor, $data, $award, $awardedOn),
+            'addition_id' => $this->addition($actor, $data, $award, $points, $awardedOn),
             'winner_names' => $winnerNames,
             'awarded_on' => $awardedOn,
             'recorded_by' => $recordedBy,
@@ -89,8 +103,9 @@ final readonly class AssignAwardWinnerAction
                 'event_id' => $award->event_id,
                 'team_id' => $data->teamId,
                 'winner_names' => $winnerNames,
-                'points_tenths' => $award->points_tenths,
+                'points_tenths' => $points,
                 'awarded_on' => $awardedOn,
+                ...($award->placeCount() > 1 ? ['place' => $data->place] : []),
             ],
             reason: $award->title,
         ));
@@ -98,19 +113,22 @@ final readonly class AssignAwardWinnerAction
         return $winner;
     }
 
-    private function addition(ActorData $actor, AwardWinnerData $data, Award $award, string $awardedOn): ?int
+    private function addition(ActorData $actor, AwardWinnerData $data, Award $award, int $points, string $awardedOn): ?int
     {
-        if ($award->points_tenths === 0) {
+        if ($points === 0) {
             return null;
         }
+
+        $isRanked = $award->placeCount() > 1;
 
         return $this->recordAddition->execute($actor, new AdditionData(
             editionId: $data->editionId,
             teamId: $data->teamId,
-            pointsTenths: $award->points_tenths,
-            title: $award->title,
+            pointsTenths: $points,
+            title: $isRanked ? $award->title.' - '.AwardPlaces::ordinal($data->place).' place' : $award->title,
             awardedOn: $awardedOn,
             eventId: $award->event_id,
+            place: $isRanked ? $data->place : null,
         ))->id;
     }
 }

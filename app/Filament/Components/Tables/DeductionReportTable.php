@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Components\Tables;
 
+use App\Features\Standings\Enums\DeductionKind;
 use App\Features\Standings\Enums\DeductionReportStatus;
 use App\Features\Standings\Models\DeductionReport;
 use App\Features\Standings\Support\PointsText;
@@ -40,7 +41,7 @@ final class DeductionReportTable
                     ->description(fn (DeductionReport $record): string => $names->event($record).($record->round_id === null ? '' : ', '.$names->round($record))),
                 TextColumn::make('points_tenths')
                     ->label('Points')
-                    ->formatStateUsing(fn (int $state): string => '-'.PointsText::fromTenths($state))
+                    ->state(fn (DeductionReport $record): string => $record->kind === DeductionKind::Fixed ? '-'.PointsText::fromTenths($record->points_tenths ?? 0) : '-'.$record->amountText())
                     ->color('danger')
                     ->weight(FontWeight::Medium)
                     ->sortable(),

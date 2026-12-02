@@ -161,3 +161,41 @@ it('lists the awards with a constant number of queries', function (): void {
 
     expect(count(DB::getQueryLog()))->toBe($few);
 });
+
+it('creates an award of the whole edition with more places', function (): void {
+    awardsPanelEdition();
+
+    Livewire::test(CreateAward::class)
+        ->fillForm(['event_id' => null, 'title' => 'Best Float', 'points' => '250', 'places' => [['points' => '225'], ['points' => '200'], ['points' => '175']]])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $award = Award::query()->sole();
+
+    expect($award->event_id)->toBeNull()
+        ->and($award->places->pluck('points_tenths', 'place')->all())->toBe([2 => 2250, 3 => 2000, 4 => 1750]);
+});
+
+it('creates a Best in award from weighted segments of a pageant and refuses weights that miss 100', function (): void {
+    [$editionId] = awardsPanelEdition();
+    $pageant = Event::factory()->forEdition($editionId)->pageant()->createOne(['name' => 'Hiyas: Binibini']);
+    $video = Event::factory()->segmentOf($pageant, '20.00')->createOne(['name' => 'Hiyas: Binibini, Advocacy Video']);
+    $speech = Event::factory()->segmentOf($pageant, '80.00')->createOne(['name' => 'Hiyas: Binibini, Advocacy Speech']);
+    $form = [
+        'event_id' => $pageant->id,
+        'title' => 'Best Advocacy (Binibini)',
+        'points' => '250',
+        'segments' => [['event_id' => $video->id, 'weight' => '40'], ['event_id' => $speech->id, 'weight' => '60']],
+    ];
+
+    Livewire::test(CreateAward::class)
+        ->fillForm([...$form, 'segments' => [['event_id' => $video->id, 'weight' => '40'], ['event_id' => $speech->id, 'weight' => '50']]])
+        ->call('create')
+        ->assertNotified();
+
+    expect(Award::query()->count())->toBe(0);
+
+    Livewire::test(CreateAward::class)->fillForm($form)->call('create')->assertHasNoFormErrors();
+
+    expect(Award::query()->sole()->segments->pluck('weight_hundredths', 'event_id')->all())->toBe([$video->id => 4000, $speech->id => 6000]);
+});

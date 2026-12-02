@@ -78,6 +78,10 @@ Staff and TVP can see how many points each department earned on each event day o
 
 A pageant segment follows the same path as any judged event, but its approved result stops there: it never reaches the standings or the public page. When every segment is approved, the system builds the pageant's final ranking from the weighted segment scores and sends it to COA, who approves it like any other. An event set to never release its result is approved and counted but never released.
 
+- **A segment that is not judged** (Hiyas on the Go) has no judges. COA types each candidate's score from 0 to 100 from the tally sheet with one photo of it, and that result goes through the same COA review.
+- **Segment deductions.** An approved SSG deduction on a segment (fixed points, points per judge or a percent of the segment score) lowers that segment score at once, so the crown is built from the lowered score. It never waits for the final deliberation. Once the crown is approved, COA must reopen it first; the system then rebuilds the crown for COA to approve again.
+- **A tie for the crown.** COA opens a tiebreaker round on a judged segment, usually the Final Q and A. The same judges score only the tied candidates. Its approved result orders only those candidates; every total and every other place stays the same.
+
 ## The states, for the curious
 
 ```mermaid
@@ -97,4 +101,4 @@ stateDiagram-v2
 
 The full state machine, with every rule and every transition, is in [11 Verification and audit](../11-verification-and-audit.md).
 
-Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T1 to T14), [09-scoring-rules.md](../09-scoring-rules.md) (D51, A17 to A19), [14-public-ranking.md](../14-public-ranking.md) (D29, D52, PUB rules), [10-judging-rules.md](../10-judging-rules.md), [12-realtime-and-offline-sync.md](../12-realtime-and-offline-sync.md), OI-14 (edit window, ASSUMED), D64, D79 to D96, D133 to D136, D151 to D153, PUB-09, D174, D175, D177, D179.
+Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T1 to T14), [09-scoring-rules.md](../09-scoring-rules.md) (D51, A17 to A19), [14-public-ranking.md](../14-public-ranking.md) (D29, D52, PUB rules), [10-judging-rules.md](../10-judging-rules.md), [12-realtime-and-offline-sync.md](../12-realtime-and-offline-sync.md), OI-14 (edit window, ASSUMED), D64, D79 to D96, D133 to D136, D151 to D153, PUB-09, D174, D175, D177, D179, D183 to D187.

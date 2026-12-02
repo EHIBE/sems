@@ -52,6 +52,10 @@ The full runbook, with every command, is [23 Event-day runbook](../23-runbook.md
 - COA keeps **Pageant monitor** open during Hiyas and checks that each segment's judges have locked.
 - The queue worker must run, or the crown waits after the last segment is approved (OI-258).
 - Reprint a judge's PIN card within 30 minutes with **Show credential**; after that, reset the PIN.
+- Hiyas on the Go is not judged: the COA desk keeps the signed tally sheet, types each candidate's score with **Enter scores** on the pageant's Segments table and attaches one clear photo of the sheet (JPEG or WebP, at most 1.5 MB).
+- SSG files segment deductions (absence, tardy, back-up performers, overtime) before COA approves the crown. After that COA must reopen the crown.
+- Coronation night: the Final Q and A judges stay seated until the crown is approved. If the crown shows a tie, COA uses **Open tiebreaker** on the Pageant monitor, the same judges score only the tied candidates, and COA approves that result.
+- SSG has set up each Best in award with its segments and places; COA confirms the places in the final deliberation.
 
 ## When something breaks
 
@@ -97,4 +101,4 @@ Before the event the level is set at the 20 November checkpoint. On the day, the
 - [ ] After the last event day: COA locks every scored event, then runs the final deliberation, approves or rejects every pending deduction report, assigns every award winner (**Assign award winner** on the consolidation board) and finalizes it with a note.
 - [ ] Next day: check every approved result is published and the final deliberation is finalized, then SSG closes the edition. The close is refused while the deliberation is in progress. The final snapshot carries the totals after deductions. Write the after-action notes, rotate the secrets (the Telegram bot token too), and hold the retrospective within a week.
 
-Sources: [23-runbook.md](../23-runbook.md) (CHK-01 to CHK-07, INC-01 to INC-12), [22-risks-and-contingencies.md](../22-risks-and-contingencies.md) (FB-0 to FB-3), [24-training-and-handover.md](../24-training-and-handover.md), [13-notifications.md](../13-notifications.md) (Telegram), OI-42, D64, D79 to D96, D117 to D119, D134, D152, D154, OI-250, FR-PUB-015, D174 to D179.
+Sources: [23-runbook.md](../23-runbook.md) (CHK-01 to CHK-07, INC-01 to INC-12), [22-risks-and-contingencies.md](../22-risks-and-contingencies.md) (FB-0 to FB-3), [24-training-and-handover.md](../24-training-and-handover.md), [13-notifications.md](../13-notifications.md) (Telegram), OI-42, D64, D79 to D96, D117 to D119, D134, D152, D154, OI-250, FR-PUB-015, D174 to D179, D183 to D187.

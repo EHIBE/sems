@@ -140,7 +140,15 @@ it('seeds one active Vivo Marista demo edition with the merged schedule, rounds,
     expect(DB::table('users')->where('username', 'like', 'demo.%')->where('role', 'volunteer')->count())->toBe(10);
     expect(DB::table('tie_break_rules')->orderBy('position')->pluck('rule_type')->all())->toBe(['total_points', 'manual']);
     expect(DB::table('awards')->join('events', 'events.id', '=', 'awards.event_id')->orderBy('awards.title')->get(['events.name', 'awards.title', 'awards.points_tenths'])->map(fn (object $award): array => (array) $award)->all())
-        ->toBe([['name' => 'Debate', 'title' => 'Best Debater', 'points_tenths' => 750], ['name' => 'Debate', 'title' => 'Best Speaker', 'points_tenths' => 0]]);
+        ->toBe([
+            ['name' => 'Hiyas ng NDDU: Binibini', 'title' => 'Best Advocacy (Binibini)', 'points_tenths' => 2500],
+            ['name' => 'Hiyas ng NDDU: Ginoo', 'title' => 'Best Advocacy (Ginoo)', 'points_tenths' => 2500],
+            ['name' => 'Debate', 'title' => 'Best Debater', 'points_tenths' => 750],
+            ['name' => 'Debate', 'title' => 'Best Speaker', 'points_tenths' => 0],
+        ]);
+    expect(DB::table('awards')->whereNull('event_id')->pluck('title')->all())->toBe(['Best Float']);
+    expect(DB::table('award_places')->count())->toBe(10);
+    expect(DB::table('award_segments')->sum('weight_hundredths'))->toEqual(20000);
     expect(DB::table('award_winners')->count())->toBe(0);
 });
 
@@ -642,7 +650,8 @@ it('seeds each Hiyas ng NDDU as a Socio-Cultural pageant of ten weighted segment
 
         foreach ($segments as $segment) {
             $judges = DB::table('judge_assignments')->join('judging_setups', 'judging_setups.id', '=', 'judge_assignments.judging_setup_id')->where('judging_setups.event_id', $segment->id)->count();
-            $isNight = in_array(DB::table('rounds')->where('event_id', $segment->id)->value('day_number'), [4, '4'], true);
+            $day = DB::table('rounds')->where('event_id', $segment->id)->value('day_number');
+            $isNight = is_numeric($day) && (float) $day === 4.0;
 
             expect($judges)->toBe($isNight ? 5 : 3)
                 ->and(DB::table('judging_setups')->where('event_id', $segment->id)->value('method'))->toBe('average')
