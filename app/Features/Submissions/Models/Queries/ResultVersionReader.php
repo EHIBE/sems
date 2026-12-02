@@ -94,6 +94,7 @@ final readonly class ResultVersionReader
                 status: $entry->status,
                 rank: $entry->rank,
                 rawScoreThousandths: $entry->raw_score === null ? null : RawScore::fromStored((string) $entry->raw_score),
+                periodScores: $entry->period_scores,
             );
         }
 

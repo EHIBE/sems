@@ -62,8 +62,8 @@ it('lists the history of the volunteer with the result version resource and the 
                 'state' => 'rejected',
                 'corrected' => false,
                 'entries' => [
-                    ['event_entry_id' => $event->entryIds[0], 'status' => 'competing', 'rank' => 1, 'raw_score' => 71.5],
-                    ['event_entry_id' => $event->entryIds[1], 'status' => 'competing', 'rank' => 2, 'raw_score' => null],
+                    ['event_entry_id' => $event->entryIds[0], 'status' => 'competing', 'rank' => 1, 'raw_score' => 71.5, 'period_scores' => null],
+                    ['event_entry_id' => $event->entryIds[1], 'status' => 'competing', 'rank' => 2, 'raw_score' => null, 'period_scores' => null],
                 ],
                 'remarks' => 'First try',
                 'photos_expected' => 1,

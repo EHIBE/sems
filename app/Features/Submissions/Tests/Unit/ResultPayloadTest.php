@@ -42,3 +42,29 @@ it('refuses a raw score it cannot read instead of storing it as zero', function 
     'boolean' => [true],
     'list' => [[1]],
 ]);
+
+it('reads the period scores of every entry and keeps them empty when none are sent', function (): void {
+    $entries = ResultPayload::entries([
+        ['event_entry_id' => 1, 'status' => 'competing', 'rank' => 1, 'raw_score' => 2, 'period_scores' => [25, '25']],
+        ['event_entry_id' => 2, 'status' => 'competing', 'rank' => 2, 'raw_score' => 0, 'period_scores' => []],
+        ['event_entry_id' => 3, 'status' => 'competing', 'rank' => 3],
+    ]);
+
+    expect(array_map(static fn (ResultEntryData $entry): ?array => $entry->periodScores, $entries))->toBe([[25, 25], null, null]);
+});
+
+it('refuses period scores it cannot read', function (mixed $periods): void {
+    $exception = Thrown::by(
+        static fn (): array => ResultPayload::entries([['event_entry_id' => 1, 'status' => 'competing', 'rank' => 1, 'period_scores' => $periods]]),
+        InvalidResultException::class,
+    );
+
+    expect(array_keys(Problems::errors($exception)))->toBe(['entries.0.period_scores']);
+})->with([
+    'a decimal' => [[25.5]],
+    'a negative number' => [['-1']],
+    'text' => [['abc']],
+    'not a list' => [['first' => 25]],
+    'eleven periods' => [array_fill(0, 11, 1)],
+    'a single number' => [25],
+]);

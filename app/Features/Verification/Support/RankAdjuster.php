@@ -19,9 +19,14 @@ final class RankAdjuster
         $changed = [];
 
         foreach ($entries as $entry) {
-            $changed[] = $entry->eventEntryId === $entryId
-                ? new ResultEntryData($entry->eventEntryId, $status, $status->isCompeting() ? $entry->rank : null, $entry->rawScoreThousandths)
-                : $entry;
+            $isChanged = $entry->eventEntryId === $entryId;
+            $changed[] = new ResultEntryData(
+                $entry->eventEntryId,
+                $isChanged ? $status : $entry->status,
+                ! $isChanged || $status->isCompeting() ? $entry->rank : null,
+                $entry->rawScoreThousandths,
+                $status->isCompeting() ? $entry->periodScores : null,
+            );
         }
 
         return $policy === ForfeitPolicy::CloseGap ? self::closeGap($changed) : $changed;
@@ -53,7 +58,7 @@ final class RankAdjuster
             }
 
             $better = count(array_filter($ranks, static fn (int $rank): bool => $rank < $own));
-            $closed[] = new ResultEntryData($entry->eventEntryId, $entry->status, $better + 1, $entry->rawScoreThousandths);
+            $closed[] = new ResultEntryData($entry->eventEntryId, $entry->status, $better + 1, $entry->rawScoreThousandths, $entry->periodScores);
         }
 
         return $closed;

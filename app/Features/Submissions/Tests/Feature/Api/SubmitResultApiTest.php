@@ -74,9 +74,9 @@ it('creates the result and answers 201 with the volunteer resource', function ()
         'state' => 'submitted',
         'corrected' => false,
         'entries' => [
-            ['event_entry_id' => $event->entryIds[0], 'status' => 'competing', 'rank' => 1, 'raw_score' => 78],
-            ['event_entry_id' => $event->entryIds[1], 'status' => 'competing', 'rank' => 2, 'raw_score' => null],
-            ['event_entry_id' => $event->entryIds[2], 'status' => 'competing', 'rank' => 3, 'raw_score' => null],
+            ['event_entry_id' => $event->entryIds[0], 'status' => 'competing', 'rank' => 1, 'raw_score' => 78, 'period_scores' => null],
+            ['event_entry_id' => $event->entryIds[1], 'status' => 'competing', 'rank' => 2, 'raw_score' => null, 'period_scores' => null],
+            ['event_entry_id' => $event->entryIds[2], 'status' => 'competing', 'rank' => 3, 'raw_score' => null, 'period_scores' => null],
         ],
         'remarks' => 'Match ended on time',
         'photos_expected' => 2,

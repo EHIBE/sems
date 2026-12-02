@@ -95,8 +95,8 @@ it('serialises a result version with exactly the documented fields and no intern
         'state' => 'approved',
         'corrected' => true,
         'entries' => [
-            ['event_entry_id' => 11, 'status' => 'competing', 'rank' => 1, 'raw_score' => 78],
-            ['event_entry_id' => 12, 'status' => 'forfeit', 'rank' => null, 'raw_score' => null],
+            ['event_entry_id' => 11, 'status' => 'competing', 'rank' => 1, 'raw_score' => 78, 'period_scores' => null],
+            ['event_entry_id' => 12, 'status' => 'forfeit', 'rank' => null, 'raw_score' => null, 'period_scores' => null],
         ],
         'remarks' => 'Match ended on time',
         'photos_expected' => 2,
