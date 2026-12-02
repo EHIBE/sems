@@ -198,6 +198,10 @@ final readonly class GenerateBracketAction
      */
     private function writeSide(int $roundId, int $side, PlannedSideData $planned, array $ids): void
     {
+        if ($planned->leagueRank !== null) {
+            return;
+        }
+
         RoundSide::query()->create([
             'round_id' => $roundId,
             'side' => $side,

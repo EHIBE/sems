@@ -125,6 +125,19 @@ it('builds a 5-team double elimination without the reset when the event turns it
         ->and(AuditLogReader::all()[0]['after']['grand_final_reset'] ?? null)->toBeFalse();
 });
 
+it('builds a 5-team round robin and final with ten league matches and a final that stores no side', function (): void {
+    bracketEvent(CompetitionFormat::RoundRobinFinal);
+
+    $rounds = generateBracket(bracketOrganizer());
+
+    expect($rounds)->toHaveCount(11)
+        ->and(array_count_values(array_map(static fn (RoundData $round): string => $round->bracket->value ?? '', $rounds)))->toBe(['group' => 10, 'final' => 1])
+        ->and($rounds[10]->name)->toBe('Final')
+        ->and($rounds[10]->sides)->toBe([])
+        ->and(RoundSide::query()->where('round_id', $rounds[10]->id)->count())->toBe(0)
+        ->and(RoundSide::query()->count())->toBe(20);
+});
+
 it('numbers generated rounds after the hand-made rounds and leaves those alone', function (): void {
     bracketEvent(CompetitionFormat::SingleElimination, [11, 12, 13, 14]);
     Round::factory()->forEvent(7)->inSequence(4)->createOne(['name' => 'Opening show']);
