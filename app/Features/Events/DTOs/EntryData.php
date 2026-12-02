@@ -19,4 +19,9 @@ final readonly class EntryData
         public ?string $colorOutline = null,
         public ?string $logoUrl = null,
     ) {}
+
+    public function code(): string
+    {
+        return $this->label === null || $this->label === '' ? $this->teamCode : $this->teamCode.' ('.$this->label.')';
+    }
 }
