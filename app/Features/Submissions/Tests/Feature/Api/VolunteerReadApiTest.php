@@ -358,5 +358,5 @@ it('gives the period settings, the deciding match and the entry label of each si
 
     expect($response->json('periods'))->toBe(['label' => 'Set', 'count' => 3, 'final_count' => 5, 'extra_label' => 'Golden set', 'winner_rule' => 'most_periods_won'])
         ->and($response->json('rounds.*.is_deciding_match'))->toBe([false, true])
-        ->and($response->json('rounds.0.sides.0.label'))->toBe($code.' (Board 1)');
+        ->and($response->json('rounds.0.sides.0.label'))->toBe((is_string($code) ? $code : '').' (Board 1)');
 });
