@@ -294,7 +294,7 @@ final readonly class EloquentEventsForVolunteer implements EventsForVolunteer
 
         foreach ($this->catalog->entriesForEvents($eventIds) as $entries) {
             foreach ($entries as $entry) {
-                $codes[$entry->id] = $entry->teamCode;
+                $codes[$entry->id] = $entry->code();
             }
         }
 

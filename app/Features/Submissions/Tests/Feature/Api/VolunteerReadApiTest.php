@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Features\Scoring\Contracts\RoundCatalog;
+use App\Features\Scoring\Enums\BracketSide;
 use App\Features\Submissions\Contracts\RejectionReasons;
 use App\Features\Submissions\Tests\Support\Api;
 use App\Features\Submissions\Tests\Support\FakeRejectionReasons;
@@ -20,6 +21,7 @@ use Database\Factories\RoundFactory;
 use Database\Factories\RoundSideFactory;
 use Database\Factories\UserFactory;
 use Database\Factories\VenueFactory;
+use Illuminate\Support\Facades\DB;
 
 function historyUrl(string $query = ''): string
 {
@@ -184,7 +186,7 @@ it('shows the event with sessions, entries, the points table and the latest vers
 
     $response = Api::get(eventDetailUrl($event->eventId), $volunteer->token)->assertOk();
 
-    expect(Json::keys($response))->toBe(['id', 'name', 'category', 'rehearsal', 'sessions', 'entries', 'points_table', 'rounds', 'latest', 'whole_event']);
+    expect(Json::keys($response))->toBe(['id', 'name', 'category', 'rehearsal', 'sessions', 'entries', 'points_table', 'rounds', 'latest', 'whole_event', 'periods']);
     expect($response->json('id'))->toBe($event->eventId)
         ->and($response->json('name'))->toBe('Basketball')
         ->and($response->json('category'))->toBe('Sports')
@@ -214,11 +216,11 @@ it('lists the assigned rounds and the judged rounds of the event in sequence ord
     $response = Api::get(eventDetailUrl($event->eventId), $volunteer->token)->assertOk();
 
     expect($response->json('rounds'))->toBe([
-        ['id' => $first->id, 'name' => 'Elimination', 'sequence' => 1, 'kind' => 'informational', 'format' => 'ranked', 'starts_at' => null, 'ends_at' => null, 'day' => null, 'venue' => null, 'sides' => []],
-        ['id' => $second->id, 'name' => 'Semifinal', 'sequence' => 2, 'kind' => 'informational', 'format' => 'ranked', 'starts_at' => null, 'ends_at' => null, 'day' => null, 'venue' => null, 'sides' => []],
-        ['id' => $final->id, 'name' => 'Final', 'sequence' => 3, 'kind' => 'judged', 'format' => 'ranked', 'starts_at' => null, 'ends_at' => null, 'day' => null, 'venue' => null, 'sides' => []],
+        ['id' => $first->id, 'name' => 'Elimination', 'sequence' => 1, 'kind' => 'informational', 'format' => 'ranked', 'starts_at' => null, 'ends_at' => null, 'day' => null, 'venue' => null, 'is_deciding_match' => false, 'sides' => []],
+        ['id' => $second->id, 'name' => 'Semifinal', 'sequence' => 2, 'kind' => 'informational', 'format' => 'ranked', 'starts_at' => null, 'ends_at' => null, 'day' => null, 'venue' => null, 'is_deciding_match' => false, 'sides' => []],
+        ['id' => $final->id, 'name' => 'Final', 'sequence' => 3, 'kind' => 'judged', 'format' => 'ranked', 'starts_at' => null, 'ends_at' => null, 'day' => null, 'venue' => null, 'is_deciding_match' => false, 'sides' => []],
     ]);
-    expect(Json::keys($response, 'rounds.0'))->toBe(['id', 'name', 'sequence', 'kind', 'format', 'starts_at', 'ends_at', 'day', 'venue', 'sides']);
+    expect(Json::keys($response, 'rounds.0'))->toBe(['id', 'name', 'sequence', 'kind', 'format', 'starts_at', 'ends_at', 'day', 'venue', 'is_deciding_match', 'sides']);
 });
 
 it('hides a round of the event that is not assigned to the volunteer', function (): void {
@@ -335,4 +337,26 @@ it('blocks a volunteer who still has to change the password from the reads', fun
     $user = UserFactory::new()->volunteer()->mustChangePassword()->createOne();
 
     Api::get(historyUrl(), $user->createToken('t', ['volunteer'])->plainTextToken)->assertForbidden()->assertJsonPath('detail', 'password-change-required');
+});
+
+it('gives the period settings, the deciding match and the entry label of each side', function (): void {
+    $event = SubmissionsWorld::event(entries: 2);
+    DB::table('events')->where('id', $event->eventId)->update(['period_count' => 3, 'final_period_count' => 5, 'period_label' => 'Set', 'extra_period_label' => 'Golden set']);
+    DB::table('event_entries')->where('id', $event->entryIds[0])->update(['label' => 'Board 1']);
+    $volunteer = Api::volunteer($event->eventId);
+    $match = RoundFactory::new()->forEvent($event->eventId)->inSequence(1)->match()->inBracket(BracketSide::Winners, 1, 1)->createOne(['name' => 'Semifinal']);
+    $grandFinal = RoundFactory::new()->forEvent($event->eventId)->inSequence(2)->match()->inBracket(BracketSide::GrandFinal, 1, 1)->createOne(['name' => 'Grand Final']);
+
+    foreach ([$match, $grandFinal] as $round) {
+        RoundSideFactory::new()->forRound($round->id, 1)->entry($event->entryIds[0])->create();
+        RoundSideFactory::new()->forRound($round->id, 2)->entry($event->entryIds[1])->create();
+        SubmissionsWorld::assign($event->eventId, $volunteer->userId, roundId: $round->id);
+    }
+
+    $response = Api::get(eventDetailUrl($event->eventId), $volunteer->token)->assertOk();
+    $code = DB::table('teams')->join('event_entries', 'event_entries.team_id', '=', 'teams.id')->where('event_entries.id', $event->entryIds[0])->value('teams.code');
+
+    expect($response->json('periods'))->toBe(['label' => 'Set', 'count' => 3, 'final_count' => 5, 'extra_label' => 'Golden set', 'winner_rule' => 'most_periods_won'])
+        ->and($response->json('rounds.*.is_deciding_match'))->toBe([false, true])
+        ->and($response->json('rounds.0.sides.0.label'))->toBe($code.' (Board 1)');
 });
