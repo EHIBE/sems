@@ -46,6 +46,7 @@ it('defines the audit action named in the specification catalogue', function (st
     'points_table.updated',
     'bracket.generated',
     'bracket.teams_swapped',
+    'bracket.league_tie_settled',
     'settings.updated',
     'edition.updated',
     'standings.recomputed',

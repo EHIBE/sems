@@ -67,6 +67,21 @@ final class InvalidBracketException extends ProblemException
         return new self("{$eventName} already has results, so its opening matchups can no longer change.", ['field' => 'event_entry_id']);
     }
 
+    public static function noLeagueTie(string $eventName): self
+    {
+        return new self("The final of {$eventName} is not waiting for a league tie.", ['field' => 'event_id']);
+    }
+
+    public static function leagueTieChoice(): self
+    {
+        return new self('Pick two different teams from the tied league ranks, including every team that is certain to play the final.', ['field' => 'finalists']);
+    }
+
+    public static function leagueTieReason(): self
+    {
+        return new self('Give a reason of 1 to 500 characters for the league tie decision.', ['field' => 'reason']);
+    }
+
     public static function drawInElimination(): self
     {
         return new self('An elimination match needs a winner. Enter who won, or a walkover.', ['field' => 'entries']);

@@ -56,6 +56,7 @@ enum AuditAction: string
     case TiebreakerOpened = 'tiebreaker.opened';
     case BracketGenerated = 'bracket.generated';
     case BracketTeamsSwapped = 'bracket.teams_swapped';
+    case LeagueTieSettled = 'bracket.league_tie_settled';
     case SettingsUpdated = 'settings.updated';
     case EditionUpdated = 'edition.updated';
     case DirectoryUpdated = 'directory.updated';

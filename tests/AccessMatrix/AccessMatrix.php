@@ -230,6 +230,11 @@ final class AccessMatrix
                 fn (User $actor): bool => resolve(RoundAccess::class)->canAddTiebreaker($actor->toActorData()),
             ),
             MatrixRow::ability(
+                'scoring.settle_league_tie',
+                ['tabulator'],
+                fn (User $actor): bool => resolve(RoundAccess::class)->canSettleLeagueTie($actor->toActorData()),
+            ),
+            MatrixRow::ability(
                 'scoring.set_official_round_version',
                 ['tabulator'],
                 fn (User $actor): bool => resolve(RoundAccess::class)->canSetOfficialVersion($actor->toActorData()),
