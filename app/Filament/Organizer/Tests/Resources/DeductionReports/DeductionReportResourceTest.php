@@ -175,3 +175,32 @@ it('shows the report with the photos through the private stream and keeps hostil
         ->assertSeeHtml(route('staff.evidence-photos.show', ['photo' => $photo->id]))
         ->assertSeeText('Evidence photos');
 });
+
+it('files a percent deduction on a pageant segment and shows the kind only for a segment', function (): void {
+    [, $event, $teamId] = ssgReportsPanel();
+    $pageant = Event::factory()->forEdition($event->edition_id)->pageant()->createOne(['name' => 'Hiyas']);
+    $segment = Event::factory()->segmentOf($pageant, '100.00')->createOne(['name' => 'Hiyas, Hiyas on the Go', 'is_judged' => false]);
+    EventEntryFactory::new()->forEvent($segment->id)->forTeam($teamId)->createOne();
+
+    Livewire::test(CreateDeductionReport::class)
+        ->fillForm(['event_id' => $event->id])
+        ->assertFormFieldHidden('kind')
+        ->fillForm([
+            'event_id' => $segment->id,
+            'team_id' => $teamId,
+            'occurred_at' => '2026-12-13 21:40:00',
+            'kind' => 'percent',
+            'percent' => '5',
+            'guideline_article' => 'Hiyas M, absence',
+            'note' => 'The candidate missed the Hiyas on the Go sponsors exposure.',
+            'photos' => [UploadedFile::fake()->image('roll.jpg', 40, 30)],
+        ])
+        ->assertFormFieldVisible('kind')
+        ->assertFormFieldHidden('points')
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $report = DeductionReport::query()->sole();
+
+    expect([$report->event_id, $report->points_tenths, $report->percent_hundredths, $report->amountText()])->toBe([$segment->id, null, 500, '5.00 % of the segment score']);
+});

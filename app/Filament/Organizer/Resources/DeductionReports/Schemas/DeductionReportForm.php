@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Organizer\Resources\DeductionReports\Schemas;
 
 use App\Features\Standings\DTOs\DeductionReportData;
+use App\Features\Standings\Enums\DeductionKind;
 use App\Filament\Components\Queries\DeductionReportNames;
 use App\Filament\Components\Queries\EditionScope;
 use App\Filament\Components\Support\DisplayTimezone;
@@ -29,7 +30,7 @@ final class DeductionReportForm
 
         return $schema->columns(1)->components([
             Section::make('Infraction')
-                ->description('Filing never deducts. COA reviews every report and only an approved one counts, in the final deliberation.')
+                ->description('Filing never deducts. COA reviews every report. An approved report on an event counts in the final deliberation. An approved report on a pageant segment lowers that segment score before the crown is built.')
                 ->icon(Heroicon::OutlinedExclamationTriangle)
                 ->columns(['default' => 1, 'md' => 2])
                 ->schema([
@@ -43,6 +44,7 @@ final class DeductionReportForm
                         ->afterStateUpdated(function (Set $set): void {
                             $set('team_id', null);
                             $set('round_id', null);
+                            $set('kind', DeductionKind::Fixed->value);
                         }),
                     Select::make('team_id')
                         ->label('Offending team')
@@ -67,13 +69,31 @@ final class DeductionReportForm
                         ->displayFormat('M j, Y g:i A')
                         ->helperText('Philippine time, as shown on the photo.')
                         ->required(),
+                    Select::make('kind')
+                        ->label('Kind of deduction')
+                        ->options(DeductionKind::class)
+                        ->default(DeductionKind::Fixed->value)
+                        ->visible(fn (Get $get): bool => is_numeric($get('event_id')) && $names->isSegment((int) $get('event_id')))
+                        ->helperText('Points per judge come off each judge total, so under the average method they lower the segment score by the same points. A percent comes off the segment score before any deduction.')
+                        ->required()
+                        ->native(false)
+                        ->live(),
                     TextInput::make('points')
-                        ->label('Points to deduct')
+                        ->label(fn (Get $get): string => self::isKind($get('kind'), DeductionKind::PerJudge) ? 'Points per judge' : 'Points to deduct')
                         ->prefix('-')
                         ->placeholder('2.5')
-                        ->helperText('One decimal place at most. COA may not deduct more than the team scored in the event.')
+                        ->helperText('One decimal place at most. On an event, COA may not deduct more than the team scored in it.')
+                        ->hidden(fn (Get $get): bool => self::isKind($get('kind'), DeductionKind::Percent))
                         ->required()
                         ->regex('/^\d{1,5}(\.\d)?$/'),
+                    TextInput::make('percent')
+                        ->label('Percent of the segment score')
+                        ->suffix('%')
+                        ->placeholder('5')
+                        ->helperText('From 0.01 to 100, two decimal places at most. Add up the days for a per-day sanction, for example 2 days at 2 percent is 4.')
+                        ->visible(fn (Get $get): bool => self::isKind($get('kind'), DeductionKind::Percent))
+                        ->required()
+                        ->regex('/^\d{1,3}(\.\d{1,2})?$/'),
                     TextInput::make('guideline_article')
                         ->label('Guideline article')
                         ->placeholder('Art. IV, Sec. 2')
@@ -106,5 +126,10 @@ final class DeductionReportForm
                         ->helperText(fn (string $operation): string => 'JPEG or WebP from the phone gallery, 1 to 3 photos of at most 1.5 MB each.'.($operation === 'edit' ? ' Leave empty to keep the current photos, or upload new ones to replace all of them.' : '')),
                 ]),
         ]);
+    }
+
+    private static function isKind(mixed $state, DeductionKind $kind): bool
+    {
+        return $state === $kind || $state === $kind->value;
     }
 }

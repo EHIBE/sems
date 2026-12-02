@@ -29,12 +29,17 @@ final class DeductionReportNames
      */
     public function reportableEvents(int $editionId): array
     {
-        $events = array_filter($this->catalog->forEdition($editionId), static fn (EventData $event): bool => $event->countsTowardStandings());
+        $events = array_filter($this->catalog->forEdition($editionId), static fn (EventData $event): bool => $event->countsTowardStandings() || $event->isSegment());
         $names = array_column(array_map(static fn (EventData $event): array => [$event->id, $event->name], $events), 1, 0);
 
         asort($names);
 
         return $names;
+    }
+
+    public function isSegment(int $eventId): bool
+    {
+        return $this->catalog->find($eventId)?->isSegment() ?? false;
     }
 
     /**

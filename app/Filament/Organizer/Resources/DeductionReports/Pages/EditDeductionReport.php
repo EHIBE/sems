@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Organizer\Resources\DeductionReports\Pages;
 
+use App\Features\Editions\Support\WeightFormat;
 use App\Features\Events\Support\PointsFormat;
 use App\Features\Standings\Actions\UpdateDeductionReportAction;
 use App\Features\Standings\Models\DeductionReport;
@@ -54,7 +55,10 @@ final class EditDeductionReport extends EditRecord
      */
     protected function mutateFormDataBeforeFill(array $data): array
     {
-        $data['points'] = PointsFormat::toDecimal($this->getRecord()->points_tenths);
+        $record = $this->getRecord();
+        $data['kind'] = $record->kind->value;
+        $data['points'] = $record->points_tenths === null ? null : PointsFormat::toDecimal($record->points_tenths);
+        $data['percent'] = $record->percent_hundredths === null ? null : WeightFormat::toDecimal($record->percent_hundredths);
         $data['photos'] = [];
 
         return $data;
