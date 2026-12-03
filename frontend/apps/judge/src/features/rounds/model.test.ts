@@ -89,6 +89,53 @@ describe('the round model', () => {
     });
 });
 
+describe('a round scored out of the weight', () => {
+    it('gives each criterion its own maximum from the payload', () => {
+        const model = toRoundModel(
+            round({
+                criteria: [
+                    { id: 1, name: 'Stage presence', weight: 30, maximum: 30 },
+                    { id: 2, name: 'Technique', weight: 40, maximum: 40 },
+                    { id: 3, name: 'Audience impact', weight: 30, maximum: 30 },
+                ],
+                scale: { min: 0, max: 100, step: 0.5 },
+            }),
+        );
+
+        expect(model.criteria.map((criterion) => criterion.scale.maxT)).toEqual(
+            [30_000, 40_000, 30_000],
+        );
+        expect(
+            model.criteria.every((criterion) => criterion.isScoredOutOfWeight),
+        ).toBe(true);
+    });
+
+    it('keeps the round scale for a payload from an older server without a maximum', () => {
+        const model = toRoundModel(round());
+
+        expect(model.criteria.map((criterion) => criterion.scale)).toEqual([
+            model.scale,
+            model.scale,
+            model.scale,
+        ]);
+        expect(
+            model.criteria.some((criterion) => criterion.isScoredOutOfWeight),
+        ).toBe(false);
+    });
+
+    it('refuses a maximum that is not exact', () => {
+        expect(() =>
+            toRoundModel(
+                round({
+                    criteria: [
+                        { id: 1, name: 'x', weight: 100, maximum: 33.3333 },
+                    ],
+                }),
+            ),
+        ).toThrow(UnusableRoundError);
+    });
+});
+
 describe('the saved scores model', () => {
     it('reads values as thousandths keyed by entry and criterion', () => {
         const scores: JudgeMyScores = {

@@ -152,6 +152,42 @@ describe('reading through the cache', () => {
         expect(await world.cache.get('events', OWNER, 'round:7')).toBeNull();
     });
 
+    it('reads a round copy saved by an older build with the round scale for every criterion', async () => {
+        const { world, repo } = await repositoryOf();
+        const scale = { minT: 0, maxT: 10_000, stepT: 500 };
+
+        await world.cache.put(
+            'events',
+            OWNER,
+            'round:7',
+            {
+                id: 7,
+                name: 'Talent Show',
+                entries: [],
+                criteria: [
+                    { id: 1, name: 'Technique', weightHundredths: 10_000 },
+                ],
+                scale,
+                locked: false,
+                lockedAt: null,
+            },
+            1,
+        );
+        world.setOnline(false);
+
+        const round = await repo.round(7);
+
+        expect(round.value.criteria).toEqual([
+            {
+                id: 1,
+                name: 'Technique',
+                weightHundredths: 10_000,
+                scale,
+                isScoredOutOfWeight: false,
+            },
+        ]);
+    });
+
     it('uses the copy when the server is down, but not when the round is gone or forbidden', async () => {
         const { world, repo } = await repositoryOf();
 

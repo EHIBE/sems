@@ -5,7 +5,12 @@ import {
     type JudgeRound,
 } from '@sems/api-client';
 import { cellKey } from '../scoring/cells';
-import { exactThousandths, scaleOf, type Scale } from '../scoring/scale';
+import {
+    criterionScale,
+    exactThousandths,
+    scaleOf,
+    type Scale,
+} from '../scoring/scale';
 import { weightHundredthsOf } from '../scoring/weighted';
 
 export interface EntryModel {
@@ -19,6 +24,8 @@ export interface CriterionModel {
     readonly id: number;
     readonly name: string;
     readonly weightHundredths: number;
+    readonly scale: Scale;
+    readonly isScoredOutOfWeight: boolean;
 }
 
 export interface RoundModel {
@@ -68,8 +75,9 @@ export function toRoundModel(round: JudgeRound): RoundModel {
 
     const criteria: CriterionModel[] = round.criteria.map((criterion) => {
         const weightHundredths = weightHundredthsOf(criterion.weight);
+        const ownScale = criterionScale(scale, criterion.maximum);
 
-        if (weightHundredths === null) {
+        if (weightHundredths === null || ownScale === null) {
             throw new UnusableRoundError(
                 'A criterion weight of this round is not usable.',
             );
@@ -79,6 +87,8 @@ export function toRoundModel(round: JudgeRound): RoundModel {
             id: criterion.id,
             name: criterion.name,
             weightHundredths,
+            scale: ownScale,
+            isScoredOutOfWeight: criterion.maximum !== undefined,
         };
     });
 
