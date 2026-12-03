@@ -29,6 +29,7 @@ final class JudgingSetupFactory extends Factory
             'scale_min' => null,
             'scale_max' => null,
             'scale_step' => null,
+            'score_out_of_weight' => false,
         ];
     }
 
@@ -55,5 +56,10 @@ final class JudgingSetupFactory extends Factory
     public function zeroToTenInHalves(): static
     {
         return $this->withScale('0.000', '10.000', '0.500');
+    }
+
+    public function scoredOutOfWeight(): static
+    {
+        return $this->state(fn (array $attributes): array => ['score_out_of_weight' => true]);
     }
 }

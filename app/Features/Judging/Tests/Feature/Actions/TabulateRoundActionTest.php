@@ -166,6 +166,37 @@ it('averages the judges per criterion with exact arithmetic', function (): void 
     ]);
 });
 
+it('submits the same raw scores and ranks out of the weight as on a 0 to 10 scale', function (JudgeMethod $method): void {
+    $tenScale = [[8500, 8000, 8000], [9000, 7000, 6000], [7500, 9000, 9500]];
+    $rankings = [];
+
+    foreach ([false, true] as $outOfWeight) {
+        $scene = JudgingWorld::scene(method: $method, handlePrefix: $outOfWeight ? 'OOW' : 'HYS', outOfWeight: $outOfWeight);
+
+        foreach ($scene->seats as $judge => $seat) {
+            $scores = [];
+
+            foreach ($scene->entryIds as $position => $entryId) {
+                foreach ($scene->criterionIds as $index => $criterionId) {
+                    $value = $tenScale[$position][$index] - 500 * $judge;
+                    $scores[] = new ScoreInputData($entryId, $criterionId, $outOfWeight ? intdiv($value * [3000, 4000, 3000][$index], 1000) : $value);
+                }
+            }
+
+            JudgingFlow::save($seat, $scene->roundId(), $scores);
+            JudgingFlow::lock($seat, $scene->roundId());
+        }
+
+        $rankings[] = array_values(judgingTabulatedRanking(JudgingFlow::versions($scene)[0]));
+    }
+
+    expect($rankings[1])->toBe($rankings[0]);
+    expect(array_column($rankings[0], 'raw'))->toBe([76500, 68000, 82000]);
+})->with([
+    'average' => [JudgeMethod::Average],
+    'rank sum' => [JudgeMethod::RankSum],
+]);
+
 it('passes a tie on as shared ranks and never breaks it by row order', function (): void {
     $scene = JudgingWorld::scene(entries: 4);
 

@@ -139,7 +139,6 @@ it('gives the same ranking whatever the input order', function (): void {
     $reversed = new TabulationInput(
         array_reverse($forward->entryIds),
         $forward->criteria,
-        $forward->scaleMaxThousandths,
         array_map(static fn (TabulationSheet $sheet): TabulationSheet => new TabulationSheet($sheet->judgeAssignmentId, array_reverse($sheet->values, true)), array_reverse($forward->sheets)),
     );
 

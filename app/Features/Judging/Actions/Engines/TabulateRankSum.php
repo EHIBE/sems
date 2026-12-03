@@ -38,7 +38,7 @@ final readonly class TabulateRankSum
         $sums = [];
 
         foreach ($input->sheets as $sheet) {
-            $own = $this->average->execute(new TabulationInput($input->entryIds, $input->criteria, $input->scaleMaxThousandths, [$sheet]));
+            $own = $this->average->execute(new TabulationInput($input->entryIds, $input->criteria, [$sheet]));
 
             foreach ($own->entries as $entry) {
                 $sums[$entry->entryId] = ($sums[$entry->entryId] ?? 0) + $entry->rank;

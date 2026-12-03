@@ -43,7 +43,7 @@ function invalidTabulationInput(string $case): TabulationInput
         'no_criteria' => Tabulations::input([10, 11], [], 10000, [$sheet]),
         'no_judges' => Tabulations::input([10, 11], $weights, 10000, []),
         'duplicate_entry' => Tabulations::input([10, 10], $weights, 10000, [$sheet]),
-        'duplicate_criterion' => new TabulationInput([10, 11], [new TabulationCriterion(1, 5000), new TabulationCriterion(1, 5000)], 10000, [$sheet]),
+        'duplicate_criterion' => new TabulationInput([10, 11], [new TabulationCriterion(1, 5000, 10000), new TabulationCriterion(1, 5000, 10000)], [$sheet]),
         'duplicate_judge' => Tabulations::input([10, 11], $weights, 10000, [$sheet, Tabulations::sheet(1, [10 => $row, 11 => $row])]),
         'weights_do_not_total' => Tabulations::input([10, 11], [1 => 3000, 2 => 4000, 3 => 2000], 10000, [$sheet]),
         'invalid_weight' => Tabulations::input([10, 11], [1 => 0, 2 => 10000], 10000, [$sheet]),

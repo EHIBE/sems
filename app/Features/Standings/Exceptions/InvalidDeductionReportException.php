@@ -75,6 +75,26 @@ final class InvalidDeductionReportException extends ProblemException
         return new self('That round is not a round of that event.', ['rule' => 'round_not_in_event', 'round_id' => $roundId]);
     }
 
+    public static function oneTarget(): self
+    {
+        return new self('A deduction report takes points from one event or from one category total, not both.', ['rule' => 'one_target']);
+    }
+
+    public static function categoryNeedsFixed(): self
+    {
+        return new self('A deduction from a category total must be fixed points.', ['rule' => 'category_needs_fixed']);
+    }
+
+    public static function categoryNotReportable(int $categoryId): self
+    {
+        return new self('Deductions from a category total can be reported only for a category with a scored event in the current edition.', ['rule' => 'category_not_reportable', 'category_id' => $categoryId]);
+    }
+
+    public static function teamNotInCategory(int $categoryId, int $teamId): self
+    {
+        return new self('That team has no entry in any scored event of that category.', ['rule' => 'team_not_in_category', 'category_id' => $categoryId, 'team_id' => $teamId]);
+    }
+
     public static function notFound(int $reportId): self
     {
         return new self('That deduction report was not found.', ['rule' => 'not_found', 'deduction_report_id' => $reportId]);

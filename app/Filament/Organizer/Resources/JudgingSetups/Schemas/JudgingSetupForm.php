@@ -11,6 +11,6 @@ final class JudgingSetupForm
 {
     public static function configure(Schema $schema): Schema
     {
-        return $schema->columns(1)->components(JudgingSetup::getForm());
+        return $schema->columns(1)->extraAttributes(['class' => 'sems-roomy-form'])->components(JudgingSetup::getForm());
     }
 }

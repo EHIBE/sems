@@ -27,7 +27,7 @@ function standingsCodecResult(): ComputeStandingsResult
 
     $base = Scene::input($events);
 
-    return Scene::engine()->execute(new ComputeStandingsInput($base->view, $base->teams, $base->events, $base->rules, [], $base->scoring, [new DeductionInput(1, 4, Scene::CEAT, 30)], [new AdditionInput(1, Scene::SHS, null, '2026-12-13', 75), new AdditionInput(2, Scene::SHS, 4, '2026-12-12', 300)]));
+    return Scene::engine()->execute(new ComputeStandingsInput($base->view, $base->teams, $base->events, $base->rules, [], $base->scoring, [new DeductionInput(1, 4, Scene::CEAT, 30), new DeductionInput(2, null, Scene::BC, 20, 1, '2026-12-12')], [new AdditionInput(1, Scene::SHS, null, '2026-12-13', 75), new AdditionInput(2, Scene::SHS, 4, '2026-12-12', 300)]));
 }
 
 /**
@@ -122,6 +122,7 @@ it('stores the payload as plain json values only', function (): void {
     expect($encoded)->toContain('"medal":"gold"');
     expect($encoded)->toContain('"medal":null');
     expect($encoded)->toContain('"additions_tenths":375,"additions_by_day":[{"day":"2026-12-12","points_tenths":300},{"day":"2026-12-13","points_tenths":75}]');
+    expect($encoded)->toContain('"category_deductions_by_day":[{"day":"2026-12-12","points_tenths":20}]');
 });
 
 it('reads a valid hand-written payload', function (): void {

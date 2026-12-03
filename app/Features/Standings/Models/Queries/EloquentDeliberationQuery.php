@@ -33,7 +33,7 @@ final readonly class EloquentDeliberationQuery implements DeliberationQuery
             ->where('deliberation_id', $deliberation->id)
             ->whereNull('removed_at')
             ->orderBy('id')
-            ->get(['id', 'event_id', 'team_id', 'points_tenths', 'reason', 'recorded_by', 'created_at'])
+            ->get(['id', 'event_id', 'category_id', 'team_id', 'points_tenths', 'reason', 'recorded_by', 'created_at'])
             ->map(static fn (Deduction $deduction): DeductionRowData => new DeductionRowData(
                 id: $deduction->id,
                 eventId: $deduction->event_id,
@@ -42,6 +42,7 @@ final readonly class EloquentDeliberationQuery implements DeliberationQuery
                 reason: $deduction->reason,
                 recordedBy: $deduction->recorded_by,
                 recordedAt: $deduction->created_at,
+                categoryId: $deduction->category_id,
             ))
             ->all();
 

@@ -88,7 +88,7 @@ final readonly class DeliberationPanel
     }
 
     /**
-     * @return list<string> One line per active deduction: team, event, points and reason
+     * @return list<string> One line per active deduction: team, event or category total, points and reason
      */
     public function lines(DeliberationData $deliberation): array
     {
@@ -96,7 +96,9 @@ final readonly class DeliberationPanel
 
         return array_map(
             static fn (DeductionRowData $deduction): string => ($names['teams'][$deduction->teamId] ?? 'Team '.$deduction->teamId).', '
-                .($names['events'][$deduction->eventId] ?? 'Event '.$deduction->eventId).': less '
+                .($deduction->categoryId === null
+                    ? $names['events'][$deduction->eventId ?? 0] ?? 'Event '.$deduction->eventId
+                    : ($names['categories'][$deduction->categoryId] ?? 'Category '.$deduction->categoryId).' total').': less '
                 .PointsText::fromTenths($deduction->pointsTenths).'. '.$deduction->reason,
             $deliberation->deductions,
         );
@@ -252,15 +254,16 @@ final readonly class DeliberationPanel
     }
 
     /**
-     * @return array{teams: array<int, string>, events: array<int, string>}
+     * @return array{teams: array<int, string>, events: array<int, string>, categories: array<int, string>}
      */
     public function names(int $editionId): array
     {
         $events = array_values(array_filter($this->events->forEdition($editionId), static fn (EventData $event): bool => $event->countsTowardStandings()));
-        $names = ['teams' => [], 'events' => []];
+        $names = ['teams' => [], 'events' => [], 'categories' => []];
 
         foreach ($events as $event) {
             $names['events'][$event->id] = $event->name;
+            $names['categories'][$event->categoryId] = $event->categoryName;
         }
 
         foreach ($this->events->entriesForEvents(array_keys($names['events'])) as $entries) {
@@ -271,6 +274,7 @@ final readonly class DeliberationPanel
 
         asort($names['events']);
         asort($names['teams']);
+        asort($names['categories']);
 
         return $names;
     }

@@ -223,3 +223,70 @@ describe('rounding helpers', () => {
         expect(formatTenths(7)).toBe('0.7');
     });
 });
+
+describe('weighted total out of the weight', () => {
+    const round = scaleFor(0, 100, 0.5);
+    const outOfWeight: WeightedCriterion[] = [
+        { id: 1, weightHundredths: 4000, scale: scaleFor(0, 40, 0.5) },
+        { id: 2, weightHundredths: 3500, scale: scaleFor(0, 35, 0.5) },
+        { id: 3, weightHundredths: 2500, scale: scaleFor(0, 25, 0.5) },
+    ];
+
+    it('sums 34, 28 and 20 out of 40, 35 and 25 into 82.0', () => {
+        const total = weightedTotal(
+            outOfWeight,
+            round,
+            valuesOf([1, 34000], [2, 28000], [3, 20000]),
+        );
+
+        expect(formatTotal(total)).toBe('82.0');
+        expect(formatMaximum(total)).toBe('100');
+        expect(total.complete).toBe(true);
+    });
+
+    it('matches 8.5, 8 and 8 on a 0 to 10 scale', () => {
+        const tenScale: WeightedCriterion[] = outOfWeight.map(
+            ({ id, weightHundredths }) => ({ id, weightHundredths }),
+        );
+
+        expect(
+            weightedTotal(
+                tenScale,
+                scaleFor(0, 10, 0.5),
+                valuesOf([1, 8500], [2, 8000], [3, 8000]),
+            ).tenths,
+        ).toBe(820);
+    });
+
+    it('scores a weight of 0.01 out of 0.01', () => {
+        const total = weightedTotal(
+            [
+                { id: 1, weightHundredths: 1, scale: scaleFor(0, 0.01, 0.01) },
+                {
+                    id: 2,
+                    weightHundredths: 9999,
+                    scale: scaleFor(0, 99.99, 0.01),
+                },
+            ],
+            round,
+            valuesOf([1, 10], [2, 50000]),
+        );
+
+        expect(total.tenths).toBe(500);
+        expect(formatMaximum(total)).toBe('100');
+    });
+
+    it('keeps the shared maximum when every criterion has the same one', () => {
+        const total = weightedTotal(
+            [
+                { id: 1, weightHundredths: 5000, scale: scaleFor(0, 50, 0.5) },
+                { id: 2, weightHundredths: 5000, scale: scaleFor(0, 50, 0.5) },
+            ],
+            round,
+            valuesOf([1, 40000], [2, 30000]),
+        );
+
+        expect(total.denominator).toBe(5_000_000);
+        expect(total.tenths).toBe(700);
+    });
+});

@@ -8,6 +8,7 @@ use App\Features\Editions\Support\WeightFormat;
 use App\Features\Events\Support\PointsFormat;
 use App\Features\Standings\DTOs\DeductionReportData;
 use App\Features\Standings\Enums\DeductionKind;
+use App\Features\Standings\Enums\DeductionTarget;
 use Carbon\CarbonImmutable;
 use Carbon\Exceptions\InvalidFormatException;
 
@@ -22,12 +23,14 @@ final class DeductionReportFormData
         $round = $state['round_id'] ?? null;
         $kindState = $state['kind'] ?? null;
         $kind = $kindState instanceof DeductionKind ? $kindState : (DeductionKind::tryFrom(FormValues::text($kindState)) ?? DeductionKind::Fixed);
+        $targetState = $state['target'] ?? null;
+        $isCategory = ($targetState instanceof DeductionTarget ? $targetState : DeductionTarget::tryFrom(FormValues::text($targetState))) === DeductionTarget::Category;
 
         return new DeductionReportData(
             editionId: $editionId,
-            eventId: FormValues::integer($state['event_id'] ?? null),
+            eventId: $isCategory ? null : FormValues::integer($state['event_id'] ?? null),
             teamId: FormValues::integer($state['team_id'] ?? null),
-            roundId: is_numeric($round) ? (int) $round : null,
+            roundId: ! $isCategory && is_numeric($round) ? (int) $round : null,
             pointsTenths: $kind->isPercent() ? 0 : (is_string($points) || is_int($points) || is_float($points) ? (PointsFormat::parse($points) ?? -1) : -1),
             guidelineArticle: FormValues::text($state['guideline_article'] ?? null),
             note: FormValues::text($state['note'] ?? null),
@@ -35,6 +38,7 @@ final class DeductionReportFormData
             photos: FormValues::photoList($state['photos'] ?? null),
             kind: $kind,
             percentHundredths: $kind->isPercent() ? (WeightFormat::parse($state['percent'] ?? null) ?? -1) : null,
+            categoryId: $isCategory ? FormValues::integer($state['category_id'] ?? null) : null,
         );
     }
 

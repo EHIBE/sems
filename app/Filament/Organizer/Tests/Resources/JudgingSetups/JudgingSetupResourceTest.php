@@ -88,6 +88,49 @@ it('fills the form with the method, the scale and the criteria', function (): vo
         });
 });
 
+it('labels the step as the score increment on a roomier form', function (): void {
+    $scene = JudgingWorld::scene();
+    actingAs(JudgingPageUsers::with('organizer'));
+
+    Livewire::test(EditJudgingSetup::class, ['record' => $scene->setupId])
+        ->assertOk()
+        ->assertSee('Score increment')
+        ->assertSee('0.5 allows 8.5, not 8.3.')
+        ->assertDontSee('Scores are entered in multiples of the step.')
+        ->assertSeeHtml('sems-roomy-form');
+});
+
+it('hides the maximum and saves a setup scored out of the weight', function (): void {
+    $scene = JudgingWorld::scene();
+    actingAs(JudgingPageUsers::with('organizer'));
+
+    Livewire::test(EditJudgingSetup::class, ['record' => $scene->setupId])
+        ->assertFormFieldVisible('scale_max')
+        ->fillForm(['score_out_of_weight' => true])
+        ->assertFormFieldHidden('scale_max')
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $setup = JudgingSetup::query()->findOrFail($scene->setupId);
+
+    expect($setup->score_out_of_weight)->toBeTrue();
+    expect($setup->scale()?->maximumFor(4000))->toBe(40000);
+
+    Livewire::test(ListJudgingSetups::class)->assertSee('0 to each weight, increment 0.5');
+});
+
+it('asks for the maximum again when scoring out of the weight is turned off', function (): void {
+    $scene = JudgingWorld::scene();
+    actingAs(JudgingPageUsers::with('organizer'));
+
+    Livewire::test(EditJudgingSetup::class, ['record' => $scene->setupId])
+        ->fillForm(['score_out_of_weight' => true])
+        ->fillForm(['score_out_of_weight' => false])
+        ->assertSchemaStateSet(['scale_max' => null])
+        ->call('save')
+        ->assertHasFormErrors(['scale_max' => 'required']);
+});
+
 it('saves the setup through the action and audits it', function (): void {
     $scene = JudgingWorld::scene(method: JudgeMethod::Unset);
     $organizer = JudgingPageUsers::with('organizer');

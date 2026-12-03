@@ -31,12 +31,17 @@ final readonly class ScoreValidator
             throw InvalidScoresException::forField('scores', 'Send at most '.self::MAX_SCORES.' scores at a time.');
         }
 
-        $criterionIds = array_map(static fn (CriterionData $criterion): int => $criterion->id, $setup->criteria);
+        $criteria = [];
+
+        foreach ($setup->criteria as $criterion) {
+            $criteria[$criterion->id] = $criterion;
+        }
+
         $errors = [];
         $seen = [];
 
         foreach ($scores as $index => $score) {
-            $errors = [...$errors, ...$this->errorsOf($index, $score, $scale, $entryIds, $criterionIds, $seen)];
+            $errors = [...$errors, ...$this->errorsOf($index, $score, $scale, $entryIds, $criteria, $seen)];
             $seen[$score->eventEntryId.':'.$score->criterionId] = true;
         }
 
@@ -47,11 +52,11 @@ final readonly class ScoreValidator
 
     /**
      * @param  list<int>  $entryIds
-     * @param  list<int>  $criterionIds
+     * @param  array<int, CriterionData>  $criteria
      * @param  array<string, true>  $seen
      * @return array<string, list<string>>
      */
-    private function errorsOf(int $index, ScoreInputData $score, ScaleData $scale, array $entryIds, array $criterionIds, array $seen): array
+    private function errorsOf(int $index, ScoreInputData $score, ScaleData $scale, array $entryIds, array $criteria, array $seen): array
     {
         $errors = [];
 
@@ -59,7 +64,9 @@ final readonly class ScoreValidator
             $errors["scores.{$index}.event_entry_id"] = ['This entry is not part of the round.'];
         }
 
-        if (! in_array($score->criterionId, $criterionIds, true)) {
+        $criterion = $criteria[$score->criterionId] ?? null;
+
+        if (! $criterion instanceof CriterionData) {
             $errors["scores.{$index}.criterion_id"] = ['This criterion is not part of the event.'];
         }
 
@@ -67,7 +74,7 @@ final readonly class ScoreValidator
             $errors["scores.{$index}.criterion_id"] = ['This entry and criterion appear more than once.'];
         }
 
-        $valueErrors = $this->valueErrors($score->valueThousandths, $scale);
+        $valueErrors = $criterion instanceof CriterionData ? $this->valueErrors($score->valueThousandths, $scale, $criterion) : [];
 
         return $valueErrors === [] ? $errors : [...$errors, "scores.{$index}.value" => $valueErrors];
     }
@@ -75,10 +82,16 @@ final readonly class ScoreValidator
     /**
      * @return list<string>
      */
-    private function valueErrors(int $value, ScaleData $scale): array
+    private function valueErrors(int $value, ScaleData $scale, CriterionData $criterion): array
     {
-        if (! $scale->contains($value)) {
-            return ['The value must be from '.FixedPoint::toText($scale->minThousandths, FixedPoint::THOUSANDTHS).' to '.FixedPoint::toText($scale->maxThousandths, FixedPoint::THOUSANDTHS).'.'];
+        $maximum = $scale->maximumFor($criterion->weightHundredths);
+
+        if ($scale->isScoredOutOfWeight && $value > $maximum) {
+            return ['The highest score for '.$criterion->name.' is '.FixedPoint::toText($maximum, FixedPoint::THOUSANDTHS).'.'];
+        }
+
+        if (! $scale->contains($value, $criterion->weightHundredths)) {
+            return ['The value must be from '.FixedPoint::toText($scale->minThousandths, FixedPoint::THOUSANDTHS).' to '.FixedPoint::toText($maximum, FixedPoint::THOUSANDTHS).'.'];
         }
 
         if (! $scale->isOnStep($value)) {

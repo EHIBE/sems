@@ -14,7 +14,7 @@ use App\Features\Standings\Models\DeductionReport;
 final class DeductionReportNames
 {
     /**
-     * @var array{events: array<int, string>, teams: array<int, string>, rounds: array<int, string>, people: array<int, string>}|null
+     * @var array{events: array<int, string>, categories: array<int, string>, teams: array<int, string>, rounds: array<int, string>, people: array<int, string>}|null
      */
     private ?array $loaded = null;
 
@@ -37,9 +37,52 @@ final class DeductionReportNames
         return $names;
     }
 
-    public function isSegment(int $eventId): bool
+    /**
+     * @return array<int, string> The categories with a scored event in the edition, keyed by id, by name
+     */
+    public function reportableCategories(int $editionId): array
     {
-        return $this->catalog->find($eventId)?->isSegment() ?? false;
+        $names = [];
+
+        foreach ($this->catalog->forEdition($editionId) as $event) {
+            if ($event->countsTowardStandings()) {
+                $names[$event->categoryId] = $event->categoryName;
+            }
+        }
+
+        asort($names);
+
+        return $names;
+    }
+
+    /**
+     * @return array<int, string> The teams entered in a scored event of the category, keyed by team id, as "CODE - Name"
+     */
+    public function teamsOfCategory(int $editionId, int $categoryId): array
+    {
+        $eventIds = [];
+        $teams = [];
+
+        foreach ($this->catalog->forEdition($editionId) as $event) {
+            if ($event->categoryId === $categoryId && $event->countsTowardStandings()) {
+                $eventIds[] = $event->id;
+            }
+        }
+
+        foreach ($this->catalog->entriesForEvents($eventIds) as $entries) {
+            foreach ($entries as $entry) {
+                $teams[$entry->teamId] = $entry->teamCode.' - '.$entry->teamName;
+            }
+        }
+
+        asort($teams);
+
+        return $teams;
+    }
+
+    public function isSegment(?int $eventId): bool
+    {
+        return $eventId !== null && ($this->catalog->find($eventId)?->isSegment() ?? false);
     }
 
     /**
@@ -68,7 +111,11 @@ final class DeductionReportNames
 
     public function event(DeductionReport $report): string
     {
-        return $this->names($report->edition_id)['events'][$report->event_id] ?? 'Event '.$report->event_id;
+        $names = $this->names($report->edition_id);
+
+        return $report->category_id === null
+            ? $names['events'][$report->event_id ?? 0] ?? 'Event '.$report->event_id
+            : ($names['categories'][$report->category_id] ?? 'Category '.$report->category_id).' total';
     }
 
     public function team(DeductionReport $report): string
@@ -87,7 +134,7 @@ final class DeductionReportNames
     }
 
     /**
-     * @return array{events: array<int, string>, teams: array<int, string>, rounds: array<int, string>, people: array<int, string>}
+     * @return array{events: array<int, string>, categories: array<int, string>, teams: array<int, string>, rounds: array<int, string>, people: array<int, string>}
      */
     private function names(int $editionId): array
     {
@@ -96,12 +143,14 @@ final class DeductionReportNames
         }
 
         $events = [];
+        $categories = [];
         $teams = [];
         $rounds = [];
         $people = [];
 
         foreach ($this->catalog->forEdition($editionId) as $event) {
             $events[$event->id] = $event->name;
+            $categories[$event->categoryId] = $event->categoryName;
         }
 
         foreach ($this->catalog->entriesForEvents(array_keys($events)) as $entries) {
@@ -126,6 +175,6 @@ final class DeductionReportNames
             $people[$id] = $actor->name;
         }
 
-        return $this->loaded = ['events' => $events, 'teams' => $teams, 'rounds' => $rounds, 'people' => $people];
+        return $this->loaded = ['events' => $events, 'categories' => $categories, 'teams' => $teams, 'rounds' => $rounds, 'people' => $people];
     }
 }

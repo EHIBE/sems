@@ -22,10 +22,26 @@ final class Tabulations
         $criteria = [];
 
         foreach ($weights as $criterionId => $weight) {
-            $criteria[] = new TabulationCriterion($criterionId, $weight);
+            $criteria[] = new TabulationCriterion($criterionId, $weight, $scaleMaxThousandths);
         }
 
-        return new TabulationInput($entryIds, $criteria, $scaleMaxThousandths, $sheets);
+        return new TabulationInput($entryIds, $criteria, $sheets);
+    }
+
+    /**
+     * @param  list<int>  $entryIds
+     * @param  array<int, int>  $weights  Weight in hundredths keyed by criterion id, each criterion scored out of its weight
+     * @param  list<TabulationSheet>  $sheets
+     */
+    public static function outOfWeight(array $entryIds, array $weights, array $sheets): TabulationInput
+    {
+        $criteria = [];
+
+        foreach ($weights as $criterionId => $weight) {
+            $criteria[] = new TabulationCriterion($criterionId, $weight, $weight * 10);
+        }
+
+        return new TabulationInput($entryIds, $criteria, $sheets);
     }
 
     /**

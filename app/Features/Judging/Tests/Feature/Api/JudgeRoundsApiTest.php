@@ -88,6 +88,19 @@ it('shows a round with its entries in performance order, the criteria, the scale
     expect($body['lock'])->toBe(['locked' => false, 'locked_at' => null]);
 });
 
+it('adds the maximum of each criterion when the setup scores out of the weight', function (): void {
+    $scene = JudgingWorld::scene(outOfWeight: true);
+
+    $body = JudgeApi::body(JudgeApi::json('GET', JudgeApi::url('api.judge.rounds.show', $scene->roundId()), judgingToken($scene->seat())));
+
+    expect($body['criteria'])->toBe([
+        ['id' => $scene->criterionIds[0], 'name' => 'Stage presence', 'weight' => 30, 'maximum' => 30],
+        ['id' => $scene->criterionIds[1], 'name' => 'Technique', 'weight' => 40, 'maximum' => 40],
+        ['id' => $scene->criterionIds[2], 'name' => 'Audience impact', 'weight' => 30, 'maximum' => 30],
+    ]);
+    expect($body['scale'])->toBe(['min' => 0, 'max' => 100, 'step' => 0.5]);
+});
+
 it('shows the lock time in Manila time once the judge has locked', function (): void {
     $scene = JudgingWorld::scene();
     $seat = $scene->seat();
@@ -160,6 +173,36 @@ it('rejects scores outside the scale or off the step with a 422 problem naming t
     'too many decimals' => [8.5001, 'The value must be a number from 0 with at most three decimals.'],
     'not a number' => ['abc', 'The value must be a number from 0 with at most three decimals.'],
 ]);
+
+it('checks each score against the weight of its criterion when the setup scores out of the weight', function (int|float|string $value, string $message): void {
+    $scene = JudgingWorld::scene(outOfWeight: true);
+
+    $response = JudgeApi::json('PUT', JudgeApi::url('api.judge.rounds.scores.update', $scene->roundId()), judgingToken($scene->seat()), JudgeApi::payload(1, [
+        ['event_entry_id' => $scene->entryIds[0], 'criterion_id' => $scene->criterionIds[0], 'value' => $value],
+    ]));
+
+    $response->assertUnprocessable()->assertHeader('Content-Type', 'application/problem+json');
+    expect(JudgeApi::arrayOf(JudgeApi::errors($response)['scores.0.value'])[0])->toBe($message);
+    expect(JudgeScore::query()->count())->toBe(0);
+})->with([
+    'above the weight' => [30.5, 'The highest score for Stage presence is 30.'],
+    'far above the weight up to the old scale' => [40, 'The highest score for Stage presence is 30.'],
+    'below 0' => [-1, 'The value must be a number from 0 with at most three decimals.'],
+    'off the increment' => [8.3, 'The value must be a multiple of 0.5 counted from 0.'],
+    'too many decimals' => [8.5001, 'The value must be a number from 0 with at most three decimals.'],
+]);
+
+it('accepts 0 and the weight itself when the setup scores out of the weight', function (): void {
+    $scene = JudgingWorld::scene(outOfWeight: true);
+
+    JudgeApi::json('PUT', JudgeApi::url('api.judge.rounds.scores.update', $scene->roundId()), judgingToken($scene->seat()), JudgeApi::payload(1, [
+        ['event_entry_id' => $scene->entryIds[0], 'criterion_id' => $scene->criterionIds[0], 'value' => 30],
+        ['event_entry_id' => $scene->entryIds[0], 'criterion_id' => $scene->criterionIds[1], 'value' => 40],
+        ['event_entry_id' => $scene->entryIds[0], 'criterion_id' => $scene->criterionIds[2], 'value' => 0],
+    ]))->assertOk();
+
+    expect(JudgeScore::query()->count())->toBe(3);
+});
 
 it('validates the shape of the request', function (array $payload, array $fields): void {
     $scene = JudgingWorld::scene();

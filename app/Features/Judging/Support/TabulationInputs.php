@@ -42,8 +42,7 @@ final readonly class TabulationInputs
 
         $input = new TabulationInput(
             $entries,
-            array_map(static fn (CriterionData $criterion): TabulationCriterion => new TabulationCriterion($criterion->id, $criterion->weightHundredths), $criteria),
-            $scale->maxThousandths,
+            array_map(static fn (CriterionData $criterion): TabulationCriterion => new TabulationCriterion($criterion->id, $criterion->weightHundredths, $scale->maximumFor($criterion->weightHundredths)), $criteria),
             $sheets,
         );
 
@@ -53,6 +52,7 @@ final readonly class TabulationInputs
             'criteria' => array_map(static fn (CriterionData $criterion): array => [$criterion->id, $criterion->weightHundredths], $criteria),
             'entries' => $entries,
             'judges' => $judges,
+            ...($scale->isScoredOutOfWeight ? ['score_out_of_weight' => true] : []),
         ];
 
         return new LoadedTabulation($input, hash('sha256', json_encode($canonical, JSON_THROW_ON_ERROR)));

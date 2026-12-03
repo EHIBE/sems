@@ -7,6 +7,7 @@ use App\Features\Editions\Enums\EditionStatus;
 use App\Features\Events\Models\Event;
 use App\Features\Events\Tests\Support\EventsTestSupport as Support;
 use App\Features\Standings\Enums\DeductionReportStatus;
+use App\Features\Standings\Enums\DeductionTarget;
 use App\Features\Standings\Models\DeductionReport;
 use App\Filament\Organizer\Resources\DeductionReports\DeductionReportResource;
 use App\Filament\Organizer\Resources\DeductionReports\Pages\CreateDeductionReport;
@@ -203,4 +204,36 @@ it('files a percent deduction on a pageant segment and shows the kind only for a
     $report = DeductionReport::query()->sole();
 
     expect([$report->event_id, $report->points_tenths, $report->percent_hundredths, $report->amountText()])->toBe([$segment->id, null, 500, '5.00 % of the segment score']);
+});
+
+it('files a report on a category total, hides the event and round, and shows the category on edit', function (): void {
+    [$organizer, $event, $teamId] = ssgReportsPanel();
+
+    Livewire::test(CreateDeductionReport::class)
+        ->fillForm(['target' => 'category'])
+        ->assertFormFieldHidden('event_id')
+        ->assertFormFieldHidden('round_id')
+        ->assertFormFieldVisible('category_id')
+        ->fillForm([
+            'category_id' => $event->category_id,
+            'team_id' => $teamId,
+            'occurred_at' => '2026-12-13 21:40:00',
+            'points' => '50',
+            'guideline_article' => 'Socio-Cultural Art. II',
+            'note' => 'The delegation arrived after the call time for every event that day.',
+            'photos' => [UploadedFile::fake()->image('gate.jpg', 40, 30)],
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $report = DeductionReport::query()->sole();
+
+    expect($report->event_id)->toBeNull()
+        ->and($report->category_id)->toBe($event->category_id)
+        ->and($report->points_tenths)->toBe(500);
+
+    Livewire::test(EditDeductionReport::class, ['record' => $report->getRouteKey()])
+        ->assertFormSet(['target' => DeductionTarget::Category, 'category_id' => $event->category_id]);
+
+    expect($organizer->toActorData()->id)->toBe($report->filed_by);
 });

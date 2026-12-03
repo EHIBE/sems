@@ -27,6 +27,7 @@ The full runbook, with every command, is [23 Event-day runbook](../23-runbook.md
 - [ ] Every event with a round robin or bracket has its bracket built on its **Bracket** page before its first match, with the seeding SSG agreed and every match timed. Once a result is in, the bracket can no longer be rebuilt.
 - [ ] Before the bracket is built: debate has **Grand Final Reset** off, pickleball uses **Round robin and final**, and each sport with sets, games, quarters or innings has its **Match scores** set (volleyball 3 sets and 5 in the final). These lock with the first result.
 - [ ] Chess has its entries labelled per college and **One place per college** on.
+- [ ] Each judged event's setup is final: **Score out of the weight** on where the paper sheets score each criterion out of its weight, and the **Score increment** set. These freeze with the first judge score.
 - [ ] Every volunteer's app is updated, so the match form asks for period scores.
 - [ ] The queue worker runs (the **System health** queue card is green). Without it, the final ranking of a bracket event is not built when its last match is approved.
 - [ ] The paper kit is packed: score sheets, pens, event lists, the department list, an offline copy of the standings, phone numbers.
@@ -97,11 +98,11 @@ Before the event the level is set at the 20 November checkpoint. On the day, the
 - [ ] Final backup.
 - [ ] Export the final official standings as PDF and Excel (**Export** on the Standings page).
 - [ ] COA locks the day's finished events.
-- [ ] COA records the day's War on Waste ranking from SSG (**Record ranking** on the Additions page) and any special award of the day.
+- [ ] COA records the day's War on Waste ranking from SSG (**Record ranking** on the Additions page; **Same points for every team** when all get the same, the place optional) and any special award of the day.
 - [ ] TVP opens **Day points**, waits for **Final**, uses **Copy for posting** and posts. If the day stays Provisional, ask COA about the events it lists.
 - [ ] If SSG scheduled the end-of-day curtain, check that `/` shows it within a minute of the day turning Final or of the set time. SSG reveals by hand.
 - [ ] Final day: if SSG wants a big reveal, SSG hides the public standings on the **Public standings** page of the organizer panel before the deliberation, TVP stops posting standings, and SSG reveals them at the closing programme with **Reveal now** or a reveal time.
-- [ ] Every event day: SSG files a deduction report with photos for each guideline infraction it catches, and COA reviews the pending reports (**Deduction reports**) so few are left for the deliberation.
+- [ ] Every event day: SSG files a deduction report with photos for each guideline infraction it catches, on one event or on a team's category total, and COA reviews the pending reports (**Deduction reports**) so few are left for the deliberation.
 - [ ] After the last event day: COA locks every scored event, then runs the final deliberation, approves or rejects every pending deduction report, assigns every award winner (**Assign award winner** on the consolidation board) and finalizes it with a note.
 - [ ] Next day: check every approved result is published and the final deliberation is finalized, then SSG closes the edition. The close is refused while the deliberation is in progress. The final snapshot carries the totals after deductions. Write the after-action notes, rotate the secrets (the Telegram bot token too), and hold the retrospective within a week.
 

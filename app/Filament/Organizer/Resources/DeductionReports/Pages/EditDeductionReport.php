@@ -7,6 +7,7 @@ namespace App\Filament\Organizer\Resources\DeductionReports\Pages;
 use App\Features\Editions\Support\WeightFormat;
 use App\Features\Events\Support\PointsFormat;
 use App\Features\Standings\Actions\UpdateDeductionReportAction;
+use App\Features\Standings\Enums\DeductionTarget;
 use App\Features\Standings\Models\DeductionReport;
 use App\Filament\Components\Actions\DeductionReportActions;
 use App\Filament\Components\Concerns\HaltsOnProblem;
@@ -57,6 +58,7 @@ final class EditDeductionReport extends EditRecord
     {
         $record = $this->getRecord();
         $data['kind'] = $record->kind->value;
+        $data['target'] = DeductionTarget::of($record->category_id)->value;
         $data['points'] = $record->points_tenths === null ? null : PointsFormat::toDecimal($record->points_tenths);
         $data['percent'] = $record->percent_hundredths === null ? null : WeightFormat::toDecimal($record->percent_hundredths);
         $data['photos'] = [];

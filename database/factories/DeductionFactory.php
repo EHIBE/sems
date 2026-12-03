@@ -34,12 +34,13 @@ final class DeductionFactory extends Factory
         ];
     }
 
-    public function in(Deliberation $deliberation, int $eventId, int $teamId): static
+    public function in(Deliberation $deliberation, ?int $eventId, int $teamId, ?int $categoryId = null): static
     {
         return $this->state(fn (array $attributes): array => [
             'edition_id' => $deliberation->edition_id,
             'deliberation_id' => $deliberation->id,
             'event_id' => $eventId,
+            'category_id' => $categoryId,
             'team_id' => $teamId,
             'recorded_by' => $deliberation->started_by,
         ]);

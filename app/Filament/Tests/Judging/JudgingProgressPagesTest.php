@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Features\Judging\Enums\JudgeMethod;
+use App\Features\Judging\Models\Criterion;
 use App\Features\Judging\Models\JudgeRoundLock;
 use App\Features\Judging\Models\JudgeScore;
 use App\Features\Judging\Models\JudgeTallyPhoto;
@@ -146,6 +147,20 @@ it('shows the scores of each judge by handle to every staff role and never a nam
     'publication' => ['publication', PublicationPage::class, 'publication'],
 ]);
 
+it('totals a sheet scored out of the weight as the sum of its scores', function (): void {
+    Filament::setCurrentPanel('tabulator');
+    $scene = JudgingWorld::scene(outOfWeight: true);
+    JudgingFlow::scoreAndLock($scene, $scene->seat(0), $scene->roundId(), [27000, 25500, 24000]);
+    actingAs(JudgingPageUsers::with('tabulator'));
+
+    Livewire::test(TabulatorPage::class)
+        ->mountAction(TestAction::make('viewScores')->table((string) $scene->roundId()))
+        ->assertMountedActionModalSee([
+            'BC: Stage presence 27, Technique 27, Audience impact 27. Total: 81 of 100',
+            'CEAT: Stage presence 25.5, Technique 25.5, Audience impact 25.5. Total: 76.5 of 100',
+        ]);
+});
+
 it('lets COA unlock a judge with a reason', function (): void {
     Filament::setCurrentPanel('tabulator');
     $scene = JudgingWorld::scene();
@@ -257,6 +272,43 @@ it('lets COA enter the scores of an absent judge from a paper tally with a photo
     expect(JudgeRoundLock::query()->sole()->judge_assignment_id)->toBe($seat->assignmentId);
     expect(JudgeTallyPhoto::query()->sole()->mime)->toBe('image/jpeg');
     expect(AuditRows::count('judge.scores_entered_by_coa'))->toBe(1);
+});
+
+it('keeps a hostile criterion name as text in the paper tally form', function (): void {
+    Filament::setCurrentPanel('tabulator');
+    $scene = JudgingWorld::scene(outOfWeight: true);
+    $hostile = '<img src=x onerror=alert(1)>';
+    Criterion::query()->where('name', 'Technique')->update(['name' => $hostile]);
+    actingAs(JudgingPageUsers::with('tabulator'));
+
+    $page = Livewire::test(TabulatorPage::class)->mountAction(TestAction::make('enterTally')->table((string) $scene->roundId()));
+    $page->assertMountedActionModalSee($hostile.' (out of 40)');
+
+    expect($page->html())->not->toContain($hostile);
+});
+
+it('caps each paper tally score at the weight of its criterion when the setup scores out of the weight', function (): void {
+    Filament::setCurrentPanel('tabulator');
+    $scene = JudgingWorld::scene(outOfWeight: true);
+    $seat = $scene->seat(2);
+    actingAs(JudgingPageUsers::with('tabulator'));
+    $key = (string) $scene->roundId();
+    $tally = ['assignment_id' => $seat->assignmentId, 'reason' => 'The judge lost the tablet; the tally is attached.', 'photo' => UploadedFile::fake()->createWithContent('tally.jpg', TallyPhotos::jpeg())];
+
+    $page = Livewire::test(TabulatorPage::class)->mountAction(TestAction::make('enterTally')->table($key));
+    $page->assertMountedActionModalSee(['Stage presence (out of 30)', 'Technique (out of 40)']);
+    $page->fillForm([...$tally, 'scores' => judgingTallyScores($scene, '35')])
+        ->callMountedAction()
+        ->assertHasFormErrors();
+
+    expect(JudgeScore::query()->count())->toBe(0);
+
+    Livewire::test(TabulatorPage::class)
+        ->callAction(TestAction::make('enterTally')->table($key), [...$tally, 'scores' => judgingTallyScores($scene, '25.5')])
+        ->assertHasNoFormErrors()
+        ->assertNotified('Paper tally entered');
+
+    expect(JudgeScore::query()->count())->toBe(9);
 });
 
 it('asks for every score, the reason and the photo of a paper tally and refuses a value off the scale', function (): void {

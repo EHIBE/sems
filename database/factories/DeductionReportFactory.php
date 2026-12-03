@@ -43,6 +43,11 @@ final class DeductionReportFactory extends Factory
         return $this->state(fn (array $attributes): array => ['edition_id' => $editionId, 'event_id' => $eventId, 'team_id' => $teamId]);
     }
 
+    public function forCategory(int $editionId, int $categoryId, int $teamId): static
+    {
+        return $this->state(fn (array $attributes): array => ['edition_id' => $editionId, 'event_id' => null, 'category_id' => $categoryId, 'team_id' => $teamId, 'round_id' => null]);
+    }
+
     public function tenths(int $pointsTenths): static
     {
         return $this->state(fn (array $attributes): array => ['points_tenths' => $pointsTenths]);

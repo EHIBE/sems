@@ -27,14 +27,14 @@ final readonly class TabulateAverage
     {
         $this->guardEntries($input->entryIds);
         $this->guardCriteria($input->criteria);
-        $this->guardScale($input->scaleMaxThousandths);
         $this->guardSheets($input);
 
+        $commonMaximum = $this->commonMaximum($input->criteria);
         $judgeCount = count($input->sheets);
-        $denominator = $judgeCount * $input->scaleMaxThousandths * self::PERCENT_SCALE;
+        $denominator = $judgeCount * $commonMaximum * self::PERCENT_SCALE;
 
         return new TabulationResult(
-            $this->ranked($this->numerators($input), $denominator),
+            $this->ranked($this->numerators($input, $commonMaximum), $denominator),
             $judgeCount,
             $denominator,
         );
@@ -80,6 +80,8 @@ final readonly class TabulateAverage
             if ($criterion->weightHundredths < 1 || $criterion->weightHundredths > self::WEIGHT_TOTAL_HUNDREDTHS) {
                 throw InvalidTabulationInputException::invalidWeight($criterion->criterionId, $criterion->weightHundredths);
             }
+
+            $this->guardScale($criterion->maximumThousandths);
 
             $seen[$criterion->criterionId] = true;
             $total += $criterion->weightHundredths;
@@ -162,7 +164,7 @@ final readonly class TabulateAverage
                 throw InvalidTabulationInputException::missingScore($sheet->judgeAssignmentId, $entryId, $criterion->criterionId);
             }
 
-            if ($value < 0 || $value > $input->scaleMaxThousandths) {
+            if ($value < 0 || $value > $criterion->maximumThousandths) {
                 throw InvalidTabulationInputException::scoreOutOfRange($sheet->judgeAssignmentId, $entryId, $criterion->criterionId, $value);
             }
         }
@@ -184,28 +186,69 @@ final readonly class TabulateAverage
     }
 
     /**
-     * @return array<int, int> Exact weighted numerator keyed by entry id: the sum over criteria of the weight (hundredths) times the sum over judges of the value (thousandths)
+     * @param  list<TabulationCriterion>  $criteria
      */
-    private function numerators(TabulationInput $input): array
+    private function commonMaximum(array $criteria): int
+    {
+        $maximums = array_unique(array_map(static fn (TabulationCriterion $criterion): int => $criterion->maximumThousandths, $criteria));
+
+        if (count($maximums) === 1) {
+            return $maximums[array_key_first($maximums)];
+        }
+
+        $common = 1;
+
+        foreach ($criteria as $criterion) {
+            $reduced = intdiv($criterion->maximumThousandths, $this->greatestCommonDivisor($criterion->weightHundredths, $criterion->maximumThousandths));
+            $common = intdiv($common, $this->greatestCommonDivisor($common, $reduced)) * $reduced;
+
+            if ($common > self::MAX_SCALE_THOUSANDTHS) {
+                throw InvalidTabulationInputException::invalidScale($common);
+            }
+        }
+
+        return $common;
+    }
+
+    private function greatestCommonDivisor(int $left, int $right): int
+    {
+        while ($right !== 0) {
+            [$left, $right] = [$right, $left % $right];
+        }
+
+        return $left;
+    }
+
+    /**
+     * @return array<int, int> Exact weighted numerator keyed by entry id: the sum over criteria of the weight (hundredths) times the common maximum over the criterion maximum, times the sum over judges of the value (thousandths)
+     */
+    private function numerators(TabulationInput $input, int $commonMaximum): array
     {
         $numerators = [];
 
         foreach ($input->entryIds as $entryId) {
-            $numerators[$entryId] = $this->numerator($entryId, $input);
+            $numerators[$entryId] = $this->numerator($entryId, $input, $commonMaximum);
         }
 
         return $numerators;
     }
 
-    private function numerator(int $entryId, TabulationInput $input): int
+    private function numerator(int $entryId, TabulationInput $input, int $commonMaximum): int
     {
         $numerator = 0;
 
         foreach ($input->criteria as $criterion) {
-            $numerator += $criterion->weightHundredths * $this->judgeSum($entryId, $criterion->criterionId, $input->sheets);
+            $numerator += $this->coefficient($criterion, $commonMaximum) * $this->judgeSum($entryId, $criterion->criterionId, $input->sheets);
         }
 
         return $numerator;
+    }
+
+    private function coefficient(TabulationCriterion $criterion, int $commonMaximum): int
+    {
+        $divisor = $this->greatestCommonDivisor($criterion->weightHundredths, $criterion->maximumThousandths);
+
+        return intdiv($criterion->weightHundredths, $divisor) * intdiv($commonMaximum * $divisor, $criterion->maximumThousandths);
     }
 
     /**

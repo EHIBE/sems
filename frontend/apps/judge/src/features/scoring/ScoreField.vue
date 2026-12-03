@@ -3,16 +3,10 @@ import { FormField, Stepper } from '@sems/ui';
 import { computed } from 'vue';
 import type { CriterionModel } from '../rounds/model';
 import { formatWeight } from '../rounds/present';
-import {
-    exactThousandths,
-    scaleMaximum,
-    stepperRulesOf,
-    type Scale,
-} from './scale';
+import { exactThousandths, scaleMaximum, stepperRulesOf } from './scale';
 
 const props = defineProps<{
     criterion: CriterionModel;
-    scale: Scale;
     value: number | null;
     disabled: boolean;
 }>();
@@ -22,10 +16,15 @@ const emit = defineEmits<{
     invalid: [invalid: boolean];
 }>();
 
-const rules = computed(() => stepperRulesOf(props.scale));
+const rules = computed(() => stepperRulesOf(props.criterion.scale));
+const label = computed(() =>
+    props.criterion.isScoredOutOfWeight
+        ? `${props.criterion.name} (out of ${scaleMaximum(props.criterion.scale)})`
+        : props.criterion.name,
+);
 const weightShort = computed(
     () =>
-        `Out of ${scaleMaximum(props.scale)} · ${formatWeight(props.criterion.weightHundredths)}% of total`,
+        `Out of ${scaleMaximum(props.criterion.scale)} · ${formatWeight(props.criterion.weightHundredths)}% of total`,
 );
 const weight = computed(
     () =>
@@ -51,7 +50,7 @@ const model = computed<number | null>({
 
 <template>
     <FormField
-        :label="criterion.name"
+        :label="label"
         :hint="weight"
         :data-criterion="criterion.id"
         class="grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 py-3 [&>div[aria-live]]:col-span-2 [&>label]:col-start-1 [&>label]:row-start-1 [&>label]:self-end [&>label]:text-lg [&>label]:leading-snug [&>label]:font-bold [&>label]:break-words [&>p]:sr-only"

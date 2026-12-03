@@ -5,9 +5,9 @@
 | Topic | The `/api/v1` REST API used by the two PWAs, its conventions, errors, endpoints and payloads |
 | Answers | Which endpoints exist and who may call them. How errors look. How idempotency, concurrency, rate limits and pagination work. What a judge response may contain |
 | Owns IDs | Rules `API-01` to `API-12`, problem types `PT-01` to `PT-11` |
-| Decisions | D18, D28, D32, D35, D134, D135, D150, D152, D153, D193, D195 to D197, D199 in [26-decisions.md](26-decisions.md) |
+| Decisions | D18, D28, D32, D35, D134, D135, D150, D152, D153, D193, D195 to D197, D199, D201 in [26-decisions.md](26-decisions.md) |
 | Related | [07-data-model.md](07-data-model.md), [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md) |
-| Status | Matches the 23 `/api/v1` routes and the routes outside it as of 2026-11-09 (SEMS-33 added `GET /branding` and `GET /branding/{file}`, and renamed department fields to team fields, D56, D58). SEMS-45 added `GET /schedule` on 2026-11-12 (D64). SEMS-60 added `POST /telegram/webhook` on 2026-11-25 (D119). SEMS-67 added fields only on 2026-11-28: the assigned rounds and day span in the volunteer assignments and event, and the match result rules (D134, D135). SEMS-70 added refusals only on 2026-11-30: a typed final ranking of a generated event (`403`), a draw in an elimination match and a result for a Grand Final Reset that is not needed (`422`), with no new route or field (D150, D152, D153). SEMS-77 on 2026-12-02 added no route or field: a tiebreaker round lists only its tied entries (D187). SEMS-78 on 2026-12-03 added no route: the optional `period_scores` on result entries, `periods` on the volunteer event and `is_deciding_match` on its rounds, and labelled sides read "CODE (label)" (D195, D196, D199). History in [30-change-log.md](30-change-log.md) sections L, R, AJ, AM, AP and AU |
+| Status | Matches the 23 `/api/v1` routes and the routes outside it as of 2026-11-09 (SEMS-33 added `GET /branding` and `GET /branding/{file}`, and renamed department fields to team fields, D56, D58). SEMS-45 added `GET /schedule` on 2026-11-12 (D64). SEMS-60 added `POST /telegram/webhook` on 2026-11-25 (D119). SEMS-67 added fields only on 2026-11-28: the assigned rounds and day span in the volunteer assignments and event, and the match result rules (D134, D135). SEMS-70 added refusals only on 2026-11-30: a typed final ranking of a generated event (`403`), a draw in an elimination match and a result for a Grand Final Reset that is not needed (`422`), with no new route or field (D150, D152, D153). SEMS-77 on 2026-12-02 added no route or field: a tiebreaker round lists only its tied entries (D187). SEMS-78 on 2026-12-03 added no route: the optional `period_scores` on result entries, `periods` on the volunteer event and `is_deciding_match` on its rounds, and labelled sides read "CODE (label)" (D195, D196, D199). SEMS-79 on 2026-12-03 added no route: the optional criterion `maximum` in the judge round and a 422 per criterion over it (D201). History in [30-change-log.md](30-change-log.md) sections L, R, AJ, AM, AP, AU and AV |
 
 ## Scope
 
@@ -107,7 +107,7 @@ All need `Authenticate:sanctum` and a token whose ability matches `judge:event:{
 |---|---|---|---|---|
 | `GET /judge/assignments` | `api.judge.assignments` | `200` | The seat, the event bound to the token and its rounds (`id`, `name`, `sequence`, `locked`) (D32) | n/a |
 | `GET /judge/rounds/{round}` | `api.judge.rounds.show` | `200` | Entries, criteria, scale, lock state. A pageant crown tiebreaker round has the same shape and lists only the tied entries; scores and the lock cover only them (D187) | n/a |
-| `PUT /judge/rounds/{round}/scores` | `api.judge.rounds.scores.update` | `200` | Upsert draft scores of the current revision. Body `revision` and `scores[]`, at most 500. Idempotent by (round, entry, criterion, revision) | yes |
+| `PUT /judge/rounds/{round}/scores` | `api.judge.rounds.scores.update` | `200` | Upsert draft scores of the current revision. Body `revision` and `scores[]`, at most 500. Idempotent by (round, entry, criterion, revision). A value above its criterion maximum is `422` per criterion, for example "The highest score for Technique is 40." (D201) | yes |
 | `POST /judge/rounds/{round}/lock` | `api.judge.rounds.lock` | `200` | Lock the round for this judge. `422` while a score is missing. A repeat on a locked round returns the same lock. When the last active judge locks, the round is tabulated | yes |
 | `GET /judge/rounds/{round}/my-scores` | `api.judge.rounds.my-scores` | `200` | Own scores only | n/a |
 
@@ -180,7 +180,7 @@ API Resources are explicit allow lists. They never serialise a model or a relati
 | Attachment | `id`, `result_version_id`, `forfeit_report_id`, `kind`, `mime`, `size`, `created_at` |
 | Forfeit report | `id`, `event_id`, `event_entry_id`, `reason`, `status`, `created_at` |
 | Judge event | `assignment_id`, `event` (`id`, `name`), `rounds[]` (`id`, `name`, `sequence`, `locked`) |
-| Judge round | `id`, `name`, `entries[]` (`id`, `team_code`, `team_name`, `order`), `criteria[]` (`id`, `name`, `weight`), `scale` (`min`, `max`, `step`), `lock` (`locked`, `locked_at`) |
+| Judge round | `id`, `name`, `entries[]` (`id`, `team_code`, `team_name`, `order`), `criteria[]` (`id`, `name`, `weight`, and `maximum` only when the setup scores out of the weight, D201), `scale` (`min`, `max`, `step`), `lock` (`locked`, `locked_at`) |
 | Judge own scores | `scores[]` (`event_entry_id`, `criterion_id`, `value`), `revision`, `locked` |
 | Judge lock | `locked` (always true), `revision`, `locked_at` |
 
@@ -341,6 +341,17 @@ Response `200`:
   "locked": false
 }
 ```
+
+**Criterion maximum** (SEMS-79, D201). When the setup scores out of the weight, each criterion of `GET /judge/rounds/{round}` carries `maximum`, a number like `weight`, and `scale.max` reads 100:
+
+```json
+"criteria": [
+  { "id": 1, "name": "Technique", "weight": 40, "maximum": 40 },
+  { "id": 2, "name": "Delivery", "weight": 35, "maximum": 35 }
+]
+```
+
+Without the setting the key is missing and the scale maximum applies to every criterion. The server checks each score against the maximum it computes itself and never against a value from the client.
 
 The public snapshot payload is specified in [14-public-ranking.md](14-public-ranking.md). Since SEMS-18 a document of an edition that uses the percentage method adds the optional fields `scoring_method` and `score_percent`, and an accumulated document is unchanged (D51).
 

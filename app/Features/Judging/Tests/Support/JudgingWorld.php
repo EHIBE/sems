@@ -82,6 +82,7 @@ final class JudgingWorld
         bool $locked = false,
         ?string $eventName = null,
         array $entryOrder = [],
+        bool $outOfWeight = false,
     ): Scene {
         $editionId ??= self::activeEdition();
         $event = EventFactory::new()->forEdition($editionId)->judged();
@@ -114,7 +115,9 @@ final class JudgingWorld
         }
 
         $setupFactory = JudgingSetupFactory::new()->forEvent($eventId)->withMethod($method);
-        $setupId = ($configured ? $setupFactory->zeroToTenInHalves() : $setupFactory)->createOne()->id;
+        $setupFactory = $outOfWeight ? $setupFactory->withScale('0.000', '100.000', '0.500')->scoredOutOfWeight() : $setupFactory;
+
+        $setupId = ($configured && ! $outOfWeight ? $setupFactory->zeroToTenInHalves() : $setupFactory)->createOne()->id;
 
         $criterionIds = [];
 

@@ -32,10 +32,12 @@ final readonly class DeductionReportData
     /**
      * @param  list<string>  $photos  The raw bytes of each evidence photo. Empty on an edit keeps the stored photos
      * @param  int|null  $percentHundredths  The percent of the segment score for a percent deduction, in hundredths
+     * @param  int|null  $eventId  The event it takes points from, null when it takes them from a category total
+     * @param  int|null  $categoryId  The category whose total it takes points from, null when it takes them from one event
      */
     public function __construct(
         public int $editionId,
-        public int $eventId,
+        public ?int $eventId,
         public int $teamId,
         public ?int $roundId,
         public int $pointsTenths,
@@ -45,6 +47,7 @@ final readonly class DeductionReportData
         public array $photos = [],
         public DeductionKind $kind = DeductionKind::Fixed,
         public ?int $percentHundredths = null,
+        public ?int $categoryId = null,
     ) {}
 
     /**

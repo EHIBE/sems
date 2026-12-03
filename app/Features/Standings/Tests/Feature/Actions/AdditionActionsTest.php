@@ -51,7 +51,7 @@ function addition(StandingsWorld $world, int $teamId, int $tenths = 750, string 
 }
 
 /**
- * @param  array<int, array{0: int, 1: int}>  $placesAndTenths  Place and points in tenths keyed by team id
+ * @param  array<int, array{0: int|null, 1: int}>  $placesAndTenths  Place, or null for none, and points in tenths keyed by team id
  */
 function ranking(StandingsWorld $world, array $placesAndTenths, string $title = 'War on Waste', string $day = ADDITION_DAY): AdditionRankingData
 {
@@ -225,6 +225,21 @@ it('records a tied daily ranking as one addition per team in one transaction wit
         ->toBe([[Scene::BC, 1, 3000, null], [Scene::CEAT, 1, 3000, null], [Scene::CEAS, 3, 2000, null], [Scene::SHS, 4, 2000, null]])
         ->and($audit)->toHaveCount(4)
         ->and(array_column($audit, 'reason'))->toBe(array_fill(0, 4, 'War on Waste'));
+});
+
+it('records the same points for every team without places', function (): void {
+    $world = StandingsWorld::forDeliberation();
+    $teams = array_fill_keys(array_keys(Scene::teams()), [null, 2000]);
+
+    $additions = resolve(RecordAdditionRankingAction::class)->execute(Users::actor(Role::Tabulator), ranking($world, $teams, 'WOW 16 to 20 hearts'));
+
+    expect(array_map(static fn (Addition $row): array => [$row->place, $row->points_tenths], $additions))->toBe(array_fill(0, count($teams), [null, 2000]))
+        ->and(array_column(array_column(AuditLogReader::all('addition.recorded'), 'after'), 'place'))->toBe(array_fill(0, count($teams), null));
+
+    expect(fn (): array => resolve(RecordAdditionRankingAction::class)->execute(Users::actor(Role::Tabulator), ranking($world, $teams, 'WOW 16 to 20 hearts')))
+        ->toThrow(InvalidAdditionException::class);
+
+    expect(Addition::query()->count())->toBe(count($teams));
 });
 
 it('refuses a whole ranking when any row is invalid or duplicates an active addition', function (Closure $attempt, string $exception, string $message): void {

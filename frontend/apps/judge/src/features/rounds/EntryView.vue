@@ -5,7 +5,7 @@ import { computed, onBeforeUnmount, reactive, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import AppFrame from '../../shared/chrome/AppFrame.vue';
 import { cellKey } from '../scoring/cells';
-import { describeScale, scaleMaximum } from '../scoring/scale';
+import { describeScale, formatScore, scaleMaximum } from '../scoring/scale';
 import ScoreField from '../scoring/ScoreField.vue';
 import TotalMeter from '../scoring/TotalMeter.vue';
 import PhaseNotice from './PhaseNotice.vue';
@@ -36,6 +36,12 @@ const next = computed(() =>
 );
 const hasInvalid = computed(() => invalid.size > 0);
 const readOnly = computed(() => !round.editable);
+const isScoredOutOfWeight = computed(
+    () =>
+        round.round?.criteria.some(
+            (criterion) => criterion.isScoredOutOfWeight,
+        ) ?? false,
+);
 const weightsWarning = computed(() =>
     current.value === null ? null : weightsNotice(current.value.total),
 );
@@ -115,7 +121,18 @@ onBeforeUnmount(() => {
                                     {{ entries.length }}.</span
                                 >
                                 {{ ' ' }}
-                                <span data-testid="entry-scale"
+                                <span
+                                    v-if="isScoredOutOfWeight"
+                                    data-testid="entry-scale"
+                                    >Scores from 0 in steps of
+                                    {{
+                                        formatScore(
+                                            round.round.scale.stepT,
+                                            round.round.scale,
+                                        )
+                                    }}.</span
+                                >
+                                <span v-else data-testid="entry-scale"
                                     >Scores from
                                     {{
                                         describeScale(round.round.scale)
@@ -123,6 +140,15 @@ onBeforeUnmount(() => {
                                 >
                             </p>
                             <p
+                                v-if="isScoredOutOfWeight"
+                                class="text-fg text-base font-semibold"
+                                data-testid="entry-out-of"
+                            >
+                                Score each criterion out of its weight. The
+                                total is the sum.
+                            </p>
+                            <p
+                                v-else
                                 class="text-fg text-base font-semibold"
                                 data-testid="entry-out-of"
                             >
@@ -151,7 +177,6 @@ onBeforeUnmount(() => {
                                 v-for="criterion in round.round.criteria"
                                 :key="`${entryId}:${criterion.id}`"
                                 :criterion="criterion"
-                                :scale="round.round.scale"
                                 :value="valueOf(criterion.id)"
                                 :disabled="readOnly"
                                 @score="onScore(criterion.id, $event)"

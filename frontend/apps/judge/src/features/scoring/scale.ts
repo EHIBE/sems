@@ -64,6 +64,19 @@ export function scaleOf(raw: RawScale): Scale | null {
     return { minT, maxT, stepT };
 }
 
+export function criterionScale(
+    scale: Scale,
+    maximum: number | undefined,
+): Scale | null {
+    if (maximum === undefined) {
+        return scale;
+    }
+
+    const maxT = exactThousandths(maximum);
+
+    return maxT === null || maxT <= scale.minT ? null : { ...scale, maxT };
+}
+
 export function parseScoreText(text: string): ParsedScore {
     const trimmed = text.trim().replace(',', '.');
 
@@ -165,7 +178,11 @@ export function scaleMaximum(scale: Scale): string {
     return String(scale.maxT / THOUSAND);
 }
 
-export function scoreIssueMessage(issue: ScoreIssue, scale: Scale): string {
+export function scoreIssueMessage(
+    issue: ScoreIssue,
+    scale: Scale,
+    criterionName?: string,
+): string {
     switch (issue) {
         case 'empty':
             return 'Enter a score.';
@@ -178,7 +195,9 @@ export function scoreIssueMessage(issue: ScoreIssue, scale: Scale): string {
         case 'below_min':
             return `The lowest score is ${formatScore(scale.minT, scale)}.`;
         case 'above_max':
-            return `The highest score is ${formatScore(scale.maxT, scale)}.`;
+            return criterionName === undefined
+                ? `The highest score is ${formatScore(scale.maxT, scale)}.`
+                : `The highest score for ${criterionName} is ${scaleMaximum(scale)}.`;
         case 'off_step':
             return `Use a score ${describeScale(scale)}.`;
     }

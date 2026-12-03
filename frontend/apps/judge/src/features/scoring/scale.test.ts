@@ -8,6 +8,7 @@ import {
     parseScoreText,
     scaleMaximum,
     scaleOf,
+    criterionScale,
     scoreIssueMessage,
     stepperRulesOf,
     validateScoreText,
@@ -200,5 +201,36 @@ describe('formatting', () => {
     it('names the scale maximum without trailing zeros', () => {
         expect(scaleMaximum(scaleFor(0, 10, 0.5))).toBe('10');
         expect(scaleMaximum(scaleFor(1, 7.5, 0.25))).toBe('7.5');
+    });
+
+    it('gives a criterion scored out of its weight its own maximum', () => {
+        const round = scaleFor(0, 100, 0.5);
+        const technique = criterionScale(round, 40);
+
+        expect(technique).toEqual({ minT: 0, maxT: 40_000, stepT: 500 });
+        expect(criterionScale(round, undefined)).toBe(round);
+        expect(criterionScale(round, 0)).toBeNull();
+        expect(criterionScale(round, 33.3333)).toBeNull();
+
+        if (technique === null) {
+            throw new Error('The criterion scale is invalid.');
+        }
+
+        expect(validateScoreText('40', technique)).toEqual({
+            valid: true,
+            thousandths: 40_000,
+        });
+        expect(validateScoreText('40.5', technique)).toEqual({
+            valid: false,
+            issue: 'above_max',
+        });
+        expect(validateScoreText('8.3', technique)).toEqual({
+            valid: false,
+            issue: 'off_step',
+        });
+        expect(scoreIssueMessage('above_max', technique, 'Technique')).toBe(
+            'The highest score for Technique is 40.',
+        );
+        expect(stepperRulesOf(technique).max).toBe(40);
     });
 });

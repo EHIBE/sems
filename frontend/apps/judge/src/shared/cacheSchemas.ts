@@ -21,32 +21,47 @@ export const cachedAssignmentsSchema = z.strictObject({
     ),
 }) satisfies z.ZodType<AssignmentsModel>;
 
-export const cachedRoundSchema = z.strictObject({
-    id,
-    name: z.string(),
-    entries: z.array(
-        z.strictObject({
-            id,
-            code: z.string(),
-            name: z.string(),
-            order: count,
-        }),
-    ),
-    criteria: z.array(
-        z.strictObject({
-            id,
-            name: z.string(),
-            weightHundredths: id,
-        }),
-    ),
-    scale: z.strictObject({
-        minT: count,
-        maxT: id,
-        stepT: id,
-    }),
-    locked: z.boolean(),
-    lockedAt: z.string().nullable(),
-}) satisfies z.ZodType<RoundModel>;
+const cachedScaleSchema = z.strictObject({
+    minT: count,
+    maxT: id,
+    stepT: id,
+});
+
+export const cachedRoundSchema = z
+    .strictObject({
+        id,
+        name: z.string(),
+        entries: z.array(
+            z.strictObject({
+                id,
+                code: z.string(),
+                name: z.string(),
+                order: count,
+            }),
+        ),
+        criteria: z.array(
+            z.strictObject({
+                id,
+                name: z.string(),
+                weightHundredths: id,
+                scale: cachedScaleSchema.optional(),
+                isScoredOutOfWeight: z.boolean().optional(),
+            }),
+        ),
+        scale: cachedScaleSchema,
+        locked: z.boolean(),
+        lockedAt: z.string().nullable(),
+    })
+    .transform((round): RoundModel => ({
+        ...round,
+        criteria: round.criteria.map((criterion) => ({
+            id: criterion.id,
+            name: criterion.name,
+            weightHundredths: criterion.weightHundredths,
+            scale: criterion.scale ?? round.scale,
+            isScoredOutOfWeight: criterion.isScoredOutOfWeight ?? false,
+        })),
+    })) satisfies z.ZodType<RoundModel>;
 
 export const cachedValuesSchema = z.record(z.string(), z.number().int().min(0));
 

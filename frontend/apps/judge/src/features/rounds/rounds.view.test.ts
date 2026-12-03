@@ -598,6 +598,96 @@ describe('the real maximum of a round', () => {
     });
 });
 
+describe('a round scored out of the weight', () => {
+    function outOfWeight(): FakeBackend {
+        return new FakeBackend([
+            seedRound({
+                criteria: [
+                    { id: 1, name: 'Stage presence', weight: 30, maximum: 30 },
+                    { id: 2, name: 'Technique', weight: 40, maximum: 40 },
+                    { id: 3, name: 'Audience impact', weight: 30, maximum: 30 },
+                ],
+                scale: { min: 0, max: 100, step: 0.5 },
+            }),
+        ]);
+    }
+
+    it('heads each sheet column with its own maximum and sums the total', async () => {
+        const { html, text } = await renderPath(
+            createWorld(outOfWeight()),
+            '/rounds/7',
+            {
+                prepare: async (pinia) => {
+                    scoreEntry(await open(pinia), 31, [27_000, 34_000, 25_500]);
+                },
+            },
+        );
+
+        expect(text).toContain('Score each criterion out of its weight.');
+        expect(text).toMatch(/Technique\s+Out of 40 · 40% of total/);
+        expect(text).toMatch(/Stage presence\s+Out of 30 · 30% of total/);
+        expect(text).toContain('Scored 86.5 / 100');
+        expect(html).toContain('out of 40, 40% of total');
+    });
+
+    it('labels each field out of its weight on the entry screen', async () => {
+        const { text } = await renderPath(
+            createWorld(outOfWeight()),
+            '/rounds/7/entries/31',
+            {
+                prepare: async (pinia) => {
+                    await open(pinia);
+                },
+            },
+        );
+
+        expect(text).toContain('Technique (out of 40)');
+        expect(text).toContain('Stage presence (out of 30)');
+        expect(text).toContain('Score each criterion out of its weight.');
+        expect(text).toContain('Scores from 0 in steps of 0.5.');
+    });
+
+    it('shows each score out of its weight on the review', async () => {
+        const { text } = await renderPath(
+            createWorld(outOfWeight()),
+            '/rounds/7/review',
+            {
+                prepare: async (pinia) => {
+                    scoreEntry(await open(pinia), 31, [27_000, 34_000, 25_500]);
+                },
+            },
+        );
+
+        expect(text).toMatch(/34\.0\s*\/40/);
+        expect(text).toMatch(/Technique\s+Out of 40/);
+    });
+
+    it('keeps a hostile criterion name as text on the sheet and the entry screen', async () => {
+        const hostile = '<img src=x onerror=alert(1)>';
+        const world = (): FakeBackend =>
+            new FakeBackend([
+                seedRound({
+                    criteria: [
+                        { id: 1, name: hostile, weight: 60, maximum: 60 },
+                        { id: 2, name: 'Technique', weight: 40, maximum: 40 },
+                    ],
+                    scale: { min: 0, max: 100, step: 0.5 },
+                }),
+            ]);
+
+        for (const path of ['/rounds/7', '/rounds/7/entries/31']) {
+            const { html } = await renderPath(createWorld(world()), path, {
+                prepare: async (pinia) => {
+                    await open(pinia);
+                },
+            });
+
+            expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;');
+            expect(html).not.toContain('<img src=x');
+        }
+    });
+});
+
 describe('score entry for screen readers', () => {
     async function entry(): Promise<{ html: string; text: string }> {
         return renderPath(createWorld(), '/rounds/7/entries/31', {

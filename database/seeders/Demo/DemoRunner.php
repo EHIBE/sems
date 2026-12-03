@@ -4,11 +4,18 @@ declare(strict_types=1);
 
 namespace Database\Seeders\Demo;
 
+use App\Features\Events\Contracts\EventCatalog;
+use App\Features\Events\DTOs\EventData;
 use App\Features\Events\Support\SegmentRules;
 use App\Features\Settings\Actions\UpdateSettingAction;
 use App\Features\Settings\DTOs\UpdateSettingData;
+use App\Features\Standings\Actions\FileDeductionReportAction;
+use App\Features\Standings\Actions\RecordAdditionRankingAction;
 use App\Features\Standings\Actions\SaveAwardAction;
+use App\Features\Standings\DTOs\AdditionRankingData;
+use App\Features\Standings\DTOs\AdditionRankingRowData;
 use App\Features\Standings\DTOs\AwardData;
+use App\Features\Standings\DTOs\DeductionReportData;
 use App\Shared\Settings\SettingKey;
 use App\Shared\Settings\SettingsReader;
 use App\Shared\Support\ScenarioClock;
@@ -23,6 +30,9 @@ final readonly class DemoRunner
         private UpdateSettingAction $updateSetting,
         private SettingsReader $settings,
         private SaveAwardAction $saveAward,
+        private EventCatalog $catalog,
+        private FileDeductionReportAction $fileDeductionReport,
+        private RecordAdditionRankingAction $recordAdditionRanking,
     ) {}
 
     public function seed(ScenarioClock $clock, DemoCalendar $calendar, DemoCredentials $credentials, CarbonImmutable $now): bool
@@ -32,8 +42,56 @@ final readonly class DemoRunner
         $noticeWasSeeded = $this->seedPrivacyNotice($cast);
         $this->seedAwards($world, $cast);
         $this->history->play($world, $clock, $now);
+        $this->seedCategoryDeductionAndWow($world, $cast, $now);
 
         return $noticeWasSeeded;
+    }
+
+    private function seedCategoryDeductionAndWow(DemoWorld $world, DemoCast $cast, CarbonImmutable $now): void
+    {
+        $event = $this->catalog->find($world->event(DemoScenario::CATEGORY_DEDUCTION_EVENT)->eventId);
+        $entries = $event instanceof EventData ? $this->catalog->entries($event->id) : [];
+
+        if (! $event instanceof EventData || $entries === []) {
+            return;
+        }
+
+        $this->fileDeductionReport->execute($cast->organizer, new DeductionReportData(
+            editionId: $world->editionId,
+            eventId: null,
+            teamId: $entries[0]->teamId,
+            roundId: null,
+            pointsTenths: DemoScenario::CATEGORY_DEDUCTION_TENTHS,
+            guidelineArticle: 'Socio-Cultural Guidelines',
+            note: 'Demo: the delegation arrived after the call time for the Socio-Cultural events of the day.',
+            occurredAt: $now->subHour(),
+            photos: [$this->photo()],
+            categoryId: $event->categoryId,
+        ));
+
+        $teamIds = [];
+
+        foreach ($this->catalog->entriesForEvents(array_map(static fn (EventData $scored): int => $scored->id, $this->catalog->forEdition($world->editionId))) as $eventEntries) {
+            foreach ($eventEntries as $entry) {
+                $teamIds[$entry->teamId] = true;
+            }
+        }
+
+        $this->recordAdditionRanking->execute($cast->tabulator(), new AdditionRankingData(
+            $world->editionId,
+            DemoScenario::WOW_TITLE,
+            $now->setTimezone(DemoCalendar::TIMEZONE)->toDateString(),
+            array_map(static fn (int $teamId): AdditionRankingRowData => new AdditionRankingRowData($teamId, null, DemoScenario::WOW_TENTHS), array_keys($teamIds)),
+        ));
+    }
+
+    private function photo(): string
+    {
+        $image = imagecreatetruecolor(8, 8);
+        ob_start();
+        imagejpeg($image);
+
+        return (string) ob_get_clean();
     }
 
     private function seedAwards(DemoWorld $world, DemoCast $cast): void

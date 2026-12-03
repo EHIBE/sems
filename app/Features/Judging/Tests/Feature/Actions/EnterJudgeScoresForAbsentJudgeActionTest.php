@@ -162,6 +162,20 @@ it('refuses a value outside the scale or off the step', function (): void {
     expect(JudgeScore::query()->count())->toBe(0);
 });
 
+it('refuses a paper tally value above the weight of its criterion when the setup scores out of the weight', function (): void {
+    $scene = JudgingWorld::scene(outOfWeight: true);
+    $scores = $scene->scores(25000);
+    $scores[0] = new ScoreInputData($scores[0]->eventEntryId, $scores[0]->criterionId, 30500);
+
+    $exception = Thrown::by(
+        fn () => resolve(EnterJudgeScoresForAbsentJudgeAction::class)->execute(JudgingWorld::tabulator(), judgingTally($scene, $scene->seat(2), $scores)),
+        InvalidScoresException::class,
+    );
+
+    expect(Problems::errors($exception))->toBe(['scores.0.value' => ['The highest score for Stage presence is 30.']]);
+    expect(JudgeScore::query()->count())->toBe(0);
+});
+
 it('requires a photo, a real photo and a reason', function (): void {
     $scene = JudgingWorld::scene();
     $seat = $scene->seat(2);

@@ -704,3 +704,18 @@ a:focus-visible,
         transition: none;
     }
 }
+
+.sems-roomy-form .fi-sc-has-gap {
+    gap: 2rem;
+}
+
+.sems-roomy-form .fi-fo-field-label-content,
+.sems-roomy-form input.fi-input,
+.sems-roomy-form .fi-select-input {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+}
+
+.sems-roomy-form .fi-sc-text:not(.fi-badge) {
+    font-size: var(--text-sm);
+}

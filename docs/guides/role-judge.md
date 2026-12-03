@@ -20,7 +20,7 @@ After five wrong PINs in a row the handle is blocked for 15 minutes. SSG or JPG 
 |---|---|
 | **My rounds** (home) | The rounds you judge. With only one round, the app opens it directly |
 | Round | The **score sheet**: every entry of the round in one table, one row per entry and one column per criterion, with your total at the end of each row. Use it when all teams perform at the same time. Tap a team name to score it on its own screen |
-| Score entry | One score per criterion, inside the scale SSG set (for example 0 to 10 in steps of 0.5). The total shows against the real maximum |
+| Score entry | One score per criterion, inside the scale SSG set (for example 0 to 10 in steps of 0.5). The total shows against the real maximum. When SSG sets the event to score out of the weight, each criterion has its own maximum: "Technique (out of 40)" takes 0 to 40, and your total is the plain sum out of 100 |
 | Review | Your scores for the whole round, then **Lock this round?** |
 | **Unsent scores** | Scores waiting for a signal. They send by themselves when you are back online |
 | **Account** | Sign out |
@@ -29,7 +29,7 @@ On a laptop, a tablet or any window 768 px wide or more, the menu moves from the
 
 ## Scoring
 
-1. Score every entry. On the score sheet, type a score and press Enter to go down or Tab to go across, as in a spreadsheet. A score outside the scale is outlined in red and is not saved; press Escape to undo it. You can change a score any time before you lock.
+1. Score every entry. On the score sheet, type a score and press Enter to go down or Tab to go across, as in a spreadsheet. A score outside the scale is outlined in red and is not saved; press Escape to undo it. When the event scores out of the weight, each column says "Out of 40" and a score above it names the criterion, and the review shows each score as "34.0 /40". You can change a score any time before you lock.
 2. Open the review, check every entry, then lock. **Locking is final.** After that, only COA can unlock your round, with a written reason.
 3. If COA unlocks it, change what is needed and lock again.
 

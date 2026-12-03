@@ -35,6 +35,19 @@ final class InvalidDeductionException extends ProblemException
         return new self('That team has no place in the official result of that event.', ['rule' => 'team_not_ranked', 'event_id' => $eventId, 'team_id' => $teamId]);
     }
 
+    public static function teamNotInCategory(int $categoryId, int $teamId): self
+    {
+        return new self('That team has no official points in that category.', ['rule' => 'team_not_in_category', 'category_id' => $categoryId, 'team_id' => $teamId]);
+    }
+
+    public static function exceedsCategoryPoints(string $categoryName, string $teamCode, int $categoryTenths, int $availableTenths): self
+    {
+        return new self(
+            $categoryName.' deductions for '.$teamCode.' would exceed its '.PointsText::fromTenths($categoryTenths).' category points. At most '.PointsText::fromTenths($availableTenths).' more points can be deducted.',
+            ['rule' => 'exceeds_category_points', 'category_tenths' => $categoryTenths, 'available_tenths' => $availableTenths],
+        );
+    }
+
     public static function exceedsPoints(int $availableTenths): self
     {
         return new self(
