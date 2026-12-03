@@ -54,6 +54,7 @@ it('hands the page the active slides in order with only the public fields', func
         ['kind' => 'latest_results', 'image_url' => null, 'image_alt' => null, 'duration_ms' => 15000],
         ['kind' => 'sems_intro', 'image_url' => null, 'image_alt' => null, 'duration_ms' => 10000],
         ['kind' => 'partners', 'image_url' => null, 'image_alt' => null, 'duration_ms' => 10000],
+        ['kind' => 'upcoming_events', 'image_url' => null, 'image_alt' => null, 'duration_ms' => 15000],
     ]);
 });
 
