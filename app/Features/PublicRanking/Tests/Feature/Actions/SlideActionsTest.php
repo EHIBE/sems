@@ -76,7 +76,7 @@ beforeEach(function (): void {
     Storage::fake(SlideData::DISK);
 });
 
-it('ships the five built-in slides in the agreed order with their default durations', function (): void {
+it('ships the six built-in slides in the agreed order with their default durations', function (): void {
     $slides = Slide::query()->orderBy('position')->get();
 
     expect($slides->map(fn (Slide $slide): array => [$slide->kind, $slide->position, $slide->durationSeconds(), $slide->is_active])->all())->toBe([
@@ -85,6 +85,7 @@ it('ships the five built-in slides in the agreed order with their default durati
         [SlideKind::SemsIntro, 3, 10, true],
         [SlideKind::Partners, 4, 10, true],
         [SlideKind::Credits, 5, 8, true],
+        [SlideKind::UpcomingEvents, 6, 15, true],
     ]);
 });
 
@@ -92,7 +93,7 @@ it('creates an image slide at the end of the order with a random name on the pri
     $slide = slideCreate(slideOrganizer(), seconds: 12);
 
     expect($slide->kind)->toBe(SlideKind::Image)
-        ->and($slide->position)->toBe(6)
+        ->and($slide->position)->toBe(7)
         ->and($slide->durationSeconds())->toBe(12)
         ->and($slide->image_path)->toMatch('/\Aslides\/[A-Za-z0-9]{40}\.png\z/')
         ->and(slideFiles())->toBe([$slide->image_path]);
@@ -101,7 +102,7 @@ it('creates an image slide at the end of the order with a random name on the pri
 
     expect($rows)->toHaveCount(1)
         ->and($rows[0])->toMatchArray(['subject_type' => 'slide', 'subject_id' => $slide->id, 'before' => null])
-        ->and(CanonicalJson::of($rows[0]['after']))->toBe(CanonicalJson::of(['kind' => 'image', 'image_alt' => 'Campus bookstore advertisement', 'duration_seconds' => 12, 'position' => 6, 'is_active' => true, 'image_replaced' => false]));
+        ->and(CanonicalJson::of($rows[0]['after']))->toBe(CanonicalJson::of(['kind' => 'image', 'image_alt' => 'Campus bookstore advertisement', 'duration_seconds' => 12, 'position' => 7, 'is_active' => true, 'image_replaced' => false]));
 });
 
 it('replaces the image and removes the old file only after the update commits', function (): void {
@@ -154,7 +155,7 @@ it('refuses a file that is not a real PNG, JPEG or WebP or is too large, and sto
         ->toThrow($exception);
 
     expect(slideFiles())->toBe([])
-        ->and(Slide::query()->count())->toBe(5);
+        ->and(Slide::query()->count())->toBe(6);
 })->with([
     'an svg with script' => ['<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>', UnsupportedPhotoException::class],
     'html renamed to png' => ["\x89PNG\r\n\x1a\n<script>alert(1)</script>", UnsupportedPhotoException::class],
@@ -237,11 +238,11 @@ it('reorders every slide in one audit row', function (): void {
     $actor = slideOrganizer();
     $image = slideCreate($actor);
     $ids = slideOrder();
-    $reordered = [$image->id, ...array_slice($ids, 0, 5)];
+    $reordered = [$image->id, ...array_slice($ids, 0, 6)];
 
     expect(resolve(ReorderSlidesAction::class)->execute($actor, $reordered))->toBeTrue()
         ->and(slideOrder())->toBe($reordered)
-        ->and(Slide::query()->orderBy('position')->get()->map(fn (Slide $slide): int => $slide->position)->all())->toBe([1, 2, 3, 4, 5, 6])
+        ->and(Slide::query()->orderBy('position')->get()->map(fn (Slide $slide): int => $slide->position)->all())->toBe([1, 2, 3, 4, 5, 6, 7])
         ->and(AuditRows::all('slideshow.updated')[1]['after'])->toBe(['order' => $reordered])
         ->and(resolve(ReorderSlidesAction::class)->execute($actor, $reordered))->toBeFalse();
 });

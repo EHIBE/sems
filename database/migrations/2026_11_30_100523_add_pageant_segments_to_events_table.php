@@ -27,7 +27,7 @@ return new class extends Migration
     public function down(): void
     {
         if (DB::getDriverName() === 'mysql') {
-            DB::statement('alter table events drop check events_segment_shape');
+            DB::statement('alter table events drop constraint events_segment_shape');
         }
 
         Schema::table('events', function (Blueprint $table): void {

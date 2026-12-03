@@ -5,13 +5,14 @@ import { credits } from '@/components/landing/content';
 import { awardPointsText, formatClock, formatStamp, ordinal } from './snapshot';
 import TeamChip from './TeamChip.vue';
 import TeamLogo from './TeamLogo.vue';
-import type { TvSlide } from './tvSlides';
+import type { TvSlide, UpcomingSession } from './tvSlides';
 import type { AwardWinner, RecentResult, Team } from './types';
 import Wordmark from './Wordmark.vue';
 
 const PARTNERS: PanelKey[] = ['admin', 'organizer', 'tabulator', 'publication'];
 const RESULTS_SHOWN = 4;
 const AWARDS_SHOWN = 2;
+const UPCOMING_SHOWN = 6;
 const PODIUM = 3;
 
 const props = withDefaults(
@@ -23,8 +24,9 @@ const props = withDefaults(
         teams: Record<string, Team>;
         nowMs: number;
         awards?: AwardWinner[];
+        upcoming?: UpcomingSession[];
     }>(),
-    { awards: () => [] },
+    { awards: () => [], upcoming: () => [] },
 );
 
 const emit = defineEmits<{ failed: [url: string] }>();
@@ -61,6 +63,23 @@ const latest = computed(() =>
                 ...line,
                 team: props.teams[line.code] ?? null,
             })),
+        })),
+);
+
+const coming = computed(() =>
+    props.upcoming
+        .filter(
+            (session) =>
+                Date.parse(session.endsAt ?? session.startsAt) > props.nowMs,
+        )
+        .slice(0, UPCOMING_SHOWN)
+        .map((session) => ({
+            session,
+            time: formatStamp(session.startsAt, props.nowMs),
+            isUnderWay: Date.parse(session.startsAt) <= props.nowMs,
+            details: [session.label, session.venue]
+                .filter((part) => part !== null)
+                .join(', '),
         })),
 );
 
@@ -175,6 +194,50 @@ function failed(): void {
                         </ol>
                     </li>
                 </ol>
+            </div>
+
+            <div
+                v-else-if="slide.kind === 'upcoming_events'"
+                class="pub-slide-page"
+            >
+                <h2 class="pub-slide-title pub-rise">Coming up</h2>
+                <ol v-if="coming.length > 0" class="pub-slide-upcoming">
+                    <li
+                        v-for="(row, index) in coming"
+                        :key="`${row.session.event}-${row.session.startsAt}-${row.session.label}`"
+                        class="pub-rise"
+                        :style="{ '--i': index + 1 }"
+                    >
+                        <time
+                            class="pub-slide-time"
+                            :datetime="row.session.startsAt"
+                            >{{ row.time }}</time
+                        >
+                        <div class="pub-slide-event">
+                            <h3>{{ row.session.event }}</h3>
+                            <p
+                                v-if="
+                                    row.details !== '' ||
+                                    row.isUnderWay ||
+                                    !row.session.isOpenToPublic
+                                "
+                            >
+                                {{ row.details }}
+                                <span v-if="row.isUnderWay" class="pub-tag"
+                                    >Under way</span
+                                >
+                                <span
+                                    v-if="!row.session.isOpenToPublic"
+                                    class="pub-tag"
+                                    >Closed to the public</span
+                                >
+                            </p>
+                        </div>
+                    </li>
+                </ol>
+                <p v-else class="pub-slide-lede pub-rise">
+                    Nothing else is scheduled today.
+                </p>
             </div>
 
             <div v-else-if="slide.kind === 'sems_intro'" class="pub-slide-page">

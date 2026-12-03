@@ -25,7 +25,7 @@ return new class extends Migration
     public function down(): void
     {
         if (DB::getDriverName() === 'mysql') {
-            DB::statement('alter table award_winners drop check award_winners_place_range');
+            DB::statement('alter table award_winners drop constraint award_winners_place_range');
         }
 
         DB::table('award_winners')->where('place', '>', 1)->delete();

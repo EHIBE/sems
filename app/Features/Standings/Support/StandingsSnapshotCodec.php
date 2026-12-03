@@ -111,7 +111,21 @@ final readonly class StandingsSnapshotCodec
             'additions_tenths' => $row->additionsTenths,
             'additions_by_day' => $this->encodeByDay($row->additionsByDay),
             ...($row->categoryDeductionsByDay === [] ? [] : ['category_deductions_by_day' => $this->encodeByDay($row->categoryDeductionsByDay)]),
+            ...($row->categoryDeductions === [] ? [] : ['category_deductions' => $this->encodeByCategory($row->categoryDeductions)]),
         ];
+    }
+
+    /**
+     * @param  array<int, int>  $byCategory
+     * @return list<array{category_id: int, points_tenths: int}>
+     */
+    private function encodeByCategory(array $byCategory): array
+    {
+        return array_map(
+            static fn (int $categoryId, int $tenths): array => ['category_id' => $categoryId, 'points_tenths' => $tenths],
+            array_keys($byCategory),
+            array_values($byCategory),
+        );
     }
 
     /**
@@ -213,7 +227,22 @@ final readonly class StandingsSnapshotCodec
             additionsTenths: $row->intOr('additions_tenths', 0),
             additionsByDay: $this->decodeByDay($row, 'additions_by_day'),
             categoryDeductionsByDay: $this->decodeByDay($row, 'category_deductions_by_day'),
+            categoryDeductions: $this->decodeByCategory($row),
         );
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    private function decodeByCategory(SnapshotReader $row): array
+    {
+        $byCategory = [];
+
+        foreach ($row->itemsOr('category_deductions') as $deduction) {
+            $byCategory[$deduction->int('category_id')] = $deduction->int('points_tenths');
+        }
+
+        return $byCategory;
     }
 
     /**

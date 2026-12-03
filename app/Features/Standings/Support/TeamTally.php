@@ -111,6 +111,18 @@ final class TeamTally
         return $byDay;
     }
 
+    /**
+     * @return array<int, int> Category deducted tenths keyed by category id, lowest id first
+     */
+    public function categoryDeductions(): array
+    {
+        $byCategory = $this->deductedByCategory;
+
+        ksort($byCategory);
+
+        return $byCategory;
+    }
+
     public function add(string $awardedOn, int $tenths): void
     {
         $this->totalTenths += $tenths;

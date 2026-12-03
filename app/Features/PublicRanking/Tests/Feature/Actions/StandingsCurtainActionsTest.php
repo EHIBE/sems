@@ -29,6 +29,10 @@ use Tests\Support\Thrown;
 
 use function Pest\Laravel\get;
 
+beforeEach(function (): void {
+    SnapshotPath::fresh();
+});
+
 afterEach(function (): void {
     SnapshotPath::cleanUp();
 });

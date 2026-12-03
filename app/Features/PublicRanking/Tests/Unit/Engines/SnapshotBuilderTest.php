@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Features\Directory\DTOs\CategoryData;
 use App\Features\Editions\Enums\OverallScoringMethod;
 use App\Features\PublicRanking\Actions\Engines\SnapshotBuilder;
 use App\Features\PublicRanking\DTOs\CurtainData;
@@ -586,4 +587,95 @@ it('hides every awardee behind the curtain and every team behind the anonymous m
         ->and(array_column($anonymous['awards'] ?? [], 'code'))->toBe([null, null, null])
         ->and(array_column($anonymous['awards'] ?? [], 'name'))->toBe(['<b>Maria</b> Santos, Ana Reyes', 'Juan Dela Cruz', null])
         ->and(PayloadKeys::violations($anonymous))->toBe([]);
+});
+
+/**
+ * @param  list<array{int, int, int, Medal|null}>  $lines  Event id, category id, points in tenths and medal of each line
+ * @param  array<int, int>  $categoryDeductions
+ */
+function snapshotCategoryRow(string $code, int $rank, array $lines, array $categoryDeductions = []): StandingRowData
+{
+    $row = FixtureStandings::row($code, $rank, 0);
+
+    return new StandingRowData(
+        teamId: $row->teamId,
+        teamCode: $row->teamCode,
+        teamName: $row->teamName,
+        squadName: $row->squadName,
+        colorFill: $row->colorFill,
+        colorText: $row->colorText,
+        colorOutline: $row->colorOutline,
+        rank: $rank,
+        totalPointsTenths: array_sum(array_column($lines, 2)) - array_sum($categoryDeductions),
+        gold: 0,
+        silver: 0,
+        bronze: 0,
+        eventsCounted: count($lines),
+        forfeitCount: 0,
+        tied: false,
+        lines: array_map(static fn (array $line): EventPointsLineData => new EventPointsLineData($line[0], $line[1], 'Event '.$line[0], EntryStatus::Competing, 1, $line[2], $line[3]), $lines),
+        categoryDeductions: $categoryDeductions,
+    );
+}
+
+/**
+ * @return list<CategoryData>
+ */
+function snapshotCategories(): array
+{
+    return [
+        new CategoryData(3, 'socio-cultural', 'Socio-Cultural', 'pink', 3),
+        new CategoryData(1, 'sports', 'Sports', 'green', 1),
+        new CategoryData(2, 'academic', 'Academic', 'blue', 2),
+    ];
+}
+
+function categoryStandings(): StandingsData
+{
+    return FixtureStandings::standings([
+        snapshotCategoryRow('BC', 1, [[1, 1, 100, Medal::Gold], [3, 3, 80, Medal::Silver]], [3 => 20]),
+        snapshotCategoryRow('CEAT', 2, [[1, 1, 80, Medal::Silver], [3, 3, 100, Medal::Gold]]),
+        snapshotCategoryRow('CEAS', 3, [[1, 1, 60, Medal::Bronze]]),
+    ]);
+}
+
+it('ranks each counted category in its sort order when the organizer shows the filter', function (): void {
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input(categoryStandings(), categories: snapshotCategories()));
+
+    expect($payload['categories'] ?? null)->toBe([
+        ['name' => 'Sports', 'color' => 'green', 'rows' => [
+            ['code' => 'BC', 'points' => 10.0, 'rank' => 1, 'tied' => false],
+            ['code' => 'CEAT', 'points' => 8.0, 'rank' => 2, 'tied' => false],
+            ['code' => 'CEAS', 'points' => 6.0, 'rank' => 3, 'tied' => false],
+        ]],
+        ['name' => 'Socio-Cultural', 'color' => 'pink', 'rows' => [
+            ['code' => 'CEAT', 'points' => 10.0, 'rank' => 1, 'tied' => false],
+            ['code' => 'BC', 'points' => 6.0, 'rank' => 2, 'tied' => false],
+            ['code' => 'CEAS', 'points' => 0.0, 'rank' => 3, 'tied' => false],
+        ]],
+    ])
+        ->and(array_keys($payload))->toBe(['schema_version', 'edition', 'generated_at', 'version', 'final', 'standings', 'recent', 'categories', 'history', 'notes'])
+        ->and(PayloadKeys::violations($payload))->toBe([])
+        ->and($payload['schema_version'])->toBe(2);
+});
+
+it('leaves the categories key out while the filter is off or no category has a counted event', function (): void {
+    $off = new SnapshotBuilder()->execute(FixtureStandings::input(categoryStandings()));
+    $nothingCounted = new SnapshotBuilder()->execute(FixtureStandings::input(FixtureStandings::standings([FixtureStandings::row('BC', 1, 0)]), categories: snapshotCategories()));
+
+    expect($off)->not->toHaveKey('categories')
+        ->and($nothingCounted)->not->toHaveKey('categories');
+});
+
+it('never writes the categories behind a curtain, whatever the setting', function (CurtainMode $mode): void {
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input(categoryStandings(), curtain: new CurtainData($mode, 'Results at the closing programme'), categories: snapshotCategories()));
+
+    expect($payload)->not->toHaveKey('categories');
+})->with(CurtainMode::cases());
+
+it('escapes nothing itself and passes a hostile category name as plain data', function (): void {
+    $hostile = [new CategoryData(1, 'sports', '<img src=x onerror=alert(1)>', 'green', 1)];
+    $payload = new SnapshotBuilder()->execute(FixtureStandings::input(categoryStandings(), categories: $hostile));
+
+    expect($payload['categories'][0]['name'] ?? null)->toBe('<img src=x onerror=alert(1)>');
 });

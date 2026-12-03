@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\PublicRanking\Tests\Support;
 
+use App\Features\Directory\DTOs\CategoryData;
 use App\Features\Editions\DTOs\EditionData;
 use App\Features\Editions\Enums\EditionKind;
 use App\Features\Editions\Enums\EditionStatus;
@@ -126,6 +127,7 @@ final class FixtureStandings
 
     /**
      * @param  list<AwardeeData>  $awards
+     * @param  list<CategoryData>  $categories
      */
     public static function input(
         StandingsData $standings,
@@ -136,6 +138,7 @@ final class FixtureStandings
         int $noteHours = 24,
         ?CurtainData $curtain = null,
         array $awards = [],
+        array $categories = [],
     ): SnapshotInput {
         return new SnapshotInput(
             standings: $standings,
@@ -149,6 +152,7 @@ final class FixtureStandings
             tabulatorLabel: 'COA',
             curtain: $curtain,
             awards: $awards,
+            categories: $categories,
         );
     }
 

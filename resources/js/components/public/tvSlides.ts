@@ -1,6 +1,7 @@
 export const SLIDE_KINDS = [
     'standings',
     'latest_results',
+    'upcoming_events',
     'sems_intro',
     'partners',
     'credits',
@@ -14,6 +15,15 @@ export interface TvSlide {
     imageUrl: string | null;
     imageAlt: string | null;
     durationMs: number;
+}
+
+export interface UpcomingSession {
+    event: string;
+    label: string | null;
+    startsAt: string;
+    endsAt: string | null;
+    venue: string | null;
+    isOpenToPublic: boolean;
 }
 
 export interface SlideContext {
@@ -78,6 +88,40 @@ export function parseSlides(raw: unknown): TvSlide[] {
     return slides.some((slide) => slide.kind === 'standings')
         ? slides
         : [FALLBACK_SLIDE, ...slides];
+}
+
+function parseSession(raw: unknown): UpcomingSession | null {
+    if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+        return null;
+    }
+
+    const source = raw as Record<string, unknown>;
+    const event = text(source.event);
+    const startsAt = text(source.starts_at);
+
+    if (
+        event === null ||
+        startsAt === null ||
+        Number.isNaN(Date.parse(startsAt)) ||
+        typeof source.open_to_public !== 'boolean'
+    ) {
+        return null;
+    }
+
+    return {
+        event,
+        label: text(source.label),
+        startsAt,
+        endsAt: text(source.ends_at),
+        venue: text(source.venue),
+        isOpenToPublic: source.open_to_public,
+    };
+}
+
+export function parseUpcoming(raw: unknown): UpcomingSession[] {
+    return (Array.isArray(raw) ? raw : [])
+        .map(parseSession)
+        .filter((session): session is UpcomingSession => session !== null);
 }
 
 export function slideKey(slide: TvSlide): string {

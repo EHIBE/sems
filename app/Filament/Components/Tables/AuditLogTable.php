@@ -18,11 +18,11 @@ final class AuditLogTable
 
     public const int MAX_PER_PAGE = 100;
 
-    public static function configure(Table $table): Table
+    public static function configure(Table $table, bool $isScoped = false): Table
     {
         return $table
-            ->columns(AuditLogEntry::getTableSchema())
-            ->filters(AuditLogEntry::getFilters(), layout: FiltersLayout::AboveContentCollapsible)
+            ->columns(AuditLogEntry::getTableSchema($isScoped))
+            ->filters(AuditLogEntry::getFilters($isScoped), layout: FiltersLayout::AboveContentCollapsible)
             ->filtersFormColumns(2)
             ->filtersFormSchema(self::filterSections(...))
             ->defaultSort('occurred_at', 'desc')
@@ -50,10 +50,10 @@ final class AuditLogTable
                 ->schema([$filters['occurred_at'], $filters['action']]),
             Section::make('Who and where')
                 ->icon(Heroicon::OutlinedUserGroup)
-                ->description('Narrow the log to an actor kind, a subject, an edition or one record.')
+                ->description(isset($filters['edition']) ? 'Narrow the log to an actor kind, a subject, an edition or one record.' : 'Narrow the log to an actor kind, a subject or one record.')
                 ->columns(2)
                 ->columnSpanFull()
-                ->schema([$filters['actor_type'], $filters['subject_type'], $filters['edition'], $filters['subject_id']]),
+                ->schema(array_values(array_filter([$filters['actor_type'], $filters['subject_type'], $filters['edition'] ?? null, $filters['subject_id']]))),
         ];
     }
 }

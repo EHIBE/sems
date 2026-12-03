@@ -9,8 +9,8 @@ use Filament\Schemas\Schema;
 
 final class AuditLogDetail
 {
-    public static function configure(Schema $schema): Schema
+    public static function configure(Schema $schema, bool $isScoped = false): Schema
     {
-        return $schema->columns(1)->components(AuditLogEntry::getInfolist());
+        return $schema->columns(1)->components(AuditLogEntry::getInfolist($isScoped));
     }
 }

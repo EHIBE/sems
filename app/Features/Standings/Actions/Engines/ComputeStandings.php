@@ -270,6 +270,7 @@ final readonly class ComputeStandings
             additionsTenths: $tally->additionsTenths(),
             additionsByDay: $tally->additionsByDay(),
             categoryDeductionsByDay: $tally->categoryDeductionsByDay(),
+            categoryDeductions: $tally->categoryDeductions(),
         );
     }
 

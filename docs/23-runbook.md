@@ -6,7 +6,7 @@
 | Answers | Who decides what. What to check at T minus 1 day and T minus 2 hours. What to do for each incident. When to declare a fallback. What the paper kit holds |
 | Owns IDs | Incidents `INC-01` to `INC-12`, checks `CHK-01` to `CHK-07` |
 | Related | [22-risks-and-contingencies.md](22-risks-and-contingencies.md) (fallback ladder), [20-testing.md](20-testing.md) (the seven hand-checked flows), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [24-training-and-handover.md](24-training-and-handover.md) |
-| Status | Commands checked against the code 2026-11-01, the demo data section and commands added in SEMS-17, the overall scoring section and the paper kit tally added in SEMS-18 (2026-11-02), the department save row added in SEMS-19 (2026-11-03), the role values, the branding seed and the super administrator added in SEMS-33 (2026-11-09), volunteers under COA in INC-10 and the demo data in SEMS-44 (2026-11-12), the final deliberation in SEMS-51 (2026-11-15), additions in SEMS-52 (2026-11-18), View as another staff account and the wrong panel page updated 2026-11-22 in SEMS-57, the local stress run added 2026-11-25 in SEMS-58, the Telegram bot setup and its commands added 2026-11-25 in SEMS-60 (D117 to D119), the demo brackets, totals and the bracket check before the event updated 2026-11-30 in SEMS-70 (D148 to D152). The event-day close with Day points and the end-of-day curtain added 2026-12-01 in SEMS-73 (D174 to D179). The Hiyas pageant procedures, award places and the Quiz Bowl clincher added 2026-12-02 in SEMS-77 (D183 to D191). Match scores, Round robin and final, the league tie and the Grand Final Reset setting added 2026-12-03 in SEMS-78 (D192 to D200). Scoring out of the weight, category deductions and additions for every team added 2026-12-03 in SEMS-79 (D201 to D209). **No step has been rehearsed on a host.** Names and phone numbers are filled in before the event. History in [30-change-log.md](30-change-log.md) sections L, M, N, O, AP, AS, AU and AV |
+| Status | The category filter, the Coming up slide and the SSG audit log added 2026-12-03 (SEMS-80). Commands checked against the code 2026-11-01, the demo data section and commands added in SEMS-17, the overall scoring section and the paper kit tally added in SEMS-18 (2026-11-02), the department save row added in SEMS-19 (2026-11-03), the role values, the branding seed and the super administrator added in SEMS-33 (2026-11-09), volunteers under COA in INC-10 and the demo data in SEMS-44 (2026-11-12), the final deliberation in SEMS-51 (2026-11-15), additions in SEMS-52 (2026-11-18), View as another staff account and the wrong panel page updated 2026-11-22 in SEMS-57, the local stress run added 2026-11-25 in SEMS-58, the Telegram bot setup and its commands added 2026-11-25 in SEMS-60 (D117 to D119), the demo brackets, totals and the bracket check before the event updated 2026-11-30 in SEMS-70 (D148 to D152). The event-day close with Day points and the end-of-day curtain added 2026-12-01 in SEMS-73 (D174 to D179). The Hiyas pageant procedures, award places and the Quiz Bowl clincher added 2026-12-02 in SEMS-77 (D183 to D191). Match scores, Round robin and final, the league tie and the Grand Final Reset setting added 2026-12-03 in SEMS-78 (D192 to D200). Scoring out of the weight, category deductions and additions for every team added 2026-12-03 in SEMS-79 (D201 to D209). **No step has been rehearsed on a host.** Names and phone numbers are filled in before the event. History in [30-change-log.md](30-change-log.md) sections L, M, N, O, AP, AS, AU and AV |
 
 ## Roles
 
@@ -403,13 +403,27 @@ SSG runs the venue TV slideshow in the Organizer panel under **Results**, **TV s
 
 | Step | Action |
 |---|---|
-| 1 | Before the event, check the five built-in slides are in the order you want and turned on. Standings always stays on |
+| 1 | Before the event, check the six built-in slides are in the order you want and turned on. Standings always stays on. **Coming up** (SEMS-80) is added at the end of the order on an existing system; drag it where you want it or turn it off. It lists the next 6 public sessions that have not ended, from the event schedule, and says "Nothing else is scheduled today." when none is left. Fix a wrong time or venue in the event's sessions; the TV picks it up within 5 minutes |
 | 2 | Add an advertisement or sponsor graphic with **New image slide**: a PNG, JPEG or WebP of at most 1.5 MB, designed at 1920 by 1080, with alt text that says what it shows. Leave the duration empty for 10 seconds |
 | 3 | Drag the rows to change the order, and use the **On** toggle to take a slide off the TV without deleting it |
 | 4 | A change reaches the TV within 5 minutes, at the next slide. To see it at once, reload the TV page |
 | 5 | A wrong image: turn it off or delete it. Its link stops working at once; a TV that already loaded it drops it within 5 minutes |
 
 "Too many uploads" means more than 10 images in a minute; wait a minute. "The slideshow already has 30 custom slides" means delete one first. Who changed what is in the audit log (`slideshow.updated`).
+
+## Category filter on the public page
+
+SSG decides whether viewers can rank the public standings by category (SEMS-80, D212). It is off by default.
+
+| Step | Action |
+|---|---|
+| 1 | In the Organizer panel open **Public standings** and choose **Show the category filter**, then confirm. The released standings are published again at once with the category views; no number changes |
+| 2 | Check the public page: "All categories" and a button per category with a released result appear above the standings. Each category ranks by its released points after deductions; special awards and daily rankings are left out |
+| 3 | To take it away, choose **Hide the category filter**. While the standings curtain is up the filter is hidden anyway |
+
+Staff can rank by one category at any time with the **Category** select on the standings pages of the Organizer, Tabulator and Publication panels. After this version is deployed, let the standings recompute once before showing the filter (the next release that releases a result, a team or category save, or any deduction or addition does it), so stored standings carry the category deductions (OI-295).
+
+SSG reads its audit log in the Organizer panel under **Audit log** (D210): this edition's changes to events, rounds, sessions, results, deduction reports, judging setups, the curtain, standings, slides, teams, categories and venues. Accounts, sign-ins and settings stay with COA and JPG.
 
 ## Closing the edition
 

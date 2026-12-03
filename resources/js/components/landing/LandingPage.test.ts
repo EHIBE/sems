@@ -1,7 +1,11 @@
 import { createSSRApp } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import { describe, expect, it } from 'vitest';
-import { ndduBranding, snapshotFixture } from '@/components/public/fixtures';
+import {
+    ndduBranding,
+    snapshotFixture,
+    sportsCategory,
+} from '@/components/public/fixtures';
 import { parseSnapshot } from '@/components/public/snapshot';
 import { parseSlides } from '@/components/public/tvSlides';
 import { DEFAULT_PAGE_BRANDING, parsePageBranding } from './branding';
@@ -178,6 +182,37 @@ describe('LandingPage', () => {
         expect(raced).toContain('The lead has changed hands once.');
         expect(single).not.toContain('id="race"');
         expect(single).not.toContain('href="#race"');
+    });
+});
+
+describe('LandingPage category filter', () => {
+    it('offers every released category with all categories chosen first', async () => {
+        const markup = await render(
+            snapshotFixture({ categories: [sportsCategory()] }),
+        );
+
+        expect(markup).toContain('aria-label="Rank the teams by category"');
+        expect(markup).toMatch(/aria-pressed="true"[^>]*>\s*All categories/);
+        expect(markup).toMatch(/aria-pressed="false"[^>]*>\s*Sports/);
+        expect(markup).not.toContain('data-category-note');
+        expect(markup).toContain('id="race"');
+    });
+
+    it('shows no filter while the organizer keeps it off', async () => {
+        const markup = await render(snapshotFixture());
+
+        expect(markup).not.toContain('data-categories');
+    });
+
+    it('escapes a hostile category name as text', async () => {
+        const hostile = {
+            ...sportsCategory(),
+            name: '<img src=x onerror=alert(1)>',
+        };
+        const markup = await render(snapshotFixture({ categories: [hostile] }));
+
+        expect(markup).toContain('&lt;img src=x onerror=alert(1)&gt;');
+        expect(markup).not.toContain('<img src=x');
     });
 });
 

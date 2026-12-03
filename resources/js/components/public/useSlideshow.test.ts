@@ -144,11 +144,30 @@ describe('useSlideshow', () => {
         await advance(30_000);
         expect(show.current.value.kind).toBe('standings');
         setHidden(false);
-        expect(reload).toHaveBeenCalledWith({ only: ['slides'] });
+        expect(reload).toHaveBeenCalledWith({ only: ['slides', 'upcoming'] });
         await advance(25_000);
         expect(show.current.value.kind).toBe('latest_results');
 
         scope.stop();
+    });
+
+    it('loads the upcoming sessions on start only when the coming up slide plays', () => {
+        const plain = setUp();
+        plain.show.start();
+        expect(reload).not.toHaveBeenCalled();
+        plain.scope.stop();
+
+        const coming = setUp(
+            parseSlides([
+                ...raw,
+                { ...raw[0], kind: 'upcoming_events', duration_ms: 15000 },
+            ]),
+        );
+        coming.show.start();
+        expect(reload).toHaveBeenCalledExactlyOnceWith({
+            only: ['slides', 'upcoming'],
+        });
+        coming.scope.stop();
     });
 
     it('steps by hand and by key, and exits on Escape', async () => {

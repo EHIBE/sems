@@ -112,7 +112,7 @@ export function useSlideshow(options: SlideshowOptions) {
     }
 
     function refresh(): void {
-        router.reload({ only: ['slides'] });
+        router.reload({ only: ['slides', 'upcoming'] });
     }
 
     async function keepAwake(): Promise<void> {
@@ -178,6 +178,10 @@ export function useSlideshow(options: SlideshowOptions) {
         document.addEventListener('fullscreenchange', onFullscreen);
         window.addEventListener('keydown', onKey);
         void keepAwake();
+
+        if (list.value.some((slide) => slide.kind === 'upcoming_events')) {
+            refresh();
+        }
     }
 
     function stop(): void {

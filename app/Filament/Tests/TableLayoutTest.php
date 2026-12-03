@@ -15,6 +15,7 @@ use App\Filament\Organizer\Pages\JudgingProgressPage as OrganizerJudgingProgress
 use App\Filament\Organizer\Pages\SessionCalendarPage;
 use App\Filament\Organizer\Pages\UnlockRequestsPage as OrganizerUnlockRequestsPage;
 use App\Filament\Organizer\Pages\VerificationActivityPage as OrganizerVerificationActivityPage;
+use App\Filament\Organizer\Resources\AuditLogs\Pages\ListAuditLogEntries as OrganizerListAuditLogEntries;
 use App\Filament\Organizer\Resources\Awards\Pages\ListAwards;
 use App\Filament\Organizer\Resources\Categories\Pages\ListCategories;
 use App\Filament\Organizer\Resources\DeductionReports\Pages\ListDeductionReports as OrganizerListDeductionReports;
@@ -92,6 +93,7 @@ dataset('tables', fn (): array => [
     'tabulator events' => ['tabulator', Role::Tabulator, TabulatorListEvents::class, null, 6],
     'tabulator audit log' => ['tabulator', Role::Tabulator, TabulatorListAuditLogEntries::class, null, 7],
     'tabulator deduction reports' => ['tabulator', Role::Tabulator, TabulatorListDeductionReports::class, null, 6],
+    'organizer audit log' => ['organizer', Role::Organizer, OrganizerListAuditLogEntries::class, null, 7],
     'tabulator volunteers' => ['tabulator', Role::Tabulator, ListVolunteers::class, null, 6],
     'tabulator additions' => ['tabulator', Role::Tabulator, AdditionsPage::class, null, 8],
     'tabulator consolidation' => ['tabulator', Role::Tabulator, ConsolidationPage::class, null, 6],

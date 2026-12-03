@@ -22,7 +22,7 @@ it('grants each actor exactly the groups it may edit', function (ActorData $acto
 })->with([
     'super admin' => [Actors::user(Role::SuperAdmin), ['thresholds' => true, 'flags' => true, 'privacy' => true, 'telegram' => true]],
     'admin' => [Actors::user(Role::Admin), ['thresholds' => true, 'flags' => true, 'privacy' => true, 'telegram' => true]],
-    'organizer' => [Actors::user(Role::Organizer), ['thresholds' => false, 'flags' => false, 'privacy' => true]],
+    'organizer' => [Actors::user(Role::Organizer), ['thresholds' => false, 'flags' => false, 'privacy' => true, 'public_standings' => true]],
     'tabulator' => [Actors::user(Role::Tabulator), ['thresholds' => false, 'flags' => false, 'privacy' => false]],
     'publication' => [Actors::user(Role::Publication), ['thresholds' => false, 'flags' => false, 'privacy' => false]],
     'volunteer' => [Actors::user(Role::Volunteer), ['thresholds' => false, 'flags' => false, 'privacy' => false]],

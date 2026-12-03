@@ -18,7 +18,7 @@ Sign in at `/tabulator` with the email and password JPG gave you. Leave **Rememb
 | Verification | **Event lifecycle** | Each event's state, and **Lock event** when it is finished |
 | Verification | Review (opens from the queue) | The result, the score-sheet photo and the actions |
 | Results | **Consolidation board** | Every scored event in one table, like the COA summary sheet: its status (judging progress, submitted, approved, locked), each team's place and points, a total per category and the overall standing. Official and Projected tabs. **Judge totals** shows each judge's scores and total for a judged event, with missing scores marked. It refreshes every 10 seconds. The final deliberation controls are here too |
-| Results | **Standings** | Official and projected standings, with an **Additions** column and the additions by day in **Breakdown**. Record a tie decision, or recompute |
+| Results | **Standings** | Official and projected standings, with an **Additions** column and the additions by day in **Breakdown**. Record a tie decision, or recompute. The **Category** select ranks the teams by one category only: its points after deductions, without additions, ties broken on that category's gold, silver and bronze |
 | Results | **Deduction reports** | Guideline infractions SSG reported, with the note and photos. Approve or reject each one, before or during the final deliberation. The badge counts the pending ones |
 | Results | **Additions** | Special awards and daily rankings. Record, remove and export them |
 | Results | **Day points** | The points each department earned on one event day, the running total, the rank and its change since the day before, with the projected day points beside them. A status says **Final**, **Provisional** (with the events still open) or **No scored events**. **Copy for posting** and **Export** |
@@ -26,7 +26,7 @@ Sign in at `/tabulator` with the email and password JPG gave you. Leave **Rememb
 | Judging | **Judging progress** | Which judges have locked. Unlock a judge's round, or enter a missing judge's scores from the paper tally |
 | Judging | **Unlock requests** | Requests from SSG to unlock a judge. Approve or decline |
 | Accounts | **Volunteer accounts** | Create, edit, deactivate, reactivate and reset volunteers. Each new or reset password is shown **once**. **Rounds** opens a volunteer's page with **Assigned rounds**: day, date, time, venue, event, round, who plays, primary and the result state, in start order, with day and event filters |
-| System | **Audit log** | Every change and who made it |
+| System | **Audit log** | Every change and who made it. SSG has its own read-only view of this edition's event, result, standings, slide and directory rows, without accounts, settings or request data |
 | | **Dashboard** (`/tabulator/dashboard`) | Queue overview, the **Final deliberation** status, judged events waiting to be locked, recent decisions, **Today's points** |
 
 **Deduction reports** and **Volunteer accounts** show counts at the top: reports by status, and volunteers on duty today and not assigned today.

@@ -37,6 +37,7 @@ it('returns the documented default when nothing is stored', function (SettingKey
     'frequent backups flag' => [SettingKey::FlagFrequentBackups, false],
     'privacy notice' => [SettingKey::PrivacyNotice, ''],
     'maintenance banner text' => [SettingKey::MaintenanceBannerText, ''],
+    'public category filter, off until the organizer turns it on' => [SettingKey::PublicCategoryFilter, false],
 ]);
 
 it('returns the stored global value instead of the default', function (): void {

@@ -33,6 +33,7 @@ use App\Features\Submissions\Models\ForfeitReport;
 use App\Features\Submissions\Models\IdempotencyKey;
 use App\Features\Submissions\Models\ResultVersion;
 use App\Features\Verification\Models\Decision;
+use App\Shared\Audit\AuditSubject;
 use Illuminate\Auth\AuthManager;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route as RouteFacade;
@@ -98,6 +99,16 @@ final class AccessMatrix
                 'audit.view',
                 ['admin', 'tabulator'],
                 fn (User $actor): bool => Gate::forUser($actor)->allows('viewAny', AuditLogEntry::class),
+            ),
+            MatrixRow::ability(
+                'audit.view_scoped',
+                ['organizer'],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('viewScoped', AuditLogEntry::class),
+            ),
+            MatrixRow::ability(
+                'audit.view_scoped.account_rows',
+                [],
+                fn (User $actor): bool => Gate::forUser($actor)->allows('viewScoped', new AuditLogEntry(['subject_type' => AuditSubject::User])),
             ),
             MatrixRow::ability(
                 'audit.modify',
