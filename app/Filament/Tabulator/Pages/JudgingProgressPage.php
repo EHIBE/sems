@@ -158,8 +158,11 @@ final class JudgingProgressPage extends JudgingProgressPageBase
             return $input;
         }
 
+        $maximum = FixedPoint::toText($scale->maximumFor($criterion->weightHundredths), FixedPoint::THOUSANDTHS);
+
         return $input
-            ->maxValue(FixedPoint::toNumber($scale->maxThousandths, FixedPoint::THOUSANDTHS))
+            ->label($scale->isScoredOutOfWeight ? $criterion->name.' (out of '.$maximum.')' : $criterion->name)
+            ->maxValue(FixedPoint::toNumber($scale->maximumFor($criterion->weightHundredths), FixedPoint::THOUSANDTHS))
             ->step(FixedPoint::toNumber($scale->stepThousandths, FixedPoint::THOUSANDTHS));
     }
 }

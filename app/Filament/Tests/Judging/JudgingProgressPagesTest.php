@@ -273,6 +273,31 @@ it('lets COA enter the scores of an absent judge from a paper tally with a photo
     expect(AuditRows::count('judge.scores_entered_by_coa'))->toBe(1);
 });
 
+it('caps each paper tally score at the weight of its criterion when the setup scores out of the weight', function (): void {
+    Filament::setCurrentPanel('tabulator');
+    $scene = JudgingWorld::scene(outOfWeight: true);
+    $seat = $scene->seat(2);
+    actingAs(JudgingPageUsers::with('tabulator'));
+    $key = (string) $scene->roundId();
+    $tally = ['assignment_id' => $seat->assignmentId, 'reason' => 'The judge lost the tablet; the tally is attached.', 'photo' => UploadedFile::fake()->createWithContent('tally.jpg', TallyPhotos::jpeg())];
+
+    Livewire::test(TabulatorPage::class)
+        ->mountAction(TestAction::make('enterTally')->table($key))
+        ->assertMountedActionModalSee(['Stage presence (out of 30)', 'Technique (out of 40)'])
+        ->fillForm([...$tally, 'scores' => judgingTallyScores($scene, '35')])
+        ->callMountedAction()
+        ->assertHasFormErrors();
+
+    expect(JudgeScore::query()->count())->toBe(0);
+
+    Livewire::test(TabulatorPage::class)
+        ->callAction(TestAction::make('enterTally')->table($key), [...$tally, 'scores' => judgingTallyScores($scene, '25.5')])
+        ->assertHasNoFormErrors()
+        ->assertNotified('Paper tally entered');
+
+    expect(JudgeScore::query()->count())->toBe(9);
+});
+
 it('asks for every score, the reason and the photo of a paper tally and refuses a value off the scale', function (): void {
     Filament::setCurrentPanel('tabulator');
     $scene = JudgingWorld::scene();
