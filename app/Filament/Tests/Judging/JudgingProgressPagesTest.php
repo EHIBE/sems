@@ -281,10 +281,9 @@ it('caps each paper tally score at the weight of its criterion when the setup sc
     $key = (string) $scene->roundId();
     $tally = ['assignment_id' => $seat->assignmentId, 'reason' => 'The judge lost the tablet; the tally is attached.', 'photo' => UploadedFile::fake()->createWithContent('tally.jpg', TallyPhotos::jpeg())];
 
-    Livewire::test(TabulatorPage::class)
-        ->mountAction(TestAction::make('enterTally')->table($key))
-        ->assertMountedActionModalSee(['Stage presence (out of 30)', 'Technique (out of 40)'])
-        ->fillForm([...$tally, 'scores' => judgingTallyScores($scene, '35')])
+    $page = Livewire::test(TabulatorPage::class)->mountAction(TestAction::make('enterTally')->table($key));
+    $page->assertMountedActionModalSee(['Stage presence (out of 30)', 'Technique (out of 40)']);
+    $page->fillForm([...$tally, 'scores' => judgingTallyScores($scene, '35')])
         ->callMountedAction()
         ->assertHasFormErrors();
 
