@@ -193,7 +193,7 @@ final readonly class SnapshotBuilder
         $today = $input->generatedAt->setTimezone($input->timezone)->toDateString();
 
         foreach ($input->standings->rows as $row) {
-            foreach (array_keys($row->additionsByDay) as $day) {
+            foreach (array_map(strval(...), array_keys([...$row->additionsByDay, ...$row->categoryDeductionsByDay])) as $day) {
                 if ($day <= $today) {
                     $eventsByDay[$day] ??= [];
                 }
@@ -209,7 +209,7 @@ final readonly class SnapshotBuilder
             $points = [];
 
             foreach ($input->standings->rows as $row) {
-                $tenths[$row->teamCode] = ($tenths[$row->teamCode] ?? 0) + $this->tenthsFrom($row, $eventIds) + ($row->additionsByDay[$day] ?? 0);
+                $tenths[$row->teamCode] = ($tenths[$row->teamCode] ?? 0) + $this->tenthsFrom($row, $eventIds) + ($row->additionsByDay[$day] ?? 0) - ($row->categoryDeductionsByDay[$day] ?? 0);
                 $points[] = ['code' => $row->teamCode, 'points' => $tenths[$row->teamCode] / 10.0];
             }
 
