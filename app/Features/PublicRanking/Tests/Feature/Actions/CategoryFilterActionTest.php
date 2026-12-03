@@ -77,9 +77,10 @@ it('republishes the released standings with the category views when the organize
     expect(showCategoryFilter())->toBeTrue();
 
     $payload = Releases::latestPayload();
-    $categories = [['name' => 'Sports', 'color' => $payload['categories'][0]['color'] ?? null, 'rows' => basketballSportsRows()]];
+    $categories = [['name' => 'Sports', 'color' => data_get($payload, 'categories.0.color'), 'rows' => basketballSportsRows()]];
 
-    expect($payload['version'])->toBe($before['version'] + 1)
+    expect($before['version'])->toBe(1)
+        ->and($payload['version'])->toBe(2)
         ->and($payload['categories'] ?? null)->toEqual($categories)
         ->and($payload['standings'])->toBe($before['standings'])
         ->and($payload['recent'])->toBe($before['recent'])
@@ -129,7 +130,7 @@ it('keeps an unreleased result out of every category number', function (): void 
 
     showCategoryFilter();
 
-    expect(Releases::latestPayload()['categories'][0]['rows'] ?? null)->toEqual(basketballSportsRows());
+    expect(data_get(Releases::latestPayload(), 'categories.0.rows'))->toEqual(basketballSportsRows());
 });
 
 it('keeps the categories out behind the curtain and brings them back on the reveal', function (): void {
