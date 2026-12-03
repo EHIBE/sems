@@ -127,3 +127,24 @@ it('ranks every team on zero in a category with no counted event and lists only 
         ->and(categoryViewData([])->countedCategoryIds())->toBe([])
         ->and((new RankByCategory)->execute([], 1))->toBe([]);
 });
+
+it('replays EX-M: the overall totals and both category views', function (): void {
+    $rows = categoryViewStandings()->rows;
+    $overall = [];
+
+    foreach ($rows as $row) {
+        $overall[$row->teamCode] = $row->totalPointsTenths;
+    }
+
+    expect($overall)->toEqualCanonicalizing(['CEAS' => 740, 'BC' => 230, 'CEAT' => 220])
+        ->and(categoryViewSummary((new RankByCategory)->execute($rows, 1)))->toBe([
+            'CEAT' => ['rank' => 1, 'points' => 160, 'tied' => false],
+            'BC' => ['rank' => 2, 'points' => 160, 'tied' => false],
+            'CEAS' => ['rank' => 3, 'points' => 140, 'tied' => false],
+        ])
+        ->and(categoryViewSummary((new RankByCategory)->execute($rows, 2)))->toBe([
+            'CEAS' => ['rank' => 1, 'points' => 100, 'tied' => false],
+            'BC' => ['rank' => 2, 'points' => 70, 'tied' => false],
+            'CEAT' => ['rank' => 3, 'points' => 60, 'tied' => false],
+        ]);
+});
