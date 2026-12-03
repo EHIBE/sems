@@ -279,7 +279,7 @@ final class DemoRehearsalSeeder extends Seeder
         resolve(SaveJudgingSetupAction::class)->execute($organizer, new SaveJudgingSetupData(
             $event->id,
             JudgeMethod::Average,
-            new ScaleData(0, 10000, 500),
+            new ScaleData(0, 100000, 500, isScoredOutOfWeight: true),
             $criteria,
         ));
 

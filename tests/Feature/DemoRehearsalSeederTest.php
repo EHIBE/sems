@@ -30,6 +30,7 @@ it('seeds one rehearsal edition with its scenario, accounts, judges and no resul
     expect(DB::table('users')->where('role', 'volunteer')->count())->toBe(5);
     expect(DB::table('users')->whereIn('role', ['admin', 'organizer', 'tabulator', 'publication'])->count())->toBe(4);
     expect(DB::table('judging_setups')->count())->toBe(1);
+    expect(DB::table('judging_setups')->value('score_out_of_weight'))->toEqual(true);
     expect(DB::table('criteria')->sum('weight'))->toEqual(100);
     expect(DB::table('judge_assignments')->count())->toBe(3);
     assertDatabaseCount('result_versions', 0);
