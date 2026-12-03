@@ -593,7 +593,7 @@ it('hides every awardee behind the curtain and every team behind the anonymous m
  * @param  list<array{int, int, int, Medal|null}>  $lines  Event id, category id, points in tenths and medal of each line
  * @param  array<int, int>  $categoryDeductions
  */
-function categoryRow(string $code, int $rank, array $lines, array $categoryDeductions = []): StandingRowData
+function snapshotCategoryRow(string $code, int $rank, array $lines, array $categoryDeductions = []): StandingRowData
 {
     $row = FixtureStandings::row($code, $rank, 0);
 
@@ -633,9 +633,9 @@ function snapshotCategories(): array
 function categoryStandings(): StandingsData
 {
     return FixtureStandings::standings([
-        categoryRow('BC', 1, [[1, 1, 100, Medal::Gold], [3, 3, 80, Medal::Silver]]),
-        categoryRow('CEAT', 2, [[1, 1, 80, Medal::Silver], [3, 3, 100, Medal::Gold]]),
-        categoryRow('CEAS', 3, [[1, 1, 60, Medal::Bronze]]),
+        snapshotCategoryRow('BC', 1, [[1, 1, 100, Medal::Gold], [3, 3, 80, Medal::Silver]], [3 => 20]),
+        snapshotCategoryRow('CEAT', 2, [[1, 1, 80, Medal::Silver], [3, 3, 100, Medal::Gold]]),
+        snapshotCategoryRow('CEAS', 3, [[1, 1, 60, Medal::Bronze]]),
     ]);
 }
 
