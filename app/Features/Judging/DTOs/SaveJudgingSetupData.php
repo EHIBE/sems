@@ -13,6 +13,8 @@ final readonly class SaveJudgingSetupData
 
     public const int INVALID_WEIGHT = -1;
 
+    public const string OUT_OF_WEIGHT_MAXIMUM = '100';
+
     /**
      * @param  list<CriterionInputData>  $criteria  In sequence order
      */
@@ -28,10 +30,12 @@ final readonly class SaveJudgingSetupData
      */
     public static function fromForm(int $eventId, array $form): self
     {
+        $isScoredOutOfWeight = ($form['score_out_of_weight'] ?? false) === true;
+
         return new self(
             $eventId,
             self::method($form['method'] ?? null),
-            self::scale($form['scale_min'] ?? null, $form['scale_max'] ?? null, $form['scale_step'] ?? null),
+            self::scale($form['scale_min'] ?? null, $isScoredOutOfWeight ? self::OUT_OF_WEIGHT_MAXIMUM : ($form['scale_max'] ?? null), $form['scale_step'] ?? null, $isScoredOutOfWeight),
             self::criteria($form['criteria'] ?? []),
         );
     }
@@ -45,7 +49,7 @@ final readonly class SaveJudgingSetupData
         return is_string($value) ? (JudgeMethod::tryFrom($value) ?? JudgeMethod::Unset) : JudgeMethod::Unset;
     }
 
-    private static function scale(mixed $min, mixed $max, mixed $step): ?ScaleData
+    private static function scale(mixed $min, mixed $max, mixed $step, bool $isScoredOutOfWeight): ?ScaleData
     {
         $minThousandths = self::decimal($min, FixedPoint::THOUSANDTHS);
         $maxThousandths = self::decimal($max, FixedPoint::THOUSANDTHS);
@@ -55,7 +59,7 @@ final readonly class SaveJudgingSetupData
             return null;
         }
 
-        return new ScaleData($minThousandths, $maxThousandths, $stepThousandths);
+        return new ScaleData($minThousandths, $maxThousandths, $stepThousandths, $isScoredOutOfWeight);
     }
 
     private static function decimal(mixed $value, int $decimals): ?int

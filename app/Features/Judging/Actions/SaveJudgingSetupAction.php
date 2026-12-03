@@ -72,6 +72,7 @@ final readonly class SaveJudgingSetupAction
         $errors = [
             ...$this->scaleErrors($input->scale),
             ...$this->criteriaErrors($input->criteria),
+            ...$this->incrementErrors($input->scale, $input->criteria),
         ];
 
         if ($errors !== []) {
@@ -106,6 +107,27 @@ final readonly class SaveJudgingSetupAction
 
         if ($scale->stepThousandths < 1) {
             $errors['scale_step'] = ['The score increment must be above 0.'];
+        }
+
+        return $errors;
+    }
+
+    /**
+     * @param  list<CriterionInputData>  $criteria
+     * @return array<string, list<string>>
+     */
+    private function incrementErrors(?ScaleData $scale, array $criteria): array
+    {
+        if (! $scale instanceof ScaleData || ! $scale->isScoredOutOfWeight || $scale->stepThousandths < 1) {
+            return [];
+        }
+
+        $errors = [];
+
+        foreach ($criteria as $index => $criterion) {
+            if ($criterion->weightHundredths > 0 && $scale->maximumFor($criterion->weightHundredths) % $scale->stepThousandths !== 0) {
+                $errors["criteria.{$index}.weight"] = [$criterion->name.' weight '.FixedPoint::toText($criterion->weightHundredths, FixedPoint::HUNDREDTHS).' is not a multiple of the score increment '.FixedPoint::toText($scale->stepThousandths, FixedPoint::THOUSANDTHS).'.'];
+            }
         }
 
         return $errors;
@@ -216,7 +238,8 @@ final readonly class SaveJudgingSetupAction
 
         return $current->minThousandths !== $requested->minThousandths
             || $current->maxThousandths !== $requested->maxThousandths
-            || $current->stepThousandths !== $requested->stepThousandths;
+            || $current->stepThousandths !== $requested->stepThousandths
+            || $current->isScoredOutOfWeight !== $requested->isScoredOutOfWeight;
     }
 
     /**
@@ -264,6 +287,7 @@ final readonly class SaveJudgingSetupAction
             'scale_min' => $scale instanceof ScaleData ? FixedPoint::toStored($scale->minThousandths, FixedPoint::THOUSANDTHS) : null,
             'scale_max' => $scale instanceof ScaleData ? FixedPoint::toStored($scale->maxThousandths, FixedPoint::THOUSANDTHS) : null,
             'scale_step' => $scale instanceof ScaleData ? FixedPoint::toStored($scale->stepThousandths, FixedPoint::THOUSANDTHS) : null,
+            'score_out_of_weight' => $scale instanceof ScaleData && $scale->isScoredOutOfWeight,
         ]);
         $setup->save();
 
@@ -321,7 +345,7 @@ final readonly class SaveJudgingSetupAction
     }
 
     /**
-     * @return array{method: string, scale: array{min: string, max: string, step: string}|null, criteria: list<array{name: string, weight: string}>}
+     * @return array{method: string, scale: array{min: string, max: string, step: string}|null, score_out_of_weight: bool, criteria: list<array{name: string, weight: string}>}
      */
     private function auditValues(JudgingSetupData $setup): array
     {
@@ -334,6 +358,7 @@ final readonly class SaveJudgingSetupAction
                 'max' => FixedPoint::toText($scale->maxThousandths, FixedPoint::THOUSANDTHS),
                 'step' => FixedPoint::toText($scale->stepThousandths, FixedPoint::THOUSANDTHS),
             ] : null,
+            'score_out_of_weight' => $scale instanceof ScaleData && $scale->isScoredOutOfWeight,
             'criteria' => array_map(
                 static fn (CriterionData $criterion): array => ['name' => $criterion->name, 'weight' => FixedPoint::toText($criterion->weightHundredths, FixedPoint::HUNDREDTHS)],
                 $setup->criteria,

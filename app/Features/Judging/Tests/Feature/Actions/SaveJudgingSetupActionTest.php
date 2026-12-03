@@ -96,6 +96,71 @@ it('saves the method, the scale and the criteria of a judged event and audits th
     expect(CanonicalJson::of($rows[0]['after']['scale'] ?? null))->toBe(CanonicalJson::of(['min' => '0', 'max' => '10', 'step' => '0.5']));
 });
 
+it('scores out of the weight with the maximum set aside and audits the switch', function (): void {
+    $scene = JudgingWorld::scene();
+
+    $saved = resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::organizer(), judgingSetupInput($scene, ['score_out_of_weight' => true, 'scale_max' => null]));
+
+    expect($saved->scale?->isScoredOutOfWeight)->toBeTrue();
+    expect($saved->scale?->maxThousandths)->toBe(100000);
+    expect(JudgingSetup::query()->findOrFail($scene->setupId)->score_out_of_weight)->toBeTrue();
+
+    $rows = AuditRows::all('judging.setup_updated');
+
+    expect($rows)->toHaveCount(1);
+    expect($rows[0]['before']['score_out_of_weight'] ?? null)->toBeFalse();
+    expect($rows[0]['after']['score_out_of_weight'] ?? null)->toBeTrue();
+});
+
+it('refuses a weight that is not a multiple of the score increment when scoring out of the weight', function (): void {
+    $scene = JudgingWorld::scene(configured: false);
+
+    $exception = Thrown::by(fn () => resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::organizer(), SaveJudgingSetupData::fromForm($scene->eventId, [
+        'method' => 'average',
+        'scale_min' => '0',
+        'scale_step' => '0.5',
+        'score_out_of_weight' => true,
+        'criteria' => [
+            ['name' => 'Stage presence', 'weight' => '33.34'],
+            ['name' => 'Technique', 'weight' => '33.33'],
+            ['name' => 'Audience impact', 'weight' => '33.33'],
+        ],
+    ])), InvalidJudgingSetupException::class);
+
+    expect(Problems::errors($exception))->toBe([
+        'criteria.0.weight' => ['Stage presence weight 33.34 is not a multiple of the score increment 0.5.'],
+        'criteria.1.weight' => ['Technique weight 33.33 is not a multiple of the score increment 0.5.'],
+        'criteria.2.weight' => ['Audience impact weight 33.33 is not a multiple of the score increment 0.5.'],
+    ]);
+});
+
+it('allows any weight with two decimals when the increment is 0.01 and scores are out of the weight', function (): void {
+    $scene = JudgingWorld::scene(configured: false);
+
+    $saved = resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::organizer(), SaveJudgingSetupData::fromForm($scene->eventId, [
+        'method' => 'average',
+        'scale_min' => '0',
+        'scale_step' => '0.01',
+        'score_out_of_weight' => true,
+        'criteria' => [
+            ['name' => 'Stage presence', 'weight' => '33.34'],
+            ['name' => 'Technique', 'weight' => '66.66'],
+        ],
+    ]));
+
+    expect($saved->scale?->isScoredOutOfWeight)->toBeTrue();
+});
+
+it('freezes the switch to scores out of the weight once a judge has saved a score', function (): void {
+    $scene = JudgingWorld::scene();
+    JudgingWorld::fillScores($scene, $scene->seat(), $scene->roundId());
+
+    $exception = Thrown::by(fn () => resolve(SaveJudgingSetupAction::class)->execute(JudgingWorld::organizer(), judgingSetupInput($scene, ['score_out_of_weight' => true])), InvalidJudgingSetupException::class);
+
+    expect(Problems::errors($exception))->toBe(['scale' => ['Scores already exist for this event, so the scale and the criteria can no longer change.']]);
+    expect(JudgingSetup::query()->findOrFail($scene->setupId)->score_out_of_weight)->toBeFalse();
+});
+
 it('refuses weights that do not total 100 with the documented message', function (string $weights, string $message): void {
     $scene = JudgingWorld::scene();
     $rows = array_map(static fn (string $weight, int $index): array => ['name' => "Criterion {$index}", 'weight' => $weight], explode(',', $weights), array_keys(explode(',', $weights)));
