@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Features\Judging\Enums\JudgeMethod;
+use App\Features\Judging\Models\Criterion;
 use App\Features\Judging\Models\JudgeRoundLock;
 use App\Features\Judging\Models\JudgeScore;
 use App\Features\Judging\Models\JudgeTallyPhoto;
@@ -271,6 +272,19 @@ it('lets COA enter the scores of an absent judge from a paper tally with a photo
     expect(JudgeRoundLock::query()->sole()->judge_assignment_id)->toBe($seat->assignmentId);
     expect(JudgeTallyPhoto::query()->sole()->mime)->toBe('image/jpeg');
     expect(AuditRows::count('judge.scores_entered_by_coa'))->toBe(1);
+});
+
+it('keeps a hostile criterion name as text in the paper tally form', function (): void {
+    Filament::setCurrentPanel('tabulator');
+    $scene = JudgingWorld::scene(outOfWeight: true);
+    $hostile = '<img src=x onerror=alert(1)>';
+    Criterion::query()->where('name', 'Technique')->update(['name' => $hostile]);
+    actingAs(JudgingPageUsers::with('tabulator'));
+
+    $page = Livewire::test(TabulatorPage::class)->mountAction(TestAction::make('enterTally')->table((string) $scene->roundId()));
+    $page->assertMountedActionModalSee($hostile.' (out of 40)');
+
+    expect($page->html())->not->toContain($hostile);
 });
 
 it('caps each paper tally score at the weight of its criterion when the setup scores out of the weight', function (): void {
