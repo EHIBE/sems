@@ -11,10 +11,12 @@ use App\Filament\Publication\Pages\StandingsPage as PublicationStandingsPage;
 use App\Filament\Tabulator\Pages\StandingsPage as TabulatorStandingsPage;
 use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\Role;
+use Database\Factories\CategoryFactory;
 use Database\Factories\EditionFactory;
 use Database\Factories\StandingSnapshotFactory;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
+use Illuminate\Support\Facades\DB;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 
@@ -420,3 +422,61 @@ it('shows no overall score column for accumulated points', function (): void {
         ->assertDontSee('Overall score')
         ->assertDontSee('Percentage-based overall scoring');
 });
+
+function standingsCategories(): void
+{
+    CategoryFactory::new()->createOne(['id' => StandingsWorld::SPORTS, 'name' => 'Sports', 'sort' => 1]);
+    CategoryFactory::new()->createOne(['id' => StandingsWorld::ACADEMICS, 'name' => 'Academic', 'sort' => 2]);
+}
+
+it('ranks the official standings by one category and keeps the choice in the address', function (string $panel, string $page, Role $role): void {
+    Filament::setCurrentPanel($panel);
+    StandingsWorld::forPages();
+    standingsCategories();
+    actingAs(Users::with($role));
+
+    Livewire::withQueryParams(['category' => (string) StandingsWorld::SPORTS])
+        ->test($page)
+        ->assertSet('category', (string) StandingsWorld::SPORTS)
+        ->assertSee('Ranked by Sports points only')
+        ->assertSeeInOrder(['Orange Foxes', 'Red Lions', 'Black Mantas', 'Blue Hawks', 'Green Wolves'])
+        ->assertSee('18.0')
+        ->assertSee('17.0');
+})->with('standings pages');
+
+it('follows the projected standings in a category view and lists only categories with a counted event', function (string $panel, string $page, Role $role): void {
+    Filament::setCurrentPanel($panel);
+    StandingsWorld::forPages();
+    standingsCategories();
+    actingAs(Users::with($role));
+
+    $standings = Livewire::test($page);
+
+    $standings->assertFormFieldExists('category')->assertSee('All categories');
+    $standings->set('activeTab', 'projected')
+        ->set('category', (string) StandingsWorld::ACADEMICS)
+        ->assertSee('Ranked by Academic points only')
+        ->assertSeeInOrder(['Red Lions', 'Orange Foxes', 'Black Mantas', 'Blue Hawks', 'Green Wolves'])
+        ->assertSee('10.0')
+        ->assertDontSee('27.0');
+    $standings->set('activeTab', 'official')
+        ->assertDontSee('Ranked by Academic points only')
+        ->assertSee('18.0');
+})->with('standings pages');
+
+it('falls back to all categories for a forged or unknown category and loads the categories once', function (string $panel, string $page, Role $role): void {
+    Filament::setCurrentPanel($panel);
+    StandingsWorld::forPages();
+    standingsCategories();
+    actingAs(Users::with($role));
+    DB::enableQueryLog();
+
+    $standings = Livewire::withQueryParams(['category' => '999 or 1=1'])->test($page);
+
+    $standings->assertDontSee('Ranked by')->assertSee('18.0');
+    $standings->set('category', '999')->assertDontSee('Ranked by')->assertSee('Orange Foxes');
+
+    $categoryQueries = array_filter(DB::getQueryLog(), static fn (array $query): bool => str_contains($query['query'], '"categories"'));
+
+    expect(count($categoryQueries))->toBeLessThanOrEqual(3);
+})->with('standings pages');
