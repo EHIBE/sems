@@ -4,10 +4,10 @@
 |---|---|
 | Topic | How results become points and standings, deterministically |
 | Answers | How a rank becomes points. What ties, forfeits and rounds do. How standings and tie-breaks work. How corrections propagate. What the pure engines take and return |
-| Owns IDs | Worked examples `EX-A` to `EX-K`. Requirements are `FR-SCR-*` in [02-functional-requirements.md](02-functional-requirements.md) |
-| Decisions | D9 to D14, D28, D29, D51, D79 to D83, D89 to D91, D133, D135, D136, D148 to D154, D174 to D176, D183 to D190, D192 to D200 in [26-decisions.md](26-decisions.md) |
+| Owns IDs | Worked examples `EX-A` to `EX-L`. Requirements are `FR-SCR-*` in [02-functional-requirements.md](02-functional-requirements.md) |
+| Decisions | D9 to D14, D28, D29, D51, D79 to D83, D89 to D91, D133, D135, D136, D148 to D154, D174 to D176, D183 to D190, D192 to D200, D201, D204 to D208 in [26-decisions.md](26-decisions.md) |
 | Related | [10-judging-rules.md](10-judging-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [07-data-model.md](07-data-model.md), [14-public-ranking.md](14-public-ranking.md) |
-| Status | **No point values are defined** (D13, OI-07). Numbers below are illustrative. The Grand Final Reset setting, Round robin and final, the league tie decision, period scores, one place per college and EX-K added 2026-12-03 (SEMS-78, D192 to D200). Segment deductions, the crown tiebreaker, the Quiz Bowl clincher, award places, awards of the whole edition, Best in awards and EX-J added 2026-12-02 (SEMS-77, D183 to D190). Day points added 2026-12-01 (SEMS-73, D174 to D176). Checked against the engines 2026-11-02, recalculation triggers 2026-11-03 (SEMS-19), the `squad_name` trigger field 2026-11-09 (SEMS-33), deductions and adjusted points 2026-11-15 (SEMS-51, D79 to D83), additions 2026-11-18 (SEMS-52, D89 to D91), match rounds and sides 2026-11-28 (SEMS-67, D133, D135, D136), competition formats, generated brackets, placings and the league table 2026-11-30 (SEMS-70, D148 to D154). The percentage method and its formula are ASSUMED (A17 to A20, OI-99). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19), R (SEMS-33), AP (SEMS-70), AT (SEMS-77) and AU (SEMS-78) |
+| Status | **No point values are defined** (D13, OI-07). Numbers below are illustrative. Category deductions, additions for every team and EX-L added 2026-12-03 (SEMS-79, D204 to D208). The Grand Final Reset setting, Round robin and final, the league tie decision, period scores, one place per college and EX-K added 2026-12-03 (SEMS-78, D192 to D200). Segment deductions, the crown tiebreaker, the Quiz Bowl clincher, award places, awards of the whole edition, Best in awards and EX-J added 2026-12-02 (SEMS-77, D183 to D190). Day points added 2026-12-01 (SEMS-73, D174 to D176). Checked against the engines 2026-11-02, recalculation triggers 2026-11-03 (SEMS-19), the `squad_name` trigger field 2026-11-09 (SEMS-33), deductions and adjusted points 2026-11-15 (SEMS-51, D79 to D83), additions 2026-11-18 (SEMS-52, D89 to D91), match rounds and sides 2026-11-28 (SEMS-67, D133, D135, D136), competition formats, generated brackets, placings and the league table 2026-11-30 (SEMS-70, D148 to D154). The percentage method and its formula are ASSUMED (A17 to A20, OI-99). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19), R (SEMS-33), AP (SEMS-70), AT (SEMS-77) and AU (SEMS-78) |
 
 ## Concepts
 
@@ -287,12 +287,12 @@ COA records deductions in the final deliberation (FR-SCR-021, FR-SCR-022, D79 to
 
 | Rule | Behaviour |
 |---|---|
-| Target | One team in one event, in integer tenths greater than 0, with a reason. Several per team and event are allowed |
-| Cap | The active deductions of a team in an event never exceed its official raw points there, checked on record and again on Finalize |
+| Target | One team in one event, in integer tenths greater than 0, with a reason. Several per team and event are allowed. Since SEMS-79 a deduction may instead target one team's category total, such as "BC in Socio-Cultural total": fixed points only, no round, a category with a scored event in the edition and a team entered in one of them (D204) |
+| Cap | The active deductions of a team in an event never exceed its official raw points there, checked on record and again on Finalize. The active category deductions of a team never exceed its raw category points, the official raw line points of its counted events in that category, checked on record, at Start deliberation (an approved report over it returns to Pending) and on Finalize (D206) |
 | Adjusted points | Raw points less the active deductions. The engine subtracts exactly, so adjusted points can go below zero after a reopen changes the official result |
-| What uses adjusted points | The team total, category points, the `accumulated` total, the `percentage` overall score and its category leader, and the `category_points` tie-break rule |
+| What uses adjusted points | The team total, category points, the `accumulated` total, the `percentage` overall score and its category leader, and the `category_points` tie-break rule. A category deduction lowers only these: the team total, the category points (so the `percentage` category score and overall score) and the `category_points` tie-break. It never lowers an event line, a place, a medal or an event rank (D205) |
 | What never changes | Places, medals, events counted, forfeits and tie decisions |
-| Views | Projected applies every active deduction while In deliberation. Official and Released apply them only once Finalized. A deduction for an event the view does not count is left out of that view |
+| Views | Projected applies every active deduction while In deliberation. Official and Released apply them only once Finalized. A deduction for an event the view does not count is left out of that view. A category deduction follows the same view rules. The tally preview "without deductions" leaves category deductions out too |
 | Removed deductions | Never applied |
 | Source (SEMS-72) | Every deduction since SEMS-72 comes from an SSG deduction report that COA approved (D167, D168). A report never counts by itself: Pending, Rejected and Withdrawn reports are never read by `StandingsInputLoader`, and an approved report counts only once its deduction is recorded in the deliberation |
 | Tally toggles (SEMS-72) | The consolidation board may leave out the deductions, the additions or both of the selected view, recomputed in memory by `TallyPreview` with the same engine. The preview is never stored (D170) |
@@ -327,6 +327,7 @@ COA records additions on the Additions page (FR-SCR-023, FR-SCR-024, D87 to D92)
 | Award winners (SEMS-69) | The winner of an award with points is one addition linked to it, with the award's title, event and preset points and the Manila day of assignment held inside the edition dates. It follows every rule above. A 0-point award adds nothing. The engine knows no award (D142, D144) |
 | Award places (SEMS-77) | An award has up to 5 places. Place 1 keeps the award's points, places 2 to 5 have their own points, never higher than the place above. Each confirmed place is one addition, titled "{title} - {Nth} place" with its place when the award has more than one place. A one-place award records as before (D189) |
 | Awards of the whole edition (SEMS-77) | An award may have no event, such as Best Float. Any team of the edition may win it, and its addition has no event. Award titles are unique across the edition among open awards (D189) |
+| Additions for every team (SEMS-79) | Record ranking lists every team of the edition. The place is optional, and "Same points for every team" gives every row the same points, for example WOW 500 points for every team. All rows save in one transaction or none, and a team that already has the title on that day refuses the whole ranking (D208) |
 | Best in awards (SEMS-77) | An award of a pageant may link some of its segments with weights totalling exactly 100. `SuggestAwardPlaces` suggests the places from the weighted segment scores after deductions, rounded half up at three decimals; equal scores share a rank and COA picks. The suggestion stays empty until every linked segment has an approved score. COA confirms each place; the suggestion adds nothing by itself (D190) |
 
 ### Day points (SEMS-73)
@@ -337,7 +338,7 @@ Staff see how many points each team earned on each event day (FR-RPT-007, D174 t
 |---|---|
 | Day of an event | The Manila day of its last scheduled round or session end, the latest `coalesce(ends_at, starts_at)` over its rounds and sessions (`EventSpanData::lastEndsAt`). A round without an end closes its day on its start (OI-270) |
 | Day of an addition | Its awarded Manila day, as in the public history |
-| Deductions | On their event's lines, so they count on the event's day |
+| Deductions | On their event's lines, so they count on the event's day. A category deduction (SEMS-79) counts on the Manila day of its report's infraction time (`occurred_at`), else the Manila day it was recorded (D205) |
 | Unscheduled event | No round or session time: it counts on no day and is listed under "Events without a schedule" |
 | Days listed | Every date with a scheduled scored event or an addition, labelled "Day N · Mon 14 Dec" (N is the largest `day_number` of that date's events, else the date only). Default: today if listed, else the latest past day, else the first day; a day outside the edition falls back to the default |
 | Running total | The sum of the day points of every day up to and including the day. The sum of all days equals the current total when every scored event is scheduled |
@@ -624,3 +625,23 @@ Part 5, chess with one place per college. CEAT has two entries.
 | CEAS | 4 | 3 | 6 |
 
 The standings count CEAT 10, BC 8 and CEAS 6. The approved ranking still reads 1 to 4.
+
+**EX-L. Score out of the weight, a category deduction and an addition for every team** (SEMS-79, D201, D204, D205, D208, `TabulateOutOfWeightTest`, `ComputeStandingsCategoryDeductionsTest`)
+
+Part 1, scoring out of the weight. The setup has three criteria weighted 40, 35 and 25. On a 0 to 10 scale a judge gives 8.5, 8.0 and 8.0, which is 8.5 x 4 + 8.0 x 3.5 + 8.0 x 2.5 = 82.0. Scored out of the weight the same judge gives 34, 28 and 20, which sum to 82.0. The `average` and `rank_sum` methods give the same results and ranks in both modes.
+
+Part 2, the standings. Points are 100 for 1st and 80 for 2nd.
+
+| Event | Category | 1st | 2nd |
+|---|---|---|---|
+| Socio-Cultural event | Socio-Cultural | BC, 100 | CEAT, 80 |
+| Sports event | Sports | CEAT, 100 | BC, 80 |
+
+An approved SSG report takes 50 points off BC's Socio-Cultural total, and COA records the WOW addition of 500 points for every team.
+
+| Team | Event points | Category deduction | Additions | Total |
+|---|---|---|---|---|
+| CEAT | 180 | 0 | 500 | 680 |
+| BC | 180 | 50 | 500 | 630 |
+
+CEAT leads. BC's event lines stay 100 and 80 and BC keeps its gold: a category deduction never touches a line, a place or a medal.

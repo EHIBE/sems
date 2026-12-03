@@ -49,7 +49,7 @@ Most tables have an **Export** button at the top right. Choose CSV, Excel or PDF
 3. Create each event with its entries, and its rounds or sessions. Give every round its start, end, venue and day. Leave the name empty to call it "Round 1", "Round 2" and so on. For a match, pick Side 1 and Side 2: a team, or the **Winner of** or **Loser of** an earlier round of the same event. An event without rounds, such as a show with one final ranking, keeps sessions only. Two rounds of one event cannot overlap at one venue, and the format and sides lock once results exist. The events list shows the days each event spans. A saved session is public at once on the schedule page (`/schedule`) after the page cache of about a minute, with its date, time, venue and the teams entered in the event. Check the times and venue before you save. A changed time or venue shows a Rescheduled tag there.
 4. Enter the **Points table** of every scored event. Once an event's final result is approved, its points table and scoring rules are locked for the edition.
 5. Choose the overall scoring method on **Overall scoring** (see below). Do it before COA approves the first result, because it locks then.
-6. Set up each judged event: method, criteria with weights that total 100, and the scale. Add the judges. Each PIN is shown **once**: print or copy it before you close the window.
+6. Set up each judged event: method, criteria with weights that total 100, and the scale with its **Score increment** (0.5 allows 8.5, not 8.3). To score each criterion out of its weight, as on a paper sheet where Technique is out of 40, turn on **Score out of the weight**: Maximum hides, and each weight must be a multiple of the increment. The results are the same as on a 0 to 100 scale. Set it before any judge scores; it then freezes with the scale. Add the judges. Each PIN is shown **once**: print or copy it before you close the window.
 7. Tell COA which events and rounds need volunteers. COA creates the volunteer accounts and assigns each volunteer to rounds or to a whole event.
 8. Set the edition's release delay (120 minutes unless you change it).
 
@@ -160,6 +160,8 @@ On a pageant, pick the segment as the event (the team's candidate). Choose the *
 - **Percent of the segment score**, from 0.01 to 100, for example 5 for an absence or 2 for being tardy. For a per-day sanction enter the total: 2 days at 2 percent is 4.
 
 A segment deduction counts as soon as COA approves it, before the crown, not in the final deliberation. Once the crown is approved COA must reopen it first.
+
+When the guideline takes points from a team's category total and not from one event (for example a late delegation for the Socio-Cultural events), choose **Category total** under **Take the points from**, then the category. Only teams entered in a scored event of the category are offered, there is no round, and it is fixed points. Once COA approves it in the final deliberation it lowers the team's category points and total, never an event place or medal, and never more than the team scored in that category. The public page shows only the lower total.
 
 ## Setting up awards
 

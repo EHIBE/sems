@@ -6,7 +6,7 @@
 | Answers | Who decides what. What to check at T minus 1 day and T minus 2 hours. What to do for each incident. When to declare a fallback. What the paper kit holds |
 | Owns IDs | Incidents `INC-01` to `INC-12`, checks `CHK-01` to `CHK-07` |
 | Related | [22-risks-and-contingencies.md](22-risks-and-contingencies.md) (fallback ladder), [20-testing.md](20-testing.md) (the seven hand-checked flows), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [24-training-and-handover.md](24-training-and-handover.md) |
-| Status | Commands checked against the code 2026-11-01, the demo data section and commands added in SEMS-17, the overall scoring section and the paper kit tally added in SEMS-18 (2026-11-02), the department save row added in SEMS-19 (2026-11-03), the role values, the branding seed and the super administrator added in SEMS-33 (2026-11-09), volunteers under COA in INC-10 and the demo data in SEMS-44 (2026-11-12), the final deliberation in SEMS-51 (2026-11-15), additions in SEMS-52 (2026-11-18), View as another staff account and the wrong panel page updated 2026-11-22 in SEMS-57, the local stress run added 2026-11-25 in SEMS-58, the Telegram bot setup and its commands added 2026-11-25 in SEMS-60 (D117 to D119), the demo brackets, totals and the bracket check before the event updated 2026-11-30 in SEMS-70 (D148 to D152). The event-day close with Day points and the end-of-day curtain added 2026-12-01 in SEMS-73 (D174 to D179). The Hiyas pageant procedures, award places and the Quiz Bowl clincher added 2026-12-02 in SEMS-77 (D183 to D191). Match scores, Round robin and final, the league tie and the Grand Final Reset setting added 2026-12-03 in SEMS-78 (D192 to D200). **No step has been rehearsed on a host.** Names and phone numbers are filled in before the event. History in [30-change-log.md](30-change-log.md) sections L, M, N, O, AP, AS and AU |
+| Status | Commands checked against the code 2026-11-01, the demo data section and commands added in SEMS-17, the overall scoring section and the paper kit tally added in SEMS-18 (2026-11-02), the department save row added in SEMS-19 (2026-11-03), the role values, the branding seed and the super administrator added in SEMS-33 (2026-11-09), volunteers under COA in INC-10 and the demo data in SEMS-44 (2026-11-12), the final deliberation in SEMS-51 (2026-11-15), additions in SEMS-52 (2026-11-18), View as another staff account and the wrong panel page updated 2026-11-22 in SEMS-57, the local stress run added 2026-11-25 in SEMS-58, the Telegram bot setup and its commands added 2026-11-25 in SEMS-60 (D117 to D119), the demo brackets, totals and the bracket check before the event updated 2026-11-30 in SEMS-70 (D148 to D152). The event-day close with Day points and the end-of-day curtain added 2026-12-01 in SEMS-73 (D174 to D179). The Hiyas pageant procedures, award places and the Quiz Bowl clincher added 2026-12-02 in SEMS-77 (D183 to D191). Match scores, Round robin and final, the league tie and the Grand Final Reset setting added 2026-12-03 in SEMS-78 (D192 to D200). Scoring out of the weight, category deductions and additions for every team added 2026-12-03 in SEMS-79 (D201 to D209). **No step has been rehearsed on a host.** Names and phone numbers are filled in before the event. History in [30-change-log.md](30-change-log.md) sections L, M, N, O, AP, AS, AU and AV |
 
 ## Roles
 
@@ -118,7 +118,7 @@ Never point a shared or production bot's webhook at a local machine. On a laptop
 | Staff | `rehearsal.jpg`, `rehearsal.ssg`, `rehearsal.coa`, `rehearsal.tvp`, each with a generated password |
 | Volunteers | Five, `rehearsal.vol1` to `rehearsal.vol5`, with no department (D140), each assigned to one event by `rehearsal.coa` (D63) |
 | Events | Five rank events (`Rehearsal Basketball`, `Volleyball`, `Chess`, `Quiz Bee`, `Dance Showdown`) with sessions and a demo points table, and one judged event `Rehearsal Hiyas` with a judged final round |
-| Judges | `RHS-J01`, `RHS-J02`, `RHS-J03` with PINs, a 0 to 10 scale in steps of 0.5 and three criteria weighted 30, 40 and 30 |
+| Judges | `RHS-J01`, `RHS-J02`, `RHS-J03` with PINs and three criteria, Poise 30, Talent 40 and Delivery 30, scored out of the weight with the increment 0.5 (a 0 to 10 scale before SEMS-79, D209) |
 
 The demo points table is a rehearsal convenience, not the official points of any edition. A rehearsal edition never reaches the public page or an outside channel. The generated passwords and PINs are printed once in a table when the seeder finishes, and nothing stores them in clear text. The seeder then prints a reminder: these accounts keep working after `sems:rehearsal:reset`, because the reset keeps accounts, so deactivate them when the rehearsal is over. While a real edition is active, the COA and TVP rehearsal accounts see the real edition and not the rehearsal (D45, OI-81).
 
@@ -141,6 +141,7 @@ Guards. It refuses, and changes nothing, unless `APP_ENV` is `local` or `testing
 | Days 0 to 2 | 20 final rankings approved and released, and every round of those days approved: the tournament elimination days, the Debate rounds, Hiyas Closed-Door Interview and Talent Show (judged, tabulated, approved). Covers a forfeit reported and confirmed, a rejection and resubmission, a COA correction, a reopen approved (Barrio Fiesta, Corrected tag) and a reopen discarded, a volunteer edit inside the window, a photo waiver, a COA note, two judged final rounds scored, locked and tabulated, two locked events (Alotanay locks its two rounds too), and a standings tie decided by COA after Tekken 8 Since SEMS-71 the four pre-pageant segments of each pageant are approved instead of the two Hiyas rounds; the crown waits for the other six segments |
 | Today | Futsal (Men) approved and released after its Semifinals, Battle for Third and Championship; Futsal (Women), Labay Tunga and Luksong Tinik approved and waiting for release; Campus Patrol under review with a live claim; Tanghal Tula and Dramatic Skit submitted; 8 round results submitted (the Basketball Semifinals, the Volleyball, Softball and Soccer Elimination Day 2, the Badminton Elimination); Sabayang Pagbigkas with two of three judges locked; Ballroom Dancing in Covered Area 2 with no judge score yet, to show the judge score sheet empty |
 | Days 4 and 5 | Scheduled with their rounds and no results: the Badminton Championship tomorrow, the Hiyas Coronation Night rounds, Chess rounds 1 to 5, the quiz rounds Since SEMS-71 the six pageant-night segments of each pageant; `sems:demo:advance` plays them, the system submits each crown and COA approves it |
+| Category deduction and WOW (SEMS-79) | One pending SSG report of 50 points on the Socio-Cultural total of the team of the Departmental Parade, and the addition "WOW: 16 to 20 hearts" of 500 points for every team, with no place (D209) |
 | Privacy notice | A demo placeholder, only when the notice is empty |
 
 Results, as counted by `DemoIntramuralsSeederTest` in SEMS-70 (2026-11-30): 226 result versions (179 approved, 4 locked, 1 under review, 37 submitted, 1 rejected, 3 superseded, 1 discarded), with 158 approved and 35 submitted round results. In SEMS-67 (2026-11-28) they were 235 (183 approved, 42 submitted), 202 of them round results (162 approved, 40 submitted), because every game is now its own round with its own result. The Days and Today rows above name the scenario; their round counts are from before SEMS-67. The published versions, snapshots, seeding time and notification jobs were not re-counted in SEMS-67 (before: 21 published versions, 4 public snapshots, one for each of Days 0 to 2 and one for today, about 30 seconds and 447 jobs). Round results are never published and never change the standings (D12, D28).
@@ -180,6 +181,19 @@ Each edition ranks departments by "Accumulated points" (the default) or "Percent
 
 Set the method and weights before COA approves the first result, ideally before the rehearsal, so the rehearsal shows the standings the event will use (R20). A rehearsal edition starts as Accumulated and copies nothing from another edition.
 
+## Scoring out of the weight
+
+Since SEMS-79 (D201, D202) SSG may set a judged event so each criterion is scored from 0 up to its weight, as on the paper sheets where Technique is scored out of 40. The results are the same as on a 0 to 100 scale.
+
+| Step | Action |
+|---|---|
+| 1 | In the organizer panel open the event's **Judging setup** before any judge scores. Turn on **Score out of the weight**. Maximum hides; the stored maximum becomes 100 |
+| 2 | Set the **Score increment** (0.5 allows 8.5, not 8.3) and the criteria. The weights total 100 and each must be a multiple of the increment, else "Technique weight 33.33 is not a multiple of the score increment 0.5." Save. The list reads "0 to each weight, increment 0.5" |
+| 3 | Judges see "Out of 40" on each sheet column and "Technique (out of 40)" on each field. A score above it is refused in the app and on the server ("The highest score for Technique is 40.") |
+| 4 | COA paper tally entry shows "Technique (out of 40)" and caps the field. The progress pages total each sheet out of 100 |
+
+Once a judge has saved a score the toggle freezes with the scale. Judges on an old app build should reload: the server still refuses any score above the criterion maximum.
+
 ## Final deliberation
 
 COA counts guideline deductions per team and event once every scored event is locked (D79 to D86). Since SEMS-72 every deduction starts as an SSG deduction report with photos, and COA approves or rejects it under **Deduction reports**, before or during the deliberation (D167 to D169). Only a `tabulator` account can run it. Places never change, only totals.
@@ -188,12 +202,24 @@ COA counts guideline deductions per team and event once every scored event is lo
 |---|---|
 | 1 | Lock every scored event. The Final deliberation widget on the COA dashboard names the first event that is not locked ("Chess is not locked. Lock every scored event first.") |
 | 2 | Choose **Start final deliberation** on the widget or the consolidation board. It can run only once per edition |
-| 3 | Open **Deduction reports** (the board header shows the pending count). For each Pending report read the note and photos, then **Approve** (it is deducted now; the deductions of one team in one event cannot exceed its points there) or **Reject** with a reason SSG will see. Reports approved before the start were deducted at Start; one that no longer fitted is back in Pending with the reason. A wrong approval is undone with **Return to pending** (say why) |
+| 3 | Open **Deduction reports** (the board header shows the pending count). For each Pending report read the note and photos, then **Approve** (it is deducted now; the deductions of one team in one event cannot exceed its points there) or **Reject** with a reason SSG will see. Reports approved before the start were deducted at Start; one that no longer fitted is back in Pending with the reason. A wrong approval is undone with **Return to pending** (say why). A category total report ("CEAS in Socio-Cultural total") is reviewed the same way; its deductions cannot exceed the team's points in that category |
 | 4 | Check the Projected tab, which shows each cell as "1st, 10.0, less 2.5 = 7.5". Official and the public page do not change yet |
 | 5 | Choose **Finalize deliberation**, read the list of deductions, type a note of at least 20 characters (who agreed and how) and choose **Finalize and lock**. Finalize is refused while an event is unlocked, a team's deductions exceed its points or a deduction report is still pending, and it cannot be undone. Use the **Apply deductions** and **Apply additions** toggles on the board to compare the tally without them; the preview is never saved |
 | 6 | SSG closes the edition ([Closing the edition](#closing-the-edition)). The final snapshot carries the adjusted totals. Until then the public page shows them only from the next release run that publishes a result (D85, OI-187) |
 
 With no deduction recorded, Finalize keeps every total as it is. A deliberation that was never started does not block the close.
+
+File a deduction against a category total (SSG, since SEMS-79, D204 to D207). Use it when the guideline takes points from a team's category total and not from one event, for example a late delegation for the Socio-Cultural events of a day:
+
+| Step | Action |
+|---|---|
+| 1 | In the organizer panel open **Deduction reports** and choose **File a deduction report** |
+| 2 | Under **Take the points from** choose **Category total**, then the category (Socio-Cultural). Only teams entered in a scored event of the category are offered. There is no round and no kind: it is fixed points |
+| 3 | Type the points (for example 50), the guideline article, what happened and the time, add 1 to 3 photos and save. COA gets "Deduction report for CEAS in Socio-Cultural total: 50.0 points, ..." |
+| 4 | COA reviews it like any report. Approved in the deliberation, it comes off the team's Socio-Cultural points and total at once. It can never exceed the team's points in that category ("At most N more points can be deducted."). Event places, medals and lines do not change |
+| 5 | The staff standings breakdown shows it under **Category deductions** by day. The public page shows only the lower total, after Finalize, counted on the day of the infraction |
+
+COA cannot record a category deduction straight from the board: it always comes from an SSG report (OI-289).
 
 ## Additions
 
@@ -216,6 +242,15 @@ Record the end-of-day War on Waste ranking:
 | 2 | Type the title (War on Waste) and the day |
 | 3 | Type a place and the points for each team. Teams may share a place and points. Remove the row of a team that gets no points |
 | 4 | Choose **Record ranking**. One addition per team is saved in one step. Nothing is saved if any row is refused, and the same title on the same day for the same team is refused (case and spaces do not matter) |
+
+Record WOW points for every team (since SEMS-79, D208):
+
+| Step | Action |
+|---|---|
+| 1 | Choose **Record ranking** on the Additions page. Every team of the edition is listed |
+| 2 | Type the title (for example "WOW: 16 to 20 hearts") and the day |
+| 3 | Type the points once in **Same points for every team** (for example 500). The points per row hide. Leave **Place** empty, or type a place where SSG gave one. Remove the row of a team that gets no points |
+| 4 | Choose **Record ranking**. Every team gets one addition in one step, or none if any row is refused. The WOW heart bands in [29-reference-data.md](29-reference-data.md) are for reference only; COA types what SSG decided (OI-290) |
 
 A wrong addition cannot be edited. Choose **Remove** on its row, say why (10 to 500 characters), and record it again. The removed row stays on record. No demo additions are seeded (D87). An addition that belongs to an award winner shows its winner and cannot be removed here (see [Awards](#awards)).
 

@@ -6,7 +6,7 @@
 | Answers | Which teams (the NDDU departments), categories, venues and branding are seeded. What the two reference schedules contain. How many scoreable events there are and on what basis. Which problems the source schedules have |
 | Owns IDs | Data quality issues `DQ-F1` to `DQ-F10`, `DQ-S1` to `DQ-S10` |
 | Related | [07-data-model.md](07-data-model.md), [21-delivery-plan.md](21-delivery-plan.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [27-open-items.md](27-open-items.md) |
-| Status | Rebuilt in TB-2 from the two PDFs in `docs/reference/`, which are the source. Updated 2026-12-03 in SEMS-78 with the match formats and periods of the 2026 Sports and Academic guidelines. The 2026 event list is not known (OI-49). Updated 2026-11-01 in SEMS-17 with the demo schedule, and 2026-11-09 in SEMS-33 with the role values, teams and the branding seed, and 2026-11-12 in SEMS-44 with the organizer and tabulator descriptions, and 2026-11-12 in SEMS-45 with the schedule page note, and 2026-11-15 in SEMS-51 with the deductions note, and 2026-11-18 in SEMS-52 with the additions note, and 2026-11-28 in SEMS-67 with the demo match rounds (D133), and 2026-11-30 in SEMS-70 with the three demo brackets and the new totals (D148), and 2026-12-02 in SEMS-77 with the Hiyas 2026 guideline values and the Quiz Bowl clincher (D183 to D190). History in [30-change-log.md](30-change-log.md) sections M, R, W, AM, AP and AT |
+| Status | Rebuilt in TB-2 from the two PDFs in `docs/reference/`, which are the source. Updated 2026-12-03 in SEMS-79 with the WOW heart bands and the demo category deduction. Updated 2026-12-03 in SEMS-78 with the match formats and periods of the 2026 Sports and Academic guidelines. The 2026 event list is not known (OI-49). Updated 2026-11-01 in SEMS-17 with the demo schedule, and 2026-11-09 in SEMS-33 with the role values, teams and the branding seed, and 2026-11-12 in SEMS-44 with the organizer and tabulator descriptions, and 2026-11-12 in SEMS-45 with the schedule page note, and 2026-11-15 in SEMS-51 with the deductions note, and 2026-11-18 in SEMS-52 with the additions note, and 2026-11-28 in SEMS-67 with the demo match rounds (D133), and 2026-11-30 in SEMS-70 with the three demo brackets and the new totals (D148), and 2026-12-02 in SEMS-77 with the Hiyas 2026 guideline values and the Quiz Bowl clincher (D183 to D190). History in [30-change-log.md](30-change-log.md) sections M, R, W, AM, AP and AT |
 
 ## Seed data
 
@@ -181,6 +181,22 @@ Read from the 2026 Sports guideline (VII, Specific sports guidelines) and the Ac
 | Debate | Double elimination; "no twice to beat advantage shall be given during the championship round" (rule 15) | None | None | One score per side | Double elimination with Grand Final Reset off (D192). The demo keeps hand-made rounds (OI-285) |
 
 The Socio-Cultural and WOW guidelines name no bracket, periods or several entries per college.
+
+## WOW heart bands (reference only, uncertain)
+
+Read from `docs/guidelines/VIVOMARISTA2026-INTERNALS-WOW-Guidelines.pdf` in SEMS-79. The table came out garbled in the text extraction, so **the values are uncertain** until SSG confirms them (OI-290). **Not seeded as a rule and not enforced:** COA records WOW as an addition for every team and types the points SSG decided (D208).
+
+| Hearts | Points |
+|---|---|
+| 16 to 20 | 500 |
+| 11 to 15 | 300 |
+| 1 to 10 | 200 |
+
+The demo records "WOW: 16 to 20 hearts", 500 points for every team with no place (D209).
+
+## Demo category deduction (reference only)
+
+The demo files one pending SSG report of 50 points on the Socio-Cultural total of the team of the Departmental Parade (D209). The value is a demo example, not a guideline value. It shows a deduction that comes off a category total and not off one event (D204).
 
 ## Sample event import (CSV)
 

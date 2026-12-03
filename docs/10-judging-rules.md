@@ -5,9 +5,9 @@
 | Topic | Judged events: judges, PINs, criteria, blind scoring, lock and unlock, tabulation |
 | Answers | How a judge logs in and scores. What a judge may and may not see. How scores combine into a ranking. What lock and unlock do to stored rows. What is still undecided (formulas, Hiyas) |
 | Owns IDs | Rules `JR-01` to `JR-05`. Requirements are `FR-JDG-*` in [02-functional-requirements.md](02-functional-requirements.md) |
-| Decisions | D8, D15, D26, D28, D32, D183, D185, D187, D191 in [26-decisions.md](26-decisions.md) |
+| Decisions | D8, D15, D26, D28, D32, D183, D185, D187, D191, D201, D202 in [26-decisions.md](26-decisions.md) |
 | Related | [09-scoring-rules.md](09-scoring-rules.md), [08-api.md](08-api.md), [07-data-model.md](07-data-model.md), [11-verification-and-audit.md](11-verification-and-audit.md) |
-| Status | **The combining formula is chosen per event by SSG** (OI-01, OI-02). `average` and `rank_sum` are built (D67). Checked 2026-11-13. Not-judged segments, segment deductions per judge and the tiebreaker round added 2026-12-02 (SEMS-77, D183 to D187). History in [30-change-log.md](30-change-log.md) sections L, Z and AT |
+| Status | **The combining formula is chosen per event by SSG** (OI-01, OI-02). `average` and `rank_sum` are built (D67). Checked 2026-11-13. Not-judged segments, segment deductions per judge and the tiebreaker round added 2026-12-02 (SEMS-77, D183 to D187). Score out of the weight and the score increment added 2026-12-03 (SEMS-79, D201, D202). History in [30-change-log.md](30-change-log.md) sections L, Z, AT and AV |
 
 ## Model
 
@@ -17,7 +17,7 @@
 | Judge | An identity record with a handle (for example `HYS-J03`), name and optional affiliation. Not a login account and not a `Role` |
 | Assignment | Judge to event. A PIN lives on the assignment. SSG may remove an assignment before the round runs ([Edge cases](#edge-cases)) |
 | PIN | 6 random digits, per judge per event (D15). Hashed at rest. Shown once at creation or reset. A printable PIN card is available |
-| Scale | One scale per setup: minimum, maximum and step. The same scale applies to every criterion |
+| Scale | One scale per setup: minimum, maximum and score increment (named "Step" before SEMS-79, D202). The same scale applies to every criterion. Since SEMS-79 the toggle "Score out of the weight" (off by default) scores each criterion from 0 up to its weight instead, so weight 40 is scored 0 to 40. The minimum stays 0, the increment still applies, every weight must be a multiple of the increment, and the stored scale maximum is 100. The toggle freezes with the scale once a judge has scored (D201) |
 | Criteria | Name, weight and sequence. Weights total 100. A save that does not total 100 is refused: "Weights total 90, expected 100" |
 | Round | A judging stage with its own entry order. A judged round is always `ranked`, never a match (D133). A round-level criteria override is R2 and has no column yet |
 | Score | Judge assignment, round, entry, criterion, value, revision |
@@ -31,9 +31,11 @@ Handle plus PIN issues a token for the one event whose PIN matches, with ability
 
 All methods end in one ranking per round. Totals are on a 0 to 100 scale (weights total 100).
 
+Each criterion has a maximum: its weight when the setup scores out of the weight, else the scale maximum (`ScaleData::maximumFor`, D201). The formulas below divide by that criterion maximum. Out of the weight, mean / weight x weight is the mean itself, so the total is the plain sum of the criterion means. `TabulateAverage` works in integers over a common maximum: the shared maximum when every criterion has the same one, else the lcm of M / gcd(w, M) over the criteria. With the toggle off the result is byte-identical to before. A common maximum above the scale limit stops tabulation as an invalid scale. For proportional scores both modes give the same results ([09-scoring-rules.md](09-scoring-rules.md) EX-L).
+
 | Method | Formula | Status |
 |---|---|---|
-| `average` | For each entry and criterion, take the mean across judges. Weighted total = sum over criteria of (mean / scale maximum x weight). Rank by total, higher first | Ships in MVP. SSG still has to pick it (OI-01) |
+| `average` | For each entry and criterion, take the mean across judges. Weighted total = sum over criteria of (mean / criterion maximum x weight). Rank by total, higher first | Ships in MVP. SSG still has to pick it (OI-01) |
 | `trimmed_mean` | As `average`, but drop the highest and lowest judge value per entry and criterion when there are 5 or more judges | R2. SSG still has to pick it (OI-01) |
 | `rank_sum` | Each judge ranks entries by that judge's own weighted total, with standard competition ranking for a judge's own tie. The entry with the lowest sum of ranks wins. A tie falls back to the higher mean total, then stays tied for the event tie policy and a COA decision. This is the "sum of ranks" of the COA 2026 academic, socio-cultural and booth sheets, and the golden tests replay three of them | Built in SEMS-50 (`TabulateRankSum`, D67). SSG still has to pick it (OI-01) |
 
@@ -61,8 +63,8 @@ The round opens on one table that holds every entry of the round (D67). It serve
 | Element | Rule |
 |---|---|
 | Rows | One per entry in order of performance, with the bib position, team code and name frozen on the left. The name opens the one-entry screen |
-| Columns | One per criterion with its weight ("Technique (40%)"), then the judge's own total |
-| Typing | A cell takes a number inside the scale and on its step. A bad value is outlined with its reason and is never saved. Escape restores the saved value |
+| Columns | One per criterion with its weight ("Technique (40%)"), then the judge's own total. When the setup scores out of the weight each column is headed with its maximum ("Out of 40"), the entry fields read "Technique (out of 40)", the header says "Score each criterion out of its weight." and the review shows "34.0 /40" (D201) |
+| Typing | A cell takes a number from the minimum to its criterion maximum and on the score increment. A bad value is outlined with its reason, naming the criterion, and is never saved. Escape restores the saved value |
 | Keys | Enter moves down, Shift+Enter up, Tab and Shift+Tab across, the arrow keys between cells (left and right only at the edge of the typed value) |
 | Saving | The same draft, debounce and outbox as the entry screen, so the sheet works offline and sends one batch per round revision |
 | Locked | The cells are read only |
@@ -134,6 +136,10 @@ Since SEMS-77 this workaround is gone and OI-257 is resolved (D183). The rules b
 | A judge never shows up | SSG removes the assignment (`removed_at`). Tabulation uses the remaining judges. The audit log records the removal. The rule "allowed only before the round opens" cannot be applied until "round opens" is defined (OI-58). Until then COA enters the missing scores from the paper tally (FR-JDG-016) |
 | Even number of judges and a `rank_sum` tie | Fall back to the higher mean total, then to a COA decision |
 | Score outside the scale or off the step | Rejected at entry and at the server |
+| Score above its criterion maximum (out of the weight) | Rejected in the judge app, and at the server with 422 "The highest score for Technique is 40.". The COA paper tally form caps each field at its maximum ("Technique (out of 40)"). The server computes the maximum itself (D201) |
+| A weight is not a multiple of the increment (out of the weight) | The setup save is refused: "Technique weight 33.33 is not a multiple of the score increment 0.5." |
+| An older judge app or offline cache without the criterion maximum | It still loads. It caps at the stored scale maximum of 100, and the server refuses any score above the criterion maximum |
+| A Hiyas pageant segment scored out of the weight | The segment score is the raw total out of 100, as before (`PageantScores`) |
 | Entry added late | SSG adds the entry before the round opens (OI-58). After that COA must reopen |
 | Conflict of interest | A judge flagged as conflicted for a department does not see that department's entry (FR-JDG-021, Stretch) |
 | A not-judged segment already has judge scores | The Judged toggle is locked; it cannot be turned off (D183) |
@@ -146,3 +152,5 @@ Since SEMS-77 this workaround is gone and OI-257 is resolved (D183). The rules b
 ## Wireframe numbers
 
 The score-entry wireframe in [16-ux-and-ui.md](16-ux-and-ui.md) uses a scale of 0 to 10 in steps of 0.5 and weights 30, 40 and 30. With scores 9.0, 8.5 and 8.5 the weighted total is 9.0 / 10 x 30 + 8.5 / 10 x 40 + 8.5 / 10 x 30 = 27 + 34 + 25.5 = 86.5.
+
+Scored out of the weight (D201), the same judge gives 27 out of 30, 34 out of 40 and 25.5 out of 30, with the increment 0.5. The total is the plain sum 27 + 34 + 25.5 = 86.5, the same as above.

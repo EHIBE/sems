@@ -5,9 +5,9 @@
 | Topic | Every table, column, key, constraint, enum, and the immutability and deletion policy |
 | Answers | Which feature owns a table. What a column holds. Which rows may never change. How edition scoping works. What differs between MySQL 8.4 and SQLite |
 | Owns IDs | Rules `DM-01` to `DM-13` |
-| Decisions | D19, D21, D26, D28, D32, D33, D51, D79 to D81, D133, D134, D139, D148, D152, D154, D183 to D190, D192 to D199 in [26-decisions.md](26-decisions.md) |
+| Decisions | D19, D21, D26, D28, D32, D33, D51, D79 to D81, D133, D134, D139, D148, D152, D154, D183 to D190, D192 to D199, D201, D204 to D206 in [26-decisions.md](26-decisions.md) |
 | Related | [05-feature-map.md](05-feature-map.md) (table ownership), [11-verification-and-audit.md](11-verification-and-audit.md), [08-api.md](08-api.md) |
-| Status | Matches the 47 migrations and the models as of 2026-11-09. SEMS-78 (2026-12-03) added `events.has_grand_final_reset` (`2026_12_02_141812`, D192), the period settings on `events` (`2026_12_02_141814`, three MySQL checks, enum `PeriodWinnerRule`, D195), `events.one_place_per_college` (`2026_12_02_141815`, D198) and `result_entries.period_scores` (`2026_12_02_141817`, one MySQL check, D196), and allowed the format `round_robin_final` and the bracket `final` (`2026_12_02_144302`, D193). SEMS-77 (2026-12-02) added `deduction_reports.kind` and `percent_hundredths` and made `points_tenths` nullable (`2026_12_01_234358`, two MySQL checks, enum `DeductionKind`, D184, D185), `rounds.is_tiebreaker` (`2026_12_02_002334`, D187), made `awards.event_id` nullable (`2026_12_02_005707`), and added `award_places`, `award_segments` and `award_winners.place` (`2026_12_02_005709` to `005712`, D189, D190). A not-judged segment needs no column: it uses `events.is_judged` (D183). SEMS-73 (2026-12-01) added `curtain_schedules` (`2026_12_01_025607`) and `standings_curtains.follow_url` (`2026_12_01_025608`) (D177, D179); per-day points have no table (D174). SEMS-72 (2026-12-01) added `deduction_reports`, `deduction_report_photos` and `deductions.deduction_report_id` (`2026_11_30_182309` to `182311`) with two MySQL checks and the enum `DeductionReportStatus` (D167 to D171). SEMS-70 (2026-11-30) added `events.competition_format` (`2026_11_29_181424`) and the bracket placement of `rounds` (`bracket`, `bracket_round`, `bracket_position`, `is_conditional`, `2026_11_29_181426`) with four MySQL checks, and the enums `CompetitionFormat`, `BracketSide`, `MatchState` and `TeamStanding` (D148 to D154). SEMS-69 (2026-11-29) added `awards` and `award_winners` (`2026_11_29_091727`, `2026_11_29_091729`, D142, D144). SEMS-67 (2026-11-29) dropped `users.team_id` with its foreign key (`2026_11_28_160518_drop_team_id_from_users_table`, D140): a volunteer has no department and a team is now referenced by `event_entries`, additions, deductions and tie decisions only. SEMS-19 (2026-11-03) changed no schema. SEMS-45 (2026-11-12) changed no schema and added the public schedule read described under edition scoping. SEMS-33 renamed the stored staff roles and `departments` to `teams` (D55, D56) and added the branding settings (D58). SEMS-51 (2026-11-15) added `deliberations` and `deductions` (migrations `2026_11_15_040557` and `2026_11_15_040559`, D79, D80). SEMS-52 (2026-11-18) added `additions` (migration `2026_11_16_010412`, D87, D91 to D93). SEMS-57 (2026-11-22) added `audit_log.impersonator_id` (D109). SEMS-60 (2026-11-25) added no table: five Telegram setting keys and the `telegram` channel in use (D117). SEMS-67 (2026-11-28) added the round format and schedule columns, `round_sides`, the round scope of `volunteer_assignments` and the move of round sessions into rounds (migrations `2026_11_28_080931` to `080935`, D133, D134, D139). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19), R (SEMS-33), AM (SEMS-67) and AT (SEMS-77) |
+| Status | Matches the 47 migrations and the models as of 2026-11-09. SEMS-79 (2026-12-03) added `judging_setups.score_out_of_weight` (`2026_12_03_024822`, D201), and `category_id` with a nullable `event_id` on `deduction_reports` and `deductions` (`2026_12_03_033412`, `2026_12_03_033413`, three MySQL checks, enum `DeductionTarget`, D204). SEMS-78 (2026-12-03) added `events.has_grand_final_reset` (`2026_12_02_141812`, D192), the period settings on `events` (`2026_12_02_141814`, three MySQL checks, enum `PeriodWinnerRule`, D195), `events.one_place_per_college` (`2026_12_02_141815`, D198) and `result_entries.period_scores` (`2026_12_02_141817`, one MySQL check, D196), and allowed the format `round_robin_final` and the bracket `final` (`2026_12_02_144302`, D193). SEMS-77 (2026-12-02) added `deduction_reports.kind` and `percent_hundredths` and made `points_tenths` nullable (`2026_12_01_234358`, two MySQL checks, enum `DeductionKind`, D184, D185), `rounds.is_tiebreaker` (`2026_12_02_002334`, D187), made `awards.event_id` nullable (`2026_12_02_005707`), and added `award_places`, `award_segments` and `award_winners.place` (`2026_12_02_005709` to `005712`, D189, D190). A not-judged segment needs no column: it uses `events.is_judged` (D183). SEMS-73 (2026-12-01) added `curtain_schedules` (`2026_12_01_025607`) and `standings_curtains.follow_url` (`2026_12_01_025608`) (D177, D179); per-day points have no table (D174). SEMS-72 (2026-12-01) added `deduction_reports`, `deduction_report_photos` and `deductions.deduction_report_id` (`2026_11_30_182309` to `182311`) with two MySQL checks and the enum `DeductionReportStatus` (D167 to D171). SEMS-70 (2026-11-30) added `events.competition_format` (`2026_11_29_181424`) and the bracket placement of `rounds` (`bracket`, `bracket_round`, `bracket_position`, `is_conditional`, `2026_11_29_181426`) with four MySQL checks, and the enums `CompetitionFormat`, `BracketSide`, `MatchState` and `TeamStanding` (D148 to D154). SEMS-69 (2026-11-29) added `awards` and `award_winners` (`2026_11_29_091727`, `2026_11_29_091729`, D142, D144). SEMS-67 (2026-11-29) dropped `users.team_id` with its foreign key (`2026_11_28_160518_drop_team_id_from_users_table`, D140): a volunteer has no department and a team is now referenced by `event_entries`, additions, deductions and tie decisions only. SEMS-19 (2026-11-03) changed no schema. SEMS-45 (2026-11-12) changed no schema and added the public schedule read described under edition scoping. SEMS-33 renamed the stored staff roles and `departments` to `teams` (D55, D56) and added the branding settings (D58). SEMS-51 (2026-11-15) added `deliberations` and `deductions` (migrations `2026_11_15_040557` and `2026_11_15_040559`, D79, D80). SEMS-52 (2026-11-18) added `additions` (migration `2026_11_16_010412`, D87, D91 to D93). SEMS-57 (2026-11-22) added `audit_log.impersonator_id` (D109). SEMS-60 (2026-11-25) added no table: five Telegram setting keys and the `telegram` channel in use (D117). SEMS-67 (2026-11-28) added the round format and schedule columns, `round_sides`, the round scope of `volunteer_assignments` and the move of round sessions into rounds (migrations `2026_11_28_080931` to `080935`, D133, D134, D139). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19), R (SEMS-33), AM (SEMS-67) and AT (SEMS-77) |
 
 ## Rules
 
@@ -49,7 +49,8 @@ erDiagram
     USERS ||--o{ TIE_DECISIONS : decided_by
     DELIBERATIONS ||--o{ DEDUCTIONS : holds
     EDITIONS ||--o{ ADDITIONS : scopes
-    EVENTS ||--o{ DEDUCTIONS : "deducted in"
+    EVENTS |o--o{ DEDUCTIONS : "deducted in"
+    CATEGORIES |o--o{ DEDUCTIONS : "deducted in total"
     TEAMS ||--o{ DEDUCTIONS : "deducted from"
     USERS ||--o{ DELIBERATIONS : "started_by, finalized_by"
     USERS ||--o{ DEDUCTIONS : "recorded_by, removed_by"
@@ -434,7 +435,8 @@ erDiagram
         bigint id PK
         bigint edition_id FK
         bigint deliberation_id FK
-        bigint event_id FK
+        bigint event_id FK "nullable"
+        bigint category_id FK "nullable"
         bigint team_id FK
         int points_tenths
         bigint recorded_by FK
@@ -780,7 +782,7 @@ The earlier PRD draft stored a `response_hash`. A hash cannot be replayed, so `r
 
 **`judges`**: `name`, `handle` string UK (for example `HYS-J03`), `affiliation` nullable, `failed_attempts` unsigned tinyint default 0, `locked_until` timestamp nullable. The lockout counters are per handle, as FR-ACC-007 says (D32).
 
-**`judging_setups`**: `event_id` FK UK, `method` (`JudgeMethod`, default `unset`), `scale_min`, `scale_max`, `scale_step` decimal(8,3), all three nullable. MySQL check `judging_setups_scale_valid`: either all three are null, or all are set with `scale_max > scale_min` and `scale_step > 0`. Round-level criteria overrides are R2 ([10-judging-rules.md](10-judging-rules.md)) and have no column yet.
+**`judging_setups`**: `event_id` FK UK, `method` (`JudgeMethod`, default `unset`), `scale_min`, `scale_max`, `scale_step` decimal(8,3), all three nullable. MySQL check `judging_setups_scale_valid`: either all three are null, or all are set with `scale_max > scale_min` and `scale_step > 0`. `score_out_of_weight` boolean, default false (SEMS-79, migration `2026_12_03_024822`, D201): each criterion is scored from 0 up to its weight. Saving with it on stores `scale_max` 100, and it freezes with the scale once a judge score exists. Round-level criteria overrides are R2 ([10-judging-rules.md](10-judging-rules.md)) and have no column yet.
 
 **`criteria`**: `judging_setup_id` FK, `name`, `weight` decimal(5,2), `sequence` unsigned smallint. UK (`judging_setup_id`, `sequence`). MySQL check `criteria_weight_range` (`weight > 0` and `weight <= 100`). Weights total 100 by validation in the Action.
 
@@ -856,14 +858,15 @@ Each entry of `category_scores` holds `category_id`, `category_name`, `weight_hu
 | `finalized_by` | bigint | yes | FK `users` |
 | `finalize_note` | text | yes | At least 20 characters, validated in the Action (D84) |
 
-**`deductions`** (migration `2026_11_15_040559`). A deduction of points from one team in one event (D80). Owned by Standings.
+**`deductions`** (migration `2026_11_15_040559`). A deduction of points from one team in one event (D80), or since SEMS-79 in one category total (D204). Owned by Standings.
 
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | `edition_id` | bigint | no | FK `editions` |
 | `deliberation_id` | bigint | no | FK `deliberations` |
 | `deduction_report_id` | bigint | yes | FK `deduction_reports`, set when the deduction comes from an approved SSG report (migration `2026_11_30_182311`, D168). Null on rows recorded before SEMS-72 |
-| `event_id` | bigint | no | FK `events` |
+| `event_id` | bigint | yes | FK `events`. Null for a category deduction since SEMS-79 |
+| `category_id` | bigint | yes | FK `categories`, set for a category deduction (SEMS-79, migration `2026_12_03_033413`, D204). MySQL check `deductions_one_target`: exactly one of `event_id` and `category_id` |
 | `team_id` | bigint | no | FK `teams` |
 | `points_tenths` | unsigned int | no | Integer tenths. MySQL check `deductions_points_positive` (`points_tenths > 0`) |
 | `reason` | string(500) | no | Trimmed, 10 to 500 characters, validated in the Action |
@@ -874,19 +877,20 @@ Each entry of `category_scores` holds `category_id`, `category_name`, `weight_hu
 
 Rules for the deliberation and its deductions:
 
-- Only the foreign key indexes exist. No other index was added (D61).
+- Only the foreign key indexes exist, plus (`edition_id`, `category_id`) since SEMS-79. No other index was added (D61).
 - A deliberation is never deleted one by one and never updated once `finalized` (`ImmutableRecordException`).
 - A deduction is never deleted one by one. Its only update is the one-time soft removal (`removed_at`, `removed_by`, `removal_reason`), allowed only while In deliberation. A deduction is active while `removed_at` is null.
-- A deduction is recorded only while In deliberation, for a team with a place in the official final ranking of the event. The active sum of a team in an event never exceeds its official raw points there. Both rules span rows and live in the Action.
+- A deduction is recorded only while In deliberation, for a team with a place in the official final ranking of the event. The active sum of a team in an event never exceeds its official raw points there, and the active category deductions of a team never exceed its raw category points (SEMS-79, D206). Both rules span rows and live in the Action.
 - Adjusted points are not stored on any result row: the engine derives them (FR-SCR-021). Each snapshot line stores `deducted_tenths`, and a line without it reads as 0, so `SCHEMA_VERSION` stays 3.
 - Each write is audited in the same transaction: `deliberation.started`, `deduction.recorded`, `deduction.removed`, `deliberation.finalized`.
 
-**`deduction_reports`** (migration `2026_11_30_182309`). A guideline infraction an SSG officer reports against one team in one event, with evidence (D167). Owned by Standings. A report never counts by itself; an approved report becomes a `deductions` row in the deliberation (D168). Since SEMS-77 a report may target a pageant segment: an approved segment report makes no `deductions` row and lowers the segment score at once (D184, D185, [09-scoring-rules.md](09-scoring-rules.md) "Deductions").
+**`deduction_reports`** (migration `2026_11_30_182309`). A guideline infraction an SSG officer reports against one team in one event, with evidence (D167). Owned by Standings. A report never counts by itself; an approved report becomes a `deductions` row in the deliberation (D168). Since SEMS-77 a report may target a pageant segment: an approved segment report makes no `deductions` row and lowers the segment score at once (D184, D185, [09-scoring-rules.md](09-scoring-rules.md) "Deductions"). Since SEMS-79 a report may target one category total instead of an event: fixed points only, no round, and its approved report becomes a `deductions` row with `category_id` (D204 to D207).
 
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | `edition_id` | bigint | no | FK `editions` |
-| `event_id` | bigint | no | FK `events`. A scored event of the edition, or since SEMS-77 a pageant segment (D184) |
+| `event_id` | bigint | yes | FK `events`. A scored event of the edition, or since SEMS-77 a pageant segment (D184). Null for a category report since SEMS-79 |
+| `category_id` | bigint | yes | FK `categories`, a category with a scored event in the edition (SEMS-79, migration `2026_12_03_033412`, D204). MySQL checks `deduction_reports_one_target` (exactly one of `event_id` and `category_id`) and `deduction_reports_category_fixed` (a category report is `fixed`) |
 | `team_id` | bigint | no | FK `teams`. The team has an entry in the event |
 | `round_id` | bigint | yes | FK `rounds`, a round of the event, context only (D173) |
 | `kind` | string(20) | no | `DeductionKind`: `fixed` (default), `per_judge`, `percent` (SEMS-77, `2026_12_01_234358`, D184). `per_judge` and `percent` only on a segment, `per_judge` only on a judged segment, in the Action. MySQL check `deduction_reports_kind_known` |
@@ -900,7 +904,7 @@ Rules for the deliberation and its deductions:
 | `reviewed_by`, `reviewed_at` | bigint, timestamp | yes | FK `users`, the COA officer and time of the last approval or rejection |
 | `review_reason` | string(500) | yes | The rejection reason, or the reason it returned to pending |
 
-Indexes: (`edition_id`, `status`) and (`event_id`, `team_id`).
+Indexes: (`edition_id`, `status`), (`event_id`, `team_id`) and (`edition_id`, `category_id`) (SEMS-79). Rolling back the SEMS-79 migrations deletes the category rows.
 
 **`deduction_report_photos`** (migration `2026_11_30_182310`). One to three evidence photos per report, stored by `PhotoStore` on the private `local` disk under `deductions/evidence/{edition}` (D171).
 
@@ -1098,6 +1102,9 @@ Created on MySQL 8.4 only (DM-08). On SQLite the Action enforces the same rule a
 | `deductions` | `deductions_points_positive` | `points_tenths > 0` |
 | `deduction_reports` | `deduction_reports_points_positive` | `points_tenths > 0` |
 | `deduction_reports` | `deduction_reports_status_known` | `status in ('pending', 'approved', 'rejected', 'withdrawn')` |
+| `deductions` | `deductions_one_target` | `(event_id is null) <> (category_id is null)` (SEMS-79) |
+| `deduction_reports` | `deduction_reports_one_target` | `(event_id is null) <> (category_id is null)` (SEMS-79) |
+| `deduction_reports` | `deduction_reports_category_fixed` | `category_id is null or kind = 'fixed'` (SEMS-79) |
 | `deduction_reports` | `deduction_reports_kind_known` | `kind in ('fixed', 'per_judge', 'percent')` (SEMS-77) |
 | `deduction_reports` | `deduction_reports_amount_matches_kind` | `percent` has a null `points_tenths` and `percent_hundredths` from 1 to 10000; any other kind has `points_tenths` and a null `percent_hundredths` (SEMS-77) |
 | `additions` | `additions_points_range` | `points_tenths > 0` and `points_tenths <= 100000` |
@@ -1164,6 +1171,7 @@ Backed string enums, cases in TitleCase, values in snake_case ([04-architecture.
 | `JudgeMethod` | `average`, `trimmed_mean`, `rank_sum`, `unset` |
 | `StandingView`* | `official`, `projected`, `released` |
 | `DeductionKind` | `fixed` ("Fixed points"), `per_judge` ("Points per judge"), `percent` ("Percent of the segment score"). Stored in `deduction_reports.kind` (D184) |
+| `DeductionTarget` | `event` ("One event"), `category` ("Category total"). Not stored: read from which of `event_id` and `category_id` is set (SEMS-79, D204) |
 | `DeliberationStatus` | `not_started` (never stored: no row), `in_deliberation`, `finalized`. Stored in `deliberations.status` (D79) |
 | `TieRuleType` | `total_points`, `gold_count`, `silver_count`, `bronze_count`, `event_rank`, `category_points`, `fewer_forfeits`, `manual`. The parameter of `event_rank` and `category_points` is stored in `param_event_id` and `param_category_id`, not in the value |
 | `UnlockRequestStatus` | `pending`, `approved`, `declined` |

@@ -102,6 +102,10 @@ While the deliberation is in progress, set the winner of each award SSG set up:
 - A wrong winner is fixed with **Remove award winner** (say why) and assigned again. **Award winners** lists every award and its winner, and Finalize lists them too, with "no winner yet" for any left open.
 - The winner names are shown on the public page after release; a team winner shows only the team. You cannot assign or remove a winner before you start or after you finalize.
 
+A report on a **category total** ("CEAS in Socio-Cultural total") is reviewed the same way. Approved, it lowers the team's points in that category and its total, never an event place or medal, and it can never exceed the team's points in that category. You cannot record one yourself from the board; it always comes from an SSG report.
+
+When an event scores out of the weight, the paper tally fields read "Technique (out of 40)" and stop at 40, and the progress pages total each sheet out of 100.
+
 Finalize is refused while an event is unlocked (after a reopen, lock it again) or while a team's deductions exceed its points. The board marks such a cell "deductions exceed points"; remove a deduction to fix it. SSG cannot close the edition while the deliberation is in progress.
 
 ## Additions
@@ -109,7 +113,7 @@ Finalize is refused while an event is unlocked (after a reopen, lock it again) o
 SSG decides special awards (for example Best Debater) and the end-of-day War on Waste ranking. You encode them on the **Additions** page. An addition adds to the team total and the overall order only. Places, medals, event and category points never change.
 
 1. For an award, choose **Record addition**: the title, the team, the points (at most one decimal), the day it counts in, and when it belongs to an event, the event (the team must have a place in its official result). A place and a note are optional.
-2. For War on Waste, choose **Record ranking** at the end of the day: the title, the day, then a place and points for each team. Teams may tie. Remove the row of a team that gets no points. One refused row saves nothing.
+2. For War on Waste, choose **Record ranking** at the end of the day: the title, the day, then a place and points for each team. Every team is listed. Teams may tie, and the place is optional. When every team gets the same points (for example WOW 500 points), type them once in **Same points for every team**. Remove the row of a team that gets no points. One refused row saves nothing.
 3. The same title on the same day for the same team is refused, whatever the case or spaces.
 4. A wrong addition cannot be edited. Choose **Remove** on its row, say why (10 to 500 characters), and record it again.
 5. An addition that belongs to an award winner shows the winner and has no Remove: remove the winner on the consolidation board instead.
