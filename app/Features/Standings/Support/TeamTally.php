@@ -38,6 +38,16 @@ final class TeamTally
     private array $deductedByEvent = [];
 
     /**
+     * @var array<int, int> Category deducted tenths keyed by category id
+     */
+    private array $deductedByCategory = [];
+
+    /**
+     * @var array<string, int> Category deducted tenths keyed by the Manila day they count on
+     */
+    private array $categoryDeductedByDay = [];
+
+    /**
      * @var array<string, int> Added tenths keyed by awarded day
      */
     private array $addedByDay = [];
@@ -67,6 +77,25 @@ final class TeamTally
 
         $this->totalTenths -= $tenths;
         $this->deductedByEvent[$eventId] = ($this->deductedByEvent[$eventId] ?? 0) + $tenths;
+    }
+
+    public function deductCategory(int $categoryId, string $occurredOn, int $tenths): void
+    {
+        $this->totalTenths -= $tenths;
+        $this->deductedByCategory[$categoryId] = ($this->deductedByCategory[$categoryId] ?? 0) + $tenths;
+        $this->categoryDeductedByDay[$occurredOn] = ($this->categoryDeductedByDay[$occurredOn] ?? 0) + $tenths;
+    }
+
+    /**
+     * @return array<string, int> Category deducted tenths keyed by the Manila day they count on, oldest first
+     */
+    public function categoryDeductionsByDay(): array
+    {
+        $byDay = $this->categoryDeductedByDay;
+
+        ksort($byDay, SORT_STRING);
+
+        return $byDay;
     }
 
     public function add(string $awardedOn, int $tenths): void
@@ -121,6 +150,10 @@ final class TeamTally
 
         foreach ($this->lines() as $line) {
             $tenths[$line->categoryId] = ($tenths[$line->categoryId] ?? 0) + $line->adjustedTenths();
+        }
+
+        foreach ($this->deductedByCategory as $categoryId => $deducted) {
+            $tenths[$categoryId] = ($tenths[$categoryId] ?? 0) - $deducted;
         }
 
         return $tenths;

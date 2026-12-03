@@ -39,7 +39,13 @@ final readonly class ComputeStandings
         }
 
         foreach ($input->deductions as $deduction) {
-            ($tallies[$deduction->teamId] ?? null)?->deduct($deduction->eventId, $deduction->pointsTenths);
+            $tally = $tallies[$deduction->teamId] ?? null;
+
+            if ($deduction->categoryId !== null && $deduction->occurredOn !== null) {
+                $tally?->deductCategory($deduction->categoryId, $deduction->occurredOn, $deduction->pointsTenths);
+            } elseif ($deduction->eventId !== null) {
+                $tally?->deduct($deduction->eventId, $deduction->pointsTenths);
+            }
         }
 
         foreach ($input->additions as $addition) {
@@ -263,6 +269,7 @@ final readonly class ComputeStandings
             categoryScores: $tally->overall()->categories ?? [],
             additionsTenths: $tally->additionsTenths(),
             additionsByDay: $tally->additionsByDay(),
+            categoryDeductionsByDay: $tally->categoryDeductionsByDay(),
         );
     }
 

@@ -55,7 +55,7 @@ final readonly class StandingsInputHasher
 
     /**
      * @param  array<int, DeductionInput>  $deductions
-     * @return list<array{id: int, event_id: int, team_id: int, points_tenths: int}>
+     * @return list<array{id: int, event_id: int|null, team_id: int, points_tenths: int, category_id?: int, occurred_on?: string|null}>
      */
     private function deductions(array $deductions): array
     {
@@ -68,6 +68,7 @@ final readonly class StandingsInputHasher
             'event_id' => $deduction->eventId,
             'team_id' => $deduction->teamId,
             'points_tenths' => $deduction->pointsTenths,
+            ...($deduction->categoryId === null ? [] : ['category_id' => $deduction->categoryId, 'occurred_on' => $deduction->occurredOn]),
         ], $sorted);
     }
 
