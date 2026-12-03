@@ -41,7 +41,7 @@ final class DeductionReportInfolist
                     TextEntry::make('guideline_article')->label('Guideline article'),
                     TextEntry::make('team_id')->label('Team')->state(fn (DeductionReport $record): string => $names->team($record)),
                     TextEntry::make('event_id')->label('Takes points from')->state(fn (DeductionReport $record): string => $names->event($record)),
-                    TextEntry::make('round_id')->label('Round')->state(fn (DeductionReport $record): string => $names->round($record) ?? 'Whole event'),
+                    TextEntry::make('round_id')->label('Round')->state(fn (DeductionReport $record): string => $names->round($record) ?? 'Whole event')->hidden(fn (DeductionReport $record): bool => $record->category_id !== null),
                     TextEntry::make('occurred_at')
                         ->label('Infraction time')
                         ->state(fn (DeductionReport $record): string => DisplayTimezone::format($record->occurred_at, DeductionReportTable::TIME_FORMAT)),
