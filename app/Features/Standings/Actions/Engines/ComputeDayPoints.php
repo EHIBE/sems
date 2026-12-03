@@ -83,7 +83,7 @@ final readonly class ComputeDayPoints
         }
 
         foreach ($input->official->rows ?? [] as $row) {
-            foreach (array_keys($row->additionsByDay) as $date) {
+            foreach (array_keys([...$row->additionsByDay, ...$row->categoryDeductionsByDay]) as $date) {
                 $numbers[$date] ??= null;
             }
         }
@@ -234,10 +234,12 @@ final readonly class ComputeDayPoints
             $dayTenths += $date === $day ? $line->adjustedTenths() : 0;
         }
 
-        foreach ($row->additionsByDay as $date => $tenths) {
-            if ($date <= $day) {
-                $running += $tenths;
-                $dayTenths += $date === $day ? $tenths : 0;
+        foreach ([[$row->additionsByDay, 1], [$row->categoryDeductionsByDay, -1]] as [$byDay, $sign]) {
+            foreach ($byDay as $date => $tenths) {
+                if ($date <= $day) {
+                    $running += $sign * $tenths;
+                    $dayTenths += $date === $day ? $sign * $tenths : 0;
+                }
             }
         }
 
@@ -271,7 +273,7 @@ final readonly class ComputeDayPoints
         $earlier = array_filter($eventDays, static fn (string $date): bool => $date < $day);
 
         foreach ($official->rows as $row) {
-            $earlier = [...$earlier, ...array_filter(array_keys($row->additionsByDay), static fn (string $date): bool => $date < $day)];
+            $earlier = [...$earlier, ...array_filter(array_map(strval(...), array_keys([...$row->additionsByDay, ...$row->categoryDeductionsByDay])), static fn (string $date): bool => $date < $day)];
         }
 
         return $earlier === [];

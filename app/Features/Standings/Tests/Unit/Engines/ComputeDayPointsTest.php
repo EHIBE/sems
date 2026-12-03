@@ -10,6 +10,7 @@ use App\Features\Standings\DTOs\DayOptionData;
 use App\Features\Standings\DTOs\DayPointsData;
 use App\Features\Standings\DTOs\DayPointsInput;
 use App\Features\Standings\DTOs\DayPointsRowData;
+use App\Features\Standings\DTOs\DeductionInput;
 use App\Features\Standings\DTOs\StandingEventInput;
 use App\Features\Standings\DTOs\StandingsData;
 use App\Features\Standings\Enums\DayStatus;
@@ -20,11 +21,12 @@ use Carbon\CarbonImmutable;
 /**
  * @param  array<int, StandingEventInput>  $events
  * @param  list<AdditionInput>  $additions
+ * @param  list<DeductionInput>  $deductions
  */
-function dayStandings(array $events, array $additions = [], StandingView $view = StandingView::Official): StandingsData
+function dayStandings(array $events, array $additions = [], StandingView $view = StandingView::Official, array $deductions = []): StandingsData
 {
     $base = Scene::input($events, view: $view);
-    $result = Scene::engine()->execute(new ComputeStandingsInput($view, $base->teams, $base->events, $base->rules, $base->tieDecisions, $base->scoring, [], $additions));
+    $result = Scene::engine()->execute(new ComputeStandingsInput($view, $base->teams, $base->events, $base->rules, $base->tieDecisions, $base->scoring, $deductions, $additions));
 
     return new StandingsData(1, $view, CarbonImmutable::parse('2026-12-14 10:30:00', 'UTC'), 'hash', $result->rows, $result->events, $result->method);
 }
@@ -87,9 +89,9 @@ describe('day grouping', function (): void {
             ->and(dayRows($second)['CHS'])->toBe([120, 140, 5]);
     });
 
-    it('sums every day to the current total, additions on their awarded day', function (): void {
+    it('sums every day to the current total, additions on their awarded day and category deductions on their report day', function (): void {
         $additions = [new AdditionInput(1, Scene::SHS, null, '2026-12-13', 35), new AdditionInput(2, Scene::CHS, null, '2026-12-15', 10)];
-        $official = dayStandings(dayEvents(), $additions);
+        $official = dayStandings(dayEvents(), $additions, deductions: [new DeductionInput(1, null, Scene::BC, 15, 1, '2026-12-14'), new DeductionInput(2, null, Scene::CEAT, 5, 1, '2026-12-16')]);
         $spans = [1 => daySpan('2026-12-13 09:00:00'), 2 => daySpan('2026-12-14 09:00:00'), 3 => daySpan('2026-12-14 10:00:00')];
 
         $sums = [];
@@ -111,7 +113,8 @@ describe('day grouping', function (): void {
 
         expect($sums)->toBe($totals)
             ->and(dayPoints($official, $spans, '2026-12-13')->rows[0]->previousRank)->toBeNull()
-            ->and(dayPoints($official, $spans, '2026-12-15')->status)->toBe(DayStatus::NoEvents);
+            ->and(dayPoints($official, $spans, '2026-12-15')->status)->toBe(DayStatus::NoEvents)
+            ->and(dayPoints($official, $spans, '2026-12-16')->status)->toBe(DayStatus::NoEvents);
     });
 
     it('shares a rank between tied running totals and reports the change in rank', function (): void {
