@@ -8,7 +8,7 @@ final readonly class TabulationResult
 {
     /**
      * @param  list<TabulatedEntry>  $entries  Best rank first, entry id as the last resort for the listing order only
-     * @param  int  $denominator  Every numerator divides by this number: judges x scale maximum (thousandths) x 100
+     * @param  int  $denominator  Every numerator divides by this number: judges x common maximum (thousandths) x 100, where the common maximum is the scale maximum when every criterion shares it
      */
     public function __construct(
         public array $entries,

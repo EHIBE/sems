@@ -9,5 +9,6 @@ final readonly class TabulationCriterion
     public function __construct(
         public int $criterionId,
         public int $weightHundredths,
+        public int $maximumThousandths,
     ) {}
 }

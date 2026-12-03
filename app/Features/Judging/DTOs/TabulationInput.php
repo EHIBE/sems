@@ -14,7 +14,6 @@ final readonly class TabulationInput
     public function __construct(
         public array $entryIds,
         public array $criteria,
-        public int $scaleMaxThousandths,
         public array $sheets,
     ) {}
 }
