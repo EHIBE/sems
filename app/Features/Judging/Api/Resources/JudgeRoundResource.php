@@ -39,10 +39,11 @@ final class JudgeRoundResource extends JsonResource
                 $this->round->entries,
             ),
             'criteria' => array_map(
-                static fn (CriterionData $criterion): array => [
+                fn (CriterionData $criterion): array => [
                     'id' => $criterion->id,
                     'name' => $criterion->name,
                     'weight' => FixedPoint::toNumber($criterion->weightHundredths, FixedPoint::HUNDREDTHS),
+                    ...($this->round->scale->isScoredOutOfWeight ? ['maximum' => FixedPoint::toNumber($this->round->scale->maximumFor($criterion->weightHundredths), FixedPoint::THOUSANDTHS)] : []),
                 ],
                 $this->round->criteria,
             ),

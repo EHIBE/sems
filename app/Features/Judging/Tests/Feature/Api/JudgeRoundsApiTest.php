@@ -88,6 +88,19 @@ it('shows a round with its entries in performance order, the criteria, the scale
     expect($body['lock'])->toBe(['locked' => false, 'locked_at' => null]);
 });
 
+it('adds the maximum of each criterion when the setup scores out of the weight', function (): void {
+    $scene = JudgingWorld::scene(outOfWeight: true);
+
+    $body = JudgeApi::body(JudgeApi::json('GET', JudgeApi::url('api.judge.rounds.show', $scene->roundId()), judgingToken($scene->seat())));
+
+    expect($body['criteria'])->toBe([
+        ['id' => $scene->criterionIds[0], 'name' => 'Stage presence', 'weight' => 30, 'maximum' => 30],
+        ['id' => $scene->criterionIds[1], 'name' => 'Technique', 'weight' => 40, 'maximum' => 40],
+        ['id' => $scene->criterionIds[2], 'name' => 'Audience impact', 'weight' => 30, 'maximum' => 30],
+    ]);
+    expect($body['scale'])->toBe(['min' => 0, 'max' => 100, 'step' => 0.5]);
+});
+
 it('shows the lock time in Manila time once the judge has locked', function (): void {
     $scene = JudgingWorld::scene();
     $seat = $scene->seat();
