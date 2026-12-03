@@ -115,7 +115,8 @@ it('says so and offers no action when there is no public edition', function (): 
     Livewire::test(PublicStandingsPage::class)
         ->assertSee('There is no public edition')
         ->assertActionHidden('hide')
-        ->assertActionHidden('reveal');
+        ->assertActionHidden('reveal')
+        ->assertActionHidden('categoryFilter');
 });
 
 it('refuses the page to every role but the organizer', function (Role $role): void {
@@ -214,4 +215,23 @@ it('carries the saved follow link into the hide form', function (): void {
     Livewire::test(PublicStandingsPage::class)
         ->mountAction('hide')
         ->assertActionDataSet(['follow_url' => 'https://fb.me/tvp']);
+});
+
+it('shows and hides the public category filter after a confirmation and says which way it is', function (): void {
+    Releases::afterReleasing(PublicRankingWorld::activeReal());
+    signInAsOrganizer();
+
+    Livewire::test(PublicStandingsPage::class)
+        ->assertSee('The category filter is off')
+        ->assertActionHasLabel('categoryFilter', 'Show the category filter')
+        ->callAction('categoryFilter')
+        ->assertNotified('Category filter shown on the public page')
+        ->assertSee('The category filter is on')
+        ->assertActionHasLabel('categoryFilter', 'Hide the category filter')
+        ->callAction('categoryFilter')
+        ->assertNotified('Category filter hidden from the public page')
+        ->assertSee('The category filter is off');
+
+    expect(AuditRows::all('settings.updated'))->toHaveCount(2)
+        ->and(Releases::latestPayload())->not->toHaveKey('categories');
 });

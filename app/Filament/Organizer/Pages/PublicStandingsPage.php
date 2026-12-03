@@ -7,6 +7,7 @@ namespace App\Filament\Organizer\Pages;
 use App\Features\Editions\DTOs\EditionData;
 use App\Features\PublicRanking\Actions\HideStandingsAction;
 use App\Features\PublicRanking\Actions\RevealStandingsAction;
+use App\Features\PublicRanking\Actions\SaveCategoryFilterAction;
 use App\Features\PublicRanking\Actions\SaveCurtainScheduleAction;
 use App\Features\PublicRanking\DTOs\CurtainData;
 use App\Features\PublicRanking\DTOs\CurtainScheduleData;
@@ -21,6 +22,8 @@ use App\Filament\Components\Forms\FormValues;
 use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Shared\Core\Problems\ProblemException;
 use App\Shared\Http\RateLimiters;
+use App\Shared\Settings\SettingKey;
+use App\Shared\Settings\SettingsReader;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -91,6 +94,7 @@ final class PublicStandingsPage extends Page
                     ->icon(Heroicon::OutlinedEye)
                     ->info(),
                 $this->scheduleCallout($edition),
+                $this->categoryFilterCallout($edition),
             ]);
         }
 
@@ -100,6 +104,7 @@ final class PublicStandingsPage extends Page
                 ->icon(Heroicon::OutlinedEyeSlash)
                 ->warning(),
             $this->scheduleCallout($edition),
+            $this->categoryFilterCallout($edition),
         ]);
     }
 
@@ -108,7 +113,65 @@ final class PublicStandingsPage extends Page
      */
     protected function getHeaderActions(): array
     {
-        return [$this->hideAction(), $this->revealAction(), $this->scheduleAction()];
+        return [$this->hideAction(), $this->revealAction(), $this->scheduleAction(), $this->categoryFilterAction()];
+    }
+
+    private function categoryFilterAction(): Action
+    {
+        return Action::make('categoryFilter')
+            ->label(fn (): string => $this->isCategoryFilterPublic() ? 'Hide the category filter' : 'Show the category filter')
+            ->icon(Heroicon::OutlinedFunnel)
+            ->color('gray')
+            ->visible(fn (): bool => self::canAccess() && $this->edition() instanceof EditionData)
+            ->requiresConfirmation()
+            ->modalHeading(fn (): string => $this->isCategoryFilterPublic() ? 'Hide the category filter from the public page' : 'Show the category filter on the public page')
+            ->modalDescription(fn (): string => $this->isCategoryFilterPublic()
+                ? 'Viewers see the overall standings only. The public page changes within a minute.'
+                : 'Viewers can rank the teams by their released points in one category, such as Sports. Nothing shows while the standings are hidden. The public page changes within a minute.')
+            ->modalSubmitActionLabel(fn (): string => $this->isCategoryFilterPublic() ? 'Hide the filter' : 'Show the filter')
+            ->action(function (SaveCategoryFilterAction $save): void {
+                $actor = PanelActor::current();
+                $this->throttle($actor->id);
+                $isShown = ! $this->isCategoryFilterPublic();
+
+                try {
+                    $changed = $save->execute($actor, $isShown);
+                } catch (ProblemException $problemException) {
+                    $this->haltWith($problemException);
+                }
+
+                unset($this->cachedSchemas['content']);
+
+                Notification::make()->success()
+                    ->title(match (true) {
+                        ! $changed => 'No changes to save',
+                        $isShown => 'Category filter shown on the public page',
+                        default => 'Category filter hidden from the public page',
+                    })
+                    ->send();
+            });
+    }
+
+    private function categoryFilterCallout(EditionData $edition): Callout
+    {
+        if (! $this->isCategoryFilterPublic($edition)) {
+            return Callout::make('The category filter is off')
+                ->description('The public page shows the overall standings only. Use Show the category filter to let viewers rank the teams in one category.')
+                ->icon(Heroicon::OutlinedFunnel)
+                ->color('gray');
+        }
+
+        return Callout::make('The category filter is on')
+            ->description('Viewers can rank the teams by their released points in one category. It is not shown while the standings are hidden.')
+            ->icon(Heroicon::OutlinedFunnel)
+            ->info();
+    }
+
+    private function isCategoryFilterPublic(?EditionData $edition = null): bool
+    {
+        $edition ??= $this->edition();
+
+        return $edition instanceof EditionData && resolve(SettingsReader::class)->boolean(SettingKey::PublicCategoryFilter, $edition->id);
     }
 
     private function hideAction(): Action
