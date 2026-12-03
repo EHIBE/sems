@@ -21,9 +21,6 @@ final class DemoScenario
 
     public const string PRIVACY_NOTICE = 'Demo placeholder, not the SSG privacy notice. This local SEMS demo holds fictional accounts and results only. SSG and the data protection officer must replace this text with the approved notice before any real use.';
 
-    /**
-     * Awards SSG sets up for the demo, with no winner: event (null for the whole edition), title, first-place points in tenths, the points of the next places, and the Best in segments with their weights in hundredths.
-     */
     public const string CATEGORY_DEDUCTION_EVENT = 'Departmental Parade';
 
     public const int CATEGORY_DEDUCTION_TENTHS = 500;
@@ -32,6 +29,9 @@ final class DemoScenario
 
     public const int WOW_TENTHS = 5000;
 
+    /**
+     * Awards SSG sets up for the demo, with no winner: event (null for the whole edition), title, first-place points in tenths, the points of the next places, and the Best in segments with their weights in hundredths.
+     */
     public const array AWARDS = [
         ['Debate', 'Best Debater', 750, [], []],
         ['Debate', 'Best Speaker', 0, [], []],
