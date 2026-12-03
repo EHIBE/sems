@@ -13,6 +13,7 @@ final readonly class StandingRowData
      * @param  int  $additionsTenths  Active additions in tenths, already counted in the total
      * @param  array<string, int>  $additionsByDay  Additions in tenths keyed by awarded Manila day, oldest first
      * @param  array<string, int>  $categoryDeductionsByDay  Category total deductions in tenths keyed by the Manila day they count on, oldest first, already taken from the total
+     * @param  array<int, int>  $categoryDeductions  Category total deductions in tenths keyed by category id, already taken from the total
      */
     public function __construct(
         public int $teamId,
@@ -36,5 +37,6 @@ final readonly class StandingRowData
         public int $additionsTenths = 0,
         public array $additionsByDay = [],
         public array $categoryDeductionsByDay = [],
+        public array $categoryDeductions = [],
     ) {}
 }

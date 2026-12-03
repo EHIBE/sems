@@ -123,6 +123,7 @@ it('stores the payload as plain json values only', function (): void {
     expect($encoded)->toContain('"medal":null');
     expect($encoded)->toContain('"additions_tenths":375,"additions_by_day":[{"day":"2026-12-12","points_tenths":300},{"day":"2026-12-13","points_tenths":75}]');
     expect($encoded)->toContain('"category_deductions_by_day":[{"day":"2026-12-12","points_tenths":20}]');
+    expect($encoded)->toContain('"category_deductions":[{"category_id":1,"points_tenths":20}]');
 });
 
 it('reads a valid hand-written payload', function (): void {
