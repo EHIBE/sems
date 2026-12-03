@@ -15,6 +15,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Support\Icons\Heroicon;
 
 trait JudgingSetupFormTrait
@@ -43,6 +44,11 @@ trait JudgingSetupFormTrait
                         ->label('Score out of the weight')
                         ->live()
                         ->default(false)
+                        ->afterStateUpdated(static function (mixed $state, Set $set): void {
+                            if ($state !== true) {
+                                $set('scale_max', null);
+                            }
+                        })
                         ->helperText('On: each criterion is scored from 0 up to its weight, so a 40 percent criterion is scored out of 40, and the total is the sum. Off: every criterion uses the maximum below.')
                         ->columnSpan(['default' => 1, 'md' => 2]),
                     TextInput::make('scale_min')

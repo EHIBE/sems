@@ -119,6 +119,18 @@ it('hides the maximum and saves a setup scored out of the weight', function (): 
     Livewire::test(ListJudgingSetups::class)->assertSee('0 to each weight, increment 0.5');
 });
 
+it('asks for the maximum again when scoring out of the weight is turned off', function (): void {
+    $scene = JudgingWorld::scene();
+    actingAs(JudgingPageUsers::with('organizer'));
+
+    Livewire::test(EditJudgingSetup::class, ['record' => $scene->setupId])
+        ->fillForm(['score_out_of_weight' => true])
+        ->fillForm(['score_out_of_weight' => false])
+        ->assertSchemaStateSet(['scale_max' => null])
+        ->call('save')
+        ->assertHasFormErrors(['scale_max' => 'required']);
+});
+
 it('saves the setup through the action and audits it', function (): void {
     $scene = JudgingWorld::scene(method: JudgeMethod::Unset);
     $organizer = JudgingPageUsers::with('organizer');
