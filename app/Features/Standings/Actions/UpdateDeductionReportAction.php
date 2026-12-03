@@ -60,6 +60,7 @@ final readonly class UpdateDeductionReportAction
 
         $report->update([
             'event_id' => $data->eventId,
+            'category_id' => $data->categoryId,
             'team_id' => $data->teamId,
             'round_id' => $data->roundId,
             ...$data->amountColumns(),
@@ -93,6 +94,7 @@ final readonly class UpdateDeductionReportAction
     {
         return [
             'event_id' => $report->event_id,
+            ...($report->category_id === null ? [] : ['category_id' => $report->category_id]),
             'team_id' => $report->team_id,
             'round_id' => $report->round_id,
             ...$report->amountAudit(),

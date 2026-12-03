@@ -62,6 +62,7 @@ final readonly class FileDeductionReportAction
         $report = DeductionReport::query()->create([
             'edition_id' => $data->editionId,
             'event_id' => $data->eventId,
+            'category_id' => $data->categoryId,
             'team_id' => $data->teamId,
             'round_id' => $data->roundId,
             ...$data->amountColumns(),
@@ -82,6 +83,7 @@ final readonly class FileDeductionReportAction
             editionId: $data->editionId,
             after: [
                 'event_id' => $data->eventId,
+                ...($data->categoryId === null ? [] : ['category_id' => $data->categoryId]),
                 'team_id' => $data->teamId,
                 'round_id' => $data->roundId,
                 ...$report->amountAudit(),
@@ -91,7 +93,7 @@ final readonly class FileDeductionReportAction
             ],
         ));
 
-        $this->dispatcher->dispatch(new DeductionReported($data->editionId, $data->eventId, $data->teamId, $report->id, $report->points_tenths ?? 0, $text['guideline_article'], $report->percent_hundredths));
+        $this->dispatcher->dispatch(new DeductionReported($data->editionId, $data->eventId, $data->teamId, $report->id, $report->points_tenths ?? 0, $text['guideline_article'], $report->percent_hundredths, $data->categoryId));
 
         return $report;
     }

@@ -69,7 +69,7 @@ final readonly class DeductionReportRules
 
     public function segmentOf(DeductionReport $report): ?EventData
     {
-        $event = $this->catalog->find($report->event_id);
+        $event = $report->event_id === null ? null : $this->catalog->find($report->event_id);
 
         return $event instanceof EventData && $event->isSegment() ? $event : null;
     }
@@ -124,10 +124,16 @@ final readonly class DeductionReportRules
 
     public function assertScope(DeductionReportData $data): void
     {
-        $event = $this->catalog->find($data->eventId);
+        if ($data->categoryId !== null) {
+            $this->assertCategoryScope($data, $data->categoryId);
+
+            return;
+        }
+
+        $event = $data->eventId === null ? null : $this->catalog->find($data->eventId);
 
         if (! $event instanceof EventData || $event->editionId !== $data->editionId || ! $event->countsTowardStandings() && ! $event->isSegment()) {
-            throw InvalidDeductionReportException::eventNotReportable($data->eventId);
+            throw InvalidDeductionReportException::eventNotReportable($data->eventId ?? 0);
         }
 
         $this->assertKind($event, $data->kind);
@@ -152,6 +158,22 @@ final readonly class DeductionReportRules
         if (! $round instanceof ScheduledRoundData || $round->eventId !== $event->id) {
             throw InvalidDeductionReportException::roundNotInEvent($data->roundId);
         }
+    }
+
+    /**
+     * @return array<int, string> The categories with a scored event in the edition, keyed by id
+     */
+    public function reportableCategories(int $editionId): array
+    {
+        $categories = [];
+
+        foreach ($this->catalog->forEdition($editionId) as $event) {
+            if ($event->countsTowardStandings()) {
+                $categories[$event->categoryId] = $event->categoryName;
+            }
+        }
+
+        return $categories;
     }
 
     public function lockedReport(int $editionId, int $reportId): DeductionReport
@@ -216,7 +238,7 @@ final readonly class DeductionReportRules
             ->where('status', DeductionReportStatus::Pending)
             ->orderBy('event_id')
             ->orderBy('team_id')
-            ->get(['id', 'event_id', 'team_id']);
+            ->get(['id', 'event_id', 'category_id', 'team_id']);
 
         if ($reports->isEmpty()) {
             return [];
@@ -224,20 +246,22 @@ final readonly class DeductionReportRules
 
         $events = [];
         $teams = [];
+        $categories = [];
 
         foreach ($this->catalog->forEdition($editionId) as $event) {
             $events[$event->id] = $event->name;
+            $categories[$event->categoryId] = $event->categoryName;
         }
 
-        $eventIds = array_values(array_unique(array_map(static fn (DeductionReport $report): int => $report->event_id, $reports->all())));
-
-        foreach ($this->catalog->entriesForEvents($eventIds) as $entries) {
+        foreach ($this->catalog->entriesForEvents(array_keys($events)) as $entries) {
             foreach ($entries as $entry) {
                 $teams[$entry->teamId] = $entry->teamCode;
             }
         }
 
-        return array_values($reports->map(static fn (DeductionReport $report): string => ($teams[$report->team_id] ?? 'Team '.$report->team_id).' in '.($events[$report->event_id] ?? 'event '.$report->event_id))->all());
+        return array_values($reports->map(static fn (DeductionReport $report): string => ($teams[$report->team_id] ?? 'Team '.$report->team_id).' in '.($report->category_id === null
+            ? $events[$report->event_id ?? 0] ?? 'event '.$report->event_id
+            : ($categories[$report->category_id] ?? 'category '.$report->category_id).' total'))->all());
     }
 
     private function assertAmount(DeductionReportData $data): void
@@ -257,6 +281,39 @@ final readonly class DeductionReportRules
         if ($data->pointsTenths > DeductionReportData::MAXIMUM_POINTS_TENTHS) {
             throw InvalidDeductionReportException::amountTooLarge(DeductionReportData::MAXIMUM_POINTS_TENTHS);
         }
+    }
+
+    private function assertCategoryScope(DeductionReportData $data, int $categoryId): void
+    {
+        if ($data->eventId !== null || $data->roundId !== null) {
+            throw InvalidDeductionReportException::oneTarget();
+        }
+
+        if ($data->kind !== DeductionKind::Fixed) {
+            throw InvalidDeductionReportException::categoryNeedsFixed();
+        }
+
+        $eventIds = [];
+
+        foreach ($this->catalog->forEdition($data->editionId) as $event) {
+            if ($event->categoryId === $categoryId && $event->countsTowardStandings()) {
+                $eventIds[] = $event->id;
+            }
+        }
+
+        if ($eventIds === []) {
+            throw InvalidDeductionReportException::categoryNotReportable($categoryId);
+        }
+
+        foreach ($this->catalog->entriesForEvents($eventIds) as $entries) {
+            foreach ($entries as $entry) {
+                if ($entry->teamId === $data->teamId) {
+                    return;
+                }
+            }
+        }
+
+        throw InvalidDeductionReportException::teamNotInCategory($categoryId, $data->teamId);
     }
 
     private function assertKind(EventData $event, DeductionKind $kind): void

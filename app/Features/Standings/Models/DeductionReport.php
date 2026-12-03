@@ -22,7 +22,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 /**
  * @property int $id
  * @property int $edition_id
- * @property int $event_id
+ * @property int|null $event_id
+ * @property int|null $category_id
  * @property int $team_id
  * @property int|null $round_id
  * @property DeductionKind $kind
@@ -46,7 +47,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  *
  * @mixin \Eloquent
  */
-#[Fillable(['edition_id', 'event_id', 'team_id', 'round_id', 'kind', 'points_tenths', 'percent_hundredths', 'guideline_article', 'note', 'occurred_at', 'status', 'filed_by', 'reviewed_by', 'reviewed_at', 'review_reason'])]
+#[Fillable(['edition_id', 'event_id', 'category_id', 'team_id', 'round_id', 'kind', 'points_tenths', 'percent_hundredths', 'guideline_article', 'note', 'occurred_at', 'status', 'filed_by', 'reviewed_by', 'reviewed_at', 'review_reason'])]
 final class DeductionReport extends Model
 {
     /** @use HasFactory<DeductionReportFactory> */
@@ -134,6 +135,7 @@ final class DeductionReport extends Model
         return [
             'edition_id' => 'integer',
             'event_id' => 'integer',
+            'category_id' => 'integer',
             'team_id' => 'integer',
             'round_id' => 'integer',
             'kind' => DeductionKind::class,
