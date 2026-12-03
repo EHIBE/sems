@@ -160,22 +160,6 @@ final readonly class DeductionReportRules
         }
     }
 
-    /**
-     * @return array<int, string> The categories with a scored event in the edition, keyed by id
-     */
-    public function reportableCategories(int $editionId): array
-    {
-        $categories = [];
-
-        foreach ($this->catalog->forEdition($editionId) as $event) {
-            if ($event->countsTowardStandings()) {
-                $categories[$event->categoryId] = $event->categoryName;
-            }
-        }
-
-        return $categories;
-    }
-
     public function lockedReport(int $editionId, int $reportId): DeductionReport
     {
         $report = DeductionReport::query()->where('edition_id', $editionId)->lockForUpdate()->find($reportId);
