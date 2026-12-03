@@ -46,22 +46,37 @@ final readonly class OperationsComposer
      */
     public function deductionReported(DeductionReported $event): array
     {
-        $context = $this->contexts->forEvent($event->editionId, $event->eventId);
+        $context = $event->eventId === null ? $this->contexts->forEdition($event->editionId) : $this->contexts->forEvent($event->editionId, $event->eventId);
 
         if (! $context instanceof ComposerContext) {
             return [];
         }
 
         $team = 'Team '.$event->teamId;
+        $target = $context->eventLabel();
+        $eventIds = $event->eventId === null ? [] : [$event->eventId];
 
-        foreach ($this->catalog->entries($event->eventId) as $entry) {
-            if ($entry->teamId === $event->teamId) {
-                $team = $entry->teamCode;
+        if ($event->eventId === null) {
+            $target = 'a category total';
+
+            foreach ($this->catalog->forEdition($event->editionId) as $categoryEvent) {
+                if ($categoryEvent->categoryId === $event->categoryId) {
+                    $target = $categoryEvent->categoryName.' total';
+                    $eventIds[] = $categoryEvent->id;
+                }
+            }
+        }
+
+        foreach ($this->catalog->entriesForEvents($eventIds) as $entries) {
+            foreach ($entries as $entry) {
+                if ($entry->teamId === $event->teamId) {
+                    $team = $entry->teamCode;
+                }
             }
         }
 
         $amount = $event->percentHundredths === null ? PointsFormat::toDecimal($event->pointsTenths).' points' : WeightFormat::toDecimal($event->percentHundredths).' % of the segment score';
-        $summary = "Deduction report for {$team} in {$context->eventLabel()}: {$amount}, {$event->guidelineArticle}.";
+        $summary = "Deduction report for {$team} in {$target}: {$amount}, {$event->guidelineArticle}.";
 
         return $this->plans->staff($context, NotificationType::DeductionReported, [RecipientGroup::Tabulator], $summary, new LinkTarget(null, $event->eventId, null, $event->deductionReportId));
     }
