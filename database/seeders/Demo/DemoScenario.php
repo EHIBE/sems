@@ -24,6 +24,14 @@ final class DemoScenario
     /**
      * Awards SSG sets up for the demo, with no winner: event (null for the whole edition), title, first-place points in tenths, the points of the next places, and the Best in segments with their weights in hundredths.
      */
+    public const string CATEGORY_DEDUCTION_EVENT = 'Departmental Parade';
+
+    public const int CATEGORY_DEDUCTION_TENTHS = 500;
+
+    public const string WOW_TITLE = 'WOW: 16 to 20 hearts';
+
+    public const int WOW_TENTHS = 5000;
+
     public const array AWARDS = [
         ['Debate', 'Best Debater', 750, [], []],
         ['Debate', 'Best Speaker', 0, [], []],

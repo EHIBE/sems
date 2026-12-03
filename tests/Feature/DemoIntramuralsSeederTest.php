@@ -324,6 +324,21 @@ it('writes an audit row for every transition the demo uses', function (): void {
     );
 });
 
+it('seeds one pending category total deduction report and the same WOW points for every team', function (): void {
+    Storage::fake('local');
+    seed(DemoIntramuralsSeeder::class);
+
+    $report = DB::table('deduction_reports')->sole();
+    $wow = DB::table('additions')->where('title', DemoScenario::WOW_TITLE)->get();
+
+    expect($report->event_id)->toBeNull()
+        ->and($report->category_id)->not->toBeNull()
+        ->and($report->status)->toBe('pending')
+        ->and($wow->count())->toBe(DB::table('teams')->count())
+        ->and($wow->pluck('place')->unique()->all())->toBe([null])
+        ->and($wow->pluck('points_tenths')->unique()->all())->toBe([DemoScenario::WOW_TENTHS]);
+});
+
 it('stores every backdated moment in UTC, so an approval and its audit row agree', function (): void {
     seed(DemoIntramuralsSeeder::class);
 
