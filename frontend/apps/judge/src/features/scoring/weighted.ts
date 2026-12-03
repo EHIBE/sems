@@ -3,6 +3,7 @@ import type { Scale } from './scale';
 export interface WeightedCriterion {
     readonly id: number;
     readonly weightHundredths: number;
+    readonly scale?: Scale;
 }
 
 export interface WeightedTotal {
@@ -39,17 +40,68 @@ export function roundHalfUpDiv(numerator: number, denominator: number): number {
     return (doubled - (doubled % divisor)) / divisor;
 }
 
+function greatestCommonDivisor(left: number, right: number): number {
+    return right === 0 ? left : greatestCommonDivisor(right, left % right);
+}
+
+export function criterionMaximum(
+    criterion: WeightedCriterion,
+    scale: Scale,
+): number {
+    return (criterion.scale ?? scale).maxT;
+}
+
+export function commonMaximum(
+    criteria: readonly WeightedCriterion[],
+    scale: Scale,
+): number {
+    const maximums = new Set(
+        criteria.map((criterion) => criterionMaximum(criterion, scale)),
+    );
+
+    if (maximums.size <= 1) {
+        return maximums.values().next().value ?? scale.maxT;
+    }
+
+    return criteria.reduce((common, criterion) => {
+        const maximum = criterionMaximum(criterion, scale);
+        const reduced =
+            maximum /
+            greatestCommonDivisor(criterion.weightHundredths, maximum);
+
+        return (common / greatestCommonDivisor(common, reduced)) * reduced;
+    }, 1);
+}
+
+function coefficient(
+    criterion: WeightedCriterion,
+    scale: Scale,
+    common: number,
+): number {
+    const maximum = criterionMaximum(criterion, scale);
+    const divisor = greatestCommonDivisor(criterion.weightHundredths, maximum);
+
+    return (
+        (criterion.weightHundredths / divisor) * ((common * divisor) / maximum)
+    );
+}
+
 export function weightedTotal(
     criteria: readonly WeightedCriterion[],
     scale: Scale,
     values: ReadonlyMap<number, number>,
 ): WeightedTotal {
+    const common = commonMaximum(criteria, scale);
     let numerator = 0;
+    let maxNumerator = 0;
     let scored = 0;
     let weightHundredths = 0;
 
     for (const criterion of criteria) {
+        const weight = coefficient(criterion, scale, common);
+
         weightHundredths += criterion.weightHundredths;
+        maxNumerator += weight * criterionMaximum(criterion, scale);
 
         const value = values.get(criterion.id);
 
@@ -57,21 +109,18 @@ export function weightedTotal(
             continue;
         }
 
-        numerator += value * criterion.weightHundredths;
+        numerator += value * weight;
         scored += 1;
     }
 
     return {
         numerator,
-        denominator: scale.maxT * HUNDRED,
-        tenths: roundHalfUpDiv(numerator, scale.maxT * TENTH_FACTOR),
+        denominator: common * HUNDRED,
+        tenths: roundHalfUpDiv(numerator, common * TENTH_FACTOR),
         scored,
         of: criteria.length,
         complete: criteria.length > 0 && scored === criteria.length,
-        maxTenths: roundHalfUpDiv(
-            scale.maxT * weightHundredths,
-            scale.maxT * TENTH_FACTOR,
-        ),
+        maxTenths: roundHalfUpDiv(maxNumerator, common * TENTH_FACTOR),
         weightHundredths,
     };
 }
