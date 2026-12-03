@@ -661,6 +661,31 @@ describe('a round scored out of the weight', () => {
         expect(text).toMatch(/34\.0\s*\/40/);
         expect(text).toMatch(/Technique\s+Out of 40/);
     });
+
+    it('keeps a hostile criterion name as text on the sheet and the entry screen', async () => {
+        const hostile = '<img src=x onerror=alert(1)>';
+        const world = (): FakeBackend =>
+            new FakeBackend([
+                seedRound({
+                    criteria: [
+                        { id: 1, name: hostile, weight: 60, maximum: 60 },
+                        { id: 2, name: 'Technique', weight: 40, maximum: 40 },
+                    ],
+                    scale: { min: 0, max: 100, step: 0.5 },
+                }),
+            ]);
+
+        for (const path of ['/rounds/7', '/rounds/7/entries/31']) {
+            const { html } = await renderPath(createWorld(world()), path, {
+                prepare: async (pinia) => {
+                    await open(pinia);
+                },
+            });
+
+            expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;');
+            expect(html).not.toContain('<img src=x');
+        }
+    });
 });
 
 describe('score entry for screen readers', () => {
