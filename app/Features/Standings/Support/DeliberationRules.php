@@ -10,6 +10,7 @@ use App\Features\Editions\Enums\EditionStatus;
 use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\DTOs\EventData;
 use App\Features\Standings\Actions\RecomputeStandingsAction;
+use App\Features\Standings\DTOs\DeductionData;
 use App\Features\Standings\DTOs\StandingsData;
 use App\Features\Standings\Enums\StandingView;
 use App\Features\Standings\Exceptions\DeliberationStateException;
@@ -83,36 +84,48 @@ final readonly class DeliberationRules
         return $trimmed;
     }
 
-    public function assertWithinPoints(ActorData $actor, Deliberation $deliberation, int $eventId, int $teamId, int $addedTenths): void
+    public function assertWithinPoints(ActorData $actor, Deliberation $deliberation, DeductionData $data): void
     {
+        $isCategory = $data->categoryId !== null;
+        $scope = $isCategory ? 'categories' : 'events';
+        $targetId = $data->categoryId ?? $data->eventId ?? 0;
         $official = $this->official($actor, $deliberation->edition_id);
-        $points = $this->tenthsByEventAndTeam($official);
+        $points = $this->officialTenths($official)[$scope];
 
-        if (! isset($points[$eventId][$teamId])) {
-            throw InvalidDeductionException::teamNotRanked($eventId, $teamId);
+        if (! isset($points[$targetId][$data->teamId])) {
+            throw $isCategory ? InvalidDeductionException::teamNotInCategory($targetId, $data->teamId) : InvalidDeductionException::teamNotRanked($targetId, $data->teamId);
         }
 
-        $available = $points[$eventId][$teamId] - ($this->activeTenths($deliberation->id)[$eventId][$teamId] ?? 0);
+        $available = $points[$targetId][$data->teamId] - ($this->activeTenths($deliberation->id)[$scope][$targetId][$data->teamId] ?? 0);
 
-        if ($addedTenths > $available) {
-            throw InvalidDeductionException::exceedsPoints(max(0, $available));
+        if ($data->pointsTenths > $available) {
+            if (! $isCategory) {
+                throw InvalidDeductionException::exceedsPoints(max(0, $available));
+            }
+
+            $names = $this->names($official);
+
+            throw InvalidDeductionException::exceedsCategoryPoints($names['categories'][$targetId] ?? 'Category '.$targetId, $names['teams'][$data->teamId] ?? 'Team '.$data->teamId, $points[$targetId][$data->teamId], max(0, $available));
         }
     }
 
     /**
-     * @return list<string> Each team and event whose active deductions exceed its official points
+     * @return list<string> Each team and event, or team and category total, whose active deductions exceed its official raw points
      */
     public function breaches(ActorData $actor, Deliberation $deliberation): array
     {
         $official = $this->official($actor, $deliberation->edition_id);
-        $points = $this->tenthsByEventAndTeam($official);
+        $points = $this->officialTenths($official);
         $names = $this->names($official);
         $breaches = [];
 
-        foreach ($this->activeTenths($deliberation->id) as $eventId => $byTeam) {
-            foreach ($byTeam as $teamId => $deducted) {
-                if ($deducted > ($points[$eventId][$teamId] ?? 0)) {
-                    $breaches[] = ($names['teams'][$teamId] ?? 'Team '.$teamId).' in '.($names['events'][$eventId] ?? 'event '.$eventId);
+        foreach ($this->activeTenths($deliberation->id) as $scope => $byTarget) {
+            foreach ($byTarget as $targetId => $byTeam) {
+                foreach ($byTeam as $teamId => $deducted) {
+                    if ($deducted > ($points[$scope][$targetId][$teamId] ?? 0)) {
+                        $target = $scope === 'events' ? $names['events'][$targetId] ?? 'event '.$targetId : ($names['categories'][$targetId] ?? 'category '.$targetId).' total';
+                        $breaches[] = ($names['teams'][$teamId] ?? 'Team '.$teamId).' in '.$target;
+                    }
                 }
             }
         }
@@ -126,15 +139,16 @@ final readonly class DeliberationRules
     }
 
     /**
-     * @return array<int, array<int, int>> Official raw points in tenths keyed by event id, then team id
+     * @return array{events: array<int, array<int, int>>, categories: array<int, array<int, int>>} Official raw points in tenths keyed by event id or category id, then team id
      */
-    private function tenthsByEventAndTeam(?StandingsData $official): array
+    private function officialTenths(?StandingsData $official): array
     {
-        $tenths = [];
+        $tenths = ['events' => [], 'categories' => []];
 
         foreach ($official->rows ?? [] as $row) {
             foreach ($row->lines as $line) {
-                $tenths[$line->eventId][$row->teamId] = ($tenths[$line->eventId][$row->teamId] ?? 0) + $line->pointsTenths;
+                $tenths['events'][$line->eventId][$row->teamId] = ($tenths['events'][$line->eventId][$row->teamId] ?? 0) + $line->pointsTenths;
+                $tenths['categories'][$line->categoryId][$row->teamId] = ($tenths['categories'][$line->categoryId][$row->teamId] ?? 0) + $line->pointsTenths;
             }
         }
 
@@ -142,17 +156,23 @@ final readonly class DeliberationRules
     }
 
     /**
-     * @return array{teams: array<int, string>, events: array<int, string>}
+     * @return array{teams: array<int, string>, events: array<int, string>, categories: array<int, string>}
      */
     private function names(?StandingsData $official): array
     {
-        $names = ['teams' => [], 'events' => []];
+        $names = ['teams' => [], 'events' => [], 'categories' => []];
+        $categoryNames = [];
+
+        foreach ($official->events ?? [] as $event) {
+            $categoryNames[$event->eventId] = $event->categoryName;
+        }
 
         foreach ($official->rows ?? [] as $row) {
             $names['teams'][$row->teamId] = $row->teamCode;
 
             foreach ($row->lines as $line) {
                 $names['events'][$line->eventId] = $line->eventName;
+                $names['categories'][$line->categoryId] = $categoryNames[$line->eventId] ?? 'category '.$line->categoryId;
             }
         }
 
@@ -160,18 +180,19 @@ final readonly class DeliberationRules
     }
 
     /**
-     * @return array<int, array<int, int>> Active deducted tenths keyed by event id, then team id
+     * @return array{events: array<int, array<int, int>>, categories: array<int, array<int, int>>} Active deducted tenths keyed by event id or category id, then team id
      */
     private function activeTenths(int $deliberationId): array
     {
-        $tenths = [];
+        $tenths = ['events' => [], 'categories' => []];
         $deductions = Deduction::query()
             ->where('deliberation_id', $deliberationId)
             ->whereNull('removed_at')
-            ->get(['event_id', 'team_id', 'points_tenths']);
+            ->get(['event_id', 'category_id', 'team_id', 'points_tenths']);
 
         foreach ($deductions as $deduction) {
-            $tenths[$deduction->event_id][$deduction->team_id] = ($tenths[$deduction->event_id][$deduction->team_id] ?? 0) + $deduction->points_tenths;
+            [$scope, $targetId] = $deduction->category_id === null ? ['events', $deduction->event_id ?? 0] : ['categories', $deduction->category_id];
+            $tenths[$scope][$targetId][$deduction->team_id] = ($tenths[$scope][$targetId][$deduction->team_id] ?? 0) + $deduction->points_tenths;
         }
 
         return $tenths;

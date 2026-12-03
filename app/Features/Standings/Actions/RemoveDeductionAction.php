@@ -77,6 +77,7 @@ final readonly class RemoveDeductionAction
             editionId: $editionId,
             before: [
                 'event_id' => $deduction->event_id,
+                ...($deduction->category_id === null ? [] : ['category_id' => $deduction->category_id]),
                 'team_id' => $deduction->team_id,
                 'points_tenths' => $deduction->points_tenths,
                 'active' => true,

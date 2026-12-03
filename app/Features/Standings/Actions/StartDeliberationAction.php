@@ -24,6 +24,7 @@ use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\RequiresAbility;
 use App\Shared\Support\Clock;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 
 #[RequiresAbility(StandingsAccess::DELIBERATE_ABILITY)]
@@ -93,17 +94,18 @@ final readonly class StartDeliberationAction
 
     private function applyApprovedReports(ActorData $actor, int $editionId): void
     {
+        $segmentIds = $this->reports->segmentIds($editionId);
         $reports = DeductionReport::query()
             ->where('edition_id', $editionId)
             ->where('status', DeductionReportStatus::Approved)
-            ->whereNotIn('event_id', $this->reports->segmentIds($editionId))
+            ->where(static fn (Builder $query): Builder => $query->whereNull('event_id')->orWhereNotIn('event_id', $segmentIds))
             ->orderBy('id')
             ->lockForUpdate()
             ->get();
 
         foreach ($reports as $report) {
             try {
-                $this->record->execute($actor, new DeductionData($editionId, $report->event_id, $report->team_id, $report->points_tenths ?? 0, $report->reason(), $report->id));
+                $this->record->execute($actor, new DeductionData($editionId, $report->event_id, $report->team_id, $report->points_tenths ?? 0, $report->reason(), $report->id, $report->category_id));
             } catch (InvalidDeductionException $invalidDeductionException) {
                 $this->reports->reopen($actor, $report, self::NOT_COUNTED.' '.$invalidDeductionException->getMessage());
             }

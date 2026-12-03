@@ -26,6 +26,10 @@ final readonly class EloquentSegmentDeductions implements SegmentDeductions
             ->get(['id', 'event_id', 'team_id', 'kind', 'points_tenths', 'percent_hundredths']);
 
         foreach ($reports as $report) {
+            if ($report->event_id === null) {
+                continue;
+            }
+
             $deductions[$report->event_id][$report->team_id][] = new SegmentDeductionData($report->kind, $report->points_tenths ?? 0, $report->percent_hundredths ?? 0);
         }
 

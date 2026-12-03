@@ -54,13 +54,14 @@ final readonly class RecordDeductionAction
 
         $deliberation = $this->rules->openDeliberation($data->editionId);
 
-        $this->rules->assertWithinPoints($actor, $deliberation, $data->eventId, $data->teamId, $data->pointsTenths);
+        $this->rules->assertWithinPoints($actor, $deliberation, $data);
 
         $deduction = Deduction::query()->create([
             'edition_id' => $data->editionId,
             'deliberation_id' => $deliberation->id,
             'deduction_report_id' => $data->deductionReportId,
             'event_id' => $data->eventId,
+            'category_id' => $data->categoryId,
             'team_id' => $data->teamId,
             'points_tenths' => $data->pointsTenths,
             'reason' => $reason,
@@ -75,6 +76,7 @@ final readonly class RecordDeductionAction
             editionId: $data->editionId,
             after: [
                 'event_id' => $data->eventId,
+                ...($data->categoryId === null ? [] : ['category_id' => $data->categoryId]),
                 'team_id' => $data->teamId,
                 'points_tenths' => $data->pointsTenths,
                 ...($data->deductionReportId === null ? [] : ['deduction_report_id' => $data->deductionReportId]),

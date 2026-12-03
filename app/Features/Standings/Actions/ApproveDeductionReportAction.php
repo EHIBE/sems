@@ -63,7 +63,7 @@ final readonly class ApproveDeductionReportAction
         }
 
         $deductionId = ! $segment instanceof EventData && $deliberation?->status === DeliberationStatus::InDeliberation
-            ? $this->record->execute($actor, new DeductionData($editionId, $report->event_id, $report->team_id, $report->points_tenths ?? 0, $report->reason(), $report->id))->id
+            ? $this->record->execute($actor, new DeductionData($editionId, $report->event_id, $report->team_id, $report->points_tenths ?? 0, $report->reason(), $report->id, $report->category_id))->id
             : null;
 
         $report->update([
@@ -83,6 +83,7 @@ final readonly class ApproveDeductionReportAction
             after: [
                 'status' => DeductionReportStatus::Approved->value,
                 'event_id' => $report->event_id,
+                ...($report->category_id === null ? [] : ['category_id' => $report->category_id]),
                 'team_id' => $report->team_id,
                 ...$report->amountAudit(),
                 'deduction_id' => $deductionId,

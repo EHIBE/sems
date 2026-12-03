@@ -36,18 +36,4 @@ final readonly class DeliberationData
     {
         return $this->deductions !== [];
     }
-
-    /**
-     * @return array<int, array<int, int>> Active deducted tenths keyed by event id, then team id
-     */
-    public function tenthsByEventAndTeam(): array
-    {
-        $tenths = [];
-
-        foreach ($this->deductions as $deduction) {
-            $tenths[$deduction->eventId][$deduction->teamId] = ($tenths[$deduction->eventId][$deduction->teamId] ?? 0) + $deduction->pointsTenths;
-        }
-
-        return $tenths;
-    }
 }
