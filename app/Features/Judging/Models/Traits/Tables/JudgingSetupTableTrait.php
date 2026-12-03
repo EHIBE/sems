@@ -73,6 +73,10 @@ trait JudgingSetupTableTrait
             return 'Not set';
         }
 
+        if ($scale->isScoredOutOfWeight) {
+            return FixedPoint::toText($scale->minThousandths, FixedPoint::THOUSANDTHS).' to each weight, increment '.FixedPoint::toText($scale->stepThousandths, FixedPoint::THOUSANDTHS);
+        }
+
         return FixedPoint::toText($scale->minThousandths, FixedPoint::THOUSANDTHS).' to '.FixedPoint::toText($scale->maxThousandths, FixedPoint::THOUSANDTHS).', step '.FixedPoint::toText($scale->stepThousandths, FixedPoint::THOUSANDTHS);
     }
 }

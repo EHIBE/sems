@@ -115,6 +115,8 @@ it('hides the maximum and saves a setup scored out of the weight', function (): 
 
     expect($setup->score_out_of_weight)->toBeTrue();
     expect($setup->scale()?->maximumFor(4000))->toBe(40000);
+
+    Livewire::test(ListJudgingSetups::class)->assertSee('0 to each weight, increment 0.5');
 });
 
 it('saves the setup through the action and audits it', function (): void {
