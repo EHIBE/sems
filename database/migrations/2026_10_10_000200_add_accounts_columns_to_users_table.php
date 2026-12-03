@@ -34,8 +34,19 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table): void {
-            $table->dropForeign(['department_id']);
+        $names = array_column(array_filter(Schema::getForeignKeys('users'), static fn (array $foreignKey): bool => $foreignKey['columns'] === ['department_id']), 'name');
+
+        Schema::table('users', function (Blueprint $table) use ($names): void {
+            if (DB::getDriverName() === 'sqlite') {
+                $table->dropForeign(['department_id']);
+            } else {
+                foreach ($names as $name) {
+                    if (is_string($name)) {
+                        $table->dropForeign($name);
+                    }
+                }
+            }
+
             $table->dropSoftDeletes();
             $table->dropColumn(['department_id', 'active', 'must_change_password']);
             $table->dropIndex(['role']);
