@@ -20,9 +20,9 @@ final readonly class ScaleData
         return $this->isScoredOutOfWeight ? $weightHundredths * self::THOUSANDTHS_PER_HUNDREDTH : $this->maxThousandths;
     }
 
-    public function contains(int $valueThousandths): bool
+    public function contains(int $valueThousandths, int $weightHundredths): bool
     {
-        return $valueThousandths >= $this->minThousandths && $valueThousandths <= $this->maxThousandths;
+        return $valueThousandths >= $this->minThousandths && $valueThousandths <= $this->maximumFor($weightHundredths);
     }
 
     public function isOnStep(int $valueThousandths): bool
