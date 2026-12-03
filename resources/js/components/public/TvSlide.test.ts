@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { awardWinner, ndduBranding, result } from './fixtures';
 import TvControls from './TvControls.vue';
 import TvSlide from './TvSlide.vue';
-import type { SlideKind } from './tvSlides';
+import type { SlideKind, UpcomingSession } from './tvSlides';
 
 async function render(
     kind: SlideKind,
@@ -101,6 +101,111 @@ describe('TvSlide', () => {
         expect(markup).toContain('<span>Made by</span> JPG');
         expect(markup).toContain('Junior Programmers Group');
         expect(markup).toContain('Builds and operates SEMS');
+    });
+});
+
+describe('TvSlide coming up', () => {
+    function session(
+        event: string,
+        startsAt: string,
+        endsAt: string | null = null,
+        extra: Partial<UpcomingSession> = {},
+    ): UpcomingSession {
+        return {
+            event,
+            label: null,
+            startsAt,
+            endsAt,
+            venue: null,
+            isOpenToPublic: true,
+            ...extra,
+        };
+    }
+
+    async function renderUpcoming(
+        upcoming: UpcomingSession[],
+    ): Promise<string> {
+        return renderToString(
+            createSSRApp(TvSlide, {
+                slide: {
+                    kind: 'upcoming_events',
+                    imageUrl: null,
+                    imageAlt: null,
+                    durationMs: 15000,
+                },
+                branding: ndduBranding(),
+                title: 'NDDU Intramurals 2026',
+                results: [],
+                teams: {},
+                nowMs: Date.parse('2026-12-14T16:10:00+08:00'),
+                upcoming,
+            }),
+        );
+    }
+
+    it('lists the sessions under way and to come with their Manila time, details and tags', async () => {
+        const markup = await renderUpcoming([
+            session(
+                'Ended',
+                '2026-12-14T15:00:00+08:00',
+                '2026-12-14T16:10:00+08:00',
+            ),
+            session(
+                'Basketball',
+                '2026-12-14T16:00:00+08:00',
+                '2026-12-14T17:00:00+08:00',
+                {
+                    label: 'Game 2',
+                    venue: 'Covered Court 1',
+                },
+            ),
+            session('Chess', '2026-12-14T17:30:00+08:00', null, {
+                isOpenToPublic: false,
+            }),
+            session('Choir', '2026-12-15T09:00:00+08:00'),
+        ]);
+
+        expect(markup).toContain('Coming up');
+        expect(markup).not.toContain('Ended');
+        expect(markup).toContain('>16:00</time>');
+        expect(markup).toContain('Game 2, Covered Court 1');
+        expect(markup.match(/Under way/g)).toHaveLength(1);
+        expect(markup).toContain('>17:30</time>');
+        expect(markup).toContain('Closed to the public');
+        expect(markup).toContain('>Dec 15, 09:00</time>');
+        expect(markup.indexOf('Basketball')).toBeLessThan(
+            markup.indexOf('Chess'),
+        );
+    });
+
+    it('shows at most six sessions', async () => {
+        const markup = await renderUpcoming(
+            Array.from({ length: 8 }, (_, index) =>
+                session(
+                    `Event ${index + 1}`,
+                    `2026-12-14T${17 + index}:00:00+08:00`,
+                ),
+            ),
+        );
+
+        expect(markup).toContain('Event 6');
+        expect(markup).not.toContain('Event 7');
+    });
+
+    it('says so when nothing else is scheduled, and escapes a hostile event name', async () => {
+        expect(await renderUpcoming([])).toContain(
+            'Nothing else is scheduled today.',
+        );
+
+        const markup = await renderUpcoming([
+            session(
+                '<img src=x onerror=alert(1)>',
+                '2026-12-14T17:00:00+08:00',
+            ),
+        ]);
+
+        expect(markup).toContain('&lt;img src=x onerror=alert(1)&gt;');
+        expect(markup).not.toContain('<img src=x');
     });
 });
 

@@ -28,7 +28,11 @@ import StandingsCurtain from '@/components/public/StandingsCurtain.vue';
 import StatusBanners from '@/components/public/StatusBanners.vue';
 import TvControls from '@/components/public/TvControls.vue';
 import TvSlideView from '@/components/public/TvSlide.vue';
-import { slideKey, type TvSlide } from '@/components/public/tvSlides';
+import {
+    slideKey,
+    type TvSlide,
+    type UpcomingSession,
+} from '@/components/public/tvSlides';
 import type { Team, Snapshot } from '@/components/public/types';
 import { calm } from '@/components/public/motion';
 import { usePageMotion } from '@/components/public/usePageMotion';
@@ -60,8 +64,13 @@ const props = withDefaults(
         now?: number;
         tv?: boolean;
         slides?: TvSlide[];
+        upcoming?: UpcomingSession[];
     }>(),
-    { branding: () => DEFAULT_PAGE_BRANDING, slides: () => [] },
+    {
+        branding: () => DEFAULT_PAGE_BRANDING,
+        slides: () => [],
+        upcoming: () => [],
+    },
 );
 
 const polling = useSnapshotPolling({
@@ -575,6 +584,7 @@ onBeforeUnmount(() => {
                     :title="title"
                     :results="snapshot?.recent ?? []"
                     :awards="snapshot?.awards ?? []"
+                    :upcoming="upcoming"
                     :teams="teams"
                     :now-ms="nowMs"
                     @failed="slideshow.imageFailed"
