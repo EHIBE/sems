@@ -195,7 +195,7 @@ final readonly class ProgressBoard
 
         $setups = [];
 
-        foreach (JudgingSetup::query()->whereIn('event_id', $eventIds)->get(['id', 'event_id', 'method', 'scale_min', 'scale_max', 'scale_step']) as $setup) {
+        foreach (JudgingSetup::query()->whereIn('event_id', $eventIds)->get(['id', 'event_id', 'method', 'scale_min', 'scale_max', 'scale_step', 'score_out_of_weight']) as $setup) {
             $setups[$setup->event_id] = $setup;
         }
 
@@ -400,10 +400,11 @@ final readonly class ProgressBoard
                 return 'Total: scores missing';
             }
 
-            $numerator += $value * $criterion->weightHundredths;
+            $numerator += $scale->isScoredOutOfWeight ? $value : $value * $criterion->weightHundredths;
         }
 
-        $tenths = intdiv(2 * $numerator + 10 * $scale->maxThousandths, 20 * $scale->maxThousandths);
+        $divisor = $scale->isScoredOutOfWeight ? ScaleData::THOUSANDTHS_PER_HUNDREDTH : $scale->maxThousandths;
+        $tenths = intdiv(2 * $numerator + 10 * $divisor, 20 * $divisor);
 
         return 'Total: '.FixedPoint::toText(10 * $tenths, FixedPoint::HUNDREDTHS).' of 100';
     }

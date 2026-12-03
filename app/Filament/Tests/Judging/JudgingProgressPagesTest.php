@@ -146,6 +146,20 @@ it('shows the scores of each judge by handle to every staff role and never a nam
     'publication' => ['publication', PublicationPage::class, 'publication'],
 ]);
 
+it('totals a sheet scored out of the weight as the sum of its scores', function (): void {
+    Filament::setCurrentPanel('tabulator');
+    $scene = JudgingWorld::scene(outOfWeight: true);
+    JudgingFlow::scoreAndLock($scene, $scene->seat(0), $scene->roundId(), [27000, 25500, 24000]);
+    actingAs(JudgingPageUsers::with('tabulator'));
+
+    Livewire::test(TabulatorPage::class)
+        ->mountAction(TestAction::make('viewScores')->table((string) $scene->roundId()))
+        ->assertMountedActionModalSee([
+            'BC: Stage presence 27, Technique 27, Audience impact 27. Total: 81 of 100',
+            'CEAT: Stage presence 25.5, Technique 25.5, Audience impact 25.5. Total: 76.5 of 100',
+        ]);
+});
+
 it('lets COA unlock a judge with a reason', function (): void {
     Filament::setCurrentPanel('tabulator');
     $scene = JudgingWorld::scene();
