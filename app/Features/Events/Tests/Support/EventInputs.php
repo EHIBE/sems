@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Events\Tests\Support;
 
+use App\Features\Events\DTOs\MatchSettingsData;
 use App\Features\Events\DTOs\SaveEventData;
 use App\Features\Events\Enums\CompetitionFormat;
 use App\Features\Events\Enums\ForfeitPolicy;
@@ -29,6 +30,8 @@ final class EventInputs
         bool $pageant = false,
         bool $openToPublic = true,
         bool $releasesResults = true,
+        MatchSettingsData $match = new MatchSettingsData,
+        bool $onePlacePerCollege = false,
     ): SaveEventData {
         return new SaveEventData(
             id: $id,
@@ -46,6 +49,8 @@ final class EventInputs
             isPageant: $pageant,
             isOpenToPublic: $openToPublic,
             releasesResults: $releasesResults,
+            match: $match,
+            isOnePlacePerCollege: $onePlacePerCollege,
         );
     }
 }

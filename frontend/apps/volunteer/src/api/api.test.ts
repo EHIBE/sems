@@ -107,6 +107,7 @@ describe('event and assignment reads (rehearsal flag and rounds)', () => {
                 ends_at: null,
                 day: null,
                 venue: null,
+                is_deciding_match: false,
                 sides: [],
             },
         ]);

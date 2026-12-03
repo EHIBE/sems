@@ -7,14 +7,19 @@ namespace App\Features\Submissions\Support;
 use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\DTOs\EntryData;
 use App\Features\Events\DTOs\EventData;
+use App\Features\Events\DTOs\MatchSettingsData;
+use App\Features\Events\Enums\PeriodWinnerRule;
+use App\Features\Scoring\Actions\Engines\ComputePeriodTotals;
 use App\Features\Scoring\Actions\Engines\ValidateRanking;
 use App\Features\Scoring\Contracts\RoundCatalog;
 use App\Features\Scoring\DTOs\EntryResultData;
 use App\Features\Scoring\DTOs\RankingViolationData;
 use App\Features\Scoring\DTOs\RoundData;
+use App\Features\Scoring\DTOs\RoundSideData;
 use App\Features\Scoring\DTOs\ValidateRankingInput;
 use App\Features\Scoring\Enums\EntryStatus;
 use App\Features\Scoring\Enums\RankingViolation;
+use App\Features\Scoring\Support\DecidingMatch;
 use App\Features\Scoring\Support\RoundSides;
 use App\Features\Submissions\DTOs\ResultEntryData;
 use App\Features\Submissions\Exceptions\InvalidResultException;
@@ -30,6 +35,7 @@ final readonly class ResultContentValidator
         private ValidateRanking $ranking,
         private RoundCatalog $rounds,
         private RoundSides $sides,
+        private ComputePeriodTotals $periods,
     ) {}
 
     /**
@@ -50,7 +56,7 @@ final readonly class ResultContentValidator
         $round = $roundId === null ? null : $this->rounds->find($roundId);
         $matchEntryIds = $this->matchEntryIds($round);
 
-        $errors = [...$errors, ...($matchEntryIds === null || ! $round instanceof RoundData ? $this->entryErrors($event, $entries, $round) : $this->matchErrors(array_values($entries), $matchEntryIds, $round->isElimination()))];
+        $errors = [...$errors, ...($matchEntryIds === null || ! $round instanceof RoundData ? $this->entryErrors($event, $entries, $round) : $this->matchErrors(array_values($entries), $matchEntryIds, $round, $event, $remarks))];
 
         if ($errors !== []) {
             throw InvalidResultException::withErrors($errors);
@@ -88,7 +94,7 @@ final readonly class ResultContentValidator
      * @param  list<int>  $matchEntryIds
      * @return array<string, list<string>>
      */
-    private function matchErrors(array $entries, array $matchEntryIds, bool $isElimination): array
+    private function matchErrors(array $entries, array $matchEntryIds, RoundData $round, EventData $event, ?string $remarks): array
     {
         $given = array_map(static fn (ResultEntryData $entry): int => $entry->eventEntryId, $entries);
         sort($given);
@@ -109,7 +115,48 @@ final readonly class ResultContentValidator
             return ['entries' => ['A match result is a win, a draw or a walkover: rank 1 and 2, both rank 1, or rank 1 against a side that did not play.']];
         }
 
-        return $isElimination && $entries[0]->rank === 1 && $entries[1]->rank === 1 ? ['entries' => ['An elimination match needs a winner. Enter who won, or a walkover.']] : [];
+        if ($round->isElimination() && $entries[0]->rank === 1 && $entries[1]->rank === 1) {
+            return ['entries' => ['An elimination match needs a winner. Enter who won, or a walkover.']];
+        }
+
+        $bySide = array_column(array_map(static fn (ResultEntryData $entry): array => [$entry->eventEntryId, $entry], $entries), 1, 0);
+
+        return $this->periodErrors($event->match, $round, $bySide[$matchEntryIds[0]], $bySide[$matchEntryIds[1]], $remarks);
+    }
+
+    /**
+     * @return array<string, list<string>>
+     */
+    private function periodErrors(MatchSettingsData $settings, RoundData $round, ResultEntryData $first, ResultEntryData $second, ?string $remarks): array
+    {
+        $isWalkover = $first->status !== EntryStatus::Competing || $second->status !== EntryStatus::Competing;
+        $label = mb_strtolower($settings->periodLabel ?? 'period');
+
+        if (! $settings->hasPeriods() || $isWalkover) {
+            return $first->periodScores === null && $second->periodScores === null ? [] : ['entries' => [$isWalkover ? 'A walkover has no period scores.' : 'This event does not record period scores.']];
+        }
+
+        if ($first->periodScores === null || $second->periodScores === null) {
+            return ['entries' => ["Enter the score of every {$label} played."]];
+        }
+
+        $totals = $this->periods->execute($settings, DecidingMatch::is($round, $this->rounds->forEvent($round->eventId)), $first->periodScores, $second->periodScores);
+
+        if ($totals->problem !== null) {
+            return ['entries' => [$totals->problem]];
+        }
+
+        if ($first->rawScoreThousandths !== RawScore::fromInput($totals->firstTotal) || $second->rawScoreThousandths !== RawScore::fromInput($totals->secondTotal)) {
+            return ['entries' => [$settings->periodWinnerRule === PeriodWinnerRule::MostPeriodsWon ? "The match score is the number of {$label}s each side won." : "The match score is the total of the {$label}s."]];
+        }
+
+        $rankedWinner = match (true) {
+            $first->rank === 1 && $second->rank === 2 => RoundSideData::FIRST,
+            $first->rank === 2 && $second->rank === 1 => RoundSideData::SECOND,
+            default => null,
+        };
+
+        return $rankedWinner === $totals->winnerSide || trim($remarks ?? '') !== '' ? [] : ['remarks' => ["The result differs from the {$label} scores. Give the reason in the remarks."]];
     }
 
     private function isValidOutcome(ResultEntryData $first, ResultEntryData $second): bool

@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Features\Submissions\Models\Traits\Tables;
 
 use App\Features\Submissions\Enums\VersionState;
+use App\Features\Submissions\Models\ResultEntry;
 use App\Features\Submissions\Models\ResultVersion;
 use App\Features\Submissions\Support\DisplayTime;
+use App\Features\Submissions\Support\PeriodScoreLine;
 use App\Features\Submissions\Support\PublicationStatus;
 use App\Features\Submissions\Support\SummaryInput;
 use App\Features\Submissions\Support\SummaryLine;
@@ -136,7 +138,8 @@ trait ResultVersionTableTrait
                 ->visibleFrom('md'),
             TextColumn::make('ranks')
                 ->label('Result')
-                ->state(fn (ResultVersion $record, ResultListingContext $context): string => self::ranks($record, $context)),
+                ->state(fn (ResultVersion $record, ResultListingContext $context): string => self::ranks($record, $context))
+                ->description(fn (ResultVersion $record, ResultListingContext $context): ?string => self::periodLine($record, $context)),
             TextColumn::make('note')
                 ->label('Note')
                 ->state(fn (ResultVersion $record): string => self::tag($record)?->isUnverified() === true ? self::UNVERIFIED_NOTE : '')
@@ -241,6 +244,18 @@ trait ResultVersionTableTrait
     private static function ranks(ResultVersion $record, ResultListingContext $context): string
     {
         return new SummaryText(DisplayTime::timezone(), BrandingLabel::tabulator())->ranks(self::lines($record, $context));
+    }
+
+    private static function periodLine(ResultVersion $record, ResultListingContext $context): ?string
+    {
+        $codes = $context->entryCodes($record->event_id);
+        $sides = array_values($record->entries->map(static fn (ResultEntry $entry): array => [
+            'code' => $codes[$entry->event_entry_id] ?? '?',
+            'total' => $entry->raw_score === null ? null : (int) $entry->raw_score,
+            'periods' => $entry->period_scores === null ? null : array_values(array_filter($entry->period_scores, is_int(...))),
+        ])->all());
+
+        return count($sides) === 2 ? PeriodScoreLine::of($sides[0], $sides[1]) : null;
     }
 
     private static function summary(ResultVersion $record, ResultListingContext $context): string

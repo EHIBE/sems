@@ -23,6 +23,8 @@ final readonly class RoundAccess
 
     public const string TIEBREAKER_ABILITY = 'scoring.add_tiebreaker_round';
 
+    public const string LEAGUE_TIE_ABILITY = 'scoring.settle_league_tie';
+
     public function __construct(private AuditRecorder $audit) {}
 
     public function canRead(ActorData $actor): bool
@@ -48,6 +50,28 @@ final readonly class RoundAccess
     public function canAddTiebreaker(ActorData $actor): bool
     {
         return $actor->hasRole(Role::Tabulator);
+    }
+
+    public function canSettleLeagueTie(ActorData $actor): bool
+    {
+        return $actor->hasRole(Role::Tabulator);
+    }
+
+    public function authorizeLeagueTie(ActorData $actor, int $eventId): void
+    {
+        if ($this->canSettleLeagueTie($actor)) {
+            return;
+        }
+
+        $this->audit->execute(new AuditEntryData(
+            action: AuditAction::AuthDenied,
+            actor: $actor,
+            subject: AuditSubject::Event,
+            subjectId: $eventId,
+            reason: self::LEAGUE_TIE_ABILITY,
+        ));
+
+        throw ForbiddenException::forLeagueTie();
     }
 
     public function authorizeTiebreaker(ActorData $actor, int $eventId): void

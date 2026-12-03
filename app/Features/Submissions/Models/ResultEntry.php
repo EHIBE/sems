@@ -19,13 +19,14 @@ use Illuminate\Database\Eloquent\Model;
  * @property EntryStatus $status
  * @property int|null $rank
  * @property numeric|null $raw_score
+ * @property array<array-key, mixed>|null $period_scores
  * @property CarbonImmutable $created_at
  *
  * @method static \Database\Factories\ResultEntryFactory factory($count = null, $state = [])
  *
  * @mixin \Eloquent
  */
-#[Fillable(['result_version_id', 'event_entry_id', 'status', 'rank', 'raw_score'])]
+#[Fillable(['result_version_id', 'event_entry_id', 'status', 'rank', 'raw_score', 'period_scores'])]
 final class ResultEntry extends Model
 {
     /** @use HasFactory<ResultEntryFactory> */
@@ -60,6 +61,7 @@ final class ResultEntry extends Model
             'status' => EntryStatus::class,
             'rank' => 'integer',
             'raw_score' => 'decimal:3',
+            'period_scores' => 'array',
             'created_at' => 'immutable_datetime',
         ];
     }

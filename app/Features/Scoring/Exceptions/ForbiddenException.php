@@ -14,6 +14,11 @@ final class ForbiddenException extends ProblemException
         return new self('You are not allowed to change rounds.');
     }
 
+    public static function forLeagueTie(): self
+    {
+        return new self('Only COA can settle a league tie.');
+    }
+
     public static function forTiebreaker(): self
     {
         return new self('Only COA can open a tiebreaker round.');

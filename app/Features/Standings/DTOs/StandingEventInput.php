@@ -32,5 +32,6 @@ final readonly class StandingEventInput
         public ?CarbonImmutable $releasedAt,
         public array $entries,
         public array $previousEntries = [],
+        public bool $isOnePlacePerCollege = false,
     ) {}
 }

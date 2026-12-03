@@ -289,3 +289,14 @@ it('reads the feed of many events with the same number of queries as the feed of
     expect($many)->toBeLessThanOrEqual($few);
     expect($many)->toBeLessThanOrEqual(10);
 });
+
+it('shows the match score with each period under the result', function (): void {
+    $event = SubmissionsWorld::event(entries: 2);
+    [$home, $away] = $event->entryIds;
+    ResultVersionFactory::new()->forEvent($event->eventId)->forRound(SubmissionsWorld::round($event->eventId))->submitted()->withEntries([
+        ['event_entry_id' => $home, 'rank' => 1, 'raw_score' => '2', 'period_scores' => [25, 25]],
+        ['event_entry_id' => $away, 'rank' => 2, 'raw_score' => '0', 'period_scores' => [20, 18]],
+    ])->createOne();
+
+    Livewire::test(ListResultFeed::class)->assertSee('2 – 0')->assertSee('25-20, 25-18');
+});

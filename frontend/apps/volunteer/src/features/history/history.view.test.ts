@@ -75,7 +75,7 @@ describe('finished tasks (SC-VOL-08)', () => {
         expect(text).toContain('Rejected');
         expect(text).toContain("COA's reason: Swap rank 2 and 3");
         expect(text).toContain('Approved');
-        expect(text).toContain('1 BC, 2 CEAT, CEAS forfeit');
+        expect(text).toContain('1 BC, 2 CEAT, CEAS (Team A) forfeit');
         expect(html).toContain('href="/events/42"');
         expect(html.indexOf('data-version="2"')).toBeLessThan(
             html.indexOf('data-version="1"'),

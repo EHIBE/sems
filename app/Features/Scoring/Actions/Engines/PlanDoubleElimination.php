@@ -27,7 +27,7 @@ final readonly class PlanDoubleElimination implements BracketPlanner
 
         [, $grandFinalLoser] = $draft->play(BracketSide::GrandFinal, 1, 1, $finalStage, $winners['champion'], $losersChampion);
 
-        if ($grandFinalLoser instanceof PlannedSideData && $grandFinalLoser->sourceKey !== null) {
+        if ($input->hasGrandFinalReset && $grandFinalLoser instanceof PlannedSideData && $grandFinalLoser->sourceKey !== null) {
             $draft->play(BracketSide::GrandFinal, 2, 1, $finalStage + 1, PlannedSideData::source($grandFinalLoser->sourceKey, SideOutcome::Winner), $grandFinalLoser, isConditional: true);
         }
 

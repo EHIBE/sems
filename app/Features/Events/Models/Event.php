@@ -6,8 +6,10 @@ namespace App\Features\Events\Models;
 
 use App\Features\Editions\Support\WeightFormat;
 use App\Features\Events\DTOs\EventData;
+use App\Features\Events\DTOs\MatchSettingsData;
 use App\Features\Events\Enums\CompetitionFormat;
 use App\Features\Events\Enums\ForfeitPolicy;
+use App\Features\Events\Enums\PeriodWinnerRule;
 use App\Features\Events\Enums\RoundRule;
 use App\Features\Events\Enums\ScoringFormat;
 use App\Features\Events\Enums\TiePolicy;
@@ -31,6 +33,13 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $name
  * @property ScoringFormat $scoring_format
  * @property CompetitionFormat $competition_format
+ * @property bool $has_grand_final_reset
+ * @property int $period_count
+ * @property int $final_period_count
+ * @property string|null $period_label
+ * @property string|null $extra_period_label
+ * @property PeriodWinnerRule $period_winner_rule
+ * @property bool $one_place_per_college
  * @property bool $is_scored
  * @property bool $is_judged
  * @property bool $is_open_to_public
@@ -72,6 +81,13 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'name',
     'scoring_format',
     'competition_format',
+    'has_grand_final_reset',
+    'period_count',
+    'final_period_count',
+    'period_label',
+    'extra_period_label',
+    'period_winner_rule',
+    'one_place_per_college',
     'is_scored',
     'is_judged',
     'is_open_to_public',
@@ -192,6 +208,20 @@ final class Event extends Model
             segmentWeightHundredths: $this->segmentWeightHundredths(),
             isOpenToPublic: $this->is_open_to_public,
             releasesResults: $this->releases_results,
+            match: $this->matchSettings(),
+            isOnePlacePerCollege: $this->one_place_per_college,
+        );
+    }
+
+    public function matchSettings(): MatchSettingsData
+    {
+        return new MatchSettingsData(
+            hasGrandFinalReset: $this->has_grand_final_reset,
+            periodCount: $this->period_count,
+            finalPeriodCount: $this->final_period_count,
+            periodLabel: $this->period_label,
+            extraPeriodLabel: $this->extra_period_label,
+            periodWinnerRule: $this->period_winner_rule,
         );
     }
 
@@ -205,6 +235,11 @@ final class Event extends Model
             'category_id' => 'integer',
             'scoring_format' => ScoringFormat::class,
             'competition_format' => CompetitionFormat::class,
+            'has_grand_final_reset' => 'boolean',
+            'period_count' => 'integer',
+            'final_period_count' => 'integer',
+            'period_winner_rule' => PeriodWinnerRule::class,
+            'one_place_per_college' => 'boolean',
             'is_scored' => 'boolean',
             'is_judged' => 'boolean',
             'is_open_to_public' => 'boolean',

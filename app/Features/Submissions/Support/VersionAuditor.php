@@ -85,7 +85,7 @@ final readonly class VersionAuditor
 
     /**
      * @param  array<int, ResultEntryData>  $entries
-     * @return list<array{event_entry_id: int, status: string, rank: int|null, raw_score: string|null}>
+     * @return list<array{event_entry_id: int, status: string, rank: int|null, raw_score: string|null, period_scores: list<int>|null}>
      */
     public function entries(array $entries): array
     {
@@ -97,6 +97,7 @@ final readonly class VersionAuditor
                 'status' => $entry->status->value,
                 'rank' => $entry->rank,
                 'raw_score' => RawScore::toStored($entry->rawScoreThousandths),
+                'period_scores' => $entry->periodScores,
             ];
         }
 

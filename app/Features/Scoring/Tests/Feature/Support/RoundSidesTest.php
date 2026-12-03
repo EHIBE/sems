@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Features\Events\Enums\CompetitionFormat;
 use App\Features\Scoring\Contracts\RoundCatalog;
 use App\Features\Scoring\DTOs\ResolvedSideData;
+use App\Features\Scoring\Enums\BracketSide;
 use App\Features\Scoring\Enums\SideOutcome;
 use App\Features\Scoring\Models\Round;
 use App\Features\Scoring\Support\RoundSides;
@@ -107,4 +109,44 @@ it('resolves the sides of many rounds in a constant number of queries', function
     app(RoundSides::class)->resolve($rounds);
 
     expect(DB::getQueryLog())->toHaveCount(1);
+});
+
+/**
+ * @return array{event: int, entries: list<int>, league: Round, final: Round}
+ */
+function leagueFinalBracket(): array
+{
+    $event = EventFactory::new()->createOne(['competition_format' => CompetitionFormat::RoundRobinFinal]);
+    $entries = [];
+
+    foreach (range(1, 2) as $ignored) {
+        $entries[] = EventEntryFactory::new()->forEvent($event->id)->createOne()->id;
+    }
+
+    $league = RoundFactory::new()->forEvent($event->id)->inSequence(1)->match()->createOne(['name' => 'Round 1', 'bracket' => BracketSide::Group, 'bracket_round' => 1, 'bracket_position' => 1]);
+    RoundSideFactory::new()->forRound($league->id, 1)->entry($entries[0])->create();
+    RoundSideFactory::new()->forRound($league->id, 2)->entry($entries[1])->create();
+    $final = RoundFactory::new()->forEvent($event->id)->inSequence(2)->match()->createOne(['name' => 'Final', 'bracket' => BracketSide::Final, 'bracket_round' => 2, 'bracket_position' => 1]);
+
+    return ['event' => $event->id, 'entries' => $entries, 'league' => $league, 'final' => $final];
+}
+
+it('waits for league ranks 1 and 2 before the league final has teams', function (): void {
+    $bracket = leagueFinalBracket();
+
+    expect(finalSides($bracket['final']))->toEqual([
+        new ResolvedSideData(1, null, 'League rank 1'),
+        new ResolvedSideData(2, null, 'League rank 2'),
+    ]);
+});
+
+it('resolves the league final to league ranks 1 and 2 once every league match is approved', function (): void {
+    $bracket = leagueFinalBracket();
+    [$home, $away] = $bracket['entries'];
+    approveRound($bracket['event'], $bracket['league'], [[$home, 2, 'competing'], [$away, 1, 'competing']]);
+
+    expect(finalSides($bracket['final']))->toEqual([
+        new ResolvedSideData(1, $away, 'League rank 1'),
+        new ResolvedSideData(2, $home, 'League rank 2'),
+    ]);
 });

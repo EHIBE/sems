@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Submissions\Api\Resources;
 
 use App\Features\Events\DTOs\EntryData;
+use App\Features\Events\DTOs\MatchSettingsData;
 use App\Features\Events\DTOs\SessionData;
 use App\Features\Scoring\DTOs\ResolvedSideData;
 use App\Features\Scoring\DTOs\RoundData;
@@ -41,11 +42,30 @@ final class VolunteerEventResource extends JsonResource
             'rounds' => array_map($this->round(...), $this->detail->rounds),
             'latest' => array_map($this->latest(...), $this->detail->latest),
             'whole_event' => $this->detail->isWholeEvent,
+            'periods' => $this->periods($event->event->match),
         ];
     }
 
     /**
-     * @return array{id: int, name: string, sequence: int, kind: string, format: string, starts_at: string|null, ends_at: string|null, day: string|null, venue: string|null, sides: list<array{side: int, entry_id: int|null, label: string}>}
+     * @return array{label: string, count: int, final_count: int, extra_label: string|null, winner_rule: string}|null
+     */
+    private function periods(MatchSettingsData $match): ?array
+    {
+        if (! $match->hasPeriods()) {
+            return null;
+        }
+
+        return [
+            'label' => $match->periodLabel ?? 'Period',
+            'count' => $match->periodCount,
+            'final_count' => $match->finalPeriodCount,
+            'extra_label' => $match->extraPeriodLabel,
+            'winner_rule' => $match->periodWinnerRule->value,
+        ];
+    }
+
+    /**
+     * @return array{id: int, name: string, sequence: int, kind: string, format: string, starts_at: string|null, ends_at: string|null, day: string|null, venue: string|null, is_deciding_match: bool, sides: list<array{side: int, entry_id: int|null, label: string}>}
      */
     private function round(RoundData $round): array
     {
@@ -59,6 +79,7 @@ final class VolunteerEventResource extends JsonResource
             'ends_at' => DisplayTime::iso($round->endsAt),
             'day' => $round->dayNumber,
             'venue' => $round->venueId === null ? null : ($this->detail->venueNames[$round->venueId] ?? null),
+            'is_deciding_match' => in_array($round->id, $this->detail->decidingRoundIds, true),
             'sides' => array_map($this->side(...), $this->detail->sides[$round->id] ?? []),
         ];
     }
@@ -72,7 +93,7 @@ final class VolunteerEventResource extends JsonResource
 
         foreach ($this->detail->event->entries as $entry) {
             if ($entry->id === $side->eventEntryId) {
-                $teamCode = $entry->teamCode;
+                $teamCode = $entry->code();
             }
         }
 

@@ -19,6 +19,7 @@ use Database\Factories\EditionFactory;
 use Database\Factories\ForfeitReportFactory;
 use Database\Factories\UserFactory;
 use Filament\Facades\Filament;
+use Illuminate\Support\Facades\DB;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 
@@ -586,4 +587,24 @@ it('shows the decisions of the chain with who decided them', function (): void {
     Livewire::test(ReviewPage::class, ['version' => $versionId])
         ->assertSee('Rejected by Carla Tabulator - The sheet does not match.')
         ->assertSee('Claim released by System - The claim expired.');
+});
+
+it('shows the match score with each set and escapes a hostile entry label', function (): void {
+    $event = VerificationWorld::event(entries: 2);
+    [$home, $away] = $event->entryIds;
+    DB::table('event_entries')->where('id', $home)->update(['label' => '<b>Board 1</b>']);
+    $versionId = VerificationWorld::version($event, entries: [
+        ['event_entry_id' => $home, 'rank' => 1, 'raw_score' => '2', 'period_scores' => [25, 25]],
+        ['event_entry_id' => $away, 'rank' => 2, 'raw_score' => '0', 'period_scores' => [20, 18]],
+    ]);
+    verificationTabulatorViewing();
+
+    Livewire::test(ReviewPage::class, ['version' => $versionId])
+        ->assertOk()
+        ->assertSee('Match score')
+        ->assertSee('2 – 0')
+        ->assertSee('25-20, 25-18')
+        ->assertSee('(25, 25)')
+        ->assertSee('&lt;b&gt;Board 1&lt;/b&gt;', escape: false)
+        ->assertDontSee('<b>Board 1</b>', escape: false);
 });

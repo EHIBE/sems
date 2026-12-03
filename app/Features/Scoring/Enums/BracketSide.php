@@ -16,6 +16,7 @@ enum BracketSide: string implements HasColor, HasIcon, HasLabel
     case GrandFinal = 'grand_final';
     case ThirdPlace = 'third_place';
     case Group = 'group';
+    case Final = 'final';
 
     public function getLabel(): string
     {
@@ -25,6 +26,7 @@ enum BracketSide: string implements HasColor, HasIcon, HasLabel
             self::GrandFinal => 'Grand final',
             self::ThirdPlace => 'Battle for Third',
             self::Group => 'Round robin',
+            self::Final => 'Final',
         };
     }
 
@@ -36,6 +38,7 @@ enum BracketSide: string implements HasColor, HasIcon, HasLabel
             self::GrandFinal => 'success',
             self::ThirdPlace => 'info',
             self::Group => 'gray',
+            self::Final => 'success',
         };
     }
 
@@ -47,6 +50,7 @@ enum BracketSide: string implements HasColor, HasIcon, HasLabel
             self::GrandFinal => Heroicon::OutlinedTrophy,
             self::ThirdPlace => Heroicon::OutlinedStar,
             self::Group => Heroicon::OutlinedTableCells,
+            self::Final => Heroicon::OutlinedTrophy,
         };
     }
 

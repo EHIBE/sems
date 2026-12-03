@@ -11,6 +11,7 @@ use App\Features\Events\Models\Event;
 use App\Features\Events\Support\SessionRules;
 use App\Features\Scoring\Actions\GenerateBracketAction;
 use App\Features\Scoring\Actions\SaveRoundAction;
+use App\Features\Scoring\Actions\SettleLeagueTieAction;
 use App\Features\Scoring\Actions\SwapBracketTeamsAction;
 use App\Features\Scoring\Contracts\BracketPlanner;
 use App\Features\Scoring\Contracts\BracketView;
@@ -23,12 +24,14 @@ use App\Features\Scoring\DTOs\LeagueRowData;
 use App\Features\Scoring\DTOs\RoundData;
 use App\Features\Scoring\DTOs\RoundSideData;
 use App\Features\Scoring\DTOs\SaveRoundData;
+use App\Features\Scoring\DTOs\SettleLeagueTieData;
 use App\Features\Scoring\DTOs\SwapBracketTeamsData;
 use App\Features\Scoring\Enums\BracketSide;
 use App\Features\Scoring\Enums\MatchState;
 use App\Features\Scoring\Models\Round;
 use App\Features\Scoring\Policies\RoundAccess;
 use App\Features\Scoring\Support\BracketPlanners;
+use App\Features\Scoring\Support\LeagueFinal;
 use App\Filament\Components\Concerns\HaltsOnProblem;
 use App\Filament\Components\Concerns\PanelActor;
 use App\Filament\Components\Notification\ProblemNotification;
@@ -42,6 +45,7 @@ use Closure;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
@@ -474,7 +478,70 @@ abstract class EventBracketPageBase extends Page
             $this->previewAction(),
             $this->whatIfAction(),
             $this->resetWhatIfAction(),
+            $this->settleLeagueTieAction(),
         ];
+    }
+
+    private function settleLeagueTieAction(): Action
+    {
+        return Action::make('settleLeagueTie')
+            ->label('Settle league tie')
+            ->icon(Heroicon::OutlinedScale)
+            ->color('warning')
+            ->visible(fn (): bool => $this->canSettleLeagueTie() && ! $this->isPreview && ! $this->isWhatIfMode && $this->isWaitingForLeagueTie())
+            ->authorize(fn (): bool => $this->canSettleLeagueTie())
+            ->modalHeading('Settle the league tie')
+            ->modalDescription('The league table cannot tell who plays the final. Record the decision the guideline or the event officials made.')
+            ->schema(fn (): array => [
+                Select::make('first')->label('Final, side 1')->required()->native(false)->options($this->leagueTieOptions()),
+                Select::make('second')->label('Final, side 2')->required()->native(false)->options($this->leagueTieOptions())->different('first'),
+                Textarea::make('reason')->label('Reason')->required()->maxLength(SettleLeagueTieData::MAX_REASON_LENGTH)->rows(3),
+            ])
+            ->action(function (array $data, SettleLeagueTieAction $settle): void {
+                abort_unless($this->canSettleLeagueTie(), 403);
+
+                $first = $data['first'] ?? null;
+                $second = $data['second'] ?? null;
+                $reason = $data['reason'] ?? null;
+
+                abort_unless(is_numeric($first) && is_numeric($second) && is_string($reason), 422);
+
+                try {
+                    $settle->execute(PanelActor::current(), new SettleLeagueTieData($this->event()->id, (int) $first, (int) $second, $reason));
+                } catch (ProblemException $problemException) {
+                    $this->haltWith($problemException);
+                }
+
+                $this->forget();
+                Notification::make()->success()->title('League tie settled')->send();
+            });
+    }
+
+    private function canSettleLeagueTie(): bool
+    {
+        $actor = self::currentActor();
+
+        return $actor instanceof ActorData && $this->access->canSettleLeagueTie($actor);
+    }
+
+    private function isWaitingForLeagueTie(): bool
+    {
+        return array_any($this->bracketView()->matches, static fn (BracketMatchViewData $match): bool => $match->bracket === BracketSide::Final && $match->first->placeholder === LeagueFinal::TIE_PLACEHOLDER);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function leagueTieOptions(): array
+    {
+        $options = [];
+
+        foreach (LeagueFinal::candidates($this->bracketView()->league) as $entryId) {
+            $entry = $this->entryOf($entryId);
+            $options[$entryId] = $entry instanceof EntryData ? $entry->code().' - '.$entry->squadName : (string) $entryId;
+        }
+
+        return $options;
     }
 
     protected function reviewUrl(?int $versionId, int $eventId): ?string
@@ -796,7 +863,7 @@ abstract class EventBracketPageBase extends Page
             $entry = $this->entryOf($entryId);
 
             if ($entry instanceof EntryData) {
-                $options[$entryId] = $entry->teamCode.' - '.$entry->squadName;
+                $options[$entryId] = $entry->code().' - '.$entry->squadName;
             }
         }
 
@@ -871,6 +938,7 @@ abstract class EventBracketPageBase extends Page
             BracketSide::GrandFinal => $round === 1 ? 'Grand final' : 'Grand final reset',
             BracketSide::ThirdPlace => 'Battle for Third',
             BracketSide::Group => 'Round '.$round,
+            BracketSide::Final => 'Final',
         };
     }
 
@@ -883,7 +951,7 @@ abstract class EventBracketPageBase extends Page
             return ['entryId' => $otherId, 'text' => '-', 'isSelf' => true, 'outcome' => null];
         }
 
-        $match = array_find($view->matches, static fn (BracketMatchViewData $candidate): bool => $candidate->hasEntry($entryId) && $candidate->hasEntry($otherId));
+        $match = array_find($view->matches, static fn (BracketMatchViewData $candidate): bool => $candidate->bracket === BracketSide::Group && $candidate->hasEntry($entryId) && $candidate->hasEntry($otherId));
 
         if (! $match instanceof BracketMatchViewData) {
             return ['entryId' => $otherId, 'text' => '-', 'isSelf' => false, 'outcome' => null];

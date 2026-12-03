@@ -44,7 +44,7 @@ final class ResultVersionResource extends JsonResource
     }
 
     /**
-     * @return array{event_entry_id: int, status: string, rank: int|null, raw_score: int|float|null}
+     * @return array{event_entry_id: int, status: string, rank: int|null, raw_score: int|float|null, period_scores: list<int>|null}
      */
     private function entry(ResultEntryData $entry): array
     {
@@ -53,6 +53,7 @@ final class ResultVersionResource extends JsonResource
             'status' => $entry->status->value,
             'rank' => $entry->rank,
             'raw_score' => RawScore::toNumber($entry->rawScoreThousandths),
+            'period_scores' => $entry->periodScores,
         ];
     }
 }

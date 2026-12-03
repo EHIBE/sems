@@ -57,6 +57,7 @@ final readonly class ResultVersionWriter
                 'status' => $entry->status->value,
                 'rank' => $entry->rank,
                 'raw_score' => RawScore::toStored($entry->rawScoreThousandths),
+                'period_scores' => $entry->periodScores === null ? null : json_encode($entry->periodScores, JSON_THROW_ON_ERROR),
                 'created_at' => $createdAt,
             ];
         }

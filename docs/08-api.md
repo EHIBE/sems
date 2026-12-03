@@ -5,9 +5,9 @@
 | Topic | The `/api/v1` REST API used by the two PWAs, its conventions, errors, endpoints and payloads |
 | Answers | Which endpoints exist and who may call them. How errors look. How idempotency, concurrency, rate limits and pagination work. What a judge response may contain |
 | Owns IDs | Rules `API-01` to `API-12`, problem types `PT-01` to `PT-11` |
-| Decisions | D18, D28, D32, D35, D134, D135, D150, D152, D153 in [26-decisions.md](26-decisions.md) |
+| Decisions | D18, D28, D32, D35, D134, D135, D150, D152, D153, D193, D195 to D197, D199 in [26-decisions.md](26-decisions.md) |
 | Related | [07-data-model.md](07-data-model.md), [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md), [15-roles-and-permissions.md](15-roles-and-permissions.md), [17-security.md](17-security.md) |
-| Status | Matches the 23 `/api/v1` routes and the routes outside it as of 2026-11-09 (SEMS-33 added `GET /branding` and `GET /branding/{file}`, and renamed department fields to team fields, D56, D58). SEMS-45 added `GET /schedule` on 2026-11-12 (D64). SEMS-60 added `POST /telegram/webhook` on 2026-11-25 (D119). SEMS-67 added fields only on 2026-11-28: the assigned rounds and day span in the volunteer assignments and event, and the match result rules (D134, D135). SEMS-70 added refusals only on 2026-11-30: a typed final ranking of a generated event (`403`), a draw in an elimination match and a result for a Grand Final Reset that is not needed (`422`), with no new route or field (D150, D152, D153). SEMS-77 on 2026-12-02 added no route or field: a tiebreaker round lists only its tied entries (D187). History in [30-change-log.md](30-change-log.md) sections L, R, AJ, AM and AP |
+| Status | Matches the 23 `/api/v1` routes and the routes outside it as of 2026-11-09 (SEMS-33 added `GET /branding` and `GET /branding/{file}`, and renamed department fields to team fields, D56, D58). SEMS-45 added `GET /schedule` on 2026-11-12 (D64). SEMS-60 added `POST /telegram/webhook` on 2026-11-25 (D119). SEMS-67 added fields only on 2026-11-28: the assigned rounds and day span in the volunteer assignments and event, and the match result rules (D134, D135). SEMS-70 added refusals only on 2026-11-30: a typed final ranking of a generated event (`403`), a draw in an elimination match and a result for a Grand Final Reset that is not needed (`422`), with no new route or field (D150, D152, D153). SEMS-77 on 2026-12-02 added no route or field: a tiebreaker round lists only its tied entries (D187). SEMS-78 on 2026-12-03 added no route: the optional `period_scores` on result entries, `periods` on the volunteer event and `is_deciding_match` on its rounds, and labelled sides read "CODE (label)" (D195, D196, D199). History in [30-change-log.md](30-change-log.md) sections L, R, AJ, AM, AP and AU |
 
 ## Scope
 
@@ -97,6 +97,8 @@ Rules the create call enforces, in this order: the event exists and the voluntee
 
 A match round (SEMS-67, D135) takes the same payload with exactly two entries, one per side. A win: the competing ranks 1 and 2. A draw: both rank 1. A walkover: the winner competing with rank 1, and the absent side `forfeit`, `no_show` or `disqualified` with no rank and no score. `raw_score` is the optional score per side (0.5 for chess, set counts for volleyball), and set detail goes in `remarks`. `ResultContentValidator` refuses with `422` any entry that is not one of the two sides, an outcome that is none of the three, and any submission while a side is unresolved ("This match waits for winner of Round 1 before it takes a result."). Since SEMS-70 a draw in an elimination match (a generated round of the winners, losers, grand final or Battle for Third bracket) is refused with `422` on `entries`: "An elimination match needs a winner. Enter who won, or a walkover." A round robin match still takes a draw (D153). The create and edit calls run the same checks. Generated rounds reach the volunteer as ordinary match rounds, and the payload has no new field. Round results never change standings (D12).
 
+Since SEMS-78 (D195, D196) each entry may carry `period_scores`, a list of whole numbers 0 to 999, at most 10. The key is optional and backward compatible: it is required only when the event has periods (`periods` is not null on the volunteer event). On such an event a match result is refused with `422` on `entries` when a side has no periods ("Enter the score of every set played."), when the sides have a different number of periods, a level period, a period after the match was decided, a missing period, or a `raw_score` that is not the total ("The match score is the number of sets each side won." or "The match score is the total of the quarters."). A walkover sends no periods ("A walkover has no period scores."), and an event without periods refuses them. A winner that differs from the periods is `422` on `remarks` ("The result differs from the set scores. Give the reason in the remarks.") unless the remarks say why. A round whose `is_deciding_match` is true uses `final_count`. An older PWA build without periods gets the same `422` on a period event.
+
 ### Judge
 
 All need `Authenticate:sanctum` and a token whose ability matches `judge:event:{id}` (`EnsureJudgeToken`). A volunteer token on these routes is refused and the attempt is audited. Judge tokens on volunteer routes fail the `volunteer` ability check.
@@ -172,9 +174,9 @@ API Resources are explicit allow lists. They never serialise a model or a relati
 | Token (volunteer) | `token`, `expires_at`, `abilities[]`, `user` (profile without abilities) |
 | Token (judge) | `token`, `expires_at`, `abilities[]`, `judge` (`handle`, `name`, `assignment_id`) |
 | Profile | `kind` (`user` or `judge`), `id`, `name`, `username`, `role`, `must_change_password` (the `team` field was dropped in SEMS-67, D140; it was named `department` until SEMS-33, D56), and on `GET /me` the `abilities[]` |
-| Volunteer assignment | `id` (the event id), `name`, `category`, `is_primary`, `next_starts_at`, `venue`, `locked`, `rehearsal`, and since SEMS-67 `whole_event` (boolean), `days` (the event span, such as "Day 1 to Day 5", or null) and `rounds[]` (`id`, `name`, `sequence`, `format`, `is_primary`, `starts_at`, `ends_at`, `day`, `venue`, `sides[]` (`side`, `entry_id`, `team_code`, `label`)) |
-| Volunteer event | `id`, `name`, `category`, `rehearsal`, `sessions[]` (`id`, `starts_at`, `ends_at`, `venue`), `entries[]` (`id`, `team_code`, `team_name`, `squad_name`, `label`), `points_table[]` (`rank`, `points`), `rounds[]` (`id`, `name`, `sequence`, `kind`, and since SEMS-67 `format`, `starts_at`, `ends_at`, `day`, `venue`, `sides[]` (`side`, `entry_id`, `label`)), `latest[]` (`round_id`, `version_number`, `state`, `rejection_reason`), and since SEMS-67 `whole_event` (boolean). A side's `label` is the team code, or a placeholder such as "Winner of Round 1" while the side is unresolved |
-| Result version (volunteer) | `id`, `event_id`, `version_number`, `round_id`, `state`, `corrected`, `entries[]` (`event_entry_id`, `status`, `rank`, `raw_score`), `remarks`, `photos_expected`, `photos_pending` (boolean), `submitted_at`, `rejection_reason` |
+| Volunteer assignment | `id` (the event id), `name`, `category`, `is_primary`, `next_starts_at`, `venue`, `locked`, `rehearsal`, and since SEMS-67 `whole_event` (boolean), `days` (the event span, such as "Day 1 to Day 5", or null) and `rounds[]` (`id`, `name`, `sequence`, `format`, `is_primary`, `starts_at`, `ends_at`, `day`, `venue`, `sides[]` (`side`, `entry_id`, `team_code`, `label`)). Since SEMS-78 a labelled entry's `team_code` reads "CODE (label)" (D199) |
+| Volunteer event | `id`, `name`, `category`, `rehearsal`, `sessions[]` (`id`, `starts_at`, `ends_at`, `venue`), `entries[]` (`id`, `team_code`, `team_name`, `squad_name`, `label`), `points_table[]` (`rank`, `points`), `rounds[]` (`id`, `name`, `sequence`, `kind`, and since SEMS-67 `format`, `starts_at`, `ends_at`, `day`, `venue`, `sides[]` (`side`, `entry_id`, `label`)), `latest[]` (`round_id`, `version_number`, `state`, `rejection_reason`), and since SEMS-67 `whole_event` (boolean). A side's `label` is the team code, or a placeholder such as "Winner of Round 1" while the side is unresolved. Since SEMS-78 `periods` (null, or `label`, `count`, `final_count`, `extra_label`, `winner_rule` of `most_periods_won` or `highest_total`), `rounds[].is_deciding_match` (boolean), a labelled side reads "CODE (label)", and the Final of a round robin and final reads "League rank 1", "League rank 2" or "Waiting for the league tie" until it resolves (D193, D195, D199) |
+| Result version (volunteer) | `id`, `event_id`, `version_number`, `round_id`, `state`, `corrected`, `entries[]` (`event_entry_id`, `status`, `rank`, `raw_score`, and since SEMS-78 `period_scores`, a list or null), `remarks`, `photos_expected`, `photos_pending` (boolean), `submitted_at`, `rejection_reason` |
 | Attachment | `id`, `result_version_id`, `forfeit_report_id`, `kind`, `mime`, `size`, `created_at` |
 | Forfeit report | `id`, `event_id`, `event_entry_id`, `reason`, `status`, `created_at` |
 | Judge event | `assignment_id`, `event` (`id`, `name`), `rounds[]` (`id`, `name`, `sequence`, `locked`) |
@@ -229,6 +231,22 @@ Response `201`:
 ```
 
 A retry with the same key and payload returns `200` with this same body and the header `Idempotency-Replayed: true`. `client_created_at` is display only. The server stamps `submitted_at`. `raw_score` is returned as a number with at most three decimals and is stored as `decimal(8,3)`. It is sent as a JSON number or a string and must be a plain non-negative decimal that matches `^(\d{1,5})(\.\d{1,3})?$` (`RawScore::INPUT_PATTERN`, shared by the request rule and the parser). Anything else, such as `-1`, `12.3456`, `abc`, `"1e3"` or a value above 99999.999, is `422` on `entries.N.raw_score` and is never stored as 0. An empty string or `null` means no score.
+
+**A volleyball match with sets** (SEMS-78, `POST /volunteer/events/42/results`, an event with 3 sets, Most periods won)
+
+```json
+{
+  "client_uuid": "6f1c2a9e-3b7d-4c55-9a40-2d8e1f6b7c31",
+  "round_id": 310,
+  "entries": [
+    { "event_entry_id": 11, "status": "competing", "rank": 1, "raw_score": 2, "period_scores": [25, 22, 15] },
+    { "event_entry_id": 12, "status": "competing", "rank": 2, "raw_score": 1, "period_scores": [20, 25, 13] }
+  ],
+  "remarks": null
+}
+```
+
+`raw_score` is the sets won. Volunteers and staff see the score line "CEAS 2 – 1 BC · 25-20, 22-25, 15-13". The public schedule, snapshot and bracket never carry it (D197).
 
 **Version conflict** (`409`)
 

@@ -2,7 +2,7 @@
 import type { EventEntry } from '@sems/api-client';
 import { FormField, Input } from '@sems/ui';
 import { computed } from 'vue';
-import type { EntryDraft } from './draft';
+import { entryCode, type EntryDraft } from './draft';
 import { competingEntries } from './ranking';
 import type { EntryErrors } from './validation';
 
@@ -34,7 +34,7 @@ const rows = computed(() => {
         <FormField
             v-for="row in rows"
             :key="row.entry.id"
-            :label="`${row.entry.team_code} ${row.entry.squad_name}`"
+            :label="`${entryCode(row.entry)} ${row.entry.squad_name}`"
             :error="errors[row.entry.id]?.rawScore ?? null"
         >
             <Input

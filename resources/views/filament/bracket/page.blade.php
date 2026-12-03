@@ -31,6 +31,7 @@
                 @case (\App\Features\Events\Enums\CompetitionFormat::DoubleElimination)
                     @include('filament.bracket.double-elimination')
                     @break
+                @case (\App\Features\Events\Enums\CompetitionFormat::RoundRobinFinal)
                 @case (\App\Features\Events\Enums\CompetitionFormat::RoundRobin)
                     @include('filament.bracket.round-robin')
                     @break

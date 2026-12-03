@@ -40,10 +40,10 @@ Most tables have an **Export** button at the top right. Choose CSV, Excel or PDF
 ## Checking a result
 
 1. Open a result from the queue with **Open for review**. It is now reserved for you for about 10 minutes. **Release claim** gives it back.
-2. Compare the ranks with the photo of the score sheet.
+2. Compare the ranks with the photo of the score sheet. For a match with periods, the page shows a **Match score** line, such as "CEAS 2 – 1 BC · 25-20, 22-25, 15-13", and each team's periods. A winner that differs from the periods comes with the volunteer's reason in the remarks.
 3. Choose one:
    - **Approve** when it matches. If a photo was promised and has not arrived, approval waits for it, unless you choose **Waive photos**.
-   - **Correct and approve** when you need to change ranks or scores. Give a reason of at least 10 characters.
+   - **Correct and approve** when you need to change ranks or scores. Give a reason of at least 10 characters. If you change a match without new period scores, the periods of the version you corrected are kept.
    - **Forfeit or disqualify** an entry, with a reason.
    - **Reject** with a reason of at least 10 characters. The volunteer sees it and sends a new version.
 4. An approved result counts at once in the official standings. It reaches the public page after the release delay.
@@ -68,7 +68,9 @@ Events with a round robin or a bracket have a **Bracket** button on the **Events
 - Press **Review result** on a match card to open that match's result for review, or the queue of the event when the newest result is not there yet.
 - A draw in an elimination match is refused before it reaches you.
 - When you approve the last match, the system builds the final ranking from the bracket, with the note "Built from the approved matches of the bracket.". It arrives in your queue like any result. Check the places against the bracket page (**Placings from the bracket**) and approve it once. A volunteer cannot type that final ranking.
-- In double elimination a **Grand Final Reset** that is **Not needed** never blocks the lock of the event.
+- In double elimination a **Grand Final Reset** that is **Not needed** never blocks the lock of the event. When SSG turned the reset off (debate), there is none, and the Grand Final decides first and second.
+- In a **Round robin and final** the Final gets league ranks 1 and 2 once you approve every league match. If a tie leaves the finalists open, it reads **Waiting for the league tie**. Decide as the guideline or the event officials say, then press **Settle league tie**, pick the two teams and write the reason (for example "Coin toss by both captains"). It is audited. The system then places the Final's winner 1st, its loser 2nd and the rest by the league table.
+- In an event with **One place per college** (chess) only each college's best entry gets a place and points in the standings. The approved ranking stays as played.
 - The event page also has a read-only **Rounds** tab.
 
 
@@ -156,4 +158,4 @@ The bot only reads. It never shows unreleased results, and while the standings a
 
 A 45-minute walkthrough on the rehearsal edition. To work the event each member must complete the three actions there: approve, reject, and correct with a reason.
 
-Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T2 to T11), [15-roles-and-permissions.md](../15-roles-and-permissions.md), [26-decisions.md](../26-decisions.md) (D63, D79 to D96, D117, D118, D134, D136, D151 to D155, D174 to D176, D182, D183 to D191), [13-notifications.md](../13-notifications.md) (Telegram), [09-scoring-rules.md](../09-scoring-rules.md) (D51, EX-H), [16-ux-and-ui.md](../16-ux-and-ui.md), [10-judging-rules.md](../10-judging-rules.md), [24-training-and-handover.md](../24-training-and-handover.md), [23-runbook.md](../23-runbook.md), OI-88 (age colours), OI-21 (one member approves).
+Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T2 to T11), [15-roles-and-permissions.md](../15-roles-and-permissions.md), [26-decisions.md](../26-decisions.md) (D63, D79 to D96, D117, D118, D134, D136, D151 to D155, D174 to D176, D182, D183 to D191, D192 to D198), [13-notifications.md](../13-notifications.md) (Telegram), [09-scoring-rules.md](../09-scoring-rules.md) (D51, EX-H), [16-ux-and-ui.md](../16-ux-and-ui.md), [10-judging-rules.md](../10-judging-rules.md), [24-training-and-handover.md](../24-training-and-handover.md), [23-runbook.md](../23-runbook.md), OI-88 (age colours), OI-21 (one member approves).

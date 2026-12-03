@@ -81,6 +81,20 @@ export const eventRoundSchema = z.object({
     sequence: countSchema,
     kind: roundKindSchema,
     ...roundScheduleShape,
+    is_deciding_match: z.boolean().default(false),
+});
+
+export const periodWinnerRuleSchema = z.enum([
+    'most_periods_won',
+    'highest_total',
+]);
+
+export const periodSettingsSchema = z.object({
+    label: z.string().min(1).max(20),
+    count: z.number().int().min(1).max(9),
+    final_count: z.number().int().min(1).max(9),
+    extra_label: z.string().nullable(),
+    winner_rule: periodWinnerRuleSchema,
 });
 
 export const latestVersionSchema = z.object({
@@ -101,6 +115,7 @@ export const volunteerEventSchema = z.object({
     points_table: z.array(pointsTableRowSchema),
     rounds: z.array(eventRoundSchema),
     latest: z.array(latestVersionSchema),
+    periods: periodSettingsSchema.nullable().default(null),
 });
 
 export const resultEntrySchema = z.object({
@@ -108,6 +123,7 @@ export const resultEntrySchema = z.object({
     status: entryStatusSchema,
     rank: idSchema.nullable(),
     raw_score: decimalSchema.nullable(),
+    period_scores: z.array(z.number().int()).nullable().default(null),
 });
 
 export const resultVersionSchema = z.object({
@@ -166,6 +182,8 @@ export type EventSession = z.output<typeof eventSessionSchema>;
 export type EventEntry = z.output<typeof eventEntrySchema>;
 export type PointsTableRow = z.output<typeof pointsTableRowSchema>;
 export type EventRound = z.output<typeof eventRoundSchema>;
+export type PeriodWinnerRule = z.output<typeof periodWinnerRuleSchema>;
+export type PeriodSettings = z.output<typeof periodSettingsSchema>;
 export type LatestVersion = z.output<typeof latestVersionSchema>;
 export type VolunteerEvent = z.output<typeof volunteerEventSchema>;
 export type ResultEntry = z.output<typeof resultEntrySchema>;

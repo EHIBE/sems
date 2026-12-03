@@ -4,10 +4,10 @@
 |---|---|
 | Topic | How results become points and standings, deterministically |
 | Answers | How a rank becomes points. What ties, forfeits and rounds do. How standings and tie-breaks work. How corrections propagate. What the pure engines take and return |
-| Owns IDs | Worked examples `EX-A` to `EX-J`. Requirements are `FR-SCR-*` in [02-functional-requirements.md](02-functional-requirements.md) |
-| Decisions | D9 to D14, D28, D29, D51, D79 to D83, D89 to D91, D133, D135, D136, D148 to D154, D174 to D176, D183 to D190 in [26-decisions.md](26-decisions.md) |
+| Owns IDs | Worked examples `EX-A` to `EX-K`. Requirements are `FR-SCR-*` in [02-functional-requirements.md](02-functional-requirements.md) |
+| Decisions | D9 to D14, D28, D29, D51, D79 to D83, D89 to D91, D133, D135, D136, D148 to D154, D174 to D176, D183 to D190, D192 to D200 in [26-decisions.md](26-decisions.md) |
 | Related | [10-judging-rules.md](10-judging-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [07-data-model.md](07-data-model.md), [14-public-ranking.md](14-public-ranking.md) |
-| Status | **No point values are defined** (D13, OI-07). Numbers below are illustrative. Segment deductions, the crown tiebreaker, the Quiz Bowl clincher, award places, awards of the whole edition, Best in awards and EX-J added 2026-12-02 (SEMS-77, D183 to D190). Day points added 2026-12-01 (SEMS-73, D174 to D176). Checked against the engines 2026-11-02, recalculation triggers 2026-11-03 (SEMS-19), the `squad_name` trigger field 2026-11-09 (SEMS-33), deductions and adjusted points 2026-11-15 (SEMS-51, D79 to D83), additions 2026-11-18 (SEMS-52, D89 to D91), match rounds and sides 2026-11-28 (SEMS-67, D133, D135, D136), competition formats, generated brackets, placings and the league table 2026-11-30 (SEMS-70, D148 to D154). The percentage method and its formula are ASSUMED (A17 to A20, OI-99). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19), R (SEMS-33), AP (SEMS-70) and AT (SEMS-77) |
+| Status | **No point values are defined** (D13, OI-07). Numbers below are illustrative. The Grand Final Reset setting, Round robin and final, the league tie decision, period scores, one place per college and EX-K added 2026-12-03 (SEMS-78, D192 to D200). Segment deductions, the crown tiebreaker, the Quiz Bowl clincher, award places, awards of the whole edition, Best in awards and EX-J added 2026-12-02 (SEMS-77, D183 to D190). Day points added 2026-12-01 (SEMS-73, D174 to D176). Checked against the engines 2026-11-02, recalculation triggers 2026-11-03 (SEMS-19), the `squad_name` trigger field 2026-11-09 (SEMS-33), deductions and adjusted points 2026-11-15 (SEMS-51, D79 to D83), additions 2026-11-18 (SEMS-52, D89 to D91), match rounds and sides 2026-11-28 (SEMS-67, D133, D135, D136), competition formats, generated brackets, placings and the league table 2026-11-30 (SEMS-70, D148 to D154). The percentage method and its formula are ASSUMED (A17 to A20, OI-99). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19), R (SEMS-33), AP (SEMS-70), AT (SEMS-77) and AU (SEMS-78) |
 
 ## Concepts
 
@@ -20,9 +20,12 @@
 | Match round | One head-to-head game between side 1 and side 2, for example Round 1 CEAT vs SHS, or Round 3 Winner of Round 1 vs Winner of Round 2. A match is not a ranking |
 | Ranked round | A round that ranks a field: heats, Swiss, quiz or a judged show. Judged rounds are always ranked |
 | Side | One of the two places of a match: a team of the event, or the winner or loser of an earlier round of the same event, resolved on read from that round's official result |
-| Competition format | Per event: Final ranking only (the default), Round robin, Single elimination or Double elimination. How teams reach their place, apart from the scoring format, which says how a place becomes points (D148) |
+| Competition format | Per event: Final ranking only (the default), Round robin, Single elimination, Double elimination or, since SEMS-78, Round robin and final (D193). How teams reach their place, apart from the scoring format, which says how a place becomes points (D148) |
 | Generated round | A match round the system built from the competition format, with its bracket and place in it. Hand-made rounds have none ([Brackets](#brackets)) |
 | Placings from the bracket | The places the bracket or league table gives once every match is settled. For a generated format they become the final ranking for COA to approve (D151, D152) |
+| Period | One part of a match with its own score, such as a set, game, quarter or inning. Per event: a count, a count for the deciding match, a label and a winner rule (SEMS-78, D195). 0 periods keeps one score per side |
+| Deciding match | The match that decides first place: the single elimination Final, the Grand Final, the Grand Final Reset and the Final of a round robin and final. It uses the event's final period count (D195) |
+| One place per college | An event rule: only the best placed entry of each college keeps a place and points, and the entries below move up (SEMS-78, D198) |
 | Result version | An immutable record of a ranking and statuses for an event or one of its rounds, with a lifecycle state ([11-verification-and-audit.md](11-verification-and-audit.md)) |
 | Final ranking | The ranks per entry in the official version whose `round_id` is NULL. The only input to standings (D28) |
 | Points table | Per event: rank to points. Set by SSG (D13) |
@@ -82,15 +85,27 @@ Two contests break a tie on the floor instead (SEMS-77):
 - **Pageant crown tiebreaker** (D187). Hiyas guideline VII.7 breaks a tie for a crown place with a judged round. COA opens a tiebreaker round on a judged segment of the pageant (Final Q and A recommended) for one exact tie group of the crown built from approved segment scores, while the crown is open (not approved, or reopened). The round holds only the tied entries, with the same judges and criteria. Its approved result orders only that tie group: totals never change and no other place moves. Equal tiebreaker ranks stay tied, and COA may open another tiebreaker. A tiebreaker for a tie that no longer exists is ignored. A candidate who did not compete in the tiebreaker comes last in it. Only the pageant crown has this round; any other judged event keeps its tie policy (OI-281). See EX-J.
 - **Quiz Bowl clincher** (D188). No code. The volunteer enters each team's total of the 40 questions and the ranks after the sudden-death clincher. The ranks of a ranked event are not tied to raw scores, so two teams level on points can be submitted as 2 and 3. The remarks name the clincher ([29-reference-data.md](29-reference-data.md)).
 
+## One place per college
+
+Since SEMS-78 (D198). For events with several entries per college, such as chess (Sports guideline, chess board rule 3: "only the highest rank will be given to their college"). The event setting "One place per college" is off by default and locks once the final ranking is approved.
+
+1. The rule runs in the standings input, before `ComputeEventPoints` (`ApplyOnePlacePerCollege`).
+2. Only the best placed entry of each college keeps its place. The college's other entries get no place and no points.
+3. Every entry below moves up by the number of left-out entries above it. Shared ranks stay shared.
+4. Entries that did not compete are left alone.
+5. The approved ranking and the bracket stay as played. Only the places used for points change.
+
+See EX-K.
+
 ## Locks
 
 Published numbers never change silently, so the inputs of a points calculation lock as results arrive (D44). The checks run inside the Actions that save an event, its entries, its points table and its rounds, and the SSG forms disable the same fields.
 
 | When | What cannot change | Refusal |
 |---|---|---|
-| The final ranking of the event has been approved (`events.official_version_id` is set, or the event is locked) | `scoring_format`, `is_scored`, `is_judged`, `tie_policy`, `forfeit_policy` and `round_rule`. The points table, also by copying one into the event. The entries, in any way | 403 `Result already approved` (`PointsTableLockedException`) |
+| The final ranking of the event has been approved (`events.official_version_id` is set, or the event is locked) | `scoring_format`, `is_scored`, `is_judged`, `tie_policy`, `forfeit_policy`, `round_rule` and, since SEMS-78, `one_place_per_college` (D198). The points table, also by copying one into the event. The entries, in any way | 403 `Result already approved` (`PointsTableLockedException`) |
 | The same | Deleting one of its sessions | 422 (`EventHasResultsException`) |
-| The event has any result version or forfeit report | `is_judged`. Since SEMS-70 the `competition_format`, and building, rebuilding or swapping its bracket (D148, D154). The `kind` of any of its rounds. Adding, restoring, relabelling or removing an entry. Deleting the event | 422 (`EventHasResultsException`, `InvalidRoundException::kindLocked`, `InvalidBracketException`) |
+| The event has any result version or forfeit report | `is_judged`. Since SEMS-70 the `competition_format`, and building, rebuilding or swapping its bracket (D148, D154). Since SEMS-78 `has_grand_final_reset` and the period settings (D192, D195). The `kind` of any of its rounds. Adding, restoring, relabelling or removing an entry. Deleting the event | 422 (`EventHasResultsException`, `InvalidRoundException::kindLocked`, `InvalidBracketException`) |
 | Not locked | `release_delay_override`, the name and the category | none |
 
 The lock does not lift by itself. A reopen of a locked result clears the event lock (`locked_at`), and the official version stays until the revision is approved, so the points table stays locked through a reopen. FR-EVT-019 says a reopen unlocks it, and nothing in the code does (OI-86).
@@ -98,7 +113,7 @@ The lock does not lift by itself. A reopen of a locked result clears the event l
 ## Rounds
 
 - Each round has its own result versions with entries (rank or score), verified through the same COA state machine as the final ranking (D28).
-- A match round's result is a win, a draw or a walkover between its two sides, in the same payload (D135): a win ranks the sides 1 and 2, a draw ranks both 1, and a walkover ranks the winner 1 and gives the absent side `forfeit`, `no_show` or `disqualified` with no rank. The optional `raw_score` is each side's score. A match result is refused while a side is still unresolved.
+- A match round's result is a win, a draw or a walkover between its two sides, in the same payload (D135): a win ranks the sides 1 and 2, a draw ranks both 1, and a walkover ranks the winner 1 and gives the absent side `forfeit`, `no_show` or `disqualified` with no rank. The optional `raw_score` is each side's score. A match result is refused while a side is still unresolved. Since SEMS-78 an event with periods also needs the score of each period, and `raw_score` is then the match total ([Period scores](#period-scores), D196).
 - A side that names an earlier round resolves on read to the winner or loser of that round's official (approved) result. A draw leaves both placeholders ("Winner of Round 1", "Loser of Round 1"), and a walkover counts the absent side as loser. One resolver (`Scoring\Support\SideResolver`) serves the panels, the API, the public schedule and the bot.
 - Once a later round that takes a round's winner or loser has a submitted, under review, approved or locked result, COA cannot approve a correction of the earlier round that changes its winner or loser (D136, [11-verification-and-audit.md](11-verification-and-audit.md)). A correction that keeps the winner passes.
 - For a Final ranking only event no engine derives placings from its rounds, and the final ranking is entered as its own result. Since SEMS-70, for a generated format, the system builds the final ranking from the bracket placings ([Brackets](#brackets), D152).
@@ -132,7 +147,8 @@ Since SEMS-70 (D148 to D154, which amend NG4, D9 and D133) the system builds the
 | Final ranking only (default) | Nothing. Rounds are optional and made by hand, as before | The final ranking, entered by the volunteer or tabulated from the judges |
 | Round robin | Every team meets every other once | The league table |
 | Single elimination | A knockout tree, with an optional Battle for Third | The bracket placings |
-| Double elimination | A winners bracket, a losers bracket, a Grand Final and a conditional Grand Final Reset | The bracket placings |
+| Double elimination | A winners bracket, a losers bracket, a Grand Final and a conditional Grand Final Reset. Since SEMS-78 the reset is an event setting, on by default (D192) | The bracket placings |
+| Round robin and final (SEMS-78) | The round robin league, then one Final between league ranks 1 and 2 (D193) | 1 and 2 from the final, then the league table |
 
 A judged event must stay Final ranking only. The format locks once the event has a result version or a forfeit report.
 
@@ -162,6 +178,7 @@ A judged event must stay Final ranking only. The format locks once the event has
 - Names: "Losers Round 2, Match 1", "Losers Semifinal" and "Losers Final".
 - The "Grand Final" is the winners champion against the losers champion. When the losers champion wins it, both teams have one loss and the "Grand Final Reset" decides. When the winners champion wins it, the reset is Not needed: the lock skips it, the volunteer app and the public schedule leave it out, and a result for it is refused (D150).
 - 2n minus 1 planned matches, and 2n minus 2 are played when the reset is not needed. For 5 teams: P 8, 3 byes, one opening match (seed 4 v seed 5), 8 matches plus the reset. For 8 teams: 14 matches plus the reset.
+- Grand Final Reset setting (SEMS-78, D192). `events.has_grand_final_reset`, on by default, shown on the event form for double elimination only. It is read when the bracket is built. Off: no reset is planned, the bracket has 2n minus 2 matches (8 for 5 teams), and the Grand Final alone gives places 1 and 2, so the lock never waits for a reset. The debate guideline (rule 15) gives no twice-to-beat advantage in the championship round, so debate turns it off. It locks once the event has a result; a change before that needs a rebuild.
 
 ### Round robin
 
@@ -169,6 +186,15 @@ A judged event must stay Final ranking only. The format locks once the event has
 - n even: n minus 1 rounds of n/2 matches. n odd: n rounds, and one team has a bye in each round.
 - The fixed team alternates home and away. Names read "Round 3, Match 2".
 - A draw is allowed. A draw in any elimination match is refused (D153).
+
+### Round robin and final
+
+Since SEMS-78 (D193, D194). For pickleball: the Sports guideline (rule 5) has the championship game played by rank 1 and rank 2 of the group.
+
+- The league is the round robin above. For 5 teams: 10 league matches in 5 rounds, one bye a round.
+- Then one match, "Final", in its own bracket side and one bracket round after the league. Its sides are "League rank 1" and "League rank 2". They are not stored; `ResolveBracket` fills them from the league table only once every league match is approved.
+- The league table uses the round robin rule (D151). When a shared rank leaves ranks 1 and 2 open, the final reads "Waiting for the league tie". COA uses **Settle league tie** on the bracket page: two different teams from the tied ranks, including every team certain to play the final, and a reason of 1 to 500 characters. The two teams become the sides of the final, audited as `bracket.league_tie_settled` (D194). A 2-team league plays its final even after a drawn league match.
+- The final is a deciding match. It refuses a draw (D153) and uses the final period count (D195).
 
 ### Reading a bracket
 
@@ -184,6 +210,8 @@ Nothing is stored resolved. `ResolveBracket` reads the official match results on
 | What if, not saved | An organizer's what if pick, never stored (D155) |
 | Not needed | The Grand Final Reset after the winners champion won the Grand Final |
 
+Since SEMS-78 the Final of a round robin and final reads Waiting for teams with "League rank 1" and "League rank 2" until the league is approved, or "Waiting for the league tie" until COA settles a tie (D194).
+
 A team reads Unbeaten, In the losers bracket, Out, Champion or, in a round robin, In the league.
 
 ### Placings from the bracket
@@ -195,6 +223,7 @@ Placings are read once every match is settled (D151).
 | Single elimination | 1 the final winner, 2 the final loser. 3 and 4 from the Battle for Third, or both semifinal losers 3 without it. Then ties by the round of elimination: for 8 teams the quarterfinal losers share 5 |
 | Double elimination | 1 and 2 from the last Grand Final played. 3 the losers final loser, 4 the losers semifinal loser. Then ties by the losers round each team went out in |
 | Round robin | The league table rank |
+| Round robin and final (SEMS-78) | 1 the final winner, 2 the final loser. Then every other team in league order from 3, sharing the ranks the table shares (D193) |
 
 The league table counts approved matches only: played, won, drawn, lost, scores for and against, and league points 3 for a win, 1 for a draw and 0 for a loss. It is ordered by points, then the points between the tied teams, then score difference, then scores for. Teams level on all four share a rank.
 
@@ -210,12 +239,29 @@ Pure engines in `app/Features/Scoring/Actions/Engines`. They use no database, no
 
 | Engine | Input | Output |
 |---|---|---|
-| `PlanRoundRobin`, `PlanSingleElimination`, `PlanDoubleElimination` | The seeding as entry ids, and the Battle for Third choice | `BracketPlanData`: the matches in play order with name, bracket, bracket round and position, the conditional flag and two planned sides (a team, or the winner or loser of an earlier match) |
+| `PlanRoundRobin`, `PlanSingleElimination`, `PlanDoubleElimination`, `PlanRoundRobinFinal` (SEMS-78) | The seeding as entry ids, the Battle for Third choice and, since SEMS-78, the Grand Final Reset setting | `BracketPlanData`: the matches in play order with name, bracket, bracket round and position, the conditional flag and two planned sides (a team, or the winner or loser of an earlier match) |
 | `ResolveBracket` | The event's rounds, the official match results, the rounds awaiting approval and the what if picks | `BracketViewData`: each match with its state and resolved sides, each team with its standing, wins, losses and next match, the places and the league table |
-| `DeriveBracketPlacings` | The matches of a settled knockout bracket and the entry ids | The place of each entry |
+| `DeriveBracketPlacings` | The matches of a settled knockout bracket and the entry ids, and since SEMS-78 the league table of a round robin and final | The place of each entry |
+| `ComputePeriodTotals` (SEMS-78) | The event's period settings, whether the match is the deciding match, and both sides' period scores | The two match totals and the winning side, or one plain problem sentence (D196) |
 | `ComputeLeagueTable` | The round robin matches and the entry ids | The league rows in order, with shared ranks |
 
 `GenerateBracketAction` writes a plan through the round tables and `EloquentBracketView` reads it back in a fixed number of queries (at most 4 for 4 or 16 teams).
+
+## Period scores
+
+Since SEMS-78 (D195 to D197). An event may record a score per period of each match: sets, games, quarters, innings or halves. Volunteers enter the periods, and the winner is filled in from them.
+
+| Setting | Rule |
+|---|---|
+| Periods per match | 0 to 9. 0 keeps the single score per side, as before |
+| Periods in the final | 1 to 9, for the deciding match: the single elimination Final, the Grand Final, the Grand Final Reset and the Final of a round robin and final. Hand-made rounds use the normal count |
+| Period name | 1 to 20 characters, such as Set, Game, Quarter, Inning or Half |
+| Extra period name | Optional, such as DreamBreaker, Overtime or Extra inning. One extra period, allowed only when the regular periods end level |
+| Who wins the match | Most periods won (sets, games): the match score is the periods won, and the match may end once a side has the majority. Highest total (quarters, innings, halves): the match score is the sum of the periods |
+
+The settings lock once the event has a result. A match result on a period event is refused without every period played, with an uneven number of periods, a score outside 0 to 999, a level period, a period after the match was decided, or a `raw_score` that is not the total. A walkover has no periods. A winner that differs from the periods is accepted only with remarks that give the reason. A correction without periods keeps the periods of its source. Period scores are stored per entry in `result_entries.period_scores` ([07-data-model.md](07-data-model.md)).
+
+Who sees them: volunteers, COA, SSG, TVP and the result sheet export. Never the public page, snapshot, schedule, bracket or Telegram board (D197, [14-public-ranking.md](14-public-ranking.md)).
 
 ## Rubric events
 
@@ -228,7 +274,7 @@ Each edition has an overall scoring method (`OverallScoringMethod`, FR-SCR-019, 
 | Step | Rule |
 |---|---|
 | Input | Official final versions (official view), the official version, else the newest Submitted or Under review version (projected view), or published versions only (released view for the public page) |
-| Per department | Sum of adjusted points from all entries of that department in all counted events, plus its active additions. Computed in both methods |
+| Per department | Sum of adjusted points from all entries of that department in all counted events, plus its active additions. Computed in both methods. Since SEMS-78 an event with one place per college counts only the department's best entry ([One place per college](#one-place-per-college), D198) |
 | Medal counts | Gold is rank 1, silver is rank 2, bronze is rank 3. Shared ranks count for the shared rank number |
 | Overall score | `percentage` only: the sum of the category contributions below. `accumulated` has none |
 | Ordering | `accumulated`: total points. `percentage`: overall score. Then the tie-break rules in order |
@@ -367,7 +413,7 @@ Saving the tie-break list recomputes the official and projected standings in the
 
 ## Engines
 
-The engines below are pure functions in the Scoring and Standings features ([05-feature-map.md](05-feature-map.md)). Three more pure engines exist: `ValidateRanking` (Scoring), `TabulateAverage` (Judging) and `SnapshotBuilder` (PublicRanking). Since SEMS-77 Verification also has `ApplySegmentDeductions` (a segment score after its deductions, D185) and `SuggestAwardPlaces` (the places of a Best in award, D190), beside `ComputePageantRanking`. The bracket engines are listed under [Bracket engines](#bracket-engines). They use no database, no clock and no randomness.
+The engines below are pure functions in the Scoring and Standings features ([05-feature-map.md](05-feature-map.md)). Three more pure engines exist: `ValidateRanking` (Scoring), `TabulateAverage` (Judging) and `SnapshotBuilder` (PublicRanking). Since SEMS-77 Verification also has `ApplySegmentDeductions` (a segment score after its deductions, D185) and `SuggestAwardPlaces` (the places of a Best in award, D190), beside `ComputePageantRanking`. Since SEMS-78 Standings also has `ApplyOnePlacePerCollege` (D198) and Scoring has `ComputePeriodTotals` (D196). The bracket engines are listed under [Bracket engines](#bracket-engines). They use no database, no clock and no randomness.
 
 | Engine | Input (plain data) | Output (plain data) |
 |---|---|---|
@@ -410,7 +456,7 @@ Algorithm of `ComputeEventPoints`:
 
 ## Worked examples
 
-All numbers are illustrative and are not official points. Assume the table: rank 1 = 10, 2 = 8, 3 = 6, 4 = 4, 5 = 2, except in EX-G, EX-H and EX-I, which state their own tables. EX-J is a pageant crown and uses no points table. The weights in EX-H and EX-I are illustrative too (OI-99, OI-101).
+All numbers are illustrative and are not official points. Assume the table: rank 1 = 10, 2 = 8, 3 = 6, 4 = 4, 5 = 2, except in EX-G, EX-H and EX-I, which state their own tables. EX-J is a pageant crown and uses no points table. EX-K uses the assumed table. The weights in EX-H and EX-I are illustrative too (OI-99, OI-101).
 
 **EX-A. Clean basketball final ranking**
 
@@ -537,3 +583,44 @@ The total is 850,184,000 / 10,000 = 85,018.4 thousandths, rounded half up to 85.
 | CHS | 3rd, 70.000 | 3rd, 70.000 |
 
 The tiebreaker orders only CEAT and BC. Every total stays the same and CHS keeps 3rd.
+
+**EX-K. A 5-team round robin and final with sets, a league tie and a chess event with one place per college** (SEMS-78, D193 to D198, `PlanBracketsTest`, `ResolveBracketTest`, `ComputePeriodTotalsTest`, `SettleLeagueTieActionTest`, `ApplyOnePlacePerCollegeTest`)
+
+Part 1, the league. Seeds 1 to 5 are CEAT, BC, CEAS, SHS and CHS (entries 1 to 5 in the tests). The plan has 10 league matches in 5 rounds of 2, one bye a round, and one Final in round 6. In the league the better seed wins every match.
+
+| League rank | Team | Played | Won | Lost | League points |
+|---|---|---|---|---|---|
+| 1 | CEAT | 4 | 4 | 0 | 12 |
+| 2 | BC | 4 | 3 | 1 | 9 |
+| 3 | CEAS | 4 | 2 | 2 | 6 |
+| 4 | SHS | 4 | 1 | 3 | 3 |
+| 5 | CHS | 4 | 0 | 4 | 0 |
+
+While the last league match waits for approval, the Final is Waiting with "League rank 1" and "League rank 2" and there are no places. Once it is approved the Final is CEAT v BC.
+
+Part 2, the sets. The event has 3 sets per match and 5 in the final, Most periods won. A league match CEAT 25, 25 v BC 20, 18 is 2 sets to 0, so `raw_score` is 2 and 0. Sets 25, 20, 13 v 22, 25, 15 are 1 to 2, so side 2 wins. The Final is a deciding match: 25, 25 v 20, 18 is refused with "Enter every set played.", and 3 sets won, such as 25, 25, 25 v 20, 18, 10, decide it. A winner typed against the sets needs remarks.
+
+Part 3, the places. BC wins the Final.
+
+| Team | Place | Points |
+|---|---|---|
+| BC | 1 (final winner) | 10 |
+| CEAT | 2 (final loser) | 8 |
+| CEAS | 3 | 6 |
+| SHS | 4 | 4 |
+| CHS | 5 | 2 |
+
+If CEAS and SHS draw their league match instead, both have 4 league points and are level on every tie-break, so they share place 3 (6 + 4) / 2 = 5 points each under `average`, and CHS is 5th.
+
+Part 4, a league tie. In a 3-team league CEAT beats BC, BC beats CEAS and CEAS beats CEAT. All three have 3 points and share rank 1, so the Final reads "Waiting for the league tie" and there are no places. COA uses Settle league tie with CEAS and CEAT and the reason "Coin toss by both captains". The Final becomes CEAS v CEAT, Next to play, with one `bracket.league_tie_settled` row naming the finalists and the three tied teams. A choice of the same team twice, a team outside the tie or an empty reason is refused and writes nothing.
+
+Part 5, chess with one place per college. CEAT has two entries.
+
+| Entry | Approved rank | Place for points | Points |
+|---|---|---|---|
+| CEAT (A) | 1 | 1 | 10 |
+| CEAT (B) | 2 | none | 0 |
+| BC | 3 | 2 | 8 |
+| CEAS | 4 | 3 | 6 |
+
+The standings count CEAT 10, BC 8 and CEAS 6. The approved ranking still reads 1 to 4.

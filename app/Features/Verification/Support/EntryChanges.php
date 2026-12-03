@@ -51,7 +51,7 @@ final class EntryChanges
         $prints = [];
 
         foreach ($entries as $entry) {
-            $prints[$entry->eventEntryId] = $entry->status->value.'|'.($entry->rank ?? '-').'|'.($entry->rawScoreThousandths ?? '-');
+            $prints[$entry->eventEntryId] = $entry->status->value.'|'.($entry->rank ?? '-').'|'.($entry->rawScoreThousandths ?? '-').'|'.implode(',', $entry->periodScores ?? []);
         }
 
         ksort($prints);

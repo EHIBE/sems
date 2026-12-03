@@ -91,4 +91,13 @@
         <h2 id="bracket-rounds" class="text-base font-semibold text-gray-950 dark:text-white">Rounds</h2>
         @include('filament.bracket.tree', ['columns' => $this->columns(\App\Features\Scoring\Enums\BracketSide::Group), 'connectors' => false, 'label' => 'Rounds, scroll sideways for later rounds'])
     </section>
+
+    @php($final = $this->columns(\App\Features\Scoring\Enums\BracketSide::Final))
+    @if ($final !== [])
+        <section class="grid grid-cols-1 gap-3 border-t border-[var(--sems-lane)] pt-6" aria-labelledby="bracket-final">
+            <h2 id="bracket-final" class="text-base font-semibold text-gray-950 dark:text-white">{{ \App\Features\Scoring\Enums\BracketSide::Final->getLabel() }}</h2>
+            <p class="text-sm text-gray-600 dark:text-gray-400">League ranks 1 and 2 play the final once every league match is approved. The final decides first and second, and the league table places the rest.</p>
+            @include('filament.bracket.tree', ['columns' => $final, 'connectors' => false, 'label' => \App\Features\Scoring\Enums\BracketSide::Final->getLabel()])
+        </section>
+    @endif
 </div>

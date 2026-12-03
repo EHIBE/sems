@@ -137,6 +137,7 @@ final readonly class StandingsInputLoader
             forfeitPolicy: $event->forfeitPolicy,
             tenthsByRank: $tenthsByRank,
             teamByEntry: $teamByEntry,
+            isOnePlacePerCollege: $event->isOnePlacePerCollege,
         );
     }
 
@@ -157,6 +158,7 @@ final readonly class StandingsInputLoader
             releasedAt: $result->publishedAt,
             entries: $this->entries($result->entries),
             previousEntries: $this->entries($result->previousPublishedEntries),
+            isOnePlacePerCollege: $event->isOnePlacePerCollege,
         );
     }
 

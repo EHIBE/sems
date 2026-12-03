@@ -12,5 +12,6 @@ final readonly class BracketPlanInput
     public function __construct(
         public array $seeding,
         public bool $withThirdPlace = false,
+        public bool $hasGrandFinalReset = true,
     ) {}
 }

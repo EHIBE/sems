@@ -6,7 +6,7 @@
 | Answers | Which teams (the NDDU departments), categories, venues and branding are seeded. What the two reference schedules contain. How many scoreable events there are and on what basis. Which problems the source schedules have |
 | Owns IDs | Data quality issues `DQ-F1` to `DQ-F10`, `DQ-S1` to `DQ-S10` |
 | Related | [07-data-model.md](07-data-model.md), [21-delivery-plan.md](21-delivery-plan.md), [19-infrastructure-and-deployment.md](19-infrastructure-and-deployment.md), [27-open-items.md](27-open-items.md) |
-| Status | Rebuilt in TB-2 from the two PDFs in `docs/reference/`, which are the source. The 2026 event list is not known (OI-49). Updated 2026-11-01 in SEMS-17 with the demo schedule, and 2026-11-09 in SEMS-33 with the role values, teams and the branding seed, and 2026-11-12 in SEMS-44 with the organizer and tabulator descriptions, and 2026-11-12 in SEMS-45 with the schedule page note, and 2026-11-15 in SEMS-51 with the deductions note, and 2026-11-18 in SEMS-52 with the additions note, and 2026-11-28 in SEMS-67 with the demo match rounds (D133), and 2026-11-30 in SEMS-70 with the three demo brackets and the new totals (D148), and 2026-12-02 in SEMS-77 with the Hiyas 2026 guideline values and the Quiz Bowl clincher (D183 to D190). History in [30-change-log.md](30-change-log.md) sections M, R, W, AM, AP and AT |
+| Status | Rebuilt in TB-2 from the two PDFs in `docs/reference/`, which are the source. Updated 2026-12-03 in SEMS-78 with the match formats and periods of the 2026 Sports and Academic guidelines. The 2026 event list is not known (OI-49). Updated 2026-11-01 in SEMS-17 with the demo schedule, and 2026-11-09 in SEMS-33 with the role values, teams and the branding seed, and 2026-11-12 in SEMS-44 with the organizer and tabulator descriptions, and 2026-11-12 in SEMS-45 with the schedule page note, and 2026-11-15 in SEMS-51 with the deductions note, and 2026-11-18 in SEMS-52 with the additions note, and 2026-11-28 in SEMS-67 with the demo match rounds (D133), and 2026-11-30 in SEMS-70 with the three demo brackets and the new totals (D148), and 2026-12-02 in SEMS-77 with the Hiyas 2026 guideline values and the Quiz Bowl clincher (D183 to D190). History in [30-change-log.md](30-change-log.md) sections M, R, W, AM, AP and AT |
 
 ## Seed data
 
@@ -160,6 +160,27 @@ Awards and points (guideline N and the COA workbook):
 Other guideline points SEMS follows as written: the 2026 template prefills Hiyas on the Go as not judged, and COA enters its scores from the tally sheet (D183). The pre-pageant percentages of IX do not match VI.A (**OI-276**), and VII.3 averages only the top five while VII.1 lets every candidate answer (**OI-277**).
 
 Quiz Bowl clincher (Academic guideline, rules 12 to 14): 40 questions and 16 reserve questions for a tie. A tie in any of the top three ranks goes to a sudden-death clincher; the tied teams' points reset to 0 and the first team to gain the lead wins. No code (D188): the volunteer enters the 40-question totals and the ranks after the clincher, and the remarks name the clincher.
+
+## 2026 match formats and periods (reference only)
+
+Read from the 2026 Sports guideline (VII, Specific sports guidelines) and the Academic guideline (Debate rule 15) in SEMS-78. **Not seeded and not an SEMS default** except where the demo column says so: SSG sets each event's competition format, Grand Final Reset, periods and college rule ([09-scoring-rules.md](09-scoring-rules.md), D192 to D198). General rule VII.3: double elimination for the sports, with matches for bronze, silver and gold; single elimination for every Larong Pinoy event.
+
+| Event | Format in the guideline | Periods per match | Periods in the final | Winner rule and extra period | In SEMS |
+|---|---|---|---|---|---|
+| Volleyball | Double elimination (general rule) | 3 sets (25, 25, 15) | 5 sets, all to 25 | Most periods won | Double elimination, 3 and 5 Set. Demo: Volleyball (Women) (D200) |
+| Basketball | Double elimination (general rule) | 4 quarters (8, 8, 8 and 10 minutes) | 4 | Highest total; the guideline names no overtime | Double elimination, 4 Quarter. Demo: Basketball (Women) with Overtime (D200) |
+| Pickleball | MLP format, a group; "The Championship Game shall be played by Rank 1 and Rank 2 of the group" (rule 5) | 4 games (Women's Doubles, Men's Doubles, two Mixed Doubles), rally scoring to 21 | 4 | Most periods won; a DreamBreaker when tied 2 to 2 | Round robin and final, 4 Game, extra period DreamBreaker (D193). The guideline does not say how the group ranks teams (OI-283). Not in the demo (OI-285) |
+| Table Tennis | Double elimination | 3 out of 5 games to 11 | 5 | Most periods won | Double elimination, 5 and 5 Game |
+| Badminton | Double elimination | 2 out of 3 games to 21 | 3 | Most periods won | Double elimination, 3 and 3 Game |
+| Softball | Double elimination | 3 innings | 3 | Highest total | Double elimination, 3 and 3 Inning |
+| Sepak Takraw | Double elimination (general rule) | Best of 3 sets to 15 (17 at 14-14) in the elimination round | The guideline gives no championship count | Most periods won | Double elimination, 3 and 3 Set |
+| Soccer, Futsal | Double elimination | None in SEMS | None | One score per side | Periods 0 |
+| Darts | Double elimination (general rule); SDS format: singles, doubles, singles | 3 games | 3 | Most periods won | Double elimination, 3 and 3 Game |
+| Chess | Swiss system, teams of three; board rule 3: a college with 1st and 2nd keeps only the highest rank, "also be applied for other ranks" | None | None | One place per college | Final ranking only with One place per college; no Swiss pairing (D198). Rounds and points are not given (OI-284). Demo: Chess (Men) as a round robin with the rule |
+| Larong Pinoy | Single elimination | None | None | One score per side | Single elimination, periods 0 |
+| Debate | Double elimination; "no twice to beat advantage shall be given during the championship round" (rule 15) | None | None | One score per side | Double elimination with Grand Final Reset off (D192). The demo keeps hand-made rounds (OI-285) |
+
+The Socio-Cultural and WOW guidelines name no bracket, periods or several entries per college.
 
 ## Sample event import (CSV)
 

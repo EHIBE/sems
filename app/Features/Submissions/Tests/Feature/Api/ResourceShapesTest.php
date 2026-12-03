@@ -95,8 +95,8 @@ it('serialises a result version with exactly the documented fields and no intern
         'state' => 'approved',
         'corrected' => true,
         'entries' => [
-            ['event_entry_id' => 11, 'status' => 'competing', 'rank' => 1, 'raw_score' => 78],
-            ['event_entry_id' => 12, 'status' => 'forfeit', 'rank' => null, 'raw_score' => null],
+            ['event_entry_id' => 11, 'status' => 'competing', 'rank' => 1, 'raw_score' => 78, 'period_scores' => null],
+            ['event_entry_id' => 12, 'status' => 'forfeit', 'rank' => null, 'raw_score' => null, 'period_scores' => null],
         ],
         'remarks' => 'Match ended on time',
         'photos_expected' => 2,
@@ -163,11 +163,12 @@ it('serialises the volunteer event with the documented fields only', function ()
         'entries' => [['id' => 11, 'team_code' => 'BC', 'team_name' => 'Business College', 'squad_name' => 'Red Lions', 'label' => null]],
         'points_table' => [['rank' => 1, 'points' => 10], ['rank' => 2, 'points' => 7.5]],
         'rounds' => [
-            ['id' => 7, 'name' => 'Elimination', 'sequence' => 1, 'kind' => 'informational', 'format' => 'ranked', 'starts_at' => null, 'ends_at' => null, 'day' => null, 'venue' => null, 'sides' => []],
-            ['id' => 8, 'name' => 'Final', 'sequence' => 2, 'kind' => 'judged', 'format' => 'ranked', 'starts_at' => null, 'ends_at' => null, 'day' => null, 'venue' => null, 'sides' => []],
+            ['id' => 7, 'name' => 'Elimination', 'sequence' => 1, 'kind' => 'informational', 'format' => 'ranked', 'starts_at' => null, 'ends_at' => null, 'day' => null, 'venue' => null, 'is_deciding_match' => false, 'sides' => []],
+            ['id' => 8, 'name' => 'Final', 'sequence' => 2, 'kind' => 'judged', 'format' => 'ranked', 'starts_at' => null, 'ends_at' => null, 'day' => null, 'venue' => null, 'is_deciding_match' => false, 'sides' => []],
         ],
         'latest' => [['round_id' => null, 'version_number' => 2, 'state' => 'approved', 'rejection_reason' => null]],
         'whole_event' => true,
+        'periods' => null,
     ]);
     expect(array_intersect(shapeKeys($array), FORBIDDEN_KEYS))->toBe([]);
 });
@@ -198,7 +199,7 @@ it('keeps the official version and the performance order of a round out of the v
     $array = new VolunteerEventResource($detail)->resolve(new Request);
     $rounds = $array['rounds'];
 
-    expect(is_array($rounds) ? ($rounds[0] ?? null) : null)->toBe(['id' => 8, 'name' => 'Final', 'sequence' => 2, 'kind' => 'judged', 'format' => 'ranked', 'starts_at' => null, 'ends_at' => null, 'day' => null, 'venue' => null, 'sides' => []]);
+    expect(is_array($rounds) ? ($rounds[0] ?? null) : null)->toBe(['id' => 8, 'name' => 'Final', 'sequence' => 2, 'kind' => 'judged', 'format' => 'ranked', 'starts_at' => null, 'ends_at' => null, 'day' => null, 'venue' => null, 'is_deciding_match' => false, 'sides' => []]);
     expect(array_intersect(shapeKeys($array), ['official_version_id', 'entry_order', 'event_id']))->toBe([]);
 });
 

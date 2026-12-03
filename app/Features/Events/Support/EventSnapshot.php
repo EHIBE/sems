@@ -28,6 +28,13 @@ final class EventSnapshot
             'forfeit_policy' => $event->forfeit_policy->value,
             'round_rule' => $event->round_rule->value,
             'release_delay_override' => $event->release_delay_override,
+            'has_grand_final_reset' => $event->has_grand_final_reset,
+            'period_count' => $event->period_count,
+            'final_period_count' => $event->final_period_count,
+            'period_label' => $event->period_label,
+            'extra_period_label' => $event->extra_period_label,
+            'period_winner_rule' => $event->period_winner_rule->value,
+            'one_place_per_college' => $event->one_place_per_college,
         ];
     }
 

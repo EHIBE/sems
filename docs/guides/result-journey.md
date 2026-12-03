@@ -35,6 +35,10 @@ How a verified result moves the standings depends on the edition's method, which
 
 **Final ranking from a bracket.** When SSG picks a round robin, single elimination or double elimination for an event, the system builds its matches. The volunteer enters each match and COA approves it. An elimination match needs a winner, so a draw is refused there. When COA approves the last match that is needed, the system builds the event's final ranking from the bracket, or from the league table in a round robin, and puts it in the COA queue with the note "Built from the approved matches of the bracket.". COA approves it once, and from there the path is the same. Nobody types that final ranking. The places follow the bracket, never the number of wins: in double elimination the champion can have fewer wins than the runner-up.
 
+**Match scores and periods.** For sports with sets, games, quarters or innings, the volunteer types the score of each period. The app works out the match score and the winner from them; a different winner needs a reason that COA reads. COA sees every period on the review page and The Voice sees the score line in its live feed. In a **Round robin and final** the league is played first, then a Final between the top two; the Final gives 1st and 2nd and the league the rest. If a league tie leaves the finalists open, COA settles it with a written reason. With the Grand Final Reset turned off (debate) the grand final alone decides.
+
+**One place per college.** In an event such as chess where a college has several entries, SSG can turn on one place per college. Only the college's best entry then earns a place and points, and the colleges below move up. The approved ranking stays as played.
+
 Judged events take a different first step. Each judge scores every entry in the judge app and locks the round. When all judges have locked, the system combines the scores into a ranking and puts it in the COA queue. From there the path is the same.
 
 ## When something has to change later
@@ -68,6 +72,7 @@ Staff and TVP can see how many points each department earned on each event day o
 - Approved results before their release time.
 - Anything from the rehearsal edition used for training.
 - Results on the schedule page. `/schedule` shows when and where events are played and the teams entered, never an unreleased result.
+- Match scores and period scores (sets, games, quarters, innings), on any public page, the schedule, the snapshot or the Telegram board.
 - Deduction reasons, deduction reports, their notes and photos, or who filed or recorded them.
 - Addition titles, notes and places, or who recorded an addition.
 - While SSG hides the standings for the final reveal: the team lanes (or, in Anonymous mode, which team holds each place), the race chart and the tie notes. Results still pass every step above and are released behind the curtain, so the reveal shows the full current standings at once. SSG can also schedule the curtain to drop by itself at the end of each day; it may carry a link to TVP's official results.
@@ -101,4 +106,4 @@ stateDiagram-v2
 
 The full state machine, with every rule and every transition, is in [11 Verification and audit](../11-verification-and-audit.md).
 
-Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T1 to T14), [09-scoring-rules.md](../09-scoring-rules.md) (D51, A17 to A19), [14-public-ranking.md](../14-public-ranking.md) (D29, D52, PUB rules), [10-judging-rules.md](../10-judging-rules.md), [12-realtime-and-offline-sync.md](../12-realtime-and-offline-sync.md), OI-14 (edit window, ASSUMED), D64, D79 to D96, D133 to D136, D151 to D153, PUB-09, D174, D175, D177, D179, D183 to D187.
+Sources: [11-verification-and-audit.md](../11-verification-and-audit.md) (T1 to T14), [09-scoring-rules.md](../09-scoring-rules.md) (D51, A17 to A19), [14-public-ranking.md](../14-public-ranking.md) (D29, D52, PUB rules), [10-judging-rules.md](../10-judging-rules.md), [12-realtime-and-offline-sync.md](../12-realtime-and-offline-sync.md), OI-14 (edit window, ASSUMED), D64, D79 to D96, D133 to D136, D151 to D153, PUB-09, D174, D175, D177, D179, D183 to D187, D192 to D198.

@@ -22,5 +22,6 @@ final readonly class ScoredEventFacts
         public ForfeitPolicy $forfeitPolicy,
         public array $tenthsByRank,
         public array $teamByEntry,
+        public bool $isOnePlacePerCollege = false,
     ) {}
 }

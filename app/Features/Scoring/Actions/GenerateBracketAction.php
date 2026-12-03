@@ -57,7 +57,7 @@ final readonly class GenerateBracketAction
 
         $event = $this->currentEdition->currentEvent($input->eventId);
         $planner = $this->planner($event);
-        $plan = $planner instanceof BracketPlanner ? $planner->execute(new BracketPlanInput($this->seeding($event, $input), $input->withThirdPlace)) : new BracketPlanData([]);
+        $plan = $planner instanceof BracketPlanner ? $planner->execute(new BracketPlanInput($this->seeding($event, $input), $input->withThirdPlace, $event->match->hasGrandFinalReset)) : new BracketPlanData([]);
 
         try {
             return $this->database->transaction(fn (): array => $this->replace($actor, $event, $input, $plan));
@@ -137,6 +137,7 @@ final readonly class GenerateBracketAction
                 'competition_format' => $event->competitionFormat->value,
                 'seeding' => $plan->matches === [] ? [] : $input->seeding,
                 'third_place' => $input->withThirdPlace,
+                'grand_final_reset' => $event->match->hasGrandFinalReset,
                 'rounds' => array_map(static fn (Round $round): array => ['id' => $round->id, 'name' => $round->name, 'sides' => $round->sideChoices()], $rounds),
             ],
         ));
@@ -197,6 +198,10 @@ final readonly class GenerateBracketAction
      */
     private function writeSide(int $roundId, int $side, PlannedSideData $planned, array $ids): void
     {
+        if ($planned->leagueRank !== null) {
+            return;
+        }
+
         RoundSide::query()->create([
             'round_id' => $roundId,
             'side' => $side,

@@ -8,7 +8,12 @@ import {
     Select,
     type SelectOption,
 } from '@sems/ui';
-import { ENTRY_STATUS_LABELS, ENTRY_STATUSES, type EntryDraft } from './draft';
+import {
+    ENTRY_STATUS_LABELS,
+    ENTRY_STATUSES,
+    entryCode,
+    type EntryDraft,
+} from './draft';
 
 defineProps<{
     entries: readonly EventEntry[];
@@ -48,9 +53,9 @@ function update(entryId: number, value: string | undefined): void {
             align="start"
         >
             <span class="grid gap-2 py-1">
-                <TeamChip :code="entry.team_code" :name="entry.squad_name" />
+                <TeamChip :code="entryCode(entry)" :name="entry.squad_name" />
                 <FormField
-                    :label="`Status of ${entry.team_code} ${entry.squad_name}`"
+                    :label="`Status of ${entryCode(entry)} ${entry.squad_name}`"
                     hide-label
                 >
                     <Select

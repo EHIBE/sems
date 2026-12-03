@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Database\Seeders\Demo;
 
+use App\Features\Events\DTOs\MatchSettingsData;
+use App\Features\Events\Enums\PeriodWinnerRule;
 use App\Features\Events\Support\SegmentRules;
 use App\Features\Judging\Enums\JudgeMethod;
 use RuntimeException;
@@ -40,6 +42,8 @@ final readonly class DemoEventSpec
         public ?string $pageantName = null,
         public int $weightHundredths = 0,
         public bool $isOpenToPublic = true,
+        public MatchSettingsData $match = new MatchSettingsData,
+        public bool $isOnePlacePerCollege = false,
     ) {}
 
     /**
@@ -82,7 +86,7 @@ final readonly class DemoEventSpec
     }
 
     /**
-     * @param  array{name: string, category: string, scored: bool, outcome: DemoOutcome, sessions?: list<array{int, string, string|null, string|null, string|null}>, tier?: string, ranks?: array<string, int>, forfeit?: string, bracket?: BracketRow, pageant?: array{panel: string, played: array<string, array<string, int>>}, judging?: array{panel: string, method: JudgeMethod, judges: int, criteria: string}, rounds?:list<array{name: string, session: array{int, string, string|null, string}, judged?: bool, ranks?: array<string, int>, cumulative?: bool, matches?: list<array{string, int|float, string, int|float}>, scores?: array<string, int|float>, note?: string}>}  $row
+     * @param  array{name: string, category: string, scored: bool, outcome: DemoOutcome, sessions?: list<array{int, string, string|null, string|null, string|null}>, tier?: string, ranks?: array<string, int>, forfeit?: string, bracket?: BracketRow, pageant?: array{panel: string, played: array<string, array<string, int>>}, judging?: array{panel: string, method: JudgeMethod, judges: int, criteria: string}, rounds?:list<array{name: string, session: array{int, string, string|null, string}, judged?: bool, ranks?: array<string, int>, cumulative?: bool, matches?: list<array{string, int|float, string, int|float}>, scores?: array<string, int|float>, note?: string}>, match?: array{periodCount: int, finalPeriodCount: int, periodLabel: string, extraPeriodLabel?: string, periodWinnerRule?: PeriodWinnerRule}, one_place_per_college?: bool}  $row
      */
     public static function fromRow(int $index, array $row): self
     {
@@ -125,6 +129,8 @@ final readonly class DemoEventSpec
             $judging === null ? [] : DemoScenario::CRITERIA[$judging['criteria']],
             $bracket,
             isset($row['pageant']),
+            match: new MatchSettingsData(...$row['match'] ?? []),
+            isOnePlacePerCollege: $row['one_place_per_college'] ?? false,
         );
     }
 

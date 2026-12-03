@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Submissions\Api\Requests;
 
+use App\Features\Events\DTOs\MatchSettingsData;
 use App\Features\Scoring\Enums\EntryStatus;
 use App\Features\Submissions\DTOs\ResultEntryData;
 use App\Features\Submissions\Exceptions\InvalidResultException;
@@ -34,6 +35,8 @@ final class ResultPayload
             'entries.*.status' => ['required', 'string', Rule::enum(EntryStatus::class)],
             'entries.*.rank' => ['nullable', 'integer', 'min:1', 'max:'.self::MAX_RANK],
             'entries.*.raw_score' => ['nullable', 'regex:'.RawScore::INPUT_PATTERN],
+            'entries.*.period_scores' => ['nullable', 'array', 'list', 'min:1', 'max:'.(MatchSettingsData::MAX_PERIODS + 1)],
+            'entries.*.period_scores.*' => ['integer', 'between:0,'.MatchSettingsData::MAX_PERIOD_SCORE],
             'remarks' => ['nullable', 'string', 'max:'.self::MAX_REMARKS],
             'photos_expected' => ['sometimes', 'integer', 'between:0,'.self::MAX_PHOTOS],
         ];
@@ -92,7 +95,29 @@ final class ResultPayload
             status: is_string($status) ? (EntryStatus::tryFrom($status) ?? EntryStatus::Competing) : EntryStatus::Competing,
             rank: self::integer($entry['rank'] ?? null),
             rawScoreThousandths: self::score($entry['raw_score'] ?? null, $index),
+            periodScores: self::periods($entry['period_scores'] ?? null, $index),
         );
+    }
+
+    /**
+     * @return list<int>|null
+     */
+    private static function periods(mixed $periods, int $index): ?array
+    {
+        if ($periods === null || $periods === []) {
+            return null;
+        }
+
+        $scores = [];
+
+        foreach (is_array($periods) && array_is_list($periods) && count($periods) <= MatchSettingsData::MAX_PERIODS + 1 ? $periods : [null] as $score) {
+            $scores[] = is_int($score) || (is_string($score) && ctype_digit($score)) ? (int) $score : throw InvalidResultException::forField(
+                "entries.{$index}.period_scores",
+                'Each period score must be a whole number from 0 to '.MatchSettingsData::MAX_PERIOD_SCORE.'.',
+            );
+        }
+
+        return $scores;
     }
 
     private static function score(mixed $score, int $index): ?int

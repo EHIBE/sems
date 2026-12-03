@@ -8,6 +8,9 @@ use App\Features\Scoring\Enums\EntryStatus;
 
 final readonly class ReviewEntryLineData
 {
+    /**
+     * @param  list<int>|null  $periodScores  The score of this side in each period played
+     */
     public function __construct(
         public int $eventEntryId,
         public string $label,
@@ -15,5 +18,6 @@ final readonly class ReviewEntryLineData
         public ?int $rank,
         public ?int $rawScoreThousandths,
         public ?string $change,
+        public ?array $periodScores = null,
     ) {}
 }

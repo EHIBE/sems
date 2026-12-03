@@ -29,7 +29,7 @@ final class SubmittedContent
 
     /**
      * @param  array<int, ResultEntryData>  $entries
-     * @return array<int, array{status: string, rank: int|null, raw: int|null}>
+     * @return array<int, array{status: string, rank: int|null, raw: int|null, periods: list<int>|null}>
      */
     private static function byEntry(array $entries): array
     {
@@ -40,6 +40,7 @@ final class SubmittedContent
                 'status' => $entry->status->value,
                 'rank' => $entry->rank,
                 'raw' => $entry->rawScoreThousandths,
+                'periods' => $entry->periodScores,
             ];
         }
 

@@ -16,6 +16,7 @@ enum CompetitionFormat: string implements HasColor, HasDescription, HasIcon, Has
     case RoundRobin = 'round_robin';
     case SingleElimination = 'single_elimination';
     case DoubleElimination = 'double_elimination';
+    case RoundRobinFinal = 'round_robin_final';
 
     public function getLabel(): string
     {
@@ -24,6 +25,7 @@ enum CompetitionFormat: string implements HasColor, HasDescription, HasIcon, Has
             self::RoundRobin => 'Round robin',
             self::SingleElimination => 'Single elimination',
             self::DoubleElimination => 'Double elimination',
+            self::RoundRobinFinal => 'Round robin and final',
         };
     }
 
@@ -34,6 +36,7 @@ enum CompetitionFormat: string implements HasColor, HasDescription, HasIcon, Has
             self::RoundRobin => 'Every team plays every other team once. The league table decides the places.',
             self::SingleElimination => 'A team is out after one loss. The bracket decides the places.',
             self::DoubleElimination => 'A team is out after two losses. Winners and losers brackets meet in a grand final.',
+            self::RoundRobinFinal => 'Every team plays every other team once, then league ranks 1 and 2 play a final. The final decides first and second, and the league table places the rest.',
         };
     }
 
@@ -44,6 +47,7 @@ enum CompetitionFormat: string implements HasColor, HasDescription, HasIcon, Has
             self::RoundRobin => 'info',
             self::SingleElimination => 'primary',
             self::DoubleElimination => 'warning',
+            self::RoundRobinFinal => 'success',
         };
     }
 
@@ -54,6 +58,7 @@ enum CompetitionFormat: string implements HasColor, HasDescription, HasIcon, Has
             self::RoundRobin => Heroicon::OutlinedArrowPath,
             self::SingleElimination => Heroicon::OutlinedTrophy,
             self::DoubleElimination => Heroicon::OutlinedSquare2Stack,
+            self::RoundRobinFinal => Heroicon::OutlinedFlag,
         };
     }
 

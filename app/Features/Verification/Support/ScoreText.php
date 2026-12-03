@@ -20,6 +20,19 @@ final class ScoreText
         return sprintf('%s%d.%03d', $sign, intdiv($absolute, self::SCALE), $absolute % self::SCALE);
     }
 
+    /**
+     * @param  list<int>|null  $periods
+     * @return string|null The score followed by the score of each period, such as "2.000 (25, 25)"
+     */
+    public static function withPeriods(?int $thousandths, ?array $periods): ?string
+    {
+        if ($periods === null) {
+            return $thousandths === null ? null : self::fromThousandths($thousandths);
+        }
+
+        return self::fromThousandths($thousandths).' ('.implode(', ', $periods).')';
+    }
+
     public static function toThousandths(string $text): ?int
     {
         $trimmed = trim($text);

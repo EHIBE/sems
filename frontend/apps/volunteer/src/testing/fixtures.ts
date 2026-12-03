@@ -59,6 +59,7 @@ export function eventDetail(
         ],
         rounds: [],
         latest: [],
+        periods: null,
         ...overrides,
     };
 }
@@ -74,6 +75,7 @@ export function round(overrides: Partial<EventRound> = {}): EventRound {
         ends_at: null,
         day: null,
         venue: null,
+        is_deciding_match: false,
         sides: [],
         ...overrides,
     };
@@ -148,18 +150,26 @@ export function version(overrides: Partial<ResultVersion> = {}): ResultVersion {
         state: 'submitted',
         corrected: false,
         entries: [
-            { event_entry_id: 11, status: 'competing', rank: 1, raw_score: 78 },
+            {
+                event_entry_id: 11,
+                status: 'competing',
+                rank: 1,
+                raw_score: 78,
+                period_scores: null,
+            },
             {
                 event_entry_id: 12,
                 status: 'competing',
                 rank: 2,
                 raw_score: null,
+                period_scores: null,
             },
             {
                 event_entry_id: 13,
                 status: 'forfeit',
                 rank: null,
                 raw_score: null,
+                period_scores: null,
             },
         ],
         remarks: null,

@@ -224,7 +224,7 @@ final class ResultListingContext
 
     private function codeOf(EntryData $entry): string
     {
-        return $entry->label === null ? $entry->teamCode : $entry->teamCode.' ('.$entry->label.')';
+        return $entry->code();
     }
 
     /**

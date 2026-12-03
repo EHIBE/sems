@@ -6,6 +6,7 @@ namespace App\Features\Events\DTOs;
 
 use App\Features\Events\Enums\CompetitionFormat;
 use App\Features\Events\Enums\ForfeitPolicy;
+use App\Features\Events\Enums\PeriodWinnerRule;
 use App\Features\Events\Enums\RoundRule;
 use App\Features\Events\Enums\ScoringFormat;
 use App\Features\Events\Enums\TiePolicy;
@@ -30,6 +31,8 @@ final readonly class SaveEventData
         public bool $isPageant = false,
         public bool $isOpenToPublic = true,
         public bool $releasesResults = true,
+        public MatchSettingsData $match = new MatchSettingsData,
+        public bool $isOnePlacePerCollege = false,
     ) {}
 
     /**
@@ -57,7 +60,41 @@ final readonly class SaveEventData
             isPageant: (bool) Arr::get($data, 'is_pageant', false),
             isOpenToPublic: (bool) Arr::get($data, 'is_open_to_public', true),
             releasesResults: (bool) Arr::get($data, 'releases_results', true),
+            match: self::matchSettings($data),
+            isOnePlacePerCollege: (bool) Arr::get($data, 'one_place_per_college', false),
         );
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private static function matchSettings(array $data): MatchSettingsData
+    {
+        $rule = Arr::get($data, 'period_winner_rule', PeriodWinnerRule::MostPeriodsWon);
+
+        return new MatchSettingsData(
+            hasGrandFinalReset: (bool) Arr::get($data, 'has_grand_final_reset', true),
+            periodCount: self::wholeNumber($data, 'period_count') ?? 0,
+            finalPeriodCount: self::wholeNumber($data, 'final_period_count') ?? 0,
+            periodLabel: self::label($data, 'period_label'),
+            extraPeriodLabel: self::label($data, 'extra_period_label'),
+            periodWinnerRule: $rule instanceof PeriodWinnerRule ? $rule : ((is_string($rule) ? PeriodWinnerRule::tryFrom($rule) : null)
+                ?? throw EventValidationException::field('period_winner_rule', 'The period winner rule is not valid.')),
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private static function label(array $data, string $key): ?string
+    {
+        $value = Arr::get($data, $key);
+
+        if (! is_string($value) || trim($value) === '') {
+            return null;
+        }
+
+        return trim($value);
     }
 
     private static function competitionFormat(mixed $value): CompetitionFormat

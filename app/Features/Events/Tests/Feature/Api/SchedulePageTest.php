@@ -277,3 +277,19 @@ it('lists a scheduled match round as a matchup and a side still to be decided by
         ['Round 2', null, ['SHS'], true, [['team' => null, 'label' => 'Winner of Round 1'], ['team' => 'SHS', 'label' => 'SHS']], 'Day 1 to Day 5'],
     ]);
 });
+
+it('names two entries of one college apart by their labels in a matchup', function (): void {
+    $edition = EditionFactory::new()->real()->active()->createOne();
+    $event = EventFactory::new()->forEdition($edition->id)->inCategory(CategoryFactory::new()->createOne()->id)->createOne(['name' => 'Chess']);
+    $team = TeamFactory::new()->createOne(['code' => 'CEAS'])->id;
+    $first = EventEntryFactory::new()->forEvent($event->id)->forTeam($team)->createOne(['label' => 'Board 1']);
+    $second = EventEntryFactory::new()->forEvent($event->id)->forTeam($team)->createOne(['label' => 'Board 2']);
+    $round = RoundFactory::new()->forEvent($event->id)->inSequence(1)->match()->scheduled(new CarbonImmutable('2026-12-14 00:00:00'), null, '1')->createOne(['name' => 'Round 1']);
+    RoundSideFactory::new()->forRound($round->id, 1)->entry($first->id)->create();
+    RoundSideFactory::new()->forRound($round->id, 2)->entry($second->id)->create();
+
+    $sessions = scheduleProp()['sessions'] ?? [];
+    $session = is_array($sessions) ? ($sessions[0] ?? null) : null;
+
+    expect(is_array($session) ? $session['sides'] : null)->toBe([['team' => 'CEAS', 'label' => 'CEAS (Board 1)'], ['team' => 'CEAS', 'label' => 'CEAS (Board 2)']]);
+});

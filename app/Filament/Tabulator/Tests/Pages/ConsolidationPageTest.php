@@ -5,13 +5,17 @@ declare(strict_types=1);
 use App\Features\Judging\Tests\Support\JudgingFlow;
 use App\Features\Judging\Tests\Support\JudgingPageUsers;
 use App\Features\Judging\Tests\Support\JudgingWorld;
+use App\Features\Scoring\Enums\EntryStatus;
+use App\Features\Standings\Actions\RecomputeStandingsAction;
 use App\Features\Standings\Enums\StandingView;
 use App\Features\Standings\Tests\Support\Scene;
 use App\Features\Standings\Tests\Support\StandingsWorld;
 use App\Features\Standings\Tests\Support\Users;
+use App\Features\Submissions\DTOs\ResultEntryData;
 use App\Features\Submissions\Tests\Support\QueryCounter;
 use App\Filament\Components\Queries\ConsolidationBoard;
 use App\Filament\Tabulator\Pages\ConsolidationPage;
+use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\Role;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
@@ -108,4 +112,22 @@ it('reads many judged events with the same number of queries as one', function (
     $seven = QueryCounter::during(static fn (): array => resolve(ConsolidationBoard::class)->of($first->editionId, StandingView::Official));
 
     expect($seven)->toBe($one);
+});
+
+it('shows every entry of a college in one event and counts them all in the category total', function (): void {
+    $world = StandingsWorld::standard();
+    $world->scoredEvent(StandingsWorld::FUTSAL, 'Futsal', secondEntryTeamIds: [Scene::BC]);
+
+    $bc = Scene::entryId(StandingsWorld::FUTSAL, Scene::BC);
+    $world->approveEntries(StandingsWorld::FUTSAL, [
+        new ResultEntryData($bc, EntryStatus::Competing, 1, null),
+        new ResultEntryData(Scene::entryId(StandingsWorld::FUTSAL, Scene::CEAT), EntryStatus::Competing, 2, null),
+        new ResultEntryData($bc + StandingsWorld::SECOND_ENTRY, EntryStatus::Competing, 3, null),
+    ]);
+    resolve(RecomputeStandingsAction::class)->execute(ActorData::system(), $world->editionId);
+    actingAs(Users::with(Role::Tabulator));
+
+    $board = resolve(ConsolidationBoard::class)->of($world->editionId, StandingView::Official);
+
+    expect($board['rows']['event_'.StandingsWorld::FUTSAL]['team_'.Scene::BC])->toBe('1st, 10.0; 3rd, 6.0');
 });

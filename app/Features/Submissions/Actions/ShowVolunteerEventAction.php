@@ -10,6 +10,7 @@ use App\Features\Events\Support\SessionRules;
 use App\Features\Scoring\Contracts\RoundCatalog;
 use App\Features\Scoring\DTOs\RoundData;
 use App\Features\Scoring\Enums\RoundKind;
+use App\Features\Scoring\Support\DecidingMatch;
 use App\Features\Scoring\Support\RoundSides;
 use App\Features\Scoring\Support\SkippedRounds;
 use App\Features\Submissions\DTOs\VolunteerEventDetailData;
@@ -67,6 +68,10 @@ final readonly class ShowVolunteerEventAction
             isWholeEvent: $scopes->wholeEvent,
             sides: $this->sides->resolve($rounds),
             venueNames: $this->schedule->venueOptions(),
+            decidingRoundIds: array_values(array_map(
+                static fn (RoundData $round): int => $round->id,
+                array_filter($rounds, static fn (RoundData $round): bool => DecidingMatch::is($round, $eventRounds)),
+            )),
         );
     }
 }
