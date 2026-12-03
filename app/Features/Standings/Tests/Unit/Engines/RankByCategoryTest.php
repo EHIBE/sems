@@ -8,8 +8,11 @@ use App\Features\Standings\DTOs\ComputeStandingsInput;
 use App\Features\Standings\DTOs\ComputeStandingsResult;
 use App\Features\Standings\DTOs\DeductionInput;
 use App\Features\Standings\DTOs\StandingRowData;
+use App\Features\Standings\DTOs\StandingsData;
 use App\Features\Standings\DTOs\StandingTeamInput;
+use App\Features\Standings\Enums\StandingView;
 use App\Features\Standings\Tests\Support\Scene;
+use Carbon\CarbonImmutable;
 
 /**
  * @return array<int, StandingTeamInput>
@@ -39,6 +42,14 @@ function categoryViewStandings(bool $isPercentage = false): ComputeStandingsResu
         [new DeductionInput(1, null, Scene::CEAT, 20, 1, '2026-11-20'), new DeductionInput(2, 3, Scene::BC, 10)],
         [new AdditionInput(1, Scene::CEAS, null, '2026-11-20', 500)],
     ));
+}
+
+/**
+ * @param  array<int, StandingRowData>  $rows
+ */
+function categoryViewData(array $rows): StandingsData
+{
+    return new StandingsData(1, StandingView::Released, CarbonImmutable::parse('2026-12-14 08:00:00', 'UTC'), str_repeat('a', 64), $rows, []);
 }
 
 /**
@@ -112,7 +123,7 @@ it('ranks every team on zero in a category with no counted event and lists only 
         'CEAS' => ['rank' => 1, 'points' => 0, 'tied' => true],
         'CEAT' => ['rank' => 1, 'points' => 0, 'tied' => true],
     ])
-        ->and((new RankByCategory)->countedCategories($rows))->toBe([1, 2])
-        ->and((new RankByCategory)->countedCategories([]))->toBe([])
+        ->and(categoryViewData($rows)->countedCategoryIds())->toBe([1, 2])
+        ->and(categoryViewData([])->countedCategoryIds())->toBe([])
         ->and((new RankByCategory)->execute([], 1))->toBe([]);
 });

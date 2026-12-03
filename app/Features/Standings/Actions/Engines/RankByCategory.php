@@ -29,25 +29,6 @@ final readonly class RankByCategory
     }
 
     /**
-     * @param  array<int, StandingRowData>  $rows
-     * @return list<int> Ids of the categories with at least one counted event, lowest first
-     */
-    public function countedCategories(array $rows): array
-    {
-        $ids = [];
-
-        foreach ($rows as $row) {
-            foreach ($row->lines as $line) {
-                $ids[$line->categoryId] = $line->categoryId;
-            }
-        }
-
-        sort($ids);
-
-        return $ids;
-    }
-
-    /**
      * @return array{int, int, int, int}
      */
     private static function standing(StandingRowData $row): array

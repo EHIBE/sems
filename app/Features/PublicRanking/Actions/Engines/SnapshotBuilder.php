@@ -189,7 +189,7 @@ final readonly class SnapshotBuilder
      */
     private function categories(SnapshotInput $input): array
     {
-        $counted = array_flip($this->byCategory->countedCategories($input->standings->rows));
+        $counted = array_flip($input->standings->countedCategoryIds());
         $shown = array_values(array_filter($input->categories, static fn (CategoryData $category): bool => isset($counted[$category->id])));
 
         if ($shown === []) {

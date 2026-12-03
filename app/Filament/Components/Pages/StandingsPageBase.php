@@ -307,7 +307,7 @@ abstract class StandingsPageBase extends Page implements HasTable
      */
     private function categoryOptions(): array
     {
-        $counted = array_flip($this->byCategory->countedCategories($this->selectedStandings()->rows ?? []));
+        $counted = array_flip($this->selectedStandings()?->countedCategoryIds() ?? []);
 
         return array_map(
             static fn (CategoryData $category): string => $category->name,

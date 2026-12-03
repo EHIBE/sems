@@ -33,4 +33,22 @@ final readonly class StandingsData
     {
         return $this->method->isPercentage();
     }
+
+    /**
+     * @return list<int> Ids of the categories with at least one counted event, lowest first
+     */
+    public function countedCategoryIds(): array
+    {
+        $ids = [];
+
+        foreach ($this->rows as $row) {
+            foreach ($row->lines as $line) {
+                $ids[$line->categoryId] = $line->categoryId;
+            }
+        }
+
+        sort($ids);
+
+        return $ids;
+    }
 }
