@@ -3159,3 +3159,18 @@ html[data-theme='dark']:has(.pub-root),
         transform: translateY(0.75rem);
     }
 }
+
+.pub-categories {
+    flex-wrap: wrap;
+    max-width: 100%;
+    margin-block-end: 1rem;
+}
+
+.pub-category-note {
+    max-width: 60ch;
+    margin: 0 0 1rem;
+    color: var(--pub-ink-muted);
+    font-size: 1rem;
+    line-height: 1.4;
+    text-wrap: pretty;
+}

@@ -7,6 +7,11 @@ import {
     ref,
     watch,
 } from 'vue';
+import {
+    categoryFromSearch,
+    categoryStandings,
+    searchWithCategory,
+} from '@/components/public/categoryView';
 import Leaderboard from '@/components/public/Leaderboard.vue';
 import LeaderboardSkeleton from '@/components/public/LeaderboardSkeleton.vue';
 import '@/components/public/public-theme.css';
@@ -71,6 +76,7 @@ const tv = ref(props.tv ?? false);
 const awake = ref(false);
 const movement = ref<Record<string, number>>({});
 const racing = ref(false);
+const search = ref('');
 let ticker: ReturnType<typeof setInterval> | null = null;
 let sleeper: ReturnType<typeof setTimeout> | null = null;
 let finisher: ReturnType<typeof setTimeout> | null = null;
@@ -100,7 +106,25 @@ const isDark = theme.isDark;
 const showStandings = computed(
     () => !tv.value || slide.value.kind === 'standings',
 );
-const hasRace = computed(() => (snapshot.value?.history.length ?? 0) >= 2);
+const categories = computed(() =>
+    tv.value ? [] : (snapshot.value?.categories ?? []),
+);
+const activeCategory = computed(() =>
+    categoryFromSearch(search.value, categories.value),
+);
+const categoryRows = computed(() =>
+    snapshot.value === null
+        ? null
+        : categoryStandings(snapshot.value, activeCategory.value),
+);
+const shownRows = computed(
+    () => categoryRows.value ?? snapshot.value?.standings ?? [],
+);
+const hasRace = computed(
+    () =>
+        activeCategory.value === null &&
+        (snapshot.value?.history.length ?? 0) >= 2,
+);
 const links = computed(() =>
     NAV_LINKS.filter(
         (link) =>
@@ -170,8 +194,11 @@ const liveLabel = computed(() => {
 const scoringMethod = computed(
     () => snapshot.value?.scoring_method ?? 'accumulated',
 );
+const shownMethod = computed(() =>
+    categoryRows.value === null ? scoringMethod.value : 'accumulated',
+);
 const raceLine = computed(() =>
-    raceSummary(snapshot.value?.standings ?? [], scoringMethod.value),
+    raceSummary(shownRows.value, shownMethod.value),
 );
 const teams = computed(() => {
     const byCode: Record<string, Team> = {};
@@ -215,6 +242,19 @@ function startRace(): void {
     finisher = setTimeout(() => {
         racing.value = false;
     }, RACE_MS);
+}
+
+function selectCategory(name: string | null): void {
+    search.value = searchWithCategory(search.value, name);
+
+    try {
+        const url = new URL(window.location.href);
+
+        url.search = search.value;
+        window.history.replaceState(window.history.state, '', url);
+    } catch {
+        return;
+    }
 }
 
 function tick(): void {
@@ -272,6 +312,8 @@ onMounted(() => {
     tick();
 
     try {
+        search.value = window.location.search;
+
         if (new URLSearchParams(window.location.search).get('tv') === '1') {
             tv.value = true;
         }
@@ -442,12 +484,54 @@ onBeforeUnmount(() => {
                                     :curtain="snapshot.curtain"
                                     :now-ms="nowMs"
                                 />
+                                <div
+                                    v-if="categories.length > 0"
+                                    class="pub-race-modes pub-categories"
+                                    role="group"
+                                    aria-label="Rank the teams by category"
+                                    data-categories
+                                >
+                                    <button
+                                        type="button"
+                                        class="pub-race-mode"
+                                        :aria-pressed="activeCategory === null"
+                                        @click="selectCategory(null)"
+                                    >
+                                        All categories
+                                    </button>
+                                    <button
+                                        v-for="category in categories"
+                                        :key="category.name"
+                                        type="button"
+                                        class="pub-race-mode"
+                                        :aria-pressed="
+                                            activeCategory === category.name
+                                        "
+                                        @click="selectCategory(category.name)"
+                                    >
+                                        {{ category.name }}
+                                    </button>
+                                </div>
+                                <p
+                                    v-if="activeCategory !== null"
+                                    class="pub-category-note"
+                                    data-category-note
+                                >
+                                    Ranked by released
+                                    {{ activeCategory }} points only, after
+                                    deductions. Special awards and daily
+                                    rankings are not counted here.
+                                </p>
                                 <Leaderboard
-                                    v-if="snapshot.standings.length > 0"
-                                    :rows="snapshot.standings"
-                                    :movement="movement"
+                                    v-if="shownRows.length > 0"
+                                    :key="activeCategory ?? 'all'"
+                                    :rows="shownRows"
+                                    :movement="
+                                        categoryRows === null ? movement : {}
+                                    "
                                     :race="racing"
-                                    :method="scoringMethod"
+                                    :method="shownMethod"
+                                    :brief="categoryRows !== null"
                                 />
                                 <p
                                     v-else-if="snapshot.curtain === null"
