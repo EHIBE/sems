@@ -118,7 +118,7 @@ describe('AppShell', () => {
         );
     });
 
-    it('turns the bottom navigation into a left rail beside a 72rem page from 768 px', async () => {
+    it('turns the bottom navigation into a left rail from 768 px and fills the width from 1024 px', async () => {
         const { html } = await render(
             AppShell,
             { title: 'Today', navLabel: 'Main' },
@@ -137,10 +137,12 @@ describe('AppShell', () => {
         expect(main).toContain('max-w-3xl');
         expect(main).toContain('md:col-start-3');
         expect(main).toContain('lg:px-10');
-        expect(html).toContain('lg:max-w-6xl');
+        expect(html).not.toContain('lg:max-w-6xl');
         expect(html).toContain(
             'md:grid-cols-[minmax(0,1fr)_15rem_minmax(0,57rem)_minmax(0,1fr)]',
         );
+        expect(html).toContain('lg:grid-cols-[0_15rem_minmax(0,1fr)_0]');
+        expect(html).toContain('lg:max-w-none');
         expect(
             classesOf(
                 elementWith(html, 'section', 'aria-label', 'Notifications'),

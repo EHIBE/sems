@@ -39,7 +39,7 @@ function focusMain(): void {
             cn(
                 'bg-page text-fg flex min-h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]',
                 $slots.nav &&
-                    'md:grid md:grid-cols-[minmax(0,1fr)_15rem_minmax(0,57rem)_minmax(0,1fr)] md:grid-rows-[auto_1fr]',
+                    'md:grid md:grid-cols-[minmax(0,1fr)_15rem_minmax(0,57rem)_minmax(0,1fr)] md:grid-rows-[auto_1fr] lg:grid-cols-[0_15rem_minmax(0,1fr)_0]',
                 props.class,
             )
         "
@@ -56,7 +56,8 @@ function focusMain(): void {
                 class="bg-infield text-infield-ink border-infield-deep [&_:focus-visible]:outline-infield-ink border-b pt-[env(safe-area-inset-top)]"
             >
                 <div
-                    class="mx-auto flex min-h-14 w-full max-w-3xl items-center gap-2 px-4 md:px-6 lg:max-w-6xl lg:px-10"
+                    class="mx-auto flex min-h-14 w-full max-w-3xl items-center gap-2 px-4 md:px-6 lg:px-10"
+                    :class="$slots.nav ? 'lg:max-w-none' : 'lg:max-w-6xl'"
                 >
                     <slot name="leading" />
                     <slot v-if="brand || $slots.brand" name="brand">
