@@ -53,6 +53,7 @@ final class EditJudgingSetup extends EditRecord
             'scale_min' => $scale === null ? '0' : FixedPoint::toText($scale->minThousandths, FixedPoint::THOUSANDTHS),
             'scale_max' => $scale === null ? null : FixedPoint::toText($scale->maxThousandths, FixedPoint::THOUSANDTHS),
             'scale_step' => $scale === null ? null : FixedPoint::toText($scale->stepThousandths, FixedPoint::THOUSANDTHS),
+            'score_out_of_weight' => $setup->score_out_of_weight,
             'criteria' => $criteria,
         ];
     }

@@ -11,6 +11,7 @@ use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
@@ -38,6 +39,12 @@ trait JudgingSetupFormTrait
                         ->disableOptionWhen(static fn (string $value): bool => $value !== JudgeMethod::Unset->value && ! (JudgeMethod::tryFrom($value)?->isImplemented() ?? false))
                         ->helperText('The average and the rank sum methods are available. A rank sum tie goes to the higher total, then stays tied for COA. Every judged event shows "Method: not set" until '.BrandingLabel::organizer().' picks one.')
                         ->columnSpan(['default' => 1, 'md' => 2]),
+                    Toggle::make('score_out_of_weight')
+                        ->label('Score out of the weight')
+                        ->live()
+                        ->default(false)
+                        ->helperText('On: each criterion is scored from 0 up to its weight, so a 40 percent criterion is scored out of 40, and the total is the sum. Off: every criterion uses the maximum below.')
+                        ->columnSpan(['default' => 1, 'md' => 2]),
                     TextInput::make('scale_min')
                         ->label('Minimum')
                         ->required()
@@ -55,6 +62,7 @@ trait JudgingSetupFormTrait
                         ->step(0.001)
                         ->suffix('points')
                         ->placeholder('For example 10')
+                        ->hidden(static fn (Get $get): bool => $get('score_out_of_weight') === true)
                         ->helperText('The highest score a judge can give.'),
                     TextInput::make('scale_step')
                         ->label('Score increment')
@@ -68,7 +76,7 @@ trait JudgingSetupFormTrait
                         ->columnSpan(['default' => 1, 'md' => 2]),
                 ]),
             Section::make('Criteria')
-                ->description('Weights must total 100. Once a judge has saved a score, the scale and the criteria are frozen.')
+                ->description('Weights must total 100. Scored out of the weight, each weight must be a multiple of the score increment. Once a judge has saved a score, the scale and the criteria are frozen.')
                 ->icon(Heroicon::OutlinedListBullet)
                 ->schema([
                     Repeater::make('criteria')
