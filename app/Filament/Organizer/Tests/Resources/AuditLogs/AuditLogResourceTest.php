@@ -45,6 +45,8 @@ function organizerAuditScene(): array
             organizerAuditRow(AuditSubject::Event, $current),
             organizerAuditRow(AuditSubject::Slide, $current),
             organizerAuditRow(AuditSubject::StandingsCurtain, $current),
+            organizerAuditRow(AuditSubject::Team, null, AuditAction::DirectoryUpdated),
+            organizerAuditRow(AuditSubject::Slide, null, AuditAction::SlideshowUpdated),
         ],
         'hidden' => [
             organizerAuditRow(AuditSubject::Event, $older),
@@ -52,11 +54,13 @@ function organizerAuditScene(): array
             organizerAuditRow(AuditSubject::User, $current),
             organizerAuditRow(AuditSubject::Release, $current),
             organizerAuditRow(AuditSubject::Event, null),
+            organizerAuditRow(AuditSubject::Team, $older, AuditAction::DirectoryUpdated),
+            organizerAuditRow(AuditSubject::Setting, null, AuditAction::SettingsUpdated),
         ],
     ];
 }
 
-it('shows the SSG officer only the current edition rows of the allowed subjects', function (): void {
+it('shows the SSG officer the current edition rows and the shared directory and slide rows of the allowed subjects', function (): void {
     $scene = organizerAuditScene();
     actingAs(Users::with(Role::Organizer));
 
@@ -65,7 +69,7 @@ it('shows the SSG officer only the current edition rows of the allowed subjects'
     Livewire::test(ListAuditLogEntries::class)
         ->assertCanSeeTableRecords($scene['shown'])
         ->assertCanNotSeeTableRecords($scene['hidden'])
-        ->assertCountTableRecords(3);
+        ->assertCountTableRecords(5);
 });
 
 it('leaves out the request details, the edition filter and the export', function (): void {

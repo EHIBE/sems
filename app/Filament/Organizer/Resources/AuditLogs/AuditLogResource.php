@@ -35,7 +35,12 @@ final class AuditLogResource extends AuditLogResourceBase
      */
     public static function getEloquentQuery(): Builder
     {
-        return EditionScope::apply(parent::getEloquentQuery())->whereIn('subject_type', AuditLogEntryPolicy::SCOPED_SUBJECTS);
+        $editionId = EditionScope::current()?->id;
+
+        return parent::getEloquentQuery()->where(static function (Builder $query) use ($editionId): void {
+            $query->where(static fn (Builder $inEdition): Builder => $inEdition->where('edition_id', $editionId ?? 0)->whereIn('subject_type', AuditLogEntryPolicy::SCOPED_SUBJECTS))
+                ->orWhere(static fn (Builder $shared): Builder => $shared->whereNull('edition_id')->whereIn('subject_type', AuditLogEntryPolicy::SHARED_SUBJECTS));
+        });
     }
 
     public static function table(Table $table): Table

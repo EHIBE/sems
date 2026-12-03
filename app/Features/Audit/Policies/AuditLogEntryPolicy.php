@@ -31,6 +31,16 @@ final class AuditLogEntryPolicy
         AuditSubject::Venue,
     ];
 
+    /**
+     * The scoped subjects shared by every edition, whose audit rows carry no edition.
+     */
+    public const array SHARED_SUBJECTS = [
+        AuditSubject::Slide,
+        AuditSubject::Team,
+        AuditSubject::Category,
+        AuditSubject::Venue,
+    ];
+
     public function viewAny(Actor $user): bool
     {
         return $user->toActorData()->hasRole(Role::Tabulator, Role::Admin);
