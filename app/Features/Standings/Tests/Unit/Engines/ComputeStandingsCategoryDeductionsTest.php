@@ -52,6 +52,13 @@ it('takes a category deduction from the team total and never from a line, place 
         ->and($after->events)->toEqual($before->events);
 });
 
+it('takes no category deduction in a view that counts no event of that category', function (): void {
+    $result = Scene::engine()->execute(cultureInput([categoryDeduction(1, Scene::BC, 3, 50)]));
+
+    expect(Scene::totals($result))->toMatchArray(['BC' => 180, 'CEAT' => 180])
+        ->and(Scene::row($result, 'BC')->categoryDeductionsByDay)->toBe([]);
+});
+
 it('counts a category deduction in the category points tie-break', function (): void {
     $rules = Scene::rules(TieRuleType::TotalPoints, [TieRuleType::CategoryPoints, 1]);
     $result = Scene::engine()->execute(cultureInput([categoryDeduction(1, Scene::BC, 1, 30), categoryDeduction(2, Scene::CEAT, 2, 30)], $rules));

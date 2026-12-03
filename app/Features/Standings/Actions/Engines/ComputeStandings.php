@@ -41,7 +41,7 @@ final readonly class ComputeStandings
         foreach ($input->deductions as $deduction) {
             $tally = $tallies[$deduction->teamId] ?? null;
 
-            if ($deduction->categoryId !== null && $deduction->occurredOn !== null) {
+            if ($deduction->categoryId !== null) {
                 $tally?->deductCategory($deduction->categoryId, $deduction->occurredOn, $deduction->pointsTenths);
             } elseif ($deduction->eventId !== null) {
                 $tally?->deduct($deduction->eventId, $deduction->pointsTenths);
