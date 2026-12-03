@@ -184,6 +184,32 @@ describe('the judge schemas', () => {
         ]);
     });
 
+    it('keeps the maximum of a criterion scored out of its weight and leaves it out otherwise', () => {
+        const parsed = judgeRoundSchema.parse(
+            judgeRoundJson({
+                criteria: [
+                    { id: 1, name: 'Technique', weight: 40, maximum: 40 },
+                    {
+                        id: 2,
+                        name: 'Stage presence',
+                        weight: 60,
+                        maximum: '60.000',
+                    },
+                ],
+                scale: { min: 0, max: 100, step: 0.5 },
+            }),
+        );
+
+        expect(parsed.criteria.map((criterion) => criterion.maximum)).toEqual([
+            40, 60,
+        ]);
+        expect(
+            judgeRoundSchema
+                .parse(judgeRoundJson())
+                .criteria.map((criterion) => criterion.maximum),
+        ).toEqual([undefined, undefined, undefined]);
+    });
+
     it('reads decimals sent as strings', () => {
         const parsed = judgeRoundSchema.parse(
             judgeRoundJson({

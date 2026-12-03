@@ -169,6 +169,7 @@ export const judgeCriterionSchema = z.object({
     id: idSchema,
     name: z.string(),
     weight: decimalSchema,
+    maximum: decimalSchema.optional(),
 });
 
 export const judgeScaleSchema = z.object({
