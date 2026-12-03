@@ -109,12 +109,22 @@ final readonly class StandingsSnapshotCodec
             'score_hundredths' => $row->scoreHundredths,
             'category_scores' => array_map($this->encodeCategoryScore(...), $row->categoryScores),
             'additions_tenths' => $row->additionsTenths,
-            'additions_by_day' => array_map(
-                static fn (string $day, int $tenths): array => ['day' => $day, 'points_tenths' => $tenths],
-                array_keys($row->additionsByDay),
-                array_values($row->additionsByDay),
-            ),
+            'additions_by_day' => $this->encodeByDay($row->additionsByDay),
+            ...($row->categoryDeductionsByDay === [] ? [] : ['category_deductions_by_day' => $this->encodeByDay($row->categoryDeductionsByDay)]),
         ];
+    }
+
+    /**
+     * @param  array<string, int>  $byDay
+     * @return list<array{day: string, points_tenths: int}>
+     */
+    private function encodeByDay(array $byDay): array
+    {
+        return array_map(
+            static fn (string $day, int $tenths): array => ['day' => $day, 'points_tenths' => $tenths],
+            array_map(strval(...), array_keys($byDay)),
+            array_values($byDay),
+        );
     }
 
     /**
@@ -201,18 +211,19 @@ final readonly class StandingsSnapshotCodec
             scoreHundredths: $scored ? $row->nullableInt('score_hundredths') : null,
             categoryScores: $scored ? array_map($this->decodeCategoryScore(...), $row->items('category_scores')) : [],
             additionsTenths: $row->intOr('additions_tenths', 0),
-            additionsByDay: $this->decodeAdditionsByDay($row),
+            additionsByDay: $this->decodeByDay($row, 'additions_by_day'),
+            categoryDeductionsByDay: $this->decodeByDay($row, 'category_deductions_by_day'),
         );
     }
 
     /**
      * @return array<string, int>
      */
-    private function decodeAdditionsByDay(SnapshotReader $row): array
+    private function decodeByDay(SnapshotReader $row, string $key): array
     {
         $byDay = [];
 
-        foreach ($row->itemsOr('additions_by_day') as $day) {
+        foreach ($row->itemsOr($key) as $day) {
             $byDay[$day->string('day')] = $day->int('points_tenths');
         }
 
