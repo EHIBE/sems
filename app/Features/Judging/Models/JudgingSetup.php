@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property numeric|null $scale_min
  * @property numeric|null $scale_max
  * @property numeric|null $scale_step
+ * @property bool $score_out_of_weight
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Collection<int, JudgeAssignment> $assignments
