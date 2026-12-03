@@ -20,6 +20,7 @@ enum SettingKey: string
     case FlagMaintenanceBanner = 'flags.maintenance_banner';
     case FlagFrequentBackups = 'flags.backup.frequent';
     case PrivacyNotice = 'privacy.notice';
+    case PublicCategoryFilter = 'public.category_filter';
     case MaintenanceBannerText = 'maintenance.banner_text';
     case TelegramChatOrganizer = 'telegram.chat.organizer';
     case TelegramChatTabulator = 'telegram.chat.tabulator';
@@ -171,7 +172,8 @@ enum SettingKey: string
             self::FlagTelegramNotifications,
             self::FlagRehearsalVisible,
             self::FlagMaintenanceBanner,
-            self::FlagFrequentBackups => SettingType::Boolean,
+            self::FlagFrequentBackups,
+            self::PublicCategoryFilter => SettingType::Boolean,
             default => SettingType::String,
         };
     }
@@ -197,7 +199,8 @@ enum SettingKey: string
             self::FlagRehearsalVisible => true,
             self::FlagTelegramNotifications,
             self::FlagMaintenanceBanner,
-            self::FlagFrequentBackups => false,
+            self::FlagFrequentBackups,
+            self::PublicCategoryFilter => false,
             default => '',
         };
     }
@@ -236,6 +239,7 @@ enum SettingKey: string
             self::FlagFrequentBackups => 'Backup every 15 minutes',
             self::FlagTelegramNotifications => 'Telegram notifications',
             self::PrivacyNotice => 'Privacy notice',
+            self::PublicCategoryFilter => 'Show the category filter on the public page',
             self::TelegramChatOrganizer => 'Organizer group chat id',
             self::TelegramChatTabulator => 'Tabulator group chat id',
             self::TelegramChatPublication => 'Publication group chat id',
