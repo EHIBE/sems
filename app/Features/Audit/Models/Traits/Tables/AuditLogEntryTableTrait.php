@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Audit\Models\Traits\Tables;
 
 use App\Features\Audit\Models\AuditLogEntry;
+use App\Features\Audit\Policies\AuditLogEntryPolicy;
 use App\Filament\Components\Labels\AuditLogLabels;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditSubject;
@@ -31,7 +32,7 @@ trait AuditLogEntryTableTrait
     /**
      * @return array<int, TextColumn>
      */
-    public static function getTableSchema(): array
+    public static function getTableSchema(bool $isScoped = false): array
     {
         $timezone = config()->string('sems.display_timezone');
 
@@ -85,26 +86,26 @@ trait AuditLogEntryTableTrait
                 ->wrap()
                 ->toggleable()
                 ->visibleFrom('md'),
-            TextColumn::make('ip')
+            ...($isScoped ? [] : [TextColumn::make('ip')
                 ->label('IP address')
                 ->icon(Heroicon::OutlinedGlobeAlt)
                 ->placeholder('-')
                 ->toggleable()
-                ->visibleFrom('md'),
+                ->visibleFrom('md')]),
         ];
     }
 
     /**
      * @return array<int, BaseFilter>
      */
-    public static function getFilters(): array
+    public static function getFilters(bool $isScoped = false): array
     {
         return [
             self::dateRangeFilter(),
             self::actionFilter(),
             self::actorKindFilter(),
-            self::subjectTypeFilter(),
-            self::editionFilter(),
+            self::subjectTypeFilter($isScoped ? AuditLogEntryPolicy::SCOPED_SUBJECTS : AuditSubject::cases()),
+            ...($isScoped ? [] : [self::editionFilter()]),
             self::subjectIdFilter(),
         ];
     }
@@ -148,12 +149,15 @@ trait AuditLogEntryTableTrait
             ->options(self::enumOptions(ActorKind::cases()));
     }
 
-    private static function subjectTypeFilter(): SelectFilter
+    /**
+     * @param  array<int, AuditSubject>  $subjects
+     */
+    private static function subjectTypeFilter(array $subjects): SelectFilter
     {
         return SelectFilter::make('subject_type')
             ->label('Subject type')
             ->placeholder('All subject types')
-            ->options(self::enumOptions(AuditSubject::cases()));
+            ->options(self::enumOptions($subjects));
     }
 
     private static function editionFilter(): SelectFilter

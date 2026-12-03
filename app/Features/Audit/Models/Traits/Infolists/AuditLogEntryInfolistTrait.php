@@ -17,7 +17,7 @@ trait AuditLogEntryInfolistTrait
     /**
      * @return array<int, Section|Grid>
      */
-    public static function getInfolist(): array
+    public static function getInfolist(bool $isScoped = false): array
     {
         $timezone = config()->string('sems.display_timezone');
 
@@ -65,7 +65,7 @@ trait AuditLogEntryInfolistTrait
                         ->state(fn (AuditLogEntry $record): ?string => AuditLogLabels::edition($record))
                         ->placeholder('-'),
                 ]),
-            Section::make('Request')
+            ...($isScoped ? [] : [Section::make('Request')
                 ->icon(Heroicon::OutlinedGlobeAlt)
                 ->description('Where the request came from.')
                 ->columns(3)
@@ -78,7 +78,7 @@ trait AuditLogEntryInfolistTrait
                         ->label('User agent')
                         ->placeholder('-')
                         ->columnSpan(2),
-                ]),
+                ])]),
             Grid::make(2)->schema([
                 Section::make('Before')
                     ->icon(Heroicon::OutlinedArrowUturnLeft)
