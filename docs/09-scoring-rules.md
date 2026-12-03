@@ -4,10 +4,10 @@
 |---|---|
 | Topic | How results become points and standings, deterministically |
 | Answers | How a rank becomes points. What ties, forfeits and rounds do. How standings and tie-breaks work. How corrections propagate. What the pure engines take and return |
-| Owns IDs | Worked examples `EX-A` to `EX-L`. Requirements are `FR-SCR-*` in [02-functional-requirements.md](02-functional-requirements.md) |
+| Owns IDs | Worked examples `EX-A` to `EX-M`. Requirements are `FR-SCR-*` in [02-functional-requirements.md](02-functional-requirements.md) |
 | Decisions | D9 to D14, D28, D29, D51, D79 to D83, D89 to D91, D133, D135, D136, D148 to D154, D174 to D176, D183 to D190, D192 to D200, D201, D204 to D208 in [26-decisions.md](26-decisions.md) |
 | Related | [10-judging-rules.md](10-judging-rules.md), [11-verification-and-audit.md](11-verification-and-audit.md), [07-data-model.md](07-data-model.md), [14-public-ranking.md](14-public-ranking.md) |
-| Status | **No point values are defined** (D13, OI-07). Numbers below are illustrative. Category deductions, additions for every team and EX-L added 2026-12-03 (SEMS-79, D204 to D208). The Grand Final Reset setting, Round robin and final, the league tie decision, period scores, one place per college and EX-K added 2026-12-03 (SEMS-78, D192 to D200). Segment deductions, the crown tiebreaker, the Quiz Bowl clincher, award places, awards of the whole edition, Best in awards and EX-J added 2026-12-02 (SEMS-77, D183 to D190). Day points added 2026-12-01 (SEMS-73, D174 to D176). Checked against the engines 2026-11-02, recalculation triggers 2026-11-03 (SEMS-19), the `squad_name` trigger field 2026-11-09 (SEMS-33), deductions and adjusted points 2026-11-15 (SEMS-51, D79 to D83), additions 2026-11-18 (SEMS-52, D89 to D91), match rounds and sides 2026-11-28 (SEMS-67, D133, D135, D136), competition formats, generated brackets, placings and the league table 2026-11-30 (SEMS-70, D148 to D154). The percentage method and its formula are ASSUMED (A17 to A20, OI-99). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19), R (SEMS-33), AP (SEMS-70), AT (SEMS-77) and AU (SEMS-78) |
+| Status | **No point values are defined** (D13, OI-07). Numbers below are illustrative. Category views and EX-M added 2026-12-03 (SEMS-80, D211). Category deductions, additions for every team and EX-L added 2026-12-03 (SEMS-79, D204 to D208). The Grand Final Reset setting, Round robin and final, the league tie decision, period scores, one place per college and EX-K added 2026-12-03 (SEMS-78, D192 to D200). Segment deductions, the crown tiebreaker, the Quiz Bowl clincher, award places, awards of the whole edition, Best in awards and EX-J added 2026-12-02 (SEMS-77, D183 to D190). Day points added 2026-12-01 (SEMS-73, D174 to D176). Checked against the engines 2026-11-02, recalculation triggers 2026-11-03 (SEMS-19), the `squad_name` trigger field 2026-11-09 (SEMS-33), deductions and adjusted points 2026-11-15 (SEMS-51, D79 to D83), additions 2026-11-18 (SEMS-52, D89 to D91), match rounds and sides 2026-11-28 (SEMS-67, D133, D135, D136), competition formats, generated brackets, placings and the league table 2026-11-30 (SEMS-70, D148 to D154). The percentage method and its formula are ASSUMED (A17 to A20, OI-99). History in [30-change-log.md](30-change-log.md) sections L, M (SEMS-17), N (SEMS-18), O (SEMS-19), R (SEMS-33), AP (SEMS-70), AT (SEMS-77) and AU (SEMS-78) |
 
 ## Concepts
 
@@ -645,3 +645,21 @@ An approved SSG report takes 50 points off BC's Socio-Cultural total, and COA re
 | BC | 180 | 50 | 500 | 630 |
 
 CEAT leads. BC's event lines stay 100 and 80 and BC keeps its gold: a category deduction never touches a line, a place or a medal.
+
+**EX-M. A category view with a tie, an event deduction, a category deduction and an addition** (SEMS-80, D211, `RankByCategoryTest`)
+
+Points are 10 for 1st, 8 for 2nd and 6 for 3rd.
+
+| Event | Category | 1st | 2nd | 3rd |
+|---|---|---|---|---|
+| Sports 1 | Sports | BC | CEAT | CEAS |
+| Sports 2 | Sports | CEAT | CEAS | BC |
+| Academic 1 | Academic | CEAS | BC | CEAT |
+
+An approved SSG report takes 2.0 points off CEAT's Sports total, COA takes 1.0 point off BC in Academic 1, and COA records an addition of 50.0 points for CEAS.
+
+Sports view: CEAT 8 + 10 - 2.0 = 16.0, BC 10 + 6 = 16.0, CEAS 6 + 8 = 14.0. CEAT and BC have one gold each; CEAT has one silver and BC none, so CEAT ranks 1st and BC 2nd, neither tied. CEAS is 3rd.
+
+Academic view: CEAS 10.0, BC 8 - 1.0 = 7.0, CEAT 6.0. The addition is left out of every category view.
+
+Overall: CEAS 6 + 8 + 10 + 50 = 74.0, BC 10 + 6 + 8 - 1.0 = 23.0, CEAT 8 + 10 + 6 - 2.0 = 22.0. The same category points apply in a percentage edition. Teams level on points and on gold, silver and bronze share a rank and the next rank is skipped (1, 1, 3).
