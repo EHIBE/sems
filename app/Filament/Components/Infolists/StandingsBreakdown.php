@@ -19,6 +19,7 @@ use Filament\Schemas\Components\Text;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Enums\TextSize;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Str;
 
 final class StandingsBreakdown
 {
@@ -27,7 +28,7 @@ final class StandingsBreakdown
      */
     public static function components(?StandingRowData $row): array
     {
-        if (! $row instanceof StandingRowData || ($row->lines === [] && $row->additionsByDay === [])) {
+        if (! $row instanceof StandingRowData || ($row->lines === [] && $row->additionsByDay === [] && $row->categoryDeductionsByDay === [])) {
             return [Text::make('No counted results for this team yet.')];
         }
 
@@ -42,7 +43,11 @@ final class StandingsBreakdown
         }
 
         if ($row->additionsByDay !== []) {
-            $components[] = self::additions($row);
+            $components[] = self::byDay('Additions', 'Added to the total only', Heroicon::OutlinedPlusCircle, '+', 'success', $row->additionsByDay);
+        }
+
+        if ($row->categoryDeductionsByDay !== []) {
+            $components[] = self::byDay('Category deductions', 'Taken from a category total and the team total only', Heroicon::OutlinedMinusCircle, '-', 'danger', $row->categoryDeductionsByDay);
         }
 
         return $components;
@@ -180,25 +185,28 @@ final class StandingsBreakdown
             ]);
     }
 
-    private static function additions(StandingRowData $row): Section
+    /**
+     * @param  array<string, int>  $tenthsByDay
+     */
+    private static function byDay(string $heading, string $description, Heroicon $icon, string $sign, string $color, array $tenthsByDay): Section
     {
         $items = [];
 
-        foreach ($row->additionsByDay as $day => $tenths) {
-            $items[] = ['day' => $day, 'points' => '+'.PointsText::fromTenths($tenths)];
+        foreach ($tenthsByDay as $day => $tenths) {
+            $items[] = ['day' => $day, 'points' => $sign.PointsText::fromTenths($tenths)];
         }
 
-        return Section::make('Additions')
-            ->description('Added to the total only')
-            ->icon(Heroicon::OutlinedPlusCircle)
+        return Section::make($heading)
+            ->description($description)
+            ->icon($icon)
             ->schema([
-                RepeatableEntry::make('additions')
+                RepeatableEntry::make(Str::snake($heading))
                     ->hiddenLabel()
                     ->state($items)
                     ->table([TableColumn::make('Day'), TableColumn::make('Points')])
                     ->schema([
                         TextEntry::make('day')->hiddenLabel()->weight(FontWeight::SemiBold),
-                        TextEntry::make('points')->hiddenLabel()->badge()->color('success'),
+                        TextEntry::make('points')->hiddenLabel()->badge()->color($color),
                     ]),
             ]);
     }
