@@ -22,6 +22,7 @@ use App\Features\Standings\Enums\DeliberationStatus;
 use App\Features\Standings\Enums\StandingView;
 use App\Features\Standings\Models\Addition;
 use App\Features\Standings\Models\Deduction;
+use App\Features\Standings\Models\DeductionReport;
 use App\Features\Standings\Models\Deliberation;
 use App\Features\Standings\Models\TieDecision;
 use App\Features\Submissions\Contracts\OfficialResults;
@@ -179,12 +180,19 @@ final readonly class StandingsInputLoader
      */
     private function deductions(int $editionId): array
     {
-        return Deduction::query()
+        $deductions = Deduction::query()
             ->where('edition_id', $editionId)
             ->whereNull('removed_at')
             ->orderBy('id')
-            ->get(['id', 'event_id', 'team_id', 'points_tenths'])
-            ->map(static fn (Deduction $deduction): DeductionInput => $deduction->toInput())
+            ->get(['id', 'event_id', 'category_id', 'team_id', 'points_tenths', 'deduction_report_id', 'created_at']);
+
+        $reportIds = $deductions->whereNotNull('category_id')->pluck('deduction_report_id')->filter()->values()->all();
+        $occurredAt = $reportIds === [] ? [] : DeductionReport::query()->whereIn('id', $reportIds)->get(['id', 'occurred_at'])
+            ->mapWithKeys(static fn (DeductionReport $report): array => [$report->id => $report->occurred_at])
+            ->all();
+
+        return $deductions
+            ->map(static fn (Deduction $deduction): DeductionInput => $deduction->toInput($occurredAt[$deduction->deduction_report_id ?? 0] ?? null))
             ->all();
     }
 

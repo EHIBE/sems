@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Standings\Models;
 
 use App\Features\Standings\DTOs\DeductionInput;
+use App\Features\Standings\DTOs\DeductionReportData;
 use App\Shared\Core\Exceptions\ImmutableRecordException;
 use Carbon\CarbonImmutable;
 use Database\Factories\DeductionFactory;
@@ -17,7 +18,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $edition_id
  * @property int $deliberation_id
  * @property int|null $deduction_report_id
- * @property int $event_id
+ * @property int|null $event_id
+ * @property int|null $category_id
  * @property int $team_id
  * @property int $points_tenths
  * @property string $reason
@@ -32,7 +34,7 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @mixin \Eloquent
  */
-#[Fillable(['edition_id', 'deliberation_id', 'deduction_report_id', 'event_id', 'team_id', 'points_tenths', 'reason', 'recorded_by', 'removed_at', 'removed_by', 'removal_reason'])]
+#[Fillable(['edition_id', 'deliberation_id', 'deduction_report_id', 'event_id', 'category_id', 'team_id', 'points_tenths', 'reason', 'recorded_by', 'removed_at', 'removed_by', 'removal_reason'])]
 final class Deduction extends Model
 {
     /** @use HasFactory<DeductionFactory> */
@@ -45,9 +47,11 @@ final class Deduction extends Model
         return ! $this->removed_at instanceof CarbonImmutable;
     }
 
-    public function toInput(): DeductionInput
+    public function toInput(?CarbonImmutable $reportOccurredAt = null): DeductionInput
     {
-        return new DeductionInput($this->id, $this->event_id, $this->team_id, $this->points_tenths);
+        $occurredOn = $this->category_id === null ? null : ($reportOccurredAt ?? $this->created_at)?->setTimezone(DeductionReportData::TIMEZONE)->toDateString();
+
+        return new DeductionInput($this->id, $this->event_id, $this->team_id, $this->points_tenths, $this->category_id, $occurredOn);
     }
 
     protected static function newFactory(): DeductionFactory
@@ -78,6 +82,7 @@ final class Deduction extends Model
             'deliberation_id' => 'integer',
             'deduction_report_id' => 'integer',
             'event_id' => 'integer',
+            'category_id' => 'integer',
             'team_id' => 'integer',
             'points_tenths' => 'integer',
             'recorded_by' => 'integer',
