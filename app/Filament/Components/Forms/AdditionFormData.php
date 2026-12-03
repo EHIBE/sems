@@ -36,6 +36,8 @@ final class AdditionFormData
     public static function ranking(int $editionId, array $state): AdditionRankingData
     {
         $rows = [];
+        $samePoints = $state['same_points'] ?? null;
+        $hasSamePoints = $samePoints !== null && $samePoints !== '';
 
         foreach (is_array($state['rows'] ?? null) ? $state['rows'] : [] as $row) {
             if (! is_array($row)) {
@@ -44,8 +46,8 @@ final class AdditionFormData
 
             $rows[] = new AdditionRankingRowData(
                 teamId: FormValues::integer($row['team_id'] ?? null),
-                place: FormValues::integer($row['place'] ?? null),
-                pointsTenths: self::tenths($row['points'] ?? null),
+                place: self::optionalInteger($row['place'] ?? null),
+                pointsTenths: self::tenths($hasSamePoints ? $samePoints : $row['points'] ?? null),
             );
         }
 

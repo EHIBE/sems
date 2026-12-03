@@ -137,6 +137,23 @@ it('records a tied daily ranking for every team in one modal', function (): void
         ->toBe([Scene::BC => 3000, Scene::CEAT => 3000, Scene::CEAS => 2000, Scene::SHS => 2000]);
 });
 
+it('gives every team the same points without places and keeps a hostile title as text', function (): void {
+    $world = additionsWorld();
+    $title = '<script>alert("wow")</script>';
+
+    $page = Livewire::test(AdditionsPage::class)->mountAction('recordRanking');
+    $page->setActionData(['title' => $title, 'awarded_on' => '2026-12-14', 'same_points' => '200'])
+        ->callMountedAction()
+        ->assertHasNoActionErrors()
+        ->assertNotified('Ranking recorded')
+        ->assertSee(e($title), false)
+        ->assertDontSee($title, false);
+
+    expect(Addition::query()->where('edition_id', $world->editionId)->pluck('place')->unique()->all())->toBe([null])
+        ->and(Addition::query()->where('edition_id', $world->editionId)->pluck('points_tenths')->unique()->all())->toBe([2000])
+        ->and(Addition::query()->count())->toBe(count(Scene::teams()));
+});
+
 it('removes an addition with a reason and keeps it on record', function (): void {
     $world = additionsWorld();
     $addition = AdditionFactory::new()->forTeam($world->editionId, Scene::BC)->on('2026-12-13')->createOne();

@@ -40,6 +40,7 @@ use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Callout;
 use Filament\Schemas\Components\EmbeddedTable;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
@@ -306,7 +307,7 @@ final class AdditionsPage extends Page implements HasTable
             ->color('gray')
             ->visible(fn (): bool => $this->canChangeAdditions())
             ->modalHeading('Record a daily ranking')
-            ->modalDescription('One addition per team for the same title and day, for example War on Waste. Teams may share a place and points. Remove the row of a team that gets no points. Nothing is saved if any row is refused.')
+            ->modalDescription('One addition per team for the same title and day, for example War on Waste. Every team of the edition is listed. Teams may share a place and points, and the place is optional. Remove the row of a team that gets no points. Nothing is saved if any row is refused.')
             ->modalSubmitActionLabel('Record ranking')
             ->schema(fn (): array => [
                 TextInput::make('title')
@@ -316,16 +317,22 @@ final class AdditionsPage extends Page implements HasTable
                     ->minLength(AdditionData::MINIMUM_TITLE_LENGTH)
                     ->maxLength(AdditionData::MAXIMUM_TITLE_LENGTH),
                 $this->dayInput(),
+                $this->pointsInput('same_points')
+                    ->label('Same points for every team')
+                    ->helperText('Optional. Fill it to give every listed team these points, for example 200 for a WOW award. Leave it empty to enter points per team.')
+                    ->required(false)
+                    ->live(onBlur: true),
                 Repeater::make('rows')
                     ->label('Teams')
                     ->schema([
                         Hidden::make('team_id'),
                         TextInput::make('place')
                             ->label('Place')
-                            ->required()
+                            ->helperText('Optional.')
                             ->integer()
                             ->minValue(1),
-                        $this->pointsInput('points'),
+                        $this->pointsInput('points')
+                            ->hidden(fn (Get $get): bool => filled($get('../../same_points'))),
                     ])
                     ->columns(2)
                     ->default(fn (): array => array_map(static fn (int $teamId): array => ['team_id' => $teamId], array_keys($this->names()['teams'])))
