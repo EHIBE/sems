@@ -88,6 +88,18 @@ it('fills the form with the method, the scale and the criteria', function (): vo
         });
 });
 
+it('labels the step as the score increment on a roomier form', function (): void {
+    $scene = JudgingWorld::scene();
+    actingAs(JudgingPageUsers::with('organizer'));
+
+    Livewire::test(EditJudgingSetup::class, ['record' => $scene->setupId])
+        ->assertOk()
+        ->assertSee('Score increment')
+        ->assertSee('0.5 allows 8.5, not 8.3.')
+        ->assertDontSee('Scores are entered in multiples of the step.')
+        ->assertSeeHtml('sems-roomy-form');
+});
+
 it('saves the setup through the action and audits it', function (): void {
     $scene = JudgingWorld::scene(method: JudgeMethod::Unset);
     $organizer = JudgingPageUsers::with('organizer');
