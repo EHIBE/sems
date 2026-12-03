@@ -26,8 +26,8 @@ return new class extends Migration
     public function down(): void
     {
         if (DB::getDriverName() === 'mysql') {
-            DB::statement('alter table deduction_reports drop check deduction_reports_amount_matches_kind');
-            DB::statement('alter table deduction_reports drop check deduction_reports_kind_known');
+            DB::statement('alter table deduction_reports drop constraint deduction_reports_amount_matches_kind');
+            DB::statement('alter table deduction_reports drop constraint deduction_reports_kind_known');
         }
 
         $percentReports = DB::table('deduction_reports')->whereNull('points_tenths')->pluck('id');

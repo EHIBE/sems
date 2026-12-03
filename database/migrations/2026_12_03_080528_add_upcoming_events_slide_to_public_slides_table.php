@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         if (DB::getDriverName() === 'mysql') {
-            DB::statement('alter table public_slides drop check public_slides_kind_known');
+            DB::statement('alter table public_slides drop constraint public_slides_kind_known');
             DB::statement("alter table public_slides add constraint public_slides_kind_known check (kind in ('standings', 'latest_results', 'upcoming_events', 'sems_intro', 'partners', 'credits', 'image'))");
         }
 
@@ -34,7 +34,7 @@ return new class extends Migration
         DB::table('public_slides')->where('kind', self::KIND)->delete();
 
         if (DB::getDriverName() === 'mysql') {
-            DB::statement('alter table public_slides drop check public_slides_kind_known');
+            DB::statement('alter table public_slides drop constraint public_slides_kind_known');
             DB::statement("alter table public_slides add constraint public_slides_kind_known check (kind in ('standings', 'latest_results', 'sems_intro', 'partners', 'credits', 'image'))");
         }
     }

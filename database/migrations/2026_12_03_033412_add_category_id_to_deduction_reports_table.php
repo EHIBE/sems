@@ -26,8 +26,8 @@ return new class extends Migration
     public function down(): void
     {
         if (DB::getDriverName() === 'mysql') {
-            DB::statement('alter table deduction_reports drop check deduction_reports_category_fixed');
-            DB::statement('alter table deduction_reports drop check deduction_reports_one_target');
+            DB::statement('alter table deduction_reports drop constraint deduction_reports_category_fixed');
+            DB::statement('alter table deduction_reports drop constraint deduction_reports_one_target');
         }
 
         $categoryReports = DB::table('deduction_reports')->whereNotNull('category_id')->pluck('id');

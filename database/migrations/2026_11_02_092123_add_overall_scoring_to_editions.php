@@ -26,7 +26,7 @@ return new class extends Migration
     public function down(): void
     {
         if (DB::getDriverName() === 'mysql') {
-            DB::statement('alter table editions drop check editions_overall_scoring_method');
+            DB::statement('alter table editions drop constraint editions_overall_scoring_method');
         }
 
         Schema::table('editions', function (Blueprint $table): void {

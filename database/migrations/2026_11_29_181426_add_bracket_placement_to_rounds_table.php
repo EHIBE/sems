@@ -29,9 +29,9 @@ return new class extends Migration
     public function down(): void
     {
         if (DB::getDriverName() === 'mysql') {
-            DB::statement('alter table rounds drop check rounds_conditional_in_bracket');
-            DB::statement('alter table rounds drop check rounds_bracket_placement_complete');
-            DB::statement('alter table rounds drop check rounds_bracket_valid');
+            DB::statement('alter table rounds drop constraint rounds_conditional_in_bracket');
+            DB::statement('alter table rounds drop constraint rounds_bracket_placement_complete');
+            DB::statement('alter table rounds drop constraint rounds_bracket_valid');
         }
 
         Schema::table('rounds', function (Blueprint $table): void {

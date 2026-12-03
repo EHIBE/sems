@@ -25,7 +25,7 @@ return new class extends Migration
     public function down(): void
     {
         if (DB::getDriverName() === 'mysql') {
-            DB::statement('alter table deductions drop check deductions_one_target');
+            DB::statement('alter table deductions drop constraint deductions_one_target');
         }
 
         DB::table('deductions')->whereNotNull('category_id')->delete();
