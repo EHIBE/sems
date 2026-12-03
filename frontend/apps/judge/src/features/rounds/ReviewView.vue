@@ -222,7 +222,7 @@ async function confirm(): Promise<void> {
                                     <span
                                         class="text-fg-muted block font-semibold tabular-nums"
                                         >Out of
-                                        {{ scaleMaximum(round.round.scale) }} ·
+                                        {{ scaleMaximum(criterion.scale) }} ·
                                         {{
                                             formatWeight(
                                                 criterion.weightHundredths,
@@ -307,7 +307,7 @@ async function confirm(): Promise<void> {
                                         }}<span
                                             class="text-fg-muted text-lg font-bold"
                                             >/{{
-                                                scaleMaximum(round.round.scale)
+                                                scaleMaximum(criterion.scale)
                                             }}</span
                                         >
                                     </span>
