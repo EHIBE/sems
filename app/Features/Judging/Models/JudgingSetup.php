@@ -37,7 +37,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @mixin \Eloquent
  */
-#[Fillable(['event_id', 'method', 'scale_min', 'scale_max', 'scale_step'])]
+#[Fillable(['event_id', 'method', 'scale_min', 'scale_max', 'scale_step', 'score_out_of_weight'])]
 final class JudgingSetup extends Model
 {
     /** @use HasFactory<JudgingSetupFactory> */
@@ -61,7 +61,7 @@ final class JudgingSetup extends Model
             return null;
         }
 
-        return new ScaleData($min, $max, $step);
+        return new ScaleData($min, $max, $step, $this->score_out_of_weight);
     }
 
     public function toData(): JudgingSetupData
@@ -102,6 +102,7 @@ final class JudgingSetup extends Model
             'scale_min' => 'decimal:3',
             'scale_max' => 'decimal:3',
             'scale_step' => 'decimal:3',
+            'score_out_of_weight' => 'boolean',
         ];
     }
 }
