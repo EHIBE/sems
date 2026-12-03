@@ -40,7 +40,7 @@ final class DeductionReportInfolist
                         ->size(TextSize::Large),
                     TextEntry::make('guideline_article')->label('Guideline article'),
                     TextEntry::make('team_id')->label('Team')->state(fn (DeductionReport $record): string => $names->team($record)),
-                    TextEntry::make('event_id')->label('Event')->state(fn (DeductionReport $record): string => $names->event($record)),
+                    TextEntry::make('event_id')->label('Takes points from')->state(fn (DeductionReport $record): string => $names->event($record)),
                     TextEntry::make('round_id')->label('Round')->state(fn (DeductionReport $record): string => $names->round($record) ?? 'Whole event'),
                     TextEntry::make('occurred_at')
                         ->label('Infraction time')

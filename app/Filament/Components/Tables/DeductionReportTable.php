@@ -79,6 +79,9 @@ final class DeductionReportTable
                     ->label('Event')
                     ->options(fn (): array => $names->reportableEvents(EditionScope::current()->id ?? 0))
                     ->searchable(),
+                SelectFilter::make('category_id')
+                    ->label('Category total')
+                    ->options(fn (): array => $names->reportableCategories(EditionScope::current()->id ?? 0)),
             ])
             ->defaultSort('created_at', 'desc')
             ->defaultPaginationPageOption(25)
