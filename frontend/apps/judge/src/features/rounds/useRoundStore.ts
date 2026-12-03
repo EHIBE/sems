@@ -465,15 +465,18 @@ export const useRoundStore = defineStore('round', () => {
             return { ok: false, reason: 'not_editable' };
         }
 
-        const known =
-            current.entries.some((entry) => entry.id === entryId) &&
-            current.criteria.some((criterion) => criterion.id === criterionId);
+        const criterion = current.criteria.find(
+            (candidate) => candidate.id === criterionId,
+        );
 
-        if (!known) {
+        if (
+            criterion === undefined ||
+            !current.entries.some((entry) => entry.id === entryId)
+        ) {
             return { ok: false, reason: 'unknown_cell' };
         }
 
-        const issue = checkScore(thousandths, current.scale);
+        const issue = checkScore(thousandths, criterion.scale);
 
         if (issue !== null) {
             return { ok: false, reason: issue };

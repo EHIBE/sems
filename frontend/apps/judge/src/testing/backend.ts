@@ -11,6 +11,7 @@ export interface CriterionSeed {
     id: number;
     name: string;
     weight: number;
+    maximum?: number;
 }
 
 export interface ScaleSeed {

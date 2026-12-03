@@ -138,6 +138,29 @@ describe('entering scores', () => {
         expect(round.progress?.complete).toBe(false);
     });
 
+    it('caps each score at the weight of its criterion when the round is scored out of the weight', async () => {
+        const backend = new FakeBackend([
+            seedRound({
+                criteria: [
+                    { id: 1, name: 'Stage presence', weight: 30, maximum: 30 },
+                    { id: 2, name: 'Technique', weight: 40, maximum: 40 },
+                    { id: 3, name: 'Audience impact', weight: 30, maximum: 30 },
+                ],
+                scale: { min: 0, max: 100, step: 0.5 },
+            }),
+        ]);
+        const { round } = await openRound(createWorld(backend));
+
+        expect(round.setScore(31, 1, 30_500)).toEqual({
+            ok: false,
+            reason: 'above_max',
+        });
+        expect(round.setScore(31, 1, 27_000)).toEqual({ ok: true });
+        expect(round.setScore(31, 2, 40_000)).toEqual({ ok: true });
+        expect(round.setScore(31, 3, 25_500)).toEqual({ ok: true });
+        expect(round.progress?.entries[0]?.total.tenths).toBe(925);
+    });
+
     it('refuses a score that is off the step, out of range or unknown, and sends nothing', async () => {
         const world = createWorld();
         const { round } = await openRound(world);
