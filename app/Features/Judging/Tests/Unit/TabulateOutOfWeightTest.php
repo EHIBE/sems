@@ -43,7 +43,7 @@ it('takes the mean of three judges out of the weight', function (): void {
     expect(Tabulations::summary(new TabulateAverage()->execute($input)))->toBe([31 => ['rank' => 1, 'total' => 82000, 'tied' => false]]);
 });
 
-it('gives the same totals and ranks as the 0 to 10 scale for proportional scores', function (string $engine): void {
+it('gives the same totals and ranks as the 0 to 10 scale for proportional scores (EX-L, 40/35/25)', function (string $engine): void {
     $tenScale = [
         1 => [31 => [1 => 8500, 2 => 8000, 3 => 8000], 32 => [1 => 9000, 2 => 7000, 3 => 6000], 33 => [1 => 7500, 2 => 9000, 3 => 9500]],
         2 => [31 => [1 => 9000, 2 => 7500, 3 => 8500], 32 => [1 => 8500, 2 => 8500, 3 => 7000], 33 => [1 => 6000, 2 => 9500, 3 => 10000]],

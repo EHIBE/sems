@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 use App\Features\Editions\DTOs\TieBreakRuleData;
 use App\Features\Editions\Enums\TieRuleType;
+use App\Features\Standings\DTOs\AdditionInput;
 use App\Features\Standings\DTOs\ComputeStandingsInput;
 use App\Features\Standings\DTOs\DeductionInput;
+use App\Features\Standings\DTOs\EventPointsLineData;
 use App\Features\Standings\DTOs\StandingEventInput;
 use App\Features\Standings\Support\StandingsInputHasher;
 use App\Features\Standings\Tests\Support\Scene;
@@ -71,4 +73,21 @@ it('hashes a category deduction apart from an event deduction of the same size',
 
     expect($hash)->not->toBe($hasher->hash(cultureInput([new DeductionInput(1, 2, Scene::BC, 50)])));
     expect($hash)->not->toBe($hasher->hash(cultureInput([categoryDeduction(1, Scene::BC, 2, 50, '2026-11-21')])));
+});
+
+it('replays EX-L: 50 points off the Socio-Cultural total and 500 WOW points for every team', function (): void {
+    $events = [
+        Scene::event(1, [Scene::BC => 1, Scene::CEAT => 2], Scene::points(100, 80), categoryId: 3, categoryName: 'Socio-Cultural'),
+        Scene::event(2, [Scene::CEAT => 1, Scene::BC => 2], Scene::points(100, 80), categoryId: 1, categoryName: 'Sports'),
+    ];
+    $base = Scene::input($events, teams: [Scene::BC => Scene::teams()[Scene::BC], Scene::CEAT => Scene::teams()[Scene::CEAT]]);
+    $wow = [new AdditionInput(1, Scene::BC, null, '2026-11-20', 5000), new AdditionInput(2, Scene::CEAT, null, '2026-11-20', 5000)];
+
+    $result = Scene::engine()->execute(new ComputeStandingsInput($base->view, $base->teams, $base->events, $base->rules, [], $base->scoring, [categoryDeduction(1, Scene::BC, 3, 500)], $wow));
+    $bc = Scene::row($result, 'BC');
+
+    expect(Scene::totals($result))->toMatchArray(['BC' => 6300, 'CEAT' => 6800])
+        ->and(Scene::order($result))->toBe(['CEAT', 'BC'])
+        ->and(array_map(static fn (EventPointsLineData $line): int => $line->adjustedTenths(), $bc->lines))->toBe([1000, 800])
+        ->and($bc->gold)->toBe(1);
 });
