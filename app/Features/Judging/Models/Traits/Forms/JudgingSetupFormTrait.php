@@ -57,14 +57,14 @@ trait JudgingSetupFormTrait
                         ->placeholder('For example 10')
                         ->helperText('The highest score a judge can give.'),
                     TextInput::make('scale_step')
-                        ->label('Step')
+                        ->label('Score increment')
                         ->required()
                         ->numeric()
                         ->minValue(0.001)
                         ->step(0.001)
                         ->suffix('points')
                         ->placeholder('For example 0.5')
-                        ->helperText('Scores are entered in multiples of the step.')
+                        ->helperText('0.5 allows 8.5, not 8.3.')
                         ->columnSpan(['default' => 1, 'md' => 2]),
                 ]),
             Section::make('Criteria')

@@ -91,7 +91,7 @@ final readonly class SaveJudgingSetupAction
     private function scaleErrors(?ScaleData $scale): array
     {
         if (! $scale instanceof ScaleData) {
-            return ['scale' => ['Set the minimum, the maximum and the step of the scale as numbers with at most three decimals.']];
+            return ['scale' => ['Set the minimum, the maximum and the score increment of the scale as numbers with at most three decimals.']];
         }
 
         $errors = [];
@@ -105,7 +105,7 @@ final readonly class SaveJudgingSetupAction
         }
 
         if ($scale->stepThousandths < 1) {
-            $errors['scale_step'] = ['The step must be above 0.'];
+            $errors['scale_step'] = ['The score increment must be above 0.'];
         }
 
         return $errors;
