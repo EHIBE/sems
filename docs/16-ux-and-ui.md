@@ -4,8 +4,8 @@
 |---|---|
 | Topic | Screens, navigation, design tokens, wireframes and accessibility for the three surfaces that people touch: panels, PWAs and the public page |
 | Answers | Which screens exist and for whom. Which colours, fonts and spacing apply. How team colours stay readable. What the key screens look like. What accessibility is required |
-| Owns IDs | Screens `SC-*` (to SC-PUB-05, SC-SSG-28, SC-COA-21, SC-TVP-08, SC-VOL-10, SC-JDG-07 and SC-ALL-01), rules `UX-01` to `UX-06` |
-| Decisions | D16, D18, D48, D51, D63, D155, D156, D183, D184, D187, D189, D190, D192 to D199, D201 to D204, D208 in [26-decisions.md](26-decisions.md). Open: OI-23 (official colours), OI-51 (logo permission), OI-89 (logo clear space, minimum size and misuse), OI-90 (empty privacy notice) |
+| Owns IDs | Screens `SC-*` (to SC-PUB-05, SC-SSG-30, SC-COA-21, SC-TVP-08, SC-VOL-10, SC-JDG-07 and SC-ALL-01), rules `UX-01` to `UX-06` |
+| Decisions | D16, D18, D48, D51, D63, D155, D156, D183, D184, D187, D189, D190, D192 to D199, D201 to D204, D208, D210 to D214 in [26-decisions.md](26-decisions.md). Open: OI-23 (official colours), OI-51 (logo permission), OI-89 (logo clear space, minimum size and misuse), OI-90 (empty privacy notice) |
 | Related | [14-public-ranking.md](14-public-ranking.md), [02-functional-requirements.md](02-functional-requirements.md), [03-non-functional-requirements.md](03-non-functional-requirements.md), [../DESIGN.md](../DESIGN.md) (design system record), [../PRODUCT.md](../PRODUCT.md) (product record for design work) |
 | Status | The section "The Infield design (SEMS-15)" is the as-built source. The TB-2 token tables are the baseline. Screen inventory checked 2026-11-01, and the overall scoring screens added on 2026-11-02 (SEMS-18). Panel paths, panel code paths, the Branding page and branded labels, logos and accents as of 2026-11-09 (SEMS-33, D55, D58). The PWA laptop layout as of 2026-11-10 (SEMS-35, D60). Volunteer screens in the tabulator panel and the navy volunteer accent as of 2026-11-12 (SEMS-44, D63). The public schedule page (SC-PUB-03) as of 2026-11-12 (SEMS-45, D64). The final deliberation widget and the deduction controls of the consolidation board as of 2026-11-15 (SEMS-51, D79 to D86). The Additions page, the board Additions row and the standings Additions column as of 2026-11-18 (SEMS-52, D87 to D96). The View as action and banner, the wrong panel page and the styled error pages updated 2026-11-22 in SEMS-57 (D111 to D113). The empty responsive pass table added 2026-11-25 in SEMS-58 (OI-209). The round form, the volunteer round cards and match form, and the volunteer View page added 2026-11-28 in SEMS-67 (D133 to D137). The competition format on the event form, the organizer event View page, the Rounds tabs, the bracket pages and the infolist pass added 2026-11-30 in SEMS-70 (D148 to D156). The Day points pages, Today's points, the curtain schedule, the curtain drop and follow link, the resource widgets and the table column and action rule added 2026-12-01 in SEMS-73 (D176 to D182). The segment Judged toggle and Scored by column, Enter scores, the deduction report kind and percent, award places and Best in segments, the Consolidation Place select and the Pageant monitor tiebreaker and Best in sections added 2026-12-02 in SEMS-77 (D183 to D190); not yet checked by hand (OI-279). The event form match settings, the volunteer period fields and score lines, the COA and TVP score lines and Settle league tie added 2026-12-03 in SEMS-78 (D192 to D199); not yet checked by hand (OI-282). The judge sheet, entry and review out of the weight, the judging setup form wording and spacing, the PWA shell width, the deduction report target and the ranking modal for every team added 2026-12-03 in SEMS-79 (D201 to D204, D208); not yet checked by hand (OI-287). History in [30-change-log.md](30-change-log.md) sections L, N, W, AM, AP, AS, AU and AV |
 
@@ -76,6 +76,8 @@ One domain removes CORS problems and lets cookie sessions and tokens coexist.
 | SC-SSG-26 | SSG | Event form match settings (SEMS-78): in Competition format a "Grand Final Reset" toggle for double elimination only (on by default); a "Match scores" section (Periods per match, Periods in the final, Period name with Set, Game, Quarter, Inning and Half offered, Extra period name with DreamBreaker, Overtime and Extra inning offered, Who wins the match: Most periods won or Highest total); a "One place per college" toggle in Scoring policy. Locked fields read "Locked: this event already has results." The event page shows Grand Final Reset ("Played when needed" or "Not played"), Match scores ("Total score only" when there are none) and One place per college | SSG | M |
 | SC-SSG-27 | SSG | Deduction report target (SEMS-79): "Take the points from" (One event, Category total). Category total shows a Category select, lists the teams entered in a scored event of the category and hides the round and the kind. Edit fills the target. The table and View page read "Socio-Cultural total", the table filter has "Category total" and the View page labels it "Takes points from" (D204) | SSG | M |
 | SC-SSG-28 | SSG | Judging setup form (SEMS-79): the "Score out of the weight" toggle, which hides Maximum; "Score increment" (was Step) with the help "0.5 allows 8.5, not 8.3."; larger text and wider gaps (`sems-roomy-form`). The list shows "0 to each weight, increment 0.5" (D201, D202) | SSG | M |
+| SC-SSG-29 | SSG | Public standings page, category filter (SEMS-80, D212): the header action "Show the category filter" or "Hide the category filter" with a confirmation and an info callout of the current state | SSG | S |
+| SC-SSG-30 | SSG | Audit log, scoped (SEMS-80, D210): the shared audit table without the IP address column, the edition filter or an export, and the entry detail without the Request section | SSG | M |
 | SC-COA-01 | COA | Verification queue | COA | M |
 | SC-COA-02 | COA | Result review (photo side by side, actions) | COA | M |
 | SC-COA-03 | COA | Standings (official and projected, tie flags) | COA | M |
@@ -124,7 +126,7 @@ One domain removes CORS problems and lets cookie sessions and tokens coexist.
 | SC-JDG-06 | Judge | My locked scores (read-only) | Judge | M |
 | SC-JDG-07 | Judge | Score out of the weight (SEMS-79): the sheet heads each column "Out of 40", the entry fields read "Technique (out of 40)" under "Score each criterion out of its weight.", and the review shows "34.0 /40" (D201) | Judge | M |
 | SC-PUB-01 | Public | Standings and recent results | Anyone | M |
-| SC-PUB-02 | Public | Category tabs | Anyone | R2 |
+| SC-PUB-02 | Public | Category filter: "All categories" and one button per category above the standings, while the organizer shows it (SEMS-80, D212) | Anyone | R2 (built) |
 | SC-PUB-03 | Public | Schedule by day, venue and teams | Anyone | M |
 | SC-PUB-04 | Public | TV slideshow (`?tv=1`): the slides full screen with a progress bar and kiosk controls (SEMS-66) | Anyone | M |
 | SC-PUB-05 | Public | Curtain drop and follow link (SEMS-73, D179, D180): the curtain drops in once, and "See the official results on The Voice Publication" shows when a follow link is set, also in TV mode | Anyone | S |
@@ -587,7 +589,7 @@ The page now forgets its cached standings when the Official or Projected tab cha
 - the lane meta keeps the raw points ("554.0 points.");
 - the tie note reads "X and Y are tied on the overall score and every tie-break rule. COA will decide.".
 
-The snapshot fields behind this are in [14-public-ranking.md](14-public-ranking.md). Per-category public standings stay Release 2 (SC-PUB-02).
+The snapshot fields behind this are in [14-public-ranking.md](14-public-ranking.md). Since SEMS-80 a public category view ranks by raw category points in a percentage edition too (SC-PUB-02, D211).
 
 Not verified: the SEMS-18 screens in a real browser, on real phones or on a TV. The Livewire page, the staff pages and widgets and the public page components are covered by tests ([20-testing.md](20-testing.md)).
 
@@ -770,6 +772,7 @@ The SEMS-66 session had no browser, so none of these was run (OI-217). Check on 
 | Keyboard only: controls reachable, focus visible, rotation holds on focus | Not checked | Not checked | Not checked | Not checked | Not checked |
 | Curtain up: Standings shows the curtain, Latest results is skipped | Not checked | Not checked | Not checked | Not checked | Not checked |
 | A 1920 x 1080 image slide fills the screen; a broken image is skipped | Not checked | Not checked | Not checked | Not checked | Not checked |
+| Coming up (SEMS-80): six sessions fit with long names and both tags; the empty message | Not checked | Not checked | Not checked | Not checked | Not checked |
 
 | Soak | Result |
 |---|---|
@@ -823,6 +826,20 @@ As built on branch `feature/SEMS-79-judge-setup-corrections`, 2026-12-03. The ru
 | Standings breakdown | A "Category deductions" section by day (D205) |
 
 Not checked by hand: these screens at 390, 768, 1280 and 1536 px in light and dark (OI-287). Vitest and Pest cover the labels, the caps and a hostile criterion name.
+
+## Public page corrections (SEMS-80)
+
+As built on branch `feature/SEMS-80-public-page-corrections`, 2026-12-03. The rules are D210 to D214 and FR-PUB-026 to FR-PUB-028, FR-AUD-004 in [02-functional-requirements.md](02-functional-requirements.md).
+
+| Screen | As built |
+|---|---|
+| Public standings (SC-PUB-01, SC-PUB-02) | With the filter on, a wrapping button group reusing the race mode buttons (`aria-pressed`, group label "Rank the teams by category") sits above the lanes. A category view keeps the lanes, shows the note "Ranked by released Sports points only, after deductions. Special awards and daily rankings are not counted here." in muted ink at 60ch, and hides the race chart, the movement flags and the events and medals text |
+| TV Coming up (SC-PUB-04) | A programme page under the masthead: "Coming up" in the slide title style, then ruled rows with the Manila time in Big Shoulders tabular figures on the left and the event, label and venue on the right, with outlined "Under way" and "Closed to the public" tags. No gold, glass or glow; vh sizing like the other slides; one column below 48rem |
+| Staff standings (SC-SSG, SC-COA and SC-TVP standings pages) | A "Category" select (placeholder "All categories") beside the view, kept in `?category=`. A category view shows the info callout "Ranked by Sports points only." and hides the score, percentage and tie callouts |
+| Public standings page (SC-SSG-29) | Header action "Show the category filter" or "Hide the category filter" (funnel icon), a confirmation, the notices "Category filter shown on the public page", "Category filter hidden from the public page" and "No changes to save", and the callout "The category filter is off" or "on" |
+| Audit log (SC-SSG-30) | The subheading "Changes to this edition's events, results, standings, slides and directory. Entries cannot be edited or removed." The subject type filter lists only the scoped subjects |
+
+Not checked by hand: these screens at 390, 768, 1280 and 1920 px, light and dark, reduced motion and keyboard only (OI-296). Vitest and Pest cover the markup, labels, escaping and scope.
 
 ## Rounds, matches and per-round assignment (SEMS-67)
 
