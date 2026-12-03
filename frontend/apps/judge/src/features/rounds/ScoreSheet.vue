@@ -12,6 +12,7 @@ import {
     type ScoreIssue,
 } from '../scoring/scale';
 import { formatMaximum, formatTotal } from '../scoring/weighted';
+import type { CriterionModel } from './model';
 import { entryStateLabel, formatWeight } from './present';
 import SaveLine from './SaveLine.vue';
 import { movedCell, sheetCellId, sheetMoveOf, type SheetCell } from './sheet';
@@ -31,6 +32,26 @@ const completeEntries = computed(() => round.progress?.completeEntries ?? 0);
 const outOf = computed(() =>
     model.value === null ? '' : scaleMaximum(model.value.scale),
 );
+const isScoredOutOfWeight = computed(
+    () =>
+        model.value?.criteria.some(
+            (criterion) => criterion.isScoredOutOfWeight,
+        ) ?? false,
+);
+
+function criterionOf(criterionId: number): CriterionModel | undefined {
+    return model.value?.criteria.find(
+        (criterion) => criterion.id === criterionId,
+    );
+}
+
+function issueText(issue: ScoreIssue, criterion: CriterionModel): string {
+    return scoreIssueMessage(
+        issue,
+        criterion.scale,
+        criterion.isScoredOutOfWeight ? criterion.name : undefined,
+    );
+}
 const percent = computed(() =>
     rows.value.length === 0
         ? 0
@@ -59,14 +80,14 @@ function forget(key: string): void {
 }
 
 function onInput(entryId: number, criterionId: number, text: string): void {
-    const current = model.value;
+    const criterion = criterionOf(criterionId);
 
-    if (current === null) {
+    if (criterion === undefined) {
         return;
     }
 
     const key = cellKey(entryId, criterionId);
-    const check = validateScoreText(text, current.scale);
+    const check = validateScoreText(text, criterion.scale);
 
     texts[key] = text;
 
@@ -194,11 +215,23 @@ function issueOf(entryId: number, criterionId: number): ScoreIssue | null {
                 >
                     Score sheet
                 </h2>
-                <p class="text-fg text-base font-semibold">
+                <p
+                    v-if="isScoredOutOfWeight"
+                    class="text-fg text-base font-semibold"
+                >
+                    Score each criterion out of its weight. The total is the
+                    sum.
+                </p>
+                <p v-else class="text-fg text-base font-semibold">
                     Score every criterion out of {{ outOf }}, not out of its
                     weight.
                 </p>
-                <p class="text-fg-muted text-base">
+                <p v-if="isScoredOutOfWeight" class="text-fg-muted text-base">
+                    Entries in order of performance. Scores from
+                    {{ formatScore(model.scale.minT, model.scale) }} in steps of
+                    {{ formatScore(model.scale.stepT, model.scale) }}.
+                </p>
+                <p v-else class="text-fg-muted text-base">
                     Entries in order of performance. Scores from
                     {{ describeScale(model.scale) }}. The app applies the
                     weights for you.
@@ -267,7 +300,7 @@ function issueOf(entryId: number, criterionId: number): ScoreIssue | null {
                             >
                             <span
                                 class="text-fg-muted block text-sm font-semibold tabular-nums"
-                                >Out of {{ outOf }} ·
+                                >Out of {{ scaleMaximum(criterion.scale) }} ·
                                 {{ formatWeight(criterion.weightHundredths) }}%
                                 of total</span
                             >
@@ -350,7 +383,7 @@ function issueOf(entryId: number, criterionId: number): ScoreIssue | null {
                                     enterkeyhint="next"
                                     placeholder=" "
                                     :readonly="readOnly"
-                                    :aria-label="`${item.entry.code} ${item.entry.name}, ${criterion.name}, out of ${outOf}, ${formatWeight(criterion.weightHundredths)}% of total`"
+                                    :aria-label="`${item.entry.code} ${item.entry.name}, ${criterion.name}, out of ${scaleMaximum(criterion.scale)}, ${formatWeight(criterion.weightHundredths)}% of total`"
                                     :aria-invalid="
                                         issueOf(item.entry.id, criterion.id) ===
                                         null
@@ -395,7 +428,7 @@ function issueOf(entryId: number, criterionId: number): ScoreIssue | null {
                                     class="text-fg-muted font-display shrink-0 text-lg font-bold tabular-nums"
                                     aria-hidden="true"
                                     data-testid="out-of"
-                                    >/{{ outOf }}</span
+                                    >/{{ scaleMaximum(criterion.scale) }}</span
                                 >
                             </span>
                             <p
@@ -408,10 +441,10 @@ function issueOf(entryId: number, criterionId: number): ScoreIssue | null {
                                 data-testid="cell-issue"
                             >
                                 {{
-                                    scoreIssueMessage(
+                                    issueText(
                                         issueOf(item.entry.id, criterion.id) ??
                                             'empty',
-                                        model.scale,
+                                        criterion,
                                     )
                                 }}
                             </p>
