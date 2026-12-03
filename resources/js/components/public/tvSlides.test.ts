@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
     FALLBACK_SLIDE,
     parseSlides,
+    parseUpcoming,
     playable,
     slideKey,
     stepIndex,
@@ -120,5 +121,41 @@ describe('stepIndex', () => {
         const reordered = [list[2], list[0], list[1]];
 
         expect(stepIndex(reordered, keys[0], 0, 1)).toBe(2);
+    });
+});
+
+describe('parseUpcoming', () => {
+    const session = {
+        event: 'Basketball',
+        label: 'Game 2',
+        starts_at: '2026-12-14T07:30:00+00:00',
+        ends_at: null,
+        venue: 'Covered Court 1',
+        open_to_public: false,
+    };
+
+    it('maps each session to the client shape', () => {
+        expect(parseUpcoming([session])).toEqual([
+            {
+                event: 'Basketball',
+                label: 'Game 2',
+                startsAt: '2026-12-14T07:30:00+00:00',
+                endsAt: null,
+                venue: 'Covered Court 1',
+                isOpenToPublic: false,
+            },
+        ]);
+    });
+
+    it('drops a session without a name, a valid start or the public flag, and reads a bad prop as empty', () => {
+        expect(
+            parseUpcoming([
+                { ...session, event: ' ' },
+                { ...session, starts_at: 'soon' },
+                { ...session, open_to_public: 'yes' },
+                'Basketball',
+            ]),
+        ).toEqual([]);
+        expect(parseUpcoming(undefined)).toEqual([]);
     });
 });
