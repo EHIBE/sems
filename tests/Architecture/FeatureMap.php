@@ -18,7 +18,7 @@ final class FeatureMap
         'Judging' => ['Events', 'Scoring', 'Submissions', 'Accounts', 'Audit'],
         'Verification' => ['Submissions', 'Events', 'Scoring', 'Editions', 'Standings', 'Settings', 'Audit', 'Accounts'],
         'Standings' => ['Submissions', 'Events', 'Editions', 'Scoring'],
-        'PublicRanking' => ['Standings', 'Submissions', 'Editions', 'Directory', 'Settings', 'Audit'],
+        'PublicRanking' => ['Standings', 'Submissions', 'Editions', 'Directory', 'Settings', 'Audit', 'Events'],
         'Notifications' => ['Accounts', 'Settings', 'Editions', 'Events', 'Judging'],
         'Reporting' => ['Editions'],
         'Health' => ['Submissions', 'Editions'],
