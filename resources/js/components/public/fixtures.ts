@@ -4,6 +4,7 @@ import type {
 } from '@/components/landing/branding';
 import type {
     AwardWinner,
+    CategoryView,
     ColorTokens,
     HistoryDay,
     RankLine,
@@ -68,6 +69,20 @@ export function row(
         events_counted: 1,
         tied: false,
         ...extra,
+    };
+}
+
+export function sportsCategory(): CategoryView {
+    return {
+        name: 'Sports',
+        color: 'green',
+        rows: [
+            { code: 'CEAT', points: 18, rank: 1, tied: false },
+            { code: 'BC', points: 15, rank: 2, tied: true },
+            { code: 'CEAS', points: 15, rank: 2, tied: true },
+            { code: 'SHS', points: 6, rank: 4, tied: false },
+            { code: 'CHS', points: 0, rank: 5, tied: false },
+        ],
     };
 }
 
@@ -138,6 +153,7 @@ export function snapshotFixture(extra: Partial<Snapshot> = {}): Snapshot {
                 CHS: 6.5,
             }),
         ],
+        categories: [],
         notes: [],
         ...extra,
         curtain: extra.curtain ?? null,
