@@ -15,7 +15,7 @@ Sign in at `/publication` with the email and password JPG gave you. Leave **Reme
 | Menu | Screen | What it is for |
 |---|---|---|
 | Results | **Live feed** | Every result with its place on the path Sent, Verified, Released. A match with periods shows its score line under the result, such as "CEAS 2 – 1 BC · 25-20, 22-25, 15-13". **Copy summary** gives you text ready to paste |
-| Results | **Standings** | Official standings, and projected standings that include unverified results (clearly labelled) |
+| Results | **Standings** | Official standings, and projected standings that include unverified results (clearly labelled). The **Category** select ranks the teams by one category only, for posts such as "Sports standings after day 2": its points after deductions, without special awards or daily rankings |
 | Results | **Day points** | The points each department earned on one event day, the running total, the rank and its change since the day before, with the projected day points beside them. A status says **Final**, **Provisional** (with the events still open) or **No scored events**. **Copy for posting** and **Export** |
 | Verification | **COA activity** | What COA has approved, corrected or rejected |
 | Events | **Events** | Read only, with a **Rounds** tab and a **Bracket** button |

@@ -15,13 +15,13 @@ Sign in at `/organizer` with the email and password JPG gave you. Leave **Rememb
 | Menu | Screen | What it is for |
 |---|---|---|
 | Verification | **COA activity** | What COA has approved, corrected or rejected |
-| Results | **Standings** | Official and projected (unverified, labelled) standings. In a percentage edition each department also has an **Overall score** |
-| Results | **Public standings** | Hide the public standings for the final reveal (Curtain or Anonymous), edit the curtain, reveal them, and **Schedule the curtain** to hide them at the end of each day |
+| Results | **Standings** | Official and projected (unverified, labelled) standings. In a percentage edition each department also has an **Overall score**. The **Category** select ranks the teams by one category only (its points after deductions, without additions) |
+| Results | **Public standings** | Hide the public standings for the final reveal (Curtain or Anonymous), edit the curtain, reveal them, **Schedule the curtain** to hide them at the end of each day, and **Show the category filter** so viewers can rank the released standings by category (off until you turn it on) |
 | Results | **Day points** | The points each department earned on one event day, the running total, the rank and its change since the day before, with the projected day points beside them. A status says **Final**, **Provisional** (with the events still open) or **No scored events**. **Copy for posting** and **Export** |
 | Results | **Awards** | The awards of each event or of the whole edition, such as Best Debater for Debate or Best Float, with the points of each place (0 for recognition only) and whether COA has set a winner |
 | Results | **Deduction reports** | Guideline infractions you report with the team, points, article, note and photos, and COA's decision on each. Filing deducts nothing until COA approves |
 | Results | **Result monitor** | Every result and where it is on the path Sent, Verified, Released |
-| Results | **TV slideshow** | The slides the venue TV plays in TV mode: drag to reorder, the **On** toggle, **New image slide** for an advertisement or sponsor graphic (PNG, JPEG or WebP, at most 1.5 MB, 1920 by 1080, with alt text), and a duration of 5 to 120 seconds. The five built-in slides can be reordered, turned off (not Standings) and timed, but not deleted |
+| Results | **TV slideshow** | The slides the venue TV plays in TV mode: drag to reorder, the **On** toggle, **New image slide** for an advertisement or sponsor graphic (PNG, JPEG or WebP, at most 1.5 MB, 1920 by 1080, with alt text), and a duration of 5 to 120 seconds. The six built-in slides can be reordered, turned off (not Standings) and timed, but not deleted. **Coming up** lists the next six sessions of the schedule that have not ended; fix a wrong time or venue in the event's sessions |
 | Events | **Events** | Each event with its **Entries**, **Points table** and **Sessions** tabs, its **Competition format**, and an optional release delay override. The event's View page has a **Rounds** tab and a **Bracket** button |
 | Events | **Rounds** | The rounds of an event, each with its own time, venue and day. A round is a **Match** (one game between Side 1 and Side 2) or **Ranked** (heats, Swiss, quiz, judged shows) |
 | Events | **Sessions calendar** | The schedule |
@@ -33,6 +33,7 @@ Sign in at `/organizer` with the email and password JPG gave you. Leave **Rememb
 | Edition | **Overall scoring** | How the overall standings are totalled: **Accumulated points** or **Percentage-based**, and the category weights |
 | Edition | **Tie-break rules** | The order of rules that separates departments with equal points |
 | System | **Privacy notice** | The notice staff, volunteers and judges see. **The apps cannot be used while it is empty** |
+| System | **Audit log** | This edition's changes to events, rounds, sessions, results, deduction reports, judging setups, the curtain, standings, slides, teams, categories and venues, and who made them. Read only; accounts, sign-ins and settings stay with COA and JPG |
 
 Some lists show counts at the top: **Rounds** (rounds today, running now, missing an end time), **Deduction reports** (by status), **Judging setup** (setup incomplete, method not set, no judges assigned, ready) and **Awards** (no winner yet, assigned, archived). The dashboard shows **Today's points**.
 
