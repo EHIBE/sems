@@ -36,6 +36,7 @@ final readonly class RejectDeductionReportAction
     public function execute(ActorData $actor, int $editionId, int $reportId, string $reason): DeductionReport
     {
         $this->authorizer->authorizeDeductionReview($actor, $editionId);
+        $this->authorizer->authorizeReviewOfOthersReport($actor, $editionId, $reportId);
 
         $reviewedBy = $actor->id ?? throw ForbiddenException::forDeliberation();
         $trimmed = $this->deliberation->reason($reason, DeductionReportData::MINIMUM_REASON_LENGTH, DeductionReportData::MAXIMUM_REASON_LENGTH);

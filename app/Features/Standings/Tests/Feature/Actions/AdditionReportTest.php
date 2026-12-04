@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Features\Audit\Models\AuditLogEntry;
 use App\Features\Standings\Actions\ApproveDeductionReportAction;
 use App\Features\Standings\Actions\FileDeductionReportAction;
 use App\Features\Standings\Actions\FinalizeDeliberationAction;
@@ -28,6 +29,7 @@ use App\Features\Standings\Tests\Support\FrozenClock;
 use App\Features\Standings\Tests\Support\Scene;
 use App\Features\Standings\Tests\Support\StandingsWorld;
 use App\Features\Standings\Tests\Support\Users;
+use App\Shared\Audit\AuditAction;
 use App\Shared\Authorization\ActorData;
 use App\Shared\Authorization\Role;
 use Carbon\CarbonImmutable;
@@ -152,7 +154,8 @@ it('refuses a reviewer who approves or rejects a report they filed', function ()
 
     expect(fn (): DeductionReport => approveReport($tabulator, $world, $report))->toThrow(ForbiddenException::class, 'you filed yourself')
         ->and(fn (): DeductionReport => resolve(RejectDeductionReportAction::class)->execute($tabulator, $world->editionId, $report->id, 'Not enough hearts to count.'))->toThrow(ForbiddenException::class)
-        ->and(Addition::query()->count())->toBe(0);
+        ->and(Addition::query()->count())->toBe(0)
+        ->and(AuditLogEntry::query()->where('action', AuditAction::AuthDenied->value)->where('actor_id', $tabulator->id)->count())->toBe(2);
 });
 
 it('refuses COA who edits a filed report', function (): void {
