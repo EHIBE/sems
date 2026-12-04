@@ -69,19 +69,6 @@ export interface HistoryDay {
     points: HistoryPoint[];
 }
 
-export interface CategoryRow {
-    code: string;
-    points: number;
-    rank: number;
-    tied: boolean;
-}
-
-export interface CategoryView {
-    name: string;
-    color: string;
-    rows: CategoryRow[];
-}
-
 export interface Snapshot {
     edition: { name: string; year: number };
     generated_at: string;
@@ -92,7 +79,6 @@ export interface Snapshot {
     recent: RecentResult[];
     awards: AwardWinner[];
     history: HistoryDay[];
-    categories: CategoryView[];
     notes: string[];
     curtain: Curtain | null;
 }

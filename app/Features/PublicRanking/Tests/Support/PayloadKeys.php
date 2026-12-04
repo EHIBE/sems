@@ -12,7 +12,6 @@ final class PayloadKeys
         'points', 'score_percent', 'gold', 'silver', 'bronze', 'events_counted', 'tied', 'scoring_method',
         'recent', 'event', 'category', 'ranks', 'released_at', 'corrected', 'previous_ranks',
         'awards', 'award', 'awarded_on',
-        'categories', 'color', 'rows',
         'history', 'day',
         'notes',
         'curtain', 'mode', 'headline', 'message', 'reveal_at',

@@ -39,7 +39,6 @@ it('places each key in the documented group', function (SettingKey $key, Setting
     'maintenance banner text' => [SettingKey::MaintenanceBannerText, SettingGroup::Flags],
     'frequent backups flag' => [SettingKey::FlagFrequentBackups, SettingGroup::Flags],
     'privacy notice' => [SettingKey::PrivacyNotice, SettingGroup::Privacy],
-    'public category filter' => [SettingKey::PublicCategoryFilter, SettingGroup::PublicStandings],
 ]);
 
 it('names the roles that may edit each group', function (SettingGroup $group, array $roles): void {
@@ -48,9 +47,7 @@ it('names the roles that may edit each group', function (SettingGroup $group, ar
     'thresholds' => [SettingGroup::Thresholds, [Role::Admin]],
     'flags' => [SettingGroup::Flags, [Role::Admin]],
     'telegram' => [SettingGroup::Telegram, [Role::Admin]],
-    'privacy' => [SettingGroup::Privacy, [Role::Organizer, Role::Admin]],
-    'public standings' => [SettingGroup::PublicStandings, [Role::Organizer]],
-]);
+    'privacy' => [SettingGroup::Privacy, [Role::Organizer, Role::Admin]], ]);
 
 it('gives every group a label and a description for the settings pages', function (SettingGroup $group): void {
     expect($group->label())->not->toBe('')

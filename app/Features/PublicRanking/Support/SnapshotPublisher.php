@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Features\PublicRanking\Support;
 
-use App\Features\Directory\Contracts\CategoryList;
 use App\Features\Directory\Contracts\TeamList;
 use App\Features\Editions\DTOs\EditionData;
 use App\Features\PublicRanking\Actions\Engines\SnapshotBuilder;
@@ -21,8 +20,6 @@ use App\Shared\Audit\AuditRecorder;
 use App\Shared\Audit\AuditSubject;
 use App\Shared\Authorization\ActorData;
 use App\Shared\Settings\Branding;
-use App\Shared\Settings\SettingKey;
-use App\Shared\Settings\SettingsReader;
 use Carbon\CarbonImmutable;
 
 final readonly class SnapshotPublisher
@@ -35,8 +32,6 @@ final readonly class SnapshotPublisher
         private StandingsCurtainQuery $curtains,
         private TeamList $teams,
         private DeliberationQuery $deliberations,
-        private SettingsReader $settingValues,
-        private CategoryList $categories,
     ) {}
 
     public function store(
@@ -65,7 +60,6 @@ final readonly class SnapshotPublisher
             curtain: $curtain instanceof StandingsCurtain ? $this->curtains->data($curtain) : null,
             logos: $this->logos(),
             awards: $this->deliberations->finalizedAwardees($edition->id),
-            categories: $this->settingValues->boolean(SettingKey::PublicCategoryFilter, $edition->id) ? array_values($this->categories->all()) : [],
         ));
 
         $snapshot = PublishedSnapshot::query()->create([

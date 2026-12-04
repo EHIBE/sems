@@ -1,7 +1,5 @@
 import type {
     AwardWinner,
-    CategoryRow,
-    CategoryView,
     ColorTokens,
     Curtain,
     HistoryDay,
@@ -318,38 +316,6 @@ function parseAward(value: unknown): AwardWinner | null {
     return { award, event, code, name, points, awarded_on: awardedOn };
 }
 
-function parseCategoryRow(value: unknown): CategoryRow | null {
-    if (!isRecord(value)) {
-        return null;
-    }
-
-    const code = text(value, 'code');
-    const points = finite(value, 'points');
-    const rank = whole(value, 'rank');
-    const tied = flag(value, 'tied');
-
-    return code === null || points === null || rank === null || tied === null
-        ? null
-        : { code, points, rank, tied };
-}
-
-function parseCategory(value: unknown): CategoryView | null {
-    if (!isRecord(value)) {
-        return null;
-    }
-
-    const name = text(value, 'name');
-    const color = text(value, 'color');
-    const rows = parseList(value.rows, parseCategoryRow);
-
-    return name === null ||
-        name.trim() === '' ||
-        color === null ||
-        rows === null
-        ? null
-        : { name, color, rows };
-}
-
 function parseNotes(value: unknown): string[] | null {
     return parseList(value, (item) => (typeof item === 'string' ? item : null));
 }
@@ -474,10 +440,6 @@ export function parseSnapshot(value: unknown): Snapshot | null {
         history:
             curtain === null
                 ? (parseList(value.history, parseHistoryDay) ?? [])
-                : [],
-        categories:
-            curtain === null
-                ? (parseList(value.categories ?? [], parseCategory) ?? [])
                 : [],
         notes: curtain === null ? notes : [],
         curtain,
