@@ -1,3 +1,4 @@
+import { clickTarget, noticeForPush } from './features/push/pushLogic';
 import type { WorkerScopeLike } from './sw-scope';
 import {
     isStaleShellCache,
@@ -72,6 +73,51 @@ self.addEventListener('message', (event) => {
     ) {
         void self.skipWaiting();
     }
+});
+
+function readPushData(data: { json(): unknown } | null): unknown {
+    try {
+        return data === null ? null : data.json();
+    } catch {
+        return null;
+    }
+}
+
+self.addEventListener('push', (event) => {
+    const notice = noticeForPush(
+        readPushData(event.data),
+        self.location.origin,
+        scopePath,
+    );
+
+    event.waitUntil(
+        self.registration.showNotification(notice.title, {
+            body: notice.body,
+            data: { url: notice.url },
+        }),
+    );
+});
+
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+
+    const target = clickTarget(
+        event.notification.data,
+        self.location.origin,
+        scopePath,
+    );
+
+    event.waitUntil(
+        self.clients
+            .matchAll({ type: 'window', includeUncontrolled: true })
+            .then((open) => {
+                const existing = open.find((client) => client.url === target);
+
+                return existing === undefined
+                    ? self.clients.openWindow(target)
+                    : existing.focus();
+            }),
+    );
 });
 
 self.addEventListener('fetch', (event) => {
