@@ -23,7 +23,7 @@ final class PushSubscriptionFactory extends Factory
      */
     public function definition(): array
     {
-        $endpoint = 'https://push.example.test/send/'.Str::random(40);
+        $endpoint = 'https://fcm.googleapis.com/fcm/send/'.Str::random(40);
 
         return [
             'user_id' => UserFactory::new()->volunteer(),

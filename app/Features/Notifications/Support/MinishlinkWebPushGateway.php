@@ -10,6 +10,7 @@ use App\Features\Notifications\DTOs\PushTarget;
 use GuzzleHttp\Client;
 use Minishlink\WebPush\Subscription;
 use Minishlink\WebPush\WebPush;
+use RuntimeException;
 
 final readonly class MinishlinkWebPushGateway implements WebPushGateway
 {
@@ -28,6 +29,10 @@ final readonly class MinishlinkWebPushGateway implements WebPushGateway
 
     public function send(PushTarget $target, string $payload): PushReport
     {
+        if (! PushEndpoint::isAllowed($target->endpoint) || ! PushEndpoint::hasValidKeys($target->p256dh, $target->auth)) {
+            return new PushReport(false, true);
+        }
+
         $client = new Client([
             'connect_timeout' => self::CONNECT_TIMEOUT_SECONDS,
             'timeout' => self::TIMEOUT_SECONDS,
@@ -45,10 +50,14 @@ final readonly class MinishlinkWebPushGateway implements WebPushGateway
             $client,
         );
 
-        $report = $push->sendOneNotification(
-            new Subscription($target->endpoint, $target->p256dh, $target->auth, 'aes128gcm'),
-            $payload,
-        );
+        try {
+            $report = $push->sendOneNotification(
+                new Subscription($target->endpoint, $target->p256dh, $target->auth, 'aes128gcm'),
+                $payload,
+            );
+        } catch (RuntimeException) {
+            return new PushReport(false, true);
+        }
 
         return new PushReport($report->isSuccess(), $report->isSubscriptionExpired());
     }
