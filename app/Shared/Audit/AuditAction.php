@@ -92,4 +92,11 @@ enum AuditAction: string
     case JobRetried = 'job.retried';
     case ReportExported = 'report.exported';
     case ReportThrottled = 'report.throttled';
+    case PublicationStaffCreated = 'publication_staff.created';
+    case PublicationStaffUpdated = 'publication_staff.updated';
+    case PublicationStaffDeactivated = 'publication_staff.deactivated';
+    case PublicationStaffReactivated = 'publication_staff.reactivated';
+    case CoverageAssigned = 'coverage.assigned';
+    case CoverageUnassigned = 'coverage.unassigned';
+    case EditorialStatusChanged = 'editorial_status.changed';
 }

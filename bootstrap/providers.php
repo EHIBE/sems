@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Features\Accounts\Providers\AccountsFeatureProvider;
 use App\Features\Audit\Providers\AuditFeatureProvider;
+use App\Features\Coverage\Providers\CoverageFeatureProvider;
 use App\Features\Directory\Providers\DirectoryFeatureProvider;
 use App\Features\Editions\Providers\EditionsFeatureProvider;
 use App\Features\Events\Providers\EventsFeatureProvider;
@@ -42,6 +43,7 @@ return [
     HealthFeatureProvider::class,
     TelegramFeatureProvider::class,
     ReportingFeatureProvider::class,
+    CoverageFeatureProvider::class,
     AdminPanelProvider::class,
     OrganizerPanelProvider::class,
     TabulatorPanelProvider::class,
