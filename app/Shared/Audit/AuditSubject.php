@@ -38,4 +38,7 @@ enum AuditSubject: string
     case FailedJob = 'failed_job';
     case PublicationStaff = 'publication_staff';
     case EditorialStatus = 'editorial_status';
+    case PushSubscription = 'push_subscription';
+    case Document = 'document';
+    case HelpTicket = 'help_ticket';
 }

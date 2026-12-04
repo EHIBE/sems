@@ -46,6 +46,8 @@ function notificationsMatrixExpectation(MatrixWorld $world, string $case): array
         'release_completed' => ['organizer', 'tabulator', 'publication'],
         'queue_age_exceeded' => ['tabulator'],
         'health_alert' => ['admin'],
+        'volunteer_assigned' => ['volunteer'],
+        'volunteer_unassigned' => ['volunteer'],
     ][$case];
 
     $expected = [];
@@ -85,6 +87,8 @@ it('addresses every event to the groups and users of the docs recipient matrix a
     'release_completed',
     'queue_age_exceeded',
     'health_alert',
+    'volunteer_assigned',
+    'volunteer_unassigned',
 ]);
 
 it('keeps a volunteer who is not assigned to the event out of every notification', function (string $case): void {
