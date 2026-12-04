@@ -73,7 +73,7 @@ it('approves the result under review first, then opens the oldest submitted resu
     expect(demoFinalState('Campus Patrol'))->toBe('approved');
     expect(demoFinalState('Tanghal Tula'))->toBe('submitted');
 
-    expect(demoCommand('sems:demo:advance')->expectsOutputToContain('opened the Semifinal 2 result of Basketball (Men)')->run())->toBe(0);
+    expect(demoCommand('sems:demo:advance')->expectsOutputToContain('opened the Winners Final result of Basketball (Men)')->run())->toBe(0);
     expect(demoFinalState('Tanghal Tula'))->toBe('submitted');
     expect(DB::table('verification_claims')->count())->toBe(1);
 });
@@ -81,7 +81,7 @@ it('approves the result under review first, then opens the oldest submitted resu
 it('finishes the judged round in progress before it starts a new event', function (): void {
     seed(DemoIntramuralsSeeder::class);
 
-    foreach (range(1, 75) as $step) {
+    foreach (range(1, 57) as $step) {
         demoCommand('sems:demo:advance')->run();
     }
 
@@ -111,8 +111,8 @@ it('plays the rest of Vivo Marista, rounds, final rankings and locks, to the end
     expect(DB::table('events')->where('is_scored', true)->whereNull('official_version_id')->count())->toBe(0);
     expect(DB::table('result_versions')->whereIn('state', ['submitted', 'under_review'])->count())->toBe(0);
     expect(DB::table('result_versions')->whereNull('round_id')->where('state', 'locked')->count())->toBe(79);
-    expect(DB::table('result_versions')->join('events', 'events.id', '=', 'result_versions.event_id')->where('events.competition_format', '!=', 'final_ranking')->whereNull('result_versions.round_id')->where('result_versions.state', 'locked')->count())->toBe(3);
-    expect(DB::table('rounds')->whereNotIn('id', DB::table('result_versions')->whereNotNull('round_id')->select('round_id'))->count())->toBe(27);
+    expect(DB::table('result_versions')->join('events', 'events.id', '=', 'result_versions.event_id')->where('events.competition_format', '!=', 'final_ranking')->whereNull('result_versions.round_id')->where('result_versions.state', 'locked')->count())->toBe(6);
+    expect(DB::table('rounds')->whereNotIn('id', DB::table('result_versions')->whereNotNull('round_id')->select('round_id'))->count())->toBe(30);
 });
 
 it('plays the demo to the end so COA can start the final deliberation', function (): void {
@@ -162,6 +162,6 @@ it('refuses to purge outside local and testing and changes nothing', function ()
     Config::set('app.env', 'production');
 
     expect(demoCommand('sems:demo:purge', ['--force' => true])->run())->toBe(1);
-    expect(DB::table('result_versions')->count())->toBe(230);
+    expect(DB::table('result_versions')->count())->toBe(216);
     expect(DB::table('editions')->where('kind', 'real')->value('status'))->toBe('active');
 });
