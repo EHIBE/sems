@@ -53,7 +53,7 @@ it('names the roles whose alerts a linked group gets', function (): void {
     expect(BoardWorld::ask('link', '', -777, ChatKind::Supergroup)->text)->toEndWith('It gets the staff alerts of: Tabulator, Organizer.');
 });
 
-it('refuses pending work outside the tabulator and organizer groups', function (int $chatId, ChatKind $kind): void {
+it('refuses pending work outside the tabulator group, the organizer group included', function (int $chatId, ChatKind $kind): void {
     pendingWorld();
 
     expect(BoardWorld::ask('pending', '', $chatId, $kind)->text)->toBe(PendingCommand::REFUSAL);
@@ -62,6 +62,7 @@ it('refuses pending work outside the tabulator and organizer groups', function (
     'an unlinked group' => [-999, ChatKind::Group],
     'the publication group' => [(int) TelegramSettings::PUBLICATION_CHAT, ChatKind::Supergroup],
     'the admin group' => [(int) TelegramSettings::ADMIN_CHAT, ChatKind::Supergroup],
+    'the organizer group, which sees approved results only' => [(int) TelegramSettings::ORGANIZER_CHAT, ChatKind::Supergroup],
 ]);
 
 it('lists results waiting for review and events of today without a result', function (int $chatId): void {
@@ -81,7 +82,7 @@ it('lists results waiting for review and events of today without a result', func
         "<b>Waiting for review</b> (1)\n• Basketball (Sports) · Final ranking · ".VersionState::Submitted->label()." · 42 min\n"
         ."<b>No result yet today</b> (2)\n• Chess (Sports) · started 09:00\n• Darts (Sports) · started 09:00",
     );
-})->with([(int) TelegramSettings::TABULATOR_CHAT, (int) TelegramSettings::ORGANIZER_CHAT]);
+})->with([(int) TelegramSettings::TABULATOR_CHAT]);
 
 it('says so when nothing is waiting', function (): void {
     pendingWorld();
