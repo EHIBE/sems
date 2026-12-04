@@ -26,13 +26,14 @@ final class ResultLabels
     }
 
     /**
+     * @param  list<VersionState>  $states
      * @return array<string, string>
      */
-    public static function stateOptions(): array
+    public static function stateOptions(array $states): array
     {
         $options = [];
 
-        foreach (VersionState::cases() as $state) {
+        foreach ($states as $state) {
             $options[$state->value] = $state->label();
         }
 

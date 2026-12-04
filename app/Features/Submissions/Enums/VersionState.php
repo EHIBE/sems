@@ -21,6 +21,22 @@ enum VersionState: string implements HasColor, HasIcon, HasLabel
     case Superseded = 'superseded';
     case Discarded = 'discarded';
 
+    /**
+     * @return list<self> The states SSG may read (D216)
+     */
+    public static function official(): array
+    {
+        return [self::Approved, self::Locked];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function officialValues(): array
+    {
+        return array_map(static fn (self $state): string => $state->value, self::official());
+    }
+
     public function isOfficial(): bool
     {
         return $this === self::Approved || $this === self::Locked;

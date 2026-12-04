@@ -104,7 +104,7 @@ trait ResultVersionTableTrait
         return [
             SelectFilter::make('state')
                 ->label('State')
-                ->options(ResultLabels::stateOptions()),
+                ->options(ResultLabels::stateOptions(VersionState::official())),
             SelectFilter::make('event_id')
                 ->label('Event')
                 ->options(fn (ResultListingContext $context): array => $context->eventOptions())

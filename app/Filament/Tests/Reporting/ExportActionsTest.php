@@ -6,6 +6,7 @@ use App\Features\Reporting\Tests\Support\AuditRows;
 use App\Features\Reporting\Tests\Support\ReportFiles;
 use App\Features\Standings\Tests\Support\StandingsWorld;
 use App\Features\Standings\Tests\Support\Users;
+use App\Features\Submissions\Enums\VersionState;
 use App\Features\Submissions\Tests\Support\QueryCounter;
 use App\Features\Verification\Tests\Support\VerificationWorld;
 use App\Filament\Admin\Resources\AuditLogs\Pages\ListAuditLogEntries as AdminListAuditLogEntries;
@@ -265,11 +266,22 @@ it('exports the result sheet with its ranking and verification stamps from the r
 
     Filament::setCurrentPanel('organizer');
     actingAs(Users::with(Role::Organizer));
+    $approvedId = VerificationWorld::version($event, VersionState::Approved, number: 2);
     $monitor = Livewire::test(ListResultMonitor::class)
-        ->callAction(TestAction::make('exportSheet')->table($versionId), data: ['format' => 'xlsx']);
+        ->callAction(TestAction::make('exportSheet')->table($approvedId), data: ['format' => 'xlsx']);
 
     expect(exportedFile($monitor)['name'])->toEndWith('.xlsx');
 });
+
+it('gives SSG no result sheet of an unapproved version through a forged record key', function (): void {
+    VerificationWorld::freezeClock('2026-12-14 06:00:00');
+    $submittedId = VerificationWorld::version(VerificationWorld::event());
+    Filament::setCurrentPanel('organizer');
+    actingAs(Users::with(Role::Organizer));
+
+    Livewire::test(ListResultMonitor::class)
+        ->callAction(TestAction::make('exportSheet')->table($submittedId), data: ['format' => 'xlsx']);
+})->throws(Exception::class, 'no longer exists');
 
 it('reads a list export with the same number of queries for 30 and 499 teams', function (): void {
     Filament::setCurrentPanel('organizer');

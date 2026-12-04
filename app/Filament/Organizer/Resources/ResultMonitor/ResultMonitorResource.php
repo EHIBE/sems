@@ -44,7 +44,7 @@ final class ResultMonitorResource extends Resource
      */
     public static function getEloquentQuery(): Builder
     {
-        return LatestVersionPerScope::apply(
+        return LatestVersionPerScope::official(
             parent::getEloquentQuery()->whereIn('event_id', resolve(ResultListingContext::class)->eventIds()),
         )->withCount('attachments');
     }
