@@ -135,16 +135,21 @@ it('shows the scores of each judge by handle to every staff role and never a nam
     $component = Livewire::test($page)->mountAction(TestAction::make('viewScores')->table((string) $scene->roundId()));
 
     $component->assertMountedActionModalSee([
-        'HYS-J01 - Locked (revision 1)',
-        'HYS-J02 - Drafting (revision 1)',
-        'HYS-J03 - Not started',
-        'BC: Stage presence 9, Technique 9, Audience impact 9. Total: 90 of 100',
-        'CEAT: Stage presence 8.5, Technique 8.5, Audience impact 8.5. Total: 85 of 100',
-        'BC: Stage presence 6, Technique -, Audience impact -. Total: scores missing',
+        'Judge scores: ',
+        'Totals by judge',
+        'HYS-J01 · Locked (revision 1)',
+        'HYS-J02 · Drafting (revision 1)',
+        'HYS-J03 · Not started',
+        'Stage presence',
+        'Audience impact',
+        '90',
+        '85',
+        '1st',
+        '2nd',
+        'Missing',
     ]);
     $component->assertMountedActionModalDontSee(['Judge 1', 'Judge 2', 'Judge 3']);
 })->with([
-    'tabulator' => ['tabulator', TabulatorPage::class, 'tabulator'],
     'publication' => ['publication', PublicationPage::class, 'publication'],
 ]);
 
@@ -161,7 +166,7 @@ it('shows SSG the judge scores of a round only once its result is approved', fun
 
     $component = Livewire::test(OrganizerPage::class)->mountAction(TestAction::make('viewScores')->table((string) $scene->roundId()));
 
-    $component->assertMountedActionModalSee('HYS-J01 - Locked (revision 1)');
+    $component->assertMountedActionModalSee('HYS-J01 · Locked (revision 1)');
     $component->assertMountedActionModalDontSee('Judge 1');
 });
 
@@ -173,10 +178,18 @@ it('totals a sheet scored out of the weight as the sum of its scores', function 
 
     Livewire::test(TabulatorPage::class)
         ->mountAction(TestAction::make('viewScores')->table((string) $scene->roundId()))
-        ->assertMountedActionModalSee([
-            'BC: Stage presence 27, Technique 27, Audience impact 27. Total: 81 of 100',
-            'CEAT: Stage presence 25.5, Technique 25.5, Audience impact 25.5. Total: 76.5 of 100',
-        ]);
+        ->assertMountedActionModalSee(['27', '25.5', '81', '76.5']);
+});
+
+it('names each judge in a tooltip on the handle for COA only', function (): void {
+    Filament::setCurrentPanel('tabulator');
+    $scene = JudgingWorld::scene();
+    JudgingFlow::scoreAndLock($scene, $scene->seat(0), $scene->roundId(), [9000, 8500, 7000]);
+    actingAs(JudgingPageUsers::with('tabulator'));
+
+    Livewire::test(TabulatorPage::class)
+        ->mountAction(TestAction::make('viewScores')->table((string) $scene->roundId()))
+        ->assertMountedActionModalSeeHtml('title="Judge 1"');
 });
 
 it('lets COA unlock a judge with a reason', function (): void {

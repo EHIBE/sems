@@ -4,17 +4,15 @@ declare(strict_types=1);
 
 namespace App\Filament\Components\Pages;
 
-use App\Features\Judging\DTOs\JudgeSheetData;
 use App\Features\Judging\DTOs\RoundProgressRow;
 use App\Features\Judging\Enums\JudgeMethod;
 use App\Features\Judging\Enums\RoundStatus;
-use App\Features\Judging\Models\JudgeScore;
 use App\Features\Judging\Models\JudgingSetup;
 use App\Features\Judging\Support\ProgressBoard;
 use App\Features\Reporting\Enums\ReportKind;
 use App\Filament\Components\Actions\ExportTableAction;
+use App\Filament\Components\Actions\JudgeScoresAction;
 use App\Filament\Components\Actions\RowActionGroup;
-use App\Filament\Components\Infolists\FactList;
 use App\Filament\Components\Panel\PanelNavigationGroup;
 use App\Shared\Authorization\Actor;
 use BackedEnum;
@@ -22,8 +20,6 @@ use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\EmbeddedTable;
-use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Text;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
@@ -209,34 +205,9 @@ abstract class JudgingProgressPageBase extends Page implements HasTable
 
     private function scoresAction(): Action
     {
-        return Action::make('viewScores')
-            ->label('Judge scores')
-            ->icon(Heroicon::OutlinedEye)
-            ->color('gray')
-            ->visible(fn (mixed $record): bool => static::allows(JudgeScore::class, 'viewAny') && $this->showsScoresOf($record))
-            ->modalHeading(fn (mixed $record): string => 'Scores: '.$this->headingOf($record))
-            ->modalDescription('Scores are labelled by judge handle.')
-            ->modalSubmitAction(false)
-            ->modalCancelActionLabel('Close')
-            ->schema(fn (mixed $record): array => $this->sheetComponents($this->eventIdOf($record), $this->roundIdOf($record)));
-    }
-
-    /**
-     * @return array<int, Section|Text>
-     */
-    private function sheetComponents(int $eventId, int $roundId): array
-    {
-        $sheets = $this->board->sheets($eventId, $roundId);
-
-        if ($sheets === []) {
-            return [Text::make('No judges are assigned to this event yet.')];
-        }
-
-        return array_map(
-            static fn (JudgeSheetData $sheet): Section => Section::make($sheet->handle.' - '.$sheet->statusText)
-                ->schema([FactList::entry($sheet->lines, '-')])
-                ->collapsible(),
-            $sheets,
-        );
+        return JudgeScoresAction::make(
+            fn (mixed $record): array => [$this->eventIdOf($record), $this->roundIdOf($record)],
+            fn (mixed $record): string => $this->headingOf($record),
+        )->visible(fn (mixed $record): bool => JudgeScoresAction::allows() && $this->showsScoresOf($record));
     }
 }
