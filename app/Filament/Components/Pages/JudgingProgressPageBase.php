@@ -136,6 +136,11 @@ abstract class JudgingProgressPageBase extends Page implements HasTable
         return Gate::forUser($user)->allows($ability, $model);
     }
 
+    protected function showsScoresOf(mixed $record): bool
+    {
+        return true;
+    }
+
     protected function board(): ProgressBoard
     {
         return $this->board;
@@ -198,6 +203,7 @@ abstract class JudgingProgressPageBase extends Page implements HasTable
             'progress' => $row->progressText(),
             'status' => $row->statusText(),
             'status_value' => $row->status()->value,
+            'is_official' => $row->isOfficial,
         ];
     }
 
@@ -207,7 +213,7 @@ abstract class JudgingProgressPageBase extends Page implements HasTable
             ->label('Judge scores')
             ->icon(Heroicon::OutlinedEye)
             ->color('gray')
-            ->visible(fn (): bool => static::allows(JudgeScore::class, 'viewAny'))
+            ->visible(fn (mixed $record): bool => static::allows(JudgeScore::class, 'viewAny') && $this->showsScoresOf($record))
             ->modalHeading(fn (mixed $record): string => 'Scores: '.$this->headingOf($record))
             ->modalDescription('Scores are labelled by judge handle.')
             ->modalSubmitAction(false)

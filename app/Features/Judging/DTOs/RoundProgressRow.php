@@ -22,6 +22,7 @@ final readonly class RoundProgressRow
         public int $lockedJudges,
         public bool $hasScores,
         public bool $isTabulated,
+        public bool $isOfficial = false,
     ) {}
 
     public function progressText(): string

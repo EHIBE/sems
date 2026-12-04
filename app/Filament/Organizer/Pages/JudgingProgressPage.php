@@ -29,6 +29,11 @@ final class JudgingProgressPage extends JudgingProgressPageBase
         return [$this->requestUnlockAction()];
     }
 
+    protected function showsScoresOf(mixed $record): bool
+    {
+        return is_array($record) && ($record['is_official'] ?? false) === true;
+    }
+
     private function requestUnlockAction(): Action
     {
         return Action::make('requestUnlock')

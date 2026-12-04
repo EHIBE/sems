@@ -82,6 +82,7 @@ final readonly class ProgressBoard
                     $locked[$round->id] ?? 0,
                     isset($opened[$round->id]),
                     isset($tabulated[$round->id]),
+                    $round->officialVersionId !== null,
                 );
             }
         }

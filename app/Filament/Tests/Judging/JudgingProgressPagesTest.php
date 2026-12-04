@@ -19,10 +19,12 @@ use App\Filament\Publication\Pages\JudgingProgressPage as PublicationPage;
 use App\Filament\Tabulator\Pages\JudgingProgressPage as TabulatorPage;
 use Database\Factories\EditionFactory;
 use Database\Factories\EventFactory;
+use Database\Factories\ResultVersionFactory;
 use Database\Factories\UserFactory;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
@@ -142,10 +144,26 @@ it('shows the scores of each judge by handle to every staff role and never a nam
     ]);
     $component->assertMountedActionModalDontSee(['Judge 1', 'Judge 2', 'Judge 3']);
 })->with([
-    'organizer' => ['organizer', OrganizerPage::class, 'organizer'],
     'tabulator' => ['tabulator', TabulatorPage::class, 'tabulator'],
     'publication' => ['publication', PublicationPage::class, 'publication'],
 ]);
+
+it('shows SSG the judge scores of a round only once its result is approved', function (): void {
+    Filament::setCurrentPanel('organizer');
+    $scene = JudgingWorld::scene();
+    JudgingFlow::scoreAndLock($scene, $scene->seat(0), $scene->roundId(), [9000, 8500, 7000]);
+    actingAs(JudgingPageUsers::with('organizer'));
+
+    Livewire::test(OrganizerPage::class)->assertActionHidden(TestAction::make('viewScores')->table((string) $scene->roundId()));
+
+    $versionId = ResultVersionFactory::new()->forEvent($scene->eventId)->forRound($scene->roundId())->approved()->createOne()->id;
+    DB::table('rounds')->where('id', $scene->roundId())->update(['official_version_id' => $versionId]);
+
+    $component = Livewire::test(OrganizerPage::class)->mountAction(TestAction::make('viewScores')->table((string) $scene->roundId()));
+
+    $component->assertMountedActionModalSee('HYS-J01 - Locked (revision 1)');
+    $component->assertMountedActionModalDontSee('Judge 1');
+});
 
 it('totals a sheet scored out of the weight as the sum of its scores', function (): void {
     Filament::setCurrentPanel('tabulator');
