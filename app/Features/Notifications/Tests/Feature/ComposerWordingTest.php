@@ -39,7 +39,7 @@ it('names the version when a result was submitted again', function (): void {
 
     $plans = Plans::compose($event);
 
-    expect(Plans::message($plans, 'organizer')->summary)->toBe('Basketball round result submitted (version 2).');
+    expect(Plans::message($plans, 'tabulator')->summary)->toBe('Basketball round result submitted (version 2).');
     expect(Plans::message($plans, 'volunteer')->summary)->toBe('Your round result for Basketball was received (version 2).');
 });
 
@@ -199,7 +199,7 @@ it('names the team of a reported forfeit', function (): void {
 
     $plans = Plans::compose($world->event('forfeit_reported'));
 
-    expect(Plans::message($plans, 'organizer')->summary)->toBe('Forfeit reported for BC in Basketball.');
+    expect(Plans::message($plans, 'tabulator')->summary)->toBe('Forfeit reported for BC in Basketball.');
     expect(Plans::message($plans, 'volunteer')->summary)->toBe('Your forfeit report for BC in Basketball was received.');
 });
 
@@ -369,15 +369,15 @@ it('names the subject of each notice for the delivery log', function (string $ca
     'under review' => ['result_opened_for_review', 'publication', 'version'],
     'approved' => ['result_approved', 'volunteer', 'version'],
     'corrected' => ['result_corrected', 'organizer', 'version'],
-    'rejected' => ['result_rejected', 'organizer', 'version'],
+    'rejected' => ['result_rejected', 'tabulator', 'version'],
     'reopened' => ['result_reopened', 'publication', 'version'],
     'locked' => ['result_locked', 'publication', 'version'],
     'late evidence' => ['late_evidence', 'tabulator', 'version'],
-    'forfeit' => ['forfeit_reported', 'organizer', 'forfeit_report'],
+    'forfeit' => ['forfeit_reported', 'tabulator', 'forfeit_report'],
     'round locked for staff' => ['judge_round_locked', 'tabulator', 'assignment'],
     'round locked for the judge' => ['judge_round_locked', 'judge', 'assignment'],
     'unlocked' => ['judge_unlocked', 'tabulator', 'assignment'],
-    'tabulated' => ['round_tabulated', 'organizer', 'version'],
+    'tabulated' => ['round_tabulated', 'tabulator', 'version'],
     'blocked' => ['tabulation_blocked', 'organizer', 'event'],
     'schedule' => ['schedule_changed', 'organizer', 'event'],
     'release' => ['release_completed', 'organizer', 'snapshot_version'],

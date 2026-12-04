@@ -60,13 +60,12 @@ function alertWorld(): MatrixWorld
     return $world;
 }
 
-it('sends a submitted result to the tabulator, organizer and publication groups and logs each attempt', function (): void {
+it('sends a submitted result to the tabulator and publication groups, never to the organizer group, and logs each attempt', function (): void {
     $world = alertWorld();
     event($world->event('result_submitted'));
 
-    expect(telegramChats())->toBe([(int) TelegramSettings::PUBLICATION_CHAT, (int) TelegramSettings::ORGANIZER_CHAT, (int) TelegramSettings::TABULATOR_CHAT])
+    expect(telegramChats())->toBe([(int) TelegramSettings::PUBLICATION_CHAT, (int) TelegramSettings::TABULATOR_CHAT])
         ->and(telegramRows())->toBe([
-            'telegram.organizer' => 'sent',
             'telegram.publication' => 'sent',
             'telegram.tabulator' => 'sent',
         ]);
@@ -195,7 +194,7 @@ it('shows the stored result of a submitted version to every group at once', func
 
     $texts = sentTexts();
 
-    expect($texts)->toHaveCount(3);
+    expect($texts)->toHaveCount(2);
 
     foreach ($texts as $text) {
         expect($text)->toStartWith('<b>[SUBMITTED]</b>')->toContain("<b>BASKETBALL FINAL RESULTS</b>\n\nChampion: <b>BC</b>");

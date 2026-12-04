@@ -30,6 +30,20 @@ enum NotificationType: string
         return str_starts_with($this->value, 'result.');
     }
 
+    public function reachesOrganizer(): bool
+    {
+        return ! in_array($this, [
+            self::ResultSubmitted,
+            self::ResultUnderReview,
+            self::ResultRejected,
+            self::ResultReopened,
+            self::ResultLateEvidence,
+            self::ForfeitReported,
+            self::RoundTabulated,
+            self::QueueAgeExceeded,
+        ], true);
+    }
+
     public function carriesResult(): bool
     {
         return in_array($this, [self::ResultSubmitted, self::ResultApproved, self::ResultCorrected], true);

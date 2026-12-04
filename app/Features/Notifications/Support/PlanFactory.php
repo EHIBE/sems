@@ -37,6 +37,10 @@ final readonly class PlanFactory
         $plans = [];
 
         foreach ($groups as $group) {
+            if ($group === RecipientGroup::Organizer && ! $type->reachesOrganizer()) {
+                continue;
+            }
+
             array_push($plans, ...$this->plan($context, $type, $this->recipients->staff($group), $summary, $target, $occurredAt, $status));
         }
 
