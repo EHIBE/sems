@@ -24,6 +24,21 @@ final class InvalidTabulationInputException extends ProblemException
         return new self('There are no judge scores to tabulate.', ['rule' => 'no_judges']);
     }
 
+    public static function tooFewJudgesToTrim(int $minimum): self
+    {
+        return new self("The trimmed mean drops the highest and the lowest judge score, so it needs at least {$minimum} judges.", ['rule' => 'too_few_judges_to_trim', 'minimum' => $minimum]);
+    }
+
+    public static function noRounds(): self
+    {
+        return new self('There are no judged rounds to combine.', ['rule' => 'no_rounds']);
+    }
+
+    public static function roundWeightsDoNotTotal(int $total, int $expected): self
+    {
+        return new self("The weights of the judged rounds total {$total} percent. They must total {$expected} percent before the final ranking can be tabulated. Set them on the rounds.", ['rule' => 'round_weights_do_not_total', 'total' => $total, 'expected' => $expected]);
+    }
+
     public static function duplicateEntry(int $entryId): self
     {
         return new self("Entry {$entryId} appears more than once.", ['rule' => 'duplicate_entry', 'entry_id' => $entryId]);
