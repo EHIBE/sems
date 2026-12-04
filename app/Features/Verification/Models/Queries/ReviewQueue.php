@@ -190,7 +190,7 @@ final readonly class ReviewQueue implements PendingReviews
             }
 
             $claim = $claims[$version->id] ?? null;
-            $age = $version->submittedAt === null ? 0 : QueueAge::minutesBetween($version->submittedAt, $now);
+            $ageSeconds = $version->submittedAt === null ? 0 : QueueAge::secondsBetween($version->submittedAt, $now);
 
             $rows[] = new ReviewQueueRowData(
                 versionId: $version->id,
@@ -201,8 +201,8 @@ final readonly class ReviewQueue implements PendingReviews
                 scopeLabel: $version->roundId === null ? self::FINAL_RANKING : ($roundNames[$version->roundId] ?? 'Round #'.$version->roundId),
                 state: $version->state,
                 submittedAt: $version->submittedAt,
-                ageMinutes: $age,
-                ageBand: QueueAge::band($age, $this->settings->integer(SettingKey::VerificationSlaMinutes, $event->editionId)),
+                ageMinutes: intdiv($ageSeconds, 60),
+                ageBand: QueueAge::band($ageSeconds, $this->settings->integer(SettingKey::VerificationSlaMinutes, $event->editionId)),
                 volunteerName: $version->createdBy === null ? 'System' : ($names[$version->createdBy] ?? 'User #'.$version->createdBy),
                 claimedByName: $claim instanceof Claim && ! $claim->hasExpiredAt($now) ? ($names[$claim->claimed_by] ?? 'User #'.$claim->claimed_by) : null,
                 claimExpiresAt: $claim instanceof Claim && ! $claim->hasExpiredAt($now) ? $claim->expires_at : null,
