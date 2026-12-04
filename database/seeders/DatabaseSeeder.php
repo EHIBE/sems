@@ -16,6 +16,7 @@ final class DatabaseSeeder extends Seeder
             TeamSeeder::class,
             CategorySeeder::class,
             VenueSeeder::class,
+            ReferenceEventsSeeder::class,
         ]);
     }
 }
