@@ -184,6 +184,7 @@ abstract class DayPointsPageBase extends Page implements HasTable
                     ->placeholder('-')
                     ->color('warning')
                     ->tooltip('Includes results not approved yet, so it can still change')
+                    ->visible($this->showsProjected())
                     ->visibleFrom('md'),
             ])
             ->paginated(false)
@@ -336,7 +337,7 @@ abstract class DayPointsPageBase extends Page implements HasTable
                 'running_total' => PointsText::fromTenths($row->runningTenths),
                 'rank_change' => $this->changeText($row),
                 'change' => $row->rankChange(),
-                'projected_day_points' => $row->projectedDayTenths === null ? null : PointsText::fromTenths($row->projectedDayTenths),
+                'projected_day_points' => ! $this->showsProjected() || $row->projectedDayTenths === null ? null : PointsText::fromTenths($row->projectedDayTenths),
             ];
         }
 
@@ -382,5 +383,10 @@ abstract class DayPointsPageBase extends Page implements HasTable
         }
 
         return $change > 0 ? 'success' : 'danger';
+    }
+
+    protected function showsProjected(): bool
+    {
+        return true;
     }
 }

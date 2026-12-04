@@ -29,6 +29,11 @@ dataset('standings pages', fn (): array => [
     'organizer' => ['organizer', OrganizerStandingsPage::class, Role::Organizer],
 ]);
 
+dataset('projected standings pages', fn (): array => [
+    'tabulator' => ['tabulator', TabulatorStandingsPage::class, Role::Tabulator],
+    'publication' => ['publication', PublicationStandingsPage::class, Role::Publication],
+]);
+
 it('shows the official standings of the current edition first, best rank on top', function (string $panel, string $page, Role $role): void {
     Filament::setCurrentPanel($panel);
     StandingsWorld::forPages();
@@ -81,7 +86,20 @@ it('shows the projected standings with the label that they include unverified re
         ->assertSee('26.0')
         ->assertSeeInOrder(['Red Lions', 'Orange Foxes', 'Black Mantas', 'Blue Hawks', 'Green Wolves'])
         ->assertDontSee('Official standings count approved and locked results only');
-})->with('standings pages');
+})->with('projected standings pages');
+
+it('gives SSG no projected tab and keeps it on the official standings when the tab is forged', function (): void {
+    Filament::setCurrentPanel('organizer');
+    StandingsWorld::forPages();
+    actingAs(Users::with(Role::Organizer));
+
+    Livewire::test(OrganizerStandingsPage::class)
+        ->assertDontSee('Projected')
+        ->set('activeTab', 'projected')
+        ->assertSee('Official standings count approved and locked results only')
+        ->assertDontSee('Includes unverified results')
+        ->assertDontSee('27.0');
+});
 
 it('falls back to the official view when the tab is forged to anything else', function (string $value): void {
     Filament::setCurrentPanel('publication');
@@ -462,7 +480,7 @@ it('follows the projected standings in a category view and lists only categories
     $standings->set('activeTab', 'official')
         ->assertDontSee('Ranked by Academic points only')
         ->assertSee('18.0');
-})->with('standings pages');
+})->with('projected standings pages');
 
 it('falls back to all categories for a forged or unknown category and loads the categories once', function (string $panel, string $page, Role $role): void {
     Filament::setCurrentPanel($panel);

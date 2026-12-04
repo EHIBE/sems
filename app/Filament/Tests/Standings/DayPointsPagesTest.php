@@ -34,8 +34,19 @@ it('shows the final official day points of today with the running total and the 
         ->assertSee('Day 1 · Mon 14 Dec is final')
         ->assertSee('Final as of 14 Dec 2026 20:00 Manila time')
         ->assertSeeInOrder(['Orange Foxes', 'Red Lions', 'Black Mantas', 'Blue Hawks', 'Green Wolves'])
-        ->assertSee('18.0')
-        ->assertSee('Projected day points');
+        ->assertSee('18.0');
+})->with('day points pages');
+
+it('shows the projected day points to TVP and COA and never to SSG', function (string $panel, string $page, Role $role): void {
+    Filament::setCurrentPanel($panel);
+    StandingsWorld::forDayPoints();
+    actingAs(Users::with($role));
+
+    $component = Livewire::test($page);
+
+    $role === Role::Organizer
+        ? $component->assertDontSee('Projected day points')->assertTableColumnHidden('projected_day_points')
+        : $component->assertSee('Projected day points');
 })->with('day points pages');
 
 it('opens at its panel address for its own role and refuses every other role and a guest', function (string $panel, string $page, Role $role): void {

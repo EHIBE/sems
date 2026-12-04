@@ -6,4 +6,10 @@ namespace App\Filament\Organizer\Pages;
 
 use App\Filament\Components\Pages\StandingsPageBase;
 
-final class StandingsPage extends StandingsPageBase {}
+final class StandingsPage extends StandingsPageBase
+{
+    protected function showsProjected(): bool
+    {
+        return false;
+    }
+}
