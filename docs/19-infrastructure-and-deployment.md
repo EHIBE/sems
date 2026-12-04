@@ -7,7 +7,7 @@
 | Owns IDs | Rules `INF-01` to `INF-10` |
 | Decisions | D19, D20, D29, D223, ADR-05, ADR-21 (superseded), ADR-22, ADR-27, ADR-47 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [06-tech-stack.md](06-tech-stack.md), [14-public-ranking.md](14-public-ranking.md), [17-security.md](17-security.md), [23-runbook.md](23-runbook.md) |
-| Status | Matches `deploy/` as of 2026-11-01, with `location = /schedule` added on 2026-11-12 (SEMS-45, D64). The Jenkins test server and `TRUSTED_PROXIES` added on 2026-11-19 (SEMS-55, D97 to D100). The Telegram keys, egress and webhook added on 2026-11-25 (SEMS-60, D119). The production database corrected to MariaDB 10.11 on 2026-12-04 (SEMS-81, D223, ADR-47). **Nothing has run on a host**, the host is unknown (OI-35) and every capacity figure is an estimate. History in [30-change-log.md](30-change-log.md) section L |
+| Status | SEMS-82 (2026-12-05): VAPID keys, mailer, HTTPS, queue worker, PHP extensions, the trigger privilege and the `audit_log` grants (section "SEMS-82 deployment steps"). Matches `deploy/` as of 2026-11-01, with `location = /schedule` added on 2026-11-12 (SEMS-45, D64). The Jenkins test server and `TRUSTED_PROXIES` added on 2026-11-19 (SEMS-55, D97 to D100). The Telegram keys, egress and webhook added on 2026-11-25 (SEMS-60, D119). The production database corrected to MariaDB 10.11 on 2026-12-04 (SEMS-81, D223, ADR-47). **Nothing has run on a host**, the host is unknown (OI-35) and every capacity figure is an estimate. History in [30-change-log.md](30-change-log.md) section L |
 
 ## Hosting decision
 
@@ -283,9 +283,24 @@ Placeholders only. Values are never committed, and `env()` is read only inside `
 | Proxies | `TRUSTED_PROXIES` | In `.env.example`, empty, which trusts nobody. A comma list of addresses or CIDRs read by `config/trustedproxy.php`. Set it to the reverse proxy's address when a proxy in front of PHP ends TLS (D98). The bare-metal `deploy/nginx/sems.conf` ends TLS itself and needs none |
 | Session | `SESSION_SECURE_COOKIE=true` in production, `SESSION_EXPIRE_ON_CLOSE=true` everywhere (D125), `APP_DEBUG=false` | `.env.example` carries the local values (`false` for the cookie flag, `true` for expire on close, `true` for debug). `config/session.php` defaults expire on close to `true`. `config/session.php` defaults the cookie to Secure when `APP_ENV` is `production`. Production sets both (INF-09) |
 | Telegram (SEMS-60, D119, D120) | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`, `TELEGRAM_AUTHORIZED_USERS`, read by `config/services.php` (`services.telegram.token`, `username`, `webhook_secret`, `authorized_users`) | In `.env.example`, empty. Set them in the server `.env` only and rotate the token after the event (INF-06). The webhook needs `APP_URL` on public HTTPS (Telegram allows ports 443, 80, 88 and 8443). The group chat ids are settings, not keys (D117) |
-| Web push (R2) | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Planned, not added |
+| Web push (SEMS-82, D247) | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, read by `config/services.php` (`services.webpush.*`) | In `.env.example`, empty. Empty keys skip push; the rest of the chain still runs |
 | Error tracking | Sentry DSN | Planned, not added |
 | Off-server backup | The keys of the chosen disk (for `s3`: `AWS_*`) and its Flysystem adapter package | Not added. The `s3` disk in `config/filesystems.php` reads `AWS_*` values that `.env.example` does not list |
+
+## SEMS-82 deployment steps (2026-12-05)
+
+New environment keys: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (empty in `.env.example`). `MAIL_MAILER` now matters (default `log`).
+
+| Step | What | Why |
+|---|---|---|
+| 1 | PHP extensions `curl`, `mbstring`, `openssl`, and `gmp` or `bcmath` | Needed by `minishlink/web-push` (D247) |
+| 2 | Generate VAPID keys once: `php -r "require 'vendor/autoload.php'; print_r(Minishlink\WebPush\VAPID::createVapidKeys());"` and set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (`mailto:` an admin address or the site URL). Keep the private key secret; changing the keys drops every subscription. Without keys push is skipped | `config/services.php` reads them |
+| 3 | `MAIL_MAILER` to a real mailer (for example `smtp` with `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`). With `log` or `array` the email fallback is skipped | D246 |
+| 4 | HTTPS on the site. Browsers allow push and service workers only over HTTPS | D247 |
+| 5 | The queue worker runs (`php artisan queue:work` under the process manager). Notices, push and email go through the queue | D246 |
+| 6 | On MySQL or MariaDB with binary logging, set `log_bin_trust_function_creators=1` (or migrate as a user with SUPER) before `php artisan migrate --force`, which adds the `audit_log` triggers | D251, OI-316 |
+| 7 | After migrating, revoke the app user's UPDATE and DELETE on `audit_log` (runbook) | D251 |
+| 8 | Backups already include `storage/app/private`, where documents live under `documents/` (`config/backup.php`). Restore that folder with the database | D241 |
 
 ## Cost estimate
 
