@@ -7,7 +7,7 @@
 | Owns IDs | Rules `NTF-01` to `NTF-08`. Requirements are `FR-NTF-*` in [02-functional-requirements.md](02-functional-requirements.md) |
 | Decisions | D3 (notifications through all four channels), D117 to D119 (Telegram), D217 and D219 (SEMS-81), ADR-17 in [26-decisions.md](26-decisions.md) and [25-adrs.md](25-adrs.md) |
 | Related | [05-feature-map.md](05-feature-map.md) (domain events), [12-realtime-and-offline-sync.md](12-realtime-and-offline-sync.md), [18-privacy.md](18-privacy.md) |
-| Status | Reverb and database notifications are built. Telegram staff group alerts and the read-only bot are built in SEMS-60 on 2026-11-25 (D117 to D119), not checked with a real bot (OI-210), and deployed only with the approval of COA and the SSG liaison (INF-10). Web push, Messenger, email, preferences and the digest are not (OI-67). Checked 2026-11-01, the SEMS-19 republish on 2026-11-03, channel names, recipient groups and deep links on 2026-11-09 (SEMS-33, D55). Updated 2026-12-04 in SEMS-81: SSG gets no notice of a result that is not approved, `/pending` answers in the tabulator group only (D217), and result alerts on Telegram carry a status tag and a result block (D219). History in [30-change-log.md](30-change-log.md) sections L, O (SEMS-19), AJ (SEMS-60) and AX (SEMS-81) |
+| Status | SEMS-82 (2026-12-05): fallback order, web push for volunteers, email for staff, assignment and help desk notices (section "SEMS-82 delivery", D242, D246 to D248). Reverb and database notifications are built. Telegram staff group alerts and the read-only bot are built in SEMS-60 on 2026-11-25 (D117 to D119), not checked with a real bot (OI-210), and deployed only with the approval of COA and the SSG liaison (INF-10). Web push, Messenger, email, preferences and the digest are not (OI-67). Checked 2026-11-01, the SEMS-19 republish on 2026-11-03, channel names, recipient groups and deep links on 2026-11-09 (SEMS-33, D55). Updated 2026-12-04 in SEMS-81: SSG gets no notice of a result that is not approved, `/pending` answers in the tabulator group only (D217), and result alerts on Telegram carry a status tag and a result block (D219). History in [30-change-log.md](30-change-log.md) sections L, O (SEMS-19), AJ (SEMS-60) and AX (SEMS-81) |
 
 ## Rules
 
@@ -143,11 +143,29 @@ Telegram result alerts as built in SEMS-81 (D219), in all four groups. Every ale
 | Item | Where it stays |
 |---|---|
 | `notification_preferences` and per-user mute | Release 2. The table has no migration ([07-data-model.md](07-data-model.md)) |
-| Web push and `push_subscriptions` | Release 2 |
+| Web push and `push_subscriptions` | Built for volunteers in SEMS-82 (D247), see "SEMS-82 delivery" |
 | Telegram per-user linking, private-chat alerts, a Telegram panel page, `/me`, `/alerts`, `/unlink`, `/events`, `/event`, `/team`, `/brackets`, paging by editing a message, an automatic move to a supergroup's new chat id, per-scope command menus | Not built, by decision (D117, D118) |
 | Messenger, email | Stretch |
 | Digest line | Release 2 |
 | Presence channel `presence-coa-queue.{edition}` | Release 2 |
+
+## SEMS-82 delivery (2026-12-05)
+
+The database row is always written. Then `FallbackPlan` gives steps in order; channels of one step go out together, and the next step runs only when none of them delivered. Each attempt is a `notification_log` row (D246).
+
+| Recipients | Step 1 | Step 2 | Last |
+|---|---|---|---|
+| Staff | Reverb | Email (skipped with the `log` or `array` mailer or no address) | none |
+| Volunteers | Reverb and web push | none | The app polls the inbox |
+| Judges | Reverb | none | none |
+
+| Topic | As built | Decision |
+|---|---|---|
+| Telegram | Unchanged and separate: staff group alerts per role (D117) | D246 |
+| Web push | `minishlink/web-push` with `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`. Missing keys skip push without an error. A 404 or 410 deletes the subscription. Rehearsal editions never push (`ChannelPolicy`). Payload: title, short body and deep link. The volunteer service worker shows it and opens the link on click | D247 |
+| Email | `SendEmailNotificationAction` with `NotificationMail` to the user's address | D246 |
+| Assignment notices | `volunteer.assigned` and `volunteer.unassigned`: one per save, listing the rounds | D248 |
+| Help desk notices | `help_ticket.opened` to admin, `help_ticket.answered` to the requester | D242 |
 
 ## Telegram as built
 
