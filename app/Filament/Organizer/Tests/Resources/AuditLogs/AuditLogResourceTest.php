@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Features\Audit\Models\AuditLogEntry;
 use App\Features\Editions\Tests\Support\Users;
+use App\Filament\Organizer\Resources\AuditLogs\AuditLogResource;
 use App\Filament\Organizer\Resources\AuditLogs\Pages\ListAuditLogEntries;
 use App\Shared\Audit\AuditAction;
 use App\Shared\Audit\AuditEntryData;
@@ -25,9 +26,10 @@ beforeEach(function (): void {
     Filament::setCurrentPanel('organizer');
 });
 
-function organizerAuditRow(AuditSubject $subject, ?int $editionId, AuditAction $action = AuditAction::EventUpdated): AuditLogEntry
+function organizerAuditRow(AuditSubject $subject, ?int $editionId, AuditAction $action = AuditAction::EventUpdated, ?ActorData $actor = null): AuditLogEntry
 {
-    resolve(AuditRecorder::class)->execute(new AuditEntryData(action: $action, actor: ActorData::system(), subject: $subject, subjectId: 41, editionId: $editionId));
+    $actor ??= Users::with(Role::Organizer)->toActorData();
+    resolve(AuditRecorder::class)->execute(new AuditEntryData(action: $action, actor: $actor, subject: $subject, subjectId: 41, editionId: $editionId));
 
     return AuditLogEntry::query()->latest('id')->firstOrFail();
 }
@@ -39,6 +41,7 @@ function organizerAuditScene(): array
 {
     $current = EditionFactory::new()->real()->active()->createOne()->id;
     $older = EditionFactory::new()->real()->closed()->createOne(['year' => 2025])->id;
+    $tabulator = Users::with(Role::Tabulator)->toActorData();
 
     return [
         'shown' => [
@@ -47,10 +50,14 @@ function organizerAuditScene(): array
             organizerAuditRow(AuditSubject::StandingsCurtain, $current),
             organizerAuditRow(AuditSubject::Team, null, AuditAction::DirectoryUpdated),
             organizerAuditRow(AuditSubject::Slide, null, AuditAction::SlideshowUpdated),
-            organizerAuditRow(AuditSubject::ResultVersion, $current, AuditAction::ResultApproved),
-            organizerAuditRow(AuditSubject::ResultVersion, $current, AuditAction::ResultLocked),
         ],
         'hidden' => [
+            organizerAuditRow(AuditSubject::Event, $current, actor: $tabulator),
+            organizerAuditRow(AuditSubject::Event, $current, actor: ActorData::system()),
+            organizerAuditRow(AuditSubject::Event, $current, actor: Users::with(Role::Admin)->toActorData()),
+            organizerAuditRow(AuditSubject::Slide, null, AuditAction::SlideshowUpdated, Users::with(Role::Publication)->toActorData()),
+            organizerAuditRow(AuditSubject::ResultVersion, $current, AuditAction::ResultApproved, $tabulator),
+            organizerAuditRow(AuditSubject::ResultVersion, $current, AuditAction::ResultLocked, $tabulator),
             organizerAuditRow(AuditSubject::Event, $older),
             organizerAuditRow(AuditSubject::Setting, $current),
             organizerAuditRow(AuditSubject::User, $current),
@@ -76,7 +83,7 @@ it('shows the SSG officer the current edition rows and the shared directory and 
     Livewire::test(ListAuditLogEntries::class)
         ->assertCanSeeTableRecords($scene['shown'])
         ->assertCanNotSeeTableRecords($scene['hidden'])
-        ->assertCountTableRecords(7);
+        ->assertCountTableRecords(5);
 });
 
 it('leaves out the request details, the edition filter and the export', function (): void {
@@ -111,20 +118,18 @@ it('finds nothing through a forged subject type filter', function (): void {
         ->assertCountTableRecords(0);
 });
 
-it('lets the SSG officer open only an allowed row, and the tabulator any row', function (): void {
+it('lets the SSG officer open only an allowed row written by an organizer', function (): void {
     $scene = organizerAuditScene();
     $organizer = Users::with(Role::Organizer);
     $tabulator = Users::with(Role::Tabulator);
+    $opens = static fn (AuditLogEntry $entry): bool => AuditLogResource::getViewAuthorizationResponse($entry)->allowed();
+    actingAs($organizer);
 
-    expect(Gate::forUser($organizer)->allows('viewScoped', $scene['shown'][0]))->toBeTrue()
-        ->and(Gate::forUser($organizer)->allows('viewScoped', $scene['hidden'][1]))->toBeFalse()
-        ->and(Gate::forUser($organizer)->allows('viewScoped', $scene['hidden'][2]))->toBeFalse()
-        ->and(Gate::forUser($organizer)->allows('viewScoped', $scene['shown'][5]))->toBeTrue()
-        ->and(Gate::forUser($organizer)->allows('viewScoped', $scene['hidden'][7]))->toBeFalse()
-        ->and(Gate::forUser($organizer)->allows('viewScoped', $scene['hidden'][8]))->toBeFalse()
+    expect(array_map($opens, $scene['shown']))->each->toBeTrue()
+        ->and(array_map($opens, array_slice($scene['hidden'], 0, 6)))->each->toBeFalse()
+        ->and(Gate::forUser($organizer)->allows('viewScoped', [$scene['shown'][0], Role::Tabulator]))->toBeFalse()
         ->and(Gate::forUser($organizer)->allows('view', $scene['shown'][0]))->toBeFalse()
-        ->and(Gate::forUser($tabulator)->allows('viewScoped', $scene['shown'][0]))->toBeFalse()
-        ->and(Gate::forUser($tabulator)->allows('view', $scene['hidden'][2]))->toBeTrue();
+        ->and(Gate::forUser($tabulator)->allows('viewScoped', [$scene['shown'][0], Role::Organizer]))->toBeFalse();
 });
 
 it('answers a role from another panel with 403 at the SSG audit log, at the door and on the component', function (Role $role): void {
