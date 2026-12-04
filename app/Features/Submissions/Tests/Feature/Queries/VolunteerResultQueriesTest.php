@@ -2,8 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Features\Events\Contracts\EventsForVolunteer;
+use App\Features\Events\DTOs\AssignedRoundData;
 use App\Features\Scoring\Contracts\RoundCatalog;
 use App\Features\Scoring\DTOs\RoundData;
+use App\Features\Scoring\Enums\BracketSide;
+use App\Features\Scoring\Enums\SideOutcome;
 use App\Features\Submissions\Actions\ListVolunteerResultsAction;
 use App\Features\Submissions\Actions\ShowVolunteerEventAction;
 use App\Features\Submissions\Contracts\RejectionReasons;
@@ -24,6 +28,8 @@ use App\Shared\Authorization\Role;
 use Carbon\CarbonImmutable;
 use Database\Factories\ResultVersionFactory;
 use Database\Factories\RoundFactory;
+use Database\Factories\RoundSideFactory;
+use Illuminate\Support\Facades\DB;
 use Tests\Support\Thrown;
 
 /**
@@ -225,6 +231,35 @@ it('hands over no rounds for an event without any', function (): void {
     $vic = SubmissionsWorld::volunteer($event->eventId);
 
     expect(app(ShowVolunteerEventAction::class)->execute($vic, $event->eventId)->rounds)->toBe([]);
+});
+
+it('hides a grand final reset that is not needed from the event page and the home list', function (): void {
+    $event = SubmissionsWorld::event(entries: 2);
+    [$a, $b] = $event->entryIds;
+    $grandFinal = RoundFactory::new()->forEvent($event->eventId)->inSequence(1)->inBracket(BracketSide::GrandFinal, 1, 1)->createOne(['name' => 'Grand Final']);
+    RoundSideFactory::new()->forRound($grandFinal->id, 1)->entry($a)->create();
+    RoundSideFactory::new()->forRound($grandFinal->id, 2)->entry($b)->create();
+    $reset = RoundFactory::new()->forEvent($event->eventId)->inSequence(2)->inBracket(BracketSide::GrandFinal, 2, 1, isConditional: true)->createOne(['name' => 'Grand Final Reset']);
+    RoundSideFactory::new()->forRound($reset->id, 1)->source($grandFinal->id, SideOutcome::Winner)->create();
+    RoundSideFactory::new()->forRound($reset->id, 2)->source($grandFinal->id, SideOutcome::Loser)->create();
+    $vic = SubmissionsWorld::volunteer();
+    SubmissionsWorld::assign($event->eventId, (int) $vic->id, roundId: $grandFinal->id);
+    SubmissionsWorld::assign($event->eventId, (int) $vic->id, roundId: $reset->id);
+    $eventPage = static fn (): array => array_map(static fn (RoundData $round): int => $round->id, app(ShowVolunteerEventAction::class)->execute($vic, $event->eventId)->rounds);
+    $homeList = static fn (): array => array_map(static fn (AssignedRoundData $round): int => $round->id, app(EventsForVolunteer::class)->assignments((int) $vic->id)[0]->rounds ?? []);
+
+    expect($eventPage())->toBe([$grandFinal->id, $reset->id])
+        ->and($homeList())->toBe([$grandFinal->id, $reset->id]);
+
+    $official = ResultVersionFactory::new()->forEvent($event->eventId)->forRound($grandFinal->id)->numbered(1)->approved()->createOne();
+    DB::table('result_entries')->insert([
+        ['result_version_id' => $official->id, 'event_entry_id' => $a, 'status' => 'competing', 'rank' => 1, 'created_at' => now()],
+        ['result_version_id' => $official->id, 'event_entry_id' => $b, 'status' => 'competing', 'rank' => 2, 'created_at' => now()],
+    ]);
+    DB::table('rounds')->where('id', $grandFinal->id)->update(['official_version_id' => $official->id]);
+
+    expect($eventPage())->toBe([$grandFinal->id])
+        ->and($homeList())->toBe([$grandFinal->id]);
 });
 
 it('reads no round when the volunteer is not assigned to the event', function (): void {
