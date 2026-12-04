@@ -94,7 +94,7 @@ function recordAddition(AdditionData $data): Addition
     return resolve(RecordAdditionAction::class)->execute(Users::actor(Role::Tabulator), $data);
 }
 
-it('records an addition before the deliberation starts, audits it and adds it to the official and projected totals at once', function (): void {
+it('records an addition before the deliberation starts, audits it and leaves every total unchanged until the deliberation', function (): void {
     $tabulator = Users::actor(Role::Tabulator);
     $world = StandingsWorld::forDeliberation();
     $before = recomputedTotals($world);
@@ -111,9 +111,24 @@ it('records an addition before the deliberation starts, audits it and adds it to
         ->and($audit[0]['subject_type'])->toBe('addition')
         ->and($audit[0]['reason'])->toBe('Best Debater')
         ->and(CanonicalJson::of($audit[0]['after']))->toBe(CanonicalJson::of(['team_id' => Scene::SHS, 'event_id' => StandingsWorld::CHESS, 'awarded_on' => ADDITION_DAY, 'place' => 1, 'points_tenths' => 750]))
-        ->and(totalsIn($world, StandingView::Official)['SHS'])->toBe($before['SHS'] + 750)
-        ->and(totalsIn($world, StandingView::Projected)['SHS'])->toBe($before['SHS'] + 750)
-        ->and(totalsIn($world, StandingView::Released))->toBe($releasedBefore)
+        ->and(totalsIn($world, StandingView::Official))->toBe($before)
+        ->and(totalsIn($world, StandingView::Projected)['SHS'])->toBe($before['SHS'])
+        ->and(totalsIn($world, StandingView::Released))->toBe($releasedBefore);
+});
+
+it('counts an addition in the projected totals during the deliberation and in the official totals only once finalized', function (): void {
+    $tabulator = Users::actor(Role::Tabulator);
+    $world = StandingsWorld::forDeliberation();
+    $before = recomputedTotals($world);
+    resolve(StartDeliberationAction::class)->execute($tabulator, $world->editionId);
+    recordAddition(addition($world, Scene::SHS, 750, eventId: StandingsWorld::CHESS));
+
+    expect(totalsIn($world, StandingView::Projected)['SHS'])->toBe($before['SHS'] + 750)
+        ->and(totalsIn($world, StandingView::Official)['SHS'])->toBe($before['SHS']);
+
+    resolve(FinalizeDeliberationAction::class)->execute($tabulator, $world->editionId, 'COA read every addition aloud and agreed.');
+
+    expect(totalsIn($world, StandingView::Official)['SHS'])->toBe($before['SHS'] + 750)
         ->and(totalsIn($world, StandingView::Official)['BC'])->toBe($before['BC']);
 });
 
@@ -205,6 +220,9 @@ it('stacks several awards of one team', function (): void {
 
     recordAddition(addition($world, Scene::SHS, 750, 'Best Debater', eventId: StandingsWorld::CHESS));
     recordAddition(addition($world, Scene::SHS, 750, 'Best Speaker', eventId: StandingsWorld::CHESS));
+
+    resolve(StartDeliberationAction::class)->execute(Users::actor(Role::Tabulator), $world->editionId);
+    resolve(FinalizeDeliberationAction::class)->execute(Users::actor(Role::Tabulator), $world->editionId, 'COA read every addition aloud and agreed.');
 
     expect(totalsIn($world, StandingView::Official)['SHS'])->toBe($before + 1500);
 });

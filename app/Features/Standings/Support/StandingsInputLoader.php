@@ -28,6 +28,7 @@ use App\Features\Standings\Models\TieDecision;
 use App\Features\Submissions\Contracts\OfficialResults;
 use App\Features\Submissions\DTOs\OfficialResultData;
 use App\Features\Submissions\DTOs\ResultEntryData;
+use Illuminate\Database\Eloquent\Builder;
 
 final readonly class StandingsInputLoader
 {
@@ -87,9 +88,11 @@ final readonly class StandingsInputLoader
             }
         }
 
-        $deductions = $facts->deliberation->appliesDeductionsTo($view) ? $facts->deductions : [];
+        $applies = $facts->deliberation->appliesDeductionsTo($view);
+        $deductions = $applies ? $facts->deductions : [];
+        $additions = $applies ? $facts->additions : array_filter($facts->additions, static fn (AdditionInput $addition): bool => $addition->isAward);
 
-        return new ComputeStandingsInput($view, array_values($facts->teams), $events, $facts->rules, $facts->tieDecisions, $facts->scoring, $deductions, $facts->additions);
+        return new ComputeStandingsInput($view, array_values($facts->teams), $events, $facts->rules, $facts->tieDecisions, $facts->scoring, $deductions, array_values($additions));
     }
 
     /**
@@ -204,9 +207,10 @@ final readonly class StandingsInputLoader
         return Addition::query()
             ->where('edition_id', $editionId)
             ->whereNull('removed_at')
+            ->withExists(['awardWinner' => static fn (Builder $query): Builder => $query->whereNull('removed_at')])
             ->orderBy('id')
             ->get(['id', 'team_id', 'event_id', 'awarded_on', 'points_tenths'])
-            ->map(static fn (Addition $addition): AdditionInput => new AdditionInput($addition->id, $addition->team_id, $addition->event_id, $addition->awarded_on->toDateString(), $addition->points_tenths))
+            ->map(static fn (Addition $addition): AdditionInput => new AdditionInput($addition->id, $addition->team_id, $addition->event_id, $addition->awarded_on->toDateString(), $addition->points_tenths, (bool) $addition->getAttribute('award_winner_exists')))
             ->all();
     }
 
