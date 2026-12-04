@@ -13,6 +13,7 @@ use App\Features\Submissions\Contracts\OfficialResults;
 use App\Features\Submissions\Contracts\PendingForfeitReports;
 use App\Features\Submissions\Contracts\RejectionReasons;
 use App\Features\Submissions\Contracts\ReleasableResults;
+use App\Features\Submissions\Contracts\ResultSummaries;
 use App\Features\Submissions\Contracts\ResultVersions;
 use App\Features\Submissions\Contracts\VersionAttachments;
 use App\Features\Submissions\Models\Attachment;
@@ -23,6 +24,7 @@ use App\Features\Submissions\Models\Queries\EloquentMatchResults;
 use App\Features\Submissions\Models\Queries\EloquentOfficialResults;
 use App\Features\Submissions\Models\Queries\EloquentPendingForfeitReports;
 use App\Features\Submissions\Models\Queries\EloquentReleasableResults;
+use App\Features\Submissions\Models\Queries\EloquentResultSummaries;
 use App\Features\Submissions\Models\Queries\EloquentResultVersions;
 use App\Features\Submissions\Models\Queries\EloquentRoundResults;
 use App\Features\Submissions\Models\Queries\EloquentVersionAttachments;
@@ -44,6 +46,7 @@ final class SubmissionsFeatureProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(ResultVersions::class, EloquentResultVersions::class);
+        $this->app->bind(ResultSummaries::class, EloquentResultSummaries::class);
         $this->app->bind(OfficialResults::class, EloquentOfficialResults::class);
         $this->app->bind(ReleasableResults::class, EloquentReleasableResults::class);
         $this->app->bind(VersionAttachments::class, EloquentVersionAttachments::class);

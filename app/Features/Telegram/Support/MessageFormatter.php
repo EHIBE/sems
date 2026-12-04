@@ -7,6 +7,9 @@ namespace App\Features\Telegram\Support;
 use App\Features\Events\DTOs\PublicSessionData;
 use App\Features\Notifications\DTOs\NotificationMessage;
 use App\Features\Notifications\Support\DisplayTime;
+use App\Features\Submissions\Support\SummaryInput;
+use App\Features\Submissions\Support\SummaryLine;
+use App\Features\Submissions\Support\SummaryText;
 use App\Features\Telegram\DTOs\BoardData;
 use App\Features\Telegram\DTOs\TelegramReply;
 use Carbon\CarbonImmutable;
@@ -18,10 +21,25 @@ final readonly class MessageFormatter
 
     private const int MAX_LISTED_TEAMS = 4;
 
-    public function __construct(private DisplayTime $time) {}
+    private const string FINAL_RANKING = 'Final ranking';
 
-    public function alert(NotificationMessage $message): TelegramReply
+    private const float GREY_CHROMA = 0.15;
+
+    private SummaryText $text;
+
+    public function __construct(private DisplayTime $time)
     {
+        $this->text = new SummaryText($time->timezone(), '');
+    }
+
+    public function alert(NotificationMessage $message, ?SummaryInput $result = null): TelegramReply
+    {
+        $open = [[['text' => 'Open', 'url' => $message->url]]];
+
+        if ($result instanceof SummaryInput) {
+            return TelegramText::reply($message->type->carriesResult() ? $this->resultBlocks($message, $result) : [$this->compact($message, $result)], $open);
+        }
+
         $subject = $message->eventName ?? $message->editionName ?? 'SEMS';
         $category = $message->eventName !== null && $message->category !== null ? ' ('.$message->category.')' : '';
         $context = array_filter([$message->editionName, $this->time->clockTime($message->occurredAt, $this->time->now())], static fn (?string $part): bool => $part !== null && $part !== '');
@@ -32,8 +50,133 @@ final readonly class MessageFormatter
                 TelegramText::escape($message->summary),
                 TelegramText::escape(implode(', ', $context)),
             ],
-            [[['text' => 'Open', 'url' => $message->url]]],
+            $open,
         );
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function resultBlocks(NotificationMessage $message, SummaryInput $result): array
+    {
+        $title = mb_strtoupper($result->eventName).($result->isFinalRanking() ? ' FINAL RESULTS' : '');
+        $blocks = [
+            $this->statusTag($message),
+            '🎯 '.TelegramText::bold(mb_strtoupper($result->categoryName).' EVENTS'),
+            TelegramText::bold($title),
+        ];
+
+        if ($result->scopeLabel !== null) {
+            $blocks[] = TelegramText::escape($result->scopeLabel);
+        }
+
+        $blocks[] = '';
+        $matchup = $this->text->matchup($result);
+
+        return [...$blocks, ...($matchup === null ? $this->placeBlocks($result) : $this->matchBlocks($result))];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function matchBlocks(SummaryInput $result): array
+    {
+        [$first, $second] = array_values($result->lines);
+        $board = [$this->sideName($first).' vs. '.$this->sideName($second)];
+
+        if ($first->score !== null && $second->score !== null) {
+            $board[] = str_pad($first->score, mb_strlen($this->sideName($first)) + 5).$second->score;
+        }
+
+        $blocks = [TelegramText::preformatted(implode("\n", $board))];
+        $winner = $this->text->winner($result);
+
+        if ($winner === SummaryText::DRAW) {
+            $blocks[] = TelegramText::bold(SummaryText::DRAW);
+        } elseif ($winner !== null) {
+            $blocks[] = 'Winner: '.TelegramText::bold($winner).$this->heartOf($result, $winner);
+        }
+
+        $periods = $this->text->periods($result);
+
+        return $periods === null ? $blocks : [...$blocks, TelegramText::escape($periods)];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function placeBlocks(SummaryInput $result): array
+    {
+        $blocks = [];
+
+        foreach ($this->text->places($result) as ['place' => $place, 'line' => $line]) {
+            if ($place === '') {
+                $blocks[] = TelegramText::escape($this->sideName($line));
+
+                continue;
+            }
+
+            $score = $line->score === null ? '' : ' ('.TelegramText::escape($line->score).')';
+            $blocks[] = TelegramText::escape($place).': '.TelegramText::bold($line->code).$this->heart($line->color).$score;
+        }
+
+        return $blocks;
+    }
+
+    private function compact(NotificationMessage $message, SummaryInput $result): string
+    {
+        return $this->statusTag($message).' '.TelegramText::escape($result->eventName.' · '.($result->scopeLabel ?? self::FINAL_RANKING));
+    }
+
+    private function statusTag(NotificationMessage $message): string
+    {
+        return '<b>['.TelegramText::escape(mb_strtoupper($message->status)).']</b>';
+    }
+
+    private function sideName(SummaryLine $line): string
+    {
+        return $line->status->isCompeting() ? $line->code : $line->code.' ('.$this->text->statusWord($line->status).')';
+    }
+
+    private function heartOf(SummaryInput $result, string $code): string
+    {
+        foreach ($result->lines as $line) {
+            if ($line->code === $code) {
+                return $this->heart($line->color);
+            }
+        }
+
+        return '';
+    }
+
+    private function heart(?string $hex): string
+    {
+        if ($hex === null || preg_match('/\A#?([0-9a-f]{6})\z/i', $hex, $match) !== 1) {
+            return '';
+        }
+
+        [$red, $green, $blue] = array_map(static fn (string $pair): float => hexdec($pair) / 255, str_split($match[1], 2));
+        $max = max($red, $green, $blue);
+        $chroma = $max - min($red, $green, $blue);
+
+        if ($chroma < self::GREY_CHROMA) {
+            return $max > 0.5 ? ' 🤍' : ' 🖤';
+        }
+
+        $hue = match ($max) {
+            $red => 60 * fmod(($green - $blue) / $chroma + 6, 6),
+            $green => 60 * (($blue - $red) / $chroma + 2),
+            default => 60 * (($red - $green) / $chroma + 4),
+        };
+
+        return ' '.match (true) {
+            $hue < 15 || $hue >= 330 => '❤️',
+            $hue < 45 => $max < 0.5 ? '🤎' : '🧡',
+            $hue < 70 => '💛',
+            $hue < 170 => '💚',
+            $hue < 260 => '💙',
+            default => '💜',
+        };
     }
 
     public function hidden(BoardData $board): TelegramReply

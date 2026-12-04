@@ -11,6 +11,7 @@ use App\Features\Telegram\Actions\SendTelegramAlertAction;
 use App\Features\Telegram\Listeners\SendTelegramAlertOnPrepared;
 use App\Features\Telegram\Tests\Support\TelegramSettings;
 use App\Features\Telegram\Tests\Support\TelegramWorld;
+use Database\Factories\ResultVersionFactory;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 
@@ -162,4 +163,56 @@ it('holds a second message to the same group inside one second', function (): vo
     $listener->assertReleased(1);
 
     expect(Http::recorded())->toHaveCount(1);
+});
+
+/**
+ * @return list<string>
+ */
+function sentTexts(): array
+{
+    $texts = [];
+
+    foreach (Http::recorded() as [$request]) {
+        $texts[] = is_string($request['text']) ? $request['text'] : '';
+    }
+
+    return $texts;
+}
+
+function storedBasketballResult(MatrixWorld $world): void
+{
+    ResultVersionFactory::new()->forEvent($world->eventId)->submitted()->withEntries([
+        ['event_entry_id' => $world->entryId, 'rank' => 1, 'raw_score' => '20'],
+        ['event_entry_id' => NotificationWorld::entry($world->eventId, 'CEAT'), 'rank' => 2, 'raw_score' => '18'],
+    ])->createOne(['id' => MatrixWorld::VERSION_ID]);
+}
+
+it('shows the stored result of a submitted version to every group at once', function (): void {
+    $world = alertWorld();
+    storedBasketballResult($world);
+
+    event($world->event('result_submitted'));
+
+    $texts = sentTexts();
+
+    expect($texts)->toHaveCount(3);
+
+    foreach ($texts as $text) {
+        expect($text)->toStartWith('<b>[SUBMITTED]</b>')->toContain("<b>BASKETBALL FINAL RESULTS</b>\n\nChampion: <b>BC</b>");
+    }
+});
+
+it('keeps an under review alert to the event, the scope and the status', function (): void {
+    $world = alertWorld();
+    storedBasketballResult($world);
+
+    event($world->event('result_opened_for_review'));
+
+    $texts = sentTexts();
+
+    expect($texts)->toHaveCount(2);
+
+    foreach ($texts as $text) {
+        expect($text)->toBe('<b>[UNDER REVIEW]</b> Basketball · Final ranking');
+    }
 });

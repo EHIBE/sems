@@ -25,6 +25,16 @@ enum NotificationType: string
     case QueueAgeExceeded = 'verification.queue_age_exceeded';
     case HealthAlert = 'health.alert';
 
+    public function isResult(): bool
+    {
+        return str_starts_with($this->value, 'result.');
+    }
+
+    public function carriesResult(): bool
+    {
+        return in_array($this, [self::ResultSubmitted, self::ResultApproved, self::ResultCorrected], true);
+    }
+
     public function label(): string
     {
         return match ($this) {
