@@ -3,6 +3,7 @@ import type { SessionStatus } from './session';
 export const ROUTE_NAMES = [
     'login',
     'privacy',
+    'install',
     'home',
     'round',
     'entry',
@@ -36,6 +37,10 @@ export function guardRedirect(
     target: RouteName,
     fullPath: string,
 ): GuardRedirect | null {
+    if (target === 'install') {
+        return null;
+    }
+
     if (state.status === 'signed_out' || state.status === 'restoring') {
         return target === 'login'
             ? null

@@ -47,6 +47,7 @@ const emit = defineEmits<{ install: []; dismiss: [] }>();
             <p class="text-fg text-base">{{ description }}</p>
         </div>
         <div class="flex shrink-0 items-center gap-1">
+            <slot name="guide" />
             <Button variant="ghost" @click="emit('dismiss')">{{
                 dismissLabel
             }}</Button>
@@ -81,6 +82,7 @@ const emit = defineEmits<{ install: []; dismiss: [] }>();
             <Button size="lg" @click="emit('install')">{{
                 installLabel
             }}</Button>
+            <slot name="guide" />
             <Button size="lg" variant="ghost" @click="emit('dismiss')">{{
                 dismissLabel
             }}</Button>

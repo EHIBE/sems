@@ -27,6 +27,11 @@ export function createAppRouter(history: RouterHistory, pinia: Pinia): Router {
                 component: () => import('./features/auth/PrivacyView.vue'),
             },
             {
+                path: '/install',
+                name: 'install',
+                component: () => import('./features/auth/InstallGuideView.vue'),
+            },
+            {
                 path: '/',
                 name: 'home',
                 component: () => import('./features/rounds/HomeView.vue'),

@@ -98,6 +98,15 @@ async function signOut(): Promise<void> {
                     </RouterLink>
                 </Card>
 
+                <Card title="Install the app" :title-level="2">
+                    <RouterLink
+                        :to="{ name: 'install' }"
+                        :class="buttonVariants({ variant: 'secondary' })"
+                    >
+                        How to install the app
+                    </RouterLink>
+                </Card>
+
                 <InstallPrompt
                     compact
                     :can-install="installPrompt.canInstall.value"
@@ -105,7 +114,16 @@ async function signOut(): Promise<void> {
                     description="It opens faster and keeps working without a signal."
                     @install="installPrompt.install()"
                     @dismiss="installPrompt.dismiss()"
-                />
+                >
+                    <template #guide>
+                        <RouterLink
+                            :to="{ name: 'install' }"
+                            :class="buttonVariants({ variant: 'ghost' })"
+                        >
+                            How to install
+                        </RouterLink>
+                    </template>
+                </InstallPrompt>
             </div>
 
             <Alert v-if="unsent > 0" tone="warning">

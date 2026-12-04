@@ -10,6 +10,7 @@ import {
 import Wordmark from '../brand/Wordmark.vue';
 import Button from '../button/Button.vue';
 import ErrorState from '../feedback/ErrorState.vue';
+import InstallGuide from '../feedback/InstallGuide.vue';
 import InstallPrompt from '../feedback/InstallPrompt.vue';
 import OfflineBanner from '../feedback/OfflineBanner.vue';
 import OfflinePage from '../feedback/OfflinePage.vue';
@@ -296,6 +297,17 @@ describe('InstallPrompt', () => {
         expect(elementsOf(html, 'button')).toHaveLength(2);
     });
 
+    it('carries a link to the install guide next to its buttons', async () => {
+        const { html } = await render(
+            InstallPrompt,
+            { canInstall: true },
+            { guide: () => h('a', { href: '/install' }, 'How to install') },
+        );
+
+        expect(elementWith(html, 'a', 'href', '/install')).toBeDefined();
+        expect(textOf(html)).toContain('How to install');
+    });
+
     it('renders nothing when the app cannot be installed', async () => {
         const { html } = await render(InstallPrompt, { canInstall: false });
 
@@ -469,5 +481,22 @@ describe('restyled kit', () => {
         );
 
         expect(textOf(html)).toBe('No events yet Pull down to refresh');
+    });
+});
+
+describe('InstallGuide', () => {
+    it('walks Android and iPhone users through installing, with the iOS notification note', async () => {
+        const { html } = await render(InstallGuide, { appName: 'SEMS Judge' });
+        const text = textOf(html);
+
+        expect(elementsOf(html, 'h2')).toHaveLength(2);
+        expect(elementsOf(html, 'ol')).toHaveLength(2);
+        expect(text).toContain('Android phone');
+        expect(text).toContain('Install app');
+        expect(text).toContain('Add to Home screen');
+        expect(text).toContain('iPhone or iPad');
+        expect(text).toContain('Add to Home Screen');
+        expect(text).toContain('iOS 16.4 or later');
+        expect(text).toContain('Open SEMS Judge from the new icon');
     });
 });

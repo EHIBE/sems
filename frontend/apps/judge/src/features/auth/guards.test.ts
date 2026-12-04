@@ -13,8 +13,22 @@ function state(overrides: Partial<GuardState> = {}): GuardState {
     return { status: 'signed_in', privacyAcknowledged: true, ...overrides };
 }
 
+describe('install guide (FR-VOL-020)', () => {
+    it.each([
+        state({ status: 'signed_out' }),
+        state({ status: 'expired' }),
+        state({ privacyAcknowledged: false }),
+        state(),
+    ])('opens for every session state', (current) => {
+        expect(guardRedirect(current, 'install', '/install')).toBeNull();
+        expect(isRouteName('install')).toBe(true);
+    });
+});
+
 describe('route guards', () => {
-    it.each(ROUTE_NAMES.filter((name) => name !== 'login'))(
+    it.each(
+        ROUTE_NAMES.filter((name) => name !== 'login' && name !== 'install'),
+    )(
         'send a signed-out judge from %s to the login screen, remembering where they were going',
         (name) => {
             expect(
