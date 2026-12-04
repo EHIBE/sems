@@ -7,6 +7,7 @@ namespace App\Filament\Tabulator\Resources\Events\RelationManagers;
 use App\Features\Accounts\Contracts\VolunteerList;
 use App\Features\Events\Actions\CopyVolunteersToSegmentsAction;
 use App\Features\Events\Contracts\EventCatalog;
+use App\Features\Events\Contracts\PageantFinalists;
 use App\Features\Events\DTOs\CopyVolunteersData;
 use App\Features\Events\DTOs\EntryData;
 use App\Features\Events\Models\Event;
@@ -93,6 +94,16 @@ final class SegmentsRelationManager extends SegmentsRelationManagerBase
     }
 
     /**
+     * @return array<int, EntryData>
+     */
+    private function competing(Event $segment, EventCatalog $events): array
+    {
+        $finalists = resolve(PageantFinalists::class)->entryIdsOf($segment->id);
+
+        return array_filter($events->entries($segment->id), static fn (EntryData $entry): bool => $finalists === null || in_array($entry->id, $finalists, true));
+    }
+
+    /**
      * @return array<int, Action>
      */
     protected function segmentRecordActions(): array
@@ -115,7 +126,7 @@ final class SegmentsRelationManager extends SegmentsRelationManagerBase
                         ->minValue(0)
                         ->maxValue(100)
                         ->step(0.001)
-                        ->suffix('/ 100'), $events->entries($record->id)),
+                        ->suffix('/ 100'), $this->competing($record, $events)),
                     FileUpload::make('photo')
                         ->label('Photo of the tally sheet')
                         ->image()

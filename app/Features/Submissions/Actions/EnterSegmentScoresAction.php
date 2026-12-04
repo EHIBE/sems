@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Submissions\Actions;
 
 use App\Features\Events\Contracts\EventCatalog;
+use App\Features\Events\Contracts\PageantFinalists;
 use App\Features\Events\DTOs\EntryData;
 use App\Features\Events\DTOs\EventData;
 use App\Features\Scoring\Enums\EntryStatus;
@@ -38,6 +39,7 @@ final readonly class EnterSegmentScoresAction
     public function __construct(
         private SubmissionAuthorizer $authorizer,
         private EventCatalog $events,
+        private PageantFinalists $finalists,
         private ResultVersions $versions,
         private SubmitResultAction $submit,
         private PhotoUploader $uploader,
@@ -50,7 +52,7 @@ final readonly class EnterSegmentScoresAction
         $this->authorizer->authorize($actor, 'enterSegmentScores', ResultVersion::class, AuditSubject::Event, SubmissionAbilities::ENTER_SEGMENT_SCORES, $input->segmentId);
 
         $segment = $this->unjudgedSegment($input->segmentId);
-        $entries = $this->ranked($this->scores($segment, $input->scoresThousandths));
+        $entries = [...$this->ranked($this->scores($segment, $input->scoresThousandths)), ...$this->absent($segment)];
         $newest = $this->versions->latestInScope($segment->id, null);
 
         if ($newest instanceof ResultVersionData && $newest->state->isAwaitingReview() && $newest->remarks === self::REMARKS && $this->lines($newest->entries) === $this->lines($entries)) {
@@ -80,12 +82,39 @@ final readonly class EnterSegmentScoresAction
     }
 
     /**
+     * @return list<int> The candidates of the segment that still compete after the cuts of the earlier segments
+     */
+    private function competingIds(EventData $segment): array
+    {
+        $finalists = $this->finalists->entryIdsOf($segment->id);
+
+        return $finalists ?? array_values(array_map(static fn (EntryData $entry): int => $entry->id, $this->events->entries($segment->id)));
+    }
+
+    /**
+     * @return list<ResultEntryData>
+     */
+    private function absent(EventData $segment): array
+    {
+        $competing = $this->competingIds($segment);
+        $absent = [];
+
+        foreach ($this->events->entries($segment->id) as $entry) {
+            if (! in_array($entry->id, $competing, true)) {
+                $absent[] = new ResultEntryData($entry->id, EntryStatus::NoShow, null, null);
+            }
+        }
+
+        return $absent;
+    }
+
+    /**
      * @param  array<int, int>  $scores
      * @return array<int, int>
      */
     private function scores(EventData $segment, array $scores): array
     {
-        $entryIds = array_map(static fn (EntryData $entry): int => $entry->id, $this->events->entries($segment->id));
+        $entryIds = $this->competingIds($segment);
         $given = array_keys($scores);
         sort($entryIds);
         sort($given);
