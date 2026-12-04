@@ -378,6 +378,7 @@ final class PageantMonitorPage extends Page
 
         $components[] = RepeatableEntry::make('crown')
             ->hiddenLabel()
+            ->extraAttributes(['class' => 'sems-crown-table', 'tabindex' => '0', 'role' => 'region', 'aria-label' => 'Crown order, scrolls sideways'])
             ->state($this->crownRows($scores, $segments))
             ->table($columns)
             ->schema($entries);
