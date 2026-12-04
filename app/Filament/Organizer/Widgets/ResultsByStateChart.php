@@ -27,9 +27,9 @@ final class ResultsByStateChart extends ChartWidget
 
     protected string $color = 'primary';
 
-    protected ?string $emptyStateHeading = 'No results submitted yet';
+    protected ?string $emptyStateHeading = 'No approved results yet';
 
-    protected ?string $emptyStateDescription = 'Once volunteers submit results, the latest version of each event is counted here by state.';
+    protected ?string $emptyStateDescription = 'Once COA approves results, the newest approved version of each event and round is counted here, approved or locked.';
 
     public static function canView(): bool
     {
@@ -43,7 +43,7 @@ final class ResultsByStateChart extends ChartWidget
 
     public function getDescription(): string|Htmlable
     {
-        $text = 'Latest result version of each event and round, by review state.';
+        $text = 'Newest approved result of each event and round, approved or locked.';
 
         if (! ResultMonitorResource::canViewAny()) {
             return $text;
@@ -121,14 +121,7 @@ final class ResultsByStateChart extends ChartWidget
      */
     private function states(): array
     {
-        return [
-            VersionState::Submitted,
-            VersionState::UnderReview,
-            VersionState::Approved,
-            VersionState::Locked,
-            VersionState::Rejected,
-            VersionState::Reopened,
-        ];
+        return VersionState::official();
     }
 
     /**

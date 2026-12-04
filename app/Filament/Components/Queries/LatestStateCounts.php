@@ -21,7 +21,7 @@ final class LatestStateCounts
 
         $counts = [];
 
-        $latest = LatestVersionPerScope::apply(ResultVersion::query()->whereIn('event_id', $eventIds))
+        $latest = LatestVersionPerScope::official(ResultVersion::query()->whereIn('event_id', $eventIds))
             ->get(['id', 'event_id', 'scope_key', 'version_number', 'state']);
 
         foreach ($latest as $version) {
