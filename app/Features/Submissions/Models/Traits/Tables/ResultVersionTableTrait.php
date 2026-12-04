@@ -259,7 +259,7 @@ trait ResultVersionTableTrait
         return count($sides) === 2 ? PeriodScoreLine::of($sides[0], $sides[1]) : null;
     }
 
-    private static function summary(ResultVersion $record, ResultListingContext $context): string
+    public static function summary(ResultVersion $record, ResultListingContext $context): string
     {
         $tag = self::tag($record);
 
