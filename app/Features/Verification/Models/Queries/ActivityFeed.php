@@ -25,9 +25,10 @@ final readonly class ActivityFeed
     ) {}
 
     /**
+     * @param  list<VerificationDecision>  $only  Keeps these kinds of decision, every kind when empty
      * @return LengthAwarePaginator<int, ActivityRowData> What the tabulators decided in the current edition, newest first
      */
-    public function page(int $page, int $perPage, bool $notesOnly): LengthAwarePaginator
+    public function page(int $page, int $perPage, array $only = []): LengthAwarePaginator
     {
         $events = [];
 
@@ -35,7 +36,7 @@ final readonly class ActivityFeed
             $events[$event->id] = $event;
         }
 
-        $feed = $this->decisions->feed(array_keys($events), $page, $perPage, $notesOnly ? VerificationDecision::Note : null);
+        $feed = $this->decisions->feed(array_keys($events), $page, $perPage, $only);
         $rows = array_values($feed->items());
         $names = $this->namesOf($rows);
         $roundNames = $this->roundNamesOf($rows);
