@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Features\Submissions\Models\Traits\Tables;
 
+use App\Features\Scoring\Enums\RoundFormat;
 use App\Features\Submissions\Enums\VersionState;
 use App\Features\Submissions\Models\ResultEntry;
 use App\Features\Submissions\Models\ResultVersion;
 use App\Features\Submissions\Support\DisplayTime;
 use App\Features\Submissions\Support\PeriodScoreLine;
 use App\Features\Submissions\Support\PublicationStatus;
+use App\Features\Submissions\Support\RawScore;
 use App\Features\Submissions\Support\SummaryInput;
 use App\Features\Submissions\Support\SummaryLine;
 use App\Features\Submissions\Support\SummaryTag;
@@ -154,8 +156,7 @@ trait ResultVersionTableTrait
                 ->icon(Heroicon::OutlinedClipboardDocument)
                 ->copyable()
                 ->copyableState(fn (ResultVersion $record, ResultListingContext $context): string => self::summary($record, $context))
-                ->copyMessage('Summary copied')
-                ->visibleFrom('md'),
+                ->copyMessage('Summary copied'),
         ];
     }
 
@@ -275,10 +276,13 @@ trait ResultVersionTableTrait
     private static function lines(ResultVersion $record, ResultListingContext $context): array
     {
         $codes = $context->entryCodes($record->event_id);
+        $colors = $context->entryColors($record->event_id);
         $lines = [];
 
         foreach ($record->entries as $entry) {
-            $lines[] = new SummaryLine($codes[$entry->event_entry_id] ?? '?', $entry->status, $entry->rank);
+            $score = RawScore::toNumber(RawScore::fromStored($entry->raw_score === null ? null : (string) $entry->raw_score));
+            $periods = $entry->period_scores === null ? null : array_values(array_filter($entry->period_scores, is_int(...)));
+            $lines[] = new SummaryLine($codes[$entry->event_entry_id] ?? '?', $entry->status, $entry->rank, $score === null ? null : (string) $score, $periods, $colors[$entry->event_entry_id] ?? null);
         }
 
         return $lines;
@@ -286,17 +290,22 @@ trait ResultVersionTableTrait
 
     private static function input(ResultVersion $record, ResultListingContext $context, SummaryTag $tag): SummaryInput
     {
-        $round = $record->round_id === null ? null : $context->scopeLabel($record->event_id, $record->round_id);
+        $round = $record->round_id === null ? null : $context->round($record->event_id, $record->round_id);
+        $match = $context->matchSettings($record->event_id);
 
         return new SummaryInput(
             eventName: $context->eventName($record->event_id),
             categoryName: $context->categoryName($record->event_id),
-            scopeLabel: $round,
+            scopeLabel: $record->round_id === null ? null : $context->scopeLabel($record->event_id, $record->round_id),
             tag: $tag,
             lines: self::lines($record, $context),
             at: $tag === SummaryTag::Submitted ? $record->submitted_at : $record->approved_at,
             releaseAt: $record->release_at,
             withheld: self::publication($record) === PublicationStatus::NotPublished,
+            isMatch: $round?->format === RoundFormat::Match,
+            periodLabel: $match->periodLabel,
+            regularPeriods: $match->extraPeriodLabel === null ? 0 : max($match->periodCount, $match->finalPeriodCount),
+            venue: $context->venueName($round?->venueId),
         );
     }
 

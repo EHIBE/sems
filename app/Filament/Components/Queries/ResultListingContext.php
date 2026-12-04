@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace App\Filament\Components\Queries;
 
 use App\Features\Accounts\Contracts\ActorLookup;
+use App\Features\Directory\Contracts\VenueList;
 use App\Features\Events\Contracts\EventCatalog;
 use App\Features\Events\DTOs\EntryData;
 use App\Features\Events\DTOs\EventData;
+use App\Features\Events\DTOs\MatchSettingsData;
 use App\Features\Scoring\Contracts\RoundCatalog;
+use App\Features\Scoring\DTOs\RoundData;
 use App\Features\Submissions\Models\ResultVersion;
 
 final class ResultListingContext
@@ -30,7 +33,17 @@ final class ResultListingContext
     /**
      * @var array<int, array<int, string>>
      */
-    private array $roundNames = [];
+    private array $entryColors = [];
+
+    /**
+     * @var array<int, array<int, RoundData>>
+     */
+    private array $rounds = [];
+
+    /**
+     * @var array<int, string>|null
+     */
+    private ?array $venueNames = null;
 
     /**
      * @var array<int, string>
@@ -39,8 +52,9 @@ final class ResultListingContext
 
     public function __construct(
         private readonly EventCatalog $catalog,
-        private readonly RoundCatalog $rounds,
+        private readonly RoundCatalog $roundCatalog,
         private readonly ActorLookup $actors,
+        private readonly VenueList $venues,
     ) {}
 
     /**
@@ -126,7 +140,44 @@ final class ResultListingContext
             return self::FINAL_RANKING;
         }
 
-        return $this->roundNamesOf($eventId)[$roundId] ?? 'Round #'.$roundId;
+        return $this->round($eventId, $roundId)->name ?? 'Round #'.$roundId;
+    }
+
+    public function round(int $eventId, int $roundId): ?RoundData
+    {
+        return $this->roundsOf($eventId)[$roundId] ?? null;
+    }
+
+    public function matchSettings(int $eventId): MatchSettingsData
+    {
+        return ($this->events()[$eventId] ?? null)->match ?? new MatchSettingsData;
+    }
+
+    public function venueName(?int $venueId): ?string
+    {
+        if ($venueId === null) {
+            return null;
+        }
+
+        if ($this->venueNames === null) {
+            $this->venueNames = [];
+
+            foreach ($this->venues->all() as $venue) {
+                $this->venueNames[$venue->id] = $venue->name;
+            }
+        }
+
+        return $this->venueNames[$venueId] ?? null;
+    }
+
+    /**
+     * @return array<int, string> The fill colour of each entry's team, keyed by event entry id
+     */
+    public function entryColors(int $eventId): array
+    {
+        $this->entryCodes($eventId);
+
+        return $this->entryColors[$eventId];
     }
 
     /**
@@ -140,9 +191,14 @@ final class ResultListingContext
 
             foreach ($eventIds as $id) {
                 $this->entryCodes[$id] = [];
+                $this->entryColors[$id] = [];
 
                 foreach ($entries[$id] ?? [] as $entry) {
                     $this->entryCodes[$id][$entry->id] = $this->codeOf($entry);
+
+                    if ($entry->colorFill !== null) {
+                        $this->entryColors[$id][$entry->id] = $entry->colorFill;
+                    }
                 }
             }
         }
@@ -180,24 +236,24 @@ final class ResultListingContext
     }
 
     /**
-     * @return array<int, string>
+     * @return array<int, RoundData>
      */
-    private function roundNamesOf(int $eventId): array
+    private function roundsOf(int $eventId): array
     {
-        if (! isset($this->roundNames[$eventId])) {
+        if (! isset($this->rounds[$eventId])) {
             $eventIds = $this->withEditionEvents($eventId);
-            $rounds = $this->rounds->forEvents($eventIds);
+            $rounds = $this->roundCatalog->forEvents($eventIds);
 
             foreach ($eventIds as $id) {
-                $this->roundNames[$id] = [];
+                $this->rounds[$id] = [];
 
                 foreach ($rounds[$id] ?? [] as $round) {
-                    $this->roundNames[$id][$round->id] = $round->name;
+                    $this->rounds[$id][$round->id] = $round;
                 }
             }
         }
 
-        return $this->roundNames[$eventId];
+        return $this->rounds[$eventId];
     }
 
     /**
