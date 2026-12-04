@@ -62,36 +62,34 @@ describe('result monitor', function (): void {
         SubmissionsWorld::event(entries: 2);
 
         Livewire::test(ListResultMonitor::class)
-            ->assertSee('No results have been submitted yet')
-            ->assertSee('Results entered by volunteers for the current edition appear here');
+            ->assertSee('No approved results yet')
+            ->assertSee('Results of the current edition appear here once COA approves them');
     });
 
     it('shows the category under the event and the state as an enum badge', function (): void {
         $category = CategoryFactory::new()->createOne(['name' => 'Sports']);
         $event = SubmissionsWorld::event(entries: 2);
         DB::table('events')->where('id', $event->eventId)->update(['name' => 'Basketball', 'category_id' => $category->id]);
-        $version = ResultVersionFactory::new()->forEvent($event->eventId)->underReview()->createOne();
+        $version = ResultVersionFactory::new()->forEvent($event->eventId)->locked()->createOne();
 
         $component = Livewire::test(ListResultMonitor::class)
             ->assertCanSeeTableRecords([$version])
             ->assertSee('Basketball')
             ->assertSee('Sports');
 
-        $component->assertTableColumnFormattedStateSet('state', 'Under review', $version);
+        $component->assertTableColumnFormattedStateSet('state', 'Locked', $version);
     });
 
-    it('tells a published, a scheduled and a withheld final ranking apart and leaves the rest blank', function (): void {
+    it('tells a published, a scheduled and a withheld final ranking apart', function (): void {
         $factory = ResultVersionFactory::new();
         $published = $factory->forEvent(SubmissionsWorld::event(entries: 2)->eventId)->approved()->published()->createOne();
         $scheduled = $factory->forEvent(SubmissionsWorld::event(entries: 2)->eventId)->approved(releaseAt: CarbonImmutable::parse('2026-12-14 08:30:00', 'UTC'))->createOne();
         $withheld = $factory->forEvent(SubmissionsWorld::event(entries: 2)->eventId)->approved()->state(['release_at' => null])->createOne();
-        $pending = $factory->forEvent(SubmissionsWorld::event(entries: 2)->eventId)->underReview()->createOne();
 
         Livewire::test(ListResultMonitor::class)
             ->assertTableColumnStateSet('publication', 'Published', $published)
             ->assertTableColumnStateSet('publication', 'Release at 14 Dec 16:30', $scheduled)
-            ->assertTableColumnStateSet('publication', 'Not published', $withheld)
-            ->assertTableColumnStateSet('publication', '', $pending);
+            ->assertTableColumnStateSet('publication', 'Not published', $withheld);
     });
 });
 
