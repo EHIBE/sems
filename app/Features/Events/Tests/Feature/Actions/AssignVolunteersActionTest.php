@@ -6,6 +6,7 @@ use App\Features\Events\Actions\AssignVolunteersAction;
 use App\Features\Events\DTOs\AssignedVolunteerData;
 use App\Features\Events\DTOs\AssignVolunteersData;
 use App\Features\Events\DTOs\VolunteerInputData;
+use App\Features\Events\Events\VolunteerAssignmentChanged;
 use App\Features\Events\Exceptions\EventValidationException;
 use App\Features\Events\Exceptions\ForbiddenException;
 use App\Features\Events\Models\Event;
@@ -301,4 +302,48 @@ it('reads one form row with several rounds as one assignment per round and no ro
     ]);
     expect(fn (): AssignVolunteersData => AssignVolunteersData::fromForm(7, [['user_id' => 3, 'round_ids' => ['x']]]))
         ->toThrow(EventValidationException::class);
+});
+
+it('announces one assignment change for each volunteer whose assignments were added or removed and none when nothing changed', function (): void {
+    $actor = Support::actor(Role::Tabulator);
+    $event = Event::factory()->createOne();
+    $vic = UserFactory::new()->volunteer()->createOne();
+    $dan = UserFactory::new()->volunteer()->createOne();
+    Illuminate\Support\Facades\Event::fake([VolunteerAssignmentChanged::class]);
+    $action = app(AssignVolunteersAction::class);
+
+    $action->execute($actor, volunteersInput($event->id, [$vic->id => true, $dan->id => false]));
+    $action->execute($actor, volunteersInput($event->id, [$vic->id => true, $dan->id => false]));
+    $action->execute($actor, volunteersInput($event->id, [$vic->id => false, $dan->id => true]));
+    $action->execute($actor, volunteersInput($event->id, [$vic->id => false]));
+
+    $announced = [];
+
+    Illuminate\Support\Facades\Event::assertDispatchedTimes(VolunteerAssignmentChanged::class, 3);
+    Illuminate\Support\Facades\Event::assertDispatched(VolunteerAssignmentChanged::class, function (VolunteerAssignmentChanged $change) use ($dan, &$announced): bool {
+        $announced[] = [$change->volunteerUserId === $dan->id, $change->wholeEventAdded, $change->wholeEventRemoved];
+
+        return true;
+    });
+    expect($announced)->toBe([[false, true, false], [true, true, false], [true, false, true]]);
+});
+
+it('lists the rounds added to a volunteer in the one announcement of the save', function (): void {
+    $actor = Support::actor(Role::Tabulator);
+    $event = Event::factory()->createOne();
+    $first = RoundFactory::new()->forEvent($event->id)->createOne();
+    $second = RoundFactory::new()->forEvent($event->id)->createOne();
+    $vic = UserFactory::new()->volunteer()->createOne();
+    Illuminate\Support\Facades\Event::fake([VolunteerAssignmentChanged::class]);
+
+    app(AssignVolunteersAction::class)->execute($actor, new AssignVolunteersData($event->id, [
+        new VolunteerInputData($vic->id, false, $first->id),
+        new VolunteerInputData($vic->id, false, $second->id),
+    ]));
+
+    Illuminate\Support\Facades\Event::assertDispatchedTimes(VolunteerAssignmentChanged::class, 1);
+    Illuminate\Support\Facades\Event::assertDispatched(
+        VolunteerAssignmentChanged::class,
+        fn (VolunteerAssignmentChanged $change): bool => $change->addedRoundIds === [$first->id, $second->id] && ! $change->wholeEventAdded,
+    );
 });
