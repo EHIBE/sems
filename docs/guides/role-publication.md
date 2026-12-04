@@ -114,8 +114,15 @@ If TVP wants alerts on Telegram, TVP makes one Telegram group and adds the SEMS 
 
 The commands show only what the public page shows. An alert that a result is approved is not a release: post it only once it is **Verified**, as above.
 
+## New since 2026-12-05
+
+- The result feed always shows "Unverified. Can change." while it lists a result COA has not approved. Do not post those.
+- Every export also comes as **JSON**, handy for pubmat templates.
+- **Day points** can **Compare days**.
+- **Documents** shows SSG's guidelines and the TVP manual. **Help desk** reaches JPG.
+
 ## Before the event
 
 A 15-minute walkthrough on the rehearsal edition, which uses fake data and is never public.
 
-Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md) (D51), [14-public-ranking.md](../14-public-ranking.md), [16-ux-and-ui.md](../16-ux-and-ui.md), [24-training-and-handover.md](../24-training-and-handover.md), [13-notifications.md](../13-notifications.md) (Telegram), D8, OI-16, D117, D118, D155, D193, D197, D198, D174 to D181, OI-269, OI-271, OI-272, D218, D219, D224 to D229.
+Sources: [15-roles-and-permissions.md](../15-roles-and-permissions.md), [09-scoring-rules.md](../09-scoring-rules.md) (D51), [14-public-ranking.md](../14-public-ranking.md), [16-ux-and-ui.md](../16-ux-and-ui.md), [24-training-and-handover.md](../24-training-and-handover.md), [13-notifications.md](../13-notifications.md) (Telegram), D8, OI-16, D117, D118, D155, D193, D197, D198, D174 to D181, OI-269, OI-271, OI-272, D218, D219, D224 to D229. SEMS-82: D241, D242, D253, D255, D256.

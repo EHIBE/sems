@@ -37,6 +37,10 @@ gantt
     Event days                      :crit, p6, 2026-12-12, 2026-12-19
 ```
 
+## Added on 5 December 2026
+
+The meeting requests are built. Before the event: set up web push and email on the server, add the audit log triggers and revoke the grants, replay the new migrations on the QA database, check notices on a real Android and iOS phone, upload the manuals to Documents, and staff the help desk.
+
 ## What each group needs to do now
 
 | Who | What | Latest safe date |
@@ -73,4 +77,4 @@ Exports (CSV, Excel and PDF of the staff tables) are built. Telegram is built to
 
 If something goes wrong, there is a ladder of fallbacks, from a reduced system down to Google Forms and Sheets and finally paper. The [event-day checklist](event-day-checklist.md) shows when each one applies.
 
-Sources: [21-delivery-plan.md](../21-delivery-plan.md) (calendar, NS-01 to NS-36), [22-risks-and-contingencies.md](../22-risks-and-contingencies.md), [27-open-items.md](../27-open-items.md) (OI-01, OI-05 to OI-07, OI-16, OI-35, OI-36, OI-38, OI-43, OI-44, OI-49, OI-57, OI-62, OI-90), D30.
+Sources: [21-delivery-plan.md](../21-delivery-plan.md) (calendar, NS-01 to NS-36), [22-risks-and-contingencies.md](../22-risks-and-contingencies.md), [27-open-items.md](../27-open-items.md) (OI-01, OI-05 to OI-07, OI-16, OI-35, OI-36, OI-38, OI-43, OI-44, OI-49, OI-57, OI-62, OI-90), D30. SEMS-82: D231 to D259, OI-315 to OI-318.

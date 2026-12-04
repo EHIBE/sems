@@ -42,6 +42,14 @@ Before you start, the release must contain the built frontends: `public/build`, 
 4. Open the JPG **System health** page and check every card.
 5. Run the manual smoke test from the [event-day checklist](event-day-checklist.md).
 
+## Once, for the 2026-12-05 release
+
+1. Install the PHP extensions `curl`, `mbstring`, `openssl` and `gmp` or `bcmath`.
+2. In `shared/.env` set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (generate the keys once, see the runbook) and a real `MAIL_MAILER`. The site must be on HTTPS.
+3. Before the deploy, on MySQL or MariaDB with binary logging, set `log_bin_trust_function_creators=1`, because the migrations add triggers to the audit log.
+4. After the deploy, revoke UPDATE and DELETE on `audit_log` from the app's database user.
+5. Make sure the queue workers run. Backups already hold the uploaded documents.
+
 ## Roll back
 
 1. Decide whether the failed release changed the database. The rollback script does not touch the database.
@@ -86,4 +94,4 @@ Jenkins builds and runs `https://test.sems-nddu.site` in one Docker container wh
 
 Commands run on the server as the web user: `sudo -u www-data php artisan ...`.
 
-Sources: [19-infrastructure-and-deployment.md](../19-infrastructure-and-deployment.md) (INF rules, deploy steps), [23-runbook.md](../23-runbook.md) (backup and restore, deploy and rollback), `deploy/`, OI-35, OI-36, OI-42, OI-70, OI-79, OI-83, A13.
+Sources: [19-infrastructure-and-deployment.md](../19-infrastructure-and-deployment.md) (INF rules, deploy steps), [23-runbook.md](../23-runbook.md) (backup and restore, deploy and rollback), `deploy/`, OI-35, OI-36, OI-42, OI-70, OI-79, OI-83, A13. SEMS-82: D246, D247, D251, 19-infrastructure-and-deployment.md "SEMS-82 deployment steps", 23-runbook.md "SEMS-82 operations".

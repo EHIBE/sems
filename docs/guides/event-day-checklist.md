@@ -41,7 +41,14 @@ The full runbook, with every command, is [23 Event-day runbook](../23-runbook.md
 - [ ] SSG resets a judge PIN and the old sign-in stops working.
 - [ ] The Wi-Fi works at each venue.
 - [ ] The venue TV plays the slideshow (`/?tv=1`, **Full screen**): every slide shows, the standings slide is current, **Coming up** lists the next sessions with the right times and venues, and the screen does not sleep. SSG has checked every image slide that is on.
-- [ ] SSG has decided whether the public page shows the category filter (**Public standings**, **Show the category filter**). If on, each category on the public page matches the **Category** view of the official standings.
+- [ ] The public page shows the general standings only (no category filter since 2026-12-05).
+
+## New checks since 2026-12-05
+
+- [ ] One volunteer phone gets a test notice (notices turned on, app installed).
+- [ ] JPG on duty has the admin **Help desk** open.
+- [ ] The manuals and the event guidelines are on **Documents**.
+- [ ] The maintenance banner is off.
 
 ## During the day
 
@@ -107,4 +114,4 @@ Before the event the level is set at the 20 November checkpoint. On the day, the
 - [ ] After the last event day: COA locks every scored event, then runs the final deliberation, approves or rejects every pending deduction report, assigns every award winner (**Assign award winner** on the consolidation board) and finalizes it with a note.
 - [ ] Next day: check every approved result is published and the final deliberation is finalized, then SSG closes the edition. The close is refused while the deliberation is in progress. The final snapshot carries the totals after deductions. Write the after-action notes, rotate the secrets (the Telegram bot token too), and hold the retrospective within a week.
 
-Sources: [23-runbook.md](../23-runbook.md) (CHK-01 to CHK-07, INC-01 to INC-12), [22-risks-and-contingencies.md](../22-risks-and-contingencies.md) (FB-0 to FB-3), [24-training-and-handover.md](../24-training-and-handover.md), [13-notifications.md](../13-notifications.md) (Telegram), D216, D217, OI-42, D64, D79 to D96, D117 to D119, D134, D152, D154, OI-250, FR-PUB-015, D174 to D179, D183 to D187, D192 to D198.
+Sources: [23-runbook.md](../23-runbook.md) (CHK-01 to CHK-07, INC-01 to INC-12), [22-risks-and-contingencies.md](../22-risks-and-contingencies.md) (FB-0 to FB-3), [24-training-and-handover.md](../24-training-and-handover.md), [13-notifications.md](../13-notifications.md) (Telegram), D216, D217, OI-42, D64, D79 to D96, D117 to D119, D134, D152, D154, OI-250, FR-PUB-015, D174 to D179, D183 to D187, D192 to D198. SEMS-82: D241, D242, D247, D252.

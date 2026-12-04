@@ -46,6 +46,8 @@ Everything runs on one server: the web server, the database, a background worker
 
 As of 1 November 2026 the system is built and tested on the developers' machines. It has not yet run on the real server, on real phones at a venue, or with real staff. The owners have not yet approved it, and several rules (the event dates, the points tables, the judging method) still wait for SSG and COA. What happens next, and by when, is in the [roadmap](roadmap.md).
 
+On 5 December 2026 the requests of the 3 December meeting with COA and SSG were built: phone notices for volunteers, Government and Opposition for debate, numbered bracket games, addition reports, one signed sheet per judge, trimmed mean, pageant cuts, documents, a help desk, a maintenance banner, a rehearsal copy of the real edition and JSON exports. They were tested on the developers' machines, not yet on the real server or real phones.
+
 ## Where to read next
 
 | You are | Read |
@@ -60,4 +62,4 @@ As of 1 November 2026 the system is built and tested on the developers' machines
 | New JPG developer | [Developer onboarding](developer-onboarding.md) |
 | Whoever deploys or restores | [Deploy and restore](deploy-and-restore.md) |
 
-Sources: [01-prd.md](../01-prd.md), [04-architecture.md](../04-architecture.md), [15-roles-and-permissions.md](../15-roles-and-permissions.md), [21-delivery-plan.md](../21-delivery-plan.md), D1 to D17, D55 to D58, D64, D108 to D113, FR-PUB-015.
+Sources: [01-prd.md](../01-prd.md), [04-architecture.md](../04-architecture.md), [15-roles-and-permissions.md](../15-roles-and-permissions.md), [21-delivery-plan.md](../21-delivery-plan.md), D1 to D17, D55 to D58, D64, D108 to D113, FR-PUB-015. SEMS-82: D231 to D259.
